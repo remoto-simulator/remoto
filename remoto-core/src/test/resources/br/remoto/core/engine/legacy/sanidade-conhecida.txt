@@ -1,0 +1,53 @@
+# Violacoes de sanidade que os cenarios publicos cometem hoje — PublicScenariosTest.
+#
+# Formato: <id do cenario> | <tipo de violacao>
+#
+# Esta lista NAO absolve nada. Ela registra o estado de hoje num lugar so, para que violacao nova
+# fique vermelha e para que consertar um cenario obrigue a apagar a linha dele daqui. Cada tipo
+# esta explicado no javadoc do metodo sanidade().
+#
+# forca-negativa (8 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
+#   viscoso e negativo em encurtamento rapido. Com ativacao quase nula no inicio da corrida, a
+#   soma fica negativa — da ordem de -0,5 N contra centenas de N de forca maxima. Musculo
+#   traciona, nao empurra, mas grampear em zero mudaria a dinamica da articulacao, porque essa
+#   forca realimenta a aceleracao. PERGUNTA: o grampeamento e aceitavel para o modelo?
+#
+# evento-fora-da-janela (22 cenarios): instante registrado alem da duracao simulada. Em parte e
+#   esperado: o instante dos trens de chegada na placa motora inclui o atraso de conducao a
+#   partir de um disparo ocorrido dentro da janela. O que NAO esta explicado e a magnitude em
+#   alguns tratos descendentes — projectfr-antidromic-stimulation tem evento em 218,9 ms numa
+#   corrida de 40 ms, muito alem de qualquer atraso de conducao. PERGUNTA: o trato descendente
+#   sorteia instantes futuros que nunca sao simulados e os exporta como resultado?
+#
+# valor-nao-finito: nenhum cenario publico comete. E o que mais importa que continue assim.
+
+aidp-force-task-s0 | evento-fora-da-janela
+aidp-force-task-s1 | evento-fora-da-janela
+aidp-force-task-s2 | evento-fora-da-janela
+aidp-position-task-s0 | forca-negativa
+aidp-position-task-s1 | evento-fora-da-janela
+aidp-position-task-s1 | forca-negativa
+aidp-position-task-s2 | forca-negativa
+estiramento-tornozelo | evento-fora-da-janela
+estiramento-tornozelo | forca-negativa
+modelo-completo | evento-fora-da-janela
+modelo-completo | forca-negativa
+projectfr-ankle-impedance | forca-negativa
+projectfr-antidromic-stimulation | evento-fora-da-janela
+projectfr-force-variability | evento-fora-da-janela
+projectfr-hill-muscle | evento-fora-da-janela
+projectfr-mn-pool-renshaw | evento-fora-da-janela
+projectfr-motor-unit-pool-emg | evento-fora-da-janela
+projectfr-muscle-spindle | forca-negativa
+projectfr-postural-control | evento-fora-da-janela
+projectfr-postural-control | forca-negativa
+projectfr-renshaw-injected-current | evento-fora-da-janela
+remoto-14-isometric-contraction | evento-fora-da-janela
+remoto-17-default-soleus-contraction | evento-fora-da-janela
+remoto-19-biceps-brachii-stim-ia | evento-fora-da-janela
+remoto-24-isb-2013-stretch-reflex | evento-fora-da-janela
+remoto-25-position-task | evento-fora-da-janela
+remoto-26-position-task-iia | evento-fora-da-janela
+remoto-27-position-task-iia-no-ia | evento-fora-da-janela
+remoto-28-position-task-ib | evento-fora-da-janela
+remoto-44-identsolrenshaw | evento-fora-da-janela
