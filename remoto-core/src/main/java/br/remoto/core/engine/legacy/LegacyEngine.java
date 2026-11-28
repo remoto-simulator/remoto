@@ -57,6 +57,15 @@ public final class LegacyEngine implements SimulationEngine {
         return threads;
     }
 
+    /**
+     * Threads desta execução: o orçamento que o hospedeiro deu, se deu algum, senão o número com
+     * que o motor foi construído. O resultado é o mesmo com qualquer valor; muda só a espera.
+     */
+    private int threadsFor(RunContext context) {
+        int budget = context.threadBudget();
+        return budget > 0 ? budget : threads;
+    }
+
     @Override
     public String id() {
         return Scenario.ENGINE_LEGACY;
@@ -84,7 +93,7 @@ public final class LegacyEngine implements SimulationEngine {
 
         String cdSimulation = "remoto-" + UUID.randomUUID();
         Simulation sim = new Simulation(conf, cdSimulation);
-        sim.setThreads(threads);
+        sim.setThreads(threadsFor(context));
         AtomicBoolean finished = new AtomicBoolean();
         Thread watcher = Thread.ofVirtual().name("progresso-" + cdSimulation).start(() -> {
             while (!finished.get()) {

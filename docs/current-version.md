@@ -237,9 +237,11 @@ data/
 ### Several people simulating at the same time
 
 - Up to `remoto.simulation.slots` simulations in parallel (by default: the CPU cores); each one
-  takes a thread because the work is CPU-bound. With fewer slots than cores, each simulation of the
-  original engine uses `threads-per-run` threads (by default: cores ÷ slots); the result does not
-  change.
+  takes a thread because the work is CPU-bound. Inside a simulation, the original engine updates
+  the neurons with `threads-per-run` threads. By default the cores are shared out among the
+  simulations under way at the moment each one starts: a simulation that is alone on the machine
+  uses all of them, and with every slot busy each one gets its share. The result does not change
+  with the number of threads, only the wait.
 - **Fair queue** (`FairQueue`): one queue per area, dispatched round-robin. A sweep of 50 runs from
   one area does not block another area's single simulation.
 - Quotas per area: `max-active-per-user` (2 by default) and `max-queued-per-user` (20 by default →
@@ -810,8 +812,10 @@ Total time (1 simulated second, a machine with 4 physical cores; the outputs mat
 With 4 threads the simulation's thread becomes the bottleneck: it carries the tracts and afferents,
 the muscle force, the spindle and the delivery of the spikes. Eight threads do not beat four on a
 CPU with 4 physical cores. Threads: `--threads` in the CLI (by default: the CPU cores) and
-`remoto.simulation.threads-per-run` on the server (by default: cores ÷ slots, so that simultaneous
-simulations do not compete for the CPU).
+`remoto.simulation.threads-per-run` on the server. The server's default is decided per run, from
+how many simulations are under way when it starts, so that a lone simulation is not held to one
+thread on an idle machine while simultaneous ones still do not compete for the CPU. Setting the
+property to anything above zero overrides that for every run.
 
 ## Scenario editor
 

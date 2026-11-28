@@ -42,8 +42,9 @@ public record RemotoProperties(
      * @param maxPerOrigin     quantas um mesmo endereço de origem pode ter rodando ou na fila,
      *                         somando as sessões (sem login, abrir outra sessão é fácil); 0 = sem limite
      * @param maxQueuedTotal   quantas o servidor aceita esperando na fila, somando todos; 0 = sem limite
-     * @param threadsPerRun    threads do motor original em cada simulação; 0 = núcleos ÷ slots,
-     *                         para que as simulações simultâneas não disputem a CPU
+     * @param threadsPerRun    threads do motor original em cada simulação; 0, o padrão, divide os
+     *                         núcleos entre as simulações em andamento no instante em que cada
+     *                         uma começa (ver {@link Simulation#threadsFor(int)})
      */
     public record Simulation(
             @DefaultValue("0") int slots,
@@ -58,11 +59,22 @@ public record RemotoProperties(
             return slots > 0 ? slots : Runtime.getRuntime().availableProcessors();
         }
 
-        public int effectiveThreadsPerRun() {
+        /**
+         * Threads para uma simulação que começa agora, com {@code running} em andamento (ela
+         * inclusa). Configurado explicitamente, vale o que foi configurado.
+         *
+         * <p>No padrão, os núcleos são divididos entre as simulações em andamento: sozinha, uma
+         * simulação usa a máquina toda; com todos os slots ocupados, cada uma fica com a sua
+         * fatia. A conta antiga dividia sempre pelo número de slots, que no padrão é o número de
+         * núcleos — ou seja, entregava uma thread por simulação mesmo com a máquina vazia, que é
+         * o caso de longe mais comum. Acertava só o pior caso.
+         */
+        public int threadsFor(int running) {
             if (threadsPerRun > 0) {
                 return threadsPerRun;
             }
-            return Math.max(1, Runtime.getRuntime().availableProcessors() / effectiveSlots());
+            int dividing = Math.min(Math.max(1, running), effectiveSlots());
+            return Math.max(1, Runtime.getRuntime().availableProcessors() / dividing);
         }
     }
 

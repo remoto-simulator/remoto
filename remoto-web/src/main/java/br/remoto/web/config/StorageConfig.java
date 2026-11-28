@@ -81,6 +81,6 @@ class StorageConfig {
     /** Motores disponíveis, escolhidos pelo campo engine de cada cenário: os modelos do ReMoto ("legacy"). */
     @Bean
     Engines engines(RemotoProperties props) {
-        return new Engines(java.util.List.of(new LegacyEngine(props.simulation().effectiveThreadsPerRun())));
+        return new Engines(java.util.List.of(new LegacyEngine(props.simulation().threadsFor(Integer.MAX_VALUE))));
     }
 }

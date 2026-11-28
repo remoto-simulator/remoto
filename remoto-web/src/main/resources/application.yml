@@ -51,7 +51,8 @@ remoto:
     max-queued-per-user: 20
     max-per-origin: 20       # rodando ou na fila a partir do mesmo endereço; 0 = sem limite
     max-queued-total: 200    # na fila do servidor inteiro; 0 = sem limite
-    threads-per-run: 0       # threads do motor original por simulação; 0 = núcleos ÷ slots
+    threads-per-run: 0       # threads do motor original por simulação; 0 = os núcleos divididos
+                             # entre as simulações em andamento quando cada uma começa
   retention:
     run-days: 30             # execuções terminadas e não fixadas
     area-days: 30            # áreas sem uso (o cookie que as identifica dura o mesmo)

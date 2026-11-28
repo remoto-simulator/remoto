@@ -59,6 +59,7 @@ public class SimulationService implements DisposableBean {
     private final int maxQueuedTotal;
     private final ExecutorService workers;
     private final MemoryGuard memory;
+    private final RemotoProperties.Simulation simulationProps;
 
     private final Object lock = new Object();
     private final FairQueue<Job> queue = new FairQueue<>();
@@ -81,6 +82,7 @@ public class SimulationService implements DisposableBean {
         this.runs = runs;
         this.engines = engines;
         this.progressHub = progressHub;
+        this.simulationProps = props.simulation();
         this.slots = props.simulation().effectiveSlots();
         this.maxActivePerUser = Math.max(1, props.simulation().maxActivePerUser());
         this.maxQueuedPerUser = Math.max(1, props.simulation().maxQueuedPerUser());
@@ -221,6 +223,14 @@ public class SimulationService implements DisposableBean {
         runs.save(job.owner(), current.get().running(Instant.now()));
         progressHub.publish(job.runId(), RunStatus.RUNNING, 0);
 
+        // Quantas threads esta execução leva, decidido agora: sozinha na máquina ela usa tudo;
+        // disputando com outras, fica com a sua fatia. 'running' já conta esta, incrementada no
+        // dispatch antes de a thread chegar aqui.
+        int threadBudget;
+        synchronized (lock) {
+            threadBudget = simulationProps.threadsFor(running);
+        }
+
         ResultSink sink = new CsvGzResultSink(runs.resultsDir(job.owner(), job.runId()));
         MemoryGuard.Watch watch = memory.watch();
         java.util.concurrent.atomic.AtomicReference<MemoryGuard.Verdict> outOfMemory =
@@ -250,6 +260,11 @@ public class SimulationService implements DisposableBean {
             @Override
             public ResultSink results() {
                 return sink;
+            }
+
+            @Override
+            public int threadBudget() {
+                return threadBudget;
             }
         };
 
