@@ -63,8 +63,8 @@ public class NeuronFactory
 			}
 			else if( distribution.equals( ReMoto.gradualGaussian ) )
 			{
-				sf.setAxonThreshold( Gradient.linearWithNoise(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias, conf.getMiscellaneous( ReMoto.axonThresholdSTD ) ) );
-				axonVelocity = Gradient.linearWithNoise(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias, conf.getMiscellaneous( ReMoto.axonVelocitySTD ) );
+				sf.setAxonThreshold( Gradient.linearWithNoise(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias, conf.getMiscellaneous( ReMoto.axonThresholdCv ) ) );
+				axonVelocity = Gradient.linearWithNoise(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias, conf.getMiscellaneous( ReMoto.axonVelocityCv ) );
 			}
 			else
 			{
@@ -125,8 +125,8 @@ public class NeuronFactory
 				double cd = calc.calcCapacitance(cm, areaDend);
 				double cs = calc.calcCapacitance(cm, areaSoma);
 
-				double threshold = Draws.gaussian(pattern.getThreshold1(), pattern.getThreshold1() * conf.getMiscellaneous( ReMoto.thresholdSTD ));
-				double thresholdCa = Draws.gaussian(pattern.getThresholdCa1(), pattern.getThresholdCa1() * conf.getMiscellaneous( ReMoto.thresholdCaSTD ) );
+				double threshold = Draws.gaussian(pattern.getThreshold1(), pattern.getThreshold1() * conf.getMiscellaneous( ReMoto.thresholdCv ));
+				double thresholdCa = Draws.gaussian(pattern.getThresholdCa1(), pattern.getThresholdCa1() * conf.getMiscellaneous( ReMoto.thresholdCaCv ) );
 
 				// Set capacitances - converted to nF
 				neu.setCapacitanceDend( cd );

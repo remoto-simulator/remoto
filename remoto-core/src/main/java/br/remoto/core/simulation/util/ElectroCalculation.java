@@ -80,8 +80,8 @@ public class ElectroCalculation
 		}
 		else if( distribution.equals( ReMoto.gradualGaussian ) )
 		{
-			pattern.setAxonThreshold1( Gradient.linearWithNoise(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias, conf.getMiscellaneous( ReMoto.axonThresholdSTD ) ) );
-			pattern.setAxonVelocity1( Gradient.linearWithNoise(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias, conf.getMiscellaneous( ReMoto.axonVelocitySTD ) ) );
+			pattern.setAxonThreshold1( Gradient.linearWithNoise(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias, conf.getMiscellaneous( ReMoto.axonThresholdCv ) ) );
+			pattern.setAxonVelocity1( Gradient.linearWithNoise(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias, conf.getMiscellaneous( ReMoto.axonVelocityCv ) ) );
 		}
 		else
 		{
@@ -322,8 +322,8 @@ public class ElectroCalculation
 		}
 		else if( distribution.equals( ReMoto.gradualGaussian ) )
 		{
-			pattern.setAxonThreshold1( Gradient.linearWithNoise(axonThreshold1, axonThreshold2, bias, conf.getMiscellaneous( ReMoto.axonThresholdSTD ) ) );
-			pattern.setAxonVelocity1( Gradient.linearWithNoise(axonVelocity1, axonVelocity2, bias, conf.getMiscellaneous( ReMoto.axonVelocitySTD ) ) );
+			pattern.setAxonThreshold1( Gradient.linearWithNoise(axonThreshold1, axonThreshold2, bias, conf.getMiscellaneous( ReMoto.axonThresholdCv ) ) );
+			pattern.setAxonVelocity1( Gradient.linearWithNoise(axonVelocity1, axonVelocity2, bias, conf.getMiscellaneous( ReMoto.axonVelocityCv ) ) );
 		}
 		else
 		{

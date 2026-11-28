@@ -587,7 +587,10 @@ public final class LegacyScreens {
                         conf.setMiscellaneous(ReMoto.gammaCa, 1);
                     }
                 },
-                List.of("Refractory periods are at least " + ReMoto.minRefractoryPeriod + " ms; gammaCa stays in [0, 1]."));
+                List.of("Refractory periods are at least " + ReMoto.minRefractoryPeriod
+                                + " ms; gammaCa stays in [0, 1].",
+                        "The properties marked with an asterisk are coefficients of variation, not standard deviations: the dispersion applied is the parameter value times the coefficient.",
+                        "Axon velocity coefficient of variation is zero in every public scenario, so conduction velocity has no spread until you set it here."));
     }
 
     // ------------------------------------------------------------------ Stimulation
