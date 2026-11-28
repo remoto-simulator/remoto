@@ -68,7 +68,8 @@ class ResultsController {
         ResultViews.View v = views(caller, id).view(new ResultViews.Options(o.type(), o.element(), o.nucleus(),
                 o.neuron(), o.graphic(), o.spec(), o.emgFilter(), o.fcLow(), o.fcHigh(), o.emgNoise(),
                 o.emgAttenuation(), o.emgDecimation(), o.analysis(), o.fftPoints(), o.periodic(), o.xmin(), o.xmax(),
-                o.ymin(), o.ymax(), o.fftXmin(), o.fftXmax(), o.fftYmin(), o.fftYmax(), 200_000));
+                o.ymin(), o.ymax(), o.fftXmin(), o.fftXmax(), o.fftYmin(), o.fftYmax(),
+                ResultViews.ALL_POINTS));
         String file = fileName(o).replaceAll("[^A-Za-z0-9_-]", "_");
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file + ".csv\"")
@@ -93,7 +94,9 @@ class ResultsController {
                     emgNoise == null || emgNoise, emgAttenuation == null || emgAttenuation,
                     emgDecimation == null ? 1 : emgDecimation, analysis, fftPoints == null ? 0 : fftPoints,
                     periodic != null && periodic, xmin, xmax, ymin, ymax, fftXmin, fftXmax, fftYmin, fftYmax,
-                    maxPoints == null ? 0 : maxPoints);
+                    // negativo e o pedido interno de serie inteira (ALL_POINTS), e nao pode
+                    // vir de fora: o grafico sem teto serializaria milhoes de pontos
+                    maxPoints == null ? 0 : Math.max(0, maxPoints));
         }
     }
 

@@ -33,6 +33,9 @@ public final class ResultViews {
 
     /** O EMG que a tela antiga mostrava por padrão, o mesmo gravado em {@code emg-<músculo>}. */
     public static final String DEFAULT_FILTER = "1st2nd";
+    /** Pedido de serie inteira, sem reducao: e o que o download em CSV usa. */
+    public static final int ALL_POINTS = -1;
+
     public static final double DEFAULT_FC_LOW = 50;
     public static final double DEFAULT_FC_HIGH = 1000;
     /** Bins do histograma de intervalos ({@code ReMoto.numberOfBins}). */
@@ -68,7 +71,12 @@ public final class ResultViews {
             emgFilter = blank(emgFilter, DEFAULT_FILTER);
             analysis = blank(analysis, "");
             emgDecimation = Math.max(1, emgDecimation);
-            maxPoints = maxPoints <= 0 ? 20_000 : Math.min(maxPoints, 200_000);
+            // ALL_POINTS é o CSV: o arquivo leva a série inteira, porque é isso que a tela e a
+            // documentação da API prometem. O gráfico tem teto, para não serializar milhões de
+            // pontos para o navegador.
+            maxPoints = maxPoints == ALL_POINTS ? Integer.MAX_VALUE
+                    : maxPoints <= 0 ? 20_000
+                    : Math.min(maxPoints, 200_000);
         }
 
         private static String blank(String s, String fallback) {
@@ -738,12 +746,27 @@ public final class ResultViews {
         return new View(title, g.xLabel(), g.yLabel(), kind, List.of(), null, null, 0, message);
     }
 
-    /** Recorta pelos limites dos eixos, calcula a análise pedida e reduz os pontos para o gráfico. */
+    /**
+     * Recorta pelos limites dos eixos, calcula a análise pedida e reduz os pontos para o gráfico.
+     *
+     * <p><b>O recorte em y não entra no cálculo.</b> Limitar o eixo x é escolher a janela de
+     * análise, e é legítimo que média, desvio e espectro sejam dessa janela. Limitar o eixo y é
+     * escolha de <i>exibição</i>: antes, apertar o eixo vertical descartava as amostras fora da
+     * faixa e com elas mudavam média, desvio, CV, mínimo, máximo — e o espectro, que passava a ser
+     * calculado sobre uma série com buracos, numa FFT que pressupõe espaçamento constante. Quem
+     * aproximasse o gráfico para olhar um detalhe recebia outra estatística e outro espectro, sem
+     * nenhum aviso.
+     */
     private View finish(Options o, String title, Graphics.Graphic g, String kind, List<Series> series) {
+        // a janela de análise: só o recorte em x
+        List<Series> naJanela = new ArrayList<>();
+        // o que o gráfico mostra: também o recorte em y
         List<Series> clipped = new ArrayList<>();
         int total = 0;
         for (Series s : series) {
-            Series c = clip(s, o.xmin(), o.xmax(), o.ymin(), o.ymax());
+            Series t = clip(s, o.xmin(), o.xmax(), null, null);
+            Series c = clip(t, null, null, o.ymin(), o.ymax());
+            naJanela.add(t);
             clipped.add(c);
             total += c.x().length;
         }
@@ -751,7 +774,7 @@ public final class ResultViews {
             return new View(title, g.xLabel(), g.yLabel(), kind, clipped, null, null, 0,
                     Messages.msg("results.empty"));
         }
-        Series main = clipped.get(0);
+        Series main = naJanela.get(0);
         if ("fft".equals(o.analysis())) {
             Series spectrum = clip(fft(main, o), o.fftXmin(), o.fftXmax(), o.fftYmin(), o.fftYmax());
             return new View("FFT - " + title, "Frequency [Hz]", "Amplitude", "linha", List.of(reduce(spectrum, o)),
@@ -797,20 +820,54 @@ public final class ResultViews {
         return (min == null || v >= min) && (max == null || v <= max);
     }
 
+    /**
+     * Reduz a série para o gráfico guardando o <b>envelope</b> de cada balde: o mínimo e o máximo,
+     * na ordem em que ocorrem.
+     *
+     * <p>Antes pegava uma amostra a cada {@code stride} e descartava o resto, o que <b>esconde
+     * pico</b>: num EMG ou num potencial de ação, a amostra escolhida raramente é a do pico, e
+     * quem olhava o gráfico via amplitude menor do que o dado tem. Com dois pontos por balde a
+     * envoltória do sinal é preservada, e o número de pontos continua dentro do teto porque os
+     * baldes são a metade dele.
+     *
+     * <p>O cálculo (média, desvio, FFT) nunca usa esta série: usa a da janela de análise, inteira.
+     */
     private static Series reduce(Series s, Options o) {
         int n = s.x().length;
         if (n <= o.maxPoints()) {
             return s;
         }
-        int stride = (n + o.maxPoints() - 1) / o.maxPoints();
-        int m = (n + stride - 1) / stride;
-        double[] x = new double[m];
-        double[] y = new double[m];
-        for (int i = 0, j = 0; i < n; i += stride, j++) {
-            x[j] = s.x()[i];
-            y[j] = s.y()[i];
+        int baldes = Math.max(1, o.maxPoints() / 2);
+        int stride = (n + baldes - 1) / baldes;
+
+        double[] x = new double[2 * baldes + 2];
+        double[] y = new double[2 * baldes + 2];
+        int m = 0;
+
+        for (int inicio = 0; inicio < n; inicio += stride) {
+            int fim = Math.min(inicio + stride, n);
+            int iMin = inicio;
+            int iMax = inicio;
+            for (int i = inicio + 1; i < fim; i++) {
+                if (s.y()[i] < s.y()[iMin]) {
+                    iMin = i;
+                }
+                if (s.y()[i] > s.y()[iMax]) {
+                    iMax = i;
+                }
+            }
+            int primeiro = Math.min(iMin, iMax);
+            int segundo = Math.max(iMin, iMax);
+            x[m] = s.x()[primeiro];
+            y[m] = s.y()[primeiro];
+            m++;
+            if (segundo != primeiro) {
+                x[m] = s.x()[segundo];
+                y[m] = s.y()[segundo];
+                m++;
+            }
         }
-        return new Series(s.label(), x, y);
+        return new Series(s.label(), Arrays.copyOf(x, m), Arrays.copyOf(y, m));
     }
 
     /** "Basic statistical parameters" da tela antiga; variância populacional, CV = DP / média. */
