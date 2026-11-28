@@ -50,6 +50,18 @@ public record Scenario(
     }
 
     /**
+     * O mesmo cenário com outro passo de integração.
+     *
+     * <p>Existe para estudos de convergência: o mesmo fenômeno simulado com passos diferentes tem
+     * de dar a mesma resposta, e um passo grande demais produz número errado em silêncio. O passo
+     * também aparece como {@code step} na tabela MISCELLANEOUS do cenário legado, mas é este campo
+     * que o motor usa ({@code LegacyEngine} chama {@code conf.setStep(scenario.stepMs())}).
+     */
+    public Scenario withStep(double newStepMs) {
+        return new Scenario(id, name, description, schemaVersion, seed, durationMs, newStepMs, engine, legacy);
+    }
+
+    /**
      * Número de passos de integração que a simulação vai de fato rodar.
      *
      * <p>Trunca, e não arredonda, porque é o que {@code Simulation.run} faz
