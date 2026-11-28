@@ -29,18 +29,18 @@ public final class BandPassFilter {
         double w1 = 2 * Math.PI * fc1;
         double w2 = 2 * Math.PI * fc2;
 
-        double alfa = -(w1 * Math.pow(w2, 2)) / (Math.sqrt(2) * w2 * w1 - Math.pow(w1, 2) - Math.pow(w2, 2));
-        double beta = -Math.pow(w2, 4) / (Math.sqrt(2) * w2 * w1 - Math.pow(w1, 2) - Math.pow(w2, 2));
-        double gama = (w1 * Math.pow(w2, 2)) / (Math.sqrt(2) * w2 * w1 - Math.pow(w1, 2) - Math.pow(w2, 2));
+        double alfa = -(w1 * StrictMath.pow(w2, 2)) / (Math.sqrt(2) * w2 * w1 - StrictMath.pow(w1, 2) - StrictMath.pow(w2, 2));
+        double beta = -StrictMath.pow(w2, 4) / (Math.sqrt(2) * w2 * w1 - StrictMath.pow(w1, 2) - StrictMath.pow(w2, 2));
+        double gama = (w1 * StrictMath.pow(w2, 2)) / (Math.sqrt(2) * w2 * w1 - StrictMath.pow(w1, 2) - StrictMath.pow(w2, 2));
         double w0 = w2 / Math.sqrt(2);
         double A = (Math.sqrt(2) * w2) / 2;
         double B = (beta * Math.sqrt(2)) / (alfa * w2) - 1;
 
-        a11 = -2 * Math.exp(-A * T) * Math.cos(w0 * T);
-        a21 = Math.exp(-2 * A * T);
+        a11 = -2 * StrictMath.exp(-A * T) * StrictMath.cos(w0 * T);
+        a21 = StrictMath.exp(-2 * A * T);
         b01 = T * alfa;
-        b11 = T * alfa * Math.exp(-A * T) * (-Math.cos(w0 * T) + B * Math.sin(w0 * T));
-        a12 = -Math.exp(-w1 * T);
+        b11 = T * alfa * StrictMath.exp(-A * T) * (-StrictMath.cos(w0 * T) + B * StrictMath.sin(w0 * T));
+        a12 = -StrictMath.exp(-w1 * T);
         b02 = T * gama;
     }
 

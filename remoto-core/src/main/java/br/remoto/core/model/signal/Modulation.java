@@ -215,7 +215,7 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
     }
 
     private double sine(double time) {
-        double ret = amp * Math.sin(2 * Math.PI * freq * time / 1000 + (2 * Math.PI * freq * -delay / 1000));
+        double ret = amp * StrictMath.sin(2 * Math.PI * freq * time / 1000 + (2 * Math.PI * freq * -delay / 1000));
         if (time > 120000) {
             ret = ret - 7;
         }
@@ -223,8 +223,8 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
     }
 
     private double am(double time) {
-        return amp * Math.sin(2 * Math.PI * freq * time / 1000 + (2 * Math.PI * freq * -delay / 1000))
-                * (1 + modFactor * Math.sin(2 * Math.PI * modFreq * time / 1000));
+        return amp * StrictMath.sin(2 * Math.PI * freq * time / 1000 + (2 * Math.PI * freq * -delay / 1000))
+                * (1 + modFactor * StrictMath.sin(2 * Math.PI * modFreq * time / 1000));
     }
 
     private double square(double time, double amplitude) {

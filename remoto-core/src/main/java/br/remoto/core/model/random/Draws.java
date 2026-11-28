@@ -28,7 +28,7 @@ public final class Draws {
         for (int i = 1; i <= k; i++) {
             aux *= Rng.random();
         }
-        return -a * Math.log(aux);
+        return -a * StrictMath.log(aux);
     }
 
     /** Uniforme entre {@code v1} e {@code v2}, em qualquer ordem; negativo vira 0. */

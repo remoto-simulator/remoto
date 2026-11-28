@@ -132,14 +132,14 @@ public final class MotorUnit {
                 break;
             }
 
-            double term = Math.pow(tA / timeCte, 2);
+            double term = StrictMath.pow(tA / timeCte, 2);
 
             if (hrType == 1) {
                 double tp = timeCte / Math.sqrt(2);
-                double aux = tp * Math.exp(-Math.pow(tp / timeCte, 2));
-                value = (1 / aux) * tA * Math.exp(-term);
+                double aux = tp * StrictMath.exp(-StrictMath.pow(tp / timeCte, 2));
+                value = (1 / aux) * tA * StrictMath.exp(-term);
             } else {
-                value = (1 - 2 * term) * Math.exp(-term);
+                value = (1 - 2 * term) * StrictMath.exp(-term);
             }
 
             out += ampEMG * value;
@@ -162,7 +162,7 @@ public final class MotorUnit {
         double y = 2;
         double z = 2;
 
-        while (Math.pow(y, 2) + Math.pow(z, 2) >= 1) {
+        while (StrictMath.pow(y, 2) + StrictMath.pow(z, 2) >= 1) {
             y = 2 * (0.5 - Rng.random());
             z = 2 * (0.5 - Rng.random());
 
@@ -177,7 +177,7 @@ public final class MotorUnit {
         y = y * (muscleThickness / 2) + (muscleThickness / 2) + skinLayer;
         z *= (muscleThickness / 2);
 
-        double distance = Math.sqrt(Math.pow(z, 2) + Math.pow(y, 2));
+        double distance = Math.sqrt(StrictMath.pow(z, 2) + StrictMath.pow(y, 2));
 
         place(y, z, distance, tauAttenuation, cteWidening);
     }
@@ -195,7 +195,7 @@ public final class MotorUnit {
 
     /** Uma posição fixa, da configuração. */
     public void presetSpatialDistribution(double y, double z, double tauAttenuation, double cteWidening) {
-        double distance = Math.sqrt(Math.pow(y, 2) + Math.pow(z, 2));
+        double distance = Math.sqrt(StrictMath.pow(y, 2) + StrictMath.pow(z, 2));
 
         place(y, z, distance, tauAttenuation, cteWidening);
     }
@@ -204,7 +204,7 @@ public final class MotorUnit {
         posY = y;
         posZ = z;
 
-        attenuationToSkin = Math.exp(-distance / tauAttenuation);
+        attenuationToSkin = StrictMath.exp(-distance / tauAttenuation);
         timeWidening = 1 + cteWidening * distance;
     }
 

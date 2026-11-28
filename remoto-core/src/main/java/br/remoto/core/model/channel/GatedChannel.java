@@ -36,8 +36,8 @@ public final class GatedChannel extends PulseChannel {
         double x = rising ? gate.rising(t) : gate.decaying(t);
         // expoentes constantes, como no original, para a JIT especializar o Math.pow
         return switch (exponent) {
-            case 4 -> gmax * Math.pow(x, 4);
-            case 2 -> gmax * Math.pow(x, 2);
+            case 4 -> gmax * StrictMath.pow(x, 4);
+            case 2 -> gmax * StrictMath.pow(x, 2);
             default -> gmax * x;
         };
     }

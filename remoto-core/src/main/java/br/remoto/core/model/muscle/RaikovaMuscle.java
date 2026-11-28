@@ -44,8 +44,8 @@ public final class RaikovaMuscle {
             double tc = unit.tpeakRaikova();
             double thr = unit.tHalfRaikova();
             int index = unit.index() - 1;
-            k[index] = Math.log(2) / (-tc * Math.log(thr / tc) + thr - tc);
-            p[index] = Math.exp(-k[index] * tc * (Math.log(tc) - 1));
+            k[index] = StrictMath.log(2) / (-tc * StrictMath.log(thr / tc) + thr - tc);
+            p[index] = StrictMath.exp(-k[index] * tc * (StrictMath.log(tc) - 1));
             m[index] = k[index] * tc;
         }
 
@@ -137,7 +137,7 @@ public final class RaikovaMuscle {
                 f += raikova(t - spike, mu.index());
 
                 if (motoneuron) {
-                    output = (2 / (1 + Math.exp(-mu.bRaikova() * f)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova();
+                    output = (2 / (1 + StrictMath.exp(-mu.bRaikova() * f)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova();
                 }
             }
         }
@@ -148,7 +148,7 @@ public final class RaikovaMuscle {
     }
 
     private double raikova(double t, int motorUnitIndex) {
-        return p[motorUnitIndex - 1] * Math.pow(t, m[motorUnitIndex - 1]) * Math.exp(-k[motorUnitIndex - 1] * t);
+        return p[motorUnitIndex - 1] * StrictMath.pow(t, m[motorUnitIndex - 1]) * StrictMath.exp(-k[motorUnitIndex - 1] * t);
     }
 
     private void notify(MotorUnit mu, double t, double force) {

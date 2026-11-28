@@ -27,8 +27,8 @@ public final class LeakyCharge {
         if (!(tau > 0)) {
             throw new IllegalArgumentException("a constante de tempo deve ser maior que zero: " + tau);
         }
-        this.decay = Math.exp(-step / tau);
-        this.normalization = 1 - Math.exp(-NerveStimulation.PULSE_WIDTH / tau);
+        this.decay = StrictMath.exp(-step / tau);
+        this.normalization = 1 - StrictMath.exp(-NerveStimulation.PULSE_WIDTH / tau);
     }
 
     /**
@@ -47,6 +47,6 @@ public final class LeakyCharge {
      * num pulso de 1 ms é {@code threshold1ms}.
      */
     public static double threshold(double threshold1ms, double duration, double tau) {
-        return threshold1ms * (1 - Math.exp(-NerveStimulation.PULSE_WIDTH / tau)) / (1 - Math.exp(-duration / tau));
+        return threshold1ms * (1 - StrictMath.exp(-NerveStimulation.PULSE_WIDTH / tau)) / (1 - StrictMath.exp(-duration / tau));
     }
 }

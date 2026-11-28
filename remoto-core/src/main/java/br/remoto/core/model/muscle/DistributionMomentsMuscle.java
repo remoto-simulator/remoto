@@ -105,7 +105,7 @@ public final class DistributionMomentsMuscle {
             double spike = mu.endPlate().spike(s);
 
             if (t >= spike && t - tSpike < 10.0 * mu.tHalfRaikova()) {
-                activation += (Math.exp(-(t - spike) / TAU1) - Math.exp(-(t - spike) / TAU2)) * (TAU1 - TAU2);
+                activation += (StrictMath.exp(-(t - spike) / TAU1) - StrictMath.exp(-(t - spike) / TAU2)) * (TAU1 - TAU2);
             }
         }
 

@@ -29,8 +29,8 @@ final class Fft {
         }
         for (int len = 2; len <= n; len <<= 1) {
             double angle = -2 * Math.PI / len;
-            double wRe = Math.cos(angle);
-            double wIm = Math.sin(angle);
+            double wRe = StrictMath.cos(angle);
+            double wIm = StrictMath.sin(angle);
             for (int i = 0; i < n; i += len) {
                 double curRe = 1;
                 double curIm = 0;

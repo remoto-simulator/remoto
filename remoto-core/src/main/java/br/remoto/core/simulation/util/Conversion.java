@@ -29,7 +29,7 @@ public class Conversion
 	public static double convertNumberOfDecimalAlgarisms (double a, int num){
 		double result = 0;
 		int aux = 0;
-		int aux2 = (int) Math.pow(10, num);
+		int aux2 = (int) StrictMath.pow(10, num);
 
 		aux = (int) (a * aux2);
 

@@ -77,9 +77,9 @@ final class Bag2Fiber extends IntrafusalFiber {
 
     private double Df_static_bag2Dt(double t, double f_static){
 
-        double term1 = Math.pow(gamma_static, p)/tau_bag2;
+        double term1 = StrictMath.pow(gamma_static, p)/tau_bag2;
 
-        double term2 = Math.pow(gamma_static, p) + Math.pow(freq_bag2, p);
+        double term2 = StrictMath.pow(gamma_static, p) + StrictMath.pow(freq_bag2, p);
 
         double term3 = f_static/tau_bag2;
 
@@ -125,7 +125,7 @@ public double calculateFiberTension(double t) {
         double term1 = K_SR/M;
 
         double term2 = calculateC(stretchVelocity, z) * beta * Math.signum(stretchVelocity - z/K_SR) *
-                        Math.pow(Math.abs(stretchVelocity - z/K_SR), a) * Math.abs(lengthNorm - L_SR_0 - T/K_SR - R);
+                        StrictMath.pow(Math.abs(stretchVelocity - z/K_SR), a) * Math.abs(lengthNorm - L_SR_0 - T/K_SR - R);
 
         double term3 = K_PR * (lengthNorm - L_SR_0 - T/K_SR - L_PR_0);
 

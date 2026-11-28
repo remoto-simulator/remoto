@@ -40,12 +40,12 @@ public final class CragoTendonOrgan {
      * @param afferentNumber fibras Ib ativas do núcleo, entre as quais a taxa se divide
      */
     public CragoTendonOrgan(double step, double afferentNumber) {
-        double den = 0.4 * Math.pow(step, 2) + 4.4 * step + 4;
-        a1 = (0.8 * Math.pow(step, 2) - 8) / den;
-        a2 = (0.4 * Math.pow(step, 2) - 4.4 * step + 4) / den;
-        b0 = (0.4 * Math.pow(step, 2) + 5.16 * step + 6.8) / den;
-        b1 = (0.8 * Math.pow(step, 2) - 13.6) / den;
-        b2 = (0.4 * Math.pow(step, 2) - 5.16 * step + 6.8) / den;
+        double den = 0.4 * StrictMath.pow(step, 2) + 4.4 * step + 4;
+        a1 = (0.8 * StrictMath.pow(step, 2) - 8) / den;
+        a2 = (0.4 * StrictMath.pow(step, 2) - 4.4 * step + 4) / den;
+        b0 = (0.4 * StrictMath.pow(step, 2) + 5.16 * step + 6.8) / den;
+        b1 = (0.8 * StrictMath.pow(step, 2) - 13.6) / den;
+        b2 = (0.4 * StrictMath.pow(step, 2) - 5.16 * step + 6.8) / den;
         this.afferentNumber = afferentNumber;
     }
 
@@ -62,7 +62,7 @@ public final class CragoTendonOrgan {
                 y[i] = y[i + 1];
             }
             it[N] = iteration;
-            x[N] = 40 * (GR * Math.log(force / FN + 1));
+            x[N] = 40 * (GR * StrictMath.log(force / FN + 1));
 
             y[N] = -a1 * y[N - 1] - a2 * y[N - 2] + b0 * x[N] + b1 * x[N - 1] + b2 * x[N - 2];
         }

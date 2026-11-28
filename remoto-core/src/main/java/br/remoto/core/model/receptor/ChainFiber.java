@@ -49,7 +49,7 @@ final class ChainFiber extends IntrafusalFiber {
     @Override
     public double calculateFusimotorActivation(double t) {
 
-        fusimotorActivation = Math.pow(gamma_static,p)/(Math.pow(gamma_static,p) + Math.pow(freq_chain,p));
+        fusimotorActivation = StrictMath.pow(gamma_static,p)/(StrictMath.pow(gamma_static,p) + StrictMath.pow(freq_chain,p));
 
         return fusimotorActivation;
     }
@@ -91,7 +91,7 @@ final class ChainFiber extends IntrafusalFiber {
         double term1 = K_SR/M;
 
         double term2 = calculateC(stretchVelocity, z) * beta * Math.signum(stretchVelocity - z/K_SR) *
-                        Math.pow(Math.abs(stretchVelocity - z/K_SR), a) * Math.abs(lengthNorm - L_SR_0 - T/K_SR - R);
+                        StrictMath.pow(Math.abs(stretchVelocity - z/K_SR), a) * Math.abs(lengthNorm - L_SR_0 - T/K_SR - R);
 
         double term3 = K_PR * (lengthNorm - L_SR_0 - T/K_SR - L_PR_0);
 

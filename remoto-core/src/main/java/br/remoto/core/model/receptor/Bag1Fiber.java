@@ -101,9 +101,9 @@ final class Bag1Fiber extends IntrafusalFiber {
 
     private double Df_dynDt(double t, double f_dyn){
 
-        double term1 = Math.pow(gamma_dynamic, p)/tau_bag1;
+        double term1 = StrictMath.pow(gamma_dynamic, p)/tau_bag1;
 
-        double term2 = Math.pow(gamma_dynamic, p) + Math.pow(freq_bag1, p);
+        double term2 = StrictMath.pow(gamma_dynamic, p) + StrictMath.pow(freq_bag1, p);
 
         double term3 = f_dyn/tau_bag1;
 
@@ -122,7 +122,7 @@ final class Bag1Fiber extends IntrafusalFiber {
         double term1 = K_SR/M;
 
         double term2 = calculateC(stretchVelocity, z) * beta * Math.signum(stretchVelocity - z/K_SR) *
-                        Math.pow(Math.abs(stretchVelocity - z/K_SR), a) * Math.abs(lengthNorm - L_SR_0 - T/K_SR - R);
+                        StrictMath.pow(Math.abs(stretchVelocity - z/K_SR), a) * Math.abs(lengthNorm - L_SR_0 - T/K_SR - R);
 
         double term3 = K_PR * (lengthNorm - L_SR_0 - T/K_SR - L_PR_0);
 

@@ -33,7 +33,7 @@ public final class SodiumChannel extends PulseChannel {
             valueM = m.decaying(t);
             valueH = h.rising(t);
         }
-        return gmax * Math.pow(valueM, 3) * valueH;
+        return gmax * StrictMath.pow(valueM, 3) * valueH;
     }
 
     @Override

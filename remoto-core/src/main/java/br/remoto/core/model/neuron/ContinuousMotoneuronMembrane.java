@@ -188,7 +188,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         if (tau <= 0) {
             return inf;
         }
-        return inf + (gate - inf) * Math.exp(-settings.step() / tau);
+        return inf + (gate - inf) * StrictMath.exp(-settings.step() / tau);
     }
 
     private static double steadyState(double alpha, double beta) {
@@ -248,11 +248,11 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     }
 
     private double alphaH(double v) {
-        return H_ALPHA_A * Math.exp((H_ALPHA_V - (v - vTraubSoma)) / H_ALPHA_TAU);
+        return H_ALPHA_A * StrictMath.exp((H_ALPHA_V - (v - vTraubSoma)) / H_ALPHA_TAU);
     }
 
     private double betaH(double v) {
-        return H_BETA_A / (Math.exp((H_BETA_V - (v - vTraubSoma)) / H_BETA_K) + 1);
+        return H_BETA_A / (StrictMath.exp((H_BETA_V - (v - vTraubSoma)) / H_BETA_K) + 1);
     }
 
     private double alphaP(double v) {
@@ -268,15 +268,15 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     }
 
     private double betaN(double v) {
-        return N_BETA_A * Math.exp((N_BETA_V - (v - vTraubSoma)) / N_BETA_TAU);
+        return N_BETA_A * StrictMath.exp((N_BETA_V - (v - vTraubSoma)) / N_BETA_TAU);
     }
 
     private double alphaR(double v) {
-        return R_ALPHA_A / (Math.exp((R_ALPHA_V - (v - vTraubSoma)) / R_ALPHA_K) + 1);
+        return R_ALPHA_A / (StrictMath.exp((R_ALPHA_V - (v - vTraubSoma)) / R_ALPHA_K) + 1);
     }
 
     private double lInf(double v) {
-        return 1 / (Math.exp(-((v - vTraubDend) - L_HALF)) + 1);
+        return 1 / (StrictMath.exp(-((v - vTraubDend) - L_HALF)) + 1);
     }
 
     /** Evita o 0 no denominador das taxas, como na formulação de origem. */
@@ -284,7 +284,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         if (Math.abs(x / y) < 1e-6) {
             return y * (1 - x / y / 2);
         }
-        return x / (Math.exp(x / y) - 1);
+        return x / (StrictMath.exp(x / y) - 1);
     }
 
     private static double saturate(double v) {

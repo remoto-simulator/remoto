@@ -27,13 +27,13 @@ final class PulseGate {
 
     /** Fora do pulso: decai para 0. */
     double decaying(double t) {
-        value = v0 * Math.exp(-beta * (t - t0));
+        value = v0 * StrictMath.exp(-beta * (t - t0));
         return value;
     }
 
     /** Durante o pulso: sobe para 1. */
     double rising(double t) {
-        value = 1 + (v0 - 1) * Math.exp(-alpha * (t - t0));
+        value = 1 + (v0 - 1) * StrictMath.exp(-alpha * (t - t0));
         return value;
     }
 

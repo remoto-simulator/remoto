@@ -35,20 +35,20 @@ public final class ThirdOrderBandPass {
 
     private static Coefficients coefficients(boolean highPass, double fc, double period) {
         double wc = 2 * Math.PI * fc;
-        double wcw = (2 / period) * Math.tan((wc * period) / 2);
+        double wcw = (2 / period) * StrictMath.tan((wc * period) / 2);
         double a = wcw * period;
-        double a0 = 8 + 8 * a + 4 * Math.pow(a, 2) + Math.pow(a, 3);
-        double a1 = -24 - 8 * a + 4 * Math.pow(a, 2) + 3 * Math.pow(a, 3);
-        double a2 = 24 - 8 * a - 4 * Math.pow(a, 2) + 3 * Math.pow(a, 3);
-        double a3 = -8 + 8 * a - 4 * Math.pow(a, 2) + Math.pow(a, 3);
+        double a0 = 8 + 8 * a + 4 * StrictMath.pow(a, 2) + StrictMath.pow(a, 3);
+        double a1 = -24 - 8 * a + 4 * StrictMath.pow(a, 2) + 3 * StrictMath.pow(a, 3);
+        double a2 = 24 - 8 * a - 4 * StrictMath.pow(a, 2) + 3 * StrictMath.pow(a, 3);
+        double a3 = -8 + 8 * a - 4 * StrictMath.pow(a, 2) + StrictMath.pow(a, 3);
         double d1 = -a1 / a0;
         double d2 = -a2 / a0;
         double d3 = -a3 / a0;
         if (highPass) {
             return new Coefficients(8 / a0, -24 / a0, 24 / a0, -8 / a0, d1, d2, d3);
         }
-        double c0 = Math.pow(a, 3) / a0;
-        double c1 = (3 * Math.pow(a, 3)) / a0;
+        double c0 = StrictMath.pow(a, 3) / a0;
+        double c1 = (3 * StrictMath.pow(a, 3)) / a0;
         return new Coefficients(c0, c1, c1, c0, d1, d2, d3);
     }
 }

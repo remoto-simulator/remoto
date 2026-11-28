@@ -150,7 +150,7 @@ public final class HillMuscle {
     public void step(double t) {
         calculateActivation(t);
 
-        pennationAngle = Math.asin(Math.sin(pennationAngleAtOptimalLength) / lengthNorm);
+        pennationAngle = StrictMath.asin(StrictMath.sin(pennationAngleAtOptimalLength) / lengthNorm);
 
         calculateVelocityAndLength(t / 1000);
 
@@ -194,7 +194,7 @@ public final class HillMuscle {
 
         String type = mu.type();
         if ("S".equals(type) || "FR".equals(type) || "FF".equals(type)) {
-            return (2 / (1 + Math.exp(-mu.b() * f)) - 1) * mu.twTet() * mu.gpeak();
+            return (2 / (1 + StrictMath.exp(-mu.b() * f)) - 1) * mu.twTet() * mu.gpeak();
         }
         return 0;
     }
@@ -220,7 +220,7 @@ public final class HillMuscle {
     }
 
     private double calculateForceParallelElement(double lengthNorm) {
-        forceParallelElement = (Math.exp(skP * (lengthNorm - 1) / EPS0_M)) / (Math.exp(skP));
+        forceParallelElement = (StrictMath.exp(skP * (lengthNorm - 1) / EPS0_M)) / (StrictMath.exp(skP));
         return forceParallelElement;
     }
 
@@ -246,11 +246,11 @@ public final class HillMuscle {
     }
 
     private static double forceLengthS(double lengthNorm) {
-        return Math.exp(-Math.pow(Math.abs((Math.pow(lengthNorm, B_S) - 1) / W_S), P_S));
+        return StrictMath.exp(-StrictMath.pow(Math.abs((StrictMath.pow(lengthNorm, B_S) - 1) / W_S), P_S));
     }
 
     private static double forceLengthF(double lengthNorm) {
-        return Math.exp(-Math.pow(Math.abs((Math.pow(lengthNorm, B_F) - 1) / W_F), P_F));
+        return StrictMath.exp(-StrictMath.pow(Math.abs((StrictMath.pow(lengthNorm, B_F) - 1) / W_F), P_F));
     }
 
     private static double forceVelocity(double lengthNorm, double stretchVelocity, boolean slow) {
@@ -259,10 +259,10 @@ public final class HillMuscle {
 
         if (stretchVelocity > 0.1) {
             if (slow) {
-                num = BV_S - (AV0_S + AV1_S * lengthNorm + AV2_S * Math.pow(lengthNorm, 2)) * stretchVelocity;
+                num = BV_S - (AV0_S + AV1_S * lengthNorm + AV2_S * StrictMath.pow(lengthNorm, 2)) * stretchVelocity;
                 den = BV_S + stretchVelocity;
             } else {
-                num = BV_F - (AV0_F + AV1_F * lengthNorm + AV2_F * Math.pow(lengthNorm, 2)) * stretchVelocity;
+                num = BV_F - (AV0_F + AV1_F * lengthNorm + AV2_F * StrictMath.pow(lengthNorm, 2)) * stretchVelocity;
                 den = BV_F + stretchVelocity;
             }
         } else {
@@ -290,8 +290,8 @@ public final class HillMuscle {
     private double calculateAcceleration(double length, double velocity) {
         force = calculateContractileElementForce(length / optimalLength, velocity / optimalLength);
 
-        acceleration = (tendonForce.getAsDouble() * Math.cos(pennationAngle)
-                - force * Math.pow(Math.cos(pennationAngle), 2)) / mass;
+        acceleration = (tendonForce.getAsDouble() * StrictMath.cos(pennationAngle)
+                - force * StrictMath.pow(StrictMath.cos(pennationAngle), 2)) / mass;
 
         return acceleration;
     }

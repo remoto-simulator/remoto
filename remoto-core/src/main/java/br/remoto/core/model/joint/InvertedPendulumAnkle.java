@@ -19,7 +19,7 @@ public final class InvertedPendulumAnkle {
     private static final double GRAVITY = 9.81;
     private static final double BODY_MASS = 60;
     private static final double BODY_HEIGHT = 0.50 * 1.70;
-    private static final double BODY_INERTIA = (4.0 / 3.0) * BODY_MASS * Math.pow(BODY_HEIGHT, 2);
+    private static final double BODY_INERTIA = (4.0 / 3.0) * BODY_MASS * StrictMath.pow(BODY_HEIGHT, 2);
     private static final double JOINT_VISCOSITY = 5.81;
     private static final double JOINT_ELASTICITY = 0.65 * BODY_MASS * GRAVITY * BODY_HEIGHT;
     private static final double REF_ANGLE = 0 * (Math.PI / 180);
@@ -54,10 +54,10 @@ public final class InvertedPendulumAnkle {
     public void prepare(double t) {
         if (t == 0) {
             angle = jointAngle * (Math.PI / 180);
-            gravitationalTorque = BODY_MASS * GRAVITY * BODY_HEIGHT * Math.sin(angle);
+            gravitationalTorque = BODY_MASS * GRAVITY * BODY_HEIGHT * StrictMath.sin(angle);
             passiveTorque = JOINT_VISCOSITY * velocity + JOINT_ELASTICITY * (angle - REF_ANGLE);
-            centerMass = BODY_HEIGHT * Math.sin(angle);
-            centerPressure = BODY_HEIGHT * Math.sin(angle);
+            centerMass = BODY_HEIGHT * StrictMath.sin(angle);
+            centerPressure = BODY_HEIGHT * StrictMath.sin(angle);
         }
     }
 
@@ -79,10 +79,10 @@ public final class InvertedPendulumAnkle {
         if (t >= 1000.0) {
             double ts = t / 1000;
             calculateAngle(ts);
-            centerMass = BODY_HEIGHT * Math.sin(angle);
-            centerPressure = BODY_HEIGHT * (Math.sin(angle)
-                    * (1 + (BODY_INERTIA / (BODY_MASS * GRAVITY * BODY_HEIGHT)) * Math.pow(velocity, 2))
-                    - (BODY_INERTIA / (BODY_MASS * GRAVITY * BODY_HEIGHT)) * Math.cos(angle) * acceleration);
+            centerMass = BODY_HEIGHT * StrictMath.sin(angle);
+            centerPressure = BODY_HEIGHT * (StrictMath.sin(angle)
+                    * (1 + (BODY_INERTIA / (BODY_MASS * GRAVITY * BODY_HEIGHT)) * StrictMath.pow(velocity, 2))
+                    - (BODY_INERTIA / (BODY_MASS * GRAVITY * BODY_HEIGHT)) * StrictMath.cos(angle) * acceleration);
         }
     }
 
@@ -101,7 +101,7 @@ public final class InvertedPendulumAnkle {
     }
 
     private double calculateAcceleration() {
-        gravitationalTorque = BODY_MASS * GRAVITY * BODY_HEIGHT * Math.sin(angle);
+        gravitationalTorque = BODY_MASS * GRAVITY * BODY_HEIGHT * StrictMath.sin(angle);
         passiveTorque = (JOINT_VISCOSITY * velocity) + (JOINT_ELASTICITY * (angle - REF_ANGLE));
 
         Random fRandom = Rng.newRandom();

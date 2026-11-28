@@ -30,9 +30,9 @@ public final class AlphaTwitch {
     public void reset(double step, double tpeak) {
         this.step = step;
         started = false;
-        a1 = 2 * Math.exp(-step / tpeak);
-        a2 = -Math.exp(-(2 * step) / tpeak);
-        b1 = step * (1 * step / tpeak) * Math.exp(1 - (step / tpeak));
+        a1 = 2 * StrictMath.exp(-step / tpeak);
+        a2 = -StrictMath.exp(-(2 * step) / tpeak);
+        b1 = step * (1 * step / tpeak) * StrictMath.exp(1 - (step / tpeak));
         for (int i = 0; i <= N; i++) {
             it[i] = 0;
             x[i] = 0;

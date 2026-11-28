@@ -861,7 +861,7 @@ public final class ResultViews {
         double[] amp = new double[half];
         for (int i = 0; i < half; i++) {
             f[i] = i * fs / n;
-            double abs = Math.hypot(re[i], im[i]);
+            double abs = StrictMath.hypot(re[i], im[i]);
             amp[i] = o.periodic() ? 2 * abs / count : abs;
         }
         return new Series(s.label(), f, amp);

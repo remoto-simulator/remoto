@@ -28,7 +28,7 @@ public final class ProchazkaSpindle {
 
     private double calculateIaFiringRate() {
         double output;
-        double aux = Math.pow(Math.abs(stretchVelocity), 0.6);
+        double aux = StrictMath.pow(Math.abs(stretchVelocity), 0.6);
 
         if (stretchVelocity >= 0) {
             output = 80 * aux + 250 * (lengthNorm - 1.00) + 15;

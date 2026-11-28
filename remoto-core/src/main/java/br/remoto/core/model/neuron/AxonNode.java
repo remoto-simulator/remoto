@@ -265,7 +265,7 @@ public final class AxonNode {
         relax(4, f1(ALPHA_S, e), f2(BETA_S, e), h);
         relax(5, f1(ALPHA_N, eInternode), f2(BETA_N, eInternode), h);
         relax(6, f1(ALPHA_S, eInternode), f2(BETA_S, eInternode), h);
-        double x = Math.exp((eInternode - p.q()[1]) / p.q()[2]);
+        double x = StrictMath.exp((eInternode - p.q()[1]) / p.q()[2]);
         relax(7, p.q()[0] * x, p.q()[0] / x, h);
 
         // tensões: Euler implícito com as correntes linearizadas em torno das tensões atuais.
@@ -291,7 +291,7 @@ public final class AxonNode {
     private void relax(int i, double alpha, double beta, double h) {
         double sum = alpha + beta;
         double inf = alpha / sum;
-        gates[i] = inf + (gates[i] - inf) * Math.exp(-h * sum);
+        gates[i] = inf + (gates[i] - inf) * StrictMath.exp(-h * sum);
     }
 
     /** Correntes iônicas do nó (pA), sem a bomba. */
@@ -326,7 +326,7 @@ public final class AxonNode {
         if (Math.abs(u) < 1e-9) {
             u = 1e-9;
         }
-        double eu = Math.exp(u);
+        double eu = StrictMath.exp(u);
         double conc = SEL_NA * (NA_O - NA_I * eu) + (1 - SEL_NA) * (K_O - K_I * eu);
         // P (cm³/s) × F u × concentração (mM = 10⁻⁶ mol/cm³) dá A; × 10¹² dá pA
         return p.pNa() * FARADAY * u * conc / (1 - eu) * 1e6;
@@ -342,7 +342,7 @@ public final class AxonNode {
 
     private double betaH(double v) {
         double[] c = p.betaH();
-        return c[0] / (1 + Math.exp((c[1] - v) / c[2]));
+        return c[0] / (1 + StrictMath.exp((c[1] - v) / c[2]));
     }
 
     private void steadyGates(double v, double vInternode, double[] out) {
@@ -353,7 +353,7 @@ public final class AxonNode {
         out[4] = steady(f1(ALPHA_S, v), f2(BETA_S, v));
         out[5] = steady(f1(ALPHA_N, vInternode), f2(BETA_N, vInternode));
         out[6] = steady(f1(ALPHA_S, vInternode), f2(BETA_S, vInternode));
-        double x = Math.exp((vInternode - p.q()[1]) / p.q()[2]);
+        double x = StrictMath.exp((vInternode - p.q()[1]) / p.q()[2]);
         out[7] = steady(p.q()[0] * x, p.q()[0] / x);
     }
 
@@ -364,17 +364,17 @@ public final class AxonNode {
     /** {@code A (E − B) / (1 − e^((B − E)/C))}. */
     private static double f1(double[] c, double v) {
         double x = v - c[1];
-        return Math.abs(x) < 1e-7 ? c[0] * c[2] : c[0] * x / (1 - Math.exp(-x / c[2]));
+        return Math.abs(x) < 1e-7 ? c[0] * c[2] : c[0] * x / (1 - StrictMath.exp(-x / c[2]));
     }
 
     /** {@code A (B − E) / (1 − e^((E − B)/C))}. */
     private static double f2(double[] c, double v) {
         double x = c[1] - v;
-        return Math.abs(x) < 1e-7 ? c[0] * c[2] : c[0] * x / (1 - Math.exp(-x / c[2]));
+        return Math.abs(x) < 1e-7 ? c[0] * c[2] : c[0] * x / (1 - StrictMath.exp(-x / c[2]));
     }
 
     /** Potencial de reversão (mV) de um canal com seletividade {@code sel} para o Na⁺ (o resto, K⁺). */
     private static double reversal(double sel) {
-        return RT_F * Math.log((sel * NA_O + (1 - sel) * K_O) / (sel * NA_I + (1 - sel) * K_I));
+        return RT_F * StrictMath.log((sel * NA_O + (1 - sel) * K_O) / (sel * NA_I + (1 - sel) * K_I));
     }
 }

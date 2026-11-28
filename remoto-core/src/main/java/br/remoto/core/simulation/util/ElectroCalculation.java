@@ -13,8 +13,8 @@ public class ElectroCalculation
 	public double calcGCoupling(double ri, double lDend, double dDend, double lSoma, double dSoma)
 	{
 		double pi = Math.PI;
-		double rAxisSoma = (ri * lSoma)/(pi * Math.pow((dSoma/2),2));
-		double rAxisDend = (ri * lDend)/(pi * Math.pow((dDend/2),2));
+		double rAxisSoma = (ri * lSoma)/(pi * StrictMath.pow((dSoma/2),2));
+		double rAxisDend = (ri * lDend)/(pi * StrictMath.pow((dDend/2),2));
 		double ret = (1e6 * 2) / (rAxisDend + rAxisSoma);
 
 		return ret;

@@ -64,7 +64,7 @@ public final class SynapseGroup {
         this.rInf = (alpha * tmax) / (alpha * tmax + beta);
         this.tauOn = 1.0 / (alpha * tmax + beta);
         this.tauOff = 1.0 / beta;
-        this.expFinish = Math.exp(-pulseDuration / tauOn);
+        this.expFinish = StrictMath.exp(-pulseDuration / tauOn);
         this.active = active;
         reset();
     }
@@ -116,8 +116,8 @@ public final class SynapseGroup {
         boolean changed = false;
 
         // solução fechada desde o último evento (Lytton, 1996)
-        sumOn = non * rInf + (ron - non * rInf) * Math.exp(-(t - t0) / tauOn);
-        sumOff = roff * Math.exp(-(t - t0) / tauOff);
+        sumOn = non * rInf + (ron - non * rInf) * StrictMath.exp(-(t - t0) / tauOn);
+        sumOff = roff * StrictMath.exp(-(t - t0) / tauOff);
 
         while (!received.isEmpty()) {
             Received spike = received.peekFirst();
@@ -204,10 +204,10 @@ public final class SynapseGroup {
                 if (g.dynamics.kind() == SynapticDynamics.Kind.DEPRESSING) {
                     // variation/100 = 1 - p em Capek e Esplin (1977) e Kohn et al. (1995)
                     lastGmax = lastGmax * (1 - variation / 100);
-                    gMax = lastGmax + (gMax - lastGmax) * (1 - Math.exp(-(t - lastSpike) / tauDynamics));
+                    gMax = lastGmax + (gMax - lastGmax) * (1 - StrictMath.exp(-(t - lastSpike) / tauDynamics));
                 } else {
                     lastGmax = lastGmax * (1 + variation / 100);
-                    gMax = lastGmax + (gMax - lastGmax) * (1 - Math.exp(-(t - lastSpike) / tauDynamics));
+                    gMax = lastGmax + (gMax - lastGmax) * (1 - StrictMath.exp(-(t - lastSpike) / tauDynamics));
                 }
             }
             synContrib = gMax / gMaxTot;
@@ -218,7 +218,7 @@ public final class SynapseGroup {
 
         // um disparo durante o pulso só prolonga o pulso
         if (!g.on) {
-            double ri = g.ri * Math.exp(-(t - g.t - pulseDuration) / tauOff);
+            double ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / tauOff);
 
             g.ri = ri;
             g.t = t;

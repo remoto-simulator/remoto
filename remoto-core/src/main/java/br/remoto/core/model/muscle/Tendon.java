@@ -39,12 +39,12 @@ public final class Tendon {
      * @param pennationAngle ângulo de penação (rad)
      */
     public void step(double t, double musculotendonLength, double muscleLength, double pennationAngle) {
-        double disturbance = 0.00005 * Math.sin(2 * Math.PI * 20 * t / 1000)
-                * (1 + 0.5 * Math.sin(2 * Math.PI * t / 1000));
+        double disturbance = 0.00005 * StrictMath.sin(2 * Math.PI * 20 * t / 1000)
+                * (1 + 0.5 * StrictMath.sin(2 * Math.PI * t / 1000));
 
-        length = musculotendonLength - muscleLength * Math.cos(pennationAngle) + 0 * disturbance;
+        length = musculotendonLength - muscleLength * StrictMath.cos(pennationAngle) + 0 * disturbance;
         lengthNorm = length / l0T;
-        forceNorm = cT * kT * Math.log(Math.exp((lengthNorm - lrT) / kT) + 1);
+        forceNorm = cT * kT * StrictMath.log(StrictMath.exp((lengthNorm - lrT) / kT) + 1);
         force = forceNorm * muscleMaximumForce;
     }
 

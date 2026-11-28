@@ -154,7 +154,7 @@ public final class CriticallyDampedMuscle {
     }
 
     private static double saturation(double force, double b) {
-        return 2 / (1 + Math.exp(-b * force)) - 1;
+        return 2 / (1 + StrictMath.exp(-b * force)) - 1;
     }
 
     private void notify(MotorUnit mu, double t, double force) {
