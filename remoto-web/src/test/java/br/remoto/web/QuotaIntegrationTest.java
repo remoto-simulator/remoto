@@ -2,6 +2,7 @@ package br.remoto.web;
 
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
+import br.remoto.web.sim.SimulationService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -43,6 +44,9 @@ class QuotaIntegrationTest {
     @Autowired
     MockMvc mvc;
 
+    @Autowired
+    SimulationService simulations;
+
     @Test
     void limitePorOrigemSomaAsSessoes() throws Exception {
         JsonCodec codec = new JsonCodec();
@@ -59,8 +63,38 @@ class QuotaIntegrationTest {
         String other = submit(bruno, body, from("10.0.0.2")).andExpect(status().isAccepted())
                 .andReturn().getResponse().getContentAsString();
 
-        mvc.perform(delete("/api/runs/" + JsonPath.read(first, "$.runId")).session(ana).with(csrf()));
-        mvc.perform(delete("/api/runs/" + JsonPath.read(other, "$.runId")).session(bruno).with(csrf()));
+        String runDaAna = JsonPath.read(first, "$.runId");
+        String runDoBruno = JsonPath.read(other, "$.runId");
+        mvc.perform(delete("/api/runs/" + runDaAna).session(ana).with(csrf()));
+        mvc.perform(delete("/api/runs/" + runDoBruno).session(bruno).with(csrf()));
+
+        aguardaSairDoServico(runDaAna, runDoBruno);
+    }
+
+    /**
+     * Espera as duas execuções saírem do serviço antes de o teste terminar.
+     *
+     * <p>Sem isto o teste acaba com simulação ainda rodando: o cancelamento é cooperativo — o
+     * motor só consulta {@code isCancelled()} a cada aviso de progresso —, e a thread de trabalho
+     * ainda grava o manifesto no diretório temporário depois do DELETE. O JUnit apaga o
+     * {@code @TempDir} no fim da classe, e no Windows não se apaga arquivo com descritor aberto:
+     * a classe falhava de forma intermitente com "Failed to close extension context". No Linux
+     * passava sempre, porque lá apagar arquivo aberto é permitido.
+     *
+     * <p>{@code isActive} falso é garantia suficiente: tudo o que a execução grava acontece antes
+     * de o job sair do mapa, e o {@code CsvGzResultSink} abre e fecha cada arquivo numa
+     * try-with-resources.
+     */
+    private void aguardaSairDoServico(String... runIds) throws InterruptedException {
+        for (String runId : runIds) {
+            for (int i = 0; i < 600 && simulations.isActive(runId); i++) {
+                Thread.sleep(50);
+            }
+            if (simulations.isActive(runId)) {
+                throw new AssertionError("a execução " + runId + " continua ativa depois de 30 s; "
+                        + "o cancelamento não está chegando ao motor");
+            }
+        }
     }
 
     private org.springframework.test.web.servlet.ResultActions submit(MockHttpSession session, String body,
