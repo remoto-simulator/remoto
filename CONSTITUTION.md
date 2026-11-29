@@ -138,3 +138,32 @@ to them, is correspondence and does not.
   cite do not change without a migration path for people following those papers.
 - **Scenario behaviour is covered by golden-master tests**, so a change in what a public scenario
   produces is always visible in a diff.
+
+## 9. The specification is the golden master, not a document
+
+**Do not write retrospective specifications for the model code.** The original program is the
+specification of this port, and the golden masters are that specification in executable form. A
+prose document cannot outrank a digest: it can only agree with it or be wrong.
+
+- **For a port whose contract is fidelity (section 3), a written specification has no honest
+  form.** It must choose between describing the intended model and describing the code, and the two
+  differ on purpose — the refractory gate is written one way in the motoneuron and another in the
+  interneuron, the Mileusnic chain-fibre gains are never assigned, `DistributionMomentsMuscle`
+  never computed force. A document that describes the intended model is false; one that describes
+  the code is a transcription with no authority. Those behaviours belong in
+  [MODEL-NOTES.md](MODEL-NOTES.md), as findings with the arithmetic shown, not in a specification
+  that pretends to govern them.
+- **Specification-first applies only where there is no original to characterize**: a new engine
+  id, a data-driven mechanism, the Python client. There, write the contract — and, for a new
+  engine, the table of what it deliberately does not support — before the implementation, because
+  nothing else can decide what correct means.
+- **The specification this project actually lacks is a strict scenario schema.** There is none
+  today: the validator does not reject unknown keys, and a settings path that does not exist is
+  created silently, so a misspelled parameter name runs with the old value and reports success.
+  That is a specification worth writing, because its absence produces silent error rather than a
+  failure. Note that the simulation core has no runtime dependencies, so strictness there is
+  hand-written or enforced in the layer above it; that is a design choice to make deliberately.
+- **Prose that states a number about the code should fail a test when it is wrong.** A
+  specification that only a human compares against reality drifts, and drifted documentation is
+  more dangerous than none, because it is trusted. Where a document claims a count, a limit or a
+  measured gain, prefer an assertion that the CI checks over a sentence that nobody re-reads.
