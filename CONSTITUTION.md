@@ -174,15 +174,6 @@ the one in section 7 — decide which side something belongs on *before* committ
   cite do not change without a migration path for people following those papers.
 - **Scenario behaviour is covered by golden-master tests**, so a change in what a public scenario
   produces is always visible in a diff.
-- **The tags `v3.0.0` and `v4.0.0` point at history that precedes the November 2026 rewrite, and
-  that is deliberate — do not "fix" them onto the current `master`.** The rewrite removed two
-  folders from `master` that had moved to a private repository. The tags were left where they were
-  because Zenodo archives the tagged tree, not the branch: `v4.0.0` is deposited as a 67 MB
-  snapshot under DOI `10.5281/zenodo.24501093`, and the record relates that DOI to the tagged tree
-  as a supplement. Moving the tags would make the citation record point at a tree that differs from
-  the archived one, which breaks the link a reader follows from a paper — and it would gain
-  nothing, because neither tag ever contained the folders the rewrite removed. A tag that sits off
-  the branch line is the correct state here, not a defect to repair.
 
 ## 9. The specification is the golden master, not a document
 
