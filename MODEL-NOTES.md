@@ -1,0 +1,238 @@
+# Model notes
+
+Technical context for anyone reading the code and the tests: what the engine does, what has been
+measured about it, and what is deliberate. The `remoto-core` tests point here when the *why* of an
+assertion does not fit in a Javadoc. Every note is verifiable with the tools and the tests it
+names.
+
+This does not replace the published work, which is listed under
+[How to cite](README.md#how-to-cite). Where the model surprises you, the note says whether it is
+fidelity to the original ReMoto or a consequence of the modernisation.
+
+## 1. Bit-for-bit reproducibility
+
+**The same scenario, with the same seed and the same engine version, gives byte-identical results
+on any architecture.** This holds since the migration from `Math` to `StrictMath` in the core.
+
+Before it, it did not. The language specification allows `Math.pow` and `Math.exp` an error of 1 to
+2 ulp, with a platform-specific implementation: the JVM uses architecture intrinsics, which happened
+to agree between Linux and Windows on x86-64 and diverged on arm64. Measured in CI, with the engine
+suite running on all three platforms: 59/59 on Linux and on Windows, **50/59 on macOS arm64**. Six
+of the old database configurations diverged, along with the complete outputs of two scenarios —
+consistent with the cause, because 1 ulp only becomes a byte difference once the error accumulates
+enough to move a spike across a step boundary.
+
+The migration cost **11.8%** in simulation time, measured before the decision, and required
+**regenerating every golden-master reference in a single commit**, because `StrictMath` differs from
+the intrinsics on every platform, Linux included. After it, all three give 59/59.
+
+The practical consequence for anyone working on the engine: a red suite after a code change is
+**not** platform noise. Regenerating references is a deliberate change of bits and needs the reason
+written into the reference file, as it is there.
+
+## 2. The integration step
+
+The default step is **0.05 ms**, with **fourth-order Runge-Kutta** on the membrane. That is the
+value of the published work, and it should not be changed without readjusting what was published
+with it.
+
+The membrane has local error O(h⁴), and with a membrane τ in milliseconds the ODE error is orders of
+magnitude smaller than the effects below. **Lowering the step "to integrate better" attacks the
+wrong cause.** ReMoto is a hybrid system — continuous equations plus discrete threshold events — and
+the step sensitivity comes from event detection pinned to the grid, not from the integrator. Three
+channels:
+
+| channel | what it is | order |
+|---|---|---|
+| spike instant | the spike was stamped at the step boundary, not at the crossing | O(h) |
+| spike existence | a peak that crosses the threshold between two samples does not exist | categorical |
+| refractory gate | `t − last > refractory` compares instants that are already quantised | O(h), compounded |
+
+The first and the third are **fixed**: `Membrane.somaSpikeTime()` interpolates the instant within
+the step. The effect was measurable and had a sign — with a 5 ms refractory period and a 0.05 ms
+step, 5 ÷ 0.05 is exactly 100, the first eligible point is the 101st, and the interval came out at
+**5.05 ms**, that is 198.02 Hz instead of 200. The second channel is a modelling decision, not a
+numerical fix: detecting a sub-step peak **creates spikes the original model does not have**.
+
+`StepConvergenceTest` pins what is a defect — the **set** of output series must not depend on the
+step — and deliberately does **not** pin a tolerance on values. Freezing one of today's numbers as a
+bound would treat the current state as the correct one.
+
+To measure a scenario, use `remoto converge <scenario>`: it runs with the step from the file, half of
+it and a quarter of it, compares mean force, spike count and the instant of the first spike, and
+returns 0 when stable and 3 when sensitive. A spike that appears or disappears is treated as
+categorical, with no tolerance. The command takes `--seeds` because **part of the variation between
+steps is the realisation of the random draw, not discretisation**: with a fixed realisation,
+convergence is of order ≈ 1 and the error at 0.05 ms is around 0.15%. Comparing two steps with one
+run each measures both things added together, and the spread across seeds is of the same order as
+the difference between steps.
+
+## 3. The 45 public scenarios and the old database configurations
+
+They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
+exported from the legacy database; `PublicScenariosTest` runs the 45 public scenarios, which are the
+ones people open in the interface. Two measured examples:
+
+| scenario | old database | public | cause |
+|---|---|---|---|
+| 24 | **zero** spikes, at any duration | **92,074** spikes in the soleus over 30 s | `DISTRIBUTION` from `Gm` to `P` |
+| 42 | **1** spike in 5 s | **21,322** | `DISTRIBUTION` from `Gm` to `P` |
+
+The cause is in section 4 of this note: in the database, the descending tract uses a gamma process
+whose order was never stored, and it does not fire. That is why the note in the golden-master
+reference file, about nothing firing in scenario 24, is **not** an effect of the short duration:
+that configuration does not fire at any duration.
+
+Anyone touching recruitment, force or connectivity should check **both** sets: a public scenario can
+be active where the database configuration is silent.
+
+## 4. The gamma process of the descending command
+
+`NEURON_TYPE.DISTRIBUTION = 'Gm'` selects gamma intervals for the tract, and the **order** of the
+process is a separate parameter. In the old database it was never stored: the `Gm` rows all have
+`STD = 0`. ReMoto 4 does store it, in the `legacy.settings.tractStd` map, one entry per tract, which
+the assembler applies on top of the table. The `STD` column stays 0 in the files because the writer
+only emits the entry when the value differs from zero — **anyone looking for the order has to look
+at the map, not at the column.**
+
+**Order 0 leaves the tract silent, with no error at all.** The threshold is
+`Draws.gamma(1/order, order)`, which multiplies `order` uniform draws and returns
+`−(1/order)·log(product)`. With order 0 the loop does not run, the product stays 1, the logarithm is
+0, and the result is `−Infinity · 0 = NaN`; since `yInt >= NaN` is always false, the tract records
+the initial spike from `reset()` and never fires again. Measured: a tract of 400 fibres adds up to
+exactly 400 spikes over a whole run, the pool stays silent, and the simulation completes and reports
+success. With an order between 0 and 1 the threshold comes out at exactly 0 and the tract fires **on
+every step**.
+
+This is fidelity to the original, which does the same arithmetic with the same result, and it is the
+state of the database configurations. The 45 public scenarios escape it because the conversions
+brought the order explicitly. `TractSpikeGeneratorTest` pins both behaviours so that they are not
+discovered by accident again.
+
+**The order is not a constant of the model: it is a function of the force level.** In the group's
+literature it runs from 7 at 10% of maximum voluntary contraction down to 2 at 80%, with 5 at 20%
+and 4 between 30 and 50%; the MVC itself uses order 1, which is the exponential case, equivalent to
+Poisson. The coefficient of variation of the intervals of a gamma process of order *k* is `1/√k`,
+and that is why the order **falls** as the force rises. The generator delivers that CV, measured for
+orders from 1 to 25.
+
+## 5. The afferents
+
+Afferent fibres fire through a gamma process over the receptor rate, with declared orders of **25**
+for Ia, **30** for Ib and **400** for group II.
+
+Two notes on what the code does with that, both faithful to the original:
+
+- **The order 400 of group II only applies to the first interval.** `reset()` draws the initial
+  threshold with the order of the fibre type, but the next draw, after each spike, uses the Ia order
+  for group II as well. Since a simulation runs thousands of intervals, the constant is inert in
+  practice: group II fibres end up as irregular as the Ia ones (CV 0.20) instead of four times more
+  regular (CV 0.05).
+- **The rate takes a Gaussian draw on every step.** The published equation adds an initial firing
+  rate per fibre to the receptor rate; the code draws that term again on each step, from a Gaussian
+  with mean 5 Hz and standard deviation 0.5 Hz. The measured effect on irregularity is small next to
+  the variability of the gamma threshold, but the term is per step and not per fibre.
+
+None of the 45 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
+is empty in all of them.
+
+## 6. The muscle spindle
+
+The Mileusnic model is the default, and it is **faithful to its source**: in open loop it reproduces
+the validation figure of the original paper.
+
+**What was measured.** With an *imposed* triangular stretch from 0.90 to 1.08 L0 at ±0.18 L0/s, on
+an isolated spindle with no afferent feedback, the Ia firing rate (pps; the shortening phase ignores
+the first 50 ms, which is the corner of the triangle):
+
+| condition | peak while lengthening | mean while shortening | minimum while shortening |
+|---|---|---|---|
+| no fusimotor drive | 27.76 | 0.86 | 0.00 |
+| dynamic only, 35 pps | 47.25 | 0.54 | 0.00 |
+| dynamic only, 70 pps | 71.76 | 0.21 | 0.00 |
+| dynamic only, 200 pps | 97.36 | 0.38 | 0.00 |
+| static only, 35 pps | 28.44 | 4.09 | 0.00 |
+| static only, 70 pps | 30.11 | 12.08 | 7.78 |
+| static only, 200 pps | 35.96 | 20.53 | 16.11 |
+
+All three criteria of the paper hold: **without static drive the activity ceases during
+shortening** — the mechanism is the viscosity of the bag1 fibre, which leaves its transduction zone
+slack; **with static drive the activity is maintained** and does not reach zero; and the **peak
+stays around 100 pps**, which is the range in which the paper's validation was done.
+
+**The practical consequence.** When a **closed-loop** scenario produces a spindle output far above
+that — hundreds or more than a thousand hertz — the model is not what changed. Three facts about the
+formulation are enough to explain it, and none of them is a coding error:
+
+- the velocity term `|v|^0.3` has an **infinite derivative at zero**;
+- within a nominal shortening phase the reflex loop makes the velocity **cross zero** many times, so
+  the spindle responds to real lengthening, repeatedly, inside a window labelled as shortening;
+- the output equation of the primary afferent is linear in the sensory stretch and has **no ceiling**.
+
+All the published validation used imposed, smooth kinematics on an isolated spindle. A closed-loop
+scenario operates the model outside that range, and that is where the output inflates. Two more
+things worth knowing: the gains were tuned to match human **mean** rates, not transients; and the
+recruitment range of the afferents was designed for rates on the order of tens of hertz, so an
+output far above that puts the fibres outside the range for which the rate → spike conversion was
+parameterised — the observable effect is synchrony between fibres.
+
+`SpindleShorteningPauseTest` pins the reproduction of the figure, with the table above and the
+paper's criterion; `SpindleResponseTest` pins the behaviour inside the scenarios. Together they
+separate two questions that are easily confused: whether the spindle model is wrong, and whether the
+**regime it is operated in** is outside the validated range. On what has been measured, the second.
+
+## 7. The muscle and the motor unit
+
+**Force-length** is a bell with its peak exactly at 1.0 at the optimal length, and the curve of the
+fast fibres is wider than that of the slow ones.
+
+**Force-velocity** is exactly 1.0 under isometric conditions, falls monotonically during shortening,
+and **goes above 1** during lengthening, reaching about 1.58 for the slow fibres and 1.45 for the
+fast ones — the eccentric potentiation, which the literature puts between 1.4 and 1.8 times the
+isometric value.
+
+**The provenance of the constants is verified by execution.** Nineteen of the twenty force-velocity
+and force-length constants are those of the published human parameter table, and the nineteen match
+exactly: `Vmax` −7.88 and −9.15; `cv0` 5.88 and −5.70; `cv1` 0 and 9.18; `av0`, `av1`, `av2` equal
+to −4.70, 8.41, −5.34 and to −1.53, 0, 0; `bv` 0.35; and ω, β, ρ equal to 1.12, 2.30, 1.62 and to
+0.75, 1.55, 2.12. The form of the equations is the published one too, literally. The twentieth, the
+`bv` of the fast fibres, is **not tabulated in the source** — the slow-fibre block has four
+parameters and the fast one has three, and the source says to obtain that value by scaling or from
+the software package that accompanies it. The value in use, 0.69, is inherited from the previous
+version of the simulator, and where it came from cannot be settled with what is verified.
+
+**The force-velocity relation is not clamped at zero.** Beyond `MAXIMUM_VELOCITY` it returns
+**negative** force, crossing exactly at −7.88 L0/s for the slow fibres and −9.15 for the fast ones,
+which are the values of the constants. **This is not a departure from the source, and the reason is
+in the source:** the published fit was made on data for *slow to moderate* shortening velocities, it
+was not constrained by a realistic `Vmax`, and the authors **fixed `Vmax` by hand** at a plausible
+value precisely because the free fit put it somewhere implausible — recording that the change had a
+negligible effect within the fitted range. `Vmax` is therefore **an extrapolated crossing and not a
+measured value**, and the region beyond it is outside the fit by construction. The negative force
+there is the arithmetic of a rational function continued past its root, not a claim of the model.
+
+The velocities the scenarios exercise stay within ±1 L0/s, almost an order of magnitude below the
+limit: it is an edge case, not a current defect. `MuscleMechanicsTest` pins the table of constants
+and the behaviour; if anyone clamps the force at zero, the assertion fails on purpose, so that the
+change gets discussed. There is precedent in the source itself for clamping: it adjusted `Vmax`
+precisely because what happens at the extrapolated end should be plausible, and measured that doing
+so does not alter the useful range.
+
+**The saturation constant `b` of each unit is calibrated against the twitch-tetanus ratio:**
+`tanh(b/2) = 1/twTet`. The criterion comes from the published parameterisation — `b` is chosen so
+that an isolated twitch is worth exactly `gpeak` — and it holds for the published pairs with a
+maximum error of 0.183%. Without that calibration the force table lies: `twTet` stops being the
+tetanus-to-twitch ratio and becomes just a scale factor.
+
+## 8. Coincident synaptic events
+
+Synaptic conductance aggregation follows the Lytton scheme, with running sums per group. Two or more
+events **within the same integration step** used to lose charge, because the sum was updated as if
+there had been a single event. Fixed: each event's contribution now enters weighted by the number of
+events in that step.
+
+The effect on the network is not small. Measured over four seeds, the force at the default step rose
+by about **17%**, and the step bias described in section 2 lost its direction — from eight positive
+increments out of eight, to zero out of eight. The fix **changed references of both the engine and
+the public scenarios**, regenerated in a single commit with the reason written into the reference
+file. `SynapseCoincidenceTest` pins the corrected behaviour.

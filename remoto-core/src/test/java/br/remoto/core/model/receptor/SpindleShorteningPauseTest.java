@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * A Figura 4 de Mileusnic et al. (2006), reproduzida sobre o fuso do ReMoto em <b>malha aberta</b>.
  *
  * <p>Este é o experimento que separa duas coisas que a seção 6 de
- * {@code NOTAS-DO-MODELO.md} distingue: <i>o modelo do fuso está errado</i>
+ * {@code MODEL-NOTES.md} distingue: <i>o modelo do fuso está errado</i>
  * e <i>o fuso está sendo levado para fora da faixa em que foi validado</i>. A resposta, medida
  * aqui, é a segunda.
  *
@@ -46,7 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * a zero</b>; e o pico alongando cresce com o acionamento dinâmico até 97,4 pps, que é o "around
  * 100 pps" do artigo.
  *
- * <p><b>A consequência, que a seção 6 do {@code NOTAS-DO-MODELO.md} registra.</b> O cenário {@code estiramento-tornozelo} roda com
+ * <p><b>A consequência, que a seção 6 do {@code MODEL-NOTES.md} registra.</b> O cenário {@code estiramento-tornozelo} roda com
  * acionamento fusimotor dinâmico e estático em <b>zero</b> (os campos não têm inicializador no
  * {@code Configuration}), isto é, na primeira linha da tabela — onde o modelo prevê silêncio e
  * entrega silêncio. Mas naquele cenário a Ia dá <b>69,38 Hz</b> na fase de encurtamento, e a saída

@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * modo que refinar o passo recuperava carga e aumentava a força — era a causa do viés do passo
  * medido na Fase 2. No cenário 24 a força média do sóleo subiu 17,3% com a correção, e a varredura
  * H/M passou a recrutar motoneurônios num reflexo H que era nulo. Ver
- * {@code NOTAS-DO-MODELO.md}, seção 8.
+ * {@code MODEL-NOTES.md}, seção 8.
  *
  * <p>O golden master cobre isto de lado, porque qualquer mudança nele aparece; este teste cobre a
  * invariante <b>pelo nome</b>, para que uma regressão diga o que quebrou em vez de só apontar um

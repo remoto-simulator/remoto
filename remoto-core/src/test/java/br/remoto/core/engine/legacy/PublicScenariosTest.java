@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * nunca foi gravada pelo {@code ConfigurationDAO} original e no banco o trato descendente só
  * dispara em t = 0. O efeito é enorme: a configuração 24 do banco não dispara em duração nenhuma,
  * enquanto o cenário público 24 dá 92.074 disparos no sóleo em 30 s. Ver
- * {@code NOTAS-DO-MODELO.md}, seção 2.
+ * {@code MODEL-NOTES.md}, seção 2.
  *
  * <p>Este teste fecha essa lacuna de duas formas, porque hash sozinho não basta — foi um golden
  * master de hash que deixou passar a regressão de 2016:
@@ -48,7 +48,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p><b>Limite declarado:</b> a janela é de {@value #SHORT_RUN_MS} ms, escolhida pelo custo no CI,
  * e vários cenários não exercitam nada nela — o 42, por exemplo, só tem comando descendente a
  * partir de 3000 ms. O censo de quais cenários produzem atividade e em que janela está em
- * {@code NOTAS-DO-MODELO.md}, seção 3. Este teste é uma rede contra regressão de
+ * {@code MODEL-NOTES.md}, seção 3. Este teste é uma rede contra regressão de
  * configuração e de dinâmica inicial, e <b>não</b> prova que um cenário faça o que o nome dele diz.
  *
  * <p>Para gerar as referências: {@code -Dremoto.cenarios.imprimir=true}.

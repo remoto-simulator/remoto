@@ -43,7 +43,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p><b>Pergunta para os autores:</b> a saída do fuso deveria ser limitada a uma faixa
  * fisiológica? E a ausência da pausa no encurtamento é consequência aceita da formulação, ou
- * defeito? Ver {@code NOTAS-DO-MODELO.md}, seção 6.
+ * defeito? Ver {@code MODEL-NOTES.md}, seção 6.
  *
  * <p>Este teste fixa o comportamento de <b>hoje</b>, inclusive o que está errado. Se alguém
  * corrigir a pausa, a segunda asserção falha — e é aí que se quer uma conversa.

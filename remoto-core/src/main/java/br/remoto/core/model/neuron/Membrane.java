@@ -56,7 +56,7 @@ public sealed interface Membrane permits SpinalMembrane, MotoneuronMembraneModel
      * 5 ÷ 0,05 = 100 exatamente e o primeiro ponto elegível é o 101º: intervalo de <b>5,05 ms</b>,
      * taxa de 198,02 Hz em vez de 200. Refinar o passo reduzia esse arredondamento, e era por isso
      * que a contagem de disparos subia monotonicamente ao refinar
-     * ({@code NOTAS-DO-MODELO.md}, seção 2).
+     * ({@code MODEL-NOTES.md}, seção 2).
      */
     double somaSpikeTime();
 

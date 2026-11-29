@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * gerador aferente está correto, e que o CV2 de 0,62 observado para os Ia dentro da rede é
  * <b>modulação de taxa pelo fuso</b>, não defeito do processo. Sem este teste, a próxima pessoa a
  * medir o CV2 na rede chega de novo à conclusão errada. Ver
- * {@code NOTAS-DO-MODELO.md}, seção 5 (os aferentes).
+ * {@code MODEL-NOTES.md}, seção 5 (os aferentes).
  */
 class AfferentRegularityTest {
 
