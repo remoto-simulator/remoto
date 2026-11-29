@@ -129,6 +129,42 @@ conversation. A finding about the model, written neutrally and verifiable by run
 documentation and belongs here. The same finding, addressed to a colleague and framed as a question
 to them, is correspondence and does not.
 
+### 7.1 The history was rewritten once, and three consequences are deliberate
+
+On 2026-11-29 the published history was rewritten to remove two directories that had been moved to
+`remoto-aux`: `campanha/` (internal review material, including a report addressed to named
+colleagues) and `paper/` (an unpublished manuscript). Fourteen already-merged branches were deleted
+and `master` was force-pushed. The rewrite changed every commit identifier from 2026-11-28 onward;
+`remoto-aux/campanha/mapa-de-commits-29-11.tsv` maps old to new.
+
+Three things look like mistakes and are not. Do not "fix" them without reading this:
+
+1. **The tags `v3.0.0` and `v4.0.0` point at pre-rewrite commits, on purpose.** Zenodo archives
+   each release, and the deposits record `isSupplementTo
+   https://github.com/rogeriocisi/remoto/tree/v3.0.0` and `.../tree/v4.0.0`. Rewriting those tags
+   would make the DOIs point at trees that differ from the archived zips, breaking the citation
+   record. The tags do not contain `campanha/`, so leaving them costs nothing that the rewrite was
+   meant to achieve.
+
+2. **Never merge a branch based on pre-rewrite history into `master`.** A merge brings the
+   ancestors along, which would silently restore the removed directories and undo the rewrite. Use
+   `git cherry-pick`, or `git rebase --onto master <old-base> <branch>`. The one branch in that
+   situation, `inventario/modelos-remoto-core`, was resolved by moving its single file to
+   `remoto-aux` and deleting the branch.
+
+3. **`paper/` is still reachable and that is not an oversight.** It survives in thirteen
+   `refs/pull/N/head` refs, which GitHub maintains and a push cannot delete or rewrite, and in the
+   two Zenodo deposits, which are immutable by design. Removing it from the Git history was worth
+   doing for tidiness; it was never going to make the manuscript unpublished. `campanha/`, by
+   contrast, was created after both releases and never entered a pull request, so for it the
+   removal is complete.
+
+A rewrite of published history is a last resort, not a tool. It invalidates every clone and every
+commit identifier anyone has written down. The reason it was acceptable here is narrow: the
+repository had no forks, no stars and no watchers, the exposure was two days old, and the content
+was correspondence that should not have been committed in the first place. The durable lesson is
+the one in section 7 — decide which side something belongs on *before* committing it.
+
 ## 8. The public interface is a promise
 
 - **No login and no personal data.** A browser area identified by a cookie, deleted after 30 days
