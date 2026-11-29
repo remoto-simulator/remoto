@@ -97,7 +97,12 @@ public final class LegacySettings {
      * A carga da tarefa de posição (a fração do torque voluntário máximo que o pedal opõe ao pé),
      * que o site antigo não deixava mudar. Só é gravada quando sai do valor do original, 0,15.
      */
-    public static final String PERCENTAGE_OF_MVC = "percentageOfMVC";
+    /**
+     * A carga da tarefa de posicao: uma FRACAO da contracao voluntaria maxima, nao uma
+     * porcentagem. O padrao e 0,15 e os cenarios usam 0,1; o nome gravado herdou "percentage"
+     * do codigo original e fica como esta, porque e dado em cenario que alguem pode ter salvo.
+     */
+    public static final String MVC_FRACTION = "percentageOfMVC";
 
     /**
      * A razão tetania/abalo e o fator de saturação de cada tipo de unidade motora, que no original
@@ -186,8 +191,8 @@ public final class LegacySettings {
                 }
             }
         }
-        if (settings.get(PERCENTAGE_OF_MVC) != null) {
-            conf.setpercentageOfMVC(((Number) number(settings.get(PERCENTAGE_OF_MVC))).doubleValue());
+        if (settings.get(MVC_FRACTION) != null) {
+            conf.setpercentageOfMVC(((Number) number(settings.get(MVC_FRACTION))).doubleValue());
         }
         if (settings.get(AXON_CONDUCTION_BLOCK) instanceof Map<?, ?> blocks) {
             for (Object o : conf.getNeuronTypes()) {
@@ -306,7 +311,7 @@ public final class LegacySettings {
             settings.put(TRACT_SERIES, series);
         }
         if (conf.getpercentageOfMVC() != ORIGINAL_PERCENTAGE_OF_MVC) {
-            settings.put(PERCENTAGE_OF_MVC, conf.getpercentageOfMVC());
+            settings.put(MVC_FRACTION, conf.getpercentageOfMVC());
         }
         Map<String, Object> forces = new LinkedHashMap<>();
         if (conf.getMotorunitsTypes() != null) {

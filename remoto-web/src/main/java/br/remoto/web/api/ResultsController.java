@@ -61,20 +61,27 @@ class ResultsController {
     }
 
     @Operation(summary = "The same view as a CSV download",
-            description = "The same parameters as /view, with every point: the browser gets a reduced series, the file does not.")
+            description = "The same parameters as /view, with every point: the browser gets a reduced "
+                    + "series, the file does not. The file begins with a provenance block in comment "
+                    + "lines (#): run, scenario, scenario SHA-256, seed, engine version and the view "
+                    + "parameters that change the numbers. Without it the file cannot be traced back "
+                    + "to what produced it.")
     @GetMapping(path = "/view.csv", produces = "text/csv")
     ResponseEntity<byte[]> csv(Caller caller, @PathVariable String id, ViewParams p) {
+        RunManifest manifest = find(caller, id);
         ResultViews.Options o = p.options();
         ResultViews.View v = views(caller, id).view(new ResultViews.Options(o.type(), o.element(), o.nucleus(),
                 o.neuron(), o.graphic(), o.spec(), o.emgFilter(), o.fcLow(), o.fcHigh(), o.emgNoise(),
                 o.emgAttenuation(), o.emgDecimation(), o.analysis(), o.fftPoints(), o.periodic(), o.xmin(), o.xmax(),
                 o.ymin(), o.ymax(), o.fftXmin(), o.fftXmax(), o.fftYmin(), o.fftYmax(),
                 ResultViews.ALL_POINTS));
-        String file = fileName(o).replaceAll("[^A-Za-z0-9_-]", "_");
+        // o id da execucao entra no nome: sem ele, dois downloads do mesmo grafico de execucoes
+        // diferentes saem com nome identico, e quem coleta dados sobrescreve um com o outro
+        String file = (fileName(o) + "-" + manifest.runId()).replaceAll("[^A-Za-z0-9_-]", "_");
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file + ".csv\"")
                 .contentType(MediaType.parseMediaType("text/csv;charset=UTF-8"))
-                .body(csv(v).getBytes(StandardCharsets.UTF_8));
+                .body((proveniencia(manifest, o) + csv(v)).getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -111,6 +118,63 @@ class ResultsController {
             case "properties" -> "properties-" + o.element() + "-" + o.nucleus();
             default -> o.graphic() + "-" + o.nucleus() + "-" + neuron;
         };
+    }
+
+    /**
+     * O bloco de proveniencia que abre o arquivo, em linhas de comentario.
+     *
+     * <p>Existe porque semente, versao do motor e SHA do cenario estavam no manifesto e nao saiam
+     * da tela: o CSV baixado tinha apenas x e y. Um arquivo de exportacao cientifica sem
+     * proveniencia nao pode ser rastreado ate o que o produziu, e quem o recebe de terceiros nao
+     * tem como repetir a simulacao.
+     *
+     * <p>Os parametros da visao entram porque mudam os numeros: a janela em x escolhe o intervalo
+     * de analise, o filtro e a decimacao mudam o EMG, e os ajustes de FFT mudam o espectro. Dois
+     * arquivos do mesmo grafico com janelas diferentes contem series diferentes, e so o bloco
+     * distingue um do outro.
+     *
+     * <p>Linhas com {@code #} sao a convencao de comentario que pandas ({@code comment='#'}) e R
+     * ({@code comment.char="#"}) entendem. O cabecalho das colunas continua sendo a primeira linha
+     * que nao e comentario.
+     */
+    static String proveniencia(RunManifest m, ResultViews.Options o) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("# ReMoto 4 — result export\n");
+        linha(sb, "run", m.runId());
+        linha(sb, "scenario", m.scenarioId());
+        linha(sb, "scenario name", m.scenarioName());
+        linha(sb, "scenario sha256", m.scenarioSha256());
+        linha(sb, "seed", String.valueOf(m.seed()));
+        linha(sb, "engine version", m.engineVersion());
+        linha(sb, "finished at", m.finishedAt() == null ? null : m.finishedAt().toString());
+        linha(sb, "view", fileName(o));
+        if (o.xmin() != null || o.xmax() != null) {
+            linha(sb, "x window", valor(o.xmin()) + " to " + valor(o.xmax()));
+        }
+        if (o.ymin() != null || o.ymax() != null) {
+            linha(sb, "y limits (display only)", valor(o.ymin()) + " to " + valor(o.ymax()));
+        }
+        if ("fft".equals(o.analysis())) {
+            linha(sb, "fft points", o.fftPoints() == 0 ? "all" : String.valueOf(o.fftPoints()));
+            linha(sb, "fft periodic", String.valueOf(o.periodic()));
+        }
+        if (o.emgDecimation() != 1) {
+            linha(sb, "emg decimation", String.valueOf(o.emgDecimation()));
+        }
+        if (o.emgFilter() != null && !o.emgFilter().isBlank()) {
+            linha(sb, "emg filter", o.emgFilter() + " [" + valor(o.fcLow()) + ", " + valor(o.fcHigh()) + "] Hz");
+        }
+        return sb.append("#\n").toString();
+    }
+
+    private static void linha(StringBuilder sb, String chave, String valor) {
+        if (valor != null && !valor.isBlank()) {
+            sb.append("# ").append(chave).append(": ").append(valor.replace("\n", " ")).append('\n');
+        }
+    }
+
+    private static String valor(Double v) {
+        return v == null ? "-" : number(v);
     }
 
     static String csv(ResultViews.View v) {

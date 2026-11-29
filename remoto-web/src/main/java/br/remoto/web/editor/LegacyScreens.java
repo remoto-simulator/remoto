@@ -903,6 +903,9 @@ public final class LegacyScreens {
                         SETTINGS_NOTE));
     }
 
+    /** A carga da tarefa de posicao e uma fracao da contracao voluntaria maxima. */
+    private static final double MAXIMUM_MVC_FRACTION = 1;
+
     /** joint.jsp / JointAction. */
     private static LegacyScreen joint() {
         Part part = confPart(null, List.of(
@@ -914,8 +917,19 @@ public final class LegacyScreens {
         return new LegacyScreen("joint", "Joint Parameters",
                 "The ankle: the angle it starts from, the knee angle that fixes the geometry, and the"
                         + " load it works against in the position task.", List.of(), List.of(part, imposed),
-                (conf, sel, items) -> { },
+                (conf, sel, items) -> {
+                    // Sem faixa validada, quem digitasse 15 pensando em "15%" receberia
+                    // 15 x 79 N.m = 1185 N.m de carga: erro de cem vezes, em silencio. O rotulo e a
+                    // nota dizem fracao; o nome herdado da propriedade diz "percentage", e e o nome
+                    // que convida ao erro.
+                    if (conf.getpercentageOfMVC() < 0) {
+                        conf.setpercentageOfMVC(0);
+                    } else if (conf.getpercentageOfMVC() > MAXIMUM_MVC_FRACTION) {
+                        conf.setpercentageOfMVC(MAXIMUM_MVC_FRACTION);
+                    }
+                },
                 List.of("The joint model is chosen in Biomechanical Elements.",
+                        "Load of the position task: a fraction between 0 and 1 — 0.15 is 15% of the 79 N·m. A value outside the range is brought back into it when saving: without that, typing 15 for 15% would apply 1185 N·m, a hundred times the intended load.",
                         "Load of the position task: with the joint model \"Position Task\", the fraction of the"
                                 + " maximum voluntary torque (79 N·m) that the pedal opposes to the foot; it does"
                                 + " nothing in the other joint models.",
