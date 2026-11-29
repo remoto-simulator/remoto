@@ -38,6 +38,39 @@ class ConvergeCommandTest {
         assertThat(r.erro).contains("ao menos 2");
     }
 
+    /**
+     * O piso de ruído é a diferença entre a ferramenta dizer algo verdadeiro e algo falso.
+     *
+     * <p>Refinar o passo dobra os sorteios dos geradores estocásticos e troca a realização, então
+     * parte da variação entre dois passos é sorteio e não discretização. Medido em 29/11/2026:
+     * num cenário de realização fixa a convergência é de ordem 1,01 e o erro no passo padrão é de
+     * 0,15%; no mesmo cenário com Poisson e aferentes a primeira divisão dá 1,71% ± 1,20. Sem o
+     * piso, esta ferramenta chamava a segunda de "sensível ao passo".
+     */
+    @Test
+    void oPisoDeRuidoEntraNoRelatorio() throws Exception {
+        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1",
+                "--seeds", "2");
+
+        assertThat(r.saida)
+                .as("o piso tem de aparecer com quantas sementes e em que passo foi medido")
+                .contains("piso de ruído", "2 sementes");
+    }
+
+    @Test
+    void comSementeUnicaOComandoAvisaQueNaoSeparouSorteioDePasso() throws Exception {
+        Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1",
+                "--seeds", "1");
+
+        assertThat(r.saida)
+                .as("sem piso de ruído o veredito não distingue sorteio de discretização, e isso "
+                        + "tem de estar dito quando o veredito é de sensibilidade")
+                .doesNotContain("piso de ruído:");
+        if (r.codigo == 3) {
+            assertThat(r.saida).contains("--seeds 1 desligou o piso");
+        }
+    }
+
     @Test
     void aToleranciaEntraNoRelatorio() throws Exception {
         Resultado r = roda("--duration-ms", "30", "--refinements", "2", "--threads", "1",

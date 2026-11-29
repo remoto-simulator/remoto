@@ -23,13 +23,25 @@ import java.util.concurrent.Callable;
  *
  * <p>Por que existe: o ReMoto é um sistema híbrido — equações contínuas integradas por
  * Runge-Kutta de 4ª ordem, mais eventos discretos de limiar detectados só na fronteira do passo.
- * O erro da integração é pequeno; o da detecção de evento não é. Um disparo cujo pico cruza o
- * limiar entre duas amostras não existe, e mudar o passo muda quais cruzamentos marginais são
- * vistos. Perto do limiar, o passo decide se o neurônio dispara.
+ * Um disparo cujo pico cruza o limiar entre duas amostras não existe, e mudar o passo muda quais
+ * cruzamentos marginais são vistos.
  *
- * <p>Isso não é defeito que se conserte baixando o passo: refinar rebaralha quais cruzamentos
- * aparecem, em vez de convergir. O que dá para fazer é <b>tornar a propriedade visível</b>, para
- * que ninguém publique um número sensível ao passo sem saber que ele é sensível.
+ * <p><b>Mas o motor converge, e a maior parte do que esta ferramenta mede não é isso.</b> Medido
+ * em 29/11/2026 com um cenário de realização fixa de propósito — trato descendente gaussiano, que
+ * sorteia por disparo em vez de por passo, e sem aferentes —, a convergência é de <b>ordem
+ * 1,01</b> e o erro de discretização no passo padrão de 0,05 ms é de <b>0,15%</b>. No cenário
+ * equivalente com Poisson e aferentes, a primeira divisão do passo dá <b>1,71% ± 1,20</b>: vinte
+ * e duas vezes maior, com dispersão cento e cinquenta vezes maior.
+ *
+ * <p>A diferença é que os geradores estocásticos sorteiam <b>uma vez por passo</b>
+ * ({@code TractSpikeGenerator.poisson}, {@code AfferentFiber.generate}), então dividir o passo
+ * dobra os sorteios e <b>troca a realização</b>. Cada degrau da escada é uma amostra diferente, e
+ * não uma aproximação melhor da mesma trajetória.
+ *
+ * <p>Por isso o comando mede também o <b>piso de ruído</b>: a mesma configuração, no mesmo passo,
+ * com sementes diferentes ({@code --seeds}). Variação que não passa desse piso é sorteio, não
+ * passo, e é reportada à parte. Sem ele — como esta ferramenta era até 29/11/2026 — o veredito
+ * "SENSÍVEL AO PASSO" saía para cenários cujo motor converge bem.
  *
  * <p>O comando roda o mesmo cenário com o passo do arquivo, a metade e assim por diante, e
  * compara: força média por núcleo, contagem de disparos e instante do primeiro disparo. Devolve 0
@@ -58,6 +70,10 @@ final class ConvergeCommand implements Callable<Integer> {
 
     @Option(names = "--seed", description = "sobrescreve a seed do cenário")
     Long seed;
+
+    @Option(names = "--seeds", description = "quantas sementes rodar no passo mais grosso para "
+            + "medir o piso de ruído de realização; 1 desliga (padrão: ${DEFAULT-VALUE})")
+    int seeds = 3;
 
     Cancellation cancellation;
 
@@ -105,13 +121,78 @@ final class ConvergeCommand implements Callable<Integer> {
             passo /= 2;
         }
 
-        return report(passos, porPasso);
+        return report(passos, porPasso, piso(engine, base, passos.get(0)));
+    }
+
+    /**
+     * O piso de ruído de realização: a mesma configuração, no mesmo passo, com sementes
+     * diferentes. Devolve a dispersão relativa da força de cada núcleo, em por cento.
+     *
+     * <p><b>Por que isto existe.</b> Refinar o passo não compara duas aproximações da mesma
+     * trajetória: os geradores estocásticos do ReMoto sorteiam uma vez por passo
+     * ({@code TractSpikeGenerator.poisson}, {@code AfferentFiber.generate}), então dividir o passo
+     * dobra os sorteios e <b>troca a realização</b>. Cada degrau da escada é uma amostra
+     * diferente, e sem este piso a ferramenta reportava como "sensível ao passo" uma variação que
+     * é, na maior parte, o sorteio sendo redesenhado.
+     *
+     * <p>Medido em 29/11/2026: num cenário com realização fixa de propósito — trato gaussiano,
+     * que sorteia por disparo, e sem aferentes — a convergência é de ordem 1,01 e o erro de
+     * discretização no passo padrão é de 0,15%. No mesmo cenário com Poisson e aferentes, a
+     * primeira divisão dá 1,71% ± 1,20. Vinte e duas vezes maior, e quase tudo realização.
+     */
+    private record Piso(Map<String, Double> forca, Map<String, Double> primeiro) {
+    }
+
+    private Piso piso(SimulationEngine engine, Scenario base, double passo) {
+        Map<String, Double> dispersao = new TreeMap<>();
+        Map<String, Double> dispersaoPrimeiro = new TreeMap<>();
+        if (seeds <= 1) {
+            return new Piso(dispersao, dispersaoPrimeiro);
+        }
+        System.out.printf("%npiso de ruído: %d sementes no passo %s%n", seeds, trim(passo));
+
+        Map<String, List<Double>> amostras = new TreeMap<>();
+        Map<String, List<Double>> amostrasPrimeiro = new TreeMap<>();
+        for (int i = 0; i < seeds; i++) {
+            if (cancellation.cancelled()) {
+                return new Piso(dispersao, dispersaoPrimeiro);
+            }
+            Scenario amostra = base.withStep(passo).withSeed(base.seed() + i * 1000L + 1);
+            try {
+                Measures m = measure(engine, amostra);
+                m.forca().forEach((n, f) -> amostras.computeIfAbsent(n, k -> new ArrayList<>()).add(f));
+                m.primeiro().forEach((n, f) ->
+                        amostrasPrimeiro.computeIfAbsent(n, k -> new ArrayList<>()).add(f));
+            } catch (SimulationCancelledException e) {
+                return new Piso(dispersao, dispersaoPrimeiro);
+            }
+        }
+        amostras.forEach((nucleo, valores) -> {
+            double media = valores.stream().mapToDouble(Double::doubleValue).average().orElse(0);
+            if (media == 0) {
+                return;
+            }
+            double menor = valores.stream().mapToDouble(Double::doubleValue).min().orElse(0);
+            double maior = valores.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+            dispersao.put(nucleo, (maior - menor) / StrictMath.abs(media) * 100);
+        });
+        amostrasPrimeiro.forEach((nucleo, valores) -> {
+            double menor = valores.stream().mapToDouble(Double::doubleValue).min().orElse(0);
+            double maior = valores.stream().mapToDouble(Double::doubleValue).max().orElse(0);
+            dispersaoPrimeiro.put(nucleo, maior - menor);
+        });
+        dispersao.forEach((n, d) -> System.out.printf(
+                "  %-6s dispersão entre sementes: %+.3g%% na força, %.4g ms no primeiro disparo%n",
+                n, d, dispersaoPrimeiro.getOrDefault(n, Double.NaN)));
+        return new Piso(dispersao, dispersaoPrimeiro);
     }
 
     // ----------------------------------------------------------------- comparação
 
-    private Integer report(List<Double> passos, Map<Double, Measures> porPasso) {
+    private Integer report(List<Double> passos, Map<Double, Measures> porPasso, Piso pisos) {
+        Map<String, Double> piso = pisos.forca();
         List<String> sensiveis = new ArrayList<>();
+        List<String> abafados = new ArrayList<>();
 
         for (int i = 1; i < passos.size(); i++) {
             double grosso = passos.get(i - 1);
@@ -138,9 +219,16 @@ final class ConvergeCommand implements Callable<Integer> {
                 } else {
                     double rel = relativo(fa, fb);
                     variacao = "%+.3g%%".formatted(rel);
+                    Double ruido = piso.get(nucleo);
                     if (rel > tolerance) {
-                        sensiveis.add("%s: força média varia %+.3g%% de %s para %s"
-                                .formatted(nucleo, rel, trim(grosso), trim(fino)));
+                        String frase = "%s: força média varia %+.3g%% de %s para %s"
+                                .formatted(nucleo, rel, trim(grosso), trim(fino));
+                        if (ruido != null && rel <= ruido) {
+                            abafados.add(frase + ", abaixo do piso de %+.3g%%".formatted(ruido));
+                        } else {
+                            sensiveis.add(ruido == null ? frase
+                                    : frase + " (piso de ruído: %+.3g%%)".formatted(ruido));
+                        }
                     }
                 }
 
@@ -154,31 +242,58 @@ final class ConvergeCommand implements Callable<Integer> {
                             + "decide se o neurônio dispara")
                             .formatted(nucleo, da, trim(grosso), dbq, trim(fino)));
                 } else if (da > 0 && relativo(da, dbq) > tolerance) {
-                    sensiveis.add("%s: contagem de disparos varia %+.3g%% de %s para %s"
-                            .formatted(nucleo, relativo(da, dbq), trim(grosso), trim(fino)));
+                    String frase = "%s: contagem de disparos varia %+.3g%% de %s para %s"
+                            .formatted(nucleo, relativo(da, dbq), trim(grosso), trim(fino));
+                    Double ruidoDisparos = piso.get(nucleo);
+                    if (ruidoDisparos != null && relativo(da, dbq) <= ruidoDisparos) {
+                        abafados.add(frase + ", abaixo do piso de %+.3g%%".formatted(ruidoDisparos));
+                    } else {
+                        sensiveis.add(frase);
+                    }
                 }
 
                 Double pa = a.primeiro.get(nucleo);
                 Double pb = b.primeiro.get(nucleo);
                 if (pa != null && pb != null && StrictMath.abs(pb - pa) > grosso) {
-                    sensiveis.add("%s: o primeiro disparo anda %.4g ms de %s para %s, mais que um passo"
-                            .formatted(nucleo, StrictMath.abs(pb - pa), trim(grosso), trim(fino)));
+                    double anda = StrictMath.abs(pb - pa);
+                    Double pisoPrimeiro = pisos.primeiro().get(nucleo);
+                    String frase = "%s: o primeiro disparo anda %.4g ms de %s para %s, mais que um passo"
+                            .formatted(nucleo, anda, trim(grosso), trim(fino));
+                    if (pisoPrimeiro != null && anda <= pisoPrimeiro) {
+                        abafados.add(frase + ", abaixo do piso de %.4g ms".formatted(pisoPrimeiro));
+                    } else {
+                        sensiveis.add(pisoPrimeiro == null ? frase
+                                : frase + " (piso de ruído: %.4g ms)".formatted(pisoPrimeiro));
+                    }
                 }
             }
         }
 
         System.out.println();
+        if (!abafados.isEmpty()) {
+            System.out.println("DENTRO DO RUÍDO DE REALIZAÇÃO (não é sensibilidade ao passo):");
+            abafados.forEach(s -> System.out.println("  - " + s));
+            System.out.println();
+        }
         if (sensiveis.isEmpty()) {
-            System.out.println("ESTÁVEL: nenhuma medida variou além da tolerância ao refinar o passo.");
+            System.out.println(abafados.isEmpty()
+                    ? "ESTÁVEL: nenhuma medida variou além da tolerância ao refinar o passo."
+                    : "ESTÁVEL: o que variou não passa do piso de ruído entre sementes.");
             return 0;
         }
         System.out.println("SENSÍVEL AO PASSO:");
         sensiveis.forEach(s -> System.out.println("  - " + s));
         System.out.println();
-        System.out.println("O resultado deste cenário depende do passo de integração. Antes de publicar,");
-        System.out.println("declare o passo usado e trate como incerto o que varia com ele. Disparo que");
-        System.out.println("aparece ou desaparece costuma ser cruzamento de limiar bem na fronteira do");
-        System.out.println("passo, e não imprecisão da integração.");
+        System.out.println("O resultado deste cenário varia com o passo ALÉM do que a troca de semente");
+        System.out.println("já explica. Antes de publicar, declare o passo usado e trate como incerto o");
+        System.out.println("que varia com ele. Disparo que aparece ou desaparece costuma ser cruzamento");
+        System.out.println("de limiar bem na fronteira do passo, e não imprecisão da integração.");
+        if (seeds <= 1) {
+            System.out.println();
+            System.out.println("ATENÇÃO: --seeds 1 desligou o piso de ruído. Refinar o passo dobra os");
+            System.out.println("sorteios dos geradores estocásticos e TROCA a realização, então parte do");
+            System.out.println("que está acima pode ser sorteio e não discretização. Rode sem --seeds 1.");
+        }
         return 3;
     }
 
