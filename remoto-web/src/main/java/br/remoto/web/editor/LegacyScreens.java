@@ -128,7 +128,18 @@ public final class LegacyScreens {
                                 + " Below 0.0001 ms it is raised to that value when saved.",
                         "Duration: how much time is simulated, not how long the run takes. The models are"
                                 + " detailed, and therefore slow: one simulated second of the public scenarios takes"
-                                + " minutes."));
+                                + " minutes.",
+                        "Engine: the scenario names the implementation that runs it, and this editor opens"
+                                + " only scenarios of the original engine, legacy. The engine and its version are"
+                                + " recorded with every run, because results produced by different engine versions"
+                                + " are not comparable: a number means something only next to the engine that"
+                                + " produced it.",
+                        "Seed: the random source of the run, and it is on the Scenario screen, not this one."
+                                + " The same scenario with the same seed and the same engine always gives identical"
+                                + " results; changing it gives another realisation of the same experiment. Running"
+                                + " a scenario under several seeds is how the spread of a result is measured"
+                                + " instead of guessed, and it is the control that separates an effect from the"
+                                + " draw that produced it."));
     }
 
     // ------------------------------------------------------------------ Structure
