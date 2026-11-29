@@ -65,6 +65,21 @@ behaviour, including where that behaviour is surprising or wrong.
 - **Do not change the integration step casually.** The default is 0.05 ms with fourth-order
   Runge-Kutta, which is the value of the published work. Lowering it does not make a hybrid system
   more accurate on its own, and it invalidates parameters that were fitted with it.
+- **Fidelity is a property of the `legacy` engine, not of the project.** It binds that engine
+  permanently, because its job is to be the reference implementation of a published family of
+  models: the one place where the figures of the original papers can be regenerated exactly. It
+  binds nothing else. A corrected or extended behaviour does not go into `legacy` — it goes behind
+  a new engine id, with its own version string and a written table of what it deliberately does not
+  do. The scenario format already carries this: `engine` selects the implementation and an unknown
+  id is refused. Treating fidelity as an obligation on all future code, rather than on one named
+  engine, would freeze the inherited defects into every version that follows.
+- **This is the practice of the field, not a local invention.** OpenSim kept
+  `Thelen2003Muscle_Deprecated` alongside the models that replaced it rather than correcting the
+  old class in place; NEST renames a changed model and publishes a migration guide naming the
+  replacement. The rule they share is the one that matters here: never change what an existing
+  named model does — add the new behaviour under a new name and keep both. What is owed to a
+  reader is reproducibility of the archived release, which the Zenodo deposits provide, and not
+  bit-identity of the branch forever.
 
 ## 4. Tests carry the reason, not just the assertion
 
