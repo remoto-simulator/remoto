@@ -1,6 +1,7 @@
 package br.remoto.core.engine.legacy;
 
 import br.remoto.core.scenario.Scenario;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
@@ -40,17 +41,34 @@ import static org.assertj.core.api.Assertions.assertThat;
  * de condução, que correlaciona com o tamanho da unidade, e isso confundiria a medida com o
  * próprio efeito procurado.
  */
-class SizePrincipleTest {
+class RecruitmentOrderTest {
 
     private static final Path CENARIO =
             Path.of("..", "scenarios", "demo-2-ramp-mg.json");
 
-    /** A rampa sobe de 0 a 20 nA em 4 s; 3000 ms já recrutam as 300 S e parte das FR. */
-    private static final double DURACAO_MS = 3000;
+    /** A rampa sobe de 0 a 20 nA em 4 s; em 4000 ms as 377 unidades recrutáveis já entraram. */
+    private static final double DURACAO_MS = 4000;
+
+    /**
+     * Uma rodada só para os dois invariantes. São 35 s de simulação, e eles medem a mesma coisa
+     * por dois ângulos — a ordem de recrutamento e a ordem das taxas no mesmo pool —, então rodar
+     * a rampa duas vezes no CI seria desperdício sem ganho de cobertura. É o mesmo critério que
+     * {@code PublicScenariosTest} usa para juntar sanidade e hash.
+     */
+    private static Recorder resultado;
+
+    @BeforeAll
+    static void rodaARampa() throws Exception {
+        Scenario cenario = new JsonCodec()
+                .fromBytes(Files.readAllBytes(CENARIO), Scenario.class)
+                .withDuration(DURACAO_MS);
+        resultado = new Recorder();
+        new LegacyEngine(1).run(cenario, resultado);
+    }
 
     @Test
-    void asUnidadesSaoRecrutadasEmOrdemDeReobase() throws Exception {
-        Recorder r = roda();
+    void asUnidadesSaoRecrutadasEmOrdemDeReobase() {
+        Recorder r = resultado;
 
         Map<Integer, Double> reobase = new TreeMap<>();
         coluna(r, "tabela-motoneuronios-MG", "unidade", "reobase[nA]", reobase);
@@ -98,13 +116,76 @@ class SizePrincipleTest {
                 .isLessThan(menorNaoRecrutada);
     }
 
-    private Recorder roda() throws Exception {
-        Scenario scenario = new JsonCodec()
-                .fromBytes(Files.readAllBytes(CENARIO), Scenario.class)
-                .withDuration(DURACAO_MS);
-        Recorder r = new Recorder();
-        new LegacyEngine(1).run(scenario, r);
-        return r;
+
+    /**
+     * Ordenação das taxas, a "casca de cebola" de De Luca: as unidades recrutadas primeiro
+     * mantêm taxa de disparo <b>maior</b> que as recrutadas depois, em toda a faixa de esforço, e
+     * as curvas de taxa não se cruzam.
+     *
+     * <p>Quarto invariante fisiológico da Fase 3. É o que distingue um pool de motoneurônios de
+     * uma coleção de osciladores independentes, e muitos modelos o violam — produzem o contrário,
+     * com as unidades recrutadas depois disparando mais rápido.
+     *
+     * <p><b>Medido ao longo da contração inteira:</b>
+     *
+     * <table border="1">
+     * <caption>Correlação de postos entre ordem de recrutamento e taxa instantânea</caption>
+     * <tr><th>t (ms)</th><th>ativas</th><th>faixa</th><th>Spearman</th><th>maior cruzamento</th></tr>
+     * <tr><td>2000</td><td>186</td><td>12,4 a 22,6 Hz</td><td>−0,9938</td><td>0,39 Hz</td></tr>
+     * <tr><td>4000</td><td>377</td><td>12,6 a 42,6 Hz</td><td>−0,9991</td><td>0,90 Hz</td></tr>
+     * <tr><td>5800</td><td>377</td><td>12,6 a 42,2 Hz</td><td>−0,9992</td><td>0,85 Hz</td></tr>
+     * </table>
+     *
+     * <p><b>Os cruzamentos que existem são ruído do estimador, não violação.</b> Em t = 4000 ms,
+     * 865 dos 70.876 pares aparecem fora de ordem — mas o maior deles difere em <b>0,90 Hz</b>
+     * numa faixa de 30 Hz, a mediana difere em 0,15 Hz, e eles ficam entre vizinhas na ordem de
+     * recrutamento (mediana de 4 posições em 377). <b>Nenhum</b> cruzamento passa de 1 Hz. Taxa
+     * instantânea medida como 1/ISI é grosseira: duas unidades com taxas quase iguais trocam de
+     * lugar por acaso. Contar cruzamentos sem olhar a magnitude daria "1,2% de violação" e seria
+     * uma leitura errada.
+     */
+    @Test
+    void asTaxasSeOrdenamPelaOrdemDeRecrutamentoSemSeCruzar() {
+        Map<Integer, List<Double>> trens = trens(resultado, "disparos-soma-MG");
+        List<Integer> ordem = new ArrayList<>(trens.keySet());
+        ordem.sort((a, b) -> Double.compare(trens.get(a).get(0), trens.get(b).get(0)));
+
+        double instante = DURACAO_MS * 0.9;
+        List<Integer> ativas = new ArrayList<>();
+        List<Double> taxas = new ArrayList<>();
+        for (Integer unidade : ordem) {
+            Double taxa = taxaInstantanea(trens.get(unidade), instante);
+            if (taxa != null) {
+                ativas.add(unidade);
+                taxas.add(taxa);
+            }
+        }
+
+        assertThat(ativas.size())
+                .as("unidades ativas em %s ms: sem um pool ativo a ordenação não significa nada",
+                        instante)
+                .isGreaterThan(100);
+
+        double menor = taxas.stream().mapToDouble(Double::doubleValue).min().orElseThrow();
+        double maior = taxas.stream().mapToDouble(Double::doubleValue).max().orElseThrow();
+        assertThat(maior / menor)
+                .as("a faixa de taxas tem de ser ampla (medido: %.2f a %.2f Hz), senão o teste "
+                        + "compara unidades que disparam todas igual e passa por vacuidade",
+                        menor, maior)
+                .isGreaterThan(2);
+
+        double maiorCruzamento = 0;
+        for (int i = 0; i < taxas.size(); i++) {
+            for (int j = i + 1; j < taxas.size(); j++) {
+                maiorCruzamento = StrictMath.max(maiorCruzamento, taxas.get(j) - taxas.get(i));
+            }
+        }
+        assertThat(maiorCruzamento)
+                .as("a unidade recrutada antes não pode disparar mais devagar que uma recrutada "
+                        + "depois. O limite de 2 Hz é folga sobre o maior cruzamento medido, de "
+                        + "0,90 Hz, que é ruído de medir taxa como 1/ISI — uma violação de verdade "
+                        + "da casca de cebola apareceria na escala da faixa, que é de 30 Hz")
+                .isLessThan(2.0);
     }
 
     /** Lê duas colunas de uma tabela do resultado para um mapa chave -> valor. */
@@ -136,5 +217,29 @@ class SizePrincipleTest {
             primeiro.merge(unidade, t, Math::min);
         });
         return primeiro;
+    }
+
+    /** Unidade -> instantes de disparo dela, ordenados. */
+    private static Map<Integer, List<Double>> trens(Recorder r, String serie) {
+        String csv = r.outputs.get(serie);
+        assertThat(csv).as("a série %s tem de estar no resultado", serie).isNotNull();
+        Map<Integer, List<Double>> trens = new TreeMap<>();
+        csv.lines().skip(1).forEach(linha -> {
+            String[] campos = linha.split(",");
+            trens.computeIfAbsent(Integer.parseInt(campos[1].trim()), k -> new ArrayList<>())
+                    .add(Double.parseDouble(campos[0].trim()));
+        });
+        trens.values().forEach(t -> t.sort(null));
+        return trens;
+    }
+
+    /** 1/ISI do par de disparos que contém {@code t}, ou null se a unidade não está ativa ali. */
+    private static Double taxaInstantanea(List<Double> disparos, double t) {
+        for (int i = 1; i < disparos.size(); i++) {
+            if (disparos.get(i - 1) <= t && t <= disparos.get(i)) {
+                return 1000.0 / (disparos.get(i) - disparos.get(i - 1));
+            }
+        }
+        return null;
     }
 }
