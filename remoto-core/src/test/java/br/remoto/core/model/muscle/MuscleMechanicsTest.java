@@ -206,8 +206,8 @@ class MuscleMechanicsTest {
      *
      * <p>Isto é <b>procedência verificada por execução</b>, que é o tipo de garantia que uma suíte
      * de caracterização existe para dar: se alguém trocar uma constante por outra "melhor", o teste
-     * falha e aponta a fonte. Vinte constantes foram conferidas uma a uma contra a tabela do artigo
-     * e as vinte batem exatamente.
+     * falha e aponta a fonte. <b>Dezenove</b> das vinte constantes estão na Tabela 1 do artigo e
+     * as dezenove batem exatamente; a vigésima não é tabelada lá, pelo motivo explicado abaixo.
      *
      * <p>A forma das equações também é a publicada, literalmente:
      *
@@ -216,10 +216,23 @@ class MuscleMechanicsTest {
      *            (bv − (av0 + av1·L + av2·L²)·V) / (bv + V),        V &gt; 0
      * </pre>
      *
-     * <p><b>A única ressalva:</b> {@code BV_F = 0.69} não pôde ser lido no texto extraído do PDF —
-     * o {@code bv} da coluna das fibras rápidas não saiu legível. Ele está fixado aqui pelo valor
-     * que o ReMoto usa, não contra a fonte, e esta é a única das vinte e uma constantes nessa
-     * situação. Quem tiver o artigo à mão pode fechar isso em um minuto.
+     * <p><b>A única exceção, e ela tem explicação:</b> {@code BV_F = 0.69} <b>não está tabelado no
+     * artigo</b>. O bloco da fibra lenta da relação força-velocidade tem quatro parâmetros
+     * ({@code av0}, {@code av1}, {@code av2}, {@code bv}) e o da rápida tem três — o cabeçalho da
+     * tabela lista três. O artigo diz o que fazer em lugar de tabelá-lo: <i>"to calculate the new
+     * feline FV fast-twitch parameters, simply scale the two parameters Vmax and bV by the
+     * equivalent change in V0.5 — or let Virtual Muscle do it automatically"</i>. E não é
+     * escalonamento a partir da lenta: a razão {@code BV_F/BV_S} = 1,971 não bate com a razão dos
+     * {@code Vmax} = 1,161, porque o escalonamento de que o artigo fala é gato→humano dentro de um
+     * tipo de fibra, não lenta→rápida; as duas curvas são ajustes independentes.
+     *
+     * <p>O valor 0,69 é <b>herdado do ReMoto original</b>, onde está em
+     * {@code remoto/src/br/remoto/model/ReMoto.java} como {@code bv_FType = 0.69} — e note que no
+     * original o comentário {@code // Parameters for force-length relationship (Cheng 2000)} vem
+     * <i>depois</i> desse bloco, isto é, atribui o Cheng à força-comprimento e deixa a
+     * força-velocidade sem citação. A procedência real do 0,69 é anterior ao Cheng et al. (2000),
+     * provavelmente Brown et al. (1999) ou o próprio pacote Virtual Muscle que o artigo manda usar.
+     * Aqui ele está fixado pelo valor do ReMoto, que é o que se pode verificar.
      *
      * <p>E é esta tabela que resolve a pergunta 2.4 de
      * {@code campanha/ACHADOS-PARA-OS-AUTORES.md} — a força negativa além de {@code Vmax} não é
@@ -247,7 +260,9 @@ class MuscleMechanicsTest {
         assertThat(HillMuscle.AV1_F).as("av1 rápida").isEqualTo(0.0);
         assertThat(HillMuscle.AV2_F).as("av2 rápida").isEqualTo(0.0);
         assertThat(HillMuscle.BV_F)
-                .as("bv rápida: NÃO verificado contra a fonte, só fixado — ver o Javadoc")
+                .as("bv rápida: não está tabelado no Cheng et al. (2000), que manda obtê-lo por "
+                        + "escalonamento ou pelo Virtual Muscle. O 0,69 é herdado do ReMoto "
+                        + "original (ReMoto.java, bv_FType) — ver o Javadoc")
                 .isEqualTo(0.69);
 
         // força-comprimento: ω, β, ρ
