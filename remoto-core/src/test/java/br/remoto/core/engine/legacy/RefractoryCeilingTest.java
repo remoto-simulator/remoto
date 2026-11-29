@@ -16,7 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Nenhum intervalo entre disparos pode ser menor que o período refratário absoluto, e o teto de
  * taxa é exatamente {@code 1 / refratário}.
  *
- * <p>Segundo invariante fisiológico da Fase 3 da campanha.
+ * <p>Segundo invariante fisiológico da suíte.
  *
  * <p><b>Por que o cenário é forçado.</b> Nos cenários publicados o refratário <b>nunca vigora</b>:
  * em {@code demo-2-ramp-mg}, com a rampa original de 0 a 20 nA, o menor intervalo medido é de

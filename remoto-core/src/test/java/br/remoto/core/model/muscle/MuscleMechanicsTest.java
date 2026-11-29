@@ -32,8 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * cruzamento é exatamente em −7,88 L0/s para as lentas e −9,15 para as rápidas, que são os valores
  * das constantes. Músculo real não encurta mais rápido que isso sob carga, então a fórmula não é
  * feita para ser avaliada ali — mas nada no código impede. É mecanismo concreto para a pergunta
- * sobre força negativa no músculo de Hill, em
- * {@code campanha/ACHADOS-PARA-OS-AUTORES.md}.
+ * sobre força negativa no músculo de Hill, em {@code NOTAS-DO-MODELO.md}, seção 7.
  *
  * <p>As velocidades medidas num cenário de estiramento ficam em ±1 L0/s, longe do limite, então
  * isto não afeta os cenários publicados — é borda, não defeito corrente.
@@ -238,8 +237,8 @@ class MuscleMechanicsTest {
      * esse parâmetro, ou de um antecedente como Brown et al. (1999). É pergunta curta para os
      * autores. Aqui ele está fixado pelo valor do ReMoto, que é o que se pode verificar.
      *
-     * <p>E é esta tabela que resolve a pergunta 2.4 de
-     * {@code campanha/ACHADOS-PARA-OS-AUTORES.md} — a força negativa além de {@code Vmax} não é
+     * <p>E é esta tabela que resolve a questão registrada em {@code NOTAS-DO-MODELO.md},
+     * seção 7 — a força negativa além de {@code Vmax} não é
      * defeito de implementação: o ajuste do artigo cobriu "slow to moderate speeds", não foi
      * restringido por um {@code Vmax} realista, e os autores fixaram o {@code Vmax} à mão num valor
      * plausível. O {@code Vmax} é cruzamento extrapolado, não valor medido, e além dele a fórmula

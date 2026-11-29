@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * cruzamentos marginais aparecem.
  *
  * <p>Por isso este teste <b>não</b> prende tolerância sobre valores. A sensibilidade medida está
- * em {@code campanha/fase2/RESUMO-2-convergencia.md}; congelar um daqueles números como limite
+ * em {@code NOTAS-DO-MODELO.md}, seção 2; congelar um daqueles números como limite
  * seria tratar o estado de hoje como o certo, que é o erro que o golden master de 2016 cometeu.
  * Quem quiser o veredito do seu cenário roda {@code remoto converge}.
  *

@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Princípio do tamanho (Henneman): sob um acionamento crescente, as unidades motoras são
  * recrutadas em ordem de reobase.
  *
- * <p>É o primeiro invariante fisiológico da Fase 3 da campanha e, até 29/11/2026, <b>nunca tinha
+ * <p>É o primeiro invariante fisiológico da suíte e, até 29/11/2026, <b>nunca tinha
  * sido medido</b> — embora a tabela que o ReMoto já exporta, {@code tabela-motoneuronios-MG},
  * traga a coluna {@code reobase[nA]} de cada unidade, e o cenário que o exercita,
  * {@code demo-2-ramp-mg}, esteja publicado desde sempre.

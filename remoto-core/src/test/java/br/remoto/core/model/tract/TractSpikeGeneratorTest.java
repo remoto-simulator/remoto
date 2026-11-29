@@ -128,8 +128,8 @@ class TractSpikeGeneratorTest {
      *
      * <p><b>Isto não é borda teórica: é o estado do banco original.</b> As 18 linhas de
      * {@code NEURON_TYPE} com distribuição {@code 'Gm'} do banco têm todas {@code STD = 0} e estão
-     * todas ativas, porque o DAO original nunca gravou a ordem do processo (ver a pergunta 2.8 em
-     * {@code campanha/ACHADOS-PARA-OS-AUTORES.md}). O código original faz exatamente a mesma conta,
+     * todas ativas, porque o DAO original nunca gravou a ordem do processo (ver {@code NOTAS-DO-MODELO.md},
+     * seção 4). O código original faz exatamente a mesma conta,
      * em {@code remoto/src/br/remoto/model/Neuron/NeuralTract.java} linha 73, com
      * {@code Distribution.gammaPoint} idêntico a {@code Draws.gamma}. Ou seja: <b>no ReMoto
      * original, selecionar comando descendente gama resultava em nenhum comando descendente.</b>

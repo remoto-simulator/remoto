@@ -45,6 +45,8 @@ ref.bib            BibTeX references
 
 Detailed documentation, including the REST API and the data layout, is in [docs/current-version.md](docs/current-version.md).
 
+What the model does where it is likely to surprise you — bit-for-bit reproducibility, the integration step, how the 45 public scenarios differ from the configurations of the old database, the gamma process of the descending command, the afferents, the muscle spindle, the muscle, and coincident synaptic events — is written down in [NOTAS-DO-MODELO.md](NOTAS-DO-MODELO.md) (in Portuguese, like the Javadoc). The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
+
 ### Features
 
 - **No login, no database:** each browser gets its own area for scenarios, runs and results, identified by a 30-day cookie, so the work survives server restarts and closing the browser; an area is deleted after 30 days without use. To keep your work longer, or take it to another browser or computer, export scenarios as JSON (one file each, or all in a ZIP) and import them there; runs can be downloaded as a ZIP with every result in CSV. No personal data is stored.

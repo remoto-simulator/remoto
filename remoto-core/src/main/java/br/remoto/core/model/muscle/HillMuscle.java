@@ -247,7 +247,7 @@ public final class HillMuscle {
 
     // visivel ao pacote, e nao privada, para que HillRelationsTest possa medir a forma
     // destas relacoes diretamente: sao funcoes puras de relacoes publicadas, e a forma
-    // delas e um invariante fisiologico que a Fase 3 da campanha cobra.
+    // delas e um invariante fisiologico que a suite cobra.
     static double forceLengthS(double lengthNorm) {
         return StrictMath.exp(-StrictMath.pow(Math.abs((StrictMath.pow(lengthNorm, B_S) - 1) / W_S), P_S));
     }

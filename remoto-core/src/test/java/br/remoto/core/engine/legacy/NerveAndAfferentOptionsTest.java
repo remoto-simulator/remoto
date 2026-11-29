@@ -96,7 +96,7 @@ class NerveAndAfferentOptionsTest {
      * regular</b> no regime acomodado, e o que domina a variabilidade do ISI é outra coisa. A
      * janela de 300 ms usada aqui ainda pega o transiente inicial, onde a separação é maior
      * (1,32); é o que torna este teste barato, mas o número dele não deve ser lido como "a ordem
-     * gama funciona". Ver campanha/ACHADOS-PARA-OS-AUTORES.md.
+     * gama funciona". Ver NOTAS-DO-MODELO.md, seção 5.
      */
     @Test
     void ordemGamaDosAferentesMudaARegularidade() {
