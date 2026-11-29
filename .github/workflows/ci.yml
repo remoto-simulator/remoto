@@ -105,6 +105,10 @@ jobs:
         if: steps.config.outputs.pronto == 'true'
         run: ./mvnw -B -pl remoto-web -am package -DskipTests
 
+      # retention-days existe porque o padrão do GitHub é 90 dias e este JAR tem 32 MB: em
+      # 28/11/2026 havia 52 cópias vivas somando 1,57 GB, 99% do armazenamento de Actions da
+      # conta, e o alerta de 90% da cota chegou. O JAR já é publicado no servidor por este mesmo
+      # workflow, então guardá-lo serve só para rollback rápido — e para isso uma semana basta.
       - name: Guardar o JAR desta versão
         if: steps.config.outputs.pronto == 'true'
         uses: actions/upload-artifact@v4
@@ -112,6 +116,7 @@ jobs:
           name: remoto-web-jar
           path: remoto-web/target/remoto-web-*.jar
           if-no-files-found: error
+          retention-days: 7
 
       - name: Preparar o acesso ao servidor
         if: steps.config.outputs.pronto == 'true'
