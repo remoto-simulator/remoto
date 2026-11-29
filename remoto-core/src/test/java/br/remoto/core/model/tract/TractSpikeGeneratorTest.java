@@ -114,6 +114,106 @@ class TractSpikeGeneratorTest {
         assertThat(tract.meanValue(500)).isEqualTo(0.5);
     }
 
+    /**
+     * <b>Defeito do modelo original, caracterizado:</b> um trato gama com ordem 0 não dispara
+     * nunca, e o ReMoto 4 reproduz isso fielmente.
+     *
+     * <p>O limiar do processo gama é {@code Draws.gamma(1/ordem, ordem)}, que multiplica
+     * {@code ordem} sorteios uniformes e devolve {@code -(1/ordem)·log(produto)}. Com
+     * <b>ordem 0</b> o laço não roda, o produto fica 1, o logaritmo dá 0, e o resultado é
+     * {@code -Infinity · 0 = NaN}. Como {@code yInt >= NaN} é sempre falso, o trato anota o disparo
+     * inicial do {@code reset()} e fica mudo pelo resto da simulação. Com ordem entre 0 e 1 o laço
+     * também não roda, mas {@code 1/ordem} é finito, então o limiar sai exatamente 0 e o trato
+     * dispara <b>a cada passo</b> — 20 kHz no passo padrão.
+     *
+     * <p><b>Isto não é borda teórica: é o estado do banco original.</b> As 18 linhas de
+     * {@code NEURON_TYPE} com distribuição {@code 'Gm'} do banco têm todas {@code STD = 0} e estão
+     * todas ativas, porque o DAO original nunca gravou a ordem do processo (ver a pergunta 2.8 em
+     * {@code campanha/ACHADOS-PARA-OS-AUTORES.md}). O código original faz exatamente a mesma conta,
+     * em {@code remoto/src/br/remoto/model/Neuron/NeuralTract.java} linha 73, com
+     * {@code Distribution.gammaPoint} idêntico a {@code Draws.gamma}. Ou seja: <b>no ReMoto
+     * original, selecionar comando descendente gama resultava em nenhum comando descendente.</b>
+     *
+     * <p>Medido num cenário: {@code projectfr-descending-command} com a ordem removida deu
+     * <b>400 disparos</b> no trato — exatamente um por fibra, o do reset — e <b>0 disparos</b> no
+     * sóleo, contra 358 com a ordem 10. A simulação completou os 2000 ms e reportou sucesso.
+     *
+     * <p>Os 45 cenários públicos escapam porque as conversões do {@code projectFR} e do
+     * {@code ReMoto_AIDP} trouxeram a ordem explícita, que o ReMoto 4 grava em
+     * {@code legacy.settings.tractStd}. Quem monta um trato gama na interface e deixa a ordem em
+     * zero, não.
+     *
+     * <p><b>Por que não está corrigido:</b> corrigir exige escolher uma ordem, e a ordem não é
+     * constante do modelo — é função do nível de força (7 em 10% da CVM a 2 em 80%, Watanabe et al.
+     * 2013). Escolher por conta própria mudaria 17 referências e falsificaria o nível de força que
+     * cada configuração representa. É decisão dos autores. Este teste existe para que o
+     * comportamento esteja pinado e visível, e não descoberto outra vez por acidente.
+     */
+    @Test
+    void ordemZeroNoProcessoGamaDeixaOTratoMudo() {
+        TractSpikeGenerator mudo =
+                new TractSpikeGenerator(Distribution.GAMMA, 20, 0, NO_SIGNAL, false, STEP, output);
+        run(mudo, 1_000);
+
+        assertThat(fired)
+                .as("com ordem 0 o limiar sai NaN e a comparação yInt >= NaN é sempre falsa: o "
+                        + "trato não propaga disparo nenhum em 1 segundo. Se esta asserção falhar, "
+                        + "alguém corrigiu o processo gama — e aí as referências das 17 "
+                        + "configurações do banco com trato gama mudam, deliberadamente")
+                .isEmpty();
+        assertThat(recorded)
+                .as("mas o reset anota um disparo inicial no trem do terminal, que não chega às "
+                        + "sinapses — é o que faz um trato de 400 fibras somar exatamente 400 "
+                        + "disparos numa corrida inteira")
+                .hasSize(1);
+
+        fired.clear();
+        recorded.clear();
+
+        TractSpikeGenerator freneticoP5 =
+                new TractSpikeGenerator(Distribution.GAMMA, 20, 0.5, NO_SIGNAL, false, STEP, output);
+        run(freneticoP5, 10);
+
+        assertThat(fired)
+                .as("com ordem entre 0 e 1 o laço do sorteio também não roda, mas 1/ordem é "
+                        + "finito, então o limiar sai exatamente 0 e o trato dispara a cada passo: "
+                        + "%d disparos em 10 ms, que é 1 por passo de %.2f ms",
+                        fired.size(), STEP)
+                .hasSize((int) Math.round(10 / STEP));
+    }
+
+    /**
+     * O coeficiente de variação dos intervalos de um processo gama de ordem <i>k</i> é
+     * {@code 1/√k}, e é isso que o gerador do ReMoto 4 entrega.
+     *
+     * <p>Isto resolve por medição uma dúvida que o papel não resolveu. Cardoso de Oliveira et al.
+     * (2022), §2.1.5, descrevem o gerador ao contrário do que o ReMoto faz: sorteiam um valor a
+     * cada passo, acumulam, e disparam quando a soma alcança o ISI médio; o ReMoto acumula a taxa e
+     * compara com um limiar sorteado. A equação (20) do artigo não sobreviveu à extração de texto
+     * do PDF, então não deu para confrontar as duas formulações no papel. Mas as duas têm de
+     * entregar o mesmo CV, e é o CV que define o processo.
+     *
+     * <p>Medido com ISI médio de 20 ms em 200 s, para as ordens que os cenários e a literatura
+     * usam. A tolerância de 12% é o erro amostral esperado de um CV estimado com alguns milhares de
+     * intervalos.
+     */
+    @Test
+    void oCvDosIntervalosDaUmSobreRaizDaOrdem() {
+        for (double ordem : new double[] {1, 2, 4, 5, 7, 10, 25}) {
+            fired.clear();
+            recorded.clear();
+            run(new TractSpikeGenerator(Distribution.GAMMA, 20, ordem, NO_SIGNAL, false, STEP,
+                    output), 200_000);
+
+            double esperado = 1 / Math.sqrt(ordem);
+            assertThat(coefficientOfVariation(fired))
+                    .as("ordem %.0f: o CV dos intervalos tem de dar 1/√%.0f = %.4f (medido com "
+                            + "%d disparos). É isto que define o processo gama, qualquer que seja "
+                            + "a formulação do algoritmo", ordem, ordem, esperado, fired.size())
+                    .isCloseTo(esperado, org.assertj.core.data.Percentage.withPercentage(12));
+        }
+    }
+
     private static double coefficientOfVariation(List<Double> spikes) {
         double sum = 0;
         double sumSq = 0;
