@@ -181,6 +181,32 @@ paper's criterion; `SpindleResponseTest` pins the behaviour inside the scenarios
 separate two questions that are easily confused: whether the spindle model is wrong, and whether the
 **regime it is operated in** is outside the validated range. On what has been measured, the second.
 
+### 6.1 The chain fibre is integrated and contributes nothing
+
+The spindle has three intrafusal fibres — bag1, bag2 and chain — and the chain's contribution to
+both afferents is **exactly zero**, always. `ChainFiber.calculatePrimaryAfferentActivity` computes
+`G_primary_bag2_and_chain * ((tension/K_SR) − (L_SR_N − L_SR_0))`, and the chain's constructor,
+`ChainFiber(cdMuscle, step, gamma_dyn, gamma_static)`, **takes no gain argument at all**. The three
+gains the spindle accepts go to bag1 and bag2; the chain keeps Java's default field value, 0. So the
+product is zero whatever the stretch, the velocity or the fusimotor drive. This is faithful to the
+original, which does the same, and the code has always said so — the class Javadoc and
+`docs/current-version.md` both record it. What was missing was the measurement of the consequence.
+
+Measured: the chain's tension does move, so the integration cost is paid at every step, and both of
+its afferent contributions are identically zero over a 0.90 → 1.10 L0 ramp with the fusimotor drive
+on. `ChainFiberSilentTest` pins this.
+
+It matters for two reasons. First, in Mileusnic et al. (2006) the chain **does** contribute: it
+enters the Ia occlusion summed with bag2, and the II is the sum of bag2 and chain. Here the Ia is
+the occlusion between bag1 and bag2 alone, and the II is bag2 alone — a divergence from the source,
+not a rounding difference. Second, it makes the agreement with the paper's validation figure above
+**more** remarkable rather than less: the model reproduces the figure with one of its three fibres
+mute. Whether the chain was meant to contribute and the gain was left out, or whether it is in the
+model only for its tension, is a question for the authors.
+
+Note also that the parameter is named `primaryBag2AndChainGain` and reaches only bag2, which is how
+this stayed invisible: the name promises a fibre the value never reaches.
+
 ## 7. The muscle and the motor unit
 
 **Force-length** is a bell with its peak exactly at 1.0 at the optimal length, and the curve of the
