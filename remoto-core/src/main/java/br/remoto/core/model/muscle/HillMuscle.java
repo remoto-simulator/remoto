@@ -245,15 +245,18 @@ public final class HillMuscle {
         return forceActiveFType;
     }
 
-    private static double forceLengthS(double lengthNorm) {
+    // visivel ao pacote, e nao privada, para que HillRelationsTest possa medir a forma
+    // destas relacoes diretamente: sao funcoes puras de relacoes publicadas, e a forma
+    // delas e um invariante fisiologico que a Fase 3 da campanha cobra.
+    static double forceLengthS(double lengthNorm) {
         return StrictMath.exp(-StrictMath.pow(Math.abs((StrictMath.pow(lengthNorm, B_S) - 1) / W_S), P_S));
     }
 
-    private static double forceLengthF(double lengthNorm) {
+    static double forceLengthF(double lengthNorm) {
         return StrictMath.exp(-StrictMath.pow(Math.abs((StrictMath.pow(lengthNorm, B_F) - 1) / W_F), P_F));
     }
 
-    private static double forceVelocity(double lengthNorm, double stretchVelocity, boolean slow) {
+    static double forceVelocity(double lengthNorm, double stretchVelocity, boolean slow) {
         double num;
         double den;
 
