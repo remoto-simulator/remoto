@@ -222,8 +222,10 @@ public final class SynapseGroup {
 
             g.ri = ri;
             g.t = t;
-            ron = sumOn + ri * synContrib;
-            roff = sumOff - ri * synContrib;
+            sumOn = sumOn + ri * synContrib;
+            sumOff = sumOff - ri * synContrib;
+            ron = sumOn;
+            roff = sumOff;
             non += synContrib;
 
             t0 = t;
@@ -254,8 +256,10 @@ public final class SynapseGroup {
         g.ri = ri;
 
         t0 = t;
-        ron = sumOn - ri * synContrib;
-        roff = sumOff + ri * synContrib;
+        sumOn = sumOn - ri * synContrib;
+        sumOff = sumOff + ri * synContrib;
+        ron = sumOn;
+        roff = sumOff;
         non -= synContrib;
     }
 }
