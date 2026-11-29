@@ -3,6 +3,7 @@ package br.remoto.core.scenario;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Configuração completa e imutável de uma simulação.
@@ -28,6 +29,17 @@ public record Scenario(
 
     public static final int CURRENT_SCHEMA_VERSION = 1;
     public static final String ENGINE_LEGACY = "legacy";
+
+    /**
+     * Os motores que o núcleo conhece. O {@link #engine()} de um cenário tem de ser um deles, e o
+     * {@link ScenarioValidator} recusa o que não estiver aqui.
+     *
+     * <p>Um motor novo acrescenta o seu identificador a este conjunto, no mesmo commit em que
+     * passa a existir. Sem isso, um cenário que o peça passaria pela validação e só falharia ao
+     * executar, em {@code Engines.forScenario}, onde a mensagem já não distingue um motor que
+     * ainda não foi registrado de um identificador escrito errado.
+     */
+    public static final Set<String> KNOWN_ENGINES = Set.of(ENGINE_LEGACY);
 
     public Scenario {
         legacy = legacy == null ? null : Collections.unmodifiableMap(new LinkedHashMap<>(legacy));

@@ -51,6 +51,51 @@ class ScenarioValidatorTest {
         assertThat(passos(5000, 0.05)).as("a duração do cenário padrão").isEqualTo(100_000);
     }
 
+    /**
+     * Antes desta verificação, um cenário que pedisse um motor inexistente passava pela validação
+     * inteira e só falhava ao executar, em {@code Engines.forScenario}. O erro chegava tarde e sem
+     * distinguir um identificador escrito errado de um motor que ainda não foi registrado, que são
+     * problemas diferentes para quem edita o cenário. O conjunto de identificadores válidos é
+     * conhecido em tempo de validação, em {@link Scenario#KNOWN_ENGINES}.
+     */
+    @Test
+    void motorDesconhecidoEhRecusadoNaValidacao() {
+        Scenario s = new Scenario(null, "ok", "", 1, 1, 100, 0.05, "remoto2", CONFIG);
+
+        assertThat(ScenarioValidator.validate(s))
+                .containsExactly("engine: motor desconhecido \"remoto2\" (disponíveis: legacy)");
+    }
+
+    /**
+     * O campo é opcional: ausente ou em branco, {@link Scenario#engineOrDefault()} devolve
+     * {@value Scenario#ENGINE_LEGACY}. A validação do identificador não pode transformar essa
+     * omissão em erro, porque os 45 cenários públicos e todo cenário exportado antes deste campo
+     * existir dependem do padrão.
+     */
+    @Test
+    void motorAusenteOuEmBrancoCaiNoPadraoESemErro() {
+        assertThat(ScenarioValidator.validate(
+                new Scenario(null, "ok", "", 1, 1, 100, 0.05, null, CONFIG)))
+                .as("ausente").isEmpty();
+        assertThat(ScenarioValidator.validate(
+                new Scenario(null, "ok", "", 1, 1, 100, 0.05, "  ", CONFIG)))
+                .as("em branco").isEmpty();
+    }
+
+    /**
+     * Um motor desconhecido não dispensa o resto da validação: os erros se acumulam, para que
+     * quem corrigir o identificador não descubra os outros problemas um a um.
+     */
+    @Test
+    void motorDesconhecidoNaoEscondeOsOutrosErros() {
+        Scenario s = new Scenario(null, " ", "", 1, 1, -1, 0.05, "nenhum", CONFIG);
+
+        assertThat(ScenarioValidator.validate(s)).containsExactlyInAnyOrder(
+                "name: obrigatório",
+                "durationMs: deve ser maior que zero",
+                "engine: motor desconhecido \"nenhum\" (disponíveis: legacy)");
+    }
+
     private static long passos(double durationMs, double stepMs) {
         return new Scenario(null, "p", "", 1, 1, durationMs, stepMs, Scenario.ENGINE_LEGACY, CONFIG).totalSteps();
     }

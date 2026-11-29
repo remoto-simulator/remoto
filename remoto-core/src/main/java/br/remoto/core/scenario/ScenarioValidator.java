@@ -2,6 +2,7 @@ package br.remoto.core.scenario;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeSet;
 
 /** Regras de validade de um {@link Scenario}; devolve mensagens em vez de lançar exceção. */
 public final class ScenarioValidator {
@@ -31,9 +32,18 @@ public final class ScenarioValidator {
         } else if (s.durationMs() > 0 && s.totalSteps() > MAX_STEPS) {
             errors.add("durationMs/stepMs: no máximo " + MAX_STEPS + " passos por simulação");
         }
-        if (Scenario.ENGINE_LEGACY.equals(s.engineOrDefault()) && (s.legacy() == null || s.legacy().isEmpty())) {
+        String engine = s.engineOrDefault();
+        if (!Scenario.KNOWN_ENGINES.contains(engine)) {
+            errors.add("engine: motor desconhecido \"" + engine + "\" (disponíveis: " + knownEngines() + ")");
+        }
+        if (Scenario.ENGINE_LEGACY.equals(engine) && (s.legacy() == null || s.legacy().isEmpty())) {
             errors.add("legacy: obrigatório (a configuração do modelo)");
         }
         return List.copyOf(errors);
+    }
+
+    /** Os motores conhecidos em ordem alfabética, para que a mensagem de erro não varie entre execuções. */
+    private static String knownEngines() {
+        return String.join(", ", new TreeSet<>(Scenario.KNOWN_ENGINES));
     }
 }
