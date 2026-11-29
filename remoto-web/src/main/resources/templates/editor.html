@@ -31,10 +31,15 @@
 
 <div class="editor">
   <nav class="menu-editor cartao" th:aria-label="#{editor.menu.aria}">
-    <a th:href="@{/editor/{id}(id=${scenario.id},screen='general')}"
-       th:classappend="${screen == 'general'} ? 'atual'" th:text="#{editor.screen.scenario}">Scenario</a>
-    <th:block th:each="g : ${menu}">
+    <th:block th:each="g, gStat : ${menu}">
       <h4 th:text="${g.title}">Grupo</h4>
+      <!-- A tela Cenário entra no primeiro grupo (Simulation), acima da duração e do passo: a
+           semente, a duração e o passo são o que, junto com a versão do motor, decide o resultado
+           de uma simulação. O link fica aqui e não no modelo `menu()` porque aquele modelo é a
+           lista das telas legadas portadas, e esta é tela do próprio editor. -->
+      <a th:if="${gStat.first}" th:href="@{/editor/{id}(id=${scenario.id},screen='general')}"
+         th:classappend="${screen == 'general'} ? 'atual'"
+         th:text="#{editor.screen.scenario}">Scenario</a>
       <th:block th:each="item : ${g.items}">
         <a th:if="${item.available}" th:href="@{/editor/{id}(id=${scenario.id},screen=${item.id})}"
            th:classappend="${screen == item.id} ? 'atual'" th:text="${item.title}">Tela</a>
@@ -64,8 +69,12 @@
         <label><th:block th:text="#{editor.scenario.seed}">Seed</th:block>
           <input type="text" name="seed" th:value="${scenario.seed}" inputmode="numeric"></label>
         <p class="vazio" th:utext="#{editor.general.note}">
-          Duração e passo ficam em Simulation → Duration and Time Step.
+          Duração e passo ficam logo abaixo, em Duration and Time Step.
         </p>
+        <ul class="notas" th:aria-label="#{editor.notes.aria}">
+          <li th:utext="#{editor.scenario.note.engine}">Motor</li>
+          <li th:utext="#{editor.scenario.note.seed}">Semente</li>
+        </ul>
         <button type="submit" th:text="#{editor.save}">Salvar</button>
       </form>
     </th:block>
