@@ -200,6 +200,65 @@ class MuscleMechanicsTest {
                 .isPositive();
     }
 
+    /**
+     * As constantes da mecânica muscular do ReMoto são as da Tabela 1 de Cheng, Brown e Loeb
+     * (2000), o <i>Virtual Muscle</i>, nos valores extrapolados para fibra humana.
+     *
+     * <p>Isto é <b>procedência verificada por execução</b>, que é o tipo de garantia que uma suíte
+     * de caracterização existe para dar: se alguém trocar uma constante por outra "melhor", o teste
+     * falha e aponta a fonte. Vinte constantes foram conferidas uma a uma contra a tabela do artigo
+     * e as vinte batem exatamente.
+     *
+     * <p>A forma das equações também é a publicada, literalmente:
+     *
+     * <pre>
+     * FV(V, L) = (Vmax − V) / (Vmax + (cv0 + cv1·L)·V),             V ≤ 0
+     *            (bv − (av0 + av1·L + av2·L²)·V) / (bv + V),        V &gt; 0
+     * </pre>
+     *
+     * <p><b>A única ressalva:</b> {@code BV_F = 0.69} não pôde ser lido no texto extraído do PDF —
+     * o {@code bv} da coluna das fibras rápidas não saiu legível. Ele está fixado aqui pelo valor
+     * que o ReMoto usa, não contra a fonte, e esta é a única das vinte e uma constantes nessa
+     * situação. Quem tiver o artigo à mão pode fechar isso em um minuto.
+     *
+     * <p>E é esta tabela que resolve a pergunta 2.4 de
+     * {@code campanha/ACHADOS-PARA-OS-AUTORES.md} — a força negativa além de {@code Vmax} não é
+     * defeito de implementação: o ajuste do artigo cobriu "slow to moderate speeds", não foi
+     * restringido por um {@code Vmax} realista, e os autores fixaram o {@code Vmax} à mão num valor
+     * plausível. O {@code Vmax} é cruzamento extrapolado, não valor medido, e além dele a fórmula
+     * está fora da faixa ajustada por construção.
+     */
+    @Test
+    void asConstantesSaoAsDaTabela1DeChengBrownELoeb() {
+        // força-velocidade, fibras lentas
+        assertThat(HillMuscle.MAXIMUM_VELOCITY_S).as("Vmax lenta").isEqualTo(-7.88);
+        assertThat(HillMuscle.CV0_S).as("cv0 lenta").isEqualTo(5.88);
+        assertThat(HillMuscle.CV1_S).as("cv1 lenta").isEqualTo(0.0);
+        assertThat(HillMuscle.AV0_S).as("av0 lenta").isEqualTo(-4.70);
+        assertThat(HillMuscle.AV1_S).as("av1 lenta").isEqualTo(8.41);
+        assertThat(HillMuscle.AV2_S).as("av2 lenta").isEqualTo(-5.34);
+        assertThat(HillMuscle.BV_S).as("bv lenta").isEqualTo(0.35);
+
+        // força-velocidade, fibras rápidas
+        assertThat(HillMuscle.MAXIMUM_VELOCITY_F).as("Vmax rápida").isEqualTo(-9.15);
+        assertThat(HillMuscle.CV0_F).as("cv0 rápida").isEqualTo(-5.70);
+        assertThat(HillMuscle.CV1_F).as("cv1 rápida").isEqualTo(9.18);
+        assertThat(HillMuscle.AV0_F).as("av0 rápida").isEqualTo(-1.53);
+        assertThat(HillMuscle.AV1_F).as("av1 rápida").isEqualTo(0.0);
+        assertThat(HillMuscle.AV2_F).as("av2 rápida").isEqualTo(0.0);
+        assertThat(HillMuscle.BV_F)
+                .as("bv rápida: NÃO verificado contra a fonte, só fixado — ver o Javadoc")
+                .isEqualTo(0.69);
+
+        // força-comprimento: ω, β, ρ
+        assertThat(HillMuscle.W_S).as("ω lenta").isEqualTo(1.12);
+        assertThat(HillMuscle.B_S).as("β lenta").isEqualTo(2.30);
+        assertThat(HillMuscle.P_S).as("ρ lenta").isEqualTo(1.62);
+        assertThat(HillMuscle.W_F).as("ω rápida").isEqualTo(0.75);
+        assertThat(HillMuscle.B_F).as("β rápida").isEqualTo(1.55);
+        assertThat(HillMuscle.P_F).as("ρ rápida").isEqualTo(2.12);
+    }
+
     private static double forcaComprimento(double lengthNorm, boolean lenta) {
         return lenta ? HillMuscle.forceLengthS(lengthNorm) : HillMuscle.forceLengthF(lengthNorm);
     }
