@@ -74,6 +74,11 @@ class EditorTextsTest {
             usadas.add(EditorTexts.key(texto.replaceAll(" \\[.*\\]$", "")));       // rótulo sem a unidade
             usadas.add(EditorTexts.key(texto.replaceAll("^Group \\d+: ", "")));    // grupo sem o número
         }
+        // os rótulos das linhas das listas, que o mapa acima deixa de fora
+        for (String rotulo : rotulosDeLista) {
+            usadas.add(EditorTexts.key(rotulo));
+            usadas.add(EditorTexts.key(rotulo.replaceAll(" \\[.*\\]$", "")));
+        }
         // textos que vêm do dado e não de um rótulo da tela
         usadas.add(EditorTexts.key("Group"));
         usadas.add(EditorTexts.key(ReMoto.excitatory));
@@ -84,9 +89,17 @@ class EditorTextsTest {
         assertThat(orfas).as("entradas de editor-pt.properties sem texto correspondente").isEmpty();
     }
 
+    /**
+     * Os rótulos das linhas das telas em lista, recolhidos pelo lado: eles não entram no mapa que
+     * cobra tradução, mas o dicionário pode ter entrada para eles. Preenchido por
+     * {@link #textos(Locale)}.
+     */
+    private static final Set<String> rotulosDeLista = new LinkedHashSet<>();
+
     /** Todos os textos que o editor mostra, por onde aparecem, num idioma. */
     private static Map<String, String> textos(Locale locale) {
         LocaleContextHolder.setLocale(locale);
+        rotulosDeLista.clear();
         Map<String, String> todos = new LinkedHashMap<>();
         LegacyEditor editor = LegacyEditor.open(config, 5000, 0.05);
         for (LegacyScreens.MenuGroup group : LegacyScreens.menu()) {
@@ -146,6 +159,12 @@ class EditorTextsTest {
             for (ScreenView.Row row : section.rows()) {
                 if (row.header()) {
                     todos.put(tela + "/group/" + row.label().hashCode(), row.label());
+                } else if (section.layout() == ScreenView.Layout.LIST) {
+                    // O rótulo da linha de uma lista é texto de tela, mas a maior parte dele vem
+                    // do dado — nomes de núcleo, pares de sinapse, "SOL → S (motoneurons)" — e não
+                    // se traduz. Fica fora do mapa que cobra tradução e entra aqui, para que o
+                    // teste das órfãs saiba que a entrada do dicionário ainda tem dono.
+                    rotulosDeLista.add(row.label());
                 }
                 if (section.layout() == ScreenView.Layout.MATRIX && !row.header()) {
                     todos.put(tela + "/param/" + row.label().hashCode(), row.label());

@@ -39,8 +39,18 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
                           List<Integer> order, String groupProperty, String rowHeader) {
     }
 
-    /** @param header linha de título dentro da seção (sem campos) */
-    public record Row(String label, boolean header, List<Cell> cells) {
+    /**
+     * @param header    linha de título dentro da seção, sem campos
+     * @param endsGroup última linha de um grupo: a tela desenha a separação <b>depois</b> dela.
+     *                  Não é título — a linha é um parâmetro como qualquer outro e tem os campos
+     *                  dele. É o que a coluna {@code DIVISION} de {@code MISCELLANEOUS} marca no
+     *                  modelo original, e lê-la como "esta linha é um título" escondia o valor.
+     */
+    public record Row(String label, boolean header, boolean endsGroup, List<Cell> cells) {
+
+        public Row(String label, boolean header, List<Cell> cells) {
+            this(label, header, false, cells);
+        }
     }
 
     /**

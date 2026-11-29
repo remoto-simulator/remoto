@@ -152,9 +152,6 @@ public final class LegacyScreen {
             List<?> items = part.items().apply(conf, selection);
             for (int i = 0; i < items.size(); i++) {
                 Object item = items.get(i);
-                if (isDivision(item)) {
-                    continue;
-                }
                 for (Field field : part.fields()) {
                     for (Field.Accessor accessor : field.accessors()) {
                         String name = name(p, i, accessor);
@@ -206,10 +203,6 @@ public final class LegacyScreen {
         String group = null;
         for (int i = 0; i < items.size(); i++) {
             Object item = items.get(i);
-            if (isDivision(item)) {
-                rows.add(new ScreenView.Row(part.itemLabel().apply(item), true, List.of()));
-                continue;
-            }
             if (part.grouping() != null) {
                 String g = part.grouping().label().apply(item);
                 if (!g.equals(group)) {
@@ -224,7 +217,7 @@ public final class LegacyScreen {
                     cells.add(cell(p, i, item, field, accessor, 1));
                 }
             }
-            rows.add(new ScreenView.Row(part.itemLabel().apply(item), false, cells));
+            rows.add(new ScreenView.Row(part.itemLabel().apply(item), false, isDivision(item), cells));
         }
         List<Integer> order = columnOrder(part, headers.size());
         String groupProperty = part.grouping() == null ? null : part.grouping().property();
@@ -335,7 +328,18 @@ public final class LegacyScreen {
         return "p" + part + ".i" + item + "." + accessor.name();
     }
 
-    /** Linhas de título da tela "Miscellaneous" (MiscellaneousVO com division = true). */
+    /**
+     * Última linha de um grupo na tela "Miscellaneous" ({@code MiscellaneousVO} com
+     * {@code division = true}).
+     *
+     * <p>A coluna {@code DIVISION} de {@code MISCELLANEOUS} marca <b>onde o grupo termina</b>,
+     * para que a tela desenhe um traço depois da linha. O ReMoto 4 a lia como "esta linha é um
+     * título" e trocava a linha inteira por um cabeçalho sem campo, o que escondia oito
+     * parâmetros nos 45 cenários públicos — entre eles o período refratário da célula de Renshaw,
+     * o fator de decaimento MN→RC e o coeficiente de variação da velocidade do axônio, nenhum
+     * deles editável em outra tela. E o texto em negrito era a descrição do próprio parâmetro,
+     * que aparecia acima do grupo seguinte como se fosse o título dele.
+     */
     private static boolean isDivision(Object item) {
         return item instanceof br.remoto.core.simulation.setup.MiscellaneousVO m && m.isDivision();
     }

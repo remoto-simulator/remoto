@@ -413,6 +413,9 @@ label.botao { cursor: pointer; }
 .tabela-editor tbody td { text-align: center; }
 .tabela-editor tr.sub th { font-weight: 400; color: var(--suave); font-size: .8rem; }
 .tabela-editor tr.divisao th { padding-top: 14px; font-weight: 700; }
+/* fim de um grupo de parâmetros: o traço vem depois da linha, que continua editável */
+.tabela-editor tr.fim-de-grupo > * { border-bottom: 1px solid var(--borda); padding-bottom: 10px; }
+.tabela-editor tr.fim-de-grupo + tr > * { padding-top: 10px; }
 /* linha cujo campo de agrupamento mudou: ela ainda está no grupo antigo e vai mudar ao salvar */
 .tabela-editor tr.muda-de-grupo > * { background: var(--aviso-fundo, rgba(214, 158, 46, .12)); }
 .tabela-editor tr.muda-de-grupo th:first-child::after {

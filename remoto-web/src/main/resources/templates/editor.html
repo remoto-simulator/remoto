@@ -139,7 +139,7 @@
                 <tr th:if="${r.header}" class="divisao">
                   <th th:colspan="${#lists.size(sec.headers) + 1}" th:text="${r.label}">grupo</th>
                 </tr>
-                <tr th:unless="${r.header}">
+                <tr th:unless="${r.header}" th:classappend="${r.endsGroup} ? 'fim-de-grupo' : ''">
                   <th th:text="${r.label}">item</th>
                   <td th:each="i : ${sec.order}"><th:block
                       th:replace="~{editor-campo :: campo(${r.cells[i]},
