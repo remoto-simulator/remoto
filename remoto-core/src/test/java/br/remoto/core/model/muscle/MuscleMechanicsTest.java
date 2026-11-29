@@ -227,12 +227,16 @@ class MuscleMechanicsTest {
      * tipo de fibra, não lenta→rápida; as duas curvas são ajustes independentes.
      *
      * <p>O valor 0,69 é <b>herdado do ReMoto original</b>, onde está em
-     * {@code remoto/src/br/remoto/model/ReMoto.java} como {@code bv_FType = 0.69} — e note que no
+     * {@code remoto/src/br/remoto/model/ReMoto.java} como {@code bv_FType = 0.69}; e note que no
      * original o comentário {@code // Parameters for force-length relationship (Cheng 2000)} vem
-     * <i>depois</i> desse bloco, isto é, atribui o Cheng à força-comprimento e deixa a
-     * força-velocidade sem citação. A procedência real do 0,69 é anterior ao Cheng et al. (2000),
-     * provavelmente Brown et al. (1999) ou o próprio pacote Virtual Muscle que o artigo manda usar.
-     * Aqui ele está fixado pelo valor do ReMoto, que é o que se pode verificar.
+     * <i>depois</i> desse bloco, isto é, credita o Cheng à força-comprimento e deixa a
+     * força-velocidade sem citação. Isso é ausência de crédito, não fonte diferente — as dezenove
+     * constantes que batem exatamente mostram que a fonte é o Cheng ou os antecedentes dele.
+     *
+     * <p><b>De onde o 0,69 veio não se decide com o que está verificado aqui:</b> ou do pacote
+     * <i>Virtual Muscle</i>, que acompanha o próprio artigo e é o que ele manda usar para obter
+     * esse parâmetro, ou de um antecedente como Brown et al. (1999). É pergunta curta para os
+     * autores. Aqui ele está fixado pelo valor do ReMoto, que é o que se pode verificar.
      *
      * <p>E é esta tabela que resolve a pergunta 2.4 de
      * {@code campanha/ACHADOS-PARA-OS-AUTORES.md} — a força negativa além de {@code Vmax} não é
