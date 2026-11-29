@@ -164,6 +164,10 @@
 <!--
   Trocar um seletor, ir para outra tela ou rodar o cenário recarrega a página: o que foi digitado e
   ainda não foi salvo se perde. Antes só acontecia, sem aviso nenhum.
+
+  Fechar a aba, recarregar e o voltar do navegador não passam pelo tratador de cliques, que só vê
+  links dentro da página — esses três também perdiam o trabalho em silêncio, e agora o beforeunload
+  avisa. Sem JavaScript nada disso protege: o botão do <noscript> troca o seletor direto.
 -->
 <script>
   (function () {
@@ -176,7 +180,23 @@
     form.addEventListener('submit', function () { sujo = false; });
 
     var aviso = (seletores && seletores.dataset.aviso) || '';
-    function podeSair() { return !sujo || window.confirm(aviso); }
+    // quem confirmou que aceita descartar nao e perguntado de novo: sem limpar a marca, o
+    // beforeunload abaixo abriria um segundo dialogo logo depois do primeiro
+    function podeSair() {
+      if (!sujo) return true;
+      if (window.confirm(aviso)) { sujo = false; return true; }
+      return false;
+    }
+
+    // Fechar a aba, recarregar ou usar o voltar do navegador nao passa pelo tratador de cliques,
+    // que so ve links dentro da pagina: sem isto, esses tres caminhos perdiam o que foi digitado
+    // sem aviso nenhum. O dialogo e o do navegador, com o texto dele.
+    window.addEventListener('beforeunload', function (e) {
+      if (sujo) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
 
     if (seletores) {
       // o seletor trocava de seleção no onchange; agora pergunta antes, e volta ao que estava
