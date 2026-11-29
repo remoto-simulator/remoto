@@ -22,15 +22,26 @@ public final class InterneuronMembrane extends SpinalMembrane {
      * @return se o soma cruzou o limiar fora do período refratário
      */
     public boolean stepSoma(double t) {
+        double vsBefore = vs;
         double k1 = dVsDt(t, saturate(vs));
         double k2 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k1));
         double k3 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k2));
         double k4 = dVsDt(t + settings.step(), saturate(vs + settings.step() * k3));
         vs = saturate(vs + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
 
-        // a comparação é t > último + refratário, e não t − último > refratário como no
-        // motoneurônio: em ponto flutuante as duas não são equivalentes, e cada uma fica como era
-        return vs > threshold && t > tSomaSpike + somaRefractoryPeriod;
+        // A assimetria antiga entre esta comparação (t > último + refratário) e a do motoneurônio
+        // (t − último > refratário) desapareceu junto com a grade: as duas passam a comparar o
+        // mesmo instante interpolado, que é a mesma conta nos dois.
+        if (!(vs > threshold)) {
+            return false;
+        }
+        double instant = Membrane.spikeInstant(t, settings.step(), vsBefore, vs, threshold,
+                tSomaSpike, somaRefractoryPeriod);
+        if (instant > t + settings.step()) {
+            return false;
+        }
+        somaSpikeTime = instant;
+        return true;
     }
 
     private double dVsDt(double t, double v) {

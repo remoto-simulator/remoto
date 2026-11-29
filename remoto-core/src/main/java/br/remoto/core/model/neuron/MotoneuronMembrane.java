@@ -58,13 +58,23 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
      *         e chama {@link #fireSoma(double)}
      */
     public boolean stepSoma(double t) {
+        double vsBefore = vs;
         double k1 = dVsDt(t, saturate(vs));
         double k2 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k1));
         double k3 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k2));
         double k4 = dVsDt(t + settings.step(), saturate(vs + settings.step() * k3));
         vs = saturate(vs + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
 
-        return vs > threshold && t - tSomaSpike > settings.motoneuronSomaRefractoryPeriod();
+        if (!(vs > threshold)) {
+            return false;
+        }
+        double instant = Membrane.spikeInstant(t, settings.step(), vsBefore, vs, threshold,
+                tSomaSpike, settings.motoneuronSomaRefractoryPeriod());
+        if (instant > t + settings.step()) {
+            return false;   // o refratário só expira depois deste passo
+        }
+        somaSpikeTime = instant;
+        return true;
     }
 
     /** Depois do soma: com γCa > 0, o soma acima do limiar do cálcio inicia a PIC no dendrito. */

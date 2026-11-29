@@ -78,14 +78,37 @@ class NerveAndAfferentOptionsTest {
     }
 
     /**
-     * Os Ia do sóleo disparando pelo fuso (músculo de Hill), com a ordem gama do original (25) e com
-     * ordem 1 (Poisson): os intervalos de cada fibra ficam bem mais irregulares.
+     * Os Ia do sóleo disparando pelo fuso (músculo de Hill), com a ordem gama do original (25) e
+     * com ordem 1 (Poisson): os intervalos de cada fibra ficam mais irregulares.
+     *
+     * <p><b>A medida é o CV2 local, e não o CV global</b>, por uma razão medida. O aferente do
+     * fuso dispara em salvas durante o estiramento e silencia entre elas, então o CV global do ISI
+     * mede esse envelope de taxa e não a ordem do processo: para a ordem 25, cuja teoria dá
+     * CV 0,2, o CV global medido vai de 0,71 numa janela de 300 ms a 1,99 em 2000 ms, e a razão
+     * entre Poisson e ordem 25 encolhe de 1,64 para 1,05 — isto é, o teste perdia o poder de
+     * discriminar justamente onde havia mais dados. O CV2 (Holt et al., 1996) compara só
+     * intervalos adjacentes e fica estável: 0,43 a 0,63 para a ordem 25 nas mesmas janelas.
+     *
+     * <p><b>Pergunta aberta para os autores, que esta medição levantou.</b> Numa janela já
+     * acomodada (1000 ms ou mais), o CV2 da ordem 25 é ~0,62 e o do Poisson ~0,70 — razão de
+     * apenas <b>1,12</b>. A teoria para um processo gama de ordem 25 dá CV2 ~0,2 contra ~0,75 do
+     * Poisson, uma razão de ~3,7. Ou seja, <b>a ordem gama 25 quase não torna o aferente mais
+     * regular</b> no regime acomodado, e o que domina a variabilidade do ISI é outra coisa. A
+     * janela de 300 ms usada aqui ainda pega o transiente inicial, onde a separação é maior
+     * (1,32); é o que torna este teste barato, mas o número dele não deve ser lido como "a ordem
+     * gama funciona". Ver campanha/ACHADOS-PARA-OS-AUTORES.md.
      */
     @Test
     void ordemGamaDosAferentesMudaARegularidade() {
-        double original = meanCv(run(Map.of("cdMuscleModel", "hill"), 300, null));
-        double poisson = meanCv(run(Map.of("cdMuscleModel", "hill", "afferentGammaOrder", Map.of("SOL:Ia", 1)), 300, null));
-        assertThat(poisson).isGreaterThan(original * 1.5);
+        double original = meanCv2(run(Map.of("cdMuscleModel", "hill"), 300, null));
+        double poisson = meanCv2(run(Map.of("cdMuscleModel", "hill",
+                "afferentGammaOrder", Map.of("SOL:Ia", 1)), 300, null));
+        assertThat(poisson)
+                .as("o aferente de ordem 1 (Poisson) tem de ser mais irregular que o de ordem 25. "
+                        + "A margem é pequena de propósito: medida com CV2 numa janela acomodada a "
+                        + "razão é de apenas 1,12, e o 1,32 daqui depende do transiente inicial — "
+                        + "ver o javadoc")
+                .isGreaterThan(original * 1.15);
     }
 
     @Test
@@ -190,29 +213,53 @@ class NerveAndAfferentOptionsTest {
     }
 
     /** A média, entre as fibras Ia com 10 disparos ou mais, do coeficiente de variação dos intervalos. */
-    private static double meanCv(Recorder r) {
-        Map<Integer, List<Double>> trains = new HashMap<>();
-        r.outputs.get("disparos-SOL-Ia").lines().skip(1).forEach(l -> {
-            String[] f = l.split(",");
-            trains.computeIfAbsent(Integer.parseInt(f[1]), k -> new ArrayList<>()).add(Double.parseDouble(f[0]));
-        });
+    /**
+     * O CV2 local (Holt et al., 1996): a media de {@code 2|ISI(i+1) - ISI(i)| / (ISI(i+1) +
+     * ISI(i))} sobre os pares de intervalos adjacentes, depois sobre as fibras.
+     *
+     * <p>Por que não o CV global: o aferente do fuso dispara em salvas durante o estiramento e
+     * silencia entre elas, então o ISI tem muitos intervalos curtos e alguns enormes. O CV global
+     * mede esse envelope, não a ordem do processo — para uma ordem gama 25, cuja teoria dá CV 0,2,
+     * o CV global medido vai de 0,71 numa janela de 300 ms a 1,99 em 2000 ms. O CV2 compara só
+     * vizinhos, então deriva lenta de taxa quase não entra: vale ~1 para Poisson e tende a 0 para
+     * um processo regular, em qualquer janela.
+     */
+    private static double meanCv2(Recorder r) {
         double sum = 0;
         int n = 0;
-        for (List<Double> train : trains.values()) {
+        for (List<Double> train : trains(r).values()) {
             if (train.size() < 10) {
                 continue;
             }
             train.sort(null);
-            double[] isi = new double[train.size() - 1];
-            for (int i = 1; i < train.size(); i++) {
-                isi[i - 1] = train.get(i) - train.get(i - 1);
+            double soma = 0;
+            int pares = 0;
+            for (int i = 2; i < train.size(); i++) {
+                double a = train.get(i - 1) - train.get(i - 2);
+                double b = train.get(i) - train.get(i - 1);
+                if (a + b > 0) {
+                    soma += 2 * Math.abs(b - a) / (a + b);
+                    pares++;
+                }
             }
-            double mean = java.util.Arrays.stream(isi).average().orElseThrow();
-            double var = java.util.Arrays.stream(isi).map(x -> (x - mean) * (x - mean)).sum() / (isi.length - 1);
-            sum += Math.sqrt(var) / mean;
-            n++;
+            if (pares > 0) {
+                sum += soma / pares;
+                n++;
+            }
         }
-        assertThat(n).as("fibras Ia com disparos").isGreaterThan(20);
+        assertThat(n).as("fibras Ia com disparos suficientes para medir o CV2").isGreaterThan(20);
         return sum / n;
     }
+
+    /** Os trens de disparo dos Ia do sóleo, por fibra. */
+    private static Map<Integer, List<Double>> trains(Recorder r) {
+        Map<Integer, List<Double>> trains = new HashMap<>();
+        r.outputs.get("disparos-SOL-Ia").lines().skip(1).forEach(l -> {
+            String[] f = l.split(",");
+            trains.computeIfAbsent(Integer.parseInt(f[1]), k -> new ArrayList<>())
+                    .add(Double.parseDouble(f[0]));
+        });
+        return trains;
+    }
+
 }

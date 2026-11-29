@@ -62,6 +62,8 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private double capacitanceSoma;
     private double gLeakSoma;
     private double threshold;
+    private double somaSpikeTime;
+
     private double tSomaSpike;
     private double gNaBar;
     private double gNapBar;
@@ -128,6 +130,11 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     }
 
     @Override
+    public double somaSpikeTime() {
+        return somaSpikeTime;
+    }
+
+    @Override
     public void stepDendrite(double t) {
         caL = advanceGate(caL, lInf(vd), lTau);
 
@@ -142,13 +149,23 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     public boolean stepSoma(double t) {
         advanceSomaGates(vs);
 
+        double vsBefore = vs;
         double k1 = dVsDt(t, saturate(vs));
         double k2 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k1));
         double k3 = dVsDt(t + settings.stepByTwo(), saturate(vs + settings.stepByTwo() * k2));
         double k4 = dVsDt(t + settings.step(), saturate(vs + settings.step() * k3));
         vs = saturate(vs + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
 
-        return vs > threshold && t - tSomaSpike > settings.motoneuronSomaRefractoryPeriod();
+        if (!(vs > threshold)) {
+            return false;
+        }
+        double instant = Membrane.spikeInstant(t, settings.step(), vsBefore, vs, threshold,
+                tSomaSpike, settings.motoneuronSomaRefractoryPeriod());
+        if (instant > t + settings.step()) {
+            return false;
+        }
+        somaSpikeTime = instant;
+        return true;
     }
 
     /** Não faz nada: a corrente persistente é contínua, não um evento. */

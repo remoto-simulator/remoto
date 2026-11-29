@@ -34,6 +34,9 @@ public abstract sealed class SpinalMembrane implements Membrane
     protected double capacitanceSoma;
     protected double gLeakSoma;
     protected double threshold;
+
+    /** Instante interpolado do disparo que o último {@code stepSoma} reportou. */
+    protected double somaSpikeTime;
     protected double tSomaSpike;
 
     protected PulseChannel na;
@@ -109,6 +112,11 @@ public abstract sealed class SpinalMembrane implements Membrane
 
     public void setGLeakSoma(double g) {
         this.gLeakSoma = g;
+    }
+
+    @Override
+    public double somaSpikeTime() {
+        return somaSpikeTime;
     }
 
     public double threshold() {

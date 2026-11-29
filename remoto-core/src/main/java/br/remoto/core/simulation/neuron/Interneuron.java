@@ -66,7 +66,7 @@ public class Interneuron extends SpinalNeuron
 		{
 			if( membrane.stepSoma(t) )
 			{
-				addSomaSpike(t);
+				addSomaSpike(membrane.somaSpikeTime());
 			}
 		}
 		catch(Exception e)

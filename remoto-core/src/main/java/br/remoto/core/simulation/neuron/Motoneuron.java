@@ -185,8 +185,10 @@ public class Motoneuron extends SpinalNeuron
 			// Verify soma spike generation
 			if( membrane.stepSoma(t) )
 			{
-				addSomaSpike(t);
-				orthodromicSpikeTrain.add( new Double(t) );
+				// o instante interpolado, e não o da grade: ver Membrane.somaSpikeTime
+				double tSpike = membrane.somaSpikeTime();
+				addSomaSpike(tSpike);
+				orthodromicSpikeTrain.add( new Double(tSpike) );
 			}
 
 			// Verify PIC activation

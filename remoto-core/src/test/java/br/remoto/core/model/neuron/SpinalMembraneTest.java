@@ -57,15 +57,42 @@ class SpinalMembraneTest {
     void acimaDoLimiarDisparaERespeitaORefratario() {
         MotoneuronMembrane mn = motoneuron(t -> 20.0);
         mn.setThreshold(10);
+        // O instante do disparo vem de somaSpikeTime(), interpolado dentro do passo, e não do t
+        // da grade — é o que Motoneuron e Interneuron passam a addSomaSpike. Lendo o t da grade o
+        // intervalo apareceria como 4,95 ms, porque stepSoma volta true no passo cujo FIM alcança o
+        // fim do refratário; lendo o instante registrado ele é exatamente o refratário, que é a
+        // melhoria que a interpolação traz (antes era 5,05 ms, o primeiro ponto da grade DEPOIS dele).
         double lastSpike = Double.NEGATIVE_INFINITY;
         int spikes = 0;
         for (int i = 0; i < 4000; i++) {
             double t = i * STEP;
             mn.stepDendrite(t);
             if (mn.stepSoma(t)) {
-                assertThat(t - lastSpike).isGreaterThan(5);
-                mn.fireSoma(t);
-                lastSpike = t;
+                double instante = mn.somaSpikeTime();
+                if (spikes > 0) {
+                    // O trem tem os dois regimes: o primeiro intervalo é dado pelo LIMIAR
+                    // (~5,88 ms, porque no modelo de pulsos a pós-hiperpolarização do potássio
+                    // lento leva o soma abaixo do limiar e ele precisa voltar), e os seguintes
+                    // pelo TETO do refratário, batendo nele exatamente — 5,00 ms.
+                    //
+                    // Daí o >= e não o >. Antes da interpolação o teto era inatingível: o portão
+                    // refratário só podia abrir num múltiplo do passo, e com 5 ÷ 0,05 = 100 o
+                    // primeiro ponto elegível era o 101º, dando 5,05 ms. Nenhum intervalo podia
+                    // valer 5,00, e por isso o > bastava. Agora o piso é atingido, e exigir
+                    // estritamente maior seria proibir justamente a melhoria.
+                    // A comparação é sobre o INSTANTE e não sobre a diferença: spikeInstant
+                    // devolve max(cruzamento, último + refratário), o que garante
+                    // instante >= último + 5 exatamente, mas a subtração (último + 5) - último
+                    // perde um bit e dá 4,999999999999999. Comparar a diferença com 5 testaria a
+                    // aritmética de ponto flutuante, não o modelo.
+                    assertThat(instante)
+                            .as("o refratário de 5 ms é um piso: o disparo não pode ser registrado "
+                                    + "antes de último + refratário, e com o instante interpolado "
+                                    + "esse piso é atingido exatamente em vez de 5,05")
+                            .isGreaterThanOrEqualTo(lastSpike + 5);
+                }
+                mn.fireSoma(instante);
+                lastSpike = instante;
                 spikes++;
             }
         }
@@ -81,15 +108,24 @@ class SpinalMembraneTest {
         in.setThreshold(10);
         in.reset();
         double lastSpike = Double.NEGATIVE_INFINITY;
+        int disparos = 0;
         for (int i = 0; i < 4000; i++) {
             double t = i * STEP;
             if (in.stepSoma(t)) {
-                assertThat(t - lastSpike).isGreaterThan(15);
-                in.fireSoma(t);
-                lastSpike = t;
+                double instante = in.somaSpikeTime();
+                if (disparos > 0) {
+                    assertThat(instante - lastSpike)
+                            .as("o interneurônio usa o refratário do próprio tipo, 15 ms, e com o "
+                                    + "instante interpolado o intervalo é exatamente esse")
+                            .isCloseTo(15.0, within(1e-9));
+                }
+                in.fireSoma(instante);
+                lastSpike = instante;
+                disparos++;
             }
         }
         assertThat(lastSpike).isPositive();
+        assertThat(disparos).isGreaterThan(1);
     }
 
     private static MotoneuronMembrane motoneuron(java.util.function.DoubleUnaryOperator somaInjection) {

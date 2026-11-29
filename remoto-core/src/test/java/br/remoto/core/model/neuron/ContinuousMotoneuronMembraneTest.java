@@ -144,15 +144,25 @@ class ContinuousMotoneuronMembraneTest {
         mn.setInjection(t -> 15.0, null);
         mn.reset();
 
+        // O instante do disparo vem de somaSpikeTime(), interpolado dentro do passo, e não do t
+        // da grade — é o que Motoneuron e Interneuron passam a addSomaSpike. Lendo o t da grade o
+        // intervalo apareceria como 4,95 ms, porque stepSoma volta true no passo cujo FIM alcança o
+        // fim do refratário; lendo o instante registrado ele é exatamente o refratário, que é a
+        // melhoria que a interpolação traz (antes era 5,05 ms, o primeiro ponto da grade DEPOIS dele).
         double ultimo = Double.NEGATIVE_INFINITY;
         int disparos = 0;
         for (int i = 0; i < 20_000; i++) {
             double t = i * STEP;
             mn.stepDendrite(t);
             if (mn.stepSoma(t)) {
-                assertThat(t - ultimo).isGreaterThan(5);
-                mn.fireSoma(t);
-                ultimo = t;
+                double instante = mn.somaSpikeTime();
+                if (disparos > 0) {
+                    assertThat(instante - ultimo)
+                            .as("intervalo entre disparos no teto do refratário: exatamente 5 ms")
+                            .isCloseTo(5.0, within(1e-9));
+                }
+                mn.fireSoma(instante);
+                ultimo = instante;
                 disparos++;
             }
         }

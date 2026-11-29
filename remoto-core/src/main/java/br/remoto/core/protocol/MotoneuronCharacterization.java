@@ -146,9 +146,10 @@ public final class MotoneuronCharacterization {
             double t = i * stepMs;
             m.stepDendrite(t);
             if (m.stepSoma(t)) {
-                m.fireSoma(t);
+                double tSpike = m.somaSpikeTime();
+                m.fireSoma(tSpike);
                 if (Double.isNaN(spike)) {
-                    spike = t;
+                    spike = tSpike;
                 }
             }
             if (!Double.isNaN(spike) && t > spike) {
@@ -202,9 +203,10 @@ public final class MotoneuronCharacterization {
             double t = i * stepMs;
             m.stepDendrite(t);
             if (m.stepSoma(t)) {
-                m.fireSoma(t);
+                double tSpike = m.somaSpikeTime();
+                m.fireSoma(tSpike);
                 if (spikes != null) {
-                    spikes.add(t);
+                    spikes.add(tSpike);
                 }
             }
             m.checkPersistentInwardCurrent(t);
