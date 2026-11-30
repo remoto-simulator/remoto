@@ -1,0 +1,133 @@
+# Releasing ReMoto
+
+How a version of ReMoto goes from `master` to the public server and to Zenodo. The rules behind
+it are in section 10 of [CONSTITUTION.md](CONSTITUTION.md); this file is the procedure.
+
+## Two version numbers, and what each one is for
+
+| | where | tells a reader | changes when |
+|---|---|---|---|
+| **software version** | `pom.xml` | whether the interface stayed compatible: scenario format, REST API, command line | a release is cut |
+| **engine version** | `LegacyEngine.VERSION` | whether two simulation results can be compared | the numerical behaviour changes, in the same commit |
+
+The software version follows [semantic versioning](https://semver.org), read for a simulator:
+
+- **MAJOR**: a scenario, an API call or a command that used to work stops working.
+- **MINOR**: anything new, and **any change to a simulation result**.
+- **PATCH**: fixes that do not change any simulation result. A patch release never moves a number,
+  so a reader who sees only the last digit change knows that their results still hold.
+
+Between releases, `master` carries the next version with `-SNAPSHOT`, for example `4.1.0-SNAPSHOT`
+after 4.0.0. The release commit is the only commit that carries an exact version.
+
+## What runs on the public server
+
+**Production runs tagged releases, and nothing else.** A push to `master` runs the tests and stops
+there. A push of a tag `vX.Y.Z` runs the tests and deploys the simulator, the site served by it and
+the public scenarios. A version that someone used on the public server can therefore always be
+named, cited and rebuilt.
+
+The CI refuses to deploy a tag whose version in the pom is not exactly the version of the tag. That
+is the mistake of release 4.0.0, which was tagged while the pom still said `4.0.0-SNAPSHOT`.
+
+To roll back, run the workflow again on an earlier tag: *Actions → CI → Run workflow*, choosing the
+tag instead of a branch. A run started on a branch does not deploy.
+
+The GitHub Pages mirror of the site is the one exception for now: its environment accepts
+deployments only from `master` and `gh-pages`, so it still follows `master`. It moves to tags once
+the environment accepts `v*`.
+
+## When to release
+
+- **Release when there is something to release, and soon.** When the *Unreleased* section of
+  [CHANGELOG.md](CHANGELOG.md) has a change of results or something a user would notice, cut the
+  release within days, not weeks. Small releases are easy to describe and easy to cite.
+- **Do not let result changes accumulate.** Each release should be describable in a few lines of
+  *Results changed*. Two corrections that interact are easier to explain in two releases.
+- **Unfinished work elsewhere does not block a release.** A release is cut from `master` at a commit
+  where the CI is green; what is not ready simply is not in it.
+
+## Procedure
+
+Work in a clean checkout of `master`, at a commit where the CI is green. `PREV` below is the
+previous release tag, or the commit that stands for it (see *Next release* for 4.1.0).
+
+1. **Check that every change of results has its engine suffix.** Every commit that regenerated a
+   reference changed a result:
+
+   ```bash
+   git log --oneline PREV..HEAD -- \
+     remoto-core/src/test/resources/br/remoto/core/engine/legacy/golden-master.properties \
+     remoto-core/src/test/resources/br/remoto/core/engine/legacy/public-scenarios.properties
+   ```
+
+   Each commit listed must have a matching suffix in `LegacyEngine.VERSION` and a line under
+   *Results changed* in the changelog. If one does not, fix that first. A release is the moment a
+   wrong label becomes permanent, because the tag is archived on Zenodo.
+
+2. **Choose the number.** If any result changed, it is at least a MINOR release.
+
+3. **Make the release commit**, with nothing else in it:
+
+   ```bash
+   ./mvnw versions:set -DnewVersion=X.Y.Z -DprocessAllModules=true -DgenerateBackupPoms=false
+   ```
+
+   - In `CHANGELOG.md`, rename *Unreleased* to `X.Y.Z (YYYY-MM-DD)`, keep its engine version line,
+     and open a new, empty *Unreleased* above it.
+   - In `CITATION.cff`, set `version: X.Y.Z` and `date-released: YYYY-MM-DD`. Leave the DOI for
+     step 7.
+   - Commit as `Release X.Y.Z`.
+
+4. **Check that the build says what the tag will say:**
+
+   ```bash
+   ./mvnw -q -pl remoto-cli -am package -DskipTests
+   java -jar remoto-cli/target/remoto-cli.jar --version
+   ```
+
+   The first line must be `ReMoto X.Y.Z`, with no `-SNAPSHOT`.
+
+5. **Tag and push.** The tag push is what deploys:
+
+   ```bash
+   git tag -a vX.Y.Z -m "ReMoto X.Y.Z"
+   git push origin master vX.Y.Z
+   ```
+
+   Follow the run in *Actions*. The deploy ends by waiting for the health endpoint of the server.
+
+6. **Publish the release on GitHub.** Zenodo archives it and mints its DOI:
+
+   ```bash
+   gh release create vX.Y.Z --title "ReMoto X.Y.Z" --notes "<the X.Y.Z section of CHANGELOG.md>"
+   ```
+
+7. **Record the DOI** in `CHANGELOG.md`, under the release, and in `CITATION.cff`, in `doi` and in
+   the description of the concept DOI. Commit and push.
+
+8. **Open the next version**, on the same day:
+
+   ```bash
+   ./mvnw versions:set -DnewVersion=X.(Y+1).0-SNAPSHOT -DprocessAllModules=true -DgenerateBackupPoms=false
+   ```
+
+   Commit as `Start X.(Y+1).0-SNAPSHOT` and push. A `master` that still says `X.Y.Z` after the
+   release would claim to be the release.
+
+## Next release: 4.1.0
+
+**When:** once the corrections now in progress in the review of the model are closed and each is
+recorded under *Results changed*.
+
+**What is already in it:** the three changes of results since 4.0.0 (`strict1`, `syn2`, `int1`),
+the fixes listed under *Fixed*, deployment by tag, and the version of the command line.
+
+**Two things specific to this release:**
+
+- **`PREV` is `17eaca9`, not `v4.0.0`.** The published history was rewritten after 4.0.0 (section
+  7.1 of the constitution), and the tag still points at the history before the rewrite, so
+  `v4.0.0..HEAD` would list commits that are not new. `17eaca9` is the commit on `master` that
+  stands for the tagged one.
+- **It is the first release deployed from a tag.** Until it is cut, the public server keeps running
+  the last `master` deployed automatically, which reports `4.1.0-SNAPSHOT`.

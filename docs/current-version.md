@@ -154,8 +154,9 @@ any body size without being told to. In both, the port is the `SERVER_PORT` of `
 the default of `application.yml`), and the actuator is kept off the public address — the
 deployment's health check asks for it on the machine itself.
 
-- **Updating:** it is automatic. Every push to `master` that passes the tests sends the site, the
-  public scenarios and the new JAR to the server and restarts the service (the `deploy` job of
+- **Updating:** it is automatic, at each release. Every release tag `vX.Y.Z` that passes the
+  tests sends the site, the public scenarios and the new JAR to the server and restarts the
+  service; a push to `master` only runs the tests (see `RELEASING.md`; the `deploy` job of
   `.github/workflows/ci.yml`; the *Secrets* and *Variables* are in the README, section
   "Installing on a server, and deploying"). By hand, replace `/opt/remoto/remoto-web.jar` and run
   `sudo systemctl restart remoto`. Either way, running simulations are cancelled and queued ones

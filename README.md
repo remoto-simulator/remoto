@@ -142,13 +142,15 @@ The installation is a dozen commands and needs nothing from GitHub: the DNS reco
 
 With the service running, updating it by hand is replacing `/opt/remoto/remoto-web.jar` and `sudo systemctl restart remoto`. Everything below automates exactly that.
 
-#### Every push to `master` deploys
+#### Every release tag deploys
 
 Where to deploy is not in this repository either: it comes from this repository's GitHub settings, in the two tables below.
 
-A push to `master` that passes the tests deploys the whole system. The `deploy` job of [.github/workflows/ci.yml](.github/workflows/ci.yml) builds the JAR, keeps it as a workflow artifact (so a rollback needs no rebuild), mirrors `docs/` and `scenarios/` to the server with `rsync --delete`, installs the JAR, restarts the service and waits for its health endpoint to answer. It can also be started by hand, with "Run workflow" on the Actions tab.
+`master` is where development happens, and it carries the next version with `-SNAPSHOT`. A push to `master` runs the tests and stops there. **A push of a release tag `vX.Y.Z` that passes the tests deploys the whole system**, so the public server always runs a version that has a tag, an entry in [CHANGELOG.md](CHANGELOG.md) and, once released on GitHub, a DOI. The procedure is in [RELEASING.md](RELEASING.md).
 
-Two things worth knowing: anyone who can push to `master` can deploy, so protect the branch if that is not what you want; and the restart cancels running simulations and marks queued ones as interrupted, while stored scenarios and finished simulations are kept. Until the secrets below exist, the job deploys nothing and does not fail the build, so forks and clones keep working.
+The `deploy` job of [.github/workflows/ci.yml](.github/workflows/ci.yml) builds the JAR, keeps it as a workflow artifact (so a rollback needs no rebuild), mirrors `docs/` and `scenarios/` to the server with `rsync --delete`, installs the JAR, restarts the service and waits for its health endpoint to answer. Before that, the build refuses a tag whose version in the pom is not exactly the version of the tag. It can also be started by hand, with "Run workflow" on the Actions tab, choosing a tag: that is how to go back to an earlier release. Started on a branch, it does not deploy.
+
+Two things worth knowing: anyone who can push a tag can deploy, so protect tags if that is not what you want; and the restart cancels running simulations and marks queued ones as interrupted, while stored scenarios and finished simulations are kept. Until the secrets below exist, the job deploys nothing and does not fail the build, so forks and clones keep working.
 
 #### Secrets (Settings → Secrets and variables → Actions)
 
