@@ -28,27 +28,28 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class LegacyEngine implements SimulationEngine {
 
     /**
-     * A identidade do motor, gravada na procedência de toda execução. <b>Resultados de versões
-     * diferentes não são comparáveis entre si</b>, e é por isso que cada correção que muda
-     * resultado acrescenta um sufixo:
+     * The identity of the engine, written into the provenance of every run. <b>Results of
+     * different versions are not comparable</b>, which is why every correction that changes a
+     * result adds a suffix:
      *
      * <ul>
-     *   <li>{@code 2b5} — o código original "remoto2b5";</li>
-     *   <li>{@code rng1} — a fonte de aleatoriedade semeada, em lugar de {@code Math.random()} e
-     *   {@code new Random()} sem semente;</li>
-     *   <li>{@code syn1} — a correção do decaimento sináptico, que voltou à solução fechada de
-     *   Lytton (1996) no lugar do passo de integração em {@code t − t0};</li>
-     *   <li>{@code syn2} — eventos sinápticos no mesmo passo deixam de perder carga: a agregação
-     *   de {@code SynapseGroup} acumula as contribuições em vez de sobrescrevê-las. Mudou a força
-     *   em +17,3% no passo padrão;</li>
-     *   <li>{@code int1} — o instante do disparo passa a ser interpolado dentro do passo, em
-     *   lugar de ser arredondado para a grade.</li>
+     *   <li>{@code 2b5}: the original code, "remoto2b5";</li>
+     *   <li>{@code rng1}: the seeded random source, in place of {@code Math.random()} and of
+     *   {@code new Random()} without a seed;</li>
+     *   <li>{@code syn1}: the correction of the synaptic decay, which went back to the closed-form
+     *   solution of Lytton (1996) in place of the integration step in {@code t − t0};</li>
+     *   <li>{@code syn2}: synaptic events in the same step no longer lose charge: the aggregation
+     *   in {@code SynapseGroup} accumulates the contributions instead of overwriting them. It
+     *   changed the force by +17.3% at the default step;</li>
+     *   <li>{@code int1}: the spike instant is interpolated inside the step, instead of being
+     *   rounded to the grid.</li>
      * </ul>
      *
-     * <p><b>Quem muda o comportamento do motor acrescenta o sufixo no mesmo commit.</b> As duas
-     * últimas correções entraram sem isso e o campo ficou mentindo: execuções que produziam
-     * números diferentes saíam rotuladas {@code syn1}, e o rótulo vai para o manifesto e para a
-     * procedência dos CSV exportados. O sufixo é o que torna um número comparável a outro.
+     * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
+     * The last two corrections went in without it and the field was left lying: runs that
+     * produced different numbers were labelled {@code syn1}, and the label goes into the manifest
+     * and into the provenance of the exported CSV files. The suffix is what makes one number
+     * comparable to another.
      */
     public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1";
 
