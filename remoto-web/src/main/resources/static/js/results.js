@@ -52,10 +52,11 @@
 
   // ---- montagem ----------------------------------------------------------------------------
 
-  async function show(runId, root) {
+  // manifest: the run's RunManifest (seed, engine version, scenario SHA), stamped on the PNG
+  async function show(runId, root, manifest) {
     const menu = await (await fetch(`${API}/runs/${runId}/menu`)).json();
     if (!menu.types || menu.types.length === 0) return false;
-    state = { runId, menu, root, subplots: [], current: 0 };
+    state = { runId, menu, root, subplots: [], current: 0, manifest: manifest || {} };
     root.replaceChildren();
     root.hidden = false;
     root.append(el('h3', { text: 'Results' }));
@@ -469,11 +470,53 @@
     window.location.href = `${API}/runs/${state.runId}/view.csv?${params}`;
   }
 
+  // The exported figure must say which run made it (interface risk 5). It used to be always
+  // "chart.png" with only the plot area: two figures of two runs were indistinguishable and
+  // overwrote each other. Now the file is named <graphic>-<runId>.png, and the image carries the
+  // chart title above the plot and the run, seed, engine version and scenario SHA below it.
+  function pngName(params, runId) {
+    const graphic = (params && params.get('graphic')) || 'chart';
+    return `${graphic.replace(/[^A-Za-z0-9_-]/g, '_')}-${runId}.png`;
+  }
+
+  function provenanceLine() {
+    const m = state.manifest || {};
+    const parts = [`ReMoto run ${state.runId}`, `seed ${m.seed ?? '?'}`, `engine ${m.engineVersion ?? '?'}`];
+    if (m.scenarioSha256) parts.push(`scenario sha256 ${m.scenarioSha256.slice(0, 12)}`);
+    return parts.join(' · ');
+  }
+
   function png() {
     const slot = state.subplots[state.current] || state.subplots[0];
     if (!slot || !slot.chart) return;
-    const canvas = slot.chart.ctx.canvas;
-    const a = el('a', { href: canvas.toDataURL('image/png'), download: 'chart.png' });
+    const plotArea = slot.chart.ctx.canvas;
+    const titleNode = slot.chart.root.querySelector('.u-title');
+    const title = titleNode ? titleNode.textContent : '';
+    const ratio = plotArea.width / Math.max(1, plotArea.clientWidth || plotArea.width);
+    const size = Math.round(12 * ratio);
+    const band = Math.round(size * 2);
+    const out = document.createElement('canvas');
+    out.width = plotArea.width;
+    out.height = plotArea.height + 2 * band;
+    const g = out.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, out.width, out.height);
+    g.drawImage(plotArea, 0, band);
+    g.textBaseline = 'middle';
+    const write = (text, y, bold, color) => {
+      let px = bold ? Math.round(size * 1.15) : size;
+      g.font = `${bold ? 'bold ' : ''}${px}px system-ui, sans-serif`;
+      // shrink a long line until it fits instead of cutting the run id off the image
+      while (px > 6 && g.measureText(text).width > out.width - 2 * size) {
+        px--;
+        g.font = `${bold ? 'bold ' : ''}${px}px system-ui, sans-serif`;
+      }
+      g.fillStyle = color;
+      g.fillText(text, size, y);
+    };
+    if (title) write(title, band / 2, true, '#222222');
+    write(provenanceLine(), plotArea.height + band + band / 2, false, '#444444');
+    const a = el('a', { href: out.toDataURL('image/png'), download: pngName(slot.params, state.runId) });
     document.body.append(a);
     a.click();
     a.remove();

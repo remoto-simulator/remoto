@@ -96,6 +96,8 @@
     field('id').textContent = runId;
     field('nome').textContent = T('simulation');
     field('links').replaceChildren();
+    field('proveniencia').replaceChildren();
+    field('proveniencia').hidden = true;
     field('erro').hidden = true;
     clearCharts();
     if (source) source.close();
@@ -248,7 +250,8 @@
     links.replaceChildren(zip, config);
 
     // motor original: a tela de resultados no modelo do site antigo; os arquivos ficam num bloco recolhível
-    if (window.ReMotoResults && await window.ReMotoResults.show(runId, field('resultados'))) {
+    showProvenance(run.run);
+    if (window.ReMotoResults && await window.ReMotoResults.show(runId, field('resultados'), run.run)) {
       const files = document.createElement('details');
       const summary = document.createElement('summary');
       summary.textContent = T('files', run.results.length);
@@ -300,6 +303,31 @@
           : { label, stroke: color, width: 1.5 },
       ],
     };
+  }
+
+  // What reproduces this run, on the panel itself (interface risk 5): seed, engine version and
+  // the SHA-256 of the scenario were in the manifest and the CSV, but the screen showed only the
+  // run id, so a figure copied from the screen could not be traced back to what produced it.
+  function showProvenance(m) {
+    const box = field('proveniencia');
+    box.replaceChildren();
+    if (!m) { box.hidden = true; return; }
+    const item = (label, value, title) => {
+      const dt = document.createElement('dt');
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      const code = document.createElement('code');
+      code.textContent = value;
+      if (title) code.title = title;
+      dd.append(code);
+      box.append(dt, dd);
+    };
+    item(T('provenance.scenario'), m.scenarioId ? `${m.scenarioName} (${m.scenarioId})` : m.scenarioName);
+    if (m.scenarioSha256) item(T('provenance.sha'), m.scenarioSha256.slice(0, 12), m.scenarioSha256);
+    item(T('provenance.seed'), String(m.seed));
+    item(T('provenance.engine'), m.engineVersion);
+    if (m.finishedAt) item(T('provenance.finished'), new Date(m.finishedAt).toISOString().replace('.000Z', 'Z'));
+    box.hidden = false;
   }
 
   function clearCharts() {
