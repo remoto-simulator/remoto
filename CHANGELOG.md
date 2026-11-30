@@ -119,6 +119,16 @@ follows it. For those runs the creation date in the manifest is what tells them 
   neuron and conductance values in English, whatever language the page was in. They now go through
   one table of texts in the core, which the web application translates per request; the command
   line keeps printing them in Portuguese.
+- **A synapse without a row of synaptic dynamics no longer rewrites the row of another one.**
+  `Configuration.getDynamicType` answers "no dynamics" for such a synapse, and wrote that answer
+  into the last row of the table instead of a row of its own. While the network was built this
+  happened in 34 of the 45 public scenarios, always to the row of TA Ia→MN. Counted synapse by
+  synapse, no synapse received a type other than its row's, because that row is already without
+  dynamics wherever it has synapses: no result changes, and the engine version stays. A scenario
+  whose last row was depressing and had synapses would have lost the depression of the synapses
+  built after the first miss. The editor did save the rewrite (a depressing row stored as one
+  without dynamics); it was worked around in the editor in `bc0ff47` and is now fixed at the
+  source.
 
 ### Changed
 

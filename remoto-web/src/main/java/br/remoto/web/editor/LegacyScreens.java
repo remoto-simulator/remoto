@@ -314,7 +314,9 @@ public final class LegacyScreens {
                 new SelectorDef("typePos", "Target cell", conf -> List.of(
                         new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE));
         Part part = new Part(null, Layout.LIST,
-                LegacyScreens::synapsesKeepingDynamics,
+                // reading them used to rewrite a row of synaptic dynamics; fixed in
+                // Configuration.getDynamicType, and EditorSaveTruthTest keeps it fixed
+                (conf, sel) -> conf.getSynapticConductances(sel.get("pool"), sel.get("typePre"), sel.get("typePos")),
                 item -> {
                     ConductanceVO c = (ConductanceVO) item;
                     return c.getPre() + " → " + c.getPos() + " (" + EditorTexts.t(c.getPolarity()) + ")";
@@ -349,47 +351,6 @@ public final class LegacyScreens {
                         + " and final positions of each pool); the afferents of a muscle spread over its"
                         + " motoneuron pool, and the descending axons over the whole column. Between Renshaw"
                         + " cells and motoneurons, 0 keeps the declining factors of the Miscellaneous screen."));
-    }
-
-    /**
-     * The synapses of the Synaptic Parameters screen, without the side effect of reading them.
-     *
-     * <p>{@code Configuration.getSynapticConductances} asks {@code getDynamicType} for each synapse,
-     * and when a synapse has no row of synaptic dynamics that method rewrites the <b>last</b> row of
-     * the list with the key of the synapse and "no dynamics", instead of making a new one. Saving
-     * this screen without typing anything then wrote a depressing synapse as one without dynamics,
-     * and moved its row to another synapse (interface risk 4; measured on all 45 public scenarios).
-     * The method is in the engine and the engine uses it too, so it is left alone here; this screen
-     * restores every row after reading.
-     */
-    private static List<?> synapsesKeepingDynamics(Configuration conf, Map<String, String> sel) {
-        List<?> dynamics = conf.getDynamicTypes();
-        List<DynamicVO> copies = new ArrayList<>();
-        if (dynamics != null) {
-            for (Object o : dynamics) {
-                DynamicVO d = (DynamicVO) o;
-                DynamicVO copy = new DynamicVO();
-                copy.setCdConductanceType(d.getCdConductanceType());
-                copy.setCdNucleus(d.getCdNucleus());
-                copy.setCdNucleusPre(d.getCdNucleusPre());
-                copy.setDynamicType(d.getDynamicType());
-                copy.setTau(d.getTau());
-                copy.setVariation(d.getVariation());
-                copies.add(copy);
-            }
-        }
-        List<?> synapses = conf.getSynapticConductances(sel.get("pool"), sel.get("typePre"), sel.get("typePos"));
-        for (int i = 0; i < copies.size(); i++) {
-            DynamicVO d = (DynamicVO) dynamics.get(i);
-            DynamicVO copy = copies.get(i);
-            d.setCdConductanceType(copy.getCdConductanceType());
-            d.setCdNucleus(copy.getCdNucleus());
-            d.setCdNucleusPre(copy.getCdNucleusPre());
-            d.setDynamicType(copy.getDynamicType());
-            d.setTau(copy.getTau());
-            d.setVariation(copy.getVariation());
-        }
-        return synapses;
     }
 
     /**
