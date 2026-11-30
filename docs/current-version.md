@@ -343,7 +343,13 @@ The date format of simulations (day/month or month/day) and the decimal separato
 
 The header shows the version the way the old site did ("Current Version: 2.1"): the number comes
 from the `pom` through Maven's resource filtering (`remoto.version: @project.version@`) and the
-page shows major.minor — "Version 4.0" or "Versão 4.0".
+page shows it whole — "Version 4.1.0" or "Versão 4.1.0".
+
+Whole, not major.minor, because the header answers which version is running, and two releases of
+the same series are not the same program. On a release it is exactly the tag: the CI refuses a tag
+that does not match the `pom` and refuses to publish a `SNAPSHOT` (see [RELEASING.md](../RELEASING.md)).
+Outside a release the page reads "4.1.0-SNAPSHOT", and the suffix is itself the news that this is
+not a released version.
 
 ### The project site
 

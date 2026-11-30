@@ -118,8 +118,13 @@ class LanguageIntegrationTest {
     }
 
     /**
-     * The header shows major.minor of the version in the pom, which reaches the application through
-     * Maven resource filtering, with the label in the language of the page.
+     * The header shows the version in the pom, whole, which reaches the application through Maven
+     * resource filtering, with the label in the language of the page.
+     *
+     * <p>Whole, not major.minor: the header answers "which version is running", and on a release
+     * that is exactly the tag, because the CI refuses a tag that does not match the pom and refuses
+     * to publish a SNAPSHOT. Outside a release it reads "4.1.0-SNAPSHOT", and the suffix is itself
+     * the news that this is not a released version.
      *
      * <p>The expected number is read from the build, not written here. This test used to expect
      * "4.0" literally, and the bump of the pom to 4.1.0-SNAPSHOT turned it red for a reason that
@@ -130,13 +135,12 @@ class LanguageIntegrationTest {
     @Test
     void theHeaderShowsTheVersion(@Value("${remoto.version}") String version) throws Exception {
         assertThat(version).as("remoto.version filtered from the pom").matches("\\d+\\.\\d+\\.\\d+.*");
-        String majorMinor = version.substring(0, version.indexOf('.', version.indexOf('.') + 1));
 
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
-                .andExpect(content().string(containsString("Versão " + majorMinor)))
+                .andExpect(content().string(containsString("Versão " + version)))
                 .andExpect(content().string(not(containsString("project.version"))));
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "en-US"))
-                .andExpect(content().string(containsString("Version " + majorMinor)));
+                .andExpect(content().string(containsString("Version " + version)));
     }
 
     /**

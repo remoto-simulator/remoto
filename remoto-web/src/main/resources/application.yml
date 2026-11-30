@@ -32,7 +32,7 @@ server:
   # forward-headers-strategy: native
 
 remoto:
-  version: '@project.version@'        # preenchido pelo Maven; o cabeçalho mostra maior.menor
+  version: '@project.version@'        # preenchido pelo Maven; o cabeçalho mostra a versão inteira
   data-dir: ./data                    # REMOTO_DATA_DIR
   public-scenarios-dir: ./scenarios   # REMOTO_PUBLIC_SCENARIOS_DIR
   # as páginas do site descritivo, servidas na raiz do domínio; no repositório é docs/, e no

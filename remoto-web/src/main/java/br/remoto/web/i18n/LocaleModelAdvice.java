@@ -20,10 +20,16 @@ class LocaleModelAdvice {
     private final LangLinks langLinks;
     private final String version;
 
-    /** A versão vem do pom pelo filtro de recursos do Spring Boot; só maior.menor chega à página. */
+    /**
+     * A versão vem do pom pelo filtro de recursos do Spring Boot, e chega inteira à página: o
+     * cabeçalho diz qual versão está no ar, não qual série. Num lançamento é exatamente a tag
+     * ("4.1.0"), porque a CI recusa tag que não case com o pom e recusa publicar um SNAPSHOT; fora
+     * de um lançamento é o que o pom disser, "4.1.0-SNAPSHOT" inclusive — e aí o sufixo é a própria
+     * informação de que aquilo não é uma versão lançada.
+     */
     LocaleModelAdvice(LangLinks langLinks, @Value("${remoto.version:}") String version) {
         this.langLinks = langLinks;
-        this.version = shortVersion(version);
+        this.version = version.trim();
     }
 
     @ModelAttribute
@@ -32,11 +38,5 @@ class LocaleModelAdvice {
         if (!version.isEmpty()) {
             model.addAttribute("appVersion", version);
         }
-    }
-
-    /** "4.0.0-SNAPSHOT" → "4.0"; o que não tem esse formato vai como está. */
-    static String shortVersion(String version) {
-        String[] parts = version.split("\\.");
-        return parts.length >= 2 ? parts[0] + "." + parts[1] : version;
     }
 }
