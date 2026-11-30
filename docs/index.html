@@ -768,7 +768,7 @@
         <div class="prose" style="margin-top:1.8rem">
           <p class="fine">The models are detailed, and therefore slow: one simulated second of the public scenarios
             takes
-            about 17 to 30 seconds on four cores (Table 3). The simulator&rsquo;s interface is available in English and
+            about 19 to 42 seconds with four threads (Table 3). The simulator&rsquo;s interface is available in English and
             Portuguese; the editor and the results menus keep the English labels of the original. Build instructions,
             the
             <a href="simulator/swagger-ui.html">REST API</a>,
@@ -781,12 +781,13 @@
 
         <div class="tbl-wrap" style="max-width:50rem">
           <table>
-            <caption><b>Table 3</b>Wall-clock time for one simulated second on a machine with four physical cores.
-              The outputs of the three columns are identical byte for byte.</caption>
+            <caption><b>Table 3</b>Wall-clock time for one simulated second, from the command line, including the
+              start of the JVM and the writing of the results: median of three measurements, on a laptop with an
+              Intel Core i5-10210U (four physical cores, eight threads), with the engine version
+              <code>remoto-legacy-2b5-rng1-syn2-int1-strict1</code>. The outputs of the two columns are identical byte for byte.</caption>
             <thead>
               <tr>
                 <th>Scenario</th>
-                <th class="num">Before optimization</th>
                 <th class="num">1 thread</th>
                 <th class="num">4 threads</th>
               </tr>
@@ -794,21 +795,18 @@
             <tbody>
               <tr>
                 <th>Default &ndash; Soleus contraction</th>
-                <td class="num">~51 s</td>
-                <td class="num">~46 s</td>
-                <td class="num">~23 s</td>
+                <td class="num">29 s</td>
+                <td class="num">19 s</td>
               </tr>
               <tr>
                 <th>ISB 2013 &ndash; Stretch reflex</th>
                 <td class="num">71 s</td>
-                <td class="num">65 s</td>
-                <td class="num">30 s</td>
+                <td class="num">42 s</td>
               </tr>
               <tr>
                 <th>Watanabe and Kohn (2015)</th>
-                <td class="num">32 s</td>
-                <td class="num">28 s</td>
-                <td class="num">17 s</td>
+                <td class="num">30 s</td>
+                <td class="num">20 s</td>
               </tr>
             </tbody>
           </table>
