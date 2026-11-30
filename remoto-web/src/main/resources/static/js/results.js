@@ -284,10 +284,23 @@
     if (view.message) aviso.textContent = view.message;
     const slot = state.subplots[index];
     const overlay = v.advanced && v.holdOn && slot.views.length > 0;
+    // Hold On draws the new graphic on the axes of the first one. With other units (a potential in
+    // mV over a force in N, or a frequency axis over a time axis) the numbers were drawn against a
+    // scale that is not theirs (interface risk 10): the overlay is refused, and the graphic is
+    // left as it was.
+    if (overlay && !sameAxes(slot.views[0], view)) {
+      aviso.textContent = T('holdOn.otherUnits', `${view.xLabel} × ${view.yLabel}`,
+        `${slot.views[0].xLabel} × ${slot.views[0].yLabel}`);
+      return;
+    }
     slot.views = overlay ? slot.views.concat([view]) : [view];
     slot.params = query(v);
     render(slot, v);
     state.current = index;
+  }
+
+  function sameAxes(a, b) {
+    return a.xLabel === b.xLabel && a.yLabel === b.yLabel;
   }
 
   async function plotPreset(name) {
