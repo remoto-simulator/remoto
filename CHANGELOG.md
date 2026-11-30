@@ -14,6 +14,7 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 
 ## Unreleased
 
+To be released as 4.1.0. Software version on `master`: `4.1.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1`.
 
 ### Results changed
@@ -71,10 +72,27 @@ follows it. For those runs the creation date in the manifest is what tells them 
 - **A scenario that names an engine that does not exist is refused when it is validated** (commit
   `56d99b6`), not when it runs.
 
+### Changed
+
+- **Production runs tagged releases only.** A push to `master` runs the tests and nothing else; a
+  tag `vX.Y.Z` runs the tests and deploys. Until now every push to `master` went to the public
+  server, so the simulator changed behaviour several times a day under a version that could not be
+  cited. The procedure is in [RELEASING.md](RELEASING.md).
+- **The command line reports its version from the jar**, and the engine version with it, in
+  `remoto --version`. The version used to be typed into the source and had stayed at the release
+  it was typed for.
+- **The command-line jar is `remoto-cli/target/remoto-cli.jar`**, without the version in the file
+  name, so that the commands in the documentation stay valid from one release to the next.
+
 ## 4.0.0 (2026-11-24)
 
 Archived on Zenodo: [10.5281/zenodo.24501093](https://doi.org/10.5281/zenodo.24501093).
 Engine version: `remoto-legacy-2b5-rng1-syn1`.
+
+The files of this release report the software version `4.0.0-SNAPSHOT`, in the pom and in the
+name of the jars: the tag was cut before the version was set to `4.0.0`. The archive on Zenodo
+cannot be changed. It is release 4.0.0 all the same, and the engine version above is what
+identifies its results.
 
 The reference release for the published behaviour of the original models: the original numerical
 code with a seeded random source (`rng1`) and with the decay of the synaptic conductances restored
