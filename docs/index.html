@@ -601,8 +601,9 @@
         <h2>How the results are checked</h2>
         <div class="prose">
           <p class="lead">Release 4.0.0 was the port. Each family of models was moved under one rule: the output had to
-            match the original code exactly before the old code was removed. It is the release that reproduces the
-            original, and it is archived on Zenodo for anyone who needs the published results.</p>
+            match the original code exactly before the old code was removed, apart from the deliberate differences
+            listed below. It is the release that reproduces the original code with those differences, and it is
+            archived on Zenodo for anyone who needs it.</p>
           <p>The releases that follow in the 4.x series bring improvements and corrections, and some of them change
             results on purpose. Each such change gets a new suffix in the engine version, which is recorded with every
             run, and an entry in the <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">changelog</a> saying what changed and by how much. Results from
@@ -616,7 +617,8 @@
           <li><span><b>The 45 public scenarios.</b> Force, spikes, torque, EMG and every other output of each public
               scenario match stored references.</span></li>
           <li><span><b>The whole original database.</b> The 30 configurations stored in the legacy database run and are
-              checked against references. In release 4.0.0, those references were the ones of the original code.</span></li>
+              checked against references. In release 4.0.0, those references were the ones of the original code with the
+              deliberate differences listed below.</span></li>
           <li><span><b>The database without the database.</b> The reader reproduces the rounding, truncation and row
               ordering of the original database engine, because the order of rows decides the order in which neurons are
               created and random numbers are drawn.</span></li>
@@ -635,8 +637,10 @@
             <li><b>Seeded random numbers.</b> The original drew from unseeded generators. Version 4 routes every draw
               through one generator started from the scenario seed.</li>
             <li><b>Synaptic decay.</b> A change made to the legacy code in December 2016 left the synaptic conductance
-              frozen between events. Since 4.0.0, the engine goes back to the closed-form solution used before that
-              change.</li>
+              frozen between events. Since 4.0.0, the engine goes back to the closed-form solution of the 2011 version,
+              the one in force when the published work with the simulator was configured. The difference is not small:
+              in the default soleus scenario, one simulated second has 3266 spikes, against 4490 with the 2016 code,
+              and the mean force falls from 436 to 302 N.</li>
             <li><b>Gamma-process tracts.</b> The original site never saved the order of the gamma process, so stored
               configurations with gamma tracts fired only at time zero. The public scenarios that had them now use
               Poisson tracts with the same mean interval, and the editor saves the order.</li>

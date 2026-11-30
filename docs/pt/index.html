@@ -607,8 +607,9 @@
         <h2>Como os resultados são conferidos</h2>
         <div class="prose">
           <p class="lead">A versão 4.0.0 foi o porte. Cada família de modelos foi movida sob uma regra: a saída tinha
-            de bater exatamente com a do código original antes de o código antigo ser removido. Ela é a versão que
-            reproduz o original, e está arquivada no Zenodo para quem precisar dos resultados publicados.</p>
+            de bater exatamente com a do código original antes de o código antigo ser removido, salvo as diferenças
+            deliberadas listadas abaixo. É a versão que reproduz o código original com essas diferenças, e está
+            arquivada no Zenodo para quem precisar dela.</p>
           <p>As versões seguintes da série 4.x trazem melhorias e correções, e algumas mudam resultados de propósito.
             Cada mudança assim ganha um sufixo novo na versão do motor, que é gravada em toda execução, e uma entrada
             no <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">registro de mudanças</a> dizendo o que mudou e quanto. Resultados de versões diferentes
@@ -622,7 +623,8 @@
           <li><span><b>Os 45 cenários públicos.</b> A força, os disparos, o torque, o EMG e as demais saídas de cada
               cenário público batem com referências gravadas.</span></li>
           <li><span><b>O banco de dados original inteiro.</b> As 30 configurações guardadas no banco legado rodam e
-              são conferidas contra referências. Na versão 4.0.0, essas referências eram as do código original.</span></li>
+              são conferidas contra referências. Na versão 4.0.0, essas referências eram as do código original com as
+              diferenças deliberadas listadas abaixo.</span></li>
           <li><span><b>O banco de dados sem o banco de dados.</b> O leitor reproduz os arredondamentos, as truncagens e
               a ordem das linhas do banco original, porque a ordem das linhas decide a ordem em que os neurônios são
               criados e os números aleatórios são sorteados.</span></li>
@@ -641,8 +643,10 @@
             <li><b>Números aleatórios com seed.</b> O original sorteava de geradores sem seed. A versão 4 passa todo
               sorteio por um gerador iniciado com a seed do cenário.</li>
             <li><b>Decaimento sináptico.</b> Uma mudança feita no código legado em dezembro de 2016 deixou a condutância
-              sináptica congelada entre eventos. Desde a 4.0.0, o motor volta à solução fechada usada antes dessa
-              mudança.</li>
+              sináptica congelada entre eventos. Desde a 4.0.0, o motor volta à solução fechada da versão de 2011, a
+              que valia quando os trabalhos publicados com o simulador foram configurados. A diferença não é pequena:
+              no cenário padrão do sóleo, um segundo simulado tem 3266 disparos, contra 4490 com o código de 2016, e
+              a força média cai de 436 para 302 N.</li>
             <li><b>Tratos com processo gama.</b> O site original nunca gravava a ordem do processo gama, então as
               configurações guardadas com tratos gama disparavam só no instante zero. Os cenários públicos que os tinham
               agora usam tratos de Poisson com o mesmo intervalo médio, e o editor grava a ordem.</li>

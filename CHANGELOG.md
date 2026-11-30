@@ -98,4 +98,8 @@ identifies its results.
 The reference release for the published behaviour of the original models: the original numerical
 code with a seeded random source (`rng1`) and with the decay of the synaptic conductances restored
 to the closed-form solution that was in force when the published work was configured (`syn1`).
+The second difference is large. A change made to the parent repository in December 2016 left the
+synaptic conductance frozen between events; restoring the decay took the default soleus scenario
+from 4490 to 3266 spikes in one simulated second, and its mean force from 436 to 302 N (commit
+`980740d`).
 What this release contains is described in [docs/current-version.md](docs/current-version.md).

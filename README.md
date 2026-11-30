@@ -25,7 +25,7 @@ This repository contains the new version of ReMoto. Of the legacy version, only 
 | Simulation models | All published models | The same published models, ported to `remoto-core` with bit-for-bit identical results (`legacy` engine) in release 4.0.0 and corrected since, plus the features of the Fortran versions as options, off by default |
 | Users | Local accounts stored in HSQLDB | No login: each browser has its own area, kept by a 30-day cookie; scenarios are exported and imported as files |
 | Language | English only | English and Portuguese, chosen by the browser language and switchable on every page; the simulator serves any language declared in `remoto.languages`, from the same pages |
-| Status | Unmaintained; depends on software without security updates | Maintained and tested; release 4.0.0 gives results identical bit for bit to the original code and database, and the later 4.x releases correct defects, each recorded in [CHANGELOG.md](CHANGELOG.md) |
+| Status | Unmaintained; depends on software without security updates | Maintained and tested; release 4.0.0 gives results identical bit for bit to the original code and database, apart from a few deliberate differences listed on the project site, and the later 4.x releases correct defects, each recorded in [CHANGELOG.md](CHANGELOG.md) |
 
 ### Repository layout
 
