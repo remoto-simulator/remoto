@@ -77,8 +77,23 @@ final class ConvergeCommand implements Callable<Integer> {
 
     Cancellation cancellation;
 
+    private final MemoryLimit memory = MemoryLimit.ofJvm();
+
     @Override
     public Integer call() {
+        try {
+            return converge();
+        } catch (SimulationCancelledException e) {
+            // only the memory guard gets here: a Ctrl+C is handled where each run is started
+            System.err.println(memory.message());
+            return MemoryLimit.EXIT_CODE;
+        } catch (OutOfMemoryError e) {
+            System.err.println(MemoryLimit.outOfMemoryMessage());
+            return MemoryLimit.EXIT_CODE;
+        }
+    }
+
+    private Integer converge() {
         if (refinements < 2) {
             System.err.println("--refinements tem de ser ao menos 2: sem dois passos não há o que comparar");
             return 2;
@@ -119,6 +134,9 @@ final class ConvergeCommand implements Callable<Integer> {
             try {
                 porPasso.put(passo, measure(engine, base.withStep(passo)));
             } catch (SimulationCancelledException e) {
+                if (memory.exceeded()) {
+                    throw e;
+                }
                 System.err.println("cancelado");
                 return 130;
             }
@@ -169,6 +187,9 @@ final class ConvergeCommand implements Callable<Integer> {
                 m.primeiro().forEach((n, f) ->
                         amostrasPrimeiro.computeIfAbsent(n, k -> new ArrayList<>()).add(f));
             } catch (SimulationCancelledException e) {
+                if (memory.exceeded()) {
+                    throw e;
+                }
                 return new Piso(dispersao, dispersaoPrimeiro);
             }
         }
@@ -313,7 +334,8 @@ final class ConvergeCommand implements Callable<Integer> {
                             Map<String, Double> primeiro) {
     }
 
-    private static Measures measure(SimulationEngine engine, Scenario scenario) {
+    private Measures measure(SimulationEngine engine, Scenario scenario) {
+        memory.next();
         Map<String, Double> forca = new TreeMap<>();
         Map<String, Integer> disparos = new TreeMap<>();
         Map<String, Double> primeiro = new TreeMap<>();
@@ -321,11 +343,12 @@ final class ConvergeCommand implements Callable<Integer> {
         engine.run(scenario, new RunContext() {
             @Override
             public void progress(double fraction) {
+                memory.progress(fraction);
             }
 
             @Override
             public boolean isCancelled() {
-                return false;
+                return memory.exceeded();
             }
 
             @Override

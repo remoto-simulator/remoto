@@ -50,6 +50,9 @@ final class RunCommand implements Callable<Integer> {
      */
     Cancellation cancellation;
 
+    /** The memory guard; visible so that a test can give it a heap of its own. */
+    MemoryLimit memory;
+
     @Override
     public Integer call() throws Exception {
         JsonCodec json = new JsonCodec();
@@ -84,10 +87,12 @@ final class RunCommand implements Callable<Integer> {
         ResultSink sink = new CsvGzResultSink(results);
         int[] lastDecile = {-1};
         Cancellation cancel = cancellation != null ? cancellation : Cancellation.onShutdown();
+        MemoryLimit limit = memory != null ? memory : MemoryLimit.ofJvm();
         try {
             engine.run(scenario, new RunContext() {
                 @Override
                 public void progress(double fraction) {
+                    limit.progress(fraction);
                     int decile = (int) (fraction * 10);
                     if (decile != lastDecile[0]) {
                         lastDecile[0] = decile;
@@ -97,7 +102,8 @@ final class RunCommand implements Callable<Integer> {
 
                 @Override
                 public boolean isCancelled() {
-                    return cancel.cancelled();
+                    // a run that will not fit stops the same way as a Ctrl+C
+                    return cancel.cancelled() || limit.exceeded();
                 }
 
                 @Override
@@ -106,11 +112,23 @@ final class RunCommand implements Callable<Integer> {
                 }
             });
         } catch (SimulationCancelledException cancelled) {
+            if (limit.exceeded()) {
+                json.writeAtomically(dir.resolve("manifest.json"),
+                        manifest.finished(RunStatus.FAILED, Instant.now(), limit.verdict().message()));
+                System.err.println(limit.message());
+                return MemoryLimit.EXIT_CODE;
+            }
             json.writeAtomically(dir.resolve("manifest.json"),
                     manifest.finished(RunStatus.CANCELED, Instant.now(), "cancelada"));
             System.err.println("simulação cancelada");
             System.out.println(dir.toAbsolutePath());
             return 130;
+        } catch (OutOfMemoryError e) {
+            // before the guard had two measurements, building the network for instance
+            json.writeAtomically(dir.resolve("manifest.json"),
+                    manifest.finished(RunStatus.FAILED, Instant.now(), "memory: ran out of memory"));
+            System.err.println(MemoryLimit.outOfMemoryMessage());
+            return MemoryLimit.EXIT_CODE;
         } finally {
             cancel.close();
         }

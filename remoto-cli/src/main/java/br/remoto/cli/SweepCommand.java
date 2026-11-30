@@ -185,22 +185,36 @@ final class SweepCommand implements Callable<Integer> {
 
         int total = sweep.values().size();
         Cancellation cancellation = Cancellation.onShutdown();
+        MemoryLimit memory = MemoryLimit.ofJvm();
         List<Sweep.Row> rows;
         try {
             rows = sweep.run(base, engine, extra, new Sweep.Listener() {
                 @Override
                 public void started(int index, double value) {
+                    memory.next();
                     System.err.printf("[%d/%d] %s = %s%n", index + 1, total, sweep.parameter().spec(), value);
                 }
 
                 @Override
+                public void progress(int index, double fraction) {
+                    memory.progress(fraction);
+                }
+
+                @Override
                 public boolean cancelled() {
-                    return cancellation.cancelled();
+                    return cancellation.cancelled() || memory.exceeded();
                 }
             });
         } catch (SimulationCancelledException cancelled) {
+            if (memory.exceeded()) {
+                System.err.println(memory.message());
+                return MemoryLimit.EXIT_CODE;
+            }
             System.err.println("varredura cancelada");
             return 130;
+        } catch (OutOfMemoryError e) {
+            System.err.println(MemoryLimit.outOfMemoryMessage());
+            return MemoryLimit.EXIT_CODE;
         } finally {
             cancellation.close();
         }

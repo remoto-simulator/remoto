@@ -61,6 +61,15 @@ follows it. For those runs the creation date in the manifest is what tells them 
   when the commands lasted until the file's own duration and the new duration goes past them; a
   scenario that already ended its commands early, such as an H reflex, is left alone. The run is
   not changed.
+- **The command line stops a run that will not fit in memory, at the start and with the `-Xmx` to
+  use.** Memory grows in a straight line with the simulated time, and a 30 s position or force task
+  needs 6 to 7 GB, more than the default heap of a 16 GB machine. Such a run printed progress for
+  up to two hours and died of `OutOfMemoryError` near the end; the test campaign lost three runs
+  that way, at 90%. The web application already had a guard that projects the growth and stops
+  the run in its first few percent; it moved to `remoto-core` and now serves `run`, `sweep` and
+  `converge` too, which exit with code 3. On the default position task, with a 768 MB heap, it
+  stopped the run after 2 minutes and projected 6.8 GB, which a measured 3 s run confirms within
+  about 2%. Results do not change.
 
 ### Fixed
 

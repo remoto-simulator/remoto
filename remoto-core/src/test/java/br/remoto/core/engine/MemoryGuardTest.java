@@ -1,4 +1,4 @@
-package br.remoto.web.sim;
+package br.remoto.core.engine;
 
 import org.junit.jupiter.api.Test;
 

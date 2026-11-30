@@ -1,5 +1,6 @@
 package br.remoto.web.sim;
 
+import br.remoto.core.engine.MemoryGuard;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationCancelledException;

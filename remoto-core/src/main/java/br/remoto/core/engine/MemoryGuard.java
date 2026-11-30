@@ -1,4 +1,4 @@
-package br.remoto.web.sim;
+package br.remoto.core.engine;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
@@ -11,6 +11,11 @@ import java.util.stream.Collectors;
 
 /**
  * Interrompe uma simulação antes que ela esgote a memória do servidor.
+ *
+ * <p>Serves both hosts: the web application, where several runs share one heap, and the command
+ * line, where a run has its JVM to itself and would otherwise print progress for hours before
+ * dying of {@code OutOfMemoryError} near the end (a 30 s force task needs about 6 GB, more than
+ * the default heap of a 16 GB machine). It moved here from {@code remoto-web} for that reason.
  *
  * <p>O motor guarda todas as amostras de todas as séries até o fim, então a memória de uma
  * simulação cresce em linha reta com o tempo simulado: um cenário longo, com muitos neurônios de
@@ -28,10 +33,10 @@ import java.util.stream.Collectors;
  *   <li><b>teto</b>: memória viva acima do limite, com qualquer número de simulações.</li>
  * </ul>
  */
-final class MemoryGuard {
+public final class MemoryGuard {
 
     /** A memória da JVM, atrás de uma interface para os testes simularem um heap. */
-    interface Heap {
+    public interface Heap {
         /** O tamanho máximo do heap, em bytes. */
         long max();
 
@@ -51,10 +56,10 @@ final class MemoryGuard {
      * @param neededBytes a memória que a simulação pediria até o fim (ou a que já ocupa, no teto)
      * @param limitBytes  a memória que o servidor deixa uma simulação ocupar
      */
-    record Verdict(long neededBytes, long limitBytes) {
+    public record Verdict(long neededBytes, long limitBytes) {
 
         /** O texto que vai para o manifesto da execução; a página o traduz pelo prefixo. */
-        String message() {
+        public String message() {
             return PREFIX + " needs about " + megabytes(neededBytes) + " MB, this server allows "
                     + megabytes(limitBytes) + " MB";
         }
@@ -65,7 +70,7 @@ final class MemoryGuard {
     }
 
     /** Começo do erro de falta de memória no manifesto (ver app.js). */
-    static final String PREFIX = "memory:";
+    public static final String PREFIX = "memory:";
 
     /** Acima do limite da projeção, um pouco de folga antes de parar pelo teto. */
     private static final double CEILING_OVER_LIMIT = 1.06;
@@ -83,31 +88,31 @@ final class MemoryGuard {
     /**
      * @param fraction a fração do heap que uma simulação pode ocupar; 0 (ou menos) desliga o vigia
      */
-    MemoryGuard(Heap heap, double fraction) {
+    public MemoryGuard(Heap heap, double fraction) {
         this.heap = heap;
         boolean on = heap != null && fraction > 0 && heap.max() > 0 && heap.max() != Long.MAX_VALUE;
         this.limit = on ? (long) (heap.max() * Math.min(fraction, 0.94)) : Long.MAX_VALUE;
         this.ceiling = on ? (long) (limit * CEILING_OVER_LIMIT) : Long.MAX_VALUE;
     }
 
-    static MemoryGuard ofJvm(double fraction) {
+    public static MemoryGuard ofJvm(double fraction) {
         return new MemoryGuard(JvmHeap.create(), fraction);
     }
 
-    boolean enabled() {
+    public boolean enabled() {
         return limit != Long.MAX_VALUE;
     }
 
-    long limitBytes() {
+    public long limitBytes() {
         return limit;
     }
 
     /** O acompanhamento de uma simulação; cada uma tem o seu. */
-    Watch watch() {
+    public Watch watch() {
         return new Watch();
     }
 
-    final class Watch {
+    public final class Watch {
         private long seen = -1;
         private double firstFraction = -1;
         private long firstUsed;
@@ -122,7 +127,7 @@ final class MemoryGuard {
          * @param alone    se esta é a única simulação rodando
          * @return por que interromper, ou null para continuar
          */
-        Verdict check(double fraction, boolean alone) {
+        public Verdict check(double fraction, boolean alone) {
             if (!enabled()) {
                 return null;
             }
@@ -184,7 +189,7 @@ final class MemoryGuard {
     }
 
     /** O heap desta JVM, lido dos MXBeans; funciona com qualquer coletor. */
-    static final class JvmHeap implements Heap {
+    public static final class JvmHeap implements Heap {
         private final Set<String> heapPools;
 
         private JvmHeap(Set<String> heapPools) {
@@ -192,7 +197,7 @@ final class MemoryGuard {
         }
 
         /** @return null se esta JVM não informa o uso depois das coletas (o vigia fica desligado) */
-        static JvmHeap create() {
+        public static JvmHeap create() {
             try {
                 Set<String> pools = ManagementFactory.getMemoryPoolMXBeans().stream()
                         .filter(p -> p.getType() == MemoryType.HEAP)
