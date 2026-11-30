@@ -1,5 +1,6 @@
 package br.remoto.core.engine.legacy;
 
+import br.remoto.core.text.Texts;
 import br.remoto.core.model.config.DescendingCommandParams;
 import br.remoto.core.model.config.InjectedCurrentParams;
 import br.remoto.core.model.config.ModelConfig;
@@ -10,7 +11,6 @@ import br.remoto.core.scenario.Scenario;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -82,13 +82,13 @@ public final class LegacySignalShapes {
             return;
         }
         if (!(width > 0)) {
-            problems.add(String.format(Locale.ROOT, "%s: o sinal %s precisa de width maior que zero", where, code));
+            problems.add(Texts.text("shape.width.positive", "{0}: o sinal {1} precisa de width maior que zero", where, code));
         } else if (tfin - tini > widths * width + Modulation.T_TOLERANCE) {
-            problems.add(String.format(Locale.ROOT,
-                    "%s: o sinal %s vai de %s a %s ms, mas a forma termina em %d × width = %s ms; depois disso "
-                            + "a descida continua abaixo de zero. Use TFIN = %s ou width = %s",
-                    where, code, ms(tini), ms(tfin), widths, ms(widths * width), ms(tini + widths * width),
-                    ms((tfin - tini) / widths)));
+            problems.add(Texts.text("shape.window.long",
+                    "{0}: o sinal {1} vai de {2} a {3} ms, mas a forma termina em {4} × width = {5} ms; depois disso "
+                            + "a descida continua abaixo de zero. Use TFIN = {6} ou width = {7}",
+                    where, code, ms(tini), ms(tfin), Integer.toString(widths), ms(widths * width),
+                    ms(tini + widths * width), ms((tfin - tini) / widths)));
         }
     }
 

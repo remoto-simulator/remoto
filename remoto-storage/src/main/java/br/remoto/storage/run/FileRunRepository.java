@@ -1,5 +1,6 @@
 package br.remoto.storage.run;
 
+import br.remoto.core.text.Texts;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.DataLayout;
 import br.remoto.storage.Hashing;
@@ -223,7 +224,7 @@ public final class FileRunRepository implements RunRepository {
                         continue;
                     }
                     if (++entries > MAX_IMPORT_ENTRIES) {
-                        throw new IllegalArgumentException("arquivos demais no .zip (máximo " + MAX_IMPORT_ENTRIES + ")");
+                        throw new IllegalArgumentException(Texts.text("import.zip.tooManyEntries", "arquivos demais no .zip (máximo {0})", Integer.toString(MAX_IMPORT_ENTRIES)));
                     }
                     String name = entry.getName();
                     if (name.equals(MANIFEST)) {
@@ -235,7 +236,7 @@ public final class FileRunRepository implements RunRepository {
                     } else if (name.startsWith(RESULTS + "/") && name.endsWith(".csv")) {
                         String result = name.substring(RESULTS.length() + 1, name.length() - ".csv".length());
                         if (!RESULT_NAME.matcher(result).matches() || result.contains("..")) {
-                            throw new IllegalArgumentException("nome de resultado inválido: " + name);
+                            throw new IllegalArgumentException(Texts.text("import.zip.badResultName", "nome de resultado inválido: {0}", name));
                         }
                         try (OutputStream out = new GZIPOutputStream(
                                 Files.newOutputStream(dir.resolve(RESULTS).resolve(result + RESULT_SUFFIX)))) {
@@ -244,28 +245,28 @@ public final class FileRunRepository implements RunRepository {
                         results++;
                     }
                     if (total > MAX_IMPORT_BYTES) {
-                        throw new IllegalArgumentException("o .zip descompactado passa de 2 GB");
+                        throw new IllegalArgumentException(Texts.text("import.zip.tooLarge", "o .zip descompactado passa de 2 GB"));
                     }
                 }
             }
             if (manifestBytes == null || config == null) {
-                throw new IllegalArgumentException("não é uma simulação exportada: faltam manifest.json ou config.json");
+                throw new IllegalArgumentException(Texts.text("import.zip.notRun", "não é uma simulação exportada: faltam manifest.json ou config.json"));
             }
             RunManifest original;
             try {
                 original = json.fromBytes(manifestBytes, RunManifest.class);
                 json.fromBytes(config, Scenario.class);
             } catch (RuntimeException e) {
-                throw new IllegalArgumentException("manifest.json ou config.json ilegível");
+                throw new IllegalArgumentException(Texts.text("import.zip.unreadable", "manifest.json ou config.json ilegível"));
             }
             if (original.status() == null || !original.status().isTerminal()) {
-                throw new IllegalArgumentException("só simulações terminadas podem ser importadas");
+                throw new IllegalArgumentException(Texts.text("import.zip.notFinished", "só simulações terminadas podem ser importadas"));
             }
             if (!Hashing.sha256Hex(config).equals(original.scenarioSha256())) {
-                throw new IllegalArgumentException("config.json não confere com o manifesto");
+                throw new IllegalArgumentException(Texts.text("import.zip.configMismatch", "config.json não confere com o manifesto"));
             }
             if (results == 0 && original.status() == RunStatus.DONE) {
-                throw new IllegalArgumentException("a simulação não tem resultados");
+                throw new IllegalArgumentException(Texts.text("import.zip.noResults", "a simulação não tem resultados"));
             }
             RunManifest imported = new RunManifest(runId, owner.value(), original.scenarioId(),
                     original.scenarioName(), original.scenarioSha256(), original.seed(), original.engineVersion(),
@@ -279,7 +280,7 @@ public final class FileRunRepository implements RunRepository {
             });
         } catch (IOException e) {
             StorageFiles.deleteRecursively(dir);
-            throw new IllegalArgumentException("não foi possível ler o .zip: " + e.getMessage(), e);
+            throw new IllegalArgumentException(Texts.text("import.zip.cannotRead", "não foi possível ler o .zip: {0}", String.valueOf(e.getMessage())), e);
         } catch (RuntimeException e) {
             StorageFiles.deleteRecursively(dir);
             throw e;
@@ -298,7 +299,7 @@ public final class FileRunRepository implements RunRepository {
         for (int n; (n = in.read(buffer)) > 0; ) {
             copied += n;
             if (copied > max) {
-                throw new IllegalArgumentException("arquivo grande demais dentro do .zip");
+                throw new IllegalArgumentException(Texts.text("import.zip.entryTooLarge", "arquivo grande demais dentro do .zip"));
             }
             out.write(buffer, 0, n);
         }

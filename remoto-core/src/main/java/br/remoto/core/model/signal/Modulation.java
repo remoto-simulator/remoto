@@ -1,5 +1,6 @@
 package br.remoto.core.model.signal;
 
+import br.remoto.core.text.Texts;
 import br.remoto.core.model.random.Draws;
 import br.remoto.core.model.random.Rng;
 
@@ -109,15 +110,14 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
      */
     public static void checkSeries(double[] points) {
         if (points == null || points.length < 4 || points.length % 2 != 0) {
-            throw new IllegalArgumentException("a série precisa de pelo menos dois pontos (tempo e valor)");
+            throw new IllegalArgumentException(Texts.text("series.tooShort", "a série precisa de pelo menos dois pontos (tempo e valor)"));
         }
         for (int i = 0; i < points.length; i++) {
             if (!Double.isFinite(points[i])) {
-                throw new IllegalArgumentException("a série tem um valor que não é número: " + points[i]);
+                throw new IllegalArgumentException(Texts.text("series.notNumber", "a série tem um valor que não é número: {0}", String.valueOf(points[i])));
             }
             if (i % 2 == 0 && i >= 2 && points[i] < points[i - 2]) {
-                throw new IllegalArgumentException("os tempos da série não podem voltar: " + points[i - 2]
-                        + " e depois " + points[i]);
+                throw new IllegalArgumentException(Texts.text("series.timesBack", "os tempos da série não podem voltar: {0} e depois {1}", String.valueOf(points[i - 2]), String.valueOf(points[i])));
             }
         }
     }
@@ -139,13 +139,13 @@ public record Modulation(Shape shape, double tini, double tfin, double amp, doub
             }
             String[] f = pair.trim().split("\\s*:\\s*|\\s+");
             if (f.length != 2) {
-                throw new IllegalArgumentException("cada ponto da série é um tempo (ms) e um valor: \"" + pair + "\"");
+                throw new IllegalArgumentException(Texts.text("series.pointFormat", "cada ponto da série é um tempo (ms) e um valor: \"{0}\"", pair));
             }
             try {
                 points[n++] = Double.parseDouble(f[0]);
                 points[n++] = Double.parseDouble(f[1]);
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("número inválido na série (use ponto decimal): \"" + pair + "\"");
+                throw new IllegalArgumentException(Texts.text("series.badNumber", "número inválido na série (use ponto decimal): \"{0}\"", pair));
             }
         }
         double[] result = java.util.Arrays.copyOf(points, n);

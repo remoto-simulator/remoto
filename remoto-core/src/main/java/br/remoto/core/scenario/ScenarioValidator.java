@@ -1,5 +1,6 @@
 package br.remoto.core.scenario;
 
+import br.remoto.core.text.Texts;
 import br.remoto.core.engine.legacy.LegacySignalShapes;
 
 import java.util.ArrayList;
@@ -17,29 +18,29 @@ public final class ScenarioValidator {
 
     public static List<String> validate(Scenario s) {
         if (s == null) {
-            return List.of("cenário ausente");
+            return List.of(Texts.text("scenario.missing", "cenário ausente"));
         }
         List<String> errors = new ArrayList<>();
         if (s.name() == null || s.name().isBlank()) {
-            errors.add("name: obrigatório");
+            errors.add(Texts.text("scenario.name.required", "name: obrigatório"));
         }
         if (s.schemaVersion() != Scenario.CURRENT_SCHEMA_VERSION) {
-            errors.add("schemaVersion: esperado " + Scenario.CURRENT_SCHEMA_VERSION);
+            errors.add(Texts.text("scenario.schemaVersion", "schemaVersion: esperado {0}", Integer.toString(Scenario.CURRENT_SCHEMA_VERSION)));
         }
         if (!(s.durationMs() > 0)) {
-            errors.add("durationMs: deve ser maior que zero");
+            errors.add(Texts.text("scenario.duration.positive", "durationMs: deve ser maior que zero"));
         }
         if (!(s.stepMs() > 0)) {
-            errors.add("stepMs: deve ser maior que zero");
+            errors.add(Texts.text("scenario.step.positive", "stepMs: deve ser maior que zero"));
         } else if (s.durationMs() > 0 && s.totalSteps() > MAX_STEPS) {
-            errors.add("durationMs/stepMs: no máximo " + MAX_STEPS + " passos por simulação");
+            errors.add(Texts.text("scenario.steps.max", "durationMs/stepMs: no máximo {0} passos por simulação", Long.toString(MAX_STEPS)));
         }
         String engine = s.engineOrDefault();
         if (!Scenario.KNOWN_ENGINES.contains(engine)) {
-            errors.add("engine: motor desconhecido \"" + engine + "\" (disponíveis: " + knownEngines() + ")");
+            errors.add(Texts.text("scenario.engine.unknown", "engine: motor desconhecido \"{0}\" (disponíveis: {1})", engine, knownEngines()));
         }
         if (Scenario.ENGINE_LEGACY.equals(engine) && (s.legacy() == null || s.legacy().isEmpty())) {
-            errors.add("legacy: obrigatório (a configuração do modelo)");
+            errors.add(Texts.text("scenario.legacy.required", "legacy: obrigatório (a configuração do modelo)"));
         } else if (Scenario.ENGINE_LEGACY.equals(engine)) {
             // a triangle or trapezoid longer than its shape keeps falling below zero (LegacySignalShapes)
             try {

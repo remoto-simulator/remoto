@@ -168,7 +168,7 @@ public class ScenarioFiles {
         byte[] buffer = new byte[8192];
         for (int n; (n = in.read(buffer)) > 0; ) {
             if (out.size() + n > MAX_SCENARIO_BYTES) {
-                throw new IllegalStateException("maior que " + MAX_SCENARIO_BYTES / (1024 * 1024) + " MB");
+                throw new IllegalStateException(Messages.msg("import.fileTooLarge", MAX_SCENARIO_BYTES / (1024 * 1024)));
             }
             out.write(buffer, 0, n);
         }

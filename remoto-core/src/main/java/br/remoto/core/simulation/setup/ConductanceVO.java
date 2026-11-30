@@ -1,5 +1,6 @@
 package br.remoto.core.simulation.setup;
 
+import br.remoto.core.text.Texts;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.ConductanceProperties;
 
@@ -77,7 +78,7 @@ public class ConductanceVO extends ConductanceProperties implements Comparable
 
 	public void setDistanceDecay(double distanceDecay) {
 		if( !(distanceDecay >= 0) || Double.isInfinite(distanceDecay) )
-			throw new IllegalArgumentException("the distance decay must be 0 (no decay) or positive");
+			throw new IllegalArgumentException(Texts.text("conductance.distanceDecay", "o decaimento com a distância deve ser 0 (sem decaimento) ou positivo"));
 		this.distanceDecay = distanceDecay;
 	}
 

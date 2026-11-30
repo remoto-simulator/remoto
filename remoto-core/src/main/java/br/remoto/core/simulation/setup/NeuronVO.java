@@ -1,5 +1,6 @@
 package br.remoto.core.simulation.setup;
 
+import br.remoto.core.text.Texts;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.neuron.NeuronProperties;
 
@@ -373,7 +374,7 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setGammaOrder(int gammaOrder) {
 		if( gammaOrder < 0 )
-			throw new IllegalArgumentException("the gamma order must be 0 (the original) or positive");
+			throw new IllegalArgumentException(Texts.text("neuron.gammaOrder", "a ordem gama deve ser 0 (a do original) ou positiva"));
 		this.gammaOrder = gammaOrder;
 	}
 	public double getBlockedAxons() {
@@ -381,7 +382,7 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	}
 	public void setBlockedAxons(double blockedAxons) {
 		if( blockedAxons < 0 || blockedAxons > 1 )
-			throw new IllegalArgumentException("the blocked fraction goes from 0 (none) to 1 (the whole pool)");
+			throw new IllegalArgumentException(Texts.text("neuron.blockedAxons", "a fração bloqueada vai de 0 (nenhum) a 1 (a piscina inteira)"));
 		this.blockedAxons = blockedAxons;
 	}
 	public void setStd(double std) {

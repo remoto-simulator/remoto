@@ -1,5 +1,6 @@
 package br.remoto.core.simulation.setup;
 
+import br.remoto.core.text.Texts;
 import java.io.Serializable;
 
 import br.remoto.core.simulation.ModulatingSignal;
@@ -258,7 +259,7 @@ public class NerveVO implements Serializable
 
 	public void setPulseWidth(double pulseWidth) {
 		if( !(pulseWidth > 0) )
-			throw new IllegalArgumentException("the pulse width must be greater than zero");
+			throw new IllegalArgumentException(Texts.text("nerve.pulseWidth.positive", "a largura do pulso deve ser maior que zero"));
 		this.pulseWidth = pulseWidth;
 	}
 
@@ -269,7 +270,7 @@ public class NerveVO implements Serializable
 	public void setThresholdModel(String thresholdModel) {
 		if( !CURRENT_THRESHOLD.equals(thresholdModel) && !CHARGE_THRESHOLD.equals(thresholdModel)
 				&& !NODE_THRESHOLD.equals(thresholdModel) )
-			throw new IllegalArgumentException("unknown threshold model: " + thresholdModel);
+			throw new IllegalArgumentException(Texts.text("nerve.thresholdModel.unknown", "modelo de limiar desconhecido: {0}", String.valueOf(thresholdModel)));
 		this.thresholdModel = thresholdModel;
 	}
 
@@ -279,7 +280,7 @@ public class NerveVO implements Serializable
 
 	public void setTauMotor(double tauMotor) {
 		if( !(tauMotor > 0) )
-			throw new IllegalArgumentException("the time constant must be greater than zero");
+			throw new IllegalArgumentException(Texts.text("nerve.tau.positive", "a constante de tempo deve ser maior que zero"));
 		this.tauMotor = tauMotor;
 	}
 
@@ -289,7 +290,7 @@ public class NerveVO implements Serializable
 
 	public void setTauSensory(double tauSensory) {
 		if( !(tauSensory > 0) )
-			throw new IllegalArgumentException("the time constant must be greater than zero");
+			throw new IllegalArgumentException(Texts.text("nerve.tau.positive", "a constante de tempo deve ser maior que zero"));
 		this.tauSensory = tauSensory;
 	}
 

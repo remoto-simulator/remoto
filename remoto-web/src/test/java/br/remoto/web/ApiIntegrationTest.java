@@ -96,9 +96,18 @@ class ApiIntegrationTest {
                 .andExpect(status().isPreconditionFailed());
     }
 
+    /**
+     * The messages come in the language of the request (interface risk 18). They used to be
+     * Portuguese for everyone, because the validator had them written in the code.
+     */
     @Test
     void cenarioInvalidoDevolveAsMensagens() throws Exception {
         mvc.perform(post("/api/scenarios").session(session("ana")).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(json("rápido", -1, BASE.engine())))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erros", hasItem("durationMs: must be greater than zero")));
+        mvc.perform(post("/api/scenarios").session(session("ana")).with(csrf())
+                        .header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR")
                         .contentType(MediaType.APPLICATION_JSON).content(json("rápido", -1, BASE.engine())))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erros", hasItem("durationMs: deve ser maior que zero")));

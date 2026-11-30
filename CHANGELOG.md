@@ -114,6 +114,11 @@ follows it. For those runs the creation date in the manifest is what tells them 
   window, or a zero width, and says which `TFIN` or `width` fits. The fall is not clamped at zero:
   that would change a formula the original left unclamped, a decision for the authors. No public
   scenario changes; the one with such a shape fits.
+- **The messages that explain a refusal come in the language of the interface.** The validator,
+  the series parser and the import of a run answered in Portuguese, and the checks of the nerve,
+  neuron and conductance values in English, whatever language the page was in. They now go through
+  one table of texts in the core, which the web application translates per request; the command
+  line keeps printing them in Portuguese.
 
 ### Changed
 
