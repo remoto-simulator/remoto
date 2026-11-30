@@ -3,6 +3,19 @@
 How a version of ReMoto goes from `master` to the public server and to Zenodo. The rules behind
 it are in section 10 of [CONSTITUTION.md](CONSTITUTION.md); this file is the procedure.
 
+**The procedure is automated.** From a clean, up-to-date `master` whose CI is green:
+
+```bash
+scripts/deploy.sh -dry-run    # every check, and what would be released; changes nothing
+scripts/deploy.sh             # release, tag, deploy, open the next SNAPSHOT; no DOI
+scripts/deploy.sh -doi        # the same, and archive the release on Zenodo with a DOI
+```
+
+On Windows the same commands are `scripts\deploy.ps1` or `scripts\deploy.cmd`, which run the bash
+script through Git for Windows. `scripts/deploy.sh -help` lists every option. There is no
+confirmation prompt: the checks are what stops a bad release, so look at `-dry-run` first. The
+steps below are what the script does, and how to do any of them by hand.
+
 ## Two version numbers, and what each one is for
 
 | | where | tells a reader | changes when |
@@ -36,6 +49,19 @@ tag instead of a branch. A run started on a branch does not deploy.
 The GitHub Pages mirror of the site is the one exception for now: its environment accepts
 deployments only from `master` and `gh-pages`, so it still follows `master`. It moves to tags once
 the environment accepts `v*`.
+
+## A DOI, or not
+
+**A tag is a release; a DOI is an archive of it.** Every release gets a tag and goes to production.
+A DOI comes only from publishing the release on GitHub, which Zenodo archives: a tag alone does not
+reach Zenodo. So a release can go out without a DOI, and get one later with
+`scripts/deploy.sh -doi-only vX.Y.Z`.
+
+Give a release a DOI when someone may cite it: any release that changes results, and any version
+used in a paper or a thesis. Small fixes can go without one. Keep in mind which of the two is final:
+a tag can still be deleted, but a version published on Zenodo cannot.
+
+`CITATION.cff` describes the latest archived version, so it changes only when a DOI is recorded.
 
 ## When to release
 
@@ -75,8 +101,7 @@ previous release tag, or the commit that stands for it (see *Next release* for 4
 
    - In `CHANGELOG.md`, rename *Unreleased* to `X.Y.Z (YYYY-MM-DD)`, keep its engine version line,
      and open a new, empty *Unreleased* above it.
-   - In `CITATION.cff`, set `version: X.Y.Z` and `date-released: YYYY-MM-DD`. Leave the DOI for
-     step 7.
+   - `CITATION.cff` is not touched here: it changes in step 7, with the DOI.
    - Commit as `Release X.Y.Z`.
 
 4. **Check that the build says what the tag will say:**
@@ -97,14 +122,15 @@ previous release tag, or the commit that stands for it (see *Next release* for 4
 
    Follow the run in *Actions*. The deploy ends by waiting for the health endpoint of the server.
 
-6. **Publish the release on GitHub.** Zenodo archives it and mints its DOI:
+6. **Only for a DOI: publish the release on GitHub.** Zenodo archives it and mints its DOI:
 
    ```bash
    gh release create vX.Y.Z --title "ReMoto X.Y.Z" --notes "<the X.Y.Z section of CHANGELOG.md>"
    ```
 
-7. **Record the DOI** in `CHANGELOG.md`, under the release, and in `CITATION.cff`, in `doi` and in
-   the description of the concept DOI. Commit and push.
+7. **Only for a DOI: record it** in `CHANGELOG.md`, under the release, and in `CITATION.cff`: `doi`,
+   `version`, `date-released` and the description of the concept DOI. Commit and push. Zenodo
+   takes a few minutes; the script waits up to ten, and `-doi-only vX.Y.Z` picks up later if needed.
 
 8. **Open the next version**, on the same day:
 
@@ -128,6 +154,6 @@ the fixes listed under *Fixed*, deployment by tag, and the version of the comman
 - **`PREV` is `17eaca9`, not `v4.0.0`.** The published history was rewritten after 4.0.0 (section
   7.1 of the constitution), and the tag still points at the history before the rewrite, so
   `v4.0.0..HEAD` would list commits that are not new. `17eaca9` is the commit on `master` that
-  stands for the tagged one.
+  stands for the tagged one, and `scripts/deploy.sh` finds it by itself, by author date and subject.
 - **It is the first release deployed from a tag.** Until it is cut, the public server keeps running
   the last `master` deployed automatically, which reports `4.1.0-SNAPSHOT`.
