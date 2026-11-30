@@ -4,6 +4,7 @@ import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
@@ -116,14 +117,26 @@ class LanguageIntegrationTest {
                 .andExpect(content().string(not(containsString("concluída"))));
     }
 
-    /** A versão vem do pom (filtro de recursos do Maven) e o rótulo dela, do idioma. */
+    /**
+     * The header shows major.minor of the version in the pom, which reaches the application through
+     * Maven resource filtering, with the label in the language of the page.
+     *
+     * <p>The expected number is read from the build, not written here. This test used to expect
+     * "4.0" literally, and the bump of the pom to 4.1.0-SNAPSHOT turned it red for a reason that
+     * had nothing to do with what it checks. What it checks is the mechanism: that the property
+     * was filtered (a placeholder left as {@code @project.version@} fails the pattern below) and
+     * that the header shows it under the right label.
+     */
     @Test
-    void oCabecalhoMostraAVersao() throws Exception {
+    void theHeaderShowsTheVersion(@Value("${remoto.version}") String version) throws Exception {
+        assertThat(version).as("remoto.version filtered from the pom").matches("\\d+\\.\\d+\\.\\d+.*");
+        String majorMinor = version.substring(0, version.indexOf('.', version.indexOf('.') + 1));
+
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
-                .andExpect(content().string(containsString("Versão 4.0")))
+                .andExpect(content().string(containsString("Versão " + majorMinor)))
                 .andExpect(content().string(not(containsString("project.version"))));
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "en-US"))
-                .andExpect(content().string(containsString("Version 4.0")));
+                .andExpect(content().string(containsString("Version " + majorMinor)));
     }
 
     /**
