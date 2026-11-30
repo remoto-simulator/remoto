@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
  *
  * <p>Serves both hosts: the web application, where several runs share one heap, and the command
  * line, where a run has its JVM to itself and would otherwise print progress for hours before
- * dying of {@code OutOfMemoryError} near the end (a 30 s force task needs about 6 GB, more than
+ * dying of {@code OutOfMemoryError} near the end (a 30 s force task needs about 8 GB, more than
  * the default heap of a 16 GB machine). It moved here from {@code remoto-web} for that reason.
  *
  * <p>O motor guarda todas as amostras de todas as séries até o fim, então a memória de uma
@@ -74,6 +74,18 @@ public final class MemoryGuard {
 
     /** Acima do limite da projeção, um pouco de folga antes de parar pelo teto. */
     private static final double CEILING_OVER_LIMIT = 1.06;
+    /**
+     * What the end of a run needs over the straight line through the simulation, measured on
+     * 2026-11-30. The line understates it for two reasons. The stores grow their arrays by half
+     * again when full, and every series of a run has the same number of samples, so they all grow
+     * at the same step: live memory climbs in stairs of up to 50% on that share, which was about
+     * 30% of what grows in a force task (the rest is one object per sample, which grows in a
+     * straight line). A line through two points of one stair ends below the last stair, by up to
+     * about 15%. And writing the results copies each series once more, which added 1% on a 1 s
+     * force task. A test campaign saw 30 s runs end about 24% above the line, measured after
+     * young collections, which still count some garbage; 1.25 covers that.
+     */
+    static final double END_OVER_PROJECTION = 1.25;
     /** A reta só vale com as duas medidas separadas por este tanto da simulação... */
     private static final double MIN_SPAN = 0.005;
     /** ...e por este tanto de memória; abaixo disso é ruído. */
@@ -157,7 +169,7 @@ public final class MemoryGuard {
                 return null;
             }
             double slope = (used - firstUsed) / (fraction - firstFraction);
-            if (used + slope * (1 - fraction) <= limit) {
+            if ((used + slope * (1 - fraction)) * END_OVER_PROJECTION <= limit) {
                 return null;
             }
             // A medida depois de uma coleta parcial ainda conta lixo, e a reta sairia inclinada
@@ -171,7 +183,7 @@ public final class MemoryGuard {
                 return null;
             }
             double growth = live - confirmedLive;
-            double projected = live + growth / (fraction - confirmedFraction) * (1 - fraction);
+            double projected = (live + growth / (fraction - confirmedFraction) * (1 - fraction)) * END_OVER_PROJECTION;
             if (growth >= MIN_GROWTH && projected > limit) {
                 return new Verdict((long) projected, limit);
             }

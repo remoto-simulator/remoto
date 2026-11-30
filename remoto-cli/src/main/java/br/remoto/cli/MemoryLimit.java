@@ -10,7 +10,7 @@ import java.util.Locale;
  * <p>The engine keeps every sample of every stored series until the end, so the memory of a run
  * grows in a straight line with the simulated time. A run that needs more than the heap printed
  * progress for hours and died of {@code OutOfMemoryError} near the end: a test campaign lost three
- * 30 s force tasks that way, at 90%, after almost two hours each. The task needs about 6 GB, and the
+ * 30 s force tasks that way, at 90%, after almost two hours each. The task needs about 8 GB, and the
  * default heap is a quarter of the RAM, 4 GB on a 16 GB machine.
  *
  * <p>{@link MemoryGuard} projects the growth from measurements taken after garbage collections and

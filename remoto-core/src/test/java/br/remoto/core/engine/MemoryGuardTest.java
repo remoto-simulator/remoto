@@ -81,9 +81,42 @@ class MemoryGuardTest {
 
         assertThat(verdict).as("o vigia interrompe").isNotNull();
         assertThat(percent).as("ainda no começo, com duas medidas").isLessThanOrEqualTo(3);
-        assertThat(verdict.neededBytes() / MB).as("o que a simulação pediria").isBetween(8000L, 9500L);
+        // a reta dá 8,7 GB; o fim da simulação pede um quarto a mais (END_OVER_PROJECTION)
+        assertThat(verdict.neededBytes() / MB).as("o que a simulação pediria").isBetween(10000L, 11900L);
         assertThat(verdict.limitBytes()).isEqualTo(800 * MB);
         assertThat(verdict.message()).startsWith(MemoryGuard.PREFIX).contains("800 MB");
+    }
+
+    @Test
+    void umaRetaQueCabeRaspandoNaoBasta() {
+        // 100 MB de rede e 6 MB a cada 1%: a reta termina em 700 MB, abaixo do limite de 800 MB,
+        // mas o fim pede 875 MB. Foi assim que corridas de 30 s passavam pela projeção e morriam
+        // no fim: os vetores das séries crescem em degraus, e a escrita copia cada série.
+        FakeHeap heap = new FakeHeap();
+        MemoryGuard.Watch watch = new MemoryGuard(heap, 0.8).watch();
+
+        MemoryGuard.Verdict verdict = null;
+        for (int percent = 1; verdict == null && percent < 99; percent++) {
+            long used = (100 + 6L * percent) * MB;
+            heap.collected(used, used);
+            verdict = watch.check(percent / 100.0, true);
+        }
+
+        assertThat(verdict).as("interrompida").isNotNull();
+        assertThat(verdict.neededBytes() / MB).isBetween(860L, 890L);
+    }
+
+    @Test
+    void umaRetaComFolgaChegaAoFim() {
+        // 100 MB de rede e 5 MB a cada 1%: 600 MB na reta, 750 MB no fim, abaixo dos 800 MB
+        FakeHeap heap = new FakeHeap();
+        MemoryGuard.Watch watch = new MemoryGuard(heap, 0.8).watch();
+
+        for (int percent = 1; percent <= 99; percent++) {
+            long used = (100 + 5L * percent) * MB;
+            heap.collected(used, used);
+            assertThat(watch.check(percent / 100.0, true)).as("aos %d%%", percent).isNull();
+        }
     }
 
     @Test
