@@ -776,6 +776,13 @@ public final class ResultViews {
         }
         Series main = naJanela.get(0);
         if ("fft".equals(o.analysis())) {
+            if (!g.uniform() || !evenlySpaced(main)) {
+                // A FFT assumes a constant sampling interval. Spike times, rates, intervals and
+                // phase plots have none, and their "spectrum" shows frequencies that are not in
+                // the signal (interface risk 8).
+                return new View(title, g.xLabel(), g.yLabel(), kind, List.of(), null, null, 0,
+                        Messages.msg("results.fftNonUniform"));
+            }
             Series spectrum = clip(fft(main, o), o.fftXmin(), o.fftXmax(), o.fftYmin(), o.fftYmax());
             return new View("FFT - " + title, "Frequency [Hz]", "Amplitude", "linha", List.of(reduce(spectrum, o)),
                     null, null, spectrum.x().length, null);
@@ -870,6 +877,29 @@ public final class ResultViews {
         return new Series(s.label(), Arrays.copyOf(x, m), Arrays.copyOf(y, m));
     }
 
+    /**
+     * Whether every step of {@code s.x()} is within 1% of the mean step. Series written by the
+     * engine at a fixed step pass; a series with a gap (a window that removed samples, an event
+     * series) does not.
+     */
+    static boolean evenlySpaced(Series s) {
+        double[] x = s.x();
+        int n = x.length;
+        if (n < 3) {
+            return true;
+        }
+        double step = (x[n - 1] - x[0]) / (n - 1);
+        if (!(step > 0)) {
+            return false;
+        }
+        for (int i = 1; i < n; i++) {
+            if (Math.abs(x[i] - x[i - 1] - step) > 0.01 * step) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** "Basic statistical parameters" da tela antiga; variância populacional, CV = DP / média. */
     static Stats stats(Options o, double[] y) {
         int n = y.length;
@@ -911,7 +941,9 @@ public final class ResultViews {
             re[i] = s.y()[i];
         }
         Fft.transform(re, im);
-        double dt = count > 1 ? (s.x()[1] - s.x()[0]) * 1e-3 : 1;
+        // the mean step over the whole series, not x[1] - x[0]: one rounded first pair must not
+        // shift every frequency of the spectrum
+        double dt = count > 1 ? (s.x()[count - 1] - s.x()[0]) / (count - 1) * 1e-3 : 1;
         double fs = 1 / dt;
         int half = n / 2 + 1;
         double[] f = new double[half];

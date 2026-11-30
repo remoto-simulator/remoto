@@ -93,6 +93,7 @@
     f.append(row);
 
     let graphic = null;
+    let current = null;
     if (type === 'biomechanical') {
       const muscle = pick(v.nucleus, m.muscles);
       row.append(labeled('Muscle', select('nucleus', m.muscles, muscle)));
@@ -106,7 +107,7 @@
         row.append(labeled('Motor units', select('neuron', units, pick(v.neuron, units))));
       }
       if (graphic === 'EMG') f.append(emgOptions(v));
-      void g;
+      current = g;
     } else if (type === 'neural') {
       const elements = m.neural.map((e) => ({ value: e.value, label: e.label }));
       const element = pick(v.element, elements);
@@ -124,12 +125,13 @@
         select('neuron', neurons, pick(v.neuron, neurons))));
       row.append(labeled('Graphic', select('graphic', graphics, graphic)));
       if (g && g.specs.length) row.append(labeled('Specification', select('spec', g.specs, pick(v.spec, g.specs))));
+      current = g;
     } else if (type === 'properties') {
       const tables = m.properties;
       row.append(labeled('Table', select('table', tables, pick(v.table, tables))));
     }
     if (type === 'neural' || type === 'biomechanical') {
-      f.append(analysisOptions(v));
+      f.append(analysisOptions(v, current));
       f.append(advancedOptions(v));
     }
     const buttons = el('div', { class: 'acoes acoes-resultado' },
@@ -172,12 +174,18 @@
     return box;
   }
 
-  function analysisOptions(v) {
+  // The FFT is offered only for series sampled at a constant time step (graphic.uniform, from the
+  // server): on spike times, rates, intervals or phase plots it shows frequencies that are not in
+  // the signal (interface risk 8).
+  function analysisOptions(v, graphic) {
     const box = el('fieldset', { class: 'opcoes-resultado' });
     box.append(labeled('Analysis', checkbox('analysisOn', v.analysisOn)));
     if (v.analysisOn) {
-      const kind = v.analysis || 'parameters';
-      box.append(select('analysis', [{ value: 'parameters', label: 'Basic statistical parameters' }, { value: 'fft', label: 'FFT' }], kind));
+      const fft = !!(graphic && graphic.uniform);
+      const kinds = [{ value: 'parameters', label: 'Basic statistical parameters' }];
+      if (fft) kinds.push({ value: 'fft', label: 'FFT' });
+      const kind = fft && v.analysis === 'fft' ? 'fft' : 'parameters';
+      box.append(select('analysis', kinds, kind));
       if (kind === 'parameters') {
         for (const [name, label] of [['sPoints', 'Number of points'], ['sMean', 'Mean'], ['sVariance', 'Variance'],
           ['sStd', 'Standard deviation'], ['sCv', 'Coeficient of variation'], ['sMin', 'Minimum value'], ['sMax', 'Maximum value']]) {

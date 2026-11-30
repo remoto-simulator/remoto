@@ -230,6 +230,49 @@ class ResultViewsTest {
         assertThat(intervals.length).isEqualTo(spikes.y().length - (int) units);
     }
 
+    /**
+     * Interface risk 8: every graphic the menu marks as not uniform must refuse the FFT with an
+     * explanation, and every uniform one must still give a spectrum. A failure means the page and
+     * the server disagree: either a FFT of spike times or rates is computed again, or a sampled
+     * signal lost its FFT.
+     */
+    @Test
+    void fftOnlyOnUniformlySampledGraphics() throws Exception {
+        ResultCatalog catalog = catalog(soleus);
+        ResultMenu.Menu menu = ResultMenu.build(catalog, soleus);
+        ResultViews views = new ResultViews(soleus, catalog, SEED);
+        int refused = 0;
+        int computed = 0;
+        for (ResultMenu.Element e : menu.neural()) {
+            for (ResultMenu.Option n : e.nuclei()) {
+                for (ResultMenu.GraphicOption g : e.graphics().get(n.value())) {
+                    ResultMenu.Option neuron = e.neurons().get(n.value()).stream()
+                            .filter(x -> g.stored() == x.value().contains(":")).findFirst().orElse(null);
+                    if (neuron == null) {
+                        continue;
+                    }
+                    String spec = g.specs().isEmpty() ? "" : g.specs().get(0).value();
+                    ResultViews.View v = views.view(new ResultViews.Options("neural", e.value(), n.value(),
+                            neuron.value(), g.value(), spec, null, 50, 1000, true, true, 1, "fft", 0, false,
+                            null, null, null, null, null, null, null, null, 20_000));
+                    if (!g.uniform()) {
+                        // the histogram never takes an analysis and comes back as itself
+                        assertThat(v.xLabel()).as("FFT of %s/%s must not produce a spectrum", e.value(), g.value())
+                                .isNotEqualTo("Frequency [Hz]");
+                        if (v.series().isEmpty()) {
+                            assertThat(v.message()).as("the refusal of %s must say why", g.value()).contains("FFT");
+                            refused++;
+                        }
+                    } else if (!v.series().isEmpty()) {
+                        computed++;
+                    }
+                }
+            }
+        }
+        assertThat(refused).as("the soleus run offers spike times, rates and intervals").isGreaterThan(3);
+        assertThat(computed).as("the soleus run offers soma potentials and conductances").isGreaterThan(0);
+    }
+
     @Test
     void estatisticasEFft() throws Exception {
         ResultViews views = new ResultViews(soleus, catalog(soleus), SEED);

@@ -22,6 +22,17 @@ public final class Graphics {
      * @param yLabel eixo y
      */
     public record Graphic(String code, String label, String title, String xLabel, String yLabel, Kind kind) {
+
+        /**
+         * Whether the series is sampled at a constant time step, the only kind a FFT can be taken
+         * of. Lines against time are written by the engine at every (or every n-th) step; points
+         * against time are events (spikes, firing rates, intervals), and everything else (against
+         * an index, or one quantity against another, as in phase plots) has no time axis at all.
+         * A FFT of those reports frequencies that are not in the signal.
+         */
+        public boolean uniform() {
+            return kind == Kind.LINE && TIME.equals(xLabel);
+        }
     }
 
     /** Elementos neurais do menu "Neural element", com os gráficos de cada um. */

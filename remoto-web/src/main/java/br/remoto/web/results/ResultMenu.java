@@ -22,7 +22,11 @@ public final class ResultMenu {
     }
 
     /** @param stored se o gráfico é de um neurônio guardado (e não de um grupo) */
-    public record GraphicOption(String value, String label, boolean stored, List<Option> specs) {
+    /**
+     * @param uniform sampled at a constant time step (see {@link Graphics.Graphic#uniform()}); the
+     *                results page offers the FFT only for these
+     */
+    public record GraphicOption(String value, String label, boolean stored, List<Option> specs, boolean uniform) {
     }
 
     /** Um elemento neural: os núcleos e, para cada um, os neurônios e os gráficos. */
@@ -84,7 +88,7 @@ public final class ResultMenu {
             List<GraphicOption> graphics = new ArrayList<>();
             for (Graphics.Graphic g : Graphics.BIOMECHANICAL) {
                 if (available(ResultViews.biomechanicalFiles(g.code()), m, names)) {
-                    graphics.add(new GraphicOption(g.code(), g.label(), false, List.of()));
+                    graphics.add(new GraphicOption(g.code(), g.label(), false, List.of(), g.uniform()));
                 }
             }
             boolean muscle = graphics.stream().anyMatch(g -> !g.value().startsWith("joint"));
@@ -187,7 +191,8 @@ public final class ResultMenu {
                 if (ok) {
                     List<Option> specs = code.equals("spikeTimes") && names.contains("disparos-soma-" + m) ? MN_SPIKE_POINTS
                             : code.equals("conductance") ? conductances(true) : List.of();
-                    g.add(new GraphicOption(code, graphic.label(), STORED_GRAPHICS.contains(code), specs));
+                    g.add(new GraphicOption(code, graphic.label(), STORED_GRAPHICS.contains(code), specs,
+                            graphic.uniform()));
                 }
             }
             graphics.put(m, g);
@@ -219,7 +224,7 @@ public final class ResultMenu {
                         : !PROPERTY_GRAPHICS.contains(code) || names.contains("tabela-aferentes-" + m);
                 if (ok) {
                     g.add(new GraphicOption(code, graphic.label(), false,
-                            code.equals("spikeTimes") ? AF_SPIKE_POINTS : List.of()));
+                            code.equals("spikeTimes") ? AF_SPIKE_POINTS : List.of(), graphic.uniform()));
                 }
             }
             graphics.put(m, g);
@@ -242,7 +247,7 @@ public final class ResultMenu {
         List<GraphicOption> g = new ArrayList<>();
         for (Graphics.Graphic graphic : Graphics.NEURAL.get("dts")) {
             if (!graphic.code().equals("meanISI") || means) {
-                g.add(new GraphicOption(graphic.code(), graphic.label(), false, List.of()));
+                g.add(new GraphicOption(graphic.code(), graphic.label(), false, List.of(), graphic.uniform()));
             }
         }
         return new Element("dts", "Descending Tracts", List.of(new Option("DT", "Descending tracts")),
@@ -276,7 +281,7 @@ public final class ResultMenu {
                 boolean ok = STORED_GRAPHICS.contains(code) ? stored : !PROPERTY_GRAPHICS.contains(code) || properties;
                 if (ok) {
                     g.add(new GraphicOption(code, graphic.label(), STORED_GRAPHICS.contains(code),
-                            code.equals("conductance") ? conductances(false) : List.of()));
+                            code.equals("conductance") ? conductances(false) : List.of(), graphic.uniform()));
                 }
             }
             graphics.put(n, g);
