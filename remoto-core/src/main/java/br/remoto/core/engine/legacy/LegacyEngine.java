@@ -46,6 +46,12 @@ public final class LegacyEngine implements SimulationEngine {
      *   <li>{@code strict1}: transcendental functions go through {@code StrictMath}, so that the
      *   output is the same on every architecture. It moved the output on x86-64 as well: eleven
      *   golden-master references had to be regenerated.</li>
+     *   <li>{@code nrv1}: the signal that modulates the frequency of a nerve stimulation takes the
+     *   modulating columns of the configuration, not the window, amplitude and frequency of the
+     *   stimulus. Before it, a nerve with a modulation shape stimulated at its frequency plus its
+     *   amplitude in mA, and the declared modulation never acted. Of the public scenarios, only
+     *   {@code projectfr-antidromic-stimulation} has one: 80 Hz before, now 60 Hz and 120 Hz from
+     *   200 ms, as its description says.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -54,7 +60,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

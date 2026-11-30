@@ -696,11 +696,17 @@ public final class ConfigurationAssembler
 
         		ModulatingSignal signal = new ModulatingSignal();
 
+        		// The signal that modulates the frequency of the train takes the modulating columns
+        		// (TINI, TFIN, AMP, FREQ), not those of the stimulus itself (START, STOP, PEAK,
+        		// FREQUENCY). The original built it from the stimulus: the train then ran at its
+        		// frequency plus its amplitude in mA, over its whole window, and the modulation the
+        		// configuration declared never acted (projectfr-antidromic-stimulation, 60 Hz and
+        		// 20 mA, stimulated at 80 Hz). Engine suffix nrv1.
         		signal.setCdSignal(nerve.getCdSignal());
-        		signal.setTini(nerve.getTini());
-        		signal.setTfin(nerve.getTfin());
-        		signal.setAmp(nerve.getAmp());
-        		signal.setFreq(nerve.getFreq());
+        		signal.setTini(nerve.getModulating_tini());
+        		signal.setTfin(nerve.getModulating_tfin());
+        		signal.setAmp(nerve.getModulating_amp());
+        		signal.setFreq(nerve.getModulating_freq());
         		signal.setWidth(nerve.getWidth());
         		signal.setDelay(nerve.getDelay());
         		signal.setModFreq(nerve.getModFreq());

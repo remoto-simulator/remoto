@@ -15,11 +15,11 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.1.0. Software version on `master`: `4.1.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1`.
 
 ### Results changed
 
-These three changes correct defects of implementation, not modelling choices, and for that reason
+These four changes correct defects of implementation, not modelling choices, and for that reason
 they went into the `legacy` engine instead of a new one. The parameters of the public scenarios
 were fitted before them and have not been refitted. To reproduce the published behaviour of the
 original models, use release 4.0.0.
@@ -45,6 +45,17 @@ original models, use release 4.0.0.
   gave different output on different architectures: before the change the engine suite matched its
   references in 59 of 59 cases on x86-64 and in 50 of 59 on arm64. The output is now identical on
   Linux, Windows and macOS arm64, at a cost of 11.8% in simulation time.
+- **A nerve stimulation follows the modulation it declares** (`nrv1`). The signal that modulates
+  the frequency of the train was built from the window, the amplitude and the frequency of the
+  stimulus itself, not from the modulating columns of the configuration (`TINI`, `TFIN`, `AMP`,
+  `FREQ`), which were read and never used. A nerve with a modulation shape therefore stimulated at
+  its frequency plus its amplitude in mA, over its whole window. Of the public scenarios only
+  `projectfr-antidromic-stimulation` has one: it declares 60 Hz and 20 mA, with +60 Hz from 200 to
+  300 ms, and it stimulated at 80 Hz throughout, 17 pulses 12.50 ms apart. It now stimulates every
+  16.67 ms until 200 ms and every 8.33 ms after, 19 pulses, and each motor unit of the soleus fires
+  19 times instead of 17. Found by the test campaign. No reference changed: the public scenarios are
+  checked over their first 40 ms, before this one stimulates, and no configuration of the original
+  database has a modulated nerve; `NerveModulationTest` pins the behaviour.
 
 Runs produced by a build between 2026-11-28 and 2026-11-29 carry the previous engine version,
 `remoto-legacy-2b5-rng1-syn1`, although some or all of these changes were already in the code: the
