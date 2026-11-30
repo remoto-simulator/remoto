@@ -46,9 +46,10 @@ is the mistake of release 4.0.0, which was tagged while the pom still said `4.0.
 To roll back, run the workflow again on an earlier tag: *Actions → CI → Run workflow*, choosing the
 tag instead of a branch. A run started on a branch does not deploy.
 
-The GitHub Pages mirror of the site follows the same rule: it is published from release tags only,
-so that it always describes the version the public server runs. Its environment, `github-pages`,
-accepts deployments from the tags `v*`.
+The GitHub Pages mirror of the site does not follow this rule: it is published on every push to
+`master`, so that the site can be read as it stands between releases. It may therefore describe
+changes that the public server does not run yet; the server and its copy of the site change only
+with a release tag.
 
 ## A DOI, or not
 
