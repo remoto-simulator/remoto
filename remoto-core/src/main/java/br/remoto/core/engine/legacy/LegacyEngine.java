@@ -42,16 +42,19 @@ public final class LegacyEngine implements SimulationEngine {
      *   in {@code SynapseGroup} accumulates the contributions instead of overwriting them. It
      *   changed the force by +17.3% at the default step;</li>
      *   <li>{@code int1}: the spike instant is interpolated inside the step, instead of being
-     *   rounded to the grid.</li>
+     *   rounded to the grid;</li>
+     *   <li>{@code strict1}: transcendental functions go through {@code StrictMath}, so that the
+     *   output is the same on every architecture. It moved the output on x86-64 as well: eleven
+     *   golden-master references had to be regenerated.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
-     * The last two corrections went in without it and the field was left lying: runs that
+     * The last three corrections went in without it and the field was left lying: runs that
      * produced different numbers were labelled {@code syn1}, and the label goes into the manifest
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

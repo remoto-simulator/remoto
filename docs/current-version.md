@@ -498,11 +498,16 @@ on the new platform **with the same results, bit for bit, as the numerical code 
   interpolated inside the step instead of being rounded to the step grid, which is what a hybrid
   of Runge-Kutta with discrete events needs if the event time is to carry more precision than the
   grid.
+- **Portable arithmetic (suffix `strict1`):** the transcendental functions of the core go through
+  `StrictMath`, whose result is specified bit for bit, instead of `Math`, which the JVM may replace
+  by an intrinsic of the architecture. Before it the same scenario gave different output on x86-64
+  and on arm64. It moved the output on x86-64 as well, and eleven golden-master references were
+  regenerated, which is why it is a suffix of the version and not only a note about platforms.
 - **The engine version is the contract.** It is written into every run's manifest and into the
   provenance of every exported CSV, and the whole point of the suffixes is that a number means
   something only next to the engine that produced it. A change in engine behaviour and the suffix
-  for it belong in the same commit: `syn2` and `int1` were added to the code before they were
-  added to the version, and for a few hours runs that produced different numbers were labelled
+  for it belong in the same commit: `strict1`, `syn2` and `int1` were added to the code before they
+  were added to the version, and until then runs that produced different numbers were labelled
   `syn1`.
 - **No prints in the loop:** the original code printed to the console at every step of every
   descending tract (`"Poisson " + mean`), at every firing of a synapse with dynamics, at every
