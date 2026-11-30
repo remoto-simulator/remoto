@@ -283,6 +283,7 @@ td.file a:hover { text-decoration: underline; }
 
 .note { margin: 2.2rem 0 0; max-width: 50rem; border-left: 3px solid var(--amber); background: var(--sheet); padding: 1.1rem 1.3rem 1rem; border-radius: 0 4px 4px 0; }
 .note h3 { margin: 0 0 .5rem; font-size: 1.08rem; }
+.note + h2 { margin-top: 4rem; }
 .note ul { margin: 0; padding-left: 1.1rem; font-size: .96rem; line-height: 1.55; color: var(--ink-2); }
 .note li + li { margin-top: .5rem; }
 
