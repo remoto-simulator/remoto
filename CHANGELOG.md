@@ -77,7 +77,8 @@ follows it. For those runs the creation date in the manifest is what tells them 
 - **Production runs tagged releases only.** A push to `master` runs the tests and nothing else; a
   tag `vX.Y.Z` runs the tests and deploys. Until now every push to `master` went to the public
   server, so the simulator changed behaviour several times a day under a version that could not be
-  cited. The procedure is in [RELEASING.md](RELEASING.md).
+  cited. The GitHub Pages mirror of the site follows the same rule. The procedure is in
+  [RELEASING.md](RELEASING.md).
 - **The command line reports its version from the jar**, and the engine version with it, in
   `remoto --version`. The version used to be typed into the source and had stayed at the release
   it was typed for.
