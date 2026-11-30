@@ -65,21 +65,31 @@ behaviour, including where that behaviour is surprising or wrong.
 - **Do not change the integration step casually.** The default is 0.05 ms with fourth-order
   Runge-Kutta, which is the value of the published work. Lowering it does not make a hybrid system
   more accurate on its own, and it invalidates parameters that were fitted with it.
-- **Fidelity is a property of the `legacy` engine, not of the project.** It binds that engine
-  permanently, because its job is to be the reference implementation of a published family of
-  models: the one place where the figures of the original papers can be regenerated exactly. It
-  binds nothing else. A corrected or extended behaviour does not go into `legacy` — it goes behind
-  a new engine id, with its own version string and a written table of what it deliberately does not
-  do. The scenario format already carries this: `engine` selects the implementation and an unknown
-  id is refused. Treating fidelity as an obligation on all future code, rather than on one named
-  engine, would freeze the inherited defects into every version that follows.
-- **This is the practice of the field, not a local invention.** OpenSim kept
-  `Thelen2003Muscle_Deprecated` alongside the models that replaced it rather than correcting the
-  old class in place; NEST renames a changed model and publishes a migration guide naming the
-  replacement. The rule they share is the one that matters here: never change what an existing
-  named model does — add the new behaviour under a new name and keep both. What is owed to a
-  reader is reproducibility of the archived release, which the Zenodo deposits provide, and not
-  bit-identity of the branch forever.
+- **A defect of implementation is corrected in the `legacy` engine; a different model gets a new
+  engine id.** The two are not the same kind of change. Charge lost when two synaptic events share
+  an integration step is a defect: nobody would choose it, so it is fixed where it is. An
+  integrate-and-fire motoneuron is another model: someone may want either one, so it is added under
+  a new id, with its own version string and a written table of what it deliberately does not do,
+  and the `engine` field of the scenario selects it. A correction that needs a modelling decision
+  is neither of these. It stays a question for the authors, as the bullet above says.
+- **Every correction that changes the output is deliberate, versioned and recorded.** It changes
+  the engine version in the same commit, it gets a line in `CHANGELOG.md` saying what moved and by
+  how much, and the references are regenerated as section 2 requires. Without the version change,
+  two runs that record the same engine give different results, and the record stops meaning
+  anything.
+- **The published behaviour is kept by the archived releases, not by freezing the branch.**
+  Release 4.0.0, deposited on Zenodo, is the engine as the published work used it, and whoever
+  needs those numbers runs that release. What is owed to a reader is reproducibility of an archived
+  release. A `master` that could never correct a defect would carry every inherited defect into
+  every later version.
+- **This was first decided the other way, and reversed on evidence.** For a few hours this section
+  said that no correction goes into `legacy` and that all of them belong to a second engine. The
+  two corrections that prompted the rule were already in `legacy`, with their references
+  regenerated, and separating them would have meant two sets of references and a flag through the
+  core so that someone could select a defect. Separating later stays cheap, because the corrections
+  are small and the earlier references are in the history, if the authors ask for the published
+  behaviour to be selectable in the same build.
+
 
 ## 4. Tests carry the reason, not just the assertion
 
