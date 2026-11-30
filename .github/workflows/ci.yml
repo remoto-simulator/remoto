@@ -185,8 +185,18 @@ jobs:
         run: >
           node scripts/site-publish.mjs docs _pages
           --site-url "$SITE_URL" --simulator-url "$SITE_URL" --without downloads
+      # O nome do artefato carrega o número da tentativa. Sem isso, repetir este job é
+      # impossível: o rerun sobe um segundo artefato com o mesmo nome ao lado do da tentativa
+      # anterior, que o GitHub não apaga, e o deploy-pages recusa com "Multiple artifacts named
+      # github-pages were unexpectedly found". Aconteceu na execução 46323053958 — a tentativa 1
+      # falhou por não achar o artefato (atraso de indexação do lado do GitHub, que o comentário
+      # acima já menciona) e a tentativa 2 falhou por achar dois. O atraso não está na nossa mão;
+      # poder repetir o job está.
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _pages
+          name: github-pages-${{ github.run_attempt }}
       - id: publicar
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
