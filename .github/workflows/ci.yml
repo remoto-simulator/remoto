@@ -3,6 +3,8 @@ name: CI
 on:
   push:
     branches: [master, "modernizacao/**"]
+    # A release tag is what deploys (see RELEASING.md). Pushing to master only runs the tests.
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -16,6 +18,20 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
+      # Release 4.0.0 was tagged while the pom still said 4.0.0-SNAPSHOT, and the archive on Zenodo
+      # carries that label for good. A tag whose version is not exactly the one in the pom stops
+      # here, before the tests and before anything is deployed.
+      - name: Check that the tag is the version in the pom
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=$(./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          case "$version" in
+            *-SNAPSHOT) echo "::error::The pom says $version: a SNAPSHOT is never released. See RELEASING.md, step 3."; exit 1 ;;
+          esac
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the version in the pom ($version). See RELEASING.md, step 3."
+            exit 1
+          fi
       - name: Compilar e testar (core, storage, web, cli)
         run: ./mvnw -B verify
       - name: Conferir a regra do e-mail do site
@@ -56,7 +72,9 @@ jobs:
   # e não falha.
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    # Production runs tagged releases only: a push of a tag vX.Y.Z, or "Run workflow" started on
+    # such a tag to go back to an earlier release. A branch never deploys.
+    if: github.event_name != 'pull_request' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     environment: production
     permissions:
