@@ -125,10 +125,13 @@ public final class LegacyScreens {
                 },
                 List.of("Time step: the integration step of every model on the other screens, and the"
                                 + " interval at which the signals are stored. Smaller is more accurate and slower."
-                                + " Below 0.0001 ms it is raised to that value when saved.",
-                        "Duration: how much time is simulated, not how long the run takes. The models are"
-                                + " detailed, and therefore slow: one simulated second of the public scenarios takes"
-                                + " minutes."));
+                                + " The minimum is 0.0001 ms, and a smaller value is raised to it when saved. It has"
+                                + " no maximum of its own: what bounds it is the step count below.",
+                        "Duration: how much time is simulated, not how long the run takes. It has to be"
+                                + " greater than zero, and the duration divided by the time step cannot exceed"
+                                + " 2,000,000 steps: with the default step of 0.05 ms that is 100,000 ms, and a"
+                                + " smaller step lowers it in proportion. The models are detailed, and therefore"
+                                + " slow: one simulated second of the public scenarios takes minutes."));
     }
 
     // ------------------------------------------------------------------ Structure
