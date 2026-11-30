@@ -13,7 +13,7 @@ import java.util.List;
  */
 @Command(name = "remoto",
         mixinStandardHelpOptions = true,
-        version = "ReMoto 4.0.0-SNAPSHOT",
+        versionProvider = RemotoCli.Version.class,
         description = "Executa cenários do ReMoto sem servidor (mesmo JSON do site).",
         subcommands = {RunCommand.class, SweepCommand.class, ConvergeCommand.class,
                 ValidateCommand.class, ExportLegacyCommand.class})
@@ -37,5 +37,30 @@ public final class RemotoCli implements Runnable {
     @Override
     public void run() {
         CommandLine.usage(this, System.out);
+    }
+
+    /**
+     * What {@code remoto --version} prints: the software version, read from the manifest of the
+     * jar, and the engine version, which is what decides whether two results can be compared.
+     *
+     * <p>The software version used to be written here by hand, and stayed at the release it was
+     * typed for while the build moved on. The manifest is written by Maven from the pom, so it
+     * cannot disagree with the build. Run from compiled classes instead of a jar, as in tests or an
+     * IDE, there is no manifest, and the version says so rather than guessing.
+     */
+    static final class Version implements CommandLine.IVersionProvider {
+
+        static final String UNKNOWN = "unknown (not running from a packaged jar)";
+
+        @Override
+        public String[] getVersion() {
+            return lines(RemotoCli.class.getPackage().getImplementationVersion());
+        }
+
+        static String[] lines(String implementationVersion) {
+            String software = implementationVersion == null || implementationVersion.isBlank()
+                    ? UNKNOWN : implementationVersion;
+            return new String[]{"ReMoto " + software, "Engine " + LegacyEngine.VERSION};
+        }
     }
 }
