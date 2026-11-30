@@ -272,6 +272,14 @@ public class SimulationService implements DisposableBean {
         long start = System.nanoTime();
         try {
             job.engine().run(job.scenario(), context);
+            if (job.cancelled().get()) {
+                // Cancellation is cooperative: a cancel that arrives after the engine's last
+                // isCancelled() check lets run() return normally. The person asked to stop and
+                // was told the run is cancelled, so it must not come back as DONE.
+                finish(job, RunStatus.CANCELED, null);
+                log.info("Run {} cancelled during the engine's last step", job.runId());
+                return;
+            }
             finish(job, RunStatus.DONE, null);
             log.info("Execução {} concluída em {} ms", job.runId(), (System.nanoTime() - start) / 1_000_000);
         } catch (SimulationCancelledException e) {
