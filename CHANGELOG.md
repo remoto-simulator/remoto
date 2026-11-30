@@ -72,8 +72,9 @@ follows it. For those runs the creation date in the manifest is what tells them 
   within about 2%. The guard now asks a quarter more than the line, in the web application too: the
   stores grow their arrays in steps of 50%, all series at once, and writing the results copies each
   series again, so a line through the run itself ends below what the end needs, by up to about 15%
-  by that estimate and by 11% as measured on a 30 s force task (7055 MB on the line, 7849 MB at the
-  end). Results do not change.
+  by that estimate and by about 11% on a 30 s force task (7849 MB live at the end, measured, against
+  7055 MB on a line through the run's point at 8 s with the network's fixed cost taken from another
+  run). Results do not change.
 
 ### Fixed
 

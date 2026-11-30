@@ -83,8 +83,11 @@ public final class MemoryGuard {
      * straight line). A line through two points of one stair ends below the last stair, by up to
      * about 15%. And writing the results copies each series once more, which added 1% on a 1 s
      * force task. Measured independently by the test campaign, on a 30 s force task at 82% of the
-     * maximal voluntary contraction: the line of that same run, through its point at 8 s, ends 11%
-     * below the live heap at the end (7055 MB against 7849 MB), which agrees with the estimate.
+     * maximal voluntary contraction: a line through that run's point at 8 s (2069 MB live), with the
+     * fixed cost of the network (256 MB) taken from two measured points of a run at 39%, ends 11%
+     * below the live heap measured at the end (7055 MB against 7849 MB), which agrees with the
+     * estimate. The line is a reconstruction, from one measured point and a borrowed intercept;
+     * the 7849 MB, and a peak of 9290 MB before collection in a 10240 MB heap, were measured.
      * 1.25 leaves room above it. (The campaign's first figure, 24%, compared a line from a lower
      * force level, whose runs fire less and keep shorter spike lists; the guard fits its line on
      * the run it watches, so that difference does not apply to it.)
