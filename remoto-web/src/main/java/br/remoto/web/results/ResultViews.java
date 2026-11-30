@@ -310,6 +310,13 @@ public final class ResultViews {
         }
     }
 
+    /**
+     * The "Mean Firing Rate" of the afferents is the output of the receptor model (muscle spindle
+     * for Ia and II, Golgi tendon organ for Ib), one series per muscle that drives every afferent of
+     * the type. It was titled with the neuron chosen, so with one afferent selected it read as that
+     * afferent's rate (interface risk 9). The series is now named after the receptor, and the page
+     * says what it is and where one afferent's own firing is.
+     */
     private View meanFiringRate(Options o, Graphics.Graphic g, String who) {
         String type = type(o);
         String name = switch (type) {
@@ -317,9 +324,13 @@ public final class ResultViews {
             case "Ib" -> "otg-ib-";
             default -> "fuso-ia-";
         } + o.nucleus();
-        View v = line(o, new Graphics.Graphic(g.code(), g.label(), g.title(), g.xLabel(), type + " [Hz]", g.kind()), who,
-                name);
-        return v;
+        String receptor = Messages.msg("Ib".equals(type) ? "results.receptor.gto" : "results.receptor.spindle", type,
+                o.nucleus());
+        View v = line(o, new Graphics.Graphic(g.code(), g.label(), g.title(), g.xLabel(), type + " [Hz]", g.kind()),
+                receptor, name);
+        String note = Messages.msg("results.receptor.note", receptor, type);
+        return new View(v.title(), v.xLabel(), v.yLabel(), v.kind(), v.series(), v.stats(), v.table(), v.totalPoints(),
+                v.message() != null ? v.message() : note);
     }
 
     /** Propriedades de cada neurônio contra o índice (ou o limiar contra a condutância de entrada). */

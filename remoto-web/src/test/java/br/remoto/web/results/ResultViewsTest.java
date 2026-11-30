@@ -291,4 +291,25 @@ class ResultViewsTest {
         assertThat(f.series().get(0).x()).hasSize(1024 / 2 + 1);
         assertThat(f.series().get(0).x()[1]).isCloseTo(20000.0 / 1024, org.assertj.core.data.Offset.offset(1e-9));
     }
+
+    /**
+     * Interface risk 9: the afferents' "Mean Firing Rate" is the output of the muscle spindle (Ia,
+     * II) or Golgi tendon organ (Ib) model, one series per muscle for every afferent of the type,
+     * but it was titled with the neuron chosen and read as that neuron's rate. A failure means the
+     * series is again named after the selection instead of the receptor, or the page no longer says
+     * what the curve is.
+     */
+    @Test
+    void theAfferentMeanFiringRateIsNamedAfterTheReceptor() throws Exception {
+        ResultCatalog catalog = catalog(soleus);
+        assertThat(catalog.has("fuso-ia-SOL")).as("the soleus run records the Ia spindle output").isTrue();
+        ResultViews.View v = new ResultViews(soleus, catalog, SEED)
+                .view(options("neural", "afs", "SOL", "Ia", "meanFiringRate", ""));
+        String receptor = br.remoto.web.i18n.Messages.msg("results.receptor.spindle", "Ia", "SOL");
+        assertThat(v.series()).as("one series, the spindle's").singleElement()
+                .extracting(ResultViews.Series::label).isEqualTo(receptor);
+        assertThat(v.title()).as("the title names the receptor").endsWith(receptor);
+        assertThat(v.message()).as("the page says the curve is the receptor's, not one afferent's")
+                .isEqualTo(br.remoto.web.i18n.Messages.msg("results.receptor.note", receptor, "Ia"));
+    }
 }
