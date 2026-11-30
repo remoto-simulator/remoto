@@ -66,8 +66,7 @@
   </header>
   <nav class="secoes" aria-label="Seções">
     <a href="#model">O modelo</a>
-    <a href="#version">Versão 4</a>
-    <a href="#validation">Conferência</a>
+    <a href="#versions">Versões</a>
     <a href="#scenarios">Cenários</a>
     <a href="#publications">Publicações</a>
     <a href="#credits">Créditos</a>
@@ -480,8 +479,8 @@
       </div>
     </section>
 
-    <section class="sec" id="version">
-      <div class="sec-no"><b>2</b>Versão 4</div>
+    <section class="sec" id="versions">
+      <div class="sec-no" id="version"><b>2</b>Versões</div>
       <div class="sec-body">
         <h2>Os modelos publicados numa plataforma que roda hoje</h2>
         <div class="prose">
@@ -598,98 +597,126 @@
               aleatórios fica em ordem, de modo que a saída não depende do número de threads.</p>
           </li>
         </ol>
-      </div>
-    </section>
 
-    <section class="sec" id="validation">
-      <div class="sec-no"><b>3</b>Conferência</div>
-      <div class="sec-body">
-        <h2>Como os resultados são conferidos</h2>
-        <div class="prose">
-          <p class="lead">A versão 4.0.0 foi o porte. Cada família de modelos foi movida sob uma regra: a saída tinha
-            de bater exatamente com a do código original antes de o código antigo ser removido, salvo as diferenças
-            deliberadas listadas abaixo. É a versão que reproduz o código original com essas diferenças, e está
-            arquivada no Zenodo para quem precisar dela.</p>
-          <p>As versões seguintes da série 4.x trazem melhorias e correções, e algumas mudam resultados de propósito.
-            Cada mudança assim ganha um sufixo novo na versão do motor, que é gravada em toda execução, e uma entrada
-            no <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">registro de mudanças</a> dizendo o que mudou e quanto. Resultados de versões diferentes
-            do motor não devem ser comparados.</p>
-          <p>Os testes automatizados rodam a cada mudança e conferem a saída contra referências gravadas: uma
-            alteração não intencional de um único bit é pega na hora, e uma intencional exige regravar as referências
-            com o motivo escrito.</p>
-        </div>
-
-        <ul class="checks">
-          <li><span><b>Os 45 cenários públicos.</b> A força, os disparos, o torque, o EMG e as demais saídas de cada
-              cenário público batem com referências gravadas.</span></li>
-          <li><span><b>O banco de dados original inteiro.</b> As 30 configurações guardadas no banco legado rodam e
-              são conferidas contra referências. Na versão 4.0.0, essas referências eram as do código original com as
-              diferenças deliberadas listadas abaixo.</span></li>
-          <li><span><b>O banco de dados sem o banco de dados.</b> O leitor reproduz os arredondamentos, as truncagens e
-              a ordem das linhas do banco original, porque a ordem das linhas decide a ordem em que os neurônios são
-              criados e os números aleatórios são sorteados.</span></li>
-          <li><span><b>Editor contra o original.</b> Editar todas as telas e gravar escreve as mesmas tabelas que o site
-              original escrevia; gravar sem editar não muda nada.</span></li>
-          <li><span><b>Uma thread contra quatro.</b> Os cenários públicos dão saídas idênticas com qualquer número de
-              threads, e uma thread de trabalho que tente sortear um número aleatório faz a simulação falhar, em vez de
-              mudá-la em silêncio.</span></li>
-          <li><span><b>Sinapses contra a solução analítica.</b> A condutância sináptica segue a solução fechada de
-              Lytton (1996) durante e depois de cada pulso.</span></li>
-        </ul>
-
-        <div class="note">
-          <h3>O que difere do código legado de propósito</h3>
+        <div class="note" id="validation">
+          <h3>Que versão usar</h3>
           <ul>
-            <li><b>Números aleatórios com seed.</b> O original sorteava de geradores sem seed. A versão 4 passa todo
-              sorteio por um gerador iniciado com a seed do cenário.</li>
-            <li><b>Decaimento sináptico.</b> Uma mudança feita no código legado em dezembro de 2016 deixou a condutância
-              sináptica congelada entre eventos. Desde a 4.0.0, o motor volta à solução fechada da versão de 2011, a
-              que valia quando os trabalhos publicados com o simulador foram configurados. A diferença não é pequena:
-              no cenário padrão do sóleo, um segundo simulado tem 3266 disparos, contra 4490 com o código de 2016, e
-              a força média cai de 436 para 302 N.</li>
-            <li><b>Tratos com processo gama.</b> O site original nunca gravava a ordem do processo gama, então as
-              configurações guardadas com tratos gama disparavam só no instante zero. Os cenários públicos que os tinham
-              agora usam tratos de Poisson com o mesmo intervalo médio, e o editor grava a ordem.</li>
-            <li><b>Correções da série 4.x.</b> Depois da 4.0.0, três defeitos de implementação foram corrigidos e
-              mudaram resultados: eventos sinápticos que chegam no mesmo passo de integração perdiam carga, o instante
-              do disparo ficava preso à grade do passo, e as funções transcendentais podiam dar resultados diferentes
-              em arquiteturas diferentes. O efeito medido de cada correção está no
-              <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">registro de mudanças</a>.</li>
-            <li><b>Recursos novos, desligados por padrão.</b> Os recursos que vieram das versões em Fortran só agem
-              quando um cenário os escolhe; sem eles, não mudam nada na saída.</li>
+            <li><b>Para reproduzir o código original, a 4.0.0.</b> Ela foi o porte: cada família de modelos foi
+              movida exigindo saída idêntica à do código original, bit a bit, antes de o código antigo ser removido,
+              salvo três diferenças deliberadas. Os números aleatórios passam por uma seed. A condutância sináptica
+              volta à solução fechada da versão de 2011, a que valia quando os trabalhos publicados com o simulador
+              foram configurados: uma mudança de 2016 a deixava congelada entre eventos, e a diferença não é pequena
+              &mdash; no cenário padrão do sóleo, um segundo simulado tem 3266 disparos, contra 4490 com o código de
+              2016, e a força média cai de 436 para 302 N. E os cenários públicos que vieram de configurações com
+              tratos de processo gama, cuja ordem o site antigo não gravava, usam tratos de Poisson com o mesmo
+              intervalo médio.</li>
+            <li><b>Para o uso corrente, a versão mais recente da série 4.x.</b> Ela traz melhorias e correções de
+              defeitos de implementação, e algumas correções mudam resultados: eventos sinápticos que chegam no mesmo
+              passo de integração perdiam carga, o instante do disparo ficava preso à grade do passo, e as funções
+              transcendentais podiam dar resultados diferentes em arquiteturas diferentes. Cada mudança assim ganha um
+              sufixo novo na versão do motor e uma entrada no <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">registro de mudanças</a>, com o efeito
+              medido. Os testes conferem os 45 cenários públicos contra referências a cada alteração, então uma
+              mudança não intencional é pega na hora.</li>
+            <li><b>Para comparar resultados, a mesma versão do motor.</b> Toda simulação grava o cenário, a seed e a
+              versão do motor; com os três iguais, o resultado é idêntico, bit a bit, com qualquer número de threads.
+              Resultados de versões diferentes do motor não devem ser comparados.</li>
           </ul>
         </div>
 
-        <div class="tbl-wrap" style="max-width:50rem">
+        <h2>Todas as versões do ReMoto</h2>
+        <div class="prose">
+          <p>A versão 4 vive no GitHub: clone o repositório ou baixe o código em zip. As duas versões em
+            Fortran também, e os pacotes que o site do LEB publicou continuam no ar, para quem precisa reproduzir um
+            trabalho feito com eles.</p>
+        </div>
+        <ul class="links">
+          <li><a class="btn primary" href="https://github.com/rogeriocisi/remoto">Repositório da versão 4</a></li>
+          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/archive/refs/heads/master.zip">Código em
+              zip</a></li>
+          <li><a class="btn" href="https://doi.org/10.5281/zenodo.24488862">DOI 10.5281/zenodo.24488862</a></li>
+        </ul>
+        <p class="fine" style="margin-top:1.2rem;max-width:43rem">O código da versão 4 está sob a <a
+            href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE">licença MIT</a>. As versões em Fortran
+          estão sob a <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a>, e os pacotes que o site do
+          LEB publicou também, guardados aqui, no repositório, para não dependerem daquele servidor continuar no
+          ar.</p>
+
+        <div class="tbl-wrap" style="max-width:58rem">
           <table>
-            <caption><b>Tabela 2</b>Tempo de relógio para um segundo simulado, numa máquina com quatro núcleos físicos.
-              As saídas das três colunas são idênticas byte a byte.</caption>
+            <caption><b>Tabela 2</b>As versões do ReMoto, da mais nova para a mais antiga. Cada número de versão
+              leva ao código daquela versão: a página dos lançamentos, o zip do repositório dela ou, nas antigas, o
+              pacote guardado aqui.
+            </caption>
             <thead>
               <tr>
-                <th>Cenário</th>
-                <th class="num">Antes da otimização</th>
-                <th class="num">1 thread</th>
-                <th class="num">4 threads</th>
+                <th scope="col">Versão</th>
+                <th scope="col">O que é</th>
+                <th scope="col">Repositório</th>
+                <th scope="col" class="num">Tamanho</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th>Default &ndash; Soleus contraction</th>
-                <td class="num">~51 s</td>
-                <td class="num">~46 s</td>
-                <td class="num">~23 s</td>
+                <th scope="row"><a href="https://github.com/rogeriocisi/remoto/releases">ReMoto 4.x</a></th>
+                <td>A série atual: a linha Java em Java 25 e Spring Boot, sem banco de dados e sem login, com os
+                  recursos das versões em Fortran como opção. Cada lançamento tem tag, entrada no registro de
+                  mudanças e, quando arquivado, DOI próprio no Zenodo</td>
+                <td><a href="https://github.com/rogeriocisi/remoto">rogeriocisi/remoto</a></td>
+                <td class="num">&mdash;</td>
               </tr>
               <tr>
-                <th>ISB 2013 &ndash; Stretch reflex</th>
-                <td class="num">71 s</td>
-                <td class="num">65 s</td>
-                <td class="num">30 s</td>
+                <th scope="row"><a href="https://github.com/rogeriocisi/remoto/archive/refs/tags/v4.0.0.zip">ReMoto
+                    4.0.0</a></th>
+                <td>O porte, que reproduz o código original com as diferenças deliberadas descritas acima; arquivado
+                  no Zenodo com o DOI <a href="https://doi.org/10.5281/zenodo.24501093">10.5281/zenodo.24501093</a></td>
+                <td><a href="https://github.com/rogeriocisi/remoto/tree/v4.0.0">rogeriocisi/remoto</a></td>
+                <td class="num">&mdash;</td>
               </tr>
               <tr>
-                <th>Watanabe e Kohn (2015)</th>
-                <td class="num">32 s</td>
-                <td class="num">28 s</td>
-                <td class="num">17 s</td>
+                <th scope="row"><a
+                    href="https://github.com/oliveiramarina/ReMoto_AIDP/archive/refs/heads/master.zip">ReMoto 3.1</a>
+                </th>
+                <td>Código-fonte do ReMoto_AIDP, a versão em Fortran adaptada a doenças desmielinizantes</td>
+                <td><a href="https://github.com/oliveiramarina/ReMoto_AIDP">oliveiramarina/ReMoto_AIDP</a></td>
+                <td class="num">&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/rnwatanabe/projectFR/archive/refs/heads/master.zip">ReMoto
+                    3.0</a></th>
+                <td>Código-fonte do projectFR, a versão em Fortran</td>
+                <td><a href="https://github.com/rnwatanabe/projectFR">rnwatanabe/projectFR</a></td>
+                <td class="num">&mdash;</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../downloads/remoto2b2src_28052012L.zip">ReMoto 2.2 beta</a>
+                </th>
+                <td>Código-fonte da versão de teste (13 de junho de 2012)</td>
+                <td>&mdash;</td>
+                <td class="num">20 MB</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../downloads/remoto2f1_021211_usr.zip">ReMoto 2.1</a></th>
+                <td>Código-fonte, a última versão estável do site antigo (2 de dezembro de 2011)</td>
+                <td>&mdash;</td>
+                <td class="num">12 MB</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../downloads/remoto2src_050711_usr.zip">ReMoto 2.0</a></th>
+                <td>Código-fonte (5 de julho de 2011)</td>
+                <td>&mdash;</td>
+                <td class="num">11 MB</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../downloads/ReMoto-2.0-Setup.exe">ReMoto 2.0 Setup</a></th>
+                <td>Instalador para o usuário final, em Windows, com as tecnologias embutidas</td>
+                <td>&mdash;</td>
+                <td class="num">16 MB</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="../downloads/remoto1_1_5_2008.zip">ReMoto 1.1.5</a></th>
+                <td>Código-fonte da versão final de 2008, a do artigo de Cisi e Kohn</td>
+                <td>&mdash;</td>
+                <td class="num">4 MB</td>
               </tr>
             </tbody>
           </table>
@@ -698,7 +725,7 @@
     </section>
 
     <section class="sec" id="run">
-      <div class="sec-no"><b>4</b>Rodar</div>
+      <div class="sec-no"><b>3</b>Rodar</div>
       <div class="sec-body">
         <h2>Clonar, subir, simular</h2>
         <div class="prose">
@@ -749,7 +776,7 @@
 
         <div class="prose" style="margin-top:1.8rem">
           <p class="fine">Os modelos são detalhados e, por isso, lentos: um segundo simulado dos cenários públicos leva
-            de 17 a 30 segundos em quatro núcleos (Tabela 2). A interface do simulador está disponível em português e em
+            de 17 a 30 segundos em quatro núcleos (Tabela 3). A interface do simulador está disponível em português e em
             inglês; o editor e os menus de resultados mantêm os rótulos em inglês do original. As instruções de
             compilação, a <a href="../simulator/swagger-ui.html">API REST</a>, o formato do cenário e o
             guia de instalação estão no
@@ -758,11 +785,46 @@
               completa</a> (as duas em inglês).
           </p>
         </div>
+
+        <div class="tbl-wrap" style="max-width:50rem">
+          <table>
+            <caption><b>Tabela 3</b>Tempo de relógio para um segundo simulado, numa máquina com quatro núcleos físicos.
+              As saídas das três colunas são idênticas byte a byte.</caption>
+            <thead>
+              <tr>
+                <th>Cenário</th>
+                <th class="num">Antes da otimização</th>
+                <th class="num">1 thread</th>
+                <th class="num">4 threads</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>Default &ndash; Soleus contraction</th>
+                <td class="num">~51 s</td>
+                <td class="num">~46 s</td>
+                <td class="num">~23 s</td>
+              </tr>
+              <tr>
+                <th>ISB 2013 &ndash; Stretch reflex</th>
+                <td class="num">71 s</td>
+                <td class="num">65 s</td>
+                <td class="num">30 s</td>
+              </tr>
+              <tr>
+                <th>Watanabe e Kohn (2015)</th>
+                <td class="num">32 s</td>
+                <td class="num">28 s</td>
+                <td class="num">17 s</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
     <section class="sec" id="scenarios">
-      <div class="sec-no"><b>5</b>Cenários</div>
+      <div class="sec-no"><b>4</b>Cenários</div>
       <div class="sec-body">
         <h2>Quarenta e cinco cenários prontos para rodar</h2>
         <div class="prose">
@@ -781,7 +843,7 @@
         </div>
         <div class="tbl-wrap">
           <table>
-            <caption><b>Tabela 3</b>Cenários públicos na pasta <a
+            <caption><b>Tabela 4</b>Cenários públicos na pasta <a
                 href="https://github.com/rogeriocisi/remoto/tree/master/scenarios"><code>scenarios/</code></a>.
             </caption>
             <thead>
@@ -1169,7 +1231,7 @@
     </section>
 
     <section class="sec" id="publications">
-      <div class="sec-no"><b>6</b>Publicações</div>
+      <div class="sec-no"><b>5</b>Publicações</div>
       <div class="sec-body">
         <h2>Os artigos por trás dos modelos</h2>
         <div class="prose">
@@ -1310,7 +1372,7 @@
     </section>
 
     <section class="sec" id="learning">
-      <div class="sec-no"><b>7</b>Aprender</div>
+      <div class="sec-no"><b>6</b>Aprender</div>
       <div class="sec-body">
         <h2>Guias, vídeo e os simuladores vizinhos</h2>
         <div class="prose">
@@ -1369,103 +1431,9 @@
       </div>
     </section>
 
-    <section class="sec" id="versions">
-      <div class="sec-no"><b>8</b>Versões</div>
-      <div class="sec-body">
-        <h2>Todas as versões do ReMoto</h2>
-        <div class="prose">
-          <p class="lead">A versão 4 vive no GitHub: clone o repositório ou baixe o código em zip. As duas versões em
-            Fortran também, e os pacotes que o site do LEB publicou continuam no ar, para quem precisa reproduzir um
-            trabalho feito com eles.</p>
-        </div>
-        <ul class="links">
-          <li><a class="btn primary" href="https://github.com/rogeriocisi/remoto">Repositório da versão 4</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/archive/refs/heads/master.zip">Código em
-              zip</a></li>
-          <li><a class="btn" href="https://doi.org/10.5281/zenodo.24488862">DOI 10.5281/zenodo.24488862</a></li>
-        </ul>
-        <p class="fine" style="margin-top:1.2rem;max-width:43rem">O código da versão 4 está sob a <a
-            href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE">licença MIT</a>. As versões em Fortran
-          estão sob a <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL v3</a>, e os pacotes que o site do
-          LEB publicou também, guardados aqui, no repositório, para não dependerem daquele servidor continuar no
-          ar.</p>
-
-        <div class="tbl-wrap" style="max-width:58rem">
-          <table>
-            <caption><b>Tabela 4</b>As versões do ReMoto, da mais nova para a mais antiga. Cada número de versão
-              baixa aquela versão: o código em zip do repositório dela ou, nas antigas, o pacote guardado aqui.
-            </caption>
-            <thead>
-              <tr>
-                <th scope="col">Versão</th>
-                <th scope="col">O que é</th>
-                <th scope="col">Repositório</th>
-                <th scope="col" class="num">Tamanho</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row"><a href="https://github.com/rogeriocisi/remoto/archive/refs/heads/master.zip">ReMoto
-                    4.0</a></th>
-                <td>Código-fonte da versão atual: a linha Java em Java 25 e Spring Boot, sem banco de dados e sem
-                  login, com os recursos das versões em Fortran como opção</td>
-                <td><a href="https://github.com/rogeriocisi/remoto">rogeriocisi/remoto</a></td>
-                <td class="num">&mdash;</td>
-              </tr>
-              <tr>
-                <th scope="row"><a
-                    href="https://github.com/oliveiramarina/ReMoto_AIDP/archive/refs/heads/master.zip">ReMoto 3.1</a>
-                </th>
-                <td>Código-fonte do ReMoto_AIDP, a versão em Fortran adaptada a doenças desmielinizantes</td>
-                <td><a href="https://github.com/oliveiramarina/ReMoto_AIDP">oliveiramarina/ReMoto_AIDP</a></td>
-                <td class="num">&mdash;</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="https://github.com/rnwatanabe/projectFR/archive/refs/heads/master.zip">ReMoto
-                    3.0</a></th>
-                <td>Código-fonte do projectFR, a versão em Fortran</td>
-                <td><a href="https://github.com/rnwatanabe/projectFR">rnwatanabe/projectFR</a></td>
-                <td class="num">&mdash;</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="../downloads/remoto2b2src_28052012L.zip">ReMoto 2.2 beta</a>
-                </th>
-                <td>Código-fonte da versão de teste (13 de junho de 2012)</td>
-                <td>&mdash;</td>
-                <td class="num">20 MB</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="../downloads/remoto2f1_021211_usr.zip">ReMoto 2.1</a></th>
-                <td>Código-fonte, a última versão estável do site antigo (2 de dezembro de 2011)</td>
-                <td>&mdash;</td>
-                <td class="num">12 MB</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="../downloads/remoto2src_050711_usr.zip">ReMoto 2.0</a></th>
-                <td>Código-fonte (5 de julho de 2011)</td>
-                <td>&mdash;</td>
-                <td class="num">11 MB</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="../downloads/ReMoto-2.0-Setup.exe">ReMoto 2.0 Setup</a></th>
-                <td>Instalador para o usuário final, em Windows, com as tecnologias embutidas</td>
-                <td>&mdash;</td>
-                <td class="num">16 MB</td>
-              </tr>
-              <tr>
-                <th scope="row"><a href="../downloads/remoto1_1_5_2008.zip">ReMoto 1.1.5</a></th>
-                <td>Código-fonte da versão final de 2008, a do artigo de Cisi e Kohn</td>
-                <td>&mdash;</td>
-                <td class="num">4 MB</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
+    
     <section class="sec" id="credits">
-      <div class="sec-no"><b>9</b>Créditos</div>
+      <div class="sec-no"><b>7</b>Créditos</div>
       <div class="sec-body">
         <h2>Quem desenvolveu o ReMoto</h2>
         <div class="prose">
