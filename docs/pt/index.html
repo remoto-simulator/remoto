@@ -511,8 +511,8 @@
               <tr>
                 <th>Modelos</th>
                 <td>Todos os modelos publicados</td>
-                <td>Os mesmos modelos, portados com resultados idênticos bit a bit, e os recursos da versão em
-                  Fortran, como opção</td>
+                <td>Os mesmos modelos, portados na 4.0.0 com resultados idênticos bit a bit e corrigidos desde
+                  então, e os recursos da versão em Fortran, como opção</td>
               </tr>
               <tr>
                 <th>Números aleatórios</th>
@@ -604,26 +604,28 @@
     <section class="sec" id="validation">
       <div class="sec-no"><b>3</b>Conferência</div>
       <div class="sec-body">
-        <h2>Conferido contra o original, bit a bit</h2>
+        <h2>Como os resultados são conferidos</h2>
         <div class="prose">
-          <p class="lead">Uma plataforma nova só serve se os resultados publicados continuarem saindo dela. Cada família
-            de modelos foi movida sob uma regra: a saída tinha de bater exatamente com a do código original antes de o
-            código antigo ser removido.</p>
-          <p>Essas conferências rodam como testes automatizados a cada mudança, então uma refatoração que altere um
-            único bit da saída é pega na hora.</p>
+          <p class="lead">A versão 4.0.0 foi o porte. Cada família de modelos foi movida sob uma regra: a saída tinha
+            de bater exatamente com a do código original antes de o código antigo ser removido. Ela é a versão que
+            reproduz o original, e está arquivada no Zenodo para quem precisar dos resultados publicados.</p>
+          <p>As versões seguintes da série 4.x trazem melhorias e correções, e algumas mudam resultados de propósito.
+            Cada mudança assim ganha um sufixo novo na versão do motor, que é gravada em toda execução, e uma entrada
+            no <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">registro de mudanças</a> dizendo o que mudou e quanto. Resultados de versões diferentes
+            do motor não devem ser comparados.</p>
+          <p>Os testes automatizados rodam a cada mudança e conferem a saída contra referências gravadas: uma
+            alteração não intencional de um único bit é pega na hora, e uma intencional exige regravar as referências
+            com o motivo escrito.</p>
         </div>
 
         <ul class="checks">
-          <li><span><b>O banco de dados original inteiro.</b> Todas as 30 configurações guardadas no banco legado dão os
-              resultados de referência gravados quando o código de acesso a dados original ainda as montava.</span></li>
-          <li><span><b>Golden master.</b> Nos três cenários públicos do site antigo, a força, os disparos, o torque, o
-              EMG
-              e todas as outras saídas batem com hashes de referência gravados.</span></li>
+          <li><span><b>Os 45 cenários públicos.</b> A força, os disparos, o torque, o EMG e as demais saídas de cada
+              cenário público batem com referências gravadas.</span></li>
+          <li><span><b>O banco de dados original inteiro.</b> As 30 configurações guardadas no banco legado rodam e
+              são conferidas contra referências. Na versão 4.0.0, essas referências eram as do código original.</span></li>
           <li><span><b>O banco de dados sem o banco de dados.</b> O leitor reproduz os arredondamentos, as truncagens e
-              a
-              ordem das linhas do banco original, porque a ordem das linhas decide a ordem em que os neurônios são
-              criados
-              e os números aleatórios são sorteados.</span></li>
+              a ordem das linhas do banco original, porque a ordem das linhas decide a ordem em que os neurônios são
+              criados e os números aleatórios são sorteados.</span></li>
           <li><span><b>Editor contra o original.</b> Editar todas as telas e gravar escreve as mesmas tabelas que o site
               original escrevia; gravar sem editar não muda nada.</span></li>
           <li><span><b>Uma thread contra quatro.</b> Os cenários públicos dão saídas idênticas com qualquer número de
@@ -639,14 +641,18 @@
             <li><b>Números aleatórios com seed.</b> O original sorteava de geradores sem seed. A versão 4 passa todo
               sorteio por um gerador iniciado com a seed do cenário.</li>
             <li><b>Decaimento sináptico.</b> Uma mudança feita no código legado em dezembro de 2016 deixou a condutância
-              sináptica congelada entre eventos. O motor volta à solução fechada usada antes dessa mudança. Resultados
-              de versões diferentes do motor não devem ser comparados.</li>
+              sináptica congelada entre eventos. Desde a 4.0.0, o motor volta à solução fechada usada antes dessa
+              mudança.</li>
             <li><b>Tratos com processo gama.</b> O site original nunca gravava a ordem do processo gama, então as
               configurações guardadas com tratos gama disparavam só no instante zero. Os cenários públicos que os tinham
               agora usam tratos de Poisson com o mesmo intervalo médio, e o editor grava a ordem.</li>
+            <li><b>Correções da série 4.x.</b> Depois da 4.0.0, três defeitos de implementação foram corrigidos e
+              mudaram resultados: eventos sinápticos que chegam no mesmo passo de integração perdiam carga, o instante
+              do disparo ficava preso à grade do passo, e as funções transcendentais podiam dar resultados diferentes
+              em arquiteturas diferentes. O efeito medido de cada correção está no
+              <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">registro de mudanças</a>.</li>
             <li><b>Recursos novos, desligados por padrão.</b> Os recursos que vieram das versões em Fortran só agem
-              quando um cenário os escolhe. Sem eles, as saídas continuam as do original, e os mesmos testes conferem
-              isso.</li>
+              quando um cenário os escolhe; sem eles, não mudam nada na saída.</li>
           </ul>
         </div>
 

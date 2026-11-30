@@ -508,8 +508,8 @@
               <tr>
                 <th>Models</th>
                 <td>All published models</td>
-                <td>The same models, ported with bit-for-bit identical results, plus the features of the Fortran
-                  version as options</td>
+                <td>The same models, ported in 4.0.0 with bit-for-bit identical results and corrected since, plus
+                  the features of the Fortran version as options</td>
               </tr>
               <tr>
                 <th>Random numbers</th>
@@ -598,20 +598,25 @@
     <section class="sec" id="validation">
       <div class="sec-no"><b>3</b>Validation</div>
       <div class="sec-body">
-        <h2>Checked against the original, bit for bit</h2>
+        <h2>How the results are checked</h2>
         <div class="prose">
-          <p class="lead">A new platform is only useful if the published results still come out of it. Each family of
-            models was moved under one rule: the output had to match the original code exactly before the old code
-            was removed.</p>
-          <p>These checks run as automated tests on every change, so a refactoring that alters a single bit of the
-            output is caught at once.</p>
+          <p class="lead">Release 4.0.0 was the port. Each family of models was moved under one rule: the output had to
+            match the original code exactly before the old code was removed. It is the release that reproduces the
+            original, and it is archived on Zenodo for anyone who needs the published results.</p>
+          <p>The releases that follow in the 4.x series bring improvements and corrections, and some of them change
+            results on purpose. Each such change gets a new suffix in the engine version, which is recorded with every
+            run, and an entry in the <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">changelog</a> saying what changed and by how much. Results from
+            different engine versions should not be compared.</p>
+          <p>The automated tests run on every change and check the output against stored references: an unintended
+            change of a single bit is caught at once, and an intended one requires regenerating the references with
+            the reason written down.</p>
         </div>
 
         <ul class="checks">
-          <li><span><b>The whole original database.</b> All 30 configurations stored in the legacy database give the
-              reference results recorded while the original data-access code was still assembling them.</span></li>
-          <li><span><b>Golden master.</b> For the three public scenarios of the old site, force, spikes, torque, EMG and
-              every other output match stored reference hashes.</span></li>
+          <li><span><b>The 45 public scenarios.</b> Force, spikes, torque, EMG and every other output of each public
+              scenario match stored references.</span></li>
+          <li><span><b>The whole original database.</b> The 30 configurations stored in the legacy database run and are
+              checked against references. In release 4.0.0, those references were the ones of the original code.</span></li>
           <li><span><b>The database without the database.</b> The reader reproduces the rounding, truncation and row
               ordering of the original database engine, because the order of rows decides the order in which neurons are
               created and random numbers are drawn.</span></li>
@@ -630,14 +635,17 @@
             <li><b>Seeded random numbers.</b> The original drew from unseeded generators. Version 4 routes every draw
               through one generator started from the scenario seed.</li>
             <li><b>Synaptic decay.</b> A change made to the legacy code in December 2016 left the synaptic conductance
-              frozen between events. The engine goes back to the closed-form solution used before that change. Results
-              from different engine versions should not be compared.</li>
+              frozen between events. Since 4.0.0, the engine goes back to the closed-form solution used before that
+              change.</li>
             <li><b>Gamma-process tracts.</b> The original site never saved the order of the gamma process, so stored
               configurations with gamma tracts fired only at time zero. The public scenarios that had them now use
               Poisson tracts with the same mean interval, and the editor saves the order.</li>
+            <li><b>Corrections of the 4.x series.</b> After 4.0.0, three defects of implementation were corrected and
+              changed results: synaptic events arriving in the same integration step lost charge, the spike instant was
+              tied to the step grid, and transcendental functions could give different results on different
+              architectures. The measured effect of each correction is in the <a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md">changelog</a>.</li>
             <li><b>New features, off by default.</b> The features that came from the Fortran versions act only when a
-              scenario chooses them. Without them, the outputs stay those of the original, and the same tests check
-              it.</li>
+              scenario chooses them; without them, they change nothing in the output.</li>
           </ul>
         </div>
 
