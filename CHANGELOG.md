@@ -1,0 +1,82 @@
+# Changelog
+
+What changed between releases of ReMoto, written for someone deciding whether two results can be
+compared.
+
+The section that matters most is **Results changed**. Every run records the engine version that
+produced it, and two runs are comparable only when that string is the same. A change that can
+alter one bit of the output therefore does two things in the same commit: it changes the engine
+version, and it gets a line here saying what moved and by how much. A fix that does not touch the
+output goes under **Fixed**.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases are tagged
+and archived on Zenodo; the commit identifiers below are those of `master`.
+
+## Unreleased
+
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1`.
+
+### Results changed
+
+These three changes correct defects of implementation, not modelling choices, and for that reason
+they went into the `legacy` engine instead of a new one. The parameters of the public scenarios
+were fitted before them and have not been refitted. To reproduce the published behaviour of the
+original models, use release 4.0.0.
+
+- **Synaptic events that arrive in the same integration step no longer lose charge** (`syn2`,
+  commit `889a890`). `SynapseGroup` overwrote the initial condition of the conductance when a
+  second event started or ended in the same step, so every coincident event after the first
+  delivered less than it should. Measured on an isolated synapse at the default step of 0.05 ms,
+  the integral of the conductance of N coincident events fell short of N separate events by 6.53%
+  (N = 2), 9.79% (N = 4) and 11.42% (N = 8). In a network the loss grows with the step, because a
+  coarser step makes more arrivals coincide, and this was the cause of the output rising when the
+  step was refined. In the stretch-reflex scenario (configuration 24) the mean soleus force at the
+  default step rose 17.3%, averaged over four seeds. The H reflex, which is monosynaptic, is where
+  it shows most: near threshold it went from absent to present. 37 of the 45 public-scenario
+  references changed; the 8 that did not have no synaptic event to lose.
+- **The soma spike instant is interpolated inside the step** (`int1`, commit `f34feeb`). A spike
+  used to be stamped at the grid point where its condition first held, so the refractory gate could
+  only open on a multiple of the step: with a 5 ms refractory period and a 0.05 ms step the
+  shortest interval was 5.05 ms, a ceiling of 198.02 Hz instead of 200 Hz. Spike times, and
+  everything timed from them, moved by a fraction of a step.
+- **Transcendental functions go through `StrictMath`** (`strict1`, commit `f0b13ea`). `Math.pow`
+  and `Math.exp` are allowed a platform-specific result, and the same scenario with the same seed
+  gave different output on different architectures: before the change the engine suite matched its
+  references in 59 of 59 cases on x86-64 and in 50 of 59 on arm64. The output is now identical on
+  Linux, Windows and macOS arm64, at a cost of 11.8% in simulation time.
+
+Runs produced by a build between 2026-11-28 and 2026-11-29 carry the previous engine version,
+`remoto-legacy-2b5-rng1-syn1`, although some or all of these changes were already in the code: the
+suffixes were added to the version after the corrections, in commits `6450ad2` and the one that
+follows it. For those runs the creation date in the manifest is what tells them apart.
+
+### Fixed
+
+- **Results screen: a zoomed axis no longer changes the statistics** (commit `f330207`). Limiting
+  the vertical axis discarded the samples outside it before the mean, the standard deviation and
+  the FFT were computed, and the FFT then ran on a series with gaps. The analysis window is now set
+  by the horizontal limits only.
+- **Results screen: reducing a series for display keeps its peaks** (commit `f330207`). The
+  reduction took one sample per stride and could miss every peak of an EMG or of an action
+  potential; each bucket now contributes its minimum and its maximum.
+- **The CSV download has every point** (commit `f330207`). The screen and the API said so, and the
+  file was reduced to at most 200,000 points per series.
+- **Stored motor-unit forces are complete when the storage interval is larger than one step**
+  (commit `ca46a2c`). All stored units shared one sampling counter, and with an interval of 2 half
+  of the per-unit force curves were silently missing. The default interval of 1 was not affected.
+- **The standard deviation of a sweep measure no longer cancels** (commit `4fa3e15`). It was
+  computed as a difference of two large, nearly equal sums; it is now accumulated from deviations.
+- **A conductance that becomes NaN stops the simulation** (commit `911fe2a`), naming the channel,
+  the instant and the parameters, instead of being replaced by the last value and hidden.
+- **A scenario that names an engine that does not exist is refused when it is validated** (commit
+  `56d99b6`), not when it runs.
+
+## 4.0.0 (2026-11-24)
+
+Archived on Zenodo: [10.5281/zenodo.24501093](https://doi.org/10.5281/zenodo.24501093).
+Engine version: `remoto-legacy-2b5-rng1-syn1`.
+
+The reference release for the published behaviour of the original models: the original numerical
+code with a seeded random source (`rng1`) and with the decay of the synaptic conductances restored
+to the closed-form solution that was in force when the published work was configured (`syn1`).
+What this release contains is described in [docs/current-version.md](docs/current-version.md).
