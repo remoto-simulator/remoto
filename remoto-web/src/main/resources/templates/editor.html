@@ -65,14 +65,13 @@
         <label><th:block th:text="#{editor.scenario.name}">Name</th:block>
           <input type="text" name="name" th:value="${scenario.name}" maxlength="60" required></label>
         <label><th:block th:text="#{editor.scenario.description}">Description</th:block>
-          <textarea name="description" rows="5" th:text="${scenario.description}"></textarea></label>
+          <textarea name="description" rows="14" th:text="${scenario.description}"></textarea></label>
         <label><th:block th:text="#{editor.scenario.seed}">Seed</th:block>
           <input type="text" name="seed" th:value="${scenario.seed}" inputmode="numeric"></label>
         <p class="vazio" th:utext="#{editor.general.note}">
           Duração e passo ficam logo abaixo, em Duration and Time Step.
         </p>
         <ul class="notas" th:aria-label="#{editor.notes.aria}">
-          <li th:utext="#{editor.scenario.note.engine}">Motor</li>
           <li th:utext="#{editor.scenario.note.seed}">Semente</li>
         </ul>
         <button type="submit" th:text="#{editor.save}">Salvar</button>

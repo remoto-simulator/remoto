@@ -437,6 +437,7 @@ label.botao { cursor: pointer; }
 }
 .form-geral { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
 .form-geral label { display: flex; flex-direction: column; gap: 4px; }
+.form-geral textarea { resize: vertical; }
 .form-geral button { align-self: flex-start; }
 
 /* tela de resultados do motor original */
