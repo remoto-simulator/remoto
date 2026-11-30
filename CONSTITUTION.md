@@ -36,7 +36,8 @@ Two deliberate exceptions:
 ## 2. Reproducibility is a contract, not an aspiration
 
 **The same scenario, with the same seed and the same engine version, must produce byte-identical
-output on any architecture.** This is tested in CI on Linux, Windows and macOS arm64.
+output on any architecture.** This is tested in CI on Linux and Windows on every push, and on
+macOS arm64 on every release tag and once a week.
 
 - **Use `StrictMath`, never `Math`, in the simulation core.** `Math.pow` and `Math.exp` are allowed
   1 to 2 ulp of error with a platform-specific implementation, and the JVM uses architecture

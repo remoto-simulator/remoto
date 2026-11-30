@@ -43,6 +43,12 @@ named, cited and rebuilt.
 The CI refuses to deploy a tag whose version in the pom is not exactly the version of the tag. That
 is the mistake of release 4.0.0, which was tagged while the pom still said `4.0.0-SNAPSHOT`.
 
+The run of the tag is also the first to test the release on macOS arm64: pushes to `master` test
+on Linux and Windows only, because GitHub is often short of macOS machines and a job that waits
+for one turned every run red. The deploy does not wait for macOS. Look at that job after a
+release; if macOS cannot get a machine, run the job again later, and if it diverges, the release
+breaks the reproducibility contract and needs a correction.
+
 To roll back, run the workflow again on an earlier tag: *Actions → CI → Run workflow*, choosing the
 tag instead of a branch. A run started on a branch does not deploy.
 

@@ -8,6 +8,18 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  # Once a week, the portability job on macOS (see below), which no longer runs on every push.
+  schedule:
+    - cron: "0 6 * * 1"
+
+# A new push to a branch cancels the run still going for the previous one: only the latest commit
+# of a branch needs its tests, and stacked runs only wait for each other. Tags are never cancelled,
+# because their run is the server deploy, and the release script pushes master right after the tag
+# (the next SNAPSHOT); a single group for everything, as is often suggested, would let that push
+# cancel the deploy of the release.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
   build:
@@ -38,21 +50,24 @@ jobs:
       - name: Conferir a regra do e-mail do site
         run: node scripts/site-domain-test.mjs
 
-  # O ReMoto promete que o mesmo cenário com a mesma semente dá o mesmo resultado, bit a bit. Essa
-  # promessa nunca foi medida fora de uma arquitetura: até aqui o CI inteiro rodava só em
-  # ubuntu-latest (x86-64). O núcleo usa Math.pow 149 vezes e Math.exp 49, e nenhuma das duas é
-  # obrigada pela especificação da linguagem a dar o mesmo bit em plataformas diferentes — só
-  # StrictMath é, e não há nenhuma ocorrência dela no repositório.
+  # The same scenario with the same seed gives the same result, bit for bit, on any architecture
+  # (CONSTITUTION.md, section 2): this job runs the whole suite, golden masters generated on Linux
+  # included, on Windows (x86-64) and macOS (arm64). The deploy does not depend on it, so that a
+  # divergence stops nothing before someone decides what to do.
   #
-  # Este job mede isso. Fica separado do build de propósito: o deploy não depende dele, para que
-  # uma divergência no macOS (arm64) não pare as publicações antes de alguém decidir o que fazer.
-  # Se divergir, a decisão é humana e tem um custo: migrar para StrictMath regenera todos os
-  # golden masters de uma vez. Se não divergir, este job pode ser dobrado dentro do build.
+  # macOS runs only on release tags, once a week and on demand, not on every push. GitHub is short
+  # of macOS arm64 machines: on 2026-11-30 the job sat queued for 15 minutes and was cancelled
+  # ("not acquired by Runner of type hosted") on six pushes in a row, which turned every run red
+  # and would have blocked the release script, which refuses a commit whose CI is not green.
+  # Windows gets a machine at once and keeps running on every push.
   portabilidade:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: >-
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+          || startsWith(github.ref, 'refs/tags/v')) && '["windows-latest", "macos-latest"]'
+          || '["windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -67,7 +82,7 @@ jobs:
       - name: Compilar e testar, com os golden masters gerados no Linux
         run: ./mvnw -B verify
 
-  # Todo push no master que passa nos testes vai para produção: o site estático e o simulador.
+  # Toda tag de lançamento (vX.Y.Z) que passa nos testes vai para produção: o site e o simulador.
   # Onde é "produção" não está no repositório — vem dos Secrets e Variables do GitHub (README,
   # seção "Installing on a server, and deploying"). Sem eles configurados, este job não envia nada
   # e não falha.
@@ -185,7 +200,7 @@ jobs:
   # github-pages environment accepts the branch master.
   pages:
     needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: read
