@@ -67,6 +67,7 @@
   <nav class="secoes" aria-label="Sections">
     <a href="#model">Model</a>
     <a href="#versions">Versions</a>
+    <a href="#run">Run</a>
     <a href="#scenarios">Scenarios</a>
     <a href="#publications">Publications</a>
     <a href="#credits">Credits</a>
@@ -481,8 +482,7 @@
       <div class="sec-body">
         <h2>The published models on a platform that runs today</h2>
         <div class="prose">
-          <p class="lead">ReMoto was developed over more than a decade at the Biomedical Engineering Laboratory of the
-            University of S&atilde;o Paulo. Its website depended on Java applets and on server software that no longer
+          <p class="lead">The old ReMoto website depended on Java applets and on server software that no longer
             receives security updates. Version 4 keeps the models, replaces everything around them, and adds the
             features of the Fortran versions as options.</p>
         </div>
@@ -813,6 +813,35 @@
             </tbody>
           </table>
         </div>
+
+        <h3 id="learning">Guides and video</h3>
+        <div class="prose">
+          <p>The quick guide has been rewritten for version 4: from the scenario you pick to the plot
+            you download, in seven steps, with today's screens. The editor and the results screen keep the names, units
+            and limits of the original site, so the material written for it still applies too.</p>
+          <p>For whoever wants to know what the simulator is actually doing, there is <a href="guide/simulation/">inside
+              a simulation</a>, which follows a single iteration from end to end &mdash; the fixed step and the order
+            of each tick, where the firing comes from, how a spike crosses a synapse and travels down an axon, how
+            twitches become force and action potentials become EMG, and how the spindle and the tendon organ close
+            the loop back onto the pool. And, beside it, <a href="guide/models/">the models inside</a>: what
+            each element is &mdash; membranes and channels, synapses, axons, spindle and tendon organ, motor
+            units, the muscle models and the joint &mdash; and which of them the scenario can swap.</p>
+        </div>
+        <ul class="links">
+          <li><a class="btn primary" href="guide/">Quick guide</a></li>
+          <li><a class="btn" href="guide/simulation/">Inside a simulation</a></li>
+          <li><a class="btn" href="guide/models/">The models inside</a></li>
+          <li><a class="btn" href="guide/scenarios/">The scenarios, one by one</a></li>
+          <li><a class="btn" href="https://www.youtube.com/watch?v=UMORD8hG5Jk" target="_blank">Video tutorial (26
+              min)</a></li>
+          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/docs/current-version.md"
+              target="_blank">Software documentation</a></li>
+        </ul>
+        <p class="fine" style="margin-top:1.2rem;max-width:43rem">The video, <i>Single Neuron Responses to Injected
+            Currents</i>, was made at the LEB for the legacy version and walks through the response of a single neuron
+          to a current injected into the soma. The <a
+            href="http://remoto.leb.usp.br/remoto/Learning/quickguide.pdf">quick guide of that version</a>, as a PDF,
+          is still on the legacy site.</p>
       </div>
     </section>
 
@@ -831,8 +860,8 @@
             version for demyelinating diseases, with its healthy subject (S0) and its two demyelinated ones (S1 and
             S2). Each one has the design of the experiment, with the model parameters of the Java ReMoto.</p>
           <p>What each one simulates, what to look at in its results and what to change in it is in
-            <a href="guide/scenarios/">the scenarios, one by one</a>, in the guide.
-          </p>
+            <a href="guide/scenarios/">the scenarios, one by one</a>, in the guide. In the simulator, the
+            <b>Guide</b> button of every scenario card opens the explanation of that scenario.</p>
         </div>
         <div class="tbl-wrap">
           <table>
@@ -1362,70 +1391,8 @@
       </div>
     </section>
 
-    <section class="sec" id="learning">
-      <div class="sec-no"><b>6</b>Learn</div>
-      <div class="sec-body">
-        <h2>Guides, a video and the neighbouring simulators</h2>
-        <div class="prose">
-          <p class="lead">The quick guide has been rewritten for version 4: from the scenario you pick to the plot
-            you download, in seven steps, with today's screens. The editor and the results screen keep the names, units
-            and limits of the original site, so the material written for it still applies too.</p>
-          <p>Beside it, a page for whoever is going to use the scenarios: <a href="guide/scenarios/">the 45 public
-              scenarios one by one</a>, with what each simulates, what to look at in its results and what to change in
-            it. The simulator leads there: every scenario card has a <b>Guide</b> button that opens the explanation
-            of that one.</p>
-          <p>And one for whoever wants to know what the simulator is actually doing: <a href="guide/simulation/">inside
-              a simulation</a>, which follows a single iteration from end to end &mdash; the fixed step and the order
-            of each tick, where the firing comes from, how a spike crosses a synapse and travels down an axon, how
-            twitches become force and action potentials become EMG, and how the spindle and the tendon organ close
-            the loop back onto the pool. And, beside it, <a href="guide/models/">the models inside</a>: what
-            each element is &mdash; membranes and channels, synapses, axons, spindle and tendon organ, motor
-            units, the muscle models and the joint &mdash; and which of them the scenario can swap.</p>
-        </div>
-        <ul class="links">
-          <li><a class="btn primary" href="guide/">Quick guide</a></li>
-          <li><a class="btn" href="guide/simulation/">Inside a simulation</a></li>
-          <li><a class="btn" href="guide/models/">The models inside</a></li>
-          <li><a class="btn" href="guide/scenarios/">The scenarios, one by one</a></li>
-          <li><a class="btn" href="https://www.youtube.com/watch?v=UMORD8hG5Jk" target="_blank">Video tutorial (26
-              min)</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/docs/current-version.md"
-              target="_blank">Software documentation</a></li>
-        </ul>
-        <p class="fine" style="margin-top:1.2rem;max-width:43rem">The video, <i>Single Neuron Responses to Injected
-            Currents</i>, was made at the LEB for the legacy version and walks through the response of a single neuron
-          to a current injected into the soma. The <a
-            href="http://remoto.leb.usp.br/remoto/Learning/quickguide.pdf">quick guide of that version</a>, as a PDF,
-          is still on the legacy site.</p>
-
-        <h3>Related projects</h3>
-        <dl class="sheet">
-          <div>
-            <dt>Muscle spindle</dt>
-            <dd>The <a href="http://remoto.leb.usp.br/remoto/spindle_simulator.htm">Muscle Spindle Simulator</a>, by
-              Vitor M. Chaud and Andr&eacute; F. Kohn, is a Java implementation of the spindle model of Mileusnic et
-              al. (2006), one of the two ReMoto offers.</dd>
-          </div>
-          <div>
-            <dt>Fortran version</dt>
-            <dd><a href="https://github.com/rnwatanabe/projectFR">projectFR</a>, by Renato N. Watanabe, rewrote ReMoto
-              in Fortran and added the features version 4 offers as options.</dd>
-          </div>
-          <div>
-            <dt>Demyelinating diseases</dt>
-            <dd><a href="https://github.com/oliveiramarina/ReMoto_AIDP">ReMoto_AIDP</a>, by Marina Cardoso de Oliveira,
-              adapts the Fortran version to the study of demyelinating diseases (Oliveira, Watanabe and Kohn, 2022),
-              with the position task and the twitch model of Raikova and Aladjov (2002). Its force and position tasks,
-              with the healthy and the two demyelinated subjects, are six of the scenarios here, and its conduction
-              block is an option of version 4.</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    
     <section class="sec" id="credits">
-      <div class="sec-no"><b>7</b>Credits</div>
+      <div class="sec-no"><b>6</b>Credits</div>
       <div class="sec-body">
         <h2>Who developed ReMoto</h2>
         <div class="prose">
@@ -1463,6 +1430,29 @@
           </li>
           <li><b>Fernando Rangel</b><span>Technical support</span></li>
         </ul>
+
+        <h3>Related projects</h3>
+        <dl class="sheet">
+          <div>
+            <dt>Muscle spindle</dt>
+            <dd>The <a href="http://remoto.leb.usp.br/remoto/spindle_simulator.htm">Muscle Spindle Simulator</a>, by
+              Vitor M. Chaud and Andr&eacute; F. Kohn, is a Java implementation of the spindle model of Mileusnic et
+              al. (2006), one of the two ReMoto offers.</dd>
+          </div>
+          <div>
+            <dt>Fortran version</dt>
+            <dd><a href="https://github.com/rnwatanabe/projectFR">projectFR</a>, by Renato N. Watanabe, rewrote ReMoto
+              in Fortran and added the features version 4 offers as options.</dd>
+          </div>
+          <div>
+            <dt>Demyelinating diseases</dt>
+            <dd><a href="https://github.com/oliveiramarina/ReMoto_AIDP">ReMoto_AIDP</a>, by Marina Cardoso de Oliveira,
+              adapts the Fortran version to the study of demyelinating diseases (Oliveira, Watanabe and Kohn, 2022),
+              with the position task and the twitch model of Raikova and Aladjov (2002). Its force and position tasks,
+              with the healthy and the two demyelinated subjects, are six of the scenarios here, and its conduction
+              block is an option of version 4.</dd>
+          </div>
+        </dl>
 
         <h3>Funding</h3>
         <div class="prose">

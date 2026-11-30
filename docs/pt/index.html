@@ -67,6 +67,7 @@
   <nav class="secoes" aria-label="Seções">
     <a href="#model">O modelo</a>
     <a href="#versions">Versões</a>
+    <a href="#run">Rodar</a>
     <a href="#scenarios">Cenários</a>
     <a href="#publications">Publicações</a>
     <a href="#credits">Créditos</a>
@@ -484,8 +485,7 @@
       <div class="sec-body">
         <h2>Os modelos publicados numa plataforma que roda hoje</h2>
         <div class="prose">
-          <p class="lead">O ReMoto foi desenvolvido ao longo de mais de uma década no Laboratório de Engenharia
-            Biomédica da Universidade de São Paulo. O site dele dependia de applets Java e de software de servidor que
+          <p class="lead">O site antigo do ReMoto dependia de applets Java e de software de servidor que
             não recebe mais atualizações de segurança. A versão 4 mantém os modelos e troca tudo em volta deles, e
             acrescenta, como opção, os recursos das versões em Fortran.</p>
         </div>
@@ -820,6 +820,34 @@
             </tbody>
           </table>
         </div>
+
+        <h3 id="learning">Guias e vídeo</h3>
+        <div class="prose">
+          <p>O guia rápido foi reescrito para a versão 4: do cenário escolhido ao gráfico baixado, em
+            sete passos, com as telas de hoje. O editor e a tela de resultados mantiveram os nomes, as unidades e os
+            limites do site original, então o material escrito para ele também continua valendo.</p>
+          <p>Para quem quer saber o que o simulador está de fato fazendo, há <a href="../guide/pt/simulation/">por
+              dentro de uma simulação</a>, que acompanha uma iteração de ponta a ponta &mdash; o passo fixo e a ordem
+            de cada tique, de onde vem o disparo, como ele atravessa uma sinapse e desce pelo axônio, como abalos
+            viram força e potenciais de ação viram EMG, e como o fuso e o órgão tendinoso fecham a malha de volta no
+            núcleo. E, ao lado dela, <a href="../guide/pt/models/">os modelos por dentro</a>: o que cada
+            elemento é &mdash; membranas e canais, sinapses, axônios, fuso e órgão tendinoso, unidades motoras,
+            os modelos de músculo e a articulação &mdash; e quais deles o cenário pode trocar.</p>
+        </div>
+        <ul class="links">
+          <li><a class="btn primary" href="../guide/pt/">Guia rápido</a></li>
+          <li><a class="btn" href="../guide/pt/simulation/">Por dentro de uma simulação</a></li>
+          <li><a class="btn" href="../guide/pt/models/">Os modelos por dentro</a></li>
+          <li><a class="btn" href="../guide/pt/scenarios/">Os cenários, um por um</a></li>
+          <li><a class="btn" href="https://www.youtube.com/watch?v=UMORD8hG5Jk" target="_blank">Tutorial em vídeo (26
+              min)</a></li>
+          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/docs/current-version.md"
+              target="_blank">Documentação do software</a></li>
+        </ul>
+        <p class="fine" style="margin-top:1.2rem;max-width:43rem">O vídeo, <i>Single Neuron Responses to Injected
+            Currents</i>, foi feito no LEB para a versão antiga e mostra como estudar a resposta de um neurônio à
+          corrente injetada no soma. O <a href="http://remoto.leb.usp.br/remoto/Learning/quickguide.pdf">guia rápido
+            daquela versão</a>, em PDF, continua no site legado.</p>
       </div>
     </section>
 
@@ -838,8 +866,8 @@
             Fortran para doenças desmielinizantes, com o sujeito saudável (S0) e os dois desmielinizados (S1 e S2).
             Cada um tem o desenho do experimento, com os parâmetros dos modelos do ReMoto em Java.</p>
           <p>O que cada um simula, o que olhar nos resultados dele e o que mudar nele está em
-            <a href="../guide/pt/scenarios/">os cenários, um por um</a>, no guia.
-          </p>
+            <a href="../guide/pt/scenarios/">os cenários, um por um</a>, no guia. No simulador, o botão
+            <b>Guia</b> de cada cartão de cenário abre a explicação daquele cenário.</p>
         </div>
         <div class="tbl-wrap">
           <table>
@@ -1371,69 +1399,8 @@
       </div>
     </section>
 
-    <section class="sec" id="learning">
-      <div class="sec-no"><b>6</b>Aprender</div>
-      <div class="sec-body">
-        <h2>Guias, vídeo e os simuladores vizinhos</h2>
-        <div class="prose">
-          <p class="lead">O guia rápido foi reescrito para a versão 4: do cenário escolhido ao gráfico baixado, em
-            sete passos, com as telas de hoje. O editor e a tela de resultados mantiveram os nomes, as unidades e os
-            limites do site original, então o material escrito para ele também continua valendo.</p>
-          <p>Ao lado dele, uma página para quem vai usar os cenários: <a href="../guide/pt/scenarios/">os 45
-              cenários públicos, um por um</a>, com o que cada um simula, o que olhar nos resultados dele e o que mudar
-            nele. O simulador leva até ela: cada cartão de cenário tem um botão <b>Guia</b> que abre a explicação
-            daquele cenário.</p>
-          <p>E uma para quem quer saber o que o simulador está de fato fazendo: <a href="../guide/pt/simulation/">por
-              dentro de uma simulação</a>, que acompanha uma iteração de ponta a ponta &mdash; o passo fixo e a ordem
-            de cada tique, de onde vem o disparo, como ele atravessa uma sinapse e desce pelo axônio, como abalos
-            viram força e potenciais de ação viram EMG, e como o fuso e o órgão tendinoso fecham a malha de volta no
-            núcleo. E, ao lado dela, <a href="../guide/pt/models/">os modelos por dentro</a>: o que cada
-            elemento é &mdash; membranas e canais, sinapses, axônios, fuso e órgão tendinoso, unidades motoras,
-            os modelos de músculo e a articulação &mdash; e quais deles o cenário pode trocar.</p>
-        </div>
-        <ul class="links">
-          <li><a class="btn primary" href="../guide/pt/">Guia rápido</a></li>
-          <li><a class="btn" href="../guide/pt/simulation/">Por dentro de uma simulação</a></li>
-          <li><a class="btn" href="../guide/pt/models/">Os modelos por dentro</a></li>
-          <li><a class="btn" href="../guide/pt/scenarios/">Os cenários, um por um</a></li>
-          <li><a class="btn" href="https://www.youtube.com/watch?v=UMORD8hG5Jk" target="_blank">Tutorial em vídeo (26
-              min)</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/docs/current-version.md"
-              target="_blank">Documentação do software</a></li>
-        </ul>
-        <p class="fine" style="margin-top:1.2rem;max-width:43rem">O vídeo, <i>Single Neuron Responses to Injected
-            Currents</i>, foi feito no LEB para a versão antiga e mostra como estudar a resposta de um neurônio à
-          corrente injetada no soma. O <a href="http://remoto.leb.usp.br/remoto/Learning/quickguide.pdf">guia rápido
-            daquela versão</a>, em PDF, continua no site legado.</p>
-
-        <h3>Projetos relacionados</h3>
-        <dl class="sheet">
-          <div>
-            <dt>Fuso muscular</dt>
-            <dd>O <a href="http://remoto.leb.usp.br/remoto/spindle_simulator.htm">Muscle Spindle Simulator</a>, de
-              Vitor M. Chaud e André F. Kohn, simula em Java o modelo de fuso de Mileusnic et al. (2006), um dos dois
-              que o ReMoto usa.</dd>
-          </div>
-          <div>
-            <dt>Versão em Fortran</dt>
-            <dd>O <a href="https://github.com/rnwatanabe/projectFR">projectFR</a>, de Renato N. Watanabe, reescreveu o
-              ReMoto em Fortran e acrescentou os recursos que a versão 4 oferece como opção.</dd>
-          </div>
-          <div>
-            <dt>Doenças desmielinizantes</dt>
-            <dd>O <a href="https://github.com/oliveiramarina/ReMoto_AIDP">ReMoto_AIDP</a>, de Marina Cardoso de
-              Oliveira, adapta a versão em Fortran ao estudo de doenças desmielinizantes (Oliveira, Watanabe e Kohn,
-              2022), com a tarefa de posição e o abalo de Raikova e Aladjov (2002). As tarefas de força e de posição
-              dele, com o sujeito saudável e os dois desmielinizados, são seis dos cenários daqui, e o bloqueio de
-              condução é uma opção da versão 4.</dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    
     <section class="sec" id="credits">
-      <div class="sec-no"><b>7</b>Créditos</div>
+      <div class="sec-no"><b>6</b>Créditos</div>
       <div class="sec-body">
         <h2>Quem desenvolveu o ReMoto</h2>
         <div class="prose">
@@ -1471,6 +1438,29 @@
           </li>
           <li><b>Fernando Rangel</b><span>Apoio técnico</span></li>
         </ul>
+
+        <h3>Projetos relacionados</h3>
+        <dl class="sheet">
+          <div>
+            <dt>Fuso muscular</dt>
+            <dd>O <a href="http://remoto.leb.usp.br/remoto/spindle_simulator.htm">Muscle Spindle Simulator</a>, de
+              Vitor M. Chaud e André F. Kohn, simula em Java o modelo de fuso de Mileusnic et al. (2006), um dos dois
+              que o ReMoto usa.</dd>
+          </div>
+          <div>
+            <dt>Versão em Fortran</dt>
+            <dd>O <a href="https://github.com/rnwatanabe/projectFR">projectFR</a>, de Renato N. Watanabe, reescreveu o
+              ReMoto em Fortran e acrescentou os recursos que a versão 4 oferece como opção.</dd>
+          </div>
+          <div>
+            <dt>Doenças desmielinizantes</dt>
+            <dd>O <a href="https://github.com/oliveiramarina/ReMoto_AIDP">ReMoto_AIDP</a>, de Marina Cardoso de
+              Oliveira, adapta a versão em Fortran ao estudo de doenças desmielinizantes (Oliveira, Watanabe e Kohn,
+              2022), com a tarefa de posição e o abalo de Raikova e Aladjov (2002). As tarefas de força e de posição
+              dele, com o sujeito saudável e os dois desmielinizados, são seis dos cenários daqui, e o bloqueio de
+              condução é uma opção da versão 4.</dd>
+          </div>
+        </dl>
 
         <h3>Financiamento</h3>
         <div class="prose">
