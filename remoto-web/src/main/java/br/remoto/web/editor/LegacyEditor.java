@@ -43,6 +43,11 @@ public final class LegacyEditor {
         return screen(screenId).view(conf, selection);
     }
 
+    /** The screen with the values of a refused form instead of the stored ones. */
+    public ScreenView view(String screenId, Map<String, String> selection, Map<String, String> typed) {
+        return screen(screenId).view(conf, selection, typed);
+    }
+
     /** @return erros de validação; vazio quando a tela foi aplicada */
     public List<String> apply(String screenId, Map<String, String> selection, Map<String, String> form) {
         return screen(screenId).apply(conf, selection, form);

@@ -61,9 +61,12 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
      *                 editor entende, ao salvar, como "não mexeram neste campo". Sem isso o
      *                 navegador mostraria a primeira opção como se fosse o valor atual.
      * @param span     quantas subcolunas ocupa (2 = parâmetro simples numa seção com pares)
+     * @param label    the item and the field, as a person reads them ("S — Soma threshold [mV]"), for
+     *                 messages about this one value
+     * @param range    the values the field accepts, shown next to it; {@code null} when undeclared
      */
     public record Cell(String name, String value, String selected, Field.Kind kind, List<Field.Option> options,
-                       int span) {
+                       int span, String label, Field.Range range) {
 
         public boolean checked() {
             return "true".equals(value);

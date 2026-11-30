@@ -20,9 +20,59 @@ import java.util.Locale;
  *                não significa nenhuma das opções, e a tela mostra {@link #KEEP_LABEL}.
  */
 public record Field(String label, String unit, Kind kind, List<Option> options, List<Accessor> accessors,
-                    String missing) {
+                    String missing, Range range) {
 
     public enum Kind { NUMBER, INTEGER, BOOLEAN, CHOICE, TEXT }
+
+    public Field(String label, String unit, Kind kind, List<Option> options, List<Accessor> accessors,
+                 String missing) {
+        this(label, unit, kind, options, accessors, missing, null);
+    }
+
+    /**
+     * The values a number field accepts, declared on the screen next to the field (interface risk
+     * 11: no field said which values are valid, and the limits lived only in prose notes or in the
+     * handlers that applied them in silence).
+     *
+     * @param min          lower limit, or {@code null}
+     * @param max          upper limit, or {@code null}
+     * @param minExclusive the lower limit itself is not valid (a duration must be above 0)
+     * @param clamped      the handler of the screen brings a value outside the range to the limit,
+     *                     as the original site did, and the save message reports it; otherwise a
+     *                     value outside the range is refused
+     */
+    public record Range(Double min, Double max, boolean minExclusive, boolean clamped) {
+
+        public boolean contains(double v) {
+            return (min == null || (minExclusive ? v > min : v >= min)) && (max == null || v <= max);
+        }
+
+        /** The range as the screen shows it, in the language of the request. */
+        public String text() {
+            if (min != null && max != null) {
+                return Messages.msg("field.range.between", format(min), format(max));
+            }
+            if (min != null) {
+                return Messages.msg(minExclusive ? "field.range.above" : "field.range.atLeast", format(min));
+            }
+            return Messages.msg("field.range.atMost", format(max));
+        }
+    }
+
+    /** This field, with the values it accepts; outside them the save is refused. */
+    public Field between(Double min, Double max) {
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, false));
+    }
+
+    /** This field, accepting only values above {@code min}; the save refuses the others. */
+    public Field above(double min) {
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, null, true, false));
+    }
+
+    /** This field, whose screen handler brings a value outside the range to its limit. */
+    public Field clampedTo(Double min, Double max) {
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, true));
+    }
 
     /**
      * Valor da opção que um {@link Kind#CHOICE} ganha quando o valor guardado não é nenhuma das
@@ -89,7 +139,7 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
      * nenhum no campo, e a tela mostra esta opção em vez de "—".
      */
     public Field whenMissing(String option) {
-        return new Field(label, unit, kind, options, accessors, option);
+        return new Field(label, unit, kind, options, accessors, option, range);
     }
 
     private static List<Accessor> beans(String... properties) {
@@ -174,6 +224,11 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
         throw new IllegalStateException("tipo não suportado: " + type);
     }
 
+    /** A number as the editor shows it, for messages that quote a stored value. */
+    public static String formatNumber(double value) {
+        return format(value);
+    }
+
     /** Valor como texto para o formulário (números sem notação científica desnecessária). */
     static String format(Object value) {
         if (value == null) {
@@ -184,7 +239,10 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
                 return String.valueOf(d.longValue());
             }
             String s = String.format(Locale.ROOT, "%.10g", d).replaceAll("\\.?0+(e|$)", "$1");
-            return s.contains("e") ? String.valueOf(d) : s;
+            // Ten significant digits are not always the stored value (5.729577951308233 showed as
+            // 5.729577951), and posting the form back saved the rounded one without anyone typing
+            // it (interface risk 4). The short form is used only when it reads back exactly.
+            return s.contains("e") || Double.parseDouble(s) != d ? String.valueOf(d) : s;
         }
         return value.toString();
     }

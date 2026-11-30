@@ -69,9 +69,108 @@ class UnsavedWorkIntegrationTest {
                 .as("a marca de alteração tem de ser limpa quando a pessoa confirma que aceita "
                         + "descartar, senão o beforeunload abre um segundo diálogo em seguida")
                 .contains("sujo = false");
+        // "data-aviso" alone also matched "data-aviso-grupo", and the test passed with the warning
+        // gone from the 9 screens without selectors (interface risk 6)
         assertThat(html)
-                .as("e o aviso que o seletor usa continua vindo do dicionário")
-                .contains("data-aviso");
+                .as("the warning about unsaved work must come from the dictionary, with its text")
+                .contains("data-aviso-sair=\"" + LEAVE + "\"");
+    }
+
+    private static final String LEAVE = "You changed values on this screen and have not saved them. "
+            + "Leaving the screen discards them. Leave anyway?";
+    private static final String RUN = "You changed values on this screen and have not saved them. "
+            + "The run uses the saved scenario, without these changes. Run anyway?";
+
+    /**
+     * Interface risk 6, the screens without selectors and the Scenario screen. The warning text came
+     * from the selector form, so the 9 screens without one asked an empty {@code confirm('')}; the
+     * Scenario screen had no {@code #form-tela} at all, so a changed seed was run with the old one
+     * and nothing warned. A failure means one of those screens lost its warning again.
+     */
+    @Test
+    void everyScreenWarnsWithTextAndTheRunSaysTheChangesAreNotInIt() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = criaCenario(session);
+        for (String screen : java.util.List.of("general", "start", "network", "synapse")) {
+            String html = mvc.perform(get("/editor/" + id).param("screen", screen).session(session)
+                            .header("Accept-Language", "en"))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+            assertThat(html).as("%s: the form whose changes are tracked", screen).contains("id=\"form-tela\"");
+            assertThat(html).as("%s: the warning for leaving the screen", screen)
+                    .contains("data-aviso-sair=\"" + LEAVE + "\"");
+            assertThat(html).as("%s: Run uses the saved scenario, and its warning must say that, not "
+                            + "talk about leaving a selection", screen)
+                    .contains("data-aviso-rodar=\"" + RUN + "\"")
+                    .contains("id=\"rodar-cenario\"");
+        }
+    }
+
+    /**
+     * Interface risk 11: a field did not say which values it accepts. A failure means the duration
+     * field no longer shows its range next to the label, or no longer carries it for the check the
+     * page makes while the person types.
+     */
+    @Test
+    void theScreenShowsTheRangeOfAField() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = criaCenario(session);
+        String html = mvc.perform(get("/editor/" + id).param("screen", "start").session(session)
+                        .header("Accept-Language", "en"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(html).as("the range written next to the duration").contains("valid: above 0");
+        assertThat(html).as("the range the browser checks as the person types")
+                .contains("data-min=\"0.0\"").contains("data-min-exclusiva=\"sim\"").contains("fora-da-faixa");
+    }
+
+    /**
+     * Interface risk 6(a): one invalid number re-rendered the screen from the stored scenario, and
+     * every other value typed in the same form was lost. A failure means the refused form no longer
+     * comes back with what was typed, or comes back marked as saved.
+     */
+    @Test
+    void aRefusedSaveShowsWhatWasTypedAndStaysUnsaved() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = criaCenario(session);
+        String page = mvc.perform(get("/editor/" + id).param("screen", "general").session(session))
+                .andReturn().getResponse().getContentAsString();
+        String etag = page.replaceAll("(?s).*name=\"etag\" value=\"([^\"]*)\".*", "$1");
+
+        String html = mvc.perform(post("/editor/" + id).session(session).with(csrf())
+                        .param("screen", "general").param("etag", etag)
+                        .param("name", "A name typed before the mistake")
+                        .param("description", "typed too")
+                        .param("seed", "12x"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertThat(html).as("the name typed in the same form must survive the refused seed")
+                .contains("value=\"A name typed before the mistake\"");
+        assertThat(html).as("and the invalid seed is shown to be fixed, not replaced").contains("value=\"12x\"");
+        assertThat(html).as("the form shown again is still unsaved work").contains("data-nao-salvo=\"sim\"");
+    }
+
+    /**
+     * Interface risk 6(a) on a screen of the original site: the bad number and every other value of
+     * the form must come back as typed. A failure means a refused save again throws away the work.
+     */
+    @Test
+    void aRefusedLegacyScreenShowsWhatWasTyped() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = criaCenario(session);
+        String page = mvc.perform(get("/editor/" + id).param("screen", "network").session(session))
+                .andReturn().getResponse().getContentAsString();
+        String etag = page.replaceAll("(?s).*name=\"etag\" value=\"([^\"]*)\".*", "$1");
+        assertThat(page).contains("name=\"p0.i0.quantity\"").contains("name=\"p1.i0.initial\"");
+
+        String html = mvc.perform(post("/editor/" + id).session(session).with(csrf())
+                        .param("screen", "network").param("etag", etag)
+                        .param("p0.i0.quantity", "12 neurons")
+                        .param("p1.i0.initial", "7.25"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertThat(html).as("the refused quantity comes back as typed")
+                .containsPattern("name=\"p0.i0.quantity\"\\s+value=\"12 neurons\"");
+        assertThat(html).as("and the position typed in the same form is not lost")
+                .containsPattern("name=\"p1.i0.initial\"\\s+value=\"7.25\"");
     }
 
     private String criaCenario(MockHttpSession sessao) throws Exception {

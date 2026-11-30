@@ -12,8 +12,14 @@
     <option th:each="o : ${c.options()}" th:value="${o.value()}" th:text="${o.label()}"
             th:selected="${o.value() == c.selected()}">opção</option>
   </select>
+  <!-- data-min / data-max: the declared range, which the page checks as the person types and the
+       save enforces (or, for a range the original handler clamps, reports) -->
   <input th:if="${c.kind().name() == 'NUMBER' or c.kind().name() == 'INTEGER'}" type="text" th:name="${c.name()}"
-         th:value="${c.value()}" size="8" inputmode="decimal" class="numero">
+         th:value="${c.value()}" size="8" inputmode="decimal" class="numero"
+         th:attr="data-min=${c.range() != null and c.range().min() != null} ? ${c.range().min()} : null,
+                  data-max=${c.range() != null and c.range().max() != null} ? ${c.range().max()} : null,
+                  data-min-exclusiva=${c.range() != null and c.range().minExclusive()} ? 'sim' : null,
+                  title=${c.range() != null} ? ${c.range().text()} : null">
   <input th:if="${c.kind().name() == 'TEXT'}" type="text" th:name="${c.name()}" th:value="${c.value()}"
          class="texto">
 </th:block>

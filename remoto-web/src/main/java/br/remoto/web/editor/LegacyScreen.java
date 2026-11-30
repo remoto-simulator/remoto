@@ -1,6 +1,7 @@
 package br.remoto.web.editor;
 
 import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.web.i18n.Messages;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -122,6 +123,16 @@ public final class LegacyScreen {
     }
 
     public ScreenView view(Configuration conf, Map<String, String> requested) {
+        return view(conf, requested, null);
+    }
+
+    /**
+     * @param typed the form that was posted, to show again what the person typed when the save is
+     *              refused; {@code null} shows the stored values. Without this, one invalid number
+     *              re-rendered the screen from the stored scenario and every other value typed in
+     *              the same form was lost (interface risk 6).
+     */
+    public ScreenView view(Configuration conf, Map<String, String> requested, Map<String, String> typed) {
         Map<String, String> selection = selection(conf, requested);
         List<ScreenView.Selector> selectorViews = new ArrayList<>();
         for (SelectorDef s : selectors) {
@@ -132,7 +143,8 @@ public final class LegacyScreen {
         for (int p = 0; p < parts.size(); p++) {
             Part part = parts.get(p);
             List<?> items = part.items().apply(conf, selection);
-            sections.add(part.layout() == ScreenView.Layout.MATRIX ? matrix(p, part, items) : list(p, part, items));
+            sections.add(part.layout() == ScreenView.Layout.MATRIX ? matrix(p, part, items, typed)
+                    : list(p, part, items, typed));
         }
         return new ScreenView(id, EditorTexts.t(title), EditorTexts.t(intro), selectorViews, sections,
                 notes.stream().map(EditorTexts::t).toList());
@@ -162,7 +174,22 @@ public final class LegacyScreen {
                         if (field.kind() == Field.Kind.CHOICE && Field.KEEP.equals(raw)) {
                             continue; // escolha sem valor atual, não mexida: mantém o valor
                         }
+                        if (field.kind() == Field.Kind.CHOICE && raw != null && raw.equals(field.missing())
+                                && !isOption(field.options(), Field.format(accessor.get(item)))) {
+                            // The screen shows the missing value as this option; posting it back
+                            // unchanged must not write it (null became "none" on every injected
+                            // current, interface risk 4).
+                            continue;
+                        }
                         try {
+                            Field.Range range = field.range();
+                            if (range != null && !range.clamped() && raw != null && !raw.isBlank()) {
+                                double value = (Double) Field.convert(raw, double.class, field.kind());
+                                if (!range.contains(value)) {
+                                    throw new IllegalArgumentException(Messages.msg("field.outOfRange",
+                                            raw.trim(), range.text()));
+                                }
+                            }
                             accessor.set(item, raw, field.kind());
                         } catch (IllegalArgumentException e) {
                             errors.add(part.itemLabel().apply(item) + " — " + EditorTexts.t(field.label())
@@ -179,7 +206,7 @@ public final class LegacyScreen {
         return errors;
     }
 
-    private ScreenView.Section matrix(int p, Part part, List<?> items) {
+    private ScreenView.Section matrix(int p, Part part, List<?> items, Map<String, String> typed) {
         boolean paired = part.fields().stream().anyMatch(Field::paired);
         List<String> headers = items.stream().map(part.itemLabel()).toList();
         List<ScreenView.Row> rows = new ArrayList<>();
@@ -187,7 +214,8 @@ public final class LegacyScreen {
             List<ScreenView.Cell> cells = new ArrayList<>();
             for (int i = 0; i < items.size(); i++) {
                 for (Field.Accessor accessor : field.accessors()) {
-                    cells.add(cell(p, i, items.get(i), field, accessor, paired && !field.paired() ? 2 : 1));
+                    cells.add(cell(p, i, items.get(i), part, field, accessor, paired && !field.paired() ? 2 : 1,
+                            typed));
                 }
             }
             rows.add(new ScreenView.Row(field.labelWithUnit(), false, cells));
@@ -196,7 +224,7 @@ public final class LegacyScreen {
                 rows, List.of(), null, null);
     }
 
-    private ScreenView.Section list(int p, Part part, List<?> items) {
+    private ScreenView.Section list(int p, Part part, List<?> items, Map<String, String> typed) {
         List<String> headers = part.fields().stream().map(Field::labelWithUnit).toList();
         List<ScreenView.Row> rows = new ArrayList<>();
         List<Integer> groupRows = new ArrayList<>();
@@ -214,7 +242,7 @@ public final class LegacyScreen {
             List<ScreenView.Cell> cells = new ArrayList<>();
             for (Field field : part.fields()) {
                 for (Field.Accessor accessor : field.accessors()) {
-                    cells.add(cell(p, i, item, field, accessor, 1));
+                    cells.add(cell(p, i, item, part, field, accessor, 1, typed));
                 }
             }
             rows.add(new ScreenView.Row(part.itemLabel().apply(item), false, isDivision(item), cells));
@@ -303,8 +331,17 @@ public final class LegacyScreen {
         return order;
     }
 
-    private static ScreenView.Cell cell(int p, int i, Object item, Field field, Field.Accessor accessor, int span) {
+    private static ScreenView.Cell cell(int p, int i, Object item, Part part, Field field, Field.Accessor accessor,
+                                        int span, Map<String, String> typed) {
+        String name = name(p, i, accessor);
         String value = Field.format(accessor.get(item));
+        if (typed != null) {
+            if (field.kind() == Field.Kind.BOOLEAN) {
+                value = Boolean.toString(typed.containsKey(name));
+            } else if (typed.get(name) != null && !Field.KEEP.equals(typed.get(name))) {
+                value = typed.get(name);
+            }
+        }
         List<Field.Option> options = field.options();
         String selected = value;
         if (field.kind() == Field.Kind.CHOICE && !isOption(options, value)) {
@@ -317,7 +354,12 @@ public final class LegacyScreen {
                 options.add(0, new Field.Option(Field.KEEP, Field.KEEP_LABEL));
             }
         }
-        return new ScreenView.Cell(name(p, i, accessor), value, selected, field.kind(), translated(options), span);
+        String suffix = field.paired()
+                ? " (" + br.remoto.web.i18n.Messages.msg(accessor == field.accessors().get(0)
+                        ? "editor.matrix.from" : "editor.matrix.to") + ")" : "";
+        String label = part.itemLabel().apply(item) + " — " + field.labelWithUnit() + suffix;
+        return new ScreenView.Cell(name, value, selected, field.kind(), translated(options), span, label,
+                field.range());
     }
 
     private static boolean isOption(List<Field.Option> options, String value) {

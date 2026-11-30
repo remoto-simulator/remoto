@@ -24,7 +24,7 @@
 <div class="barra-cenario">
   <a th:href="@{/}" class="voltar" th:text="#{editor.back}">Meus cenários</a>
   <strong th:text="${scenario.name}">cenário</strong>
-  <form th:action="@{/editor/{id}/run(id=${scenario.id})}" method="post" class="inline">
+  <form th:action="@{/editor/{id}/run(id=${scenario.id})}" method="post" class="inline" id="rodar-cenario">
     <button type="submit" th:text="#{editor.run}">Rodar este cenário</button>
   </form>
 </div>
@@ -49,8 +49,16 @@
     </th:block>
   </nav>
 
-  <main class="cartao conteudo-editor">
-    <p th:if="${saved}" class="ok" th:text="#{editor.saved}">Salvo.</p>
+  <!-- data-aviso-sair / data-aviso-rodar: the two warnings about unsaved work. They live here, on
+       every screen, and not on the selector form, which 9 screens and the Scenario screen do not
+       have: there the warning was an empty confirm(''). -->
+  <main class="cartao conteudo-editor" th:attr="data-aviso-sair=#{editor.unsaved.leave},data-aviso-rodar=#{editor.unsaved.run}">
+    <p th:if="${saved == true and (adjusted == null or #lists.isEmpty(adjusted))}" class="ok" th:text="#{editor.saved}">Salvo.</p>
+    <!-- what the save stored differently from what was typed (limits, rounding, a longer run) -->
+    <div th:if="${saved == true and adjusted != null and !#lists.isEmpty(adjusted)}" class="aviso ajustes-salvos">
+      <p th:text="#{editor.saved.adjusted}">Salvo, com mudanças:</p>
+      <ul><li th:each="a : ${adjusted}" th:text="${a}">ajuste</li></ul>
+    </div>
     <p th:if="${param.erro}" class="erro" th:text="${param.erro}">erro</p>
     <ul th:if="${!#lists.isEmpty(errors)}" class="erro">
       <li th:each="e : ${errors}" th:text="${e}">erro</li>
@@ -59,15 +67,16 @@
     <!-- Scenario (general.jsp): nome, descrição, seed -->
     <th:block th:if="${screen == 'general'}">
       <h2 th:text="#{editor.screen.scenario}">Scenario</h2>
-      <form th:action="@{/editor/{id}(id=${scenario.id})}" method="post" class="form-geral">
+      <form th:action="@{/editor/{id}(id=${scenario.id})}" method="post" class="form-geral" id="form-tela"
+            th:attr="data-nao-salvo=${unsaved} ? 'sim' : null">
         <input type="hidden" name="screen" value="general">
         <input type="hidden" name="etag" th:value="${etag}">
         <label><th:block th:text="#{editor.scenario.name}">Name</th:block>
-          <input type="text" name="name" th:value="${scenario.name}" maxlength="60" required></label>
+          <input type="text" name="name" th:value="${generalName}" maxlength="60" required></label>
         <label><th:block th:text="#{editor.scenario.description}">Description</th:block>
-          <textarea name="description" rows="14" th:text="${scenario.description}"></textarea></label>
+          <textarea name="description" rows="14" th:text="${generalDescription}"></textarea></label>
         <label><th:block th:text="#{editor.scenario.seed}">Seed</th:block>
-          <input type="text" name="seed" th:value="${scenario.seed}" inputmode="numeric"></label>
+          <input type="text" name="seed" th:value="${generalSeed}" inputmode="numeric"></label>
         <p class="vazio" th:utext="#{editor.general.note}">
           Duração e passo ficam logo abaixo, em Duration and Time Step.
         </p>
@@ -90,7 +99,7 @@
       </p>
 
       <form th:if="${!#lists.isEmpty(view.selectors)}" th:action="@{/editor/{id}(id=${scenario.id})}" method="get"
-            class="seletores" id="seletores-tela" th:data-aviso="#{editor.discard}">
+            class="seletores" id="seletores-tela">
         <input type="hidden" name="screen" th:value="${screen}">
         <label th:each="s : ${view.selectors}">
           <span th:text="${s.label}">Pool</span>
@@ -103,7 +112,7 @@
       </form>
 
       <form th:action="@{/editor/{id}(id=${scenario.id})}" method="post" id="form-tela"
-            th:data-aviso-grupo="#{editor.group.moves}">
+            th:data-aviso-grupo="#{editor.group.moves}" th:attr="data-nao-salvo=${unsaved} ? 'sim' : null">
         <input type="hidden" name="screen" th:value="${screen}">
         <input type="hidden" name="etag" th:value="${etag}">
         <input th:each="s : ${view.selectors}" type="hidden" th:name="|sel.${s.name}|" th:value="${s.selected}">
@@ -128,7 +137,9 @@
               </thead>
               <tbody>
               <tr th:each="r : ${sec.rows}">
-                <th th:text="${r.label}">parâmetro</th>
+                <th><th:block th:text="${r.label}">parâmetro</th:block>
+                  <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
+                         th:text="${r.cells[0].range().text()}">faixa</small></th>
                 <td th:each="c : ${r.cells}" th:colspan="${c.span}">
                   <th:block th:replace="~{editor-campo :: campo(${c}, false)}"></th:block>
                 </td>
@@ -139,8 +150,12 @@
             <table th:if="${sec.layout.name() == 'LIST'}" class="tabela tabela-editor">
               <thead>
               <!-- sec.order: a ordem das colunas na tela, que pode não ser a dos campos -->
-              <tr><th th:text="${sec.rowHeader}"></th>
-                <th th:each="i : ${sec.order}" th:text="${sec.headers[i]}">campo</th></tr>
+              <!-- the range of a column, from its first row: every row of a list has the same fields -->
+              <tr th:with="primeira=${#lists.isEmpty(sec.rows.?[!header]) ? null : sec.rows.?[!header][0]}">
+                <th th:text="${sec.rowHeader}"></th>
+                <th th:each="i : ${sec.order}"><th:block th:text="${sec.headers[i]}">campo</th:block>
+                  <small class="faixa" th:if="${primeira != null and primeira.cells[i].range() != null}"
+                         th:text="${primeira.cells[i].range().text()}">faixa</small></th></tr>
               </thead>
               <tbody>
               <th:block th:each="r : ${sec.rows}">
@@ -182,17 +197,20 @@
     var seletores = document.getElementById('seletores-tela');
     var form = document.getElementById('form-tela');
     if (!form) return;
-    var sujo = false;
+    // a form the server refused comes back with what was typed, and it is still not saved
+    var sujo = form.dataset.naoSalvo === 'sim';
     form.addEventListener('input', function () { sujo = true; });
     form.addEventListener('change', function () { sujo = true; });
     form.addEventListener('submit', function () { sujo = false; });
 
-    var aviso = (seletores && seletores.dataset.aviso) || '';
+    var main = document.querySelector('main[data-aviso-sair]');
+    var avisoSair = main ? main.dataset.avisoSair : '';
+    var avisoRodar = main ? main.dataset.avisoRodar : '';
     // quem confirmou que aceita descartar nao e perguntado de novo: sem limpar a marca, o
     // beforeunload abaixo abriria um segundo dialogo logo depois do primeiro
-    function podeSair() {
+    function podeSair(aviso) {
       if (!sujo) return true;
-      if (window.confirm(aviso)) { sujo = false; return true; }
+      if (window.confirm(aviso || avisoSair)) { sujo = false; return true; }
       return false;
     }
 
@@ -220,6 +238,23 @@
       });
     }
 
+    // The declared range of a number field, checked as the person types: the field is marked and
+    // says the range, so a value outside it is seen before the save refuses it (interface risk 11).
+    form.querySelectorAll('input[data-min], input[data-max]').forEach(function (input) {
+      function check() {
+        var text = input.value.trim().replace(',', '.');
+        var v = Number(text);
+        var min = input.dataset.min !== undefined ? Number(input.dataset.min) : null;
+        var max = input.dataset.max !== undefined ? Number(input.dataset.max) : null;
+        var exclusive = input.dataset.minExclusiva === 'sim';
+        var out = text !== '' && !isNaN(v) && ((min !== null && (exclusive ? v <= min : v < min)) || (max !== null && v > max));
+        input.classList.toggle('fora-da-faixa', out);
+        if (out) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+      }
+      input.addEventListener('input', check);
+      check();
+    });
+
     // A lista é agrupada por um campo da própria linha (o compartimento, nas sinapses): enquanto
     // o combo estiver diferente do que está gravado, a linha ainda aparece no grupo antigo, e a
     // marca diz que ela vai mudar de grupo quando for salva.
@@ -244,9 +279,12 @@
         e.preventDefault();
       }
     });
+    // Run uses the saved scenario: the warning says the changes on screen are not in the run,
+    // instead of the one about leaving a selection
     document.querySelectorAll('form').forEach(function (f) {
       if (f !== form && f !== seletores) {
-        f.addEventListener('submit', function (e) { if (!podeSair()) e.preventDefault(); });
+        var texto = f.id === 'rodar-cenario' ? avisoRodar : avisoSair;
+        f.addEventListener('submit', function (e) { if (!podeSair(texto)) e.preventDefault(); });
       }
     });
   })();

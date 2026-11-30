@@ -117,7 +117,8 @@ public final class LegacyScreens {
                 List.of(new Part(null, Layout.LIST,
                         (conf, sel) -> List.of(new SimulationSettings(conf)),
                         Object::toString,
-                        List.of(Field.number("Time step", "ms", "step"), Field.number("Duration", "ms", "duration")))),
+                        List.of(Field.number("Time step", "ms", "step").clampedTo(ReMoto.minStep, null),
+                                Field.number("Duration", "ms", "duration").above(0)))),
                 (conf, sel, items) -> {
                     if (conf.getStep() < ReMoto.minStep) {
                         conf.setStep(ReMoto.minStep);
@@ -156,7 +157,8 @@ public final class LegacyScreens {
                     NeuronVO n = (NeuronVO) item;
                     return n.getCdNucleus() + " — " + n.getType() + " (" + category(n.getCategory()) + ")";
                 },
-                List.of(Field.bool("Active", "active"), Field.integer("Quantity", null, "quantity")));
+                List.of(Field.bool("Active", "active"),
+                        Field.integer("Quantity", null, "quantity").clampedTo(0.0, (double) ReMoto.maxNeuronsPerType)));
         Part positions = new Part("Anatomical position of spinal neurons", Layout.LIST,
                 (conf, sel) -> {
                     List<Object> list = new ArrayList<>();
@@ -180,7 +182,17 @@ public final class LegacyScreens {
                     for (Object o : list) {
                         NeuronVO n = (NeuronVO) o;
                         n.setQuantity(Math.max(0, Math.min(ReMoto.maxNeuronsPerType, n.getQuantity())));
-                        n.setIndexStoreVm1(-1);
+                        // The original NetworkAction reset the stored neuron to the default on every
+                        // save of this screen, so a neuron chosen on the Motoneurons or Interneurons
+                        // screen was lost by saving a quantity elsewhere (interface risk 4). Only an
+                        // index the new quantity no longer has goes back to the default now.
+                        int[] stored = n.storedIndexes();
+                        if (stored[0] > n.getQuantity()) {
+                            n.setIndexStoreVm1(-1);
+                        }
+                        if (stored[1] > n.getQuantity()) {
+                            n.setIndexStoreVm2(-1);
+                        }
                     }
                     conf.setListNeuronTypes(list);
                 },
@@ -302,17 +314,19 @@ public final class LegacyScreens {
                 new SelectorDef("typePos", "Target cell", conf -> List.of(
                         new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE));
         Part part = new Part(null, Layout.LIST,
-                (conf, sel) -> conf.getSynapticConductances(sel.get("pool"), sel.get("typePre"), sel.get("typePos")),
+                LegacyScreens::synapsesKeepingDynamics,
                 item -> {
                     ConductanceVO c = (ConductanceVO) item;
                     return c.getPre() + " → " + c.getPos() + " (" + EditorTexts.t(c.getPolarity()) + ")";
                 },
                 List.of(Field.bool("Active", "active"),
                         Field.choice("Compartment", "compartment", "S", "soma", "D", "dendrite"),
-                        Field.number("Maximum conductance", "nS", "gmax"),
-                        Field.number("Connectivity", "%", "connectivity"),
-                        Field.number("Transmission delay", "ms", "delay"),
-                        Field.number("Distance decay", "mm²", "distanceDecay")),
+                        Field.number("Maximum conductance", "nS", "gmax").between(0.0, null),
+                        // No upper limit: the original site accepted more than 100 and the engine reads it as a
+                        // probability of 1 (always connected); the golden master posts 100.001.
+                        Field.number("Connectivity", "%", "connectivity").between(0.0, null),
+                        Field.number("Transmission delay", "ms", "delay").between(0.0, null),
+                        Field.number("Distance decay", "mm²", "distanceDecay").between(0.0, null)),
                 new LegacyScreen.Grouping("compartment",
                         item -> compartmentGroup(((ConductanceVO) item).getCompartment())),
                 "Compartment");
@@ -335,6 +349,88 @@ public final class LegacyScreens {
                         + " and final positions of each pool); the afferents of a muscle spread over its"
                         + " motoneuron pool, and the descending axons over the whole column. Between Renshaw"
                         + " cells and motoneurons, 0 keeps the declining factors of the Miscellaneous screen."));
+    }
+
+    /**
+     * The synapses of the Synaptic Parameters screen, without the side effect of reading them.
+     *
+     * <p>{@code Configuration.getSynapticConductances} asks {@code getDynamicType} for each synapse,
+     * and when a synapse has no row of synaptic dynamics that method rewrites the <b>last</b> row of
+     * the list with the key of the synapse and "no dynamics", instead of making a new one. Saving
+     * this screen without typing anything then wrote a depressing synapse as one without dynamics,
+     * and moved its row to another synapse (interface risk 4; measured on all 45 public scenarios).
+     * The method is in the engine and the engine uses it too, so it is left alone here; this screen
+     * restores every row after reading.
+     */
+    private static List<?> synapsesKeepingDynamics(Configuration conf, Map<String, String> sel) {
+        List<?> dynamics = conf.getDynamicTypes();
+        List<DynamicVO> copies = new ArrayList<>();
+        if (dynamics != null) {
+            for (Object o : dynamics) {
+                DynamicVO d = (DynamicVO) o;
+                DynamicVO copy = new DynamicVO();
+                copy.setCdConductanceType(d.getCdConductanceType());
+                copy.setCdNucleus(d.getCdNucleus());
+                copy.setCdNucleusPre(d.getCdNucleusPre());
+                copy.setDynamicType(d.getDynamicType());
+                copy.setTau(d.getTau());
+                copy.setVariation(d.getVariation());
+                copies.add(copy);
+            }
+        }
+        List<?> synapses = conf.getSynapticConductances(sel.get("pool"), sel.get("typePre"), sel.get("typePos"));
+        for (int i = 0; i < copies.size(); i++) {
+            DynamicVO d = (DynamicVO) dynamics.get(i);
+            DynamicVO copy = copies.get(i);
+            d.setCdConductanceType(copy.getCdConductanceType());
+            d.setCdNucleus(copy.getCdNucleus());
+            d.setCdNucleusPre(copy.getCdNucleusPre());
+            d.setDynamicType(copy.getDynamicType());
+            d.setTau(copy.getTau());
+            d.setVariation(copy.getVariation());
+        }
+        return synapses;
+    }
+
+    /**
+     * A field for the index of the neuron whose signals are stored.
+     *
+     * <p>The configuration keeps -1 for "the default" (the first and the middle neuron of the type),
+     * and the screen shows the neuron that default resolves to. Posting that number back used to
+     * turn the default into a fixed choice: saving the screen without typing anything wrote
+     * {@code storedNeurons} into every scenario (interface risk 4), and the stored neuron stopped
+     * following the middle of the pool when its size changed. Now a value equal to what the default
+     * resolves to keeps the default.
+     */
+    private static Field storedIndex(String label, boolean second) {
+        Field.Accessor accessor = new Field.Accessor() {
+            @Override
+            public String name() {
+                return second ? "indexStoreVm2" : "indexStoreVm1";
+            }
+
+            @Override
+            public Object get(Object item) {
+                NeuronVO n = (NeuronVO) item;
+                return second ? n.getIndexStoreVm2() : n.getIndexStoreVm1();
+            }
+
+            @Override
+            public void set(Object item, String raw, Field.Kind kind) {
+                NeuronVO n = (NeuronVO) item;
+                int value = (Integer) Field.convert(raw, int.class, kind);
+                int stored = n.storedIndexes()[second ? 1 : 0];
+                if (stored == -1 && value == (Integer) get(item)) {
+                    return; // untouched default: it stays the default
+                }
+                if (second) {
+                    n.setIndexStoreVm2(value);
+                } else {
+                    n.setIndexStoreVm1(value);
+                }
+            }
+        };
+        return new Field(label, null, Field.Kind.INTEGER, List.of(), List.of(accessor), null);
     }
 
     /**
@@ -387,12 +483,12 @@ public final class LegacyScreens {
         Part stored = new Part("Additional configuration", Layout.MATRIX,
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.MN),
                 item -> ((NeuronVO) item).getType(),
-                List.of(Field.integer("Index of MNs that will have signals stored (1)", null, "indexStoreVm1"),
-                        Field.integer("Index of MNs that will have signals stored (2)", null, "indexStoreVm2")));
+                List.of(storedIndex("Index of MNs that will have signals stored (1)", false),
+                        storedIndex("Index of MNs that will have signals stored (2)", true)));
         Part block = new Part("Conduction block (new in ReMoto 4)", Layout.MATRIX,
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.MN),
                 item -> ((NeuronVO) item).getType(),
-                List.of(Field.number("Blocked fraction of the pool", null, "blockedAxons")));
+                List.of(Field.number("Blocked fraction of the pool", null, "blockedAxons").between(0.0, 1.0)));
         return new LegacyScreen("motoneuron", "Parameters of the alpha motoneurons",
                 "The alpha motoneurons of a pool, type by type (S, FR and FF): the geometry and the"
                         + " passive electrical properties of the soma and of the dendrite, and the axon that carries"
@@ -436,7 +532,7 @@ public final class LegacyScreens {
         Part stored = new Part("Additional configuration", Layout.MATRIX,
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.IN),
                 item -> ((NeuronVO) item).getType(),
-                List.of(Field.integer("Index of INs that will have signals stored", null, "indexStoreVm1")));
+                List.of(storedIndex("Index of INs that will have signals stored", false)));
         return new LegacyScreen("interneuron", "Parameters of the interneurons",
                 "The interneurons of the spinal circuit (Renshaw cells, Ia reciprocal, Ib and group II),"
                         + " which have a single compartment each.",
@@ -633,14 +729,16 @@ public final class LegacyScreens {
                 (conf, sel, items) -> {
                     for (Object o : items.get(1)) {
                         NerveVO nerve = (NerveVO) o;
-                        if (nerve.getTfin() > conf.getTFin()) {
+                        // an inactive nerve sends no pulse, and its stop time must not lengthen the run
+                        if (nerve.isActive() && nerve.getTfin() > conf.getTFin()) {
                             conf.setTFin(nerve.getTfin());
                         }
                     }
                     conf.setNerves(new ArrayList<>(items.get(1)));
                 },
-                List.of("A stop time after the end of the simulation extends its duration (as in the original"
-                                + " StimulationAction).",
+                List.of("A stop time of an active nerve after the end of the simulation extends its duration (as"
+                                + " in the original StimulationAction, which also counted inactive nerves); the"
+                                + " message after saving says so.",
                         "Pulse width: 1 ms in the original. Axon threshold by current (the original): an axon fires"
                                 + " when the intensity passes its threshold, whatever the pulse width. By charge, with"
                                 + " leak: each axon integrates the stimulus with the time constant of its kind (motor"
@@ -914,7 +1012,8 @@ public final class LegacyScreens {
         Part part = confPart(null, List.of(
                 Field.number("Ankle initial angle", "deg", "jointAngle"),
                 Field.number("Knee angle", "deg", "kneeAngle"),
-                Field.number("Load of the position task (fraction of the MVC)", null, "percentageOfMVC")));
+                Field.number("Load of the position task (fraction of the MVC)", null, "percentageOfMVC")
+                        .clampedTo(0.0, MAXIMUM_MVC_FRACTION)));
         Part imposed = signalPart("Imposed ankle angle (added to the initial angle)",
                 conf -> List.of(conf.getJointAngleSignal()));
         return new LegacyScreen("joint", "Joint Parameters",

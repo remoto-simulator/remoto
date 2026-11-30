@@ -3,6 +3,7 @@ package br.remoto.web.ui;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
 import br.remoto.core.engine.legacy.LegacyJson;
+import br.remoto.web.editor.Field;
 import br.remoto.web.editor.LegacyEditor;
 import br.remoto.web.editor.LegacyScreens;
 import br.remoto.web.editor.ScreenView;
@@ -58,7 +59,7 @@ class EditorController {
                 @RequestParam(defaultValue = GENERAL) String screen,
                 @RequestParam Map<String, String> params, Model model) {
         Versioned<Scenario> current = find(caller, id);
-        fill(model, current, screen, selection(params), List.of());
+        fill(model, current, screen, selection(params), List.of(), null);
         model.addAttribute("saved", params.containsKey("saved"));
         return "editor";
     }
@@ -73,6 +74,7 @@ class EditorController {
         Scenario scenario = current.value();
         List<String> errors = new ArrayList<>();
         Scenario updated;
+        List<String> adjusted = List.of();
 
         if (GENERAL.equals(screen)) {
             updated = general(scenario, form, errors);
@@ -87,25 +89,100 @@ class EditorController {
                 updated = new Scenario(scenario.id(), scenario.name(), scenario.description(),
                         scenario.schemaVersion(), scenario.seed(), saved.durationMs(), saved.stepMs(),
                         scenario.engine(), LegacyJson.toMap(saved.config()));
+                adjusted = adjustments(scenario, screen, selection, form, saved);
             }
         }
         if (updated != null) {
             errors.addAll(ScenarioValidator.validate(updated));
         }
         if (!errors.isEmpty()) {
-            fill(model, current, screen, selection, errors);
+            fill(model, current, screen, selection, errors, form);
             return "editor";
         }
         try {
             scenarios.update(caller.id(), updated, etag);
         } catch (StaleWriteException e) {
-            fill(model, find(caller, id), screen, selection, List.of(Messages.msg("editor.conflict")));
+            // the conflict message asks for the edits again, on top of the values now stored
+            fill(model, find(caller, id), screen, selection, List.of(Messages.msg("editor.conflict")), null);
             return "editor";
         }
         redirect.addAttribute("screen", screen);
         selection.forEach(redirect::addAttribute);
         redirect.addAttribute("saved", "1");
+        redirect.addFlashAttribute("adjusted", adjusted);
         return "redirect:/editor/" + id;
+    }
+
+    /**
+     * What the save stored differently from what was posted, one line per value.
+     *
+     * <p>The handlers of the original screens limit values (a quantity above the maximum, a fraction
+     * of the MVC above 1), round integers and lengthen the simulation when a nerve stops after it.
+     * The page answered only "Saved.", and the person went on believing the scenario held what they
+     * typed (interface risk 4). Each value is matched by the label of its item and field, not by its
+     * position: a list ordered by an edited field (the compartment of a synapse) puts the same item
+     * in another row after the save.
+     */
+    static List<String> adjustments(Scenario before, String screen, Map<String, String> selection,
+                                    Map<String, String> form, LegacyEditor.Saved saved) {
+        ScreenView posted = LegacyEditor.open(LegacyJson.toConfig(before.legacy()), before.durationMs(),
+                before.stepMs()).view(screen, selection);
+        ScreenView stored = LegacyEditor.open(saved.config(), saved.durationMs(), saved.stepMs())
+                .view(screen, selection);
+        Map<String, ScreenView.Cell> byLabel = new LinkedHashMap<>();
+        java.util.Set<String> repeated = new java.util.HashSet<>();
+        for (ScreenView.Section section : stored.sections()) {
+            for (ScreenView.Row row : section.rows()) {
+                for (ScreenView.Cell cell : row.cells()) {
+                    if (byLabel.put(cell.label(), cell) != null) {
+                        repeated.add(cell.label());
+                    }
+                }
+            }
+        }
+        List<String> out = new ArrayList<>();
+        for (ScreenView.Section section : posted.sections()) {
+            for (ScreenView.Row row : section.rows()) {
+                for (ScreenView.Cell cell : row.cells()) {
+                    ScreenView.Cell after = byLabel.get(cell.label());
+                    if (after == null || repeated.contains(cell.label())) {
+                        continue;
+                    }
+                    String typed;
+                    String kept;
+                    if (cell.kind() == Field.Kind.BOOLEAN) {
+                        typed = Boolean.toString(form.containsKey(cell.name()));
+                        kept = Boolean.toString(after.checked());
+                    } else {
+                        typed = form.get(cell.name());
+                        if (typed == null || Field.KEEP.equals(typed)) {
+                            continue;
+                        }
+                        typed = typed.trim();
+                        kept = cell.kind() == Field.Kind.CHOICE ? after.selected() : after.value();
+                    }
+                    if (!sameValue(cell.kind(), typed, kept)) {
+                        out.add(Messages.msg("editor.adjusted.value", cell.label(), typed, kept));
+                    }
+                }
+            }
+        }
+        if (saved.durationMs() != before.durationMs() && !"start".equals(screen)) {
+            out.add(Messages.msg("editor.adjusted.duration", Field.formatNumber(before.durationMs()),
+                    Field.formatNumber(saved.durationMs())));
+        }
+        return out;
+    }
+
+    private static boolean sameValue(Field.Kind kind, String typed, String kept) {
+        if (kind == Field.Kind.NUMBER || kind == Field.Kind.INTEGER) {
+            try {
+                return Double.parseDouble(typed.replace(',', '.')) == Double.parseDouble(kept);
+            } catch (NumberFormatException e) {
+                return typed.equals(kept);
+            }
+        }
+        return typed.equals(kept);
     }
 
     @PostMapping("/run")
@@ -120,8 +197,13 @@ class EditorController {
         }
     }
 
+    /**
+     * @param typed the refused form, shown again instead of the stored values; {@code null} shows the
+     *              stored scenario. A refused save used to re-render from the stored scenario, and
+     *              every value typed in the same form was lost to fix one (interface risk 6).
+     */
     private void fill(Model model, Versioned<Scenario> current, String screen, Map<String, String> selection,
-                      List<String> errors) {
+                      List<String> errors, Map<String, String> typed) {
         Scenario scenario = current.value();
         boolean legacy = Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault());
         if (!GENERAL.equals(screen) && (!legacy || LegacyScreens.find(screen).isEmpty())) {
@@ -133,9 +215,17 @@ class EditorController {
         model.addAttribute("menu", legacy ? LegacyScreens.menu() : List.of());
         model.addAttribute("screen", screen);
         model.addAttribute("errors", errors);
+        boolean again = typed != null && screen.equals(typed.get("screen"));
+        model.addAttribute("generalName", again && typed.containsKey("name") ? typed.get("name") : scenario.name());
+        model.addAttribute("generalDescription",
+                again && typed.containsKey("description") ? typed.get("description") : scenario.description());
+        model.addAttribute("generalSeed",
+                again && typed.containsKey("seed") ? typed.get("seed") : Long.toString(scenario.seed()));
+        // a form shown again was not saved: the page must still count it as unsaved work
+        model.addAttribute("unsaved", again);
         if (!GENERAL.equals(screen)) {
             ScreenView view = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
-                    scenario.stepMs()).view(screen, selection);
+                    scenario.stepMs()).view(screen, selection, again ? typed : null);
             model.addAttribute("view", view);
         }
     }

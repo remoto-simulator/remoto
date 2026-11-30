@@ -462,4 +462,8 @@ label.botao { cursor: pointer; }
 .proveniencia dd { margin: 0; overflow-wrap: anywhere; }
 .links details { margin-top: 6px; }
 .links details a { display: inline-block; margin-right: 10px; }
-
+.ajustes-salvos { background: var(--aviso); border: 1px solid var(--aviso-borda); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+.ajustes-salvos p { margin: 0 0 4px; font-weight: 600; }
+.ajustes-salvos ul { margin: 0; padding-left: 20px; }
+.tabela-editor .faixa { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
+.tabela-editor input.fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }
