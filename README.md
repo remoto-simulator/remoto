@@ -104,10 +104,10 @@ The folder is `remoto.site-dir` (`REMOTO_SITE_DIR`), `./docs` by default, which 
 
 ```bash
 ./mvnw -pl remoto-cli -am package -DskipTests
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 --threads 4 -o results/soleus
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar sweep scenarios/remoto-17-default-soleus-contraction.json --protocol hm --range 5:40:1 -o results/hm-curve
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar validate scenarios/*.json
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar export-legacy --db legacy-db/remoto --list
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 --threads 4 -o results/soleus
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/remoto-17-default-soleus-contraction.json --protocol hm --range 5:40:1 -o results/hm-curve
+java -jar remoto-cli/target/remoto-cli.jar validate scenarios/*.json
+java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --list
 ```
 
 `sweep` runs a scenario once for each value of a parameter and writes one row of measures per run to `sweep.csv`: `--protocol hm` is the H-reflex and M-wave recruitment curve (stimulus intensity), `--protocol ct` the conditioning of the H reflex (the interval between the conditioning pulse on one nerve and the test pulse on the other), `--protocol force` the force variability (ISI mean of a descending tract), and `--param` with `--measure` any other batch (see `sweep --help`). `export-legacy` converts configurations from the old HSQLDB database file into JSON scenarios (it reads the file directly; HSQLDB is not needed). `--threads` sets how many threads update the neurons (default: CPU cores); the results are identical, bit for bit, with any value.

@@ -721,10 +721,10 @@
           <div>
             <h3>Na linha de comando</h3>
             <pre class="term"><span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests
-<span class="p">$</span> java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar \
+<span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar \
     run scenarios/remoto-17-default-soleus-contraction.json \
     --duration-ms 500 --threads 4 -o results/soleus
-<span class="p">$</span> java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar \
+<span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar \
     sweep scenarios/remoto-17-default-soleus-contraction.json \
     --protocol hm --range 5:40:1 -o results/hm-curve</pre>
             <p class="fine" style="margin-top:.9rem">A pasta de saída recebe o cenário congelado, um manifesto com a

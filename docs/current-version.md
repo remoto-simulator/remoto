@@ -81,9 +81,9 @@ The equivalent commands, without the scripts:
 
 # CLI
 ./mvnw -pl remoto-cli -am package -DskipTests
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 -o results/test
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 -o results/test
 # batch protocol: the H/M curve, from 5 to 40 mA (see "Batch protocols")
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar sweep scenarios/remoto-17-default-soleus-contraction.json --protocol hm --range 5:40:1 -o results/hm-curve
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/remoto-17-default-soleus-contraction.json --protocol hm --range 5:40:1 -o results/hm-curve
 ```
 
 On Windows, use `mvnw.cmd` instead of `./mvnw`. In PowerShell, keep the quotes in
@@ -595,9 +595,9 @@ When porting or refactoring a model, the golden master shows at once whether the
 ### Exporting configurations from the old database
 
 ```bash
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar export-legacy --db legacy-db/remoto --list
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar export-legacy --db legacy-db/remoto --owner guest --out scenarios
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar export-legacy --db legacy-db/remoto --id 34,41 --out my-scenarios
+java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --list
+java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --owner guest --out scenarios
+java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --id 34,41 --out my-scenarios
 ```
 
 ### Batch protocols
@@ -632,7 +632,7 @@ ready:
 Any other batch is a `--param` and one or more `--measure`:
 
 ```bash
-java -jar remoto-cli/target/remoto-cli-4.0.0-SNAPSHOT.jar sweep scenario.json \
+java -jar remoto-cli/target/remoto-cli.jar sweep scenario.json \
   --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
   --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" --keep-runs -o results/batch
 ```

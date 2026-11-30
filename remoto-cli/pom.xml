@@ -41,6 +41,10 @@
   </dependencies>
 
   <build>
+    <!-- No version in the name: the commands in the README and on the site name this file, and a
+         versioned name made all of them wrong at every release. The version is in the manifest,
+         and the version option of the command prints it. -->
+    <finalName>remoto-cli</finalName>
     <plugins>
       <plugin>
         <!-- gera um JAR executável: java -jar remoto-cli.jar run cenario.json -->
