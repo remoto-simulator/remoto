@@ -481,7 +481,7 @@ on the new platform **with the same results, bit for bit, as the numerical code 
 - **Reproducible:** the original code used `Math.random()` and `new Random()` with no seed. Now
   every one of those calls goes through `Rng` (`br.remoto.core.model.random`), one generator per
   thread which the engine initializes with the scenario's `seed`.
-- **Synapse fix (engine `remoto-legacy-2b5-rng1-syn1`):** in December 2016 the parent repository
+- **Synapse decay fix (suffix `syn1`):** in December 2016 the parent repository
   replaced, in `MultSynapticConductance` (today `SynapseGroup`, in `remoto-core`), the time since
   the last event (`t − t0`) by the integration step in the decay of `Ron` and `Roff`. Since `ron`
   and `roff` only change when a pulse begins or ends, the conductance became frozen between
@@ -489,6 +489,21 @@ on the new platform **with the same results, bit for bit, as the numerical code 
   back to the closed-form solution of Lytton (1996), which is the one of the 2011 version and the
   one in force when the 2015 paper was configured; `SynapseGroupTest` compares the conductance
   with that solution. Results from different engine versions are not comparable.
+- **Coincident synaptic events (suffix `syn2`):** when two synaptic events fell in the same
+  integration step, the aggregation in `SynapseGroup` overwrote the first contribution instead of
+  accumulating it, so the charge of every coincidence but the last was lost. Fixing it raised the
+  force of the soleus pool by 17.3% at the default step, and inverted what had looked like a bias
+  of the integration step. `SynapseCoincidenceTest` pins it.
+- **Interpolated spike instant (suffix `int1`):** the instant of a threshold crossing is now
+  interpolated inside the step instead of being rounded to the step grid, which is what a hybrid
+  of Runge-Kutta with discrete events needs if the event time is to carry more precision than the
+  grid.
+- **The engine version is the contract.** It is written into every run's manifest and into the
+  provenance of every exported CSV, and the whole point of the suffixes is that a number means
+  something only next to the engine that produced it. A change in engine behaviour and the suffix
+  for it belong in the same commit: `syn2` and `int1` were added to the code before they were
+  added to the version, and for a few hours runs that produced different numbers were labelled
+  `syn1`.
 - **No prints in the loop:** the original code printed to the console at every step of every
   descending tract (`"Poisson " + mean`), at every firing of a synapse with dynamics, at every
   step of the position task and of the spindle simulator, and for every neuron and synapse

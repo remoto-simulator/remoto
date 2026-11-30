@@ -28,10 +28,29 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class LegacyEngine implements SimulationEngine {
 
     /**
-     * Código original "remoto2b5" + fonte de aleatoriedade com seed + correção das sinapses.
-     * Resultados de versões diferentes não são comparáveis entre si.
+     * A identidade do motor, gravada na procedência de toda execução. <b>Resultados de versões
+     * diferentes não são comparáveis entre si</b>, e é por isso que cada correção que muda
+     * resultado acrescenta um sufixo:
+     *
+     * <ul>
+     *   <li>{@code 2b5} — o código original "remoto2b5";</li>
+     *   <li>{@code rng1} — a fonte de aleatoriedade semeada, em lugar de {@code Math.random()} e
+     *   {@code new Random()} sem semente;</li>
+     *   <li>{@code syn1} — a correção do decaimento sináptico, que voltou à solução fechada de
+     *   Lytton (1996) no lugar do passo de integração em {@code t − t0};</li>
+     *   <li>{@code syn2} — eventos sinápticos no mesmo passo deixam de perder carga: a agregação
+     *   de {@code SynapseGroup} acumula as contribuições em vez de sobrescrevê-las. Mudou a força
+     *   em +17,3% no passo padrão;</li>
+     *   <li>{@code int1} — o instante do disparo passa a ser interpolado dentro do passo, em
+     *   lugar de ser arredondado para a grade.</li>
+     * </ul>
+     *
+     * <p><b>Quem muda o comportamento do motor acrescenta o sufixo no mesmo commit.</b> As duas
+     * últimas correções entraram sem isso e o campo ficou mentindo: execuções que produziam
+     * números diferentes saíam rotuladas {@code syn1}, e o rótulo vai para o manifesto e para a
+     * procedência dos CSV exportados. O sufixo é o que torna um número comparável a outro.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 
