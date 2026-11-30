@@ -71,7 +71,9 @@ follows it. For those runs the creation date in the manifest is what tells them 
   stopped the run after 2 minutes; its straight line, 6.8 GB at 30 s, matches a measured 3 s run
   within about 2%. The guard now asks a quarter more than the line, in the web application too: the
   stores grow their arrays in steps of 50%, all series at once, and writing the results copies each
-  series again, so 30 s runs that the line let through died at the end. Results do not change.
+  series again, so a line through the run itself ends below what the end needs, by up to about 15%
+  by that estimate and by 11% as measured on a 30 s force task (7055 MB on the line, 7849 MB at the
+  end). Results do not change.
 
 ### Fixed
 

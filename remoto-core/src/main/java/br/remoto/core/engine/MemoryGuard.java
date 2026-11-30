@@ -82,8 +82,12 @@ public final class MemoryGuard {
      * 30% of what grows in a force task (the rest is one object per sample, which grows in a
      * straight line). A line through two points of one stair ends below the last stair, by up to
      * about 15%. And writing the results copies each series once more, which added 1% on a 1 s
-     * force task. A test campaign saw 30 s runs end about 24% above the line, measured after
-     * young collections, which still count some garbage; 1.25 covers that.
+     * force task. Measured independently by the test campaign, on a 30 s force task at 82% of the
+     * maximal voluntary contraction: the line of that same run, through its point at 8 s, ends 11%
+     * below the live heap at the end (7055 MB against 7849 MB), which agrees with the estimate.
+     * 1.25 leaves room above it. (The campaign's first figure, 24%, compared a line from a lower
+     * force level, whose runs fire less and keep shorter spike lists; the guard fits its line on
+     * the run it watches, so that difference does not apply to it.)
      */
     static final double END_OVER_PROJECTION = 1.25;
     /** A reta só vale com as duas medidas separadas por este tanto da simulação... */
