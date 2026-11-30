@@ -228,3 +228,26 @@ prose document cannot outrank a digest: it can only agree with it or be wrong.
   specification that only a human compares against reality drifts, and drifted documentation is
   more dangerous than none, because it is trusted. Where a document claims a count, a limit or a
   measured gain, prefer an assertion that the CI checks over a sentence that nobody re-reads.
+
+## 10. Versions are released, not drifted into
+
+Release 4.0.0 was tagged while the pom still said `4.0.0-SNAPSHOT`, and the archive on Zenodo
+carries that label for good. Master then kept the same label through three changes of results, and
+every push went to the public server. These rules exist so that the version a reader sees always
+means one thing. The procedure is in [RELEASING.md](RELEASING.md).
+
+- **Two numbers, two jobs.** The software version in the pom says whether the interface stayed
+  compatible — scenario format, REST API, command line. The engine version says whether two results
+  can be compared (sections 2 and 3). Neither stands in for the other.
+- **Production runs tagged releases, and nothing else.** A push to `master` runs the tests; a tag
+  `vX.Y.Z` deploys. Whatever someone used on the public server can be named, cited and rebuilt.
+- **Between releases, `master` carries the next version with `-SNAPSHOT`.** The release commit is
+  the only commit with an exact version, and the next commit opens the next SNAPSHOT on the same
+  day. The CI refuses to deploy a tag that is not exactly the version in the pom, or any SNAPSHOT.
+- **A patch release never changes a simulation result.** Any change of results makes the release
+  at least minor, so that the last digit alone always means "your numbers still hold".
+- **Release small and often.** A release that can be described in a few lines of the changelog can
+  be cited; one that bundles many changes of results cannot be explained.
+- **Tests read versions from the build, never as literals.** A test that expected "4.0" turned
+  `master` red at the bump to 4.1.0-SNAPSHOT, for a reason unrelated to what it checked. If a test
+  needs the version, it asks the build for it.
