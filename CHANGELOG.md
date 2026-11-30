@@ -107,6 +107,13 @@ follows it. For those runs the creation date in the manifest is what tells them 
   the instant and the parameters, instead of being replaced by the last value and hidden.
 - **A scenario that names an engine that does not exist is refused when it is validated** (commit
   `56d99b6`), not when it runs.
+- **A triangle or trapezoid signal longer than its shape is refused.** Past `2 × width` (triangle)
+  or `3 × width` (trapezoid) the fall of the shape has no floor and keeps going down until the end
+  of the window: shortening only the ramp of the ankle trapezoid in `estiramento-tornozelo` to
+  10 ms took the joint to −135°, and the run completed as DONE. The validator now refuses such a
+  window, or a zero width, and says which `TFIN` or `width` fits. The fall is not clamped at zero:
+  that would change a formula the original left unclamped, a decision for the authors. No public
+  scenario changes; the one with such a shape fits.
 
 ### Changed
 

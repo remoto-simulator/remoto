@@ -1,5 +1,7 @@
 package br.remoto.core.scenario;
 
+import br.remoto.core.engine.legacy.LegacySignalShapes;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
@@ -38,6 +40,13 @@ public final class ScenarioValidator {
         }
         if (Scenario.ENGINE_LEGACY.equals(engine) && (s.legacy() == null || s.legacy().isEmpty())) {
             errors.add("legacy: obrigatório (a configuração do modelo)");
+        } else if (Scenario.ENGINE_LEGACY.equals(engine)) {
+            // a triangle or trapezoid longer than its shape keeps falling below zero (LegacySignalShapes)
+            try {
+                LegacySignalShapes.problems(s).forEach(p -> errors.add("legacy: " + p));
+            } catch (RuntimeException e) {
+                // tables this check cannot read are reported where the scenario is loaded
+            }
         }
         return List.copyOf(errors);
     }
