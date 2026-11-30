@@ -86,6 +86,14 @@ follows it. For those runs the creation date in the manifest is what tells them 
   by that estimate and by about 11% on a 30 s force task (7849 MB live at the end, measured, against
   7055 MB on a line through the run's point at 8 s with the network's fixed cost taken from another
   run). Results do not change.
+- **The provenance of a run on the results panel and in the PNG** (commit `9c8b2c1`). The panel
+  shows the scenario, its SHA-256, the seed, the engine version and when the run finished; the PNG
+  is named `<graphic>-<run>.png` and has the run, seed, engine and scenario hash drawn under the
+  plot. Before, every figure was `chart.png`, with nothing to trace it back to its run.
+- **Number fields of the editor declare their valid range** (commit `bc0ff47`): shown next to the
+  label, checked while typing, and refused on save (a duration of 0, a blocked fraction above 1, a
+  negative synaptic value) or, where the original handler brings the value to a limit, reported
+  by the save.
 
 ### Fixed
 
@@ -129,6 +137,28 @@ follows it. For those runs the creation date in the manifest is what tells them 
   built after the first miss. The editor did save the rewrite (a depressing row stored as one
   without dynamics); it was worked around in the editor in `bc0ff47` and is now fixed at the
   source.
+- **Editor: saving a screen stores what was typed** (commit `bc0ff47`). Posting every screen of
+  the 45 public scenarios back untouched found four rewrites nobody typed: the Synapses screen
+  stored a depressing synapse as one without dynamics; the Motoneurons and Interneurons screens
+  froze the default stored neuron into a fixed choice; every screen rounded values to ten
+  significant digits; Injected Current stored a missing signal code as "none". An inactive nerve no
+  longer lengthens the run, and after a save the page lists every value stored differently from
+  what was typed, instead of a plain "Saved.".
+- **Editor: a refused value no longer loses the rest of the form** (commit `bc0ff47`). The screen
+  came back from the stored scenario; it now comes back with what was typed, still unsaved. Every
+  screen warns, with text, before its unsaved changes are left behind, and the Run button says
+  that the run uses the saved scenario.
+- **Results screen: the FFT is offered only on series sampled at a constant step** (commit
+  `e8525c1`). On spike times, rates, intervals and phase plots it showed frequencies that are not
+  in the signal, and the sampling interval came from the first two samples only.
+- **Results screen: the afferents' "Mean Firing Rate" is named after the receptor** (commit
+  `4d1888c`). It is the output of the muscle spindle (or of the Golgi tendon organ), one rate per
+  muscle, and was titled with the neuron chosen, so with one afferent selected it read as that
+  afferent's own rate.
+- **Results screen: Hold On refuses a graphic with other units** (commit `1cc70a2`), instead of
+  drawing it against the axes of the first one.
+- **A cancel that arrives during the engine's last step ends the run as cancelled** (commit
+  `ac20382`), not as completed.
 
 ### Changed
 
