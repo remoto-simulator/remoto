@@ -54,6 +54,7 @@ final class RunCommand implements Callable<Integer> {
     public Integer call() throws Exception {
         JsonCodec json = new JsonCodec();
         Scenario scenario = json.read(scenarioFile, Scenario.class);
+        double fileDurationMs = scenario.durationMs();
         if (seed != null) {
             scenario = scenario.withSeed(seed);
         }
@@ -64,6 +65,9 @@ final class RunCommand implements Callable<Integer> {
         if (!errors.isEmpty()) {
             errors.forEach(e -> System.err.println("erro: " + e));
             return 2;
+        }
+        if (durationMs != null) {
+            DurationCheck.warn(scenario, fileDurationMs);
         }
 
         SimulationEngine engine = RemotoCli.engines(threads).forScenario(scenario);

@@ -51,6 +51,17 @@ Runs produced by a build between 2026-11-28 and 2026-11-29 carry the previous en
 suffixes were added to the version after the corrections, in commits `6450ad2` and the one that
 follows it. For those runs the creation date in the manifest is what tells them apart.
 
+### Added
+
+- **The command line warns when `--duration-ms` outlasts the task of the scenario.** The option
+  lengthens the run but not the commands, which act only inside their own windows (`TINI`–`TFIN`,
+  or `START`–`STOP` for a nerve). A scenario whose command ended at 6 s, run for 30 s, had 24 s
+  without the command, and the run still completed normally, with nothing to tell it apart. The
+  test campaign lost a batch of 30 s runs to this. `run`, `sweep` and `converge` now print a warning
+  when the commands lasted until the file's own duration and the new duration goes past them; a
+  scenario that already ended its commands early, such as an H reflex, is left alone. The run is
+  not changed.
+
 ### Fixed
 
 - **Results screen: a zoomed axis no longer changes the statistics** (commit `f330207`). Limiting

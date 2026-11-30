@@ -88,11 +88,16 @@ final class ConvergeCommand implements Callable<Integer> {
         }
 
         Scenario base = new JsonCodec().read(file, Scenario.class);
+        double fileDurationMs = base.durationMs();
         if (durationMs != null) {
             base = base.withDuration(durationMs);
         }
         if (seed != null) {
             base = base.withSeed(seed);
+        }
+
+        if (durationMs != null) {
+            DurationCheck.warn(base, fileDurationMs);
         }
 
         SimulationEngine engine = RemotoCli.engines(threads).forScenario(base);
