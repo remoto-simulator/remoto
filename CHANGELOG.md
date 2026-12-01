@@ -279,6 +279,9 @@ follows it. For those runs the creation date in the manifest is what tells them 
   descending drive, under `-Xmx4500m`, was stopped at 80%, after 8 minutes. The terminal and the
   `error` field of the manifest now give the fraction and the time since the run started; the
   manifest says "this JVM allows" instead of "this server allows". Results do not change.
+- **The progress of a running run fits a phone** (commit `b423340`). The status, the bar and the
+  time left were one line of some 430 px in a panel of 317: the page scrolled sideways and the time
+  left was cut. Up to 560 px they now wrap, with the bar giving way; wider, they look as before.
 
 ### Changed
 
