@@ -187,6 +187,25 @@ follows it. For those runs the creation date in the manifest is what tells them 
   afferent's own rate.
 - **Results screen: Hold On refuses a graphic with other units** (commit `1cc70a2`), instead of
   drawing it against the axes of the first one.
+- **Results screen: stacked subplots share the time axis** (commits `7d436ec`, `181f915`, `91db422`). Each one
+  scaled time to its own data, so a spike at 120 ms stood above 150 ms of the force below it, and
+  the cursor moved in one subplot only. The subplots against time now share the range of time, the
+  cursor and the zoom, and line up to the pixel; a subplot with its own X limits keeps them. The
+  current subplot, the one Download CSV and Download PNG take, is marked and named on the buttons,
+  and a click on a heading picks another; a ready-made layout no longer leaves the downloads stuck
+  on its first subplot.
+- **Results screen: an answer that arrives late is no longer drawn** (commit `7d436ec`). Every
+  change of a menu sent a request that could not be cancelled, and a slow answer arriving last was
+  drawn under menus showing another choice. A new request now cancels the one before it, a late
+  answer is dropped, and a subplot waiting for its answer is shown as such.
+- **Results screen: the EMG filter band is checked against the sampling rate** (commits `7d436ec`,
+  `2497298`). A band reaching half the sampling rate, a lower cut of 0 Hz (NaN in the "1st2nd"
+  filter) or a band upside down was drawn as an EMG; the server now refuses it and says the limit
+  of the run. Chart height and font size are refused out of range, and the statistics carry the
+  unit of the y axis, on screen and in the CSV.
+- **A deleted run no longer stays on the panel** (commit `7d436ec`). Deleting the open run left its
+  graphics, downloads and provenance on screen, and opening a deleted run said "no connection". The
+  panel now clears and says the run no longer exists.
 - **A cancel that arrives during the engine's last step ends the run as cancelled** (commit
   `ac20382`), not as completed.
 - **The notice about what is kept described the wrong rule** (commit `5bb91a4`). It said scenarios and
