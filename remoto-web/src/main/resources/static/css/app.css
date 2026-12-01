@@ -317,6 +317,59 @@ label.botao { cursor: pointer; }
 .grupo > summary::marker { content: ""; }
 .grupo > summary::after { content: "▾"; margin-left: auto; font-size: .9rem; }
 .grupo:not([open]) > summary::after { content: "▸"; }
+/* A dica de um grupo: o propósito dele, acima do nome, quando o mouse para sobre o nome ou o
+   teclado chega nele (pedido de 01/12/2026). Escondida com visibility, e não com display, para o
+   leitor de tela lê-la como a descrição do grupo e o app.js medir a altura dela e virá-la para
+   baixo quando acima ela sairia da área visível. Aparece com um atraso curto, para não piscar
+   quando o mouse só atravessa a lista; num celular, sem mouse, ela não aparece. */
+.grupo > summary { position: relative; }
+.grupo > summary .dica {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  width: max-content;
+  max-width: min(100%, 26rem);
+  padding: 6px 10px;
+  border-radius: var(--raio);
+  background: var(--texto);
+  color: var(--cartao);
+  box-shadow: 0 6px 18px -6px rgba(23, 33, 43, .45);
+  font-size: .8rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: normal;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .1s ease, visibility 0s linear .1s;
+}
+/* a seta, apontando para o nome */
+.grupo > summary .dica::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 100%;
+  border: 6px solid transparent;
+  border-top-color: var(--texto);
+}
+.grupo > summary.dica-abaixo .dica { bottom: auto; top: calc(100% + 8px); }
+.grupo > summary.dica-abaixo .dica::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--texto);
+}
+@media (hover: hover) {
+  .grupo > summary:hover .dica {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity .12s ease .35s, visibility 0s linear .35s;
+  }
+}
+.grupo > summary:focus-visible .dica { visibility: visible; opacity: 1; transition: none; }
 
 .lista-cenarios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .cenario {

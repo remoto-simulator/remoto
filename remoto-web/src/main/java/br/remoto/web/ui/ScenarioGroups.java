@@ -134,8 +134,12 @@ final class ScenarioGroups {
         }
     }
 
-    /** Um grupo com o seu rótulo, no idioma da página, e os cenários dele. */
-    record Group(String key, String label, List<Scenario> scenarios) {
+    /**
+     * Um grupo com o seu rótulo e o seu propósito, no idioma da página, e os cenários dele. O
+     * propósito é a dica que aparece acima do nome do grupo (pedido de 01/12/2026): o rótulo diz o
+     * tema, e ela diz o que os cenários dele deixam estudar.
+     */
+    record Group(String key, String label, String purpose, List<Scenario> scenarios) {
     }
 
     /** O tema de um cenário, ou {@value #UNCLASSIFIED} se ele não foi classificado. */
@@ -172,7 +176,7 @@ final class ScenarioGroups {
         for (Group g : groups) {
             List<Scenario> list = new ArrayList<>(g.scenarios());
             list.sort(Comparator.comparing(title, collator));
-            sorted.add(new Group(g.key(), g.label(), List.copyOf(list)));
+            sorted.add(new Group(g.key(), g.label(), g.purpose(), List.copyOf(list)));
         }
         return sorted;
     }
@@ -200,7 +204,8 @@ final class ScenarioGroups {
         List<Group> groups = new ArrayList<>();
         byKey.forEach((key, list) -> {
             if (!list.isEmpty()) {
-                groups.add(new Group(key, Messages.msg("scenarios.group." + key), list));
+                groups.add(new Group(key, Messages.msg("scenarios.group." + key),
+                        Messages.msg("scenarios.group." + key + ".purpose"), list));
             }
         });
         return groups;

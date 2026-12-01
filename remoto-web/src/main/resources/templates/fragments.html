@@ -38,7 +38,13 @@
       <!-- o grupo do cenário que está perguntando abre, para a pergunta ficar à vista -->
       <details th:each="g : ${publicGroups}" class="grupo" th:data-grupo="${g.key}"
                th:open="${askGroup != null and askGroup == g.key}">
-        <summary th:text="${g.label}">tema</summary>
+        <!-- o nome do grupo e, acima dele, a dica com o propósito do grupo, quando o mouse para
+             sobre o nome ou o teclado chega nele. The accessible name stays the label (aria-label):
+             the tip is the description, and is not read into the name while it shows -->
+        <summary th:aria-label="${g.label}" th:aria-describedby="|dica-grupo-${g.key}|">
+          <span class="nome-grupo" th:text="${g.label}">tema</span>
+          <span class="dica" role="tooltip" th:id="|dica-grupo-${g.key}|" th:text="${g.purpose}">propósito</span>
+        </summary>
         <ul class="lista-cenarios">
           <!-- name and description in the language of the page (ScenarioTexts); the search matches
                both languages -->

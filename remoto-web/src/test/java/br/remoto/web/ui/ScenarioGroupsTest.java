@@ -69,6 +69,8 @@ class ScenarioGroupsTest {
         assertThat(grupos).allSatisfy(g -> {
             assertThat(g.scenarios()).as("grupo %s", g.key()).isNotEmpty();
             assertThat(g.label()).as("rótulo de %s", g.key()).isNotBlank().doesNotContain("scenarios.group");
+            assertThat(g.purpose()).as("propósito de %s", g.key()).isNotBlank().doesNotContain("scenarios.group")
+                    .isNotEqualTo(g.label());
         });
         assertThat(grupos.stream().filter(g -> !g.key().equals(ScenarioGroups.TEACHING))
                 .mapToLong(g -> g.scenarios().size()).sum())

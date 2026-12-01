@@ -382,6 +382,24 @@
     filter();
   }
 
+  // ---- a dica de um grupo de cenários: acima do nome, ou abaixo quando acima ela sairia da área
+  // visível — a barra lateral rola sozinha, e no celular o topo da página fica preso em cima.
+  // Pelo documento, e não pela lista, porque a lista é trocada inteira a cada recarga ----
+  function placeGroupTip(event) {
+    const summary = event.target.closest && event.target.closest('.grupo > summary');
+    const tip = summary && summary.querySelector('.dica');
+    if (!tip) return;
+    let ceiling = 0;
+    const side = summary.closest('.lateral');
+    if (side && getComputedStyle(side).overflowY !== 'visible') ceiling = side.getBoundingClientRect().top;
+    const bar = document.querySelector('.topo');
+    if (bar) ceiling = Math.max(ceiling, bar.getBoundingClientRect().bottom);
+    const room = summary.getBoundingClientRect().top - ceiling;
+    summary.classList.toggle('dica-abaixo', room < tip.offsetHeight + 12);
+  }
+  document.addEventListener('mouseover', placeGroupTip);
+  document.addEventListener('focusin', placeGroupTip);
+
   // ---- por que a simulação falhou: o texto do manifesto, com o caso da memória explicado ----
   // the manifest says, in English, how much memory the run needed and was allowed, and, since
   // 01/12/2026, at which fraction of the simulation the guard stopped it and after how long
