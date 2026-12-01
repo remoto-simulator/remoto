@@ -370,7 +370,7 @@
     }
   });
 
-  // htmx comes from a CDN, and without it the lists never load: say why (Phase 5, "robustness")
+  // without htmx the lists never load (a damaged copy, a failed request): say why (Phase 5, "robustness")
   if (!window.htmx) notify(T('noHtmx'));
 
   // ?run=<id>: the run in the address (the editor sends here after "Run this scenario", and a

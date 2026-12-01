@@ -5,3 +5,6 @@ deploy/** text eol=lf
 *.ps1 text eol=crlf
 # os pacotes das versoes antigas sao binarios: byte a byte, sem conversao de fim de linha
 docs/downloads/** -text
+# the libraries served by the simulator, copied from npm: byte for byte, or the SRI hash in
+# index.html stops matching on a checkout that converts line endings
+remoto-web/src/main/resources/static/vendor/** -text

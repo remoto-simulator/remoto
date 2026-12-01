@@ -79,7 +79,7 @@
     const form = el('form', { class: 'form-resultados', onsubmit: (e) => { e.preventDefault(); plot(); } });
     state.form = form;
     root.append(form, el('div', { class: 'aviso-resultado', 'data-r': 'aviso' }), el('div', { 'data-r': 'graficos', class: 'subgraficos' }));
-    // uPlot comes from a CDN: when it does not load, say so, instead of a screen with no chart and
+    // when uPlot does not load (a damaged copy, a failed request), say so, instead of a screen with no chart and
     // no reason (Phase 5, "robustness"); the tables and the CSV downloads still work
     if (typeof uPlot === 'undefined') {
       root.insertBefore(el('p', { class: 'detalhe-erro', role: 'alert', text: T('r.noChartLibrary') }), form);
