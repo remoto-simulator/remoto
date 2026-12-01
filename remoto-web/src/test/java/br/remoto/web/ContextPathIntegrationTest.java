@@ -131,7 +131,7 @@ class ContextPathIntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body())
-                .contains("No simulation open") // inglês, apesar do Accept-Language
+                .contains("How to use ReMoto") // inglês, apesar do Accept-Language
                 .contains("<link rel=\"canonical\" href=\"/simulator/\">")
                 .contains("hreflang=\"x-default\" href=\"/simulator/\"")
                 .contains("href=\"/simulator/pt/\"")

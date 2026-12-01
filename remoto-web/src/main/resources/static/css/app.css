@@ -139,6 +139,25 @@ h2 { margin: 0 0 8px; font: 600 1.2rem/1.25 var(--display); letter-spacing: -.00
 h3 { margin: 12px 0 4px; font-size: .95rem; color: var(--suave); }
 .titulo-bloco { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .titulo-bloco h2 { margin: 0; }
+/* The cards of the sidebar fold by their heading: the heading holds a button (a disclosure, with
+   aria-expanded) drawn as the heading, with a triangle that turns down when the card is open and the
+   count of what it holds. A folded card is its heading line and nothing else */
+.titulo-bloco h2 .recolher {
+  gap: 7px; padding: 0; border: 0; border-radius: 0; background: none; color: inherit;
+  font: inherit; letter-spacing: inherit; text-align: left; white-space: normal;
+}
+.titulo-bloco h2 .recolher:hover { filter: none; color: var(--primaria); }
+.recolher::before {
+  content: ""; flex: none; width: 0; height: 0;
+  border-left: 6px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+  transition: transform .15s;
+}
+.recolher[aria-expanded="true"]::before { transform: rotate(90deg); }
+.recolher .contagem { font: 400 .75rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; }
+.cartao.recolhido .titulo-bloco { margin-bottom: 0; }
+/* the card a link of the guide opened, for a moment */
+.cartao.em-foco { border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-clara), var(--sombra); }
+.cartao { transition: border-color .3s, box-shadow .3s; }
 .mensagem:empty { display: none; }
 .mensagem { margin-bottom: 6px; font-size: .9rem; }
 
@@ -404,6 +423,27 @@ label.botao { cursor: pointer; }
 .vazio-grande h2 { color: var(--texto); }
 .vazio-grande ol { padding-left: 20px; margin: 8px 0 12px; }
 .vazio-grande li { margin: 4px 0; }
+/* the guide: a sentence with links to the cards, and four numbered steps, each a title and a line
+   that draws the buttons it names as on the screen (.rotulo-botao: a label, not a button) */
+.guia-rapido .guia-intro { margin: 0 0 10px; color: var(--texto); }
+.guia-rapido a { color: var(--primaria); }
+.guia-rapido .passos { list-style: none; padding: 0; margin: 0 0 12px; counter-reset: passo; }
+.guia-rapido .passos li {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px;
+  margin: 0; padding: 10px 0; border-top: 1px solid var(--borda); counter-increment: passo;
+}
+.guia-rapido .passos li::before {
+  content: counter(passo); grid-row: span 2; width: 24px; height: 24px; border-radius: var(--raio-controle);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--primaria-clara); color: var(--primaria); font-size: .8rem; font-weight: 600;
+}
+.guia-rapido .passos h3 { margin: 2px 0 2px; font-size: .95rem; color: var(--texto); }
+.guia-rapido .passos p { margin: 0; line-height: 1.55; }
+.rotulo-botao {
+  display: inline-block; padding: 0 6px; border: 1px solid var(--primaria); border-radius: var(--raio-controle);
+  color: var(--primaria); font-size: .85em; line-height: 1.45; white-space: nowrap;
+}
+.rotulo-botao.primario { background: var(--primaria); color: var(--primaria-texto); }
 .vazio-grande .exemplo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; color: var(--texto); }
 /* the example is drawn as a bold link, not as a button: it is a way in beside the steps, not the
    main action of the page. It stays a button, since it creates a run (a POST), and it wraps on a
@@ -624,7 +664,7 @@ label.botao { cursor: pointer; }
 .tabela-editor input.fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }
 
 /* Phase 5: the data of this browser, the way back from a run, the queue, the time left and the pin */
-.bloco-area summary { cursor: pointer; font-weight: 600; }
+.bloco-area .notas { margin: 6px 0 0; }
 .bloco-area .acoes { margin-top: 8px; }
 .origem-execucao { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: .9rem; }
 .origem-execucao .rotulo { color: var(--suave); }

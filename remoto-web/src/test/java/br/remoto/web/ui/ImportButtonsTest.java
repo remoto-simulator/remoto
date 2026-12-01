@@ -31,8 +31,9 @@ class ImportButtonsTest {
         String index = read(RESOURCES.resolve(Path.of("templates", "index.html")));
         for (String[] card : new String[][] {
                 {"index.runs.heading", "/ui/runs/import"}, {"index.scenarios.heading", "/ui/scenarios/import"}}) {
-            Matcher block = Pattern.compile("<div class=\"titulo-bloco\">\\s*<h2 th:text=\"#\\{" + Pattern.quote(card[0])
-                    + "\\}\">.*?</div>", Pattern.DOTALL).matcher(index);
+            // the heading is the button that folds the card, with the name of the card in it
+            Matcher block = Pattern.compile("<div class=\"titulo-bloco\">\\s*<h2>(?:(?!</h2>).)*th:text=\"#\\{"
+                    + Pattern.quote(card[0]) + "\\}\".*?</div>", Pattern.DOTALL).matcher(index);
             assertThat(block.find()).as("the heading of %s in a titulo-bloco", card[0]).isTrue();
             assertThat(block.group()).as("with its import").contains("th:hx-post=\"@{" + card[1] + "}\"")
                     .contains("class=\"botao secundario pequeno\"").contains("type=\"file\"");
@@ -49,8 +50,9 @@ class ImportButtonsTest {
     @Test
     void theFormIsEmptiedAfterEachImport() throws IOException {
         String app = read(RESOURCES.resolve(Path.of("static", "js", "app.js")));
-        assertThat(app).contains(
-                "if (form instanceof HTMLFormElement && form.querySelector('input[type=\"file\"]')) form.reset();");
+        int at = app.indexOf("if (form instanceof HTMLFormElement && form.querySelector('input[type=\"file\"]')) {");
+        assertThat(at).as("app.js looks after the forms that send a file").isNotNegative();
+        assertThat(app.substring(at, app.indexOf('}', at))).contains("form.reset();");
     }
 
     private static String read(Path file) throws IOException {

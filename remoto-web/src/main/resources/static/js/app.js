@@ -60,7 +60,70 @@
     // form is emptied after each import, or choosing the same file again would change nothing and
     // send nothing
     const form = event.detail.elt;
-    if (form instanceof HTMLFormElement && form.querySelector('input[type="file"]')) form.reset();
+    if (form instanceof HTMLFormElement && form.querySelector('input[type="file"]')) {
+      form.reset();
+      // what was imported is in that card: it opens, if it was folded
+      const card = form.closest('[data-cartao]');
+      if (card) openCard(card.dataset.cartao);
+    }
+  });
+
+  // ---- the cards of the sidebar fold by their heading (asked by the user, 01/12/2026) ----
+  // Folded on the first visit, so the guide beside them is what is seen first; after that each
+  // stays as the person left it (localStorage). The links of the guide open them, a run shown opens
+  // "Minhas simulações", and a scenario shown or imported opens "Cenários".
+  const CARDS = 'remoto.cartoes';
+  const savedCards = (() => {
+    try { return JSON.parse(localStorage.getItem(CARDS)); } catch (e) { return null; }
+  })();
+  function setCard(card, open, remember) {
+    const button = card.querySelector('.recolher');
+    const body = document.getElementById(button.getAttribute('aria-controls'));
+    button.setAttribute('aria-expanded', String(open));
+    body.hidden = !open;
+    card.classList.toggle('recolhido', !open);
+    if (!remember) return;
+    const state = {};
+    document.querySelectorAll('[data-cartao]').forEach((c) => { state[c.dataset.cartao] = !c.classList.contains('recolhido'); });
+    try { localStorage.setItem(CARDS, JSON.stringify(state)); } catch (e) { /* a private window: not kept */ }
+  }
+  function openCard(name, show) {
+    const card = document.querySelector(`[data-cartao="${name}"]`);
+    if (!card) return;
+    if (card.classList.contains('recolhido')) setCard(card, true, true);
+    if (!show) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    card.querySelector('.recolher').focus({ preventScroll: true });
+    card.classList.add('em-foco');
+    setTimeout(() => card.classList.remove('em-foco'), 1600);
+  }
+  document.querySelectorAll('[data-cartao]').forEach((card) =>
+    setCard(card, savedCards ? savedCards[card.dataset.cartao] !== false : false, false));
+  document.addEventListener('click', (event) => {
+    const toggle = event.target.closest('.recolher');
+    if (toggle) {
+      const card = toggle.closest('[data-cartao]');
+      setCard(card, card.classList.contains('recolhido'), true);
+      return;
+    }
+    const link = event.target.closest('a[data-abrir-cartao]');
+    if (link) {
+      event.preventDefault();
+      openCard(link.dataset.abrirCartao, true);
+    }
+  });
+  // the count beside the heading, so a folded card still says what it holds
+  document.body.addEventListener('htmx:afterSwap', (event) => {
+    const target = event.detail.target;
+    const count = (name, n) => {
+      const badge = document.querySelector(`[data-cartao="${name}"] [data-contagem]`);
+      if (badge) { badge.textContent = String(n); badge.hidden = false; }
+    };
+    if (target.id === 'execucoes') count('simulacoes', target.querySelectorAll('.linha-execucao').length);
+    if (target.id === 'cenarios') {
+      const all = target.querySelector('.aba[data-aba="publicos"] .contagem');
+      if (all) count('cenarios', all.textContent.trim());
+    }
   });
 
   const panel = document.getElementById('detalhe');
@@ -96,6 +159,7 @@
 
   function showRun(runId) {
     current = runId;
+    openCard('simulacoes');
     markSelected();
     // the address names the open run, so it can be reloaded, kept or sent (Phase 5: the ?run=
     // the editor sends was erased on arrival, and a reload lost the run on screen)
@@ -308,6 +372,7 @@
     const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
       .find((x) => x.dataset.scenarioId === id);
     if (!li) return false;
+    openCard('cenarios');
     const pane = li.closest('.painel-aba');
     const tab = pane && document.querySelector(`#cenarios .aba[data-aba="${pane.dataset.painel}"]`);
     if (tab && pane.hidden) tab.click();

@@ -53,10 +53,16 @@
 
 <main class="area">
   <!-- barra lateral: simulações em cima, cenários embaixo; rola sozinha -->
+  <!-- The three cards fold by their heading, a button that says whether the card is open
+       (aria-expanded), and they start folded on the first visit, so the guide beside them is what
+       is seen first (asked by the user, 01/12/2026); after that each stays as the person left it.
+       The links of the guide open them, and app.js opens the runs card when a run is shown and the
+       scenarios card when a scenario is shown or imported. Without JavaScript all three stay open -->
   <aside class="lateral">
-    <section class="cartao bloco-simulacoes">
+    <section class="cartao bloco-simulacoes" id="cartao-simulacoes" data-cartao="simulacoes">
       <div class="titulo-bloco">
-        <h2 th:text="#{index.runs.heading}">Minhas simulações</h2>
+        <h2><button type="button" class="recolher" aria-expanded="true" aria-controls="corpo-simulacoes"><span
+            th:text="#{index.runs.heading}">Minhas simulações</span><span class="contagem" data-contagem hidden></span></button></h2>
         <form th:hx-post="@{/ui/runs/import}" hx-target="#importacao-simulacao" hx-encoding="multipart/form-data"
               hx-trigger="change from:find input" class="inline">
           <label class="botao secundario pequeno" th:title="#{index.runs.import.title}">
@@ -65,17 +71,20 @@
           </label>
         </form>
       </div>
-      <div id="importacao-simulacao" class="mensagem"></div>
-      <div id="execucoes" th:hx-get="@{/ui/runs}" hx-trigger="load, every 4s, execucoes from:body"
-           th:text="#{index.loading}">Carregando…</div>
+      <div class="corpo-cartao" id="corpo-simulacoes">
+        <div id="importacao-simulacao" class="mensagem"></div>
+        <div id="execucoes" th:hx-get="@{/ui/runs}" hx-trigger="load, every 4s, execucoes from:body"
+             th:text="#{index.loading}">Carregando…</div>
+      </div>
     </section>
 
-    <section class="cartao bloco-cenarios">
+    <section class="cartao bloco-cenarios" id="cartao-cenarios" data-cartao="cenarios">
       <!-- "Importar…" beside the heading, where "Minhas simulações" has its own (asked by the user,
            01/12/2026: it was inside the tab "Meus cenários"). What is imported goes to "Meus
            cenários", and the list comes back on that tab (aba=meus) -->
       <div class="titulo-bloco">
-        <h2 th:text="#{index.scenarios.heading}">Cenários</h2>
+        <h2><button type="button" class="recolher" aria-expanded="true" aria-controls="corpo-cenarios"><span
+            th:text="#{index.scenarios.heading}">Cenários</span><span class="contagem" data-contagem hidden></span></button></h2>
         <form th:hx-post="@{/ui/scenarios/import}" hx-target="#cenarios" hx-encoding="multipart/form-data"
               hx-trigger="change from:find input" class="inline">
           <label class="botao secundario pequeno" th:title="#{scenarios.import.title}">
@@ -84,32 +93,53 @@
           </label>
         </form>
       </div>
-      <div id="cenarios" th:hx-get="@{/ui/scenarios}" hx-trigger="load" th:text="#{index.loading}">Carregando…</div>
+      <div class="corpo-cartao" id="corpo-cenarios">
+        <div id="cenarios" th:hx-get="@{/ui/scenarios}" hx-trigger="load" th:text="#{index.loading}">Carregando…</div>
+      </div>
     </section>
 
     <!-- what is kept, for how long, and the two things that can be done with all of it: the API
          had them (AreaController), the page did not -->
-    <details class="cartao bloco-area">
-      <summary th:text="#{area.heading}">Seus dados neste navegador</summary>
-      <p class="notas" th:utext="#{index.welcome.storage(${areaDays}, ${runDays})}">Não há login.</p>
-      <div class="acoes">
-        <a th:href="@{/api/me/export}" class="botao secundario pequeno" download
-           th:title="#{area.export.title}" th:text="#{area.export}">Exportar tudo</a>
-        <button type="button" class="secundario pequeno perigo" data-apagar-area
-                th:attr="data-confirmar=#{area.erase.confirm}" th:title="#{area.erase.title}"
-                th:text="#{area.erase}">Apagar tudo</button>
+    <section class="cartao bloco-area" id="cartao-dados" data-cartao="dados">
+      <div class="titulo-bloco">
+        <h2><button type="button" class="recolher" aria-expanded="true" aria-controls="corpo-dados"><span
+            th:text="#{area.heading}">Meus dados neste navegador</span></button></h2>
       </div>
-    </details>
+      <div class="corpo-cartao" id="corpo-dados">
+        <p class="notas" th:utext="#{index.welcome.storage(${areaDays}, ${runDays})}">Não há login.</p>
+        <div class="acoes">
+          <a th:href="@{/api/me/export}" class="botao secundario pequeno" download
+             th:title="#{area.export.title}" th:text="#{area.export}">Exportar tudo</a>
+          <button type="button" class="secundario pequeno perigo" data-apagar-area
+                  th:attr="data-confirmar=#{area.erase.confirm}" th:title="#{area.erase.title}"
+                  th:text="#{area.erase}">Apagar tudo</button>
+        </div>
+      </div>
+    </section>
   </aside>
 
   <!-- área de trabalho: os resultados da simulação aberta -->
   <section class="trabalho">
-    <div id="boas-vindas" class="cartao vazio-grande">
-      <h2 th:text="#{index.welcome.heading}">Nenhuma simulação aberta</h2>
-      <ol>
-        <li th:utext="#{index.welcome.step1}">Escolha um cenário à esquerda e clique em Rodar.</li>
-        <li th:utext="#{index.welcome.step2}">Para mudar parâmetros, clique em Editar.</li>
-        <li th:utext="#{index.welcome.step3}">Para rever uma simulação, clique na linha dela.</li>
+    <!-- The guide, while no run is open (asked by the user, 01/12/2026): one sentence with links to
+         the three cards of the sidebar, and the four steps, from choosing a scenario to taking the
+         results away. The buttons it names are drawn as on the screen, with the labels of the
+         buttons themselves (their own messages), so the two do not drift apart. What is kept in
+         this browser is said once, in the card of the data -->
+    <div id="boas-vindas" class="cartao vazio-grande guia-rapido">
+      <h2 th:text="#{index.guide.heading}">Como usar o ReMoto</h2>
+      <p class="guia-intro" th:utext="#{index.guide.intro(${#messages.msg('index.scenarios.heading')},
+          ${#messages.msg('index.runs.heading')}, ${#messages.msg('area.heading')})}">Escolha um experimento em Cenários.</p>
+      <ol class="passos">
+        <li><h3 th:text="#{index.guide.step1.title}">Escolha um cenário</h3>
+          <p th:utext="#{index.guide.step1(${#messages.msg('index.scenarios.heading')}, ${#messages.msg('scenario.guide')})}">Em Cenários, abra um tema.</p></li>
+        <li><h3 th:text="#{index.guide.step2.title}">Edite, se quiser mudar algo</h3>
+          <p th:utext="#{index.guide.step2(${#messages.msg('scenario.edit')}, ${#messages.msg('scenarios.tab.mine')})}">Editar cria uma cópia sua.</p></li>
+        <li><h3 th:text="#{index.guide.step3.title}">Rode</h3>
+          <p th:utext="#{index.guide.step3(${#messages.msg('scenario.run')}, ${#messages.msg('index.runs.heading')})}">Rodar abre a simulação aqui.</p></li>
+        <li><h3 th:text="#{index.guide.step4.title}">Analise e exporte</h3>
+          <p th:utext="#{index.guide.step4(${#messages.msg('js.r.type')}, ${#messages.msg('js.r.muscle')},
+              ${#messages.msg('js.r.graphic')}, ${#messages.msg('js.r.plot')}, ${#messages.msg('js.r.csv')},
+              ${#messages.msg('js.r.png')}, ${#messages.msg('js.export.zip')}, ${#messages.msg('js.run.again')})}">Plotar, baixar, exportar.</p></li>
       </ol>
       <!-- a finished run to look at before choosing anything: computed by this server for its
            engine version (ExampleRun), copied into the list of the visitor -->
@@ -118,7 +148,6 @@
         <button type="submit" th:title="#{index.welcome.example.title}"
                 th:text="#{index.welcome.example(${exampleName})}">Abrir um exemplo</button>
       </form>
-      <p class="notas" th:utext="#{index.welcome.storage(${areaDays}, ${runDays})}">Não há login.</p>
       <p class="notas" th:utext="#{index.welcome.papers(#{nav.publications.url})}">Publicações sobre o ReMoto.</p>
     </div>
 
