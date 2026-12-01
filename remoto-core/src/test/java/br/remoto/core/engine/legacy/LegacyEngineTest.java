@@ -78,17 +78,31 @@ class LegacyEngineTest {
             27, Map.of("cdJointModel", "position"), 28, Map.of("cdJointModel", "position"));
 
     /**
+     * Configurações publicadas com outro título: o do banco, que fica como era, começava pelo lugar
+     * de onde vinha (01/12/2026, a pedido: "Default - Soleus contraction" passou a "Soleus
+     * contraction"). O título está no nome do cenário e no NM_CONFIGURATION da tabela legada.
+     */
+    private static final Map<Integer, String[]> TITLE_RENAMED = Map.of(
+            17, new String[] {"Default - Soleus contraction", "Soleus contraction"});
+
+    /**
      * O export lê o arquivo do banco sem o HSQLDB; os cenários públicos "remoto-&lt;id&gt;-..." foram
      * exportados por ele. Depois, só a descrição pode ter sido escrita à mão; nos
-     * {@link #GAMMA_AS_POISSON}, os tratos gama passaram a Poisson; e nos {@link #SETTINGS_ADDED}
-     * entrou um settings.
+     * {@link #GAMMA_AS_POISSON}, os tratos gama passaram a Poisson; nos {@link #SETTINGS_ADDED}
+     * entrou um settings; e nos {@link #TITLE_RENAMED} o título mudou.
      */
     @ParameterizedTest
     @MethodSource("publishedConfigurations")
     void exportDoBancoReproduzOsCenariosPublicos(String fileName) throws Exception {
         int id = Integer.parseInt(fileName.split("-")[1]);
         Map<?, ?> published = MAPPER.readValue(Files.readAllBytes(scenariosDir().resolve(fileName)), Map.class);
-        Map<?, ?> exported = MAPPER.readValue(json.toBytes(db.exportScenario(id)), Map.class);
+        String exportedText = new String(json.toBytes(db.exportScenario(id)), StandardCharsets.UTF_8);
+        if (TITLE_RENAMED.containsKey(id)) {
+            String[] title = TITLE_RENAMED.get(id);
+            assertThat(exportedText).as("the database keeps the old title").contains(title[0]);
+            exportedText = exportedText.replace(title[0], title[1]);
+        }
+        Map<?, ?> exported = MAPPER.readValue(exportedText.getBytes(StandardCharsets.UTF_8), Map.class);
         published.remove("description");
         exported.remove("description");
         if (GAMMA_AS_POISSON.contains(id)) {
