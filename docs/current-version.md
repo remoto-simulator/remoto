@@ -724,10 +724,9 @@ is taken 5° into dorsiflexion in 100 ms, stays for 100 ms and comes back in 100
 of the triceps surae respond, and the Ia afferents excite the motoneurons. It shows the feature; it
 does not reproduce an experiment.
 
-The 2 scenarios of the IA880 assignment (`demo-2-ramp-mg` and `ia880-h-reflex-conditioning`) are
-the two experiments the computational assignment of IA880 (*Estudo Quantitativo do Sistema
-Neuromuscular*, FEEC-UNICAMP) needs and the database does not have. The assignment, written for the
-applet site, starts its first task from a demonstration of that site, *Demo 2 (Ramp activation of
+The 2 scenarios of the teaching assignment (`demo-2-ramp-mg` and `ia880-h-reflex-conditioning`) are
+the two experiments a computational teaching assignment needs and the database does not have. The
+assignment, written for the applet site, starts its first task from a demonstration of that site, *Demo 2 (Ramp activation of
 Medial Gastrocnemius)*, which was a configuration of the server that went off the air and is not in
 the database that was kept; `demo-2-ramp-mg` rebuilds that experiment from what the assignment
 describes: the same ramp of current in the soma of every motoneuron of the MG, with the peak of

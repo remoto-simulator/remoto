@@ -133,7 +133,7 @@ follows it. For those runs the creation date in the manifest is what tells them 
   changes.
 - **A group of teaching scenarios in the simulator** (commit `2b47a2a`, issue #23). The list of
   public scenarios opens with "Teaching scenarios" ("Cenários de ensino"): the four scenarios of
-  the computational assignment of IA880 (FEEC-UNICAMP), which stay in their themes too. Since a
+  a computational teaching assignment, which stay in their themes too. Since a
   scenario can now be in two groups, the groups no longer show how many scenarios they have. The
   lesson plan, a guide page per scenario for the class and the variations for the students, which
   the issue also asks for, are still open.
@@ -339,9 +339,9 @@ follows it. For those runs the creation date in the manifest is what tells them 
   that language. The sixteen scenarios of projectFR are shown as "ProjectFR - ...", and two others
   with a capital too; the scenario files keep their names, by which copies and runs are recognized.
 - **The conditioned H reflex is titled "Conditioned H reflex (reciprocal inhibition)"** (commit
-  `1282e94`), without the "IA880 - " in front, in the scenario file, the simulator, the guide and
-  the site. The id stays `ia880-h-reflex-conditioning`. No output changes. A copy saved before under
-  the old name is no longer recognized as a copy of it by **Edit**.
+  `1282e94`), without the name of a course in front, in the scenario file, the simulator, the guide
+  and the site. The id stays `ia880-h-reflex-conditioning`. No output changes. A copy saved before
+  under the old name is no longer recognized as a copy of it by **Edit**.
 
 ## 4.0.0 (2026-11-24)
 

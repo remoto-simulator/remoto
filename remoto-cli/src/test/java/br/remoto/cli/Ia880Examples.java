@@ -25,10 +25,10 @@ import java.util.List;
  */
 final class Ia880Examples {
 
-    private static final String SOURCE = "Rebuilt for the computational assignment of IA880 (Quantitative Study of"
-            + " the Neuromuscular System, FEEC-UNICAMP), which uses it in task %s: the experiment is the one the"
-            + " assignment describes, and the model parameters are those of ReMoto in Java, on top of configuration"
-            + " 24 of the original database. The demonstration of the retired site is not in the database that was"
+    // the description names no course (asked by the user, 01/12/2026)
+    private static final String SOURCE = "Rebuilt for a computational teaching assignment, which uses it in task %s:"
+            + " the experiment is the one the assignment describes, and the model parameters are those of ReMoto"
+            + " in Java, on top of configuration 24 of the original database. The demonstration of the retired site is not in the database that was"
             + " kept, so this is a reconstruction, not a copy of it.";
 
     private Ia880Examples() {

@@ -76,6 +76,31 @@ class ScenarioTextsTest {
         }
     }
 
+    /**
+     * No title or description of a public scenario, no page of the site, and neither the README nor
+     * the CHANGELOG names the course the teaching scenarios came from (asked by the user,
+     * 01/12/2026). The id of a scenario is not text, and stays as it is. A failure names the file.
+     */
+    @Test
+    void noTextNamesTheCourse() throws IOException {
+        Pattern course = Pattern.compile("IA880|FEEC|UNICAMP|Estudo Quantitativo|Quantitative Study");
+        for (String id : publicIds()) {
+            br.remoto.core.scenario.Scenario s = new br.remoto.storage.JsonCodec()
+                    .read(SCENARIOS.resolve(id + ".json"), br.remoto.core.scenario.Scenario.class);
+            assertThat(s.name() + " " + s.description()).as("the title and description of %s", id)
+                    .doesNotContainPattern(course.pattern());
+        }
+        Path docs = Path.of("..", "docs");
+        for (Path file : java.util.List.of(
+                Path.of("..", "remoto-web", "src", "main", "resources", "scenario-texts_pt.properties"),
+                docs.resolve("index.html"), docs.resolve(Path.of("pt", "index.html")),
+                docs.resolve(Path.of("guide", "scenarios", "index.html")), GUIDE,
+                docs.resolve("current-version.md"), Path.of("..", "README.md"), Path.of("..", "CHANGELOG.md"))) {
+            assertThat(Files.readString(file, StandardCharsets.UTF_8)).as("%s", file)
+                    .doesNotContainPattern(course.pattern());
+        }
+    }
+
     private static TreeSet<String> publicIds() throws IOException {
         TreeSet<String> ids = new TreeSet<>();
         try (DirectoryStream<Path> files = Files.newDirectoryStream(SCENARIOS, "*.json")) {

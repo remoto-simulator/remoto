@@ -140,7 +140,7 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><i>Ankle stretch reflex</i>, <i>Full model</i> e os dois cenários do trabalho da IA880 foram montados
+            <dd><i>Ankle stretch reflex</i>, <i>Full model</i>, <i>Demo 2</i> e o reflexo H condicionado foram montados
               para esta versão, para mostrar recursos que os mais antigos não usam.</dd>
           </div>
         </dl>
@@ -201,8 +201,8 @@
               8 nA, 110 disparam e a força fica em torno de 74 N.</p>
             <p><b>Olhe</b> a taxa de disparos do MN S 1, que sobe enquanto a corrente sobe e fica constante quando a
               rampa chega ao pico, e a corrente injetada nele, que o cenário guarda. <b>Mude</b> o pico em Stimulation
-              &rarr; Injected Current (campo <i>Peak</i>, uma linha por tipo). É a primeira tarefa do
-              trabalho da IA880.</p>
+              &rarr; Injected Current (campo <i>Peak</i>, uma linha por tipo). É a primeira tarefa de um
+              trabalho computacional de ensino.</p>
           </li>
           <li id="remoto-32-variability-gamma">
             <b>variability_gamma</b>
@@ -272,8 +272,8 @@
               pulso passa o limiar de parte das aferentes e de quase nenhum axônio motor.</p>
             <p><b>Olhe</b> o EMG do SOL: a onda M e o reflexo H num traço só. <b>Mude</b> a intensidade (Stimulation
               &rarr; Nerve Stimulation) e a curva inteira aparece, uma simulação por vez; na linha de comando o lote é
-              um comando: <code>remoto sweep --protocol hm --range 9:25:0.5</code>. É a terceira tarefa do
-              trabalho da IA880.</p>
+              um comando: <code>remoto sweep --protocol hm --range 9:25:0.5</code>. É a terceira tarefa de um
+              trabalho computacional de ensino.</p>
           </li>
           <li id="ia880-h-reflex-conditioning">
             <b>Conditioned H reflex (reciprocal inhibition)</b>
@@ -283,8 +283,8 @@
               excitam 350 interneurônios Ia recíprocos, que por sua vez inibem os motoneurônios do sóleo.</p>
             <p><b>Olhe</b> o reflexo H no EMG do SOL e os disparos dos interneurônios. <b>Mude</b> o instante do pulso
               condicionante (Stimulation &rarr; Nerve Stimulation, campo <i>Start</i> do CPN) e a inibição aparece e
-              desaparece: o intervalo condicionamento-teste é o que a quarta tarefa do
-              trabalho da IA880 pede. Na linha de comando:
+              desaparece: o intervalo condicionamento-teste é o que a quarta tarefa de um
+              trabalho computacional de ensino pede. Na linha de comando:
               <code>remoto sweep --protocol ct --range 0:20:1</code>.</p>
           </li>
           <li id="remoto-18-neuroscience-meeting-2012">
