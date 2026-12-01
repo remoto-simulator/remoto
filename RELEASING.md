@@ -106,8 +106,9 @@ previous release tag, or the commit that stands for it (see *Next release* for 4
    ./mvnw versions:set -DnewVersion=X.Y.Z -DprocessAllModules=true -DgenerateBackupPoms=false
    ```
 
-   - In `CHANGELOG.md`, rename *Unreleased* to `X.Y.Z (YYYY-MM-DD)`, keep its engine version line,
-     and open a new, empty *Unreleased* above it.
+   - In `CHANGELOG.md`, rename *Unreleased* to `X.Y.Z (YYYY-MM-DD, h:mm AM|PM UTC±hh:mm)`, with the
+     hour in the English way, keep its engine version line, and open a new, empty *Unreleased* above
+     it.
    - `CITATION.cff` is not touched here: it changes in step 7, with the DOI.
    - Commit as `Release X.Y.Z`.
 

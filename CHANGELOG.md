@@ -17,7 +17,7 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
-## 4.1.0 (2026-12-01)
+## 4.1.0 (2026-12-01, 6:49 PM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
@@ -437,7 +437,7 @@ follows it. For those runs the creation date in the manifest is what tells them 
   Stimulation. Their labels are now in Portuguese too. Nothing that is saved changes, and no
   result.
 
-## 4.0.0 (2026-11-24)
+## 4.0.0 (2026-11-24, 9:49 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.24501093](https://doi.org/10.5281/zenodo.24501093).
 Engine version: `remoto-legacy-2b5-rng1-syn1`.

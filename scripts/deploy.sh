@@ -101,7 +101,7 @@ async function main() {
       console.log(/^### Results changed$/m.test(t.slice(u.start, u.end)) ? 'yes' : 'no');
       break;
     }
-    case 'release': {                     // Unreleased becomes "X.Y.Z (date)"; a new, empty one opens
+    case 'release': {                     // Unreleased becomes "X.Y.Z (date, time)"; a new, empty one opens
       const [version, date] = a;
       let t = read(CL); const u = unreleased(t);
       let body = t.slice(u.start, u.end)
@@ -357,7 +357,10 @@ if [ -n "$RESULT_COMMITS" ] && [ "$RMAJ.$RMIN" = "$LMAJ.$LMIN" ]; then
 fi
 NEXT_BASE="$RMAJ.$((RMIN + 1)).0"
 NEXT="$NEXT_BASE-SNAPSHOT"
-TODAY=$(date +%F)
+# When the release is cut, for its heading in CHANGELOG.md: the ISO date, then the hour in the English
+# way (12-hour clock), with the offset of the machine, as "2026-12-01, 6:49 PM UTC-03:00". LC_ALL=C:
+# in a Portuguese locale %p is empty, and the AM or PM would be lost
+RELEASED_AT="$(LC_ALL=C date '+%F, %-I:%M %p') UTC$(date '+%:z')"
 
 echo
 echo "  release           $RELEASE   (tag v$RELEASE, previous $LAST_TAG)"
@@ -380,7 +383,7 @@ fi
 
 # 1. The release commit.
 ./mvnw -B -q versions:set -DnewVersion="$RELEASE" -DprocessAllModules=true -DgenerateBackupPoms=false
-js release "$RELEASE" "$TODAY"
+js release "$RELEASE" "$RELEASED_AT"
 git add pom.xml '*/pom.xml' CHANGELOG.md
 git commit -q -F - <<EOF
 Release $RELEASE
