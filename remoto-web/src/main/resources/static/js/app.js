@@ -56,6 +56,11 @@
   document.body.addEventListener('htmx:sendError', () => { offline.hidden = false; });
   document.body.addEventListener('htmx:afterRequest', (event) => {
     if (event.detail.successful) offline.hidden = true;
+    // the two "Importar…" sit in the headings of the cards, which htmx does not draw again: the
+    // form is emptied after each import, or choosing the same file again would change nothing and
+    // send nothing
+    const form = event.detail.elt;
+    if (form instanceof HTMLFormElement && form.querySelector('input[type="file"]')) form.reset();
   });
 
   const panel = document.getElementById('detalhe');

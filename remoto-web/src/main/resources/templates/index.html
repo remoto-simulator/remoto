@@ -71,7 +71,19 @@
     </section>
 
     <section class="cartao bloco-cenarios">
-      <h2 th:text="#{index.scenarios.heading}">Cenários</h2>
+      <!-- "Importar…" beside the heading, where "Minhas simulações" has its own (asked by the user,
+           01/12/2026: it was inside the tab "Meus cenários"). What is imported goes to "Meus
+           cenários", and the list comes back on that tab (aba=meus) -->
+      <div class="titulo-bloco">
+        <h2 th:text="#{index.scenarios.heading}">Cenários</h2>
+        <form th:hx-post="@{/ui/scenarios/import}" hx-target="#cenarios" hx-encoding="multipart/form-data"
+              hx-trigger="change from:find input" class="inline">
+          <label class="botao secundario pequeno" th:title="#{scenarios.import.title}">
+            <th:block th:text="#{scenarios.import}">Importar…</th:block>
+            <input type="file" name="files" accept=".json,.zip,application/json,application/zip" multiple hidden>
+          </label>
+        </form>
+      </div>
       <div id="cenarios" th:hx-get="@{/ui/scenarios}" hx-trigger="load" th:text="#{index.loading}">Carregando…</div>
     </section>
 

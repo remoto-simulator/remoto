@@ -110,15 +110,9 @@
     </div>
 
     <div class="painel-aba" data-painel="meus" role="tabpanel" hidden>
-      <div class="importar">
-        <form th:hx-post="@{/ui/scenarios/import}" hx-target="#cenarios" hx-encoding="multipart/form-data"
-              hx-trigger="change from:find input">
-          <label class="botao secundario pequeno" th:title="#{scenarios.import.title}">
-            <th:block th:text="#{scenarios.import}">Importar…</th:block>
-            <input type="file" name="files" accept=".json,.zip,application/json,application/zip" multiple hidden>
-          </label>
-        </form>
-        <a th:unless="${#lists.isEmpty(mine)}" th:href="@{/api/scenarios/export}" class="botao secundario pequeno"
+      <!-- "Importar…" is in the heading of the card (index.html), as in "Minhas simulações" -->
+      <div class="importar" th:unless="${#lists.isEmpty(mine)}">
+        <a th:href="@{/api/scenarios/export}" class="botao secundario pequeno"
            download th:title="#{scenarios.exportAll.title}" th:text="#{scenarios.exportAll}">Exportar todos</a>
       </div>
       <p th:if="${imported != null and imported > 0}" class="ok"

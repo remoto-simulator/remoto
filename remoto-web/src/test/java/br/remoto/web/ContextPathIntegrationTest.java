@@ -61,6 +61,7 @@ class ContextPathIntegrationTest {
                 .contains("hx-get=\"/simulator/ui/runs\"")
                 .contains("hx-get=\"/simulator/ui/scenarios\"")
                 .contains("hx-post=\"/simulator/ui/runs/import\"")
+                .contains("hx-post=\"/simulator/ui/scenarios/import\"")
                 .contains("<link rel=\"canonical\" href=\"/simulator/\">")
                 // nenhum endereço da aplicação saindo da raiz do domínio, onde está o site
                 .doesNotContain("hx-get=\"/ui/")
