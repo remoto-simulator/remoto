@@ -169,8 +169,8 @@
               recebem 100 axônios descendentes disparando em processos de Poisson com intervalo médio de 3 ms e
               conectividade de 30%, e nada mais está ligado.</p>
             <p><b>Olhe</b> a força do SOL, o EMG dele, o raster dos disparos e o histograma de intervalos ou a taxa de
-              disparos de um motoneurônio. <b>Mude</b> o intervalo médio (Structure &rarr; Descending Commands) e a
-              conectividade (Neural Parameters &rarr; Synapses) para ver como a estatística do comando chega à
+              disparos de um motoneurônio. <b>Mude</b> o intervalo médio (Estrutura &rarr; Comandos descendentes) e a
+              conectividade (Parâmetros neurais &rarr; Sinapses) para ver como a estatística do comando chega à
               força.</p>
           </li>
           <li id="remoto-14-isometric-contraction">
@@ -200,8 +200,8 @@
               o fim. Com o pico em 20 nA, 377 dos 600 motoneurônios disparam e a força se acomoda perto de 980 N; em
               8 nA, 110 disparam e a força fica em torno de 74 N.</p>
             <p><b>Olhe</b> a taxa de disparos do MN S 1, que sobe enquanto a corrente sobe e fica constante quando a
-              rampa chega ao pico, e a corrente injetada nele, que o cenário guarda. <b>Mude</b> o pico em Stimulation
-              &rarr; Injected Current (campo <i>Peak</i>, uma linha por tipo). É a primeira tarefa de um
+              rampa chega ao pico, e a corrente injetada nele, que o cenário guarda. <b>Mude</b> o pico em Estimulação
+              &rarr; Corrente injetada (campo <i>Peak</i>, uma linha por tipo). É a primeira tarefa de um
               trabalho computacional de ensino.</p>
           </li>
           <li id="remoto-32-variability-gamma">
@@ -210,7 +210,7 @@
             <p>Uma contração isométrica do tríceps sural com comando forte (intervalo médio de 3 ms), gravada num estudo
               de variabilidade da força com comandos de Poisson e gama. A ordem do processo gama não estava no banco,
               então aqui os axônios disparam em Poisson.</p>
-            <p><b>Mude</b> a distribuição para Gamma e informe a ordem (campo <i>Std</i>, em Descending Commands) para
+            <p><b>Mude</b> a distribuição para Gamma e informe a ordem (campo <i>Std</i>, em Comandos descendentes) para
               ter a comparação do estudo original: com a mesma taxa média, um comando mais regular dá uma força mais
               firme.</p>
           </li>
@@ -221,7 +221,7 @@
               com as aferentes Ia dos três músculos declaradas. Apesar do nome, o comando não é modulado.</p>
             <p>É um bom exemplo do aviso acima: com o tornozelo isométrico e o músculo padrão, o fuso não é integrado, e
               as aferentes Ia estão lá sem nunca disparar. Para acordá-las, escolha o músculo de Hill e uma articulação
-              que se mova (Biomechanical Elements).</p>
+              que se mova (Elementos biomecânicos).</p>
           </li>
           <li id="projectfr-descending-command">
             <b>Motor-unit pool with descending command</b>
@@ -270,8 +270,8 @@
               nervo tibial posterior, em 5 ms, excita os axônios motores do sóleo (a onda M, poucos ms depois) e as
               aferentes Ia dele, que excitam os motoneurônios de volta (o reflexo H, cerca de 30 ms depois). Em 12 mA o
               pulso passa o limiar de parte das aferentes e de quase nenhum axônio motor.</p>
-            <p><b>Olhe</b> o EMG do SOL: a onda M e o reflexo H num traço só. <b>Mude</b> a intensidade (Stimulation
-              &rarr; Nerve Stimulation) e a curva inteira aparece, uma simulação por vez; na linha de comando o lote é
+            <p><b>Olhe</b> o EMG do SOL: a onda M e o reflexo H num traço só. <b>Mude</b> a intensidade (Estimulação
+              &rarr; Estimulação do nervo) e a curva inteira aparece, uma simulação por vez; na linha de comando o lote é
               um comando: <code>remoto sweep --protocol hm --range 9:25:0.5</code>. É a terceira tarefa de um
               trabalho computacional de ensino.</p>
           </li>
@@ -282,7 +282,7 @@
               posterior, um pulso condicionante no fibular comum recruta as aferentes Ia do tibial anterior, que
               excitam 350 interneurônios Ia recíprocos, que por sua vez inibem os motoneurônios do sóleo.</p>
             <p><b>Olhe</b> o reflexo H no EMG do SOL e os disparos dos interneurônios. <b>Mude</b> o instante do pulso
-              condicionante (Stimulation &rarr; Nerve Stimulation, campo <i>Start</i> do CPN) e a inibição aparece e
+              condicionante (Estimulação &rarr; Estimulação do nervo, campo <i>Start</i> do CPN) e a inibição aparece e
               desaparece: o intervalo condicionamento-teste é o que a quarta tarefa de um
               trabalho computacional de ensino pede. Na linha de comando:
               <code>remoto sweep --protocol ct --range 0:20:1</code>.</p>
@@ -323,8 +323,8 @@
               fica lá por 100 ms e volta. Os fusos do tríceps sural respondem ao estiramento, as aferentes Ia excitam os
               motoneurônios do sóleo e dos gastrocnêmios, e a força deles sobe.</p>
             <p><b>Olhe</b> o comprimento do músculo, a taxa da aferência Ia e a força, nessa ordem: é a alça reflexa em
-              três gráficos. <b>Mude</b> o trapézio (Biomechanical Parameters &rarr; Joint) ou o comando fusimotor
-              (Proprioceptors &rarr; Muscle Spindle), que também pode variar no tempo.</p>
+              três gráficos. <b>Mude</b> o trapézio (Parâmetros biomecânicos &rarr; Articulação) ou o comando fusimotor
+              (Proprioceptores &rarr; Fuso muscular), que também pode variar no tempo.</p>
           </li>
           <li id="remoto-19-biceps-brachii-stim-ia">
             <b>Biceps Brachii &ndash; Stim Ia</b>
@@ -342,7 +342,7 @@
               modelo de axônio humano de Howells et al. (2012), em vez de um limiar de corrente simples. O passo é de
               0,005 ms, vinte vezes mais fino que o de sempre.</p>
             <p><b>Olhe</b> os disparos dos três axônios de pulso em pulso: refratariedade, supernormalidade e acomodação
-              saem do modelo do nó. <b>Mude</b> a largura do pulso (Nerve Stimulation) para levantar a curva
+              saem do modelo do nó. <b>Mude</b> a largura do pulso (Estimulação do nervo) para levantar a curva
               intensidade&ndash;duração.</p>
           </li>
         </ol>
@@ -365,7 +365,7 @@
               descendentes com intervalo médio de 6 ms, excitam as células de Renshaw e são inibidos de volta por
               elas.</p>
             <p><b>Olhe</b> os disparos das células de Renshaw ao lado dos dos motoneurônios, e a força. <b>Compare</b>
-              com o mesmo cenário sem a via recorrente (Structure &rarr; Neural Elements): sem ela a força é maior e
+              com o mesmo cenário sem a via recorrente (Estrutura &rarr; Elementos neurais): sem ela a força é maior e
               menos lisa.</p>
           </li>
           <li id="projectfr-mn-pool-renshaw">
@@ -375,7 +375,7 @@
               de conectividade num sentido e 4% no outro, uma sinapse com 5% de depressão, e as duas vias enfraquecendo
               com a distância ao longo da coluna.</p>
             <p><b>Olhe</b> a taxa das células de Renshaw contra a dos motoneurônios. <b>Mude</b> os fatores de
-              declínio (Biomechanical Parameters &rarr; Miscellaneous) para ver quanto a distância entre as células
+              declínio (Parâmetros biomecânicos &rarr; Diversos) para ver quanto a distância entre as células
               pesa.</p>
           </li>
           <li id="projectfr-renshaw-injected-current">
@@ -424,7 +424,7 @@
               Os interneurônios do grupo II estão desligados, então as aferentes II disparam mas não chegam aos
               motoneurônios.</p>
             <p><b>Olhe</b> a taxa da aferência do grupo II contra o comprimento do músculo. Para fechar essa via, ligue
-              os interneurônios do grupo II em Structure &rarr; Neural Elements.</p>
+              os interneurônios do grupo II em Estrutura &rarr; Elementos neurais.</p>
           </li>
           <li id="remoto-27-position-task-iia-no-ia">
             <b>Position Task &ndash; IIa no Ia</b>
@@ -494,7 +494,7 @@
             <i>15 s &middot; remoto-41-ammodrenshaw &middot; <a href="../../../simulator/pt/?scenario=remoto-41-ammodrenshaw">abrir no simulador</a></i>
             <p>O sóleo sozinho com o mesmo comando oscilatório (20 Hz de 3 s em diante). Apesar do nome, as células de
               Renshaw estão desligadas na configuração como ela foi gravada.</p>
-            <p><b>Mude</b> isso: ligue as células de Renshaw (Structure &rarr; Neural Elements) e compare a FFT da força
+            <p><b>Mude</b> isso: ligue as células de Renshaw (Estrutura &rarr; Elementos neurais) e compare a FFT da força
               com e sem inibição recorrente &mdash; que é o que o nome sugere que o autor queria.</p>
           </li>
           <li id="remoto-36-identification-sol-mg">
@@ -563,7 +563,7 @@
             <i>2 s &middot; projectfr-ankle-impedance &middot; <a href="../../../simulator/pt/?scenario=projectfr-ankle-impedance">abrir no simulador</a></i>
             <p>O ângulo do tornozelo imposto como a soma de 200 senoides de 0,25 a 50 Hz, com os quatro músculos
               respondendo passivamente: o torque contra o ângulo é a impedância da articulação.</p>
-            <p><b>Mude</b> para o caso interessante: ligue o trato CM_ext em Descending Commands e a impedância passa a
+            <p><b>Mude</b> para o caso interessante: ligue o trato CM_ext em Comandos descendentes e a impedância passa a
               ser medida durante uma contração, que é do que ela depende.</p>
           </li>
           <li id="projectfr-hill-muscle">

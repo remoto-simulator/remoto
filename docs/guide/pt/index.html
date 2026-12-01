@@ -242,8 +242,8 @@
         </div>
         <figure class="shot">
           <img src="../../assets/guia/editor-pt.jpg" width="800" height="579"
-            alt="O editor de cenários, na tela Descending Commands: a tabela dos tratos descendentes, com axônios, distribuição e intervalo médio, e o menu das telas à esquerda.">
-          <figcaption><b>Figura 3</b>O editor, na tela <i>Descending Commands</i>. À esquerda, o menu com todas as
+            alt="O editor de cenários, na tela Comandos descendentes: a tabela dos tratos descendentes, com axônios, distribuição e intervalo médio, e o menu das telas à esquerda.">
+          <figcaption><b>Figura 3</b>O editor, na tela <i>Comandos descendentes</i>. À esquerda, o menu com todas as
             telas do site antigo.</figcaption>
         </figure>
         <div class="tbl-wrap" style="max-width:50rem">
@@ -258,34 +258,34 @@
             <tbody>
               <tr>
                 <th scope="row">&mdash;</th>
-                <td><i>Scenario</i>: nome, descrição e a semente dos números aleatórios</td>
+                <td><i>Cenário</i>: nome, descrição e a semente dos números aleatórios</td>
               </tr>
               <tr>
-                <th scope="row">Simulation</th>
-                <td><i>Duration and Time Step</i>: a duração e o passo de integração</td>
+                <th scope="row">Simulação</th>
+                <td><i>Duração e passo</i>: a duração e o passo de integração</td>
               </tr>
               <tr>
-                <th scope="row">Structure</th>
-                <td><i>Descending Commands</i>, <i>Neural Elements</i></td>
+                <th scope="row">Estrutura</th>
+                <td><i>Comandos descendentes</i>, <i>Elementos neurais</i></td>
               </tr>
               <tr>
-                <th scope="row">Neural Parameters</th>
-                <td><i>Synapses</i>, <i>Kinetic Properties</i>, <i>Synaptic Dynamics</i>, <i>Conductances</i>,
-                  <i>Motoneurons</i>, <i>Interneurons</i>, <i>Sensory Fibers</i>
+                <th scope="row">Parâmetros neurais</th>
+                <td><i>Sinapses</i>, <i>Propriedades cinéticas</i>, <i>Dinâmica sináptica</i>, <i>Condutâncias</i>,
+                  <i>Motoneurônios</i>, <i>Interneurônios</i>, <i>Fibras sensoriais</i>
                 </td>
               </tr>
               <tr>
-                <th scope="row">Proprioceptors</th>
-                <td><i>Muscle Spindle</i>, <i>Golgi Tendon Organ</i></td>
+                <th scope="row">Proprioceptores</th>
+                <td><i>Fuso muscular</i>, <i>Órgão tendinoso de Golgi</i></td>
               </tr>
               <tr>
-                <th scope="row">Biomechanical</th>
-                <td><i>Biomechanical Elements</i> (os modelos de articulação e de músculo), <i>Joint</i>, <i>Muscle
-                    Units</i>, <i>Musculotendon</i>, <i>Electromyogram</i>, <i>Miscellaneous</i></td>
+                <th scope="row">Biomecânica</th>
+                <td><i>Elementos biomecânicos</i> (os modelos de articulação e de músculo), <i>Articulação</i>,
+                  <i>Unidades musculares</i>, <i>Musculotendão</i>, <i>Eletromiograma</i>, <i>Diversos</i></td>
               </tr>
               <tr>
-                <th scope="row">Stimulation</th>
-                <td><i>Nerve Stimulation</i>, <i>Injected Current</i></td>
+                <th scope="row">Estimulação</th>
+                <td><i>Estimulação do nervo</i>, <i>Corrente injetada</i></td>
               </tr>
             </tbody>
           </table>
@@ -310,34 +310,34 @@
         <ol class="feat">
           <li>
             <h3>Os núcleos e quantos neurônios</h3>
-            <p>Em <i>Structure &rarr; Neural Elements</i>, escolha os músculos (SOL, MG, LG e TA) e quantos
+            <p>Em <i>Estrutura &rarr; Elementos neurais</i>, escolha os músculos (SOL, MG, LG e TA) e quantos
               motoneurônios de cada tipo (S, FR, FF), aferentes e interneurônios entram. O que fica em zero não é
               criado e não custa tempo.</p>
           </li>
           <li>
             <h3>O que move o sistema</h3>
-            <p>Em <i>Descending Commands</i>, ative os tratos e escolha o número de axônios, a distribuição (Poisson,
-              gama ou gaussiana), o intervalo médio e a modulação. Em <i>Stimulation</i>, o pulso no nervo tibial ou
+            <p>Em <i>Comandos descendentes</i>, ative os tratos e escolha o número de axônios, a distribuição (Poisson,
+              gama ou gaussiana), o intervalo médio e a modulação. Em <i>Estimulação</i>, o pulso no nervo tibial ou
               fibular, ou a corrente injetada em neurônios escolhidos.</p>
           </li>
           <li>
             <h3>A realimentação</h3>
             <p>Os aferentes só disparam se houver quem os mova: o fuso e o órgão tendinoso de Golgi, em
-              <i>Proprioceptors</i>, com o músculo de Hill e um modelo de articulação que mude o comprimento
-              (<i>Biomechanical Elements</i> e <i>Joint</i>). Com o tornozelo isométrico e o músculo padrão, o fuso não
+              <i>Proprioceptores</i>, com o músculo de Hill e um modelo de articulação que mude o comprimento
+              (<i>Elementos biomecânicos</i> e <i>Articulação</i>). Com o tornozelo isométrico e o músculo padrão, o fuso não
               é integrado.
             </p>
           </li>
           <li>
             <h3>As sinapses</h3>
-            <p>Em <i>Neural Parameters</i>, a condutância, o potencial de equilíbrio, o atraso e a conectividade de
+            <p>Em <i>Parâmetros neurais</i>, a condutância, o potencial de equilíbrio, o atraso e a conectividade de
               cada via, a depressão ou facilitação de curto prazo e, se quiser, o peso que cai com a distância entre as
               células.</p>
           </li>
           <li>
             <h3>Duração, passo e semente</h3>
-            <p>Em <i>Simulation &rarr; Duration and Time Step</i>, quanto tempo simular e com que passo; em
-              <i>Scenario</i>, a semente. Comece com uma duração curta: o tempo de relógio cresce com ela e com o
+            <p>Em <i>Simulação &rarr; Duração e passo</i>, quanto tempo simular e com que passo; em
+              <i>Cenário</i>, a semente. Comece com uma duração curta: o tempo de relógio cresce com ela e com o
               número de neurônios.
             </p>
           </li>
