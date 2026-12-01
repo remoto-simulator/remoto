@@ -123,6 +123,10 @@ class EditorController {
      * position: a list ordered by an edited field (the compartment of a synapse) puts the same item
      * in another row after the save.
      */
+    /** The cell's label, preceded by the title of the group it is in, when the list has groups. */
+    private static String labelInGroup(String group, ScreenView.Cell cell) {
+        return group == null || group.isBlank() ? cell.label() : group + " — " + cell.label();
+    }
     static List<String> adjustments(Scenario before, String screen, Map<String, String> selection,
                                     Map<String, String> form, LegacyEditor.Saved saved) {
         ScreenView posted = LegacyEditor.open(LegacyJson.toConfig(before.legacy()), before.durationMs(),
@@ -131,21 +135,35 @@ class EditorController {
                 .view(screen, selection);
         Map<String, ScreenView.Cell> byLabel = new LinkedHashMap<>();
         java.util.Set<String> repeated = new java.util.HashSet<>();
+        // A cell is known by its label inside its group: the Neural Elements screen repeats
+        // "S — Quantity" in every pool and names the pool in the group title (01/12/2026). Keyed by
+        // the label alone, a repeated one was skipped, and a quantity limited to 1000 was saved
+        // without the page saying so.
         for (ScreenView.Section section : stored.sections()) {
+            String group = null;
             for (ScreenView.Row row : section.rows()) {
+                if (row.header()) {
+                    group = row.label();
+                }
                 for (ScreenView.Cell cell : row.cells()) {
-                    if (byLabel.put(cell.label(), cell) != null) {
-                        repeated.add(cell.label());
+                    String key = labelInGroup(group, cell);
+                    if (byLabel.put(key, cell) != null) {
+                        repeated.add(key);
                     }
                 }
             }
         }
         List<String> out = new ArrayList<>();
         for (ScreenView.Section section : posted.sections()) {
+            String group = null;
             for (ScreenView.Row row : section.rows()) {
+                if (row.header()) {
+                    group = row.label();
+                }
                 for (ScreenView.Cell cell : row.cells()) {
-                    ScreenView.Cell after = byLabel.get(cell.label());
-                    if (after == null || repeated.contains(cell.label())) {
+                    String key = labelInGroup(group, cell);
+                    ScreenView.Cell after = byLabel.get(key);
+                    if (after == null || repeated.contains(key)) {
                         continue;
                     }
                     String typed;
@@ -162,7 +180,7 @@ class EditorController {
                         kept = cell.kind() == Field.Kind.CHOICE ? after.selected() : after.value();
                     }
                     if (!sameValue(cell.kind(), typed, kept)) {
-                        out.add(Messages.msg("editor.adjusted.value", cell.label(), typed, kept));
+                        out.add(Messages.msg("editor.adjusted.value", key, typed, kept));
                     }
                 }
             }

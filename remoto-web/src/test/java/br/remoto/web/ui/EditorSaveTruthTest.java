@@ -113,16 +113,17 @@ class EditorSaveTruthTest {
     @Test
     void aLimitedValueIsReported() {
         Scenario scenario = new JsonCodec().read(SOLEUS, Scenario.class);
-        String label = labelContaining(scenario, "network", Map.of(), "Quantity", "SOL", "S");
         LegacyEditor editor = open(scenario);
-        Map<String, String> form = asPosted(editor.view("network", Map.of()));
-        form.put(nameOf(editor.view("network", Map.of()), label), "5000");
+        ScreenView view = editor.view("network", Map.of());
+        Map<String, String> form = asPosted(view);
+        form.put(cellInGroup(view, "Motoneurons of the soleus (SOL)", "S", "Quantity").name(), "5000");
         assertThat(editor.apply("network", Map.of(), form)).isEmpty();
         LegacyEditor.Saved saved = editor.save();
 
         assertThat(EditorController.adjustments(scenario, "network", Map.of(), form, saved))
                 .as("5000 neurons were typed and 1000 were saved; the page must say so")
-                .singleElement().asString().contains("5000").contains("1000");
+                .singleElement().asString().contains("5000").contains("1000")
+                .as("and which pool: the row says only the type, the group says the pool").contains("(SOL)");
     }
 
     /**
@@ -246,6 +247,31 @@ class EditorSaveTruthTest {
                 .orElseThrow(() -> new AssertionError("no field " + label));
     }
 
+    /**
+     * The cell of one field of one item inside a titled group of a list screen. The Neural Elements
+     * screen names the pool in the group title ("Motoneurons of the soleus (SOL)") since 01/12/2026,
+     * not in each row, so the pool is found by the group and the type by the row.
+     */
+    private static ScreenView.Cell cellInGroup(ScreenView view, String group, String item, String field) {
+        for (ScreenView.Section section : view.sections()) {
+            String current = null;
+            for (ScreenView.Row row : section.rows()) {
+                if (row.header()) {
+                    current = row.label();
+                    continue;
+                }
+                if (!group.equals(current)) {
+                    continue;
+                }
+                for (ScreenView.Cell c : row.cells()) {
+                    if (c.label().startsWith(item + " ") && c.label().endsWith(" — " + field)) {
+                        return c;
+                    }
+                }
+            }
+        }
+        throw new AssertionError("no " + field + " of " + item + " in the group " + group);
+    }
     private static String nameOf(ScreenView view, String label) {
         return cell(view, label).name();
     }
