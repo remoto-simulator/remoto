@@ -27,9 +27,12 @@ import java.util.stream.Collectors;
  * vivo. Duas regras, e nas duas uma coleta completa confirma a medida antes de interromper:
  * <ul>
  *   <li><b>projeção</b>: com duas medidas ao longo da simulação, a reta diz quanto ela vai pedir
- *       no fim; passando do limite, ela para já, nos primeiros por cento, em vez de rodar muito
- *       tempo para falhar depois. Só vale com uma simulação por vez, porque com várias o
- *       crescimento não é de uma só;</li>
+ *       no fim; passando do limite, ela para já, em vez de rodar muito tempo para falhar depois.
+ *       A reta é refeita a cada medida: com atividade constante ela passa do limite nos primeiros
+ *       por cento, mas quando a atividade cresce ao longo da simulação (uma rampa), só mais tarde.
+ *       Medido em 2026-12-01: uma rampa do comando descendente de 12 s, com 4,5 GB de heap, foi
+ *       interrompida aos 80%, depois de 8 minutos. Só vale com uma simulação por vez, porque com
+ *       várias o crescimento não é de uma só;</li>
  *   <li><b>teto</b>: memória viva acima do limite, com qualquer número de simulações.</li>
  * </ul>
  */
@@ -55,8 +58,10 @@ public final class MemoryGuard {
      *
      * @param neededBytes a memória que a simulação pediria até o fim (ou a que já ocupa, no teto)
      * @param limitBytes  a memória que o servidor deixa uma simulação ocupar
+     * @param fraction    quanto da simulação já tinha sido feito quando ela foi interrompida, de 0
+     *                    a 1: perto de 0 com atividade constante, bem mais com uma rampa
      */
-    public record Verdict(long neededBytes, long limitBytes) {
+    public record Verdict(long neededBytes, long limitBytes, double fraction) {
 
         /** O texto que vai para o manifesto da execução; a página o traduz pelo prefixo. */
         public String message() {
@@ -160,7 +165,7 @@ public final class MemoryGuard {
             if (used > ceiling) {
                 long live = confirm();
                 if (live > ceiling) {
-                    return new Verdict(live, limit);
+                    return new Verdict(live, limit, fraction);
                 }
                 used = live;
             }
@@ -192,7 +197,7 @@ public final class MemoryGuard {
             double growth = live - confirmedLive;
             double projected = (live + growth / (fraction - confirmedFraction) * (1 - fraction)) * END_OVER_PROJECTION;
             if (growth >= MIN_GROWTH && projected > limit) {
-                return new Verdict((long) projected, limit);
+                return new Verdict((long) projected, limit, fraction);
             }
             confirmedFraction = fraction;
             confirmedLive = live;

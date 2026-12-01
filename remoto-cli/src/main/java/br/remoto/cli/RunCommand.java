@@ -114,7 +114,7 @@ final class RunCommand implements Callable<Integer> {
         } catch (SimulationCancelledException cancelled) {
             if (limit.exceeded()) {
                 json.writeAtomically(dir.resolve("manifest.json"),
-                        manifest.finished(RunStatus.FAILED, Instant.now(), limit.verdict().message()));
+                        manifest.finished(RunStatus.FAILED, Instant.now(), limit.manifestError()));
                 System.err.println(limit.message());
                 return MemoryLimit.EXIT_CODE;
             }

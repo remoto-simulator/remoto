@@ -85,6 +85,29 @@ class MemoryGuardTest {
         assertThat(verdict.neededBytes() / MB).as("o que a simulação pediria").isBetween(10000L, 11900L);
         assertThat(verdict.limitBytes()).isEqualTo(800 * MB);
         assertThat(verdict.message()).startsWith(MemoryGuard.PREFIX).contains("800 MB");
+        assertThat(verdict.fraction()).as("onde parou").isEqualTo(percent / 100.0);
+    }
+
+    @Test
+    void umaRampaSoPassaDoLimiteDepoisDaMetade() {
+        // 100 MB de rede e uma atividade que cresce com o tempo: 100 + 1000·f² MB, 1100 MB no fim.
+        // A reta, refeita a cada medida, só passa do limite depois da metade. Medido em 2026-12-01:
+        // uma rampa do comando descendente de 12 s, com 4,5 GB de heap, parou aos 80%.
+        FakeHeap heap = new FakeHeap();
+        MemoryGuard.Watch watch = new MemoryGuard(heap, 0.8).watch();
+
+        MemoryGuard.Verdict verdict = null;
+        int percent = 0;
+        while (verdict == null && percent < 99) {
+            percent++;
+            long used = (100 + 1000L * percent * percent / 10000) * MB;
+            heap.collected(used, used);
+            verdict = watch.check(percent / 100.0, true);
+        }
+
+        assertThat(verdict).as("o vigia interrompe").isNotNull();
+        assertThat(percent).as("tarde, não no começo").isGreaterThan(50);
+        assertThat(verdict.fraction()).as("o veredito guarda onde parou").isEqualTo(percent / 100.0);
     }
 
     @Test
@@ -150,6 +173,7 @@ class MemoryGuardTest {
 
         assertThat(verdict).as("900 MB vivos de 1000").isNotNull();
         assertThat(verdict.neededBytes()).isEqualTo(900 * MB);
+        assertThat(verdict.fraction()).isEqualTo(0.12);
     }
 
     @Test
