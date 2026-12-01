@@ -137,6 +137,11 @@ follows it. For those runs the creation date in the manifest is what tells them 
   scenario can now be in two groups, the groups no longer show how many scenarios they have. The
   lesson plan, a guide page per scenario for the class and the variations for the students, which
   the issue also asks for, are still open.
+- **A tip with the purpose of each group of scenarios** (commit `4ebd539`). Above the name of each
+  group of public scenarios, when the mouse rests on it or the keyboard reaches it, a tip says
+  what the scenarios of the group let one study; it turns below the name when there is no room
+  above. A screen reader reads it as the description of the group. On a phone, without a mouse,
+  it does not show.
 
 ### Fixed
 
