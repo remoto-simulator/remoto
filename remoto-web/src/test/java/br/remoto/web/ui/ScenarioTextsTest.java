@@ -1,0 +1,82 @@
+package br.remoto.web.ui;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.web.util.HtmlUtils;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Properties;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The Portuguese texts of the public scenarios (Phase 5, "bilingualism": the 45 scenarios were
+ * listed in English on a page in Portuguese, and a search in Portuguese found nothing).
+ *
+ * <p>The descriptions are the entries of the Portuguese scenario guide, so the two must not drift
+ * apart: a scenario added to the catalog, or an entry of the guide rewritten, fails here until
+ * {@code scenario-texts_pt.properties} follows.
+ */
+class ScenarioTextsTest {
+
+    private static final Path SCENARIOS = Path.of("..", "scenarios");
+    private static final Path GUIDE = Path.of("..", "docs", "guide", "pt", "scenarios", "index.html");
+
+    @Test
+    void everyPublicScenarioHasAPortugueseNameAndDescription() throws IOException {
+        Properties pt = ScenarioTexts.load("pt");
+        for (String id : publicIds()) {
+            assertThat(pt.getProperty(id + ".name")).as("Portuguese name of %s", id).isNotBlank();
+            assertThat(pt.getProperty(id + ".description")).as("Portuguese description of %s", id).isNotBlank();
+        }
+        assertThat(new TreeSet<>(pt.stringPropertyNames()).stream().map(k -> k.substring(0, k.lastIndexOf('.'))).distinct())
+                .as("no entry for a scenario that is not in the catalog any more").allMatch(publicIds()::contains);
+    }
+
+    @Test
+    void theDescriptionsAreTheEntriesOfThePortugueseGuide() throws IOException {
+        Properties pt = ScenarioTexts.load("pt");
+        Map<String, String> guide = guideEntries();
+        assertThat(guide).as("the guide has one entry per public scenario").hasSameSizeAs(publicIds());
+        for (var entry : guide.entrySet()) {
+            assertThat(pt.getProperty(entry.getKey() + ".description"))
+                    .as("the description of %s is its entry in %s, as plain text", entry.getKey(), GUIDE)
+                    .isEqualTo(entry.getValue());
+        }
+    }
+
+    private static TreeSet<String> publicIds() throws IOException {
+        TreeSet<String> ids = new TreeSet<>();
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(SCENARIOS, "*.json")) {
+            for (Path f : files) {
+                String name = f.getFileName().toString();
+                ids.add(name.substring(0, name.length() - ".json".length()));
+            }
+        }
+        return ids;
+    }
+
+    /** Each {@code <li id="...">} of the guide: its paragraphs, without tags, entities decoded, spaces collapsed. */
+    private static Map<String, String> guideEntries() throws IOException {
+        String html = Files.readString(GUIDE, StandardCharsets.UTF_8);
+        Map<String, String> out = new LinkedHashMap<>();
+        Matcher item = Pattern.compile("<li id=\"([a-z0-9-]+)\">(.*?)</li>", Pattern.DOTALL).matcher(html);
+        while (item.find()) {
+            StringBuilder text = new StringBuilder();
+            Matcher p = Pattern.compile("<p>(.*?)</p>", Pattern.DOTALL).matcher(item.group(2));
+            while (p.find()) {
+                text.append(p.group(1).replaceAll("<[^>]+>", "")).append(' ');
+            }
+            out.put(item.group(1), HtmlUtils.htmlUnescape(text.toString()).replaceAll("\\s+", " ").strip());
+        }
+        return out;
+    }
+}

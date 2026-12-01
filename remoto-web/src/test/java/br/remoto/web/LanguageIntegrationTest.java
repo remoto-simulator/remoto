@@ -103,6 +103,27 @@ class LanguageIntegrationTest {
                 .andExpect(content().string(containsString("No simulation open")));
     }
 
+    /**
+     * The public scenarios are listed in the language of the page, and the search finds them by
+     * the words of either language (Phase 5: they existed only in English, and a search for
+     * "reflexo" found nothing). A page in English is as before.
+     */
+    @Test
+    void scenariosAreListedInTheLanguageOfThePageAndFoundInEither() throws Exception {
+        String pt = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(pt).as("the Portuguese name of the H reflex scenario").contains("Curva do reflexo H e da onda M");
+        String search = pt.substring(pt.indexOf("data-scenario-id=\"projectfr-h-reflex-m-wave\""));
+        search = search.substring(0, search.indexOf('>'));
+        assertThat(search).as("its search text holds the Portuguese words and the English ones")
+                .contains("reflexo", "h-reflex and m-wave curve");
+
+        String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(en).as("a page in English keeps the names of the scenario files")
+                .contains("projectFR - H-reflex and M-wave curve").doesNotContain("Curva do reflexo H");
+    }
+
     @Test
     void osTextosDoNavegadorVaoNoIdiomaDaPagina() throws Exception {
         mvc.perform(get("/js/i18n.js").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))

@@ -12,9 +12,9 @@
   --erro: #b42318;
   --erro-clara: #fdecea;
   --serie: #1f5f99;
-  --ok: #157f3b;
+  --ok: #12703a;
   --ok-clara: #e6f4ea;
-  --rodando: #9a6700;
+  --rodando: #875a00;
   --rodando-clara: #fff4d6;
   --sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --raio: 10px;
@@ -402,14 +402,19 @@ label.botao { cursor: pointer; }
 .tabela-editor.matriz { table-layout: fixed; width: max-content; }
 .tabela-editor.matriz thead th { width: 15em; }      /* um tipo (S, FR, FF...) */
 .tabela-editor.matriz tr.sub th { width: 7.5em; }    /* as subcolunas from/to de um tipo */
-.tabela-editor.matriz thead th:first-child { width: 19em; }
+.tabela-editor.matriz thead tr > :first-child { width: 19em; }
 /* o rótulo quebra em vez de alargar a coluna: um rótulo longo desalinhava o grupo inteiro */
 .tabela-editor.matriz th { white-space: normal; }
 .tabela-editor.matriz th, .tabela-editor.matriz td { padding-right: 4px; }
 .tabela-editor.matriz input.numero, .tabela-editor.matriz select { width: 100%; box-sizing: border-box; }
 .tabela-editor thead th { text-align: center; }
 /* o título da coluna dos nomes das linhas acompanha os nomes, à esquerda */
-.tabela-editor thead th:first-child { text-align: left; }
+.tabela-editor thead tr > :first-child { text-align: left; }
+/* the names of the rows stay in view when a wide matrix scrolls sideways (Phase 5: with eight
+   types the names scrolled out, and the values were left without their parameter) */
+.tabela-editor thead tr > :first-child, .tabela-editor tbody th[scope="row"] {
+  position: sticky; left: 0; z-index: 1; background: var(--cartao);
+}
 .tabela-editor tbody td { text-align: center; }
 .tabela-editor tr.sub th { font-weight: 400; color: var(--suave); font-size: .8rem; }
 .tabela-editor tr.divisao th { padding-top: 14px; font-weight: 700; }
@@ -418,6 +423,10 @@ label.botao { cursor: pointer; }
 .tabela-editor tr.fim-de-grupo + tr > * { padding-top: 10px; }
 /* linha cujo campo de agrupamento mudou: ela ainda está no grupo antigo e vai mudar ao salvar */
 .tabela-editor tr.muda-de-grupo > * { background: var(--aviso-fundo, rgba(214, 158, 46, .12)); }
+/* the sticky name cell needs an opaque background: the mark is laid over the card colour */
+.tabela-editor tbody tr.muda-de-grupo > th[scope="row"] {
+  background: linear-gradient(var(--aviso-fundo, rgba(214, 158, 46, .12)), var(--aviso-fundo, rgba(214, 158, 46, .12))), var(--cartao);
+}
 .tabela-editor tr.muda-de-grupo th:first-child::after {
   content: " (" attr(data-aviso) ")";
   font-weight: 400;

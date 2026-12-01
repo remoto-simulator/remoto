@@ -11,10 +11,22 @@
   // caminho base da aplicação (o context-path, p. ex. /simulator/), publicado por /js/i18n.js
   const API = (window.ReMotoBase || '/') + 'api';
 
-  const COLORS = { red: '#d62728', blue: '#1f5f99', green: '#2ca02c', yellow: '#bcbd22', black: '#222222', cyan: '#17becf' };
-  const PALETTE = ['#1f5f99', '#d62728', '#2ca02c', '#9467bd', '#ff7f0e', '#17becf', '#8c564b', '#e377c2'];
+  // Colours with a contrast of at least 3:1 on the background of the chart, light or dark (Phase 5:
+  // four colours of the old palette were below 3:1 on white, and red came right after green). The
+  // order keeps red and green apart, and each series after the first also has its own dash, so
+  // series are told apart without telling colours apart.
+  const COLORS = { red: '#c62828', blue: '#1f5f99', green: '#2e7d32', yellow: '#857800', black: '#222222', cyan: '#00838f' };
+  const DARK = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const PALETTE = DARK
+    ? ['#5aa2e6', '#f0883e', '#c297e6', '#3fb8a5', '#ff7b72', '#a5b1bd', '#d2a06d', '#6cc070']
+    : ['#1f5f99', '#b35900', '#7b3fa0', '#00796b', '#c0392b', '#5d6d7e', '#8c564b', '#2e7d32'];
+  const DASHES = [undefined, [8, 4], [2, 3], [10, 3, 2, 3], [4, 4], [1, 3], [12, 4, 4, 4], [6, 2, 2, 2]];
   const NUMBERS = ['fcLow', 'fcHigh', 'emgDecimation', 'fftPoints', 'xmin', 'xmax', 'ymin', 'ymax',
     'fftXmin', 'fftXmax', 'fftYmin', 'fftYmax'];
+
+  // the statistics offered, in the order of the original screen: form field and text key
+  const STATS = [['sPoints', 'r.stat.points'], ['sMean', 'r.stat.mean'], ['sVariance', 'r.stat.variance'],
+    ['sStd', 'r.stat.std'], ['sCv', 'r.stat.cv'], ['sMin', 'r.stat.min'], ['sMax', 'r.stat.max']];
 
   let state = null;
 
@@ -59,7 +71,7 @@
     state = { runId, menu, root, subplots: [], current: 0, manifest: manifest || {} };
     root.replaceChildren();
     root.hidden = false;
-    root.append(el('h3', { text: 'Results' }));
+    root.append(el('h3', { text: T('r.heading') }));
     if (!menu.complete) {
       root.append(el('p', { class: 'vazio',
         text: T('oldRun') }));
@@ -93,22 +105,22 @@
     f.replaceChildren();
     const type = v.type ?? first.type ?? m.types[0].value;
     const row = el('div', { class: 'linha-resultado' });
-    row.append(labeled('Type', select('type', m.types, type)));
+    row.append(labeled(T('r.type'), select('type', m.types, type)));
     f.append(row);
 
     let graphic = null;
     let current = null;
     if (type === 'biomechanical') {
       const muscle = pick(v.nucleus ?? first.nucleus, m.muscles);
-      row.append(labeled('Muscle', select('nucleus', m.muscles, muscle)));
+      row.append(labeled(T('r.muscle'), select('nucleus', m.muscles, muscle)));
       const graphics = m.biomechanical[muscle] || [];
       graphic = pick(v.graphic ?? first.graphic, graphics);
       const g = graphics.find((x) => x.value === graphic);
-      row.append(labeled('Graphic', select('graphic', graphics, graphic)));
+      row.append(labeled(T('r.graphic'), select('graphic', graphics, graphic)));
       if (['muscleForce', 'EMG', 'MUsPosition', 'twitchPeak', 'contractionTime', 'halfRelaxation', 'amplitudeMUAP'].includes(graphic)) {
         const units = (m.motorUnits[muscle] || []).filter((u) => graphic === 'muscleForce' || graphic === 'EMG'
           ? !/^(S|FR|FF)$/.test(u.value) : !u.value.includes(':'));
-        row.append(labeled('Motor units', select('neuron', units, pick(v.neuron, units))));
+        row.append(labeled(T('r.motorUnits'), select('neuron', units, pick(v.neuron, units))));
       }
       if (graphic === 'EMG') f.append(emgOptions(v));
       current = g;
@@ -116,32 +128,32 @@
       const elements = m.neural.map((e) => ({ value: e.value, label: e.label }));
       const element = pick(v.element, elements);
       const e = m.neural.find((x) => x.value === element);
-      row.append(labeled('Neural element', select('element', elements, element)));
+      row.append(labeled(T('r.element'), select('element', elements, element)));
       const nucleus = pick(v.nucleus, e.nuclei);
-      if (e.nuclei.length > 1 || element !== 'dts') row.append(labeled(element === 'ins' ? 'Pool' : 'Muscle', select('nucleus', e.nuclei, nucleus)));
+      if (e.nuclei.length > 1 || element !== 'dts') row.append(labeled(element === 'ins' ? T('r.pool') : T('r.muscle'), select('nucleus', e.nuclei, nucleus)));
       else f.append(el('input', { type: 'hidden', name: 'nucleus', value: nucleus }));
       const graphics = e.graphics[nucleus] || [];
       graphic = pick(v.graphic, graphics);
       const g = graphics.find((x) => x.value === graphic);
       let neurons = e.neurons[nucleus] || [];
       if (g && g.stored) neurons = neurons.filter((n) => n.value.includes(':'));
-      row.append(labeled(element === 'mns' ? 'Motoneuron' : element === 'afs' ? 'Afferent' : element === 'dts' ? 'Tract' : 'Interneuron',
+      row.append(labeled(element === 'mns' ? T('r.motoneuron') : element === 'afs' ? T('r.afferent') : element === 'dts' ? T('r.tract') : T('r.interneuron'),
         select('neuron', neurons, pick(v.neuron, neurons))));
-      row.append(labeled('Graphic', select('graphic', graphics, graphic)));
-      if (g && g.specs.length) row.append(labeled('Specification', select('spec', g.specs, pick(v.spec, g.specs))));
+      row.append(labeled(T('r.graphic'), select('graphic', graphics, graphic)));
+      if (g && g.specs.length) row.append(labeled(T('r.spec'), select('spec', g.specs, pick(v.spec, g.specs))));
       current = g;
     } else if (type === 'properties') {
       const tables = m.properties;
-      row.append(labeled('Table', select('table', tables, pick(v.table, tables))));
+      row.append(labeled(T('r.table'), select('table', tables, pick(v.table, tables))));
     }
     if (type === 'neural' || type === 'biomechanical') {
       f.append(analysisOptions(v, current));
       f.append(advancedOptions(v));
     }
     const buttons = el('div', { class: 'acoes acoes-resultado' },
-      el('button', { type: 'submit', text: 'Plot' }),
-      el('a', { href: '#', class: 'botao secundario', text: 'Download CSV', onclick: (ev) => { ev.preventDefault(); download(); } }),
-      el('a', { href: '#', class: 'botao secundario', text: 'Download PNG', onclick: (ev) => { ev.preventDefault(); png(); } }));
+      el('button', { type: 'submit', text: T('r.plot') }),
+      el('a', { href: '#', class: 'botao secundario', text: T('r.csv'), onclick: (ev) => { ev.preventDefault(); download(); } }),
+      el('a', { href: '#', class: 'botao secundario', text: T('r.png'), onclick: (ev) => { ev.preventDefault(); png(); } }));
     f.append(buttons);
     for (const e of f.elements) {
       if (['type', 'nucleus', 'element', 'graphic', 'neuron', 'analysis', 'analysisOn', 'advanced', 'numSubplots', 'emgFiltering'].includes(e.name)) {
@@ -163,18 +175,18 @@
   function emgOptions(v) {
     const box = el('fieldset', { class: 'opcoes-resultado' }, el('legend', { text: 'EMG' }));
     const filtering = v.emgFiltering ?? true;
-    box.append(labeled('Sampling', select('emgDecimation',
-      [{ value: '1', label: 'all samples' }, { value: '2', label: '1 of 2' }, { value: '5', label: '1 of 5' }],
+    box.append(labeled(T('r.sampling'), select('emgDecimation',
+      [{ value: '1', label: T('r.allSamples') }, { value: '2', label: T('r.oneOf', 2) }, { value: '5', label: T('r.oneOf', 5) }],
       v.emgDecimation ?? '1')));
-    box.append(labeled('EMG filtering', checkbox('emgFiltering', filtering)));
+    box.append(labeled(T('r.emgFiltering'), checkbox('emgFiltering', filtering)));
     if (filtering) {
-      box.append(labeled('From [Hz]', input('fcLow', v.fcLow ?? '50')), labeled('to [Hz]', input('fcHigh', v.fcHigh ?? '1000')));
-      box.append(labeled('Filter', select('emgFilter', [
-        { value: '1st2nd', label: '1st order low - 2nd order high' },
-        { value: '3rd3rd', label: '3rd order low - 3rd order high' }], v.emgFilter ?? '1st2nd')));
+      box.append(labeled(T('r.fromHz'), input('fcLow', v.fcLow ?? '50')), labeled(T('r.toHz'), input('fcHigh', v.fcHigh ?? '1000')));
+      box.append(labeled(T('r.filter'), select('emgFilter', [
+        { value: '1st2nd', label: T('r.filter.1st2nd') },
+        { value: '3rd3rd', label: T('r.filter.3rd3rd') }], v.emgFilter ?? '1st2nd')));
     }
-    box.append(labeled('EMG noise', checkbox('emgNoise', v.emgNoise ?? true)));
-    box.append(labeled('EMG attenuation', checkbox('emgAttenuation', v.emgAttenuation ?? true)));
+    box.append(labeled(T('r.emgNoise'), checkbox('emgNoise', v.emgNoise ?? true)));
+    box.append(labeled(T('r.emgAttenuation'), checkbox('emgAttenuation', v.emgAttenuation ?? true)));
     return box;
   }
 
@@ -183,23 +195,22 @@
   // the signal (interface risk 8).
   function analysisOptions(v, graphic) {
     const box = el('fieldset', { class: 'opcoes-resultado' });
-    box.append(labeled('Analysis', checkbox('analysisOn', v.analysisOn)));
+    box.append(labeled(T('r.analysis'), checkbox('analysisOn', v.analysisOn)));
     if (v.analysisOn) {
       const fft = !!(graphic && graphic.uniform);
-      const kinds = [{ value: 'parameters', label: 'Basic statistical parameters' }];
+      const kinds = [{ value: 'parameters', label: T('r.basicStats') }];
       if (fft) kinds.push({ value: 'fft', label: 'FFT' });
       const kind = fft && v.analysis === 'fft' ? 'fft' : 'parameters';
-      box.append(select('analysis', kinds, kind));
+      box.append(labeled(T('r.analysisKind'), select('analysis', kinds, kind)));
       if (kind === 'parameters') {
-        for (const [name, label] of [['sPoints', 'Number of points'], ['sMean', 'Mean'], ['sVariance', 'Variance'],
-          ['sStd', 'Standard deviation'], ['sCv', 'Coeficient of variation'], ['sMin', 'Minimum value'], ['sMax', 'Maximum value']]) {
-          box.append(labeled(label, checkbox(name, v[name] ?? true)));
+        for (const [name, key] of STATS) {
+          box.append(labeled(T(key), checkbox(name, v[name] ?? true)));
         }
       } else {
-        box.append(labeled('Number of points used in FFT', input('fftPoints', v.fftPoints ?? '')),
-          labeled('Periodic signal', checkbox('periodic', v.periodic)),
-          labeled('X axis', input('fftXmin', v.fftXmin)), labeled('to', input('fftXmax', v.fftXmax)),
-          labeled('Y axis', input('fftYmin', v.fftYmin)), labeled('to', input('fftYmax', v.fftYmax)));
+        box.append(labeled(T('r.fftPoints'), input('fftPoints', v.fftPoints ?? '')),
+          labeled(T('r.periodic'), checkbox('periodic', v.periodic)),
+          labeled(T('r.xAxis'), input('fftXmin', v.fftXmin)), labeled(T('r.to'), input('fftXmax', v.fftXmax)),
+          labeled(T('r.yAxis'), input('fftYmin', v.fftYmin)), labeled(T('r.to'), input('fftYmax', v.fftYmax)));
       }
     }
     return box;
@@ -207,24 +218,24 @@
 
   function advancedOptions(v) {
     const box = el('fieldset', { class: 'opcoes-resultado' });
-    box.append(labeled('Advanced Graphic Settings', checkbox('advanced', v.advanced)));
+    box.append(labeled(T('r.advanced'), checkbox('advanced', v.advanced)));
     if (!v.advanced) return box;
     const n = Number(v.numSubplots || 1);
     const subplots = Array.from({ length: n }, (_, i) => ({ value: String(i), label: String(i + 1) }));
-    box.append(labeled('Number of subplots', select('numSubplots', [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ value: String(i), label: String(i) })), String(n))),
-      labeled('Subplot', select('cdSubplot', subplots, pick(v.cdSubplot, subplots))),
-      labeled('Hold On', checkbox('holdOn', v.holdOn)),
-      labeled('X axis', input('xmin', v.xmin)), labeled('to', input('xmax', v.xmax)),
-      labeled('Y axis', input('ymin', v.ymin)), labeled('to', input('ymax', v.ymax)),
-      labeled('Title', input('titleLabel', v.titleLabel, { size: 24 })),
-      labeled('X label', input('xLabel', v.xLabel, { size: 16 })),
-      labeled('Y label', input('yLabel', v.yLabel, { size: 16 })),
-      labeled('Legend', input('legendLabel', v.legendLabel, { size: 16 })),
-      labeled('Random colors', checkbox('randomColors', v.randomColors)),
-      labeled('Plot color', select('graphColor', Object.keys(COLORS).map((c) => ({ value: c, label: c[0].toUpperCase() + c.slice(1) })), v.graphColor ?? 'blue')),
-      labeled('Darker', checkbox('darker', v.darker)),
-      labeled('Chart height', input('chartHeight', v.chartHeight ?? '300')),
-      labeled('Font size', input('fontSize', v.fontSize ?? '12')));
+    box.append(labeled(T('r.numSubplots'), select('numSubplots', [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ value: String(i), label: String(i) })), String(n))),
+      labeled(T('r.subplot'), select('cdSubplot', subplots, pick(v.cdSubplot, subplots))),
+      labeled(T('r.holdOn'), checkbox('holdOn', v.holdOn)),
+      labeled(T('r.xAxis'), input('xmin', v.xmin)), labeled(T('r.to'), input('xmax', v.xmax)),
+      labeled(T('r.yAxis'), input('ymin', v.ymin)), labeled(T('r.to'), input('ymax', v.ymax)),
+      labeled(T('r.title'), input('titleLabel', v.titleLabel, { size: 24 })),
+      labeled(T('r.xLabel'), input('xLabel', v.xLabel, { size: 16 })),
+      labeled(T('r.yLabel'), input('yLabel', v.yLabel, { size: 16 })),
+      labeled(T('r.legend'), input('legendLabel', v.legendLabel, { size: 16 })),
+      labeled(T('r.randomColors'), checkbox('randomColors', v.randomColors)),
+      labeled(T('r.plotColor'), select('graphColor', Object.keys(COLORS).map((c) => ({ value: c, label: T(`r.color.${c}`) })), v.graphColor ?? 'blue')),
+      labeled(T('r.darker'), checkbox('darker', v.darker)),
+      labeled(T('r.chartHeight'), input('chartHeight', v.chartHeight ?? '300')),
+      labeled(T('r.fontSize'), input('fontSize', v.fontSize ?? '12')));
     return box;
   }
 
@@ -364,10 +375,10 @@
     if (slot.chart) { slot.chart.destroy(); slot.chart = null; }
     slot.div.replaceChildren();
     const views = slot.views.filter((x) => x && x.series);
-    // sem série, ou com séries sem ponto nenhum: só o aviso (a tela é em inglês, como a original)
+    // no series, or series without a single point: only the notice
     if (views.length === 0 || views.every((x) => x.series.every((s) => s.x.length === 0))) {
       const msg = slot.views[0] && slot.views[0].message;
-      slot.div.append(el('p', { class: 'vazio', text: presetTitle ? `${presetTitle}: ${msg || 'no data'}` : (msg || 'No data.') }));
+      slot.div.append(el('p', { class: 'vazio', text: presetTitle ? `${presetTitle}: ${msg || T('r.noData')}` : (msg || T('r.noData')) }));
       return;
     }
     const first = views[0];
@@ -391,7 +402,7 @@
           stroke: isStat ? '#888' : c,
           fill: bars ? c + '99' : undefined,
           width: isStat ? 1 : 1.5,
-          dash: isStat && s.label !== 'Mean' ? [4, 4] : undefined,
+          dash: isStat ? (s.label !== 'Mean' ? [4, 4] : undefined) : bars || points ? undefined : DASHES[k % DASHES.length],
           // dispersão: o construtor de pontos do uPlot desenha todos os pontos, sem esconder os densos
           paths: points && !isStat ? uPlot.paths.points() : bars ? uPlot.paths.bars({ size: [0.95, Infinity], align: 0 }) : uPlot.paths.linear(),
           points: points && !isStat ? { show: false, size: 3, fill: c, stroke: c } : { show: false },
@@ -443,13 +454,9 @@
     if (stats && v.analysisOn && (v.analysis || 'parameters') === 'parameters') {
       const items = [];
       const fmt = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : x);
-      if (v.sPoints ?? true) items.push(`Number of points: ${stats.points}`);
-      if (v.sMean ?? true) items.push(`Mean: ${fmt(stats.mean)}`);
-      if (v.sVariance ?? true) items.push(`Variance: ${fmt(stats.variance)}`);
-      if (v.sStd ?? true) items.push(`Standard deviation: ${fmt(stats.std)}`);
-      if (v.sCv ?? true) items.push(`Coeficient of variation: ${fmt(stats.cv)}`);
-      if (v.sMin ?? true) items.push(`Minimum value: ${fmt(stats.min)}`);
-      if (v.sMax ?? true) items.push(`Maximum value: ${fmt(stats.max)}`);
+      const value = { sPoints: stats.points, sMean: fmt(stats.mean), sVariance: fmt(stats.variance), sStd: fmt(stats.std),
+        sCv: fmt(stats.cv), sMin: fmt(stats.min), sMax: fmt(stats.max) };
+      for (const [name, key] of STATS) if (v[name] ?? true) items.push(`${T(key)}: ${value[name]}`);
       slot.div.append(el('ul', { class: 'estatisticas' }, ...items.map((t) => el('li', { text: t }))));
     }
   }
@@ -464,13 +471,13 @@
     if (!view.table) return;
     const limit = 2000;
     const table = el('table', { class: 'tabela tabela-resultados' });
-    table.append(el('thead', {}, el('tr', {}, ...view.table.columns.map((c) => el('th', { text: c })))));
+    table.append(el('thead', {}, el('tr', {}, ...view.table.columns.map((c) => el('th', { scope: 'col', text: c })))));
     const body = el('tbody');
     for (const row of view.table.rows.slice(0, limit)) body.append(el('tr', {}, ...row.map((c) => el('td', { text: c }))));
     table.append(body);
     box.append(el('h4', { text: view.title }), el('div', { class: 'tabela-rolavel' }, table));
     if (view.table.rows.length > limit) {
-      aviso.textContent = `Showing ${limit} of ${view.table.rows.length} rows; the CSV has all of them.`;
+      aviso.textContent = T('r.showing', limit, view.table.rows.length);
     }
     state.tableParams = view.title === 'Summary' ? new URLSearchParams({ type: 'summary' }) : query(values());
   }

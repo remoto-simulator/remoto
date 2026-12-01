@@ -68,16 +68,18 @@ class PageController {
     private final RemotoLocaleResolver locales;
     private final int areaDays;
     private final int runDays;
+    private final ScenarioTexts texts;
 
     PageController(PublicScenarioCatalog catalog, ScenarioRepository scenarios, RunRepository runs,
                    SimulationService simulations, ScenarioSources sources, ScenarioFiles files,
-                   RemotoLocaleResolver locales,
+                   RemotoLocaleResolver locales, ScenarioTexts texts,
                    @Value("${remoto.retention.area-days:30}") int areaDays,
                    @Value("${remoto.retention.run-days:30}") int runDays) {
         this.files = files;
         this.locales = locales;
         this.areaDays = areaDays;
         this.runDays = runDays;
+        this.texts = texts;
         this.catalog = catalog;
         this.scenarios = scenarios;
         this.runs = runs;
@@ -126,6 +128,8 @@ class PageController {
         model.addAttribute("publicScenarios", publicScenarios);
         // a lista pública sai reunida por tema; a contagem da aba continua sendo o total
         model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios));
+        // name, description and search text in the language of the page (ScenarioTexts)
+        model.addAttribute("texts", texts.of(publicScenarios));
         model.addAttribute("mine", scenarios.list(caller.id()));
         return "fragments :: scenarios";
     }

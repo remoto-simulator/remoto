@@ -126,18 +126,19 @@
             <table th:if="${sec.layout.name() == 'MATRIX'}" class="tabela tabela-editor matriz">
               <thead>
               <tr>
-                <th></th>
-                <th th:each="h : ${sec.headers}" th:colspan="${sec.paired} ? 2 : 1" th:text="${h}">S</th>
+                <td></td>
+                <th th:each="h : ${sec.headers}" th:colspan="${sec.paired} ? 2 : 1"
+                    th:scope="${sec.paired} ? 'colgroup' : 'col'" th:text="${h}">S</th>
               </tr>
               <tr th:if="${sec.paired}" class="sub">
-                <th></th>
+                <td></td>
                 <th:block th:each="h : ${sec.headers}">
-                  <th th:text="#{editor.matrix.from}">from</th><th th:text="#{editor.matrix.to}">to</th></th:block>
+                  <th scope="col" th:text="#{editor.matrix.from}">from</th><th scope="col" th:text="#{editor.matrix.to}">to</th></th:block>
               </tr>
               </thead>
               <tbody>
               <tr th:each="r : ${sec.rows}">
-                <th><th:block th:text="${r.label}">parâmetro</th:block>
+                <th scope="row"><th:block th:text="${r.label}">parâmetro</th:block>
                   <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
                          th:text="${r.cells[0].range().text()}">faixa</small></th>
                 <td th:each="c : ${r.cells}" th:colspan="${c.span}">
@@ -152,8 +153,8 @@
               <!-- sec.order: a ordem das colunas na tela, que pode não ser a dos campos -->
               <!-- the range of a column, from its first row: every row of a list has the same fields -->
               <tr th:with="primeira=${#lists.isEmpty(sec.rows.?[!header]) ? null : sec.rows.?[!header][0]}">
-                <th th:text="${sec.rowHeader}"></th>
-                <th th:each="i : ${sec.order}"><th:block th:text="${sec.headers[i]}">campo</th:block>
+                <th scope="col" th:text="${sec.rowHeader}"></th>
+                <th scope="col" th:each="i : ${sec.order}"><th:block th:text="${sec.headers[i]}">campo</th:block>
                   <small class="faixa" th:if="${primeira != null and primeira.cells[i].range() != null}"
                          th:text="${primeira.cells[i].range().text()}">faixa</small></th></tr>
               </thead>
@@ -163,7 +164,7 @@
                   <th th:colspan="${#lists.size(sec.headers) + 1}" th:text="${r.label}">grupo</th>
                 </tr>
                 <tr th:unless="${r.header}" th:classappend="${r.endsGroup} ? 'fim-de-grupo' : ''">
-                  <th th:text="${r.label}">item</th>
+                  <th scope="row" th:text="${r.label}">item</th>
                   <td th:each="i : ${sec.order}"><th:block
                       th:replace="~{editor-campo :: campo(${r.cells[i]},
                           ${sec.groupProperty != null and #strings.endsWith(r.cells[i].name(), '.' + sec.groupProperty)})}"></th:block></td>

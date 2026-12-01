@@ -1,26 +1,29 @@
 <!DOCTYPE html>
 <html th:lang="#{lang.htmlTag}" xmlns:th="http://www.thymeleaf.org">
 <body>
-<!-- um campo do editor, conforme o tipo (usado por editor.html) -->
+<!-- um campo do editor, conforme o tipo (usado por editor.html). aria-label: the field sits in a
+     table cell with no label of its own, and a screen reader in a form read only "edit text"
+     (Phase 5); c.label is the row and the column, "S — Soma threshold [mV]" -->
 <th:block th:fragment="campo(c, agrupa)">
-  <input th:if="${c.kind().name() == 'BOOLEAN'}" type="checkbox" th:name="${c.name()}" value="true"
+  <input th:if="${c.kind().name() == 'BOOLEAN'}" type="checkbox" th:name="${c.name()}" value="true" th:aria-label="${c.label()}"
          th:checked="${c.checked()}">
   <!-- data-agrupa: é este campo que decide o grupo da linha, e data-salvo é o valor gravado;
        com os dois, a tela marca a linha que vai mudar de grupo quando for salva -->
-  <select th:if="${c.kind().name() == 'CHOICE'}" th:name="${c.name()}"
+  <select th:if="${c.kind().name() == 'CHOICE'}" th:name="${c.name()}" th:aria-label="${c.label()}"
           th:attr="data-salvo=${c.selected()},data-agrupa=${agrupa} ? 'sim' : null">
     <option th:each="o : ${c.options()}" th:value="${o.value()}" th:text="${o.label()}"
             th:selected="${o.value() == c.selected()}">opção</option>
   </select>
   <!-- data-min / data-max: the declared range, which the page checks as the person types and the
        save enforces (or, for a range the original handler clamps, reports) -->
-  <input th:if="${c.kind().name() == 'NUMBER' or c.kind().name() == 'INTEGER'}" type="text" th:name="${c.name()}"
+  <input th:if="${c.kind().name() == 'NUMBER' or c.kind().name() == 'INTEGER'}" type="text" th:name="${c.name()}" th:aria-label="${c.label()}"
          th:value="${c.value()}" size="8" inputmode="decimal" class="numero"
          th:attr="data-min=${c.range() != null and c.range().min() != null} ? ${c.range().min()} : null,
                   data-max=${c.range() != null and c.range().max() != null} ? ${c.range().max()} : null,
                   data-min-exclusiva=${c.range() != null and c.range().minExclusive()} ? 'sim' : null,
                   title=${c.range() != null} ? ${c.range().text()} : null">
   <input th:if="${c.kind().name() == 'TEXT'}" type="text" th:name="${c.name()}" th:value="${c.value()}"
+         th:aria-label="${c.label()}"
          class="texto">
 </th:block>
 </body>

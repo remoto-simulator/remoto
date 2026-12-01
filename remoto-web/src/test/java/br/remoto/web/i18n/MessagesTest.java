@@ -45,6 +45,33 @@ class MessagesTest {
         }
     }
 
+    /**
+     * Every text the page scripts ask for with {@code T('key')} exists as {@code js.key} in the
+     * base bundle. A missing key shows the raw key on the page, and nothing else checks the
+     * scripts: Phase 5 moved the labels of the results screen, English only before, to the bundles.
+     */
+    @Test
+    void everyTextTheScriptsAskForExists() throws IOException {
+        Properties base = load(RESOURCES.resolve(BASE));
+        java.util.regex.Pattern call = java.util.regex.Pattern.compile("\\bT\\('([A-Za-z0-9_.]+)'");
+        int found = 0;
+        for (String script : new String[] {"app.js", "results.js"}) {
+            String source = Files.readString(RESOURCES.resolve(Path.of("static", "js", script)), StandardCharsets.UTF_8);
+            var m = call.matcher(source);
+            while (m.find()) {
+                found++;
+                assertThat(base.getProperty("js." + m.group(1)))
+                        .as("%s asks for T('%s'), which has no js.%s in %s", script, m.group(1), m.group(1), BASE)
+                        .isNotNull();
+            }
+        }
+        for (String colour : new String[] {"red", "blue", "green", "yellow", "black", "cyan"}) {
+            assertThat(base.getProperty("js.r.color." + colour))
+                    .as("results.js names the plot colour %s through T(`r.color.${c}`)", colour).isNotNull();
+        }
+        assertThat(found).as("the pattern finds the calls in the scripts").isGreaterThan(50);
+    }
+
     /** Nenhum texto fica vazio nem sobra como cópia literal da chave. */
     @Test
     void nenhumTextoVazio() throws IOException {

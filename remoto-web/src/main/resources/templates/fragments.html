@@ -40,14 +40,16 @@
           <span class="contagem" th:text="${#lists.size(g.scenarios)}">0</span>
         </summary>
         <ul class="lista-cenarios">
+          <!-- name and description in the language of the page (ScenarioTexts); the search matches
+               both languages -->
           <li th:each="s : ${g.scenarios}" class="cenario" th:data-scenario-id="${s.id}"
-              th:data-busca="${#strings.toLowerCase(s.name + ' ' + s.id + ' ' + s.description)}">
+              th:data-busca="${texts.get(s.id).search}">
             <div class="cenario-topo">
-              <strong th:text="${s.name}">nome</strong>
+              <strong th:text="${texts.get(s.id).name}">nome</strong>
               <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
             </div>
             <code class="id-cenario" th:text="${s.id}">id</code>
-            <p class="descricao" th:text="${s.description}" th:title="#{scenario.description.title}">descrição</p>
+            <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
             <div class="acoes">
               <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
                 <input type="hidden" name="publicScenarioId" th:value="${s.id}">
@@ -165,10 +167,10 @@
   <div th:unless="${#lists.isEmpty(runs)}" class="tabela-rolavel">
     <table class="tabela tabela-simulacoes">
       <thead>
-      <tr><th th:text="#{runs.col.scenario}">Cenário</th><th th:text="#{runs.col.status}">Status</th>
-        <th th:text="#{runs.col.created}">Criada</th>
-        <th th:title="#{runs.col.time.title}" th:text="#{runs.col.time}">Tempo</th>
-        <th><span class="so-leitor" th:text="#{runs.col.actions}">Ações</span></th></tr>
+      <tr><th scope="col" th:text="#{runs.col.scenario}">Cenário</th><th scope="col" th:text="#{runs.col.status}">Status</th>
+        <th scope="col" th:text="#{runs.col.created}">Criada</th>
+        <th scope="col" th:title="#{runs.col.time.title}" th:text="#{runs.col.time}">Tempo</th>
+        <th scope="col"><span class="so-leitor" th:text="#{runs.col.actions}">Ações</span></th></tr>
       </thead>
       <tbody>
       <tr th:each="r : ${runs}" class="linha-execucao" th:data-run-id="${r.runId}" tabindex="0"
