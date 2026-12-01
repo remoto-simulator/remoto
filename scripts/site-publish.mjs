@@ -100,8 +100,9 @@ for (const file of pages) {
   }
 
   if (simulatorUrl) {
-    html = html.replace(/href="((?:\.\.\/)*)simulator\/((?:[a-z]{2}(?:-[a-z]{2,4})?\/)?)"/g,
-      (_, up, lang) => `href="${escape(simulatorUrl)}simulator/${lang}"`);
+    // the query goes along: the scenario guide opens each scenario in the simulator with ?scenario=<id>
+    html = html.replace(/href="((?:\.\.\/)*)simulator\/((?:[a-z]{2}(?:-[a-z]{2,4})?\/)?)(\?[^"]*)?"/g,
+      (_, up, lang, query = '') => `href="${escape(simulatorUrl)}simulator/${lang}${query}"`);
   }
 
   if (html !== before) {
