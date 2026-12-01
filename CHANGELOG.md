@@ -94,6 +94,26 @@ follows it. For those runs the creation date in the manifest is what tells them 
   label, checked while typing, and refused on save (a duration of 0, a blocked fraction above 1, a
   negative synaptic value) or, where the original handler brings the value to a limit, reported
   by the save.
+- **A run opens on the graphic its scenario is about** (commit `5bb91a4`): the EMG of the muscles an
+  active nerve stimulus reaches (H reflex, M wave), the joint angle of a position task or a
+  pendulum, otherwise the force of the first muscle that makes one; a flat series is skipped. The
+  screen used to open every run on "Muscle Velocity" of the soleus, a flat line at zero in an
+  isometric run.
+- **The way back from a run** (commit `5bb91a4`): a link to the scenario that made it (in the public
+  list, or in the editor for one of your own) and **Run again**, which runs the stored
+  configuration, seed included, as a new simulation. The address keeps `?run=<id>` while the run
+  is open, so a reload or a link reopens it, and `?scenario=<id>` opens the list on that scenario.
+- **Keep a run** (commit `5bb91a4`): a pin in the run list; the automatic cleanup skips a kept run.
+  The page now has a "Your data in this browser" block with **Export all** and **Erase all**,
+  which the API had and no page offered.
+- **Queue and time left** (commit `5bb91a4`): a waiting run shows the slots in use, the runs waiting
+  and how many of your own come before it; a running one shows about how long is left. Both are
+  read out by screen readers as they change.
+- **Portuguese names and descriptions of the public scenarios** (commit `9fb02a7`), on a page in
+  Portuguese; the search matches the words of either language. The descriptions are the entries
+  of the Portuguese scenario guide, and a test fails when the two drift apart.
+- **The page says why when a library from the CDN does not load** (commit `770e736`): uPlot (no
+  graphic can be drawn; the tables and the CSV still work) or htmx (the lists cannot load).
 
 ### Fixed
 
@@ -159,6 +179,20 @@ follows it. For those runs the creation date in the manifest is what tells them 
   drawing it against the axes of the first one.
 - **A cancel that arrives during the engine's last step ends the run as cancelled** (commit
   `ac20382`), not as completed.
+- **The notice about what is kept described the wrong rule** (commit `5bb91a4`). It said scenarios and
+  simulations were deleted after 30 days without use; a finished run is deleted 30 days after it
+  ends, whatever the use, unless it is kept. The notice now gives both rules.
+- **Results screen in Portuguese** (commit `9fb02a7`): its labels were English in the script whatever
+  the language of the page.
+- **The language of the site carries into the simulator** (commit `9fb02a7`): the English pages of the
+  site linked to `simulator/`, which fell back to the language of an earlier visit; they link to
+  `simulator/en/`, as the Portuguese ones link to `simulator/pt/`.
+- **Accessibility of the editor and the lists** (commit `9fb02a7`): the fields of the legacy screens
+  have an accessible name (row and column), table headers declare their scope, and the name
+  column of a wide matrix stays in view when it scrolls sideways.
+- **Contrast** (commit `9fb02a7`): the "done" and "running" status pills were below 4.5:1; four colours
+  of the chart palette were below 3:1, with red next to green. Every series after the first now
+  also has its own dash, so series are not told apart by colour alone.
 
 ### Changed
 
