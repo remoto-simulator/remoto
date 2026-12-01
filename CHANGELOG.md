@@ -124,6 +124,13 @@ follows it. For those runs the creation date in the manifest is what tells them 
   named after the engine version and the hash of the scenario, so a new engine or an edited
   scenario makes a new one and the old one is removed. Until it is ready the button runs the
   scenario, as **Run** would. `remoto.example.scenario-id` chooses the scenario (empty: no example).
+- **A draft of the protocol for comparing ReMoto with MyoGen** (commit `67cc318`, issue #9), in
+  `handbook/comparison-protocol.md`. It proposes the three levels (isolated motoneuron, nucleus of
+  100 units, tendon tap loop), the definition of each measurement as `MotoneuronCharacterization`
+  implements it, a tolerance derived from each side's own step error, a frozen population and input
+  before free randomness, and an output format for a comparison script. Every point that needs a
+  joint decision is listed with a proposed default; none is agreed yet. Nothing in the simulator
+  changes.
 
 ### Fixed
 
