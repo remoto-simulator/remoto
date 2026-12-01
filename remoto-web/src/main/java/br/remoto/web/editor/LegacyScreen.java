@@ -40,7 +40,16 @@ public final class LegacyScreen {
      * @param property a propriedade que decide o grupo
      * @param label    o título do grupo de um item
      */
-    public record Grouping(String property, Function<Object, String> label) {
+    /**
+     * @param numbered numerar os títulos de grupo ("Grupo 1: soma"), que é o que a tela de
+     *                 sinapses faz: lá o título é só o nome do compartimento, e o número dá o que
+     *                 citar. Onde o título já diz o que o grupo é, o número só repete.
+     */
+    public record Grouping(String property, Function<Object, String> label, boolean numbered) {
+
+        public Grouping(String property, Function<Object, String> label) {
+            this(property, label, true);
+        }
     }
 
     /**
@@ -262,7 +271,7 @@ public final class LegacyScreen {
             order = new ArrayList<>(order);
             order.remove(Integer.valueOf(grouping));
             groupProperty = null;
-        } else if (groupRows.size() > 1) {
+        } else if (groupRows.size() > 1 && part.grouping().numbered()) {
             // Os grupos são numerados na ordem em que aparecem; com um grupo só o número não
             // diria nada.
             for (int n = 0; n < groupRows.size(); n++) {

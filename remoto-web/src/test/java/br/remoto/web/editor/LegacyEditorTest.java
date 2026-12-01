@@ -55,7 +55,7 @@ class LegacyEditorTest {
     void editarQuantidadeDeMotoneuroniosGravaSoEssaMudanca() {
         LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
         ScreenView view = editor.view("network", Map.of());
-        ScreenView.Row solS = row(view, 0, "SOL — S (motoneurons)");
+        ScreenView.Row solS = row(view, 0, "S — slow, fatigue-resistant");
         String quantityField = solS.cells().get(1).name();
 
         List<String> errors = editor.apply("network", Map.of(), Map.of(quantityField, "42",
@@ -75,7 +75,7 @@ class LegacyEditorTest {
     void aplicaOsLimitesDoActionOriginal() {
         LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
         ScreenView view = editor.view("network", Map.of());
-        ScreenView.Row solS = row(view, 0, "SOL — S (motoneurons)");
+        ScreenView.Row solS = row(view, 0, "S — slow, fatigue-resistant");
 
         editor.apply("network", Map.of(), Map.of(solS.cells().get(1).name(), "5000", solS.cells().get(0).name(), "true"));
 

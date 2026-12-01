@@ -153,12 +153,14 @@ public final class LegacyScreens {
                     }
                     return list;
                 },
-                item -> {
-                    NeuronVO n = (NeuronVO) item;
-                    return n.getCdNucleus() + " — " + n.getType() + " (" + category(n.getCategory()) + ")";
-                },
+                item -> EditorTexts.t(typeLabel(((NeuronVO) item).getType())),
                 List.of(Field.bool("Active", "active"),
-                        Field.integer("Quantity", null, "quantity").clampedTo(0.0, (double) ReMoto.maxNeuronsPerType)));
+                        Field.integer("Quantity", null, "quantity").clampedTo(0.0, (double) ReMoto.maxNeuronsPerType)),
+                new LegacyScreen.Grouping(null, item -> {
+                    NeuronVO n = (NeuronVO) item;
+                    return poolGroup(n.getCdNucleus(), n.getCategory());
+                }, false),
+                null);
         Part positions = new Part("Anatomical position of spinal neurons", Layout.LIST,
                 (conf, sel) -> {
                     List<Object> list = new ArrayList<>();
@@ -196,7 +198,16 @@ public final class LegacyScreens {
                     }
                     conf.setListNeuronTypes(list);
                 },
-                List.of("Quantity: at most " + ReMoto.maxNeuronsPerType + " neurons per type.",
+                List.of("Active: a type that is not ticked, or whose quantity is zero, is not built at"
+                                + " all — it costs no time and no memory, and produces no result of its own."
+                                + " Unticking a type is not the same as silencing it: the cells are simply not"
+                                + " there, and everything that depended on them loses that input.",
+                        "The afferents are what drive the proprioceptors. The Muscle Spindle and Golgi Tendon"
+                                + " Organ screens choose the model but have no on/off and no quantity: one spindle"
+                                + " and one tendon organ exist per muscle, and what they reach are the Ia and II"
+                                + " fibers (spindle) and the Ib fibers (tendon organ) of that muscle, from this"
+                                + " screen. With none of them active the receptor still runs and drives nothing.",
+                        "Quantity: at most " + ReMoto.maxNeuronsPerType + " neurons per type.",
                         "Anatomical position: where a pool lies along the spinal cord, on the caudal-rostral"
                                 + " axis, in millimetres. Initial and Final are the two ends of the stretch it"
                                 + " occupies, and the cells are spread evenly between them in the order of their"
@@ -1096,12 +1107,46 @@ public final class LegacyScreens {
         return nuclei.stream().map(n -> new Field.Option(n.getCd(), n.getName())).toList();
     }
 
-    private static String category(String cd) {
-        return switch (cd) {
-            case ReMoto.MN -> "motoneurons";
-            case ReMoto.IN -> "interneurons";
-            case ReMoto.AF -> "sensory afferents";
-            default -> cd;
+    /**
+     * O título do grupo de uma linha de Elementos neurais: o que aquelas células são e de que
+     * músculo. O núcleo sai do rótulo da linha e vem para cá, porque ele se repete em seis linhas
+     * seguidas.
+     */
+    private static String poolGroup(String cdNucleus, String category) {
+        String muscle = switch (cdNucleus) {
+            case ReMoto.SOL -> "the soleus (SOL)";
+            case ReMoto.MG -> "the medial gastrocnemius (MG)";
+            case ReMoto.LG -> "the lateral gastrocnemius (LG)";
+            case ReMoto.TA -> "the tibialis anterior (TA)";
+            case ReMoto.IN_ext -> "the extensors";
+            case ReMoto.IN_flex -> "the flexors (TA)";
+            default -> cdNucleus;
+        };
+        return switch (category) {
+            case ReMoto.MN -> "Motoneurons of " + muscle;
+            case ReMoto.AF -> "Sensory afferents of " + muscle;
+            case ReMoto.IN -> "Interneurons of " + muscle;
+            default -> category + " — " + muscle;
+        };
+    }
+
+    /**
+     * O rótulo da linha: a sigla que os artigos citam, e ao lado o que ela é. Sem isso a tela pede
+     * que se decida ligar ou desligar "gII" sem dizer o que gII faz.
+     */
+    private static String typeLabel(String type) {
+        return switch (type) {
+            case ReMoto.S -> "S — slow, fatigue-resistant";
+            case ReMoto.FR -> "FR — fast, fatigue-resistant";
+            case ReMoto.FF -> "FF — fast, fatigable";
+            case ReMoto.Ia -> "Ia — from the muscle spindle: length and velocity";
+            case ReMoto.II -> "II — from the muscle spindle: length";
+            case ReMoto.Ib -> "Ib — from the Golgi tendon organ: force";
+            case ReMoto.RC -> "RC — Renshaw cell, recurrent inhibition";
+            case ReMoto.IaIn -> "IaIn — reciprocal Ia inhibition";
+            case ReMoto.IbIn -> "IbIn — Ib inhibition, from the tendon organ";
+            case ReMoto.gII -> "gII — group II interneuron";
+            default -> type;
         };
     }
 }
