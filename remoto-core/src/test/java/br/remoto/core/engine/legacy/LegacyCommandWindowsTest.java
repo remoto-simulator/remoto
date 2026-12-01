@@ -61,4 +61,23 @@ class LegacyCommandWindowsTest {
                 s.stepMs(), s.engine(), null);
         assertThat(LegacyCommandWindows.lastEnd(bare)).isEmpty();
     }
+
+    /**
+     * Where the timed inputs start: what the convergence tool measures from. In Phase 2 it measured
+     * the first second of every scenario, and scenario 42 has no command before 3 s: it compared
+     * two empty windows. The expected values are read off the tables of each scenario file.
+     */
+    @Test
+    void theFirstStartIsTheEarliestOfTheTimedInputs() throws IOException {
+        assertThat(LegacyCommandWindows.firstStart(scenario("remoto-42-jn-watanabe-and-kohn-2015.json")))
+                .as("the AM descending command CM_ext: TINI 3000").isEqualTo(OptionalDouble.of(3000));
+        assertThat(LegacyCommandWindows.firstStart(scenario("ia880-h-reflex-conditioning.json")))
+                .as("both nerves: START 20").isEqualTo(OptionalDouble.of(20));
+        assertThat(LegacyCommandWindows.firstStart(scenario("estiramento-tornozelo.json")))
+                .as("the joint-angle signal of the settings: tini 700").isEqualTo(OptionalDouble.of(700));
+        assertThat(LegacyCommandWindows.firstStart(scenario("demo-2-ramp-mg.json")))
+                .as("the injected ramp: TINI 0").isEqualTo(OptionalDouble.of(0));
+        assertThat(LegacyCommandWindows.firstStart(scenario("remoto-17-default-soleus-contraction.json")))
+                .as("no timed input, no start").isEmpty();
+    }
 }

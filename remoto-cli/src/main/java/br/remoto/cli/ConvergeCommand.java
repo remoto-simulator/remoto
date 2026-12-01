@@ -4,6 +4,7 @@ import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationCancelledException;
 import br.remoto.core.engine.SimulationEngine;
+import br.remoto.core.engine.legacy.LegacyCommandWindows;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
 import picocli.CommandLine.Command;
@@ -15,6 +16,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
 
@@ -46,6 +48,16 @@ import java.util.concurrent.Callable;
  * <p>O comando roda o mesmo cenário com o passo do arquivo, a metade e assim por diante, e
  * compara: força média por núcleo, contagem de disparos e instante do primeiro disparo. Devolve 0
  * quando as medidas são estáveis dentro da tolerância e 3 quando não são.
+ *
+ * <p><b>The measurement window is the scenario's.</b> Every measure is taken from the moment the
+ * first timed input of the scenario starts (a descending command, an injected current, a nerve
+ * stimulation, an imposed signal: {@link LegacyCommandWindows#firstStart}) to the end of the run.
+ * Until December 2026 the window was the whole run for every scenario, and in Phase 2 a fixed
+ * first second: scenario 42, whose command starts at 3 s, was compared over two empty windows, and
+ * a scenario with a late command averaged its force over the silence before it. The end stays at
+ * the end of the run, because a response follows its input: the H reflex comes after a 5 ms
+ * stimulus ends. A scenario with no timed input (tracts firing for the whole run) is measured over
+ * the whole run, as before; {@code --window-ms} sets the window by hand.
  */
 @Command(name = "converge",
         description = "Roda o cenário com passos cada vez menores e diz se o resultado é estável.")
@@ -75,7 +87,21 @@ final class ConvergeCommand implements Callable<Integer> {
             + "medir o piso de ruído de realização; 1 desliga (padrão: ${DEFAULT-VALUE})")
     int seeds = 3;
 
+    @Option(names = "--window-ms", paramLabel = "INÍCIO:FIM",
+            description = "janela de medição em ms, como 2000:12000 ou 2000: (até o fim); padrão: do início "
+                    + "da primeira entrada com janela do cenário até o fim da execução")
+    String windowMs;
+
     Cancellation cancellation;
+
+    /** Where the measures are taken, in ms, [from, to), and why there. */
+    record Window(double from, double to, String reason) {
+        boolean contains(double t) {
+            return t >= from && t < to;
+        }
+    }
+
+    private Window window;
 
     private final MemoryLimit memory = MemoryLimit.ofJvm();
 
@@ -117,8 +143,17 @@ final class ConvergeCommand implements Callable<Integer> {
 
         SimulationEngine engine = RemotoCli.engines(threads).forScenario(base);
 
+        try {
+            window = window(base, windowMs);
+        } catch (IllegalArgumentException e) {
+            System.err.println(e.getMessage());
+            return 2;
+        }
+
         System.out.printf("cenário %s, %.0f ms simulados, seed %d%n",
                 base.id() == null ? file.getFileName() : base.id(), base.durationMs(), base.seed());
+        System.out.printf("janela de medição: %s a %s ms (%s)%n", trim(window.from()), trim(window.to()),
+                window.reason());
         System.out.printf("tolerância: %s%% entre dois passos consecutivos%n%n", trim(tolerance));
 
         List<Double> passos = new ArrayList<>();
@@ -361,12 +396,16 @@ final class ConvergeCommand implements Callable<Integer> {
                         if (!name.startsWith("forca-") || name.startsWith("forca-um-")) {
                             return;
                         }
+                        // only the samples inside the measurement window
                         double soma = 0;
-                        for (double v : values) {
-                            soma += v;
+                        int n = 0;
+                        for (int i = 0; i < values.length; i++) {
+                            if (window.contains(timeMs[i])) {
+                                soma += values[i];
+                                n++;
+                            }
                         }
-                        forca.put(name.substring("forca-".length()),
-                                values.length == 0 ? Double.NaN : soma / values.length);
+                        forca.put(name.substring("forca-".length()), n == 0 ? Double.NaN : soma / n);
                     }
 
                     @Override
@@ -374,13 +413,18 @@ final class ConvergeCommand implements Callable<Integer> {
                         if (!name.startsWith("disparos-")) {
                             return;
                         }
+                        // spikes inside the window; the first one is the first after the window opens
                         String nucleo = name.substring("disparos-".length());
-                        disparos.put(nucleo, timeMs.length);
-                        if (timeMs.length > 0) {
-                            double menor = timeMs[0];
-                            for (double t : timeMs) {
+                        int n = 0;
+                        double menor = Double.POSITIVE_INFINITY;
+                        for (double t : timeMs) {
+                            if (window.contains(t)) {
+                                n++;
                                 menor = StrictMath.min(menor, t);
                             }
+                        }
+                        disparos.put(nucleo, n);
+                        if (n > 0) {
                             primeiro.put(nucleo, menor);
                         }
                     }
@@ -392,6 +436,57 @@ final class ConvergeCommand implements Callable<Integer> {
             }
         });
         return new Measures(forca, disparos, primeiro);
+    }
+
+    /**
+     * The measurement window of {@code scenario}: the one given with {@code --window-ms}, or from
+     * the start of its first timed input to the end of the run, or the whole run.
+     *
+     * @throws IllegalArgumentException with the message for the user, when the window is malformed
+     *                                  or falls outside the run (there would be nothing to measure)
+     */
+    static Window window(Scenario scenario, String option) {
+        double end = scenario.durationMs();
+        Window w;
+        if (option != null) {
+            String[] parts = option.split(":", -1);
+            if (parts.length != 2 || parts[0].isBlank()) {
+                throw new IllegalArgumentException("--window-ms espera INÍCIO:FIM em ms, como 2000:12000, ou INÍCIO:"
+                        + " para ir até o fim; veio \"" + option + "\"");
+            }
+            double from;
+            double to;
+            try {
+                from = Double.parseDouble(parts[0].trim());
+                to = parts[1].isBlank() ? end : Double.parseDouble(parts[1].trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("--window-ms: \"" + option + "\" não são dois números em ms");
+            }
+            if (from < 0 || to <= from) {
+                throw new IllegalArgumentException("--window-ms: o fim (" + trim(to) + " ms) tem de vir depois do"
+                        + " início (" + trim(from) + " ms), e o início não pode ser negativo");
+            }
+            if (to > end) {
+                throw new IllegalArgumentException("--window-ms: a janela vai até " + trim(to) + " ms, depois do fim"
+                        + " da execução (" + trim(end) + " ms); aumente --duration-ms ou encurte a janela");
+            }
+            w = new Window(from, to, "dada em --window-ms");
+        } else {
+            OptionalDouble start = LegacyCommandWindows.firstStart(scenario);
+            if (start.isPresent() && start.getAsDouble() > 0) {
+                w = new Window(start.getAsDouble(), end,
+                        "do cenário: a primeira entrada com janela começa em " + trim(start.getAsDouble()) + " ms");
+            } else {
+                w = new Window(0, end, start.isPresent() ? "do cenário: as entradas começam em 0 ms"
+                        : "a execução inteira: o cenário não tem entrada com janela");
+            }
+        }
+        if (w.from() >= end) {
+            throw new IllegalArgumentException(("a janela de medição começa em %s ms (%s), e a execução termina em"
+                    + " %s ms: não há o que medir. Aumente --duration-ms ou dê a janela em --window-ms.")
+                    .formatted(trim(w.from()), w.reason(), trim(end)));
+        }
+        return w;
     }
 
     /**

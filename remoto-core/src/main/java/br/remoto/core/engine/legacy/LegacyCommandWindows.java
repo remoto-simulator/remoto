@@ -21,7 +21,9 @@ import java.util.OptionalDouble;
  *
  * <p>So lengthening a run, as {@code --duration-ms} does, does not lengthen the task: a command that
  * ends at 6 s leaves a 30 s run with 24 s of nothing, and the run still completes normally. This
- * class finds where the last such input ends, so that the caller can warn about it.
+ * class finds where the last such input ends, so that the caller can warn about it; and where the
+ * first one starts, so that a measurement does not average the silence before it (the convergence
+ * tool measured scenario 42, whose command starts at 3 s, over its first second: an empty window).
  */
 public final class LegacyCommandWindows {
 
@@ -34,24 +36,43 @@ public final class LegacyCommandWindows {
      * instance) or is not a legacy scenario.
      */
     public static OptionalDouble lastEnd(Scenario scenario) {
+        double[] window = window(scenario);
+        return window == null ? OptionalDouble.empty() : OptionalDouble.of(window[1]);
+    }
+
+    /**
+     * The earliest start, in ms, among the same inputs: before it the scenario has nothing timed
+     * acting on it. Empty in the same cases as {@link #lastEnd}.
+     */
+    public static OptionalDouble firstStart(Scenario scenario) {
+        double[] window = window(scenario);
+        return window == null ? OptionalDouble.empty() : OptionalDouble.of(window[0]);
+    }
+
+    /** {first start, last end} of the timed inputs, or null if there are none. */
+    private static double[] window(Scenario scenario) {
         if (scenario.legacy() == null) {
-            return OptionalDouble.empty();
+            return null;
         }
         LegacyConfig config = LegacyJson.toConfig(scenario.legacy());
         ModelConfig model = LegacyConfigurations.modelConfig(config);
+        double first = Double.POSITIVE_INFINITY;
         double last = Double.NEGATIVE_INFINITY;
         for (DescendingCommandParams c : model.descendingCommands()) {
             if (shapes(c.signal())) {
+                first = Math.min(first, c.tIni());
                 last = Math.max(last, c.tFin());
             }
         }
         for (InjectedCurrentParams c : model.injectedCurrents()) {
             if (c.active() && shapes(c.signal())) {
+                first = Math.min(first, c.tIni());
                 last = Math.max(last, c.tFin());
             }
         }
         for (NerveParams n : model.nerves()) {
             if (n.active()) {
+                first = Math.min(first, n.start());
                 last = Math.max(last, n.stop());
             }
         }
@@ -61,13 +82,17 @@ public final class LegacyCommandWindows {
                 if (settings.get(key) instanceof Map<?, ?> signal
                         && signal.get("shape") != null && shapes(signal.get("shape").toString())
                         && signal.get("tfin") != null) {
-                    // stored as a number, or as text by hand-written scenarios, as LegacySettings accepts
-                    Object end = signal.get("tfin");
-                    last = Math.max(last, end instanceof Number n ? n.doubleValue() : Double.parseDouble(end.toString()));
+                    last = Math.max(last, number(signal.get("tfin")));
+                    first = Math.min(first, signal.get("tini") == null ? 0 : number(signal.get("tini")));
                 }
             }
         }
-        return last == Double.NEGATIVE_INFINITY ? OptionalDouble.empty() : OptionalDouble.of(last);
+        return last == Double.NEGATIVE_INFINITY ? null : new double[] {first, last};
+    }
+
+    /** Stored as a number, or as text by hand-written scenarios, as LegacySettings accepts. */
+    private static double number(Object value) {
+        return value instanceof Number n ? n.doubleValue() : Double.parseDouble(value.toString());
     }
 
     /** Whether a signal code gives the input a shape at all; "none", unknown and missing codes do not. */
