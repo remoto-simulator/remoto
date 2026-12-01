@@ -209,7 +209,12 @@ public final class LegacyScreens {
                                 + " screen. With none of them active the receptor still runs and drives nothing.",
                         "Quantity: at most " + ReMoto.maxNeuronsPerType + " neurons per type.",
                         "Anatomical position: where a pool lies along the spinal cord, on the caudal-rostral"
-                                + " axis, in millimetres. Initial and Final are the two ends of the stretch it"
+                                + " axis, in millimetres. The axis runs caudal to rostral, so the millimetres grow"
+                                + " rostrally: Initial is the caudal end of the pool and Final the rostral one."
+                                + " That is the direction of the original model, where the soleus pool was laid"
+                                + " out from a caudal position to a rostral one, and the lateral gastrocnemius"
+                                + " (10 to 18 mm) sits rostral to the medial gastrocnemius (0 to 10 mm)."
+                                + " Initial and Final are the two ends of the stretch it"
                                 + " occupies, and the cells are spread evenly between them in the order of their"
                                 + " index (cell i of n sits at Initial + (Final − Initial) × i/(n−1);"
                                 + " in a motor nucleus the S units come first). The position only changes a result"
@@ -1118,7 +1123,7 @@ public final class LegacyScreens {
             case ReMoto.MG -> "the medial gastrocnemius (MG)";
             case ReMoto.LG -> "the lateral gastrocnemius (LG)";
             case ReMoto.TA -> "the tibialis anterior (TA)";
-            case ReMoto.IN_ext -> "the extensors";
+            case ReMoto.IN_ext -> "the extensors (SOL, MG and LG)";
             case ReMoto.IN_flex -> "the flexors (TA)";
             default -> cdNucleus;
         };

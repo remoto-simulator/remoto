@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -64,6 +65,39 @@ class EditorTextsTest {
             }
         });
         assertThat(faltando).as("textos do editor sem tradução (%d)", faltando.size()).isEmpty();
+    }
+
+    /**
+     * Elementos neurais é a tela em que todo rótulo de linha e todo título de grupo é escrito pela
+     * tela, e não lido do banco: ali não há dado nenhum no texto, só o nome do que se liga. Por
+     * isso ela pode ser cobrada inteira, o que o mapa geral não faz com rótulo de linha.
+     */
+    @Test
+    void aTelaDeElementosNeuraisEstaInteiraEmPortugues() {
+        List<String> emIngles = rotulosDaTelaDeElementos(Locale.ENGLISH);
+        List<String> emPortugues = rotulosDaTelaDeElementos(Locale.forLanguageTag("pt"));
+
+        assertThat(emPortugues).as("a tela mudou de tamanho entre os idiomas").hasSameSizeAs(emIngles);
+        List<String> iguais = new ArrayList<>();
+        for (int i = 0; i < emIngles.size(); i++) {
+            if (emIngles.get(i).equals(emPortugues.get(i)) && temLetras(emIngles.get(i))) {
+                iguais.add(emIngles.get(i));
+            }
+        }
+        assertThat(iguais).as("rótulos de Elementos neurais sem tradução (%d)", iguais.size()).isEmpty();
+    }
+
+    /** Os títulos de grupo e os rótulos de linha de Elementos neurais, na ordem da tela. */
+    private static List<String> rotulosDaTelaDeElementos(Locale locale) {
+        LocaleContextHolder.setLocale(locale);
+        LegacyEditor editor = LegacyEditor.open(config, 5000, 0.05);
+        List<String> rotulos = new ArrayList<>();
+        for (ScreenView.Section section : editor.view("network", Map.of()).sections()) {
+            for (ScreenView.Row row : section.rows()) {
+                rotulos.add(row.header() ? semNumeroDeGrupo(row.label()) : row.label());
+            }
+        }
+        return rotulos;
     }
 
     @Test
@@ -148,7 +182,9 @@ class EditorTextsTest {
             todos.put(tela + "/sel/" + s.name(), s.label());
             s.options().forEach(o -> todos.put(tela + "/sel/" + s.name() + "/" + o.value(), o.label()));
         }
+        int secao = -1;
         for (ScreenView.Section section : view.sections()) {
+            secao++;
             if (section.title() != null) {
                 todos.put(tela + "/part/" + section.title().hashCode(), section.title());
             }
@@ -156,15 +192,26 @@ class EditorTextsTest {
                 todos.put(tela + "/rowHeader/" + section.rowHeader().hashCode(), section.rowHeader());
             }
             section.headers().forEach(h -> todos.put(tela + "/col/" + h.hashCode(), h));
+            int grupo = 0;
+            int linha = 0;
             for (ScreenView.Row row : section.rows()) {
                 if (row.header()) {
-                    todos.put(tela + "/group/" + row.label().hashCode(), row.label());
+                    // A chave era o hashCode do título inteiro, e o título carrega a numeração
+                    // ("Group 1: ", "Grupo 1: "), que é traduzida: a chave do inglês nunca era a
+                    // do português, os dois nunca eram comparados, e um grupo sem tradução passava
+                    // em silêncio. Agora a chave é posicional e o número sai fora dela.
+                    todos.put(tela + "/group/" + secao + "/" + grupo++, semNumeroDeGrupo(row.label()));
                 } else if (section.layout() == ScreenView.Layout.LIST) {
-                    // O rótulo da linha de uma lista é texto de tela, mas a maior parte dele vem
-                    // do dado — nomes de núcleo, pares de sinapse, "SOL → S (motoneurons)" — e não
-                    // se traduz. Fica fora do mapa que cobra tradução e entra aqui, para que o
-                    // teste das órfãs saiba que a entrada do dicionário ainda tem dono.
+                    // O rótulo da linha de uma lista fica fora do mapa que cobra tradução, e isso
+                    // é decisão, não esquecimento: cobrar todos sinaliza 63 rótulos em sete telas,
+                    // e 29 deles são a coluna DESCRIPTION do banco antigo ("Motoneuron soma
+                    // absolute refractory period [ms]"), com os demais sendo código de parâmetro
+                    // ("gNaM-FF") ou par de núcleos ("TA → IN_flex"). São dado, não texto de tela.
+                    // Onde a tela escreve o rótulo ela é cobrada por rotulosDaTelaDeElementos.
+                    // Aqui o rótulo entra só para o teste das órfãs saber que a entrada do
+                    // dicionário tem dono.
                     rotulosDeLista.add(row.label());
+                    linha++;
                 }
                 if (section.layout() == ScreenView.Layout.MATRIX && !row.header()) {
                     todos.put(tela + "/param/" + row.label().hashCode(), row.label());
@@ -173,6 +220,14 @@ class EditorTextsTest {
                         .forEach(c -> c.options().forEach(o -> todos.put(tela + "/opt/" + o.value(), o.label())));
             }
         }
+    }
+
+    /**
+     * O título de grupo sem a numeração que a tela põe na frente dele ("Group 1: ", "Grupo 1: ").
+     * A palavra é a do idioma corrente, a mesma que {@code LegacyScreen} usa para montá-la.
+     */
+    private static String semNumeroDeGrupo(String label) {
+        return label.replaceFirst("^" + Pattern.quote(EditorTexts.t("Group")) + " \\d+: ", "");
     }
 
     private static boolean temLetras(String texto) {
