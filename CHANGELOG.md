@@ -419,6 +419,15 @@ follows it. For those runs the creation date in the manifest is what tells them 
   the site, the guide, the simulator and the page of the API: the home page of the site has the
   model, its versions, the scenarios, the papers and the credits, and its own menu starts with "The
   model".
+- **The editor has no "Miscellaneous" screen** (commit `f0e520d`). The loose constants of the
+  original model, which it kept in one list inside Biomechanical Parameters, are now on the screen
+  of what each one rules, in a part that says it holds for every pool: the refractory periods on
+  Motoneurons, Interneurons and Sensory Fibers, with the spread of the thresholds, the
+  neuromodulation level and the spontaneous firing of the Renshaw cells; the declining factors of
+  the Renshaw loop on Synapses; the thickness of the muscles and of the skin, the attenuation of the
+  MUAP and the noise on Electromyogram; the spread of the axon thresholds and velocities on Nerve
+  Stimulation. Their labels are now in Portuguese too. Nothing that is saved changes, and no
+  result.
 
 ## 4.0.0 (2026-11-24)
 
