@@ -176,7 +176,7 @@
     state.buttons = { csv, png };
     f.append(el('div', { class: 'acoes acoes-resultado' }, el('button', { type: 'submit', text: T('r.plot') }), csv, png));
     for (const e of f.elements) {
-      if (e.name === 'cdSubplot') e.addEventListener('change', () => select(Number(e.value)));
+      if (e.name === 'cdSubplot') e.addEventListener('change', () => selectSubplot(Number(e.value)));
       if (['type', 'nucleus', 'element', 'graphic', 'neuron', 'analysis', 'analysisOn', 'advanced', 'numSubplots', 'emgFiltering'].includes(e.name)) {
         e.addEventListener('change', () => {
           rebuild(e.name);
@@ -393,7 +393,7 @@
     ensureSubplots(n);
     const index = v.advanced ? Math.min(Number(v.cdSubplot || 0), n - 1) : 0;
     const slot = state.subplots[index];
-    select(index);
+    selectSubplot(index);
     const params = query(v);
     const ticket = claim(slot);
     const view = await fetchView(params, ticket.controller.signal);
@@ -463,7 +463,7 @@
     if (box.querySelector('.tabela-resultados')) box.replaceChildren();
     while (state.subplots.length < n) {
       const i = state.subplots.length;
-      const head = el('button', { type: 'button', class: 'cabeca-subgrafico', title: T('r.subplot.pick'), onclick: () => select(i) });
+      const head = el('button', { type: 'button', class: 'cabeca-subgrafico', title: T('r.subplot.pick'), onclick: () => selectSubplot(i) });
       const body = el('div', { class: 'corpo-subgrafico' });
       const div = el('div', { class: 'grafico' }, head, body);
       box.append(div);
@@ -493,8 +493,8 @@
       s.div.classList.toggle('atual', on);
       s.head.hidden = n < 2;
       s.head.setAttribute('aria-pressed', String(on));
-      s.head.replaceChildren(el('strong', { text: T('r.subplot.n', i + 1) }),
-        on ? el('span', { class: 'rotulo-atual', text: ` — ${T('r.subplot.current')}` }) : null);
+      s.head.replaceChildren(el('strong', { text: T('r.subplot.n', i + 1) }));
+      if (on) s.head.append(el('span', { class: 'rotulo-atual', text: ` — ${T('r.subplot.current')}` }));
     });
     if (state.buttons) {
       state.buttons.csv.textContent = n > 1 ? T('r.csv.of', state.current + 1) : T('r.csv');
@@ -502,7 +502,7 @@
     }
   }
 
-  function select(i) {
+  function selectSubplot(i) {
     if (!state || !state.subplots[i]) return;
     state.current = i;
     const field = state.form && state.form.elements.namedItem('cdSubplot');
@@ -518,6 +518,12 @@
   // its own X axis limits keeps them, and shares only the cursor.
   function syncAxes() {
     if (!state) return;
+    // one width for all: a subplot drawn before the page grew a scroll bar was wider than the
+    // ones drawn after it, and the same instant fell a few pixels apart
+    for (const s of state.subplots) {
+      const width = Math.max(320, s.body.clientWidth || s.div.clientWidth || 600);
+      if (s.chart && s.chart.width !== width) s.chart.setSize({ width, height: s.chart.height });
+    }
     const group = state.subplots.filter((s) => s.chart && s.timeAxis && !s.ownX && s.extentX);
     let range = null;
     if (group.length > 1) {
@@ -661,6 +667,9 @@
       series,
     };
     if (slot.timeAxis) {
+      // the same width for the y axis of every subplot against time: with the width of their own
+      // numbers the plot areas began a few pixels apart, and one instant was not on one vertical
+      opts.axes[1].size = Math.round(size(v, 'fontSize', 12) * 6.5);
       opts.cursor = { sync: { key: SYNC_KEY, scales: ['x', null] } };
       opts.hooks = { setScale: [(u, key) => { if (key === 'x') followZoom(slot, u); }] };
     }
