@@ -203,16 +203,45 @@ label.botao { cursor: pointer; }
 .status.FAILED, .status.CANCELED, .status.GONE { color: var(--erro); background: var(--erro-clara); }
 
 /* simulações: a linha inteira abre os resultados */
+/* The list is measured, not the window: it sits in a sidebar of 360 to 440 px on a wide screen and
+   takes the whole width on a narrow one. Five columns did not fit in the sidebar: the table was
+   wider than the panel and the buttons were cut at its right edge, or hid behind a scroll. */
+.lista-execucoes { container: execucoes / inline-size; }
 .tabela-simulacoes { font-size: .88rem; }
 .tabela-simulacoes td { vertical-align: middle; }
-/* three buttons (keep, export, delete) in a narrow list: one above the other, so the name keeps
-   its room and nothing is cut off at the right edge */
-.tabela-simulacoes .acoes { flex-direction: column; align-items: flex-end; gap: 4px; }
+/* the three buttons (keep, export, delete) side by side, so a row is as tall as one button */
+.tabela-simulacoes .acoes { flex-wrap: nowrap; justify-content: flex-end; gap: 4px; }
 .tabela-simulacoes .celula-acoes { width: 1%; }
 .linha-execucao { cursor: pointer; }
 .linha-execucao:hover { background: var(--primaria-clara); }
 .linha-execucao.selecionada { background: var(--primaria-clara); box-shadow: inset 3px 0 0 var(--primaria); }
-.nome-execucao { font-weight: 600; min-width: 8em; }
+/* a long name without spaces breaks too, instead of pushing the table out of the panel */
+.nome-execucao { font-weight: 600; min-width: 8em; overflow-wrap: anywhere; }
+/* Narrower than the table: each run is a card. The name and the buttons on the first line, the
+   status, the date and the time below, wrapping as the width asks. The heads of the columns stay
+   for a screen reader. 40rem: status, date, time and buttons take some 370 px of a table, and
+   below that the name was left a column of three or four lines. */
+@container execucoes (width < 40rem) {
+  .tabela-simulacoes, .tabela-simulacoes tbody { display: block; }
+  .tabela-simulacoes thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  .tabela-simulacoes .linha-execucao {
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px;
+    padding: 8px 6px; border-top: 1px solid var(--borda);
+  }
+  .tabela-simulacoes tbody .linha-execucao:first-child { border-top: 0; }
+  .tabela-simulacoes .linha-execucao > td { display: block; padding: 0; border-top: 0; order: 3; margin-top: 4px; }
+  .tabela-simulacoes .linha-execucao > .nome-execucao { order: 0; flex: 1 1 0; min-width: 0; margin-top: 0; }
+  .tabela-simulacoes .linha-execucao > .celula-acoes { order: 1; width: auto; margin-top: 0; }
+  /* the break between the two lines: a whole line of nothing, after the name and the buttons */
+  .tabela-simulacoes .linha-execucao::after { content: ""; order: 2; flex-basis: 100%; }
+  .tabela-simulacoes .tempo-execucao::before {
+    content: attr(data-rotulo) " ";
+    content: attr(data-rotulo) " " / "";   /* seen, not read: the reader has the head of the column */
+    color: var(--suave);
+  }
+}
 .bloco-simulacoes #execucoes { max-height: 40vh; overflow-y: auto; }
 @media (max-width: 1000px) { .bloco-simulacoes #execucoes { max-height: none; } }
 

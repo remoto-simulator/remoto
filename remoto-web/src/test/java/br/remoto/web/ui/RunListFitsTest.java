@@ -1,0 +1,162 @@
+package br.remoto.web.ui;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * "My simulations" fits its panel. In the sidebar (360 to 440 px) the list was a table of five
+ * columns wider than the panel: the buttons of each run were cut at its right edge, or hid behind
+ * a horizontal scroll, and the name broke in four or five lines (30/11/2026, from a print of the
+ * user). Now the list measures its own width and, below the width of the table, each run is a card:
+ * the name and its buttons on one line, the status, the date and the time below, wrapping.
+ *
+ * <p>The layout is drawn by the browser and there is no browser in this build, so this test guards
+ * the template and the style sheet against the fix being dropped. It is a net against removal, not
+ * a proof. The behaviour was checked once in a browser, on a server started from this tree: no
+ * button outside the panel, no horizontal scroll in the list and every button under its own click,
+ * at 320, 375, 460, 610, 690, 700, 1280 and 1920 px, in English and in Portuguese, also with a name
+ * of 90 characters without a space (see the commit that added this test).
+ */
+class RunListFitsTest {
+
+    private static final Path RESOURCES = Path.of("src", "main", "resources");
+    private static final Path APP_CSS = RESOURCES.resolve(Path.of("static", "css", "app.css"));
+    private static final Path FRAGMENTS = RESOURCES.resolve(Path.of("templates", "fragments.html"));
+
+    /**
+     * The list is never a scroll of its own. A failure means it went back into the wrapper that
+     * scrolls wide tables sideways, where the buttons of a run were out of sight.
+     */
+    @Test
+    void theListDoesNotScrollSideways() throws IOException {
+        String runs = runsFragment();
+        assertThat(runs).as("the list is measured as a container").contains("class=\"lista-execucoes\"")
+                .as("and not scrolled sideways").doesNotContain("tabela-rolavel");
+        String css = read(APP_CSS);
+        assertThat(rule(css, ".lista-execucoes")).as("the list is a container by its width, named for its query")
+                .contains("container: execucoes / inline-size;");
+        assertThat(rule(css, ".nome-execucao")).as("a long name without spaces breaks instead of widening the list")
+                .contains("overflow-wrap: anywhere;");
+        assertThat(rule(css, ".tabela-simulacoes .acoes"))
+                .as("the three buttons side by side: one above the other made every row three buttons tall")
+                .doesNotContain("flex-direction: column")
+                .contains("flex-wrap: nowrap;");
+    }
+
+    /**
+     * Below the width of the table each run is a card that wraps. A failure means the cards are gone,
+     * or no longer wrap, or the sidebar is now wider than the width where the table comes back (the
+     * table did not fit in the sidebar: status, date, time and buttons alone take some 370 px).
+     */
+    @Test
+    void belowTheWidthOfTheTableEachRunIsACardThatWraps() throws IOException {
+        String css = read(APP_CSS);
+        Matcher query = Pattern.compile("@container execucoes \\(width < ([\\d.]+)rem\\) \\{").matcher(css);
+        assertThat(query.find()).as("app.css has the query of the list by its own width").isTrue();
+        double breakPx = Double.parseDouble(query.group(1)) * 16;
+        String cards = block(css, query.start());
+
+        Matcher sidebar = Pattern.compile("grid-template-columns: minmax\\((\\d+)px, (\\d+)px\\)")
+                .matcher(rule(css, ".area"));
+        assertThat(sidebar.find()).as("the sidebar of the page has a width between two limits").isTrue();
+        assertThat(Integer.parseInt(sidebar.group(2))).as("in the sidebar, at its widest, the list is cards")
+                .isLessThan((int) breakPx);
+        assertThat(breakPx).as("the table comes back only where status, date, time, buttons and a name fit")
+                .isGreaterThanOrEqualTo(560);
+
+        assertThat(rule(cards, ".tabela-simulacoes .linha-execucao"))
+                .as("a run is a line that wraps").contains("display: flex;").contains("flex-wrap: wrap;");
+        assertThat(rule(cards, ".tabela-simulacoes .linha-execucao > .nome-execucao"))
+                .as("the name takes what the buttons leave, and can shrink below its longest word")
+                .contains("flex: 1 1 0;").contains("min-width: 0;");
+        assertThat(rule(cards, ".tabela-simulacoes .linha-execucao::after"))
+                .as("the status, the date and the time go below the name and the buttons")
+                .contains("flex-basis: 100%;");
+        assertThat(rule(cards, ".tabela-simulacoes thead"))
+                .as("the heads of the columns are hidden from the eye, not from a screen reader")
+                .contains("position: absolute;").doesNotContain("display: none");
+        assertThat(rule(cards, ".tabela-simulacoes .tempo-execucao::before"))
+                .as("without the heads, the time says what it is, and the reader is not told twice")
+                .contains("content: attr(data-rotulo) \" \" / \"\";");
+    }
+
+    /**
+     * Every button of a run has a name for a screen reader, in each language, and the table stays a
+     * table for it when the CSS lays the rows out as cards. A failure names the control without a
+     * name, the message missing, or the element that lost its role.
+     */
+    @Test
+    void everyButtonHasANameAndTheTableKeepsItsRoles() throws IOException {
+        String runs = runsFragment();
+        Matcher control = Pattern.compile("<(button|a)\\b[^>]*>").matcher(runs);
+        int controls = 0;
+        while (control.find()) {
+            controls++;
+            assertThat(control.group()).as("a control of a run is named").contains("th:aria-label=\"");
+        }
+        assertThat(controls).as("keep, export and delete (or cancel)").isEqualTo(3);
+        for (String file : List.of("messages.properties", "messages_pt.properties")) {
+            Properties texts = new Properties();
+            try (Reader in = Files.newBufferedReader(RESOURCES.resolve(file), StandardCharsets.UTF_8)) {
+                texts.load(in);
+            }
+            for (String key : List.of("runs.pin", "runs.export", "runs.delete", "runs.cancel", "runs.col.time")) {
+                assertThat(texts.getProperty(key, "")).as("%s in %s", key, file).isNotBlank();
+            }
+        }
+        assertThat(runs)
+                .contains("<table class=\"tabela tabela-simulacoes\" role=\"table\">")
+                .contains("<thead role=\"rowgroup\">")
+                .contains("<tbody role=\"rowgroup\">")
+                .contains("class=\"linha-execucao\" role=\"row\"")
+                .contains("th:attr=\"data-rotulo=#{runs.col.time}\"");
+        assertThat(count(runs, "<th ")).as("every head of a column keeps its role")
+                .isEqualTo(count(runs, "role=\"columnheader\""));
+        assertThat(count(runs, "<td ")).as("every cell keeps its role").isEqualTo(count(runs, "role=\"cell\""));
+    }
+
+    private static String read(Path file) throws IOException {
+        return Files.readString(file, StandardCharsets.UTF_8);
+    }
+
+    /** The fragment of the list of runs, as written in fragments.html. */
+    private static String runsFragment() throws IOException {
+        String html = read(FRAGMENTS);
+        int at = html.indexOf("th:fragment=\"runs\"");
+        assertThat(at).as("fragments.html has the list of runs").isNotNegative();
+        return html.substring(at, html.indexOf("</th:block>", at));
+    }
+
+    /** The body of the first rule whose selector, at the start of a line, is exactly {@code selector}. */
+    private static String rule(String css, String selector) {
+        Matcher m = Pattern.compile("(?m)^\\s*" + Pattern.quote(selector) + "\\s*\\{").matcher(css);
+        assertThat(m.find()).as("app.css has the rule %s", selector).isTrue();
+        return css.substring(m.end(), css.indexOf('}', m.end()));
+    }
+
+    /** The text of the block that opens at {@code from}, up to its matching brace. */
+    private static String block(String css, int from) {
+        int open = css.indexOf('{', from);
+        int depth = 0;
+        for (int i = open; i < css.length(); i++) {
+            if (css.charAt(i) == '{') depth++;
+            if (css.charAt(i) == '}' && --depth == 0) return css.substring(open + 1, i);
+        }
+        throw new AssertionError("the block at " + from + " does not close");
+    }
+
+    private static int count(String text, String part) {
+        return text.split(Pattern.quote(part), -1).length - 1;
+    }
+}
