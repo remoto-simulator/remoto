@@ -96,7 +96,7 @@ final class MemoryLimit {
         long needed = verdict.neededBytes();
         return String.format(Locale.ROOT,
                 "erro: memória insuficiente: esta simulação precisaria de cerca de %d MB, e a JVM deixa uma "
-                        + "simulação usar %d MB (%.0f%% de %d MB de heap). Ela foi interrompida aos %d%% da "
+                        + "simulação usar %d MB (%.0f%% de %d MB de heap). Ela foi interrompida em %d%% da "
                         + "simulação, depois de %s de execução. Rode com mais heap, por exemplo: java -Xmx%dg "
                         + "-jar remoto-cli.jar ...",
                 megabytes(needed), megabytes(verdict.limitBytes()), FRACTION * 100,

@@ -102,7 +102,7 @@ class MemoryLimitTest {
         assertThat(limit.verdict().fraction()).isEqualTo(0.8);
         assertThat(limit.message())
                 .contains("cerca de 900 MB").contains("usar 800 MB")
-                .contains("interrompida aos 80% da simulação, depois de 8 min 3 s de execução")
+                .contains("interrompida em 80% da simulação, depois de 8 min 3 s de execução")
                 .doesNotContain("no começo").contains("-Xmx2g");
         String error = limit.manifestError();
         assertThat(error).startsWith(MemoryGuard.PREFIX)
@@ -128,7 +128,7 @@ class MemoryLimitTest {
         now[0] = TimeUnit.MINUTES.toNanos(30) + TimeUnit.SECONDS.toNanos(42);
         limit.progress(0.1);
 
-        assertThat(limit.message()).contains("aos 10% da simulação, depois de 42 s de execução");
+        assertThat(limit.message()).contains("interrompida em 10% da simulação, depois de 42 s de execução");
         assertThat(limit.manifestError()).contains("stopped at 10% of the simulation, after 42 s");
     }
 
@@ -179,7 +179,7 @@ class MemoryLimitTest {
         String manifest = Files.readString(out.resolve("manifest.json"));
         assertThat(manifest).contains("FAILED").contains(MemoryGuard.PREFIX);
         // the terminal and the manifest give the same fraction
-        Matcher toldHere = Pattern.compile("interrompida aos (\\d+)% da simulação, depois de ").matcher(said);
+        Matcher toldHere = Pattern.compile("interrompida em (\\d+)% da simulação, depois de ").matcher(said);
         Matcher recorded = Pattern.compile("stopped at (\\d+)% of the simulation, after ").matcher(manifest);
         assertThat(toldHere.find()).as(said).isTrue();
         assertThat(recorded.find()).as(manifest).isTrue();
