@@ -15,11 +15,11 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.1.0. Software version on `master`: `4.1.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
 ### Results changed
 
-These four changes correct defects of implementation, not modelling choices, and for that reason
+These five changes correct defects of implementation, not modelling choices, and for that reason
 they went into the `legacy` engine instead of a new one. The parameters of the public scenarios
 were fitted before them and have not been refitted. To reproduce the published behaviour of the
 original models, use release 4.0.0.
@@ -56,6 +56,37 @@ original models, use release 4.0.0.
   19 times instead of 17. Found by the test campaign. No reference changed: the public scenarios are
   checked over their first 40 ms, before this one stimulates, and no configuration of the original
   database has a modulated nerve; `NerveModulationTest` pins the behaviour.
+- **The Hill muscle no longer oscillates when it is strongly activated** (`hill1`, commit
+  `7741b26`). It advanced by explicit Euler — the stages of a Runge-Kutta were computed and
+  discarded — and the slope of the force-velocity relation, acting as a damper on the muscle mass,
+  made that unstable once λ·dt passed 2: in the soleus, at the default step of 0.05 ms, from
+  about 43% activation. Above it the muscle oscillated with a period of two steps: at the
+  maximal-voluntary-contraction command of `aidp-force-task-s0` the exported muscle force
+  alternated by 53% from one sample to the next and the muscle acceleration reached 1040 m/s²,
+  where a 0.025 ms step gives 0.002 m/s². The joint torque, which comes from the tendon, did not
+  alternate; the spindle did: the Mileusnic model takes the muscle acceleration, and answered with
+  Ia bursts of up to 450 Hz, which the stretch reflex turned into recruitment. The velocity now
+  takes the damping implicitly, linearised, and the exported force and acceleration are those of
+  the state instead of the last trial point. `HillMuscleStabilityTest` pins it. What moved, measured
+  by the test campaign:
+  - `estiramento-tornozelo`: the soleus was already oscillating before the stretch (activation
+    0.60, now 0.27, because the reflex no longer feeds the oscillation). The Ia now **pauses on
+    shortening** — spindle output 2.9 Hz against 20.3 Hz on the plateau, where it averaged 577 Hz
+    with peaks of 2425 Hz — and stays under 29 Hz after the first 300 ms.
+  - The bistability that `PersistentInwardCurrentBistabilityTest` pinned for invariant 11 was the
+    oscillation: the active network crossed the line on the way up and the spurious Ia kept its
+    units on. It now keeps 10% of the excursion, not 84%; the PIC still amplifies the response
+    to the same input four times.
+  - The gamma order of the afferents now does what the theory says: CV2 0.20 for order 25 and
+    0.81 for Poisson, where the oscillation had brought them to 0.62 and 0.70.
+  - The 13 public scenarios with a Hill muscle changed reference: the six `aidp-*`,
+    `estiramento-tornozelo`, `modelo-completo`, `projectfr-ankle-impedance`,
+    `projectfr-hill-muscle`, `projectfr-isometric-closed-loop`, `projectfr-muscle-spindle` and
+    `projectfr-postural-control`. None of them reaches the unstable range in the 40 ms the
+    references cover: there the reference moves by the difference between the two integrators.
+  Not changed: the force-velocity relation switches branch at 0.1 L0/s, where the two formulas
+  differ by 3% (they meet at 0); a fibre lengthening at about that speed still alternates, by up
+  to ~48 m/s². The Fortran ReMoto_AIDP does the same.
 
 Runs produced by a build between 2026-11-28 and 2026-11-29 carry the previous engine version,
 `remoto-legacy-2b5-rng1-syn1`, although some or all of these changes were already in the code: the
