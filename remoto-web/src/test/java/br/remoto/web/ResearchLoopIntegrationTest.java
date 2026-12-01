@@ -84,15 +84,15 @@ class ResearchLoopIntegrationTest {
                 .andReturn().getResponse();
         ptRun.setCharacterEncoding("UTF-8");
         String ptRunJson = ptRun.getContentAsString();
-        assertThat((String) JsonPath.read(ptRunJson, "$.displayName")).as("the name the page shows")
-                .isEqualTo("projectFR - Curva do reflexo H e da onda M");
+        assertThat((String) JsonPath.read(ptRunJson, "$.displayName")).as("the name the page shows, with the capital of every title")
+                .isEqualTo("ProjectFR - Curva do reflexo H e da onda M");
         assertThat((String) JsonPath.read(ptRunJson, "$.run.scenarioName")).as("the name stored in the run")
                 .isEqualTo("projectFR - H-reflex and M-wave curve");
         var ptList = mvc.perform(get("/ui/runs").session(session).header("Accept-Language", "pt-BR"))
                 .andReturn().getResponse();
         ptList.setCharacterEncoding("UTF-8");
         assertThat(ptList.getContentAsString()).as("the list of runs, in the language of the page")
-                .contains("projectFR - Curva do reflexo H e da onda M")
+                .contains("ProjectFR - Curva do reflexo H e da onda M")
                 .doesNotContain("H-reflex and M-wave curve");
 
         // the research loop: from the run to its scenario

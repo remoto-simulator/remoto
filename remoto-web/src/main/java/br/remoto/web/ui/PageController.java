@@ -139,7 +139,7 @@ class PageController {
         List<Scenario> publicScenarios = catalog.list();
         model.addAttribute("publicScenarios", publicScenarios);
         // a lista pública sai reunida por tema; a contagem da aba continua sendo o total
-        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios));
+        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name));
         // name, description and search text in the language of the page (ScenarioTexts)
         model.addAttribute("texts", texts.of(publicScenarios));
         model.addAttribute("mine", scenarios.list(caller.id()));
@@ -166,7 +166,8 @@ class PageController {
      */
     @PostMapping("/ui/scenarios/edit-copy")
     String editCopy(Caller caller, @RequestParam String publicScenarioId,
-                    @RequestParam(defaultValue = "false") boolean novo, Model model,
+                    @RequestParam(defaultValue = "false") boolean novo,
+                    @RequestParam(required = false) String grupo, Model model,
                     HttpServletRequest request, HttpServletResponse response) {
         Optional<Scenario> original = catalog.find(publicScenarioId);
         if (original.isEmpty()) {
@@ -175,7 +176,9 @@ class PageController {
         List<Scenario> copies = copiesOf(caller, original.get());
         if (!novo && !copies.isEmpty()) {
             model.addAttribute("askScenario", original.get());
-            model.addAttribute("askGroup", ScenarioGroups.themeOf(publicScenarioId));
+            // the group the "Edit" came from: a scenario of a course is in its theme too, and the
+            // question opens where the click was, once
+            model.addAttribute("askGroup", ScenarioGroups.groupOf(publicScenarioId, grupo));
             model.addAttribute("askCopies", copies);
             model.addAttribute("aba", "publicos");
             return scenarios(caller, model); // a lista volta com a pergunta no cartão do cenário

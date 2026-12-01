@@ -3,11 +3,16 @@ package br.remoto.web.ui;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.web.i18n.Messages;
 
+import org.springframework.context.i18n.LocaleContextHolder;
+
+import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Os cenários públicos reunidos por tema, para a lista da página inicial. Quarenta e cinco
@@ -19,11 +24,31 @@ import java.util.Set;
  * importa e roda na linha de comando. Cenário sem tema cai no último grupo, e o
  * {@code ScenarioGroupsTest} falha se algum cenário público ficar lá: acrescentar um cenário é
  * também classificá-lo.
+ *
+ * <p>Antes dos temas vem o grupo dos cenários de ensino (issue #23): os de uma disciplina, para a
+ * turma achá-los juntos. Eles continuam também no seu tema, que é onde quem procura um fenômeno os
+ * procura; um cenário pode estar, assim, em dois grupos. Na página, cada grupo vem em ordem
+ * alfabética do título, no idioma dela.
  */
 final class ScenarioGroups {
 
     /** O grupo de quem não foi classificado; é o último da lista. */
     static final String UNCLASSIFIED = "other";
+
+    /** O grupo dos cenários de ensino; é o primeiro da lista. */
+    static final String TEACHING = "teaching";
+
+    /**
+     * Os cenários do trabalho computacional da IA880 (Estudo Quantitativo do Sistema Neuromuscular,
+     * FEEC-UNICAMP), na ordem das quatro tarefas: a rampa de corrente no gastrocnêmio medial, a
+     * variabilidade da força, a curva de recrutamento do reflexo H e da onda M, e o reflexo H
+     * condicionado pela via Ia recíproca.
+     */
+    private static final List<String> TEACHING_IDS = List.of(
+            "demo-2-ramp-mg",
+            "remoto-17-default-soleus-contraction",
+            "projectfr-h-reflex-m-wave",
+            "ia880-h-reflex-conditioning");
 
     /** A ordem em que os grupos aparecem na tela. */
     private static final List<String> ORDER = List.of("contraction", "reflexes", "recurrent",
@@ -118,19 +143,59 @@ final class ScenarioGroups {
         return THEME.getOrDefault(id, UNCLASSIFIED);
     }
 
-    /** Os ids classificados aqui, para o teste conferir que todos existem em scenarios/. */
-    static Set<String> classified() {
-        return Set.copyOf(THEME.keySet());
+    /**
+     * O grupo em que se pediu algo de um cenário (o "Editar" diz de onde veio): {@code asked}, se
+     * o cenário está nele, senão o tema dele.
+     */
+    static String groupOf(String id, String asked) {
+        return TEACHING.equals(asked) && TEACHING_IDS.contains(id) ? TEACHING : themeOf(id);
     }
 
-    /** Os cenários na ordem dos grupos; grupo sem cenário não aparece. */
+    /** Os ids classificados aqui, para o teste conferir que todos existem em scenarios/. */
+    static Set<String> classified() {
+        Set<String> ids = new java.util.HashSet<>(THEME.keySet());
+        ids.addAll(TEACHING_IDS);
+        return Set.copyOf(ids);
+    }
+
+    /**
+     * Os cenários de ensino primeiro, e depois os temas, na ordem declarada; grupo sem cenário não
+     * aparece. Cada cenário está em exatamente um tema. Dentro de cada grupo, os cenários vão em
+     * ordem alfabética do título que a página mostra ({@code title}, no idioma dela), pela ordem
+     * desse idioma: maiúsculas e minúsculas juntas, e um acento não manda a palavra para o fim.
+     */
+    static List<Group> of(List<Scenario> scenarios, Function<Scenario, String> title) {
+        Collator collator = Collator.getInstance(LocaleContextHolder.getLocale());
+        collator.setStrength(Collator.SECONDARY);
+        List<Group> groups = of(scenarios);
+        List<Group> sorted = new ArrayList<>();
+        for (Group g : groups) {
+            List<Scenario> list = new ArrayList<>(g.scenarios());
+            list.sort(Comparator.comparing(title, collator));
+            sorted.add(new Group(g.key(), g.label(), List.copyOf(list)));
+        }
+        return sorted;
+    }
+
+    /**
+     * Os grupos, com os cenários na ordem em que chegam (os de ensino na ordem das tarefas); a
+     * página usa {@link #of(List, Function)}, que os põe em ordem alfabética.
+     */
     static List<Group> of(List<Scenario> scenarios) {
         Map<String, List<Scenario>> byKey = new LinkedHashMap<>();
+        byKey.put(TEACHING, new ArrayList<>());
         for (String key : ORDER) {
             byKey.put(key, new ArrayList<>());
         }
+        Map<String, Scenario> byId = new LinkedHashMap<>();
         for (Scenario s : scenarios) {
             byKey.get(themeOf(s.id())).add(s);
+            byId.put(s.id(), s);
+        }
+        for (String id : TEACHING_IDS) {
+            if (byId.containsKey(id)) {
+                byKey.get(TEACHING).add(byId.get(id));
+            }
         }
         List<Group> groups = new ArrayList<>();
         byKey.forEach((key, list) -> {

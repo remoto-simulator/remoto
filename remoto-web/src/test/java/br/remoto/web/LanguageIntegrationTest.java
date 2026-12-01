@@ -120,8 +120,8 @@ class LanguageIntegrationTest {
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(en).as("a page in English keeps the names of the scenario files")
-                .contains("projectFR - H-reflex and M-wave curve").doesNotContain("Curva do reflexo H");
+        assertThat(en).as("a page in English keeps the English names of the scenario files, with the capital the page gives every title")
+                .contains("ProjectFR - H-reflex and M-wave curve").doesNotContain("Curva do reflexo H");
     }
 
     @Test

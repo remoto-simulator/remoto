@@ -53,6 +53,29 @@ class ScenarioTextsTest {
         }
     }
 
+    /**
+     * Every title the page shows starts with a capital letter, in both languages (01/12/2026: the
+     * sixteen of projectFR started with "projectFR -", and "variability_gamma" and
+     * "identSOLRenshaw" with a lower case). The scenario files keep their names: a failure here is
+     * the display, not the data.
+     */
+    @Test
+    void everyTitleShownStartsWithACapital() throws IOException {
+        Properties pt = ScenarioTexts.load("pt");
+        assertThat(ScenarioTexts.capitalized("projectFR - Fuso muscular")).isEqualTo("ProjectFR - Fuso muscular");
+        assertThat(ScenarioTexts.capitalized("ácido")).isEqualTo("Ácido");
+        assertThat(ScenarioTexts.capitalized("")).isEmpty();
+        for (String id : publicIds()) {
+            String english = new br.remoto.storage.JsonCodec()
+                    .read(SCENARIOS.resolve(id + ".json"), br.remoto.core.scenario.Scenario.class).name();
+            for (String shown : java.util.List.of(ScenarioTexts.capitalized(english),
+                    ScenarioTexts.capitalized(pt.getProperty(id + ".name")))) {
+                assertThat(Character.isUpperCase(shown.codePointAt(0)) || !Character.isLetter(shown.codePointAt(0)))
+                        .as("the title of %s as shown: \"%s\"", id, shown).isTrue();
+            }
+        }
+    }
+
     private static TreeSet<String> publicIds() throws IOException {
         TreeSet<String> ids = new TreeSet<>();
         try (DirectoryStream<Path> files = Files.newDirectoryStream(SCENARIOS, "*.json")) {

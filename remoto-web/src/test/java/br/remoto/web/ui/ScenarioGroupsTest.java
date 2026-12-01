@@ -51,22 +51,89 @@ class ScenarioGroupsTest {
         assertThat(fantasmas).as("ids classificados que não existem em scenarios/").isEmpty();
     }
 
-    /** Os grupos saem na ordem declarada, nenhum vazio, e nenhum cenário se perde pelo caminho. */
+    /**
+     * Os grupos saem na ordem declarada, os de ensino primeiro, nenhum vazio, e nenhum cenário se
+     * perde pelo caminho: cada um está em exatamente um tema, e os de uma disciplina também no
+     * grupo de ensino.
+     */
     @Test
     void osGruposReunemTodosOsCenarios() {
-        List<Scenario> cenarios = List.of(cenario("remoto-17-default-soleus-contraction"),
-                cenario("projectfr-h-reflex-m-wave"), cenario("aidp-force-task-s0"),
+        List<Scenario> cenarios = List.of(cenario("projectfr-h-reflex-m-wave"),
+                cenario("remoto-17-default-soleus-contraction"), cenario("aidp-force-task-s0"),
                 cenario("modelo-completo"));
 
         List<ScenarioGroups.Group> grupos = ScenarioGroups.of(cenarios);
 
         assertThat(grupos).extracting(ScenarioGroups.Group::key)
-                .containsExactly("contraction", "reflexes", "demyelination", "complete");
+                .containsExactly("teaching", "contraction", "reflexes", "demyelination", "complete");
         assertThat(grupos).allSatisfy(g -> {
             assertThat(g.scenarios()).as("grupo %s", g.key()).isNotEmpty();
             assertThat(g.label()).as("rótulo de %s", g.key()).isNotBlank().doesNotContain("scenarios.group");
         });
-        assertThat(grupos.stream().mapToLong(g -> g.scenarios().size()).sum()).isEqualTo(cenarios.size());
+        assertThat(grupos.stream().filter(g -> !g.key().equals(ScenarioGroups.TEACHING))
+                .mapToLong(g -> g.scenarios().size()).sum())
+                .as("cada cenário em exatamente um tema").isEqualTo(cenarios.size());
+        assertThat(grupos.get(0).scenarios()).extracting(Scenario::id)
+                .as("os de ensino na ordem das tarefas, e não na do catálogo")
+                .containsExactly("remoto-17-default-soleus-contraction", "projectfr-h-reflex-m-wave");
+    }
+
+    /**
+     * Os cenários de ensino (issue #23) são os quatro do trabalho da IA880, na ordem das tarefas, e
+     * cada um continua no seu tema. Uma falha diz qual saiu do grupo, ou mudou de ordem.
+     */
+    @Test
+    void osCenariosDeEnsinoSaoOsDaIa880() throws IOException {
+        List<String> tarefas = List.of("demo-2-ramp-mg", "remoto-17-default-soleus-contraction",
+                "projectfr-h-reflex-m-wave", "ia880-h-reflex-conditioning");
+        List<Scenario> todos = publicIds().stream().sorted().map(ScenarioGroupsTest::cenario).toList();
+
+        List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos);
+
+        assertThat(grupos.get(0).key()).isEqualTo(ScenarioGroups.TEACHING);
+        assertThat(grupos.get(0).scenarios()).extracting(Scenario::id).containsExactlyElementsOf(tarefas);
+        for (String id : tarefas) {
+            assertThat(ScenarioGroups.themeOf(id)).as("o tema de %s", id).isNotEqualTo(ScenarioGroups.UNCLASSIFIED);
+            assertThat(ScenarioGroups.groupOf(id, "teaching")).as("o Editar no grupo de ensino").isEqualTo("teaching");
+            assertThat(ScenarioGroups.groupOf(id, null)).as("o Editar sem grupo").isEqualTo(ScenarioGroups.themeOf(id));
+        }
+        assertThat(ScenarioGroups.groupOf("modelo-completo", "teaching"))
+                .as("um grupo pedido em que o cenário não está não vale").isEqualTo("complete");
+    }
+
+    /**
+     * Dentro de cada grupo, os cenários vão em ordem alfabética do título que a página mostra, pela
+     * ordem do idioma (pedido de 01/12/2026). Conferido com os títulos em português de verdade, já
+     * com a maiúscula da exibição. Uma falha diz o grupo fora de ordem.
+     */
+    @Test
+    void dentroDeCadaGrupoOsCenariosVaoEmOrdemAlfabeticaDoTitulo() throws IOException {
+        java.util.Locale antes = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        try {
+            java.util.Locale pt = java.util.Locale.forLanguageTag("pt-BR");
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(pt);
+            java.util.Properties textos = ScenarioTexts.load("pt");
+            java.util.function.Function<Scenario, String> titulo =
+                    s -> ScenarioTexts.capitalized(textos.getProperty(s.id() + ".name", s.id()));
+            java.text.Collator ordem = java.text.Collator.getInstance(pt);
+            ordem.setStrength(java.text.Collator.SECONDARY);
+            List<Scenario> todos = publicIds().stream().map(ScenarioGroupsTest::cenario).toList();
+
+            List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, titulo);
+
+            assertThat(grupos).isNotEmpty().allSatisfy(g -> {
+                List<String> titulos = g.scenarios().stream().map(titulo).toList();
+                assertThat(titulos).as("grupo %s", g.key()).isSortedAccordingTo(ordem);
+            });
+            assertThat(grupos.get(0).scenarios().stream().map(titulo).toList())
+                    .as("os de ensino também, e não mais na ordem das tarefas")
+                    .containsExactly("Demo 2 - Ativação em rampa do gastrocnêmio medial",
+                            "IA880 - Reflexo H condicionado (inibição recíproca)",
+                            "Padrão - Contração do sóleo",
+                            "ProjectFR - Curva do reflexo H e da onda M");
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(antes);
+        }
     }
 
     private static Scenario cenario(String id) {

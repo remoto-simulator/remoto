@@ -52,8 +52,23 @@ public class ScenarioTexts {
         return out;
     }
 
+    /**
+     * The name as the page shows it, with a capital first letter (01/12/2026: the sixteen scenarios
+     * of projectFR started with "projectFR -", and two others with a lower case, among names that
+     * all start with a capital). Only what is shown changes: the scenario file keeps its name,
+     * which is how a copy and a run of it are recognized.
+     */
     public String name(Scenario s) {
-        return text(s, "name", s.name());
+        return capitalized(text(s, "name", s.name()));
+    }
+
+    /** {@code text} with its first letter in upper case, in the language of the page. */
+    static String capitalized(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        int first = text.offsetByCodePoints(0, 1);
+        return text.substring(0, first).toUpperCase(LocaleContextHolder.getLocale()) + text.substring(first);
     }
 
     public String description(Scenario s) {
