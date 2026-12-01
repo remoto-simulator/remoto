@@ -364,6 +364,11 @@ follows it. For those runs the creation date in the manifest is what tells them 
   position tasks** (commit `07456cf`). With the default muscle the spindle is integrated there, but
   the muscle keeps its normalized length at 1 while the ankle moves, so the afferents fire without
   responding to the angle: measured in `remoto-25-position-task`. Results do not change.
+- **The texts of scenarios 26 and 27 no longer promise what the spindle does not do** (commit
+  `70d7888`). The guide and the Portuguese text of the simulator asked to look at the group II
+  afference against the length of the muscle, and called 27 a demonstration of the Ia loop; with the
+  default muscle the spindle does not see the movement, so they now say that the afference does not
+  follow it and that the Ia afferents give a steady excitation. Results do not change.
 
 ### Changed
 
