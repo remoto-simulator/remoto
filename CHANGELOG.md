@@ -400,10 +400,14 @@ follows it. For those runs the creation date in the manifest is what tells them 
   changes.
 - **In the simulator, the logo leads to the home page of the simulator** (commit `612dba8`), in
   its home page, the editor and the page of an error; it led to the site, which stays one click
-  away as "The model" in the bar. In the page of the API it still leads to the site.
+  away as "Project" in the bar. In the page of the API it still leads to the site.
 - **"Import…" of the scenarios beside the heading of their card** (commit `c54fbd5`), where
   "My simulations" has its own; it was inside the tab "My scenarios". What is imported still goes
   to that tab. Both forms are emptied after an import, so the same file can be imported again.
+- **The first place of the bar is "Project"** ("Projeto"; commit `a820649`), not "The model", in
+  the site, the guide, the simulator and the page of the API: the home page of the site has the
+  model, its versions, the scenarios, the papers and the credits, and its own menu starts with "The
+  model".
 
 ## 4.0.0 (2026-11-24)
 
