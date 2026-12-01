@@ -215,6 +215,8 @@ label.botao { cursor: pointer; }
 .linha-execucao { cursor: pointer; }
 .linha-execucao:hover { background: var(--primaria-clara); }
 .linha-execucao.selecionada { background: var(--primaria-clara); box-shadow: inset 3px 0 0 var(--primaria); }
+/* when it was created: the date, with the year, on one line and the hour below */
+.tabela-simulacoes .hora-local > span { display: block; }
 /* a long name without spaces breaks too, instead of pushing the table out of the panel */
 .nome-execucao { font-weight: 600; min-width: 8em; overflow-wrap: anywhere; }
 /* Narrower than the table: each run is a card. The name and the buttons on the first line, the

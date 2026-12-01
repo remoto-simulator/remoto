@@ -126,6 +126,43 @@ class RunListFitsTest {
         assertThat(count(runs, "<td ")).as("every cell keeps its role").isEqualTo(count(runs, "role=\"cell\""));
     }
 
+    /**
+     * When a run was created: the date with the year on one line and the hour below, each language
+     * in its own way, and the column of how long it took is "Tempo de execução" / "Run time" (asked
+     * by the user, 30/11/2026). Not "Duração": in ReMoto the duration is the simulated time (the
+     * editor's "Duration and Time Step", {@code --duration-ms}), and a run of 300 simulated seconds
+     * that took 4 s would read as 4 s simulated. The server writes both lines and app.js writes them
+     * again in the hour of the viewer, so both are checked. A failure names the place that went
+     * back to one line, lost the year, or the name of the column.
+     */
+    @Test
+    void theDateTakesTwoLinesAndTheColumnIsTheRunTime() throws IOException {
+        String runs = runsFragment();
+        assertThat(runs).as("the server writes the date and the hour apart")
+                .contains("class=\"data\" th:text=\"${r.createdDate}\">")
+                .contains("class=\"hora\" th:text=\"${r.createdTime}\">");
+        assertThat(rule(read(APP_CSS), ".tabela-simulacoes .hora-local > span"))
+                .as("one above the other").contains("display: block;");
+        String app = read(RESOURCES.resolve(Path.of("static", "js", "app.js")));
+        assertThat(app).as("the hour of the viewer, in the same two lines, with the year, in the way of the language")
+                .contains("const day = { day: 'numeric', month: 'numeric', year: 'numeric' };")
+                .contains("const hour = { hour: clock12 ? 'numeric' : '2-digit', minute: '2-digit', second: '2-digit' };")
+                .contains("el.replaceChildren(part('data', date.toLocaleDateString(lang, day)), ' ',")
+                .contains("part('hora', date.toLocaleTimeString(lang, hour)));");
+        // English in the English way (11/30/2026, 10:52:07 PM), Portuguese in the Portuguese way
+        record Expected(String file, String date, String hour, String duration) { }
+        for (var e : List.of(new Expected("messages.properties", "M/d/yyyy", "h:mm:ss a", "Run time"),
+                new Expected("messages_pt.properties", "dd/MM/yyyy", "HH:mm:ss", "Tempo de execução"))) {
+            Properties texts = new Properties();
+            try (Reader in = Files.newBufferedReader(RESOURCES.resolve(e.file()), StandardCharsets.UTF_8)) {
+                texts.load(in);
+            }
+            assertThat(texts.getProperty("runs.created.date.pattern")).as("the date in %s", e.file()).isEqualTo(e.date());
+            assertThat(texts.getProperty("runs.created.time.pattern")).as("the hour in %s", e.file()).isEqualTo(e.hour());
+            assertThat(texts.getProperty("runs.col.time")).as("the column in %s", e.file()).isEqualTo(e.duration());
+        }
+    }
+
     private static String read(Path file) throws IOException {
         return Files.readString(file, StandardCharsets.UTF_8);
     }

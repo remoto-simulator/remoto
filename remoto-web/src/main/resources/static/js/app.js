@@ -399,12 +399,20 @@
   }
 
   // ---- a hora de criação: o servidor a escreve no fuso dele; aqui vira a hora de quem olha ----
+  // the date, with the year, on one line and the hour below, as the server writes them, each in
+  // the way of the language: 30/11/2026 and 22:52:07 in Portuguese, 11/30/2026 and 10:52:07 PM in
+  // English. The hour has two digits only on a clock of 24 hours (09:05:03, but 9:05:03 AM)
   function localTimes(root) {
-    const format = { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false };
+    const lang = window.ReMotoLang || undefined;
+    const clock12 = /^h1[12]$/.test(new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hourCycle || '');
+    const day = { day: 'numeric', month: 'numeric', year: 'numeric' };
+    const hour = { hour: clock12 ? 'numeric' : '2-digit', minute: '2-digit', second: '2-digit' };
+    const part = (className, text) => Object.assign(document.createElement('span'), { className, textContent: text });
     root.querySelectorAll('time.hora-local[datetime]').forEach((el) => {
       const date = new Date(el.getAttribute('datetime'));
       if (Number.isNaN(date.getTime())) return;
-      el.textContent = date.toLocaleString(window.ReMotoLang || undefined, format).replace(',', '');
+      el.replaceChildren(part('data', date.toLocaleDateString(lang, day)), ' ',
+        part('hora', date.toLocaleTimeString(lang, hour)));
     });
   }
 

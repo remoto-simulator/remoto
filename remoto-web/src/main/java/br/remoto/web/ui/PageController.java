@@ -18,6 +18,7 @@ import br.remoto.web.sim.SimulationService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -46,7 +47,8 @@ class PageController {
 
     /** @param pinned kept: the retention does not remove it */
     record RunRow(String runId, String scenarioName, RunStatus status, String statusLabel, Integer percent,
-                  String created, String createdIso, String elapsed, boolean active, boolean pinned) {
+                  String createdDate, String createdTime, String createdIso, String elapsed, boolean active,
+                  boolean pinned) {
     }
 
     /**
@@ -55,9 +57,14 @@ class PageController {
      */
     private static final String LANGUAGE_ROUTE = "/{lang:[a-z][a-z](?:-[a-z][a-z][a-z]?[a-z]?)?}";
 
-    /** O formato da data vem do idioma (dia/mês em português, mês/dia em inglês). */
-    private static DateTimeFormatter created() {
-        return DateTimeFormatter.ofPattern(Messages.msg("runs.created.pattern")).withZone(ZoneId.systemDefault());
+    /**
+     * O formato vem do idioma: a data numa linha e a hora na de baixo, {@code part} sendo
+     * {@code date} ou {@code time}. Em português 30/11/2026 e 22:52:07; em inglês 11/30/2026 e
+     * 10:52:07 PM, com o AM/PM do idioma da página, e não do servidor.
+     */
+    private static DateTimeFormatter created(String part) {
+        return DateTimeFormatter.ofPattern(Messages.msg("runs.created." + part + ".pattern"),
+                LocaleContextHolder.getLocale()).withZone(ZoneId.systemDefault());
     }
 
     private final PublicScenarioCatalog catalog;
@@ -347,7 +354,8 @@ class PageController {
     private RunRow row(RunManifest m) {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
         return new RunRow(m.runId(), texts.runName(m), m.status(), label(m.status()), percent,
-                created().format(m.createdAt()), m.createdAt().toString(), elapsed(m),
+                created("date").format(m.createdAt()), created("time").format(m.createdAt()),
+                m.createdAt().toString(), elapsed(m),
                 simulations.isActive(m.runId()), m.pinned());
     }
 

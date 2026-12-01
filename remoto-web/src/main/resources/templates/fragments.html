@@ -186,9 +186,11 @@
           <span th:class="|status ${r.status}|" th:text="${r.statusLabel}">concluída</span>
           <small th:if="${r.percent != null}" th:text="|${r.percent}%|">50%</small>
         </td>
-        <!-- o servidor escreve a hora no fuso dele; a página troca pela hora de quem olha (app.js) -->
-        <td class="sem-quebra" role="cell"><time class="hora-local" th:datetime="${r.createdIso}"
-                                    th:text="${r.created}">00/00 00:00</time></td>
+        <!-- o servidor escreve a hora no fuso dele; a página troca pela hora de quem olha (app.js).
+             A data, com o ano, numa linha e a hora na de baixo (app.css) -->
+        <td class="sem-quebra" role="cell"><time class="hora-local" th:datetime="${r.createdIso}"><span
+            class="data" th:text="${r.createdDate}">30/11/2026</span> <span
+            class="hora" th:text="${r.createdTime}">22:42:47</span></time></td>
         <!-- data-rotulo: on a card, without the column heads, the time says what it is (no title
              here: a cell with a title is read by its title, not by its time) -->
         <td class="sem-quebra tempo-execucao" role="cell" th:attr="data-rotulo=#{runs.col.time}"
