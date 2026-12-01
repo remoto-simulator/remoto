@@ -134,6 +134,28 @@ follows it. For those runs the creation date in the manifest is what tells them 
 
 ### Fixed
 
+- **Memory no longer grows with the simulated time: the stored series go to disk during the run**
+  (commit `55b4e15`). Every stored sample stayed in memory until the end, one object per sample
+  for the signals of the stored neurons and the force of the stored motor units: about 290 objects
+  per step in the default position task, 175 million in 30 s, most of the 6.5 GB such a run needed.
+  The guard added in this release only stopped that run early. Each run now writes its stored
+  series to one temporary file, in blocks of 4096 rows, and reads them back when the results are
+  written; the file is deleted at the end. It goes in the run directory on the command line and in
+  `<data>/tmp` in the web application, outside the areas and their quota. On
+  `remoto-25-position-task`, 30 s, the run now finishes with `-Xmx1g`: the heap stays between 340
+  and 430 MB during the simulation and peaks at 847 MB while the results are written. The cost
+  moves to disk, about 3.6 GB while a 30 s run lasts. Results do not change: the bits written are
+  the bits read, checked output by output on 500 ms of scenario 17.
+- **`converge` measures in the scenario's own window** (commit `b3b9b7b`). It averaged the force
+  and counted the spikes over the whole run, for every scenario, so a scenario whose input starts
+  late was measured over the silence before it. In the test campaign a fixed first second compared
+  two empty windows for scenario 42, whose command starts at 3 s. The window now starts where the
+  first timed input starts (descending command, injected current, nerve stimulation or imposed
+  signal) and ends at the end of the run, because a response follows its input. A scenario with no
+  timed input is measured over the whole run, as before. `--window-ms FROM:TO` sets the window by
+  hand. A run that ends before its window starts is refused before simulating. The report says
+  where it measured, and why.
+
 - **Results screen: a zoomed axis no longer changes the statistics** (commit `f330207`). Limiting
   the vertical axis discarded the samples outside it before the mean, the standard deviation and
   the FFT were computed, and the FFT then ran on a series with gaps. The analysis window is now set
