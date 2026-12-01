@@ -282,6 +282,12 @@ follows it. For those runs the creation date in the manifest is what tells them 
 - **The progress of a running run fits a phone** (commit `b423340`). The status, the bar and the
   time left were one line of some 430 px in a panel of 317: the page scrolled sideways and the time
   left was cut. Up to 560 px they now wrap, with the bar giving way; wider, they look as before.
+- **The web page, too, says at which fraction the server stopped a run for lack of memory, and
+  after how long** (commits `179e902`, `1c946fc`). It said only how much memory the run needed and
+  how much the server allows, so a run stopped at the start could not be told from one stopped near
+  the end. The `error` field of the manifest now ends with "stopped at 80% of the simulation, after
+  8 min 3 s", written by the same code for the server and the command line, and the page says it in
+  its language. Runs stored before keep the old text. Results do not change.
 
 ### Changed
 
