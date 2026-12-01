@@ -168,24 +168,19 @@ follows it. For those runs the creation date in the manifest is what tells them 
   scenario can now be in two groups, the groups no longer show how many scenarios they have. The
   lesson plan, a guide page per scenario for the class and the variations for the students, which
   the issue also asks for, are still open.
-- **A tip with the purpose of each group of scenarios** (commit `4ebd539`). Above the name of each
-  group of public scenarios, when the mouse rests on it or the keyboard reaches it, a tip says
-  what the scenarios of the group let one study; it turns below the name when there is no room
-  above. A screen reader reads it as the description of the group. On a phone, without a mouse,
-  it does not show.
+- **The purpose of each group of scenarios, under its name** (commits `4ebd539`, `d4c1095`). Each
+  group of public scenarios says what its scenarios let one study: two lines while the group is
+  closed, the whole text when it is open, in view on a phone too.
 - **The simulated time of each run in "My simulations"** (commit `aaef08d`). Under the name of
   each run, the list says how much time it simulates ("50 ms simulated", "6.0 s simulated"), as
   the card of its scenario does; the run time beside it says how long the server took. It is the
   duration of the configuration the run was made with, read once per configuration. The stored
   format of runs does not change.
-- **A quick guide on the home page of the simulator** (commit `96e72d9`). While no simulation is
-  open, "How to use ReMoto" says in one sentence where things are, with links that open the three
-  cards of the sidebar, and walks through four steps: choose a scenario, edit it (a copy in "My
-  scenarios"), run it, analyze and export the results. The buttons it names are drawn as on the
-  screen, with their own labels. The three cards ("My simulations", "Scenarios", "My data in this
-  browser", which was "Your data") fold by their heading, show how many items they hold, start
-  folded on the first visit and stay as the person left them; "My simulations" opens when a
-  simulation is shown, and "Scenarios" when a scenario is shown or imported.
+- **A home page for the simulator** (commits `96e72d9`, `d4c1095`). While no simulation is open,
+  the page has a main action, "Open an example", with "Choose a scenario" beside it and a drawing
+  of the result; four steps side by side (choose a scenario, edit a copy of it, run it, analyze and
+  export), which name the buttons as keys with the labels the buttons have; and, for who comes
+  back, the last three simulations, a click from their results.
 
 ### Fixed
 
@@ -401,9 +396,16 @@ follows it. For those runs the creation date in the manifest is what tells them 
 - **In the simulator, the logo leads to the home page of the simulator** (commit `612dba8`), in
   its home page, the editor and the page of an error; it led to the site, which stays one click
   away as "Project" in the bar. In the page of the API it still leads to the site.
-- **"Import…" of the scenarios beside the heading of their card** (commit `c54fbd5`), where
-  "My simulations" has its own; it was inside the tab "My scenarios". What is imported still goes
-  to that tab. Both forms are emptied after an import, so the same file can be imported again.
+- **The simulator looks like the site, and its sidebar is two tabs** (commit `d4c1095`). The top
+  of every screen is the bar of the site (places as text, the languages as a switch; the version
+  goes to the foot of the page), and the colours are those of the site. The sidebar is one panel
+  with the tabs "Scenarios" and "My simulations", one list at a time, with the count of the
+  simulations on its tab; "My data in this browser" (was "Your data") is at its foot. On a scenario
+  card, "Run" is the main action and copy, export and delete are in a "⋯" menu. The page stops
+  growing at 1560 px. The guide of the site has new screenshots.
+- **"Import…" in the same place in both lists** (commits `c54fbd5`, `d4c1095`): at the right of
+  the first line of "Scenarios" and of "My simulations"; the one of the scenarios was inside the
+  tab "My scenarios". The same file can be imported again.
 - **The first place of the bar is "Project"** ("Projeto"; commit `a820649`), not "The model", in
   the site, the guide, the simulator and the page of the API: the home page of the site has the
   model, its versions, the scenarios, the papers and the credits, and its own menu starts with "The
