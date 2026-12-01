@@ -246,6 +246,13 @@ follows it. For those runs the creation date in the manifest is what tells them 
   give for S, FR and FF; the slow component, now fitted on ln(V∞ − V) from 20 to 80 ms after the
   step, is 10.6–11.5, 8.1–9.5 and 6.1–6.5 ms. The old measure stays as `chargingTime63()`. No
   output changes: the class is used by its own test only.
+- **"My simulations" fits its panel, with the buttons of each run always in sight** (commit
+  `144de87`). In the sidebar the list was a table wider than the panel, so the keep, export and
+  delete buttons were cut at its right edge or hid behind a horizontal scroll, and on a phone the
+  time and the buttons were out of sight; the name broke in four or five lines. Below 40rem of its
+  own width each run is now a card, with the name and its buttons on one line and the status, the
+  date and the time below; wider, it stays a table with the buttons side by side. Checked from
+  320 px to 1920 px, in both languages.
 
 ### Changed
 
