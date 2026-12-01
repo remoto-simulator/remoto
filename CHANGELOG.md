@@ -24,6 +24,8 @@ No result changes since 4.1.0: the same engine, and the same output for the same
 - **A button to the changelog on the site** (commit `2ecbf8a`), beside the repository, the zip and
   the DOI in the section of the versions ("Registro de mudanças" in Portuguese). It was a link
   inside a paragraph.
+- **ReMoto 4.1.0 in the table of versions of the site**, with its DOI on Zenodo,
+  [10.5281/zenodo.24733802](https://doi.org/10.5281/zenodo.24733802), beside 4.0.0.
 
 ### Changed
 
