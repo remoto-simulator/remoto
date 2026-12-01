@@ -360,6 +360,10 @@ follows it. For those runs the creation date in the manifest is what tells them 
   the end. The `error` field of the manifest now ends with "stopped at 80% of the simulation, after
   8 min 3 s", written by the same code for the server and the command line, and the page says it in
   its language. Runs stored before keep the old text. Results do not change.
+- **`docs/current-version.md` no longer says that the afferents respond to the movement in the
+  position tasks** (commit `07456cf`). With the default muscle the spindle is integrated there, but
+  the muscle keeps its normalized length at 1 while the ankle moves, so the afferents fire without
+  responding to the angle: measured in `remoto-25-position-task`. Results do not change.
 
 ### Changed
 
