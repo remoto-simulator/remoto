@@ -184,6 +184,10 @@ follows it. For those runs the creation date in the manifest is what tells them 
 
 ### Fixed
 
+- **The editor again says when a neuron quantity was limited on Neural Elements** (commit
+  `bc6aa96`). Since the screen names the pool in the group title, the label "S — Quantity" repeats
+  in every pool, and the save report skipped repeated labels: 5000 typed and 1000 saved got
+  "Saved." with no warning. The report now tells the cells apart by group and names the pool.
 - **Memory no longer grows with the simulated time: the stored series go to disk during the run**
   (commit `74baed7`). Every stored sample stayed in memory until the end, one object per sample
   for the signals of the stored neurons and the force of the stored motor units: about 290 objects
