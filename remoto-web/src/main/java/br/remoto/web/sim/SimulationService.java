@@ -252,6 +252,9 @@ public class SimulationService implements DisposableBean {
         MemoryGuard.Watch watch = memory.watch();
         java.util.concurrent.atomic.AtomicReference<MemoryGuard.Verdict> outOfMemory =
                 new java.util.concurrent.atomic.AtomicReference<>();
+        // quanto a simulação rodou até o vigia pará-la, para o manifesto dizer onde e quando
+        java.util.concurrent.atomic.AtomicLong stoppedAfter = new java.util.concurrent.atomic.AtomicLong();
+        long start = System.nanoTime();
         RunContext context = new RunContext() {
             @Override
             public void progress(double fraction) {
@@ -263,6 +266,7 @@ public class SimulationService implements DisposableBean {
                     }
                     MemoryGuard.Verdict verdict = watch.check(fraction, alone);
                     if (verdict != null) {
+                        stoppedAfter.set(System.nanoTime() - start);
                         outOfMemory.set(verdict);
                     }
                 }
@@ -285,7 +289,6 @@ public class SimulationService implements DisposableBean {
             }
         };
 
-        long start = System.nanoTime();
         try {
             job.engine().run(job.scenario(), context);
             if (job.cancelled().get()) {
@@ -301,8 +304,9 @@ public class SimulationService implements DisposableBean {
         } catch (SimulationCancelledException e) {
             MemoryGuard.Verdict verdict = outOfMemory.get();
             if (verdict != null && !job.cancelled().get()) {
-                log.warn("Execução {} interrompida por memória: {}", job.runId(), verdict.message());
-                finish(job, RunStatus.FAILED, verdict.message());
+                String error = verdict.message(stoppedAfter.get());
+                log.warn("Execução {} interrompida por memória: {}", job.runId(), error);
+                finish(job, RunStatus.FAILED, error);
             } else {
                 finish(job, RunStatus.CANCELED, null);
             }

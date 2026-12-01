@@ -84,7 +84,8 @@ class MemoryGuardTest {
         // a reta dá 8,7 GB; o fim da simulação pede um quarto a mais (END_OVER_PROJECTION)
         assertThat(verdict.neededBytes() / MB).as("o que a simulação pediria").isBetween(10000L, 11900L);
         assertThat(verdict.limitBytes()).isEqualTo(800 * MB);
-        assertThat(verdict.message()).startsWith(MemoryGuard.PREFIX).contains("800 MB");
+        assertThat(verdict.message(42_000_000_000L)).startsWith(MemoryGuard.PREFIX).contains("800 MB")
+                .endsWith("stopped at " + percent + "% of the simulation, after 42 s");
         assertThat(verdict.fraction()).as("onde parou").isEqualTo(percent / 100.0);
     }
 

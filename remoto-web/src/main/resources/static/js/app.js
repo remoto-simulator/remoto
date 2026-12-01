@@ -383,6 +383,10 @@
   }
 
   // ---- por que a simulação falhou: o texto do manifesto, com o caso da memória explicado ----
+  // the manifest says, in English, how much memory the run needed and was allowed, and, since
+  // 01/12/2026, at which fraction of the simulation the guard stopped it and after how long
+  // (MemoryGuard.Verdict). Older runs have only the two numbers. The units of the time (h, min, s)
+  // are the same in both languages; only "less than 1 s" is translated
   function showFailure(runId) {
     fetch(`${API}/runs/${runId}`).then((r) => r.ok ? r.json() : null).then((view) => {
       const error = view && view.run && view.run.error;
@@ -390,7 +394,13 @@
       const box = field('erro');
       if (error.startsWith('memory:')) {
         const n = /about (\d+) MB.*allows (\d+) MB/.exec(error);
-        box.textContent = n ? T('failed.memory', n[1], n[2]) : T('failed.memoryShort');
+        const at = /stopped at (\d+)% of the simulation, after (.+)$/.exec(error);
+        if (n && at) {
+          const after = at[2] === 'less than 1 s' ? T('failed.underASecond') : at[2];
+          box.textContent = T('failed.memoryAt', n[1], n[2], at[1], after);
+        } else {
+          box.textContent = n ? T('failed.memory', n[1], n[2]) : T('failed.memoryShort');
+        }
       } else {
         box.textContent = T('failed.reason', error);
       }

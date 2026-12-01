@@ -63,10 +63,24 @@ public final class MemoryGuard {
      */
     public record Verdict(long neededBytes, long limitBytes, double fraction) {
 
-        /** O texto que vai para o manifesto da execução; a página o traduz pelo prefixo. */
-        public String message() {
+        /**
+         * O texto que vai para o manifesto da execução; a página o traduz pelo prefixo e lê os
+         * números de "about N MB", "allows N MB" e de {@link #stopped(long)}.
+         *
+         * @param elapsedNanos o tempo de relógio desde o começo da simulação até a interrupção
+         */
+        public String message(long elapsedNanos) {
             return PREFIX + " needs about " + megabytes(neededBytes) + " MB, this server allows "
-                    + megabytes(limitBytes) + " MB";
+                    + megabytes(limitBytes) + " MB; " + stopped(elapsedNanos);
+        }
+
+        /**
+         * Onde a simulação parou e depois de quanto tempo, em inglês, como o manifesto o grava:
+         * "stopped at 80% of the simulation, after 8 min 3 s".
+         */
+        public String stopped(long elapsedNanos) {
+            return "stopped at " + Math.round(fraction * 100) + "% of the simulation, after "
+                    + duration(elapsedNanos);
         }
 
         private static long megabytes(long bytes) {
@@ -76,6 +90,24 @@ public final class MemoryGuard {
 
     /** Começo do erro de falta de memória no manifesto (ver app.js). */
     public static final String PREFIX = "memory:";
+
+    /**
+     * Um tempo de relógio ao segundo, em inglês: "less than 1 s", "42 s", "8 min 3 s",
+     * "1 h 45 min". As unidades valem nas duas línguas; a página só traduz o "less than 1 s".
+     */
+    public static String duration(long nanos) {
+        long s = nanos / 1_000_000_000L;
+        if (s < 1) {
+            return "less than 1 s";
+        }
+        if (s < 60) {
+            return s + " s";
+        }
+        if (s < 3600) {
+            return s / 60 + " min " + s % 60 + " s";
+        }
+        return s / 3600 + " h " + s % 3600 / 60 + " min";
+    }
 
     /** Acima do limite da projeção, um pouco de folga antes de parar pelo teto. */
     private static final double CEILING_OVER_LIMIT = 1.06;

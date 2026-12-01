@@ -111,11 +111,9 @@ final class MemoryLimit {
      */
     String manifestError() {
         return String.format(Locale.ROOT,
-                "%s needs about %d MB, this JVM allows %d MB (%.0f%% of a %d MB heap); stopped at %d%% of the "
-                        + "simulation, after %s",
+                "%s needs about %d MB, this JVM allows %d MB (%.0f%% of a %d MB heap); %s",
                 MemoryGuard.PREFIX, megabytes(verdict.neededBytes()), megabytes(verdict.limitBytes()),
-                FRACTION * 100, megabytes(Runtime.getRuntime().maxMemory()), percent(verdict.fraction()),
-                duration(elapsedNanos, false));
+                FRACTION * 100, megabytes(Runtime.getRuntime().maxMemory()), verdict.stopped(elapsedNanos));
     }
 
     /** What to tell the user when the JVM ran out of memory before the guard could measure. */
@@ -132,19 +130,9 @@ final class MemoryLimit {
         return Math.max(1, (long) Math.ceil(neededBytes / FRACTION / GIB));
     }
 
-    /** A wall-clock time to the second, as "42 s", "8 min 3 s" or "1 h 45 min". */
+    /** A wall-clock time to the second, as "42 s", "8 min 3 s" or "1 h 45 min" ({@link MemoryGuard#duration}). */
     static String duration(long nanos, boolean portuguese) {
-        long s = nanos / SECOND;
-        if (s < 1) {
-            return portuguese ? "menos de 1 s" : "less than 1 s";
-        }
-        if (s < 60) {
-            return s + " s";
-        }
-        if (s < 3600) {
-            return s / 60 + " min " + s % 60 + " s";
-        }
-        return s / 3600 + " h " + s % 3600 / 60 + " min";
+        return portuguese && nanos < SECOND ? "menos de 1 s" : MemoryGuard.duration(nanos);
     }
 
     private static long percent(double fraction) {
