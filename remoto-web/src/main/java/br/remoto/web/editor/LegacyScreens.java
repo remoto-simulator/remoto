@@ -166,7 +166,8 @@ public final class LegacyScreens {
                     List<Object> list = new ArrayList<>();
                     for (String[] pool : new String[][]{{ReMoto.SOL, "SOL MN pool"}, {ReMoto.MG, "MG MN pool"},
                             {ReMoto.LG, "LG MN pool"}, {ReMoto.TA, "TA MN pool"},
-                            {ReMoto.IN_ext, "Extensors IN pool"}, {ReMoto.IN_flex, "Flexors (TA) IN pool"}}) {
+                            {ReMoto.IN_ext, "Extensors IN pool (SOL, MG and LG)"},
+                            {ReMoto.IN_flex, "Flexors (TA) IN pool"}}) {
                         if (PoolPosition.exists(conf, pool[0])) {
                             list.add(new PoolPosition(conf, pool[0], EditorTexts.t(pool[1])));
                         }
