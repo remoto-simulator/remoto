@@ -372,15 +372,23 @@ follows it. For those runs the creation date in the manifest is what tells them 
   name, so that the commands in the documentation stay valid from one release to the next.
 - **The scenarios of each group are in alphabetical order, and every title starts with a capital**
   (commit `2b47a2a`). The order is that of the titles in the language of the page, by the rules of
-  that language. The sixteen scenarios of projectFR are shown as "ProjectFR - ...", and two others
-  with a capital too; the scenario files keep their names, by which copies and runs are recognized.
+  that language. The two titles that started with a lower case are shown with a capital; the
+  scenario files keep their names, by which copies and runs are recognized.
 - **The conditioned H reflex is titled "Conditioned H reflex (reciprocal inhibition)"** (commit
   `1282e94`), without the name of a course in front, in the scenario file, the simulator, the guide
-  and the site. The id stays `ia880-h-reflex-conditioning`. No output changes. A copy saved before
-  under the old name is no longer recognized as a copy of it by **Edit**.
+  and the site. The id stays `ia880-h-reflex-conditioning`. No output changes. A copy or a run
+  saved before under the old name is still recognized as of this scenario (see below).
 - **The descriptions of the scenarios, the site, the README and this file name no course**
   (commit `d23f7a1`): the teaching scenarios are said to come from "a computational teaching
   assignment". The ids and the names of the classes in the tests stay as they are. No output
+  changes.
+- **The titles of the scenarios no longer start with the project they came from** (commit
+  `102c389`). The 24 titles that started with projectFR, ReMoto_AIDP, Demo 2 or Default ("Padrão"
+  in Portuguese) lose that prefix, which said where the scenario came from and not what it is:
+  "H-reflex and M-wave curve", "Force task (S0, healthy)", "Soleus contraction". The scenario
+  files, the simulator, the guide, the site, `docs/current-version.md` and the README change
+  together; the guide still tells where each scenario comes from, and the ids keep their names. A
+  copy or a run made under the old title is still recognized as of its scenario. No output
   changes.
 - **In the simulator, the logo leads to the home page of the simulator** (commit `612dba8`), in
   its home page, the editor and the page of an error; it led to the site, which stays one click
