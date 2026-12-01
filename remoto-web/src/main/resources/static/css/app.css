@@ -86,8 +86,23 @@ a { color: var(--primaria); }
 .marca-link { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
 .marca strong { font: 700 1.3rem/1 var(--display); letter-spacing: -.01em; }
 .marca .sub { color: var(--suave); font-size: .9rem; }
-.marca .versao { color: var(--suave); font-size: .8rem; border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 0 7px; }
+.versao { color: var(--suave); font-size: .8rem; border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 0 7px; }
 .conta { display: flex; gap: 8px; align-items: center; }
+/* the mark with the version, and the bar with the places, GitHub and the languages */
+.identidade, .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* On a phone the bar did not fit in one line and the languages ran past the edge of the screen:
+   the languages move up to the line of the version, and the four places and GitHub take a line of
+   their own. The two groups give their items to the header (display: contents, on divs that have
+   no role), so they can be laid out again. Wrapping stays as a net for a narrower screen or longer
+   labels. 640px: below it the version and the whole bar (some 600px) no longer fit in one line. */
+@media (max-width: 640px) {
+  .topo { padding: 8px 12px; justify-content: flex-start; }
+  .topo .identidade, .topo .barra { display: contents; }
+  .topo .versao { order: 1; }
+  .topo .idiomas { order: 2; margin-left: auto; }
+  .topo .lugares { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }
+  .topo .lugares .pequeno { padding-inline: 7px; }
+}
 
 /* ---- layout da página principal: barra lateral + área de trabalho, cada uma rolando sozinha ---- */
 .area {
@@ -335,6 +350,15 @@ label.botao { cursor: pointer; }
 .vazio-grande ol { padding-left: 20px; margin: 8px 0 12px; }
 .vazio-grande li { margin: 4px 0; }
 .vazio-grande .exemplo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; color: var(--texto); }
+/* the example is drawn as a bold link, not as a button: it is a way in beside the steps, not the
+   main action of the page. It stays a button, since it creates a run (a POST), and it wraps on a
+   narrow screen instead of running past the edge of the panel */
+.vazio-grande .exemplo button {
+  background: none; border: 0; padding: 0; border-radius: 0;
+  color: var(--primaria); font-weight: 700; text-align: left; white-space: normal;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.vazio-grande .exemplo button:hover { filter: none; text-decoration-thickness: 2px; }
 .cabecalho-detalhe {
   display: flex;
   flex-wrap: wrap;
