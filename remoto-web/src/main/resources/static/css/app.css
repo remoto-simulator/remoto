@@ -16,8 +16,12 @@
   --ok-clara: #e6f4ea;
   --rodando: #875a00;
   --rodando-clara: #fff4d6;
-  --sombra: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
-  --raio: 10px;
+  /* the shapes of the site (docs/assets/site.css): panels and figures with 4px corners and the long,
+     soft shadow under them; buttons, fields and tags with 2px corners. The two used to differ (10px
+     cards, 6px buttons, pill tags), so the simulator looked like another product. */
+  --sombra: 0 1px 0 #fff inset, 0 18px 40px -28px rgba(23, 33, 43, .45);
+  --raio: 4px;
+  --raio-controle: 2px;
   --topo: 56px;
 }
 
@@ -82,7 +86,7 @@ a { color: var(--primaria); }
 .marca-link { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
 .marca strong { font: 700 1.3rem/1 var(--display); letter-spacing: -.01em; }
 .marca .sub { color: var(--suave); font-size: .9rem; }
-.marca .versao { color: var(--suave); font-size: .8rem; border: 1px solid var(--borda); border-radius: 999px; padding: 0 7px; }
+.marca .versao { color: var(--suave); font-size: .8rem; border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 0 7px; }
 .conta { display: flex; gap: 8px; align-items: center; }
 
 /* ---- layout da página principal: barra lateral + área de trabalho, cada uma rolando sozinha ---- */
@@ -131,7 +135,7 @@ button, .botao {
   font: inherit;
   line-height: 1.3;
   padding: 5px 12px;
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   border: 1px solid var(--primaria);
   background: var(--primaria);
   color: var(--primaria-texto);
@@ -163,7 +167,7 @@ label.botao { cursor: pointer; }
 .pergunta-copia {
   margin-top: 10px;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   background: var(--primaria-clara);
 }
 .pergunta-copia p { margin: 0 0 8px; }
@@ -189,7 +193,7 @@ label.botao { cursor: pointer; }
 .status {
   display: inline-block;
   padding: 0 8px;
-  border-radius: 999px;
+  border-radius: var(--raio-controle);
   font-size: .78rem;
   font-weight: 600;
   white-space: nowrap;
@@ -229,7 +233,7 @@ label.botao { cursor: pointer; }
   display: inline-block;
   min-width: 20px;
   padding: 0 6px;
-  border-radius: 999px;
+  border-radius: var(--raio-controle);
   background: var(--fundo);
   color: var(--suave);
   font-size: .75rem;
@@ -241,7 +245,7 @@ label.botao { cursor: pointer; }
   padding: 6px 10px;
   margin-bottom: 8px;
   border: 1px solid var(--borda);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   background: var(--cartao);
   color: var(--texto);
 }
@@ -271,7 +275,7 @@ label.botao { cursor: pointer; }
 .lista-cenarios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .cenario {
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: var(--raio);
   padding: 10px 12px;
   background: var(--cartao);
 }
@@ -326,7 +330,7 @@ label.botao { cursor: pointer; }
 .pagina-erro { max-width: 640px; margin: 48px auto; padding: 0 16px; }
 .pagina-erro h1 { font-size: 1.4rem; margin: 0 0 8px; }
 .codigo-erro { margin: 0 0 4px; color: var(--suave); font-size: .85rem; font-weight: 600; }
-.detalhe-erro { padding: 8px 10px; border-radius: 6px; background: var(--erro-clara); color: var(--erro); }
+.detalhe-erro { padding: 8px 10px; border-radius: var(--raio-controle); background: var(--erro-clara); color: var(--erro); }
 .pagina-erro .acoes { margin: 16px 0 8px; }
 
 .avisos {
@@ -346,7 +350,7 @@ label.botao { cursor: pointer; }
   padding: 10px 12px;
   border: 1px solid var(--erro);
   border-left-width: 4px;
-  border-radius: 8px;
+  border-radius: var(--raio);
   background: var(--cartao);
   color: var(--texto);
   box-shadow: 0 4px 12px rgba(16, 24, 40, .15);
@@ -361,7 +365,7 @@ label.botao { cursor: pointer; }
   transform: translateX(-50%);
   z-index: 20;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--raio-controle);
   background: var(--rodando-clara);
   color: var(--rodando);
   border: 1px solid var(--rodando);
@@ -393,7 +397,7 @@ label.botao { cursor: pointer; }
 }
 .menu-editor { display: flex; flex-direction: column; gap: 2px; align-self: start; }
 .menu-editor h4 { margin: 10px 0 2px; font-size: .8rem; text-transform: uppercase; color: var(--suave); }
-.menu-editor a { color: var(--primaria); text-decoration: none; padding: 2px 6px; border-radius: 4px; }
+.menu-editor a { color: var(--primaria); text-decoration: none; padding: 2px 6px; border-radius: var(--raio-controle); }
 .menu-editor a.atual { background: var(--primaria); color: var(--primaria-texto); }
 .menu-editor .indisponivel { color: var(--suave); padding: 2px 6px; font-size: .9rem; }
 .conteudo-editor { min-width: 0; }
@@ -451,7 +455,7 @@ label.botao { cursor: pointer; }
   background: var(--cartao);
   color: var(--texto);
   border: 1px solid var(--borda);
-  border-radius: 4px;
+  border-radius: var(--raio-controle);
   padding: 2px 4px;
 }
 .form-geral { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
@@ -468,7 +472,7 @@ label.botao { cursor: pointer; }
 .campo-resultado input[type="checkbox"] { align-self: flex-start; }
 .opcoes-resultado {
   display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end;
-  border: 1px solid var(--borda); border-radius: 6px; padding: 6px 10px; margin: 0;
+  border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 6px 10px; margin: 0;
 }
 .opcoes-resultado legend { color: var(--suave); font-size: .85rem; }
 .acoes-resultado { flex-wrap: wrap; }
@@ -481,7 +485,7 @@ label.botao { cursor: pointer; }
 .proveniencia dd { margin: 0; overflow-wrap: anywhere; }
 .links details { margin-top: 6px; }
 .links details a { display: inline-block; margin-right: 10px; }
-.ajustes-salvos { background: var(--aviso); border: 1px solid var(--aviso-borda); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; }
+.ajustes-salvos { background: var(--aviso); border: 1px solid var(--aviso-borda); border-radius: var(--raio); padding: 8px 12px; margin-bottom: 10px; }
 .ajustes-salvos p { margin: 0 0 4px; font-weight: 600; }
 .ajustes-salvos ul { margin: 0; padding-left: 20px; }
 .tabela-editor .faixa { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
