@@ -237,6 +237,15 @@ follows it. For those runs the creation date in the manifest is what tells them 
 - **The simulator has the corners and shadow of the site** (commit `8feecfb`): 4px panels and 2px
   buttons, fields and tags, with the site's long, soft shadow, instead of 10px cards, 6px buttons
   and pill-shaped tags. A test reads both style sheets, so the two cannot drift apart unnoticed.
+- **The time constant of the motoneuron characterization is the slow component** (commit
+  `fc19df1`). `MotoneuronCharacterization.timeConstant()` returned the time to 63.2% of the steady
+  state under a subthreshold step. In a single compartment that is the time constant; in the ReMoto
+  motoneuron, soma and dendrite coupled with the low specific resistance soma of the step model, it
+  is the fast charging of the soma. Simulated in the soleus of scenario 17 it is 0.3 to 3.3 ms,
+  against the 10.4, 8.0 and 5.9 ms that Zengel et al. (1985) and Table 5 of Cisi and Kohn (2008)
+  give for S, FR and FF; the slow component, now fitted on ln(V∞ − V) from 20 to 80 ms after the
+  step, is 10.6–11.5, 8.1–9.5 and 6.1–6.5 ms. The old measure stays as `chargingTime63()`. No
+  output changes: the class is used by its own test only.
 
 ### Changed
 
