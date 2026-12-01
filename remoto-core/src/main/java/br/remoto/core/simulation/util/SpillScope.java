@@ -25,8 +25,11 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>One file per run, shared by all its series: each block is appended at its own position,
  * which the series records. Writing and reading by position are safe from several threads (the
  * neurons of a step are updated in parallel, each writing its own series). The file is deleted
- * when the scope is closed; it is opened with {@code DELETE_ON_CLOSE} as well, so that a process
- * that dies does not leave it behind where the system honours that.
+ * when the scope is closed. It is opened with {@code DELETE_ON_CLOSE} as well, so that a process
+ * that dies does not leave it behind: on Linux and macOS the JDK removes the name from the
+ * directory right after opening (the data lives on through the open channel), on Windows when the
+ * channel is closed. So whether the file can be seen in the directory during the run depends on
+ * the system; {@link #bytes()} does not.
  *
  * <p>A series created with no scope open (a unit test that builds the model by hand) keeps its
  * blocks in memory, as all of them did before.
@@ -73,7 +76,7 @@ public final class SpillScope implements AutoCloseable {
     }
 
     /** The scope open on this thread, or null. */
-    static SpillScope current() {
+    public static SpillScope current() {
         return CURRENT.get();
     }
 

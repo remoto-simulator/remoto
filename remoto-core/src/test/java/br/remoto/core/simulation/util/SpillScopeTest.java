@@ -114,7 +114,9 @@ class SpillScopeTest {
             for (int i = 0; i < ROWS; i++) {
                 series.add(i, i);
             }
-            assertThat(scope.file()).exists();
+            // not scope.file().exists(): on Linux the name leaves the directory as soon as it is opened
+            assertThat(scope.bytes()).as("the full blocks were written").isPositive();
+            assertThat(scope.file().getParent()).isEqualTo(dir);
         }
         try (Stream<Path> left = Files.list(dir)) {
             assertThat(left).as("nothing of the run is left in its directory").isEmpty();

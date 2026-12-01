@@ -50,6 +50,7 @@ class SpilledSeriesTest {
         new LegacyEngine(1, false).run(scenario, inMemory);
 
         long[] spilledBytes = {-1};
+        Path[] spilledTo = {null};
         Recorder onDisk = new Recorder() {
             @Override
             public Path scratchDir() {
@@ -58,15 +59,21 @@ class SpilledSeriesTest {
 
             @Override
             public void series(String name, String unit, double[] timeMs, double[] values) {
-                // the results are read while the file of the run still exists
-                spilledBytes[0] = Math.max(spilledBytes[0], bytesIn(scratch));
+                // the results are read while the scope of the run is still open. Its file is asked
+                // through the scope, not looked up in the directory: on Linux the JDK removes the
+                // name of a DELETE_ON_CLOSE file as soon as it is opened (CI failed on that)
+                SpillScope scope = SpillScope.current();
+                if (scope != null) {
+                    spilledBytes[0] = Math.max(spilledBytes[0], scope.bytes());
+                    spilledTo[0] = scope.file().getParent();
+                }
                 super.series(name, unit, timeMs, values);
             }
         };
         new LegacyEngine(1).run(scenario, onDisk);
 
-        assertThat(spilledBytes[0]).as("the series were written to a file in the scratch directory of the run")
-                .isGreaterThan(0);
+        assertThat(spilledBytes[0]).as("the series were written to the file of the run").isGreaterThan(0);
+        assertThat(spilledTo[0]).as("in the scratch directory the context gave").isEqualTo(scratch);
         assertThat(onDisk.outputs.keySet()).as("the same outputs").isEqualTo(inMemory.outputs.keySet());
         assertThat(onDisk.outputs.keySet())
                 .as("including the series this change moves to disk: the force of a stored motor unit")
