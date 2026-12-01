@@ -61,6 +61,23 @@ class ResearchLoopIntegrationTest {
         assertThat(List.of("SOL", "MG", "LG")).as("the posterior tibial nerve reaches the triceps surae")
                 .contains((String) JsonPath.read(menu, "$.initial.nucleus"));
 
+        // the menu and the chart in Portuguese on a page in Portuguese; the codes the page sends back
+        // stay as they are (Phase 5: the server built them in English only)
+        var ptMenu = mvc.perform(get("/api/runs/" + runId + "/menu").session(session).header("Accept-Language", "pt-BR"))
+                .andReturn().getResponse();
+        ptMenu.setCharacterEncoding("UTF-8");
+        String pt = ptMenu.getContentAsString();
+        assertThat((List<String>) JsonPath.read(pt, "$.types[*].label")).as("the types of graphic, translated")
+                .contains("Elementos biomecânicos");
+        assertThat((List<String>) JsonPath.read(pt, "$.types[*].value")).as("their values are the same codes")
+                .contains("biomechanical");
+        assertThat((List<String>) JsonPath.read(pt, "$.muscles[*].label")).contains("Sóleo");
+        var ptView = mvc.perform(get("/api/runs/" + runId + "/view").session(session).header("Accept-Language", "pt-BR")
+                .param("type", "biomechanical").param("nucleus", "SOL").param("graphic", "EMG")).andReturn().getResponse();
+        ptView.setCharacterEncoding("UTF-8");
+        assertThat((String) JsonPath.read(ptView.getContentAsString(), "$.xLabel")).as("the time axis")
+                .isEqualTo("Tempo [ms]");
+
         // the research loop: from the run to its scenario
         String view = body(session, "/api/runs/" + runId);
         assertThat((String) JsonPath.read(view, "$.scenarioOrigin"))

@@ -5,6 +5,7 @@ import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.web.i18n.Messages;
 import br.remoto.web.results.InitialGraphic;
+import br.remoto.web.results.ResultLabels;
 import br.remoto.web.results.ResultCatalog;
 import br.remoto.web.results.ResultMenu;
 import br.remoto.web.results.ResultViews;
@@ -55,14 +56,15 @@ class ResultsController {
             return ResultMenu.none();
         }
         ResultMenu.Menu menu = ResultMenu.build(catalog(caller, id, dir), dir);
-        return menu.withInitial(InitialGraphic.choose(menu, scenario.get().legacy(), dir));
+        // labels in the language of the page; the values the page sends back stay as codes
+        return ResultLabels.localize(menu.withInitial(InitialGraphic.choose(menu, scenario.get().legacy(), dir)));
     }
 
     @Operation(summary = "One view of the results: a chart, a table or its statistics",
             description = "The parameters are the fields of the original result screen; the ones left out keep its defaults.")
     @GetMapping("/view")
     ResultViews.View view(Caller caller, @PathVariable String id, ViewParams p) {
-        return views(caller, id).view(p.options());
+        return ResultLabels.localize(views(caller, id).view(p.options()));
     }
 
     @Operation(summary = "The same view as a CSV download",
