@@ -40,7 +40,7 @@
           <span class="contagem" th:text="${#lists.size(g.scenarios)}">0</span>
         </summary>
         <ul class="lista-cenarios">
-          <li th:each="s : ${g.scenarios}" class="cenario"
+          <li th:each="s : ${g.scenarios}" class="cenario" th:data-scenario-id="${s.id}"
               th:data-busca="${#strings.toLowerCase(s.name + ' ' + s.id + ' ' + s.description)}">
             <div class="cenario-topo">
               <strong th:text="${s.name}">nome</strong>
@@ -120,7 +120,7 @@
         Nenhum ainda. Copie ou edite um cenário público.
       </p>
       <ul class="lista-cenarios">
-        <li th:each="s : ${mine}" class="cenario"
+        <li th:each="s : ${mine}" class="cenario" th:data-scenario-id="${s.id}"
             th:data-busca="${#strings.toLowerCase(s.name + ' ' + s.id + ' ' + s.description)}">
           <div class="cenario-topo">
             <strong th:text="${s.name}">nome</strong>
@@ -183,6 +183,15 @@
                                     th:text="${r.created}">00/00 00:00</time></td>
         <td class="sem-quebra" th:text="${r.elapsed}">1 min 05 s</td>
         <td class="acoes">
+          <!-- kept: the automatic cleanup leaves it alone (RetentionJob skips a pinned run) -->
+          <form th:unless="${r.active}" th:hx-post="@{/ui/runs/{id}/pin(id=${r.runId})}" hx-target="#execucoes">
+            <input type="hidden" name="pinned" th:value="${!r.pinned}">
+            <button type="submit" class="secundario icone guardar" th:classappend="${r.pinned} ? 'guardada'"
+                    th:attr="aria-pressed=${r.pinned}" th:aria-label="#{runs.pin}"
+                    th:title="${r.pinned} ? #{runs.pin.on.title} : #{runs.pin.off.title}">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1 6 3 4H5l3-4-1-6zm5 10v8"/></svg>
+            </button>
+          </form>
           <a th:unless="${r.active}" th:href="@{/api/runs/{id}/export.zip(id=${r.runId})}"
              class="botao secundario icone" download th:aria-label="#{runs.export}"
              th:title="#{runs.export.title}">

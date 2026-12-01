@@ -43,8 +43,9 @@ import java.util.Optional;
 @Controller
 class PageController {
 
+    /** @param pinned kept: the retention does not remove it */
     record RunRow(String runId, String scenarioName, RunStatus status, String statusLabel, Integer percent,
-                  String created, String createdIso, String elapsed, boolean active) {
+                  String created, String createdIso, String elapsed, boolean active, boolean pinned) {
     }
 
     /**
@@ -66,14 +67,17 @@ class PageController {
     private final ScenarioFiles files;
     private final RemotoLocaleResolver locales;
     private final int areaDays;
+    private final int runDays;
 
     PageController(PublicScenarioCatalog catalog, ScenarioRepository scenarios, RunRepository runs,
                    SimulationService simulations, ScenarioSources sources, ScenarioFiles files,
                    RemotoLocaleResolver locales,
-                   @Value("${remoto.retention.area-days:30}") int areaDays) {
+                   @Value("${remoto.retention.area-days:30}") int areaDays,
+                   @Value("${remoto.retention.run-days:30}") int runDays) {
         this.files = files;
         this.locales = locales;
         this.areaDays = areaDays;
+        this.runDays = runDays;
         this.catalog = catalog;
         this.scenarios = scenarios;
         this.runs = runs;
@@ -84,6 +88,7 @@ class PageController {
     @GetMapping("/")
     String index(Caller caller, Model model) {
         model.addAttribute("areaDays", areaDays);
+        model.addAttribute("runDays", runDays);
         return "index";
     }
 
@@ -263,6 +268,39 @@ class PageController {
         return "fragments :: runImport";
     }
 
+    /**
+     * The same run again, from the scenario it was submitted with, seed included: the result can
+     * be compared bit for bit (Phase 5, "research loop": there was no way back from a run to run
+     * it again, and its scenario may have been edited or deleted since).
+     */
+    @PostMapping("/ui/runs/{id}/rerun")
+    String rerun(Caller caller, @PathVariable String id, Model model, HttpServletResponse response) {
+        try {
+            Scenario scenario = runs.config(caller.id(), id)
+                    .orElseThrow(() -> new NoSuchElementException(Messages.msg("run.notFound")));
+            RunManifest m = simulations.submit(caller.id(), caller.origin(), scenario);
+            response.setHeader("HX-Trigger", "{\"abrir-execucao\": \"" + m.runId() + "\"}");
+        } catch (QuotaExceededException | InvalidScenarioException | NoSuchElementException | IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+        }
+        return runs(caller, model);
+    }
+
+    /**
+     * Keeps a run, or lets the retention take it again. A finished run is removed some days after
+     * it ends whatever use its area has, unless it is kept (Phase 5, "life of the work": the page
+     * said everything lasted while the area was in use, and offered no way to keep a run).
+     */
+    @PostMapping("/ui/runs/{id}/pin")
+    String pin(Caller caller, @PathVariable String id, @RequestParam boolean pinned, Model model) {
+        // a run still going is left alone: the service writes its manifest when it ends, and would
+        // overwrite the pin (the list offers the pin only once the run has ended)
+        if (!simulations.isActive(id)) {
+            runs.find(caller.id(), id).ifPresent(m -> runs.save(caller.id(), m.withPinned(pinned)));
+        }
+        return runs(caller, model);
+    }
+
     @PostMapping("/ui/runs/{id}/delete")
     String deleteRun(Caller caller, @PathVariable String id, Model model) {
         if (!simulations.cancel(caller.id(), id)) {
@@ -275,7 +313,7 @@ class PageController {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
         return new RunRow(m.runId(), m.scenarioName(), m.status(), label(m.status()), percent,
                 created().format(m.createdAt()), m.createdAt().toString(), elapsed(m),
-                simulations.isActive(m.runId()));
+                simulations.isActive(m.runId()), m.pinned());
     }
 
     static String label(RunStatus status) {

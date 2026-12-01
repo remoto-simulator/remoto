@@ -87,8 +87,11 @@
     const v = values();
     const m = state.menu;
     const f = state.form;
+    // on the first build, the graphic the scenario is about (InitialGraphic on the server), not the
+    // first entry of each menu, which opened every run on a flat "Muscle Velocity" (Phase 5)
+    const first = (!f.elements.length && m.initial) || {};
     f.replaceChildren();
-    const type = v.type ?? m.types[0].value;
+    const type = v.type ?? first.type ?? m.types[0].value;
     const row = el('div', { class: 'linha-resultado' });
     row.append(labeled('Type', select('type', m.types, type)));
     f.append(row);
@@ -96,10 +99,10 @@
     let graphic = null;
     let current = null;
     if (type === 'biomechanical') {
-      const muscle = pick(v.nucleus, m.muscles);
+      const muscle = pick(v.nucleus ?? first.nucleus, m.muscles);
       row.append(labeled('Muscle', select('nucleus', m.muscles, muscle)));
       const graphics = m.biomechanical[muscle] || [];
-      graphic = pick(v.graphic, graphics);
+      graphic = pick(v.graphic ?? first.graphic, graphics);
       const g = graphics.find((x) => x.value === graphic);
       row.append(labeled('Graphic', select('graphic', graphics, graphic)));
       if (['muscleForce', 'EMG', 'MUsPosition', 'twitchPeak', 'contractionTime', 'halfRelaxation', 'amplitudeMUAP'].includes(graphic)) {

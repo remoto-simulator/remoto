@@ -55,6 +55,29 @@ class FairQueueTest {
         assertThat(queue.queued(a)).isEqualTo(1);
     }
 
+    /**
+     * The page tells a waiting run how many runs of the same browser come before it, and how many
+     * wait in all (Phase 5, "progress and queue"). The queue serves browsers in turns, so the
+     * place is counted only among the runs of the same browser: a global position would not be
+     * the order in which runs start.
+     */
+    @Test
+    void placeOfAWaitingRunCountsOnlyTheRunsOfTheSameBrowser() {
+        FairQueue<String> queue = new FairQueue<>();
+        queue.offer(a, "A0");
+        queue.offer(b, "B0");
+        queue.offer(a, "A1");
+        queue.offer(a, "A2");
+
+        assertThat(queue.positionOf(a, "A2"::equals))
+                .as("two runs of the same browser wait before A2; B0 of another browser is not counted")
+                .isEqualTo(2);
+        assertThat(queue.positionOf(b, "B0"::equals)).as("B0 is the first of its browser").isZero();
+        assertThat(queue.positionOf(b, "A0"::equals)).as("a run of another browser is not found").isEqualTo(-1);
+        assertThat(queue.positionOf(c, x -> true)).as("a browser with nothing waiting").isEqualTo(-1);
+        assertThat(queue.size()).as("every waiting run, of every browser").isEqualTo(4);
+    }
+
     @Test
     void removerJobDaFila() {
         FairQueue<String> queue = new FairQueue<>();

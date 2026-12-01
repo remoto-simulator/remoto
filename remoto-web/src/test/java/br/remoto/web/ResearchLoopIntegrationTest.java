@@ -1,0 +1,135 @@
+package br.remoto.web;
+
+import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+
+/**
+ * Phase 5 of the interface plan, end to end: a run opens on the graphic its scenario is about,
+ * leads back to that scenario, runs again with the same configuration, and can be kept from the
+ * automatic cleanup; the page says what is kept and offers to export or erase all of it.
+ *
+ * <p>The scenario is the public H reflex and M wave (50 ms, the posterior tibial nerve stimulated),
+ * short enough to run whole in a test.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+class ResearchLoopIntegrationTest {
+
+    private static final String SCENARIO = "projectfr-h-reflex-m-wave";
+
+    @TempDir
+    static Path data;
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("remoto.data-dir", () -> data.toString());
+        registry.add("remoto.public-scenarios-dir", () -> Path.of("..", "scenarios").toAbsolutePath().toString());
+    }
+
+    @Autowired
+    MockMvc mvc;
+
+    @Test
+    void aRunLeadsBackToItsScenarioRunsAgainAndCanBeKept() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String runId = submit(session, post("/ui/runs").param("publicScenarioId", SCENARIO));
+        assertThat(waitUntilFinished(session, runId)).as("the H reflex scenario runs to the end").isEqualTo("DONE");
+
+        // the first 60 seconds: the screen opens on the EMG of a muscle the stimulated nerve reaches,
+        // not on "Muscle Velocity", a flat line in this isometric run
+        String menu = body(session, "/api/runs/" + runId + "/menu");
+        assertThat((String) JsonPath.read(menu, "$.initial.graphic"))
+                .as("a nerve stimulus scenario opens on the EMG, where the M wave and the H reflex are").isEqualTo("EMG");
+        assertThat(List.of("SOL", "MG", "LG")).as("the posterior tibial nerve reaches the triceps surae")
+                .contains((String) JsonPath.read(menu, "$.initial.nucleus"));
+
+        // the research loop: from the run to its scenario
+        String view = body(session, "/api/runs/" + runId);
+        assertThat((String) JsonPath.read(view, "$.scenarioOrigin"))
+                .as("a run of a public scenario names it as public, so the page links to it in the list").isEqualTo("public");
+        assertThat((Object) JsonPath.read(view, "$.queue")).as("a run that has ended waits in no queue").isNull();
+
+        // ... and to the same run again: the stored configuration, seed included, gives the same results
+        String again = submit(session, post("/ui/runs/" + runId + "/rerun"));
+        assertThat(again).as("running again makes a new simulation").isNotEqualTo(runId);
+        assertThat(waitUntilFinished(session, again)).isEqualTo("DONE");
+        assertThat(body(session, "/api/runs/" + again + "/config"))
+                .as("the new run has the configuration of the first, seed included")
+                .isEqualTo(body(session, "/api/runs/" + runId + "/config"));
+        assertThat(body(session, "/api/runs/" + again + "/results/emg-bruto-SOL.csv"))
+                .as("same configuration and seed: the same EMG, sample by sample")
+                .isEqualTo(body(session, "/api/runs/" + runId + "/results/emg-bruto-SOL.csv"));
+
+        // the life of the work: the pin keeps a run from the automatic cleanup, and the list shows it
+        String list = mvc.perform(post("/ui/runs/" + runId + "/pin").param("pinned", "true").session(session).with(csrf()))
+                .andReturn().getResponse().getContentAsString();
+        assertThat((Boolean) JsonPath.read(body(session, "/api/runs/" + runId), "$.run.pinned"))
+                .as("the pin is stored in the run, where the retention reads it").isTrue();
+        assertThat(list).as("the list shows the kept run with its pin pressed").contains("guardada", "aria-pressed=\"true\"");
+        mvc.perform(post("/ui/runs/" + runId + "/pin").param("pinned", "false").session(session).with(csrf()));
+        assertThat((Boolean) JsonPath.read(body(session, "/api/runs/" + runId), "$.run.pinned"))
+                .as("the pin can be taken back").isFalse();
+    }
+
+    /**
+     * The page says what expires and when, with both numbers (the old notice said everything lasted
+     * while the area was in use, but a finished run goes some days after it ends whatever the use),
+     * and offers to export or erase all the data of the browser, which the API had and no page used.
+     */
+    @Test
+    void thePageSaysWhatIsKeptAndOffersToExportOrEraseIt() throws Exception {
+        String page = mvc.perform(get("/").session(new MockHttpSession()).header("Accept-Language", "en"))
+                .andReturn().getResponse().getContentAsString();
+
+        assertThat(page).as("the notice names the pin that keeps a run").contains("unless you keep it with the pin");
+        assertThat(page).as("the export of everything is offered on the page").contains("/api/me/export");
+        assertThat(page).as("the erase of everything is offered, with a confirmation").contains("data-apagar-area",
+                "This cannot be undone");
+    }
+
+    private String submit(MockHttpSession session,
+                          org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request) throws Exception {
+        String trigger = mvc.perform(request.session(session).with(csrf())).andReturn().getResponse().getHeader("HX-Trigger");
+        assertThat(trigger).as("the page opens the new run through the HX-Trigger header").isNotNull();
+        return JsonPath.read(trigger, "$['abrir-execucao']");
+    }
+
+    private String body(MockHttpSession session, String path) throws Exception {
+        var started = mvc.perform(get(path).session(session)).andReturn();
+        var result = started.getRequest().isAsyncStarted()
+                ? mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch(started)).andReturn()
+                : started;
+        assertThat(result.getResponse().getStatus()).as("GET " + path).isEqualTo(200);
+        return result.getResponse().getContentAsString();
+    }
+
+    private String waitUntilFinished(MockHttpSession session, String runId) throws Exception {
+        String status = "";
+        for (int i = 0; i < 1200; i++) {
+            status = JsonPath.read(body(session, "/api/runs/" + runId), "$.run.status");
+            if (status.equals("DONE") || status.equals("FAILED") || status.equals("CANCELED")) {
+                return status;
+            }
+            Thread.sleep(50);
+        }
+        return status;
+    }
+}

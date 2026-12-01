@@ -39,7 +39,7 @@
 </header>
 
 <script th:inline="javascript">
-  console.info(/*[[#{index.console(${areaDays})}]]*/ 'ReMoto');
+  console.info(/*[[#{index.console(${areaDays}, ${runDays})}]]*/ 'ReMoto');
 </script>
 
 <main class="area">
@@ -65,6 +65,20 @@
       <h2 th:text="#{index.scenarios.heading}">Cenários</h2>
       <div id="cenarios" th:hx-get="@{/ui/scenarios}" hx-trigger="load" th:text="#{index.loading}">Carregando…</div>
     </section>
+
+    <!-- what is kept, for how long, and the two things that can be done with all of it: the API
+         had them (AreaController), the page did not -->
+    <details class="cartao bloco-area">
+      <summary th:text="#{area.heading}">Seus dados neste navegador</summary>
+      <p class="notas" th:utext="#{index.welcome.storage(${areaDays}, ${runDays})}">Não há login.</p>
+      <div class="acoes">
+        <a th:href="@{/api/me/export}" class="botao secundario pequeno" download
+           th:title="#{area.export.title}" th:text="#{area.export}">Exportar tudo</a>
+        <button type="button" class="secundario pequeno perigo" data-apagar-area
+                th:attr="data-confirmar=#{area.erase.confirm}" th:title="#{area.erase.title}"
+                th:text="#{area.erase}">Apagar tudo</button>
+      </div>
+    </details>
   </aside>
 
   <!-- área de trabalho: os resultados da simulação aberta -->
@@ -76,7 +90,7 @@
         <li th:utext="#{index.welcome.step2}">Para mudar parâmetros, clique em Editar.</li>
         <li th:utext="#{index.welcome.step3}">Para rever uma simulação, clique na linha dela.</li>
       </ol>
-      <p class="notas" th:utext="#{index.welcome.storage(${areaDays})}">Não há login.</p>
+      <p class="notas" th:utext="#{index.welcome.storage(${areaDays}, ${runDays})}">Não há login.</p>
       <p class="notas" th:utext="#{index.welcome.papers(#{nav.publications.url})}">Publicações sobre o ReMoto.</p>
     </div>
 
@@ -85,12 +99,18 @@
         <div>
           <h2 data-campo="nome" th:text="#{index.detail.simulation}">Simulação</h2>
           <code class="id-execucao" data-campo="id"></code>
+          <!-- the way back from a run: to its scenario, and to the same run again -->
+          <div data-campo="origem" class="origem-execucao"></div>
         </div>
-        <div class="progresso">
+        <!-- role=status: the progress, the place in the queue and the time left are read out as
+             they change, without taking the focus -->
+        <div class="progresso" role="status" aria-live="polite">
           <span data-campo="status" class="status"></span>
-          <progress max="100" value="0"></progress>
+          <progress max="100" value="0" th:aria-label="#{index.detail.progress}"></progress>
+          <span data-campo="restante" class="restante"></span>
         </div>
       </div>
+      <p data-campo="fila" class="fila" hidden></p>
       <p data-campo="erro" class="erro" hidden></p>
       <div data-campo="links" class="links"></div>
       <dl data-campo="proveniencia" class="proveniencia" hidden></dl>

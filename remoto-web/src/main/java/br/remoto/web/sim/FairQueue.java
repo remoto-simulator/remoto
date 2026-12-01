@@ -34,6 +34,31 @@ final class FairQueue<T> {
         return q == null ? 0 : q.size();
     }
 
+    /** Jobs waiting, of every user. */
+    int size() {
+        int n = 0;
+        for (ArrayDeque<T> q : queues.values()) {
+            n += q.size();
+        }
+        return n;
+    }
+
+    /** How many jobs of {@code user} wait before the one that matches; -1 if none matches. */
+    int positionOf(UserId user, Predicate<T> match) {
+        ArrayDeque<T> q = queues.get(user);
+        if (q == null) {
+            return -1;
+        }
+        int i = 0;
+        for (T job : q) {
+            if (match.test(job)) {
+                return i;
+            }
+            i++;
+        }
+        return -1;
+    }
+
     boolean isEmpty() {
         return queues.isEmpty();
     }

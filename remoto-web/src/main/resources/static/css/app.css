@@ -467,3 +467,16 @@ label.botao { cursor: pointer; }
 .ajustes-salvos ul { margin: 0; padding-left: 20px; }
 .tabela-editor .faixa { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
 .tabela-editor input.fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }
+
+/* Phase 5: the data of this browser, the way back from a run, the queue, the time left and the pin */
+.bloco-area summary { cursor: pointer; font-weight: 600; }
+.bloco-area .acoes { margin-top: 8px; }
+.origem-execucao { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: .9rem; }
+.origem-execucao .rotulo { color: var(--suave); }
+.origem-execucao a { color: var(--primaria); }
+.restante { color: var(--suave); font-size: .85rem; white-space: nowrap; }
+.fila { margin: 6px 0 0; color: var(--suave); font-size: .9rem; }
+.guardar { color: var(--suave); }
+.guardar.guardada { color: var(--primaria); background: var(--primaria-clara); }
+.guardar.guardada svg { fill: currentColor; }
+.cenario.destacado { border-color: var(--primaria); box-shadow: 0 0 0 2px var(--primaria-clara); }

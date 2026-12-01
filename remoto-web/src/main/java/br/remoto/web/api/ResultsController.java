@@ -4,6 +4,7 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.results.InitialGraphic;
 import br.remoto.web.results.ResultCatalog;
 import br.remoto.web.results.ResultMenu;
 import br.remoto.web.results.ResultViews;
@@ -48,9 +49,13 @@ class ResultsController {
     @GetMapping("/menu")
     ResultMenu.Menu menu(Caller caller, @PathVariable String id) {
         Path dir = runs.resultsDir(caller.id(), find(caller, id).runId());
-        boolean original = runs.config(caller.id(), id)
-                .map(s -> Scenario.ENGINE_LEGACY.equals(s.engineOrDefault())).orElse(false);
-        return original ? ResultMenu.build(catalog(caller, id, dir), dir) : ResultMenu.none();
+        java.util.Optional<Scenario> scenario = runs.config(caller.id(), id);
+        boolean original = scenario.map(s -> Scenario.ENGINE_LEGACY.equals(s.engineOrDefault())).orElse(false);
+        if (!original) {
+            return ResultMenu.none();
+        }
+        ResultMenu.Menu menu = ResultMenu.build(catalog(caller, id, dir), dir);
+        return menu.withInitial(InitialGraphic.choose(menu, scenario.get().legacy(), dir));
     }
 
     @Operation(summary = "One view of the results: a chart, a table or its statistics",

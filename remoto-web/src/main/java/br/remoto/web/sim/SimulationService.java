@@ -162,6 +162,22 @@ public class SimulationService implements DisposableBean {
         return jobs.containsKey(runId);
     }
 
+    /**
+     * Where a queued run stands: how many runs of the same area wait before it, how many wait in
+     * all, and how many of the server's slots are busy. The queue is shared in turns between areas
+     * ({@link FairQueue}), so a position in one global line would not be true; these three numbers
+     * are. Empty when the run is not waiting.
+     */
+    public record QueuePlace(int ownAhead, int waiting, int running, int slots) {
+    }
+
+    public Optional<QueuePlace> queuePlace(UserId owner, String runId) {
+        synchronized (lock) {
+            int ahead = queue.positionOf(owner, j -> j.runId().equals(runId));
+            return ahead < 0 ? Optional.empty() : Optional.of(new QueuePlace(ahead, queue.size(), running, slots));
+        }
+    }
+
     public Optional<Double> liveProgress(String runId) {
         return progressHub.current(runId).map(ProgressHub.Progress::fraction);
     }

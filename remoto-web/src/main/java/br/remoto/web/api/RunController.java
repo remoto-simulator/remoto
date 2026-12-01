@@ -41,7 +41,13 @@ import java.util.NoSuchElementException;
 @RequestMapping("/api/runs")
 class RunController {
 
-    record RunView(RunManifest run, Double progress, List<String> results) {
+    /**
+     * @param scenarioOrigin where the scenario of the run is now ({@link ScenarioSources#origin}),
+     *                       for the link from the run back to it
+     * @param queue          where the run stands while it waits, or {@code null}
+     */
+    record RunView(RunManifest run, Double progress, List<String> results, String scenarioOrigin,
+                   SimulationService.QueuePlace queue) {
     }
 
     private final SimulationService simulations;
@@ -71,7 +77,8 @@ class RunController {
     @GetMapping
     List<RunView> list(Caller caller) {
         return runs.list(caller.id()).stream()
-                .map(m -> new RunView(m, simulations.liveProgress(m.runId()).orElse(null), null))
+                .map(m -> new RunView(m, simulations.liveProgress(m.runId()).orElse(null), null, null,
+                        simulations.queuePlace(caller.id(), m.runId()).orElse(null)))
                 .toList();
     }
 
@@ -79,7 +86,8 @@ class RunController {
     @GetMapping("/{id}")
     RunView get(Caller caller, @PathVariable String id) {
         RunManifest m = find(caller, id);
-        return new RunView(m, simulations.liveProgress(id).orElse(null), runs.resultNames(caller.id(), id));
+        return new RunView(m, simulations.liveProgress(id).orElse(null), runs.resultNames(caller.id(), id),
+                sources.origin(caller, m.scenarioId()), simulations.queuePlace(caller.id(), id).orElse(null));
     }
 
     @Operation(summary = "Follow a run as it goes (server-sent events)",

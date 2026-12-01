@@ -47,7 +47,19 @@ public final class ResultMenu {
      */
     public record Menu(List<Option> types, List<Option> muscles, Map<String, List<GraphicOption>> biomechanical,
                        Map<String, List<Option>> motorUnits, List<Element> neural, List<Option> properties,
-                       List<Preset> presets, boolean complete) {
+                       List<Preset> presets, boolean complete, Initial initial) {
+
+        /** This menu, opening on {@code chosen} ({@link InitialGraphic}). */
+        public Menu withInitial(Initial chosen) {
+            return new Menu(types, muscles, biomechanical, motorUnits, neural, properties, presets, complete, chosen);
+        }
+    }
+
+    /**
+     * The graphic the screen opens on, chosen from what the scenario declares ({@link InitialGraphic});
+     * {@code null}: the first entry of each menu.
+     */
+    public record Initial(String type, String nucleus, String graphic) {
     }
 
     static final List<String> MUSCLES = List.of("SOL", "MG", "LG", "TA");
@@ -73,7 +85,7 @@ public final class ResultMenu {
 
     /** Sem menus: execuções de outros motores ficam com os gráficos simples. */
     public static Menu none() {
-        return new Menu(List.of(), List.of(), Map.of(), Map.of(), List.of(), List.of(), List.of(), true);
+        return new Menu(List.of(), List.of(), Map.of(), Map.of(), List.of(), List.of(), List.of(), true, null);
     }
 
     public static Menu build(ResultCatalog catalog, Path resultsDir) {
@@ -160,7 +172,7 @@ public final class ResultMenu {
         for (Preset p : presets) {
             types.add(new Option("preset:" + p.value(), p.label()));
         }
-        return new Menu(types, muscles, biomechanical, motorUnits, neural, properties, presets, catalog.complete());
+        return new Menu(types, muscles, biomechanical, motorUnits, neural, properties, presets, catalog.complete(), null);
     }
 
     private static Element motoneurons(ResultCatalog catalog, Path dir, Set<String> names) {

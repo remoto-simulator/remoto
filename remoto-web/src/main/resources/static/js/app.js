@@ -91,24 +91,37 @@
   function showRun(runId) {
     current = runId;
     markSelected();
+    // the address names the open run, so it can be reloaded, kept or sent (Phase 5: the ?run=
+    // the editor sends was erased on arrival, and a reload lost the run on screen)
+    history.replaceState(null, '', `${location.pathname}?run=${encodeURIComponent(runId)}`);
     if (welcome) welcome.hidden = true;
     panel.hidden = false;
     field('id').textContent = runId;
     field('nome').textContent = T('simulation');
+    field('origem').replaceChildren();
     field('links').replaceChildren();
     field('proveniencia').replaceChildren();
     field('proveniencia').hidden = true;
     field('erro').hidden = true;
+    field('fila').hidden = true;
+    field('restante').textContent = '';
     clearCharts();
     if (source) source.close();
-    fetch(`${API}/runs/${runId}`).then((r) => r.ok ? r.json() : null).then((view) => {
-      if (view && current === runId) field('nome').textContent = view.run.scenarioName;
+    let startedAt = null;
+    const refresh = () => fetch(`${API}/runs/${runId}`).then((r) => r.ok ? r.json() : null).then((view) => {
+      if (!view || current !== runId) return null;
+      field('nome').textContent = view.run.scenarioName;
+      startedAt = view.run.startedAt ? Date.parse(view.run.startedAt) : null;
+      showQueue(view.queue);
+      return view;
     });
+    refresh().then((view) => { if (view) showOrigin(view); });
 
     const bar = panel.querySelector('progress');
     bar.hidden = false;
     bar.value = 0;
     lastStatus = null;
+    let queuePoll = null;
     source = new EventSource(`${API}/runs/${runId}/events`);
     source.addEventListener('progresso', (event) => {
       const p = JSON.parse(event.data);
@@ -117,9 +130,20 @@
       status.textContent = T(`status.${p.status}`);
       status.className = `status ${p.status}`;
       bar.value = Math.round(p.fraction * 100);
+      // while it waits, where it stands in the queue; once it runs, the time left
+      if (p.status === 'QUEUED' && !queuePoll) {
+        queuePoll = setInterval(() => { if (current !== runId) clearInterval(queuePoll); else refresh(); }, 4000);
+      }
+      if (p.status !== 'QUEUED' && queuePoll) { clearInterval(queuePoll); queuePoll = null; field('fila').hidden = true; }
+      if (p.status === 'RUNNING' && startedAt == null) refresh();
+      field('restante').textContent = p.status === 'RUNNING' ? remaining(startedAt, p.fraction) : '';
       if (FINISHED.includes(p.status)) {
+        if (queuePoll) { clearInterval(queuePoll); queuePoll = null; }
+        field('fila').hidden = true;
         source.close();
         bar.hidden = true;
+        // "Run again" is offered once the run has ended: read the run again to show it
+        refresh().then((view) => { if (view) showOrigin(view); });
         if (p.status === 'DONE') {
           loadResults(runId).catch(() => notify(T('loadResultsFailed')));
         }
@@ -138,6 +162,114 @@
     if (stacked()) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else panel.parentElement.scrollTo({ top: 0, behavior: 'smooth' });
   }
+
+  // ---- the time left, from the progress so far: shown once the run has gone long enough for the
+  // estimate to mean something (Phase 5: nothing said how long a run would take) ----
+  function remaining(startedAt, fraction) {
+    if (startedAt == null || !(fraction >= 0.02)) return '';
+    const elapsed = (Date.now() - startedAt) / 1000;
+    if (elapsed < 3) return '';
+    const left = Math.max(0, elapsed * (1 - fraction) / fraction);
+    const text = left >= 90 ? T('remaining.min', Math.round(left / 60)) : T('remaining.s', Math.max(1, Math.round(left)));
+    return T('remaining', text);
+  }
+
+  // where a waiting run stands: the queue is shared in turns between browsers, so the page says
+  // what is true (slots busy, runs waiting, own runs before this one), not a position in one line
+  function showQueue(q) {
+    const box = field('fila');
+    if (!q) { box.hidden = true; return; }
+    box.textContent = T('queue.place', q.running, q.slots, q.waiting, q.ownAhead);
+    box.hidden = false;
+  }
+
+  // the way back from a run: to the scenario it came from, and to the same run again (Phase 5,
+  // "research loop": from a run there was no way to the scenario that made it, nor to run it again)
+  function showOrigin(view) {
+    const box = field('origem');
+    box.replaceChildren();
+    const m = view.run;
+    const label = document.createElement('span');
+    label.className = 'rotulo';
+    label.textContent = T('run.scenario') + ' ';
+    box.append(label);
+    if (view.scenarioOrigin === 'public') {
+      const a = link(`${location.pathname}?scenario=${encodeURIComponent(m.scenarioId)}`, m.scenarioName);
+      a.title = T('run.scenario.public.title');
+      a.addEventListener('click', (event) => { event.preventDefault(); revealScenario(m.scenarioId, true); });
+      box.append(a);
+    } else if (view.scenarioOrigin === 'mine') {
+      const a = link(`${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`, m.scenarioName);
+      a.title = T('run.scenario.mine.title');
+      box.append(a);
+    } else {
+      const gone = document.createElement('span');
+      gone.textContent = T('run.scenario.gone', m.scenarioName);
+      box.append(gone);
+    }
+    if (!view.queue && FINISHED.includes(m.status)) {
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.className = 'secundario pequeno';
+      again.textContent = T('run.again');
+      again.title = T('run.again.title');
+      again.addEventListener('click', () => rerun(m.runId, again));
+      box.append(' ', again);
+    }
+  }
+
+  async function rerun(runId, button) {
+    button.disabled = true;
+    try {
+      const r = await fetch(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/rerun`, {
+        method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
+      });
+      if (!r.ok) { notify(T('requestFailed', r.status)); return; }
+      const list = document.getElementById('execucoes');
+      list.innerHTML = await r.text();
+      if (window.htmx) window.htmx.process(list);
+      localTimes(list);
+      const trigger = r.headers.get('HX-Trigger');
+      const next = trigger && JSON.parse(trigger)['abrir-execucao'];
+      if (next) showRun(next);
+      else { const err = list.querySelector('.erro'); if (err) notify(err.textContent); }
+    } catch (e) {
+      notify(T('requestFailed', '—'));
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  // ?scenario=<id>: the scenario in the list, open and in view (a link to a scenario can be sent)
+  let pendingScenario = new URLSearchParams(location.search).get('scenario');
+  function revealScenario(id, updateAddress) {
+    const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
+      .find((x) => x.dataset.scenarioId === id);
+    if (!li) return false;
+    const pane = li.closest('.painel-aba');
+    const tab = pane && document.querySelector(`#cenarios .aba[data-aba="${pane.dataset.painel}"]`);
+    if (tab && pane.hidden) tab.click();
+    const search = document.querySelector('#cenarios .busca');
+    if (search && search.value && li.hidden) { search.value = ''; search.dispatchEvent(new Event('input')); }
+    const group = li.closest('details');
+    if (group) group.open = true;
+    document.querySelectorAll('#cenarios .cenario.destacado').forEach((x) => x.classList.remove('destacado'));
+    li.classList.add('destacado');
+    li.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const first = li.querySelector('button, a');
+    if (first) first.focus({ preventScroll: true });
+    if (updateAddress) history.replaceState(null, '', `${location.pathname}?scenario=${encodeURIComponent(id)}`);
+    return true;
+  }
+
+  // ---- erase the whole area of this browser, after saying what goes (AreaController) ----
+  document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-apagar-area]');
+    if (!button || !confirm(button.dataset.confirmar)) return;
+    const r = await fetch(`${API}/me`, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '' } });
+    if (r.ok) location.assign(location.pathname);
+    else notify(T('area.eraseFailed', r.status));
+  });
 
   // ---- cenários: abas "Públicos" / "Meus cenários" e busca, mantidas quando a lista é recarregada ----
   function setupScenarios(root) {
@@ -220,19 +352,20 @@
   }
 
   document.body.addEventListener('htmx:afterSwap', (event) => {
-    if (event.detail.target.id === 'cenarios') setupScenarios(event.detail.target);
+    if (event.detail.target.id === 'cenarios') {
+      setupScenarios(event.detail.target);
+      if (pendingScenario && revealScenario(pendingScenario, false)) pendingScenario = null;
+    }
     if (event.detail.target.id === 'execucoes') {
       markSelected();
       localTimes(event.detail.target);
     }
   });
 
-  // ?run=<id>: o editor manda para cá depois de "Rodar este cenário"
+  // ?run=<id>: the run in the address (the editor sends here after "Run this scenario", and a
+  // reload or a link reopens it); it stays in the address while the run is open
   const requested = new URLSearchParams(location.search).get('run');
-  if (requested) {
-    history.replaceState(null, '', location.pathname);
-    showRun(requested);
-  }
+  if (requested) showRun(requested);
 
   async function loadResults(runId) {
     const response = await fetch(`${API}/runs/${runId}`);

@@ -25,6 +25,21 @@ public class ScenarioSources {
         this.catalog = catalog;
     }
 
+    /**
+     * Where the scenario of a run can be found now: "public" (a public scenario with this id),
+     * "mine" (a scenario of the caller's area) or {@code null} (deleted, or never stored: a run
+     * submitted with the scenario inline). The results panel links to it from the run.
+     */
+    public String origin(Caller caller, String scenarioId) {
+        if (scenarioId == null) {
+            return null;
+        }
+        if (scenarios.find(caller.id(), scenarioId).isPresent()) {
+            return "mine";
+        }
+        return catalog.find(scenarioId).isPresent() ? "public" : null;
+    }
+
     public Scenario resolve(Caller caller, RunRequest request) {
         if (request.scenario() != null) {
             return request.scenario();
