@@ -713,7 +713,9 @@ one turns on; the tables are those of the database, with two exceptions: the gam
 Poisson (see below), and the *Position Task* ones (25 to 28) carry the ankle in position task in
 their `settings`. The database did not store the joint model, and with the ankle isometric and the
 default muscle the spindle is not integrated and the afferents do not fire; with the position one,
-the foot moves against a load of 15% of the maximum voluntary torque, and the afferents respond.
+the foot moves against a load of 15% of the maximum voluntary torque and the spindle is integrated,
+but it does not see the movement: the default muscle keeps its normalized length at 1, so the
+afferents fire without responding to the angle of the ankle.
 `modelo-completo` starts from number 24 and turns on the II and Ib afferents, the interneurons
 (reciprocal Ia, Ib, group II and Renshaw) of the extensors and of the flexors, the six descending
 tracts with Poisson and a pulse on the tibial nerve, and chooses, in the `settings`, the Hill
