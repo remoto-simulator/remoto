@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Single neural tract unit",
+  "name" : "Single neural tract unit",
   "description" : "A single descending axon with a mean interval of 4 ms (250 spikes/s) in a gamma process of order 1: the example computes the mean, the standard deviation and the coefficient of variation of the intervals, which are in the interval histogram of the tract's results. Converted from the NeuralTractUnitExample example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Single neural tract unit", "", "2013-04-08 19:52:50.0", 10000.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Single neural tract unit", "", "2013-04-08 19:52:50.0", 10000.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

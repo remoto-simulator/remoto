@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Renshaw cells with injected current",
+  "name" : "Renshaw cells with injected current",
   "description" : "A pool of 350 Renshaw cells without motoneurons, with a constant current of 5 nA injected into the soma of each one, besides the spontaneous firing of 7 Hz. Converted from the InjectedCurrentRenshawCellPool example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Renshaw cells with injected current", "", "2013-04-08 19:52:50.0", 100.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Renshaw cells with injected current", "", "2013-04-08 19:52:50.0", 100.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

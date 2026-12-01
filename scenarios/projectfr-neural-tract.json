@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Neural tract",
+  "name" : "Neural tract",
   "description" : "A descending tract on its own: 400 axons firing in a gamma process of order 1 (exponential intervals) at 83.3 spikes/s, with no motoneurons. The spikes and the intervals are in the results of the tract. Converted from the NeuralTractExample example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Neural tract", "", "2013-04-08 19:52:50.0", 10000.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Neural tract", "", "2013-04-08 19:52:50.0", 10000.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

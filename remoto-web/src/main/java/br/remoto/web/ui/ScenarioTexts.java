@@ -53,10 +53,33 @@ public class ScenarioTexts {
     }
 
     /**
-     * The name as the page shows it, with a capital first letter (01/12/2026: the sixteen scenarios
-     * of projectFR started with "projectFR -", and two others with a lower case, among names that
-     * all start with a capital). Only what is shown changes: the scenario file keeps its name,
-     * which is how a copy and a run of it are recognized.
+     * What the titles of public scenarios had in front until 01/12/2026: where they came from, not
+     * what they are (removed as asked by the user). A copy or a run made before keeps its name with
+     * it, and is still recognized as of its scenario: see {@link #withoutFormerPrefix}.
+     */
+    private static final java.util.List<String> FORMER_PREFIXES =
+            java.util.List.of("projectFR - ", "ReMoto_AIDP - ", "Demo 2 - ", "Default - ", "IA880 - ");
+
+    /**
+     * {@code name} without a prefix the titles no longer have ("projectFR - Neural tract" →
+     * "Neural tract"); any other name as it is.
+     */
+    static String withoutFormerPrefix(String name) {
+        if (name != null) {
+            for (String prefix : FORMER_PREFIXES) {
+                if (name.startsWith(prefix)) {
+                    return name.substring(prefix.length());
+                }
+            }
+        }
+        return name;
+    }
+
+    /**
+     * The name as the page shows it, with a capital first letter (01/12/2026: "variability_gamma"
+     * and "identSOLRenshaw" started with a lower case, among names that all start with a capital).
+     * Only what is shown changes: the scenario file keeps its name, which is how a copy and a run of
+     * it are recognized.
      */
     public String name(Scenario s) {
         return capitalized(text(s, "name", s.name()));
@@ -80,14 +103,15 @@ public class ScenarioTexts {
      * the run was made from a public scenario under the name that scenario still has; otherwise the
      * name the run stored. Only what is shown changes: the manifest keeps the name the scenario ran
      * under, which is provenance, and the export, the API manifest and the provenance block show
-     * that one. A run of a copy keeps its name: a copy has an id of its own.
+     * that one. A run of a copy keeps its name: a copy has an id of its own. A run made before the
+     * titles lost the prefix of their origin is a run of the same scenario.
      */
     public String runName(RunManifest run) {
         if (run.scenarioId() == null) {
             return run.scenarioName();
         }
         return catalog.find(run.scenarioId())
-                .filter(s -> s.name() != null && s.name().equals(run.scenarioName()))
+                .filter(s -> s.name() != null && s.name().equals(withoutFormerPrefix(run.scenarioName())))
                 .map(this::name)
                 .orElse(run.scenarioName());
     }

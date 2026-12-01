@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - H-reflex and M-wave curve",
+  "name" : "H-reflex and M-wave curve",
   "description" : "H reflex and M wave of the soleus: a 1 ms pulse on the posterior tibial nerve at 5 ms excites the motor axons (M wave) and the Ia afferents of the soleus and of the lateral gastrocnemius, which excite the motoneurons (H reflex, about 30 ms later). At 12 mA, the pulse passes the threshold of part of the afferents and of almost no motor axon: there is an H reflex and almost no M wave. The example repeats the simulation for 35 intensities, from 9 to 25 mA, and draws the recruitment curve; here: remoto sweep --protocol hm --range 9:25:0.5. Converted from the H-ReflexM-WaveCurve example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - H-reflex and M-wave curve", "", "2013-04-08 19:52:50.0", 50.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "H-reflex and M-wave curve", "", "2013-04-08 19:52:50.0", 50.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

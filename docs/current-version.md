@@ -450,7 +450,7 @@ summary; the OpenAPI document is the one that cannot fall out of date.
 
 ```json
 {
-  "name": "Default - Soleus contraction",
+  "name": "Soleus contraction",
   "description": "…",
   "schemaVersion": 1,
   "seed": 17,
@@ -661,7 +661,7 @@ row), and `LegacyDatabase` reads it directly, without HSQLDB.
 
 | File | Scenario | Simulated |
 |---|---|---|
-| `remoto-17-…` | *Default - Soleus contraction*: the soleus driven by 100 descending axons (Poisson) | 5 s |
+| `remoto-17-…` | *Soleus contraction*: the soleus driven by 100 descending axons (Poisson) | 5 s |
 | `remoto-24-…` | *ISB_2013 - Stretch Reflex*: the four muscles, with Ia afferents; the triceps surae receives the command (tract in Poisson) | 30 s |
 | `remoto-42-…` | *JN - Watanabe and Kohn (2015)*: the soleus, with the command modulated at 20 Hz from 3 s on (tract in Poisson) | 15 s |
 | `remoto-14-…` | *Isometric contraction*: the triceps surae (SOL, MG and LG) with 400 descending axons (Poisson, 11 ms) | 5 s |
@@ -682,7 +682,7 @@ row), and `LegacyDatabase` reads it directly, without HSQLDB.
 | `remoto-44-…` | *identSOLRenshaw*: the soleus with the Renshaw cells (recurrent inhibition) | 1.5 s |
 | `modelo-completo` | Every element of the model turned on, starting from number 24 (details in the scenario description) | 2 s |
 | `estiramento-tornozelo` | Stretch reflex: number 24 with the ankle at an imposed angle, a 5° trapezoid in dorsiflexion from 700 ms on | 1.5 s |
-| `demo-2-ramp-mg` | *Demo 2 - Ramp activation of Medial Gastrocnemius*: a ramp of injected current, from 0 to 20 nA in 4 s, in the soma of every motoneuron of the MG | 6 s |
+| `demo-2-ramp-mg` | *Ramp activation of Medial Gastrocnemius*: a ramp of injected current, from 0 to 20 nA in 4 s, in the soma of every motoneuron of the MG | 6 s |
 | `ia880-h-reflex-conditioning` | *Conditioned H reflex*: the H reflex of the soleus (13 mA on the tibial nerve) conditioned by a 15 mA pulse on the common peroneal nerve, through the reciprocal Ia pathway | 0.1 s |
 | `projectfr-antidromic-stimulation` | *AntidromicSimulationofMNandRC*: Antidromic stimulation of 5 soleus motoneurons connected to 2 Renshaw cells | 0.6 s |
 | `projectfr-force-variability` | *ForceVariability*: Isometric force of the triceps surae with 400 axons in a gamma process, at 140 spikes/s | 16 s |
@@ -726,12 +726,12 @@ does not reproduce an experiment.
 
 The 2 scenarios of the teaching assignment (`demo-2-ramp-mg` and `ia880-h-reflex-conditioning`) are
 the two experiments a computational teaching assignment needs and the database does not have. The
-assignment, written for the applet site, starts its first task from a demonstration of that site, *Demo 2 (Ramp activation of
-Medial Gastrocnemius)*, which was a configuration of the server that went off the air and is not in
-the database that was kept; `demo-2-ramp-mg` rebuilds that experiment from what the assignment
-describes: the same ramp of current in the soma of every motoneuron of the MG, with the peak of
-20 nA the assignment asks to lower to 8 nA, and the signals of MN S 1 stored, which is the cell the
-questions are about. The fourth task asks for the H reflex of the soleus conditioned by a pulse on
+assignment, written for the applet site, starts its first task from a demonstration of that site,
+the ramp activation of the medial gastrocnemius, which was a configuration of the server that went
+off the air and is not in the database that was kept; `demo-2-ramp-mg` rebuilds that experiment
+from what the assignment describes: the same ramp of current in the soma of every motoneuron of
+the MG, with the peak of 20 nA the assignment asks to lower to 8 nA, and the signals of MN S 1
+stored, which is the cell the questions are about. The fourth task asks for the H reflex of the soleus conditioned by a pulse on
 the common peroneal nerve, at a point of the recruitment curve where the reflex is still growing;
 `ia880-h-reflex-conditioning` is that system ready to run, with the conditioning-test interval at
 zero, which is the one thing the task asks the student to find (`remoto sweep --protocol ct`, the

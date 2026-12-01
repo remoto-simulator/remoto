@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Muscle spindle",
+  "name" : "Muscle spindle",
   "description" : "The muscle spindle of the tibialis anterior on a slow sinusoidal stretch, at 0.25 Hz, with the dynamic and static fusimotor drives at 10 spikes/s: the rate of the Ia afference against time, the length and the velocity. In the example, the spindle is on its own and receives the length of the fascicle (from 0.99 to 1.0 of the optimum); here, the length comes from the ankle: the initial angle of 3.6° and an imposed sinusoid of 0.54° give the fascicle of the tibialis anterior, with the Hill muscle and no contraction, from 0.99 to 1.0 of the optimum, and the 280 Ia afferents fire at the rate of the spindle. Converted from the MuscleSpindleExample example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Muscle spindle", "", "2013-04-08 19:52:50.0", 20000.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Muscle spindle", "", "2013-04-08 19:52:50.0", 20000.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

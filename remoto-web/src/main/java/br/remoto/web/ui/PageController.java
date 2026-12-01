@@ -216,10 +216,12 @@ class PageController {
                 .toList();
     }
 
+    /** A copy made before the titles lost the prefix of their origin keeps it, and is still a copy. */
     static boolean isCopyName(String original, String name) {
-        return name.equals(original)
-                || name.startsWith(original + " ")
-                && name.substring(original.length() + 1).matches("\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
+        String n = ScenarioTexts.withoutFormerPrefix(name);
+        return n.equals(original)
+                || n.startsWith(original + " ")
+                && n.substring(original.length() + 1).matches("\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
     }
 
     /** O nome de mais uma cópia: o do cenário com a data e a hora, para não repetir o anterior. */

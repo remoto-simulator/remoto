@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Reciprocal inhibition",
+  "name" : "Reciprocal inhibition",
   "description" : "Reciprocal inhibition: a 13 mA pulse on the posterior tibial nerve at 2 ms and a 19 mA one on the common peroneal nerve at 1001 ms. The Ia afferents of the soleus and of the lateral gastrocnemius excite the motoneurons of the soleus; those of the tibialis anterior excite 350 reciprocal Ia interneurons, which inhibit the motoneurons of the soleus. The EMG of the soleus, the spikes of the interneurons and the potential of one motoneuron show the two responses. Converted from the reciprocalInhibition example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Reciprocal inhibition", "", "2013-04-08 19:52:50.0", 1100.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Reciprocal inhibition", "", "2013-04-08 19:52:50.0", 1100.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

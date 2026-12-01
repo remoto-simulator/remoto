@@ -43,4 +43,23 @@ class ScenarioCopyNameTest {
         assertThat(PageController.isCopyName("Full model", "Meu teste")).isFalse();
         assertThat(PageController.isCopyName("Full model", "full model")).isFalse();
     }
+
+    /**
+     * Os títulos perderam o prefixo da origem (01/12/2026: "projectFR - ", "ReMoto_AIDP - ",
+     * "Demo 2 - ", "Default - " e, antes, "IA880 - "). Uma cópia feita antes guardou o nome com ele,
+     * e continua cópia do mesmo cenário; um outro prefixo não vale.
+     */
+    @Test
+    void aCopiaFeitaAntesDeOTituloPerderOPrefixoContinuaCopia() {
+        assertThat(PageController.isCopyName("Soleus contraction", "Default - Soleus contraction")).isTrue();
+        assertThat(PageController.isCopyName("H-reflex and M-wave curve",
+                "projectFR - H-reflex and M-wave curve 2026-11-30-22-42")).isTrue();
+        assertThat(PageController.isCopyName("Force task (S0, healthy)", "ReMoto_AIDP - Force task (S0, healthy)")).isTrue();
+        assertThat(PageController.isCopyName("Conditioned H reflex (reciprocal inhibition)",
+                "IA880 - Conditioned H reflex (reciprocal inhibition)")).isTrue();
+        assertThat(PageController.isCopyName("Soleus contraction", "Meu - Soleus contraction")).isFalse();
+        assertThat(ScenarioTexts.withoutFormerPrefix("Demo 2 - Ramp activation of Medial Gastrocnemius"))
+                .isEqualTo("Ramp activation of Medial Gastrocnemius");
+        assertThat(ScenarioTexts.withoutFormerPrefix("Position Task - Ib")).isEqualTo("Position Task - Ib");
+    }
 }

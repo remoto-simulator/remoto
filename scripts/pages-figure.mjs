@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Gera a figura de abertura da GitHub Pages a partir de uma execução do cenário
-// "Default - Soleus contraction". Só usa o Node (18 ou mais novo), sem dependências.
+// "Soleus contraction". Só usa o Node (18 ou mais novo), sem dependências.
 //
 //   java -jar remoto-cli/target/remoto-cli.jar run \
 //        scenarios/remoto-17-default-soleus-contraction.json --threads 4 -o resultados/soleus

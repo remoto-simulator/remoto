@@ -62,7 +62,7 @@ class ScenarioTextsTest {
     @Test
     void everyTitleShownStartsWithACapital() throws IOException {
         Properties pt = ScenarioTexts.load("pt");
-        assertThat(ScenarioTexts.capitalized("projectFR - Fuso muscular")).isEqualTo("ProjectFR - Fuso muscular");
+        assertThat(ScenarioTexts.capitalized("variability_gamma")).isEqualTo("Variability_gamma");
         assertThat(ScenarioTexts.capitalized("ácido")).isEqualTo("Ácido");
         assertThat(ScenarioTexts.capitalized("")).isEmpty();
         for (String id : publicIds()) {
@@ -99,6 +99,64 @@ class ScenarioTextsTest {
             assertThat(Files.readString(file, StandardCharsets.UTF_8)).as("%s", file)
                     .doesNotContainPattern(course.pattern());
         }
+    }
+
+    /**
+     * No title of a public scenario starts with the project or the site it came from: "projectFR",
+     * "ReMoto_AIDP", "Demo 2" and "Default" ("Padrão") said little about the scenario (asked by the
+     * user, 01/12/2026). The guide still tells where each one comes from, and the ids keep their
+     * names. Nor does any page of the site or of the guide, docs/current-version.md or the README
+     * name a scenario by its old title. A failure names the scenario or the file.
+     */
+    @Test
+    void noTitleStartsWithThePrefixOfItsOrigin() throws IOException {
+        Pattern prefixed = Pattern.compile(
+                "(?<![\\w/.-])(?:(?i:projectFR)|ReMoto_AIDP|Demo 2|Default|Padrão) (?:-|&ndash;|–) (?=\\p{Lu})");
+        Properties pt = ScenarioTexts.load("pt");
+        for (String id : publicIds()) {
+            String english = new br.remoto.storage.JsonCodec()
+                    .read(SCENARIOS.resolve(id + ".json"), br.remoto.core.scenario.Scenario.class).name();
+            assertThat(english + "\n" + pt.getProperty(id + ".name")).as("the titles of %s", id)
+                    .doesNotContainPattern(prefixed.pattern());
+        }
+        java.util.List<Path> pages = new java.util.ArrayList<>();
+        try (var files = Files.walk(Path.of("..", "docs"))) {
+            files.filter(f -> f.toString().endsWith(".html") || f.toString().endsWith(".md")).forEach(pages::add);
+        }
+        assertThat(pages).as("the pages of docs/").hasSizeGreaterThan(5);
+        pages.add(Path.of("..", "README.md"));
+        for (Path file : pages) {
+            assertThat(Files.readString(file, StandardCharsets.UTF_8)).as("%s", file)
+                    .doesNotContainPattern(prefixed.pattern())
+                    .as("%s names the old demonstration", file).doesNotContain("Demo 2");
+        }
+    }
+
+    /**
+     * A run made before the titles lost the prefix of their origin stored the old title; the list
+     * shows it under the new one, in the language of the page, as any run of the same scenario. A
+     * failure means old runs are listed in English, with the prefix.
+     */
+    @Test
+    void aRunMadeUnderTheFormerTitleIsShownUnderTheNewOne(@org.junit.jupiter.api.io.TempDir Path data) {
+        ScenarioTexts texts = new ScenarioTexts(new br.remoto.storage.scenario.PublicScenarioCatalog(
+                new br.remoto.storage.DataLayout(data, SCENARIOS), new br.remoto.storage.JsonCodec()));
+        java.util.Locale before = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        try {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.forLanguageTag("pt-BR"));
+            assertThat(texts.runName(run("projectFR - H-reflex and M-wave curve")))
+                    .isEqualTo("Curva do reflexo H e da onda M");
+            assertThat(texts.runName(run("H-reflex and M-wave curve"))).isEqualTo("Curva do reflexo H e da onda M");
+            assertThat(texts.runName(run("H reflex, before 2026"))).as("another name stays as it was stored")
+                    .isEqualTo("H reflex, before 2026");
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(before);
+        }
+    }
+
+    private static br.remoto.storage.run.RunManifest run(String storedName) {
+        return new br.remoto.storage.run.RunManifest("r1", "u", "projectfr-h-reflex-m-wave", storedName, null, 1,
+                "legacy", br.remoto.storage.run.RunStatus.DONE, java.time.Instant.now(), null, null, null, false);
     }
 
     private static TreeSet<String> publicIds() throws IOException {

@@ -73,7 +73,7 @@ final class ProjectFrExamples {
         c.nerve("PTN", 100, 300, 20, 60);
         c.nerveSignal("PTN", "constant", 200, 300, 60);
         return example(c, "projectfr-antidromic-stimulation", "AntidromicSimulationofMNandRC",
-                "projectFR - Antidromic stimulation of MN and RC", 600, 0.05,
+                "Antidromic stimulation of MN and RC", 600, 0.05,
                 "Antidromic stimulation of motoneurons and Renshaw cells: 20 mA pulses on the posterior tibial"
                         + " nerve, at 60 Hz from 100 to 300 ms, with 60 Hz added to the frequency from 200 to 300 ms,"
                         + " on 5 S motoneurons of the soleus connected to 2 Renshaw cells, with 100% connectivity both"
@@ -88,7 +88,7 @@ final class ProjectFrExamples {
                 "LG:S=130", "LG:FR=65", "LG:FF=65", "DT:CM_ext=400");
         c.rateTract("CM_ext", 140, 4, 16000);
         return example(c, "projectfr-force-variability", "ForceVariability",
-                "projectFR - Force variability", 16000, 0.05,
+                "Force variability", 16000, 0.05,
                 "Variability of the isometric force of the triceps surae: the motoneurons of the soleus, of the"
                         + " medial gastrocnemius and of the lateral one receive 400 descending axons firing in a gamma"
                         + " process of order 4, at 140 spikes/s, and the ankle stays isometric. It is one of the"
@@ -104,7 +104,7 @@ final class ProjectFrExamples {
         c.active("SOL:S=800", "SOL:FR=50", "SOL:FF=50", "SOL:Ia=400", "LG:Ia=160");
         c.nerve("PTN", 5, 50, 12, 5);
         return example(c, "projectfr-h-reflex-m-wave", "H-ReflexM-WaveCurve",
-                "projectFR - H-reflex and M-wave curve", 50, 0.05,
+                "H-reflex and M-wave curve", 50, 0.05,
                 "H reflex and M wave of the soleus: a 1 ms pulse on the posterior tibial nerve at 5 ms excites the"
                         + " motor axons (M wave) and the Ia afferents of the soleus and of the lateral gastrocnemius,"
                         + " which excite the motoneurons (H reflex, about 30 ms later). At 12 mA, the pulse passes the"
@@ -121,7 +121,7 @@ final class ProjectFrExamples {
         c.settings.put("cdMuscleModel", "hill");
         c.settings.put("jointAngleSignal", series(multisine(), 0, 2000));
         return example(c, "projectfr-ankle-impedance", "ImpedanceAnkle",
-                "projectFR - Ankle impedance", 2000, 0.05,
+                "Ankle impedance", 2000, 0.05,
                 "Ankle impedance: the angle is imposed as a sum of 200 sinusoids from 0.25 to 50 Hz, each with an"
                         + " amplitude of 0.004 rad and a drawn phase (here, with seed 1), and the four ankle muscles"
                         + " (soleus, gastrocnemii and tibialis anterior), with the Hill model, respond; the torque"
@@ -135,7 +135,7 @@ final class ProjectFrExamples {
         c.active("IN_ext:RC=350");
         c.injectedCurrent("IN_ext", "RC", "S", 5);
         return example(c, "projectfr-renshaw-injected-current", "InjectedCurrentRenshawCellPool",
-                "projectFR - Renshaw cells with injected current", 100, 0.05,
+                "Renshaw cells with injected current", 100, 0.05,
                 "A pool of 350 Renshaw cells without motoneurons, with a constant current of 5 nA injected into the"
                         + " soma of each one, besides the spontaneous firing of 7 Hz.");
     }
@@ -150,7 +150,7 @@ final class ProjectFrExamples {
         c.settings.put("gammaDynamic", 32.0);
         c.settings.put("gammaStatic", 32.0);
         return example(c, "projectfr-isometric-closed-loop", "IsometricClosedLoop",
-                "projectFR - Closed loop with Ia feedback", 5000, 0.05,
+                "Closed loop with Ia feedback", 5000, 0.05,
                 "The soleus in closed loop: 400 descending axons (gamma process of order 10, mean interval of"
                         + " 12 ms) and the Ia afferents of the soleus, driven by the spindle, excite the motoneurons,"
                         + " with the Hill muscle. Despite the name of the example, the ankle follows an imposed"
@@ -166,7 +166,7 @@ final class ProjectFrExamples {
         c.synapse("SOL", "IN_ext", "MN S-IN RC", "CONNECTIVITY", 6);
         c.dynamics("SOL", "IN_ext", "MN S-IN RC", "D", 200, 5);
         return example(c, "projectfr-mn-pool-renshaw", "MNPoolWithRenshawCells",
-                "projectFR - MN pool with Renshaw cells", 5000, 0.05,
+                "MN pool with Renshaw cells", 5000, 0.05,
                 "Recurrent inhibition: 800 S motoneurons of the soleus, driven by 400 descending axons (gamma"
                         + " process of order 10, mean interval of 12 ms), excite 350 Renshaw cells (6% connectivity,"
                         + " synapse with 5% depression), which inhibit them back (4%); both pathways weaken with the"
@@ -178,7 +178,7 @@ final class ProjectFrExamples {
         c.active("SOL:S=800");
         c.injectedCurrent("SOL", "S", "D", 20);
         return example(c, "projectfr-motor-unit-pool-emg", "MotorUnitPoolEMG",
-                "projectFR - Motor-unit pool EMG", 5000, 0.05,
+                "Motor-unit pool EMG", 5000, 0.05,
                 "The EMG of a pool of 800 S motor units of the soleus with no synaptic input: each motoneuron"
                         + " receives a constant current of 20 nA in the dendrite, and the spikes give the force and"
                         + " the EMG (Hermite-Rodriguez model).");
@@ -189,7 +189,7 @@ final class ProjectFrExamples {
         c.active("SOL:S=800", "SOL:FR=50", "SOL:FF=50", "DT:CM_ext=400");
         c.rateTract("CM_ext", 60, 10, 1000);
         return example(c, "projectfr-descending-command", "MotorUnitWithDescendingCommand",
-                "projectFR - Motor-unit pool with descending command", 1000, 0.05,
+                "Motor-unit pool with descending command", 1000, 0.05,
                 "The 900 motoneurons of the soleus driven by 400 descending axons at 60 spikes/s (gamma process of"
                         + " order 10): the EMG of the pool, the force and the spikes. The example also draws the EMG"
                         + " of each of the first 20 units.");
@@ -202,7 +202,7 @@ final class ProjectFrExamples {
         c.nerve("PTN", 0, 100, 20, 10);
         c.settings.put("nerveStimulus", Map.of("PTN", Map.of("thresholdModel", "node")));
         return example(c, "projectfr-node-axons", "MotorUnitWithNodeAxonsAndDescendingCommand",
-                "projectFR - Motor units with node-of-Ranvier axons", 100, 0.005,
+                "Motor units with node-of-Ranvier axons", 100, 0.005,
                 "Three S motoneurons of the soleus, driven by 400 descending axons at 185 spikes/s (gamma process"
                         + " of order 2), with 1 ms pulses at 10 Hz on the posterior tibial nerve, with a step of"
                         + " 0.005 ms. In the example, the axon is a chain of 50 nodes of Ranvier; here, each axon has"
@@ -220,7 +220,7 @@ final class ProjectFrExamples {
         c.settings.put("cdMuscleModel", "hill");
         c.settings.put("jointAngleSignal", signal("sine", 0, 1000, Math.toDegrees(0.1), 1, 0));
         return example(c, "projectfr-hill-muscle", "MuscleHillExample",
-                "projectFR - Hill muscle with imposed angle", 1000, 0.05,
+                "Hill muscle with imposed angle", 1000, 0.05,
                 "The Hill muscle of the soleus, activated by 800 S motoneurons driven by 400 descending axons"
                         + " (gamma process of order 10, mean interval of 12 ms), with the ankle following a sinusoid"
                         + " of 0.1 rad (5.7°) at 1 Hz: the force, the length and the velocity of the muscle. No"
@@ -239,7 +239,7 @@ final class ProjectFrExamples {
         c.settings.put("gammaDynamic", 10.0);
         c.settings.put("gammaStatic", 10.0);
         return example(c, "projectfr-muscle-spindle", "MuscleSpindleExample",
-                "projectFR - Muscle spindle", 20000, 0.05,
+                "Muscle spindle", 20000, 0.05,
                 "The muscle spindle of the tibialis anterior on a slow sinusoidal stretch, at 0.25 Hz, with the"
                         + " dynamic and static fusimotor drives at 10 spikes/s: the rate of the Ia afference against"
                         + " time, the length and the velocity. In the example, the spindle is on its own and receives"
@@ -254,7 +254,7 @@ final class ProjectFrExamples {
         c.active("DT:CM_ext=400");
         c.gammaTract("CM_ext", 12, 1);
         return example(c, "projectfr-neural-tract", "NeuralTractExample",
-                "projectFR - Neural tract", 10000, 0.05,
+                "Neural tract", 10000, 0.05,
                 "A descending tract on its own: 400 axons firing in a gamma process of order 1 (exponential"
                         + " intervals) at 83.3 spikes/s, with no motoneurons. The spikes and the intervals are in the"
                         + " results of the tract.");
@@ -265,7 +265,7 @@ final class ProjectFrExamples {
         c.active("DT:CM_ext=1");
         c.gammaTract("CM_ext", 4, 1);
         return example(c, "projectfr-neural-tract-unit", "NeuralTractUnitExample",
-                "projectFR - Single neural tract unit", 10000, 0.05,
+                "Single neural tract unit", 10000, 0.05,
                 "A single descending axon with a mean interval of 4 ms (250 spikes/s) in a gamma process of"
                         + " order 1: the example computes the mean, the standard deviation and the coefficient of"
                         + " variation of the intervals, which are in the interval histogram of the tract's results.");
@@ -308,7 +308,7 @@ final class ProjectFrExamples {
         c.settings.put("gammaDynamic", 37.1);
         c.settings.put("gammaStatic", 42.9);
         return example(c, "projectfr-postural-control", "PosturalControl",
-                "projectFR - Postural control", 12000, 0.05,
+                "Postural control", 12000, 0.05,
                 "Control of upright stance: the body is an inverted pendulum over the ankle, controlled by the"
                         + " soleus, the gastrocnemii and the tibialis anterior, with Hill muscles, Ia, II and Ib"
                         + " afferents and group II, reciprocal Ia and Ib interneurons of the extensors, and 400"
@@ -336,7 +336,7 @@ final class ProjectFrExamples {
         c.nerve("PTN", 2, 1100, 13, 1);
         c.nerve("CPN", 1001, 1100, 19, 1);
         return example(c, "projectfr-reciprocal-inhibition", "reciprocalInhibition",
-                "projectFR - Reciprocal inhibition", 1100, 0.05,
+                "Reciprocal inhibition", 1100, 0.05,
                 "Reciprocal inhibition: a 13 mA pulse on the posterior tibial nerve at 2 ms and a 19 mA one on the"
                         + " common peroneal nerve at 1001 ms. The Ia afferents of the soleus and of the lateral"
                         + " gastrocnemius excite the motoneurons of the soleus; those of the tibialis anterior excite"

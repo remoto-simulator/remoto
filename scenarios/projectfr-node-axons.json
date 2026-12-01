@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Motor units with node-of-Ranvier axons",
+  "name" : "Motor units with node-of-Ranvier axons",
   "description" : "Three S motoneurons of the soleus, driven by 400 descending axons at 185 spikes/s (gamma process of order 2), with 1 ms pulses at 10 Hz on the posterior tibial nerve, with a step of 0.005 ms. In the example, the axon is a chain of 50 nodes of Ranvier; here, each axon has one node of Ranvier at the stimulus point (the Node of Ranvier threshold, with the model of Howells et al., 2012), and conduction to the spinal cord and to the muscle is still a delay. The pulse is 20 mA, above the thresholds of the three axons (from 12.4 to 18 mA); the example uses 10 on a different threshold scale. Converted from the MotorUnitWithNodeAxonsAndDescendingCommand example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Motor units with node-of-Ranvier axons", "", "2013-04-08 19:52:50.0", 100.0, 0.005, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Motor units with node-of-Ranvier axons", "", "2013-04-08 19:52:50.0", 100.0, 0.005, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

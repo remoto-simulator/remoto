@@ -160,8 +160,8 @@ class EditorIntegrationTest {
 
         mvc.perform(get("/editor/" + id).session(session("bruno")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Default - Soleus contraction")));
-        assertThat(scenario("bruno", id).name()).isEqualTo("Default - Soleus contraction");
+                .andExpect(content().string(containsString("Soleus contraction")));
+        assertThat(scenario("bruno", id).name()).isEqualTo("Soleus contraction");
 
         // cenário público inexistente volta para a página inicial, sem criar nada
         mvc.perform(post("/ui/scenarios/edit-copy").session(session("bruno")).with(csrf())

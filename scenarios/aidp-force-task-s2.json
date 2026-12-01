@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "ReMoto_AIDP - Force task (S2, demyelinated with conduction block)",
+  "name" : "Force task (S2, demyelinated with conduction block)",
   "description" : "Force task: the soleus and the two gastrocnemii, with Hill muscles and the ankle isometric at 0°, are driven by 400 descending axons with 40 spikes/s in the first 2 s and 250 spikes/s afterwards, and the Ia afferents of the three muscles respond to the spindle, with the dynamic and static fusimotor drives at 25 spikes/s. The force of the triceps surae and the ankle torque over the 10 s of contraction are what the example measures. Severe demyelination (S2): the velocity ranges are those of S1 and, on top of them, 65% of the axons of each motor nucleus, counting from the slowest, have their conduction blocked and carry no spike at all to the end-plate. Converted from the force task of ReMoto_AIDP, the Fortran version of ReMoto for demyelinating diseases (M. C. de Oliveira, R. N. Watanabe and A. F. Kohn, github.com/oliveiramarina/ReMoto_AIDP): the design of the experiment is that of the program there and the conduction velocities are those of confForceTask_S2.rmto / confPositionTask_S2.rmto, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "ReMoto_AIDP - Force task (S2, demyelinated with conduction block)", "", "2013-04-08 19:52:50.0", 12000.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Force task (S2, demyelinated with conduction block)", "", "2013-04-08 19:52:50.0", 12000.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

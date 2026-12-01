@@ -139,8 +139,8 @@
           </div>
           <div>
             <dt>The others</dt>
-            <dd><i>Ankle stretch reflex</i>, <i>Full model</i>, <i>Demo 2</i> and the conditioned H reflex were built for
-              this version, to show features the older ones do not use.</dd>
+            <dd><i>Ankle stretch reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and the
+              conditioned H reflex were built for this version, to show features the older ones do not use.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -162,7 +162,7 @@
         </div>
         <ol class="cat">
           <li id="remoto-17-default-soleus-contraction">
-            <b>Default &ndash; Soleus contraction</b>
+            <b>Soleus contraction</b>
             <i>5 s &middot; remoto-17-default-soleus-contraction &middot; <a href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction">open in the simulator</a></i>
             <p>The default scenario of the old site, and the shortest way into everything else: the 900 motoneurons of
               the soleus receive 100 descending axons firing as Poisson processes with a mean interval of 3 ms, with
@@ -192,7 +192,7 @@
               figure.</p>
           </li>
           <li id="demo-2-ramp-mg">
-            <b>Demo 2 &ndash; Ramp activation of Medial Gastrocnemius</b>
+            <b>Ramp activation of Medial Gastrocnemius</b>
             <i>6 s &middot; demo-2-ramp-mg &middot; <a href="../../simulator/en/?scenario=demo-2-ramp-mg">open in the simulator</a></i>
             <p>Recruitment without any synapse: the same current is injected into the soma of every motoneuron of the
               medial gastrocnemius (300 S, 150 FR, 150 FF), rising from 0 to 20 nA in the first 4 s and staying there
@@ -223,7 +223,7 @@
               joint that moves (Biomechanical).</p>
           </li>
           <li id="projectfr-descending-command">
-            <b>projectFR &ndash; Motor-unit pool with descending command</b>
+            <b>Motor-unit pool with descending command</b>
             <i>1 s &middot; projectfr-descending-command &middot; <a href="../../simulator/en/?scenario=projectfr-descending-command">open in the simulator</a></i>
             <p>The 900 motoneurons of the soleus driven by 400 descending axons at 60 spikes/s in a gamma process of
               order 10 &mdash; a much more regular command than Poisson.</p>
@@ -232,7 +232,7 @@
               motor unit.</p>
           </li>
           <li id="projectfr-motor-unit-pool-emg">
-            <b>projectFR &ndash; Motor-unit pool EMG</b>
+            <b>Motor-unit pool EMG</b>
             <i>5 s &middot; projectfr-motor-unit-pool-emg &middot; <a href="../../simulator/en/?scenario=projectfr-motor-unit-pool-emg">open in the simulator</a></i>
             <p>800 S motor units of the soleus with no synaptic input at all: each motoneuron gets a constant current
               of 20 nA in the dendrite, and the spikes give the force and the EMG.</p>
@@ -241,7 +241,7 @@
               rate.</p>
           </li>
           <li id="projectfr-force-variability">
-            <b>projectFR &ndash; Force variability</b>
+            <b>Force variability</b>
             <i>16 s &middot; projectfr-force-variability &middot; <a href="../../simulator/en/?scenario=projectfr-force-variability">open in the simulator</a></i>
             <p>The variability of the isometric force of the triceps surae: 400 descending axons in a gamma process of
               order 4 at 140 spikes/s, with the ankle isometric. It is one of the combinations of an example that ran
@@ -264,7 +264,7 @@
         </div>
         <ol class="cat">
           <li id="projectfr-h-reflex-m-wave">
-            <b>projectFR &ndash; H-reflex and M-wave curve</b>
+            <b>H-reflex and M-wave curve</b>
             <i>50 ms &middot; projectfr-h-reflex-m-wave &middot; <a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave">open in the simulator</a></i>
             <p>The classic recruitment experiment, and the fastest scenario of all: a 1 ms pulse of 12 mA on the
               posterior tibial nerve at 5 ms excites the motor axons of the soleus (the M wave, a few ms later) and its
@@ -300,7 +300,7 @@
               reciprocal inhibition in, which is what the configuration was recorded for.</p>
           </li>
           <li id="projectfr-reciprocal-inhibition">
-            <b>projectFR &ndash; Reciprocal inhibition</b>
+            <b>Reciprocal inhibition</b>
             <i>1.1 s &middot; projectfr-reciprocal-inhibition &middot; <a href="../../simulator/en/?scenario=projectfr-reciprocal-inhibition">open in the simulator</a></i>
             <p>The two responses one after the other, far apart in time: a 13 mA pulse on the posterior tibial nerve at
               2 ms and a 19 mA one on the common peroneal nerve at 1001 ms, with the connectivities and conductances of
@@ -338,7 +338,7 @@
               contraction goes on.</p>
           </li>
           <li id="projectfr-node-axons">
-            <b>projectFR &ndash; Motor units with node-of-Ranvier axons</b>
+            <b>Motor units with node-of-Ranvier axons</b>
             <i>100 ms &middot; projectfr-node-axons &middot; <a href="../../simulator/en/?scenario=projectfr-node-axons">open in the simulator</a></i>
             <p>Three S motoneurons of the soleus with 20 mA pulses at 10 Hz on the posterior tibial nerve, and the one
               feature that no other scenario uses: at the stimulus point each axon has a node of Ranvier with the
@@ -371,7 +371,7 @@
               Elements): the force is higher and less smooth without it.</p>
           </li>
           <li id="projectfr-mn-pool-renshaw">
-            <b>projectFR &ndash; MN pool with Renshaw cells</b>
+            <b>MN pool with Renshaw cells</b>
             <i>5 s &middot; projectfr-mn-pool-renshaw &middot; <a href="../../simulator/en/?scenario=projectfr-mn-pool-renshaw">open in the simulator</a></i>
             <p>The same loop with the parameters of the projectFR example: 800 S motoneurons, 350 Renshaw cells, 6%
               connectivity one way and 4% the other, a synapse with 5% depression, and both pathways weakening with the
@@ -381,7 +381,7 @@
               matters.</p>
           </li>
           <li id="projectfr-renshaw-injected-current">
-            <b>projectFR &ndash; Renshaw cells with injected current</b>
+            <b>Renshaw cells with injected current</b>
             <i>100 ms &middot; projectfr-renshaw-injected-current &middot; <a href="../../simulator/en/?scenario=projectfr-renshaw-injected-current">open in the simulator</a></i>
             <p>350 Renshaw cells on their own, with no motoneurons: a constant current of 5 nA in the soma of each one,
               on top of their spontaneous firing of 7 Hz.</p>
@@ -389,7 +389,7 @@
               steady input, with nothing else around it.</p>
           </li>
           <li id="projectfr-antidromic-stimulation">
-            <b>projectFR &ndash; Antidromic stimulation of MN and RC</b>
+            <b>Antidromic stimulation of MN and RC</b>
             <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../simulator/en/?scenario=projectfr-antidromic-stimulation">open in the simulator</a></i>
             <p>The loop driven backwards: 20 mA pulses at 60 Hz on the posterior tibial nerve, on 5 S motoneurons
               connected to 2 Renshaw cells with 100% connectivity both ways. The antidromic spikes travel up the axons,
@@ -446,7 +446,7 @@
               interneurons.</p>
           </li>
           <li id="projectfr-muscle-spindle">
-            <b>projectFR &ndash; Muscle spindle</b>
+            <b>Muscle spindle</b>
             <i>20 s &middot; projectfr-muscle-spindle &middot; <a href="../../simulator/en/?scenario=projectfr-muscle-spindle">open in the simulator</a></i>
             <p>The spindle of the tibialis anterior on a slow sinusoidal stretch at 0.25 Hz, with the dynamic and static
               fusimotor drives at 10 spikes/s. The ankle angle is imposed and the muscle does not contract, so what is
@@ -455,7 +455,7 @@
               dynamic sensitivity of the spindle is the phase lead between them.</p>
           </li>
           <li id="projectfr-isometric-closed-loop">
-            <b>projectFR &ndash; Closed loop with Ia feedback</b>
+            <b>Closed loop with Ia feedback</b>
             <i>5 s &middot; projectfr-isometric-closed-loop &middot; <a href="../../simulator/en/?scenario=projectfr-isometric-closed-loop">open in the simulator</a></i>
             <p>The soleus with the loop closed: 400 descending axons and the Ia afferents driven by the spindle, with
               the Hill muscle and the ankle following an imposed sinusoid of 5.7&deg; at 1 Hz, with the fusimotor drives
@@ -526,7 +526,7 @@
               single cell gets.</p>
           </li>
           <li id="projectfr-neural-tract">
-            <b>projectFR &ndash; Neural tract</b>
+            <b>Neural tract</b>
             <i>10 s &middot; projectfr-neural-tract &middot; <a href="../../simulator/en/?scenario=projectfr-neural-tract">open in the simulator</a></i>
             <p>A descending tract on its own: 400 axons firing in a gamma process of order 1 (that is, exponential
               intervals) at 83.3 spikes/s, with no motoneurons to receive them.</p>
@@ -534,7 +534,7 @@
               you want to check is the command generator itself.</p>
           </li>
           <li id="projectfr-neural-tract-unit">
-            <b>projectFR &ndash; Single neural tract unit</b>
+            <b>Single neural tract unit</b>
             <i>10 s &middot; projectfr-neural-tract-unit &middot; <a href="../../simulator/en/?scenario=projectfr-neural-tract-unit">open in the simulator</a></i>
             <p>One single descending axon with a mean interval of 4 ms in a gamma process of order 1.</p>
             <p><b>Look at</b> the mean, the standard deviation and the coefficient of variation of the intervals, in the
@@ -555,7 +555,7 @@
         </div>
         <ol class="cat">
           <li id="projectfr-postural-control">
-            <b>projectFR &ndash; Postural control</b>
+            <b>Postural control</b>
             <i>12 s &middot; projectfr-postural-control &middot; <a href="../../simulator/en/?scenario=projectfr-postural-control">open in the simulator</a></i>
             <p>Upright stance as an inverted pendulum over the ankle, controlled by the soleus, the gastrocnemii and the
               tibialis anterior, with Hill muscles, Ia, II and Ib afferents, group II, reciprocal Ia and Ib
@@ -566,7 +566,7 @@
               <code>remoto sweep --param settings.gammaDynamic --measure "max(articulacao-angulo)"</code>.</p>
           </li>
           <li id="projectfr-ankle-impedance">
-            <b>projectFR &ndash; Ankle impedance</b>
+            <b>Ankle impedance</b>
             <i>2 s &middot; projectfr-ankle-impedance &middot; <a href="../../simulator/en/?scenario=projectfr-ankle-impedance">open in the simulator</a></i>
             <p>The angle of the ankle imposed as the sum of 200 sinusoids from 0.25 to 50 Hz, with the four muscles
               responding passively: the torque against the angle is the impedance of the joint.</p>
@@ -574,7 +574,7 @@
               impedance is measured during a contraction, which is what it depends on.</p>
           </li>
           <li id="projectfr-hill-muscle">
-            <b>projectFR &ndash; Hill muscle with imposed angle</b>
+            <b>Hill muscle with imposed angle</b>
             <i>1 s &middot; projectfr-hill-muscle &middot; <a href="../../simulator/en/?scenario=projectfr-hill-muscle">open in the simulator</a></i>
             <p>The Hill muscle of the soleus activated by 800 S motoneurons while the ankle follows a sinusoid of
               5.7&deg; at 1 Hz, with no afferents.</p>
@@ -596,7 +596,7 @@
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
-            <b>ReMoto_AIDP &ndash; Force task (S0, healthy)</b>
+            <b>Force task (S0, healthy)</b>
             <i>12 s &middot; aidp-force-task-s0 &middot; <a href="../../simulator/en/?scenario=aidp-force-task-s0">open in the simulator</a></i>
             <p>The soleus and the gastrocnemii, with Hill muscles and the ankle isometric, driven by 400 descending
               axons at 40 spikes/s for 2 s and 250 spikes/s afterwards, with the Ia afferents responding to the spindle.
@@ -605,7 +605,7 @@
               the reference the other two are compared against.</p>
           </li>
           <li id="aidp-force-task-s1">
-            <b>ReMoto_AIDP &ndash; Force task (S1, demyelinated)</b>
+            <b>Force task (S1, demyelinated)</b>
             <i>12 s &middot; aidp-force-task-s1 &middot; <a href="../../simulator/en/?scenario=aidp-force-task-s1">open in the simulator</a></i>
             <p>The same task with moderate demyelination: the motor axons of the S units now conduct from 5 to 51 m/s
               and those of the FF ones fall from 52 to 40 m/s, so that the thickest axons become the slowest. The
@@ -614,7 +614,7 @@
               arrives at the end-plate.</p>
           </li>
           <li id="aidp-force-task-s2">
-            <b>ReMoto_AIDP &ndash; Force task (S2, demyelinated with conduction block)</b>
+            <b>Force task (S2, demyelinated with conduction block)</b>
             <i>12 s &middot; aidp-force-task-s2 &middot; <a href="../../simulator/en/?scenario=aidp-force-task-s2">open in the simulator</a></i>
             <p>Severe demyelination: the velocities of S1 and, on top of them, 65% of the axons of each nucleus,
               counting from the slowest, with their conduction blocked &mdash; the motoneuron still fires at the soma,
@@ -623,7 +623,7 @@
               cord does and what the muscle gets is the signature of the block.</p>
           </li>
           <li id="aidp-position-task-s0">
-            <b>ReMoto_AIDP &ndash; Position task (S0, healthy)</b>
+            <b>Position task (S0, healthy)</b>
             <i>12 s &middot; aidp-position-task-s0 &middot; <a href="../../simulator/en/?scenario=aidp-position-task-s0">open in the simulator</a></i>
             <p>The foot free to rotate from 5&deg; on, loaded with 10% of the maximum voluntary torque, held by the four
               muscles with their Ia afferents, with the command at 72.5 spikes/s in a gamma process of order 7.</p>
@@ -631,14 +631,14 @@
               closed through the mechanics.</p>
           </li>
           <li id="aidp-position-task-s1">
-            <b>ReMoto_AIDP &ndash; Position task (S1, demyelinated)</b>
+            <b>Position task (S1, demyelinated)</b>
             <i>12 s &middot; aidp-position-task-s1 &middot; <a href="../../simulator/en/?scenario=aidp-position-task-s1">open in the simulator</a></i>
             <p>The position task with the conduction velocities of S1.</p>
             <p><b>Compare</b> the variability of the angle with S0: in a task held by feedback, a delay costs more than
               in an isometric contraction.</p>
           </li>
           <li id="aidp-position-task-s2">
-            <b>ReMoto_AIDP &ndash; Position task (S2, demyelinated with conduction block)</b>
+            <b>Position task (S2, demyelinated with conduction block)</b>
             <i>12 s &middot; aidp-position-task-s2 &middot; <a href="../../simulator/en/?scenario=aidp-position-task-s2">open in the simulator</a></i>
             <p>The position task with the velocities of S1 and the conduction block of 65% of each motor nucleus.</p>
             <p><b>Look at</b> whether the position is held at all: it is the condition in which the model predicts the

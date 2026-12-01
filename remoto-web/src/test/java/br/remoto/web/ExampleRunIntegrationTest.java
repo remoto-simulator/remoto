@@ -63,7 +63,7 @@ class ExampleRunIntegrationTest {
         String page = mvc.perform(get("/").session(session).header("Accept-Language", "pt-BR"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(page).as("the welcome panel offers the example by the Portuguese name of its scenario")
-                .contains("/ui/runs/example", "Abrir um exemplo: ProjectFR - Curva do reflexo H e da onda M");
+                .contains("/ui/runs/example", "Abrir um exemplo: Curva do reflexo H e da onda M");
 
         // before the server has a copy, the button runs the scenario, as "Run" would
         String ran = submitExample(session);

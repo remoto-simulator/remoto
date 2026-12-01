@@ -58,7 +58,7 @@ public class ScenarioFiles {
         return json.toBytes(scenario.withId(null));
     }
 
-    /** "Default - Soleus contraction" → "default-soleus-contraction.json". */
+    /** "Position Task - IIa no Ia" → "position-task-iia-no-ia.json". */
     public static String fileName(Scenario scenario) {
         String ascii = Normalizer.normalize(scenario.name() == null ? "" : scenario.name(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")

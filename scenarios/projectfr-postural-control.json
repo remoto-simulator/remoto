@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Postural control",
+  "name" : "Postural control",
   "description" : "Control of upright stance: the body is an inverted pendulum over the ankle, controlled by the soleus, the gastrocnemii and the tibialis anterior, with Hill muscles, Ia, II and Ib afferents and group II, reciprocal Ia and Ib interneurons of the extensors, and 400 descending axons at 50 spikes/s (gamma process of order 25), with the connectivities and the conductances of the synapses of the afferents and of the interneurons of the example. The dynamic fusimotor drive stays at 37.1 and the static one at 42.9 spikes/s, the middle of the ranges the example draws from at every trial (from 36 to 38.2 and from 42.4 to 43.4) for the triceps surae; here, the tibialis anterior gets the same values (in the example, zero). The example repeats up to 100 trials of 12 s, stopping each one at a fall (angle above 12° or below −5°), and records the time to fall; here, one trial. With these values, the body stays still in the first second and falls backwards (the angle passes −5° at about 1.3 s). For several: remoto sweep --param settings.gammaDynamic --values ... --measure \"max(articulacao-angulo)\". Converted from the PosturalControl example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Postural control", "", "2013-04-08 19:52:50.0", 12000.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Postural control", "", "2013-04-08 19:52:50.0", 12000.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

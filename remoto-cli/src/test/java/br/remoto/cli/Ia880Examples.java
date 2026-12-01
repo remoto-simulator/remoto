@@ -17,8 +17,8 @@ import java.util.List;
  * demonstrações antigas: são o mesmo experimento, remontado.
  *
  * <p>As outras duas tarefas do roteiro usam cenários que já vêm com o simulador: a segunda, o
- * "Default - Soleus contraction" (configuração 17 do banco), e a terceira, o
- * "projectFR - H-reflex and M-wave curve".
+ * "Soleus contraction" (configuração 17 do banco), e a terceira, o
+ * "H-reflex and M-wave curve".
  *
  * <p>Os arquivos ficam em scenarios/; {@code Ia880ExamplesTest} confere que eles são o que este
  * gerador produz, e os grava com {@code -Dremoto.gerar.cenarios=<pasta>}.
@@ -55,7 +55,7 @@ final class Ia880Examples {
         }
         c.storeSignals();
         c.pool("MG");
-        return c.example("demo-2-ramp-mg", "Demo 2 - Ramp activation of Medial Gastrocnemius", 6000, 0.05,
+        return c.example("demo-2-ramp-mg", "Ramp activation of Medial Gastrocnemius", 6000, 0.05,
                 "Ramp activation of the medial gastrocnemius: the same current is injected into the soma of every"
                         + " motoneuron of the MG (300 S, 150 FR and 150 FF), rising from 0 to a peak of 20 nA in the"
                         + " first 4 s and staying there until the end, with no descending command, no afferent"

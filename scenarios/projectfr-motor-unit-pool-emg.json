@@ -1,6 +1,6 @@
 {
   "id" : null,
-  "name" : "projectFR - Motor-unit pool EMG",
+  "name" : "Motor-unit pool EMG",
   "description" : "The EMG of a pool of 800 S motor units of the soleus with no synaptic input: each motoneuron receives a constant current of 20 nA in the dendrite, and the spikes give the force and the EMG (Hermite-Rodriguez model). Converted from the MotorUnitPoolEMG example of projectFR, the Fortran version of ReMoto (R. N. Watanabe, github.com/rnwatanabe/projectFR): the design of the experiment is that of the example, and the model parameters are those of ReMoto in Java, on top of configuration 24 of the original database.",
   "schemaVersion" : 1,
   "seed" : 1,
@@ -21,7 +21,7 @@
       },
       "CONFIGURATION" : {
         "columns" : [ "ID_CONFIGURATION", "CD_USER", "NM_CONFIGURATION", "DS_CONFIGURATION", "DT_CONFIGURATION", "TFIN", "STEP", "MERGE", "KEEP_PROPERTIES", "STORE_RESULTS", "STORE_SIGNALS" ],
-        "rows" : [ [ 24, "guest", "projectFR - Motor-unit pool EMG", "", "2013-04-08 19:52:50.0", 5000.0, 0.05, 1, 0, 0, 0 ] ]
+        "rows" : [ [ 24, "guest", "Motor-unit pool EMG", "", "2013-04-08 19:52:50.0", 5000.0, 0.05, 1, 0, 0, 0 ] ]
       },
       "DESCENDING_COMMANDS" : {
         "columns" : [ "ID_CONFIGURATION", "CD_NUCLEUS", "CD_NEURON_TYPE", "CD_SIGNAL", "MOD_TYPE", "TINI", "TFIN", "AMP", "FREQ", "WIDTH", "DELAY" ],

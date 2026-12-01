@@ -97,7 +97,7 @@ final class AidpExamples {
         c.settings.put("gammaStatic", 25.0);
         block(c, s, "SOL", "MG", "LG");
         return example(c, "aidp-force-task-" + s.file(), "force", s,
-                "ReMoto_AIDP - Force task (" + s.name() + ")",
+                "Force task (" + s.name() + ")",
                 "Force task: the soleus and the two gastrocnemii, with Hill muscles and the ankle isometric at 0°,"
                         + " are driven by 400 descending axons with 40 spikes/s in the first 2 s and 250 spikes/s"
                         + " afterwards, and the Ia afferents of the three muscles respond to the spindle, with the"
@@ -125,7 +125,7 @@ final class AidpExamples {
         c.settings.put("gammaStatic", 48.0);
         block(c, s, "SOL", "MG", "LG", "TA");
         return example(c, "aidp-position-task-" + s.file(), "position", s,
-                "ReMoto_AIDP - Position task (" + s.name() + ")",
+                "Position task (" + s.name() + ")",
                 "Position task: the foot, free to rotate about the ankle from 5° on and loaded with 10% of the"
                         + " maximum voluntary torque, is controlled by the soleus, the gastrocnemii and the tibialis"
                         + " anterior, with Hill muscles and the Ia afferents of all four. The 400 descending axons"
