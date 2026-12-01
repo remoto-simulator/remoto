@@ -58,14 +58,9 @@ em { font-style: italic; }
   border-bottom: 2px solid transparent;
 }
 .top nav a:hover { color: var(--ink); border-bottom-color: var(--amber); }
-.top nav a.gh { color: var(--paper); background: var(--ink); padding: .5rem .75rem; border-radius: 2px; border: 0; }
-.top nav a.gh:hover { background: var(--blue-deep); }
-.top nav a.sim { color: var(--paper); background: var(--blue); padding: .5rem .75rem; border-radius: 2px; border: 0; }
-.top nav a.sim:hover { background: var(--blue-deep); color: var(--paper); }
-/* o terceiro botão da barra, em âmbar: o azul é o simulador e o escuro é o código, e a API fica
-   entre os dois. O texto é da cor da tinta, porque o âmbar é claro demais para o papel. */
-.top nav a.api { color: var(--ink); background: var(--amber); padding: .5rem .75rem; border-radius: 2px; border: 0; }
-.top nav a.api:hover { background: color-mix(in srgb, var(--amber) 80%, var(--ink)); color: var(--ink); }
+/* Os cinco lugares são texto, todos iguais, com o atual sublinhado, como na barra do simulador
+   (01/12/2026): Simulador, API e GitHub eram botões azul, âmbar e escuro, e a mesma barra tinha
+   outro desenho de uma página para a outra. */
 @media (max-width: 700px) { .top nav a:not(.gh):not(.sim):not(.keep) { display: none; } }
 
 /* A barra 1 (.top) leva aos quatro lugares do ReMoto e é igual no site, no guia e no simulador.
@@ -106,7 +101,6 @@ em { font-style: italic; }
   .top { gap: .6rem; padding-inline: .75rem; }
   .top nav { gap: .55rem; }
   .top nav a[href="#run"] { display: none; }
-  .top nav a.sim, .top nav a.gh { padding: .45rem .55rem; }
   .brand { font-size: 1.05rem; gap: .4rem; }
 }
 
@@ -367,11 +361,14 @@ footer .brand span i { color: #8fc0ee; }
 /* o seletor de idioma fica colado na margem direita do cabeçalho: quando o menu não cabe na
    largura da janela, a barra rola por baixo dele e a troca de idioma continua a um clique.
    O degradê à esquerda evita a borda dura de onde o texto que rola desaparece. */
+/* Uma chave de duas metades, a do idioma atual preenchida, como no simulador (era "EN · PT"). */
 .top nav .lang {
-  display: inline-flex; align-items: baseline; gap: .35rem;
+  display: inline-flex; align-items: stretch; flex: none;
   position: sticky; right: 0; z-index: 1;
-  padding-inline: 1rem .15rem; margin-inline: -.7rem -.15rem;
-  background: linear-gradient(to right, transparent, var(--paper) .9rem);
+  border: 1px solid #c9c3b2; border-radius: 2px; overflow: hidden;
+  background: var(--paper);
 }
-.top nav .lang i { font: 500 .72rem/1 var(--mono); color: var(--rule); font-style: normal; }
-.top nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
+.top nav .lang i { display: none; }
+.top nav .lang a { padding: .55rem .7rem; border: 0; }
+.top nav .lang a:hover { border: 0; color: var(--ink); }
+.top nav .lang a[aria-current="page"] { background: var(--ink); color: var(--paper); font-weight: 700; }
