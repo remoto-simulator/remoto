@@ -1,6 +1,8 @@
 package br.remoto.web.ui;
 
 import br.remoto.core.scenario.Scenario;
+import br.remoto.storage.run.RunManifest;
+import br.remoto.storage.scenario.PublicScenarioCatalog;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
@@ -31,6 +33,11 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ScenarioTexts {
 
     private final Map<String, Properties> byLanguage = new ConcurrentHashMap<>();
+    private final PublicScenarioCatalog catalog;
+
+    public ScenarioTexts(PublicScenarioCatalog catalog) {
+        this.catalog = catalog;
+    }
 
     /** The texts of a scenario as the list shows them. */
     public record Texts(String name, String description, String search) {
@@ -51,6 +58,23 @@ public class ScenarioTexts {
 
     public String description(Scenario s) {
         return text(s, "description", s.description());
+    }
+
+    /**
+     * The name to show for a run: the name its public scenario has in the language of the page, if
+     * the run was made from a public scenario under the name that scenario still has; otherwise the
+     * name the run stored. Only what is shown changes: the manifest keeps the name the scenario ran
+     * under, which is provenance, and the export, the API manifest and the provenance block show
+     * that one. A run of a copy keeps its name: a copy has an id of its own.
+     */
+    public String runName(RunManifest run) {
+        if (run.scenarioId() == null) {
+            return run.scenarioName();
+        }
+        return catalog.find(run.scenarioId())
+                .filter(s -> s.name() != null && s.name().equals(run.scenarioName()))
+                .map(this::name)
+                .orElse(run.scenarioName());
     }
 
     /** What the search box of the list matches: id, and name and description in English and in the page language. */

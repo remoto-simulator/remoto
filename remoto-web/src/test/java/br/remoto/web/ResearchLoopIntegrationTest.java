@@ -78,6 +78,23 @@ class ResearchLoopIntegrationTest {
         assertThat((String) JsonPath.read(ptView.getContentAsString(), "$.xLabel")).as("the time axis")
                 .isEqualTo("Tempo [ms]");
 
+        // the run is shown under the Portuguese name of its scenario, as the scenario list shows it;
+        // the manifest keeps the name it ran under, which is provenance
+        var ptRun = mvc.perform(get("/api/runs/" + runId).session(session).header("Accept-Language", "pt-BR"))
+                .andReturn().getResponse();
+        ptRun.setCharacterEncoding("UTF-8");
+        String ptRunJson = ptRun.getContentAsString();
+        assertThat((String) JsonPath.read(ptRunJson, "$.displayName")).as("the name the page shows")
+                .isEqualTo("projectFR - Curva do reflexo H e da onda M");
+        assertThat((String) JsonPath.read(ptRunJson, "$.run.scenarioName")).as("the name stored in the run")
+                .isEqualTo("projectFR - H-reflex and M-wave curve");
+        var ptList = mvc.perform(get("/ui/runs").session(session).header("Accept-Language", "pt-BR"))
+                .andReturn().getResponse();
+        ptList.setCharacterEncoding("UTF-8");
+        assertThat(ptList.getContentAsString()).as("the list of runs, in the language of the page")
+                .contains("projectFR - Curva do reflexo H e da onda M")
+                .doesNotContain("H-reflex and M-wave curve");
+
         // the research loop: from the run to its scenario
         String view = body(session, "/api/runs/" + runId);
         assertThat((String) JsonPath.read(view, "$.scenarioOrigin"))

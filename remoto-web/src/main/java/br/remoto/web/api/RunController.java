@@ -9,6 +9,7 @@ import br.remoto.web.i18n.Messages;
 import br.remoto.web.security.Caller;
 import br.remoto.web.sim.ProgressHub;
 import br.remoto.web.sim.SimulationService;
+import br.remoto.web.ui.ScenarioTexts;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.core.io.InputStreamResource;
@@ -45,9 +46,13 @@ class RunController {
      * @param scenarioOrigin where the scenario of the run is now ({@link ScenarioSources#origin}),
      *                       for the link from the run back to it
      * @param queue          where the run stands while it waits, or {@code null}
+     * @param displayName    the name to show for the run: that of its public scenario in the
+     *                       language of the request, when it ran under that scenario's name
+     *                       ({@link ScenarioTexts#runName}); {@code run.scenarioName} keeps the
+     *                       name it ran under
      */
     record RunView(RunManifest run, Double progress, List<String> results, String scenarioOrigin,
-                   SimulationService.QueuePlace queue) {
+                   SimulationService.QueuePlace queue, String displayName) {
     }
 
     private final SimulationService simulations;
@@ -55,9 +60,11 @@ class RunController {
     private final ProgressHub progressHub;
     private final ScenarioSources sources;
     private final FigureRenderer figures;
+    private final ScenarioTexts texts;
 
     RunController(SimulationService simulations, RunRepository runs, ProgressHub progressHub,
-                  ScenarioSources sources, FigureRenderer figures) {
+                  ScenarioSources sources, FigureRenderer figures, ScenarioTexts texts) {
+        this.texts = texts;
         this.simulations = simulations;
         this.runs = runs;
         this.progressHub = progressHub;
@@ -78,7 +85,7 @@ class RunController {
     List<RunView> list(Caller caller) {
         return runs.list(caller.id()).stream()
                 .map(m -> new RunView(m, simulations.liveProgress(m.runId()).orElse(null), null, null,
-                        simulations.queuePlace(caller.id(), m.runId()).orElse(null)))
+                        simulations.queuePlace(caller.id(), m.runId()).orElse(null), texts.runName(m)))
                 .toList();
     }
 
@@ -87,7 +94,8 @@ class RunController {
     RunView get(Caller caller, @PathVariable String id) {
         RunManifest m = find(caller, id);
         return new RunView(m, simulations.liveProgress(id).orElse(null), runs.resultNames(caller.id(), id),
-                sources.origin(caller, m.scenarioId()), simulations.queuePlace(caller.id(), id).orElse(null));
+                sources.origin(caller, m.scenarioId()), simulations.queuePlace(caller.id(), id).orElse(null),
+                texts.runName(m));
     }
 
     @Operation(summary = "Follow a run as it goes (server-sent events)",

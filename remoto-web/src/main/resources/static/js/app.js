@@ -110,7 +110,8 @@
     let startedAt = null;
     const refresh = () => fetch(`${API}/runs/${runId}`).then((r) => r.ok ? r.json() : null).then((view) => {
       if (!view || current !== runId) return null;
-      field('nome').textContent = view.run.scenarioName;
+      // the name in the language of the page for a run of a public scenario; the provenance keeps the stored one
+      field('nome').textContent = view.displayName || view.run.scenarioName;
       startedAt = view.run.startedAt ? Date.parse(view.run.startedAt) : null;
       showQueue(view.queue);
       return view;
@@ -197,7 +198,7 @@
       // the name as the list shows it, in the language of the page; the run keeps the name of the file
       const listed = document.querySelector(`#cenarios .cenario[data-scenario-id="${CSS.escape(m.scenarioId)}"] strong`);
       const a = link(`${location.pathname}?scenario=${encodeURIComponent(m.scenarioId)}`,
-        listed ? listed.textContent : m.scenarioName);
+        listed ? listed.textContent : view.displayName || m.scenarioName);
       a.dataset.scenarioId = m.scenarioId; // the list may arrive later: it renames the link then
       a.title = T('run.scenario.public.title');
       a.addEventListener('click', (event) => { event.preventDefault(); revealScenario(m.scenarioId, true); });

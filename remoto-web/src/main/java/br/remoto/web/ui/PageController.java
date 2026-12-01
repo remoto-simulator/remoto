@@ -268,7 +268,7 @@ class PageController {
         } else {
             try (var in = file.getInputStream()) {
                 RunManifest m = runs.importZip(caller.id(), in);
-                model.addAttribute("importedRun", m.scenarioName());
+                model.addAttribute("importedRun", texts.runName(m));
                 response.setHeader("HX-Trigger", "execucoes");
             } catch (IllegalArgumentException | java.io.IOException e) {
                 model.addAttribute("importError", file.getOriginalFilename() + ": " + e.getMessage());
@@ -346,7 +346,7 @@ class PageController {
 
     private RunRow row(RunManifest m) {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
-        return new RunRow(m.runId(), m.scenarioName(), m.status(), label(m.status()), percent,
+        return new RunRow(m.runId(), texts.runName(m), m.status(), label(m.status()), percent,
                 created().format(m.createdAt()), m.createdAt().toString(), elapsed(m),
                 simulations.isActive(m.runId()), m.pinned());
     }
