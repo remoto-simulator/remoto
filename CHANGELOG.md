@@ -210,6 +210,11 @@ follows it. For those runs the creation date in the manifest is what tells them 
   they were built on the server with the English names of the original screen ("Biomechanical
   Elements", "Soleus", "Muscle Velocity", "Time [ms]") whatever the language of the page. The
   codes the page sends back and the CSV downloads are unchanged.
+- **A run of a public scenario is shown under the name the scenario list gives it** (commit `9a41817`).
+  On a page in Portuguese the list of runs and the heading of a run kept the English name stored
+  in the run, under the Portuguese name of the same scenario in the list beside it. Only the
+  display changes: the manifest, the export and the provenance keep the name the scenario ran
+  under, and `GET /api/runs` adds `displayName`.
 - **The simulator has the corners and shadow of the site** (commit `8feecfb`): 4px panels and 2px
   buttons, fields and tags, with the site's long, soft shadow, instead of 10px cards, 6px buttons
   and pill-shaped tags. A test reads both style sheets, so the two cannot drift apart unnoticed.
