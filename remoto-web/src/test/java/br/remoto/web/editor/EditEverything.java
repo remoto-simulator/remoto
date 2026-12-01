@@ -73,6 +73,11 @@ final class EditEverything {
                                     // fusimotor), ordem gama dos aferentes, pulso e limiar do estímulo do nervo
                                     continue;
                                 }
+                                if (cell.name().endsWith(".value")) {
+                                    // as constantes de MISCELLANEOUS, agora espalhadas pelas telas do que elas
+                                    // regulam: são editadas abaixo, onde a tela "Miscellaneous" ficava
+                                    continue;
+                                }
                                 if (cell.name().endsWith(".std")) {
                                     // o Std dos tratos existia na referência, mas o DAO original o perdia ao
                                     // gravar; hoje fica no settings. Conta na numeração e fica como estava.
@@ -87,9 +92,56 @@ final class EditEverything {
                     errors.addAll(editor.apply(item.id(), sel, form).stream()
                             .map(e -> item.id() + sel + ": " + e).toList());
                 }
+                if (item.id().equals("emg")) {
+                    k = oldMiscellaneous(editor, k, errors);
+                }
             }
         }
         return errors;
+    }
+
+    /**
+     * A tela "Miscellaneous" do original, refeita aqui no lugar em que ela ficava no menu (depois
+     * de Electromyogram) e com a numeração de campos de então (01/12/2026). A tela saiu do editor e
+     * cada constante foi para a tela do que ela regula; percorrida assim, a edição tem de gravar
+     * exatamente o mesmo que antes, e os hashes de referência não mudam. Se mudarem, a mudança de
+     * lugar mexeu em algo além de onde o valor é editado.
+     */
+    private static int oldMiscellaneous(LegacyEditor editor, int k, List<String> errors) {
+        LegacyScreen old = new LegacyScreen("miscellaneous", "Miscellaneous", null, List.of(),
+                List.of(new LegacyScreen.Part(null, ScreenView.Layout.LIST,
+                        (conf, sel) -> conf.getMiscellaneous(),
+                        item -> ((br.remoto.core.simulation.setup.MiscellaneousVO) item).getProperty(),
+                        List.of(Field.number("Value", null, "value")))),
+                (conf, sel, items) -> {
+                    conf.setChangedConfiguration(true);
+                    conf.setMiscellaneous(new ArrayList<>(items.get(0)));
+                    for (String p : new String[]{"afAxonRefractoryPeriod", "mnAxonRefractoryPeriod",
+                            "mnSomaRefractoryPeriod", "inRcSomaRefractoryPeriod", "inIaSomaRefractoryPeriod",
+                            "inIbSomaRefractoryPeriod", "gIISomaRefractoryPeriod"}) {
+                        if (conf.getMiscellaneous(p) < br.remoto.core.simulation.ReMoto.minRefractoryPeriod) {
+                            conf.setMiscellaneous(p, br.remoto.core.simulation.ReMoto.minRefractoryPeriod);
+                        }
+                    }
+                    if (conf.getMiscellaneous("gammaCa") < 0) {
+                        conf.setMiscellaneous("gammaCa", 0);
+                    } else if (conf.getMiscellaneous("gammaCa") > 1) {
+                        conf.setMiscellaneous("gammaCa", 1);
+                    }
+                },
+                List.of());
+        br.remoto.core.simulation.setup.Configuration conf = editor.configuration();
+        Map<String, String> form = new LinkedHashMap<>();
+        for (ScreenView.Section section : old.view(conf, Map.of()).sections()) {
+            for (ScreenView.Row row : section.rows()) {
+                for (ScreenView.Cell cell : row.cells()) {
+                    k++;
+                    form.put(cell.name(), changed(cell, k));
+                }
+            }
+        }
+        errors.addAll(old.apply(conf, Map.of(), form).stream().map(e -> "miscellaneous: " + e).toList());
+        return k;
     }
 
     private static String changed(ScreenView.Cell cell, int k) {

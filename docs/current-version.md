@@ -780,7 +780,7 @@ What has no equivalent is in the description of each scenario. ReMoto_AIDP draws
 each axon from a Gaussian truncated to the range, with a mean and a deviation of its own
 (`meanvel`, `stdvel`); here the velocity follows the original's ramp from one end of the range to
 the other, because the coefficient of variation of ReMoto in Java (`axonVelocitySTD`, from the
-*Miscellaneous* screen) is the same for the motor and the sensory axons, and ReMoto_AIDP does not
+*Nerve Stimulation* screen) is the same for the motor and the sensory axons, and ReMoto_AIDP does not
 demyelinate the sensory ones. The order of the gamma process of the command, which there is 10 in
 the first couple of seconds and 1 (force) or 7 (position) afterwards, stays at that of the stretch
 the experiment measures. Raikova's twitch as the activation of the Hill muscle does not exist here
@@ -879,7 +879,7 @@ it was.
 | Neural Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers |
 | Proprioceptors | Muscle Spindle, Golgi Tendon Organ |
 | Biomechanical Elements | Biomechanical Elements (joint and muscle models) |
-| Biomechanical Parameters | Joint, Muscle Units, Musculotendon, Electromyogram, Miscellaneous |
+| Biomechanical Parameters | Joint, Muscle Units, Musculotendon, Electromyogram |
 | Stimulation | Nerve Stimulation, Injected Current |
 | Simulation | Duration and Time Step (on the old site, *Run → Simulation Start*; here the screen only keeps the duration and the step, and what runs it is the "Run this scenario" button) |
 
@@ -970,9 +970,9 @@ original:
   the weight `dec / (dec + d²)`, with *d* the distance between the two cells along the
   caudal-rostral column, and is not created below 1%, as the original's Renshaw ones are not.
   Motoneurons and interneurons sit where the original put them (the initial and final positions of
-  each nucleus, in *Miscellaneous*); the afferents of a muscle spread over its motor nucleus, and
+  each nucleus, in *Neural Elements*); the afferents of a muscle spread over its motor nucleus, and
   the descending axons over the whole column. Between Renshaw cells and motoneurons, 0 keeps the
-  factors of the *Miscellaneous* screen.
+  declining factors at the end of the same screen.
 - **Tetanus-to-twitch ratio and saturation factor of the motor units** (`motorUnitForce`:
   "nucleus:type" → [twTet1, twTet2, b1, b2], from the first to the last unit of the type). These
   are the parameters that set the force scale of a nucleus: both `CriticallyDampedMuscle` and
@@ -1229,7 +1229,7 @@ always uses both compartments (there, only in "All MNs").
     in the Editor), and without them the simulations are the same as before. Two are missing:
     - [ ] **Integrate-and-fire motoneuron** (without ion channels), for fast simulations.
     - [ ] **Conduction velocity drawn from a truncated Gaussian** per type of unit, as in
-      ReMoto_AIDP. The `axonVelocitySTD` of the *Miscellaneous* screen already puts Gaussian noise
+      ReMoto_AIDP. The `axonVelocitySTD` of the *Nerve Stimulation* screen already puts Gaussian noise
       on the ramp, but it is a single coefficient of variation for the motor and the sensory axons,
       and ReMoto_AIDP uses a mean and a deviation of its own for each nucleus and does not
       demyelinate the sensory ones.

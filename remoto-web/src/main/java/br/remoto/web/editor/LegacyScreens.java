@@ -11,7 +11,6 @@ import br.remoto.core.simulation.ModulatingSignal;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.ConductanceVO;
 import br.remoto.core.simulation.setup.DynamicVO;
-import br.remoto.core.simulation.setup.MiscellaneousVO;
 import br.remoto.core.simulation.setup.MotorUnitVO;
 import br.remoto.core.simulation.setup.MuscleVO;
 import br.remoto.core.simulation.setup.NerveVO;
@@ -50,7 +49,6 @@ public final class LegacyScreens {
         register(interneurons());
         register(sensoryFibers());
         register(motorUnits());
-        register(miscellaneous());
         register(nerveStimulation());
         register(injectedCurrent());
         register(conductances());
@@ -75,6 +73,10 @@ public final class LegacyScreens {
      * Menu lateral do site antigo (template.dwt), com as telas já disponíveis marcadas. A duração
      * e o passo vêm primeiro (no original ficavam no fim): são o que mais se muda, e a duração é o
      * que decide se uma simulação cabe na memória do servidor.
+     *
+     * <p>Não há mais a tela "Miscellaneous", que no original ficava em Parâmetros biomecânicos e
+     * juntava constantes de tudo (01/12/2026): cada uma está agora na tela do que ela regula
+     * ({@link #miscPart}).
      */
     public static List<MenuGroup> menu() {
         return List.of(
@@ -86,7 +88,7 @@ public final class LegacyScreens {
                 group("Proprioceptors", "muscleSpindle", "Muscle Spindle", "golgiTendonOrgan", "Golgi Tendon Organ"),
                 group("Biomechanical Elements", "biomechanicalElements", "Biomechanical Elements"),
                 group("Biomechanical Parameters", "joint", "Joint", "motorunit", "Muscle Units",
-                        "musculotendon", "Musculotendon", "emg", "Electromyogram", "miscellaneous", "Miscellaneous"),
+                        "musculotendon", "Musculotendon", "emg", "Electromyogram"),
                 group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"));
     }
 
@@ -220,8 +222,8 @@ public final class LegacyScreens {
                                 + " index (cell i of n sits at Initial + (Final − Initial) × i/(n−1);"
                                 + " in a motor nucleus the S units come first). The position only changes a result"
                                 + " where distance counts: the Distance decay of the Synaptic Parameters screen,"
-                                + " and the declining factors between Renshaw cells and motoneurons of the"
-                                + " Miscellaneous screen."));
+                                + " and the declining factors between Renshaw cells and motoneurons on the same"
+                                + " screen."));
     }
 
     /** input.jsp / InputAction. */
@@ -349,10 +351,12 @@ public final class LegacyScreens {
                 new LegacyScreen.Grouping("compartment",
                         item -> compartmentGroup(((ConductanceVO) item).getCompartment())),
                 "Compartment");
+        Part declining = miscPart("Renshaw loop: declining factors (all pools)",
+                ReMoto.decliningRCtoMN, ReMoto.decliningMNtoRC);
         return new LegacyScreen("synapse", "Synaptic Parameters",
                 "Every connection of the circuit, one line per kind of synapse: how strong it is, where"
                         + " it lands on the target cell, how many of the target cells it reaches and how long it"
-                        + " takes to arrive.", selectors, List.of(part),
+                        + " takes to arrive.", selectors, List.of(part, declining),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     conf.setSynapseTypes(new ArrayList<>(items.get(0)));
@@ -364,10 +368,13 @@ public final class LegacyScreens {
                         "Distance decay (new in ReMoto 4): each synapse of the type gets the weight"
                         + " dec / (dec + d\u00B2), d being the distance (mm) between the two cells in the"
                         + " caudal-rostral column, and no synapse is made below 1%. 0 = no decay (weight 1)."
-                        + " Motoneurons and interneurons are placed as in the original (Miscellaneous: initial"
+                        + " Motoneurons and interneurons are placed as in the original (Neural Elements: initial"
                         + " and final positions of each pool); the afferents of a muscle spread over its"
                         + " motoneuron pool, and the descending axons over the whole column. Between Renshaw"
-                        + " cells and motoneurons, 0 keeps the declining factors of the Miscellaneous screen."));
+                        + " cells and motoneurons, 0 keeps the declining factors below.",
+                        "Declining factors of the Renshaw loop: the distance decay that the synapses from"
+                        + " Renshaw cells to motoneurons and from motoneurons to Renshaw cells take when their"
+                        + " Distance decay above is 0. They are the same for every pool."));
     }
 
     /**
@@ -429,7 +436,7 @@ public final class LegacyScreens {
     /**
      * A família de membrana dos motoneurônios. Não estava no site antigo: a de pulso é a do
      * original e é o padrão, de modo que um cenário sem a escolha dá os resultados publicados.
-     * O ganho γ da corrente de cálcio continua na tela Miscellaneous, onde sempre esteve.
+     * O ganho γ da corrente de cálcio fica na mesma tela, entre as constantes de todos os núcleos.
      */
     private static Field motoneuronModel() {
         return Field.choice("Membrane model", "cdMotoneuronModel",
@@ -467,6 +474,9 @@ public final class LegacyScreens {
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.MN),
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.number("Blocked fraction of the pool", null, "blockedAxons").between(0.0, 1.0)));
+        Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
+                ReMoto.mnSomaRefractoryPeriod, ReMoto.mnAxonRefractoryPeriod,
+                ReMoto.thresholdCv, ReMoto.thresholdCaCv, ReMoto.gammaCa);
         return new LegacyScreen("motoneuron", "Parameters of the alpha motoneurons",
                 "The alpha motoneurons of a pool, type by type (S, FR and FF): the geometry and the"
                         + " passive electrical properties of the soma and of the dendrite, and the axon that carries"
@@ -475,18 +485,30 @@ public final class LegacyScreens {
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
-                List.of(membrane, electrotonic, geometry, stored, block),
+                List.of(membrane, electrotonic, geometry, stored, block, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     conf.setListNeuronTypes(items.get(1));
                     conf.setMerge(true);
+                    refractoryFloor(conf, ReMoto.mnSomaRefractoryPeriod, ReMoto.mnAxonRefractoryPeriod);
+                    if (conf.getMiscellaneous(ReMoto.gammaCa) < 0) {
+                        conf.setMiscellaneous(ReMoto.gammaCa, 0);
+                    } else if (conf.getMiscellaneous(ReMoto.gammaCa) > 1) {
+                        conf.setMiscellaneous(ReMoto.gammaCa, 1);
+                    }
                 },
                 List.of("Membrane model: the pulse channels are the ones of the original ReMoto and are the"
                                 + " default, so a scenario that leaves this alone gives the published results."
                                 + " The continuous kinetics replace them with a persistent sodium current and a"
-                                + " calcium current; the γ gain of the calcium current is on the Miscellaneous"
-                                + " screen. What is marked \"new in ReMoto 4\", here and on the other screens, is"
-                                + " an addition of this version, and its default is always the original behaviour.",
+                                + " calcium current; the γ gain of the calcium current is the neuromodulation level"
+                                + " at the end of this screen. What is marked \"new in ReMoto 4\", here and on the"
+                                + " other screens, is an addition of this version, and its default is always the"
+                                + " original behaviour.",
+                        "Refractory periods, spread of the thresholds and neuromodulation: one value for every"
+                                + " pool. The refractory periods are at least " + ReMoto.minRefractoryPeriod
+                                + " ms, and the neuromodulation level stays in [0, 1]. The properties marked with an"
+                                + " asterisk are coefficients of variation, not standard deviations: the dispersion"
+                                + " applied is the parameter value times the coefficient.",
                         "Columns \"from\"/\"to\": values for the first and the last motoneuron of each type.",
                         "Signals stored (membrane potentials, conductances, injected current) appear in the results;"
                                 + " by default, the first and the middle motoneuron of each type.",
@@ -511,23 +533,30 @@ public final class LegacyScreens {
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.IN),
                 item -> ((NeuronVO) item).getType(),
                 List.of(storedIndex("Index of INs that will have signals stored", false)));
+        Part constants = miscPart("Refractory periods and spontaneous firing of the Renshaw cells (all pools)",
+                ReMoto.inRcSomaRefractoryPeriod, ReMoto.inIaSomaRefractoryPeriod, ReMoto.inIbSomaRefractoryPeriod,
+                ReMoto.gIISomaRefractoryPeriod, ReMoto.spontaneousRC_mean, ReMoto.spontaneousRC_cv);
         return new LegacyScreen("interneuron", "Parameters of the interneurons",
                 "The interneurons of the spinal circuit (Renshaw cells, Ia reciprocal, Ib and group II),"
                         + " which have a single compartment each.",
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, false, true)), ReMoto.IN_ext)),
-                List.of(part, stored),
+                List.of(part, stored, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     conf.setListNeuronTypes(items.get(0));
+                    refractoryFloor(conf, ReMoto.inRcSomaRefractoryPeriod, ReMoto.inIaSomaRefractoryPeriod,
+                            ReMoto.inIbSomaRefractoryPeriod, ReMoto.gIISomaRefractoryPeriod);
                 },
                 List.of(
                         "The interneuron has a single compartment: the threshold, the specific"
                                 + " capacitance, the specific resistance and the total area are what set how it"
                                 + " charges and when it fires. Unlike the motoneuron, it has one value per type, and"
                                 + " not a range from the first cell to the last.",
-                        "The refractory period of each type is on the Miscellaneous screen, the synapses"
-                                + " that reach these cells are on the Synapses screen, and how many of them exist is"
-                                + " on Neural Elements.",
+                        "The refractory period of each type and the spontaneous firing of the Renshaw cells"
+                                + " are at the end of this screen, one value for every pool; the refractory periods"
+                                + " are at least " + ReMoto.minRefractoryPeriod + " ms. The synapses that reach these"
+                                + " cells are on the Synapses screen, and how many of them exist is on Neural"
+                                + " Elements.",
                         "Signals stored (membrane potentials, conductances, injected current) appear in"
                                 + " the results; by default, the first interneuron of each type."));
     }
@@ -543,20 +572,25 @@ public final class LegacyScreens {
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.AF),
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.integer("Gamma order", null, "gammaOrder")));
+        Part constants = miscPart("Refractory period of the axons (all pools)", ReMoto.afAxonRefractoryPeriod);
         return new LegacyScreen("sensory", "Parameters of the sensory fibers",
                 "The Ia, II and Ib afferent fibers of a muscle: the axon that carries their spikes to the"
                         + " cord, and how regular the firing driven by the receptors is.",
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
-                List.of(part, order),
+                List.of(part, order, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     conf.setListNeuronTypes(items.get(0));
+                    refractoryFloor(conf, ReMoto.afAxonRefractoryPeriod);
                 },
                 List.of("Gamma order: the receptor (spindle or tendon organ) drives the fiber through a gamma"
                         + " process of this integer order; the higher the order, the more regular the firing"
                         + " (coefficient of variation 1/\u221Aorder at a constant rate). 0 keeps the orders of the"
                         + " original, fixed in its code: Ia 25, Ib 30 and II 400 (the II uses 25 after its first"
-                        + " spike)."));
+                        + " spike).",
+                        "Refractory period of the axons: one value for every pool and every type of fiber, at"
+                        + " least " + ReMoto.minRefractoryPeriod + " ms. The spread of the axon thresholds and"
+                        + " conduction velocities is on the Nerve Stimulation screen."));
     }
 
     // ------------------------------------------------------------------ Biomechanical Parameters
@@ -631,43 +665,34 @@ public final class LegacyScreens {
                 item -> EditorTexts.t("Value"), fields);
     }
 
-    /** miscellaneous.jsp / MiscellaneousAction. */
-    private static LegacyScreen miscellaneous() {
-        Part part = new Part(null, Layout.LIST,
-                (conf, sel) -> conf.getMiscellaneous(),
-                item -> {
-                    MiscellaneousVO m = (MiscellaneousVO) item;
-                    return EditorTexts.label(m.getDescription() == null || m.getDescription().isBlank()
-                            ? m.getProperty() : m.getDescription());
+    /**
+     * Constantes da tabela MISCELLANEOUS na tela do que elas regulam, uma linha por constante.
+     * No site antigo (miscellaneous.jsp) eram todas uma lista só, na tela "Miscellaneous" de
+     * Parâmetros biomecânicos: períodos refratários, ruído do EMG, declínio das sinapses de
+     * Renshaw. Valem para todos os núcleos, e o título da parte diz isso, porque as telas que as
+     * recebem escolhem um núcleo. O passo e as posições dos núcleos, que estavam lá repetidos, ficam
+     * só em Duração e passo e em Elementos neurais.
+     */
+    private static Part miscPart(String title, String... properties) {
+        return new Part(title, Layout.LIST,
+                (conf, sel) -> {
+                    List<Object> list = new ArrayList<>();
+                    for (String p : properties) {
+                        ConfAdapters.MiscValue.of(conf, p).ifPresent(list::add);
+                    }
+                    return list;
                 },
+                Object::toString,
                 List.of(Field.number("Value", null, "value")));
-        return new LegacyScreen("miscellaneous", "Miscellaneous",
-                "The loose constants of the original model, gathered in one list: refractory periods, the"
-                        + " declining factors between Renshaw cells and motoneurons, the positions of the pools and"
-                        + " other values that no other screen owns.", List.of(), List.of(part),
-                (conf, sel, items) -> {
-                    conf.setChangedConfiguration(true);
-                    conf.setMiscellaneous(new ArrayList<>(items.get(0)));
-                    for (String p : new String[]{ReMoto.afAxonRefractoryPeriod, ReMoto.mnAxonRefractoryPeriod,
-                            ReMoto.mnSomaRefractoryPeriod, ReMoto.inRcSomaRefractoryPeriod, ReMoto.inIaSomaRefractoryPeriod,
-                            ReMoto.inIbSomaRefractoryPeriod, ReMoto.gIISomaRefractoryPeriod}) {
-                        if (conf.getMiscellaneous(p) < ReMoto.minRefractoryPeriod) {
-                            conf.setMiscellaneous(p, ReMoto.minRefractoryPeriod);
-                        }
-                    }
-                    if (conf.getMiscellaneous(ReMoto.cellsPerSlice) < ReMoto.minCellsPerSlice) {
-                        conf.setMiscellaneous(ReMoto.cellsPerSlice, ReMoto.minCellsPerSlice);
-                    }
-                    if (conf.getMiscellaneous(ReMoto.gammaCa) < 0) {
-                        conf.setMiscellaneous(ReMoto.gammaCa, 0);
-                    } else if (conf.getMiscellaneous(ReMoto.gammaCa) > 1) {
-                        conf.setMiscellaneous(ReMoto.gammaCa, 1);
-                    }
-                },
-                List.of("Refractory periods are at least " + ReMoto.minRefractoryPeriod
-                                + " ms; gammaCa stays in [0, 1].",
-                        "The properties marked with an asterisk are coefficients of variation, not standard deviations: the dispersion applied is the parameter value times the coefficient.",
-                        "Axon velocity coefficient of variation is zero in every public scenario, so conduction velocity has no spread until you set it here."));
+    }
+
+    /** O piso dos períodos refratários, que a tela "Miscellaneous" do original aplicava ao salvar. */
+    private static void refractoryFloor(Configuration conf, String... properties) {
+        for (String p : properties) {
+            if (conf.getMiscellaneous(p) < ReMoto.minRefractoryPeriod) {
+                conf.setMiscellaneous(p, ReMoto.minRefractoryPeriod);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ Stimulation
@@ -700,10 +725,12 @@ public final class LegacyScreens {
                                 NerveVO.NODE_THRESHOLD, "Node of Ranvier"),
                         Field.number("Time constant, motor axons", "ms", "tauMotor"),
                         Field.number("Time constant, sensory axons", "ms", "tauSensory")));
+        Part spread = miscPart("Spread of the axons, motor and sensory (all nerves)",
+                ReMoto.axonThresholdCv, ReMoto.axonVelocityCv);
         return new LegacyScreen("stimulation", "Nerve Stimulation",
                 "Electrical pulses on the tibial and the common peroneal nerves, which is how M waves and"
                         + " H reflexes are produced: where the stimulus sits along the nerve, how strong it is, and"
-                        + " how each axon decides to fire.", List.of(), List.of(order, part, pulse),
+                        + " how each axon decides to fire.", List.of(), List.of(order, part, pulse, spread),
                 (conf, sel, items) -> {
                     for (Object o : items.get(1)) {
                         NerveVO nerve = (NerveVO) o;
@@ -717,6 +744,10 @@ public final class LegacyScreens {
                 List.of("A stop time of an active nerve after the end of the simulation extends its duration (as"
                                 + " in the original StimulationAction, which also counted inactive nerves); the"
                                 + " message after saving says so.",
+                        "Spread of the axons: the coefficients of variation (marked with an asterisk) of the"
+                                + " threshold and of the conduction velocity of every axon, motor and sensory, around"
+                                + " the values of the Motoneurons and Sensory Fibers screens. The velocity has no"
+                                + " spread in any public scenario until it is set here.",
                         "Pulse width: 1 ms in the original. Axon threshold by current (the original): an axon fires"
                                 + " when the intensity passes its threshold, whatever the pulse width. By charge, with"
                                 + " leak: each axon integrates the stimulus with the time constant of its kind (motor"
@@ -1075,14 +1106,21 @@ public final class LegacyScreens {
                 item -> ((MotorUnitVO) item).getType(),
                 List.of(Field.number("MUAP scale factor (A MUAP)", "mV", "ampEMG1", "ampEMG2"),
                         Field.number("MUAP duration factor (λ MUAP)", "ms", "lambdaEMG1", "lambdaEMG2")));
+        Part volume = miscPart("Muscles, skin and noise (all muscles)",
+                ReMoto.thickness + ReMoto.SOL, ReMoto.thickness + ReMoto.MG, ReMoto.thickness + ReMoto.LG,
+                ReMoto.thickness + ReMoto.TA, ReMoto.skinLayer, ReMoto.tauAttenuation, ReMoto.cteEnlargement,
+                ReMoto.noiseEMG);
         return new LegacyScreen("emg", "Electromyogram",
                 "How each motor-unit action potential is shaped before the sum of them all becomes the"
                         + " electromyogram.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
-                List.of(model, units),
+                List.of(model, units, volume),
                 (conf, sel, items) -> conf.setEMGParameters(items.get(1)),
-                List.of("The new platform does not export the EMG signal yet; these parameters are kept for"
-                        + " when it does.", SETTINGS_NOTE));
+                List.of("Muscles, skin and noise: the thickness of each muscle and of the skin, how fast the"
+                        + " amplitude of a MUAP falls and its duration widens with the depth of its unit, and"
+                        + " the noise added to the signal, as a fraction of it. One value for every muscle,"
+                        + " whichever is chosen above.",
+                        SETTINGS_NOTE));
     }
 
     // ------------------------------------------------------------------ apoio

@@ -57,6 +57,15 @@ public final class LegacyEditor {
         return new Saved(LegacyConfigurations.store(conf, original), conf.getTFin(), conf.getStep());
     }
 
+    /**
+     * A configuração em edição, para o {@code EditEverything} dos testes refazer a tela
+     * "Miscellaneous" do original no lugar em que ela ficava e conferir que mudar as constantes de
+     * tela não mudou o que se grava.
+     */
+    Configuration configuration() {
+        return conf;
+    }
+
     private static LegacyScreen screen(String id) {
         return LegacyScreens.find(id).orElseThrow(() -> new NoSuchElementException("tela desconhecida: " + id));
     }

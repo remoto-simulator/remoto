@@ -25,17 +25,14 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
- * A tela "Diversos" desenhada de verdade: o que {@code MiscellaneousDivisionTest} garante na
- * montagem da vista, este garante no HTML que chega ao navegador.
- *
- * <p>É o lado que nenhum teste de unidade alcança: a vista podia estar certa e o template continuar
- * engolindo a linha, porque era ele que decidia, pelo {@code r.header}, entre desenhar um campo e
- * desenhar um cabeçalho que ocupa a largura toda.
+ * As constantes que eram da tela "Diversos", desenhadas de verdade na tela do que elas regulam: o
+ * que {@code MiscellaneousPlacementTest} garante na montagem da vista, este garante no HTML que
+ * chega ao navegador (pedido de 01/12/2026). E o menu do editor não tem mais "Diversos".
  */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("dev")
-class MiscellaneousHtmlIntegrationTest {
+class MiscellaneousPlacementHtmlTest {
 
     @org.junit.jupiter.api.io.TempDir
     static Path data;
@@ -50,37 +47,26 @@ class MiscellaneousHtmlIntegrationTest {
     @Autowired
     MockMvc mvc;
 
+    /**
+     * O período refratário das células de Renshaw chega ao navegador com campo, agora na tela dos
+     * interneurônios, e o menu não leva mais à tela antiga. Uma falha diz qual dos dois voltou.
+     */
     @Test
-    void oPeriodoRefratarioDaRenshawChegaAoNavegadorComCampo() throws Exception {
-        String html = tela();
+    void oPeriodoRefratarioDaRenshawEstaNaTelaDosInterneuronios() throws Exception {
+        MockHttpSession sessao = new MockHttpSession();
+        String id = cenario(sessao);
+        String html = mvc.perform(get("/editor/" + id).param("screen", "interneuron").session(sessao))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 
         Matcher linha = Pattern.compile(
                 "<tr[^>]*>\\s*<th[^>]*>Renshaw cell absolute refractory period \\[ms\\]</th>(.*?)</tr>",
                 Pattern.DOTALL).matcher(html);
-
-        assertThat(linha.find())
-                .as("era o defeito: a linha virava um cabeçalho sem campo, e o valor sumia da tela")
-                .isTrue();
-        assertThat(linha.group(1))
-                .as("a linha tem de trazer o campo do valor, como qualquer outro parâmetro")
-                .contains("<input")
-                .contains("value=\"1");
+        assertThat(linha.find()).as("a linha do período refratário, na tela dos interneurônios").isTrue();
+        assertThat(linha.group(1)).as("com o campo do valor").contains("<input").contains("value=\"1");
+        assertThat(html).as("o menu não leva mais a \"Diversos\"").doesNotContain("screen=miscellaneous");
     }
 
-    @Test
-    void aSeparacaoDoGrupoEhUmaMarcaNaLinhaENaoUmaLinhaAParte() throws Exception {
-        String html = tela();
-
-        assertThat(html)
-                .as("o fim do grupo é desenhado como traço depois da linha, que continua editável")
-                .contains("fim-de-grupo");
-        assertThat(Pattern.compile("class=\"[^\"]*fim-de-grupo").matcher(html).results().count())
-                .as("são oito grupos terminados na tabela MISCELLANEOUS")
-                .isEqualTo(8);
-    }
-
-    private String tela() throws Exception {
-        MockHttpSession sessao = new MockHttpSession();
+    private String cenario(MockHttpSession sessao) throws Exception {
         Scenario base = new JsonCodec()
                 .read(Path.of("..", "scenarios", "remoto-24-isb-2013-stretch-reflex.json"), Scenario.class);
         String corpo = new String(new JsonCodec().toBytes(base), StandardCharsets.UTF_8);
@@ -88,10 +74,6 @@ class MiscellaneousHtmlIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON).content(corpo))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
-        String id = com.jayway.jsonpath.JsonPath.read(resposta, "$.id");
-
-        return mvc.perform(get("/editor/" + id).param("screen", "miscellaneous").session(sessao))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+        return com.jayway.jsonpath.JsonPath.read(resposta, "$.id");
     }
 }

@@ -42,6 +42,49 @@ public final class ConfAdapters {
         }
     }
 
+    /**
+     * Uma constante da tabela MISCELLANEOUS, na tela do que ela regula. No site antigo todas
+     * ficavam juntas na tela "Miscellaneous", dentro de Parâmetros biomecânicos, onde um período
+     * refratário ou o ruído do EMG não se procuram (01/12/2026). A tabela e os cenários não mudam:
+     * só onde cada valor é editado.
+     */
+    public static final class MiscValue {
+        private final Configuration conf;
+        private final String property;
+        private final String label;
+
+        private MiscValue(Configuration conf, String property, String label) {
+            this.conf = conf;
+            this.property = property;
+            this.label = label;
+        }
+
+        /** A constante, se o cenário a tem; o rótulo é a descrição dela na tabela. */
+        static java.util.Optional<MiscValue> of(Configuration conf, String property) {
+            for (Object o : conf.getMiscellaneous()) {
+                if (o instanceof MiscellaneousVO vo && property.equals(vo.getProperty())) {
+                    String description = vo.getDescription();
+                    return java.util.Optional.of(new MiscValue(conf, property,
+                            description == null || description.isBlank() ? property : description));
+                }
+            }
+            return java.util.Optional.empty();
+        }
+
+        public double getValue() {
+            return conf.getMiscellaneous(property);
+        }
+
+        public void setValue(double value) {
+            conf.setMiscellaneous(property, value);
+        }
+
+        @Override
+        public String toString() {
+            return EditorTexts.label(label);
+        }
+    }
+
     /** network.jsp, "Anatomical position of spinal neurons": xIni&lt;pool&gt; / xEnd&lt;pool&gt; em MISCELLANEOUS. */
     public static final class PoolPosition {
         private final Configuration conf;

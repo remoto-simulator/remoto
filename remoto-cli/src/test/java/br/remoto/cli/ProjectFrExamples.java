@@ -170,7 +170,7 @@ final class ProjectFrExamples {
                 "Recurrent inhibition: 800 S motoneurons of the soleus, driven by 400 descending axons (gamma"
                         + " process of order 10, mean interval of 12 ms), excite 350 Renshaw cells (6% connectivity,"
                         + " synapse with 5% depression), which inhibit them back (4%); both pathways weaken with the"
-                        + " distance along the column (factors 0.01 and 0.22 of the Miscellaneous screen).");
+                        + " distance along the column (declining factors 0.01 and 0.22 of the Synaptic Parameters screen).");
     }
 
     private static ScenarioEdit.Example motorUnitPoolEmg(Scenario base) {
