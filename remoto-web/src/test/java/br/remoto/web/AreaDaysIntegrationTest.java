@@ -44,10 +44,13 @@ class AreaDaysIntegrationTest {
 
     @Test
     void cookieEPaginaSeguemOPrazoDaArea() throws Exception {
-        // em português, para conferir a frase da página (o idioma vem do navegador)
+        // em português, para conferir a frase da página (o idioma vem do navegador). The sentence
+        // changed in Phase 5: "deleted after N days without use" described the wrong rule for a
+        // finished run, and the notice now says the area lasts while the browser comes back
+        // within N days; the number is still the area-days setting.
         mvc.perform(get("/").header("Accept-Language", "pt-BR"))
                 .andExpect(status().isOk())
                 .andExpect(cookie().maxAge("remoto-area", (int) Duration.ofDays(7).toSeconds()))
-                .andExpect(content().string(containsString("depois de 7 dias sem uso")));
+                .andExpect(content().string(containsString("voltar ao menos uma vez a cada 7 dias")));
     }
 }

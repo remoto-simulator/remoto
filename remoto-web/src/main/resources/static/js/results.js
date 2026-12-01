@@ -79,6 +79,11 @@
     const form = el('form', { class: 'form-resultados', onsubmit: (e) => { e.preventDefault(); plot(); } });
     state.form = form;
     root.append(form, el('div', { class: 'aviso-resultado', 'data-r': 'aviso' }), el('div', { 'data-r': 'graficos', class: 'subgraficos' }));
+    // uPlot comes from a CDN: when it does not load, say so, instead of a screen with no chart and
+    // no reason (Phase 5, "robustness"); the tables and the CSV downloads still work
+    if (typeof uPlot === 'undefined') {
+      root.insertBefore(el('p', { class: 'detalhe-erro', role: 'alert', text: T('r.noChartLibrary') }), form);
+    }
     rebuild();
     await plot();
     return true;
@@ -374,6 +379,7 @@
   function render(slot, v, presetTitle) {
     if (slot.chart) { slot.chart.destroy(); slot.chart = null; }
     slot.div.replaceChildren();
+    if (typeof uPlot === 'undefined') return;
     const views = slot.views.filter((x) => x && x.series);
     // no series, or series without a single point: only the notice
     if (views.length === 0 || views.every((x) => x.series.every((s) => s.x.length === 0))) {

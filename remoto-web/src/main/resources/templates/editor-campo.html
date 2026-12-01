@@ -16,8 +16,8 @@
   </select>
   <!-- data-min / data-max: the declared range, which the page checks as the person types and the
        save enforces (or, for a range the original handler clamps, reports) -->
-  <input th:if="${c.kind().name() == 'NUMBER' or c.kind().name() == 'INTEGER'}" type="text" th:name="${c.name()}" th:aria-label="${c.label()}"
-         th:value="${c.value()}" size="8" inputmode="decimal" class="numero"
+  <input th:if="${c.kind().name() == 'NUMBER' or c.kind().name() == 'INTEGER'}" type="text" th:name="${c.name()}"
+         th:value="${c.value()}" th:aria-label="${c.label()}" size="8" inputmode="decimal" class="numero"
          th:attr="data-min=${c.range() != null and c.range().min() != null} ? ${c.range().min()} : null,
                   data-max=${c.range() != null and c.range().max() != null} ? ${c.range().max()} : null,
                   data-min-exclusiva=${c.range() != null and c.range().minExclusive()} ? 'sim' : null,

@@ -194,7 +194,11 @@
     label.textContent = T('run.scenario') + ' ';
     box.append(label);
     if (view.scenarioOrigin === 'public') {
-      const a = link(`${location.pathname}?scenario=${encodeURIComponent(m.scenarioId)}`, m.scenarioName);
+      // the name as the list shows it, in the language of the page; the run keeps the name of the file
+      const listed = document.querySelector(`#cenarios .cenario[data-scenario-id="${CSS.escape(m.scenarioId)}"] strong`);
+      const a = link(`${location.pathname}?scenario=${encodeURIComponent(m.scenarioId)}`,
+        listed ? listed.textContent : m.scenarioName);
+      a.dataset.scenarioId = m.scenarioId; // the list may arrive later: it renames the link then
       a.title = T('run.scenario.public.title');
       a.addEventListener('click', (event) => { event.preventDefault(); revealScenario(m.scenarioId, true); });
       box.append(a);
@@ -355,12 +359,19 @@
     if (event.detail.target.id === 'cenarios') {
       setupScenarios(event.detail.target);
       if (pendingScenario && revealScenario(pendingScenario, false)) pendingScenario = null;
+      document.querySelectorAll('[data-campo="origem"] a[data-scenario-id]').forEach((a) => {
+        const listed = document.querySelector(`#cenarios .cenario[data-scenario-id="${CSS.escape(a.dataset.scenarioId)}"] strong`);
+        if (listed) a.textContent = listed.textContent;
+      });
     }
     if (event.detail.target.id === 'execucoes') {
       markSelected();
       localTimes(event.detail.target);
     }
   });
+
+  // htmx comes from a CDN, and without it the lists never load: say why (Phase 5, "robustness")
+  if (!window.htmx) notify(T('noHtmx'));
 
   // ?run=<id>: the run in the address (the editor sends here after "Run this scenario", and a
   // reload or a link reopens it); it stays in the address while the run is open
