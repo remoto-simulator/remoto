@@ -14,7 +14,10 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 
 ## Unreleased
 
-To be released as 4.1.0. Software version on `master`: `4.1.0-SNAPSHOT`.
+Nothing yet.
+
+## 4.1.0 (2026-12-01)
+
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
 ### Results changed
