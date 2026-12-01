@@ -25,6 +25,8 @@
     'fftXmin', 'fftXmax', 'fftYmin', 'fftYmax'];
 
   // the statistics offered, in the order of the original screen: form field and text key
+  // the statistics lines come from the server by these names, which tell them apart; shown in the page language
+  const STAT_SERIES = { 'Mean': 'r.series.mean', 'Mean - SD': 'r.series.meanMinusSd', 'Mean + SD': 'r.series.meanPlusSd' };
   const STATS = [['sPoints', 'r.stat.points'], ['sMean', 'r.stat.mean'], ['sVariance', 'r.stat.variance'],
     ['sStd', 'r.stat.std'], ['sCv', 'r.stat.cv'], ['sMin', 'r.stat.min'], ['sMax', 'r.stat.max']];
 
@@ -404,7 +406,7 @@
         const c = color(v, k);
         const isStat = /^Mean/.test(s.label);
         series.push({
-          label: (adv && v.legendLabel && k === 0) ? v.legendLabel : s.label,
+          label: (adv && v.legendLabel && k === 0) ? v.legendLabel : STAT_SERIES[s.label] ? T(STAT_SERIES[s.label]) : s.label,
           stroke: isStat ? '#888' : c,
           fill: bars ? c + '99' : undefined,
           width: isStat ? 1 : 1.5,

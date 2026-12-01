@@ -60,16 +60,22 @@ public final class ResultLabels {
     }
 
     /**
-     * The title and axes of a graphic in the language of this request. A table keeps its title: the
-     * page recognises the summary table by it.
+     * The title, axes and series names of a graphic in the language of this request. A table keeps
+     * its title: the page recognises the summary table by it. The statistics lines ("Mean",
+     * "Mean - SD", "Mean + SD") keep their names too: the page draws them by those names, and
+     * shows them in its own language.
      */
     public static ResultViews.View localize(ResultViews.View v) {
         Labels l = labels(LocaleContextHolder.getLocale());
         if (l.isEmpty() || v.table() != null) {
             return v;
         }
+        List<ResultViews.Series> series = v.series() == null ? null : v.series().stream()
+                .map(s -> s.label() == null || s.label().startsWith("Mean") ? s
+                        : new ResultViews.Series(l.translate(s.label()), s.x(), s.y()))
+                .toList();
         return new ResultViews.View(l.translate(v.title()), l.translate(v.xLabel()), l.translate(v.yLabel()),
-                v.kind(), v.series(), v.stats(), v.table(), v.totalPoints(), v.message());
+                v.kind(), series, v.stats(), v.table(), v.totalPoints(), v.message());
     }
 
     /** One label in the language of this request (tests, and anything outside the two records). */

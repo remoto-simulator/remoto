@@ -1,6 +1,7 @@
 package br.remoto.web.results;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,5 +49,28 @@ class ResultLabelsTest {
     void anUnknownLabelStaysInEnglishAndEnglishIsUntouched() {
         assertThat(pt.translate("CM_ext")).as("a tract name of the original model").isEqualTo("CM_ext");
         assertThat(en.translate("Muscle Velocity")).as("a page in English").isEqualTo("Muscle Velocity");
+    }
+
+    /**
+     * The legend is translated with the title (it said "All MUs (SOL)" under a Portuguese title),
+     * but the statistics lines keep the names the page draws them by; the page shows those in its
+     * own language.
+     */
+    @Test
+    void aViewHasItsSeriesInPortugueseExceptTheStatisticsLines() {
+        double[] none = {};
+        var view = new ResultViews.View("EMG - All MUs (SOL)", "Time [ms]", "EMG [mV]", "linha",
+                List.of(new ResultViews.Series("All MUs (SOL)", none, none),
+                        new ResultViews.Series("Mean", none, none), new ResultViews.Series("Mean + SD", none, none)),
+                null, null, 0, null);
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
+        try {
+            var pt = ResultLabels.localize(view);
+            assertThat(pt.title()).isEqualTo("EMG - Todas as UMs (SOL)");
+            assertThat(pt.series()).extracting(ResultViews.Series::label).as("the legend")
+                    .containsExactly("Todas as UMs (SOL)", "Mean", "Mean + SD");
+        } finally {
+            LocaleContextHolder.resetLocaleContext();
+        }
     }
 }
