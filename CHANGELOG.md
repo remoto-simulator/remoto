@@ -173,6 +173,11 @@ follows it. For those runs the creation date in the manifest is what tells them 
   what the scenarios of the group let one study; it turns below the name when there is no room
   above. A screen reader reads it as the description of the group. On a phone, without a mouse,
   it does not show.
+- **The simulated time of each run in "My simulations"** (commit `aaef08d`). Under the name of
+  each run, the list says how much time it simulates ("50 ms simulated", "6.0 s simulated"), as
+  the card of its scenario does; the run time beside it says how long the server took. It is the
+  duration of the configuration the run was made with, read once per configuration. The stored
+  format of runs does not change.
 
 ### Fixed
 
@@ -377,6 +382,9 @@ follows it. For those runs the creation date in the manifest is what tells them 
   (commit `d23f7a1`): the teaching scenarios are said to come from "a computational teaching
   assignment". The ids and the names of the classes in the tests stay as they are. No output
   changes.
+- **In the simulator, the logo leads to the home page of the simulator** (commit `612dba8`), in
+  its home page, the editor and the page of an error; it led to the site, which stays one click
+  away as "The model" in the bar. In the page of the API it still leads to the site.
 
 ## 4.0.0 (2026-11-24)
 
