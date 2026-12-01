@@ -253,6 +253,12 @@ follows it. For those runs the creation date in the manifest is what tells them 
   own width each run is now a card, with the name and its buttons on one line and the status, the
   date and the time below; wider, it stays a table with the buttons side by side. Checked from
   320 px to 1920 px, in both languages.
+- **The list of runs says when a run was created with the year, and names its run time** (commit
+  `8964e22`). The creation was "30/11 22:42:47", without the year; it is now the date on one line
+  and the hour below, each language in its own way (30/11/2026 and 22:52:07 in Portuguese,
+  11/30/2026 and 10:52:07 PM in English). The column of how long a run took, "Time", is now "Run
+  time" ("Tempo de execução"), the words of the guide; not "Duration", which in ReMoto is the
+  simulated time.
 
 ### Changed
 
