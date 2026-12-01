@@ -131,6 +131,12 @@ follows it. For those runs the creation date in the manifest is what tells them 
   before free randomness, and an output format for a comparison script. Every point that needs a
   joint decision is listed with a proposed default; none is agreed yet. Nothing in the simulator
   changes.
+- **A group of teaching scenarios in the simulator** (commit `2b47a2a`, issue #23). The list of
+  public scenarios opens with "Teaching scenarios" ("Cenários de ensino"): the four scenarios of
+  the computational assignment of IA880 (FEEC-UNICAMP), which stay in their themes too. Since a
+  scenario can now be in two groups, the groups no longer show how many scenarios they have. The
+  lesson plan, a guide page per scenario for the class and the variations for the students, which
+  the issue also asks for, are still open.
 
 ### Fixed
 
@@ -323,6 +329,10 @@ follows it. For those runs the creation date in the manifest is what tells them 
   it was typed for.
 - **The command-line jar is `remoto-cli/target/remoto-cli.jar`**, without the version in the file
   name, so that the commands in the documentation stay valid from one release to the next.
+- **The scenarios of each group are in alphabetical order, and every title starts with a capital**
+  (commit `2b47a2a`). The order is that of the titles in the language of the page, by the rules of
+  that language. The sixteen scenarios of projectFR are shown as "ProjectFR - ...", and two others
+  with a capital too; the scenario files keep their names, by which copies and runs are recognized.
 
 ## 4.0.0 (2026-11-24)
 
