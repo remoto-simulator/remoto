@@ -78,38 +78,45 @@ class NerveAndAfferentOptionsTest {
     }
 
     /**
-     * Os Ia do sóleo disparando pelo fuso (músculo de Hill), com a ordem gama do original (25) e
-     * com ordem 1 (Poisson): os intervalos de cada fibra ficam mais irregulares.
+     * Os Ia do sóleo disparando pelo fuso (músculo de Hill, fusimotor dinâmico e estático em 50 e
+     * 48 Hz), com a ordem gama do original (25) e com ordem 1 (Poisson), medidos no CV2 local
+     * depois que a contração acomoda. <b>A ordem gama faz o que a teoria diz:</b> CV2 0,204 com
+     * ordem 25 (teoria ~0,2) e 0,814 com Poisson (teoria ~0,75), razão de 4,0.
      *
-     * <p><b>A medida é o CV2 local, e não o CV global</b>, por uma razão medida. O aferente do
-     * fuso dispara em salvas durante o estiramento e silencia entre elas, então o CV global do ISI
-     * mede esse envelope de taxa e não a ordem do processo: para a ordem 25, cuja teoria dá
-     * CV 0,2, o CV global medido vai de 0,71 numa janela de 300 ms a 1,99 em 2000 ms, e a razão
-     * entre Poisson e ordem 25 encolhe de 1,64 para 1,05 — isto é, o teste perdia o poder de
-     * discriminar justamente onde havia mais dados. O CV2 (Holt et al., 1996) compara só
-     * intervalos adjacentes e fica estável: 0,43 a 0,63 para a ordem 25 nas mesmas janelas.
+     * <p><b>A medida é o CV2 local, e não o CV global</b>: o CV global do ISI mede o envelope da
+     * taxa, que muda com o comprimento do músculo, e não a ordem do processo. O CV2 (Holt et al.,
+     * 1996) compara só intervalos adjacentes.
      *
-     * <p><b>Pergunta aberta para os autores, que esta medição levantou.</b> Numa janela já
-     * acomodada (1000 ms ou mais), o CV2 da ordem 25 é ~0,62 e o do Poisson ~0,70 — razão de
-     * apenas <b>1,12</b>. A teoria para um processo gama de ordem 25 dá CV2 ~0,2 contra ~0,75 do
-     * Poisson, uma razão de ~3,7. Ou seja, <b>a ordem gama 25 quase não torna o aferente mais
-     * regular</b> no regime acomodado, e o que domina a variabilidade do ISI é outra coisa. A
-     * janela de 300 ms usada aqui ainda pega o transiente inicial, onde a separação é maior
-     * (1,32); é o que torna este teste barato, mas o número dele não deve ser lido como "a ordem
-     * gama funciona". Ver MODEL-NOTES.md, seção 5.
+     * <p><b>Uma pergunta aos autores que este teste registrava, e que era artefato.</b> Até o motor
+     * {@code hill1}, a medida era feita sem fusimotor e dava, numa janela acomodada, CV2 ~0,62 para
+     * a ordem 25 e ~0,70 para Poisson — razão 1,12 —, e o teste concluía que "a ordem gama 25 quase
+     * não torna o aferente mais regular". Na configuração 17 com músculo de Hill a ativação passa
+     * de ~0,43 em ~200 ms, e o músculo de então, integrado por Euler explícito, oscilava com
+     * período de dois passos: a aceleração que o fuso recebe alternava centenas de m/s², a saída do
+     * fuso chegava a 1688 Hz, e era essa modulação, e não o gerador, que tornava os intervalos
+     * irregulares. Com o músculo estável, sem fusimotor a Ia quase não dispara na contração — o
+     * músculo encurta enquanto a força sobe e o fuso pausa, como deve —, e por isso o fusimotor.
      */
     @Test
     void ordemGamaDosAferentesMudaARegularidade() {
-        double original = meanCv2(run(Map.of("cdMuscleModel", "hill"), 300, null));
-        double poisson = meanCv2(run(Map.of("cdMuscleModel", "hill",
-                "afferentGammaOrder", Map.of("SOL:Ia", 1)), 300, null));
+        Map<String, Object> fusimotor = Map.of("cdMuscleModel", "hill", "gammaDynamic", 50.0, "gammaStatic", 48.0);
+        Map<String, Object> poissonSettings = new HashMap<>(fusimotor);
+        poissonSettings.put("afferentGammaOrder", Map.of("SOL:Ia", 1));
+
+        double original = meanCv2(run(fusimotor, CV2_RUN_MS, null), CV2_FROM_MS);
+        double poisson = meanCv2(run(poissonSettings, CV2_RUN_MS, null), CV2_FROM_MS);
+
+        assertThat(original)
+                .as("ordem 25: CV2 %.3f; a teoria dá ~0,2 (medido no motor hill1: 0,204)", original)
+                .isLessThan(0.35);
         assertThat(poisson)
-                .as("o aferente de ordem 1 (Poisson) tem de ser mais irregular que o de ordem 25. "
-                        + "A margem é pequena de propósito: medida com CV2 numa janela acomodada a "
-                        + "razão é de apenas 1,12, e o 1,32 daqui depende do transiente inicial — "
-                        + "ver o javadoc")
-                .isGreaterThan(original * 1.15);
+                .as("Poisson: CV2 %.3f; a teoria dá ~0,75 (medido no motor hill1: 0,814)", poisson)
+                .isGreaterThan(0.6);
     }
+
+    /** Duração e início da janela acomodada do teste da ordem gama (ms). */
+    private static final double CV2_RUN_MS = 2000;
+    private static final double CV2_FROM_MS = 500;
 
     @Test
     void opcoesFicamNoSettingsEVoltamAoReabrir() {
@@ -222,12 +229,13 @@ class NerveAndAfferentOptionsTest {
      * mede esse envelope, não a ordem do processo — para uma ordem gama 25, cuja teoria dá CV 0,2,
      * o CV global medido vai de 0,71 numa janela de 300 ms a 1,99 em 2000 ms. O CV2 compara só
      * vizinhos, então deriva lenta de taxa quase não entra: vale ~1 para Poisson e tende a 0 para
-     * um processo regular, em qualquer janela.
+     * um processo regular, em qualquer janela. Só entram os disparos a partir de {@code fromMs}.
      */
-    private static double meanCv2(Recorder r) {
+    private static double meanCv2(Recorder r, double fromMs) {
         double sum = 0;
         int n = 0;
-        for (List<Double> train : trains(r).values()) {
+        for (List<Double> all : trains(r).values()) {
+            List<Double> train = new ArrayList<>(all.stream().filter(t -> t >= fromMs).toList());
             if (train.size() < 10) {
                 continue;
             }

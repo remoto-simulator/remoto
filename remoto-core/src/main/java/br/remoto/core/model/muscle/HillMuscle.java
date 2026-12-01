@@ -11,10 +11,13 @@ import java.util.function.DoubleSupplier;
  * série com o tendão e com ângulo de penação; a ativação de cada tipo vem dos abalos das unidades
  * motoras, normalizada pela força máxima.
  *
+ * <p>A dinâmica do músculo avança por Euler semi-implícito desde o motor {@code hill1}; o
+ * original calculava os quatro estágios do Runge-Kutta, avançava por Euler explícito (só k1) e
+ * guardava a força e a aceleração do 4º estágio, o que fica instável acima de ~43% de ativação no
+ * sóleo (ver {@link #calculateVelocityAndLength}).
+ *
  * <p>Fiel ao ReMoto original:
  * <ul>
- *   <li>a dinâmica calcula os quatro estágios do Runge-Kutta, mas avança por Euler (só k1); como
- *   cada estágio grava força e aceleração, ficam as do 4º estágio;</li>
  *   <li>a cada passo cria um gerador derivado de {@link Rng} que não usa (o sorteio muda a
  *   sequência de aleatoriedade do resto da simulação);</li>
  *   <li>o comprimento inicial é fixo por músculo (tornozelo a 3 graus).</li>
@@ -299,23 +302,39 @@ public final class HillMuscle {
         return acceleration;
     }
 
+    /**
+     * Avança comprimento e velocidade um passo, por Euler semi-implícito (motor {@code hill1}).
+     *
+     * <p>A inclinação da relação força-velocidade age como um amortecedor sobre a massa do
+     * músculo, e um amortecedor forte com Euler explícito é instável quando λ·dt passa de 2, com
+     * λ = F_max·cos²α/(m·L_opt)·(a·f_L·∂f_V/∂v + sdP). No sóleo, com o passo padrão de 0,05 ms,
+     * isso acontece a partir de ~43% de ativação: o músculo passa a oscilar com período de dois
+     * passos, a força exportada alterna ±20% e a aceleração, ±800 m/s², que o fuso de Mileusnic
+     * recebe pelo termo M·L̈ e devolve como rajadas de Ia de 450 Hz. Até {@code nrv1} a dinâmica
+     * era Euler explícito, com os estágios de um Runge-Kutta calculados e descartados, e a força e
+     * a aceleração guardadas eram as do último estágio, um ponto de teste, e não as do estado.
+     *
+     * <p>Aqui a velocidade nova entra de forma implícita no amortecimento, linearizada:
+     * {@code v' = v + dt·a(l, v) / (1 − dt·∂a/∂v)}, com a derivada por diferença finita e limitada
+     * a valores negativos, o que torna o passo estável para qualquer ativação. O comprimento avança
+     * com a velocidade nova. A força, a aceleração e as parcelas da força ficam as do estado do fim
+     * do passo. A força do tendão continua a do passo anterior, como antes.
+     */
     private void calculateVelocityAndLength(double t) {
-        double k1_l = velocity;
-        double k1_v = calculateAcceleration(length, velocity);
+        double a0 = calculateAcceleration(length, velocity);
+        double dadv = (calculateAcceleration(length, velocity + VELOCITY_DELTA) - a0) / VELOCITY_DELTA;
+        double damping = Math.min(dadv, 0);
 
-        double k2_l = velocity + (step / 2) * k1_v;
-        double k2_v = calculateAcceleration(length + (step / 2) * k1_l, velocity + (step / 2) * k1_v);
+        velocity = velocity + step * a0 / (1 - step * damping);
+        length = length + step * velocity;
 
-        double k3_l = (velocity + (step / 2) * k2_v);
-        double k3_v = calculateAcceleration(length + (step / 2) * k2_l, velocity + (step / 2) * k2_v);
-
-        calculateAcceleration(length + step * k3_l, velocity + step * k3_v);
-
-        length = length + (step * (k1_l));
-        velocity = velocity + (step * (k1_v));
+        calculateAcceleration(length, velocity);
 
         Rng.newRandom();
     }
+
+    /** Incremento de velocidade da diferença finita de ∂a/∂v (m/s). */
+    static final double VELOCITY_DELTA = 1e-6;
 
     public String cdMuscle() {
         return cdMuscle;

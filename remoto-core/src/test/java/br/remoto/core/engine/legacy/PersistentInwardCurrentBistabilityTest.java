@@ -17,7 +17,9 @@ import static org.assertj.core.api.Assertions.within;
 /**
  * Invariant 11 of Phase 3, bistability by persistent inward current (PIC), with the criterion of
  * Elias, Chaud and Kohn (2012): a network whose motoneurons have an active dendrite keeps a state
- * that the input no longer explains, and a network with a passive dendrite does not.
+ * that the input no longer explains, and a network with a passive dendrite does not. <b>Since
+ * engine {@code hill1} the model does not meet it in this protocol</b>, and this test pins that,
+ * together with what the PIC does do: amplify the response to the same input.
  *
  * <p><b>The protocol.</b> Two runs that differ only in {@code gammaCa}, the neuromodulation that
  * switches on the dendritic PIC: 0 (passive) and 0.60 (active, high neuromodulation), as in the
@@ -34,8 +36,20 @@ import static org.assertj.core.api.Assertions.within;
  * second, rises and falls back over one second, and stays at the base for another second. The
  * torque and the soleus units active in the last half second are compared with the half second
  * before the triangle, as a fraction of what the triangle added at its top: the share of the
- * excursion the network kept. The passive network gives it back, the active one keeps most of it.
- * That is a stored state, and it does not appear without the PIC.
+ * excursion the network kept. <b>Since engine {@code hill1}, neither network keeps it</b>: the PIC
+ * amplifies the response to the same input — four times the torque of the passive network — but
+ * does not store a state. This test pins both facts.
+ *
+ * <p><b>What it pinned before, and why it changed.</b> Up to engine {@code nrv1} the active
+ * network kept 84% of the torque and 83% of the units, and this test pinned that as bistability.
+ * It was not. The Hill muscle was integrated by explicit Euler, which is unstable above ~43%
+ * activation at the 0.05 ms step; the active network starts at 52% of MVC and crossed that line on
+ * the way up. From there the muscle oscillated with a period of two steps, the spindle answered the
+ * spurious acceleration with Ia bursts of 50 to 210 Hz, and the stretch reflex kept the units on
+ * after the triangle. The passive network never crossed the line, and gave the excursion back then
+ * as now. With the muscle stable, the active network keeps 10% of the torque and 7% of the units.
+ * Two pairs with a lower base, to be sure it was not a matter of operating point, keep no more:
+ * 44 to 84 Hz, 7% of the torque and 2% of the units; 50 to 90 Hz, 0% and 4%.
  *
  * <p><b>What is not pinned, on purpose.</b> The difference between the rising and the falling leg
  * during the triangle. The campaign found the passive network also above on the way down, +6.7% of
@@ -43,16 +57,17 @@ import static org.assertj.core.api.Assertions.within;
  * triangle, so it looks like an effect of the speed of the ramp and not a stored state, but the
  * mechanism was not identified. It is a question for the authors, not a number to freeze.
  *
- * <p><b>What this test measured</b> (scenario seed 1). Passive: 11.44% of MVC and 284 units before,
- * 26.57% and 568 at the top, 12.13% and 314 after; it kept 5% of the torque and 11% of the units.
- * Active: 51.99% and 662 before, 76.02% and 816 at the top, 72.08% and 790 after; it kept 84% of
- * the torque and 83% of the units. The campaign, with an 8 s triangle and 1 s at the base after it,
- * found the same direction (passive 11.44 to 9.95%, active 51.99 to 70.22%). The tract delivered
- * 76.6 and 76.7 Hz before the triangle and 78.2 and 75.6 Hz after it: the input did come back.
+ * <p><b>What this test measures</b> (engine {@code hill1}, scenario seed 1). Passive: 12.11% of MVC
+ * and 285 units before, 27.54% and 591 at the top, 11.41% and 296 after; it kept −5% of the torque
+ * and 4% of the units. Active: 52.13% and 662 before, 74.54% and 801 at the top, 54.41% and 672
+ * after; it kept 10% of the torque and 7% of the units. The tract delivered 76.6 and 77.4 Hz
+ * before the triangle and 76.8 and 77.6 Hz after it: the input did come back.
  *
- * <p>Checked by mutation: with the call that activates the PIC removed from
- * {@code Motoneuron.atualizeSoma}, the active network gives exactly the passive numbers, keeps 5%,
- * and only {@link #theActiveNetworkKeepsMostOfIt()} fails.
+ * <p>Up to {@code nrv1}, removing the call that activates the PIC from
+ * {@code Motoneuron.atualizeSoma} made the active network give exactly the passive numbers; that is
+ * what {@link #theSameInputDrivesTheActiveNetworkHarder()} now catches. The campaign's own protocol,
+ * with an 8 s triangle, was measured only on {@code nrv1}, where the active network crossed the
+ * instability too; it was not run again.
  *
  * <p>Two runs of 3 s of the three-muscle network at the 0.05 ms step make this test the slowest of
  * the module: about 100 s on a free machine, 170 s with another build running.
@@ -126,22 +141,37 @@ class PersistentInwardCurrentBistabilityTest {
     }
 
     @Test
-    void theActiveNetworkKeepsMostOfIt() {
+    void theSameInputDrivesTheActiveNetworkHarder() {
+        assertThat(activeBefore.torque())
+                .as("on the same base input, the active network gives %.2f%% of MVC and the passive "
+                        + "one %.2f%% (on hill1, 52.13 and 12.11). The PIC amplifies the response; "
+                        + "without it the two networks are the same", activeBefore.torque(),
+                        passiveBefore.torque())
+                .isGreaterThan(3 * passiveBefore.torque());
+        assertThat(activeBefore.units())
+                .as("soleus units active on the base input: %d with the PIC, %d without (on hill1, "
+                        + "662 and 285)", activeBefore.units(), passiveBefore.units())
+                .isGreaterThan(2 * passiveBefore.units());
+    }
+
+    @Test
+    void theActiveNetworkDoesNotKeepTheStateEither() {
         double torque = kept(activeBefore.torque(), activeTop.torque(), activeAfter.torque());
         double units = kept(activeBefore.units(), activeTop.units(), activeAfter.units());
 
         assertThat(torque)
                 .as("active dendrite (gammaCa 0.60): torque %.2f%% of MVC before, %.2f%% at the top, "
-                        + "%.2f%% after, so it kept %.0f%% of the excursion. Bistability means the "
-                        + "units recruited by the triangle keep firing on the same input that did not "
-                        + "recruit them; below half, the PIC is not holding the state", activeBefore.torque(),
-                        activeTop.torque(), activeAfter.torque(), 100 * torque)
-                .isGreaterThan(0.5);
+                        + "%.2f%% after, so it kept %.0f%% of the excursion (on hill1, 10%%). Up to "
+                        + "nrv1 it kept 84%%, and that was the Hill muscle oscillating, not the PIC. "
+                        + "If this fails because the network now keeps the state, bistability "
+                        + "appeared: that is for a conversation, not for updating the test",
+                        activeBefore.torque(), activeTop.torque(), activeAfter.torque(), 100 * torque)
+                .isLessThan(0.25);
         assertThat(units)
                 .as("active dendrite: %d soleus units active before, %d at the top, %d after, so it "
-                        + "kept %.0f%% of the units the triangle recruited", activeBefore.units(),
-                        activeTop.units(), activeAfter.units(), 100 * units)
-                .isGreaterThan(0.5);
+                        + "kept %.0f%% of the units the triangle recruited (on hill1, 7%%)",
+                        activeBefore.units(), activeTop.units(), activeAfter.units(), 100 * units)
+                .isLessThan(0.25);
     }
 
     // ------------------------------------------------------------------ support

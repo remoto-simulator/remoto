@@ -53,6 +53,13 @@ public final class LegacyEngine implements SimulationEngine {
      *   amplitude in mA, and the declared modulation never acted. Of the public scenarios, only
      *   {@code projectfr-antidromic-stimulation} has one: 80 Hz before, now 60 Hz and 120 Hz from
      *   200 ms, as its description says.</li>
+     *   <li>{@code hill1}: the Hill muscle advances by semi-implicit Euler, with the slope of the
+     *   force-velocity relation taken implicitly. It advanced by explicit Euler, which is unstable
+     *   when that slope, acting as a damper on the muscle mass, makes λ·dt pass 2: in the soleus,
+     *   at the default step of 0.05 ms, from about 43% activation. The muscle then oscillated with
+     *   a period of two steps, its exported force alternating by ±20% and its acceleration by
+     *   ±800 m/s², and the Mileusnic spindle answered that acceleration with Ia bursts of 450 Hz.
+     *   The exported force and acceleration are now those of the state, not of a trial point.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -61,7 +68,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

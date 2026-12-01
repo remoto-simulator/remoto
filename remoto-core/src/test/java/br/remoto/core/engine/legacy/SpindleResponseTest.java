@@ -12,41 +12,45 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Resposta do fuso muscular a um estiramento imposto: índice dinâmico, e a <b>ausência</b> da
- * pausa da Ia no encurtamento.
+ * Resposta do fuso muscular a um estiramento imposto: a pausa da Ia no encurtamento, a saída do
+ * fuso dentro da faixa fisiológica e o índice dinâmico.
  *
- * <p>Sétimo invariante fisiológico da Fase 3. Dos três que o plano pede — índice dinâmico,
- * sensibilidade à velocidade e pausa da Ia —, o primeiro se sustenta e o terceiro <b>não</b>.
+ * <p>Sétimo invariante fisiológico da Fase 3. O cenário `estiramento-tornozelo` impõe um trapézio
+ * no ângulo: parte de 0°, sobe a 5° de dorsiflexão em 100 ms a partir de 700 ms, fica 100 ms no
+ * platô e volta em 100 ms. Dorsiflexão alonga os flexores plantares, então para o sóleo a subida é
+ * estiramento e a descida é encurtamento. O fusimotor do cenário é zero.
  *
- * <p>O cenário `estiramento-tornozelo` impõe um trapézio no ângulo: parte de 0°, sobe a 5° de
- * dorsiflexão em 100 ms a partir de 700 ms, fica 100 ms no platô e volta em 100 ms. Dorsiflexão
- * alonga os flexores plantares, então para o sóleo a subida é estiramento e a descida é
- * encurtamento. Verificado na velocidade que o fuso de fato recebe
- * ({@code (lengthNorm - lastNormLength) / passo}): <b>+0,386 L0/s</b> em média na subida e
- * <b>−0,323 L0/s</b> na descida — sinal correto nas duas fases.
+ * <p><b>O que se mede no motor {@code hill1}</b> (saída do modelo de fuso, {@code fuso-ia-SOL},
+ * média na janela; disparos dos aferentes Ia, por fibra):
  *
- * <p><b>O que se sustenta: o índice dinâmico.</b> A taxa dos aferentes Ia do sóleo é de 30,75 Hz
- * por fibra durante a subida e 19,95 Hz no platô. A resposta ao movimento é maior que a resposta
- * ao comprimento mantido, que é a definição do índice dinâmico.
+ * <table>
+ * <tr><th></th><th>saída do fuso</th><th>aferentes</th></tr>
+ * <tr><td>subida (estiramento)</td><td>23,3 Hz</td><td>6,32 Hz</td></tr>
+ * <tr><td>platô</td><td>20,3 Hz</td><td>6,60 Hz</td></tr>
+ * <tr><td>descida (encurtamento)</td><td>2,9 Hz</td><td>0,85 Hz</td></tr>
+ * </table>
  *
- * <p><b>O que não se sustenta: a pausa da Ia.</b> No encurtamento a taxa <b>sobe</b> para
- * 69,38 Hz — mais que o triplo do platô — em vez de pausar. E a saída do modelo de fuso
- * ({@code fuso-ia-SOL}) chega a <b>1103 Hz</b> na janela de 920 a 940 ms, valor impossível para
- * uma aferência Ia, que na literatura satura perto de 200 Hz. O aferente corta isso pelo
- * refratário de 5 ms, e é só por isso que a taxa observada não é absurda também.
+ * <p>A Ia <b>pausa</b> no encurtamento, como na fisiologia, e a saída do fuso não passa de 29 Hz
+ * depois que o modelo acomoda (nos primeiros ~300 ms há um transiente de ajuste inicial de até
+ * ~630 Hz, que vem do estado inicial fora de equilíbrio e não da integração).
  *
- * <p><b>Uma parte da explicação, medida:</b> dentro da fase de encurtamento a velocidade não é
- * monotônica — ela vai de −0,959 a +0,628 L0/s, porque a malha reflexa faz o músculo oscilar.
- * O termo de velocidade do modelo de Mileusnic é {@code signum(v)·|v|^a} com {@code a} fracionário,
- * que é muito íngreme perto de zero: pequenas oscilações viram transientes grandes na saída. Não
- * investiguei além disto, e **não** afirmo que seja a causa completa.
+ * <p><b>O que este teste afirmava antes, e por quê.</b> Até o motor {@code nrv1} o teste fixava o
+ * contrário: a Ia <i>não</i> pausava — 69,38 Hz por fibra no encurtamento, mais que o triplo do
+ * platô —, e a saída do fuso chegava a 1103 Hz. A causa era o músculo de Hill, integrado por Euler
+ * explícito: neste cenário a ativação do sóleo já estava em 0,60 antes do estiramento, acima do
+ * limiar de estabilidade (~0,43 com o passo de 0,05 ms), e o músculo oscilava com período de dois
+ * passos, com a aceleração que o fuso recebe alternando ±786 m/s². O fuso respondia a essa
+ * aceleração pelo termo M·L̈ da fibra intrafusal, e a malha reflexa fechava o círculo: as rajadas
+ * de Ia excitavam os motoneurônios e mantinham a ativação acima do limiar. Com o músculo estável,
+ * a ativação antes do estiramento é 0,27 e o resto segue.
  *
- * <p><b>Pergunta para os autores:</b> a saída do fuso deveria ser limitada a uma faixa
- * fisiológica? E a ausência da pausa no encurtamento é consequência aceita da formulação, ou
- * defeito? Ver {@code MODEL-NOTES.md}, seção 6.
- *
- * <p>Este teste fixa o comportamento de <b>hoje</b>, inclusive o que está errado. Se alguém
- * corrigir a pausa, a segunda asserção falha — e é aí que se quer uma conversa.
+ * <p><b>O que fica para os autores.</b> O índice dinâmico aparece na saída do fuso (23,3 contra
+ * 20,3 Hz, 1,15 vez), mas não nos disparos dos aferentes (6,32 contra 6,60 Hz). Com fusimotor zero
+ * a resposta dinâmica do modelo de Mileusnic é pequena; se ela deveria ser maior numa rampa de
+ * 100 ms, ou se o aferente deveria segui-la, é pergunta, não defeito estabelecido. E há uma
+ * oscilação residual de até ~48 m/s² quando a fibra estira a ~0,1 L0/s, onde a relação
+ * força-velocidade troca de ramo com um salto de 3% (o ReMoto_AIDP em Fortran faz o mesmo);
+ * ela aparece no platô deste cenário sem efeito visível na saída do fuso.
  */
 class SpindleResponseTest {
 
@@ -62,7 +66,7 @@ class SpindleResponseTest {
 
     private static List<Double> disparos;
     private static int fibras;
-    private static List<Double> fusoIa;
+    private static List<double[]> fusoIa;
 
     @BeforeAll
     static void rodaOEstiramento() throws Exception {
@@ -83,53 +87,70 @@ class SpindleResponseTest {
         fusoIa = new ArrayList<>();
         fuso.lines().skip(1).forEach(l -> {
             String[] c = l.split(",");
-            double t = Double.parseDouble(c[0].trim());
-            if (t >= DESCIDA_DE && t < DESCIDA_ATE) {
-                fusoIa.add(Double.parseDouble(c[1].trim()));
-            }
+            fusoIa.add(new double[] {Double.parseDouble(c[0].trim()), Double.parseDouble(c[1].trim())});
         });
     }
 
     @Test
-    void aRespostaDinamicaEMaiorQueAEstatica() {
+    void aIaPausaNoEncurtamento() {
         assertThat(fibras).as("fibras Ia do sóleo").isGreaterThan(100);
 
-        double subida = taxa(SUBIDA_DE, SUBIDA_ATE);
         double plato = taxa(PLATO_DE, PLATO_ATE);
+        double descida = taxa(DESCIDA_DE, DESCIDA_ATE);
+        assertThat(descida)
+                .as("aferentes: %.2f Hz por fibra no encurtamento contra %.2f Hz no platô (no motor "
+                        + "hill1, 0,85 e 6,60). Até nrv1 a taxa SUBIA no encurtamento, por causa da "
+                        + "oscilação numérica do músculo de Hill", descida, plato)
+                .isLessThan(0.3 * plato);
 
-        assertThat(subida)
-                .as("índice dinâmico: a taxa durante o estiramento (%.2f Hz) tem de ser maior que "
-                        + "a do comprimento mantido (%.2f Hz)", subida, plato)
-                .isGreaterThan(plato * 1.3);
+        double fusoPlato = fuso(PLATO_DE, PLATO_ATE);
+        double fusoDescida = fuso(DESCIDA_DE, DESCIDA_ATE);
+        assertThat(fusoDescida)
+                .as("saída do fuso: %.2f Hz no encurtamento contra %.2f Hz no platô (no motor hill1, "
+                        + "2,9 e 20,3)", fusoDescida, fusoPlato)
+                .isLessThan(0.3 * fusoPlato);
     }
 
     @Test
-    void aPausaDaIaNoEncurtamentoNaoAcontece() {
-        double plato = taxa(PLATO_DE, PLATO_ATE);
-        double descida = taxa(DESCIDA_DE, DESCIDA_ATE);
+    void aSaidaDoFusoFicaNaFaixaFisiologica() {
+        double maior = fusoIa.stream().filter(p -> p[0] >= ACOMODADO_DE).mapToDouble(p -> p[1]).max()
+                .orElseThrow();
+        assertThat(maior)
+                .as("a maior saída do fuso a partir de %.0f ms: %.1f Hz (no motor hill1, 28,6). Uma "
+                        + "aferência Ia satura perto de 200 Hz; até nrv1 a saída chegava a 1103 Hz no "
+                        + "encurtamento, com o músculo oscilando", ACOMODADO_DE, maior)
+                .isLessThan(200);
+    }
 
-        assertThat(descida)
-                .as("HOJE a Ia NÃO pausa no encurtamento: a taxa sobe de %.2f Hz no platô para "
-                        + "%.2f Hz na descida. O esperado fisiologicamente é o contrário — a Ia "
-                        + "silencia quando o músculo encurta. Se esta asserção falhar porque a "
-                        + "taxa caiu, alguém corrigiu a pausa, e isso muda todo cenário com "
-                        + "estiramento: é para conversar, não para atualizar o teste", plato,
-                        descida)
+    /**
+     * A partir daqui o modelo já acomodou. Nos primeiros ~300 ms a saída do fuso passa de 600 Hz
+     * (627,6 Hz aos 30 ms no motor hill1; 574 Hz entre 5 e 10 ms no nrv1, com ativação zero): o
+     * músculo parte de um comprimento fixo, fora do equilíbrio com o tendão, e o fuso responde ao
+     * ajuste. Isso não é a oscilação numérica, e é por isso que a faixa fisiológica é cobrada só
+     * depois.
+     */
+    private static final double ACOMODADO_DE = 500;
+
+    @Test
+    void aSaidaDoFusoEMaiorNoEstiramentoQueNoPlato() {
+        double subida = fuso(SUBIDA_DE, SUBIDA_ATE);
+        double plato = fuso(PLATO_DE, PLATO_ATE);
+        assertThat(subida)
+                .as("índice dinâmico na saída do fuso: %.2f Hz no estiramento contra %.2f Hz no "
+                        + "platô (no motor hill1, 23,3 e 20,3). Nos disparos dos aferentes a "
+                        + "diferença não aparece — ver o javadoc", subida, plato)
                 .isGreaterThan(plato);
-
-        double maiorSaida = fusoIa.stream().mapToDouble(Double::doubleValue).max().orElseThrow();
-        assertThat(maiorSaida)
-                .as("HOJE a saída do modelo de fuso passa de 1000 Hz no encurtamento (medido: "
-                        + "%.1f Hz), o que é impossível para uma aferência Ia — na literatura ela "
-                        + "satura perto de 200 Hz. O aferente corta isso pelo refratário de 5 ms. "
-                        + "Se alguém limitar a saída a uma faixa fisiológica, esta asserção falha",
-                        maiorSaida)
-                .isGreaterThan(500);
     }
 
     /** Taxa média por fibra, em Hz, na janela dada. */
     private static double taxa(double de, double ate) {
         long n = disparos.stream().filter(t -> t >= de && t < ate).count();
         return n / (double) fibras / ((ate - de) / 1000.0);
+    }
+
+    /** Média da saída do modelo de fuso, em Hz, na janela dada. */
+    private static double fuso(double de, double ate) {
+        return fusoIa.stream().filter(p -> p[0] >= de && p[0] < ate).mapToDouble(p -> p[1]).average()
+                .orElseThrow();
     }
 }

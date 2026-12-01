@@ -136,6 +136,13 @@ Two notes on what the code does with that, both faithful to the original:
 None of the 45 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
 is empty in all of them.
 
+**The order does what the theory says.** With a stable muscle (engine `hill1`, section 7) and a
+fusimotor drive of 50 and 48 pps, so that the soleus Ia fire tonically, the local CV2 of the
+intervals between 500 and 2000 ms is **0.20 for order 25** (theory ~0.2) and **0.81 for Poisson**
+(theory ~0.75). An earlier measurement, without fusimotor drive and on an oscillating muscle, gave
+0.62 and 0.70 and suggested the order hardly mattered; the oscillation was modulating the rate, not
+the generator. `NerveAndAfferentOptionsTest` pins both values.
+
 ## 6. The muscle spindle
 
 The Mileusnic model is the default, and it is **faithful to its source**: in open loop it reproduces
@@ -160,9 +167,17 @@ shortening** — the mechanism is the viscosity of the bag1 fibre, which leaves 
 slack; **with static drive the activity is maintained** and does not reach zero; and the **peak
 stays around 100 pps**, which is the range in which the paper's validation was done.
 
-**The practical consequence.** When a **closed-loop** scenario produces a spindle output far above
-that — hundreds or more than a thousand hertz — the model is not what changed. Three facts about the
-formulation are enough to explain it, and none of them is a coding error:
+**The practical consequence.** When a **closed-loop** scenario produced a spindle output far above
+that — hundreds or more than a thousand hertz — the spindle model was not what changed. **The main
+cause turned out to be the muscle, not the spindle:** up to engine `nrv1` the Hill muscle was
+integrated by explicit Euler, which is unstable above about 43% activation at the 0.05 ms step
+(section 7). Above that the muscle oscillated with a period of two steps, its acceleration
+alternating by hundreds of m/s², and the spindle takes the acceleration through the `M·L̈` term of
+the intrafusal fibre. In `estiramento-tornozelo` the spindle output averaged 577 Hz while the muscle
+shortened, with peaks of 2425 Hz; with the muscle stable it is 2.9 Hz, against 20.3 Hz on the
+plateau — the Ia pauses — and it stays under 29 Hz once the model has settled. Three facts about the
+formulation remain true, and make the model sensitive to a disturbed input, though none of them is a
+coding error:
 
 - the velocity term `|v|^0.3` has an **infinite derivative at zero**;
 - within a nominal shortening phase the reflex loop makes the velocity **cross zero** many times, so
@@ -177,9 +192,11 @@ output far above that puts the fibres outside the range for which the rate → s
 parameterised — the observable effect is synchrony between fibres.
 
 `SpindleShorteningPauseTest` pins the reproduction of the figure, with the table above and the
-paper's criterion; `SpindleResponseTest` pins the behaviour inside the scenarios. Together they
-separate two questions that are easily confused: whether the spindle model is wrong, and whether the
-**regime it is operated in** is outside the validated range. On what has been measured, the second.
+paper's criterion; `SpindleResponseTest` pins the behaviour inside the scenarios — the pause on
+shortening, the physiological range, and the dynamic response, which shows in the spindle output
+(1.15 times the plateau) but not in the afferent firing, with no fusimotor drive. Together they
+separate two questions that are easily confused: whether the spindle model is wrong, and whether
+what it is given is. On what has been measured, the second.
 
 ### 6.1 The chain fibre is integrated and contributes nothing
 
@@ -243,6 +260,19 @@ and the behaviour; if anyone clamps the force at zero, the assertion fails on pu
 change gets discussed. There is precedent in the source itself for clamping: it adjusted `Vmax`
 precisely because what happens at the extrapolated end should be plausible, and measured that doing
 so does not alter the useful range.
+
+**The muscle mass is integrated by semi-implicit Euler (engine `hill1`).** The slope of the
+force-velocity relation acts as a damper on the muscle mass, λ = F_max·cos²α/(m·L_opt)·(a·f_L·∂f_V/∂v +
+damping), and explicit Euler, which the original used, is unstable once λ·dt passes 2: in the soleus,
+at the default step of 0.05 ms, from about 43% activation. The velocity now takes that damping
+implicitly, linearised, which is stable at any activation, and the exported force and acceleration
+are those of the state. `HillMuscleStabilityTest` pins it at the maximal command.
+
+**The force-velocity relation switches branch at 0.1 L0/s, not at 0.** The two formulas meet at 0,
+where both are 1, and differ by 3% at 0.1 (1.094 and 1.127 for the slow fibres). A fibre lengthening
+at about 0.1 L0/s therefore jumps between branches, and the muscle alternates by up to ~48 m/s² of
+acceleration even with the stable integration. The Fortran ReMoto_AIDP switches at the same point;
+whether 0.1 is deliberate is an open question.
 
 **The saturation constant `b` of each unit is calibrated against the twitch-tetanus ratio:**
 `tanh(b/2) = 1/twTet`. The criterion comes from the published parameterisation — `b` is chosen so
