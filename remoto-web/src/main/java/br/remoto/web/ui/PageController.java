@@ -55,6 +55,9 @@ class PageController {
                   boolean active, boolean pinned) {
     }
 
+    /** How many runs the home page offers to go back to ("Continue de onde parou"). */
+    private static final int RECENT_RUNS = 3;
+
     /**
      * A rota da porta de entrada por idioma: um código de idioma e nada mais ({@code pt},
      * {@code pt-br}). O grupo é não capturante porque o Spring não aceita captura na restrição.
@@ -110,6 +113,10 @@ class PageController {
         model.addAttribute("runDays", runDays);
         // the finished example the welcome panel offers, by the name the list gives its scenario
         model.addAttribute("exampleName", example.scenario().map(texts::name).orElse(null));
+        // "Continue de onde parou": the last runs of who comes back, and how many there are in all
+        List<RunManifest> all = runs.list(caller.id());
+        model.addAttribute("runCount", all.size());
+        model.addAttribute("recentRuns", all.stream().limit(RECENT_RUNS).map(m -> row(caller, m)).toList());
         return "index";
     }
 

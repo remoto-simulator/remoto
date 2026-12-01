@@ -76,7 +76,7 @@ class ThirdLanguageIntegrationTest {
     void oSeletorMostraOsTresIdiomas() throws Exception {
         String page = mvc.perform(get("/xx")).andReturn().getResponse().getContentAsString();
 
-        int links = page.split("class=\"botao secundario pequeno idioma\"", -1).length - 1;
+        int links = page.split("class=\"idioma\"", -1).length - 1;
         assertThat(links).as("links do seletor de idioma").isEqualTo(3);
         assertThat(page)
                 .contains("hreflang=\"en\"")

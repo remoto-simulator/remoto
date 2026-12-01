@@ -16,9 +16,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 01/12/2026, from a print at 375 px).
  *
  * <p>On a phone the bar of the four places, GitHub and the languages was 440 px wide in a screen of
- * 375: the languages ran past the edge and the page scrolled sideways. Now the languages move up to
- * the line of the version, and the places and GitHub take a line of their own. The example, a
- * button with the background of the main action, is drawn as a bold link.
+ * 375: the languages ran past the edge and the page scrolled sideways. Now the languages stay up, at
+ * the right of the mark, and the places and GitHub take a line of their own. The two actions of the
+ * top of the home page wrap instead of running past the edge.
  *
  * <p>The layout is drawn by the browser and there is no browser in this build, so this test guards
  * the templates and the style sheet against the change being dropped. It is a net against removal,
@@ -51,9 +51,11 @@ class HomeScreenPhoneTest {
 
         String index = read(TEMPLATES.resolve("index.html"));
         int mark = index.indexOf("<div class=\"identidade\">");
-        assertThat(mark).as("the mark and the version are a group").isPositive();
-        assertThat(index.indexOf("class=\"versao\"")).as("the version is beside the link of the mark, not inside it")
-                .isGreaterThan(index.indexOf("</a>", mark));
+        assertThat(mark).as("the mark is a group of its own").isPositive();
+        // the version left the top for the foot of the page (01/12/2026): it took the place of the
+        // navigation, and a phone had to make room for it
+        assertThat(index.indexOf("class=\"versao\"")).as("the version is at the foot of the page, not at the top")
+                .isGreaterThan(index.indexOf("<footer class=\"rodape\">"));
 
         String css = read(APP_CSS);
         Matcher phone = Pattern.compile("@media \\(max-width: (\\d+)px\\) \\{\\s*\\.topo \\{").matcher(css);
@@ -64,8 +66,7 @@ class HomeScreenPhoneTest {
         assertThat(rules)
                 .as("the two groups give their items to the top")
                 .contains(".topo .identidade, .topo .barra { display: contents; }")
-                .as("the languages up, at the right of the version")
-                .contains(".topo .versao { order: 1; }")
+                .as("the languages up, at the right of the mark")
                 .contains(".topo .idiomas { order: 2; margin-left: auto; }")
                 .as("the places and GitHub on a line of their own, wrapping on a narrower screen")
                 .contains(".topo .lugares { order: 3; flex-basis: 100%; flex-wrap: wrap;");
@@ -90,19 +91,27 @@ class HomeScreenPhoneTest {
                 .contains(".progresso progress { width: auto; flex: 1 1 120px; max-width: 220px; }");
     }
 
-    /** The example on the welcome panel is a bold link. A failure names what made it a button again. */
+    /**
+     * The example is the main action of the home page, and choosing a scenario the one beside it
+     * (01/12/2026; the example had been a bold link, so it would not pass for the main action, which
+     * the page did not have). The two wrap on a phone instead of running past the edge of the panel.
+     * A failure names what took the example out of the top, or what stopped the buttons wrapping.
+     */
     @Test
-    void theExampleIsABoldLink() throws IOException {
+    void theExampleIsTheMainActionAndWrapsOnAPhone() throws IOException {
+        String index = read(TEMPLATES.resolve("index.html"));
+        int top = index.indexOf("<div class=\"acoes acoes-destaque\">");
+        assertThat(top).as("the actions of the top of the home page").isPositive();
+        String actions = index.substring(top, index.indexOf("</div>", top));
+        assertThat(actions)
+                .contains("th:hx-post=\"@{/ui/runs/example}\"")
+                .contains("<button type=\"submit\" class=\"grande\"")
+                .as("choosing a scenario, in outline while there is an example")
+                .contains("th:classappend=\"${exampleName != null} ? 'contorno'\"")
+                .contains("data-escolher-cenario");
         String css = read(APP_CSS);
-        int at = css.indexOf(".vazio-grande .exemplo button {");
-        assertThat(at).as("app.css draws the example").isNotNegative();
-        assertThat(css.substring(at, css.indexOf('}', at)))
-                .contains("background: none;")
-                .contains("border: 0;")
-                .contains("color: var(--primaria); font-weight: 700;")
-                .as("and it wraps on a phone instead of running past the edge")
-                .contains("white-space: normal;")
-                .contains("text-decoration: underline;");
+        assertThat(css).contains(".acoes-destaque .grande { white-space: normal; }")
+                .as("44 px tall, for a finger").contains(".grande { min-height: 44px;");
     }
 
     private static String read(Path file) throws IOException {

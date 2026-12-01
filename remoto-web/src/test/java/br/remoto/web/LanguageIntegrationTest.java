@@ -51,32 +51,32 @@ class LanguageIntegrationTest {
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR,pt;q=0.9,en;q=0.8"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("lang=\"pt-BR\"")))
-                .andExpect(content().string(containsString("Como usar o ReMoto")))
+                .andExpect(content().string(containsString("Do cenário ao resultado")))
                 .andExpect(content().string(containsString(">Projeto</a>"))); // o menu, no idioma
 
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "en-US,en;q=0.9"))
                 .andExpect(content().string(containsString("lang=\"en\"")))
-                .andExpect(content().string(containsString("How to use ReMoto")))
-                .andExpect(content().string(not(containsString("Como usar"))));
+                .andExpect(content().string(containsString("From scenario to result")))
+                .andExpect(content().string(not(containsString("Do cenário"))));
 
         // português de Portugal também é português
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-PT"))
-                .andExpect(content().string(containsString("Como usar o ReMoto")));
+                .andExpect(content().string(containsString("Do cenário ao resultado")));
 
         // qualquer outro idioma, e um navegador que não diz nada: inglês
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "fr-FR,de;q=0.8"))
-                .andExpect(content().string(containsString("How to use ReMoto")));
+                .andExpect(content().string(containsString("From scenario to result")));
         mvc.perform(get("/"))
-                .andExpect(content().string(containsString("How to use ReMoto")));
+                .andExpect(content().string(containsString("From scenario to result")));
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "???"))
-                .andExpect(content().string(containsString("How to use ReMoto")));
+                .andExpect(content().string(containsString("From scenario to result")));
     }
 
     @Test
     void oSeletorGuardaAEscolhaEManteveOndeAPessoaEsta() throws Exception {
         // ?lang=pt vale já nesta resposta e grava o cookie de um ano
         Cookie chosen = mvc.perform(get("/").param("lang", "pt").header(HttpHeaders.ACCEPT_LANGUAGE, "en-US"))
-                .andExpect(content().string(containsString("Como usar o ReMoto")))
+                .andExpect(content().string(containsString("Do cenário ao resultado")))
                 .andExpect(cookie().value("remoto-lang", "pt"))
                 .andExpect(cookie().maxAge("remoto-lang", 365 * 24 * 60 * 60))
                 .andExpect(cookie().httpOnly("remoto-lang", true))
@@ -87,7 +87,7 @@ class LanguageIntegrationTest {
 
         // a escolha vence o idioma do navegador nas visitas seguintes
         mvc.perform(get("/").cookie(chosen).header(HttpHeaders.ACCEPT_LANGUAGE, "en-US"))
-                .andExpect(content().string(containsString("Como usar o ReMoto")));
+                .andExpect(content().string(containsString("Do cenário ao resultado")));
         // e o seletor leva de volta ao inglês, na mesma página, mantendo os outros parâmetros
         // (a query vai na própria URL: com .param() o MockMvc não preenche a query string)
         mvc.perform(get("/nao-existe?x=1").cookie(chosen))
@@ -96,11 +96,11 @@ class LanguageIntegrationTest {
         // um cookie com qualquer outra coisa não quebra nada: vale o navegador
         mvc.perform(get("/").cookie(new Cookie("remoto-lang", "../etc")).header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Como usar o ReMoto")));
+                .andExpect(content().string(containsString("Do cenário ao resultado")));
         mvc.perform(get("/").param("lang", "xx").header(HttpHeaders.ACCEPT_LANGUAGE, "en-US"))
                 .andExpect(status().isOk())
                 .andExpect(cookie().doesNotExist("remoto-lang"))
-                .andExpect(content().string(containsString("How to use ReMoto")));
+                .andExpect(content().string(containsString("From scenario to result")));
     }
 
     /**
@@ -177,12 +177,12 @@ class LanguageIntegrationTest {
 
         // na porta em português, o botão EN tem de pedir o inglês, e não só ir para a raiz
         mvc.perform(get("/pt").cookie(pt))
-                .andExpect(content().string(containsString("Como usar o ReMoto")))
+                .andExpect(content().string(containsString("Do cenário ao resultado")))
                 .andExpect(content().string(containsString("href=\"/?lang=en\"")));
 
         // e seguir esse endereço, com o cookie em português, abre em inglês e troca o cookie
         mvc.perform(get("/?lang=en").cookie(pt))
-                .andExpect(content().string(containsString("How to use ReMoto")))
+                .andExpect(content().string(containsString("From scenario to result")))
                 .andExpect(cookie().value("remoto-lang", "en"));
     }
 

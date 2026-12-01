@@ -1,9 +1,14 @@
+/* The colours of the site (docs/assets/site.css: paper, sheet, ink, rule), so the simulator and the
+   site read as one product: it was a cold grey page under a white bar, beside a site on cream paper
+   (approved from a mock-up, 01/12/2026). Panels stay white, which is what charts and forms want. */
 :root {
-  --fundo: #f3f5f8;
+  --fundo: #f6f3ea;
   --cartao: #ffffff;
-  --texto: #1b1f24;
-  --suave: #5b6470;
-  --borda: #dde2e8;
+  --barra: #fcfaf5;
+  --texto: #17212b;
+  --suave: #5d6874;
+  --borda: #ddd8ca;
+  --borda-forte: #c9c3b2;
   --primaria: #1f5f99;
   --primaria-clara: #e8f0f8;
   --primaria-texto: #ffffff;
@@ -29,9 +34,11 @@
   :root {
     --fundo: #0f1216;
     --cartao: #181d23;
+    --barra: #181d23;
     --texto: #e6e9ed;
     --suave: #9aa4b0;
     --borda: #2a3139;
+    --borda-forte: #3a434d;
     --primaria: #5aa2e6;
     --primaria-clara: #1c2b3b;
     --primaria-texto: #0b1220;
@@ -77,54 +84,117 @@ a { color: var(--primaria); }
   align-items: center;
   justify-content: space-between;
   min-height: var(--topo);
-  padding: 8px 20px;
+  padding: 6px 24px;
   border-bottom: 1px solid var(--borda);
-  background: var(--cartao);
+  background: var(--barra);
 }
 .marca { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .logo { display: block; flex: none; }
 .marca-link { display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
 .marca strong { font: 700 1.3rem/1 var(--display); letter-spacing: -.01em; }
 .marca .sub { color: var(--suave); font-size: .9rem; }
-.versao { color: var(--suave); font-size: .8rem; border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 0 7px; }
+.versao { color: var(--suave); }
 .conta { display: flex; gap: 8px; align-items: center; }
-/* the mark with the version, and the bar with the places, GitHub and the languages */
-.identidade, .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* the mark, and the bar with the places, GitHub and the languages */
+.identidade, .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+/* The places are navigation, drawn as in the bar of the site: small capitals in the monospace, the
+   current one in ink with a line under it. They were boxes like every button of the page. 44 px
+   tall, so a finger finds them. */
+.lugares { gap: 4px 22px; }
+.lugar {
+  display: inline-flex; align-items: center; min-height: 44px;
+  border-bottom: 2px solid transparent; padding-top: 2px;
+  color: var(--suave); font: .75rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  text-decoration: none;
+}
+.lugar:hover { color: var(--texto); }
+.lugar.atual { color: var(--texto); font-weight: 700; border-bottom-color: var(--primaria); }
+.lugar:focus-visible, .idioma:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+/* the languages: a switch of two (or more) halves, the current one filled, as "EN · PT" on the site */
+.idiomas { gap: 0; border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); overflow: hidden; }
+.idioma {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 2.9em; min-height: 32px;
+  padding: 0 10px; color: var(--suave); font: .75rem/1 var(--mono); letter-spacing: .08em; text-decoration: none;
+}
+.idioma:hover { color: var(--texto); }
+.idioma[aria-current] { background: var(--texto); color: var(--cartao); font-weight: 700; }
 /* On a phone the bar did not fit in one line and the languages ran past the edge of the screen:
-   the languages move up to the line of the version, and the four places and GitHub take a line of
+   the languages stay up, at the right of the mark, and the four places and GitHub take a line of
    their own. The two groups give their items to the header (display: contents, on divs that have
    no role), so they can be laid out again. Wrapping stays as a net for a narrower screen or longer
-   labels. 640px: below it the version and the whole bar (some 600px) no longer fit in one line. */
+   labels. 640px: below it the mark and the whole bar no longer fit in one line. */
 @media (max-width: 640px) {
-  .topo { padding: 8px 12px; justify-content: flex-start; }
+  .topo { padding: 6px 12px; justify-content: flex-start; }
   .topo .identidade, .topo .barra { display: contents; }
-  .topo .versao { order: 1; }
   .topo .idiomas { order: 2; margin-left: auto; }
-  .topo .lugares { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 6px; }
-  .topo .lugares .pequeno { padding-inline: 7px; }
+  .topo .lugares { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 0 18px; }
+  .topo .lugar { min-height: 36px; }
 }
 
 /* ---- layout da página principal: barra lateral + área de trabalho, cada uma rolando sozinha ---- */
+/* On a very wide screen the page stops growing at 1560 px and stays in the middle: a line of text
+   that crossed 1900 px could not be read, and the charts gain nothing past that. */
 .area {
   display: grid;
-  grid-template-columns: minmax(360px, 440px) minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px 20px;
+  grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+  gap: 24px;
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 20px 24px 0;
   height: calc(100vh - var(--topo));
 }
 .lateral, .trabalho {
   min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding-bottom: 8px;
+  gap: 20px;
+  padding-bottom: 20px;
 }
-.lateral { scrollbar-gutter: stable; }
+.trabalho { overflow-y: auto; }
+/* The sidebar is one panel, as tall as the window: the tabs at its top, the open list scrolling in
+   the middle, and what is kept in this browser at its foot. One list scrolls, never two. */
+.cartao.painel-lateral { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.abas-lado { display: flex; flex: none; border-bottom: 1px solid var(--borda); }
+.aba-lado {
+  flex: 1; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px;
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  background: none; color: var(--suave); font-weight: 600; white-space: normal;
+}
+.aba-lado:hover { filter: none; color: var(--texto); }
+.aba-lado[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
+.aba-lado:focus-visible { outline-offset: -2px; }
+/* a run is running or waiting: the count of the tab says so, even with the other list open */
+.aba-lado .contagem.ativa { background: var(--rodando-clara); color: var(--rodando); font-weight: 600; }
+.painel-lado { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; scrollbar-gutter: stable; }
+.painel-lado[hidden] { display: none; }
+/* the first line of a list: what it shows at the left, "Importar…" at the right, in both lists */
+.barra-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
+.barra-lista .notas { flex: 1 1 0; min-width: 0; margin: 0; }
+.botao-texto {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 2px; cursor: pointer;
+  color: var(--primaria); font-size: .88rem; text-decoration: underline; text-underline-offset: 2px;
+}
+.botao-texto:hover { text-decoration-thickness: 2px; }
+.botao-texto:focus-within { outline: 2px solid var(--primaria); outline-offset: 2px; }
+/* what is kept in this browser, at the foot of the panel, closed until asked for */
+.meus-dados { flex: none; border-top: 1px solid var(--borda); background: var(--barra); font-size: .88rem; }
+.meus-dados > summary {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+  min-height: 44px; padding: 6px 16px; cursor: pointer; color: var(--suave); list-style: none;
+}
+.meus-dados > summary::-webkit-details-marker { display: none; }
+.meus-dados .abre { color: var(--primaria); text-decoration: underline; text-underline-offset: 2px; }
+.meus-dados .notas { margin: 0; padding: 0 16px; }
+.meus-dados .acoes { padding: 10px 16px 14px; }
+/* One column: the lists first and the results under them, as before; but while no run is open the
+   top of the home page comes first, or a phone would show ten themes before saying what this is. */
 @media (max-width: 1000px) {
-  .area { display: block; height: auto; padding: 12px; }
-  .lateral, .trabalho { overflow: visible; }
-  .trabalho { margin-top: 16px; }
+  .area { display: flex; flex-direction: column; gap: 16px; height: auto; padding: 12px; }
+  .trabalho { overflow: visible; }
+  .area:has(#boas-vindas:not([hidden])) .trabalho { order: -1; }
+  .cartao.painel-lateral { overflow: visible; }
+  .painel-lado { overflow: visible; }
 }
 
 .cartao {
@@ -139,23 +209,7 @@ h2 { margin: 0 0 8px; font: 600 1.2rem/1.25 var(--display); letter-spacing: -.00
 h3 { margin: 12px 0 4px; font-size: .95rem; color: var(--suave); }
 .titulo-bloco { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .titulo-bloco h2 { margin: 0; }
-/* The cards of the sidebar fold by their heading: the heading holds a button (a disclosure, with
-   aria-expanded) drawn as the heading, with a triangle that turns down when the card is open and the
-   count of what it holds. A folded card is its heading line and nothing else */
-.titulo-bloco h2 .recolher {
-  gap: 7px; padding: 0; border: 0; border-radius: 0; background: none; color: inherit;
-  font: inherit; letter-spacing: inherit; text-align: left; white-space: normal;
-}
-.titulo-bloco h2 .recolher:hover { filter: none; color: var(--primaria); }
-.recolher::before {
-  content: ""; flex: none; width: 0; height: 0;
-  border-left: 6px solid currentColor; border-top: 5px solid transparent; border-bottom: 5px solid transparent;
-  transition: transform .15s;
-}
-.recolher[aria-expanded="true"]::before { transform: rotate(90deg); }
-.recolher .contagem { font: 400 .75rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; }
-.cartao.recolhido .titulo-bloco { margin-bottom: 0; }
-/* the card a link of the guide opened, for a moment */
+/* the panel the top of the page pointed to ("Escolher um cenário"), for a moment */
 .cartao.em-foco { border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-clara), var(--sombra); }
 .cartao { transition: border-color .3s, box-shadow .3s; }
 .mensagem:empty { display: none; }
@@ -185,13 +239,20 @@ button:focus-visible, .botao:focus-visible, .linha-execucao:focus-visible, .aba:
 button.secundario, .botao.secundario { background: transparent; color: var(--primaria); }
 button.secundario:hover, .botao.secundario:hover { background: var(--primaria-clara); filter: none; }
 .pequeno { padding: 2px 9px; font-size: .85rem; }
-/* seletor de idioma: um botão por idioma, centrado e sempre da mesma largura */
-.idioma { min-width: 2.9em; justify-content: center; letter-spacing: .03em; }
-/* o idioma atual fica marcado, como o "EN · PT" do site */
-.idioma[aria-current] { color: var(--texto); border-color: var(--suave); font-weight: 600; }
+/* the main action of the page, and the one beside it: 44 px tall, the second in ink and outline */
+.grande { min-height: 44px; padding: 0 20px; gap: 8px; font-weight: 600; }
+.grande.contorno { background: var(--cartao); border-color: var(--texto); color: var(--texto); }
+.grande.contorno:hover { background: var(--fundo); filter: none; }
+/* the triangle of "Rodar" and of the example */
+.icone-botao { width: .8em; height: .8em; flex: none; fill: currentColor; }
+.rodar { gap: 6px; font-weight: 600; }
 .perigo.secundario { color: var(--erro); border-color: var(--borda); }
 .perigo.secundario:hover { background: var(--erro-clara); }
-.icone { padding: 3px; width: 28px; height: 28px; justify-content: center; border-color: var(--borda); }
+/* the buttons of a run (keep, export, delete): icons without a box, which take one on the way of
+   the mouse or of the keyboard; three boxes on every row weighed more than the name of the run */
+.icone, .icone.perigo.secundario { padding: 3px; width: 30px; height: 30px; justify-content: center; border-color: transparent; }
+.icone:hover, .icone:focus-visible, .icone.perigo.secundario:hover { border-color: var(--borda-forte); }
+.icone.guardada { border-color: var(--borda-forte); }
 .icone svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 label.botao { cursor: pointer; }
 .inline { display: inline; margin: 0; }
@@ -280,22 +341,25 @@ label.botao { cursor: pointer; }
     color: var(--suave);
   }
 }
-.bloco-simulacoes #execucoes { max-height: 40vh; overflow-y: auto; }
-@media (max-width: 1000px) { .bloco-simulacoes #execucoes { max-height: none; } }
 
-/* ---- cenários: abas, busca e cartões ------------------------------------------------------------ */
-.abas { display: flex; gap: 4px; border-bottom: 1px solid var(--borda); margin-bottom: 10px; }
+/* ---- cenários: busca, "Públicos / Meus cenários" e cartões ------------------------------------- */
+/* the search, with its lens, 44 px tall */
+.campo-busca {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; margin-bottom: 12px;
+  border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); background: var(--cartao); color: var(--suave);
+}
+.campo-busca:focus-within { border-color: var(--primaria); box-shadow: 0 0 0 2px var(--primaria-clara); }
+.campo-busca svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.busca { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; }
+/* which list: a switch of two halves, the open one filled, each with its count */
+.abas { display: flex; border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); overflow: hidden; }
 .aba {
-  background: transparent;
-  color: var(--suave);
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  padding: 6px 10px;
-  font-weight: 600;
+  gap: 6px; padding: 5px 12px; border: 0; border-radius: 0;
+  background: var(--cartao); color: var(--suave); font-size: .85rem; white-space: nowrap;
 }
 .aba:hover { color: var(--texto); filter: none; }
-.aba.ativa { color: var(--primaria); border-bottom-color: var(--primaria); }
+.aba.ativa { background: var(--texto); color: var(--cartao); }
+.aba:focus-visible { outline-offset: -2px; }
 .contagem {
   display: inline-block;
   min-width: 20px;
@@ -304,102 +368,71 @@ label.botao { cursor: pointer; }
   background: var(--fundo);
   color: var(--suave);
   font-size: .75rem;
+  font-weight: 400;
   text-align: center;
 }
-.busca {
-  width: 100%;
-  font: inherit;
-  padding: 6px 10px;
-  margin-bottom: 8px;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio-controle);
-  background: var(--cartao);
-  color: var(--texto);
-}
+.aba .contagem { min-width: 0; padding: 0; background: none; color: inherit; font-size: inherit; }
+.aba .contagem::before { content: "· "; }
 /* ---- os cenários públicos, reunidos por tema (ScenarioGroups) ---- */
-.grupo + .grupo { margin-top: 14px; }
+/* A theme: an arrow, its name and, under it, its purpose in the colour of a note. Two lines of the
+   purpose while the theme is closed, all of it when open. Names were small capitals with an arrow
+   at the far end, and the purpose a tip that only a mouse showed. */
+.grupo { border-top: 1px solid var(--borda); }
 .grupo > summary {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  padding: 4px 0;
-  color: var(--suave);
-  font-size: .8rem;
-  font-weight: 600;
-  letter-spacing: .02em;
-  text-transform: uppercase;
-  border-bottom: 1px solid var(--borda);
-  margin-bottom: 8px;
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px;
+  padding: 12px 0; cursor: pointer; list-style: none;
 }
-.grupo > summary:hover { color: var(--texto); }
-.grupo[open] > summary { color: var(--texto); }
-/* o marcador fica no fim da linha, junto da contagem */
-.grupo > summary::marker { content: ""; }
-.grupo > summary::after { content: "▾"; margin-left: auto; font-size: .9rem; }
-.grupo:not([open]) > summary::after { content: "▸"; }
-/* A dica de um grupo: o propósito dele, acima do nome, quando o mouse para sobre o nome ou o
-   teclado chega nele (pedido de 01/12/2026). Escondida com visibility, e não com display, para o
-   leitor de tela lê-la como a descrição do grupo e o app.js medir a altura dela e virá-la para
-   baixo quando acima ela sairia da área visível. Aparece com um atraso curto, para não piscar
-   quando o mouse só atravessa a lista; num celular, sem mouse, ela não aparece. */
-.grupo > summary { position: relative; }
-.grupo > summary .dica {
-  position: absolute;
-  left: 0;
-  bottom: calc(100% + 8px);
-  z-index: 5;
-  width: max-content;
-  max-width: min(100%, 26rem);
-  padding: 6px 10px;
-  border-radius: var(--raio);
-  background: var(--texto);
-  color: var(--cartao);
-  box-shadow: 0 6px 18px -6px rgba(23, 33, 43, .45);
-  font-size: .8rem;
-  font-weight: 400;
-  line-height: 1.45;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: normal;
-  pointer-events: none;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity .1s ease, visibility 0s linear .1s;
+.grupo > summary::-webkit-details-marker { display: none; }
+.grupo > summary::before {
+  content: ""; grid-row: span 2; align-self: start; width: 7px; height: 7px; margin: 6px 0 0 2px;
+  border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave);
+  transform: rotate(-45deg); transition: transform .15s;
 }
-/* a seta, apontando para o nome */
-.grupo > summary .dica::after {
-  content: "";
-  position: absolute;
-  left: 14px;
-  top: 100%;
-  border: 6px solid transparent;
-  border-top-color: var(--texto);
+.grupo[open] > summary::before { transform: rotate(45deg); border-color: var(--primaria); }
+.grupo > summary:hover .nome-grupo { color: var(--primaria); }
+.grupo > summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.nome-grupo { font-weight: 600; }
+.proposito {
+  grid-column: 2; color: var(--suave); font-size: .85rem; line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.grupo > summary.dica-abaixo .dica { bottom: auto; top: calc(100% + 8px); }
-.grupo > summary.dica-abaixo .dica::after {
-  top: auto;
-  bottom: 100%;
-  border-top-color: transparent;
-  border-bottom-color: var(--texto);
-}
-@media (hover: hover) {
-  .grupo > summary:hover .dica {
-    visibility: visible;
-    opacity: 1;
-    transition: opacity .12s ease .35s, visibility 0s linear .35s;
-  }
-}
-.grupo > summary:focus-visible .dica { visibility: visible; opacity: 1; transition: none; }
+.grupo[open] > summary .proposito { display: block; }
+.grupo[open] > .lista-cenarios { padding-bottom: 14px; }
 
-.lista-cenarios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.lista-cenarios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .cenario {
   border: 1px solid var(--borda);
   border-radius: var(--raio);
-  padding: 10px 12px;
+  padding: 12px;
   background: var(--cartao);
 }
 .cenario:hover { border-color: var(--primaria); }
+.cenario .acoes { gap: 8px; }
+.link-acao { font-size: .85rem; padding: 2px 4px; }
+/* "⋯": what is used less on a card (copy, export, delete), in a menu that <details> opens */
+.mais { position: relative; margin-left: auto; }
+.mais > summary {
+  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+  border: 1px solid transparent; border-radius: var(--raio-controle); cursor: pointer; color: var(--suave); list-style: none;
+}
+.mais > summary::-webkit-details-marker { display: none; }
+.mais > summary:hover, .mais[open] > summary { border-color: var(--borda-forte); color: var(--texto); }
+.mais > summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.mais > summary svg { width: 16px; height: 16px; fill: currentColor; }
+.mais .menu {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; min-width: 10rem; padding: 4px;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--borda-forte); border-radius: var(--raio); background: var(--cartao);
+  box-shadow: 0 10px 24px -12px rgba(23, 33, 43, .5);
+}
+.mais .menu form { margin: 0; }
+.item-menu {
+  display: flex; width: 100%; padding: 7px 10px; border: 0; border-radius: var(--raio-controle);
+  background: none; color: var(--texto); font: inherit; font-size: .88rem; text-align: left; text-decoration: none; cursor: pointer;
+}
+.item-menu:hover { background: var(--primaria-clara); filter: none; }
+.item-menu.perigo { color: var(--erro); }
+.item-menu.perigo:hover { background: var(--erro-clara); }
 .cenario-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .cenario-topo strong { font-size: .95rem; }
 .meta { color: var(--suave); font-size: .78rem; white-space: nowrap; }
@@ -419,41 +452,69 @@ label.botao { cursor: pointer; }
 .descricao:empty { display: none; }
 
 /* ---- área de trabalho -------------------------------------------------------------------------- */
-.vazio-grande { color: var(--suave); }
-.vazio-grande h2 { color: var(--texto); }
-.vazio-grande ol { padding-left: 20px; margin: 8px 0 12px; }
-.vazio-grande li { margin: 4px 0; }
-/* the guide: a sentence with links to the cards, and four numbered steps, each a title and a line
-   that draws the buttons it names as on the screen (.rotulo-botao: a label, not a button) */
-.guia-rapido .guia-intro { margin: 0 0 10px; color: var(--texto); }
-.guia-rapido a { color: var(--primaria); }
-.guia-rapido .passos { list-style: none; padding: 0; margin: 0 0 12px; counter-reset: passo; }
-.guia-rapido .passos li {
-  display: grid; grid-template-columns: 26px minmax(0, 1fr); column-gap: 10px;
-  margin: 0; padding: 10px 0; border-top: 1px solid var(--borda); counter-increment: passo;
+/* The home page while no run is open (approved from a mock-up, 01/12/2026): the top, with the main
+   action and a drawing of a result; the four steps side by side; and the last runs. */
+.boas-vindas { display: flex; flex-direction: column; gap: 20px; }
+.boas-vindas[hidden] { display: none; }
+.destaque { display: flex; flex-wrap: wrap; align-items: center; gap: 24px 40px; padding: 28px 32px; }
+.destaque-texto { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.sobretitulo { margin: 0; color: var(--suave); font: .72rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.destaque h1 { margin: 0; font: 700 2.1rem/1.15 var(--display); letter-spacing: -.01em; }
+/* a line of text stops near 34 em, wherever the screen ends */
+.destaque .lead { margin: 0; max-width: 34em; font-size: 1.05rem; color: var(--texto); }
+.acoes-destaque { gap: 12px; margin-top: 4px; }
+.acoes-destaque .exemplo { margin: 0; }
+/* the two actions wrap on a phone instead of running past the edge of the panel */
+.acoes-destaque .grande { white-space: normal; }
+.destaque .notas { margin: 0; }
+/* a drawing of a result (it says so): the trace in the colour of the series, the stimulus in red */
+.ilustracao {
+  flex: 1 1 360px; min-width: 0; max-width: 520px; margin: 0; padding: 16px 16px 12px;
+  border: 1px solid var(--borda); border-radius: var(--raio); background: var(--barra);
 }
-.guia-rapido .passos li::before {
-  content: counter(passo); grid-row: span 2; width: 24px; height: 24px; border-radius: var(--raio-controle);
-  display: flex; align-items: center; justify-content: center;
-  background: var(--primaria-clara); color: var(--primaria); font-size: .8rem; font-weight: 600;
+.ilustracao svg { display: block; width: 100%; height: auto; }
+.ilustracao .grade { stroke: var(--borda); stroke-width: 1; }
+.ilustracao .eixo { fill: none; stroke: var(--suave); stroke-width: 1; }
+.ilustracao .estimulo { stroke: var(--erro); stroke-width: 1; stroke-dasharray: 3 4; }
+.ilustracao .traco { fill: none; stroke: var(--serie); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.ilustracao .rotulo { fill: var(--suave); font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.ilustracao .rotulo.forte { fill: var(--texto); font-size: 12px; }
+.ilustracao .rotulo.estimulo-rotulo { fill: var(--erro); }
+.ilustracao figcaption { margin-top: 8px; color: var(--suave); font-size: .85rem; }
+/* the four steps: one card each, side by side while there is room (four, two, then one) */
+.passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.passo { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
+.passo-topo { display: flex; align-items: center; justify-content: space-between; color: var(--primaria); }
+.passo-n { font: .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.passo-topo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.passo h2 { margin: 0; font: 600 1.05rem/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; }
+.passo p { margin: 0; color: var(--suave); font-size: .92rem; }
+/* The name of a button, inside a sentence, is written as a key: grey, in the monospace, so it does
+   not look like a button to click (it had the blue box of the real ones). */
+kbd {
+  display: inline-block; padding: 0 6px; border: 1px solid var(--borda-forte); border-bottom-width: 2px;
+  border-radius: var(--raio-controle); background: var(--fundo); color: var(--texto);
+  font: .8em/1.5 var(--mono); white-space: nowrap;
 }
-.guia-rapido .passos h3 { margin: 2px 0 2px; font-size: .95rem; color: var(--texto); }
-.guia-rapido .passos p { margin: 0; line-height: 1.55; }
-.rotulo-botao {
-  display: inline-block; padding: 0 6px; border: 1px solid var(--primaria); border-radius: var(--raio-controle);
-  color: var(--primaria); font-size: .85em; line-height: 1.45; white-space: nowrap;
-}
-.rotulo-botao.primario { background: var(--primaria); color: var(--primaria-texto); }
-.vazio-grande .exemplo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; color: var(--texto); }
-/* the example is drawn as a bold link, not as a button: it is a way in beside the steps, not the
-   main action of the page. It stays a button, since it creates a run (a POST), and it wraps on a
-   narrow screen instead of running past the edge of the panel */
-.vazio-grande .exemplo button {
-  background: none; border: 0; padding: 0; border-radius: 0;
-  color: var(--primaria); font-weight: 700; text-align: left; white-space: normal;
-  text-decoration: underline; text-underline-offset: 2px;
-}
-.vazio-grande .exemplo button:hover { filter: none; text-decoration-thickness: 2px; }
+/* "Continue de onde parou": the last runs, each a card that opens its results */
+.recentes .titulo-bloco { margin-bottom: 10px; }
+.recentes .titulo-bloco a { font-size: .9rem; }
+/* auto-fill, not auto-fit: one run alone keeps the width of a card, and does not cross the page */
+.lista-recentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.recente { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; color: var(--texto); text-decoration: none; }
+.recente:hover { border-color: var(--primaria); }
+.recente:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.recente strong { overflow-wrap: anywhere; }
+/* one line of text, which wraps as text does: the dot between two facts stays at the end of a line */
+.linha-meta { color: var(--suave); font-size: .85rem; }
+.linha-meta > span:not(.ponto):not(:last-child)::after { content: " · "; }
+.ponto { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: var(--raio-controle); background: var(--suave); }
+.ponto.DONE { background: var(--ok); }
+.ponto.RUNNING, .ponto.QUEUED { background: var(--rodando); }
+.ponto.FAILED, .ponto.CANCELED { background: var(--erro); }
+.recente time { color: var(--suave); font-size: .85rem; }
+/* the foot of the page: the version, which left the top, and the papers */
+.rodape { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; padding-top: 4px; color: var(--suave); font-size: .85rem; }
 .cabecalho-detalhe {
   display: flex;
   flex-wrap: wrap;
@@ -544,7 +605,6 @@ label.botao { cursor: pointer; }
 .barra-cenario .voltar { color: var(--suave); text-decoration: none; }
 .barra-cenario .voltar::before { content: "← "; }
 .barra-cenario .voltar:hover { color: var(--texto); text-decoration: underline; }
-.topo .conta .atual { background: var(--primaria-clara); font-weight: 600; }
 
 .editor {
   display: grid;
@@ -664,8 +724,6 @@ label.botao { cursor: pointer; }
 .tabela-editor input.fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }
 
 /* Phase 5: the data of this browser, the way back from a run, the queue, the time left and the pin */
-.bloco-area .notas { margin: 6px 0 0; }
-.bloco-area .acoes { margin-top: 8px; }
 .origem-execucao { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: .9rem; }
 .origem-execucao .rotulo { color: var(--suave); }
 .origem-execucao a { color: var(--primaria); }

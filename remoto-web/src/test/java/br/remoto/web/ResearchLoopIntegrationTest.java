@@ -102,6 +102,18 @@ class ResearchLoopIntegrationTest {
         assertThat(mvc.perform(get("/ui/runs").session(session)).andReturn().getResponse().getContentAsString())
                 .as("in English too").contains("<span class=\"meta duracao-simulada\">50 ms simulated</span>");
 
+        // who comes back finds the run on the home page, a click from its results (01/12/2026)
+        var ptHome = mvc.perform(get("/").session(session).header("Accept-Language", "pt-BR")).andReturn().getResponse();
+        ptHome.setCharacterEncoding("UTF-8");
+        String home = ptHome.getContentAsString();
+        assertThat(home.substring(home.indexOf("class=\"recentes\""), home.indexOf("id=\"detalhe\"")))
+                .as("\"Continue de onde parou\", with the run, what it is in one line, and all of them a click away")
+                .contains("Continue de onde parou")
+                .contains("data-abrir-run=\"" + runId + "\"")
+                .contains("<strong>Curva do reflexo H e da onda M</strong>")
+                .contains("concluída").contains("50 ms simulados").contains("rodou em ")
+                .contains("data-ver-simulacoes").contains("Ver todas as simulações (1)</a>");
+
         // the research loop: from the run to its scenario
         String view = body(session, "/api/runs/" + runId);
         assertThat((String) JsonPath.read(view, "$.scenarioOrigin"))

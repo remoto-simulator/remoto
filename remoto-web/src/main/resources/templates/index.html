@@ -34,15 +34,14 @@
        leads to the home page of the simulator, as asked by the user (01/12/2026); in the pages of
        the site, of the guide and of the API it leads to the site. "Projeto" in the bar leads to
        the site from here -->
-  <!-- the version beside the mark, not inside its link: on a phone the languages move up to its
-       line (app.css), and the link to the home page is not named after a version -->
+  <!-- The top is the bar of the site: the mark alone at the left, the places as text and the
+       languages as a switch at the right. What the simulator is (the tagline) is said at the top
+       of the home page, and the version at the foot of the page -->
   <div class="identidade">
     <a th:href="@{/}" class="marca marca-link" th:title="#{nav.simulator.home.title}">
       <img th:src="@{/img/remoto-icon.svg}" alt="" class="logo" width="30" height="30">
       <strong>ReMoto</strong>
-      <span class="sub" th:text="#{app.tagline}">simulador de núcleos motores da medula espinhal</span>
     </a>
-    <span class="versao" th:if="${appVersion}" th:text="#{app.version(${appVersion})}">Versão 3.0</span>
   </div>
   <th:block th:replace="~{fragments :: lugares}"></th:block>
 </header>
@@ -52,60 +51,52 @@
 </script>
 
 <main class="area">
-  <!-- barra lateral: simulações em cima, cenários embaixo; rola sozinha -->
-  <!-- The three cards fold by their heading, a button that says whether the card is open
-       (aria-expanded), and they start folded on the first visit, so the guide beside them is what
-       is seen first (asked by the user, 01/12/2026); after that each stays as the person left it.
-       The links of the guide open them, and app.js opens the runs card when a run is shown and the
-       scenarios card when a scenario is shown or imported. Without JavaScript all three stay open -->
+  <!-- The sidebar is one panel with two tabs, one list at a time, each with the whole height:
+       "Cenários", where the work starts, and "Minhas simulações", with the count of what it holds
+       (approved from a mock-up, 01/12/2026). Stacked cards made a list scroll inside a sidebar that
+       scrolled too, and the heading of a list left the screen. app.js shows one panel and keeps the
+       choice; the tab of the simulations is hidden here, so the two never flash together -->
   <aside class="lateral">
-    <section class="cartao bloco-simulacoes" id="cartao-simulacoes" data-cartao="simulacoes">
-      <div class="titulo-bloco">
-        <h2><button type="button" class="recolher" aria-expanded="true" aria-controls="corpo-simulacoes"><span
-            th:text="#{index.runs.heading}">Minhas simulações</span><span class="contagem" data-contagem hidden></span></button></h2>
-        <form th:hx-post="@{/ui/runs/import}" hx-target="#importacao-simulacao" hx-encoding="multipart/form-data"
-              hx-trigger="change from:find input" class="inline">
-          <label class="botao secundario pequeno" th:title="#{index.runs.import.title}">
-            <th:block th:text="#{index.runs.import}">Importar…</th:block>
-            <input type="file" name="file" accept=".zip,application/zip" hidden>
-          </label>
-        </form>
+    <div class="cartao painel-lateral">
+      <div class="abas-lado" role="tablist" th:aria-label="#{index.side.aria}">
+        <button type="button" class="aba-lado" role="tab" id="aba-cenarios" data-lado="cenarios"
+                aria-controls="lado-cenarios" aria-selected="true"
+                th:text="#{index.scenarios.heading}">Cenários</button>
+        <button type="button" class="aba-lado" role="tab" id="aba-simulacoes" data-lado="simulacoes"
+                aria-controls="lado-simulacoes" aria-selected="false"><span
+            th:text="#{index.runs.heading}">Minhas simulações</span><span class="contagem" data-contagem hidden></span></button>
       </div>
-      <div class="corpo-cartao" id="corpo-simulacoes">
+
+      <!-- the search, "Públicos / Meus cenários", "Importar…" and the lists come with the fragment -->
+      <div class="painel-lado" id="lado-cenarios" role="tabpanel" aria-labelledby="aba-cenarios"
+           data-painel-lado="cenarios">
+        <div id="cenarios" th:hx-get="@{/ui/scenarios}" hx-trigger="load" th:text="#{index.loading}">Carregando…</div>
+      </div>
+
+      <!-- "Importar…" at the right of the first line of the panel, as in "Cenários" -->
+      <div class="painel-lado bloco-simulacoes" id="lado-simulacoes" role="tabpanel" aria-labelledby="aba-simulacoes"
+           data-painel-lado="simulacoes" hidden>
+        <div class="barra-lista">
+          <span class="notas" th:text="#{index.runs.hint}">Clique numa simulação para abrir os resultados.</span>
+          <form th:hx-post="@{/ui/runs/import}" hx-target="#importacao-simulacao" hx-encoding="multipart/form-data"
+                hx-trigger="change from:find input" class="inline">
+            <label class="botao-texto" th:title="#{index.runs.import.title}">
+              <th:block th:text="#{index.runs.import}">Importar…</th:block>
+              <input type="file" name="file" accept=".zip,application/zip" hidden>
+            </label>
+          </form>
+        </div>
         <div id="importacao-simulacao" class="mensagem"></div>
         <div id="execucoes" th:hx-get="@{/ui/runs}" hx-trigger="load, every 4s, execucoes from:body"
              th:text="#{index.loading}">Carregando…</div>
       </div>
-    </section>
 
-    <section class="cartao bloco-cenarios" id="cartao-cenarios" data-cartao="cenarios">
-      <!-- "Importar…" beside the heading, where "Minhas simulações" has its own (asked by the user,
-           01/12/2026: it was inside the tab "Meus cenários"). What is imported goes to "Meus
-           cenários", and the list comes back on that tab (aba=meus) -->
-      <div class="titulo-bloco">
-        <h2><button type="button" class="recolher" aria-expanded="true" aria-controls="corpo-cenarios"><span
-            th:text="#{index.scenarios.heading}">Cenários</span><span class="contagem" data-contagem hidden></span></button></h2>
-        <form th:hx-post="@{/ui/scenarios/import}" hx-target="#cenarios" hx-encoding="multipart/form-data"
-              hx-trigger="change from:find input" class="inline">
-          <label class="botao secundario pequeno" th:title="#{scenarios.import.title}">
-            <th:block th:text="#{scenarios.import}">Importar…</th:block>
-            <input type="file" name="files" accept=".json,.zip,application/json,application/zip" multiple hidden>
-          </label>
-        </form>
-      </div>
-      <div class="corpo-cartao" id="corpo-cenarios">
-        <div id="cenarios" th:hx-get="@{/ui/scenarios}" hx-trigger="load" th:text="#{index.loading}">Carregando…</div>
-      </div>
-    </section>
-
-    <!-- what is kept, for how long, and the two things that can be done with all of it: the API
-         had them (AreaController), the page did not -->
-    <section class="cartao bloco-area" id="cartao-dados" data-cartao="dados">
-      <div class="titulo-bloco">
-        <h2><button type="button" class="recolher" aria-expanded="true" aria-controls="corpo-dados"><span
-            th:text="#{area.heading}">Meus dados neste navegador</span></button></h2>
-      </div>
-      <div class="corpo-cartao" id="corpo-dados">
+      <!-- what is kept, for how long, and the two things that can be done with all of it: the API
+           had them (AreaController), the page did not. At the foot of the panel, closed: it is
+           needed seldom, and was a card of its own -->
+      <details class="meus-dados">
+        <summary th:title="#{area.heading}"><span th:text="#{index.side.nologin}">Sem login: tudo fica neste navegador</span>
+          <span class="abre" th:text="#{area.link}">Meus dados</span></summary>
         <p class="notas" th:utext="#{index.welcome.storage(${areaDays}, ${runDays})}">Não há login.</p>
         <div class="acoes">
           <a th:href="@{/api/me/export}" class="botao secundario pequeno" download
@@ -114,41 +105,104 @@
                   th:attr="data-confirmar=#{area.erase.confirm}" th:title="#{area.erase.title}"
                   th:text="#{area.erase}">Apagar tudo</button>
         </div>
-      </div>
-    </section>
+      </details>
+    </div>
   </aside>
 
   <!-- área de trabalho: os resultados da simulação aberta -->
   <section class="trabalho">
-    <!-- The guide, while no run is open (asked by the user, 01/12/2026): one sentence with links to
-         the three cards of the sidebar, and the four steps, from choosing a scenario to taking the
-         results away. The buttons it names are drawn as on the screen, with the labels of the
-         buttons themselves (their own messages), so the two do not drift apart. What is kept in
-         this browser is said once, in the card of the data -->
-    <div id="boas-vindas" class="cartao vazio-grande guia-rapido">
-      <h2 th:text="#{index.guide.heading}">Como usar o ReMoto</h2>
-      <p class="guia-intro" th:utext="#{index.guide.intro(${#messages.msg('index.scenarios.heading')},
-          ${#messages.msg('index.runs.heading')}, ${#messages.msg('area.heading')})}">Escolha um experimento em Cenários.</p>
-      <ol class="passos">
-        <li><h3 th:text="#{index.guide.step1.title}">Escolha um cenário</h3>
-          <p th:utext="#{index.guide.step1(${#messages.msg('index.scenarios.heading')}, ${#messages.msg('scenario.guide')})}">Em Cenários, abra um tema.</p></li>
-        <li><h3 th:text="#{index.guide.step2.title}">Edite, se quiser mudar algo</h3>
-          <p th:utext="#{index.guide.step2(${#messages.msg('scenario.edit')}, ${#messages.msg('scenarios.tab.mine')})}">Editar cria uma cópia sua.</p></li>
-        <li><h3 th:text="#{index.guide.step3.title}">Rode</h3>
-          <p th:utext="#{index.guide.step3(${#messages.msg('scenario.run')}, ${#messages.msg('index.runs.heading')})}">Rodar abre a simulação aqui.</p></li>
-        <li><h3 th:text="#{index.guide.step4.title}">Analise e exporte</h3>
-          <p th:utext="#{index.guide.step4(${#messages.msg('js.r.type')}, ${#messages.msg('js.r.muscle')},
-              ${#messages.msg('js.r.graphic')}, ${#messages.msg('js.r.plot')}, ${#messages.msg('js.r.csv')},
-              ${#messages.msg('js.r.png')}, ${#messages.msg('js.export.zip')}, ${#messages.msg('js.run.again')})}">Plotar, baixar, exportar.</p></li>
+    <!-- While no run is open (approved from a mock-up, 01/12/2026): the main action and what a
+         result looks like, the four steps side by side, and, for who comes back, the last runs.
+         The buttons the steps name are written as keys (kbd), which do not look clickable, with
+         the labels of the buttons themselves (their own messages), so the two do not drift apart.
+         What is kept in this browser is said at the foot of the sidebar -->
+    <div id="boas-vindas" class="boas-vindas">
+      <section class="cartao destaque">
+        <div class="destaque-texto">
+          <p class="sobretitulo" th:text="#{app.tagline}">simulador de núcleos motores da medula espinhal</p>
+          <h1 th:text="#{index.hero.title}">Do cenário ao resultado em quatro passos</h1>
+          <p class="lead" th:text="#{index.hero.lead}">Escolha um experimento, rode-o e analise os gráficos aqui.</p>
+          <div class="acoes acoes-destaque">
+            <!-- a finished run to look at before choosing anything: computed by this server for its
+                 engine version (ExampleRun), copied into the list of the visitor. It is the main
+                 action of the page; without it, choosing a scenario is -->
+            <form th:if="${exampleName != null}" class="exemplo" th:hx-post="@{/ui/runs/example}" hx-target="#execucoes">
+              <button type="submit" class="grande" th:title="#{index.welcome.example.title}">
+                <svg class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>
+                <span th:text="#{index.hero.example}">Abrir um exemplo</span></button>
+            </form>
+            <button type="button" class="grande" th:classappend="${exampleName != null} ? 'contorno'"
+                    data-escolher-cenario th:text="#{index.hero.choose}">Escolher um cenário</button>
+          </div>
+          <p class="notas" th:if="${exampleName != null}" th:text="#{index.hero.example.note(${exampleName})}">O exemplo é a
+            Curva do reflexo H e da onda M: um resultado pronto, sem esperar.</p>
+        </div>
+        <!-- a drawing of a result, not a result: it says so. It is drawn after the EMG of the
+             example (the stimulus at 5 ms, the M wave near 11 ms, the H reflex, smaller, near 36 ms),
+             so what the button opens looks like what the page showed -->
+        <figure class="ilustracao">
+          <svg role="img" th:aria-label="#{index.hero.figure.aria}" viewBox="0 0 420 200">
+            <path class="grade" d="M40 30H400M40 70H400M40 110H400M40 150H400"/>
+            <path class="eixo" d="M40 180H400M40 180v5M112 180v5M184 180v5M256 180v5M328 180v5M400 180v5"/>
+            <path class="estimulo" d="M76 20V180"/>
+            <path class="traco" d="M40 110L104 110C110 110 112 152 118 152C125 152 125 60 132 60C139 60 141 110 150 110L272 110C282 110 290 128 298 128C305 128 305 96 312 96C320 96 326 110 338 110L400 110"/>
+            <text class="rotulo" x="40" y="197" text-anchor="middle">0</text>
+            <text class="rotulo" x="184" y="197" text-anchor="middle">20</text>
+            <text class="rotulo" x="328" y="197" text-anchor="middle">40 ms</text>
+            <text class="rotulo estimulo-rotulo" x="82" y="30" th:text="#{index.hero.figure.stimulus}">estímulo</text>
+            <text class="rotulo forte" x="144" y="52" th:text="#{index.hero.figure.m}">onda M</text>
+            <text class="rotulo forte" x="312" y="86" text-anchor="middle" th:text="#{index.hero.figure.h}">reflexo H</text>
+          </svg>
+          <figcaption th:text="#{index.hero.figure}">EMG do sóleo depois de um estímulo no nervo (ilustração)</figcaption>
+        </figure>
+      </section>
+
+      <ol class="passos" th:aria-label="#{index.guide.steps.aria}">
+        <li class="cartao passo">
+          <div class="passo-topo"><span class="passo-n" th:text="#{index.guide.step(1)}">Passo 1</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></div>
+          <h2 th:text="#{index.guide.step1.title}">Escolha um cenário</h2>
+          <p th:text="#{index.guide.step1}">Abra um tema e leia o cartão.</p>
+        </li>
+        <li class="cartao passo">
+          <div class="passo-topo"><span class="passo-n" th:text="#{index.guide.step(2)}">Passo 2</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></div>
+          <h2 th:text="#{index.guide.step2.title}">Edite, se quiser</h2>
+          <p th:utext="#{index.guide.step2(${#messages.msg('scenario.edit')}, ${#messages.msg('scenarios.tab.mine')})}">Editar cria uma cópia sua.</p>
+        </li>
+        <li class="cartao passo">
+          <div class="passo-topo"><span class="passo-n" th:text="#{index.guide.step(3)}">Passo 3</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg></div>
+          <h2 th:text="#{index.guide.step3.title}">Rode</h2>
+          <p th:utext="#{index.guide.step3(${#messages.msg('scenario.run')})}">Rodar abre a simulação aqui.</p>
+        </li>
+        <li class="cartao passo">
+          <div class="passo-topo"><span class="passo-n" th:text="#{index.guide.step(4)}">Passo 4</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 3 3 5-7"/></svg></div>
+          <h2 th:text="#{index.guide.step4.title}">Analise e exporte</h2>
+          <p th:utext="#{index.guide.step4(${#messages.msg('js.r.plot')}, ${#messages.msg('js.r.csv')},
+              ${#messages.msg('js.export.zip')})}">Plotar, baixar, exportar.</p>
+        </li>
       </ol>
-      <!-- a finished run to look at before choosing anything: computed by this server for its
-           engine version (ExampleRun), copied into the list of the visitor -->
-      <form th:if="${exampleName != null}" class="exemplo" th:hx-post="@{/ui/runs/example}" hx-target="#execucoes">
-        <span th:text="#{index.welcome.example.lead}">Ou veja antes um resultado pronto:</span>
-        <button type="submit" th:title="#{index.welcome.example.title}"
-                th:text="#{index.welcome.example(${exampleName})}">Abrir um exemplo</button>
-      </form>
-      <p class="notas" th:utext="#{index.welcome.papers(#{nav.publications.url})}">Publicações sobre o ReMoto.</p>
+
+      <!-- for who comes back: the last runs, each one line of what it is, a click from its results -->
+      <section class="recentes" th:if="${recentRuns != null and !#lists.isEmpty(recentRuns)}">
+        <div class="titulo-bloco">
+          <h2 th:text="#{index.recent.heading}">Continue de onde parou</h2>
+          <a href="#lado-simulacoes" data-ver-simulacoes th:text="#{index.recent.all(${runCount})}">Ver todas as simulações (3)</a>
+        </div>
+        <div class="lista-recentes">
+          <a th:each="r : ${recentRuns}" class="cartao recente" th:href="@{/(run=${r.runId})}" th:data-abrir-run="${r.runId}">
+            <strong th:text="${r.scenarioName}">cenário</strong>
+            <span class="linha-meta"><span th:class="|ponto ${r.status}|" aria-hidden="true"></span><span
+                th:text="${r.statusLabel}">concluída</span><span th:if="${r.durationMs != null}"
+                th:insert="~{fragments :: duracao(${r.durationMs})}">50 ms simulados</span><span
+                th:if="${r.status.name() == 'DONE'}" th:text="#{index.recent.ran(${r.elapsed})}">rodou em 4 s</span></span>
+            <time class="hora-local" th:datetime="${r.createdIso}"><span class="data" th:text="${r.createdDate}">30/11/2026</span>
+              <span class="hora" th:text="${r.createdTime}">22:42:47</span></time>
+          </a>
+        </div>
+      </section>
     </div>
 
     <section id="detalhe" class="cartao" hidden>
@@ -174,6 +228,12 @@
       <div data-campo="resultados" class="resultados" hidden></div>
       <div data-campo="graficos"></div>
     </section>
+
+    <!-- the version left the top, where it took the place of the navigation -->
+    <footer class="rodape">
+      <span class="versao" th:if="${appVersion}" th:text="#{app.version(${appVersion})}">Versão 3.0</span>
+      <span th:utext="#{index.welcome.papers(#{nav.publications.url})}">Publicações sobre o ReMoto.</span>
+    </footer>
   </section>
 </main>
 </body>

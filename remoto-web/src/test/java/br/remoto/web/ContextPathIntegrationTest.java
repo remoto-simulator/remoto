@@ -61,10 +61,13 @@ class ContextPathIntegrationTest {
                 .contains("hx-get=\"/simulator/ui/runs\"")
                 .contains("hx-get=\"/simulator/ui/scenarios\"")
                 .contains("hx-post=\"/simulator/ui/runs/import\"")
-                .contains("hx-post=\"/simulator/ui/scenarios/import\"")
                 .contains("<link rel=\"canonical\" href=\"/simulator/\">")
                 // nenhum endereço da aplicação saindo da raiz do domínio, onde está o site
                 .doesNotContain("hx-get=\"/ui/")
+                .doesNotContain("hx-post=\"/ui/");
+        // the list of scenarios, which htmx loads, brings its own import
+        assertThat(get("/simulator/ui/scenarios").body())
+                .contains("hx-post=\"/simulator/ui/scenarios/import\"")
                 .doesNotContain("hx-post=\"/ui/");
     }
 
@@ -131,7 +134,7 @@ class ContextPathIntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.body())
-                .contains("How to use ReMoto") // inglês, apesar do Accept-Language
+                .contains("From scenario to result") // inglês, apesar do Accept-Language
                 .contains("<link rel=\"canonical\" href=\"/simulator/\">")
                 .contains("hreflang=\"x-default\" href=\"/simulator/\"")
                 .contains("href=\"/simulator/pt/\"")

@@ -56,74 +56,85 @@
   document.body.addEventListener('htmx:sendError', () => { offline.hidden = false; });
   document.body.addEventListener('htmx:afterRequest', (event) => {
     if (event.detail.successful) offline.hidden = true;
-    // the two "Importar…" sit in the headings of the cards, which htmx does not draw again: the
-    // form is emptied after each import, or choosing the same file again would change nothing and
-    // send nothing
+    // the "Importar…" of the simulations is outside what htmx draws again: its form is emptied
+    // after each import, or choosing the same file again would change nothing and send nothing
     const form = event.detail.elt;
-    if (form instanceof HTMLFormElement && form.querySelector('input[type="file"]')) {
-      form.reset();
-      // what was imported is in that card: it opens, if it was folded
-      const card = form.closest('[data-cartao]');
-      if (card) openCard(card.dataset.cartao);
-    }
+    if (form instanceof HTMLFormElement && form.querySelector('input[type="file"]')) form.reset();
   });
 
-  // ---- the cards of the sidebar fold by their heading (asked by the user, 01/12/2026) ----
-  // Folded on the first visit, so the guide beside them is what is seen first; after that each
-  // stays as the person left it (localStorage). The links of the guide open them, a run shown opens
-  // "Minhas simulações", and a scenario shown or imported opens "Cenários".
-  const CARDS = 'remoto.cartoes';
-  const savedCards = (() => {
-    try { return JSON.parse(localStorage.getItem(CARDS)); } catch (e) { return null; }
-  })();
-  function setCard(card, open, remember) {
-    const button = card.querySelector('.recolher');
-    const body = document.getElementById(button.getAttribute('aria-controls'));
-    button.setAttribute('aria-expanded', String(open));
-    body.hidden = !open;
-    card.classList.toggle('recolhido', !open);
-    if (!remember) return;
-    const state = {};
-    document.querySelectorAll('[data-cartao]').forEach((c) => { state[c.dataset.cartao] = !c.classList.contains('recolhido'); });
-    try { localStorage.setItem(CARDS, JSON.stringify(state)); } catch (e) { /* a private window: not kept */ }
+  // ---- the sidebar: one list at a time (approved from a mock-up, 01/12/2026) ----
+  // "Cenários", where the work starts, or "Minhas simulações". The choice is kept while the tab of
+  // the browser lives; a page opened on a run (?run=) starts on the simulations.
+  const SIDE = 'remoto.lado';
+  function showSide(name, remember) {
+    document.querySelectorAll('.aba-lado').forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.lado === name)));
+    document.querySelectorAll('[data-painel-lado]').forEach((p) => { p.hidden = p.dataset.painelLado !== name; });
+    if (remember) { try { sessionStorage.setItem(SIDE, name); } catch (e) { /* a private window: not kept */ } }
   }
-  function openCard(name, show) {
-    const card = document.querySelector(`[data-cartao="${name}"]`);
-    if (!card) return;
-    if (card.classList.contains('recolhido')) setCard(card, true, true);
-    if (!show) return;
-    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    card.querySelector('.recolher').focus({ preventScroll: true });
-    card.classList.add('em-foco');
-    setTimeout(() => card.classList.remove('em-foco'), 1600);
+  // the panel the page pointed to comes into view (one column: it may be far below) and is marked
+  function pointToSide(name) {
+    showSide(name, true);
+    const side = document.querySelector('.painel-lateral');
+    if (!side) return;
+    side.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    side.classList.add('em-foco');
+    setTimeout(() => side.classList.remove('em-foco'), 1600);
   }
-  document.querySelectorAll('[data-cartao]').forEach((card) =>
-    setCard(card, savedCards ? savedCards[card.dataset.cartao] !== false : false, false));
   document.addEventListener('click', (event) => {
-    const toggle = event.target.closest('.recolher');
-    if (toggle) {
-      const card = toggle.closest('[data-cartao]');
-      setCard(card, card.classList.contains('recolhido'), true);
+    const tab = event.target.closest('.aba-lado');
+    if (tab) { showSide(tab.dataset.lado, true); return; }
+    // "Escolher um cenário", at the top of the home page: the list, with the search ready to type in
+    if (event.target.closest('[data-escolher-cenario]')) {
+      pointToSide('cenarios');
+      const search = document.querySelector('#cenarios .busca');
+      if (search) search.focus({ preventScroll: true });
       return;
     }
-    const link = event.target.closest('a[data-abrir-cartao]');
-    if (link) {
+    if (event.target.closest('[data-ver-simulacoes]')) {
       event.preventDefault();
-      openCard(link.dataset.abrirCartao, true);
+      pointToSide('simulacoes');
+      return;
+    }
+    // a recent run, on the home page: its results, without loading the page again
+    const recent = event.target.closest('a[data-abrir-run]');
+    if (recent && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      showRun(recent.dataset.abrirRun);
+      return;
+    }
+    // "⋯" on a card: one menu open at a time, and a click anywhere else closes it
+    document.querySelectorAll('details.mais[open]').forEach((menu) => {
+      if (!menu.contains(event.target)) menu.open = false;
+    });
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll('details.mais[open]').forEach((menu) => {
+        menu.open = false;
+        menu.querySelector('summary').focus();
+      });
+    }
+    // the arrows move between the two tabs, as on any tab list
+    const tab = event.target.closest && event.target.closest('.aba-lado');
+    if (tab && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      const other = [...document.querySelectorAll('.aba-lado')].find((t) => t !== tab);
+      if (other) { other.focus(); showSide(other.dataset.lado, true); }
     }
   });
-  // the count beside the heading, so a folded card still says what it holds
+  showSide((() => {
+    if (new URLSearchParams(location.search).has('run')) return 'simulacoes';
+    try { return sessionStorage.getItem(SIDE) || 'cenarios'; } catch (e) { return 'cenarios'; }
+  })(), false);
+  // how many runs there are, on the tab, so the count is in view with the other list open; and
+  // whether one of them is running or waiting
   document.body.addEventListener('htmx:afterSwap', (event) => {
     const target = event.detail.target;
-    const count = (name, n) => {
-      const badge = document.querySelector(`[data-cartao="${name}"] [data-contagem]`);
-      if (badge) { badge.textContent = String(n); badge.hidden = false; }
-    };
-    if (target.id === 'execucoes') count('simulacoes', target.querySelectorAll('.linha-execucao').length);
-    if (target.id === 'cenarios') {
-      const all = target.querySelector('.aba[data-aba="publicos"] .contagem');
-      if (all) count('cenarios', all.textContent.trim());
-    }
+    if (target.id !== 'execucoes') return;
+    const badge = document.querySelector('.aba-lado [data-contagem]');
+    if (!badge) return;
+    badge.textContent = String(target.querySelectorAll('.linha-execucao').length);
+    badge.hidden = false;
+    badge.classList.toggle('ativa', !!target.querySelector('.status.RUNNING, .status.QUEUED'));
   });
 
   const panel = document.getElementById('detalhe');
@@ -159,7 +170,6 @@
 
   function showRun(runId) {
     current = runId;
-    openCard('simulacoes');
     markSelected();
     // the address names the open run, so it can be reloaded, kept or sent (Phase 5: the ?run=
     // the editor sends was erased on arrival, and a reload lost the run on screen)
@@ -372,7 +382,7 @@
     const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
       .find((x) => x.dataset.scenarioId === id);
     if (!li) return false;
-    openCard('cenarios');
+    showSide('cenarios', true);
     const pane = li.closest('.painel-aba');
     const tab = pane && document.querySelector(`#cenarios .aba[data-aba="${pane.dataset.painel}"]`);
     if (tab && pane.hidden) tab.click();
@@ -452,24 +462,6 @@
     filter();
   }
 
-  // ---- a dica de um grupo de cenários: acima do nome, ou abaixo quando acima ela sairia da área
-  // visível — a barra lateral rola sozinha, e no celular o topo da página fica preso em cima.
-  // Pelo documento, e não pela lista, porque a lista é trocada inteira a cada recarga ----
-  function placeGroupTip(event) {
-    const summary = event.target.closest && event.target.closest('.grupo > summary');
-    const tip = summary && summary.querySelector('.dica');
-    if (!tip) return;
-    let ceiling = 0;
-    const side = summary.closest('.lateral');
-    if (side && getComputedStyle(side).overflowY !== 'visible') ceiling = side.getBoundingClientRect().top;
-    const bar = document.querySelector('.topo');
-    if (bar) ceiling = Math.max(ceiling, bar.getBoundingClientRect().bottom);
-    const room = summary.getBoundingClientRect().top - ceiling;
-    summary.classList.toggle('dica-abaixo', room < tip.offsetHeight + 12);
-  }
-  document.addEventListener('mouseover', placeGroupTip);
-  document.addEventListener('focusin', placeGroupTip);
-
   // ---- por que a simulação falhou: o texto do manifesto, com o caso da memória explicado ----
   // the manifest says, in English, how much memory the run needed and was allowed, and, since
   // 01/12/2026, at which fraction of the simulation the guard stopped it and after how long
@@ -529,6 +521,9 @@
       checkOpenRun();
     }
   });
+
+  // the recent runs of the home page come with the page: their hours too are of who looks
+  if (welcome) localTimes(welcome);
 
   // without htmx the lists never load (a damaged copy, a failed request): say why (Phase 5, "robustness")
   if (!window.htmx) notify(T('noHtmx'));

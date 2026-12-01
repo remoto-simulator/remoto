@@ -5,7 +5,7 @@
 <!-- seletor de idioma: esta mesma página em cada idioma declarado em remoto.languages, com o
      atual marcado, como o "EN · PT" do site (ver LangLinks) -->
 <th:block th:fragment="idioma"><a th:each="c : ${langChoices}" th:href="${c.url}"
-   th:hreflang="${c.tag}" class="botao secundario pequeno idioma" rel="alternate"
+   th:hreflang="${c.tag}" class="idioma" rel="alternate"
    th:attr="aria-current=${c.current} ? 'page' : null"
    th:title="${c.title}" th:text="${c.label}">EN</a></th:block>
 
@@ -16,16 +16,31 @@
 
 <th:block th:fragment="scenarios">
   <div class="cenarios" th:data-aba-inicial="${aba}">
-    <div class="abas" role="tablist">
-      <button type="button" class="aba" role="tab" data-aba="publicos">
-        <th:block th:text="#{scenarios.tab.public}">Públicos</th:block>
-        <span class="contagem" th:text="${#lists.size(publicScenarios)}">20</span></button>
-      <button type="button" class="aba" role="tab" data-aba="meus">
-        <th:block th:text="#{scenarios.tab.mine}">Meus cenários</th:block>
-        <span class="contagem" th:text="${#lists.size(mine)}">0</span></button>
+    <!-- the search first, since it looks in both lists; then which list, as a switch with the
+         count of each, and "Importar…" at the right of that line, where "Minhas simulações" has
+         its own. What is imported goes to "Meus cenários", and the list comes back there (aba=meus) -->
+    <label class="campo-busca">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input type="search" class="busca" th:placeholder="#{scenarios.search.placeholder}"
+             th:aria-label="#{scenarios.search.aria}">
+    </label>
+    <div class="barra-lista">
+      <div class="abas" role="tablist">
+        <button type="button" class="aba" role="tab" data-aba="publicos">
+          <th:block th:text="#{scenarios.tab.public}">Públicos</th:block>
+          <span class="contagem" th:text="${#lists.size(publicScenarios)}">20</span></button>
+        <button type="button" class="aba" role="tab" data-aba="meus">
+          <th:block th:text="#{scenarios.tab.mine}">Meus cenários</th:block>
+          <span class="contagem" th:text="${#lists.size(mine)}">0</span></button>
+      </div>
+      <form th:hx-post="@{/ui/scenarios/import}" hx-target="#cenarios" hx-encoding="multipart/form-data"
+            hx-trigger="change from:find input" class="inline">
+        <label class="botao-texto" th:title="#{scenarios.import.title}">
+          <th:block th:text="#{scenarios.import}">Importar…</th:block>
+          <input type="file" name="files" accept=".json,.zip,application/json,application/zip" multiple hidden>
+        </label>
+      </form>
     </div>
-    <input type="search" class="busca" th:placeholder="#{scenarios.search.placeholder}"
-           th:aria-label="#{scenarios.search.aria}">
 
     <div class="painel-aba" data-painel="publicos" role="tabpanel">
       <!-- Os cenários públicos vêm reunidos por tema (ScenarioGroups): são 45, e quem procura um
@@ -38,12 +53,12 @@
       <!-- o grupo do cenário que está perguntando abre, para a pergunta ficar à vista -->
       <details th:each="g : ${publicGroups}" class="grupo" th:data-grupo="${g.key}"
                th:open="${askGroup != null and askGroup == g.key}">
-        <!-- o nome do grupo e, acima dele, a dica com o propósito do grupo, quando o mouse para
-             sobre o nome ou o teclado chega nele. The accessible name stays the label (aria-label):
-             the tip is the description, and is not read into the name while it shows -->
-        <summary th:aria-label="${g.label}" th:aria-describedby="|dica-grupo-${g.key}|">
+        <!-- the name of the group and, under it, its purpose, always in view: it was a tip shown by
+             the mouse, which a phone never saw (01/12/2026). Two lines while the group is closed,
+             the whole text when it is open (app.css) -->
+        <summary>
           <span class="nome-grupo" th:text="${g.label}">tema</span>
-          <span class="dica" role="tooltip" th:id="|dica-grupo-${g.key}|" th:text="${g.purpose}">propósito</span>
+          <span class="proposito" th:text="${g.purpose}">propósito</span>
         </summary>
         <ul class="lista-cenarios">
           <!-- name and description in the language of the page (ScenarioTexts); the search matches
@@ -56,11 +71,14 @@
             </div>
             <code class="id-cenario" th:text="${s.id}">id</code>
             <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
+            <!-- "Rodar" is the action of the card, "Editar" the second, and the guide a link; what is
+                 used less (copy, export) is behind "⋯", a menu that opens without JavaScript -->
             <div class="acoes">
               <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
                 <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-                <button type="submit" class="pequeno" th:title="#{scenario.run.title}"
-                        th:text="#{scenario.run}">Rodar</button>
+                <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
+                    class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
+                    th:text="#{scenario.run}">Rodar</span></button>
               </form>
               <!-- o servidor cria a cópia e leva ao editor dela (HX-Redirect), ou devolve a lista
                    com a pergunta, quando já existem cópias deste cenário -->
@@ -72,19 +90,25 @@
                 <button type="submit" class="secundario pequeno" th:title="#{scenario.edit.copy.title}"
                         th:text="#{scenario.edit}">Editar</button>
               </form>
-              <form th:hx-post="@{/ui/scenarios/copy}" hx-target="#cenarios">
-                <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-                <button type="submit" class="secundario pequeno" th:title="#{scenario.copy.title}"
-                        th:text="#{scenario.copy}">Copiar</button>
-              </form>
-              <a th:href="@{/api/scenarios/public/{id}/export(id=${s.id})}" class="botao secundario pequeno" download
-                 th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
               <!-- a seção do guia que explica este cenário: o endereço vem da mensagem, e não de
                    @{}, que prefixaria o context-path /simulator; o id é a âncora. Em outra aba:
                    é uma consulta no meio do trabalho, e a página aberta aqui não se perde -->
               <a th:href="${#messages.msg('scenario.guide.url') + '#' + s.id}" target="_blank"
-                 rel="noopener" class="botao secundario pequeno" th:title="#{scenario.guide.title}"
+                 rel="noopener" class="link-acao" th:title="#{scenario.guide.title}"
                  th:text="#{scenario.guide}">Guia</a>
+              <details class="mais">
+                <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
+                    viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
+                <div class="menu">
+                  <form th:hx-post="@{/ui/scenarios/copy}" hx-target="#cenarios">
+                    <input type="hidden" name="publicScenarioId" th:value="${s.id}">
+                    <button type="submit" class="item-menu" th:title="#{scenario.copy.title}"
+                            th:text="#{scenario.copy}">Copiar</button>
+                  </form>
+                  <a th:href="@{/api/scenarios/public/{id}/export(id=${s.id})}" class="item-menu" download
+                     th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
+                </div>
+              </details>
             </div>
             <!-- "Editar" com cópias já feitas: continuar numa delas ou começar outra -->
             <div th:if="${askScenario != null and askScenario.id == s.id and askGroup == g.key}" class="pergunta-copia">
@@ -110,7 +134,6 @@
     </div>
 
     <div class="painel-aba" data-painel="meus" role="tabpanel" hidden>
-      <!-- "Importar…" is in the heading of the card (index.html), as in "Minhas simulações" -->
       <div class="importar" th:unless="${#lists.isEmpty(mine)}">
         <a th:href="@{/api/scenarios/export}" class="botao secundario pequeno"
            download th:title="#{scenarios.exportAll.title}" th:text="#{scenarios.exportAll}">Exportar todos</a>
@@ -135,17 +158,24 @@
           <div class="acoes">
             <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
               <input type="hidden" name="scenarioId" th:value="${s.id}">
-              <button type="submit" class="pequeno" th:title="#{scenario.run.title}"
-                      th:text="#{scenario.run}">Rodar</button>
+              <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
+                  class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
+                  th:text="#{scenario.run}">Rodar</span></button>
             </form>
             <a th:href="@{/editor/{id}(id=${s.id})}" class="botao secundario pequeno"
                th:text="#{scenario.edit}">Editar</a>
-            <a th:href="@{/api/scenarios/{id}/export(id=${s.id})}" class="botao secundario pequeno" download
-               th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
-            <form th:hx-post="@{/ui/scenarios/{id}/delete(id=${s.id})}" hx-target="#cenarios"
-                  th:hx-confirm="#{scenario.delete.confirm}">
-              <button type="submit" class="secundario pequeno perigo" th:text="#{scenario.delete}">Apagar</button>
-            </form>
+            <details class="mais">
+              <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
+                  viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
+              <div class="menu">
+                <a th:href="@{/api/scenarios/{id}/export(id=${s.id})}" class="item-menu" download
+                   th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
+                <form th:hx-post="@{/ui/scenarios/{id}/delete(id=${s.id})}" hx-target="#cenarios"
+                      th:hx-confirm="#{scenario.delete.confirm}">
+                  <button type="submit" class="item-menu perigo" th:text="#{scenario.delete}">Apagar</button>
+                </form>
+              </div>
+            </details>
           </div>
         </li>
       </ul>
@@ -236,17 +266,19 @@
      GitHub e os idiomas. "atual" marca onde se está, e no simulador é sempre o simulador.
      The languages are a group of their own: on a phone the bar did not fit in one line (they ran
      past the edge of the screen), so they move up beside the version and the places and GitHub
-     take a line of their own (app.css) -->
+     take a line of their own (app.css).
+     The places are text, as in the bar of the site, with the current one underlined, and the
+     languages are a switch: seven boxes alike did not read as navigation (01/12/2026) -->
 <th:block th:fragment="lugares">
   <div class="barra">
     <nav class="conta lugares" th:aria-label="#{nav.places.aria}">
-      <a th:href="#{nav.site.url}" class="botao secundario pequeno" th:text="#{nav.site}">Projeto</a>
-      <a th:href="#{nav.guide.url}" class="botao secundario pequeno" th:text="#{nav.guide}">Guia</a>
-      <a th:href="@{/}" class="botao secundario pequeno atual" aria-current="page"
+      <a th:href="#{nav.site.url}" class="lugar" th:text="#{nav.site}">Projeto</a>
+      <a th:href="#{nav.guide.url}" class="lugar" th:text="#{nav.guide}">Guia</a>
+      <a th:href="@{/}" class="lugar atual" aria-current="page"
          th:text="#{nav.simulator}">Simulador</a>
-      <a th:href="@{/swagger-ui.html}" class="botao secundario pequeno" th:text="#{nav.api}"
+      <a th:href="@{/swagger-ui.html}" class="lugar" th:text="#{nav.api}"
          th:title="#{nav.api.title}">API</a>
-      <a th:href="#{nav.repository.url}" class="botao secundario pequeno" target="_blank" rel="noopener"
+      <a th:href="#{nav.repository.url}" class="lugar" target="_blank" rel="noopener"
          th:text="#{nav.repository}">GitHub</a>
     </nav>
     <div class="conta idiomas"><th:block th:replace="~{fragments :: idioma}"></th:block></div>
