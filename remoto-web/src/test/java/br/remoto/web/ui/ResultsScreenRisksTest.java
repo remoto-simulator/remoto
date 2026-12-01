@@ -27,14 +27,33 @@ class ResultsScreenRisksTest {
     }
 
     /**
-     * The subplots share the time axis only if results.js knows the label the server gives it. A
-     * failure means Graphics.TIME changed and results.js was not told: the subplots stop sharing.
+     * results.js tells the subplots against time by the unit of the x axis, because the label comes
+     * in the language of the page: an x axis in ms that is not a histogram. A failure means a graphic
+     * against time no longer has its x axis in ms (in English or in the Portuguese labels), or a
+     * graphic against something else now has one, and would share the time axis by mistake.
      */
     @Test
-    void theSharedAxisIsTheTimeTheServerNames() throws Exception {
+    void theSharedAxisIsToldByItsUnit() throws Exception {
+        assertThat(read("results.js"))
+                .contains("return view.kind !== 'histograma' && /\\[ms\\]\\s*$/.test(view.xLabel || '');")
+                .contains("slot.timeAxis = againstTime(first);");
         var field = br.remoto.web.results.Graphics.class.getDeclaredField("TIME");
         field.setAccessible(true);
-        assertThat(read("results.js")).contains("const TIME_AXIS = '" + field.get(null) + "';");
+        String time = (String) field.get(null);
+        java.util.List<br.remoto.web.results.Graphics.Graphic> all = new java.util.ArrayList<>(
+                br.remoto.web.results.Graphics.BIOMECHANICAL);
+        br.remoto.web.results.Graphics.NEURAL.values().forEach(all::addAll);
+        assertThat(all).isNotEmpty();
+        for (var g : all) {
+            boolean ms = g.xLabel().matches(".*\\[ms\\]\\s*$") && g.kind() != br.remoto.web.results.Graphics.Kind.HISTOGRAM;
+            assertThat(ms).as("%s, x axis \"%s\"", g.code(), g.xLabel()).isEqualTo(time.equals(g.xLabel()));
+        }
+        java.util.Properties pt = new java.util.Properties();
+        try (var in = Files.newBufferedReader(Path.of("src", "main", "resources", "result-labels_pt.properties"),
+                StandardCharsets.UTF_8)) {
+            pt.load(in);
+        }
+        assertThat(pt.getProperty(time, time)).as("the time axis in Portuguese keeps its unit").endsWith("[ms]");
     }
 
     /**

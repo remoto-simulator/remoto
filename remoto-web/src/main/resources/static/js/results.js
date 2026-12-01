@@ -30,8 +30,6 @@
   const STATS = [['sPoints', 'r.stat.points'], ['sMean', 'r.stat.mean'], ['sVariance', 'r.stat.variance'],
     ['sStd', 'r.stat.std'], ['sCv', 'r.stat.cv'], ['sMin', 'r.stat.min'], ['sMax', 'r.stat.max']];
 
-  // the axis the subplots share: the time of the simulation (Graphics.TIME on the server)
-  const TIME_AXIS = 'Time [ms]';
   const SYNC_KEY = 'remoto-tempo';
   // the ranges accepted for the two free numbers of the advanced settings, in px (interface risk 15)
   const HEIGHT = [100, 2000];
@@ -541,6 +539,13 @@
     }
   }
 
+  // The axis the subplots share is the time of the simulation. Its label comes in the language of
+  // the page ("Time [ms]", "Tempo [ms]"), but not its unit: of the x axes of the graphics, only time
+  // and the ISI of a histogram are in ms (ResultsScreenRisksTest checks it against Graphics).
+  function againstTime(view) {
+    return view.kind !== 'histograma' && /\[ms\]\s*$/.test(view.xLabel || '');
+  }
+
   // a zoom in one subplot against time is the zoom of all of them
   function followZoom(from, u) {
     if (!state || !from.timeAxis || from.ownX) return;
@@ -650,7 +655,7 @@
     if (!scales.y.range && ey && ey[0] === ey[1]) scales.y.range = around(ey);
     // against time, the subplots share the range of time (syncAxes), the cursor and the zoom; a
     // double click goes back to the shared range, not to the data of this subplot alone
-    slot.timeAxis = first.xLabel === TIME_AXIS;
+    slot.timeAxis = againstTime(first);
     slot.ownX = ownX;
     slot.extentX = ex && ex[0] < ex[1] ? ex : null;
     const fixedX = scales.x.range;

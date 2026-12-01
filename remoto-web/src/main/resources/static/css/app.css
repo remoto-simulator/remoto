@@ -484,12 +484,12 @@ label.botao { cursor: pointer; }
 .nota-campo { flex-basis: 100%; }
 /* the current subplot, the one the downloads take; and a subplot waiting for its answer (risks 13, 14) */
 .cabeca-subgrafico {
-  display: block; width: 100%; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent;
+  display: block; width: 100%; padding: 2px 4px; border: 0; border-radius: var(--raio-controle); background: transparent;
   color: var(--suave); font-size: .85rem; text-align: left; white-space: normal;
 }
 .cabeca-subgrafico[hidden] { display: none; }
 .cabeca-subgrafico:hover { background: var(--primaria-clara); filter: none; }
-.grafico.atual { outline: 2px solid var(--primaria); outline-offset: 2px; border-radius: 6px; }
+.grafico.atual { outline: 2px solid var(--primaria); outline-offset: 2px; border-radius: var(--raio); }
 .grafico.atual .cabeca-subgrafico { color: var(--texto); }
 .grafico.carregando .corpo-subgrafico { opacity: .45; transition: opacity .15s; }
 .tabela-resultados td, .tabela-resultados th { white-space: nowrap; font-size: .85rem; }
