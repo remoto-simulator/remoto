@@ -52,7 +52,7 @@ class LanguageIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("lang=\"pt-BR\"")))
                 .andExpect(content().string(containsString("Como usar o ReMoto")))
-                .andExpect(content().string(containsString("O modelo"))); // o menu, no idioma
+                .andExpect(content().string(containsString(">Projeto</a>"))); // o menu, no idioma
 
         mvc.perform(get("/").header(HttpHeaders.ACCEPT_LANGUAGE, "en-US,en;q=0.9"))
                 .andExpect(content().string(containsString("lang=\"en\"")))
