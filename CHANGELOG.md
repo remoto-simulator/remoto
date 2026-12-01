@@ -17,6 +17,22 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
+No result changes since 4.1.0: the same engine, and the same output for the same scenario and seed.
+
+### Added
+
+- **A button to the changelog on the site** (commit `2ecbf8a`), beside the repository, the zip and
+  the DOI in the section of the versions ("Registro de mudanças" in Portuguese). It was a link
+  inside a paragraph.
+
+### Changed
+
+- **Links that leave ReMoto open in a new tab** (commit `a0dac86`): GitHub, Zenodo, the DOIs and
+  the papers, the 269 such links of the site and of the guide, with `rel="noopener"`. The simulator
+  and the page of the API already opened theirs, GitHub, in a new tab. `ExternalLinksTest` keeps it.
+- **Each release in this file gives the hour it was cut** (commit `4916933`), in the English way
+  and with its offset, as "4.1.0 (2026-12-01, 6:49 PM UTC-03:00)"; `scripts/deploy.sh` writes it.
+
 ## 4.1.0 (2026-12-01, 6:49 PM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
