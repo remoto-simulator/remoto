@@ -373,6 +373,15 @@ label.botao { cursor: pointer; }
 .id-execucao { font-size: .75rem; color: var(--suave); }
 .progresso { display: flex; gap: 8px; align-items: center; margin: 0; }
 .progresso progress { width: 220px; }
+/* Status, bar and time left of a run that is running: on a phone the three did not fit in one
+   line (some 430 px in a panel of 317) and the page scrolled sideways, with the time left cut. Up
+   to 560 px they wrap, the time left going below when there is no room, and the bar gives way
+   down to 120 px. Above it the line fits, and stays as it was (a wrapping line was laid out
+   narrower than its room by the browser, and the time left went below on a desktop). */
+@media (max-width: 560px) {
+  .progresso { flex: 1 1 100%; flex-wrap: wrap; row-gap: 4px; min-width: 0; }
+  .progresso progress { width: auto; flex: 1 1 120px; max-width: 220px; }
+}
 .progresso progress[hidden] { display: none; }
 .links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .links a { color: var(--primaria); }

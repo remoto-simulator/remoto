@@ -71,6 +71,25 @@ class HomeScreenPhoneTest {
                 .contains(".topo .lugares { order: 3; flex-basis: 100%; flex-wrap: wrap;");
     }
 
+    /**
+     * The status, bar and time left of a running run fit a phone (01/12/2026: some 430 px in a panel
+     * of 317, the page scrolled sideways and the time left was cut). Checked in a browser at 320,
+     * 375, 460, 600 and 1280 px with a run running. A failure names the rule that no longer wraps
+     * them, or the bar that no longer gives way.
+     */
+    @Test
+    void theProgressOfARunFitsAPhone() throws IOException {
+        String css = read(APP_CSS);
+        Matcher phone = Pattern.compile("@media \\(max-width: (\\d+)px\\) \\{\\s*\\.progresso \\{").matcher(css);
+        assertThat(phone.find()).as("app.css wraps the progress of a run on a phone").isTrue();
+        assertThat(Integer.parseInt(phone.group(1))).as("at least up to where the line does not fit (some 490 px)")
+                .isGreaterThanOrEqualTo(500);
+        assertThat(block(css, phone.start()))
+                .contains(".progresso { flex: 1 1 100%; flex-wrap: wrap;")
+                .as("the bar gives way instead of keeping 220 px")
+                .contains(".progresso progress { width: auto; flex: 1 1 120px; max-width: 220px; }");
+    }
+
     /** The example on the welcome panel is a bold link. A failure names what made it a button again. */
     @Test
     void theExampleIsABoldLink() throws IOException {
