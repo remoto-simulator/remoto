@@ -21,17 +21,18 @@ authors:
     given-names: Marina Cardoso de
   - family-names: Kohn
     given-names: André Fábio
-doi: 10.5281/zenodo.24501093
+doi: 10.5281/zenodo.24733802
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24488862
     description: >-
       The concept DOI, which always resolves to the latest version. The DOI
-      above is the one of this version, 4.0.0.
+      above is the one of this version, 4.1.0.
 repository-code: https://github.com/rogeriocisi/remoto
 url: https://rogeriocisi.github.io/remoto/
 license: MIT
-version: 4.0.0
+version: 4.1.0
+date-released: 2026-12-01
 preferred-citation:
   type: article
   title: >-
