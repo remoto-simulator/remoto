@@ -110,6 +110,12 @@ final class RunCommand implements Callable<Integer> {
                 public ResultSink results() {
                     return sink;
                 }
+
+                @Override
+                public Path scratchDir() {
+                    // the stored series wait in the run's own directory, on the disk the results go to
+                    return dir;
+                }
             });
         } catch (SimulationCancelledException cancelled) {
             if (limit.exceeded()) {

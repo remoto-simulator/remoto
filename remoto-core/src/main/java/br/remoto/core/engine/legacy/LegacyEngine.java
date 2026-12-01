@@ -9,6 +9,7 @@ import br.remoto.core.engine.SimulationEngine;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.Simulation;
+import br.remoto.core.simulation.util.SpillScope;
 
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -66,6 +67,9 @@ public final class LegacyEngine implements SimulationEngine {
 
     private final int threads;
 
+    /** Whether the stored series go to a file during the run; off only in the test that compares both. */
+    private final boolean spillSeries;
+
     /** Uma thread por núcleo da CPU para atualizar os neurônios de cada execução. */
     public LegacyEngine() {
         this(Runtime.getRuntime().availableProcessors());
@@ -76,10 +80,19 @@ public final class LegacyEngine implements SimulationEngine {
      *                sequencial original. O resultado é o mesmo, bit a bit, com qualquer valor.
      */
     public LegacyEngine(int threads) {
+        this(threads, true);
+    }
+
+    /**
+     * @param spillSeries false keeps the stored series in memory, as before: only for the test that
+     *                    checks that both ways give the same bits ({@code SpilledSeriesTest})
+     */
+    LegacyEngine(int threads, boolean spillSeries) {
         if (threads < 1) {
             throw new IllegalArgumentException("threads deve ser pelo menos 1: " + threads);
         }
         this.threads = threads;
+        this.spillSeries = spillSeries;
     }
 
     public int threads() {
@@ -120,6 +133,19 @@ public final class LegacyEngine implements SimulationEngine {
         conf.setChangedConfiguration(true);
         conf.setKeepProperties(false);
 
+        // the stored series go to a file while the run lasts, not to memory: the model, created
+        // inside this scope, writes its full blocks there, and the results are read from it before
+        // the file is deleted (SpillScope)
+        if (!spillSeries) {
+            runInScope(conf, seed, context);
+            return;
+        }
+        try (SpillScope spill = SpillScope.open(context.scratchDir())) {
+            runInScope(conf, seed, context);
+        }
+    }
+
+    private void runInScope(Configuration conf, long seed, RunContext context) {
         String cdSimulation = "remoto-" + UUID.randomUUID();
         Simulation sim = new Simulation(conf, cdSimulation);
         sim.setThreads(threadsFor(context));

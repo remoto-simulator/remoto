@@ -11,7 +11,7 @@ import br.remoto.core.model.synapse.SynapseGroup;
 import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.NeuronVO;
-import br.remoto.core.simulation.util.Signal;
+import br.remoto.core.simulation.util.SignalLog;
 
 /**
  * A spinal neuron of the original model. Its membrane (potentials, channels, synapses and the
@@ -23,7 +23,8 @@ public abstract class SpinalNeuron extends Neuron
 	protected double rn;
 
 	protected ArrayList somaSpikeTrain = new ArrayList();
-	protected ArrayList signalStore = new ArrayList();
+	// one row per sample, in blocks that go to the file of the run (SignalLog, SpillScope)
+	protected SignalLog signalStore = new SignalLog();
 
 	// Injected current
 	protected Current current;
@@ -74,29 +75,29 @@ public abstract class SpinalNeuron extends Neuron
 
 			Membrane m = membrane();
 
-			signalStore.add( new Signal(ReMoto.Vd, getVd(), t) );
-			signalStore.add( new Signal(ReMoto.Vs, m.vs(), t) );
+			signalStore.add( ReMoto.Vd, getVd(), t );
+			signalStore.add( ReMoto.Vs, m.vs(), t );
 
 			// Each formulation reports its own conductances: the original reads the pulse
 			// channels, the continuous one reads the gates and adds the persistent sodium
 			if( m instanceof SpinalMembrane p )
 			{
-				signalStore.add( new Signal(ReMoto.gNa, p.na().lastValue(), t) );
-				signalStore.add( new Signal(ReMoto.gKf, p.kf().lastValue(), t) );
-				signalStore.add( new Signal(ReMoto.gKs, p.ks().lastValue(), t) );
+				signalStore.add( ReMoto.gNa, p.na().lastValue(), t );
+				signalStore.add( ReMoto.gKf, p.kf().lastValue(), t );
+				signalStore.add( ReMoto.gKs, p.ks().lastValue(), t );
 			}
 			else if( m instanceof ContinuousMotoneuronMembrane c )
 			{
-				signalStore.add( new Signal(ReMoto.gNa, c.gNa(), t) );
-				signalStore.add( new Signal(ReMoto.gKf, c.gKf(), t) );
-				signalStore.add( new Signal(ReMoto.gKs, c.gKs(), t) );
-				signalStore.add( new Signal(ReMoto.gNap, c.gNap(), t) );
+				signalStore.add( ReMoto.gNa, c.gNa(), t );
+				signalStore.add( ReMoto.gKf, c.gKf(), t );
+				signalStore.add( ReMoto.gKs, c.gKs(), t );
+				signalStore.add( ReMoto.gNap, c.gNap(), t );
 			}
 
-			if( m.dendExcit() != null ) signalStore.add( new Signal(ReMoto.gExcDend, m.dendExcit().lastValue(), t) );
-			if( m.dendInhib() != null ) signalStore.add( new Signal(ReMoto.gInibDend, m.dendInhib().lastValue(), t) );
-			if( m.somaExcit() != null ) signalStore.add( new Signal(ReMoto.gExcSoma, m.somaExcit().lastValue(), t) );
-			if( m.somaInhib() != null ) signalStore.add( new Signal(ReMoto.gInibSoma, m.somaInhib().lastValue(), t) );
+			if( m.dendExcit() != null ) signalStore.add( ReMoto.gExcDend, m.dendExcit().lastValue(), t );
+			if( m.dendInhib() != null ) signalStore.add( ReMoto.gInibDend, m.dendInhib().lastValue(), t );
+			if( m.somaExcit() != null ) signalStore.add( ReMoto.gExcSoma, m.somaExcit().lastValue(), t );
+			if( m.somaInhib() != null ) signalStore.add( ReMoto.gInibSoma, m.somaInhib().lastValue(), t );
 		}
 	}
 
@@ -126,7 +127,7 @@ public abstract class SpinalNeuron extends Neuron
 			if( !injectionRecorded && time == injectionStepTime )
 			{
 				injectionRecorded = true;
-				signalStore.add( new Signal(ReMoto.inj, value, time) );
+				signalStore.add( ReMoto.inj, value, time );
 			}
 
 			return value;
@@ -233,10 +234,10 @@ public abstract class SpinalNeuron extends Neuron
 	public void setSomaSpikeTrain(ArrayList spikeTrain) {
 		this.somaSpikeTrain = spikeTrain;
 	}
-	public ArrayList getSignalStore() {
+	public SignalLog getSignalStore() {
 		return signalStore;
 	}
-	public void setSignalStore(ArrayList signalStore) {
+	public void setSignalStore(SignalLog signalStore) {
 		this.signalStore = signalStore;
 	}
 	public double getTSomaSpike() {

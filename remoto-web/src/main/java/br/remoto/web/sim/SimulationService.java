@@ -20,6 +20,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -61,6 +64,8 @@ public class SimulationService implements DisposableBean {
     private final ExecutorService workers;
     private final MemoryGuard memory;
     private final RemotoProperties.Simulation simulationProps;
+    /** Where a run writes its stored series while it lasts (SpillScope): outside the areas and their quota. */
+    private final Path scratchDir;
 
     private final Object lock = new Object();
     private final FairQueue<Job> queue = new FairQueue<>();
@@ -84,6 +89,8 @@ public class SimulationService implements DisposableBean {
         this.engines = engines;
         this.progressHub = progressHub;
         this.simulationProps = props.simulation();
+        this.scratchDir = Path.of(props.dataDir()).resolve("tmp");
+        removeLeftoverSeries(scratchDir);
         this.slots = props.simulation().effectiveSlots();
         this.maxActivePerUser = Math.max(1, props.simulation().maxActivePerUser());
         this.maxQueuedPerUser = Math.max(1, props.simulation().maxQueuedPerUser());
@@ -287,6 +294,11 @@ public class SimulationService implements DisposableBean {
             public int threadBudget() {
                 return threadBudget;
             }
+
+            @Override
+            public Path scratchDir() {
+                return scratchDir;
+            }
         };
 
         try {
@@ -321,6 +333,24 @@ public class SimulationService implements DisposableBean {
         runs.find(job.owner(), job.runId())
                 .ifPresent(m -> runs.save(job.owner(), m.finished(status, Instant.now(), error)));
         progressHub.publish(job.runId(), status, status == RunStatus.DONE ? 1 : 0);
+    }
+
+    /**
+     * The files of stored series that a process killed in the middle of a run left behind (where
+     * the system does not delete them by itself): no run is in progress while the service starts.
+     */
+    private static void removeLeftoverSeries(Path dir) {
+        if (!Files.isDirectory(dir)) {
+            return;
+        }
+        try (var files = Files.newDirectoryStream(dir, ".remoto-series-*.tmp")) {
+            for (Path f : files) {
+                Files.deleteIfExists(f);
+                log.info("Removed the stored series of an interrupted run: {}", f);
+            }
+        } catch (IOException e) {
+            log.warn("Could not clean {}: {}", dir, e.toString());
+        }
     }
 
     private void recoverInterruptedRuns() {

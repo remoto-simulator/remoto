@@ -108,7 +108,7 @@ public class Motoneuron extends SpinalNeuron
 			// Store signals as marked
 			if( storedSignals == true )
 			{
-				signalStore.add( new Signal(ReMoto.gCa, membrane.calciumConductance(), t) );
+				signalStore.add( ReMoto.gCa, membrane.calciumConductance(), t );
 			}
 
 			atualizeDendrite(t);

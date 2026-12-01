@@ -17,19 +17,20 @@ import java.util.AbstractList;
  * jovem e some na primeira coleta. Os valores devolvidos são exatamente os que foram guardados,
  * então o resultado da simulação não muda em um bit.
  *
+ * <p>The samples are kept in blocks ({@code SampleRows}): with a
+ * {@link SpillScope} open when the series is created, the full blocks go to the file of the run
+ * instead of staying in memory, and the memory of a series no longer grows with the duration.
+ *
  * <p>Não é sincronizada: cada série pertence a um elemento do modelo e é escrita pela thread que
  * o atualiza, como a lista que ela substitui.
  */
 public final class DoubleSeries extends AbstractList<Signal> {
 
-    private static final int CAPACIDADE_INICIAL = 16;
-
     /** Rótulo da série, repassado a cada {@link Signal} materializado na leitura. */
     private final String type;
 
-    private double[] times = new double[CAPACIDADE_INICIAL];
-    private double[] values = new double[CAPACIDADE_INICIAL];
-    private int n;
+    /** Instants in the first column, values in the second. */
+    private final SampleRows rows = new SampleRows(false);
 
     public DoubleSeries() {
         this("");
@@ -41,55 +42,39 @@ public final class DoubleSeries extends AbstractList<Signal> {
 
     /** Acrescenta uma amostra, sem criar objeto. */
     public void add(double time, double value) {
-        if (n == times.length) {
-            int maior = times.length + (times.length >> 1) + 1;
-            times = java.util.Arrays.copyOf(times, maior);
-            values = java.util.Arrays.copyOf(values, maior);
-        }
-        times[n] = time;
-        values[n] = value;
-        n++;
+        rows.add(0, time, value);
     }
 
     /** Os instantes guardados, numa cópia do tamanho exato. */
     public double[] times() {
-        return java.util.Arrays.copyOf(times, n);
+        return rows.column(false);
     }
 
     /** Os valores guardados, numa cópia do tamanho exato. */
     public double[] values() {
-        return java.util.Arrays.copyOf(values, n);
+        return rows.column(true);
     }
 
     public double time(int i) {
-        if (i >= n) {
-            throw new IndexOutOfBoundsException(i);
-        }
-        return times[i];
+        return rows.first(i);
     }
 
     public double value(int i) {
-        if (i >= n) {
-            throw new IndexOutOfBoundsException(i);
-        }
-        return values[i];
+        return rows.second(i);
     }
 
     @Override
     public Signal get(int i) {
-        if (i >= n) {
-            throw new IndexOutOfBoundsException(i);
-        }
-        return new Signal(type, values[i], times[i]);
+        return new Signal(type, rows.second(i), rows.first(i));
     }
 
     @Override
     public int size() {
-        return n;
+        return rows.size();
     }
 
     @Override
     public void clear() {
-        n = 0;
+        rows.clear();
     }
 }

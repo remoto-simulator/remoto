@@ -36,11 +36,11 @@ public class Sample
 		it = 0;
 	}
 
-	public void sample(ArrayList storeList, String index, double t, double y){
+	public void sample(SignalLog storeList, String index, double t, double y){
 		int[] counter = itByIndex.computeIfAbsent(index, k -> new int[1]);
 
 		if(counter[0] == 0 || counter[0] == order){
-			storeList.add(new Signal( index, y, t));
+			storeList.add(index, y, t);
 			counter[0] = 0;
 		}
 

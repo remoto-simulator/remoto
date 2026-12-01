@@ -2,7 +2,6 @@ package br.remoto.core.simulation.util;
 
 import org.junit.jupiter.api.Test;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -34,7 +33,7 @@ class SampleTest {
 
     @Test
     void noPassoPadraoGuardaTudo() {
-        ArrayList<Object> saida = new ArrayList<>();
+        SignalLog saida = new SignalLog();
         Sample sample = doPassoPadrao();
 
         for (int i = 0; i < 10; i++) {
@@ -60,7 +59,7 @@ class SampleTest {
     void cadaSerieTemOSeuProprioContador() {
         // seis unidades motoras guardadas, como no cenário 17, com o passo pela metade
         List<String> unidades = List.of("1", "65", "131", "163", "196", "228");
-        ArrayList<Object> saida = new ArrayList<>();
+        SignalLog saida = new SignalLog();
         Sample sample = doPassoPelaMetade();
 
         for (int passo = 0; passo < 20; passo++) {
@@ -85,7 +84,7 @@ class SampleTest {
 
     @Test
     void aPrimeiraAmostraDeCadaSerieEntraSempre() {
-        ArrayList<Object> saida = new ArrayList<>();
+        SignalLog saida = new SignalLog();
         Sample sample = new Sample(20000, 1000 / 0.0125);   // order 4
 
         sample.sample(saida, "a", 0, 1);
@@ -97,7 +96,7 @@ class SampleTest {
 
     @Test
     void asDuasVariantesDecimamIgual() {
-        ArrayList<Object> comObjeto = new ArrayList<>();
+        SignalLog comObjeto = new SignalLog();
         DoubleSeries comVetor = new DoubleSeries();
         Sample a = doPassoPelaMetade();
         Sample b = doPassoPelaMetade();

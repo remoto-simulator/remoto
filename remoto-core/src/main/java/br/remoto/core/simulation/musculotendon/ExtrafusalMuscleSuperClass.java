@@ -11,6 +11,7 @@ import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.util.Conversion;
 import br.remoto.core.simulation.util.Sample;
 import br.remoto.core.simulation.util.Signal;
+import br.remoto.core.simulation.util.SignalLog;
 import br.remoto.core.simulation.musculotendon.MusculotendonSuperClass;
 import br.remoto.core.simulation.musculotendon.MuscleSuperClass;
 import br.remoto.core.simulation.setup.MuscleVO;
@@ -22,7 +23,8 @@ public abstract class ExtrafusalMuscleSuperClass extends MuscleSuperClass
 	protected Hashtable mn_mu = new Hashtable();
 
 	protected DoubleSeries forceStore = new DoubleSeries();
-	protected ArrayList motorUnitForceStore = new ArrayList();
+	// the force of each stored motor unit, one row per sample (SignalLog, SpillScope)
+	protected SignalLog motorUnitForceStore = new SignalLog();
 
 	protected double optimalLength;
 
@@ -228,7 +230,7 @@ public abstract class ExtrafusalMuscleSuperClass extends MuscleSuperClass
 		return aux;
 	}
 
-	public void setMotorUnitForceStore(ArrayList motorUnitForceStore) {
+	public void setMotorUnitForceStore(SignalLog motorUnitForceStore) {
 		this.motorUnitForceStore = motorUnitForceStore;
 	}
 

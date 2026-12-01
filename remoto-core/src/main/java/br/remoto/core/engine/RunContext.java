@@ -26,6 +26,19 @@ public interface RunContext {
         return 0;
     }
 
+    /**
+     * Where the engine may write the stored series of this run while it lasts (a temporary file,
+     * deleted at the end); null, the default, for the system's temporary directory.
+     *
+     * <p>The series are written to disk during the run so that memory does not grow with the
+     * simulated time ({@code SpillScope}). A host that has a directory of its own for the run
+     * should give it: some systems keep {@code /tmp} in memory, and there the file would take the
+     * memory it is meant to free.
+     */
+    default java.nio.file.Path scratchDir() {
+        return null;
+    }
+
     default void checkCancelled() {
         if (isCancelled()) {
             throw new SimulationCancelledException();
