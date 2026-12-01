@@ -83,7 +83,7 @@ final class Ia880Examples {
         c.nerve("PTN", 20, 25, 13, 0);
         c.nerve("CPN", 20, 25, 15, 0);
         c.pool("SOL");
-        return c.example("ia880-h-reflex-conditioning", "IA880 - Conditioned H reflex (reciprocal inhibition)",
+        return c.example("ia880-h-reflex-conditioning", "Conditioned H reflex (reciprocal inhibition)",
                 100, 0.05,
                 "The H reflex of the soleus conditioned through the reciprocal Ia pathway. The test pulse, 13 mA on"
                         + " the posterior tibial nerve at 20 ms, sits on the ascending limb of the recruitment curve"

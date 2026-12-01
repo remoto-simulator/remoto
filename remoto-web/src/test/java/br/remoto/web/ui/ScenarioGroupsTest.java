@@ -130,9 +130,9 @@ class ScenarioGroupsTest {
             assertThat(grupos.get(0).scenarios().stream().map(titulo).toList())
                     .as("os de ensino também, e não mais na ordem das tarefas")
                     .containsExactly("Demo 2 - Ativação em rampa do gastrocnêmio medial",
-                            "IA880 - Reflexo H condicionado (inibição recíproca)",
                             "Padrão - Contração do sóleo",
-                            "ProjectFR - Curva do reflexo H e da onda M");
+                            "ProjectFR - Curva do reflexo H e da onda M",
+                            "Reflexo H condicionado (inibição recíproca)");
         } finally {
             org.springframework.context.i18n.LocaleContextHolder.setLocale(antes);
         }
