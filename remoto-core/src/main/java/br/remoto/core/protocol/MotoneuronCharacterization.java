@@ -33,6 +33,13 @@ public final class MotoneuronCharacterization {
     public static final double STEP_MS = 1000;
     /** Trecho inicial do degrau descartado antes de contar disparos (ms). */
     public static final double TRANSIENT_MS = 200;
+    /**
+     * Início da janela em que a constante de tempo é ajustada, contado do degrau (ms): tarde o
+     * bastante para que a carga rápida do soma já tenha se apagado.
+     */
+    public static final double TAU_FIT_FROM_MS = 20;
+    /** Fim dessa janela (ms). Precisa ficar muito antes de {@link #SETTLE_MS}. */
+    public static final double TAU_FIT_TO_MS = 80;
 
     private final Supplier<MotoneuronMembraneModel> membranes;
     private final double stepMs;
@@ -51,7 +58,10 @@ public final class MotoneuronCharacterization {
     public record Point(double currentNa, double rateHz) {
     }
 
-    /** O conjunto das medidas de um motoneurônio. */
+    /**
+     * O conjunto das medidas de um motoneurônio. {@code timeConstantMs} é a componente lenta,
+     * a de {@link #timeConstant()}.
+     */
     public record Result(double inputResistanceMOhm, double timeConstantMs, double rheobaseNa,
                          double ahpAmplitudeMv, double ahpDurationMs, List<Point> fiCurve) {
     }
@@ -66,10 +76,67 @@ public final class MotoneuronCharacterization {
     }
 
     /**
-     * Constante de tempo da membrana: o tempo que o soma leva para percorrer 63,2% do caminho
-     * até o estado estacionário, sob um degrau de corrente subliminar.
+     * Constante de tempo da membrana, a que a eletrofisiologia mede: a componente mais lenta do
+     * transiente de carga sob um degrau de corrente subliminar, o τ0 de Rall que Zengel et al.
+     * (1985) tabelam e que a Tabela 5 de Cisi e Kohn (2008) reproduz. É o inverso da inclinação de
+     * ln(V∞ − V) contra o tempo, ajustada por mínimos quadrados entre {@link #TAU_FIT_FROM_MS} e
+     * {@link #TAU_FIT_TO_MS} depois do degrau, quando as componentes rápidas já se apagaram.
+     *
+     * <p>Num compartimento só, é o mesmo que {@link #chargingTime63()}. Com soma e dendrito
+     * acoplados, não: o motoneurônio do ReMoto tem o soma de resistência específica baixa (o
+     * modelo <i>step</i> de Fleshman, Segev e Burke, 1988), que carrega primeiro e depressa, e o
+     * tempo até 63% sai de 3 a 20 vezes abaixo da constante de tempo. Medidas por simulação no
+     * sóleo do cenário 17: a componente lenta dá 10,6–11,5 ms nas S, 8,1–9,5 nas FR e 6,1–6,5 nas
+     * FF (a Tabela 5 dá 10,4, 8,0 e 5,9), e os 63% dão 0,3 a 3,3 ms.
+     *
+     * @return em ms, ou NaN se o transiente não decai na janela
      */
     public double timeConstant() {
+        return timeConstant(TAU_FIT_FROM_MS, TAU_FIT_TO_MS);
+    }
+
+    /**
+     * A constante de tempo com a janela de ajuste dada, em ms contados do degrau. A janela tem de
+     * começar depois das componentes rápidas e terminar antes de o transiente se perder no erro
+     * numérico; o estado estacionário é lido em {@link #SETTLE_MS}, que precisa ser muitas
+     * constantes de tempo.
+     */
+    public double timeConstant(double fitFromMs, double fitToMs) {
+        double vInf = steadyVoltage(PROBE_CURRENT);
+        MotoneuronMembraneModel m = fresh();
+        m.setInjection(t -> PROBE_CURRENT, null);
+        List<double[]> points = new ArrayList<>();
+        for (int i = 0; i * stepMs <= fitToMs; i++) {
+            double t = i * stepMs;
+            m.stepDendrite(t);
+            m.stepSoma(t);
+            double gap = vInf - m.vs();
+            if (t >= fitFromMs && gap > Math.abs(vInf) * 1e-9) {
+                points.add(new double[] {t, Math.log(gap)});
+            }
+        }
+        if (points.size() < 3) {
+            return Double.NaN;
+        }
+        // mínimos quadrados em torno das médias, sem a forma que se cancela
+        double mt = points.stream().mapToDouble(p -> p[0]).average().orElseThrow();
+        double my = points.stream().mapToDouble(p -> p[1]).average().orElseThrow();
+        double stt = 0;
+        double sty = 0;
+        for (double[] p : points) {
+            stt += (p[0] - mt) * (p[0] - mt);
+            sty += (p[0] - mt) * (p[1] - my);
+        }
+        double slope = sty / stt;
+        return slope < 0 ? -1 / slope : Double.NaN;
+    }
+
+    /**
+     * O tempo que o soma leva para percorrer 63,2% do caminho até o estado estacionário, sob um
+     * degrau de corrente subliminar. É a constante de tempo só numa membrana de um compartimento;
+     * com o dendrito acoplado, mede a carga rápida do soma. Ver {@link #timeConstant()}.
+     */
+    public double chargingTime63() {
         double target = steadyVoltage(PROBE_CURRENT) * (1 - 1 / Math.E);
         MotoneuronMembraneModel m = fresh();
         m.setInjection(t -> PROBE_CURRENT, null);

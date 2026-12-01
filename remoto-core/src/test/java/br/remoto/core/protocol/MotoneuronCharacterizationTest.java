@@ -48,6 +48,40 @@ class MotoneuronCharacterizationTest {
         MotoneuronCharacterization c = new MotoneuronCharacterization(
                 () -> passiva(0.1, 0, 2.0), STEP);
         assertThat(c.timeConstant()).isCloseTo(20.0, within(2 * STEP));
+        // num compartimento só, os dois critérios são a mesma coisa
+        assertThat(c.chargingTime63()).isCloseTo(20.0, within(2 * STEP));
+    }
+
+    @Test
+    void comSomaEDendritoAConstanteDeTempoEAComponenteLenta() {
+        // O modelo "step": soma de fuga alta e capacitância pequena (0,5 nF, 0,5 uS, 1 ms sozinho),
+        // dendrito lento (1 nF, 0,05 uS, 20 ms sozinho), acoplamento 0,05 uS. O transiente do soma
+        // é a soma de duas exponenciais, e a constante de tempo que a eletrofisiologia mede é a
+        // mais lenta: o autovalor menos negativo do sistema linear dos dois compartimentos.
+        double cs = 0.5;
+        double gls = 0.5;
+        double cd = 1.0;
+        double gld = 0.05;
+        double gc = 0.05;
+        double a = -(gls + gc) / cs;
+        double b = gc / cs;
+        double c = gc / cd;
+        double d = -(gld + gc) / cd;
+        double traco = a + d;
+        double det = a * d - b * c;
+        double lento = (traco + Math.sqrt(traco * traco - 4 * det)) / 2;
+        double tau0 = -1 / lento;
+        assertThat(tau0).as("o caso escolhido tem a constante de tempo de um MN tipo S")
+                .isBetween(10.0, 11.0);
+
+        MotoneuronCharacterization medida = new MotoneuronCharacterization(
+                () -> passiva(gls, gc, cs), STEP);
+        // tolerância: a integração alterna dendrito e soma num passo, o que desloca o autovalor de
+        // uma fração do passo; 1% cobre isso com folga e separa bem dos 63%
+        assertThat(medida.timeConstant()).isCloseTo(tau0, within(0.01 * tau0));
+        assertThat(medida.chargingTime63())
+                .as("os 63%% medem a carga rápida do soma, muito abaixo da constante de tempo")
+                .isLessThan(tau0 / 3);
     }
 
     @Test
