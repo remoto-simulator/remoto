@@ -557,10 +557,19 @@ public final class ResultViews {
         }
     }
 
-    /** A number for a message, without the grouping of thousands that MessageFormat would add. */
+    /**
+     * A number for a message, in the decimal mark of the language of the interface and without the
+     * grouping of thousands that MessageFormat would add ("10000", "0,05").
+     */
     private static String hz(double v) {
-        return Double.isFinite(v) && v == Math.rint(v) && Math.abs(v) < 1e15
-                ? Long.toString((long) v) : Double.toString(v);
+        if (!Double.isFinite(v)) {
+            return Double.toString(v);
+        }
+        java.text.NumberFormat f = java.text.NumberFormat.getNumberInstance(
+                org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        f.setGroupingUsed(false);
+        f.setMaximumFractionDigits(6);
+        return f.format(v);
     }
 
     // ---- tabelas -------------------------------------------------------------------------------
