@@ -342,6 +342,10 @@ follows it. For those runs the creation date in the manifest is what tells them 
   `1282e94`), without the name of a course in front, in the scenario file, the simulator, the guide
   and the site. The id stays `ia880-h-reflex-conditioning`. No output changes. A copy saved before
   under the old name is no longer recognized as a copy of it by **Edit**.
+- **The descriptions of the scenarios, the site, the README and this file name no course**
+  (commit `d23f7a1`): the teaching scenarios are said to come from "a computational teaching
+  assignment". The ids and the names of the classes in the tests stay as they are. No output
+  changes.
 
 ## 4.0.0 (2026-11-24)
 
