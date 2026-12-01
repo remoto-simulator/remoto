@@ -114,6 +114,16 @@ follows it. For those runs the creation date in the manifest is what tells them 
   of the Portuguese scenario guide, and a test fails when the two drift apart.
 - **The page says why when a library from the CDN does not load** (commit `770e736`): uPlot (no
   graphic can be drawn; the tables and the CSV still work) or htmx (the lists cannot load).
+- **The scenario guide opens each scenario in the simulator** (commit `dde396a`): every entry, in
+  both languages, ends with a link to `simulator/<language>/?scenario=<id>`, which opens the list
+  on that scenario. `site-publish.mjs` keeps the query when it points the GitHub Pages mirror at
+  the server.
+- **A finished example on the welcome panel** (commit `905d338`): **Open an example** puts a
+  finished run of the H reflex and M wave scenario in your list and opens it, with no wait. The
+  server computes it in the background after it starts and keeps it under `<data-dir>/examples`,
+  named after the engine version and the hash of the scenario, so a new engine or an edited
+  scenario makes a new one and the old one is removed. Until it is ready the button runs the
+  scenario, as **Run** would. `remoto.example.scenario-id` chooses the scenario (empty: no example).
 
 ### Fixed
 
@@ -193,6 +203,16 @@ follows it. For those runs the creation date in the manifest is what tells them 
 - **Contrast** (commit `9fb02a7`): the "done" and "running" status pills were below 4.5:1; four colours
   of the chart palette were below 3:1, with red next to green. Every series after the first now
   also has its own dash, so series are not told apart by colour alone.
+- **uPlot and htmx are served by the simulator** (commit `18610fd`), from `static/vendor`, with their
+  licences and the same SRI hashes, instead of from a CDN: offline, behind a firewall that blocks
+  third-party domains, or from an archived release, the page had no charts and no lists.
+- **The results menu, chart titles, axes and legend in Portuguese** (commits `b48b530`, `ac57ab6`):
+  they were built on the server with the English names of the original screen ("Biomechanical
+  Elements", "Soleus", "Muscle Velocity", "Time [ms]") whatever the language of the page. The
+  codes the page sends back and the CSV downloads are unchanged.
+- **The simulator has the corners and shadow of the site** (commit `8feecfb`): 4px panels and 2px
+  buttons, fields and tags, with the site's long, soft shadow, instead of 10px cards, 6px buttons
+  and pill-shaped tags. A test reads both style sheets, so the two cannot drift apart unnoticed.
 
 ### Changed
 
