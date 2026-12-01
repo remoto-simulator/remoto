@@ -94,6 +94,13 @@ class ResearchLoopIntegrationTest {
         assertThat(ptList.getContentAsString()).as("the list of runs, in the language of the page")
                 .contains("ProjectFR - Curva do reflexo H e da onda M")
                 .doesNotContain("H-reflex and M-wave curve");
+        // under the name, how much time the run simulates, as the card of the scenario says it
+        // (01/12/2026: the list showed only how long the run took)
+        assertThat(ptList.getContentAsString()).as("the simulated time of the run, in the name of the run")
+                .containsPattern("class=\"nome-execucao\" role=\"cell\"><span>ProjectFR - Curva do reflexo H e da onda M"
+                        + "</span>\\s*<span class=\"meta duracao-simulada\">50 ms simulados</span></td>");
+        assertThat(mvc.perform(get("/ui/runs").session(session)).andReturn().getResponse().getContentAsString())
+                .as("in English too").contains("<span class=\"meta duracao-simulada\">50 ms simulated</span>");
 
         // the research loop: from the run to its scenario
         String view = body(session, "/api/runs/" + runId);

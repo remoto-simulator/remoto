@@ -189,7 +189,11 @@
       <tbody role="rowgroup">
       <tr th:each="r : ${runs}" class="linha-execucao" role="row" th:data-run-id="${r.runId}" tabindex="0"
           th:title="#{runs.open.title}">
-        <td class="nome-execucao" role="cell" th:text="${r.scenarioName}">cenário</td>
+        <!-- under the name, how much time it simulates, as the card of its scenario shows it ("6,0 s
+             simulados"): the run time beside it says only how long the server took -->
+        <td class="nome-execucao" role="cell"><span th:text="${r.scenarioName}">cenário</span>
+          <span th:if="${r.durationMs != null}" class="meta duracao-simulada"
+                th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span></td>
         <td class="sem-quebra" role="cell">
           <span th:class="|status ${r.status}|" th:text="${r.statusLabel}">concluída</span>
           <small th:if="${r.percent != null}" th:text="|${r.percent}%|">50%</small>

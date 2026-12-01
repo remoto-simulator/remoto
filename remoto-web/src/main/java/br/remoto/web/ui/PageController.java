@@ -45,10 +45,14 @@ import java.util.Optional;
 @Controller
 class PageController {
 
-    /** @param pinned kept: the retention does not remove it */
-    record RunRow(String runId, String scenarioName, RunStatus status, String statusLabel, Integer percent,
-                  String createdDate, String createdTime, String createdIso, String elapsed, boolean active,
-                  boolean pinned) {
+    /**
+     * @param durationMs how much time it simulates, as the card of its scenario shows it; {@code null}
+     *                   when its configuration cannot be read
+     * @param pinned     kept: the retention does not remove it
+     */
+    record RunRow(String runId, String scenarioName, Double durationMs, RunStatus status, String statusLabel,
+                  Integer percent, String createdDate, String createdTime, String createdIso, String elapsed,
+                  boolean active, boolean pinned) {
     }
 
     /**
@@ -78,12 +82,15 @@ class PageController {
     private final int runDays;
     private final ScenarioTexts texts;
     private final ExampleRun example;
+    private final SimulatedDurations durations;
 
     PageController(PublicScenarioCatalog catalog, ScenarioRepository scenarios, RunRepository runs,
                    SimulationService simulations, ScenarioSources sources, ScenarioFiles files,
                    RemotoLocaleResolver locales, ScenarioTexts texts, ExampleRun example,
+                   SimulatedDurations durations,
                    @Value("${remoto.retention.area-days:30}") int areaDays,
                    @Value("${remoto.retention.run-days:30}") int runDays) {
+        this.durations = durations;
         this.files = files;
         this.locales = locales;
         this.areaDays = areaDays;
@@ -245,7 +252,7 @@ class PageController {
 
     @GetMapping("/ui/runs")
     String runs(Caller caller, Model model) {
-        List<RunRow> rows = runs.list(caller.id()).stream().map(this::row).toList();
+        List<RunRow> rows = runs.list(caller.id()).stream().map(m -> row(caller, m)).toList();
         model.addAttribute("runs", rows);
         return "fragments :: runs";
     }
@@ -354,9 +361,10 @@ class PageController {
         return runs(caller, model);
     }
 
-    private RunRow row(RunManifest m) {
+    private RunRow row(Caller caller, RunManifest m) {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
-        return new RunRow(m.runId(), texts.runName(m), m.status(), label(m.status()), percent,
+        return new RunRow(m.runId(), texts.runName(m), durations.of(caller.id(), m), m.status(), label(m.status()),
+                percent,
                 created("date").format(m.createdAt()), created("time").format(m.createdAt()),
                 m.createdAt().toString(), elapsed(m),
                 simulations.isActive(m.runId()), m.pinned());

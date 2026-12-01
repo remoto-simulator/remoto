@@ -163,6 +163,21 @@ class RunListFitsTest {
         }
     }
 
+    /**
+     * Under the name of each run, how much time it simulates, written by the same fragment as the
+     * card of a scenario ("6,0 s simulados"; asked by the user, 01/12/2026). On its own line and in the
+     * weight of the text, not of the name. A failure names the part that was dropped.
+     */
+    @Test
+    void underTheNameTheSimulatedTimeAsOnTheCardOfAScenario() throws IOException {
+        String runs = runsFragment();
+        assertThat(runs).as("in the cell of the name, when the configuration of the run could be read")
+                .contains("<span th:if=\"${r.durationMs != null}\" class=\"meta duracao-simulada\"")
+                .contains("th:insert=\"~{fragments :: duracao(${r.durationMs})}\"");
+        assertThat(rule(read(APP_CSS), ".nome-execucao .duracao-simulada"))
+                .as("on its own line, not bold as the name").contains("display: block;").contains("font-weight: 400;");
+    }
+
     private static String read(Path file) throws IOException {
         return Files.readString(file, StandardCharsets.UTF_8);
     }
