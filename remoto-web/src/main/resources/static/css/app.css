@@ -200,7 +200,7 @@ label.botao { cursor: pointer; }
 }
 .status.DONE { color: var(--ok); background: var(--ok-clara); }
 .status.RUNNING, .status.QUEUED { color: var(--rodando); background: var(--rodando-clara); }
-.status.FAILED, .status.CANCELED { color: var(--erro); background: var(--erro-clara); }
+.status.FAILED, .status.CANCELED, .status.GONE { color: var(--erro); background: var(--erro-clara); }
 
 /* simulações: a linha inteira abre os resultados */
 .tabela-simulacoes { font-size: .88rem; }
@@ -480,6 +480,18 @@ label.botao { cursor: pointer; }
 .aviso-resultado { color: var(--suave); font-size: .9rem; min-height: 1.2em; margin: 6px 0; }
 .subgraficos { display: flex; flex-direction: column; gap: 12px; }
 .estatisticas { margin: 4px 0 0; padding-left: 18px; font-size: .9rem; }
+.estatisticas-de, .nota-subgraficos, .nota-campo { color: var(--suave); font-size: .85rem; margin: 4px 0 0; }
+.nota-campo { flex-basis: 100%; }
+/* the current subplot, the one the downloads take; and a subplot waiting for its answer (risks 13, 14) */
+.cabeca-subgrafico {
+  display: block; width: 100%; padding: 2px 4px; border: 0; border-radius: 4px; background: transparent;
+  color: var(--suave); font-size: .85rem; text-align: left; white-space: normal;
+}
+.cabeca-subgrafico[hidden] { display: none; }
+.cabeca-subgrafico:hover { background: var(--primaria-clara); filter: none; }
+.grafico.atual { outline: 2px solid var(--primaria); outline-offset: 2px; border-radius: 6px; }
+.grafico.atual .cabeca-subgrafico { color: var(--texto); }
+.grafico.carregando .corpo-subgrafico { opacity: .45; transition: opacity .15s; }
 .tabela-resultados td, .tabela-resultados th { white-space: nowrap; font-size: .85rem; }
 .proveniencia { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 0 0 10px; font-size: .85rem; }
 .proveniencia dt { color: var(--suave); }

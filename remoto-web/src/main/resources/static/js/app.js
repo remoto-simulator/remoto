@@ -67,6 +67,7 @@
   let charts = [];
   let current = null;
   let lastStatus = null;
+  let queuePoll = null;
 
   // ---- simulações: a linha inteira abre os resultados (os botões da linha fazem só o que dizem) ----
   document.addEventListener('click', (event) => {
@@ -105,10 +106,18 @@
     field('erro').hidden = true;
     field('fila').hidden = true;
     field('restante').textContent = '';
+    // the label of the run open before stayed until the first event of this one, and for good when
+    // this one no longer existed (interface risk 17)
+    field('status').textContent = '';
+    field('status').className = 'status';
     clearCharts();
+    stopQueuePoll();
     if (source) source.close();
     let startedAt = null;
-    const refresh = () => fetch(`${API}/runs/${runId}`).then((r) => r.ok ? r.json() : null).then((view) => {
+    const refresh = () => fetch(`${API}/runs/${runId}`).then((r) => {
+      if (r.status === 404) { gone(runId); return null; }
+      return r.ok ? r.json() : null;
+    }).then((view) => {
       if (!view || current !== runId) return null;
       // the name in the language of the page for a run of a public scenario; the provenance keeps the stored one
       field('nome').textContent = view.displayName || view.run.scenarioName;
@@ -122,7 +131,6 @@
     bar.hidden = false;
     bar.value = 0;
     lastStatus = null;
-    let queuePoll = null;
     source = new EventSource(`${API}/runs/${runId}/events`);
     source.addEventListener('progresso', (event) => {
       const p = JSON.parse(event.data);
@@ -153,15 +161,59 @@
     });
     source.onerror = () => {
       source.close();
-      const status = field('status');
-      if (current === runId && !FINISHED.includes(lastStatus)) {
+      if (current !== runId || FINISHED.includes(lastStatus) || lastStatus === 'GONE') return;
+      const lost = () => {
+        if (current !== runId || lastStatus === 'GONE') return;
+        const status = field('status');
         status.textContent = T('noConnection');
         status.className = 'status FAILED';
         notify(T('progressLost'));
-      }
+      };
+      // a run that no longer exists ends the stream too, and said "no connection": ask first
+      fetch(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); else lost(); }).catch(lost);
     };
     if (stacked()) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else panel.parentElement.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function stopQueuePoll() {
+    if (queuePoll) clearInterval(queuePoll);
+    queuePoll = null;
+  }
+
+  // ---- a run that no longer exists (interface risk 17) ----
+  // Deleting the run open on the panel answered with the list only, and nothing cleared the
+  // panel: its graphics, downloads and provenance stayed on screen for a run that was gone,
+  // inviting to download and compare numbers of nothing. And opening a deleted run (a link, a
+  // reload, another tab) said "no connection" instead of saying it was not there any more.
+  function gone(runId) {
+    if (current !== runId) return;
+    lastStatus = 'GONE';
+    stopQueuePoll();
+    if (source) source.close();
+    clearCharts();
+    field('links').replaceChildren();
+    field('origem').replaceChildren();
+    field('proveniencia').replaceChildren();
+    field('proveniencia').hidden = true;
+    field('fila').hidden = true;
+    field('restante').textContent = '';
+    panel.querySelector('progress').hidden = true;
+    const status = field('status');
+    status.textContent = T('run.gone.status');
+    status.className = 'status GONE';
+    const box = field('erro');
+    box.textContent = T('run.gone');
+    box.hidden = false;
+  }
+
+  // after the list is drawn again: the open run is not in it when it was deleted, here or in
+  // another tab, or taken by the automatic cleanup; the server says whether it is gone
+  function checkOpenRun() {
+    const runId = current;
+    if (!runId || lastStatus === 'GONE') return;
+    if ([...document.querySelectorAll('#execucoes [data-run-id]')].some((tr) => tr.dataset.runId === runId)) return;
+    fetch(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); }).catch(() => {});
   }
 
   // ---- the time left, from the progress so far: shown once the run has gone long enough for the
@@ -368,6 +420,7 @@
     if (event.detail.target.id === 'execucoes') {
       markSelected();
       localTimes(event.detail.target);
+      checkOpenRun();
     }
   });
 
@@ -379,10 +432,15 @@
   const requested = new URLSearchParams(location.search).get('run');
   if (requested) showRun(requested);
 
+  // Every await below may end after another run was opened: without the checks, the results of
+  // this one were drawn under the name and provenance of the other (interface risk 14).
   async function loadResults(runId) {
     const response = await fetch(`${API}/runs/${runId}`);
+    if (current !== runId) return;
+    if (response.status === 404) { gone(runId); return; }
     if (!response.ok) throw new Error(`erro ${response.status}`);
     const run = await response.json();
+    if (current !== runId) return;
     const links = field('links');
     const graphs = field('graficos');
     const zip = link(`${API}/runs/${runId}/export.zip`, T('export.zip'));
@@ -396,7 +454,10 @@
 
     // motor original: a tela de resultados no modelo do site antigo; os arquivos ficam num bloco recolhível
     showProvenance(run.run);
-    if (window.ReMotoResults && await window.ReMotoResults.show(runId, field('resultados'), run.run)) {
+    const shown = window.ReMotoResults && await window.ReMotoResults.show(runId, field('resultados'), run.run);
+    // null: the same run was opened again meanwhile, and that opening draws it
+    if (current !== runId || shown === null) return;
+    if (shown) {
       const files = document.createElement('details');
       const summary = document.createElement('summary');
       summary.textContent = T('files', run.results.length);
@@ -411,6 +472,7 @@
                    link(`${API}/runs/${runId}/results/${name}.png`, `${name}.png`));
       // prévia reduzida no servidor; o CSV completo fica no link acima
       const preview = await (await fetch(`${API}/runs/${runId}/results/${name}/preview?max=8000`)).json();
+      if (current !== runId) return;
       const box = document.createElement('div');
       box.className = 'grafico';
       graphs.append(box);

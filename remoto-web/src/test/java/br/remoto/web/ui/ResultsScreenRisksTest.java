@@ -1,0 +1,102 @@
+package br.remoto.web.ui;
+
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Interface risks 13, 14 and 17: subplots that did not share time nor say which one the downloads
+ * take, answers drawn out of order, and a panel left showing a run that no longer exists.
+ *
+ * <p>All three live in the browser, and there is no JavaScript engine in this build, so this test
+ * guards the source of results.js and app.js against the fixes being dropped. It is a net against
+ * removal, not a proof of the behaviour. The behaviour was checked once in a browser, on a server
+ * started from this tree (30/11/2026): see the commit that added this test.
+ */
+class ResultsScreenRisksTest {
+
+    private static final Path STATIC = Path.of("src", "main", "resources", "static", "js");
+
+    private static String read(String file) throws IOException {
+        return Files.readString(STATIC.resolve(file), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * The subplots share the time axis only if results.js knows the label the server gives it. A
+     * failure means Graphics.TIME changed and results.js was not told: the subplots stop sharing.
+     */
+    @Test
+    void theSharedAxisIsTheTimeTheServerNames() throws Exception {
+        var field = br.remoto.web.results.Graphics.class.getDeclaredField("TIME");
+        field.setAccessible(true);
+        assertThat(read("results.js")).contains("const TIME_AXIS = '" + field.get(null) + "';");
+    }
+
+    /**
+     * Interface risk 13. A failure means the subplots against time no longer share the range, the
+     * cursor or the zoom, or the current subplot is no longer marked and named on the downloads.
+     */
+    @Test
+    void subplotsShareTimeAndSayWhichOneTheDownloadsTake() throws IOException {
+        String results = read("results.js");
+        assertThat(results)
+                .as("the cursor moves in every subplot against time")
+                .contains("opts.cursor = { sync: { key: SYNC_KEY, scales: ['x', null] } };")
+                .as("a zoom in one is the zoom of all")
+                .contains("if (key === 'x') followZoom(slot, u);")
+                .as("they share the range of time, the union of their data")
+                .contains("if (range) for (const s of group) s.chart.setScale('x', { min: range[0], max: range[1] });")
+                .as("the current subplot is marked")
+                .contains("s.div.classList.toggle('atual', on);")
+                .as("and named on the download buttons")
+                .contains("T('r.csv.of', state.current + 1)")
+                .contains("T('r.png.of', state.current + 1)")
+                .as("the downloads take what is drawn in the current subplot, never the menus")
+                .contains("if (!slot || !slot.params) { nothingToDownload(); return; }")
+                .doesNotContain("slot && slot.params ? slot.params : query(v)");
+    }
+
+    /**
+     * Interface risk 14. A failure means a request no longer cancels the one before it on the same
+     * subplot, or an answer that is no longer the last one asked for is drawn again.
+     */
+    @Test
+    void onlyTheLastAnswerAskedForIsDrawn() throws IOException {
+        String results = read("results.js");
+        assertThat(results)
+                .contains("if (slot.controller) slot.controller.abort();")
+                .contains("return state === ticket.state && state.subplots.includes(slot) && slot.gen === ticket.n;")
+                .contains("if (view.aborted || !holds(slot, ticket)) return;")
+                .contains("if (view.aborted || !holdsTable(ticket)) return;")
+                .contains("if (ticket !== showing) return null;");
+        String app = read("app.js");
+        int load = app.indexOf("async function loadResults(runId) {");
+        assertThat(load).isPositive();
+        assertThat(app.substring(load))
+                .as("a run opened while this one loaded keeps the panel")
+                .contains("if (current !== runId) return;");
+    }
+
+    /**
+     * Interface risk 17. A failure means a run deleted while open leaves its graphics on the panel,
+     * or a run that no longer exists is reported as a lost connection again.
+     */
+    @Test
+    void aRunThatNoLongerExistsSaysSo() throws IOException {
+        String app = read("app.js");
+        assertThat(app)
+                .as("the panel is cleared and says the run is gone")
+                .contains("function gone(runId) {")
+                .contains("box.textContent = T('run.gone');")
+                .as("after the list is drawn again, the open run is looked for in it")
+                .contains("checkOpenRun();")
+                .as("opening a deleted run says it is gone, not that the connection was lost")
+                .contains("if (r.status === 404) { gone(runId); return null; }")
+                .contains("fetch(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); else lost(); }).catch(lost);");
+    }
+}

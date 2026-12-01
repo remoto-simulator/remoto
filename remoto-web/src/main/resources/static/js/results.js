@@ -30,7 +30,16 @@
   const STATS = [['sPoints', 'r.stat.points'], ['sMean', 'r.stat.mean'], ['sVariance', 'r.stat.variance'],
     ['sStd', 'r.stat.std'], ['sCv', 'r.stat.cv'], ['sMin', 'r.stat.min'], ['sMax', 'r.stat.max']];
 
+  // the axis the subplots share: the time of the simulation (Graphics.TIME on the server)
+  const TIME_AXIS = 'Time [ms]';
+  const SYNC_KEY = 'remoto-tempo';
+  // the ranges accepted for the two free numbers of the advanced settings, in px (interface risk 15)
+  const HEIGHT = [100, 2000];
+  const FONT = [6, 40];
+
   let state = null;
+  // a run opened while another was still loading takes the panel (interface risk 14)
+  let showing = 0;
 
   function el(tag, attrs = {}, ...children) {
     const e = document.createElement(tag);
@@ -68,9 +77,12 @@
 
   // manifest: the run's RunManifest (seed, engine version, scenario SHA), stamped on the PNG
   async function show(runId, root, manifest) {
+    const ticket = ++showing;
     const menu = await (await fetch(`${API}/runs/${runId}/menu`)).json();
+    // superseded: null, not false, which means a run of another engine and draws the plain graphics
+    if (ticket !== showing) return null;
     if (!menu.types || menu.types.length === 0) return false;
-    state = { runId, menu, root, subplots: [], current: 0, manifest: manifest || {} };
+    state = { runId, menu, root, subplots: [], current: 0, manifest: manifest || {}, tableGen: 0, tableController: null };
     root.replaceChildren();
     root.hidden = false;
     root.append(el('h3', { text: T('r.heading') }));
@@ -80,7 +92,9 @@
     }
     const form = el('form', { class: 'form-resultados', onsubmit: (e) => { e.preventDefault(); plot(); } });
     state.form = form;
-    root.append(form, el('div', { class: 'aviso-resultado', 'data-r': 'aviso' }), el('div', { 'data-r': 'graficos', class: 'subgraficos' }));
+    root.append(form, el('div', { class: 'aviso-resultado', 'data-r': 'aviso' }),
+      el('p', { class: 'nota-subgraficos', 'data-r': 'nota', hidden: true }),
+      el('div', { 'data-r': 'graficos', class: 'subgraficos' }));
     // when uPlot does not load (a damaged copy, a failed request), say so, instead of a screen with no chart and
     // no reason (Phase 5, "robustness"); the tables and the CSV downloads still work
     if (typeof uPlot === 'undefined') {
@@ -157,12 +171,12 @@
       f.append(analysisOptions(v, current));
       f.append(advancedOptions(v));
     }
-    const buttons = el('div', { class: 'acoes acoes-resultado' },
-      el('button', { type: 'submit', text: T('r.plot') }),
-      el('a', { href: '#', class: 'botao secundario', text: T('r.csv'), onclick: (ev) => { ev.preventDefault(); download(); } }),
-      el('a', { href: '#', class: 'botao secundario', text: T('r.png'), onclick: (ev) => { ev.preventDefault(); png(); } }));
-    f.append(buttons);
+    const csv = el('a', { href: '#', class: 'botao secundario', text: T('r.csv'), onclick: (ev) => { ev.preventDefault(); download(); } });
+    const png = el('a', { href: '#', class: 'botao secundario', text: T('r.png'), onclick: (ev) => { ev.preventDefault(); downloadPng(); } });
+    state.buttons = { csv, png };
+    f.append(el('div', { class: 'acoes acoes-resultado' }, el('button', { type: 'submit', text: T('r.plot') }), csv, png));
     for (const e of f.elements) {
+      if (e.name === 'cdSubplot') e.addEventListener('change', () => select(Number(e.value)));
       if (['type', 'nucleus', 'element', 'graphic', 'neuron', 'analysis', 'analysisOn', 'advanced', 'numSubplots', 'emgFiltering'].includes(e.name)) {
         e.addEventListener('change', () => {
           rebuild(e.name);
@@ -171,6 +185,7 @@
         });
       }
     }
+    markCurrent();
     void changed;
   }
 
@@ -187,7 +202,9 @@
       v.emgDecimation ?? '1')));
     box.append(labeled(T('r.emgFiltering'), checkbox('emgFiltering', filtering)));
     if (filtering) {
-      box.append(labeled(T('r.fromHz'), input('fcLow', v.fcLow ?? '50')), labeled(T('r.toHz'), input('fcHigh', v.fcHigh ?? '1000')));
+      box.append(labeled(T('r.fromHz'), input('fcLow', v.fcLow ?? '50', { inputmode: 'decimal' })),
+        labeled(T('r.toHz'), input('fcHigh', v.fcHigh ?? '1000', { inputmode: 'decimal' })),
+        el('p', { class: 'nota-campo', text: T('r.band.hint') }));
       box.append(labeled(T('r.filter'), select('emgFilter', [
         { value: '1st2nd', label: T('r.filter.1st2nd') },
         { value: '3rd3rd', label: T('r.filter.3rd3rd') }], v.emgFilter ?? '1st2nd')));
@@ -274,18 +291,87 @@
     return p;
   }
 
-  async function fetchView(params) {
+  async function fetchView(params, signal) {
     let r;
     try {
-      r = await fetch(`${API}/runs/${state.runId}/view?${params}`);
+      r = await fetch(`${API}/runs/${state.runId}/view?${params}`, { signal });
     } catch (e) {
-      return { error: T('sseOffline') };
+      return e.name === 'AbortError' ? { aborted: true } : { error: T('sseOffline') };
     }
     if (!r.ok) {
       const problem = await r.json().catch(() => ({}));
       return { error: problem.detail || `erro ${r.status}` };
     }
-    return r.json();
+    return r.json().catch((e) => (e.name === 'AbortError' ? { aborted: true } : { error: T('sseOffline') }));
+  }
+
+  // ---- the last request asked for wins -------------------------------------------------------
+  // Interface risk 14: every change of a menu sent a request, with no way to cancel it nor to tell
+  // an old answer from a new one. A slow answer that arrived last was drawn under menus that
+  // already showed another choice, and a figure saved then had the legend of one choice and the
+  // data of another. Now a request for a subplot cancels the one it was still waiting for, an
+  // answer that is no longer the last one asked for is dropped, and a subplot waiting says so.
+  function claim(slot) {
+    dropTable();
+    if (slot.controller) slot.controller.abort();
+    const ticket = { state, n: ++slot.gen, controller: new AbortController() };
+    slot.controller = ticket.controller;
+    slot.div.classList.add('carregando');
+    slot.div.setAttribute('aria-busy', 'true');
+    return ticket;
+  }
+
+  function holds(slot, ticket) {
+    return state === ticket.state && state.subplots.includes(slot) && slot.gen === ticket.n;
+  }
+
+  function settle(slot) {
+    slot.controller = null;
+    slot.div.classList.remove('carregando');
+    slot.div.removeAttribute('aria-busy');
+  }
+
+  // a table takes the place of every subplot: asking for one cancels what they wait for, and a
+  // graphic asked for after it cancels the table
+  function dropTable() {
+    if (state.tableController) state.tableController.abort();
+    state.tableController = null;
+    state.tableGen++;
+  }
+
+  function claimTable() {
+    dropTable();
+    for (const s of state.subplots) {
+      if (s.controller) s.controller.abort();
+      s.gen++;
+      settle(s);
+    }
+    const ticket = { state, n: state.tableGen, controller: new AbortController() };
+    state.tableController = ticket.controller;
+    return ticket;
+  }
+
+  function holdsTable(ticket) {
+    return state === ticket.state && state.tableGen === ticket.n;
+  }
+
+  // Interface risk 15: chart height and font size were free numbers, and a word or an absurd value
+  // went straight into the chart. A value out of range is refused with the range, not replaced in
+  // silence by another: a value that changes with no reason given is a defect of its own.
+  function advancedNumbers(v) {
+    if (!v.advanced) return null;
+    for (const [name, [min, max], key] of [['chartHeight', HEIGHT, 'r.chartHeight.range'], ['fontSize', FONT, 'r.fontSize.range']]) {
+      const text = String(v[name] ?? '').trim();
+      if (text === '') continue;
+      const x = Number(text.replace(',', '.'));
+      if (!(x >= min && x <= max)) return T(key, min, max, text);
+    }
+    return null;
+  }
+
+  function size(v, name, fallback) {
+    const text = String((v.advanced && v[name]) || '').trim();
+    return text === '' ? fallback : Number(text.replace(',', '.'));
   }
 
   async function plot() {
@@ -294,17 +380,41 @@
     aviso.textContent = '';
     if (v.type && v.type.startsWith('preset:')) return plotPreset(v.type.substring(7));
     if (v.type === 'summary' || v.type === 'properties') {
-      const view = await fetchView(v.type === 'summary' ? new URLSearchParams({ type: 'summary' }) : query(v));
-      return showTable(view);
+      const params = v.type === 'summary' ? new URLSearchParams({ type: 'summary' }) : query(v);
+      const ticket = claimTable();
+      const view = await fetchView(params, ticket.controller.signal);
+      if (view.aborted || !holdsTable(ticket)) return;
+      state.tableController = null;
+      return showTable(view, params);
     }
+    const invalid = advancedNumbers(v);
+    if (invalid) { aviso.textContent = invalid; return; }
     const n = Number(v.advanced ? (v.numSubplots || 1) : 1);
     ensureSubplots(n);
     const index = v.advanced ? Math.min(Number(v.cdSubplot || 0), n - 1) : 0;
-    const view = await fetchView(query(v));
-    if (view.error) { aviso.textContent = view.error; return; }
-    if (view.message) aviso.textContent = view.message;
     const slot = state.subplots[index];
+    select(index);
+    const params = query(v);
+    const ticket = claim(slot);
+    const view = await fetchView(params, ticket.controller.signal);
+    if (view.aborted || !holds(slot, ticket)) return;
+    settle(slot);
     const overlay = v.advanced && v.holdOn && slot.views.length > 0;
+    if (view.error) {
+      aviso.textContent = view.error;
+      // The graphic drawn before is not the one the menus now ask for, and it stayed on screen as
+      // the source of the downloads: it goes, and the reason takes its place. With Hold On the
+      // graphics already drawn stay, and nothing is added to them.
+      if (!overlay) {
+        slot.views = [];
+        slot.error = view.error;
+        slot.params = null;
+        render(slot, v);
+        syncAxes();
+      }
+      return;
+    }
+    if (view.message) aviso.textContent = view.message;
     // Hold On draws the new graphic on the axes of the first one. With other units (a potential in
     // mV over a force in N, or a frequency axis over a time axis) the numbers were drawn against a
     // scale that is not theirs (interface risk 10): the overlay is refused, and the graphic is
@@ -315,9 +425,10 @@
       return;
     }
     slot.views = overlay ? slot.views.concat([view]) : [view];
-    slot.params = query(v);
+    slot.error = null;
+    slot.params = params;
     render(slot, v);
-    state.current = index;
+    syncAxes();
   }
 
   function sameAxes(a, b) {
@@ -332,12 +443,17 @@
     await Promise.all(preset.subplots.map(async (s, i) => {
       const p = new URLSearchParams();
       for (const k of ['type', 'element', 'nucleus', 'neuron', 'graphic', 'spec']) if (s[k]) p.set(k, s[k]);
-      const view = await fetchView(p);
       const slot = state.subplots[i];
+      const ticket = claim(slot);
+      const view = await fetchView(p, ticket.controller.signal);
+      if (view.aborted || !holds(slot, ticket)) return;
+      settle(slot);
       slot.views = view.error ? [] : [view];
-      slot.params = p;
+      slot.error = view.error || null;
+      slot.params = view.error ? null : p;
       slot.title = s.label;
       render(slot, v, s.label);
+      syncAxes();
     }));
   }
 
@@ -346,14 +462,90 @@
     // a tela de propriedades ou de resumo deixa uma tabela no lugar dos gráficos
     if (box.querySelector('.tabela-resultados')) box.replaceChildren();
     while (state.subplots.length < n) {
-      const div = el('div', { class: 'grafico' });
+      const i = state.subplots.length;
+      const head = el('button', { type: 'button', class: 'cabeca-subgrafico', title: T('r.subplot.pick'), onclick: () => select(i) });
+      const body = el('div', { class: 'corpo-subgrafico' });
+      const div = el('div', { class: 'grafico' }, head, body);
       box.append(div);
-      state.subplots.push({ div, views: [], chart: null, params: null });
+      state.subplots.push({ div, head, body, views: [], chart: null, params: null, error: null, gen: 0, controller: null });
     }
     while (state.subplots.length > n) {
       const s = state.subplots.pop();
+      if (s.controller) s.controller.abort();
       if (s.chart) s.chart.destroy();
       s.div.remove();
+    }
+    markCurrent();
+    syncAxes();
+  }
+
+  // Interface risk 13: with several subplots nothing said which one was the "current", the one
+  // Download CSV and Download PNG take (and after a ready-made layout it was never updated: the
+  // downloads came from the first subplot whatever one was looked at). The current subplot is
+  // marked, its number is on the download buttons, and a click on the heading of another makes
+  // that one the current (and, with the advanced settings, the one Plot draws on).
+  function markCurrent() {
+    if (!state) return;
+    const n = state.subplots.length;
+    if (state.current >= n) state.current = Math.max(0, n - 1);
+    state.subplots.forEach((s, i) => {
+      const on = n > 1 && i === state.current;
+      s.div.classList.toggle('atual', on);
+      s.head.hidden = n < 2;
+      s.head.setAttribute('aria-pressed', String(on));
+      s.head.replaceChildren(el('strong', { text: T('r.subplot.n', i + 1) }),
+        on ? el('span', { class: 'rotulo-atual', text: ` — ${T('r.subplot.current')}` }) : null);
+    });
+    if (state.buttons) {
+      state.buttons.csv.textContent = n > 1 ? T('r.csv.of', state.current + 1) : T('r.csv');
+      state.buttons.png.textContent = n > 1 ? T('r.png.of', state.current + 1) : T('r.png');
+    }
+  }
+
+  function select(i) {
+    if (!state || !state.subplots[i]) return;
+    state.current = i;
+    const field = state.form && state.form.elements.namedItem('cdSubplot');
+    if (field) field.value = String(i);
+    markCurrent();
+  }
+
+  // Interface risk 13: stacked subplots each scaled time to their own data, and the cursor moved in
+  // one of them only, so a spike at 120 ms in one stood above 150 ms of the force in the next.
+  // Reading cause and effect between firing, force and angle on time axes that do not line up is
+  // the mistake the classic figure of the ReMoto exists to avoid. The subplots against time now
+  // share the range of time (the union of their data), the cursor and the zoom; a subplot with
+  // its own X axis limits keeps them, and shares only the cursor.
+  function syncAxes() {
+    if (!state) return;
+    const group = state.subplots.filter((s) => s.chart && s.timeAxis && !s.ownX && s.extentX);
+    let range = null;
+    if (group.length > 1) {
+      const min = Math.min(...group.map((s) => s.extentX[0]));
+      const max = Math.max(...group.map((s) => s.extentX[1]));
+      if (max > min) range = [min, max];
+    }
+    for (const s of state.subplots) s.sharedX = range && group.includes(s) ? range : null;
+    if (range) for (const s of group) s.chart.setScale('x', { min: range[0], max: range[1] });
+    const note = state.root.querySelector('[data-r="nota"]');
+    const linked = state.subplots.filter((s) => s.chart && s.timeAxis).length > 1;
+    if (note) {
+      note.hidden = !linked;
+      note.textContent = linked ? T('r.sharedX') : '';
+    }
+  }
+
+  // a zoom in one subplot against time is the zoom of all of them
+  function followZoom(from, u) {
+    if (!state || !from.timeAxis || from.ownX) return;
+    const { min, max } = u.scales.x;
+    if (min == null || max == null) return;
+    const close = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(max - min));
+    for (const s of state.subplots) {
+      if (s === from || !s.chart || !s.timeAxis || s.ownX) continue;
+      const x = s.chart.scales.x;
+      if (close(x.min, min) && close(x.max, max)) continue;
+      s.chart.setScale('x', { min, max });
     }
   }
 
@@ -380,13 +572,14 @@
 
   function render(slot, v, presetTitle) {
     if (slot.chart) { slot.chart.destroy(); slot.chart = null; }
-    slot.div.replaceChildren();
+    slot.body.replaceChildren();
+    slot.timeAxis = false;
     if (typeof uPlot === 'undefined') return;
     const views = slot.views.filter((x) => x && x.series);
     // no series, or series without a single point: only the notice
     if (views.length === 0 || views.every((x) => x.series.every((s) => s.x.length === 0))) {
-      const msg = slot.views[0] && slot.views[0].message;
-      slot.div.append(el('p', { class: 'vazio', text: presetTitle ? `${presetTitle}: ${msg || T('r.noData')}` : (msg || T('r.noData')) }));
+      const msg = slot.error || (slot.views[0] && slot.views[0].message);
+      slot.body.append(el('p', { class: 'vazio', text: presetTitle ? `${presetTitle}: ${msg || T('r.noData')}` : (msg || T('r.noData')) }));
       return;
     }
     const first = views[0];
@@ -394,8 +587,8 @@
     const title = (adv && v.titleLabel) || presetTitle || first.title;
     const xLabel = (adv && v.xLabel) || first.xLabel;
     const yLabel = (adv && v.yLabel) || first.yLabel;
-    const font = `${Number((adv && v.fontSize) || 12)}px system-ui, sans-serif`;
-    const height = Number((adv && v.chartHeight) || 300);
+    const font = `${size(v, 'fontSize', 12)}px system-ui, sans-serif`;
+    const height = size(v, 'chartHeight', 300);
     const series = [{}];
     const data = [null];
     let k = 0;
@@ -427,6 +620,7 @@
       if (x0 != null && x1 != null && x0 < x1) scales.x.range = [x0, x1];
       if (y0 != null && y1 != null && y0 < y1) scales.y.range = [y0, y1];
     }
+    const ownX = !!scales.x.range;
     // Um ponto só (a propriedade de um único neurônio), ou todos na mesma abscissa: no modo de
     // dispersão o uPlot não abre o eixo sozinho, e com mínimo igual ao máximo ele entra em laço ao
     // calcular as divisões — a aba inteira trava. O eixo então é aberto aqui, em volta do valor.
@@ -448,32 +642,54 @@
     const ey = extent(1);
     if (!scales.x.range && ex && ex[0] === ex[1]) scales.x.range = around(ex);
     if (!scales.y.range && ey && ey[0] === ey[1]) scales.y.range = around(ey);
+    // against time, the subplots share the range of time (syncAxes), the cursor and the zoom; a
+    // double click goes back to the shared range, not to the data of this subplot alone
+    slot.timeAxis = first.xLabel === TIME_AXIS;
+    slot.ownX = ownX;
+    slot.extentX = ex && ex[0] < ex[1] ? ex : null;
+    const fixedX = scales.x.range;
+    if (slot.timeAxis && !ownX) {
+      scales.x.range = (u, min, max) => (slot.sharedX ? slot.sharedX.slice() : fixedX ? fixedX.slice() : [min, max]);
+    }
     const opts = {
       mode: 2,
       title,
-      width: Math.max(320, slot.div.clientWidth || 600),
+      width: Math.max(320, slot.body.clientWidth || slot.div.clientWidth || 600),
       height,
       scales,
       axes: [Object.assign({ label: xLabel }, axis), Object.assign({ label: yLabel }, axis)],
       series,
     };
-    slot.chart = new uPlot(opts, data, slot.div);
+    if (slot.timeAxis) {
+      opts.cursor = { sync: { key: SYNC_KEY, scales: ['x', null] } };
+      opts.hooks = { setScale: [(u, key) => { if (key === 'x') followZoom(slot, u); }] };
+    }
+    slot.chart = new uPlot(opts, data, slot.body);
     const stats = first.stats;
     if (stats && v.analysisOn && (v.analysis || 'parameters') === 'parameters') {
+      // Interface risk 15: "Mean: 12.3456" had no unit, and went into the notebook without a
+      // dimension. The quantity heads the list, and each number carries the unit of the y axis
+      // (the variance its square; the coefficient of variation has none).
+      const unit = /\[([^\]]+)\]\s*$/.exec(first.yLabel || '');
+      const u = unit ? ` [${unit[1]}]` : '';
       const items = [];
       const fmt = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : x);
-      const value = { sPoints: stats.points, sMean: fmt(stats.mean), sVariance: fmt(stats.variance), sStd: fmt(stats.std),
-        sCv: fmt(stats.cv), sMin: fmt(stats.min), sMax: fmt(stats.max) };
+      const value = { sPoints: stats.points, sMean: `${fmt(stats.mean)}${u}`,
+        sVariance: `${fmt(stats.variance)}${unit ? `${u}²` : ''}`, sStd: `${fmt(stats.std)}${u}`,
+        sCv: `${fmt(stats.cv)} ${T('r.stat.cv.unit')}`, sMin: `${fmt(stats.min)}${u}`, sMax: `${fmt(stats.max)}${u}` };
       for (const [name, key] of STATS) if (v[name] ?? true) items.push(`${T(key)}: ${value[name]}`);
-      slot.div.append(el('ul', { class: 'estatisticas' }, ...items.map((t) => el('li', { text: t }))));
+      slot.body.append(el('p', { class: 'estatisticas-de', text: T('r.statsOf', `${first.title} — ${first.yLabel}`) }),
+        el('ul', { class: 'estatisticas' }, ...items.map((t) => el('li', { text: t }))));
     }
   }
 
-  function showTable(view) {
+  function showTable(view, params) {
     const box = state.root.querySelector('[data-r="graficos"]');
     state.subplots.forEach((s) => s.chart && s.chart.destroy());
     state.subplots = [];
     box.replaceChildren();
+    markCurrent();
+    syncAxes();
     const aviso = state.root.querySelector('[data-r="aviso"]');
     if (view.error || view.message) aviso.textContent = view.error || view.message;
     if (!view.table) return;
@@ -487,7 +703,8 @@
     if (view.table.rows.length > limit) {
       aviso.textContent = T('r.showing', limit, view.table.rows.length);
     }
-    state.tableParams = view.title === 'Summary' ? new URLSearchParams({ type: 'summary' }) : query(values());
+    // the table that is on screen, not what the menus show by the time it arrives
+    state.tableParams = params;
   }
 
   function download() {
@@ -495,10 +712,17 @@
     let params;
     if (v.type === 'summary' || v.type === 'properties') params = state.tableParams || query(v);
     else {
-      const slot = state.subplots[state.current] || state.subplots[0];
-      params = slot && slot.params ? slot.params : query(v);
+      // what is drawn in the current subplot: never what the menus show now, which may not be on
+      // screen at all (interface risks 13 and 14)
+      const slot = state.subplots[state.current];
+      if (!slot || !slot.params) { nothingToDownload(); return; }
+      params = slot.params;
     }
     window.location.href = `${API}/runs/${state.runId}/view.csv?${params}`;
+  }
+
+  function nothingToDownload() {
+    state.root.querySelector('[data-r="aviso"]').textContent = T('r.nothingToDownload', state.current + 1);
   }
 
   // The exported figure must say which run made it (interface risk 5). It used to be always
@@ -517,9 +741,9 @@
     return parts.join(' · ');
   }
 
-  function png() {
-    const slot = state.subplots[state.current] || state.subplots[0];
-    if (!slot || !slot.chart) return;
+  function downloadPng() {
+    const slot = state.subplots[state.current];
+    if (!slot || !slot.chart) { nothingToDownload(); return; }
     const plotArea = slot.chart.ctx.canvas;
     const titleNode = slot.chart.root.querySelector('.u-title');
     const title = titleNode ? titleNode.textContent : '';
@@ -554,8 +778,13 @@
   }
 
   function clear() {
+    showing++;
     if (state) {
-      state.subplots.forEach((s) => s.chart && s.chart.destroy());
+      for (const s of state.subplots) {
+        if (s.controller) s.controller.abort();
+        if (s.chart) s.chart.destroy();
+      }
+      if (state.tableController) state.tableController.abort();
       state.root.replaceChildren();
       state.root.hidden = true;
     }

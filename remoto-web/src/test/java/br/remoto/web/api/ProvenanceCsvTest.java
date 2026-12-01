@@ -35,6 +35,25 @@ class ProvenanceCsvTest {
                 xmin, xmax, ymin, ymax, null, null, null, null, ResultViews.ALL_POINTS);
     }
 
+    /**
+     * Interface risk 15: the seven statistics left without a unit, in the file as on the screen. A
+     * failure means the file no longer says which quantity they describe and in which unit, or the
+     * line moved the first row that is not a comment.
+     */
+    @Test
+    void theStatisticsSayWhatTheyMeasureAndInWhichUnit() {
+        ResultViews.View v = new ResultViews.View("Muscle force - SOL", "Time [ms]", "Force [N]", "linha",
+                java.util.List.of(), new ResultViews.Stats(3, 2, 0.5, Math.sqrt(0.5), Math.sqrt(0.5) / 2, 1, 3),
+                null, 3, null);
+        java.util.List<String> lines = ResultsController.csv(v).lines().toList();
+
+        assertThat(lines.get(0)).startsWith("#").contains("Muscle force - SOL").contains("Force [N]")
+                .contains("square of that unit").contains("no unit");
+        assertThat(lines.stream().filter(l -> !l.startsWith("#")).findFirst())
+                .as("the first row that is not a comment is the one readers already expect")
+                .hasValue("Number of points,3");
+    }
+
     @Test
     void oArquivoPodeSerRastreadoAteOQueOProduziu() {
         String bloco = ResultsController.proveniencia(manifesto(), opcoes(null, null, null, null, null));

@@ -195,6 +195,10 @@ class ResultsController {
         }
         if (v.stats() != null) {
             ResultViews.Stats s = v.stats();
+            // interface risk 15: the seven numbers had no unit, in the file as on the screen; the
+            // quantity they describe goes first, as a comment, so the first row stays the same
+            sb.append("# statistics of: ").append(v.title()).append(" - ").append(v.yLabel())
+                    .append("; variance in the square of that unit; coefficient of variation = SD / mean, no unit\n");
             sb.append("Number of points,").append(s.points()).append('\n')
                     .append("Mean,").append(number(s.mean())).append('\n')
                     .append("Variance,").append(number(s.variance())).append('\n')

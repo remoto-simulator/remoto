@@ -478,6 +478,9 @@ public final class ResultViews {
         String m = o.nucleus();
         String[] id = storedId(o);
         String title = g.title() + " - " + who;
+        if (!"noFiltering".equals(o.emgFilter())) {
+            checkBand(o.fcLow(), o.fcHigh(), parameter("passo", 0.05));
+        }
         if (storedDefaultEmg && o.defaultEmg() && catalog.has("emg-" + m) && o.emgDecimation() == 1) {
             return line(o, g, who, "emg-" + m);
         }
@@ -532,6 +535,32 @@ public final class ResultViews {
             y = yd;
         }
         return finish(o, title, g, "linha", List.of(new Series(who, t, y)));
+    }
+
+    /**
+     * Interface risk 15: the band of the EMG filter came from two free text fields and went
+     * straight into the filter, with no check on the server nor in the filter. A cut at or above
+     * half the sampling rate has no meaning in a discrete filter (the impulse-invariant one of
+     * "1st2nd" folds it back below, the bilinear one of "3rd3rd" turns its pre-warping negative),
+     * a lower cut of zero gives NaN in "1st2nd" and a pole on the unit circle in "3rd3rd", and a
+     * lower cut above the upper one is no band at all. The screen drew each of these as an EMG.
+     * Now the band is refused, with the range that the step of this run allows.
+     *
+     * @param stepMs the sampling step of the series, in ms: the engine writes the EMG at every
+     *               integration step ({@code passo})
+     */
+    static void checkBand(double fcLow, double fcHigh, double stepMs) {
+        double nyquist = 1000 / stepMs / 2;
+        if (!(fcLow > 0 && fcHigh > fcLow && fcHigh < nyquist)) {
+            throw new IllegalArgumentException(Messages.msg("results.emgBand", hz(fcLow), hz(fcHigh), hz(nyquist),
+                    hz(stepMs)));
+        }
+    }
+
+    /** A number for a message, without the grouping of thousands that MessageFormat would add. */
+    private static String hz(double v) {
+        return Double.isFinite(v) && v == Math.rint(v) && Math.abs(v) < 1e15
+                ? Long.toString((long) v) : Double.toString(v);
     }
 
     // ---- tabelas -------------------------------------------------------------------------------

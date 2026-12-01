@@ -273,6 +273,42 @@ class ResultViewsTest {
         assertThat(computed).as("the soleus run offers soma potentials and conductances").isGreaterThan(0);
     }
 
+    /**
+     * Interface risk 15: the band of the EMG filter came from two free text fields and went into
+     * the filter unchecked, so a band past half the sampling rate, a lower cut of zero or a band
+     * upside down was drawn as an EMG. The run of this test has a step of 0.05 ms, 20 kHz, so the
+     * upper cut must stay below 10 kHz. A failure means one of these bands is drawn again, or the
+     * refusal no longer says the limit of the run.
+     */
+    @Test
+    void emgBandMustFitTheSamplingOfTheRun() throws Exception {
+        ResultViews views = new ResultViews(soleus, catalog(soleus), SEED);
+        java.util.function.BiFunction<String, double[], ResultViews.Options> emg = (filter, band) ->
+                new ResultViews.Options("biomechanical", "", "SOL", "todos", "EMG", "", filter, band[0], band[1],
+                        true, true, 1, null, 0, false, null, null, null, null, null, null, null, null, 0);
+        for (String filter : new String[] {"1st2nd", "3rd3rd"}) {
+            for (double[] band : new double[][] {{50, 15000}, {50, 10000}, {0, 1000}, {-5, 1000}, {1000, 50},
+                    {300, 300}, {Double.NaN, 1000}, {50, Double.POSITIVE_INFINITY}}) {
+                org.assertj.core.api.Assertions.assertThatThrownBy(() -> views.view(emg.apply(filter, band)))
+                        .as("%s with the band %s to %s Hz", filter, band[0], band[1])
+                        .isInstanceOf(IllegalArgumentException.class)
+                        .hasMessageContaining("10000");
+            }
+            ResultViews.View fine = views.view(emg.apply(filter, new double[] {20, 9000}));
+            assertThat(java.util.Arrays.stream(fine.series().get(0).y()).allMatch(Double::isFinite))
+                    .as("%s below the limit is drawn, every sample finite", filter).isTrue();
+        }
+        ResultViews.View raw = views.view(emg.apply("noFiltering", new double[] {0, 1e9}));
+        assertThat(raw.series().get(0).y()).as("without filtering the band is not used, and not checked").isNotEmpty();
+        assertThat(views.view(options("biomechanical", "", "SOL", "todos", "EMG", "")).series())
+                .as("the default band, 50 to 1000 Hz, is drawn").isNotEmpty();
+
+        // why a lower cut of zero is refused rather than drawn: the filter of "1st2nd" gives NaN
+        br.remoto.core.model.emg.BandPassFilter zero = new br.remoto.core.model.emg.BandPassFilter(0, 1000, 5e-5);
+        zero.next(1);
+        assertThat(zero.next(0)).as("1st2nd with a lower cut of 0 Hz").isNaN();
+    }
+
     @Test
     void estatisticasEFft() throws Exception {
         ResultViews views = new ResultViews(soleus, catalog(soleus), SEED);
