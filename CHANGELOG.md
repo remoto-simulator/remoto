@@ -272,6 +272,13 @@ follows it. For those runs the creation date in the manifest is what tells them 
   version, and the places and GitHub take a line of their own; a tablet and a desktop look as
   before. "Open an example" on the welcome panel had the look of the main action; it is now a bold
   link, which also wraps on a phone instead of running past the panel.
+- **The command line says at which fraction of the simulation it stopped a run that will not fit in
+  memory, and after how long** (commit `6fa2ca0`). The message said of every such run that it was
+  stopped at the beginning, before spending all the time. The projection of the memory is redone
+  as the run goes, so a run whose activity grows crosses the limit late: a 12 s ramp of the
+  descending drive, under `-Xmx4500m`, was stopped at 80%, after 8 minutes. The terminal and the
+  `error` field of the manifest now give the fraction and the time since the run started; the
+  manifest says "this JVM allows" instead of "this server allows". Results do not change.
 
 ### Changed
 
