@@ -93,6 +93,13 @@
         <li th:utext="#{index.welcome.step2}">Para mudar parâmetros, clique em Editar.</li>
         <li th:utext="#{index.welcome.step3}">Para rever uma simulação, clique na linha dela.</li>
       </ol>
+      <!-- a finished run to look at before choosing anything: computed by this server for its
+           engine version (ExampleRun), copied into the list of the visitor -->
+      <form th:if="${exampleName != null}" class="exemplo" th:hx-post="@{/ui/runs/example}" hx-target="#execucoes">
+        <span th:text="#{index.welcome.example.lead}">Ou veja antes um resultado pronto:</span>
+        <button type="submit" th:title="#{index.welcome.example.title}"
+                th:text="#{index.welcome.example(${exampleName})}">Abrir um exemplo</button>
+      </form>
       <p class="notas" th:utext="#{index.welcome.storage(${areaDays}, ${runDays})}">Não há login.</p>
       <p class="notas" th:utext="#{index.welcome.papers(#{nav.publications.url})}">Publicações sobre o ReMoto.</p>
     </div>

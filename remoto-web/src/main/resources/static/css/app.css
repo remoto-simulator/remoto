@@ -303,6 +303,7 @@ label.botao { cursor: pointer; }
 .vazio-grande h2 { color: var(--texto); }
 .vazio-grande ol { padding-left: 20px; margin: 8px 0 12px; }
 .vazio-grande li { margin: 4px 0; }
+.vazio-grande .exemplo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; color: var(--texto); }
 .cabecalho-detalhe {
   display: flex;
   flex-wrap: wrap;

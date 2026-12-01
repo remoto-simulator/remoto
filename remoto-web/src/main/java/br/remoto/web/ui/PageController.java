@@ -11,6 +11,7 @@ import br.remoto.web.api.ScenarioSources;
 import br.remoto.web.i18n.Messages;
 import br.remoto.web.i18n.RemotoLocaleResolver;
 import br.remoto.web.security.Caller;
+import br.remoto.web.sim.ExampleRun;
 import br.remoto.web.sim.InvalidScenarioException;
 import br.remoto.web.sim.QuotaExceededException;
 import br.remoto.web.sim.SimulationService;
@@ -69,10 +70,11 @@ class PageController {
     private final int areaDays;
     private final int runDays;
     private final ScenarioTexts texts;
+    private final ExampleRun example;
 
     PageController(PublicScenarioCatalog catalog, ScenarioRepository scenarios, RunRepository runs,
                    SimulationService simulations, ScenarioSources sources, ScenarioFiles files,
-                   RemotoLocaleResolver locales, ScenarioTexts texts,
+                   RemotoLocaleResolver locales, ScenarioTexts texts, ExampleRun example,
                    @Value("${remoto.retention.area-days:30}") int areaDays,
                    @Value("${remoto.retention.run-days:30}") int runDays) {
         this.files = files;
@@ -80,6 +82,7 @@ class PageController {
         this.areaDays = areaDays;
         this.runDays = runDays;
         this.texts = texts;
+        this.example = example;
         this.catalog = catalog;
         this.scenarios = scenarios;
         this.runs = runs;
@@ -91,6 +94,8 @@ class PageController {
     String index(Caller caller, Model model) {
         model.addAttribute("areaDays", areaDays);
         model.addAttribute("runDays", runDays);
+        // the finished example the welcome panel offers, by the name the list gives its scenario
+        model.addAttribute("exampleName", example.scenario().map(texts::name).orElse(null));
         return "index";
     }
 
@@ -270,6 +275,32 @@ class PageController {
             }
         }
         return "fragments :: runImport";
+    }
+
+    /**
+     * A finished run of the example scenario, copied into the area of the caller and opened at once
+     * (Phase 5, "the first 60 seconds": the first visit had nothing to look at before choosing a
+     * scenario and waiting for it). The copy is computed by this server for its engine version
+     * ({@link ExampleRun}); while it is not ready, the scenario runs as with "Run".
+     */
+    @PostMapping("/ui/runs/example")
+    String example(Caller caller, Model model, HttpServletResponse response) {
+        try {
+            Scenario scenario = example.scenario()
+                    .orElseThrow(() -> new NoSuchElementException(Messages.msg("route.notFound")));
+            Optional<RunManifest> copy = example.copyTo(caller.id());
+            RunManifest m;
+            if (copy.isPresent()) {
+                m = copy.get();
+            } else {
+                example.prepareInBackground();
+                m = simulations.submit(caller.id(), caller.origin(), scenario);
+            }
+            response.setHeader("HX-Trigger", "{\"abrir-execucao\": \"" + m.runId() + "\"}");
+        } catch (QuotaExceededException | InvalidScenarioException | NoSuchElementException | IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+        }
+        return runs(caller, model);
     }
 
     /**

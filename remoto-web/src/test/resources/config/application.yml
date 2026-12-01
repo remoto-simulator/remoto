@@ -1,0 +1,7 @@
+# Tests start the application many times, each with a data directory of its own: the example run
+# (ExampleRun) is not computed in the background at each start, where it would compete with the
+# runs the tests submit and add an area to the ones they count. ExampleRunIntegrationTest computes
+# it on purpose.
+remoto:
+  example:
+    warm-up: false

@@ -56,6 +56,13 @@ remoto:
   retention:
     run-days: 30             # execuções terminadas e não fixadas
     area-days: 30            # áreas sem uso (o cookie que as identifica dura o mesmo)
+  example:
+    # O resultado pronto que o painel de boas-vindas oferece ("Abrir um exemplo"): este servidor
+    # roda o cenário público uma vez, em segundo plano, logo depois de subir, e guarda a
+    # simulação em <data-dir>/examples, com o nome da versão do motor e do hash do cenário; motor
+    # novo ou cenário alterado, ela é refeita. Quem clica recebe uma cópia na própria lista.
+    scenario-id: projectfr-h-reflex-m-wave   # REMOTO_EXAMPLE_SCENARIO_ID; vazio = sem exemplo
+    warm-up: true            # calcular ao subir; sem isso, só no primeiro clique (que roda o cenário)
   storage:
     # Teto do disco. Zero é sem limite, que é o certo num computador pessoal. Num servidor
     # aberto os dois valem juntos: o por área segura o uso exagerado de quem está de boa-fé, e
