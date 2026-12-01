@@ -135,7 +135,7 @@ follows it. For those runs the creation date in the manifest is what tells them 
   configuration, seed included, as a new simulation. The address keeps `?run=<id>` while the run
   is open, so a reload or a link reopens it, and `?scenario=<id>` opens the list on that scenario.
 - **Keep a run** (commit `5bb91a4`): a pin in the run list; the automatic cleanup skips a kept run.
-  The page now has a "Your data in this browser" block with **Export all** and **Erase all**,
+  The page now has a "My data in this browser" block with **Export all** and **Erase all**,
   which the API had and no page offered.
 - **Queue and time left** (commit `5bb91a4`): a waiting run shows the slots in use, the runs waiting
   and how many of your own come before it; a running one shows about how long is left. Both are
@@ -178,6 +178,14 @@ follows it. For those runs the creation date in the manifest is what tells them 
   the card of its scenario does; the run time beside it says how long the server took. It is the
   duration of the configuration the run was made with, read once per configuration. The stored
   format of runs does not change.
+- **A quick guide on the home page of the simulator** (commit `96e72d9`). While no simulation is
+  open, "How to use ReMoto" says in one sentence where things are, with links that open the three
+  cards of the sidebar, and walks through four steps: choose a scenario, edit it (a copy in "My
+  scenarios"), run it, analyze and export the results. The buttons it names are drawn as on the
+  screen, with their own labels. The three cards ("My simulations", "Scenarios", "My data in this
+  browser", which was "Your data") fold by their heading, show how many items they hold, start
+  folded on the first visit and stay as the person left them; "My simulations" opens when a
+  simulation is shown, and "Scenarios" when a scenario is shown or imported.
 
 ### Fixed
 
@@ -393,6 +401,9 @@ follows it. For those runs the creation date in the manifest is what tells them 
 - **In the simulator, the logo leads to the home page of the simulator** (commit `612dba8`), in
   its home page, the editor and the page of an error; it led to the site, which stays one click
   away as "The model" in the bar. In the page of the API it still leads to the site.
+- **"Import…" of the scenarios beside the heading of their card** (commit `c54fbd5`), where
+  "My simulations" has its own; it was inside the tab "My scenarios". What is imported still goes
+  to that tab. Both forms are emptied after an import, so the same file can be imported again.
 
 ## 4.0.0 (2026-11-24)
 
