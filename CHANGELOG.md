@@ -259,6 +259,12 @@ follows it. For those runs the creation date in the manifest is what tells them 
   11/30/2026 and 10:52:07 PM in English). The column of how long a run took, "Time", is now "Run
   time" ("Tempo de execução"), the words of the guide; not "Duration", which in ReMoto is the
   simulated time.
+- **The top of the simulator fits a phone, and the example is a bold link** (commit `afd4bfc`).
+  On a phone the bar of the places, GitHub and the languages was wider than the screen: the
+  languages ran past the edge and the page scrolled sideways. The languages now move up beside the
+  version, and the places and GitHub take a line of their own; a tablet and a desktop look as
+  before. "Open an example" on the welcome panel had the look of the main action; it is now a bold
+  link, which also wraps on a phone instead of running past the panel.
 
 ### Changed
 
