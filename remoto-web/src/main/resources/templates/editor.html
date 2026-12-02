@@ -16,6 +16,8 @@
   <a th:href="@{/}" class="marca marca-link" th:title="#{nav.simulator.home.title}">
     <img th:src="@{/img/remoto-icon.svg}" alt="" class="logo" width="26" height="26">
     <strong>ReMoto</strong>
+    <span class="versao" th:if="${appVersion}" th:text="${appVersion}"
+          th:title="#{app.version.online(${appVersion})}">4.1.2</span>
   </a>
   <th:block th:replace="~{fragments :: lugares}"></th:block>
 </header>

@@ -94,6 +94,11 @@ a { color: var(--primaria); }
 .marca strong { font: 700 1.3rem/1 var(--display); letter-spacing: -.01em; }
 .marca .sub { color: var(--suave); font-size: .9rem; }
 .versao { color: var(--suave); }
+/* the version online in a small label beside the name, as on the site (.brand .versao, site.css) */
+.marca .versao {
+  font: 500 .68rem/1 var(--mono); letter-spacing: .04em; white-space: nowrap;
+  border: 1px solid var(--borda); border-radius: 2px; padding: .22rem .4rem; align-self: center;
+}
 .conta { display: flex; gap: 8px; align-items: center; }
 /* the mark, and the bar with the places, GitHub and the languages */
 .identidade, .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
@@ -129,6 +134,7 @@ a { color: var(--primaria); }
   .topo .idiomas { order: 2; margin-left: auto; }
   .topo .lugares { order: 3; flex-basis: 100%; flex-wrap: wrap; gap: 0 18px; }
   .topo .lugar { min-height: 36px; }
+  .marca .versao { font-size: .6rem; padding: .18rem .3rem; }
 }
 
 /* ---- layout da página principal: barra lateral + área de trabalho, cada uma rolando sozinha ---- */

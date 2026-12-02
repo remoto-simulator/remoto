@@ -33,9 +33,9 @@ class HomeScreenPhoneTest {
     private static final Path TEMPLATES = RESOURCES.resolve("templates");
 
     /**
-     * The languages are a group of their own beside the places, and the version sits beside the
-     * mark, outside its link, so a phone can lay them out again. A failure names the group that is
-     * gone, or the rule of the phone that no longer moves them.
+     * The languages are a group of their own beside the places, and the mark a group of its own,
+     * with the version in a small label beside the name, so a phone can lay them out again. A
+     * failure names the group that is gone, or the rule of the phone that no longer moves them.
      */
     @Test
     void theBarFitsAPhone() throws IOException {
@@ -52,10 +52,17 @@ class HomeScreenPhoneTest {
         String index = read(TEMPLATES.resolve("index.html"));
         int mark = index.indexOf("<div class=\"identidade\">");
         assertThat(mark).as("the mark is a group of its own").isPositive();
-        // the version left the top for the foot of the page (01/12/2026): it took the place of the
-        // navigation, and a phone had to make room for it
-        assertThat(index.indexOf("class=\"versao\"")).as("the version is at the foot of the page, not at the top")
+        // The text "Versão 4.1.0" left the top for the foot of the page (01/12/2026): it took the
+        // place of the navigation, and a phone had to make room for it. The version came back to the
+        // top on 02/12/2026, asked by the user, as the label of the site: a few characters inside
+        // the mark, so on a phone it stays on the line of the mark and the languages. The foot still
+        // writes it out.
+        String identity = index.substring(mark, index.indexOf("</div>", mark));
+        assertThat(identity).as("the version online in a label beside the name, inside the mark")
+                .contains("<span class=\"versao\" th:if=\"${appVersion}\" th:text=\"${appVersion}\"");
+        assertThat(index.indexOf("class=\"versao\"", mark + identity.length())).as("and written out at the foot")
                 .isGreaterThan(index.indexOf("<footer class=\"rodape\">"));
+        assertThat(read(APP_CSS)).as("the label is small, as on the site").contains(".marca .versao {\n  font: 500 .68rem/1 var(--mono);");
 
         String css = read(APP_CSS);
         Matcher phone = Pattern.compile("@media \\(max-width: (\\d+)px\\) \\{\\s*\\.topo \\{").matcher(css);

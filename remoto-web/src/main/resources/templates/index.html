@@ -34,13 +34,16 @@
        leads to the home page of the simulator, as asked by the user (01/12/2026); in the pages of
        the site, of the guide and of the API it leads to the site. "Projeto" in the bar leads to
        the site from here -->
-  <!-- The top is the bar of the site: the mark alone at the left, the places as text and the
-       languages as a switch at the right. What the simulator is (the tagline) is said at the top
-       of the home page, and the version at the foot of the page -->
+  <!-- The top is the bar of the site: the mark at the left, with the version online in a small
+       label beside the name as on the site (asked by the user, 02/12/2026), the places as text and
+       the languages as a switch at the right. What the simulator is (the tagline) is said at the
+       top of the home page, and the version is also written out at the foot of the page -->
   <div class="identidade">
     <a th:href="@{/}" class="marca marca-link" th:title="#{nav.simulator.home.title}">
       <img th:src="@{/img/remoto-icon.svg}" alt="" class="logo" width="30" height="30">
       <strong>ReMoto</strong>
+      <span class="versao" th:if="${appVersion}" th:text="${appVersion}"
+            th:title="#{app.version.online(${appVersion})}">4.1.2</span>
     </a>
   </div>
   <th:block th:replace="~{fragments :: lugares}"></th:block>
