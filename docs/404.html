@@ -7,16 +7,12 @@
   <title>Page not found · ReMoto</title>
   <meta name="robots" content="noindex">
   <!-- Esta página é servida no lugar de qualquer endereço que não existe, em qualquer
-       profundidade (/a/b/c), então os endereços relativos não servem. A raiz do site é "/" no
-       servidor e "/<repositório>/" no espelho do GitHub Pages; o script abaixo descobre qual é
-       antes de carregar o resto, e sem JavaScript vale "/". -->
+       profundidade (/a/b/c), então os endereços relativos não servem: o <base> diz onde está o
+       resto do site. No servidor, o deploy troca "/" pela pasta da versão (/vX.Y.Z/, ver
+       scripts/site-publish.mjs); sem JavaScript, vale "/". -->
   <script>
     (function () {
       var base = '/';
-      if (/\.github\.io$/i.test(location.hostname)) {
-        var first = location.pathname.split('/')[1];
-        if (first) base = '/' + first + '/';
-      }
       document.write('<base href="' + base + '">');
     })();
   </script>

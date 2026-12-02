@@ -354,7 +354,8 @@ not a released version.
 ### The project site
 
 The presentation in `docs/` is static and is served at the **root of the domain**, with the
-simulator at `/simulator`; GitHub Pages publishes the same folder as a mirror. There are four
+simulator at `/simulator`; the header of every page shows the version online, which it asks the
+simulator for (`api/site`). There are four
 pages, one document per language (they are two parallel texts, not the same HTML with the strings
 swapped):
 
@@ -366,8 +367,7 @@ swapped):
 | `/guide/pt/` | `docs/guide/pt/index.html` |
 
 The CSS lives in one place (`docs/assets/site.css`), and `canonical` and `hreflang` are
-**relative**, pointing at each other: that way the same folder works at the root of the domain and
-under the mirror's path, and the deployment domain does not enter the repository. In
+**relative**, pointing at each other: that way the deployment domain does not enter the repository. In
 `docs/pt/guia/` a redirect was left to `/guide/pt/`, the guide's old address.
 
 A small script, in the `<head>` of the four pages, sends the first visit to the version for the
@@ -378,7 +378,7 @@ never undoes it. Without JavaScript there is no redirect, and the selector still
 The **contact e-mail** is not written in the pages: `docs/assets/site.js` builds it from the domain
 the page is served from (`remoto@<domain>`, from `remoto.example.com` or `www.example.com` to
 `remoto@example.com`, with second-level domains such as `com.br` handled). Where a mailbox makes no
-sense — `localhost`, an IP address, the mirror on `github.io` — nothing is filled in and the
+sense — `localhost`, an IP address, a copy on `github.io` — nothing is filled in and the
 contact block is left with the GitHub issues alone, which is also what appears with JavaScript
 turned off. `scripts/site-domain-test.mjs` checks that rule against a table of hosts, and runs in
 CI.

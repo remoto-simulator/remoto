@@ -52,10 +52,11 @@ breaks the reproducibility contract and needs a correction.
 To roll back, run the workflow again on an earlier tag: *Actions → CI → Run workflow*, choosing the
 tag instead of a branch. A run started on a branch does not deploy.
 
-The GitHub Pages mirror of the site does not follow this rule: it is published on every push to
-`master`, so that the site can be read as it stands between releases. It may therefore describe
-changes that the public server does not run yet; the server and its copy of the site change only
-with a release tag.
+The site follows the same rule: it is the one of the version online, and its header shows that
+number. **A fix after a release, even a cosmetic one, is a new PATCH release** (`X.Y.(Z+1)`),
+which can go out without a DOI. Do not move a tag to take in a fix: the version that someone used
+must keep naming a single commit. Running the workflow again on the same tag deploys the same
+commit, and nothing newer.
 
 ## A DOI, or not
 

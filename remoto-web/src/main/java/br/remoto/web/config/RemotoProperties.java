@@ -19,7 +19,7 @@ import java.util.List;
  * @param contactEmail endereço de contato que as páginas do site mostram. Vazio, que é o padrão,
  *                  deixa como sempre foi: o site monta {@code remoto@<domínio>} a partir do
  *                  domínio em que está servido, e não mostra nada em localhost, em endereço IP ou
- *                  no espelho do GitHub Pages, que não têm caixa postal. Preencher é de quem
+ *                  numa cópia no GitHub Pages, que não têm caixa postal. Preencher é de quem
  *                  instala: serve para quem publica num domínio cuja caixa não é essa, ou para
  *                  quem prefere não publicar endereço nenhum e aponta só as issues do GitHub.
  */

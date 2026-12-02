@@ -41,7 +41,7 @@ remoto:
   site-dir: ./docs                    # REMOTO_SITE_DIR
   # O endereço de contato que as páginas do site mostram. Vazio, que é o padrão, deixa como
   # sempre foi: o site monta remoto@<domínio> a partir do domínio em que está servido, e não
-  # mostra endereço nenhum em localhost, em endereço IP ou no espelho do GitHub Pages. Quem
+  # mostra endereço nenhum em localhost, em endereço IP ou numa cópia no GitHub Pages. Quem
   # instala decide: preencha se a caixa postal do seu domínio for outra, ou se preferir não
   # publicar endereço e deixar só as issues do GitHub.
   contact-email: ''                   # REMOTO_CONTACT_EMAIL

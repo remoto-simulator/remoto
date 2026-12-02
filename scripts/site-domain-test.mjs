@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Confere a regra do e-mail de contato do site (docs/assets/site.js) numa tabela de hosts:
 // o endereço é remoto@<domínio do site>, e não existe onde não faria sentido (desenvolvimento,
-// endereço IP, o espelho do GitHub Pages).
+// endereço IP, uma cópia no GitHub Pages).
 //
 //   node scripts/site-domain-test.mjs
 //

@@ -44,7 +44,9 @@ class SiteContactTest {
     void aInstalacaoEntregaOEnderecoConfigurado() throws Exception {
         mvc.perform(get("/api/site"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.contactEmail").value("contato@exemplo.br"));
+                .andExpect(jsonPath("$.contactEmail").value("contato@exemplo.br"))
+                // a versão no ar, que o cabeçalho do site mostra; nos testes, a do pom
+                .andExpect(jsonPath("$.version").value(org.hamcrest.Matchers.startsWith("4.")));
     }
 
     @Test

@@ -17,8 +17,16 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
+### Added
+
+- **The version online in the header of the site**, beside the name, as the simulator already
+  shows it. The pages ask the server for it (`api/site`, which now also returns `version`), so it
+  is always the version that runs, even after a rollback.
+
 ### Changed
 
+- **The GitHub Pages mirror of the site is gone.** It followed `master`, so it described changes
+  that the server did not run yet. Its address now only redirects to the site.
 - **The copyright line of the site and of the guide names the ReMoto contributors** (commit `a73081f`),
   with no personal name, and the credits give "design and programming" to every author, without
   "inception". The `LICENSE` file is unchanged.

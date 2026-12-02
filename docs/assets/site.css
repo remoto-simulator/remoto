@@ -51,6 +51,13 @@ em { font-style: italic; }
 }
 .brand { display: inline-flex; align-items: center; gap: .55rem; color: var(--ink); text-decoration: none; font: 700 1.2rem/1 var(--display); letter-spacing: -.01em; }
 .brand span i { font-style: normal; color: var(--blue); }
+/* a versão no ar, posta pelo site.js a partir do servidor */
+.brand .versao {
+  font: 500 .68rem/1 var(--mono); letter-spacing: .04em; color: var(--ink-3);
+  border: 1px solid var(--rule); border-radius: 2px; padding: .22rem .4rem; align-self: center;
+  white-space: nowrap;
+}
+@media (max-width: 560px) { .brand .versao { font-size: .6rem; padding: .18rem .3rem; } }
 .top nav { display: flex; gap: clamp(.7rem, 2vw, 1.6rem); align-items: center; overflow-x: auto; scrollbar-width: none; }
 .top nav a {
   font: 500 .72rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;

@@ -1,22 +1,14 @@
 // Prepara uma cópia do site (docs/) para publicar, com o que só se sabe na hora do deploy.
 //
-//   node scripts/site-publish.mjs <origem> <destino> [--site-url URL] [--simulator-url URL]
+//   node scripts/site-publish.mjs <origem> <destino> [--site-url URL]
 //
 // O repositório não sabe em que domínio o site é servido: os endereços das páginas são
-// relativos. Duas coisas, porém, só funcionam com endereço absoluto, e por isso entram aqui, a
-// partir da variável SITE_URL do GitHub (README, seção "Deployment"):
+// relativos. A prévia do link (og:url, og:image), porém, só funciona com endereço absoluto —
+// Facebook, LinkedIn, WhatsApp e afins não aceitam relativo —, e por isso entra aqui, a partir da
+// variável SITE_URL do GitHub (README, seção "Deployment"):
 //
-//   --site-url       a prévia do link (og:url, og:image): Facebook, LinkedIn, WhatsApp e afins
-//                    não aceitam endereço relativo. Sem ela, as páginas saem sem prévia, como antes.
-//   --simulator-url  para o espelho do GitHub Pages, que só tem as páginas estáticas: os links do
-//                    simulador ("simulator/", "../simulator/pt/") passam a apontar para o servidor.
-//   --without        pastas do primeiro nível que ficam fora da cópia, separadas por vírgula, e
-//                    cujos links passam a apontar para o site de verdade. É para o espelho do
-//                    Pages: downloads/ são 62 dos 65 MB do artefato, e o artefato grande demora a
-//                    ser indexado, o que faz o deploy-pages não encontrá-lo. Precisa de
-//                    --site-url, que é para onde os links vão; sem ela, nada é deixado de fora.
-//
-// Sem nenhuma das três, a cópia sai igual à origem.
+//   --site-url  o endereço público do site. Sem ela, as páginas saem sem prévia, e a cópia sai
+//               igual à origem.
 
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -31,14 +23,12 @@ const option = (name) => {
 };
 const withSlash = (url) => (url && !url.endsWith('/') ? url + '/' : url);
 const siteUrl = withSlash(option('--site-url').trim());
-const simulatorUrl = withSlash(option('--simulator-url').trim());
-const without = option('--without').split(',').map((n) => n.trim()).filter(Boolean);
 const [from, to] = args;
 if (!from || !to) {
-  console.error('uso: node scripts/site-publish.mjs <origem> <destino> [--site-url URL] [--simulator-url URL]');
+  console.error('uso: node scripts/site-publish.mjs <origem> <destino> [--site-url URL]');
   process.exit(2);
 }
-for (const url of [siteUrl, simulatorUrl]) {
+for (const url of [siteUrl]) {
   if (url && !/^https:\/\/[^/\s"<>]+\/[^\s"<>]*$/.test(url)) {
     console.error(`endereço inválido (precisa ser https://...): ${url}`);
     process.exit(2);
@@ -58,9 +48,7 @@ function copy(src, dst, skip = []) {
   }
 }
 rmSync(to, { recursive: true, force: true });
-// sem --site-url não há para onde mandar os links, e deixar a pasta de fora só os quebraria
-const leftOut = siteUrl ? without : [];
-copy(from, to, leftOut);
+copy(from, to);
 
 const pages = [];
 (function walk(dir) {
@@ -93,18 +81,6 @@ for (const file of pages) {
     html = html.replace(/(\n\s*<meta property="og:type"[^>]*>)/, `$1\n${tags}`);
   }
 
-  for (const dir of leftOut) {
-    // href="downloads/x.zip" e href="../downloads/x.zip" viram o endereço no site de verdade
-    const pattern = new RegExp(`href="((?:\.\./)*)${dir}/`, 'g');
-    html = html.replace(pattern, `href="${escape(siteUrl + dir)}/`);
-  }
-
-  if (simulatorUrl) {
-    // the query goes along: the scenario guide opens each scenario in the simulator with ?scenario=<id>
-    html = html.replace(/href="((?:\.\.\/)*)simulator\/((?:[a-z]{2}(?:-[a-z]{2,4})?\/)?)(\?[^"]*)?"/g,
-      (_, up, lang, query = '') => `href="${escape(simulatorUrl)}simulator/${lang}${query}"`);
-  }
-
   if (html !== before) {
     writeFileSync(file, html);
     changed++;
@@ -112,5 +88,4 @@ for (const file of pages) {
 }
 console.log(`${to}: ${pages.length} páginas, ${changed} alteradas`
   + (siteUrl ? `; prévia em ${siteUrl}` : '; sem prévia (SITE_URL vazio)')
-  + (simulatorUrl ? `; simulador em ${simulatorUrl}simulator/` : '')
-  + (leftOut.length ? `; fora da cópia: ${leftOut.join(', ')} (links para ${siteUrl})` : ''));
+);

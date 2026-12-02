@@ -1,10 +1,14 @@
-// ReMoto — o e-mail de contato das páginas do site.
+// ReMoto — o e-mail de contato das páginas do site, e a versão no ar no cabeçalho.
+//
+// O site é um só, o da versão que o servidor roda; o simulador também. O número vem do próprio
+// servidor (api/site), e não do HTML, para nunca dizer outra coisa que não a versão no ar, nem
+// depois de voltar a uma versão anterior. Sem resposta, o cabeçalho fica sem número.
 //
 // O endereço não está escrito no repositório: sai do domínio onde a página está servida, como
 // remoto@<domínio>, de modo que o mesmo arquivo serve a qualquer domínio em que o site seja
 // publicado (remoto.exemplo.com e www.exemplo.com dão remoto@exemplo.com).
 //
-// Sem domínio utilizável — localhost, endereço IP, ou o espelho em github.io, que não tem caixa
+// Sem domínio utilizável — localhost, endereço IP, ou uma cópia em github.io, que não tem caixa
 // postal — nada é preenchido e o bloco de contato fica só com as issues do GitHub, que é também o
 // que aparece com o JavaScript desligado. No HTML: <span class="mail" hidden> traz o e-mail e o
 // conectivo da frase, e <span class="no-mail"> a abertura alternativa, quando a frase precisa de
@@ -26,7 +30,7 @@
       return null; // endereço IPv4
     }
     if (/(^|\.)localhost$/.test(host) || /(^|\.)github\.io$/.test(host)) {
-      return null; // desenvolvimento e o espelho do GitHub Pages
+      return null; // desenvolvimento e uma cópia no GitHub Pages
     }
     var parts = host.split('.');
     if (parts.length < 2) {
@@ -62,11 +66,26 @@
     }
   }
 
+  /** A versão no ar, ao lado do nome, no cabeçalho de cima. */
+  function showVersion(version) {
+    var brand = document.querySelector && document.querySelector('header.top .brand');
+    if (!brand || !version || brand.querySelector('.versao')) {
+      return;
+    }
+    var pt = /^pt/i.test(document.documentElement.lang || '');
+    var tag = document.createElement('span');
+    tag.className = 'versao';
+    tag.textContent = version;
+    tag.title = (pt ? 'Versão no ar: ' : 'Version online: ') + version;
+    brand.appendChild(tag);
+  }
+
   /**
-   * O endereço que a instalação configurou (REMOTO_CONTACT_EMAIL), se houver.
+   * O que a instalação informa: a versão no ar e o endereço que ela configurou
+   * (REMOTO_CONTACT_EMAIL), se houver.
    *
    * O simulador o entrega em api/site; o endereço dele sai do link "Simulador" da própria página,
-   * porque o caminho do simulador dentro do domínio é configurável. Sem resposta — o espelho do
+   * porque o caminho do simulador dentro do domínio é configurável. Sem resposta — uma cópia no
    * GitHub Pages, que não tem aplicação atrás, ou uma instalação só do site — fica o que o site
    * deduz do domínio, que é como sempre foi.
    */
@@ -83,16 +102,19 @@
     var url = new URL('api/site', api.href).toString();
     window.fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (info) { then(info && info.contactEmail ? info.contactEmail : null); })
+      .then(function (info) { then(info); })
       .catch(function () { then(null); });
   }
 
   function start() {
     // o deduzido primeiro, para a página não ficar esperando a rede; o configurado corrige depois
     fill(null);
-    configured(function (address) {
-      if (address) {
-        fill(address);
+    configured(function (info) {
+      if (info && info.contactEmail) {
+        fill(info.contactEmail);
+      }
+      if (info && info.version) {
+        showVersion(info.version);
       }
     });
   }

@@ -2,7 +2,7 @@
 
 # ReMoto
 
-**Website:** <https://rogeriocisi.github.io/remoto/>
+**Website:** <https://remoto.psigama.com/>
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24488862.svg)](https://doi.org/10.5281/zenodo.24488862)
 
@@ -36,7 +36,7 @@ remoto-web/           web application (Spring Boot, no login), including the sce
 remoto-cli/           command-line runner for scripts and clusters, and export of old configurations
 scenarios/            public scenarios (JSON)
 deploy/            systemd service, configuration template and the reverse-proxy examples (nginx, Caddy)
-docs/              project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), served from the root of the domain by the application itself and mirrored on GitHub Pages, and documentation of the new version (in Portuguese)
+docs/              project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), served from the root of the domain by the application itself, and documentation of the new version (in Portuguese)
 legacy-db/         original HSQLDB database (text script), read by export-legacy without HSQLDB
 ref.bib            BibTeX references
 ```
@@ -175,9 +175,13 @@ The address is a secret rather than a variable so that it stays masked in the pu
 | `DEPLOY_JAR_PATH` | `/opt/remoto/remoto-web.jar` |
 | `DEPLOY_SERVICE` | `remoto` |
 | `DEPLOY_HEALTH_URL` | `http://127.0.0.1:8081/simulator/actuator/health` — the port is the `SERVER_PORT` of `remoto.env` (8081 by default), so set this variable if the service does not listen on 8081 |
-| `SITE_URL` | empty — the public address of the site, such as `https://example.org/`. Link previews (`og:image`, `og:url`) need an absolute address, so the deployment adds them to the pages only when this is set; the GitHub Pages mirror also uses it to send the *Simulator* buttons to the server, since the mirror has only the static pages |
+| `SITE_URL` | empty — the public address of the site, such as `https://example.org/`. Link previews (`og:image`, `og:url`) need an absolute address, so the deployment adds them to the pages only when this is set |
 
-The `pages` job publishes the same `docs/` to GitHub Pages on every push to `master`, not only from release tags, so that the site can be read as it stands between releases; the server's copy of the site still changes only with a release. For the job to run, *Settings → Pages → Source* must be **GitHub Actions**, and the `github-pages` environment must accept the branch `master` (*Settings → Environments → github-pages → Deployment branches and tags*).
+#### One site, the one of the version online
+
+The site describes the version that the server runs, and the header of every page shows its number, which the pages ask the server for (`api/site`), so it is never other than the version online, not even after a rollback. There is one simulator online, so there is one site: a copy of the documentation of an older release would send its *Simulator* buttons to a simulator that is no longer that release. The documentation of each release stays with its tag on GitHub and its archive on Zenodo, together with what is needed to run it.
+
+The site was also mirrored on GitHub Pages until 2026-12-01. The mirror followed `master`, so it described changes that the server did not run yet. `https://rogeriocisi.github.io/remoto/` now only redirects to the site (branch `gh-pages`), because the `CITATION.cff` of release 4.1.0, archived on Zenodo, points to it.
 
 #### On the server, once (what the deployment needs)
 
