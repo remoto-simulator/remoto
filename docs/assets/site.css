@@ -34,6 +34,8 @@ a:hover { color: var(--blue-deep); text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 2px; }
 code, kbd, pre, .mono { font-family: var(--mono); }
 code { font-size: .86em; background: var(--paper-2); padding: .08em .32em; border-radius: 3px; }
+/* um endereço longo no meio do texto quebra onde for preciso, em vez de passar da tela do celular */
+p code, li code, dd code { overflow-wrap: anywhere; }
 p { margin: 0 0 1em; }
 em { font-style: italic; }
 
@@ -58,8 +60,8 @@ em { font-style: italic; }
   white-space: nowrap;
 }
 @media (max-width: 560px) { .brand .versao { font-size: .6rem; padding: .18rem .3rem; } }
-.top nav { display: flex; gap: clamp(.7rem, 2vw, 1.6rem); align-items: center; overflow-x: auto; scrollbar-width: none; }
-.top nav a {
+.top nav { display: flex; gap: clamp(.7rem, 2vw, 1.6rem); align-items: center; margin-left: auto; }
+.top nav a, .top .lang a {
   font: 500 .72rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
   color: var(--ink-2); text-decoration: none; white-space: nowrap; padding: .45rem 0;
   border-bottom: 2px solid transparent;
@@ -88,7 +90,25 @@ em { font-style: italic; }
   border-bottom: 1px solid transparent; white-space: nowrap; }
 .secoes a:hover { color: var(--ink); border-bottom-color: var(--amber); }
 .secoes a[aria-current="page"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--blue); }
-@media (max-width: 700px) { .secoes { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; } }
+/* No celular as duas barras rolavam de lado, com o fim cortado e sem nada que mostrasse que havia
+   mais (02/12/2026). Agora a barra 1 é como a do simulador: o idioma sobe para a linha do nome, à
+   direita, e os lugares ganham uma linha só deles, de 36 px de altura para o dedo. A barra 2 quebra
+   em linhas e deixa de ficar presa no alto, porque as duas presas tomariam um quinto da tela.
+   640px é o mesmo ponto do simulador. */
+@media (max-width: 640px) {
+  .top { flex-wrap: wrap; justify-content: flex-start; row-gap: 0; }
+  .top .lang { order: 2; margin-left: auto; }
+  .top nav { order: 3; flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; gap: 0 1.1rem; }
+  .top nav a { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0; }
+  .secoes { position: static; }
+}
+/* Mais estreita, a barra 2 vira uma grade, para não sobrar uma palavra sozinha na segunda linha: as
+   seis seções do site em três colunas, as quatro páginas do guia em duas. Sem :has, quebra em linhas. */
+@media (max-width: 520px) {
+  .secoes:has(> a:nth-child(4)) { display: grid; grid-template-columns: repeat(2, max-content);
+    justify-content: start; column-gap: 1.4rem; }
+  .secoes:has(> a:nth-child(5)) { grid-template-columns: repeat(3, max-content); }
+}
 
 /* O sumário da página, onde antes ficavam as âncoras no cabeçalho. */
 .indice {
@@ -102,12 +122,10 @@ em { font-style: italic; }
 .indice > span { display: flex; flex-wrap: wrap; gap: .3rem clamp(.6rem, 2vw, 1.2rem); min-width: 0; }
 .indice a { color: var(--blue); text-decoration: none; border-bottom: 1px solid transparent; }
 .indice a:hover { color: var(--ink); border-bottom-color: var(--amber); }
-/* num celular estreito, o "Rodar"/"Run" sai (o botão Simulador leva ao mesmo lugar) e o espaço
-   aperta, para o botão GitHub caber inteiro sem rolar a barra */
+/* num celular estreito, as margens e o nome encolhem um pouco */
 @media (max-width: 440px) {
-  .top { gap: .6rem; padding-inline: .75rem; }
-  .top nav { gap: .55rem; }
-  .top nav a[href="#run"] { display: none; }
+  .top { column-gap: .6rem; padding-inline: .75rem; }
+  .secoes { padding-inline: .75rem; }
   .brand { font-size: 1.05rem; gap: .4rem; }
 }
 
@@ -365,17 +383,14 @@ footer .brand span i { color: #8fc0ee; }
   body { background: #fff; }
 }
 /* ---- language switch (EN / PT) ---- */
-/* o seletor de idioma fica colado na margem direita do cabeçalho: quando o menu não cabe na
-   largura da janela, a barra rola por baixo dele e a troca de idioma continua a um clique.
-   O degradê à esquerda evita a borda dura de onde o texto que rola desaparece. */
-/* Uma chave de duas metades, a do idioma atual preenchida, como no simulador (era "EN · PT"). */
-.top nav .lang {
+/* Uma chave de duas metades, a do idioma atual preenchida, como no simulador (era "EN · PT"). Fica
+   fora do <nav> dos lugares, também como no simulador, para que no celular suba à linha do nome. */
+.top .lang {
   display: inline-flex; align-items: stretch; flex: none;
-  position: sticky; right: 0; z-index: 1;
   border: 1px solid #c9c3b2; border-radius: 2px; overflow: hidden;
   background: var(--paper);
 }
-.top nav .lang i { display: none; }
-.top nav .lang a { padding: .55rem .7rem; border: 0; }
-.top nav .lang a:hover { border: 0; color: var(--ink); }
-.top nav .lang a[aria-current="page"] { background: var(--ink); color: var(--paper); font-weight: 700; }
+.top .lang i { display: none; }
+.top .lang a { padding: .55rem .7rem; border: 0; }
+.top .lang a:hover { border: 0; color: var(--ink); }
+.top .lang a[aria-current="page"] { background: var(--ink); color: var(--paper); font-weight: 700; }
