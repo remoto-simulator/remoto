@@ -437,6 +437,7 @@ label.botao { cursor: pointer; }
 .cenario-topo strong { font-size: .95rem; }
 .meta { color: var(--suave); font-size: .78rem; white-space: nowrap; }
 .id-cenario { display: block; font-size: .75rem; color: var(--suave); margin: 2px 0 4px; }
+.banco-original { display: inline-block; font-size: .72rem; color: var(--suave); border: 1px solid var(--borda); border-radius: 3px; padding: 0 5px; margin: 0 0 4px; }
 .descricao {
   margin: 0 0 8px;
   color: var(--suave);

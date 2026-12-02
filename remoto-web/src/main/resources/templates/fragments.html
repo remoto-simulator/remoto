@@ -70,6 +70,10 @@
               <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
             </div>
             <code class="id-cenario" th:text="${s.id}">id</code>
+            <!-- o número que os artigos citam: a configuração do banco antigo de onde o cenário veio -->
+            <span th:if="${s.id matches '^remoto-\d+-.*'}" class="banco-original"
+                  th:with="n=${#strings.substringBefore(#strings.substringAfter(s.id, 'remoto-'), '-')}"
+                  th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
             <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
             <!-- "Rodar" is the action of the card, "Editar" the second, and the guide a link; what is
                  used less (copy, export) is behind "⋯", a menu that opens without JavaScript -->
