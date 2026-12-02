@@ -47,8 +47,6 @@ Detailed documentation, including the REST API and the data layout, is in [docs/
 
 What the model does where it is likely to surprise you — bit-for-bit reproducibility, the integration step, how the 45 public scenarios differ from the configurations of the old database, the gamma process of the descending command, the afferents, the muscle spindle, the muscle, and coincident synaptic events — is written down in [MODEL-NOTES.md](MODEL-NOTES.md). The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
 
-How ReMoto is to be compared with an independent implementation of the same models (MyoGen) — what is measured, with which parameters, how large a difference has to be before it counts, and in what format the outputs come out — is in [handbook/comparison-protocol.md](handbook/comparison-protocol.md). It is a draft until the decisions listed in it are agreed (issue #9).
-
 The rules this repository holds itself to — language, the reproducibility contract, fidelity to the original model, what a test has to carry, and what belongs in a public repository — are in [CONSTITUTION.md](CONSTITUTION.md). Read it before a first contribution.
 
 ### Features
