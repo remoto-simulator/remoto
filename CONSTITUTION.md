@@ -165,12 +165,11 @@ and `master` was force-pushed. The rewrite changed every commit identifier from 
 
 Three things look like mistakes and are not. Do not "fix" them without reading this:
 
-1. **The tags `v3.0.0` and `v4.0.0` point at pre-rewrite commits, on purpose.** Zenodo archives
-   each release, and the deposits record `isSupplementTo
-   https://github.com/rogeriocisi/remoto/tree/v3.0.0` and `.../tree/v4.0.0`. Rewriting those tags
-   would make the DOIs point at trees that differ from the archived zips, breaking the citation
-   record. The tags do not contain `campanha/`, so leaving them costs nothing that the rewrite was
-   meant to achieve.
+1. **The tag `v4.0.0` points at a pre-rewrite commit, on purpose.** Zenodo archives each
+   release, and the deposit records `isSupplementTo
+   https://github.com/rogeriocisi/remoto/tree/v4.0.0`. Rewriting that tag would make the DOI point
+   at a tree that differs from the archived zip, breaking the citation record. The tag does not
+   contain `campanha/`, so leaving it costs nothing that the rewrite was meant to achieve.
 
 2. **Never merge a branch based on pre-rewrite history into `master`.** A merge brings the
    ancestors along, which would silently restore the removed directories and undo the rewrite. Use
