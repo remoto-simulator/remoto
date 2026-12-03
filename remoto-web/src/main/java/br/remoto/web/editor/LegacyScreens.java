@@ -99,8 +99,8 @@ public final class LegacyScreens {
                 group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"),
                 group("Structure", "input", "Descending Commands", "network", "Neural Elements",
                         "proprioceptors", "Proprioceptors"),
-                group("Parameters", "synapse", "Synapses", "markov", "Kinetic Properties",
-                        "dynamics", "Synaptic Dynamics", "conductance", "Conductances",
+                group("Parameters", "synapse", "Synapse - connections", "markov", "Synapse - kinetics",
+                        "dynamics", "Synapse - dynamics", "conductance", "Conductances",
                         "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers",
                         "joint", "Joint", "motorunit", "Muscle and EMG",
                         "musculotendon", "Musculotendon"));
@@ -386,7 +386,7 @@ public final class LegacyScreens {
                 "Compartment");
         Part declining = miscPart("Renshaw loop: declining factors (all pools)",
                 ReMoto.decliningRCtoMN, ReMoto.decliningMNtoRC);
-        return new LegacyScreen("synapse", "Synaptic Parameters",
+        return new LegacyScreen("synapse", "Synapse - connections",
                 "Every connection of the circuit, one line per kind of synapse: how strong it is, where"
                         + " it lands on the target cell, how many of the target cells it reaches and how long it"
                         + " takes to arrive.", selectors, List.of(part, declining),
@@ -941,7 +941,7 @@ public final class LegacyScreens {
                         Field.number("Forward rate", "1/ms", "alpha"),
                         Field.number("Backward rate", "1/ms", "beta"),
                         Field.number("Reversal potential", "mV", "e")));
-        return new LegacyScreen("markov", "Kinetic Properties",
+        return new LegacyScreen("markov", "Synapse - kinetics",
                 "The kinetics of the synapses that arrive at a pool: how much transmitter a spike"
                         + " releases, how fast the receptors bind it and let it go, and which way the current then"
                         + " flows.",
@@ -981,7 +981,7 @@ public final class LegacyScreens {
                 List.of(Field.choice("Type", "dynamicType", "N", "none", "D", "Depressing", "F", "Facilitating"),
                         Field.number("Variation", "%", "variation"),
                         Field.number("Time constant", "ms", "tau")));
-        return new LegacyScreen("dynamics", "Synaptic dynamics",
+        return new LegacyScreen("dynamics", "Synapse - dynamics",
                 "Whether a synapse gets weaker or stronger as it is used, and how fast it recovers.",
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL)),
                 List.of(part),
