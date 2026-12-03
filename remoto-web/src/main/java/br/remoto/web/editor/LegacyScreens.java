@@ -574,7 +574,7 @@ public final class LegacyScreens {
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.number("Axon threshold", "mA", "axonThreshold1", "axonThreshold2"),
                         Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2")));
-        Part order = new Part("Receptor-driven firing (new in ReMoto 4)", Layout.MATRIX,
+        Part order = new Part("Receptor-driven firing", Layout.MATRIX,
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.AF),
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.integer("Gamma order", null, "gammaOrder")));
@@ -589,7 +589,12 @@ public final class LegacyScreens {
                     conf.setListNeuronTypes(items.get(0));
                     refractoryFloor(conf, ReMoto.afAxonRefractoryPeriod);
                 },
-                List.of("Gamma order: the receptor (spindle or tendon organ) drives the fiber through a gamma"
+                List.of("Receptor-driven firing: an afferent fiber does not fire on its own. Its receptor (the muscle sp"
+                                + "indle for the Ia and II fibers, the Golgi tendon organ for the Ib) turns what it senses (the le"
+                                + "ngth and the velocity of the muscle, or its force) into a firing rate, and the fiber turns that"
+                                + " rate into spikes. This block sets how regular those spikes are; the rate itself comes from the"
+                                + " models on the Proprioceptors screen.",
+                        "Gamma order: the receptor (spindle or tendon organ) drives the fiber through a gamma"
                         + " process of this integer order; the higher the order, the more regular the firing"
                         + " (coefficient of variation 1/\u221Aorder at a constant rate). 0 keeps the orders of the"
                         + " original, fixed in its code: Ia 25, Ib 30 and II 400 (the II uses 25 after its first"
