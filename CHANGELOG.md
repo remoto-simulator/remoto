@@ -17,6 +17,13 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
+### Changed
+
+- **The tracts in the figure of *Synapse - connections* have the names of the other screens**:
+  "ExcINs ext" and "InhINs ext" where it showed the codes of the rows (RBE_ext, RBI_ext), as on
+  *Descending commands* and in the table below the figure; the complete name is the tooltip of the
+  box. The scenarios keep their codes, and no result changes (2b7ef28).
+
 ## 4.1.3 (2026-12-03, 4:35 PM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
