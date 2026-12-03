@@ -103,7 +103,7 @@ public final class LegacyScreens {
                         "dynamics", "Synapse - dynamics", "conductance", "Conductances",
                         "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers",
                         "joint", "Joint", "motorunit", "Muscle and EMG",
-                        "musculotendon", "Musculotendon"));
+                        "musculotendon", "Muscle and Tendon"));
     }
 
     private static MenuGroup group(String title, String... idsAndTitles) {
@@ -1137,7 +1137,7 @@ public final class LegacyScreens {
                         Field.number("Tendon Stiffness", "F0/L0T", "k_T"),
                         Field.number("Toe curvature", "-", "c_T"),
                         Field.number("Length at linear region onset", "L0T", "LR_T")));
-        return new LegacyScreen("musculotendon", "Musculotendon Parameters",
+        return new LegacyScreen("musculotendon", "Muscle and Tendon",
                 "The mechanics of the muscle and of its tendon, in the parameters of whichever muscle"
                         + " model is in use.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
