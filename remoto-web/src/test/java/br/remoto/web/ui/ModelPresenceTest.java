@@ -59,6 +59,34 @@ class ModelPresenceTest {
                 .contains("MN", "SOL", "MG", "LG", "TA", "stim");
     }
 
+    private static Set<String> unconnected(String id) throws Exception {
+        Scenario s = new JsonCodec().fromBytes(Files.readAllBytes(SCENARIOS.resolve(id + ".json")), Scenario.class);
+        return ModelPresence.unconnected(s);
+    }
+
+    /**
+     * The group II afferents of the position task 26 fire but reach nothing: the group II
+     * interneurons, their only targets there, are off (the description of the scenario says so).
+     */
+    @Test
+    void theGroupIIOfThePositionTaskReachNothing() throws Exception {
+        assertThat(unconnected("remoto-26-position-task-iia")).containsExactlyInAnyOrder("II", "DT-IN");
+    }
+
+    /** The conditioned H reflex has every fiber it has wired: Ia onto the motoneurons and IaIn. */
+    @Test
+    void theConditionedHReflexIsWired() throws Exception {
+        assertThat(unconnected("ia880-h-reflex-conditioning")).isEmpty();
+        assertThat(unconnected("modelo-completo")).isEmpty();
+    }
+
+    /** A tract alone, with no motoneuron and no interneuron, reaches nothing. */
+    @Test
+    void aTractAloneReachesNothing() throws Exception {
+        assertThat(unconnected("projectfr-neural-tract")).containsExactlyInAnyOrder("DT-MN", "DT-IN");
+        assertThat(unconnected("remoto-17-default-soleus-contraction")).containsExactly("DT-IN");
+    }
+
     /** A scenario of another engine, or without tables, keeps the figure all lit. */
     @Test
     void withoutTablesNothingIsFaded() {

@@ -234,6 +234,8 @@ class EditorController {
         model.addAttribute("scenario", scenario);
         // what the figure of the structure fades: the elements this scenario leaves out
         model.addAttribute("ausentes", ModelPresence.absent(scenario));
+        // and the arrows whose fiber is there but reaches nothing present: dashed
+        model.addAttribute("semConexao", ModelPresence.unconnected(scenario));
         model.addAttribute("etag", current.etag());
         model.addAttribute("legacy", legacy);
         model.addAttribute("menu", legacy ? LegacyScreens.menu() : List.of());

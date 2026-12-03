@@ -100,8 +100,8 @@
     <rect class="caixa" x="40" y="4" width="250" height="48" rx="3"/>
     <text class="rotulo forte" x="165" y="22" text-anchor="middle" th:text="#{editor.fig.struct.descending}">Comandos descendentes</text>
     <text class="rotulo" x="165" y="43" text-anchor="middle" th:text="#{editor.fig.struct.tracts}">tratos corticospinal e rubrospinal</text>
-    <path class="descendente" d="M120 52V106" marker-end="url(#fs-dt)"/>
-    <path class="descendente" d="M210 52V96Q210 104 226 104H262V194" marker-end="url(#fs-dt)"/>
+    <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-MN')} ? 'sem-conexao'" d="M120 52V106" marker-end="url(#fs-dt)"/>
+    <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-IN')} ? 'sem-conexao'" d="M210 52V96Q210 104 226 104H262V194" marker-end="url(#fs-dt)"/>
     </g>
 
     <!-- medula espinhal: núcleos motores e interneurônios -->
@@ -135,9 +135,9 @@
     <rect class="nervo" x="296" y="148" width="270" height="60" rx="6"/>
     <text class="rotulo forte" x="310" y="224" th:text="#{editor.fig.struct.nerve}">Nervo (PTN ou CPN)</text>
     <path class="fibra-mn" th:classappend="${ausentes != null and ausentes.contains('MN')} ? 'ausente'" d="M248 158H576" marker-end="url(#fs-mn)"/>
-    <path class="fibra-ia" th:classappend="${ausentes != null and ausentes.contains('Ia')} ? 'ausente'" d="M596 172H252" marker-end="url(#fs-af)"/>
-    <path class="fibra-ii" th:classappend="${ausentes != null and ausentes.contains('II')} ? 'ausente'" d="M598 180V184H330Q300 184 286 214" marker-end="url(#fs-af)"/>
-    <path class="fibra-ib" th:classappend="${ausentes != null and ausentes.contains('Ib')} ? 'ausente'" d="M710 184V196H330Q306 196 286 250" marker-end="url(#fs-ib)"/>
+    <path class="fibra-ia" th:classappend="${ausentes != null and ausentes.contains('Ia')} ? 'ausente' : (${semConexao != null and semConexao.contains('Ia')} ? 'sem-conexao' : '')" d="M596 172H252" marker-end="url(#fs-af)"/>
+    <path class="fibra-ii" th:classappend="${ausentes != null and ausentes.contains('II')} ? 'ausente' : (${semConexao != null and semConexao.contains('II')} ? 'sem-conexao' : '')" d="M598 180V184H330Q300 184 286 214" marker-end="url(#fs-af)"/>
+    <path class="fibra-ib" th:classappend="${ausentes != null and ausentes.contains('Ib')} ? 'ausente' : (${semConexao != null and semConexao.contains('Ib')} ? 'sem-conexao' : '')" d="M710 184V196H330Q306 196 286 250" marker-end="url(#fs-ib)"/>
 
     <!-- estimulação do nervo -->
     <g th:classappend="${ausentes != null and ausentes.contains('stim')} ? 'ausente'">
@@ -179,6 +179,10 @@
     <g th:if="${ausentes != null and !ausentes.isEmpty()}">
       <rect class="caixa ausente" x="190" y="336" width="24" height="12" rx="6"/>
       <text class="rotulo" x="220" y="346" th:text="#{editor.fig.struct.leg.absent}">esmaecido: fora deste cenário</text>
+    </g>
+    <g th:if="${semConexao != null and !semConexao.isEmpty()}">
+      <path class="fibra-mn sem-conexao" d="M430 342H454"/>
+      <text class="rotulo" x="460" y="346" th:text="#{editor.fig.struct.leg.unconnected}">tracejado claro: presente, sem conexão</text>
     </g>
   </svg>
   <figcaption th:text="#{editor.fig.struct.caption}">A estrutura do modelo.</figcaption>

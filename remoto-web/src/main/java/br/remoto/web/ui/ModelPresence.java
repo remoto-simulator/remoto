@@ -26,8 +26,12 @@ import java.util.TreeSet;
  *       or a signal with an amplitude, on a group of neurons that exists (StimulationFactory
  *       injects only into the neurons it built).</li>
  * </ul>
- * The muscle, the joint, the nerve and the EMG are always there. Whether the synapses connect what
- * exists is not looked at here: the arrows say only that their fibers exist.
+ * The muscle, the joint, the nerve and the EMG are always there.
+ *
+ * <p>{@link #unconnected} says which arrows have their fiber but no synapse to anything present, by
+ * the pairs SynapsesFactory goes through: a row of CONDUCTANCE_TYPE ACTIVE, with a GMAX other than
+ * zero and a CONNECTIVITY above zero (at least 1% for the descending tracts, as the factory asks),
+ * between two groups that exist.
  */
 public final class ModelPresence {
 
@@ -103,6 +107,79 @@ public final class ModelPresence {
             }
         }
         return Set.copyOf(absent);
+    }
+
+    /** The arrows of the figure that can be present but unconnected. */
+    public static final String DT_TO_MN = "DT-MN", DT_TO_IN = "DT-IN";
+
+    /**
+     * The arrows whose fiber exists but makes no synapse onto anything present: {@code Ia},
+     * {@code II}, {@code Ib}, {@link #DT_TO_MN} and {@link #DT_TO_IN}. Nothing, for a scenario that is
+     * not of the legacy engine or has no tables.
+     */
+    public static Set<String> unconnected(Scenario scenario) {
+        if (!Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault()) || scenario.legacy() == null) {
+            return Set.of();
+        }
+        return unconnected(LegacyJson.toConfig(scenario.legacy()));
+    }
+
+    /** The targets SynapsesFactory gives each kind of fiber: "MN" is any motoneuron. */
+    private static final Map<String, List<String>> TARGETS = Map.of(
+            "AF Ia", List.of("MN", "IN IaIn", "IN gII"),
+            "AF Ib", List.of("MN", "IN IbIn"),
+            "AF II", List.of("MN", "IN IaIn", "IN gII"));
+
+    static Set<String> unconnected(LegacyConfig config) {
+        Set<String> groups = new HashSet<>();   // "SOL AF Ia", "IN_ext IN IaIn", "DT TR CM_ext"
+        Set<String> kinds = new HashSet<>();    // "AF Ia", "TR"
+        for (Map<String, Object> r : rows(config, "NEURON_TYPE")) {
+            if (flag(r.get("ACTIVE")) && number(r.get("QUANTITY")) > 0) {
+                String category = text(r.get("CD_CATEGORY"));
+                String type = text(r.get("CD_NEURON_TYPE"));
+                groups.add(text(r.get("CD_NUCLEUS")) + " " + category + " " + type);
+                kinds.add("TR".equals(category) ? "TR" : category + " " + type);
+            }
+        }
+        Set<String> connected = new HashSet<>();
+        for (Map<String, Object> r : rows(config, "CONDUCTANCE_TYPE")) {
+            String code = text(r.get("CD_CONDUCTANCE_TYPE"));   // "AF Ia-MN S", "TR CM_ext-IN IaIn"
+            int dash = code.indexOf('-');
+            if (dash < 0 || !flag(r.get("ACTIVE")) || number(r.get("GMAX")) == 0) {
+                continue;
+            }
+            String pre = code.substring(0, dash);
+            String post = code.substring(dash + 1);
+            boolean tract = pre.startsWith("TR ");
+            double connectivity = number(r.get("CONNECTIVITY"));
+            if (connectivity <= 0 || tract && connectivity < 1) {
+                continue;
+            }
+            if (!groups.contains(text(r.get("CD_NUCLEUS_PRE")) + " " + pre)
+                    || !groups.contains(text(r.get("CD_NUCLEUS")) + " " + post)) {
+                continue;
+            }
+            if (tract) {
+                connected.add(post.startsWith("MN ") ? DT_TO_MN : post.startsWith("IN ") ? DT_TO_IN : "");
+            } else if (TARGETS.containsKey(pre)
+                    && TARGETS.get(pre).stream().anyMatch(t -> post.equals(t) || t.equals("MN") && post.startsWith("MN "))) {
+                connected.add(pre.substring(3));
+            }
+        }
+        Set<String> unconnected = new TreeSet<>();
+        for (String fiber : List.of(IA, II, IB)) {
+            if (kinds.contains("AF " + fiber) && !connected.contains(fiber)) {
+                unconnected.add(fiber);
+            }
+        }
+        if (kinds.contains("TR")) {
+            for (String arrow : List.of(DT_TO_MN, DT_TO_IN)) {
+                if (!connected.contains(arrow)) {
+                    unconnected.add(arrow);
+                }
+            }
+        }
+        return Set.copyOf(unconnected);
     }
 
     private static boolean hasSignal(Map<String, Object> r) {

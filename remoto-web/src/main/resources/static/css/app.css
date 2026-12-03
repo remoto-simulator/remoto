@@ -513,6 +513,8 @@ label.botao { cursor: pointer; }
 .ilustracao .rotulo.estimulo-rotulo { fill: var(--erro); }
 /* the editor's figure of the structure: what the scenario leaves out, faded (ModelPresence) */
 .esquema-estrutura .ausente { opacity: .22; }
+/* a fiber that is there but makes no synapse onto anything present (ModelPresence.unconnected) */
+.esquema-estrutura .sem-conexao { stroke-dasharray: 2 4; opacity: .5; }
 .ilustracao figcaption { margin-top: 8px; color: var(--suave); font-size: .85rem; }
 /* the sketch of the nerve stimulation, on top of that editor screen: the electrode on the skin, the
    nerve between the spinal cord and the muscle, and the two distances of the table */
