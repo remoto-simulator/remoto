@@ -170,5 +170,75 @@
   <figcaption th:text="#{editor.fig.struct.caption}">A estrutura do modelo.</figcaption>
 </figure>
 
+<!--
+  O tornozelo e o joelho vistos de lado, no alto da tela "Articulação" do editor. Convenções lidas
+  no modelo (MusculotendonGeometry, PositionTaskAnkle): ângulo do tornozelo 0 = pé a 90° da perna,
+  positivo = dorsiflexão (o comprimento do SOL, do GM e do GL cresce com o ângulo, o do TA
+  diminui); joelho 0 = estendido. A carga da tarefa de posição, fração x 79 N.m x cos(ângulo),
+  empurra o pé no sentido da dorsiflexão e o tríceps sural a sustenta. No modelo de ângulo imposto,
+  o tornozelo segue o ângulo inicial somado ao sinal.
+-->
+<figure th:fragment="articulacao" class="ilustracao esquema-articulacao">
+  <svg role="img" th:aria-label="#{editor.fig.joint.aria}" viewBox="0 0 720 312">
+    <defs>
+      <marker id="fa-seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="fa-carga" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-carga" d="M0 0L10 5L0 10z"/></marker>
+    </defs>
+
+    <!-- coxa, joelho e o ângulo do joelho: 0 = estendido, a coxa no prolongamento da perna -->
+    <path class="osso" d="M120 16V104"/>
+    <path class="osso-fantasma" d="M120 104H206"/>
+    <path class="arco" d="M120 62A42 42 0 0 1 162 104" marker-end="url(#fa-seta)"/>
+    <text class="rotulo forte" x="172" y="58" th:text="#{editor.fig.joint.knee}">ângulo do joelho</text>
+    <text class="rotulo" x="172" y="76" th:text="#{editor.fig.joint.knee0}">0° = estendido</text>
+    <text class="rotulo" x="212" y="108" th:text="#{editor.fig.joint.knee90}">90°</text>
+
+    <!-- perna, com o tríceps sural atrás (o GM e o GL cruzam o joelho) e o tibial anterior na frente -->
+    <ellipse class="musculo" cx="103" cy="132" rx="14" ry="46"/>
+    <ellipse class="musculo" cx="107" cy="172" rx="10" ry="30"/>
+    <ellipse class="musculo" cx="137" cy="152" rx="8" ry="38"/>
+    <path class="tendao" d="M106 200L102 226M140 188L158 210"/>
+    <path class="osso" d="M120 104V214"/>
+    <circle class="articulacao" cx="120" cy="104" r="7"/>
+    <text class="rotulo" x="84" y="112" text-anchor="end" th:text="#{editor.fig.joint.gastro}">GM e GL</text>
+    <text class="rotulo" x="92" y="178" text-anchor="end" th:text="#{editor.fig.joint.sol}">SOL</text>
+    <text class="rotulo" x="150" y="150" th:text="#{editor.fig.joint.ta}">TA</text>
+
+    <!-- o pé em 0° e, tracejado, em dorsiflexão; o sentido positivo do ângulo -->
+    <path class="pe-fantasma" d="M108 206H132L236 224V234H96Q88 220 108 206z" transform="rotate(-20 120 214)"/>
+    <path class="pe" d="M108 206H132L236 224V234H96Q88 220 108 206z"/>
+    <circle class="articulacao" cx="120" cy="214" r="7"/>
+    <text class="rotulo" x="88" y="250" text-anchor="end" th:text="#{editor.fig.joint.ankle}">tornozelo</text>
+    <path class="arco" d="M262 214A142 142 0 0 0 253 165" marker-end="url(#fa-seta)"/>
+    <path class="arco" d="M262 214A142 142 0 0 1 253 263" marker-end="url(#fa-seta)"/>
+    <text class="rotulo forte" x="262" y="160" th:text="#{editor.fig.joint.dorsi}">+ dorsiflexão</text>
+    <text class="rotulo" x="270" y="218" th:text="#{editor.fig.joint.neutral}">0° = pé a 90° da perna</text>
+    <text class="rotulo forte" x="262" y="280" th:text="#{editor.fig.joint.plantar}">− flexão plantar</text>
+
+    <!-- o pedal da tarefa de posição, que empurra o pé no sentido da dorsiflexão -->
+    <rect class="pedal" x="92" y="238" width="150" height="6" rx="2"/>
+    <path class="carga" d="M214 296V250" marker-end="url(#fa-carga)"/>
+    <text class="rotulo carga-rotulo" x="204" y="284" text-anchor="end" th:text="#{editor.fig.joint.load}">carga: fração × 79 N·m</text>
+    <text class="rotulo" x="204" y="302" text-anchor="end" th:text="#{editor.fig.joint.loadModel}">(tarefa de posição)</text>
+
+    <!-- o ângulo imposto: o ângulo inicial mais o sinal, aqui uma rampa e um platô -->
+    <text class="rotulo forte" x="420" y="40" th:text="#{editor.fig.joint.imposed}">Ângulo imposto (perturbação)</text>
+    <path class="eixo" d="M430 66V206H700"/>
+    <text class="rotulo" x="436" y="76" th:text="#{editor.fig.joint.axisAngle}">ângulo do tornozelo</text>
+    <text class="rotulo" x="700" y="224" text-anchor="end" th:text="#{editor.fig.joint.axisTime}">tempo</text>
+    <path class="guia" d="M430 176H700"/>
+    <text class="rotulo" x="694" y="192" text-anchor="end" th:text="#{editor.fig.joint.initial}">ângulo inicial</text>
+    <path class="angulo" d="M430 176H490L540 112H630L670 176H700"/>
+    <path class="cota" d="M585 174V116" marker-start="url(#fa-seta)" marker-end="url(#fa-seta)"/>
+    <text class="rotulo forte" x="592" y="150" th:text="#{editor.fig.joint.signal}">+ sinal</text>
+    <text class="rotulo forte" x="430" y="252" th:text="#{editor.fig.joint.sum}">ângulo = inicial + sinal</text>
+    <text class="rotulo" x="430" y="272" th:text="#{editor.fig.joint.kinds}">(rampa, seno, degraus ou série de pontos)</text>
+    <text class="rotulo" x="430" y="292" th:text="#{editor.fig.joint.lengths}">os comprimentos dos músculos seguem o ângulo</text>
+  </svg>
+  <figcaption th:text="#{editor.fig.joint.caption}">O tornozelo.</figcaption>
+</figure>
+
 </body>
 </html>
