@@ -158,7 +158,11 @@ class PageController {
         model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name));
         // name, description and search text in the language of the page (ScenarioTexts)
         model.addAttribute("texts", texts.of(publicScenarios));
-        model.addAttribute("mine", scenarios.list(caller.id()));
+        // one's own in alphabetical order of the name, by the order of the language of the page
+        java.text.Collator collator = java.text.Collator.getInstance(LocaleContextHolder.getLocale());
+        collator.setStrength(java.text.Collator.SECONDARY);
+        model.addAttribute("mine", scenarios.list(caller.id()).stream()
+                .sorted(java.util.Comparator.comparing(Scenario::name, collator)).toList());
         return "fragments :: scenarios";
     }
 

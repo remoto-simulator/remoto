@@ -127,7 +127,11 @@ class ScenarioGroupsTest {
                 List<String> titulos = g.scenarios().stream().map(titulo).toList();
                 assertThat(titulos).as("grupo %s", g.key()).isSortedAccordingTo(ordem);
             });
-            assertThat(grupos.get(0).scenarios().stream().map(titulo).toList())
+            assertThat(grupos.stream().map(ScenarioGroups.Group::label).toList())
+                    .as("os grupos também, pelo nome que a página mostra (pedido de 03/12/2026)")
+                    .isSortedAccordingTo(ordem);
+            assertThat(grupos.stream().filter(g -> g.key().equals(ScenarioGroups.TEACHING)).findFirst()
+                    .orElseThrow().scenarios().stream().map(titulo).toList())
                     .as("os de ensino também, e não mais na ordem das tarefas")
                     .containsExactly("Ativação em rampa do gastrocnêmio medial",
                             "Contração do sóleo",

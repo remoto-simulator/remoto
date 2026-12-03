@@ -163,10 +163,11 @@ final class ScenarioGroups {
     }
 
     /**
-     * Os cenários de ensino primeiro, e depois os temas, na ordem declarada; grupo sem cenário não
-     * aparece. Cada cenário está em exatamente um tema. Dentro de cada grupo, os cenários vão em
-     * ordem alfabética do título que a página mostra ({@code title}, no idioma dela), pela ordem
-     * desse idioma: maiúsculas e minúsculas juntas, e um acento não manda a palavra para o fim.
+     * Os grupos em ordem alfabética do nome que a página mostra, os de ensino entre eles (pedido de
+     * 03/12/2026); grupo sem cenário não aparece. Cada cenário está em exatamente um tema. Dentro
+     * de cada grupo, os cenários vão em ordem alfabética do título que a página mostra
+     * ({@code title}, no idioma dela). As duas ordens são a desse idioma: maiúsculas e minúsculas
+     * juntas, e um acento não manda a palavra para o fim.
      */
     static List<Group> of(List<Scenario> scenarios, Function<Scenario, String> title) {
         Collator collator = Collator.getInstance(LocaleContextHolder.getLocale());
@@ -178,6 +179,7 @@ final class ScenarioGroups {
             list.sort(Comparator.comparing(title, collator));
             sorted.add(new Group(g.key(), g.label(), g.purpose(), List.copyOf(list)));
         }
+        sorted.sort(Comparator.comparing(Group::label, collator));
         return sorted;
     }
 
