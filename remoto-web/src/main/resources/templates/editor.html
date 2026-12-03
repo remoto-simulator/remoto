@@ -113,13 +113,30 @@
       <form th:if="${!#lists.isEmpty(view.selectors)}" th:action="@{/editor/{id}(id=${scenario.id})}" method="get"
             class="seletores" id="seletores-tela">
         <input type="hidden" name="screen" th:value="${screen}">
-        <label th:each="s : ${view.selectors}">
-          <span th:text="${s.label}">Pool</span>
-          <select th:name="${s.name}">
-            <option th:each="o : ${s.options}" th:value="${o.value}" th:text="${o.label}"
-                    th:selected="${o.value == s.selected}">opção</option>
-          </select>
-        </label>
+        <th:block th:each="s : ${view.selectors}">
+          <!-- few options: radio buttons, all in sight, each with its mark when it has something on
+               in the scenario (a pool that exists, a pool with a current) -->
+          <fieldset th:if="${s.radios()}" class="seletor-radios">
+            <legend th:text="${s.label}">Pool</legend>
+            <label th:each="o : ${s.options}" class="opcao-seletor"
+                   th:classappend="${s.marked.contains(o.value)} ? 'marcada'">
+              <input type="radio" th:name="${s.name}" th:value="${o.value}" th:checked="${o.value == s.selected}">
+              <span th:text="${o.label}">opção</span>
+              <small th:if="${s.mark != null and s.marked.contains(o.value)}" class="marca-opcao"
+                     th:text="#{${s.mark}}">ativo</small>
+            </label>
+            <p th:if="${s.mark == 'editor.mark.current' and s.marked.isEmpty()}" class="nota-seletor"
+               th:text="#{editor.mark.current.none}">Nenhum núcleo com corrente ativa.</p>
+          </fieldset>
+          <label th:unless="${s.radios()}">
+            <span th:text="${s.label}">Pool</span>
+            <select th:name="${s.name}">
+              <option th:each="o : ${s.options}" th:value="${o.value}"
+                      th:text="${s.mark != null and s.marked.contains(o.value)} ? |${o.label} · #{${s.mark}}| : ${o.label}"
+                      th:selected="${o.value == s.selected}">opção</option>
+            </select>
+          </label>
+        </th:block>
         <noscript><button type="submit" th:text="#{editor.selector.change}">Trocar</button></noscript>
       </form>
 
@@ -255,9 +272,15 @@
       // quando o usuário prefere ficar e salvar
       var anteriores = new Map();
       seletores.querySelectorAll('select').forEach(function (s) { anteriores.set(s, s.value); });
+      // a radio that was checked: the one to check again when the person stays to save
+      var marcados = Array.prototype.slice.call(seletores.querySelectorAll('input[type=radio]:checked'));
       seletores.addEventListener('change', function (e) {
         if (!podeSair()) {
-          e.target.value = anteriores.get(e.target);
+          if (e.target.type === 'radio') {
+            marcados.forEach(function (r) { if (r.name === e.target.name) r.checked = true; });
+          } else {
+            e.target.value = anteriores.get(e.target);
+          }
           return;
         }
         seletores.submit();

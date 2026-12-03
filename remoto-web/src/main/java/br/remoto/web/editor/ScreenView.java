@@ -17,7 +17,22 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
 
     public enum Layout { MATRIX, LIST }
 
-    public record Selector(String name, String label, List<Field.Option> options, String selected) {
+    /**
+     * @param marked the values of the options that have something on in this scenario (a pool that
+     *               exists, a pool with a current), shown with {@code mark} beside the name
+     * @param mark   the key of the message of the mark, {@code null} when nothing is marked
+     */
+    public record Selector(String name, String label, List<Field.Option> options, String selected,
+                           java.util.Set<String> marked, String mark) {
+
+        public Selector(String name, String label, List<Field.Option> options, String selected) {
+            this(name, label, options, selected, java.util.Set.of(), null);
+        }
+
+        /** Few options are radio buttons, all in sight; many stay a list that opens. */
+        public boolean radios() {
+            return options.size() <= 7;
+        }
     }
 
     /**

@@ -23,12 +23,31 @@ public final class LegacyScreen {
     /** Seletores do topo da tela (ex.: "Pool"). */
     public record SelectorDef(String name, String label,
                               BiFunction<Configuration, Map<String, String>, List<Field.Option>> options,
-                              String defaultValue) {
+                              String defaultValue,
+                              BiFunction<Configuration, Map<String, String>, java.util.Set<String>> marked,
+                              String mark) {
+
+        public SelectorDef(String name, String label,
+                           BiFunction<Configuration, Map<String, String>, List<Field.Option>> options,
+                           String defaultValue) {
+            this(name, label, options, defaultValue, (conf, selection) -> java.util.Set.of(), null);
+        }
 
         /** Seletor cujas opções não dependem dos seletores anteriores. */
         public SelectorDef(String name, String label, Function<Configuration, List<Field.Option>> options,
                            String defaultValue) {
             this(name, label, (conf, selection) -> options.apply(conf), defaultValue);
+        }
+
+        /**
+         * The options that have something on in the scenario, marked with the message {@code mark};
+         * a page opened with no option asked for opens on the default if it is marked, else on the
+         * first marked one ({@link #opening}; request of 03/12/2026: the screen of the injected
+         * current opened on the soleus, all off, and hid the current of the medial gastrocnemius).
+         */
+        public SelectorDef marking(BiFunction<Configuration, Map<String, String>, java.util.Set<String>> which,
+                                   String messageKey) {
+            return new SelectorDef(name, label, options, defaultValue, which, messageKey);
         }
     }
 
@@ -131,6 +150,25 @@ public final class LegacyScreen {
         return selection;
     }
 
+    /**
+     * What a page opened with no option asked for shows: for each selector, the default when it is
+     * marked or nothing is, else the first marked option. Only the page uses it: the selection of
+     * {@link #selection} (and so what an edit with no selection changes) stays the default.
+     */
+    public Map<String, String> opening(Configuration conf) {
+        Map<String, String> chosen = new LinkedHashMap<>();
+        for (SelectorDef s : selectors) {
+            Map<String, String> sofar = selection(conf, chosen);
+            java.util.Set<String> marked = s.marked().apply(conf, sofar);
+            String current = sofar.get(s.name());
+            if (!marked.isEmpty() && !marked.contains(current)) {
+                s.options().apply(conf, sofar).stream().map(Field.Option::value).filter(marked::contains)
+                        .findFirst().ifPresent(v -> chosen.put(s.name(), v));
+            }
+        }
+        return chosen;
+    }
+
     public ScreenView view(Configuration conf, Map<String, String> requested) {
         return view(conf, requested, null);
     }
@@ -146,7 +184,8 @@ public final class LegacyScreen {
         List<ScreenView.Selector> selectorViews = new ArrayList<>();
         for (SelectorDef s : selectors) {
             selectorViews.add(new ScreenView.Selector(s.name(), EditorTexts.t(s.label()),
-                    translated(s.options().apply(conf, selection)), selection.get(s.name())));
+                    translated(s.options().apply(conf, selection)), selection.get(s.name()),
+                    s.marked().apply(conf, selection), s.mark()));
         }
         List<ScreenView.Section> sections = new ArrayList<>();
         for (int p = 0; p < parts.size(); p++) {

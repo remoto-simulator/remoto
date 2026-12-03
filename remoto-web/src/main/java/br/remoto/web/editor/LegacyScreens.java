@@ -360,7 +360,7 @@ public final class LegacyScreens {
     /** synapse.jsp / SynapseAction (filtros de célula de origem/alvo: "active" ou "all"). */
     private static LegacyScreen synapses() {
         List<SelectorDef> selectors = List.of(
-                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL),
+                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present"),
                 new SelectorDef("typePre", "Incoming cell", conf -> List.of(
                         new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE),
                 new SelectorDef("typePos", "Target cell", conf -> List.of(
@@ -515,7 +515,7 @@ public final class LegacyScreens {
                         + " passive electrical properties of the soma and of the dendrite, and the axon that carries"
                         + " the spike to the muscle. Each parameter runs from the first cell of the type to the"
                         + " last, which is what makes recruitment orderly.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.present")),
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
                 List.of(membrane, electrotonic, geometry, stored, block, constants),
@@ -572,7 +572,7 @@ public final class LegacyScreens {
         return new LegacyScreen("interneuron", "Parameters of the interneurons",
                 "The interneurons of the spinal circuit (Renshaw cells, Ia reciprocal, Ib and group II),"
                         + " which have a single compartment each.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, false, true)), ReMoto.IN_ext)),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, false, true)), ReMoto.IN_ext).marking((conf, sel) -> present(conf, ReMoto.IN), "editor.mark.present")),
                 List.of(part, stored, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -609,7 +609,7 @@ public final class LegacyScreens {
         return new LegacyScreen("sensory", "Parameters of the sensory fibers",
                 "The Ia, II and Ib afferent fibers of a muscle: the axon that carries their spikes to the"
                         + " cord, and how regular the firing driven by the receptors is.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.AF), "editor.mark.present")),
                 List.of(part, order, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -658,7 +658,7 @@ public final class LegacyScreens {
         return new LegacyScreen("motorunit", "Muscle and EMG",
                 "What a motoneuron spike produces in the muscle: a twitch, which sums into the force, and"
                         + " an action potential, which sums into the electromyogram.",
-                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
+                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.present")),
                 List.of(model, muscle, muap, volume),
                 (conf, sel, items) -> {
                     conf.setListMotorUnitTypes(items.get(1));
@@ -863,7 +863,7 @@ public final class LegacyScreens {
         return new LegacyScreen("injectedCurrent", "Injected Current",
                 "Current injected straight into the cells of a pool, bypassing the synapses: a steady"
                         + " amplitude and a signal that shapes it over time.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL)),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> withCurrent(conf), "editor.mark.current")),
                 List.of(part),
                 (conf, sel, items) -> {
                     for (Object o : items.get(0)) {
@@ -885,7 +885,7 @@ public final class LegacyScreens {
     /** conductance.jsp / ConductanceAction: as cinco condutâncias dependentes de voltagem de um tipo. */
     private static LegacyScreen conductances() {
         List<SelectorDef> selectors = List.of(
-                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL),
+                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present"),
                 new SelectorDef("type", "Neuron", (conf, sel) -> {
                     List<Field.Option> types = new ArrayList<>();
                     for (String category : new String[]{ReMoto.MN, ReMoto.IN}) {
@@ -895,7 +895,7 @@ public final class LegacyScreens {
                         }
                     }
                     return types;
-                }, ReMoto.S));
+                }, ReMoto.S).marking((conf, sel) -> presentTypes(conf, sel.get("pool")), "editor.mark.present"));
         Part part = new Part(null, Layout.LIST,
                 (conf, sel) -> {
                     List<Object> list = new ArrayList<>();
@@ -945,7 +945,7 @@ public final class LegacyScreens {
                 "The kinetics of the synapses that arrive at a pool: how much transmitter a spike"
                         + " releases, how fast the receptors bind it and let it go, and which way the current then"
                         + " flows.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL)),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present")),
                 List.of(part),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -983,7 +983,7 @@ public final class LegacyScreens {
                         Field.number("Time constant", "ms", "tau")));
         return new LegacyScreen("dynamics", "Synapse - dynamics",
                 "Whether a synapse gets weaker or stronger as it is used, and how fast it recovers.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL)),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present")),
                 List.of(part),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -1140,7 +1140,7 @@ public final class LegacyScreens {
         return new LegacyScreen("musculotendon", "Muscle and Tendon",
                 "The mechanics of the muscle and of its tendon, in the parameters of whichever muscle"
                         + " model is in use.",
-                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
+                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.present")),
                 List.of(socds, raikova, hill),
                 (conf, sel, items) -> {
                     conf.setTwitchParameters(items.get(0));
@@ -1173,6 +1173,52 @@ public final class LegacyScreens {
             }
         }
         return list;
+    }
+
+    /**
+     * The pools that have, in the scenario, a group of the given categories that the engine builds:
+     * ACTIVE, with a QUANTITY above zero (NetworkFactory skips the others). The same rule as the
+     * figure of the structure (ModelPresence).
+     */
+    static java.util.Set<String> present(Configuration conf, String... categories) {
+        java.util.Set<String> pools = new java.util.HashSet<>();
+        for (Object o : conf.getNeuronTypes()) {
+            NeuronVO n = (NeuronVO) o;
+            if (n.isActive() && n.getQuantity() > 0 && java.util.Arrays.asList(categories).contains(n.getCategory())) {
+                pools.add(n.getCdNucleus());
+            }
+        }
+        return pools;
+    }
+
+    /** The types of a pool that the engine builds (ACTIVE, QUANTITY above zero). */
+    static java.util.Set<String> presentTypes(Configuration conf, String pool) {
+        java.util.Set<String> types = new java.util.HashSet<>();
+        for (Object o : conf.getNeuronTypes()) {
+            NeuronVO n = (NeuronVO) o;
+            if (n.isActive() && n.getQuantity() > 0 && pool != null && pool.equals(n.getCdNucleus())) {
+                types.add(n.getType());
+            }
+        }
+        return types;
+    }
+
+    /**
+     * The pools with a current that reaches a cell: ACTIVE, with an amplitude or a signal with a
+     * peak, on a group that exists (StimulationFactory injects only into the cells it built).
+     */
+    static java.util.Set<String> withCurrent(Configuration conf) {
+        java.util.Set<String> pools = new java.util.HashSet<>();
+        for (Object o : conf.getInjectedCurrents()) {
+            Current c = (Current) o;
+            boolean signal = c.getCdSignal() != null && !ReMoto.none.equalsIgnoreCase(c.getCdSignal());
+            NeuronVO n = conf.getNeuronType(c.getCdNucleus(), c.getCdNeuronType());
+            if (c.isActive() && (c.getImax() != 0 || signal && c.getAmp() != 0)
+                    && n != null && n.isActive() && n.getQuantity() > 0) {
+                pools.add(c.getCdNucleus());
+            }
+        }
+        return pools;
     }
 
     static List<Field.Option> options(List<Nucleus> nuclei) {

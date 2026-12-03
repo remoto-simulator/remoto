@@ -43,6 +43,11 @@ public final class LegacyEditor {
         return screen(screenId).view(conf, selection);
     }
 
+    /** What a page opened with no option asked for shows (see {@link LegacyScreen#opening}). */
+    public Map<String, String> opening(String screenId) {
+        return screen(screenId).opening(conf);
+    }
+
     /** The screen with the values of a refused form instead of the stored ones. */
     public ScreenView view(String screenId, Map<String, String> selection, Map<String, String> typed) {
         return screen(screenId).view(conf, selection, typed);

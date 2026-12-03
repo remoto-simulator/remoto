@@ -248,8 +248,11 @@ class EditorController {
         // a form shown again was not saved: the page must still count it as unsaved work
         model.addAttribute("unsaved", again);
         if (!GENERAL.equals(screen)) {
-            ScreenView view = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
-                    scenario.stepMs()).view(screen, selection, again ? typed : null);
+            LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
+                    scenario.stepMs());
+            // a screen opened with no pool chosen opens on the one with something on in the scenario
+            Map<String, String> shown = selection.isEmpty() ? editor.opening(screen) : selection;
+            ScreenView view = editor.view(screen, shown, again ? typed : null);
             model.addAttribute("view", view);
         }
     }

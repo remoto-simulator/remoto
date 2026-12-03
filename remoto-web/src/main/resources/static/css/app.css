@@ -741,6 +741,22 @@ kbd {
 .conteudo-editor { min-width: 0; }
 .seletores { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
 .seletores label { display: flex; gap: 6px; align-items: center; }
+/* a selector of few options: radio buttons in sight, the chosen one filled, and the options with
+   something on in the scenario (a pool that exists, a pool with a current) with their mark */
+.seletor-radios { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.seletor-radios legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+.seletores .opcao-seletor {
+  position: relative; display: inline-flex; gap: 6px; align-items: baseline; padding: 4px 12px; cursor: pointer;
+  border: 1px solid var(--borda-forte); border-radius: 999px; background: var(--cartao); color: var(--texto);
+}
+.opcao-seletor input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.opcao-seletor:hover { border-color: var(--primaria); }
+.opcao-seletor.marcada { border-color: var(--ok); }
+.opcao-seletor .marca-opcao { color: var(--ok); font-size: .78rem; font-weight: 600; }
+.opcao-seletor:has(input:checked) { background: var(--texto); border-color: var(--texto); color: var(--cartao); }
+.opcao-seletor:has(input:checked) .marca-opcao { color: #b9e4c6; }
+.opcao-seletor:has(input:focus-visible) { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.nota-seletor { flex-basis: 100%; margin: 2px 0 0; color: var(--suave); font-size: .85rem; }
 .secao-editor h3 { margin-top: 16px; }
 .secao-cartao { margin-bottom: 14px; }
 .secao-cartao h3 { margin-top: 0; }
