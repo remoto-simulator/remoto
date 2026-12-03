@@ -68,6 +68,8 @@
     <!-- Scenario (general.jsp): nome, descrição, seed -->
     <th:block th:if="${screen == 'general'}">
       <h2 th:text="#{editor.screen.scenario}">Scenario</h2>
+      <!-- o formulário e a figura lado a lado enquanto couberem; sem espaço, a figura desce -->
+      <div class="geral-com-figura">
       <form th:action="@{/editor/{id}(id=${scenario.id})}" method="post" class="form-geral" id="form-tela"
             th:attr="data-nao-salvo=${unsaved} ? 'sim' : null">
         <input type="hidden" name="screen" value="general">
@@ -88,6 +90,7 @@
       </form>
       <!-- a estrutura do modelo, com a tela do menu em que cada elemento se configura -->
       <th:block th:insert="~{figuras-editor :: estrutura}"></th:block>
+      </div>
     </th:block>
 
     <!-- Telas do site antigo (rótulos em inglês nos dois idiomas: são os do site original) -->

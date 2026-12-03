@@ -516,13 +516,20 @@ label.botao { cursor: pointer; }
 .esquema-estimulo .seta-cota { fill: var(--texto); }
 /* the structure of the model, at the foot of the Scenario screen of the editor: every element, with
    the screen of the menu where it is set */
-.esquema-estrutura { max-width: 800px; margin: 28px 0 0; }
+/* beside the form while both fit (the form down to 380 px, the sketch down to 440 px), so the sketch is
+   seen without scrolling on a wide screen; on a narrower one it drops below the form */
+.geral-com-figura { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 32px; }
+.geral-com-figura .form-geral { flex: 1 1 380px; min-width: 0; }
+.esquema-estrutura { flex: 1 1 440px; max-width: 800px; margin: 0; }
+/* beside the form the sketch is drawn at 500 to 650 px for 800 units: larger letters keep it readable */
+.esquema-estrutura .rotulo { font-size: 13px; }
+.esquema-estrutura .rotulo.forte { font-size: 14px; }
 .esquema-estrutura figcaption { max-width: 76ch; }
 .esquema-estrutura .medula { fill: var(--fundo); stroke: var(--borda-forte); stroke-width: 1.2; }
 .esquema-estrutura .caixa { fill: var(--cartao); stroke: var(--borda-forte); stroke-width: 1; }
 .esquema-estrutura .nucleos rect { fill: var(--primaria-clara); stroke: var(--serie); stroke-width: 1; }
 .esquema-estrutura .interneuronios rect { fill: var(--fundo); stroke: var(--suave); stroke-width: 1; }
-.esquema-estrutura .nucleos text, .esquema-estrutura .interneuronios text { fill: var(--texto); font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.esquema-estrutura .nucleos text, .esquema-estrutura .interneuronios text { fill: var(--texto); font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .esquema-estrutura .nervo { fill: var(--fundo); stroke: var(--borda-forte); stroke-width: 1.2; }
 .esquema-estrutura .musculo { fill: var(--erro-clara); stroke: var(--borda-forte); stroke-width: 1.2; }
 .esquema-estrutura .fuso { fill: none; stroke: var(--rodando); stroke-width: 1.4; }
