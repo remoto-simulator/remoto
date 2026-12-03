@@ -290,6 +290,8 @@ label.botao { cursor: pointer; }
 .tabela { width: 100%; border-collapse: collapse; }
 .tabela th, .tabela td { text-align: left; padding: 6px 4px; border-top: 1px solid var(--borda); }
 .tabela thead th { border-top: 0; color: var(--suave); font-size: .8rem; font-weight: 600; }
+/* the empty corner cells of a header (the matrices of the editor) drew stray lines on top of the table */
+.tabela thead td { border-top: 0; }
 .sem-quebra { white-space: nowrap; }
 .status {
   display: inline-block;
