@@ -97,8 +97,8 @@ class ResearchLoopIntegrationTest {
         // under the name, how much time the run simulates, as the card of the scenario says it
         // (01/12/2026: the list showed only how long the run took)
         assertThat(ptList.getContentAsString()).as("the simulated time of the run, in the name of the run")
-                .containsPattern("class=\"nome-execucao\" role=\"cell\"><span>Curva do reflexo H e da onda M"
-                        + "</span>\\s*<span class=\"meta duracao-simulada\">50 ms simulados</span></td>");
+                .containsPattern("class=\"nome-execucao\" role=\"cell\"><span class=\"nome\">Curva do reflexo H e da onda M"
+                        + "</span>\\s*<span class=\"meta duracao-simulada\">50 ms simulados</span>");
         assertThat(mvc.perform(get("/ui/runs").session(session)).andReturn().getResponse().getContentAsString())
                 .as("in English too").contains("<span class=\"meta duracao-simulada\">50 ms simulated</span>");
 
