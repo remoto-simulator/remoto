@@ -78,11 +78,15 @@ class RunListFitsTest {
         assertThat(rule(cards, ".tabela-simulacoes .linha-execucao"))
                 .as("a run is a line that wraps").contains("display: flex;").contains("flex-wrap: wrap;");
         assertThat(rule(cards, ".tabela-simulacoes .linha-execucao > .nome-execucao"))
-                .as("the name takes what the buttons leave, and can shrink below its longest word")
+                .as("the parts of the name cell join the line of the card").contains("display: contents;");
+        assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .nome"))
+                .as("the name has a line of its own").contains("flex-basis: 100%;");
+        assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .duracao-simulada"))
+                .as("the simulated time takes what the buttons leave, on their line")
                 .contains("flex: 1 1 0;").contains("min-width: 0;");
-        assertThat(rule(cards, ".tabela-simulacoes .linha-execucao::after"))
-                .as("the status, the date and the time go below the name and the buttons")
-                .contains("flex-basis: 100%;");
+        assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .codigo-linha"))
+                .as("each code has a line of its own, and does not wrap")
+                .contains("flex-basis: 100%;").contains("white-space: nowrap;");
         assertThat(rule(cards, ".tabela-simulacoes thead"))
                 .as("the heads of the columns are hidden from the eye, not from a screen reader")
                 .contains("position: absolute;").doesNotContain("display: none");

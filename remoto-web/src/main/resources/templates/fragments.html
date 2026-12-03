@@ -219,7 +219,7 @@
           th:title="#{runs.open.title}">
         <!-- under the name, how much time it simulates, as the card of its scenario shows it ("6,0 s
              simulados"): the run time beside it says only how long the server took -->
-        <td class="nome-execucao" role="cell"><span th:text="${r.scenarioName}">cenário</span>
+        <td class="nome-execucao" role="cell"><span class="nome" th:text="${r.scenarioName}">cenário</span>
           <span th:if="${r.durationMs != null}" class="meta duracao-simulada"
                 th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span>
           <!-- the two codes on every run: the run, and the scenario that made it, a link to the editor

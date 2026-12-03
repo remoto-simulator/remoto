@@ -343,10 +343,17 @@ label.botao { cursor: pointer; }
   }
   .tabela-simulacoes tbody .linha-execucao:first-child { border-top: 0; }
   .tabela-simulacoes .linha-execucao > td { display: block; padding: 0; border-top: 0; order: 3; margin-top: 4px; }
-  .tabela-simulacoes .linha-execucao > .nome-execucao { order: 0; flex: 1 1 0; min-width: 0; margin-top: 0; }
-  .tabela-simulacoes .linha-execucao > .celula-acoes { order: 1; width: auto; margin-top: 0; }
-  /* the break between the two lines: a whole line of nothing, after the name and the buttons */
-  .tabela-simulacoes .linha-execucao::after { content: ""; order: 2; flex-basis: 100%; }
+  /* the name on a line of its own; the simulated time and the buttons on the next; then the code
+     of the run and the code of the scenario, a line each and never broken (a code too long for the
+     card ends in "…", whole in its title); then the status and the date, and the run time */
+  .tabela-simulacoes .linha-execucao > .nome-execucao { display: contents; }
+  .tabela-simulacoes .nome-execucao > .nome { order: 0; flex-basis: 100%; min-width: 0; }
+  .tabela-simulacoes .nome-execucao > .duracao-simulada { order: 1; flex: 1 1 0; min-width: 0; }
+  .tabela-simulacoes .linha-execucao > .celula-acoes { order: 2; width: auto; margin-top: 0; }
+  .tabela-simulacoes .nome-execucao > .codigo-linha {
+    order: 3; flex-basis: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 4; }
   /* the same on every card: the date and the hour on one line, and the run time on a line of its
      own below them, whatever the width left beside the status */
   .tabela-simulacoes .hora-local > span { display: inline; }
