@@ -186,136 +186,56 @@
         th:attr="data-duracao=${scenario.durationMs()},data-nenhuma=#{editor.fig.current.none},
                  data-sorteio=#{editor.fig.current.random}">
   <svg role="img" th:aria-label="#{editor.fig.current.aria}" viewBox="0 0 720 210">
-    <g class="eixos"></g>
-    <g class="curvas"></g>
+    <g class="grafico"></g>
     <text class="vazio-previa" x="380" y="100" text-anchor="middle"></text>
   </svg>
   <div class="legenda-corrente"></div>
   <figcaption th:text="#{editor.fig.current.caption}">A corrente de cada tipo no tempo.</figcaption>
   <script th:inline="none">
+    // the current of each active type: the amplitude (IMAX) for the whole run plus the signal
+    // (InjectedCurrent.value), redrawn as the table is typed
     document.addEventListener('DOMContentLoaded', function () {
       var fig = document.getElementById('previa-corrente');
       var form = document.getElementById('form-tela');
-      if (!fig || !form) return;
-      var NS = 'http://www.w3.org/2000/svg';
+      if (!fig || !form || typeof RemotoSinal === 'undefined') return;
       var lang = document.documentElement.lang || 'en';
       var duration = parseFloat(fig.dataset.duracao) || 1000;
-      var X0 = 64, X1 = 708, Y0 = 14, Y1 = 176;
       var colors = ['var(--serie)', 'var(--rodando)', 'var(--ok)', 'var(--erro)'];
-      function el(name, attrs, parent, text) {
-        var e = document.createElementNS(NS, name);
-        for (var k in attrs) e.setAttribute(k, attrs[k]);
-        if (text !== undefined) e.textContent = text;
-        if (parent) parent.appendChild(e);
-        return e;
-      }
-      function num(row, field) {
-        var inp = form.querySelector('[name="' + row + field + '"]');
-        var v = inp ? parseFloat(String(inp.value).replace(',', '.')) : 0;
-        return isFinite(v) ? v : 0;
-      }
-      // the rows of the table: p0.iN.*, labelled by the type of neuron
       function rows() {
         var out = [];
         form.querySelectorAll('input[type=checkbox][name$=".active"]').forEach(function (cb) {
           var base = cb.name.replace(/active$/, '');
-          var sig = form.querySelector('[name="' + base + 'cdSignal"]');
-          out.push({
-            type: cb.closest('tr').querySelector('th').textContent.trim(),
-            active: cb.checked,
-            imax: num(base, 'imax'), shape: sig ? sig.value : 'none',
-            tini: num(base, 'ini'), tfin: num(base, 'fin'), amp: num(base, 'amp'),
-            freq: num(base, 'freq'), delay: num(base, 'delay'), width: num(base, 'width')
-          });
+          var r = RemotoSinal.read(form, base);
+          var imax = parseFloat(String((form.querySelector('[name="' + base + 'imax"]') || {}).value).replace(',', '.'));
+          r.imax = isFinite(imax) ? imax : 0;
+          r.active = cb.checked;
+          r.type = cb.closest('tr').querySelector('th').textContent.trim();
+          out.push(r);
         });
         return out;
       }
-      // Modulation.value, form by form
-      var seed = 1;
-      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
-      function signal(r, t) {
-        if (t < r.tini || t > r.tfin + 0.001) return 0;
-        var d = t - r.tini;
-        switch (r.shape) {
-          case 'constant': return r.amp;
-          case 'sine':
-            var v = r.amp * Math.sin(2 * Math.PI * r.freq * t / 1000 + 2 * Math.PI * r.freq * -r.delay / 1000);
-            return t > 120000 ? v - 7 : v;
-          case 'square':
-            if (!(r.freq > 0)) return 0;
-            var period = 1000 / r.freq, start = r.tini + Math.floor(d / period) * period;
-            return t > start && t < start + r.width + 0.001 ? r.amp : 0;
-          case 'ramp': return d > r.width ? r.amp : (r.width > 0 ? r.amp * d / r.width : r.amp);
-          case 'triangle':
-            if (!(r.width > 0)) return 0;
-            return d < r.width ? r.amp * d / r.width : -r.amp * d / r.width + 2 * r.amp;
-          case 'trapezoid':
-            if (!(r.width > 0)) return 0;
-            if (d <= r.width) return r.amp * d / r.width;
-            if (d <= 2 * r.width) return r.amp;
-            return -r.amp * d / r.width + 3 * r.amp;
-          case 'random': return r.amp * rnd();
-          default: return 0;
-        }
-      }
-      function current(r, t) { return r.imax + signal(r, t); }
-      function nice(span, count) {
-        var raw = span / count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
-        return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
-      }
-      function fmt(v) { return v.toLocaleString(lang, { maximumFractionDigits: 3 }); }
+      function current(r, t) { return r.imax + RemotoSinal.value(r, t); }
       function draw() {
-        var axes = fig.querySelector('.eixos'), curves = fig.querySelector('.curvas');
-        axes.innerHTML = ''; curves.innerHTML = '';
+        var on = rows().filter(function (r) { return r.active; });
+        fig.querySelector('.vazio-previa').textContent = on.length ? '' : fig.dataset.nenhuma;
+        var ts = RemotoSinal.times(on, duration);
+        var curves = on.map(function (r, k) {
+          RemotoSinal.reseed();
+          return { points: ts.map(function (t) { return [t, current(r, t)]; }),
+                   color: colors[k % colors.length],
+                   // the same current on several types draws one line over the other: dash the later ones
+                   dash: k ? (4 + 2 * k) + ' ' + (3 + k) : null };
+        });
+        RemotoSinal.plot(fig.querySelector('.grafico'), { x0: 64, x1: 708, y0: 14, y1: 176 }, duration, curves, 'nA', lang);
         var legend = fig.querySelector('.legenda-corrente');
         legend.innerHTML = '';
-        var all = rows(), on = all.filter(function (r) { return r.active; });
-        fig.querySelector('.vazio-previa').textContent = on.length ? '' : fig.dataset.nenhuma;
-        // the samples: the corners of each signal (start, stop, ends of the ramps) and an even grid
-        var n = 900, times = [];
-        for (var i = 0; i <= n; i++) times.push(duration * i / n);
-        on.forEach(function (r) {
-          [r.tini, r.tfin, r.tini + r.width, r.tini + 2 * r.width, r.tini + 3 * r.width].forEach(function (t) {
-            if (t >= 0 && t <= duration) { times.push(t - 1e-6, t, t + 1e-6); }
-          });
-        });
-        times = times.filter(function (t) { return t >= 0 && t <= duration; }).sort(function (a, b) { return a - b; });
-        var lo = 0, hi = 0, series = [];
-        on.forEach(function (r) {
-          seed = 7;
-          var pts = times.map(function (t) { return [t, current(r, t)]; });
-          pts.forEach(function (p) { if (isFinite(p[1])) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); } });
-          series.push({ r: r, pts: pts });
-        });
-        if (hi === lo) hi = lo + 1;
-        var ystep = nice(hi - lo, 4);
-        lo = Math.floor(lo / ystep) * ystep; hi = Math.ceil(hi / ystep) * ystep;
-        var sx = function (t) { return X0 + (X1 - X0) * t / duration; };
-        var sy = function (v) { return Y1 - (Y1 - Y0) * (v - lo) / (hi - lo); };
-        for (var v = lo; v <= hi + ystep / 2; v += ystep) {
-          el('path', { 'class': v === 0 ? 'zero' : 'grade', d: 'M' + X0 + ' ' + sy(v) + 'H' + X1 }, axes);
-          el('text', { 'class': 'marca', x: X0 - 6, y: sy(v) + 4, 'text-anchor': 'end' }, axes, fmt(Math.round(v * 1000) / 1000));
-        }
-        var seconds = duration >= 2000, unit = seconds ? 1000 : 1, xstep = nice(duration / unit, 6) * unit;
-        for (var t = 0; t <= duration + 1e-9; t += xstep) {
-          el('path', { 'class': 'grade', d: 'M' + sx(t) + ' ' + Y1 + 'V' + (Y1 + 4) }, axes);
-          el('text', { 'class': 'marca', x: sx(t), y: Y1 + 17, 'text-anchor': 'middle' }, axes, fmt(Math.round(t / unit * 1000) / 1000));
-        }
-        el('text', { 'class': 'marca', x: X1, y: Y1 + 31, 'text-anchor': 'end' }, axes, seconds ? 't (s)' : 't (ms)');
-        el('text', { 'class': 'marca', x: 10, y: Y0 + 2 }, axes, 'nA');
-        series.forEach(function (s, k) {
-          var d = s.pts.map(function (p, j) { return (j ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join('');
-          // the same current on several types draws one line over the other: dash the later ones
-          el('path', { 'class': 'curva', d: d, stroke: colors[k % colors.length],
-                       'stroke-dasharray': k ? (4 + 2 * k) + ' ' + (3 + k) : null }, curves);
-          var item = document.createElement('span');
-          var sw = document.createElement('i');
+        on.forEach(function (r, k) {
+          var item = document.createElement('span'), sw = document.createElement('i');
           sw.style.background = colors[k % colors.length];
           item.appendChild(sw);
-          item.appendChild(document.createTextNode(s.r.type + (s.r.shape === 'random' ? ' (' + fig.dataset.sorteio + ')' : '')));
+          item.appendChild(document.createTextNode(r.type + (r.shape === 'random' ? ' (' + fig.dataset.sorteio + ')' : '')));
           legend.appendChild(item);
         });
-        curves.querySelectorAll('[stroke-dasharray="null"]').forEach(function (p) { p.removeAttribute('stroke-dasharray'); });
       }
       form.addEventListener('input', draw);
       form.addEventListener('change', draw);
@@ -446,7 +366,9 @@
   empurra o pé no sentido da dorsiflexão e o tríceps sural a sustenta. No modelo de ângulo imposto,
   o tornozelo segue o ângulo inicial somado ao sinal.
 -->
-<figure th:fragment="articulacao" class="ilustracao esquema-articulacao">
+<figure th:fragment="articulacao" class="ilustracao esquema-articulacao" id="esquema-articulacao"
+        th:attr="data-duracao=${scenario.durationMs()},data-aviso-joelho=#{editor.fig.joint.kneeWarning},
+                 data-carga=#{editor.fig.joint.loadValue},data-graus=#{editor.fig.joint.degrees}">
   <svg role="img" th:aria-label="#{editor.fig.joint.aria}" viewBox="0 0 720 312">
     <defs>
       <marker id="fa-seta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
@@ -456,29 +378,33 @@
     </defs>
 
     <!-- coxa, joelho e o ângulo do joelho: 0 = estendido, a coxa no prolongamento da perna -->
-    <path class="osso" d="M120 16V104"/>
+    <path class="osso fa-coxa" d="M120 16V104"/>
     <path class="osso-fantasma" d="M120 104H206"/>
     <path class="arco" d="M120 62A42 42 0 0 1 162 104" marker-end="url(#fa-seta)"/>
-    <text class="rotulo forte" x="172" y="58" th:text="#{editor.fig.joint.knee}">ângulo do joelho</text>
+    <text class="rotulo forte" x="172" y="58"><tspan th:text="#{editor.fig.joint.knee}">ângulo do joelho</tspan><tspan class="fa-joelho-valor"></tspan></text>
     <text class="rotulo" x="172" y="76" th:text="#{editor.fig.joint.knee0}">0° = estendido</text>
     <text class="rotulo" x="212" y="108" th:text="#{editor.fig.joint.knee90}">90°</text>
 
     <!-- perna, com o tríceps sural atrás (o GM e o GL cruzam o joelho) e o tibial anterior na frente -->
-    <ellipse class="musculo" cx="103" cy="132" rx="14" ry="46"/>
+    <ellipse class="musculo fa-gastro" cx="103" cy="132" rx="14" ry="46"/>
     <ellipse class="musculo" cx="107" cy="172" rx="10" ry="30"/>
     <ellipse class="musculo" cx="137" cy="152" rx="8" ry="38"/>
     <path class="tendao" d="M106 200L102 226M140 188L158 210"/>
     <path class="osso" d="M120 104V214"/>
     <circle class="articulacao" cx="120" cy="104" r="7"/>
-    <text class="rotulo" x="84" y="112" text-anchor="end" th:text="#{editor.fig.joint.gastro}">GM e GL</text>
+    <text class="rotulo fa-gastro-rotulo" x="84" y="112" text-anchor="end" th:text="#{editor.fig.joint.gastro}">GM e GL</text>
     <text class="rotulo" x="92" y="178" text-anchor="end" th:text="#{editor.fig.joint.sol}">SOL</text>
     <text class="rotulo" x="150" y="150" th:text="#{editor.fig.joint.ta}">TA</text>
 
     <!-- o pé em 0° e, tracejado, em dorsiflexão; o sentido positivo do ângulo -->
-    <path class="pe-fantasma" d="M108 206H132L236 224V234H96Q88 220 108 206z" transform="rotate(-20 120 214)"/>
+    <!-- the foot at 0°, dashed, and the foot at the initial angle, with the pedal under it -->
+    <path class="pe-fantasma fa-pe-zero" d="M108 206H132L236 224V234H96Q88 220 108 206z" transform="rotate(-20 120 214)"/>
+    <g class="fa-pe">
     <path class="pe" d="M108 206H132L236 224V234H96Q88 220 108 206z"/>
+    <rect class="pedal fa-pedal" x="92" y="238" width="150" height="6" rx="2"/>
+    </g>
     <circle class="articulacao" cx="120" cy="214" r="7"/>
-    <text class="rotulo" x="88" y="250" text-anchor="end" th:text="#{editor.fig.joint.ankle}">tornozelo</text>
+    <text class="rotulo" x="88" y="250" text-anchor="end"><tspan th:text="#{editor.fig.joint.ankle}">tornozelo</tspan><tspan class="fa-tornozelo-valor" x="88" dy="16"></tspan></text>
     <path class="arco" d="M262 214A142 142 0 0 0 253 165" marker-end="url(#fa-seta)"/>
     <path class="arco" d="M262 214A142 142 0 0 1 253 263" marker-end="url(#fa-seta)"/>
     <text class="rotulo forte" x="262" y="160" th:text="#{editor.fig.joint.dorsi}">+ dorsiflexão</text>
@@ -486,13 +412,18 @@
     <text class="rotulo forte" x="262" y="280" th:text="#{editor.fig.joint.plantar}">− flexão plantar</text>
 
     <!-- o pedal da tarefa de posição, que empurra o pé no sentido da dorsiflexão -->
-    <rect class="pedal" x="92" y="238" width="150" height="6" rx="2"/>
+    <g class="fa-carga">
     <path class="carga" d="M214 296V250" marker-end="url(#fa-carga)"/>
-    <text class="rotulo carga-rotulo" x="204" y="284" text-anchor="end" th:text="#{editor.fig.joint.load}">carga: fração × 79 N·m</text>
+    <text class="rotulo carga-rotulo fa-carga-texto" x="204" y="284" text-anchor="end" th:text="#{editor.fig.joint.load}">carga: fração × 79 N·m</text>
     <text class="rotulo" x="204" y="302" text-anchor="end" th:text="#{editor.fig.joint.loadModel}">(tarefa de posição)</text>
+    </g>
 
     <!-- o ângulo imposto: o ângulo inicial mais o sinal, aqui uma rampa e um platô -->
     <text class="rotulo forte" x="420" y="40" th:text="#{editor.fig.joint.imposed}">Ângulo imposto (perturbação)</text>
+    <text class="rotulo fa-so-imposto" x="420" y="58" th:text="#{editor.fig.joint.onlyImposed}">só no modelo Ângulo imposto</text>
+    <!-- with the model "Imposed angle", the angle over the scenario, drawn from the table as it is typed -->
+    <g class="fa-grafico" hidden></g>
+    <g class="fa-esboco">
     <path class="eixo" d="M430 66V206H700"/>
     <text class="rotulo" x="436" y="76" th:text="#{editor.fig.joint.axisAngle}">ângulo do tornozelo</text>
     <text class="rotulo" x="700" y="224" text-anchor="end" th:text="#{editor.fig.joint.axisTime}">tempo</text>
@@ -501,11 +432,77 @@
     <path class="angulo" d="M430 176H490L540 112H630L670 176H700"/>
     <path class="cota" d="M585 174V116" marker-start="url(#fa-seta)" marker-end="url(#fa-seta)"/>
     <text class="rotulo forte" x="592" y="150" th:text="#{editor.fig.joint.signal}">+ sinal</text>
+    </g>
     <text class="rotulo forte" x="430" y="252" th:text="#{editor.fig.joint.sum}">ângulo = inicial + sinal</text>
     <text class="rotulo" x="430" y="272" th:text="#{editor.fig.joint.kinds}">(rampa, seno, degraus ou série de pontos)</text>
     <text class="rotulo" x="430" y="292" th:text="#{editor.fig.joint.lengths}">os comprimentos dos músculos seguem o ângulo</text>
   </svg>
+  <p class="aviso-joelho" hidden></p>
   <figcaption th:text="#{editor.fig.joint.caption}">O tornozelo.</figcaption>
+  <script th:inline="none">
+    // The sketch follows the table as it is typed: the knee and the foot at their angles, the GM and
+    // the GL faded where the model has no geometry for them (MusculotendonGeometry: knee 0, or 90 in
+    // the position task and the inverted pendulum, which keep the knee in degrees), the load of the
+    // position task, and the imposed angle over the scenario.
+    document.addEventListener('DOMContentLoaded', function () {
+      var fig = document.getElementById('esquema-articulacao');
+      var form = document.getElementById('form-tela');
+      if (!fig || !form) return;
+      var lang = document.documentElement.lang || 'en';
+      var duration = parseFloat(fig.dataset.duracao) || 1000;
+      function field(suffix) { return form.querySelector('[name$=".' + suffix + '"]'); }
+      function num(suffix) {
+        var e = field(suffix), v = e ? parseFloat(String(e.value).replace(',', '.')) : NaN;
+        return isFinite(v) ? v : 0;
+      }
+      function fmt(v, digits) { return v.toLocaleString(lang, { maximumFractionDigits: digits === undefined ? 2 : digits }); }
+      function fade(sel, on) { fig.querySelectorAll(sel).forEach(function (e) { e.classList.toggle('ausente', !on); }); }
+      var signalField = field('seriesText') || field('modFactor');
+      var signalBase = signalField ? signalField.name.replace(/[^.]+$/, '') : null;
+      function draw() {
+        var modelField = field('cdJointModel');
+        var model = modelField ? modelField.value : 'isometric';
+        var modelName = modelField && modelField.selectedOptions.length ? modelField.selectedOptions[0].textContent.trim() : model;
+        var ankle = num('jointAngle'), knee = num('kneeAngle'), load = num('percentageOfMVC');
+        // the drawing keeps the joints within what a body does; the labels say the number typed
+        var kneeShown = Math.max(-30, Math.min(150, knee)), ankleShown = Math.max(-60, Math.min(60, ankle));
+        fig.querySelector('.fa-coxa').setAttribute('transform', 'rotate(' + kneeShown + ' 120 104)');
+        fig.querySelector('.fa-joelho-valor').textContent = ': ' + fmt(knee) + '°';
+        fig.querySelector('.fa-pe').setAttribute('transform', 'rotate(' + (-ankleShown) + ' 120 214)');
+        var zero = fig.querySelector('.fa-pe-zero');
+        zero.setAttribute('transform', 'rotate(0 120 214)');
+        zero.style.display = ankle === 0 ? 'none' : '';
+        fig.querySelector('.fa-tornozelo-valor').textContent = fmt(ankle) + '°';
+        var degrees = model === 'position' || model === 'pendulum';
+        var geometry = knee === 0 || knee === 90 && degrees;
+        fade('.fa-gastro, .fa-gastro-rotulo', geometry);
+        var warn = fig.querySelector('.aviso-joelho');
+        warn.hidden = geometry;
+        warn.textContent = geometry ? '' : fig.dataset.avisoJoelho.replace('{0}', fmt(knee)).replace('{1}', modelName);
+        var position = model === 'position';
+        fade('.fa-carga, .fa-pedal', position);
+        fig.querySelector('.fa-carga-texto').textContent =
+            fig.dataset.carga.replace('{0}', fmt(load, 3)).replace('{1}', fmt(load * 79, 1));
+        var imposed = model === 'imposed';
+        fig.querySelector('.fa-so-imposto').style.display = imposed ? 'none' : '';
+        fade('.fa-esboco', imposed);
+        var chart = fig.querySelector('.fa-grafico');
+        var live = imposed && signalBase && typeof RemotoSinal !== 'undefined';
+        chart.hidden = !live;
+        fig.querySelector('.fa-esboco').style.display = live ? 'none' : '';
+        if (live) {
+          var r = RemotoSinal.read(form, signalBase);
+          RemotoSinal.reseed();
+          var pts = RemotoSinal.times([r], duration).map(function (t) { return [t, ankle + RemotoSinal.value(r, t)]; });
+          RemotoSinal.plot(chart, { x0: 470, x1: 700, y0: 74, y1: 196 }, duration,
+              [{ points: pts, color: 'var(--serie)' }], fig.dataset.graus, lang);
+        }
+      }
+      form.addEventListener('input', draw);
+      form.addEventListener('change', draw);
+      draw();
+    });
+  </script>
 </figure>
 
 <!-- The pathways of the scenario (SynapsePathways): the groups that exist in three columns and one

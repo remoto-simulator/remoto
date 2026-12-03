@@ -626,6 +626,16 @@ label.botao { cursor: pointer; }
 .ilustracao .legenda-vias svg { flex: none; display: inline; width: 30px; height: 10px; }
 .legenda-vias .mostrar-desligadas { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 /* o tornozelo e o joelho, no alto da tela "Articulação" */
+/* the joint sketch, live with its table */
+.esquema-articulacao .ausente { opacity: .22; }
+.esquema-articulacao .fa-coxa, .esquema-articulacao .fa-pe { transition: transform .2s; }
+.esquema-articulacao .grade { stroke: var(--borda); stroke-width: 1; }
+.esquema-articulacao .zero { stroke: var(--borda-forte); stroke-width: 1.2; }
+.esquema-articulacao .marca { fill: var(--suave); font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.esquema-articulacao .curva { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.aviso-joelho { margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid var(--erro); background: var(--erro-clara);
+  color: var(--texto); font-size: .88rem; max-width: 76ch; }
+
 .esquema-articulacao { max-width: 720px; margin: 0 0 18px; }
 .esquema-articulacao figcaption { max-width: 76ch; }
 .esquema-articulacao .rotulo { font-size: 13px; }
