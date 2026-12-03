@@ -221,7 +221,10 @@
              simulados"): the run time beside it says only how long the server took -->
         <td class="nome-execucao" role="cell"><span th:text="${r.scenarioName}">cenário</span>
           <span th:if="${r.durationMs != null}" class="meta duracao-simulada"
-                th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span></td>
+                th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span>
+          <!-- the code of one's own scenario, as its card in "Meus cenários" shows it: two copies can
+               have the same name, the code says which one made the run -->
+          <code th:if="${r.scenarioCode != null}" class="id-cenario" th:text="${r.scenarioCode}">01M8…</code></td>
         <td class="sem-quebra" role="cell">
           <span th:class="|status ${r.status}|" th:text="${r.statusLabel}">concluída</span>
           <small th:if="${r.percent != null}" th:text="|${r.percent}%|">50%</small>

@@ -49,10 +49,12 @@ class PageController {
      * @param durationMs how much time it simulates, as the card of its scenario shows it; {@code null}
      *                   when its configuration cannot be read
      * @param pinned     kept: the retention does not remove it
+     * @param scenarioCode the code of the user's own scenario the run came from, shown under its name
+     *                   (null for a public scenario, whose name already says which one it is)
      */
     record RunRow(String runId, String scenarioName, Double durationMs, RunStatus status, String statusLabel,
                   Integer percent, String createdDate, String createdTime, String createdIso, String elapsed,
-                  boolean active, boolean pinned) {
+                  boolean active, boolean pinned, String scenarioCode) {
     }
 
     /** How many runs the home page offers to go back to ("Continue de onde parou"). */
@@ -376,7 +378,8 @@ class PageController {
                 percent,
                 created("date").format(m.createdAt()), created("time").format(m.createdAt()),
                 m.createdAt().toString(), elapsed(m),
-                simulations.isActive(m.runId()), m.pinned());
+                simulations.isActive(m.runId()), m.pinned(),
+                "public".equals(sources.origin(caller, m.scenarioId())) ? null : m.scenarioId());
     }
 
     static String label(RunStatus status) {

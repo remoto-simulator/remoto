@@ -343,6 +343,13 @@
       gone.textContent = T('run.scenario.gone', m.scenarioName);
       box.append(gone);
     }
+    // the code of one's own scenario beside its name: two copies can have the same name
+    if (view.scenarioOrigin !== 'public' && m.scenarioId) {
+      const code = document.createElement('code');
+      code.className = 'id-execucao';
+      code.textContent = m.scenarioId;
+      box.append(' (', code, ')');
+    }
     if (!view.queue && FINISHED.includes(m.status)) {
       const again = document.createElement('button');
       again.type = 'button';
