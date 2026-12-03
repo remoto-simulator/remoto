@@ -105,7 +105,8 @@ class RunListFitsTest {
             controls++;
             assertThat(control.group()).as("a control of a run is named").contains("th:aria-label=\"");
         }
-        assertThat(controls).as("keep, export and delete (or cancel)").isEqualTo(3);
+        assertThat(controls).as("keep, export and delete (or cancel), and the code of the scenario (own or public)")
+                .isEqualTo(5);
         for (String file : List.of("messages.properties", "messages_pt.properties")) {
             Properties texts = new Properties();
             try (Reader in = Files.newBufferedReader(RESOURCES.resolve(file), StandardCharsets.UTF_8)) {

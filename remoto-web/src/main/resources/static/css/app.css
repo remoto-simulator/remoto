@@ -324,6 +324,10 @@ label.botao { cursor: pointer; }
 .nome-execucao { font-weight: 600; min-width: 8em; overflow-wrap: anywhere; }
 /* how much time the run simulates, on its own line under the name, as on the card of a scenario */
 .nome-execucao .duracao-simulada { display: block; font-weight: 400; }
+/* the codes of the run and of its scenario, one per line, small and light like the duration */
+.nome-execucao .codigo-linha { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
+.nome-execucao .codigo-linha a { color: var(--primaria); }
+.nome-execucao .rotulo-codigo { margin-right: .3em; }
 /* Narrower than the table: each run is a card. The name and the buttons on the first line, the
    status, the date and the time below, wrapping as the width asks. The heads of the columns stay
    for a screen reader. 40rem: status, date, time and buttons take some 370 px of a table, and

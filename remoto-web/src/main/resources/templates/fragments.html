@@ -222,9 +222,19 @@
         <td class="nome-execucao" role="cell"><span th:text="${r.scenarioName}">cenário</span>
           <span th:if="${r.durationMs != null}" class="meta duracao-simulada"
                 th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span>
-          <!-- the code of one's own scenario, as its card in "Meus cenários" shows it: two copies can
-               have the same name, the code says which one made the run -->
-          <code th:if="${r.scenarioCode != null}" class="id-cenario" th:text="${r.scenarioCode}">01M8…</code></td>
+          <!-- the two codes on every run: the run, and the scenario that made it, a link to the editor
+               (one's own) or to the Edit of the public card, which makes the copy -->
+          <span class="codigo-linha"><span class="rotulo-codigo" th:text="#{runs.code.run}">Simulação:</span>
+            <code th:text="${r.runId}">01M8…</code></span>
+          <span class="codigo-linha"><span class="rotulo-codigo" th:text="#{runs.code.scenario}">Cenário:</span>
+            <a th:if="${r.scenarioOrigin == 'mine'}" th:href="@{/editor/{id}(id=${r.scenarioCode})}"
+               th:title="#{runs.code.scenario.mine.title}"
+               th:aria-label="|${r.scenarioCode}: #{runs.code.scenario.mine.title}|"><code th:text="${r.scenarioCode}">01M8…</code></a>
+            <a th:if="${r.scenarioOrigin == 'public'}" href="#" th:attr="data-editar-publico=${r.scenarioCode}"
+               th:title="#{runs.code.scenario.public.title}"
+               th:aria-label="|${r.scenarioCode}: #{runs.code.scenario.public.title}|"><code th:text="${r.scenarioCode}">remoto-17</code></a>
+            <code th:if="${r.scenarioOrigin == null}" th:text="${r.scenarioCode}"
+                  th:title="#{runs.code.scenario.gone.title}">01M8…</code></span></td>
         <td class="sem-quebra" role="cell">
           <span th:class="|status ${r.status}|" th:text="${r.statusLabel}">concluída</span>
           <small th:if="${r.percent != null}" th:text="|${r.percent}%|">50%</small>

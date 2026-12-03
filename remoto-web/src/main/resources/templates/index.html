@@ -212,8 +212,12 @@
       <div class="cabecalho-detalhe">
         <div>
           <h2 data-campo="nome" th:text="#{index.detail.simulation}">Simulação</h2>
-          <code class="id-execucao" data-campo="id"></code>
-          <!-- the way back from a run: to its scenario, and to the same run again -->
+          <!-- the two codes, each with what it is: the run (a link to it in "Minhas simulações") and the
+               scenario that made it (a link to it in "Meus cenários" or "Públicos"), then the way
+               back: run it again, edit it -->
+          <div class="origem-execucao"><span class="rotulo" th:text="#{runs.code.run}">Simulação:</span>
+            <a href="#" class="id-execucao" data-campo="id" data-mostrar-execucao
+               th:title="#{runs.code.run.title}"></a></div>
           <div data-campo="origem" class="origem-execucao"></div>
         </div>
         <!-- role=status: the progress, the place in the queue and the time left are read out as

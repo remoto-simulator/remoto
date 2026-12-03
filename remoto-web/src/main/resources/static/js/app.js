@@ -323,32 +323,22 @@
     const m = view.run;
     const label = document.createElement('span');
     label.className = 'rotulo';
-    label.textContent = T('run.scenario') + ' ';
+    label.textContent = T('run.scenario');
     box.append(label);
-    if (view.scenarioOrigin === 'public') {
-      // the name as the list shows it, in the language of the page; the run keeps the name of the file
-      const listed = document.querySelector(`#cenarios .cenario[data-scenario-id="${CSS.escape(m.scenarioId)}"] strong`);
-      const a = link(`${location.pathname}?scenario=${encodeURIComponent(m.scenarioId)}`,
-        listed ? listed.textContent : view.displayName || m.scenarioName);
-      a.dataset.scenarioId = m.scenarioId; // the list may arrive later: it renames the link then
-      a.title = T('run.scenario.public.title');
+    // the code of the scenario, a link to its card in "Meus cenários" or "Públicos"
+    if (view.scenarioOrigin === 'public' || view.scenarioOrigin === 'mine') {
+      const a = link(`${location.pathname}?scenario=${encodeURIComponent(m.scenarioId)}`, m.scenarioId);
+      a.className = 'id-execucao';
+      a.title = T(view.scenarioOrigin === 'public' ? 'run.scenario.public.title' : 'run.scenario.mine.list.title');
       a.addEventListener('click', (event) => { event.preventDefault(); revealScenario(m.scenarioId, true); });
       box.append(a);
-    } else if (view.scenarioOrigin === 'mine') {
-      const a = link(`${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`, m.scenarioName);
-      a.title = T('run.scenario.mine.title');
-      box.append(a);
     } else {
-      const gone = document.createElement('span');
-      gone.textContent = T('run.scenario.gone', m.scenarioName);
-      box.append(gone);
-    }
-    // the code of one's own scenario beside its name: two copies can have the same name
-    if (view.scenarioOrigin !== 'public' && m.scenarioId) {
       const code = document.createElement('code');
       code.className = 'id-execucao';
-      code.textContent = m.scenarioId;
-      box.append(' (', code, ')');
+      code.textContent = m.scenarioId || '—';
+      const gone = document.createElement('span');
+      gone.textContent = T('run.scenario.gone.short');
+      box.append(code, gone);
     }
     if (!view.queue && FINISHED.includes(m.status)) {
       const again = document.createElement('button');
@@ -407,6 +397,28 @@
 
   // ?scenario=<id>: the scenario in the list, open and in view (a link to a scenario can be sent)
   let pendingScenario = new URLSearchParams(location.search).get('scenario');
+  // the code of the run on its results: the run in "Minhas simulações", marked and in view
+  document.addEventListener('click', (event) => {
+    const a = event.target.closest('[data-mostrar-execucao]');
+    if (!a) return;
+    event.preventDefault();
+    pointToSide('simulacoes');
+    const row = [...document.querySelectorAll('#execucoes [data-run-id]')].find((tr) => tr.dataset.runId === current);
+    if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.focus({ preventScroll: true }); }
+  });
+  // the code of a public scenario on a run: the Edit of its card, which makes the copy (or asks)
+  document.addEventListener('click', (event) => {
+    const a = event.target.closest('[data-editar-publico]');
+    if (!a) return;
+    event.preventDefault();
+    const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
+      .find((x) => x.dataset.scenarioId === a.dataset.editarPublico);
+    const submit = li && li.querySelector('form[action*="edit-copy"] button[type=submit]');
+    if (!submit) { notify(T('run.edit.missing')); return; }
+    revealScenario(a.dataset.editarPublico, false);
+    submit.click();
+  });
+
   function revealScenario(id, updateAddress) {
     const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
       .find((x) => x.dataset.scenarioId === id);
@@ -539,10 +551,6 @@
     if (event.detail.target.id === 'cenarios') {
       setupScenarios(event.detail.target);
       if (pendingScenario && revealScenario(pendingScenario, false)) pendingScenario = null;
-      document.querySelectorAll('[data-campo="origem"] a[data-scenario-id]').forEach((a) => {
-        const listed = document.querySelector(`#cenarios .cenario[data-scenario-id="${CSS.escape(a.dataset.scenarioId)}"] strong`);
-        if (listed) a.textContent = listed.textContent;
-      });
     }
     if (event.detail.target.id === 'execucoes') {
       markSelected();
