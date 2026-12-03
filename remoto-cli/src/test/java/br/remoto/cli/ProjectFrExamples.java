@@ -108,8 +108,9 @@ final class ProjectFrExamples {
                 "H reflex and M wave of the soleus: a 1 ms pulse on the posterior tibial nerve at 5 ms excites the"
                         + " motor axons (M wave) and the Ia afferents of the soleus and of the lateral gastrocnemius,"
                         + " which excite the motoneurons (H reflex, about 30 ms later). At 12 mA, the pulse passes the"
-                        + " threshold of part of the afferents and of almost no motor axon: there is an H reflex and"
-                        + " almost no M wave. The example repeats the simulation for 35 intensities, from 9 to 25 mA,"
+                        + " threshold of about a third of the Ia afferents and of 54 of the 900 motor axons, most of fast"
+                        + " units, whose potentials are the largest: the M wave, about 1.6 mV peak to peak, is larger"
+                        + " than the H reflex, about 0.6 mV. The example repeats the simulation for 35 intensities, from 9 to 25 mA,"
                         + " and draws the recruitment curve; here: remoto sweep --protocol hm --range 9:25:0.5.");
     }
 
