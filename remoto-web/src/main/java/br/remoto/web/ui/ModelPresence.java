@@ -29,9 +29,9 @@ import java.util.TreeSet;
  * The muscle, the joint, the nerve and the EMG are always there.
  *
  * <p>{@link #unconnected} says which arrows have their fiber but no synapse to anything present, by
- * the pairs SynapsesFactory goes through: a row of CONDUCTANCE_TYPE ACTIVE, with a GMAX other than
- * zero and a CONNECTIVITY above zero (at least 1% for the descending tracts, as the factory asks),
- * between two groups that exist.
+ * the rules of {@link SynapsePathways#makes}: the pairs SynapsesFactory goes through, a row ACTIVE
+ * with a GMAX other than zero and a connectivity past the bar of the pair, between two groups that
+ * exist.
  */
 public final class ModelPresence {
 
@@ -124,55 +124,26 @@ public final class ModelPresence {
         return unconnected(LegacyJson.toConfig(scenario.legacy()));
     }
 
-    /** The targets SynapsesFactory gives each kind of fiber: "MN" is any motoneuron. */
-    private static final Map<String, List<String>> TARGETS = Map.of(
-            "AF Ia", List.of("MN", "IN IaIn", "IN gII"),
-            "AF Ib", List.of("MN", "IN IbIn"),
-            "AF II", List.of("MN", "IN IaIn", "IN gII"));
-
     static Set<String> unconnected(LegacyConfig config) {
-        Set<String> groups = new HashSet<>();   // "SOL AF Ia", "IN_ext IN IaIn", "DT TR CM_ext"
-        Set<String> kinds = new HashSet<>();    // "AF Ia", "TR"
-        for (Map<String, Object> r : rows(config, "NEURON_TYPE")) {
-            if (flag(r.get("ACTIVE")) && number(r.get("QUANTITY")) > 0) {
-                String category = text(r.get("CD_CATEGORY"));
-                String type = text(r.get("CD_NEURON_TYPE"));
-                groups.add(text(r.get("CD_NUCLEUS")) + " " + category + " " + type);
-                kinds.add("TR".equals(category) ? "TR" : category + " " + type);
-            }
-        }
+        Set<String> groups = SynapsePathways.groups(config);
         Set<String> connected = new HashSet<>();
-        for (Map<String, Object> r : rows(config, "CONDUCTANCE_TYPE")) {
-            String code = text(r.get("CD_CONDUCTANCE_TYPE"));   // "AF Ia-MN S", "TR CM_ext-IN IaIn"
-            int dash = code.indexOf('-');
-            if (dash < 0 || !flag(r.get("ACTIVE")) || number(r.get("GMAX")) == 0) {
+        for (SynapsePathways.Synapse s : SynapsePathways.synapses(config)) {
+            if (!SynapsePathways.makes(s, groups)) {
                 continue;
             }
-            String pre = code.substring(0, dash);
-            String post = code.substring(dash + 1);
-            boolean tract = pre.startsWith("TR ");
-            double connectivity = number(r.get("CONNECTIVITY"));
-            if (connectivity <= 0 || tract && connectivity < 1) {
-                continue;
-            }
-            if (!groups.contains(text(r.get("CD_NUCLEUS_PRE")) + " " + pre)
-                    || !groups.contains(text(r.get("CD_NUCLEUS")) + " " + post)) {
-                continue;
-            }
-            if (tract) {
-                connected.add(post.startsWith("MN ") ? DT_TO_MN : post.startsWith("IN ") ? DT_TO_IN : "");
-            } else if (TARGETS.containsKey(pre)
-                    && TARGETS.get(pre).stream().anyMatch(t -> post.equals(t) || t.equals("MN") && post.startsWith("MN "))) {
-                connected.add(pre.substring(3));
+            if ("AF".equals(s.preCategory())) {
+                connected.add(s.preType());
+            } else if ("TR".equals(s.preCategory())) {
+                connected.add("MN".equals(s.postCategory()) ? DT_TO_MN : DT_TO_IN);
             }
         }
         Set<String> unconnected = new TreeSet<>();
         for (String fiber : List.of(IA, II, IB)) {
-            if (kinds.contains("AF " + fiber) && !connected.contains(fiber)) {
+            if (groups.stream().anyMatch(g -> g.endsWith(" AF " + fiber)) && !connected.contains(fiber)) {
                 unconnected.add(fiber);
             }
         }
-        if (kinds.contains("TR")) {
+        if (groups.stream().anyMatch(g -> g.contains(" TR "))) {
             for (String arrow : List.of(DT_TO_MN, DT_TO_IN)) {
                 if (!connected.contains(arrow)) {
                     unconnected.add(arrow);
@@ -187,7 +158,7 @@ public final class ModelPresence {
         return !signal.isEmpty() && !"none".equalsIgnoreCase(signal);
     }
 
-    private static List<Map<String, Object>> rows(LegacyConfig config, String name) {
+    static List<Map<String, Object>> rows(LegacyConfig config, String name) {
         LegacyConfig.Table t = config.tables().get(name);
         if (t == null) {
             return List.of();
@@ -203,11 +174,11 @@ public final class ModelPresence {
         return out;
     }
 
-    private static boolean flag(Object v) {
+    static boolean flag(Object v) {
         return v instanceof Boolean b ? b : number(v) != 0;
     }
 
-    private static double number(Object v) {
+    static double number(Object v) {
         if (v instanceof Number n) {
             return n.doubleValue();
         }
@@ -221,7 +192,7 @@ public final class ModelPresence {
         return 0;
     }
 
-    private static String text(Object v) {
+    static String text(Object v) {
         return v == null ? "" : v.toString();
     }
 }

@@ -236,6 +236,9 @@ class EditorController {
         model.addAttribute("ausentes", ModelPresence.absent(scenario));
         // and the arrows whose fiber is there but reaches nothing present: dashed
         model.addAttribute("semConexao", ModelPresence.unconnected(scenario));
+        if ("synapse".equals(screen)) {
+            model.addAttribute("vias", SynapsePathways.of(scenario));
+        }
         model.addAttribute("etag", current.etag());
         model.addAttribute("legacy", legacy);
         model.addAttribute("menu", legacy ? LegacyScreens.menu() : List.of());

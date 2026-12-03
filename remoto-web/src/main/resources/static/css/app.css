@@ -577,6 +577,37 @@ label.botao { cursor: pointer; }
 .esquema-estrutura .fio { fill: none; stroke: var(--suave); stroke-width: 1; }
 .esquema-estrutura .eletrodo { fill: var(--erro); }
 .esquema-estrutura .eletrodo-emg { fill: var(--suave); }
+/* the pathways of the scenario, on top of "Synapse - connections" (SynapsePathways) */
+.esquema-vias { max-width: 760px; margin: 0 0 18px; }
+.esquema-vias > svg { width: 100%; height: auto; display: block; }
+.esquema-vias .cabeca { fill: var(--suave); font: 600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.esquema-vias .caixa-via rect { fill: var(--cartao); stroke: var(--borda-forte); stroke-width: 1.2; }
+.esquema-vias .caixa-via text { fill: var(--texto); font: 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; pointer-events: none; }
+.esquema-vias .caixa-via.mn rect { fill: var(--primaria-clara); stroke: var(--serie); }
+.esquema-vias .caixa-via.af-ia rect, .esquema-vias .caixa-via.af-ii rect { stroke: var(--rodando); }
+.esquema-vias .caixa-via.af-ii rect { stroke-dasharray: 5 3; }
+.esquema-vias .caixa-via.af-ib rect { stroke: var(--ok); }
+.esquema-vias .caixa-via.tr rect { stroke: var(--texto); }
+.esquema-vias .caixa-via.in rect { fill: var(--fundo); stroke: var(--suave); }
+.esquema-vias .linha, .legenda-vias .amostra { fill: none; stroke-linecap: round; }
+.esquema-vias .via.exc .linha, .legenda-vias .amostra.exc { stroke: var(--serie); }
+.esquema-vias .via.inh .linha, .legenda-vias .amostra.inh { stroke: var(--erro); }
+.legenda-vias .amostra { stroke-width: 2; }
+.esquema-vias .ponta-exc { fill: var(--serie); }
+.esquema-vias .ponta-inh { fill: var(--erro); }
+.esquema-vias .via .linha { opacity: .75; }
+.esquema-vias .via.off .linha, .legenda-vias .amostra.off { stroke-dasharray: 3 4; opacity: .28; }
+.esquema-vias .toque { fill: none; stroke: transparent; stroke-width: 9; }
+.esquema-vias .via:hover .linha, .esquema-vias .via:focus .linha { opacity: 1; stroke-width: 3.5; }
+.esquema-vias .foco .via:not(.ligada) { opacity: .07; }
+.esquema-vias .foco .caixa-via:not(.ligada) { opacity: .35; }
+.esquema-vias .foco .via.ligada .linha { opacity: 1; }
+.esquema-vias.sem-desligadas .via.off { display: none; }
+.legenda-vias { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 6px;
+  color: var(--suave); font-size: .85rem; }
+.legenda-vias span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.ilustracao .legenda-vias svg { flex: none; display: inline; width: 30px; height: 10px; }
+.legenda-vias .mostrar-desligadas { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 /* o tornozelo e o joelho, no alto da tela "Articulação" */
 .esquema-articulacao { max-width: 720px; margin: 0 0 18px; }
 .esquema-articulacao figcaption { max-width: 76ch; }

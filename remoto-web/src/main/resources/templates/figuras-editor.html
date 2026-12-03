@@ -258,5 +258,80 @@
   <figcaption th:text="#{editor.fig.joint.caption}">O tornozelo.</figcaption>
 </figure>
 
+<!-- The pathways of the scenario (SynapsePathways): the groups that exist in three columns and one
+     arrow per pair of groups the table of synapses connects, as the engine reads it -->
+<figure th:fragment="vias" class="ilustracao esquema-vias" id="esquema-vias">
+  <svg th:attr="viewBox=|0 0 ${vias.width} ${vias.height}|" role="img" th:aria-label="#{editor.pathways.aria}">
+    <defs>
+      <marker id="vias-exc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7"
+              markerUnits="userSpaceOnUse" orient="auto"><path class="ponta-exc" d="M0 0L8 4L0 8z"/></marker>
+      <marker id="vias-inh" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="7" markerHeight="7"
+              markerUnits="userSpaceOnUse" orient="auto"><circle class="ponta-inh" cx="4" cy="4" r="3.6"/></marker>
+    </defs>
+    <text th:each="c : ${vias.columns}" class="cabeca" th:attr="x=${c.x}" y="16" text-anchor="middle"
+          th:text="#{${c.key}}">coluna</text>
+    <g class="setas">
+      <a th:each="e : ${vias.edges}" class="via"
+         th:classappend="${(e.excitatory ? 'exc' : 'inh') + (e.on ? '' : ' off')}"
+         th:href="@{/editor/{id}(id=${scenario.id},screen='synapse',pool=${e.pool})}"
+         th:attr="data-pre=${e.pre},data-post=${e.post}">
+        <title th:text="${e.preLabel} + ' → ' + ${e.postLabel} + ' · '
+                        + (${e.on} ? (${e.excitatory} ? #{editor.pathways.exc} : #{editor.pathways.inh}) : #{editor.pathways.off})
+                        + ${e.lines()}">via</title>
+        <path class="toque" th:attr="d=${e.path}"/>
+        <path class="linha" th:attr="d=${e.path},stroke-width=${e.width},marker-end=${e.excitatory} ? 'url(#vias-exc)' : 'url(#vias-inh)'"/>
+      </a>
+    </g>
+    <g class="caixas">
+      <g th:each="n : ${vias.nodes}" class="caixa-via" th:classappend="${n.kind}" th:attr="data-id=${n.id}">
+        <rect th:attr="x=${n.x},y=${n.y}" width="104" height="22" rx="5"/>
+        <text th:attr="x=${n.x + 52},y=${n.y + 15}" text-anchor="middle" th:text="${n.label}">grupo</text>
+      </g>
+    </g>
+  </svg>
+  <div class="legenda-vias">
+    <span><svg width="30" height="10" aria-hidden="true"><path class="amostra exc" d="M2 5H22"/><path class="ponta-exc" d="M22 1L29 5L22 9z"/></svg>
+      <th:block th:text="#{editor.pathways.leg.exc}">excitatória</th:block></span>
+    <span><svg width="30" height="10" aria-hidden="true"><path class="amostra inh" d="M2 5H23"/><circle class="ponta-inh" cx="25" cy="5" r="3.6"/></svg>
+      <th:block th:text="#{editor.pathways.leg.inh}">inibitória</th:block></span>
+    <span><svg width="30" height="10" aria-hidden="true"><path class="amostra exc off" d="M2 5H28"/></svg>
+      <th:block th:text="#{editor.pathways.leg.off}">desligada</th:block></span>
+    <span th:text="#{editor.pathways.leg.width}">espessura: conectividade</span>
+    <label th:if="${vias.anyOff()}" class="mostrar-desligadas">
+      <input type="checkbox" checked> <th:block th:text="#{editor.pathways.showOff}">mostrar desligadas</th:block></label>
+  </div>
+  <figcaption th:utext="#{editor.pathways.caption}">As vias do cenário.</figcaption>
+  <script>
+    (function () {
+      var fig = document.getElementById('esquema-vias');
+      if (!fig) return;
+      var svg = fig.querySelector('svg');
+      var vias = svg.querySelectorAll('.via');
+      fig.querySelectorAll('.caixa-via').forEach(function (box) {
+        box.addEventListener('mouseenter', function () {
+          var id = box.getAttribute('data-id');
+          svg.classList.add('foco');
+          box.classList.add('ligada');
+          vias.forEach(function (v) {
+            var pre = v.getAttribute('data-pre'), post = v.getAttribute('data-post');
+            if (pre === id || post === id) {
+              v.classList.add('ligada');
+              var other = svg.querySelector('.caixa-via[data-id="' + (pre === id ? post : pre) + '"]');
+              if (other) other.classList.add('ligada');
+            }
+          });
+        });
+        box.addEventListener('mouseleave', function () {
+          svg.classList.remove('foco');
+          svg.querySelectorAll('.ligada').forEach(function (e) { e.classList.remove('ligada'); });
+        });
+      });
+      var off = fig.querySelector('.mostrar-desligadas input');
+      if (off) off.addEventListener('change', function () { fig.classList.toggle('sem-desligadas', !off.checked); });
+    })();
+  </script>
+</figure>
+
+
 </body>
 </html>
