@@ -793,6 +793,20 @@ kbd {
 .nota-seletor.aviso-corrente { color: var(--rodando); }
 .nota-seletor[hidden] { display: none; }
 .secao-editor h3 { margin-top: 16px; }
+/* Neural Elements as cards (NetworkCards): a grid of pools by type, and the interneurons of each side */
+.cartoes-rede { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 14px; }
+.cartoes-rede .cartao-rede.grade { grid-column: 1 / -1; }
+.cartoes-rede .nota-rede { grid-column: 1 / -1; margin: -4px 0 14px; color: var(--suave); font-size: .85rem; }
+.tabela-rede { width: auto; border-collapse: collapse; }
+.tabela-rede th, .tabela-rede td { padding: 6px 10px 6px 0; text-align: left; vertical-align: middle; }
+.tabela-rede thead th { font-weight: 600; vertical-align: bottom; }
+.tabela-rede thead th small { display: block; font-weight: 400; color: var(--suave); font-size: .78rem; max-width: 16ch; }
+.tabela-rede tbody th { font-weight: 500; padding-right: 18px; }
+.tabela-rede tbody tr + tr th, .tabela-rede tbody tr + tr td { border-top: 1px solid var(--borda); }
+.tipo-rede { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tipo-rede input.numero { width: 5.5em; }
+/* a type left unticked is not built: its quantity steps back */
+.tipo-rede:has(input[type=checkbox]:not(:checked)) input.numero { opacity: .45; }
 .secao-cartao { margin-bottom: 14px; }
 .secao-cartao h3 { margin-top: 0; }
 .secao-cartao > .vazio { margin: 0; }

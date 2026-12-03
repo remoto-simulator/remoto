@@ -264,6 +264,12 @@ class EditorController {
                     .ifPresent(s -> model.addAttribute("tiposPresentes",
                             String.join(" ", editor.presentTypes(s.selected()))));
             model.addAttribute("view", view);
+            // Neural Elements as four cards (motoneurons, afferents, interneurons of each side),
+            // over the same fields as the list
+            if ("network".equals(screen) && !view.sections().isEmpty()) {
+                model.addAttribute("cartoesRede",
+                        br.remoto.web.editor.NetworkCards.of(view.sections().get(0), editor.networkKeys()));
+            }
         }
     }
 

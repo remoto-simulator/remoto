@@ -48,6 +48,18 @@ public final class LegacyEditor {
         return LegacyScreens.presentTypes(conf, pool);
     }
 
+    /**
+     * The cell types of the screen Neural Elements, item by item in the order of its list:
+     * {nucleus, category, type}, as "SOL", "MN", "S". The page draws them as cards
+     * ({@code NetworkCards}) without changing the list, its field names or what a save writes.
+     */
+    public List<String[]> networkKeys() {
+        return LegacyScreens.networkItems(conf).stream().map(o -> {
+            br.remoto.core.simulation.setup.NeuronVO n = (br.remoto.core.simulation.setup.NeuronVO) o;
+            return new String[] {n.getCdNucleus(), n.getCategory(), n.getType()};
+        }).toList();
+    }
+
     /** What a page opened with no option asked for shows (see {@link LegacyScreen#opening}). */
     public Map<String, String> opening(String screenId) {
         return screen(screenId).opening(conf);

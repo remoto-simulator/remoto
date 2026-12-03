@@ -159,21 +159,27 @@ public final class LegacyScreens {
     // ------------------------------------------------------------------ Structure
 
     /** network.jsp / NetworkAction. */
+    /**
+     * The cell types of the screen Neural Elements, in the order of its list (and of its field
+     * names): pool by pool, the motoneurons and then the afferents, and the interneurons of each side.
+     */
+    static List<Object> networkItems(Configuration conf) {
+        List<Object> list = new ArrayList<>();
+        for (Nucleus nucleus : pools(conf, true, true)) {
+            String cd = nucleus.getCd();
+            if (cd.equals(ReMoto.IN_ext) || cd.equals(ReMoto.IN_flex)) {
+                list.addAll(conf.getNeuronTypes(cd, ReMoto.IN));
+            } else {
+                list.addAll(conf.getNeuronTypes(cd, ReMoto.MN));
+                list.addAll(conf.getNeuronTypes(cd, ReMoto.AF));
+            }
+        }
+        return list;
+    }
+
     private static LegacyScreen network() {
         Part neurons = new Part(null, Layout.LIST,
-                (conf, sel) -> {
-                    List<Object> list = new ArrayList<>();
-                    for (Nucleus nucleus : pools(conf, true, true)) {
-                        String cd = nucleus.getCd();
-                        if (cd.equals(ReMoto.IN_ext) || cd.equals(ReMoto.IN_flex)) {
-                            list.addAll(conf.getNeuronTypes(cd, ReMoto.IN));
-                        } else {
-                            list.addAll(conf.getNeuronTypes(cd, ReMoto.MN));
-                            list.addAll(conf.getNeuronTypes(cd, ReMoto.AF));
-                        }
-                    }
-                    return list;
-                },
+                (conf, sel) -> networkItems(conf),
                 item -> EditorTexts.t(typeLabel(((NeuronVO) item).getType())),
                 List.of(Field.bool("Active", "active"),
                         Field.integer("Quantity", null, "quantity").clampedTo(0.0, (double) ReMoto.maxNeuronsPerType)),

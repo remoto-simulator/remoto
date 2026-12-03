@@ -60,10 +60,11 @@ class EditorIntegrationTest {
         mvc.perform(get("/editor/" + id).param("screen", "network").session(session("ana")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Neural Elements")))
-                // The list is grouped by pool, and the row says what the type is: the nucleus is in
-                // the group heading above the line, not repeated on every one of its six rows.
-                .andExpect(content().string(containsString("Motoneurons of the soleus (SOL)")))
-                .andExpect(content().string(containsString("S — slow, fatigue-resistant")));
+                // The motoneurons of every pool in one card (03/12/2026): a line per pool, a column
+                // per type, and the column says what the type is.
+                .andExpect(content().string(containsString("Soleus (SOL)")))
+                .andExpect(content().string(containsString("slow, fatigue-resistant")))
+                .andExpect(content().string(containsString("name=\"p0.i0.quantity\"")));
 
         mvc.perform(post("/editor/" + id).session(session("ana")).with(csrf())
                         .param("screen", "network").param("etag", etag)

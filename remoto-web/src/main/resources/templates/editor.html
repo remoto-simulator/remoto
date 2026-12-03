@@ -155,8 +155,50 @@
         <input type="hidden" name="etag" th:value="${etag}">
         <input th:each="s : ${view.selectors}" type="hidden" th:name="|sel.${s.name}|" th:value="${s.selected}">
 
+        <!-- Elementos neurais: os motoneurônios de todos os núcleos num cartão, os aferentes de
+             todos os músculos noutro, e os interneurônios de cada lado num cartão seu. Os campos são
+             os da lista (mesmos nomes), só arrumados de outro jeito (NetworkCards) -->
+        <div th:if="${cartoesRede != null}" class="cartoes-rede">
+          <section th:each="card : ${cartoesRede.cards()}"
+                   th:unless="${card.empty()}" class="cartao secao-cartao cartao-rede"
+                   th:classappend="${card.grid()} ? 'grade' : 'lista'">
+            <h3 th:text="#{${card.titleKey}}">Motoneurônios</h3>
+            <table th:if="${card.grid()}" class="tabela tabela-rede">
+              <thead>
+              <tr>
+                <td></td>
+                <th th:each="col : ${card.columns}" scope="col" th:title="${col.note}">
+                  <th:block th:text="${col.code}">S</th:block>
+                  <small th:text="${col.note}">lento</small></th>
+              </tr>
+              </thead>
+              <tbody>
+              <tr th:each="line : ${card.lines}">
+                <th scope="row" th:text="#{|editor.network.pool.${line.nucleus}|}">Sóleo (SOL)</th>
+                <td th:each="slot : ${line.slots}">
+                  <span th:if="${slot != null}" class="tipo-rede">
+                    <th:block th:replace="~{editor-campo :: campo(${slot.active}, false)}"></th:block>
+                    <th:block th:replace="~{editor-campo :: campo(${slot.quantity}, false)}"></th:block></span>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+            <table th:unless="${card.grid()}" class="tabela tabela-rede">
+              <tbody>
+              <tr th:each="line : ${card.lines}">
+                <th scope="row" th:text="${line.label}">IaIn</th>
+                <td><span class="tipo-rede" th:with="slot=${line.slots[0]}">
+                  <th:block th:replace="~{editor-campo :: campo(${slot.active}, false)}"></th:block>
+                  <th:block th:replace="~{editor-campo :: campo(${slot.quantity}, false)}"></th:block></span></td>
+              </tr>
+              </tbody>
+            </table>
+          </section>
+          <p class="nota-rede" th:text="#{editor.network.cards.note}">Marque para criar o tipo; o número é quantas células.</p>
+        </div>
+
         <!-- numa tela com mais de um grupo de parâmetros, cada grupo é um cartão -->
-        <section th:each="sec : ${view.sections}" class="secao-editor"
+        <section th:each="sec, st : ${view.sections}" th:unless="${cartoesRede != null and st.index == 0}" class="secao-editor"
                  th:classappend="${(#lists.size(view.sections) > 1 ? 'cartao secao-cartao' : '')
                      + (screen == 'stimulation' ? ' secao-compacta' : '')}">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>
