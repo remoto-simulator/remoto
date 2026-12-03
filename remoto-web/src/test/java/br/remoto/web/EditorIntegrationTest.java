@@ -205,6 +205,52 @@ class EditorIntegrationTest {
         assertThat(nomes.get(1)).matches(".* \\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
     }
 
+    /**
+     * "Editar" a partir de uma simulação de um cenário público: a cópia é o cenário como rodou
+     * nela, guardado com a simulação, e não o público de agora. Com cópias já feitas, a pergunta
+     * fala da simulação, e o "Criar cópia nova" leva a simulação junto.
+     */
+    @Test
+    void editarAPartirDeUmaSimulacaoCopiaOCenarioComoRodou() throws Exception {
+        MockHttpSession quem = session("elisa");
+        mvc.perform(get("/api/scenarios").session(quem)).andExpect(status().isOk());
+        br.remoto.storage.UserId dono = new br.remoto.storage.UserId(
+                (String) quem.getAttribute(br.remoto.web.security.CallerResolver.AREA_ATTRIBUTE));
+        Scenario publico = catalog.find("remoto-17-default-soleus-contraction").orElseThrow();
+        Scenario comoRodou = new Scenario(publico.id(), publico.name(), publico.description(),
+                publico.schemaVersion(), 4242, 123, publico.stepMs(), publico.engine(), publico.legacy());
+        String runId = runs.create(dono, comoRodou, "teste").runId();
+
+        mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
+                        .param("publicScenarioId", publico.id()).param("runId", runId))
+                .andExpect(redirectedUrlPattern("/editor/*"));
+        Scenario copia = scenarios.list(dono).getFirst();
+        assertThat(copia.seed()).as("a semente da simulação, não a do público").isEqualTo(4242);
+        assertThat(copia.durationMs()).isEqualTo(123);
+        assertThat(copia.name()).isEqualTo(publico.name());
+
+        mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
+                        .param("publicScenarioId", publico.id()).param("runId", runId))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("the scenario this run ran")))
+                .andExpect(content().string(containsString("name=\"runId\" value=\"" + runId + "\"")));
+
+        // a simulação de outro cenário não serve de base: a cópia é a do público
+        mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
+                        .param("publicScenarioId", "projectfr-h-reflex-m-wave").param("runId", runId))
+                .andExpect(redirectedUrlPattern("/editor/*"));
+        assertThat(scenarios.list(dono)).filteredOn(x -> x.durationMs() == 123).hasSize(1);
+    }
+
+    @Autowired
+    br.remoto.storage.run.RunRepository runs;
+
+    @Autowired
+    br.remoto.storage.scenario.ScenarioRepository scenarios;
+
+    @Autowired
+    br.remoto.storage.scenario.PublicScenarioCatalog catalog;
+
     /** Pelo navegador a lista é trocada no lugar, então quem leva ao editor é o HX-Redirect. */
     @Test
     void peloNavegadorEditarLevaAoEditorPeloCabecalho() throws Exception {

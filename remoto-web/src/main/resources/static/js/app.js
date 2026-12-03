@@ -337,6 +337,7 @@
       a.className = 'id-execucao';
       a.title = T('run.edit.public.title');
       a.dataset.editarPublico = m.scenarioId;
+      a.dataset.execucao = m.runId;
       box.append(a);
     } else {
       const code = document.createElement('code');
@@ -368,12 +369,7 @@
           location.href = `${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`;
           return;
         }
-        const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
-          .find((x) => x.dataset.scenarioId === m.scenarioId);
-        const submit = li && li.querySelector('form[action*="edit-copy"] button[type=submit]');
-        if (!submit) { notify(T('run.edit.missing')); return; }
-        revealScenario(m.scenarioId, false);
-        submit.click();
+        editPublic(m.scenarioId, m.runId);
       });
       box.append(' ', edit);
     }
@@ -417,13 +413,34 @@
     const a = event.target.closest('[data-editar-publico]');
     if (!a) return;
     event.preventDefault();
-    const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
-      .find((x) => x.dataset.scenarioId === a.dataset.editarPublico);
-    const submit = li && li.querySelector('form[action*="edit-copy"] button[type=submit]');
-    if (!submit) { notify(T('run.edit.missing')); return; }
-    revealScenario(a.dataset.editarPublico, false);
-    submit.click();
+    editPublic(a.dataset.editarPublico, a.dataset.execucao);
   });
+
+  // Edit of a public scenario from a run: the "Edit" of its card, which makes the copy (or asks,
+  // when there are copies already), with the run, so the copy is the scenario as that run ran it
+  function editPublic(scenarioId, runId) {
+    const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
+      .find((x) => x.dataset.scenarioId === scenarioId);
+    const form = li && li.querySelector('form[action*="edit-copy"]');
+    const submit = form && form.querySelector('button[type=submit]');
+    if (!submit) { notify(T('run.edit.missing')); return; }
+    let run = form.querySelector('input[name=runId]');
+    if (!run) {
+      run = document.createElement('input');
+      run.type = 'hidden';
+      run.name = 'runId';
+      form.append(run);
+    }
+    run.value = runId || '';
+    revealScenario(scenarioId, false);
+    submit.click();
+  }
+  // the card's own Edit, clicked by a person, copies the public scenario as it is now
+  document.addEventListener('click', (event) => {
+    const button = event.isTrusted && event.target.closest('form[action*="edit-copy"] button[type=submit]');
+    const run = button && button.form.querySelector('input[name=runId]');
+    if (run && !button.form.querySelector('input[name=novo]')) run.value = '';
+  }, true);
 
   function revealScenario(id, updateAddress) {
     const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]

@@ -183,18 +183,29 @@ class PageController {
      * não começar outra igual: nesse caso a página pergunta, em vez de criar mais uma. Começar
      * outra continua valendo — é só escolher, e aí ela sai com a data e a hora no nome, para as
      * duas não ficarem com o mesmo.
+     *
+     * <p>Vindo de uma simulação ({@code runId}), a cópia nova é o cenário exatamente como rodou
+     * nela, guardado com a simulação, e não o público de agora, que pode ter mudado depois. Rodar
+     * um cenário público não cria cópia nenhuma: ela só nasce aqui, quando se quer editar.
      */
     @PostMapping("/ui/scenarios/edit-copy")
     String editCopy(Caller caller, @RequestParam String publicScenarioId,
                     @RequestParam(defaultValue = "false") boolean novo,
-                    @RequestParam(required = false) String grupo, Model model,
+                    @RequestParam(required = false) String grupo,
+                    @RequestParam(required = false) String runId, Model model,
                     HttpServletRequest request, HttpServletResponse response) {
         Optional<Scenario> original = catalog.find(publicScenarioId);
         if (original.isEmpty()) {
             return "redirect:/";
         }
+        // the scenario as the run ran it, when the Edit came from a run of this public scenario
+        Optional<Scenario> ran = runId == null || runId.isBlank() ? Optional.empty()
+                : runs.find(caller.id(), runId).filter(m -> publicScenarioId.equals(m.scenarioId()))
+                        .flatMap(m -> runs.config(caller.id(), m.runId()));
+        Scenario base = ran.map(s -> withName(s, original.get().name())).orElse(original.get());
         List<Scenario> copies = copiesOf(caller, original.get());
         if (!novo && !copies.isEmpty()) {
+            model.addAttribute("askRun", ran.isPresent() ? runId : null);
             model.addAttribute("askScenario", original.get());
             // the group the "Edit" came from: a scenario of a course is in its theme too, and the
             // question opens where the click was, once
@@ -203,8 +214,8 @@ class PageController {
             model.addAttribute("aba", "publicos");
             return scenarios(caller, model); // a lista volta com a pergunta no cartão do cenário
         }
-        Scenario copy = copies.isEmpty() ? original.get()
-                : withName(original.get(), copyName(original.get().name(), LocalDateTime.now()));
+        Scenario copy = copies.isEmpty() ? base
+                : withName(base, copyName(original.get().name(), LocalDateTime.now()));
         String id = scenarios.create(caller.id(), copy).value().id();
         // a lista é trocada no lugar (htmx), então quem leva ao editor é o cabeçalho; sem htmx,
         // o formulário é comum e o redirecionamento de sempre resolve

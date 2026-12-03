@@ -116,8 +116,10 @@
             </div>
             <!-- "Editar" com cópias já feitas: continuar numa delas ou começar outra -->
             <div th:if="${askScenario != null and askScenario.id == s.id and askGroup == g.key}" class="pergunta-copia">
-              <p th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one}
+              <p th:if="${askRun == null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one}
                         : #{scenario.edit.exists.many(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
+              <p th:if="${askRun != null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one.run}
+                        : #{scenario.edit.exists.many.run(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
               <div class="acoes">
                 <a th:each="c : ${askCopies}" th:href="@{/editor/{id}(id=${c.id})}"
                    class="botao pequeno" th:title="#{scenario.edit.continue.title}"
@@ -126,7 +128,9 @@
                       th:hx-post="@{/ui/scenarios/edit-copy}" hx-target="#cenarios">
                   <input type="hidden" name="publicScenarioId" th:value="${s.id}">
                   <input type="hidden" name="novo" value="true">
-                  <button type="submit" class="secundario pequeno" th:title="#{scenario.edit.new.title}"
+                  <input th:if="${askRun != null}" type="hidden" name="runId" th:value="${askRun}">
+                  <button type="submit" class="secundario pequeno"
+                          th:title="${askRun != null} ? #{scenario.edit.new.title.run} : #{scenario.edit.new.title}"
                           th:text="#{scenario.edit.new}">Começar outro</button>
                 </form>
               </div>
@@ -230,7 +234,7 @@
             <a th:if="${r.scenarioOrigin == 'mine'}" th:href="@{/editor/{id}(id=${r.scenarioCode})}"
                th:title="#{runs.code.scenario.mine.title}"
                th:aria-label="|${r.scenarioCode}: #{runs.code.scenario.mine.title}|"><code th:text="${r.scenarioCode}">01M8…</code></a>
-            <a th:if="${r.scenarioOrigin == 'public'}" href="#" th:attr="data-editar-publico=${r.scenarioCode}"
+            <a th:if="${r.scenarioOrigin == 'public'}" href="#" th:attr="data-editar-publico=${r.scenarioCode},data-execucao=${r.runId}"
                th:title="#{runs.code.scenario.public.title}"
                th:aria-label="|${r.scenarioCode}: #{runs.code.scenario.public.title}|"><code th:text="${r.scenarioCode}">remoto-17</code></a>
             <code th:if="${r.scenarioOrigin == null}" th:text="${r.scenarioCode}"
