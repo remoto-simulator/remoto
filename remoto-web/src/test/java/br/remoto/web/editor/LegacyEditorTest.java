@@ -120,17 +120,17 @@ class LegacyEditorTest {
         LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
         ScreenView spindle = editor.view("muscleSpindle", Map.of());
         String gammaDynamic = cellOf(spindle, "Gamma dynamic [spikes/s]", 0);
-        ScreenView bio = editor.view("biomechanicalElements", Map.of());
+        ScreenView bio = editor.view("joint", Map.of());
         String jointModel = cellOf(bio, "Joint model", 0);
 
         assertThat(editor.apply("muscleSpindle", Map.of(), Map.of(gammaDynamic, "77"))).isEmpty();
-        assertThat(editor.apply("biomechanicalElements", Map.of(), Map.of(jointModel, "pendulum"))).isEmpty();
+        assertThat(editor.apply("joint", Map.of(), Map.of(jointModel, "pendulum"))).isEmpty();
         LegacyConfig saved = editor.save().config();
 
         assertThat(saved.settings()).containsEntry("gammaDynamic", 77.0).containsEntry("cdJointModel", "pendulum");
         LegacyEditor reopened = LegacyEditor.open(saved, 5000, 0.05);
         assertThat(value(reopened.view("muscleSpindle", Map.of()), "Gamma dynamic [spikes/s]")).isEqualTo("77");
-        assertThat(value(reopened.view("biomechanicalElements", Map.of()), "Joint model")).isEqualTo("pendulum");
+        assertThat(value(reopened.view("joint", Map.of()), "Joint model")).isEqualTo("pendulum");
     }
 
     @Test
@@ -258,8 +258,8 @@ class LegacyEditorTest {
     @Test
     void sinaisNoTempoFicamGravadosEVoltamAoReabrir() {
         LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
-        ScreenView bio = editor.view("biomechanicalElements", Map.of());
-        assertThat(editor.apply("biomechanicalElements", Map.of(),
+        ScreenView bio = editor.view("joint", Map.of());
+        assertThat(editor.apply("joint", Map.of(),
                 Map.of(cellOf(bio, "Joint model", 0), ReMoto.imposedAngle))).isEmpty();
 
         ScreenView joint = editor.view("joint", Map.of());
@@ -295,7 +295,7 @@ class LegacyEditorTest {
         ScreenView spindle2 = reopened.view("muscleSpindle", Map.of());
         assertThat(signalValue(spindle2, "Gamma static [spikes/s]", "Modulation")).isEqualTo("constant");
         assertThat(signalValue(spindle2, "Gamma dynamic [spikes/s]", "Modulation")).isEqualTo("none");
-        assertThat(value(reopened.view("biomechanicalElements", Map.of()), "Joint model")).isEqualTo(ReMoto.imposedAngle);
+        assertThat(value(reopened.view("joint", Map.of()), "Joint model")).isEqualTo(ReMoto.imposedAngle);
     }
 
     /**
@@ -447,8 +447,8 @@ class LegacyEditorTest {
     @Test
     void cenarioComOutroModeloDeArticulacaoRoda() {
         LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
-        ScreenView bio = editor.view("biomechanicalElements", Map.of());
-        editor.apply("biomechanicalElements", Map.of(), Map.of(cellOf(bio, "Joint model", 0), "pendulum"));
+        ScreenView bio = editor.view("joint", Map.of());
+        editor.apply("joint", Map.of(), Map.of(cellOf(bio, "Joint model", 0), "pendulum"));
         LegacyConfig saved = editor.save().config();
         br.remoto.core.scenario.Scenario scenario = new br.remoto.core.scenario.Scenario(null, "pendulum", "", 1, 3,
                 10, 0.05, br.remoto.core.scenario.Scenario.ENGINE_LEGACY, br.remoto.core.engine.legacy.LegacyJson.toMap(saved));

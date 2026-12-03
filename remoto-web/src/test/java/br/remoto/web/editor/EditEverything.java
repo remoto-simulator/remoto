@@ -39,14 +39,18 @@ final class EditEverything {
         // era o último grupo e a estimulação vinha antes dele; o fator de cada campo depende da
         // posição dele no percurso, então a edição segue aquela ordem, e não a do menu de hoje.
         // O fuso e o órgão de Golgi, que eram duas telas seguidas, são hoje a tela Proprioceptors.
+        // A tela Biomechanical Elements saiu (02/12/2026) e é refeita abaixo, antes de Joint.
         List<String> order = List.of("input", "network", "synapse", "markov", "dynamics", "conductance",
-                "motoneuron", "interneuron", "sensory", "proprioceptors", "biomechanicalElements", "joint",
+                "motoneuron", "interneuron", "sensory", "proprioceptors", "joint",
                 "motorunit", "musculotendon", "emg", "stimulation", "injectedCurrent", "start");
         List<LegacyScreens.MenuItem> all = new ArrayList<>();
         LegacyScreens.menu().forEach(g -> all.addAll(g.items()));
         assertMenu(all, order);
         all.sort(java.util.Comparator.comparing(i -> order.indexOf(i.id())));
         for (LegacyScreens.MenuItem item : all) {
+            if (item.id().equals("joint")) {
+                k = oldBiomechanicalElements(editor, k, errors);
+            }
             {
                 ScreenView first = editor.view(item.id(), Map.of());
                 List<Map<String, String>> selections = new ArrayList<>();
@@ -71,6 +75,9 @@ final class EditEverything {
                                         || cell.name().endsWith(".percentageOfMVC")
                                         || cell.name().endsWith(".cdMotoneuronModel")) {
                                     continue; // campo novo, que o DAO original não gravava: a referência é anterior a ele
+                                }
+                                if (item.id().equals("joint") && cell.name().endsWith(".cdJointModel")) {
+                                    continue; // editado na tela Biomechanical Elements refeita, onde ficava
                                 }
                                 if ((item.id().equals("joint") || item.id().equals("proprioceptors")
                                         || item.id().equals("sensory")) && cell.name().startsWith("p1.")
@@ -147,6 +154,32 @@ final class EditEverything {
             }
         }
         errors.addAll(old.apply(conf, Map.of(), form).stream().map(e -> "miscellaneous: " + e).toList());
+        return k;
+    }
+
+    /**
+     * A tela "Biomechanical Elements" do original, refeita no lugar em que ela ficava no menu (antes
+     * de Joint), com os dois campos que tinha (02/12/2026). O modelo de articulação foi para a tela
+     * Joint e o de músculo já estava também em Muscle Units; percorrida assim, a edição grava o
+     * mesmo que antes, e os hashes de referência não mudam.
+     */
+    private static int oldBiomechanicalElements(LegacyEditor editor, int k, List<String> errors) {
+        LegacyScreen old = new LegacyScreen("biomechanicalElements", "Biomechanical Elements", null, List.of(),
+                List.of(new LegacyScreen.Part(null, ScreenView.Layout.MATRIX, (conf, sel) -> List.of(conf),
+                        item -> "Value", List.of(LegacyScreens.jointModel(), LegacyScreens.muscleModel()))),
+                (conf, sel, items) -> { },
+                List.of());
+        br.remoto.core.simulation.setup.Configuration conf = editor.configuration();
+        Map<String, String> form = new LinkedHashMap<>();
+        for (ScreenView.Section section : old.view(conf, Map.of()).sections()) {
+            for (ScreenView.Row row : section.rows()) {
+                for (ScreenView.Cell cell : row.cells()) {
+                    k++;
+                    form.put(cell.name(), changed(cell, k));
+                }
+            }
+        }
+        errors.addAll(old.apply(conf, Map.of(), form).stream().map(e -> "biomechanicalElements: " + e).toList());
         return k;
     }
 

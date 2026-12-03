@@ -55,7 +55,6 @@ public final class LegacyScreens {
         register(kineticProperties());
         register(synapticDynamics());
         register(proprioceptors());
-        register(biomechanicalElements());
         register(joint());
         register(musculotendon());
         register(electromyogram());
@@ -68,6 +67,11 @@ public final class LegacyScreens {
         // o fuso e o órgão de Golgi tinham uma tela cada; os links antigos abrem a que os reúne
         if ("muscleSpindle".equals(id) || "golgiTendonOrgan".equals(id)) {
             id = "proprioceptors";
+        }
+        // a tela Elementos biomecânicos só tinha os dois modelos, que foram para Articulação e
+        // Unidades musculares (02/12/2026); os links antigos abrem a da articulação
+        if ("biomechanicalElements".equals(id)) {
+            id = "joint";
         }
         return Optional.ofNullable(SCREENS.get(id));
     }
@@ -85,16 +89,16 @@ public final class LegacyScreens {
         return List.of(
                 group("Simulation", "start", "Duration and Time Step"),
                 // a estimulação logo depois da simulação: é o que se muda de um experimento para
-                // outro; a estrutura reúne o que existe no modelo, dos comandos aos elementos
-                // biomecânicos, e os parâmetros vêm depois
+                // outro; a estrutura reúne o que existe no modelo, dos comandos aos proprioceptores,
+                // e os parâmetros vêm depois, os neurais e em seguida os do tornozelo e do músculo,
+                // onde também se escolhem os modelos de articulação e de músculo
                 group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"),
                 group("Structure", "input", "Descending Commands", "network", "Neural Elements",
-                        "proprioceptors", "Proprioceptors",
-                        "biomechanicalElements", "Biomechanical Elements"),
-                group("Neural Parameters", "synapse", "Synapses", "markov", "Kinetic Properties",
+                        "proprioceptors", "Proprioceptors"),
+                group("Parameters", "synapse", "Synapses", "markov", "Kinetic Properties",
                         "dynamics", "Synaptic Dynamics", "conductance", "Conductances",
-                        "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers"),
-                group("Biomechanical Parameters", "joint", "Joint", "motorunit", "Muscle Units",
+                        "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers",
+                        "joint", "Joint", "motorunit", "Muscle Units",
                         "musculotendon", "Musculotendon", "emg", "Electromyogram"));
     }
 
@@ -618,7 +622,7 @@ public final class LegacyScreens {
                         + " conduction velocities is on the Nerve Stimulation screen."));
     }
 
-    // ------------------------------------------------------------------ Biomechanical Parameters
+    // ------------------------------------------------------------------ Muscle Units
 
     /** motorunit.jsp / MotorUnitAction. */
     private static LegacyScreen motorUnits() {
@@ -656,21 +660,20 @@ public final class LegacyScreens {
                         "MUAP scale and duration factors: the amplitude and the width of the action"
                                 + " potential that a unit of that type adds to the electromyogram. The shape itself"
                                 + " is chosen on the Electromyogram screen.",
-                        "The muscle and joint models chosen here are the same ones of the Biomechanical"
-                                + " Elements screen.",
+                        "Which muscles take part is set in Structure → Neural Elements.",
                         SETTINGS_NOTE));
     }
 
     // ------------------------------------------------------------------ campos ligados à Configuration
 
-    /** Escolhas de biomechanicalElements.jsp / motorunit.jsp (valores lidos pela JointFactory). */
-    private static Field muscleModel() {
+    /** Escolhas de biomechanicalElements.jsp, agora nas telas Articulação e Unidades musculares (valores lidos pela JointFactory). */
+    static Field muscleModel() {
         return Field.choice("Muscle model", "cdMuscleModel",
                 ReMoto.SOCDS, "Second-order critically-damped system", ReMoto.Raikova, "Raikova-Aladjov Model",
                 ReMoto.Hill, "Hill-type Model", ReMoto.DistributionMoments, "Distributed-Moments Model");
     }
 
-    private static Field jointModel() {
+    static Field jointModel() {
         return Field.choice("Joint model", "cdJointModel",
                 "isometric", "Isometric", "pendulum", "Inverted Pendulum", "position", "Position Task",
                 ReMoto.imposedAngle, "Imposed angle (perturbation)");
@@ -1034,21 +1037,7 @@ public final class LegacyScreens {
                                 + " the Synapses screen."));
     }
 
-    // ------------------------------------------------------------------ Biomechanical Elements / Parameters
-
-    /** biomechanicalElements.jsp / BiomechanicalElementsAction. */
-    private static LegacyScreen biomechanicalElements() {
-        Part part = confPart(null, List.of(jointModel(), muscleModel()));
-        return new LegacyScreen("biomechanicalElements", "Biomechanical Elements",
-                "Which mechanical models the simulation uses: how a motor unit makes force, and what the"
-                        + " ankle does with it.", List.of(), List.of(part),
-                (conf, sel, items) -> { },
-                List.of("Joint: Ankle. The converted scenarios only have data for the ankle nuclei"
-                                + " (SOL, MG, LG, TA); the metacarpophalangeal and wrist joints are not available.",
-                        "Per-muscle activation is set in Structure → Neural Elements (the original action did"
-                                + " not save the muscle checkboxes of this screen).",
-                        SETTINGS_NOTE));
-    }
+    // ------------------------------------------------------------------ Joint, Musculotendon, EMG
 
     /** A carga da tarefa de posicao e uma fracao da contracao voluntaria maxima. */
     private static final double MAXIMUM_MVC_FRACTION = 1;
@@ -1056,6 +1045,7 @@ public final class LegacyScreens {
     /** joint.jsp / JointAction. */
     private static LegacyScreen joint() {
         Part part = confPart(null, List.of(
+                jointModel(),
                 Field.number("Ankle initial angle", "deg", "jointAngle"),
                 Field.number("Knee angle", "deg", "kneeAngle"),
                 Field.number("Load of the position task (fraction of the MVC)", null, "percentageOfMVC")
@@ -1063,8 +1053,8 @@ public final class LegacyScreens {
         Part imposed = signalPart("Imposed ankle angle (added to the initial angle)",
                 conf -> List.of(conf.getJointAngleSignal()));
         return new LegacyScreen("joint", "Joint Parameters",
-                "The ankle: the angle it starts from, the knee angle that fixes the geometry, and the"
-                        + " load it works against in the position task.", List.of(), List.of(part, imposed),
+                "The ankle: its model, the angle it starts from, the knee angle that fixes the geometry,"
+                        + " and the load it works against in the position task.", List.of(), List.of(part, imposed),
                 (conf, sel, items) -> {
                     // Sem faixa validada, quem digitasse 15 pensando em "15%" receberia
                     // 15 x 79 N.m = 1185 N.m de carga: erro de cem vezes, em silencio. O rotulo e a
@@ -1076,7 +1066,8 @@ public final class LegacyScreens {
                         conf.setpercentageOfMVC(MAXIMUM_MVC_FRACTION);
                     }
                 },
-                List.of("The joint model is chosen in Biomechanical Elements.",
+                List.of("Joint: Ankle. The converted scenarios only have data for the ankle nuclei"
+                                + " (SOL, MG, LG, TA); the metacarpophalangeal and wrist joints are not available.",
                         "Load of the position task: a fraction between 0 and 1 — 0.15 is 15% of the 79 N·m. A value outside the range is brought back into it when saving: without that, typing 15 for 15% would apply 1185 N·m, a hundred times the intended load.",
                         "Load of the position task: with the joint model \"Position Task\", the fraction of the"
                                 + " maximum voluntary torque (79 N·m) that the pedal opposes to the foot; it does"
@@ -1130,7 +1121,7 @@ public final class LegacyScreens {
                         conf.setMuscle(sel.get("pool"), ReMoto.Hill, (MuscleVO) items.get(2).get(0));
                     }
                 },
-                List.of("The parameters used depend on the muscle model chosen in Biomechanical Elements."));
+                List.of("The parameters used depend on the muscle model chosen in Muscle Units."));
     }
 
     /** emg.jsp / EMGAction. */

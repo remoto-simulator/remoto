@@ -874,14 +874,14 @@ it was.
 
 | Group | Screens |
 |---|---|
-| — | Scenario (name, description, seed) |
-| Structure | Descending Commands, Neural Elements |
-| Neural Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers |
-| Proprioceptors | Muscle Spindle, Golgi Tendon Organ |
-| Biomechanical Elements | Biomechanical Elements (joint and muscle models) |
-| Biomechanical Parameters | Joint, Muscle Units, Musculotendon, Electromyogram |
+| Simulation | Scenario (name, description, seed), Duration and Time Step (on the old site, *Run → Simulation Start*; here the screen only keeps the duration and the step, and what runs it is the "Run this scenario" button) |
 | Stimulation | Nerve Stimulation, Injected Current |
-| Simulation | Duration and Time Step (on the old site, *Run → Simulation Start*; here the screen only keeps the duration and the step, and what runs it is the "Run this scenario" button) |
+| Structure | Descending Commands, Neural Elements, Proprioceptors (the old *Muscle Spindle* and *Golgi Tendon Organ* screens in one) |
+| Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers, Joint (with the joint model), Muscle Units (with the muscle model), Musculotendon, Electromyogram |
+
+The old *Biomechanical Elements* screen, which only had the two model choices, is gone: the joint
+model is chosen on *Joint* and the muscle model on *Muscle Units*, and the old links to it open
+*Joint*. The neural and the biomechanical parameters are one group, *Parameters*.
 
 **Fields the original DAO did not store.** Some old screens edited properties of the
 `Configuration` that `ConfigurationDAO` did not save (they held only for the session): joint,
@@ -907,8 +907,8 @@ The features the old site did not have (and the Fortran versions do; see item 13
 [Next steps](#next-steps)) also live in the `settings`, and without them everything is as in the
 original:
 
-- **Angle imposed on the ankle** (the *Joint* screen, and the *Imposed angle* joint model in
-  *Biomechanical Elements*, `cdJointModel` = `"imposed"`): the isometric ankle following the initial
+- **Angle imposed on the ankle** (the *Joint* screen, with the *Imposed angle* joint model,
+  `cdJointModel` = `"imposed"`): the isometric ankle following the initial
   angle plus a signal, in degrees (`jointAngleSignal`: the shape and the parameters of a modulating
   signal, like those of the tracts). The length of the muscles and the spindles follow; the spindle
   is only integrated with the Hill muscle.
@@ -999,11 +999,11 @@ original:
   different maxima for the same muscle — 4526 N against 3586 N in the soleus, 4769 against 1306 in
   the medial gastrocnemius, 2067 against 606 in the lateral one and 986 against 674 in the
   tibialis anterior — and by a different factor in each, from 1.26 to 3.65. Changing the muscle
-  model on the *Biomechanical Elements* screen rescales the force axis by that factor, silently.
+  model on the *Muscle Units* screen rescales the force axis by that factor, silently.
   Which of the two scales is the intended one is an open question for the authors.
 
 **Still left out:** the choice of joint (the converted scenarios only have ankle data), the muscle
-boxes of *Biomechanical Elements* (the original Action did not save them; use *Neural Elements*),
+boxes of the old *Biomechanical Elements* screen (the original Action did not save them; use *Neural Elements*),
 and the neuromodulation level and the CV of the Ca⁺⁺ threshold (the original Action did not save
 those either).
 

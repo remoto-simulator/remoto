@@ -33,7 +33,7 @@ import java.util.NoSuchElementException;
 
 /**
  * Editor de cenários no modelo do site antigo: menu lateral com as mesmas telas (Structure,
- * Neural Parameters, Stimulation...) e os mesmos campos. Só edita cenários do próprio usuário;
+ * Parameters, Stimulation...) e os mesmos campos. Só edita cenários do próprio usuário;
  * cenários públicos são copiados antes ("Copiar").
  */
 @Controller
@@ -226,6 +226,10 @@ class EditorController {
         boolean legacy = Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault());
         if (!GENERAL.equals(screen) && (!legacy || LegacyScreens.find(screen).isEmpty())) {
             screen = GENERAL;
+        } else if (!GENERAL.equals(screen)) {
+            // um nome antigo (muscleSpindle, biomechanicalElements) abre a tela de hoje com o nome
+            // dela, para o menu marcar o item e a figura da tela aparecer
+            screen = LegacyScreens.find(screen).orElseThrow().id();
         }
         model.addAttribute("scenario", scenario);
         model.addAttribute("etag", current.etag());
