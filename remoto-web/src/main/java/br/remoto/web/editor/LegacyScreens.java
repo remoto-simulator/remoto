@@ -108,6 +108,11 @@ public final class LegacyScreens {
             items.add(new MenuItem(idsAndTitles[i], EditorTexts.t(idsAndTitles[i + 1]),
                     SCREENS.containsKey(idsAndTitles[i])));
         }
+        // em ordem alfabética no idioma da página, sem distinguir acentos nem maiúsculas
+        java.text.Collator collator = java.text.Collator.getInstance(
+                org.springframework.context.i18n.LocaleContextHolder.getLocale());
+        collator.setStrength(java.text.Collator.PRIMARY);
+        items.sort(java.util.Comparator.comparing(MenuItem::title, collator));
         return new MenuGroup(EditorTexts.t(title), items);
     }
 
