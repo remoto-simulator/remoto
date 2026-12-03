@@ -520,6 +520,12 @@ label.botao { cursor: pointer; }
    nerve between the spinal cord and the muscle, and the two distances of the table */
 .esquema-estimulo { max-width: 760px; margin: 0 0 18px; }
 .esquema-estimulo figcaption { max-width: 70ch; }
+.esquema-estimulo .ausente { opacity: .22; }
+.esquema-estimulo .fe-movel { transition: transform .2s; }
+.nervo-escolha { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; color: var(--suave); font-size: .85rem; }
+.nervo-escolha button { font: inherit; padding: 2px 10px; border: 1px solid var(--borda-forte); border-radius: 999px;
+  background: var(--cartao); color: var(--texto); cursor: pointer; }
+.nervo-escolha button[aria-pressed="true"] { background: var(--texto); color: var(--cartao); border-color: var(--texto); }
 .esquema-estimulo .medula { fill: var(--fundo); stroke: var(--borda-forte); stroke-width: 1.2; }
 .esquema-estimulo .motoneuronio { fill: var(--serie); }
 .esquema-estimulo .pele { fill: none; stroke: var(--suave); stroke-width: 1.4; }

@@ -153,6 +153,37 @@ public final class ModelPresence {
         return Set.copyOf(unconnected);
     }
 
+    /** The muscles each nerve supplies, as StimulationFactory wires them. */
+    private static final Map<String, List<String>> NERVE_MUSCLES = Map.of(
+            "CPN", List.of(TA), "PTN", List.of(SOL, MG, LG));
+
+    /**
+     * What the stimulus of each nerve can reach in the scenario, for the figure of the nerve
+     * stimulation: {@code "Ia"} when a muscle of the nerve has Ia afferents (the path of the H
+     * reflex), {@code "MN"} when it has motoneurons (the M wave). Empty for a scenario that is not
+     * of the legacy engine or has no tables: the figure then draws both.
+     */
+    public static Map<String, Set<String>> nerveReach(Scenario scenario) {
+        if (!Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault()) || scenario.legacy() == null) {
+            return Map.of();
+        }
+        Set<String> groups = SynapsePathways.groups(LegacyJson.toConfig(scenario.legacy()));
+        Map<String, Set<String>> reach = new HashMap<>();
+        NERVE_MUSCLES.forEach((nerve, muscles) -> {
+            Set<String> r = new TreeSet<>();
+            for (String m : muscles) {
+                if (groups.contains(m + " AF Ia")) {
+                    r.add(IA);
+                }
+                if (groups.stream().anyMatch(g -> g.startsWith(m + " MN "))) {
+                    r.add(MOTONEURONS);
+                }
+            }
+            reach.put(nerve, Set.copyOf(r));
+        });
+        return Map.copyOf(reach);
+    }
+
     private static boolean hasSignal(Map<String, Object> r) {
         String signal = text(r.get("CD_SIGNAL"));
         return !signal.isEmpty() && !"none".equalsIgnoreCase(signal);

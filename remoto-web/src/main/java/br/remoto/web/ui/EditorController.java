@@ -236,6 +236,12 @@ class EditorController {
         model.addAttribute("ausentes", ModelPresence.absent(scenario));
         // and the arrows whose fiber is there but reaches nothing present: dashed
         model.addAttribute("semConexao", ModelPresence.unconnected(scenario));
+        if ("stimulation".equals(screen)) {
+            Map<String, java.util.Set<String>> reach = ModelPresence.nerveReach(scenario);
+            // "-" when the muscles of the nerve have neither: an empty attribute would be dropped
+            model.addAttribute("alcanceCpn", reach.containsKey("CPN") ? String.join(" ", reach.get("CPN")) + " -" : null);
+            model.addAttribute("alcancePtn", reach.containsKey("PTN") ? String.join(" ", reach.get("PTN")) + " -" : null);
+        }
         if ("synapse".equals(screen)) {
             model.addAttribute("vias", SynapsePathways.of(scenario));
         }

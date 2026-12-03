@@ -87,6 +87,23 @@ class ModelPresenceTest {
         assertThat(unconnected("remoto-17-default-soleus-contraction")).containsExactly("DT-IN");
     }
 
+    /**
+     * The sketch of the nerve stimulation: the conditioned H reflex has the Ia path and the M wave
+     * on the tibial nerve (soleus), and only the Ia of the tibialis on the peroneal nerve; the ramp
+     * of the MG has motoneurons and no Ia on the tibial nerve, and nothing on the peroneal one.
+     */
+    @Test
+    void whatEachNerveReaches() throws Exception {
+        assertThat(ModelPresence.nerveReach(scenario("ia880-h-reflex-conditioning")))
+                .containsEntry("PTN", Set.of("Ia", "MN")).containsEntry("CPN", Set.of("Ia"));
+        assertThat(ModelPresence.nerveReach(scenario("demo-2-ramp-mg")))
+                .containsEntry("PTN", Set.of("MN")).containsEntry("CPN", Set.of());
+    }
+
+    private static Scenario scenario(String id) throws Exception {
+        return new JsonCodec().fromBytes(Files.readAllBytes(SCENARIOS.resolve(id + ".json")), Scenario.class);
+    }
+
     /** A scenario of another engine, or without tables, keeps the figure all lit. */
     @Test
     void withoutTablesNothingIsFaded() {
