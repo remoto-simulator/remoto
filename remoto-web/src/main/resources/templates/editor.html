@@ -121,9 +121,10 @@
         <input type="hidden" name="etag" th:value="${etag}">
         <input th:each="s : ${view.selectors}" type="hidden" th:name="|sel.${s.name}|" th:value="${s.selected}">
 
-        <!-- na estimulação do nervo, cada bloco é um cartão: são quatro assuntos diferentes -->
+        <!-- numa tela com mais de um grupo de parâmetros, cada grupo é um cartão -->
         <section th:each="sec : ${view.sections}" class="secao-editor"
-                 th:classappend="${screen == 'stimulation'} ? 'cartao secao-cartao' : ''">
+                 th:classappend="${(#lists.size(view.sections) > 1 ? 'cartao secao-cartao' : '')
+                     + (screen == 'stimulation' ? ' secao-compacta' : '')}">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>
           <p th:if="${#lists.isEmpty(sec.rows)}" class="vazio" th:text="#{editor.section.empty}">
             Nada para editar nesta seleção.</p>

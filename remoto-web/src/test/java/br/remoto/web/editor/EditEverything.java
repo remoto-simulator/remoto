@@ -36,12 +36,18 @@ final class EditEverything {
         List<String> errors = new ArrayList<>();
         int k = 0;
         // As referências foram geradas percorrendo o menu do site original, em que "Simulation"
-        // era o último grupo; a tela passou a mostrá-lo primeiro, mas a edição aqui segue a ordem
-        // de lá, porque o fator de cada campo depende da posição dele no percurso.
-        List<LegacyScreens.MenuGroup> original = new ArrayList<>(LegacyScreens.menu());
-        original.sort(java.util.Comparator.comparing(g -> g.title().equals("Simulation")));
-        for (LegacyScreens.MenuGroup group : original) {
-            for (LegacyScreens.MenuItem item : group.items()) {
+        // era o último grupo e a estimulação vinha antes dele; o fator de cada campo depende da
+        // posição dele no percurso, então a edição segue aquela ordem, e não a do menu de hoje.
+        // O fuso e o órgão de Golgi, que eram duas telas seguidas, são hoje a tela Proprioceptors.
+        List<String> order = List.of("input", "network", "synapse", "markov", "dynamics", "conductance",
+                "motoneuron", "interneuron", "sensory", "proprioceptors", "biomechanicalElements", "joint",
+                "motorunit", "musculotendon", "emg", "stimulation", "injectedCurrent", "start");
+        List<LegacyScreens.MenuItem> all = new ArrayList<>();
+        LegacyScreens.menu().forEach(g -> all.addAll(g.items()));
+        assertMenu(all, order);
+        all.sort(java.util.Comparator.comparing(i -> order.indexOf(i.id())));
+        for (LegacyScreens.MenuItem item : all) {
+            {
                 ScreenView first = editor.view(item.id(), Map.of());
                 List<Map<String, String>> selections = new ArrayList<>();
                 selections.add(Map.of());
@@ -66,7 +72,7 @@ final class EditEverything {
                                         || cell.name().endsWith(".cdMotoneuronModel")) {
                                     continue; // campo novo, que o DAO original não gravava: a referência é anterior a ele
                                 }
-                                if ((item.id().equals("joint") || item.id().equals("muscleSpindle")
+                                if ((item.id().equals("joint") || item.id().equals("proprioceptors")
                                         || item.id().equals("sensory")) && cell.name().startsWith("p1.")
                                         || item.id().equals("stimulation") && cell.name().startsWith("p2.")) {
                                     // partes novas, posteriores à referência: sinais no tempo (ângulo imposto,
@@ -192,4 +198,13 @@ final class EditEverything {
         }
         return hash(editor.save());
     }
+
+    /** Uma tela nova no menu precisa de lugar no percurso acima, senão a referência não a cobre. */
+    private static void assertMenu(List<LegacyScreens.MenuItem> all, List<String> order) {
+        List<String> ids = all.stream().map(LegacyScreens.MenuItem::id).sorted().toList();
+        if (!ids.equals(order.stream().sorted().toList())) {
+            throw new AssertionError("telas do menu " + ids + " fora do percurso " + order);
+        }
+    }
+
 }

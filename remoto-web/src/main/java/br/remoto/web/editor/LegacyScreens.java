@@ -54,8 +54,7 @@ public final class LegacyScreens {
         register(conductances());
         register(kineticProperties());
         register(synapticDynamics());
-        register(muscleSpindle());
-        register(golgiTendonOrgan());
+        register(proprioceptors());
         register(biomechanicalElements());
         register(joint());
         register(musculotendon());
@@ -66,6 +65,10 @@ public final class LegacyScreens {
     }
 
     public static Optional<LegacyScreen> find(String id) {
+        // o fuso e o órgão de Golgi tinham uma tela cada; os links antigos abrem a que os reúne
+        if ("muscleSpindle".equals(id) || "golgiTendonOrgan".equals(id)) {
+            id = "proprioceptors";
+        }
         return Optional.ofNullable(SCREENS.get(id));
     }
 
@@ -81,15 +84,18 @@ public final class LegacyScreens {
     public static List<MenuGroup> menu() {
         return List.of(
                 group("Simulation", "start", "Duration and Time Step"),
-                group("Structure", "input", "Descending Commands", "network", "Neural Elements"),
+                // a estimulação logo depois da simulação: é o que se muda de um experimento para
+                // outro; a estrutura reúne o que existe no modelo, dos comandos aos elementos
+                // biomecânicos, e os parâmetros vêm depois
+                group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"),
+                group("Structure", "input", "Descending Commands", "network", "Neural Elements",
+                        "proprioceptors", "Proprioceptors",
+                        "biomechanicalElements", "Biomechanical Elements"),
                 group("Neural Parameters", "synapse", "Synapses", "markov", "Kinetic Properties",
                         "dynamics", "Synaptic Dynamics", "conductance", "Conductances",
                         "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers"),
-                group("Proprioceptors", "muscleSpindle", "Muscle Spindle", "golgiTendonOrgan", "Golgi Tendon Organ"),
-                group("Biomechanical Elements", "biomechanicalElements", "Biomechanical Elements"),
                 group("Biomechanical Parameters", "joint", "Joint", "motorunit", "Muscle Units",
-                        "musculotendon", "Musculotendon", "emg", "Electromyogram"),
-                group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"));
+                        "musculotendon", "Musculotendon", "emg", "Electromyogram"));
     }
 
     private static MenuGroup group(String title, String... idsAndTitles) {
@@ -205,8 +211,8 @@ public final class LegacyScreens {
                                 + " all — it costs no time and no memory, and produces no result of its own."
                                 + " Unticking a type is not the same as silencing it: the cells are simply not"
                                 + " there, and everything that depended on them loses that input.",
-                        "The afferents are what drive the proprioceptors. The Muscle Spindle and Golgi Tendon"
-                                + " Organ screens choose the model but have no on/off and no quantity: one spindle"
+                        "The afferents are what drive the proprioceptors. The Proprioceptors screen chooses the"
+                                + " models of the spindle and of the tendon organ but have no on/off and no quantity: one spindle"
                                 + " and one tendon organ exist per muscle, and what they reach are the Ia and II"
                                 + " fibers (spindle) and the Ib fibers (tendon organ) of that muscle, from this"
                                 + " screen. With none of them active the receptor still runs and drives nothing.",
@@ -976,9 +982,12 @@ public final class LegacyScreens {
                         Field.text("Series points: time [ms] and value", "seriesText")));
     }
 
-    /** muscleSpindle.jsp / MuscleSpindleAction. */
-    private static LegacyScreen muscleSpindle() {
-        Part part = confPart(null, List.of(
+    /**
+     * muscleSpindle.jsp / MuscleSpindleAction e golgiTendonOrgan.jsp numa tela só: os dois
+     * proprioceptores, cada um no seu bloco. Nenhum dos dois grava nada além dos campos.
+     */
+    private static LegacyScreen proprioceptors() {
+        Part spindle = confPart("Muscle spindle", List.of(
                 Field.choice("Model", "cdSpindleModel",
                         ReMoto.spindleModelMileusnic, "Mileusnic", ReMoto.spindleModelProchazka, "Prochazka"),
                 Field.number("Gamma dynamic", "spikes/s", "gammaDynamic"),
@@ -988,32 +997,22 @@ public final class LegacyScreens {
                 Field.number("Gain of bag 2 and chain fibers secondary afferent activity", null, "secondaryBag2AndChainGain")));
         Part fusimotor = signalPart("Fusimotor drive over time (added to the values above)",
                 conf -> List.of(conf.getGammaDynamicSignal(), conf.getGammaStaticSignal()));
-        return new LegacyScreen("muscleSpindle", "Muscle Spindle",
+        Part gto = confPart("Golgi tendon organ", List.of(
+                Field.choice("Model", "cdGtoModel", ReMoto.lumpedGtoModelCrago, "Crago")));
+        return new LegacyScreen("proprioceptors", "Proprioceptors",
                 "The muscle spindle, which turns the length and the velocity of each muscle into the"
-                        + " firing of its Ia and II afferents, and the fusimotor drive that sets how sensitive it"
-                        + " is.", List.of(), List.of(part, fusimotor),
+                        + " firing of its Ia and II afferents, with the fusimotor drive that sets how sensitive it"
+                        + " is; and the Golgi tendon organ, which turns the force of each muscle into the firing"
+                        + " of its Ib afferents.", List.of(), List.of(spindle, fusimotor, gto),
                 (conf, sel, items) -> { },
                 List.of(SETTINGS_NOTE,
                         "Fusimotor drive over time: each signal is added to the constant rate above (a negative"
                                 + " total counts as 0); with \"none\", the rate stays constant. Only the Mileusnic"
-                                + " spindle uses it, and the spindle is only integrated with the Hill muscle model."));
-    }
-
-    /** golgiTendonOrgan.jsp: só a escolha do modelo (Crago). */
-    private static LegacyScreen golgiTendonOrgan() {
-        Part part = confPart(null, List.of(
-                Field.choice("Model", "cdGtoModel", ReMoto.lumpedGtoModelCrago, "Crago")));
-        return new LegacyScreen("golgiTendonOrgan", "Golgi Tendon Organ",
-                "The Golgi tendon organ, which turns the force of each muscle into the firing of its Ib"
-                        + " afferents.", List.of(), List.of(part),
-                (conf, sel, items) -> { },
-                List.of(
+                                + " spindle uses it, and the spindle is only integrated with the Hill muscle model.",
                         "Crago model: the force of the muscle drives the firing of its Ib afferents. It"
                                 + " is the only model there is, so there is nothing else to choose here. The Ib"
                                 + " fibers themselves are on the Sensory Fibers screen, and where they arrive is on"
-                                + " the Synapses screen.",
-                        "Model choices were not stored by the original ConfigurationDAO (they lasted only"
-                                + " for the session); here they are saved with the scenario."));
+                                + " the Synapses screen."));
     }
 
     // ------------------------------------------------------------------ Biomechanical Elements / Parameters
