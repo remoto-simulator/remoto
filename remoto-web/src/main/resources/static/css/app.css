@@ -333,21 +333,26 @@ label.botao { cursor: pointer; }
    for a screen reader. 40rem: status, date, time and buttons take some 370 px of a table, and
    below that the name was left a column of three or four lines. */
 @container execucoes (width < 40rem) {
-  .tabela-simulacoes, .tabela-simulacoes tbody { display: block; }
+  .tabela-simulacoes { display: block; }
+  /* each run a card, as the scenarios are in their list: a border, round corners, a gap between */
+  .tabela-simulacoes tbody { display: flex; flex-direction: column; gap: 10px; }
   .tabela-simulacoes thead {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
   .tabela-simulacoes .linha-execucao {
     display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px;
-    padding: 8px 6px; border-top: 1px solid var(--borda);
+    padding: 12px; border: 1px solid var(--borda); border-radius: var(--raio); background: var(--cartao);
   }
-  .tabela-simulacoes tbody .linha-execucao:first-child { border-top: 0; }
+  .tabela-simulacoes .linha-execucao:hover { background: var(--cartao); border-color: var(--primaria); }
+  .tabela-simulacoes .linha-execucao.selecionada {
+    background: var(--cartao); border-color: var(--primaria); box-shadow: 0 0 0 2px var(--primaria-clara);
+  }
   .tabela-simulacoes .linha-execucao > td { display: block; padding: 0; border-top: 0; order: 3; margin-top: 4px; }
   /* the name on a line of its own; the simulated time and the buttons on the next; then the code
      of the run and the code of the scenario, a line each and never broken (a code too long for the
      card ends in "…", whole in its title); then the status and the date, and the run time */
   .tabela-simulacoes .linha-execucao > .nome-execucao { display: contents; }
-  .tabela-simulacoes .nome-execucao > .nome { order: 0; flex-basis: 100%; min-width: 0; }
+  .tabela-simulacoes .nome-execucao > .nome { order: 0; flex-basis: 100%; min-width: 0; font-size: .95rem; }
   .tabela-simulacoes .nome-execucao > .duracao-simulada { order: 1; flex: 1 1 0; min-width: 0; }
   .tabela-simulacoes .linha-execucao > .celula-acoes { order: 2; width: auto; margin-top: 0; }
   .tabela-simulacoes .nome-execucao > .codigo-linha {
