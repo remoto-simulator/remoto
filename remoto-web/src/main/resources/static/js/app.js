@@ -352,6 +352,28 @@
       again.addEventListener('click', () => rerun(m.runId, again));
       box.append(' ', again);
     }
+    // and to change it: one's own scenario opens in the editor; a public one goes through the
+    // "Edit" of its card in the list, which makes the copy (or asks, when there are copies already)
+    if (view.scenarioOrigin === 'mine' || view.scenarioOrigin === 'public') {
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'secundario pequeno';
+      edit.textContent = T('run.edit');
+      edit.title = T(view.scenarioOrigin === 'mine' ? 'run.scenario.mine.title' : 'run.edit.public.title');
+      edit.addEventListener('click', () => {
+        if (view.scenarioOrigin === 'mine') {
+          location.href = `${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`;
+          return;
+        }
+        const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
+          .find((x) => x.dataset.scenarioId === m.scenarioId);
+        const submit = li && li.querySelector('form[action*="edit-copy"] button[type=submit]');
+        if (!submit) { notify(T('run.edit.missing')); return; }
+        revealScenario(m.scenarioId, false);
+        submit.click();
+      });
+      box.append(' ', edit);
+    }
   }
 
   async function rerun(runId, button) {
