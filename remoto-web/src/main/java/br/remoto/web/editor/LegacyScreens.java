@@ -57,7 +57,6 @@ public final class LegacyScreens {
         register(proprioceptors());
         register(joint());
         register(musculotendon());
-        register(electromyogram());
     }
 
     private LegacyScreens() {
@@ -72,6 +71,11 @@ public final class LegacyScreens {
         // Unidades musculares (02/12/2026); os links antigos abrem a da articulação
         if ("biomechanicalElements".equals(id)) {
             id = "joint";
+        }
+        // Unidades musculares e Eletromiograma repetiam o núcleo, a distribuição e os MUAPs; são
+        // hoje uma tela só, Músculo e EMG (03/12/2026)
+        if ("emg".equals(id)) {
+            id = "motorunit";
         }
         return Optional.ofNullable(SCREENS.get(id));
     }
@@ -98,8 +102,8 @@ public final class LegacyScreens {
                 group("Parameters", "synapse", "Synapses", "markov", "Kinetic Properties",
                         "dynamics", "Synaptic Dynamics", "conductance", "Conductances",
                         "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers",
-                        "joint", "Joint", "motorunit", "Muscle Units",
-                        "musculotendon", "Musculotendon", "emg", "Electromyogram"));
+                        "joint", "Joint", "motorunit", "Muscle and EMG",
+                        "musculotendon", "Musculotendon"));
     }
 
     private static MenuGroup group(String title, String... idsAndTitles) {
@@ -627,29 +631,39 @@ public final class LegacyScreens {
                         + " conduction velocities is on the Nerve Stimulation screen."));
     }
 
-    // ------------------------------------------------------------------ Muscle Units
+    // ------------------------------------------------------------------ Muscle and EMG
 
-    /** motorunit.jsp / MotorUnitAction. */
+    /**
+     * motorunit.jsp / MotorUnitAction e emg.jsp / EMGAction numa tela só: as duas tinham o mesmo
+     * seletor de núcleo, a mesma distribuição das unidades e os mesmos fatores dos MUAPs.
+     */
     private static LegacyScreen motorUnits() {
-        Part muscle = new Part("Muscle model parameters", Layout.MATRIX,
+        Part model = confPart(null, List.of(muscleModel(), emgModel(), muDistribution()));
+        Part muscle = new Part("Force: twitch parameters", Layout.MATRIX,
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
                 List.of(Field.number("Twitch peak", "N", "twitchTension1", "twitchTension2"),
                         Field.number("Tetanus-to-twitch ratio", null, "twTet1", "twTet2"),
                         Field.number("Saturation factor", null, "b1", "b2"),
                         Field.number("Twitch time-to-peak", "ms", "contractionTime1", "contractionTime2")));
-        Part emg = new Part("EMG model parameters", Layout.MATRIX,
+        Part muap = new Part("Action potential: MUAP parameters", Layout.MATRIX,
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
-                List.of(Field.number("MUAP scale factor", "mV", "ampEMG1", "ampEMG2"),
-                        Field.number("MUAP duration factor", "ms", "lambdaEMG1", "lambdaEMG2")));
-        Part model = confPart(null, List.of(muscleModel(), muDistribution()));
-        return new LegacyScreen("motorunit", "Parameters of the muscle units",
+                List.of(Field.number("MUAP scale factor (A MUAP)", "mV", "ampEMG1", "ampEMG2"),
+                        Field.number("MUAP duration factor (λ MUAP)", "ms", "lambdaEMG1", "lambdaEMG2")));
+        Part volume = miscPart("Muscles, skin and noise (all muscles)",
+                ReMoto.thickness + ReMoto.SOL, ReMoto.thickness + ReMoto.MG, ReMoto.thickness + ReMoto.LG,
+                ReMoto.thickness + ReMoto.TA, ReMoto.skinLayer, ReMoto.tauAttenuation, ReMoto.cteEnlargement,
+                ReMoto.noiseEMG);
+        return new LegacyScreen("motorunit", "Muscle and EMG",
                 "What a motoneuron spike produces in the muscle: a twitch, which sums into the force, and"
                         + " an action potential, which sums into the electromyogram.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
-                List.of(model, muscle, emg),
-                (conf, sel, items) -> conf.setListMotorUnitTypes(items.get(1)),
+                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
+                List.of(model, muscle, muap, volume),
+                (conf, sel, items) -> {
+                    conf.setListMotorUnitTypes(items.get(1));
+                    conf.setEMGParameters(items.get(2));
+                },
                 List.of(
                         "Twitch peak, tetanus-to-twitch ratio and saturation factor: the force of a single"
                                 + " twitch of one unit of that type, how many times its fully fused contraction"
@@ -663,8 +677,12 @@ public final class LegacyScreens {
                         "The ratio and the saturation factor were fixed in the code of the original and are now"
                                 + " saved with the scenario; leaving them as they are keeps the original results.",
                         "MUAP scale and duration factors: the amplitude and the width of the action"
-                                + " potential that a unit of that type adds to the electromyogram. The shape itself"
-                                + " is chosen on the Electromyogram screen.",
+                                + " potential that a unit of that type adds to the electromyogram, with the shape of"
+                                + " the MUAP model above.",
+                        "Muscles, skin and noise: the thickness of each muscle and of the skin, how fast the"
+                                + " amplitude of a MUAP falls and its duration widens with the depth of its unit, and"
+                                + " the noise added to the signal, as a fraction of it. One value for every muscle,"
+                                + " whichever is chosen above.",
                         "Which muscles take part is set in Structure → Neural Elements.",
                         SETTINGS_NOTE));
     }
@@ -678,13 +696,17 @@ public final class LegacyScreens {
                 ReMoto.Hill, "Hill-type Model", ReMoto.DistributionMoments, "Distributed-Moments Model");
     }
 
+    static Field emgModel() {
+        return Field.choice("MUAP model", "cdEMGModel", ReMoto.emgModelHermiteRodriguez, "Hermite-Rodriguez");
+    }
+
     static Field jointModel() {
         return Field.choice("Joint model", "cdJointModel",
                 "isometric", "Isometric", "pendulum", "Inverted Pendulum", "position", "Position Task",
                 ReMoto.imposedAngle, "Imposed angle (perturbation)");
     }
 
-    private static Field muDistribution() {
+    static Field muDistribution() {
         return Field.choice("Motor unit distribution in a muscle section",
                 "muDistribution", "1", "preset", "2", "random", "3", "linear");
     }
@@ -1126,34 +1148,7 @@ public final class LegacyScreens {
                         conf.setMuscle(sel.get("pool"), ReMoto.Hill, (MuscleVO) items.get(2).get(0));
                     }
                 },
-                List.of("The parameters used depend on the muscle model chosen in Muscle Units."));
-    }
-
-    /** emg.jsp / EMGAction. */
-    private static LegacyScreen electromyogram() {
-        Part model = confPart(null, List.of(
-                Field.choice("MUAP model", "cdEMGModel", ReMoto.emgModelHermiteRodriguez, "Hermite-Rodriguez"),
-                muDistribution()));
-        Part units = new Part("Model parameters", Layout.MATRIX,
-                (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
-                item -> ((MotorUnitVO) item).getType(),
-                List.of(Field.number("MUAP scale factor (A MUAP)", "mV", "ampEMG1", "ampEMG2"),
-                        Field.number("MUAP duration factor (λ MUAP)", "ms", "lambdaEMG1", "lambdaEMG2")));
-        Part volume = miscPart("Muscles, skin and noise (all muscles)",
-                ReMoto.thickness + ReMoto.SOL, ReMoto.thickness + ReMoto.MG, ReMoto.thickness + ReMoto.LG,
-                ReMoto.thickness + ReMoto.TA, ReMoto.skinLayer, ReMoto.tauAttenuation, ReMoto.cteEnlargement,
-                ReMoto.noiseEMG);
-        return new LegacyScreen("emg", "Electromyogram",
-                "How each motor-unit action potential is shaped before the sum of them all becomes the"
-                        + " electromyogram.",
-                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL)),
-                List.of(model, units, volume),
-                (conf, sel, items) -> conf.setEMGParameters(items.get(1)),
-                List.of("Muscles, skin and noise: the thickness of each muscle and of the skin, how fast the"
-                        + " amplitude of a MUAP falls and its duration widens with the depth of its unit, and"
-                        + " the noise added to the signal, as a fraction of it. One value for every muscle,"
-                        + " whichever is chosen above.",
-                        SETTINGS_NOTE));
+                List.of("The parameters used depend on the muscle model chosen in Muscle and EMG."));
     }
 
     // ------------------------------------------------------------------ apoio
@@ -1180,7 +1175,7 @@ public final class LegacyScreens {
         return list;
     }
 
-    private static List<Field.Option> options(List<Nucleus> nuclei) {
+    static List<Field.Option> options(List<Nucleus> nuclei) {
         return nuclei.stream().map(n -> new Field.Option(n.getCd(), n.getName())).toList();
     }
 

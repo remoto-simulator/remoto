@@ -39,10 +39,11 @@ final class EditEverything {
         // era o último grupo e a estimulação vinha antes dele; o fator de cada campo depende da
         // posição dele no percurso, então a edição segue aquela ordem, e não a do menu de hoje.
         // O fuso e o órgão de Golgi, que eram duas telas seguidas, são hoje a tela Proprioceptors.
-        // A tela Biomechanical Elements saiu (02/12/2026) e é refeita abaixo, antes de Joint.
+        // A tela Biomechanical Elements saiu (02/12/2026) e é refeita abaixo, antes de Joint; a
+        // Electromyogram foi para Muscle and EMG (03/12/2026) e é refeita depois de Musculotendon.
         List<String> order = List.of("input", "network", "synapse", "markov", "dynamics", "conductance",
                 "motoneuron", "interneuron", "sensory", "proprioceptors", "joint",
-                "motorunit", "musculotendon", "emg", "stimulation", "injectedCurrent", "start");
+                "motorunit", "musculotendon", "stimulation", "injectedCurrent", "start");
         List<LegacyScreens.MenuItem> all = new ArrayList<>();
         LegacyScreens.menu().forEach(g -> all.addAll(g.items()));
         assertMenu(all, order);
@@ -76,8 +77,9 @@ final class EditEverything {
                                         || cell.name().endsWith(".cdMotoneuronModel")) {
                                     continue; // campo novo, que o DAO original não gravava: a referência é anterior a ele
                                 }
-                                if (item.id().equals("joint") && cell.name().endsWith(".cdJointModel")) {
-                                    continue; // editado na tela Biomechanical Elements refeita, onde ficava
+                                if (item.id().equals("joint") && cell.name().endsWith(".cdJointModel")
+                                        || item.id().equals("motorunit") && cell.name().endsWith(".cdEMGModel")) {
+                                    continue; // editado na tela antiga refeita, onde ficava
                                 }
                                 if ((item.id().equals("joint") || item.id().equals("proprioceptors")
                                         || item.id().equals("sensory")) && cell.name().startsWith("p1.")
@@ -105,7 +107,8 @@ final class EditEverything {
                     errors.addAll(editor.apply(item.id(), sel, form).stream()
                             .map(e -> item.id() + sel + ": " + e).toList());
                 }
-                if (item.id().equals("emg")) {
+                if (item.id().equals("musculotendon")) {
+                    k = oldElectromyogram(editor, k, errors);
                     k = oldMiscellaneous(editor, k, errors);
                 }
             }
@@ -180,6 +183,52 @@ final class EditEverything {
             }
         }
         errors.addAll(old.apply(conf, Map.of(), form).stream().map(e -> "biomechanicalElements: " + e).toList());
+        return k;
+    }
+
+    /**
+     * A tela "Electromyogram", refeita depois de Musculotendon, onde ficava, com as partes e a
+     * numeração de então (03/12/2026). Os campos dela estão hoje em Muscle and EMG, onde a edição os
+     * pula; percorrida assim, a edição grava o mesmo que antes. As constantes de Miscellaneous que
+     * ela tinha eram puladas e ficam de fora.
+     */
+    private static int oldElectromyogram(LegacyEditor editor, int k, List<String> errors) {
+        br.remoto.core.simulation.setup.Configuration conf = editor.configuration();
+        LegacyScreen old = new LegacyScreen("emg", "Electromyogram", null,
+                List.of(new LegacyScreen.SelectorDef("pool", "Muscle",
+                        c -> LegacyScreens.options(LegacyScreens.pools(c, true, false)),
+                        br.remoto.core.simulation.ReMoto.SOL)),
+                List.of(new LegacyScreen.Part(null, ScreenView.Layout.MATRIX, (c, sel) -> List.of(c),
+                                item -> "Value", List.of(LegacyScreens.emgModel(), LegacyScreens.muDistribution())),
+                        new LegacyScreen.Part("Model parameters", ScreenView.Layout.MATRIX,
+                                (c, sel) -> c.getMotorUnitTypes(sel.get("pool")),
+                                item -> ((br.remoto.core.simulation.setup.MotorUnitVO) item).getType(),
+                                List.of(Field.number("MUAP scale factor (A MUAP)", "mV", "ampEMG1", "ampEMG2"),
+                                        Field.number("MUAP duration factor (λ MUAP)", "ms", "lambdaEMG1", "lambdaEMG2")))),
+                (c, sel, items) -> c.setEMGParameters(items.get(1)),
+                List.of());
+        ScreenView first = old.view(conf, Map.of());
+        List<Map<String, String>> selections = new ArrayList<>();
+        selections.add(Map.of());
+        ScreenView.Selector s0 = first.selectors().get(0);
+        for (Field.Option o : s0.options()) {
+            selections.add(Map.of(s0.name(), o.value()));
+        }
+        for (Map<String, String> selection : selections) {
+            ScreenView view = old.view(conf, selection);
+            Map<String, String> sel = new LinkedHashMap<>();
+            view.selectors().forEach(s -> sel.put(s.name(), s.selected()));
+            Map<String, String> form = new LinkedHashMap<>();
+            for (ScreenView.Section section : view.sections()) {
+                for (ScreenView.Row row : section.rows()) {
+                    for (ScreenView.Cell cell : row.cells()) {
+                        k++;
+                        form.put(cell.name(), changed(cell, k));
+                    }
+                }
+            }
+            errors.addAll(old.apply(conf, sel, form).stream().map(e -> "emg" + sel + ": " + e).toList());
+        }
         return k;
     }
 

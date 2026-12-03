@@ -46,7 +46,7 @@ class MiscellaneousPlacementTest {
                 "inIbSomaRefractoryPeriod", "gIISomaRefractoryPeriod", "spontaneousRC_mean", "spontaneousRC_cv"));
         TELAS.put("sensory", List.of("afAxonRefractoryPeriod"));
         TELAS.put("synapse", List.of("decliningRCtoMN", "decliningMNtoRC"));
-        TELAS.put("emg", List.of("thicknessSOL", "thicknessMG", "thicknessLG", "thicknessTA",
+        TELAS.put("motorunit", List.of("thicknessSOL", "thicknessMG", "thicknessLG", "thicknessTA",
                 "skinLayer", "tauAttenuation", "cteEnlargement", "noiseEMG"));
         TELAS.put("stimulation", List.of("axonThresholdSTD", "axonVelocitySTD"));
     }
@@ -70,7 +70,7 @@ class MiscellaneousPlacementTest {
     }
 
     /**
-     * A tela "Diversos" não existe mais, e Parâmetros biomecânicos tem só o que é biomecânico. Uma
+     * A tela "Diversos" não existe mais. Uma
      * falha diz o item que voltou para o menu.
      */
     @Test
@@ -84,8 +84,8 @@ class MiscellaneousPlacementTest {
         LegacyScreens.MenuGroup biomecanicos = LegacyScreens.menu().stream()
                 .filter(g -> g.items().stream().anyMatch(i -> i.id().equals("joint"))).findFirst().orElseThrow();
         assertThat(biomecanicos.items()).extracting(LegacyScreens.MenuItem::id)
-                .as("Parâmetros biomecânicos: articulação, unidades musculares, musculotendão e EMG")
-                .containsExactly("joint", "motorunit", "musculotendon", "emg");
+                .as("Parâmetros: articulação, músculo e EMG, musculotendão, sem Diversos")
+                .contains("joint", "motorunit", "musculotendon").doesNotContain("emg", "miscellaneous");
     }
 
     /**

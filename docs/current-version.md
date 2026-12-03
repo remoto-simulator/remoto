@@ -877,10 +877,10 @@ it was.
 | Simulation | Scenario (name, description, seed), Duration and Time Step (on the old site, *Run → Simulation Start*; here the screen only keeps the duration and the step, and what runs it is the "Run this scenario" button) |
 | Stimulation | Nerve Stimulation, Injected Current |
 | Structure | Descending Commands, Neural Elements, Proprioceptors (the old *Muscle Spindle* and *Golgi Tendon Organ* screens in one) |
-| Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers, Joint (with the joint model), Muscle Units (with the muscle model), Musculotendon, Electromyogram |
+| Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers, Joint (with the joint model), Muscle and EMG (the old *Muscle Units* and *Electromyogram* screens in one, with the muscle and MUAP models), Musculotendon |
 
 The old *Biomechanical Elements* screen, which only had the two model choices, is gone: the joint
-model is chosen on *Joint* and the muscle model on *Muscle Units*, and the old links to it open
+model is chosen on *Joint* and the muscle model on *Muscle and EMG*, and the old links to it open
 *Joint*. The neural and the biomechanical parameters are one group, *Parameters*.
 
 **Fields the original DAO did not store.** Some old screens edited properties of the
@@ -999,7 +999,7 @@ original:
   different maxima for the same muscle — 4526 N against 3586 N in the soleus, 4769 against 1306 in
   the medial gastrocnemius, 2067 against 606 in the lateral one and 986 against 674 in the
   tibialis anterior — and by a different factor in each, from 1.26 to 3.65. Changing the muscle
-  model on the *Muscle Units* screen rescales the force axis by that factor, silently.
+  model on the *Muscle and EMG* screen rescales the force axis by that factor, silently.
   Which of the two scales is the intended one is an open question for the authors.
 
 **Still left out:** the choice of joint (the converted scenarios only have ankle data), the muscle
