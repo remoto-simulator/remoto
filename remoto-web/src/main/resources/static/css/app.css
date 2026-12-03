@@ -349,22 +349,20 @@ label.botao { cursor: pointer; }
   }
   .tabela-simulacoes .linha-execucao > td { display: block; padding: 0; border-top: 0; order: 1; margin-top: 4px; }
   /* the name on a line of its own; then the status and the date, right below it, since the list
-     goes by the date, newest first; the simulated time and the buttons on the next line; then the
-     code of the run and the code of the scenario, a line each and never broken (a code too long
-     for the card ends in "…", whole in its title); and the run time */
+     goes by the date, newest first; the run time and the buttons on the next line; then the code
+     of the run and the code of the scenario, a line each and never broken (a code too long for
+     the card ends in "…", whole in its title); and the simulated time */
   .tabela-simulacoes .linha-execucao > .nome-execucao { display: contents; }
   .tabela-simulacoes .nome-execucao > .nome { order: 0; flex-basis: 100%; min-width: 0; font-size: .95rem; }
   .tabela-simulacoes .linha-execucao::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
-  .tabela-simulacoes .nome-execucao > .duracao-simulada { order: 3; flex: 1 1 0; min-width: 0; margin-top: 4px; }
+  .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 3; flex: 1 1 0; min-width: 0; }
   .tabela-simulacoes .linha-execucao > .celula-acoes { order: 4; width: auto; }
   .tabela-simulacoes .nome-execucao > .codigo-linha {
     order: 5; flex-basis: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 6; }
-  /* the same on every card: the date and the hour on one line, and the run time on a line of its
-     own below them, whatever the width left beside the status */
+  .tabela-simulacoes .nome-execucao > .duracao-simulada { order: 6; flex-basis: 100%; min-width: 0; margin-top: 4px; }
+  /* the same on every card: the date and the hour on one line */
   .tabela-simulacoes .hora-local > span { display: inline; }
-  .tabela-simulacoes .linha-execucao > .tempo-execucao { flex-basis: 100%; }
   .tabela-simulacoes .tempo-execucao::before {
     content: attr(data-rotulo) " ";
     content: attr(data-rotulo) " " / "";   /* seen, not read: the reader has the head of the column */
