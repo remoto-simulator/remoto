@@ -325,12 +325,18 @@
     label.className = 'rotulo';
     label.textContent = T('run.scenario');
     box.append(label);
-    // the code of the scenario, a link to its card in "Meus cenários" or "Públicos"
-    if (view.scenarioOrigin === 'public' || view.scenarioOrigin === 'mine') {
-      const a = link(`${location.pathname}?scenario=${encodeURIComponent(m.scenarioId)}`, m.scenarioId);
+    // the code of the scenario opens it in the editor, as in the list of runs: one's own scenario
+    // directly; a public one through the "Edit" of its card, which makes the copy (or asks)
+    if (view.scenarioOrigin === 'mine') {
+      const a = link(`${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`, m.scenarioId);
       a.className = 'id-execucao';
-      a.title = T(view.scenarioOrigin === 'public' ? 'run.scenario.public.title' : 'run.scenario.mine.list.title');
-      a.addEventListener('click', (event) => { event.preventDefault(); revealScenario(m.scenarioId, true); });
+      a.title = T('run.scenario.mine.title');
+      box.append(a);
+    } else if (view.scenarioOrigin === 'public') {
+      const a = link('#', m.scenarioId);
+      a.className = 'id-execucao';
+      a.title = T('run.edit.public.title');
+      a.dataset.editarPublico = m.scenarioId;
       box.append(a);
     } else {
       const code = document.createElement('code');

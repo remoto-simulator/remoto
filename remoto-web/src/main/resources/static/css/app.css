@@ -708,6 +708,8 @@ kbd {
   padding: .45rem 16px; border-bottom: 1px solid var(--borda); background: var(--cartao);
 }
 .barra-cenario strong { font-size: 1.05rem; }
+.barra-cenario .codigo-cenario { font-size: .75rem; color: var(--suave); min-width: 0; overflow-wrap: anywhere; }
+.barra-cenario .codigo-cenario code { user-select: all; }
 .barra-cenario form { margin: 0; margin-left: auto; }
 .barra-cenario .voltar { color: var(--suave); text-decoration: none; }
 .barra-cenario .voltar::before { content: "← "; }

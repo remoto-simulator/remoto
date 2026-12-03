@@ -25,6 +25,8 @@
 <div class="barra-cenario">
   <a th:href="@{/}" class="voltar" th:text="#{editor.back}">Meus cenários</a>
   <strong th:text="${scenario.name}">cenário</strong>
+  <span class="codigo-cenario"><span th:text="#{runs.code.scenario}">Cenário:</span>
+    <code th:text="${scenario.id}">01M8…</code></span>
   <form th:action="@{/editor/{id}/run(id=${scenario.id})}" method="post" class="inline" id="rodar-cenario">
     <button type="submit" th:text="#{editor.run}">Rodar este cenário</button>
   </form>
