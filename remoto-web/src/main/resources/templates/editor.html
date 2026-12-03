@@ -86,6 +86,8 @@
         </ul>
         <button type="submit" th:text="#{editor.save}">Salvar</button>
       </form>
+      <!-- a estrutura do modelo, com a tela do menu em que cada elemento se configura -->
+      <th:block th:insert="~{figuras-editor :: estrutura}"></th:block>
     </th:block>
 
     <!-- Telas do site antigo (rótulos em inglês nos dois idiomas: são os do site original) -->
@@ -126,8 +128,18 @@
                  th:classappend="${(#lists.size(view.sections) > 1 ? 'cartao secao-cartao' : '')
                      + (screen == 'stimulation' ? ' secao-compacta' : '')}">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>
-          <p th:if="${#lists.isEmpty(sec.rows)}" class="vazio" th:text="#{editor.section.empty}">
-            Nada para editar nesta seleção.</p>
+          <!-- uma lista vazia diz por quê: nas sinapses, o filtro "ativas" esconde as ligações
+               de um núcleo cujas células estão desligadas no cenário, e o link mostra todas -->
+          <th:block th:if="${#lists.isEmpty(sec.rows)}"
+                    th:with="soAtivas=${screen == 'synapse' and !#lists.isEmpty(view.selectors.?[name.startsWith('type') and selected != 'all'])},
+                             nucleo=${#lists.isEmpty(view.selectors.?[name == 'pool']) ? null : view.selectors.^[name == 'pool'].selected}">
+            <p th:unless="${soAtivas}" class="vazio" th:text="#{editor.section.empty}">
+              Nada para editar nesta seleção.</p>
+            <p th:if="${soAtivas}" class="vazio">
+              <th:block th:text="#{editor.section.empty.active}">Nenhuma sinapse ativa chega neste núcleo.</th:block>
+              <a th:href="@{/editor/{id}(id=${scenario.id},screen=${screen},pool=${nucleo},typePre='all',typePos='all')}"
+                 th:text="#{editor.section.empty.showAll}">Mostrar todas</a></p>
+          </th:block>
           <div class="tabela-rolavel" th:unless="${#lists.isEmpty(sec.rows)}">
             <!-- MATRIX: parâmetros nas linhas, tipos nas colunas (from/to) -->
             <table th:if="${sec.layout.name() == 'MATRIX'}" class="tabela tabela-editor matriz">
