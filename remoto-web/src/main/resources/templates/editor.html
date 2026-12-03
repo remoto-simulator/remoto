@@ -98,6 +98,9 @@
         <a th:unless="${#lists.isEmpty(view.notes)}" href="#notas-tela"
            th:text="#{editor.learnMore}">Saiba mais</a>
       </p>
+      <!-- a estimulação do nervo abre com o esquema do experimento: onde fica o eletrodo e de onde
+           contam as duas distâncias da tabela -->
+      <th:block th:if="${screen == 'stimulation'}" th:insert="~{figuras-editor :: estimulacao}"></th:block>
 
       <form th:if="${!#lists.isEmpty(view.selectors)}" th:action="@{/editor/{id}(id=${scenario.id})}" method="get"
             class="seletores" id="seletores-tela">

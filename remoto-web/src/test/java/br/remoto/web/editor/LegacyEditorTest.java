@@ -682,9 +682,13 @@ class LegacyEditorTest {
                 .map(v -> ((Number) v).doubleValue()).toList();
     }
 
+    /**
+     * A linha pelo rótulo. Um nervo é achado pela sigla: a linha dele diz o nome por extenso depois
+     * dela ("PTN: posterior tibial nerve (...)").
+     */
     private static ScreenView.Row row(ScreenView view, int section, String label) {
         return view.sections().get(section).rows().stream()
-                .filter(r -> r.label().equals(label))
+                .filter(r -> r.label().equals(label) || r.label().startsWith(label + ": "))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("linha não encontrada: " + label));
     }

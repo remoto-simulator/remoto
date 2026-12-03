@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html th:lang="#{lang.htmlTag}" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+  Esquema da estimulação do nervo, no alto da tela "Estimulação do nervo" do editor: onde fica o
+  eletrodo (na pele, logo acima do nervo), de onde contam as duas distâncias da tabela e o caminho
+  da onda M e do reflexo H. As distâncias estão na proporção das do PTN nos cenários padrão
+  (0,60 m até a entrada na medula, 0,20 m até a placa motora); as do CPN são 0,66 m e 0,14 m. Quem
+  decide que nervo chega a que músculo é o StimulationFactory, e as distâncias dão as latências de
+  condução de cada axônio (NeuronFactory).
+-->
+<figure th:fragment="estimulacao" class="ilustracao esquema-estimulo">
+  <svg role="img" th:aria-label="#{editor.fig.stim.aria}" viewBox="0 0 760 286">
+    <defs>
+      <marker id="fe-seta-ia" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-ia" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="fe-seta-mn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-mn" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="fe-cota" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-cota" d="M0 0L10 5L0 10z"/></marker>
+    </defs>
+
+    <!-- medula espinhal, com o motoneurônio no corno anterior -->
+    <rect class="medula" x="16" y="40" width="92" height="176" rx="40"/>
+    <text class="rotulo forte" x="62" y="30" text-anchor="middle" th:text="#{editor.fig.stim.cord}">Medula espinhal</text>
+    <circle class="motoneuronio" cx="64" cy="170" r="10"/>
+    <text class="rotulo" x="62" y="200" text-anchor="middle" th:text="#{editor.fig.stim.mn}">motoneurônio</text>
+
+    <!-- pele, eletrodo de estimulação e estimulador -->
+    <path class="pele" d="M150 66H756"/>
+    <text class="rotulo" x="156" y="60" th:text="#{editor.fig.stim.skin}">pele</text>
+    <rect class="estimulador" x="480" y="8" width="70" height="28" rx="3"/>
+    <path class="pulso" d="M490 29H504V16H514V29H540"/>
+    <text class="rotulo" x="472" y="26" text-anchor="end" th:text="#{editor.fig.stim.stimulator}">estimulador</text>
+    <path class="fio" d="M515 36V58"/>
+    <rect class="eletrodo" x="503" y="58" width="24" height="8" rx="1"/>
+    <text class="rotulo" x="533" y="56" th:text="#{editor.fig.stim.electrode}">eletrodo</text>
+
+    <!-- registro do EMG sobre o músculo -->
+    <path class="fio" d="M702 40V58"/>
+    <rect class="eletrodo-emg" x="690" y="58" width="24" height="8" rx="1"/>
+    <text class="rotulo" x="756" y="32" text-anchor="end" th:text="#{editor.fig.stim.emg}">EMG: onda M e reflexo H</text>
+
+    <!-- nervo, com a fibra Ia e o axônio motor -->
+    <rect class="nervo" x="108" y="98" width="544" height="54" rx="27"/>
+    <text class="rotulo forte" x="150" y="89" th:text="#{editor.fig.stim.nerve}">Nervo (CPN ou PTN)</text>
+
+    <!-- músculo, com o fuso de onde sai a fibra Ia e a placa motora onde chega o axônio -->
+    <ellipse class="musculo" cx="702" cy="125" rx="52" ry="40"/>
+    <text class="rotulo forte" x="706" y="104" text-anchor="middle" th:text="#{editor.fig.stim.muscle}">Músculo</text>
+    <ellipse class="fuso" cx="698" cy="114" rx="9" ry="4"/>
+    <path class="fibra-ia" d="M689 114H130Q64 114 64 150" marker-end="url(#fe-seta-ia)"/>
+    <path class="seta-ia" d="M330 109L320 114L330 119z"/>
+    <path class="fibra-mn" d="M73 166Q96 136 130 136H648" marker-end="url(#fe-seta-mn)"/>
+    <path class="placa" d="M652 128V144"/>
+    <text class="rotulo" x="660" y="182" th:text="#{editor.fig.stim.endplate}">placa motora</text>
+
+    <!-- o ponto de estímulo e as duas distâncias da tabela, que contam a partir dele -->
+    <path class="estimulo" d="M515 66V214"/>
+    <circle class="faisca" cx="515" cy="125" r="5"/>
+    <text class="rotulo estimulo-rotulo" x="522" y="88" th:text="#{editor.fig.stim.site}">ponto de estímulo</text>
+    <path class="guia" d="M108 156V214M652 148V214"/>
+    <path class="cota" d="M110 208H513" marker-start="url(#fe-cota)" marker-end="url(#fe-cota)"/>
+    <path class="cota" d="M517 208H650" marker-start="url(#fe-cota)" marker-end="url(#fe-cota)"/>
+    <text class="rotulo forte" x="311" y="227" text-anchor="middle" th:text="#{editor.fig.stim.toSpinal}">até a entrada na medula</text>
+    <text class="rotulo forte" x="583" y="227" text-anchor="middle" th:text="#{editor.fig.stim.toEndPlate}">até a placa motora</text>
+
+    <!-- legenda: o caminho de cada resposta -->
+    <path class="fibra-ia" d="M20 251H44"/>
+    <text class="rotulo" x="52" y="255" th:text="#{editor.fig.stim.ia}">fibra sensorial Ia</text>
+    <path class="fibra-mn" d="M20 272H44"/>
+    <text class="rotulo" x="52" y="276" th:text="#{editor.fig.stim.motor}">axônio motor</text>
+  </svg>
+  <figcaption th:text="#{editor.fig.stim.caption}">O experimento.</figcaption>
+</figure>
+
+</body>
+</html>

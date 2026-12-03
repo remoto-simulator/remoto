@@ -697,14 +697,31 @@ public final class LegacyScreens {
 
     // ------------------------------------------------------------------ Stimulation
 
+    /**
+     * O nervo por extenso e os músculos dele. A sigla sozinha (CPN, PTN) não dizia qual nervo era
+     * nem o que ele excita; quem decide isso no modelo é o {@code StimulationFactory}: o CPN chega
+     * aos axônios motores e sensoriais do tibial anterior, o PTN aos do sóleo e dos gastrocnêmios.
+     */
+    private static String nerveLabel(Object item) {
+        String nerve = ((NerveVO) item).getCdNerve();
+        return switch (nerve) {
+            case ReMoto.CPN -> EditorTexts.t("CPN: common peroneal nerve (supplies the tibialis anterior)");
+            case ReMoto.PTN -> EditorTexts.t("PTN: posterior tibial nerve (supplies the soleus and the gastrocnemii)");
+            default -> nerve;
+        };
+    }
+
     /** stimulation.jsp / StimulationAction. */
     private static LegacyScreen nerveStimulation() {
-        Part part = new Part(null, Layout.LIST,
+        // As distâncias contam a partir do eletrodo, que fica na pele sobre o nervo: o título
+        // diz onde é esse ponto, e as colunas dizem de onde e até onde se mede.
+        Part part = new Part("Stimulation electrode placed on the skin, just over the nerve", Layout.LIST,
                 (conf, sel) -> conf.getNerves(),
-                item -> ((NerveVO) item).getCdNerve(),
+                LegacyScreens::nerveLabel,
                 List.of(Field.bool("Active", "active"),
-                        Field.number("Distance to spinal entry", "m", "stimulusSpinalEntry"),
-                        Field.number("Distance to end plate", "m", "stimulusEndPlate"),
+                        Field.number("Distance from the stimulus site to the spinal entry", "m",
+                                "stimulusSpinalEntry"),
+                        Field.number("Distance from the stimulus site to the end plate", "m", "stimulusEndPlate"),
                         Field.number("Start", "ms", "tini"),
                         Field.number("Stop", "ms", "tfin"),
                         Field.number("Intensity", "mA", "amp"),
@@ -715,6 +732,8 @@ public final class LegacyScreens {
                         Field.number("Width", null, "width")));
         Part order = confPart(null, List.of(Field.choice("Motor-unit recruitment order", "recruitmentOrderFES",
                 "linear", "Linear")));
+        // aqui basta a sigla: o nome por extenso já está na tabela de cima, e repeti-lo empurrava
+        // as colunas para fora da tela
         Part pulse = new Part("Pulse and axon threshold (new in ReMoto 4)", Layout.LIST,
                 (conf, sel) -> conf.getNerves(),
                 item -> ((NerveVO) item).getCdNerve(),
