@@ -417,6 +417,455 @@
           </figcaption>
         </figure>
 
+        <figure class="diagram circuit" id="circuit">
+          <div class="scroll-x">
+            <svg viewBox="0 0 1000 1032" role="img" aria-labelledby="ck-title ck-desc">
+              <title id="ck-title">Circuito elétrico equivalente dos neurônios do ReMoto</title>
+              <desc id="ck-desc">O motoneurônio tem dois compartimentos, dendrito e soma, ligados por uma condutância de acoplamento. Cada compartimento tem sua capacitância, sua fuga, sinapses excitatórias e inibitórias e uma corrente injetada. O dendrito tem a corrente persistente de cálcio, escalada pela neuromodulação; o soma tem os canais de sódio e de potássio rápido e lento. O interneurônio tem um compartimento só, com os mesmos canais do soma. Cada sinapse é uma condutância que sobe durante um pulso de transmissor e depois decai. No ponto do estímulo do nervo, o axônio pode ser um nó de Ranvier ligado ao internó vizinho pela via de Barrett-Barrett.</desc>
+              <defs><marker id="ck-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="context-stroke"/></marker></defs>
+              <rect class="dg-region" x="20" y="16" width="960" height="330" rx="16"/>
+              <text class="dg-cap" x="42" y="40" text-anchor="start">MOTONEURÔNIO · DOIS COMPARTIMENTOS</text>
+              <text class="dg-t" x="208" y="72" text-anchor="middle">dendrito</text>
+              <text class="dg-t" x="678" y="72" text-anchor="middle">soma</text>
+              <path class="ck" d="M78 136L78 190"/>
+              <circle class="ck ck-src" cx="78" cy="203" r="13"/>
+              <path class="ck ck-thin" d="M78 211V195" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M78 216L78 270"/>
+              <circle class="ck-dot" cx="78" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="78" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="78" y="290" text-anchor="middle">I<tspan class="dg-sub" dy="4">inj</tspan></text>
+              <path class="ck" d="M130 136L130 198"/>
+              <path class="ck ck-plate" d="M117 198L143 198"/>
+              <path class="ck ck-plate" d="M117 208L143 208"/>
+              <path class="ck" d="M130 208L130 270"/>
+              <circle class="ck-dot" cx="130" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="130" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="130" y="290" text-anchor="middle">C<tspan class="dg-sub" dy="4">d</tspan></text>
+              <path class="ck" d="M182 136L182 167"/>
+              <path class="ck" d="M182 167L189 170.333L175 177L189 183.667L175 190.333L189 197L175 203.667L182 207"/>
+              <path class="ck" d="M182 207L182 221"/>
+              <path class="ck ck-plate" d="M170 221L194 221"/>
+              <path class="ck ck-plate ck-thick" d="M176 228L188 228"/>
+              <path class="ck" d="M182 228L182 270"/>
+              <circle class="ck-dot" cx="182" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="182" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="182" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">L,d</tspan></text>
+              <text class="dg-i ck-val" x="182" y="306" text-anchor="middle">0 mV</text>
+              <path class="ck" d="M234 136L234 167"/>
+              <path class="ck" d="M234 167L241 170.333L227 177L241 183.667L227 190.333L241 197L227 203.667L234 207"/>
+              <path class="ck ck-thin" d="M221 211L246 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M234 207L234 221"/>
+              <path class="ck ck-plate" d="M222 221L246 221"/>
+              <path class="ck ck-plate ck-thick" d="M228 228L240 228"/>
+              <path class="ck" d="M234 228L234 270"/>
+              <circle class="ck-dot" cx="234" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="234" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="234" y="290" text-anchor="middle">γ·g<tspan class="dg-sub" dy="4">Ca</tspan></text>
+              <text class="dg-i ck-val" x="234" y="306" text-anchor="middle">140 mV</text>
+              <path class="ck-exc" d="M286 136L286 167"/>
+              <path class="ck-exc" d="M286 167L293 170.333L279 177L293 183.667L279 190.333L293 197L279 203.667L286 207"/>
+              <path class="ck-exc ck-thin" d="M273 211L298 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck-exc" d="M286 207L286 221"/>
+              <path class="ck-exc ck-plate" d="M274 221L298 221"/>
+              <path class="ck-exc ck-plate ck-thick" d="M280 228L292 228"/>
+              <path class="ck-exc" d="M286 228L286 270"/>
+              <circle class="ck-dot" cx="286" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="286" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="286" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">exc</tspan></text>
+              <text class="dg-i ck-val" x="286" y="306" text-anchor="middle">70 mV</text>
+              <path class="ck-inh" d="M338 136L338 167"/>
+              <path class="ck-inh" d="M338 167L345 170.333L331 177L345 183.667L331 190.333L345 197L331 203.667L338 207"/>
+              <path class="ck-inh ck-thin" d="M325 211L350 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck-inh" d="M338 207L338 221"/>
+              <path class="ck-inh ck-plate" d="M326 221L350 221"/>
+              <path class="ck-inh ck-plate ck-thick" d="M332 228L344 228"/>
+              <path class="ck-inh" d="M338 228L338 270"/>
+              <circle class="ck-dot" cx="338" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="338" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="338" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">inib</tspan></text>
+              <text class="dg-i ck-val" x="338" y="306" text-anchor="middle">−16 mV</text>
+              <path class="ck-exc" d="M470 136L470 167"/>
+              <path class="ck-exc" d="M470 167L477 170.333L463 177L477 183.667L463 190.333L477 197L463 203.667L470 207"/>
+              <path class="ck-exc ck-thin" d="M457 211L482 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck-exc" d="M470 207L470 221"/>
+              <path class="ck-exc ck-plate" d="M458 221L482 221"/>
+              <path class="ck-exc ck-plate ck-thick" d="M464 228L476 228"/>
+              <path class="ck-exc" d="M470 228L470 270"/>
+              <circle class="ck-dot" cx="470" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="470" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="470" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">exc</tspan></text>
+              <text class="dg-i ck-val" x="470" y="306" text-anchor="middle">70 mV</text>
+              <path class="ck-inh" d="M522 136L522 167"/>
+              <path class="ck-inh" d="M522 167L529 170.333L515 177L529 183.667L515 190.333L529 197L515 203.667L522 207"/>
+              <path class="ck-inh ck-thin" d="M509 211L534 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck-inh" d="M522 207L522 221"/>
+              <path class="ck-inh ck-plate" d="M510 221L534 221"/>
+              <path class="ck-inh ck-plate ck-thick" d="M516 228L528 228"/>
+              <path class="ck-inh" d="M522 228L522 270"/>
+              <circle class="ck-dot" cx="522" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="522" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="522" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">inib</tspan></text>
+              <text class="dg-i ck-val" x="522" y="306" text-anchor="middle">−16 mV</text>
+              <path class="ck" d="M574 136L574 167"/>
+              <path class="ck" d="M574 167L581 170.333L567 177L581 183.667L567 190.333L581 197L567 203.667L574 207"/>
+              <path class="ck ck-thin" d="M561 211L586 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M574 207L574 221"/>
+              <path class="ck ck-plate" d="M562 221L586 221"/>
+              <path class="ck ck-plate ck-thick" d="M568 228L580 228"/>
+              <path class="ck" d="M574 228L574 270"/>
+              <circle class="ck-dot" cx="574" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="574" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="574" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">Na</tspan></text>
+              <text class="dg-i ck-val" x="574" y="306" text-anchor="middle">120 mV</text>
+              <path class="ck ck-dash" d="M626 136L626 167"/>
+              <path class="ck ck-dash" d="M626 167L633 170.333L619 177L633 183.667L619 190.333L633 197L619 203.667L626 207"/>
+              <path class="ck ck-dash ck-thin" d="M613 211L638 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck ck-dash" d="M626 207L626 221"/>
+              <path class="ck ck-dash ck-plate" d="M614 221L638 221"/>
+              <path class="ck ck-dash ck-plate ck-thick" d="M620 228L632 228"/>
+              <path class="ck ck-dash" d="M626 228L626 270"/>
+              <circle class="ck-dot" cx="626" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="626" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="626" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">NaP</tspan></text>
+              <text class="dg-i ck-val" x="626" y="306" text-anchor="middle">120 mV</text>
+              <path class="ck" d="M678 136L678 167"/>
+              <path class="ck" d="M678 167L685 170.333L671 177L685 183.667L671 190.333L685 197L671 203.667L678 207"/>
+              <path class="ck ck-thin" d="M665 211L690 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M678 207L678 221"/>
+              <path class="ck ck-plate" d="M666 221L690 221"/>
+              <path class="ck ck-plate ck-thick" d="M672 228L684 228"/>
+              <path class="ck" d="M678 228L678 270"/>
+              <circle class="ck-dot" cx="678" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="678" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="678" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">Kf</tspan></text>
+              <text class="dg-i ck-val" x="678" y="306" text-anchor="middle">−10 mV</text>
+              <path class="ck" d="M730 136L730 167"/>
+              <path class="ck" d="M730 167L737 170.333L723 177L737 183.667L723 190.333L737 197L723 203.667L730 207"/>
+              <path class="ck ck-thin" d="M717 211L742 163" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M730 207L730 221"/>
+              <path class="ck ck-plate" d="M718 221L742 221"/>
+              <path class="ck ck-plate ck-thick" d="M724 228L736 228"/>
+              <path class="ck" d="M730 228L730 270"/>
+              <circle class="ck-dot" cx="730" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="730" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="730" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">Ks</tspan></text>
+              <text class="dg-i ck-val" x="730" y="306" text-anchor="middle">−10 mV</text>
+              <path class="ck" d="M782 136L782 167"/>
+              <path class="ck" d="M782 167L789 170.333L775 177L789 183.667L775 190.333L789 197L775 203.667L782 207"/>
+              <path class="ck" d="M782 207L782 221"/>
+              <path class="ck ck-plate" d="M770 221L794 221"/>
+              <path class="ck ck-plate ck-thick" d="M776 228L788 228"/>
+              <path class="ck" d="M782 228L782 270"/>
+              <circle class="ck-dot" cx="782" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="782" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="782" y="290" text-anchor="middle">g<tspan class="dg-sub" dy="4">L,s</tspan></text>
+              <text class="dg-i ck-val" x="782" y="306" text-anchor="middle">0 mV</text>
+              <path class="ck" d="M834 136L834 198"/>
+              <path class="ck ck-plate" d="M821 198L847 198"/>
+              <path class="ck ck-plate" d="M821 208L847 208"/>
+              <path class="ck" d="M834 208L834 270"/>
+              <circle class="ck-dot" cx="834" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="834" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="834" y="290" text-anchor="middle">C<tspan class="dg-sub" dy="4">s</tspan></text>
+              <path class="ck" d="M886 136L886 190"/>
+              <circle class="ck ck-src" cx="886" cy="203" r="13"/>
+              <path class="ck ck-thin" d="M886 211V195" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M886 216L886 270"/>
+              <circle class="ck-dot" cx="886" cy="136" r="2.6"/>
+              <circle class="ck-dot" cx="886" cy="270" r="2.6"/>
+              <text class="dg-s ck-lab" x="886" y="290" text-anchor="middle">I<tspan class="dg-sub" dy="4">inj</tspan></text>
+              <path class="ck" d="M78 136L358 136"/>
+              <path class="ck" d="M358 136L384 136"/>
+              <path class="ck" d="M384 136L387.333 143L394 129L400.667 143L407.333 129L414 143L420.667 129L424 136"/>
+              <path class="ck" d="M424 136L450 136"/>
+              <text class="dg-s ck-lab" x="404" y="122" text-anchor="middle">g<tspan class="dg-sub" dy="4">c</tspan></text>
+              <text class="dg-i ck-val" x="404" y="162" text-anchor="middle">acoplamento</text>
+              <path class="ck" d="M450 136L886 136"/>
+              <path class="ck" d="M78 270L886 270"/>
+              <text class="dg-t ck-v" x="66" y="141" text-anchor="end">V<tspan class="dg-sub" dy="4">d</tspan></text>
+              <text class="dg-t ck-v" x="898" y="141" text-anchor="start">V<tspan class="dg-sub" dy="4">s</tspan></text>
+              <path class="ck" d="M926 270L926 280"/>
+              <path class="ck" d="M914 280L938 280"/>
+              <path class="ck" d="M918 284L934 284"/>
+              <path class="ck" d="M922 288L930 288"/>
+              <path class="ck" d="M886 270L926 270"/>
+              <text class="dg-i" x="926" y="322" text-anchor="end">meio externo, 0 mV = repouso</text>
+              <path class="ck-brace" d="M560 114V108H744V114"/>
+              <text class="dg-i" x="652" y="101" text-anchor="middle">Vₛ acima do limiar: um pulso em cada canal</text>
+              <path class="ck-brace" d="M220 114V108H248V114"/>
+              <text class="dg-i" x="234" y="101" text-anchor="middle">Vₛ acima do limiar do Ca: PIC</text>
+              <rect class="dg-region" x="20" y="366" width="470" height="330" rx="16"/>
+              <text class="dg-cap" x="42" y="390" text-anchor="start">INTERNEURÔNIO · UM COMPARTIMENTO</text>
+              <text class="dg-i" x="42" y="410" text-anchor="start">células de Renshaw, Ia, Ib e do grupo II</text>
+              <path class="ck" d="M66 486L66 540"/>
+              <circle class="ck ck-src" cx="66" cy="553" r="13"/>
+              <path class="ck ck-thin" d="M66 561V545" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M66 566L66 620"/>
+              <circle class="ck-dot" cx="66" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="66" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="66" y="640" text-anchor="middle">I<tspan class="dg-sub" dy="4">inj</tspan></text>
+              <path class="ck" d="M118 486L118 548"/>
+              <path class="ck ck-plate" d="M105 548L131 548"/>
+              <path class="ck ck-plate" d="M105 558L131 558"/>
+              <path class="ck" d="M118 558L118 620"/>
+              <circle class="ck-dot" cx="118" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="118" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="118" y="640" text-anchor="middle">C</text>
+              <path class="ck" d="M170 486L170 517"/>
+              <path class="ck" d="M170 517L177 520.333L163 527L177 533.667L163 540.333L177 547L163 553.667L170 557"/>
+              <path class="ck" d="M170 557L170 571"/>
+              <path class="ck ck-plate" d="M158 571L182 571"/>
+              <path class="ck ck-plate ck-thick" d="M164 578L176 578"/>
+              <path class="ck" d="M170 578L170 620"/>
+              <circle class="ck-dot" cx="170" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="170" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="170" y="640" text-anchor="middle">g<tspan class="dg-sub" dy="4">L</tspan></text>
+              <text class="dg-i ck-val" x="170" y="656" text-anchor="middle">0 mV</text>
+              <path class="ck" d="M222 486L222 517"/>
+              <path class="ck" d="M222 517L229 520.333L215 527L229 533.667L215 540.333L229 547L215 553.667L222 557"/>
+              <path class="ck ck-thin" d="M209 561L234 513" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M222 557L222 571"/>
+              <path class="ck ck-plate" d="M210 571L234 571"/>
+              <path class="ck ck-plate ck-thick" d="M216 578L228 578"/>
+              <path class="ck" d="M222 578L222 620"/>
+              <circle class="ck-dot" cx="222" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="222" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="222" y="640" text-anchor="middle">g<tspan class="dg-sub" dy="4">Na</tspan></text>
+              <text class="dg-i ck-val" x="222" y="656" text-anchor="middle">120 mV</text>
+              <path class="ck" d="M274 486L274 517"/>
+              <path class="ck" d="M274 517L281 520.333L267 527L281 533.667L267 540.333L281 547L267 553.667L274 557"/>
+              <path class="ck ck-thin" d="M261 561L286 513" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M274 557L274 571"/>
+              <path class="ck ck-plate" d="M262 571L286 571"/>
+              <path class="ck ck-plate ck-thick" d="M268 578L280 578"/>
+              <path class="ck" d="M274 578L274 620"/>
+              <circle class="ck-dot" cx="274" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="274" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="274" y="640" text-anchor="middle">g<tspan class="dg-sub" dy="4">Kf</tspan></text>
+              <text class="dg-i ck-val" x="274" y="656" text-anchor="middle">−10 mV</text>
+              <path class="ck" d="M326 486L326 517"/>
+              <path class="ck" d="M326 517L333 520.333L319 527L333 533.667L319 540.333L333 547L319 553.667L326 557"/>
+              <path class="ck ck-thin" d="M313 561L338 513" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M326 557L326 571"/>
+              <path class="ck ck-plate" d="M314 571L338 571"/>
+              <path class="ck ck-plate ck-thick" d="M320 578L332 578"/>
+              <path class="ck" d="M326 578L326 620"/>
+              <circle class="ck-dot" cx="326" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="326" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="326" y="640" text-anchor="middle">g<tspan class="dg-sub" dy="4">Ks</tspan></text>
+              <text class="dg-i ck-val" x="326" y="656" text-anchor="middle">−10 mV</text>
+              <path class="ck-exc" d="M378 486L378 517"/>
+              <path class="ck-exc" d="M378 517L385 520.333L371 527L385 533.667L371 540.333L385 547L371 553.667L378 557"/>
+              <path class="ck-exc ck-thin" d="M365 561L390 513" marker-end="url(#ck-arrow)"/>
+              <path class="ck-exc" d="M378 557L378 571"/>
+              <path class="ck-exc ck-plate" d="M366 571L390 571"/>
+              <path class="ck-exc ck-plate ck-thick" d="M372 578L384 578"/>
+              <path class="ck-exc" d="M378 578L378 620"/>
+              <circle class="ck-dot" cx="378" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="378" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="378" y="640" text-anchor="middle">g<tspan class="dg-sub" dy="4">exc</tspan></text>
+              <text class="dg-i ck-val" x="378" y="656" text-anchor="middle">70 mV</text>
+              <path class="ck-inh" d="M430 486L430 517"/>
+              <path class="ck-inh" d="M430 517L437 520.333L423 527L437 533.667L423 540.333L437 547L423 553.667L430 557"/>
+              <path class="ck-inh ck-thin" d="M417 561L442 513" marker-end="url(#ck-arrow)"/>
+              <path class="ck-inh" d="M430 557L430 571"/>
+              <path class="ck-inh ck-plate" d="M418 571L442 571"/>
+              <path class="ck-inh ck-plate ck-thick" d="M424 578L436 578"/>
+              <path class="ck-inh" d="M430 578L430 620"/>
+              <circle class="ck-dot" cx="430" cy="486" r="2.6"/>
+              <circle class="ck-dot" cx="430" cy="620" r="2.6"/>
+              <text class="dg-s ck-lab" x="430" y="640" text-anchor="middle">g<tspan class="dg-sub" dy="4">inib</tspan></text>
+              <text class="dg-i ck-val" x="430" y="656" text-anchor="middle">−16 mV</text>
+              <path class="ck" d="M66 486L430 486"/>
+              <path class="ck" d="M66 620L470 620"/>
+              <path class="ck" d="M470 620L470 630"/>
+              <path class="ck" d="M458 630L482 630"/>
+              <path class="ck" d="M462 634L478 634"/>
+              <path class="ck" d="M466 638L474 638"/>
+              <text class="dg-t ck-v" x="432" y="474" text-anchor="start">V</text>
+              <path class="ck-brace" d="M208 466V460H340V466"/>
+              <text class="dg-i" x="274" y="453" text-anchor="middle">V acima do limiar: um pulso em cada canal</text>
+              <rect class="dg-region" x="510" y="366" width="470" height="330" rx="16"/>
+              <text class="dg-cap" x="532" y="390" text-anchor="start">SINAPSE · CONDUTÂNCIA NO TEMPO</text>
+              <rect class="ck-tx" x="560" y="424" width="39" height="122"/>
+              <text class="dg-i" x="605" y="438" text-anchor="start">transmissor</text>
+              <path class="ck-exc ck-curve" d="M560.0 546.0L561.0 539.4L562.0 533.1L562.9 526.9L563.9 520.9L564.9 515.1L565.9 509.5L566.8 504.0L567.8 498.7L568.8 493.5L569.8 488.5L570.7 483.7L571.7 479.0L572.7 474.4L573.6 470.0L574.6 465.7L575.6 461.5L576.6 457.4L577.5 453.5L578.5 449.7L579.5 446.0L580.5 448.4L581.5 450.8L582.4 453.2L583.4 455.5L584.4 457.7L585.4 459.9L586.3 462.0L587.3 464.1L588.3 466.1L589.2 468.1L590.2 470.0L591.2 471.9L592.2 473.7L593.1 475.5L594.1 477.2L595.1 478.9L596.1 480.6L597.0 482.2L598.0 483.8L599.0 485.3L600.0 486.8L601.0 488.3L601.9 489.7L602.9 491.1L603.9 492.5L604.9 493.8L605.8 495.1L606.8 496.3L607.8 497.5L608.8 498.7L609.7 499.9L610.7 501.0L611.7 502.2L612.6 503.2L613.6 504.3L614.6 505.3L615.6 506.3L616.5 507.3L617.5 508.3L618.5 509.2L619.5 510.1L620.5 511.0L621.4 511.9L622.4 512.7L623.4 513.5L624.4 514.3L625.3 515.1L626.3 515.9L627.3 516.6L628.2 517.3L629.2 518.0L630.2 518.7L631.2 519.4L632.1 520.1L633.1 520.7L634.1 521.3L635.1 521.9L636.0 522.5L637.0 523.1L638.0 523.7L639.0 524.2L640.0 524.8L640.9 525.3L641.9 525.8L642.9 526.3L643.9 526.8L644.8 527.3L645.8 527.7L646.8 528.2L647.8 528.6L648.7 529.0L649.7 529.5L650.7 529.9L651.6 530.3L652.6 530.7L653.6 531.0L654.6 531.4L655.5 531.8L656.5 532.1L657.5 532.5L658.5 532.8L659.5 533.1L660.4 533.4L661.4 533.7L662.4 534.1L663.4 534.3L664.3 534.6L665.3 534.9L666.3 535.2L667.2 535.5L668.2 535.7L669.2 536.0L670.2 536.2L671.1 536.5L672.1 536.7L673.1 536.9L674.1 537.1L675.0 537.4L676.0 537.6L677.0 537.8L678.0 538.0L679.0 538.2L679.9 538.4L680.9 538.6L681.9 538.8L682.9 538.9L683.8 539.1L684.8 539.3L685.8 539.4L686.8 539.6L687.7 539.8L688.7 539.9L689.7 540.1L690.6 540.2L691.6 540.4L692.6 540.5L693.6 540.6L694.5 540.8L695.5 540.9L696.5 541.0L697.5 541.1L698.5 541.3L699.4 541.4L700.4 541.5L701.4 541.6L702.4 541.7L703.3 541.8L704.3 541.9L705.3 542.0L706.2 542.1L707.2 542.2L708.2 542.3L709.2 542.4L710.1 542.5L711.1 542.6L712.1 542.7L713.1 542.7L714.0 542.8L715.0 542.9L716.0 543.0L717.0 543.1L718.0 543.1L718.9 543.2L719.9 543.3L720.9 543.3L721.9 543.4L722.8 543.5L723.8 543.5L724.8 543.6L725.8 543.6L726.7 543.7L727.7 543.8L728.7 543.8L729.6 543.9L730.6 543.9L731.6 544.0L732.6 544.0L733.5 544.1L734.5 544.1L735.5 544.2L736.5 544.2L737.5 544.3L738.4 544.3L739.4 544.3L740.4 544.4L741.4 544.4L742.3 544.5L743.3 544.5L744.3 544.5L745.2 544.6L746.2 544.6L747.2 544.6L748.2 544.7L749.1 544.7L750.1 544.7L751.1 544.8L752.1 544.8L753.0 544.8L754.0 544.9L755.0 544.9L756.0 544.9L757.0 544.9L757.9 545.0L758.9 545.0L759.9 545.0L760.9 545.0L761.8 545.1L762.8 545.1L763.8 545.1L764.8 545.1L765.7 545.2L766.7 545.2L767.7 545.2L768.6 545.2L769.6 545.2L770.6 545.3L771.6 545.3L772.5 545.3L773.5 545.3L774.5 545.3L775.5 545.3L776.5 545.4L777.4 545.4L778.4 545.4L779.4 545.4L780.3 545.4L781.3 545.4L782.3 545.4L783.3 545.5L784.2 545.5L785.2 545.5L786.2 545.5L787.2 545.5L788.1 545.5L789.1 545.5L790.1 545.5L791.1 545.6L792.0 545.6L793.0 545.6L794.0 545.6L795.0 545.6L796.0 545.6L796.9 545.6L797.9 545.6L798.9 545.6L799.9 545.6L800.8 545.7L801.8 545.7L802.8 545.7L803.8 545.7L804.7 545.7L805.7 545.7L806.7 545.7L807.6 545.7L808.6 545.7L809.6 545.7L810.6 545.7L811.5 545.7L812.5 545.7L813.5 545.8L814.5 545.8L815.5 545.8L816.4 545.8L817.4 545.8L818.4 545.8L819.4 545.8L820.3 545.8L821.3 545.8L822.3 545.8L823.2 545.8L824.2 545.8L825.2 545.8L826.2 545.8L827.2 545.8L828.1 545.8L829.1 545.8L830.1 545.8L831.0 545.8L832.0 545.8L833.0 545.8L834.0 545.9L835.0 545.9L835.9 545.9L836.9 545.9L837.9 545.9L838.8 545.9L839.8 545.9L840.8 545.9L841.8 545.9L842.8 545.9L843.7 545.9L844.7 545.9L845.7 545.9L846.6 545.9L847.6 545.9L848.6 545.9L849.6 545.9L850.5 545.9L851.5 545.9L852.5 545.9L853.5 545.9L854.5 545.9L855.4 545.9L856.4 545.9L857.4 545.9L858.4 545.9L859.3 545.9L860.3 545.9L861.3 545.9L862.2 545.9L863.2 545.9L864.2 545.9L865.2 545.9L866.2 545.9L867.1 545.9L868.1 545.9L869.1 545.9L870.0 545.9L871.0 545.9L872.0 545.9L873.0 545.9L874.0 545.9L874.9 545.9L875.9 545.9L876.9 546.0L877.8 546.0L878.8 546.0L879.8 546.0L880.8 546.0L881.8 546.0L882.7 546.0L883.7 546.0L884.7 546.0L885.6 546.0L886.6 546.0L887.6 546.0L888.6 546.0L889.5 546.0L890.5 546.0L891.5 546.0L892.5 546.0L893.5 546.0L894.4 546.0L895.4 546.0L896.4 546.0L897.4 546.0L898.3 546.0L899.3 546.0L900.3 546.0L901.2 546.0L902.2 546.0L903.2 546.0L904.2 546.0L905.1 546.0L906.1 546.0L907.1 546.0L908.1 546.0L909.0 546.0L910.0 546.0L911.0 546.0L912.0 546.0L913.0 546.0L913.9 546.0L914.9 546.0L915.9 546.0L916.9 546.0L917.8 546.0L918.8 546.0L919.8 546.0L920.8 546.0L921.7 546.0L922.7 546.0L923.7 546.0L924.7 546.0L925.6 546.0L926.6 546.0L927.6 546.0L928.5 546.0L929.5 546.0L930.5 546.0L931.5 546.0L932.5 546.0L933.4 546.0L934.4 546.0L935.4 546.0L936.3 546.0L937.3 546.0L938.3 546.0L939.3 546.0L940.2 546.0L941.2 546.0L942.2 546.0L943.2 546.0L944.1 546.0L945.1 546.0L946.1 546.0L947.1 546.0L948.0 546.0L949.0 546.0L950.0 546.0"/>
+              <path class="ck-inh ck-curve" d="M560.0 546.0L561.0 542.6L562.0 539.2L562.9 535.9L563.9 532.7L564.9 529.5L565.9 526.3L566.8 523.3L567.8 520.2L568.8 517.2L569.8 514.3L570.7 511.4L571.7 508.6L572.7 505.8L573.6 503.1L574.6 500.4L575.6 497.7L576.6 495.1L577.5 492.5L578.5 490.0L579.5 487.6L580.5 485.1L581.5 482.7L582.4 480.4L583.4 478.1L584.4 475.8L585.4 473.6L586.3 471.4L587.3 469.2L588.3 467.1L589.2 465.0L590.2 462.9L591.2 460.9L592.2 458.9L593.1 457.0L594.1 455.1L595.1 453.2L596.1 451.3L597.0 449.5L598.0 447.7L599.0 446.0L600.0 447.2L601.0 448.3L601.9 449.5L602.9 450.6L603.9 451.8L604.9 452.9L605.8 454.0L606.8 455.1L607.8 456.2L608.8 457.3L609.7 458.3L610.7 459.4L611.7 460.4L612.6 461.4L613.6 462.4L614.6 463.4L615.6 464.4L616.5 465.4L617.5 466.4L618.5 467.3L619.5 468.2L620.5 469.2L621.4 470.1L622.4 471.0L623.4 471.9L624.4 472.8L625.3 473.6L626.3 474.5L627.3 475.4L628.2 476.2L629.2 477.0L630.2 477.9L631.2 478.7L632.1 479.5L633.1 480.3L634.1 481.1L635.1 481.8L636.0 482.6L637.0 483.3L638.0 484.1L639.0 484.8L640.0 485.6L640.9 486.3L641.9 487.0L642.9 487.7L643.9 488.4L644.8 489.1L645.8 489.8L646.8 490.4L647.8 491.1L648.7 491.8L649.7 492.4L650.7 493.0L651.6 493.7L652.6 494.3L653.6 494.9L654.6 495.5L655.5 496.1L656.5 496.7L657.5 497.3L658.5 497.9L659.5 498.5L660.4 499.0L661.4 499.6L662.4 500.1L663.4 500.7L664.3 501.2L665.3 501.8L666.3 502.3L667.2 502.8L668.2 503.3L669.2 503.8L670.2 504.3L671.1 504.8L672.1 505.3L673.1 505.8L674.1 506.3L675.0 506.8L676.0 507.2L677.0 507.7L678.0 508.2L679.0 508.6L679.9 509.0L680.9 509.5L681.9 509.9L682.9 510.4L683.8 510.8L684.8 511.2L685.8 511.6L686.8 512.0L687.7 512.4L688.7 512.8L689.7 513.2L690.6 513.6L691.6 514.0L692.6 514.4L693.6 514.8L694.5 515.1L695.5 515.5L696.5 515.9L697.5 516.2L698.5 516.6L699.4 516.9L700.4 517.3L701.4 517.6L702.4 518.0L703.3 518.3L704.3 518.6L705.3 519.0L706.2 519.3L707.2 519.6L708.2 519.9L709.2 520.2L710.1 520.5L711.1 520.8L712.1 521.1L713.1 521.4L714.0 521.7L715.0 522.0L716.0 522.3L717.0 522.6L718.0 522.9L718.9 523.1L719.9 523.4L720.9 523.7L721.9 523.9L722.8 524.2L723.8 524.5L724.8 524.7L725.8 525.0L726.7 525.2L727.7 525.5L728.7 525.7L729.6 526.0L730.6 526.2L731.6 526.4L732.6 526.7L733.5 526.9L734.5 527.1L735.5 527.4L736.5 527.6L737.5 527.8L738.4 528.0L739.4 528.2L740.4 528.4L741.4 528.7L742.3 528.9L743.3 529.1L744.3 529.3L745.2 529.5L746.2 529.7L747.2 529.9L748.2 530.0L749.1 530.2L750.1 530.4L751.1 530.6L752.1 530.8L753.0 531.0L754.0 531.2L755.0 531.3L756.0 531.5L757.0 531.7L757.9 531.9L758.9 532.0L759.9 532.2L760.9 532.4L761.8 532.5L762.8 532.7L763.8 532.8L764.8 533.0L765.7 533.1L766.7 533.3L767.7 533.5L768.6 533.6L769.6 533.7L770.6 533.9L771.6 534.0L772.5 534.2L773.5 534.3L774.5 534.5L775.5 534.6L776.5 534.7L777.4 534.9L778.4 535.0L779.4 535.1L780.3 535.3L781.3 535.4L782.3 535.5L783.3 535.6L784.2 535.8L785.2 535.9L786.2 536.0L787.2 536.1L788.1 536.2L789.1 536.4L790.1 536.5L791.1 536.6L792.0 536.7L793.0 536.8L794.0 536.9L795.0 537.0L796.0 537.1L796.9 537.2L797.9 537.3L798.9 537.5L799.9 537.6L800.8 537.7L801.8 537.8L802.8 537.9L803.8 538.0L804.7 538.0L805.7 538.1L806.7 538.2L807.6 538.3L808.6 538.4L809.6 538.5L810.6 538.6L811.5 538.7L812.5 538.8L813.5 538.9L814.5 538.9L815.5 539.0L816.4 539.1L817.4 539.2L818.4 539.3L819.4 539.4L820.3 539.4L821.3 539.5L822.3 539.6L823.2 539.7L824.2 539.7L825.2 539.8L826.2 539.9L827.2 540.0L828.1 540.0L829.1 540.1L830.1 540.2L831.0 540.2L832.0 540.3L833.0 540.4L834.0 540.5L835.0 540.5L835.9 540.6L836.9 540.6L837.9 540.7L838.8 540.8L839.8 540.8L840.8 540.9L841.8 541.0L842.8 541.0L843.7 541.1L844.7 541.1L845.7 541.2L846.6 541.3L847.6 541.3L848.6 541.4L849.6 541.4L850.5 541.5L851.5 541.5L852.5 541.6L853.5 541.6L854.5 541.7L855.4 541.7L856.4 541.8L857.4 541.8L858.4 541.9L859.3 541.9L860.3 542.0L861.3 542.0L862.2 542.1L863.2 542.1L864.2 542.2L865.2 542.2L866.2 542.3L867.1 542.3L868.1 542.4L869.1 542.4L870.0 542.4L871.0 542.5L872.0 542.5L873.0 542.6L874.0 542.6L874.9 542.6L875.9 542.7L876.9 542.7L877.8 542.8L878.8 542.8L879.8 542.8L880.8 542.9L881.8 542.9L882.7 543.0L883.7 543.0L884.7 543.0L885.6 543.1L886.6 543.1L887.6 543.1L888.6 543.2L889.5 543.2L890.5 543.2L891.5 543.3L892.5 543.3L893.5 543.3L894.4 543.4L895.4 543.4L896.4 543.4L897.4 543.5L898.3 543.5L899.3 543.5L900.3 543.5L901.2 543.6L902.2 543.6L903.2 543.6L904.2 543.7L905.1 543.7L906.1 543.7L907.1 543.7L908.1 543.8L909.0 543.8L910.0 543.8L911.0 543.8L912.0 543.9L913.0 543.9L913.9 543.9L914.9 544.0L915.9 544.0L916.9 544.0L917.8 544.0L918.8 544.0L919.8 544.1L920.8 544.1L921.7 544.1L922.7 544.1L923.7 544.2L924.7 544.2L925.6 544.2L926.6 544.2L927.6 544.2L928.5 544.3L929.5 544.3L930.5 544.3L931.5 544.3L932.5 544.3L933.4 544.4L934.4 544.4L935.4 544.4L936.3 544.4L937.3 544.4L938.3 544.5L939.3 544.5L940.2 544.5L941.2 544.5L942.2 544.5L943.2 544.6L944.1 544.6L945.1 544.6L946.1 544.6L947.1 544.6L948.0 544.6L949.0 544.7L950.0 544.7"/>
+              <path class="ck ck-thin" d="M560 546L950 546"/>
+              <path class="ck ck-thin" d="M560 418L560 546"/>
+              <path class="ck ck-thin" d="M560 546L560 551"/>
+              <text class="dg-s" x="560" y="565" text-anchor="middle">0</text>
+              <path class="ck ck-thin" d="M657.5 546L657.5 551"/>
+              <text class="dg-s" x="657.5" y="565" text-anchor="middle">1</text>
+              <path class="ck ck-thin" d="M755 546L755 551"/>
+              <text class="dg-s" x="755" y="565" text-anchor="middle">2</text>
+              <path class="ck ck-thin" d="M852.5 546L852.5 551"/>
+              <text class="dg-s" x="852.5" y="565" text-anchor="middle">3</text>
+              <path class="ck ck-thin" d="M950 546L950 551"/>
+              <text class="dg-s" x="950" y="565" text-anchor="middle">4</text>
+              <text class="dg-i" x="950" y="582" text-anchor="end">ms depois do atraso</text>
+              <text class="dg-s" x="552" y="428" text-anchor="end">r</text>
+              <text class="dg-s ck-eq" x="532" y="610" text-anchor="start">I = gmax · r(t) · (E − V)</text>
+              <text class="dg-i" x="532" y="630" text-anchor="start">durante o pulso, r sobe para r∞ com τon;</text>
+              <text class="dg-i" x="532" y="647" text-anchor="start">depois, cai com τoff = 1/β</text>
+              <text class="dg-i" x="532" y="664" text-anchor="start">excitatória (E = 70 mV) e inibitória (E = −16 mV)</text>
+              <text class="dg-i" x="532" y="681" text-anchor="start">dos motoneurônios no cenário completo</text>
+              <rect class="dg-region" x="20" y="716" width="960" height="300" rx="16"/>
+              <text class="dg-cap" x="42" y="740" text-anchor="start">AXÔNIO NO PONTO DO ESTÍMULO · NÓ DE RANVIER (OPCIONAL)</text>
+              <text class="dg-t" x="234" y="774" text-anchor="middle">nó</text>
+              <text class="dg-t" x="730" y="774" text-anchor="middle">internó</text>
+              <path class="ck" d="M78 812L78 866"/>
+              <circle class="ck ck-src" cx="78" cy="879" r="13"/>
+              <path class="ck ck-thin" d="M78 887V871" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M78 892L78 946"/>
+              <circle class="ck-dot" cx="78" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="78" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="78" y="966" text-anchor="middle">I<tspan class="dg-sub" dy="4">est</tspan></text>
+              <path class="ck" d="M130 812L130 874"/>
+              <path class="ck ck-plate" d="M117 874L143 874"/>
+              <path class="ck ck-plate" d="M117 884L143 884"/>
+              <path class="ck" d="M130 884L130 946"/>
+              <circle class="ck-dot" cx="130" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="130" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="130" y="966" text-anchor="middle">C<tspan class="dg-sub" dy="4">n</tspan></text>
+              <text class="dg-i ck-val" x="130" y="982" text-anchor="middle">1,4 pF</text>
+              <path class="ck" d="M182 812L182 843"/>
+              <path class="ck" d="M182 843L189 846.333L175 853L189 859.667L175 866.333L189 873L175 879.667L182 883"/>
+              <path class="ck ck-thin" d="M169 887L194 839" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M182 883L182 946"/>
+              <circle class="ck-dot" cx="182" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="182" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="182" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">Na</tspan></text>
+              <text class="dg-i ck-val" x="182" y="982" text-anchor="middle">GHK</text>
+              <path class="ck" d="M234 812L234 843"/>
+              <path class="ck" d="M234 843L241 846.333L227 853L241 859.667L227 866.333L241 873L227 879.667L234 883"/>
+              <path class="ck ck-thin" d="M221 887L246 839" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M234 883L234 897"/>
+              <path class="ck ck-plate" d="M222 897L246 897"/>
+              <path class="ck ck-plate ck-thick" d="M228 904L240 904"/>
+              <path class="ck" d="M234 904L234 946"/>
+              <circle class="ck-dot" cx="234" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="234" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="234" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">Kf</tspan></text>
+              <text class="dg-i ck-val" x="234" y="982" text-anchor="middle">E<tspan class="dg-sub" dy="4">K</tspan></text>
+              <path class="ck" d="M286 812L286 843"/>
+              <path class="ck" d="M286 843L293 846.333L279 853L293 859.667L279 866.333L293 873L279 879.667L286 883"/>
+              <path class="ck ck-thin" d="M273 887L298 839" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M286 883L286 897"/>
+              <path class="ck ck-plate" d="M274 897L298 897"/>
+              <path class="ck ck-plate ck-thick" d="M280 904L292 904"/>
+              <path class="ck" d="M286 904L286 946"/>
+              <circle class="ck-dot" cx="286" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="286" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="286" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">Ks</tspan></text>
+              <text class="dg-i ck-val" x="286" y="982" text-anchor="middle">E<tspan class="dg-sub" dy="4">K</tspan></text>
+              <path class="ck" d="M338 812L338 843"/>
+              <path class="ck" d="M338 843L345 846.333L331 853L345 859.667L331 866.333L345 873L331 879.667L338 883"/>
+              <path class="ck" d="M338 883L338 897"/>
+              <path class="ck ck-plate" d="M326 897L350 897"/>
+              <path class="ck ck-plate ck-thick" d="M332 904L344 904"/>
+              <path class="ck" d="M338 904L338 946"/>
+              <circle class="ck-dot" cx="338" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="338" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="338" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">L</tspan></text>
+              <text class="dg-i ck-val" x="338" y="982" text-anchor="middle">E<tspan class="dg-sub" dy="4">L</tspan></text>
+              <path class="ck" d="M390 812L390 866"/>
+              <circle class="ck ck-src" cx="390" cy="879" r="13"/>
+              <path class="ck ck-thin" d="M390 887V871" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M390 892L390 946"/>
+              <circle class="ck-dot" cx="390" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="390" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="390" y="966" text-anchor="middle">I<tspan class="dg-sub" dy="4">bomba</tspan></text>
+              <path class="ck" d="M600 812L600 874"/>
+              <path class="ck ck-plate" d="M587 874L613 874"/>
+              <path class="ck ck-plate" d="M587 884L613 884"/>
+              <path class="ck" d="M600 884L600 946"/>
+              <circle class="ck-dot" cx="600" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="600" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="600" y="966" text-anchor="middle">C<tspan class="dg-sub" dy="4">ax</tspan></text>
+              <text class="dg-i ck-val" x="600" y="982" text-anchor="middle">327 pF</text>
+              <path class="ck" d="M652 812L652 843"/>
+              <path class="ck" d="M652 843L659 846.333L645 853L659 859.667L645 866.333L659 873L645 879.667L652 883"/>
+              <path class="ck ck-thin" d="M639 887L664 839" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M652 883L652 897"/>
+              <path class="ck ck-plate" d="M640 897L664 897"/>
+              <path class="ck ck-plate ck-thick" d="M646 904L658 904"/>
+              <path class="ck" d="M652 904L652 946"/>
+              <circle class="ck-dot" cx="652" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="652" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="652" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">Kf</tspan></text>
+              <text class="dg-i ck-val" x="652" y="982" text-anchor="middle">E<tspan class="dg-sub" dy="4">K</tspan></text>
+              <path class="ck" d="M704 812L704 843"/>
+              <path class="ck" d="M704 843L711 846.333L697 853L711 859.667L697 866.333L711 873L697 879.667L704 883"/>
+              <path class="ck ck-thin" d="M691 887L716 839" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M704 883L704 897"/>
+              <path class="ck ck-plate" d="M692 897L716 897"/>
+              <path class="ck ck-plate ck-thick" d="M698 904L710 904"/>
+              <path class="ck" d="M704 904L704 946"/>
+              <circle class="ck-dot" cx="704" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="704" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="704" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">Ks</tspan></text>
+              <text class="dg-i ck-val" x="704" y="982" text-anchor="middle">E<tspan class="dg-sub" dy="4">K</tspan></text>
+              <path class="ck" d="M756 812L756 843"/>
+              <path class="ck" d="M756 843L763 846.333L749 853L763 859.667L749 866.333L763 873L749 879.667L756 883"/>
+              <path class="ck ck-thin" d="M743 887L768 839" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M756 883L756 897"/>
+              <path class="ck ck-plate" d="M744 897L768 897"/>
+              <path class="ck ck-plate ck-thick" d="M750 904L762 904"/>
+              <path class="ck" d="M756 904L756 946"/>
+              <circle class="ck-dot" cx="756" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="756" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="756" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">h</tspan></text>
+              <text class="dg-i ck-val" x="756" y="982" text-anchor="middle">E<tspan class="dg-sub" dy="4">h</tspan></text>
+              <path class="ck" d="M808 812L808 843"/>
+              <path class="ck" d="M808 843L815 846.333L801 853L815 859.667L801 866.333L815 873L801 879.667L808 883"/>
+              <path class="ck" d="M808 883L808 897"/>
+              <path class="ck ck-plate" d="M796 897L820 897"/>
+              <path class="ck ck-plate ck-thick" d="M802 904L814 904"/>
+              <path class="ck" d="M808 904L808 946"/>
+              <circle class="ck-dot" cx="808" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="808" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="808" y="966" text-anchor="middle">g<tspan class="dg-sub" dy="4">L</tspan></text>
+              <text class="dg-i ck-val" x="808" y="982" text-anchor="middle">E<tspan class="dg-sub" dy="4">L</tspan></text>
+              <path class="ck" d="M860 812L860 866"/>
+              <circle class="ck ck-src" cx="860" cy="879" r="13"/>
+              <path class="ck ck-thin" d="M860 887V871" marker-end="url(#ck-arrow)"/>
+              <path class="ck" d="M860 892L860 946"/>
+              <circle class="ck-dot" cx="860" cy="812" r="2.6"/>
+              <circle class="ck-dot" cx="860" cy="946" r="2.6"/>
+              <text class="dg-s ck-lab" x="860" y="966" text-anchor="middle">I<tspan class="dg-sub" dy="4">bomba</tspan></text>
+              <text class="dg-i ck-val" x="182" y="998" text-anchor="middle">transit. + persist.</text>
+              <path class="ck" d="M78 812L420 812"/>
+              <path class="ck" d="M390 812L420 812"/>
+              <path class="ck" d="M420 812V786H475"/>
+              <path class="ck" d="M570 812V786H515"/>
+              <path class="ck" d="M475 786L478.333 793L485 779L491.667 793L498.333 779L505 793L511.667 779L515 786"/>
+              <text class="dg-s ck-lab" x="495" y="772" text-anchor="middle">g<tspan class="dg-sub" dy="4">BB</tspan></text>
+              <path class="ck" d="M420 812V838H490M500 838H570V812"/>
+              <path class="ck ck-plate" d="M490 825L490 851"/>
+              <path class="ck ck-plate" d="M500 825L500 851"/>
+              <text class="dg-s ck-lab" x="495" y="870" text-anchor="middle">C<tspan class="dg-sub" dy="4">my</tspan></text>
+              <text class="dg-i ck-val" x="495" y="888" text-anchor="middle">1,55 pF</text>
+              <text class="dg-i ck-val" x="495" y="754" text-anchor="middle">Barrett-Barrett</text>
+              <path class="ck" d="M570 812L860 812"/>
+              <path class="ck" d="M78 946L904 946"/>
+              <path class="ck" d="M904 946L904 956"/>
+              <path class="ck" d="M892 956L916 956"/>
+              <path class="ck" d="M896 960L912 960"/>
+              <path class="ck" d="M900 964L908 964"/>
+              <text class="dg-t ck-v" x="66" y="817" text-anchor="end">E</text>
+              <text class="dg-t ck-v" x="872" y="817" text-anchor="start">E*</text>
+              <path class="ck-exc" d="M700 36h26"/>
+              <text class="dg-s" x="734" y="40" text-anchor="start">excitatória</text>
+              <path class="ck-inh" d="M820 36h26"/>
+              <text class="dg-s" x="854" y="40" text-anchor="start">inibitória</text>
+              <path class="ck ck-dash" d="M700 56h26"/>
+              <text class="dg-s" x="734" y="60" text-anchor="start">só no modelo contínuo</text>
+            </svg>
+          </div>
+          <figcaption><b>Fig. 3</b>O circuito elétrico equivalente de cada neurônio. No motoneurônio e no interneurônio, os potenciais são medidos a partir do repouso, então a fuga reverte em 0 mV. A capacitância, a fuga e o acoplamento de cada motoneurônio vêm do tamanho do soma e do dendrito, da resistência da membrana e da resistividade do citoplasma, que variam ao longo do núcleo. No modelo original, cada canal é um pulso de condutância (Destexhe, 1997) que o soma abre ao passar do limiar. No modelo contínuo, os canais são comportas de Hodgkin-Huxley, e o soma ganha o sódio persistente (tracejado); o interneurônio fica sempre com os pulsos. A escolha muda só como variam as condutâncias com seta, não o circuito, e o mesmo vale para a depressão e a facilitação das sinapses, que mudam a condutância máxima a cada disparo. A PIC do dendrito depende da neuromodulação γ, que é zero no cenário completo. Aferentes e tratos descendentes não têm membrana: disparam como processos pontuais. O nó de Ranvier é o modelo de axônio humano de Bostock, com os parâmetros de Howells et al. (2012), e é usado quando o nervo é estimulado por ele.</figcaption>
+        </figure>
+
         <dl class="sheet">
           <div>
             <dt>Motoneurônios</dt>

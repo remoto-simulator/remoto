@@ -394,3 +394,21 @@ footer .brand span i { color: #8fc0ee; }
 .top .lang a { padding: .55rem .7rem; border: 0; }
 .top .lang a:hover { border: 0; color: var(--ink); }
 .top .lang a[aria-current="page"] { background: var(--ink); color: var(--paper); font-weight: 700; }
+
+/* Fig. 3, the electrical circuit of the neurons (drawn by a script: the classes ck-*) */
+.circuit svg { min-width: 760px; }
+.ck, .ck-exc, .ck-inh { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.ck-exc { stroke: var(--blue); }
+.ck-inh { stroke: var(--red); }
+.ck-plate { stroke-width: 2.4; }
+.ck-thick { stroke-width: 4; }
+.ck-thin { stroke-width: 1.1; }
+.ck-dash { stroke-dasharray: 5 4; }
+.ck-src { fill: #fff; }
+.ck-curve { stroke-width: 2.2; }
+.ck-dot { fill: var(--ink); }
+.ck-brace { fill: none; stroke: var(--ink-3); stroke-width: 1; }
+.ck-tx { fill: var(--amber); opacity: .38; }
+.ck-v { font-style: italic; }
+.ck-eq { font-family: var(--mono); font-size: 12.5px; }
+.dg-sub { font-size: 72%; }
