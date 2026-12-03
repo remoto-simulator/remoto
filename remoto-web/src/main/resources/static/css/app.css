@@ -655,6 +655,13 @@ kbd {
 .seletores { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
 .seletores label { display: flex; gap: 6px; align-items: center; }
 .secao-editor h3 { margin-top: 16px; }
+.secao-cartao { margin-bottom: 14px; }
+.secao-cartao h3 { margin-top: 0; }
+/* um parâmetro só por cartão (a ordem de recrutamento): o rótulo numa linha e o combo do tamanho
+   das opções, em vez das colunas fixas que alinham os grupos das telas de matriz */
+.secao-cartao .tabela-editor.matriz { table-layout: auto; }
+.secao-cartao .tabela-editor.matriz th { white-space: nowrap; width: auto; }
+.secao-cartao .tabela-editor.matriz select { width: auto; }
 /* As tabelas do editor acompanham o conteúdo, em vez de esticar até a largura da página: com
    poucas colunas, o valor ficava longe do rótulo. O .tabela-rolavel continua rolando as largas. */
 .tabela-editor { width: auto; }

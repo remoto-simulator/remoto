@@ -121,7 +121,9 @@
         <input type="hidden" name="etag" th:value="${etag}">
         <input th:each="s : ${view.selectors}" type="hidden" th:name="|sel.${s.name}|" th:value="${s.selected}">
 
-        <section th:each="sec : ${view.sections}" class="secao-editor">
+        <!-- na estimulação do nervo, cada bloco é um cartão: são quatro assuntos diferentes -->
+        <section th:each="sec : ${view.sections}" class="secao-editor"
+                 th:classappend="${screen == 'stimulation'} ? 'cartao secao-cartao' : ''">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>
           <p th:if="${#lists.isEmpty(sec.rows)}" class="vazio" th:text="#{editor.section.empty}">
             Nada para editar nesta seleção.</p>
