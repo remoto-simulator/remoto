@@ -96,11 +96,13 @@
     </defs>
 
     <!-- comandos descendentes -->
+    <g th:classappend="${ausentes != null and ausentes.contains('DT')} ? 'ausente'">
     <rect class="caixa" x="40" y="4" width="250" height="48" rx="3"/>
     <text class="rotulo forte" x="165" y="22" text-anchor="middle" th:text="#{editor.fig.struct.descending}">Comandos descendentes</text>
     <text class="rotulo" x="165" y="43" text-anchor="middle" th:text="#{editor.fig.struct.tracts}">tratos corticospinal e rubrospinal</text>
     <path class="descendente" d="M120 52V106" marker-end="url(#fs-dt)"/>
     <path class="descendente" d="M210 52V96Q210 104 226 104H262V194" marker-end="url(#fs-dt)"/>
+    </g>
 
     <!-- medula espinhal: núcleos motores e interneurônios -->
     <rect class="medula" x="20" y="74" width="276" height="226" rx="28"/>
@@ -108,49 +110,57 @@
     <rect class="caixa" x="38" y="108" width="210" height="76" rx="3"/>
     <text class="rotulo forte" x="48" y="125" th:text="#{editor.fig.struct.nuclei}">Núcleos motores</text>
     <g class="nucleos">
-      <rect x="48" y="134" width="42" height="22" rx="11"/><text x="69" y="149" text-anchor="middle">SOL</text>
-      <rect x="96" y="134" width="42" height="22" rx="11"/><text x="117" y="149" text-anchor="middle" th:text="#{editor.fig.struct.mg}">GM</text>
-      <rect x="144" y="134" width="42" height="22" rx="11"/><text x="165" y="149" text-anchor="middle" th:text="#{editor.fig.struct.lg}">GL</text>
-      <rect x="192" y="134" width="42" height="22" rx="11"/><text x="213" y="149" text-anchor="middle">TA</text>
+      <g th:classappend="${ausentes != null and ausentes.contains('SOL')} ? 'ausente'"><rect x="48" y="134" width="42" height="22" rx="11"/><text x="69" y="149" text-anchor="middle">SOL</text></g>
+      <g th:classappend="${ausentes != null and ausentes.contains('MG')} ? 'ausente'"><rect x="96" y="134" width="42" height="22" rx="11"/><text x="117" y="149" text-anchor="middle" th:text="#{editor.fig.struct.mg}">GM</text></g>
+      <g th:classappend="${ausentes != null and ausentes.contains('LG')} ? 'ausente'"><rect x="144" y="134" width="42" height="22" rx="11"/><text x="165" y="149" text-anchor="middle" th:text="#{editor.fig.struct.lg}">GL</text></g>
+      <g th:classappend="${ausentes != null and ausentes.contains('TA')} ? 'ausente'"><rect x="192" y="134" width="42" height="22" rx="11"/><text x="213" y="149" text-anchor="middle">TA</text></g>
     </g>
     <text class="rotulo" x="48" y="174" th:text="#{editor.fig.struct.mntypes}">motoneurônios S, FR e FF</text>
     <rect class="caixa" x="38" y="196" width="244" height="90" rx="3"/>
     <text class="rotulo forte" x="48" y="213" th:text="#{editor.fig.struct.interneurons}">Interneurônios</text>
     <g class="interneuronios">
-      <rect x="48" y="222" width="108" height="22" rx="11"/><text x="102" y="237" text-anchor="middle" th:text="#{editor.fig.struct.renshaw}">Renshaw</text>
-      <rect x="164" y="222" width="108" height="22" rx="11"/><text x="218" y="237" text-anchor="middle" th:text="#{editor.fig.struct.iain}">Ia recíproco</text>
-      <rect x="48" y="252" width="108" height="22" rx="11"/><text x="102" y="267" text-anchor="middle" th:text="#{editor.fig.struct.ibin}">Ib</text>
-      <rect x="164" y="252" width="108" height="22" rx="11"/><text x="218" y="267" text-anchor="middle" th:text="#{editor.fig.struct.gii}">grupo II</text>
+      <g th:classappend="${ausentes != null and ausentes.contains('RC')} ? 'ausente'"><rect x="48" y="222" width="108" height="22" rx="11"/><text x="102" y="237" text-anchor="middle" th:text="#{editor.fig.struct.renshaw}">Renshaw</text></g>
+      <g th:classappend="${ausentes != null and ausentes.contains('IaIn')} ? 'ausente'"><rect x="164" y="222" width="108" height="22" rx="11"/><text x="218" y="237" text-anchor="middle" th:text="#{editor.fig.struct.iain}">Ia recíproco</text></g>
+      <g th:classappend="${ausentes != null and ausentes.contains('IbIn')} ? 'ausente'"><rect x="48" y="252" width="108" height="22" rx="11"/><text x="102" y="267" text-anchor="middle" th:text="#{editor.fig.struct.ibin}">Ib</text></g>
+      <g th:classappend="${ausentes != null and ausentes.contains('gII')} ? 'ausente'"><rect x="164" y="252" width="108" height="22" rx="11"/><text x="218" y="267" text-anchor="middle" th:text="#{editor.fig.struct.gii}">grupo II</text></g>
     </g>
 
     <!-- corrente injetada: um microeletrodo no motoneurônio -->
+    <g th:classappend="${ausentes != null and ausentes.contains('injected')} ? 'ausente'">
     <path class="pipeta" d="M330 92L244 152"/>
     <text class="rotulo estimulo-rotulo" x="334" y="90" th:text="#{editor.fig.struct.injected}">corrente injetada</text>
+    </g>
 
     <!-- nervo, com o axônio motor e as fibras Ia, II e Ib -->
     <rect class="nervo" x="296" y="148" width="270" height="60" rx="6"/>
     <text class="rotulo forte" x="310" y="224" th:text="#{editor.fig.struct.nerve}">Nervo (PTN ou CPN)</text>
-    <path class="fibra-mn" d="M248 158H576" marker-end="url(#fs-mn)"/>
-    <path class="fibra-ia" d="M596 172H252" marker-end="url(#fs-af)"/>
-    <path class="fibra-ii" d="M598 180V184H330Q300 184 286 214" marker-end="url(#fs-af)"/>
-    <path class="fibra-ib" d="M710 184V196H330Q306 196 286 250" marker-end="url(#fs-ib)"/>
+    <path class="fibra-mn" th:classappend="${ausentes != null and ausentes.contains('MN')} ? 'ausente'" d="M248 158H576" marker-end="url(#fs-mn)"/>
+    <path class="fibra-ia" th:classappend="${ausentes != null and ausentes.contains('Ia')} ? 'ausente'" d="M596 172H252" marker-end="url(#fs-af)"/>
+    <path class="fibra-ii" th:classappend="${ausentes != null and ausentes.contains('II')} ? 'ausente'" d="M598 180V184H330Q300 184 286 214" marker-end="url(#fs-af)"/>
+    <path class="fibra-ib" th:classappend="${ausentes != null and ausentes.contains('Ib')} ? 'ausente'" d="M710 184V196H330Q306 196 286 250" marker-end="url(#fs-ib)"/>
 
     <!-- estimulação do nervo -->
+    <g th:classappend="${ausentes != null and ausentes.contains('stim')} ? 'ausente'">
     <rect class="estimulador" x="500" y="96" width="62" height="24" rx="3"/>
     <path class="pulso" d="M508 114H520V103H530V114H554"/>
     <path class="fio" d="M531 120V140"/>
     <rect class="eletrodo" x="519" y="140" width="24" height="7" rx="1"/>
     <text class="rotulo estimulo-rotulo" x="531" y="88" text-anchor="middle" th:text="#{editor.fig.struct.stim}">estimulação do nervo</text>
+    </g>
 
     <!-- músculo de Hill, com o fuso, o tendão, o órgão de Golgi e a articulação -->
     <ellipse class="musculo" cx="630" cy="178" rx="58" ry="50"/>
     <text class="rotulo forte" x="630" y="248" text-anchor="middle" th:text="#{editor.fig.struct.muscle}">Músculo (Hill)</text>
+    <g th:classappend="${ausentes != null and ausentes.contains('spindle')} ? 'ausente'">
     <ellipse class="fuso" cx="608" cy="176" rx="12" ry="5"/>
     <text class="rotulo" x="624" y="166" th:text="#{editor.fig.struct.spindle}">fuso</text>
+    </g>
     <path class="tendao" d="M688 178H752"/>
+    <g th:classappend="${ausentes != null and ausentes.contains('golgi')} ? 'ausente'">
     <path class="golgi" d="M704 178l3-6 3 12 3-12 3 12 3-6"/>
     <text class="rotulo" x="728" y="144" text-anchor="middle" th:text="#{editor.fig.struct.golgi1}">órgão tendinoso</text>
     <text class="rotulo" x="728" y="161" text-anchor="middle" th:text="#{editor.fig.struct.golgi2}">de Golgi</text>
+    </g>
     <circle class="articulacao" cx="762" cy="178" r="10"/>
     <path class="osso" d="M762 188V290M762 290H700"/>
     <text class="rotulo forte" x="796" y="312" text-anchor="end" th:text="#{editor.fig.struct.joint}">Articulação (tornozelo)</text>
@@ -166,6 +176,10 @@
     <path class="fibra-ii" d="M290 322H314"/><text class="rotulo" x="320" y="326" th:text="#{editor.fig.struct.leg.ii}">fibra II (fuso)</text>
     <path class="fibra-ib" d="M430 322H454"/><text class="rotulo" x="460" y="326" th:text="#{editor.fig.struct.leg.ib}">fibra Ib (Golgi)</text>
     <path class="descendente" d="M20 342H44"/><text class="rotulo" x="50" y="346" th:text="#{editor.fig.struct.leg.dt}">trato descendente</text>
+    <g th:if="${ausentes != null and !ausentes.isEmpty()}">
+      <rect class="caixa ausente" x="190" y="336" width="24" height="12" rx="6"/>
+      <text class="rotulo" x="220" y="346" th:text="#{editor.fig.struct.leg.absent}">esmaecido: fora deste cenário</text>
+    </g>
   </svg>
   <figcaption th:text="#{editor.fig.struct.caption}">A estrutura do modelo.</figcaption>
 </figure>

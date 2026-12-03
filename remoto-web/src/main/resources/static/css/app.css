@@ -509,6 +509,8 @@ label.botao { cursor: pointer; }
 .ilustracao .rotulo { fill: var(--suave); font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .ilustracao .rotulo.forte { fill: var(--texto); font-size: 12px; }
 .ilustracao .rotulo.estimulo-rotulo { fill: var(--erro); }
+/* the editor's figure of the structure: what the scenario leaves out, faded (ModelPresence) */
+.esquema-estrutura .ausente { opacity: .22; }
 .ilustracao figcaption { margin-top: 8px; color: var(--suave); font-size: .85rem; }
 /* the sketch of the nerve stimulation, on top of that editor screen: the electrode on the skin, the
    nerve between the spinal cord and the muscle, and the two distances of the table */

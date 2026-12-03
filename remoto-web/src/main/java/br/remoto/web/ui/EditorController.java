@@ -232,6 +232,8 @@ class EditorController {
             screen = LegacyScreens.find(screen).orElseThrow().id();
         }
         model.addAttribute("scenario", scenario);
+        // what the figure of the structure fades: the elements this scenario leaves out
+        model.addAttribute("ausentes", ModelPresence.absent(scenario));
         model.addAttribute("etag", current.etag());
         model.addAttribute("legacy", legacy);
         model.addAttribute("menu", legacy ? LegacyScreens.menu() : List.of());
