@@ -253,6 +253,11 @@ class EditorController {
             // a screen opened with no pool chosen opens on the one with something on in the scenario
             Map<String, String> shown = selection.isEmpty() ? editor.opening(screen) : selection;
             ScreenView view = editor.view(screen, shown, again ? typed : null);
+            // the mark of the current follows the form as it is typed, by the rule of the server:
+            // the page needs to know which types of the pool shown have cells
+            view.selectors().stream().filter(s -> "pool".equals(s.name())).findFirst()
+                    .ifPresent(s -> model.addAttribute("tiposPresentes",
+                            String.join(" ", editor.presentTypes(s.selected()))));
             model.addAttribute("view", view);
         }
     }

@@ -116,7 +116,12 @@
         <th:block th:each="s : ${view.selectors}">
           <!-- few options: radio buttons, all in sight, each with its mark when it has something on
                in the scenario (a pool that exists, a pool with a current) -->
-          <fieldset th:if="${s.radios()}" class="seletor-radios">
+          <fieldset th:if="${s.radios()}" class="seletor-radios"
+                    th:attr="data-corrente=${s.mark == 'editor.mark.current'} ? 'sim' : null,
+                             data-tipos-presentes=${s.mark == 'editor.mark.current'} ? ${tiposPresentes} : null,
+                             data-texto-marca=${s.mark != null} ? #{${s.mark}} : null,
+                             data-aviso-zero=#{editor.mark.current.zero},
+                             data-aviso-sem-celulas=#{editor.mark.current.absent}">
             <legend th:text="${s.label}">Pool</legend>
             <label th:each="o : ${s.options}" class="opcao-seletor"
                    th:classappend="${s.marked.contains(o.value)} ? 'marcada'">
@@ -126,7 +131,8 @@
                      th:text="#{${s.mark}}">ativo</small>
             </label>
             <p th:if="${s.mark == 'editor.mark.current' and s.marked.isEmpty()}" class="nota-seletor"
-               th:text="#{editor.mark.current.none}">Nenhum núcleo com corrente ativa.</p>
+               data-nenhuma th:text="#{editor.mark.current.none}">Nenhum núcleo com corrente ativa.</p>
+            <p th:if="${s.mark == 'editor.mark.current'}" class="nota-seletor aviso-corrente" hidden></p>
           </fieldset>
           <label th:unless="${s.radios()}">
             <span th:text="${s.label}">Pool</span>
@@ -285,6 +291,52 @@
         }
         seletores.submit();
       });
+    }
+
+    // The mark "current on" of the pool shown follows the form as it is typed, by the rule of the
+    // server (ModelPresence): a row ACTIVE, with an amplitude or a signal with a peak, on a type
+    // whose cells exist. A row on without effect says why, instead of the mark only staying off.
+    var corrente = seletores && seletores.querySelector('fieldset[data-corrente]');
+    if (corrente) {
+      var presentes = (corrente.dataset.tiposPresentes || '').split(' ');
+      var aviso = corrente.querySelector('.aviso-corrente');
+      var nenhuma = corrente.querySelector('[data-nenhuma]');
+      var numero = function (v) { var n = parseFloat(String(v || '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+      var atualizarCorrente = function () {
+        var label = corrente.querySelector('input[type=radio]:checked');
+        label = label && label.closest('.opcao-seletor');
+        if (!label) return;
+        var liga = false, semCelulas = false, zero = false;
+        form.querySelectorAll('tbody tr').forEach(function (tr) {
+          var ativo = tr.querySelector('input[type=checkbox][name$=".active"]');
+          if (!ativo || !ativo.checked) return;
+          var imax = tr.querySelector('[name$=".imax"]'), sinal = tr.querySelector('[name$=".cdSignal"]');
+          var pico = tr.querySelector('[name$=".amp"]');
+          var forte = numero(imax && imax.value) !== 0
+            || (sinal && sinal.value && sinal.value !== 'none' && numero(pico && pico.value) !== 0);
+          var tipo = tr.querySelector('th[scope=row]');
+          var existe = tipo && presentes.indexOf(tipo.textContent.trim()) >= 0;
+          if (forte && existe) liga = true; else if (forte) semCelulas = true; else zero = true;
+        });
+        var marca = label.querySelector('.marca-opcao');
+        if (liga && !marca) {
+          marca = document.createElement('small');
+          marca.className = 'marca-opcao';
+          marca.textContent = corrente.dataset.textoMarca;
+          label.appendChild(marca);
+        } else if (!liga && marca) {
+          marca.remove();
+        }
+        label.classList.toggle('marcada', liga);
+        var outras = corrente.querySelectorAll('.opcao-seletor.marcada').length > 0;
+        if (nenhuma) nenhuma.hidden = outras;
+        var texto = liga ? '' : semCelulas ? corrente.dataset.avisoSemCelulas : zero ? corrente.dataset.avisoZero : '';
+        aviso.textContent = texto;
+        aviso.hidden = !texto;
+      };
+      form.addEventListener('input', atualizarCorrente);
+      form.addEventListener('change', atualizarCorrente);
+      atualizarCorrente();
     }
 
     // The declared range of a number field, checked as the person types: the field is marked and

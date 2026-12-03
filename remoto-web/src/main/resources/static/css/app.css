@@ -757,6 +757,8 @@ kbd {
 .opcao-seletor:has(input:checked) .marca-opcao { color: #b9e4c6; }
 .opcao-seletor:has(input:focus-visible) { outline: 2px solid var(--primaria); outline-offset: 2px; }
 .nota-seletor { flex-basis: 100%; margin: 2px 0 0; color: var(--suave); font-size: .85rem; }
+.nota-seletor.aviso-corrente { color: var(--rodando); }
+.nota-seletor[hidden] { display: none; }
 .secao-editor h3 { margin-top: 16px; }
 .secao-cartao { margin-bottom: 14px; }
 .secao-cartao h3 { margin-top: 0; }

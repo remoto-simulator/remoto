@@ -43,6 +43,11 @@ public final class LegacyEditor {
         return screen(screenId).view(conf, selection);
     }
 
+    /** The types of a pool that the engine builds (ACTIVE, QUANTITY above zero). */
+    public java.util.Set<String> presentTypes(String pool) {
+        return LegacyScreens.presentTypes(conf, pool);
+    }
+
     /** What a page opened with no option asked for shows (see {@link LegacyScreen#opening}). */
     public Map<String, String> opening(String screenId) {
         return screen(screenId).opening(conf);
