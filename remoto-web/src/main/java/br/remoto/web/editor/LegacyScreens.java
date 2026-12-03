@@ -360,7 +360,7 @@ public final class LegacyScreens {
     /** synapse.jsp / SynapseAction (filtros de célula de origem/alvo: "active" ou "all"). */
     private static LegacyScreen synapses() {
         List<SelectorDef> selectors = List.of(
-                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present"),
+                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells"),
                 new SelectorDef("typePre", "Incoming cell", conf -> List.of(
                         new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE),
                 new SelectorDef("typePos", "Target cell", conf -> List.of(
@@ -515,7 +515,7 @@ public final class LegacyScreens {
                         + " passive electrical properties of the soma and of the dendrite, and the axon that carries"
                         + " the spike to the muscle. Each parameter runs from the first cell of the type to the"
                         + " last, which is what makes recruitment orderly.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.present")),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
                 List.of(membrane, electrotonic, geometry, stored, block, constants),
@@ -572,7 +572,7 @@ public final class LegacyScreens {
         return new LegacyScreen("interneuron", "Parameters of the interneurons",
                 "The interneurons of the spinal circuit (Renshaw cells, Ia reciprocal, Ib and group II),"
                         + " which have a single compartment each.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, false, true)), ReMoto.IN_ext).marking((conf, sel) -> present(conf, ReMoto.IN), "editor.mark.present")),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, false, true)), ReMoto.IN_ext).marking((conf, sel) -> present(conf, ReMoto.IN), "editor.mark.in")),
                 List.of(part, stored, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -609,7 +609,7 @@ public final class LegacyScreens {
         return new LegacyScreen("sensory", "Parameters of the sensory fibers",
                 "The Ia, II and Ib afferent fibers of a muscle: the axon that carries their spikes to the"
                         + " cord, and how regular the firing driven by the receptors is.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.AF), "editor.mark.present")),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.AF), "editor.mark.af")),
                 List.of(part, order, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -658,7 +658,7 @@ public final class LegacyScreens {
         return new LegacyScreen("motorunit", "Muscle and EMG",
                 "What a motoneuron spike produces in the muscle: a twitch, which sums into the force, and"
                         + " an action potential, which sums into the electromyogram.",
-                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.present")),
+                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
                 List.of(model, muscle, muap, volume),
                 (conf, sel, items) -> {
                     conf.setListMotorUnitTypes(items.get(1));
@@ -885,7 +885,7 @@ public final class LegacyScreens {
     /** conductance.jsp / ConductanceAction: as cinco condutâncias dependentes de voltagem de um tipo. */
     private static LegacyScreen conductances() {
         List<SelectorDef> selectors = List.of(
-                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present"),
+                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells"),
                 new SelectorDef("type", "Neuron", (conf, sel) -> {
                     List<Field.Option> types = new ArrayList<>();
                     for (String category : new String[]{ReMoto.MN, ReMoto.IN}) {
@@ -945,7 +945,7 @@ public final class LegacyScreens {
                 "The kinetics of the synapses that arrive at a pool: how much transmitter a spike"
                         + " releases, how fast the receptors bind it and let it go, and which way the current then"
                         + " flows.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present")),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells")),
                 List.of(part),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -983,7 +983,7 @@ public final class LegacyScreens {
                         Field.number("Time constant", "ms", "tau")));
         return new LegacyScreen("dynamics", "Synapse - dynamics",
                 "Whether a synapse gets weaker or stronger as it is used, and how fast it recovers.",
-                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.present")),
+                List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells")),
                 List.of(part),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
@@ -1140,7 +1140,7 @@ public final class LegacyScreens {
         return new LegacyScreen("musculotendon", "Muscle and Tendon",
                 "The mechanics of the muscle and of its tendon, in the parameters of whichever muscle"
                         + " model is in use.",
-                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.present")),
+                List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
                 List.of(socds, raikova, hill),
                 (conf, sel, items) -> {
                     conf.setTwitchParameters(items.get(0));
