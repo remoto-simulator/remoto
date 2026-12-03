@@ -14,8 +14,44 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 
 ## Unreleased
 
-To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
+To be released as 4.1.3. Software version on `master`: `4.2.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
+
+No simulation result changes: the engine and its references are those of 4.1.2. Everything below
+is in the editor of scenarios and in the lists of the simulator.
+
+### Added
+
+- **Figures in the editor that follow the scenario**, by the rules the engine itself uses:
+  - the structure of the model, on the Scenario screen, fades what the scenario leaves out and
+    dashes a fiber that is there but connects to nothing;
+  - *Synapse - connections* opens with the pathways of the scenario, drawn from its table: the
+    groups that exist and one arrow per pair of groups with a synapse, excitatory or inhibitory,
+    as thick as its connectivity, light when the engine does not make it;
+  - *Nerve Stimulation*, *Injected Current* and *Joint* redraw as the table is typed: the nerve
+    and where the stimulus sits; the current of each type over the scenario; the knee and the foot
+    at their angles, the load of the position task and the imposed angle over time. The previews
+    of the signals were checked value by value against the engine.
+- **A warning on the Joint screen when the knee angle leaves the gastrocnemii without geometry**
+  (any angle but 0°, and 90° in the Position Task and the Inverted Pendulum): their length and
+  moment arm are zero there.
+- **An Edit button on the results**, and the code of the run and of its scenario on every run,
+  each a link.
+
+### Changed
+
+- **The editor menu**: stimulation right after the simulation, one Proprioceptors screen, one
+  Muscle and EMG screen, the three Synapse screens side by side, the screens of each group in
+  alphabetical order in the language of the page.
+- **Selectors with few options are radio buttons**, and the pools with something on are marked
+  (cells that exist, a current that is on); a screen opened without a choice opens on one of them.
+- ***Neural Elements* in cards**: the motoneurons of every pool in one grid (S, FR, FF), the
+  afferents in another (Ia, Ib, II), the interneurons of each side in a card of their own. The
+  fields, and what a save writes, are those of the list.
+- **Runs and scenarios as cards**; public groups and own scenarios in alphabetical order, runs
+  newest first with their date under the name.
+- **Editing from a run of a public scenario copies the scenario as that run ran it**, and the
+  question about copies says what each choice does.
 
 ## 4.1.2 (2026-12-02, 12:36 PM UTC-03:00)
 
