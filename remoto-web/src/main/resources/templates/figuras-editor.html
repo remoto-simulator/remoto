@@ -531,6 +531,7 @@
     </g>
     <g class="caixas">
       <g th:each="n : ${vias.nodes}" class="caixa-via" th:classappend="${n.kind}" th:attr="data-id=${n.id}">
+        <title th:if="${!#strings.isEmpty(n.title)}" th:text="${n.title}">nome completo</title>
         <rect th:attr="x=${n.x},y=${n.y}" width="104" height="22" rx="5"/>
         <text th:attr="x=${n.x + 52},y=${n.y + 15}" text-anchor="middle" th:text="${n.label}">grupo</text>
       </g>

@@ -69,6 +69,24 @@ class SynapsePathwaysTest {
         assertThat(f.anyOff()).isTrue();
     }
 
+    /**
+     * The tracts carry the names of the screen of descending commands and of the table below the
+     * figure, not the codes of the rows: RBE_ext is "ExcINs ext", and the complete name is the
+     * tooltip of the box.
+     */
+    @Test
+    void theTractsHaveTheNamesOfTheDescendingCommands() throws Exception {
+        SynapsePathways.Figure f = figure("modelo-completo");
+        assertThat(f.nodes()).filteredOn(n -> n.id().startsWith("TR ")).extracting(SynapsePathways.Node::label)
+                .containsExactly("CM ext", "CM flex", "ExcINs ext", "ExcINs flex", "InhINs ext", "InhINs flex");
+        assertThat(f.nodes()).filteredOn(n -> n.id().equals("TR RBE_ext")).singleElement()
+                .satisfies(n -> assertThat(n.title()).isEqualTo("Indirect through excitatory interneurons (ExcINs_ext)"));
+        assertThat(f.nodes()).filteredOn(n -> n.id().equals("MN SOL")).singleElement()
+                .satisfies(n -> assertThat(n.title()).isEmpty());
+        assertThat(f.edges()).filteredOn(e -> e.pre().equals("TR RBE_ext")).extracting(SynapsePathways.Edge::preLabel)
+                .containsOnly("ExcINs ext");
+    }
+
     /** A tract alone: its box, and no arrow. */
     @Test
     void aTractAloneHasNoArrow() throws Exception {

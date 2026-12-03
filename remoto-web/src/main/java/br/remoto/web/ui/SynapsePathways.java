@@ -3,6 +3,8 @@ package br.remoto.web.ui;
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
+import br.remoto.core.simulation.setup.NeuronVO;
+import br.remoto.web.editor.EditorTexts;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -29,8 +31,12 @@ import java.util.TreeSet;
  */
 public final class SynapsePathways {
 
-    /** A box: {@code id} is "MN SOL", "AF Ia SOL", "IN IaIn IN_ext" or "TR CM_ext". */
-    public record Node(String id, String label, String kind, double x, double y) {
+    /**
+     * A box: {@code id} is "MN SOL", "AF Ia SOL", "IN IaIn IN_ext" or "TR CM_ext". A tract is labeled
+     * as on the screen of descending commands and in the table of this one ("ExcINs ext" for the
+     * row code RBE_ext), and {@code title} is its complete name; empty for the other boxes.
+     */
+    public record Node(String id, String label, String kind, double x, double y, String title) {
         public static final double W = 104, H = 22;
 
         public double cy() {
@@ -196,7 +202,8 @@ public final class SynapsePathways {
         }
         List<String> boxGroup = new ArrayList<>();   // which boxes start a new group (a gap above)
         for (String t : tracts) {
-            columns.get(0).add(new String[] {box("DT", "TR", t), t.replace('_', ' '), "tr"});
+            columns.get(0).add(new String[] {box("DT", "TR", t), NeuronVO.convertName(t, false).replace('_', ' '),
+                    "tr", EditorTexts.t(NeuronVO.convertName(t, true))});
         }
         boolean first = !tracts.isEmpty();
         for (String n : ordered(nucleiWithAfferents, NUCLEI)) {
@@ -247,7 +254,7 @@ public final class SynapsePathways {
                 if (boxGroup.contains(b[0])) {
                     y += GROUP_GAP;
                 }
-                nodes.put(b[0], new Node(b[0], b[1], b[2], COLUMN_X[c], y));
+                nodes.put(b[0], new Node(b[0], b[1], b[2], COLUMN_X[c], y, b.length > 3 ? b[3] : ""));
                 y += STEP;
             }
         }
