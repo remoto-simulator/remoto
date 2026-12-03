@@ -520,6 +520,17 @@ label.botao { cursor: pointer; }
    nerve between the spinal cord and the muscle, and the two distances of the table */
 .esquema-estimulo { max-width: 760px; margin: 0 0 18px; }
 .esquema-estimulo figcaption { max-width: 70ch; }
+/* the injected current over time, on top of its table (screen "Injected Current") */
+.previa-corrente { max-width: 760px; margin: 0 0 14px; }
+.previa-corrente > svg { width: 100%; height: auto; display: block; }
+.previa-corrente .grade { stroke: var(--borda); stroke-width: 1; }
+.previa-corrente .zero { stroke: var(--borda-forte); stroke-width: 1.2; }
+.previa-corrente .marca { fill: var(--suave); font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.previa-corrente .curva { fill: none; stroke-width: 2; stroke-linejoin: round; }
+.previa-corrente .vazio-previa { fill: var(--suave); font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+.legenda-corrente { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--suave); font-size: .85rem; margin-top: 2px; }
+.legenda-corrente span { display: inline-flex; align-items: center; gap: 6px; }
+.legenda-corrente i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; }
 .esquema-estimulo .ausente { opacity: .22; }
 .esquema-estimulo .fe-movel { transition: transform .2s; }
 .nervo-escolha { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; color: var(--suave); font-size: .85rem; }

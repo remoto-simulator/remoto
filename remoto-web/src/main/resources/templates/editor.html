@@ -149,6 +149,10 @@
         <noscript><button type="submit" th:text="#{editor.selector.change}">Trocar</button></noscript>
       </form>
 
+      <!-- Corrente injetada: a corrente de cada tipo no tempo, desenhada da tabela abaixo enquanto
+           se digita, pela mesma conta do motor (InjectedCurrent + Modulation) -->
+      <th:block th:if="${screen == 'injectedCurrent'}" th:insert="~{figuras-editor :: corrente}"></th:block>
+
       <form th:action="@{/editor/{id}(id=${scenario.id})}" method="post" id="form-tela"
             th:data-aviso-grupo="#{editor.group.moves}" th:attr="data-nao-salvo=${unsaved} ? 'sim' : null">
         <input type="hidden" name="screen" th:value="${screen}">

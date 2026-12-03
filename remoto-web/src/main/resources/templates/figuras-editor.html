@@ -177,6 +177,155 @@
 </figure>
 
 <!--
+  The injected current over time, on the screen "Injected Current": for each type of the pool shown,
+  the current the engine injects, drawn from the table as it is typed. The sum is that of
+  InjectedCurrent: the amplitude (IMAX) for the whole run, plus the modulating signal, which is zero
+  outside Start..Stop and has the shapes of br.remoto.core.model.signal.Modulation.
+-->
+<figure th:fragment="corrente" class="ilustracao previa-corrente" id="previa-corrente"
+        th:attr="data-duracao=${scenario.durationMs()},data-nenhuma=#{editor.fig.current.none},
+                 data-sorteio=#{editor.fig.current.random}">
+  <svg role="img" th:aria-label="#{editor.fig.current.aria}" viewBox="0 0 720 210">
+    <g class="eixos"></g>
+    <g class="curvas"></g>
+    <text class="vazio-previa" x="380" y="100" text-anchor="middle"></text>
+  </svg>
+  <div class="legenda-corrente"></div>
+  <figcaption th:text="#{editor.fig.current.caption}">A corrente de cada tipo no tempo.</figcaption>
+  <script th:inline="none">
+    document.addEventListener('DOMContentLoaded', function () {
+      var fig = document.getElementById('previa-corrente');
+      var form = document.getElementById('form-tela');
+      if (!fig || !form) return;
+      var NS = 'http://www.w3.org/2000/svg';
+      var lang = document.documentElement.lang || 'en';
+      var duration = parseFloat(fig.dataset.duracao) || 1000;
+      var X0 = 64, X1 = 708, Y0 = 14, Y1 = 176;
+      var colors = ['var(--serie)', 'var(--rodando)', 'var(--ok)', 'var(--erro)'];
+      function el(name, attrs, parent, text) {
+        var e = document.createElementNS(NS, name);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        if (text !== undefined) e.textContent = text;
+        if (parent) parent.appendChild(e);
+        return e;
+      }
+      function num(row, field) {
+        var inp = form.querySelector('[name="' + row + field + '"]');
+        var v = inp ? parseFloat(String(inp.value).replace(',', '.')) : 0;
+        return isFinite(v) ? v : 0;
+      }
+      // the rows of the table: p0.iN.*, labelled by the type of neuron
+      function rows() {
+        var out = [];
+        form.querySelectorAll('input[type=checkbox][name$=".active"]').forEach(function (cb) {
+          var base = cb.name.replace(/active$/, '');
+          var sig = form.querySelector('[name="' + base + 'cdSignal"]');
+          out.push({
+            type: cb.closest('tr').querySelector('th').textContent.trim(),
+            active: cb.checked,
+            imax: num(base, 'imax'), shape: sig ? sig.value : 'none',
+            tini: num(base, 'ini'), tfin: num(base, 'fin'), amp: num(base, 'amp'),
+            freq: num(base, 'freq'), delay: num(base, 'delay'), width: num(base, 'width')
+          });
+        });
+        return out;
+      }
+      // Modulation.value, form by form
+      var seed = 1;
+      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      function signal(r, t) {
+        if (t < r.tini || t > r.tfin + 0.001) return 0;
+        var d = t - r.tini;
+        switch (r.shape) {
+          case 'constant': return r.amp;
+          case 'sine':
+            var v = r.amp * Math.sin(2 * Math.PI * r.freq * t / 1000 + 2 * Math.PI * r.freq * -r.delay / 1000);
+            return t > 120000 ? v - 7 : v;
+          case 'square':
+            if (!(r.freq > 0)) return 0;
+            var period = 1000 / r.freq, start = r.tini + Math.floor(d / period) * period;
+            return t > start && t < start + r.width + 0.001 ? r.amp : 0;
+          case 'ramp': return d > r.width ? r.amp : (r.width > 0 ? r.amp * d / r.width : r.amp);
+          case 'triangle':
+            if (!(r.width > 0)) return 0;
+            return d < r.width ? r.amp * d / r.width : -r.amp * d / r.width + 2 * r.amp;
+          case 'trapezoid':
+            if (!(r.width > 0)) return 0;
+            if (d <= r.width) return r.amp * d / r.width;
+            if (d <= 2 * r.width) return r.amp;
+            return -r.amp * d / r.width + 3 * r.amp;
+          case 'random': return r.amp * rnd();
+          default: return 0;
+        }
+      }
+      function current(r, t) { return r.imax + signal(r, t); }
+      function nice(span, count) {
+        var raw = span / count, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+        return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+      }
+      function fmt(v) { return v.toLocaleString(lang, { maximumFractionDigits: 3 }); }
+      function draw() {
+        var axes = fig.querySelector('.eixos'), curves = fig.querySelector('.curvas');
+        axes.innerHTML = ''; curves.innerHTML = '';
+        var legend = fig.querySelector('.legenda-corrente');
+        legend.innerHTML = '';
+        var all = rows(), on = all.filter(function (r) { return r.active; });
+        fig.querySelector('.vazio-previa').textContent = on.length ? '' : fig.dataset.nenhuma;
+        // the samples: the corners of each signal (start, stop, ends of the ramps) and an even grid
+        var n = 900, times = [];
+        for (var i = 0; i <= n; i++) times.push(duration * i / n);
+        on.forEach(function (r) {
+          [r.tini, r.tfin, r.tini + r.width, r.tini + 2 * r.width, r.tini + 3 * r.width].forEach(function (t) {
+            if (t >= 0 && t <= duration) { times.push(t - 1e-6, t, t + 1e-6); }
+          });
+        });
+        times = times.filter(function (t) { return t >= 0 && t <= duration; }).sort(function (a, b) { return a - b; });
+        var lo = 0, hi = 0, series = [];
+        on.forEach(function (r) {
+          seed = 7;
+          var pts = times.map(function (t) { return [t, current(r, t)]; });
+          pts.forEach(function (p) { if (isFinite(p[1])) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); } });
+          series.push({ r: r, pts: pts });
+        });
+        if (hi === lo) hi = lo + 1;
+        var ystep = nice(hi - lo, 4);
+        lo = Math.floor(lo / ystep) * ystep; hi = Math.ceil(hi / ystep) * ystep;
+        var sx = function (t) { return X0 + (X1 - X0) * t / duration; };
+        var sy = function (v) { return Y1 - (Y1 - Y0) * (v - lo) / (hi - lo); };
+        for (var v = lo; v <= hi + ystep / 2; v += ystep) {
+          el('path', { 'class': v === 0 ? 'zero' : 'grade', d: 'M' + X0 + ' ' + sy(v) + 'H' + X1 }, axes);
+          el('text', { 'class': 'marca', x: X0 - 6, y: sy(v) + 4, 'text-anchor': 'end' }, axes, fmt(Math.round(v * 1000) / 1000));
+        }
+        var seconds = duration >= 2000, unit = seconds ? 1000 : 1, xstep = nice(duration / unit, 6) * unit;
+        for (var t = 0; t <= duration + 1e-9; t += xstep) {
+          el('path', { 'class': 'grade', d: 'M' + sx(t) + ' ' + Y1 + 'V' + (Y1 + 4) }, axes);
+          el('text', { 'class': 'marca', x: sx(t), y: Y1 + 17, 'text-anchor': 'middle' }, axes, fmt(Math.round(t / unit * 1000) / 1000));
+        }
+        el('text', { 'class': 'marca', x: X1, y: Y1 + 31, 'text-anchor': 'end' }, axes, seconds ? 't (s)' : 't (ms)');
+        el('text', { 'class': 'marca', x: 10, y: Y0 + 2 }, axes, 'nA');
+        series.forEach(function (s, k) {
+          var d = s.pts.map(function (p, j) { return (j ? 'L' : 'M') + sx(p[0]).toFixed(1) + ' ' + sy(p[1]).toFixed(1); }).join('');
+          // the same current on several types draws one line over the other: dash the later ones
+          el('path', { 'class': 'curva', d: d, stroke: colors[k % colors.length],
+                       'stroke-dasharray': k ? (4 + 2 * k) + ' ' + (3 + k) : null }, curves);
+          var item = document.createElement('span');
+          var sw = document.createElement('i');
+          sw.style.background = colors[k % colors.length];
+          item.appendChild(sw);
+          item.appendChild(document.createTextNode(s.r.type + (s.r.shape === 'random' ? ' (' + fig.dataset.sorteio + ')' : '')));
+          legend.appendChild(item);
+        });
+        curves.querySelectorAll('[stroke-dasharray="null"]').forEach(function (p) { p.removeAttribute('stroke-dasharray'); });
+      }
+      form.addEventListener('input', draw);
+      form.addEventListener('change', draw);
+      draw();
+      window.remotoCorrente = function (row, t) { return current(rows()[row], t); };
+    });
+  </script>
+</figure>
+
+<!--
   A estrutura do modelo, no pé da tela "Cenário" do editor: cada elemento com a tela do menu em que se
   configura. Medula com os núcleos motores (SOL, GM, GL, TA, cada um com MNs S, FR e FF) e os
   interneurônios (Renshaw, Ia recíproco, Ib, grupo II); os tratos descendentes; o nervo com o axônio
