@@ -86,6 +86,8 @@
         </ul>
         <button type="submit" th:text="#{editor.save}">Salvar</button>
       </form>
+      <!-- a estrutura do modelo, com a tela do menu em que cada elemento se configura -->
+      <th:block th:insert="~{figuras-editor :: estrutura}"></th:block>
     </th:block>
 
     <!-- Telas do site antigo (rótulos em inglês nos dois idiomas: são os do site original) -->

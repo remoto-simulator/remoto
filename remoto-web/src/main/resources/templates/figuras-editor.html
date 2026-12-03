@@ -75,5 +75,100 @@
   <figcaption th:text="#{editor.fig.stim.caption}">O experimento.</figcaption>
 </figure>
 
+<!--
+  A estrutura do modelo, no pé da tela "Cenário" do editor: cada elemento com a tela do menu em que se
+  configura. Medula com os núcleos motores (SOL, GM, GL, TA, cada um com MNs S, FR e FF) e os
+  interneurônios (Renshaw, Ia recíproco, Ib, grupo II); os tratos descendentes; o nervo com o axônio
+  motor e as fibras Ia, II e Ib; o músculo de Hill com o fuso e o órgão tendinoso de Golgi; a
+  articulação; e as duas entradas de fora (estimulação do nervo e corrente injetada) e o EMG.
+-->
+<figure th:fragment="estrutura" class="ilustracao esquema-estrutura">
+  <svg role="img" th:aria-label="#{editor.fig.struct.aria}" viewBox="0 0 800 352">
+    <defs>
+      <marker id="fs-mn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-mn" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="fs-af" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-af" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="fs-ib" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-ib" d="M0 0L10 5L0 10z"/></marker>
+      <marker id="fs-dt" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse"><path class="seta-dt" d="M0 0L10 5L0 10z"/></marker>
+    </defs>
+
+    <!-- comandos descendentes -->
+    <rect class="caixa" x="40" y="6" width="250" height="44" rx="3"/>
+    <text class="rotulo forte" x="165" y="24" text-anchor="middle" th:text="#{editor.fig.struct.descending}">Comandos descendentes</text>
+    <text class="rotulo" x="165" y="40" text-anchor="middle" th:text="#{editor.fig.struct.tracts}">tratos corticospinal e rubrospinal</text>
+    <path class="descendente" d="M120 50V106" marker-end="url(#fs-dt)"/>
+    <path class="descendente" d="M210 50V96Q210 104 226 104H262V194" marker-end="url(#fs-dt)"/>
+
+    <!-- medula espinhal: núcleos motores e interneurônios -->
+    <rect class="medula" x="20" y="74" width="276" height="226" rx="28"/>
+    <text class="rotulo forte" x="40" y="94" th:text="#{editor.fig.struct.cord}">Medula espinhal</text>
+    <rect class="caixa" x="38" y="108" width="210" height="76" rx="3"/>
+    <text class="rotulo forte" x="48" y="125" th:text="#{editor.fig.struct.nuclei}">Núcleos motores</text>
+    <g class="nucleos">
+      <rect x="48" y="134" width="42" height="22" rx="11"/><text x="69" y="149" text-anchor="middle">SOL</text>
+      <rect x="96" y="134" width="42" height="22" rx="11"/><text x="117" y="149" text-anchor="middle" th:text="#{editor.fig.struct.mg}">GM</text>
+      <rect x="144" y="134" width="42" height="22" rx="11"/><text x="165" y="149" text-anchor="middle" th:text="#{editor.fig.struct.lg}">GL</text>
+      <rect x="192" y="134" width="42" height="22" rx="11"/><text x="213" y="149" text-anchor="middle">TA</text>
+    </g>
+    <text class="rotulo" x="48" y="174" th:text="#{editor.fig.struct.mntypes}">motoneurônios S, FR e FF</text>
+    <rect class="caixa" x="38" y="196" width="244" height="90" rx="3"/>
+    <text class="rotulo forte" x="48" y="213" th:text="#{editor.fig.struct.interneurons}">Interneurônios</text>
+    <g class="interneuronios">
+      <rect x="48" y="222" width="108" height="22" rx="11"/><text x="102" y="237" text-anchor="middle" th:text="#{editor.fig.struct.renshaw}">Renshaw</text>
+      <rect x="164" y="222" width="108" height="22" rx="11"/><text x="218" y="237" text-anchor="middle" th:text="#{editor.fig.struct.iain}">Ia recíproco</text>
+      <rect x="48" y="252" width="108" height="22" rx="11"/><text x="102" y="267" text-anchor="middle" th:text="#{editor.fig.struct.ibin}">Ib</text>
+      <rect x="164" y="252" width="108" height="22" rx="11"/><text x="218" y="267" text-anchor="middle" th:text="#{editor.fig.struct.gii}">grupo II</text>
+    </g>
+
+    <!-- corrente injetada: um microeletrodo no motoneurônio -->
+    <path class="pipeta" d="M330 92L244 152"/>
+    <text class="rotulo estimulo-rotulo" x="334" y="90" th:text="#{editor.fig.struct.injected}">corrente injetada</text>
+
+    <!-- nervo, com o axônio motor e as fibras Ia, II e Ib -->
+    <rect class="nervo" x="296" y="148" width="270" height="60" rx="6"/>
+    <text class="rotulo forte" x="310" y="224" th:text="#{editor.fig.struct.nerve}">Nervo (PTN ou CPN)</text>
+    <path class="fibra-mn" d="M248 158H576" marker-end="url(#fs-mn)"/>
+    <path class="fibra-ia" d="M596 172H252" marker-end="url(#fs-af)"/>
+    <path class="fibra-ii" d="M598 180V184H330Q300 184 286 214" marker-end="url(#fs-af)"/>
+    <path class="fibra-ib" d="M710 184V196H330Q306 196 286 250" marker-end="url(#fs-ib)"/>
+
+    <!-- estimulação do nervo -->
+    <rect class="estimulador" x="500" y="96" width="62" height="24" rx="3"/>
+    <path class="pulso" d="M508 114H520V103H530V114H554"/>
+    <path class="fio" d="M531 120V140"/>
+    <rect class="eletrodo" x="519" y="140" width="24" height="7" rx="1"/>
+    <text class="rotulo estimulo-rotulo" x="531" y="88" text-anchor="middle" th:text="#{editor.fig.struct.stim}">estimulação do nervo</text>
+
+    <!-- músculo de Hill, com o fuso, o tendão, o órgão de Golgi e a articulação -->
+    <ellipse class="musculo" cx="630" cy="178" rx="58" ry="50"/>
+    <text class="rotulo forte" x="630" y="248" text-anchor="middle" th:text="#{editor.fig.struct.muscle}">Músculo (Hill)</text>
+    <ellipse class="fuso" cx="608" cy="176" rx="12" ry="5"/>
+    <text class="rotulo" x="624" y="166" th:text="#{editor.fig.struct.spindle}">fuso</text>
+    <path class="tendao" d="M688 178H752"/>
+    <path class="golgi" d="M704 178l3-6 3 12 3-12 3 12 3-6"/>
+    <text class="rotulo" x="728" y="146" text-anchor="middle" th:text="#{editor.fig.struct.golgi1}">órgão tendinoso</text>
+    <text class="rotulo" x="728" y="160" text-anchor="middle" th:text="#{editor.fig.struct.golgi2}">de Golgi</text>
+    <circle class="articulacao" cx="762" cy="178" r="10"/>
+    <path class="osso" d="M762 188V290M762 290H700"/>
+    <text class="rotulo forte" x="796" y="312" text-anchor="end" th:text="#{editor.fig.struct.joint}">Articulação (tornozelo)</text>
+
+    <!-- EMG -->
+    <path class="fio" d="M630 108V126"/>
+    <rect class="eletrodo-emg" x="618" y="126" width="24" height="7" rx="1"/>
+    <text class="rotulo" x="630" y="100" text-anchor="middle">EMG</text>
+
+    <!-- legenda -->
+    <path class="fibra-mn" d="M20 322H44"/><text class="rotulo" x="50" y="326" th:text="#{editor.fig.struct.leg.motor}">axônio motor</text>
+    <path class="fibra-ia" d="M150 322H174"/><text class="rotulo" x="180" y="326" th:text="#{editor.fig.struct.leg.ia}">fibra Ia (fuso)</text>
+    <path class="fibra-ii" d="M290 322H314"/><text class="rotulo" x="320" y="326" th:text="#{editor.fig.struct.leg.ii}">fibra II (fuso)</text>
+    <path class="fibra-ib" d="M430 322H454"/><text class="rotulo" x="460" y="326" th:text="#{editor.fig.struct.leg.ib}">fibra Ib (Golgi)</text>
+    <path class="descendente" d="M20 342H44"/><text class="rotulo" x="50" y="346" th:text="#{editor.fig.struct.leg.dt}">trato descendente</text>
+  </svg>
+  <figcaption th:text="#{editor.fig.struct.caption}">A estrutura do modelo.</figcaption>
+</figure>
+
 </body>
 </html>

@@ -232,6 +232,26 @@ public final class LegacyScreens {
                                 + " screen."));
     }
 
+    /**
+     * O nome do trato, traduzido. O nome vem do dado ({@code ReMoto.completeName_*}), em inglês, e
+     * sem passar pelo dicionário ficava em inglês na tela em português.
+     */
+    private static String tractLabel(Object item) {
+        NeuronVO n = (NeuronVO) item;
+        String name = n.getTractName() == null || n.getTractName().isBlank() ? n.getType() : n.getTractName();
+        return EditorTexts.t(name);
+    }
+
+    /** O ruído sináptico pelo que ele é, e não pelo código do tipo ("excitatory_MN"). */
+    private static String noiseLabel(Object item) {
+        String type = ((NeuronVO) item).getType();
+        return EditorTexts.t(switch (type) {
+            case "excitatory_MN" -> ReMoto.completeName_NoiseExcitatoryMN;
+            case "inhibitory_MN" -> ReMoto.completeName_NoiseInhibitoryMN;
+            default -> type;
+        });
+    }
+
     /** input.jsp / InputAction. */
     private static LegacyScreen descendingCommands() {
         String[] signals = {"none", "none", "constant", "constant", "ramp", "ramp", "random", "random",
@@ -243,10 +263,7 @@ public final class LegacyScreens {
                     Collections.sort(list);
                     return list;
                 },
-                item -> {
-                    NeuronVO n = (NeuronVO) item;
-                    return n.getTractName() == null || n.getTractName().isBlank() ? n.getType() : n.getTractName();
-                },
+                LegacyScreens::tractLabel,
                 List.of(Field.bool("Active", "active"),
                         Field.integer("Axons", null, "quantity"),
                         Field.choice("Distribution", "distribution", "Gm", "Gamma", "P", "Poisson", "G", "Gaussian"),
@@ -264,7 +281,7 @@ public final class LegacyScreens {
                         Field.number("Modulating factor", null, "modFactor")));
         Part noises = new Part("Synaptic noise", Layout.LIST,
                 (conf, sel) -> conf.getNeuronTypes(ReMoto.DT, ReMoto.Noise),
-                item -> ((NeuronVO) item).getType(),
+                LegacyScreens::noiseLabel,
                 List.of(Field.bool("Active", "active"), Field.number("ISI mean", "ms", "mean")));
         Part series = new Part("Series modulation (new in ReMoto 4)", Layout.LIST,
                 (conf, sel) -> {
@@ -272,10 +289,7 @@ public final class LegacyScreens {
                     Collections.sort(list);
                     return list;
                 },
-                item -> {
-                    NeuronVO n = (NeuronVO) item;
-                    return n.getTractName() == null || n.getTractName().isBlank() ? n.getType() : n.getTractName();
-                },
+                LegacyScreens::tractLabel,
                 List.of(Field.text("Points: time [ms] and value", "rateSeries")));
         return new LegacyScreen("input", "Descending Commands",
                 "The descending tracts that drive the pools from above: how many axons each one has, how"
