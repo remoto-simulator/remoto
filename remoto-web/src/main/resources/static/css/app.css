@@ -343,6 +343,10 @@ label.botao { cursor: pointer; }
   .tabela-simulacoes .linha-execucao > .celula-acoes { order: 1; width: auto; margin-top: 0; }
   /* the break between the two lines: a whole line of nothing, after the name and the buttons */
   .tabela-simulacoes .linha-execucao::after { content: ""; order: 2; flex-basis: 100%; }
+  /* the same on every card: the date and the hour on one line, and the run time on a line of its
+     own below them, whatever the width left beside the status */
+  .tabela-simulacoes .hora-local > span { display: inline; }
+  .tabela-simulacoes .linha-execucao > .tempo-execucao { flex-basis: 100%; }
   .tabela-simulacoes .tempo-execucao::before {
     content: attr(data-rotulo) " ";
     content: attr(data-rotulo) " " / "";   /* seen, not read: the reader has the head of the column */
