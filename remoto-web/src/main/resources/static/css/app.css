@@ -272,6 +272,8 @@ label.botao { cursor: pointer; }
   background: var(--primaria-clara);
 }
 .pergunta-copia p { margin: 0 0 8px; }
+/* the name of a copy can be long: its button breaks into lines inside the card, never out of it */
+.pergunta-copia .botao, .pergunta-copia button { white-space: normal; max-width: 100%; text-align: left; overflow-wrap: anywhere; }
 .importar { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
 .importar form { margin: 0; }
 
