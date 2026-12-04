@@ -2,12 +2,15 @@ package br.remoto.core.protocol;
 
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
+import br.remoto.core.engine.legacy.LegacySettings;
 import br.remoto.core.scenario.Scenario;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.DoubleUnaryOperator;
 
 /**
@@ -83,6 +86,14 @@ public final class ScenarioParameter {
             List<String> path = List.of(s.substring("settings.".length()).split("\\."));
             if (path.stream().anyMatch(String::isBlank)) {
                 throw new IllegalArgumentException("caminho do settings inválido: " + s);
+            }
+            // a misspelled name would be created in the settings, which the engine ignores
+            for (int i = 0; i < path.size(); i++) {
+                Set<String> fields = LegacySettings.fieldsAt(path.subList(0, i));
+                if (fields != null && !fields.contains(path.get(i))) {
+                    throw new IllegalArgumentException("campo desconhecido no settings: " + path.get(i) + " em " + s
+                            + " (há " + new TreeSet<>(fields) + ")");
+                }
             }
             return new ScenarioParameter(s, Kind.SETTINGS, null, null, null, path);
         }

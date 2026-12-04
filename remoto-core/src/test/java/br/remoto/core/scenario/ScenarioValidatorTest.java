@@ -1,8 +1,18 @@
 package br.remoto.core.scenario;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -94,6 +104,139 @@ class ScenarioValidatorTest {
                 "name: obrigatório",
                 "durationMs: deve ser maior que zero",
                 "engine: motor desconhecido \"nenhum\" (disponíveis: legacy)");
+    }
+
+    /**
+     * The three kinds of typo that used to pass the validation and run with the defaults, each in a
+     * public scenario: a table the reader does not know is skipped, so the neurons of the scenario
+     * would be the empty list; a column the reader does not know; a key of the settings
+     * {@code LegacySettings} does not read. All three are reported at once, each with its path.
+     */
+    @Test
+    void misspelledTableColumnAndSettingAreReportedWithTheirPaths() throws Exception {
+        Map<String, Object> legacy = publicLegacy("remoto-17-default-soleus-contraction");
+        Map<String, Object> tables = map(legacy.get("tables"));
+        tables.put("NEURON_TYP", tables.remove("NEURON_TYPE"));
+        List<Object> columns = list(map(tables.get("CONDUCTANCE_TYPE")).get("columns"));
+        assertThat(columns.get(4)).isEqualTo("GMAX");
+        columns.set(4, "GMAXX");
+        legacy.put("settings", new LinkedHashMap<>(Map.of("cdJointModle", "imposed")));
+
+        assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
+                "legacy.tables.NEURON_TYP: tabela desconhecida (quis dizer NEURON_TYPE?)",
+                "legacy.tables.CONDUCTANCE_TYPE.columns[4]: coluna desconhecida \"GMAXX\" (quis dizer GMAX?)",
+                "legacy.settings.cdJointModle: campo desconhecido (quis dizer cdJointModel?)");
+    }
+
+    /**
+     * The table reader refuses an unknown table or column only when the table has rows, as the
+     * INSERT of the original database did, so an empty one passed even the load. The validator
+     * refuses it with or without rows.
+     */
+    @Test
+    void anEmptyTableWithAnUnknownNameOrColumnIsRefusedToo() {
+        assertThat(ScenarioValidator.validate(legacyScenario(tables(Map.of(
+                "neuron_type", table(List.of("CD_NEURON_TYPE")),
+                "MARKOV_TYPE", table(List.of("CD_MARKOV_TYPE", "ID_CONFIGURATION", "TPEAKS")),
+                "SOMETHING_ELSE", table(List.of("X")))))))
+                .containsExactlyInAnyOrder(
+                        "legacy.tables.neuron_type: tabela desconhecida (quis dizer NEURON_TYPE?)",
+                        "legacy.tables.MARKOV_TYPE.columns[2]: coluna desconhecida \"TPEAKS\" (quis dizer TPEAK?)",
+                        "legacy.tables.SOMETHING_ELSE: tabela desconhecida");
+    }
+
+    /** NOTHING and SCENARIO_MODELS are in every public scenario, and nothing reads them. */
+    @Test
+    void theTablesTheEngineAcceptsWithoutReadingStayValid() {
+        assertThat(ScenarioValidator.validate(legacyScenario(tables(Map.of(
+                "NOTHING", table(List.of("ID_CONFIGURATION", "CD_MUSCLE", "OPTIMAL_LENGTH")),
+                "SCENARIO_MODELS", table(List.of("ID_CONFIGURATION", "JOINT_MODEL", "GTO_MODEL")))))))
+                .isEmpty();
+    }
+
+    /** Inside a signal and inside the stimulus of a nerve, the fields are names too. */
+    @Test
+    void misspelledFieldsInsideTheSettingsAreReported() {
+        Map<String, Object> legacy = new LinkedHashMap<>(CONFIG);
+        legacy.put("settings", Map.of(
+                "jointAngleSignal", Map.of("shape", "none", "ampl", 1),
+                "nerveStimulus", Map.of("PTN", Map.of("pulseWidht", 0.5)),
+                "tractStd", Map.of("DT:CM_ext", 2)));
+
+        assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
+                "legacy.settings.jointAngleSignal.ampl: campo desconhecido (quis dizer amp?)",
+                "legacy.settings.nerveStimulus.PTN.pulseWidht: campo desconhecido (quis dizer pulseWidth?)");
+    }
+
+    /** {@code LegacySettings.apply} reads these only when they are objects, and skips anything else. */
+    @Test
+    void aSettingThatShouldBeAnObjectAndIsNotIsReported() {
+        Map<String, Object> legacy = new LinkedHashMap<>(CONFIG);
+        legacy.put("settings", Map.of("tractStd", 2, "nerveStimulus", Map.of("PTN", 0.5)));
+
+        assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
+                "legacy.settings.tractStd: deve ser um objeto",
+                "legacy.settings.nerveStimulus.PTN: deve ser um objeto");
+    }
+
+    /** The keys and the format of the field itself, which used to fail only when the scenario ran. */
+    @Test
+    void theKeysAndTheFormatOfTheLegacyFieldAreChecked() {
+        assertThat(ScenarioValidator.validate(legacyScenario(Map.of(
+                "format", "remoto-legacy-db/2", "setings", Map.of()))))
+                .containsExactlyInAnyOrder(
+                        "legacy.setings: campo desconhecido (quis dizer settings?)",
+                        "legacy.format: formato não suportado \"remoto-legacy-db/2\" (esperado remoto-legacy-db/1)");
+        assertThat(ScenarioValidator.validate(legacyScenario(Map.of("tables", Map.of()))))
+                .containsExactly("legacy.format: obrigatório (remoto-legacy-db/1)");
+        assertThat(ScenarioValidator.validate(legacyScenario(Map.of("format", "remoto-legacy-db/1", "tables", 1))))
+                .containsExactly("legacy.tables: deve ser um objeto");
+    }
+
+    static Stream<Path> publicScenarios() throws IOException {
+        try (Stream<Path> files = Files.list(SCENARIOS)) {
+            return files.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList().stream();
+        }
+    }
+
+    /** The strict names must not refuse anything already published. */
+    @ParameterizedTest
+    @MethodSource("publicScenarios")
+    void everyPublicScenarioValidates(Path file) {
+        assertThat(ScenarioValidator.validate(MAPPER.readValue(file.toFile(), Scenario.class))).isEmpty();
+    }
+
+    private static final Path SCENARIOS = Path.of("..", "scenarios");
+    private static final JsonMapper MAPPER = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
+
+    /** The legacy field of a public scenario, as a mutable copy. */
+    private static Map<String, Object> publicLegacy(String id) {
+        Map<String, Object> scenario = map(MAPPER.readValue(SCENARIOS.resolve(id + ".json").toFile(), Map.class));
+        return map(scenario.get("legacy"));
+    }
+
+    private static Scenario legacyScenario(Map<String, Object> legacy) {
+        return new Scenario(null, "ok", "", 1, 1, 100, 0.05, Scenario.ENGINE_LEGACY, legacy);
+    }
+
+    private static Map<String, Object> tables(Map<String, Object> tables) {
+        return Map.of("format", "remoto-legacy-db/1", "tables", tables);
+    }
+
+    private static Map<String, Object> table(List<String> columns) {
+        return Map.of("columns", columns, "rows", List.of());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> map(Object value) {
+        return (Map<String, Object>) value;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Object> list(Object value) {
+        return (List<Object>) value;
     }
 
     private static long steps(double durationMs, double stepMs) {

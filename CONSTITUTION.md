@@ -218,12 +218,15 @@ prose document cannot outrank a digest: it can only agree with it or be wrong.
   id, a data-driven mechanism, the Python client. There, write the contract — and, for a new
   engine, the table of what it deliberately does not support — before the implementation, because
   nothing else can decide what correct means.
-- **The specification this project actually lacks is a strict scenario schema.** There is none
-  today: the validator does not reject unknown keys, and a settings path that does not exist is
-  created silently, so a misspelled parameter name runs with the old value and reports success.
-  That is a specification worth writing, because its absence produces silent error rather than a
-  failure. Note that the simulation core has no runtime dependencies, so strictness there is
-  hand-written or enforced in the layer above it; that is a design choice to make deliberately.
+- **The specification this project actually lacks is a strict scenario schema.** Its absence
+  produces silent error rather than a failure: a misspelled name runs with the default and reports
+  success. The names are now strict. The validator refuses a table, a column or a key of the
+  settings that the engine does not read, and a batch parameter on a settings path that does not
+  exist, and the known names are derived from what the engine reads, not listed by hand
+  (`LegacyJson.problems`). What is still open is the data inside the names: a "nucleus:type" or a
+  nerve in the settings that matches no row of the tables is still skipped without a word.
+  The simulation core has no runtime dependencies, so strictness there is hand-written or enforced
+  in the layer above it; that is a design choice to make deliberately.
 - **Prose that states a number about the code should fail a test when it is wrong.** A
   specification that only a human compares against reality drifts, and drifted documentation is
   more dangerous than none, because it is trusted. Where a document claims a count, a limit or a

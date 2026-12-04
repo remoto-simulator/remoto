@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -74,8 +76,52 @@ class CoreTextsTest {
         // the Portuguese bundle repeats the defaults written in the code: with no resolver (the
         // command line) and with the resolver in Portuguese, the reader gets the same sentence
         LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
-        String withoutResolver = ScenarioValidator.validate(TOO_LONG).toString();
+        List<Scenario> scenarios = List.of(TOO_LONG, MISSPELLED, ALL_LEGACY_PROBLEMS, NO_FORMAT);
+        List<String> withoutResolver = scenarios.stream().map(s -> ScenarioValidator.validate(s).toString()).toList();
         install();
-        assertThat(ScenarioValidator.validate(TOO_LONG).toString()).isEqualTo(withoutResolver);
+        assertThat(scenarios.stream().map(s -> ScenarioValidator.validate(s).toString()).toList())
+                .isEqualTo(withoutResolver);
+    }
+
+    @Test
+    void theNamesTheEngineDoesNotKnowAreReportedInTheLanguageOfTheRequest() {
+        install();
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+        assertThat(ScenarioValidator.validate(MISSPELLED)).containsExactly(
+                "legacy.tables.CONDUCTANCE_TYPE.columns[1]: unknown column \"GMAXX\" (did you mean GMAX?)",
+                "legacy.settings.cdJointModle: unknown key (did you mean cdJointModel?)");
+
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
+        assertThat(ScenarioValidator.validate(MISSPELLED)).containsExactly(
+                "legacy.tables.CONDUCTANCE_TYPE.columns[1]: coluna desconhecida \"GMAXX\" (quis dizer GMAX?)",
+                "legacy.settings.cdJointModle: campo desconhecido (quis dizer cdJointModel?)");
+    }
+
+    private static Scenario legacy(Map<String, Object> legacy) {
+        return new Scenario(null, "x", null, Scenario.CURRENT_SCHEMA_VERSION, 1, 100, 0.05, Scenario.ENGINE_LEGACY,
+                legacy);
+    }
+
+    private static final Scenario MISSPELLED = legacy(ordered(
+            "format", "remoto-legacy-db/1",
+            "tables", Map.of("CONDUCTANCE_TYPE", ordered("columns", List.of("CD_CONDUCTANCE_TYPE", "GMAXX"),
+                    "rows", List.of())),
+            "settings", Map.of("cdJointModle", "imposed")));
+
+    /** One of each message about the legacy field that a format can carry. */
+    private static final Scenario ALL_LEGACY_PROBLEMS = legacy(ordered(
+            "format", "remoto-legacy-db/0",
+            "setings", Map.of(),
+            "tables", ordered("NEURON_TYP", Map.of(), "NERVE", ordered("columns", List.of("CD_NERV"), "rows", 1)),
+            "settings", ordered("tractStd", 2)));
+
+    private static final Scenario NO_FORMAT = legacy(ordered("tables", Map.of()));
+
+    private static Map<String, Object> ordered(Object... keysAndValues) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (int i = 0; i < keysAndValues.length; i += 2) {
+            map.put((String) keysAndValues[i], keysAndValues[i + 1]);
+        }
+        return map;
     }
 }

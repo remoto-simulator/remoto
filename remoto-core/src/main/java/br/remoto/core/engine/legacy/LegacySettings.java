@@ -15,6 +15,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Properties of the {@code Configuration} that the screens of the old site edited but the original
@@ -129,7 +132,59 @@ public final class LegacySettings {
     private static final List<String> SIGNAL_FIELDS =
             List.of("tini", "tfin", "amp", "freq", "width", "delay", "modFreq", "modFactor");
 
+    /** The fields of a signal in {@link #SIGNALS}: its shape, its parameters and its points. */
+    private static final Set<String> SIGNAL_KEYS = Stream.of(List.of("shape"), SIGNAL_FIELDS, List.of("points"))
+            .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
+
+    /** The fields of the stimulus of one nerve in {@link #NERVE_STIMULUS}. */
+    private static final Set<String> NERVE_STIMULUS_FIELDS =
+            Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory");
+
+    /**
+     * The keys whose value maps a nerve, a nucleus or a type to its value. {@link #apply} reads
+     * them only when the value is an object, and skips anything else without a word.
+     */
+    private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
+            AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTOR_UNIT_FORCE);
+
+    /**
+     * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
+     * the maps. A key outside this set is ignored by {@link #apply}, so the scenario validator
+     * refuses it: a misspelled name would otherwise run with the default and report success.
+     */
+    public static final Set<String> KEYS = Stream.of(PROPERTIES, SIGNALS, List.of(MVC_FRACTION), List.copyOf(MAP_KEYS))
+            .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
+
     private LegacySettings() {
+    }
+
+    /**
+     * The names {@link #apply} reads inside the object at {@code path} of the settings, where the
+     * empty path is the settings itself; null where the names are data rather than fields (the
+     * nerves of {@link #NERVE_STIMULUS}, the "nucleus:type" of the maps) or where there is no
+     * object to read.
+     *
+     * @param path the keys from the top of the settings, for example {@code ["nerveStimulus", "PTN"]}
+     */
+    public static Set<String> fieldsAt(List<String> path) {
+        if (path.isEmpty()) {
+            return KEYS;
+        }
+        if (path.size() == 1 && SIGNALS.contains(path.get(0))) {
+            return SIGNAL_KEYS;
+        }
+        if (path.size() == 2 && NERVE_STIMULUS.equals(path.get(0))) {
+            return NERVE_STIMULUS_FIELDS;
+        }
+        return null;
+    }
+
+    /**
+     * Whether {@link #apply} reads the value at {@code path} only when it is an object: the signals,
+     * the maps and the stimulus of each nerve. Any other value there is skipped without a word.
+     */
+    public static boolean objectAt(List<String> path) {
+        return fieldsAt(path) != null || (path.size() == 1 && MAP_KEYS.contains(path.get(0)));
     }
 
     static void apply(Configuration conf, Map<String, Object> settings) {

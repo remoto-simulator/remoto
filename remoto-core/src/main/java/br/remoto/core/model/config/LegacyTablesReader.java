@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Function;
 
 /**
@@ -178,11 +180,38 @@ public final class LegacyTablesReader {
     /** Tables the DAO does not read but that exist in the scenario: accepted and ignored. */
     private static final Set<String> IGNORED = Set.of("NOTHING", "SCENARIO_MODELS");
 
+    /** The tables this reader reads, each with the columns of its query. */
+    private static final List<Spec> READ = List.of(CONFIGURATION, JOINTS, NUCLEUS, CATEGORY, MISCELLANEOUS, NERVE,
+            HILL, CONDUCTANCE_TYPE, NEURON_TYPE, MARKOV_TYPE, MOTORUNIT_TYPE, SYNAPTIC_DYNAMICS, MU_POSITION,
+            INTERFACE_PARAMETERS, DESCENDING_COMMANDS, INJECTED_CURRENT);
+
     /** All the known tables, to refuse unknown names as the INSERT refused them. */
-    private static final Set<String> KNOWN = new HashSet<>(List.of(CONFIGURATION.name, JOINTS.name, NUCLEUS.name,
-            CATEGORY.name, MISCELLANEOUS.name, NERVE.name, HILL.name, CONDUCTANCE_TYPE.name, NEURON_TYPE.name,
-            MARKOV_TYPE.name, MOTORUNIT_TYPE.name, SYNAPTIC_DYNAMICS.name, MU_POSITION.name,
-            INTERFACE_PARAMETERS.name, DESCENDING_COMMANDS.name, INJECTED_CURRENT.name));
+    private static final Set<String> KNOWN = new HashSet<>(READ.stream().map(Spec::name).toList());
+
+    /**
+     * The columns a table of a scenario may have, by table name: for each table this reader reads,
+     * the columns its query knows, which are the ones {@link #read} accepts; for the tables it
+     * accepts and ignores ({@code NOTHING}, {@code SCENARIO_MODELS}), the columns
+     * {@link LegacySchema} gives them, which are the ones the editor can write back.
+     *
+     * <p>{@link #read} refuses an unknown table or column only when the table has rows, as the
+     * {@code INSERT} did, and an empty table with a misspelled name or column is silently
+     * ignored. This map lets the scenario validator refuse both whether or not the table has rows.
+     * It comes from the same specifications the reader uses, so the validator cannot accept a name
+     * the engine refuses, or refuse one it reads.
+     */
+    public static Map<String, List<String>> knownColumns() {
+        Map<String, List<String>> known = new TreeMap<>();
+        for (Spec spec : READ) {
+            known.put(spec.name, List.copyOf(spec.columns.keySet()));
+        }
+        for (String name : IGNORED) {
+            known.put(name, LegacySchema.table(name)
+                    .orElseThrow(() -> new IllegalStateException(name + " is not in the legacy schema"))
+                    .columnNames());
+        }
+        return Collections.unmodifiableMap(known);
+    }
 
     /** An unknown table with rows is an error, as the INSERT was; an empty one was ignored. */
     private static void checkTableNames(Map<String, TableData> tables) {

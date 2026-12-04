@@ -1,6 +1,7 @@
 package br.remoto.core.scenario;
 
 import br.remoto.core.text.Texts;
+import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.engine.legacy.LegacySignalShapes;
 
 import java.util.ArrayList;
@@ -42,6 +43,8 @@ public final class ScenarioValidator {
         if (Scenario.ENGINE_LEGACY.equals(engine) && (s.legacy() == null || s.legacy().isEmpty())) {
             errors.add(Texts.text("scenario.legacy.required", "legacy: obrigatório (a configuração do modelo)"));
         } else if (Scenario.ENGINE_LEGACY.equals(engine)) {
+            // names the engine would ignore without a word: tables, columns, keys of the settings
+            errors.addAll(LegacyJson.problems(s.legacy()));
             // a triangle or trapezoid longer than its shape keeps falling below zero (LegacySignalShapes)
             try {
                 LegacySignalShapes.problems(s).forEach(p -> errors.add("legacy: " + p));

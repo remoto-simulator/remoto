@@ -59,6 +59,20 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
   narrower screen it is a drawer behind a button at the start of the top bar, which closes with
   Escape or a click outside. The simulator keeps its own panel. Without JavaScript the pages show the
   menus they had.
+- **A scenario with a name the engine does not read is refused, with the path of the name.** A
+  misspelled table (`legacy.tables.NEURON_TYP`), column (`legacy.tables.CONDUCTANCE_TYPE.columns[4]`)
+  or key of the settings (`legacy.settings.cdJointModle`) used to pass the validation and run with
+  the default in place of what it named, reporting success. The same goes for a field of a signal
+  or of a nerve stimulus in the settings, a map of the settings that is not an object, an unknown
+  key of the `legacy` field and a missing or wrong `format`. The validator now reports each one,
+  with the nearest known name when one is a letter or two away, so the API answers 422 with them
+  under `errors`, the command line refuses to run and `remoto validate` lists them. A batch
+  parameter `settings.…` with a misspelled name is refused too, instead of being created. The known
+  names come from what the engine reads (the queries of the table reader, the keys of the
+  settings), and tests hold them to the schema of the original database and to what the editor
+  saves. The tables nothing reads but every scenario carries, `NOTHING` and `SCENARIO_MODELS`, are
+  accepted. All 45 public scenarios and the 223 of the campaign packages validate as before, and no
+  result changes.
 
 ## 4.1.5 (2026-12-04, 4:22 PM UTC-03:00)
 

@@ -1,0 +1,97 @@
+package br.remoto.core.engine.legacy;
+
+import br.remoto.core.scenario.Scenario;
+import br.remoto.core.simulation.ReMoto;
+import br.remoto.core.simulation.setup.ConductanceVO;
+import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.core.simulation.setup.NerveVO;
+import br.remoto.core.simulation.setup.NeuronVO;
+import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * {@link LegacySettings#KEYS} is what the scenario validator accepts at the top of the settings.
+ * A key {@link LegacySettings#apply} reads but the set lacks would refuse valid scenarios; a key the
+ * set has but nothing writes would let a typo of it through. These tests hold the set to both sides.
+ */
+class SettingsKeysTest {
+
+    /** A new setting is a new constant: if it is not in the set, the validator refuses it. */
+    @Test
+    void everyConstantThatNamesASettingIsAKey() throws Exception {
+        for (Field f : LegacySettings.class.getFields()) {
+            if (!Modifier.isStatic(f.getModifiers()) || f.getName().equals("KEYS")) {
+                continue;
+            }
+            Object value = f.get(null);
+            if (value instanceof String key) {
+                assertThat(LegacySettings.KEYS).as(f.getName()).contains(key);
+            } else if (value instanceof List<?> keys) {
+                assertThat(LegacySettings.KEYS).as(f.getName()).containsAll(keys.stream().map(String::valueOf).toList());
+            }
+        }
+    }
+
+    /**
+     * What the editor saves passes the validator, with every option out of its default so that
+     * every key and every field is written: the settings of a scenario saved by the simulator never
+     * trip the check of names.
+     */
+    @Test
+    void whatTheEditorSavesWithEveryOptionValidates() throws Exception {
+        Scenario scenario = new JsonCodec().fromBytes(
+                Files.readAllBytes(Path.of("..", "scenarios", "modelo-completo.json")), Scenario.class);
+        LegacyConfig original = LegacyJson.toConfig(scenario.legacy());
+        Configuration conf = LegacyConfigurations.load(original);
+
+        conf.setCdMotoneuronModel(ReMoto.mnModelContinuous);
+        conf.setpercentageOfMVC(0.2);
+        conf.getJointAngleSignal().setCdSignal("series");
+        conf.getJointAngleSignal().setSeries(new double[] {0, 0, 10, 1});
+        conf.getGammaDynamicSignal().setCdSignal(ReMoto.sine);
+        conf.getGammaStaticSignal().setCdSignal(ReMoto.sine);
+        NerveVO nerve = (NerveVO) conf.getAllNerves().get(0);
+        nerve.setPulseWidth(0.5);
+        nerve.setThresholdModel("charge");
+        for (Object o : conf.getNeuronTypes()) {
+            NeuronVO neuron = (NeuronVO) o;
+            switch (neuron.getCategory()) {
+                case ReMoto.TR -> {
+                    neuron.setStd(2);
+                    neuron.setRateSeriesPoints(new double[] {0, 0, 10, 5});
+                }
+                case ReMoto.AF -> neuron.setGammaOrder(10);
+                case ReMoto.MN -> {
+                    neuron.setBlockedAxons(0.1);
+                    neuron.setIndexStoreVm1(1);
+                }
+                default -> {
+                }
+            }
+        }
+        ((ConductanceVO) conf.getSynapseTypes().values().iterator().next()).setDistanceDecay(1);
+
+        LegacyConfig stored = LegacyConfigurations.store(conf, original);
+        Map<String, Object> legacy = LegacyJson.toMap(stored);
+
+        assertThat(stored.settings().keySet()).containsExactlyInAnyOrderElementsOf(LegacySettings.KEYS);
+        assertThat(map(map(stored.settings().get(LegacySettings.NERVE_STIMULUS)).get(nerve.getCdNerve())))
+                .as("every field of a nerve stimulus is written").hasSize(4);
+        assertThat(map(stored.settings().get("jointAngleSignal")))
+                .as("shape, the eight parameters and the points").hasSize(10);
+        assertThat(LegacyJson.problems(legacy)).isEmpty();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> map(Object value) {
+        return (Map<String, Object>) value;
+    }
+}
