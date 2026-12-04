@@ -120,8 +120,14 @@
           <p class="lead">Um cenário é um arquivo, não uma coisa que roda. Apertar <b>Rodar</b> transforma aquela
             descrição em objetos na memória, numa ordem fixa, e só então o relógio começa.</p>
           <p>Primeiro a <b>rede</b>: cada motoneurônio, interneurônio e fibra aferente que o cenário declara é
-            criado, um objeto por célula, com seu diâmetro, resistência de membrana, capacitância, limiar e
-            velocidade de condução do axônio. Eles não são todos iguais. Dentro de um núcleo as propriedades são
+            criado, um objeto por célula, mas os três tipos não são feitos da mesma forma. O <b>motoneurônio</b> tem
+            dois compartimentos, soma e dendrito, cada um com seu diâmetro, comprimento e resistência de membrana,
+            ligados pela resistividade do citoplasma. Tem a capacitância da membrana, os canais de sódio e de
+            potássio, o limiar de disparo e, quando o cenário liga a corrente persistente do dendrito, um limiar de
+            cálcio. E tem um axônio, com seu limiar ao estímulo elétrico do nervo e sua velocidade de condução. O
+            <b>interneurônio</b> tem um compartimento só, com seus canais e seu limiar. A <b>fibra aferente</b> (Ia,
+            II ou Ib) não tem membrana simulada: é um axônio, que dispara pelo fuso, pelo órgão tendinoso ou pelo
+            estímulo do nervo e leva o disparo até a medula. As células de um tipo não são todas iguais. Dentro de um núcleo as propriedades são
             graduadas do primeiro neurônio ao último, e é isso que faz de um núcleo uma população, e não mil cópias
             de uma célula.</p>
           <p>Depois a <b>articulação</b> e os <b>músculos</b>, cada um com suas unidades motoras; as

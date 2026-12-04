@@ -120,8 +120,15 @@
           <p class="lead">A scenario is a file, not a running thing. Pressing <b>Run</b> turns that description into
             objects in memory, in a fixed order, and only then does the clock start.</p>
           <p>First the <b>network</b>: every motoneuron, interneuron and afferent fibre the scenario declares is
-            created, one object each, with its own diameter, membrane resistance, capacitance, threshold and axon
-            conduction velocity. These are not all equal. Within a pool the properties are graded from the first
+            created, one object each, but the three kinds are not built alike. A <b>motoneuron</b> has two
+            compartments, soma and dendrite, each with its own diameter, length and membrane resistance, coupled
+            through the resistivity of the cytoplasm. It has the membrane capacitance, sodium and potassium
+            channels, a firing threshold and, when the scenario switches on the persistent inward current of the
+            dendrite, a calcium threshold. And it has an axon, with its threshold to electrical stimulation of the
+            nerve and its conduction velocity. An <b>interneuron</b> has a single compartment, with its channels and
+            its threshold. An <b>afferent fibre</b> (Ia, II or Ib) has no simulated membrane: it is an axon, fired by
+            the spindle, the tendon organ or the stimulus on the nerve, that carries the spike to the cord. Cells of
+            one kind are not all equal. Within a pool the properties are graded from the first
             neuron to the last, which is what makes a nucleus a population and not a thousand copies of one cell.</p>
           <p>Then the <b>joint</b> and the <b>muscles</b>, each with its motor units; the <b>inputs</b>, which are the
             descending tracts and any injected current; the <b>nerve stimulation</b>, if the scenario has any; and
