@@ -24,23 +24,8 @@
   <link rel="stylesheet" href="../../../assets/site.css">
   <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
   <script src="../../../assets/site.js" defer></script>
-  <script>
-    // Idioma: a escolha da pessoa (localStorage) manda; sem escolha, vale o idioma do navegador.
-    // Sem JavaScript nada disso roda e o seletor EN / PT continua funcionando como link comum.
-    (function () {
-      var HERE = 'pt', OTHER = '../../models/';
-      try {
-        document.addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[data-lang]');
-          if (a) { try { localStorage.setItem('remoto.lang', a.getAttribute('data-lang')); } catch (x) { } }
-        }, true);
-        var saved = localStorage.getItem('remoto.lang');
-        var want = saved || (navigator.languages && navigator.languages[0]) || navigator.language || HERE;
-        want = /^pt\b/i.test(want) || want === 'pt' ? 'pt' : 'en';
-        if (want !== HERE) location.replace(OTHER);
-      } catch (e) { }
-    })();
-  </script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../../assets/lang.js" data-here="pt" data-other="../../models/"></script>
 </head>
 
 <body id="top">
@@ -312,7 +297,7 @@
           </li>
         </ol>
         <div class="prose">
-          <p style="margin-top:1.4rem">Uma quarta opção, <i>distribution moments</i>, existe no editor e é mantida
+          <p class="mt-14">Uma quarta opção, <i>distribution moments</i>, existe no editor e é mantida
             por compatibilidade com o banco antigo, mas ela nunca calculou força: fica em zero. Está listada aqui
             para que uma curva de força achatada com esse modelo selecionado seja reconhecida pelo que é.</p>
           <p>O <b>EMG</b> é um caminho separado a partir dos mesmos disparos. O sinal bruto é a soma dos potenciais
@@ -383,12 +368,12 @@
             público liga está em <a href="../scenarios/">a lista de cenários</a>; e a ordem em que tudo isso roda
             está em <a href="../simulation/">por dentro de uma simulação</a>.</p>
         </div>
-        <ul class="links" style="margin-top:1.6rem">
+        <ul class="links mt-16">
           <li><a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a></li>
           <li><a class="btn" href="../simulation/">Por dentro de uma simulação</a></li>
           <li><a class="btn" href="../scenarios/">Os cenários, um por um</a></li>
         </ul>
-        <p class="fine" style="margin-top:1.2rem;max-width:43rem">Os valores de parâmetro de cada modelo, e os
+        <p class="fine mt-12 mw-43">Os valores de parâmetro de cada modelo, e os
           artigos de onde vêm, estão nas <a href="../../../pt/#publications">publicações listadas no site do
             projeto</a>. Esta página descreve o que os modelos representam; aqueles dão os números.</p>
       </div>

@@ -271,14 +271,14 @@ function buildBlock(L) {
           <g class="reveal">
           ${marks.join('\n          ')}
           </g>
-          <line class="xh" x1="${ML}" x2="${ML}" y1="${P.vs.top}" y2="${base}" style="display:none"/>
+          <line class="xh" x1="${ML}" x2="${ML}" y1="${P.vs.top}" y2="${base}"/>
         </svg>
       </div>
       <p class="readout">${L.readout}</p>
       <figcaption>${L.caption(L.typeText)}</figcaption>
       <details class="data">
         <summary>${L.summary}</summary>
-        <div class="tbl-wrap" style="max-width:34rem">
+        <div class="tbl-wrap mw-34">
           <table>
             <thead><tr>${L.columns.map(c => `<th class="num">${c}</th>`).join('')}</tr></thead>
             <tbody>

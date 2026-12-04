@@ -24,23 +24,8 @@
   <link rel="stylesheet" href="../assets/site.css">
   <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
   <script src="../assets/site.js" defer></script>
-  <script>
-    // Idioma: a escolha da pessoa (localStorage) manda; sem escolha, vale o idioma do navegador.
-    // Sem JavaScript nada disso roda e o seletor EN / PT continua funcionando como link comum.
-    (function () {
-      var HERE = 'en', OTHER = 'pt/';
-      try {
-        document.addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[data-lang]');
-          if (a) { try { localStorage.setItem('remoto.lang', a.getAttribute('data-lang')); } catch (x) { } }
-        }, true);
-        var saved = localStorage.getItem('remoto.lang');
-        var want = saved || (navigator.languages && navigator.languages[0]) || navigator.language || HERE;
-        want = /^pt\b/i.test(want) || want === 'pt' ? 'pt' : 'en';
-        if (want !== HERE) location.replace(OTHER);
-      } catch (e) { }
-    })();
-  </script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../assets/lang.js" data-here="en" data-other="pt/"></script>
 </head>
 
 <body id="top">
@@ -251,7 +236,7 @@
           <figcaption><b>Figure 3</b>The editor, on the <i>Descending Commands</i> screen. On the left, the menu with
             every screen of the legacy site.</figcaption>
         </figure>
-        <div class="tbl-wrap" style="max-width:50rem">
+        <div class="tbl-wrap mw-50">
           <table>
             <caption><b>Table 1</b>The editor screens, by menu group.</caption>
             <thead>
@@ -286,7 +271,7 @@
           </table>
         </div>
         <div class="prose">
-          <p style="margin-top:1.4rem">Field labels stay in English in both languages, as in the original, so that the
+          <p class="mt-14">Field labels stay in English in both languages, as in the original, so that the
             material written for it and the papers still apply. The limits are the old ones too: at most a thousand
             neurons per type in each nucleus, a minimum interspike interval, a minimum time step and the minimum
             refractory periods.</p>
@@ -391,7 +376,7 @@
 <span class="p">$</span> java -jar remoto-cli.jar sweep my-scenario.json \
     --protocol hm --range 5:40:1 -o results/hm-curve</pre>
         <div class="prose">
-          <p style="margin-top:1.1rem">The output folder gets the frozen scenario, a manifest with the seed and the
+          <p class="mt-11">The output folder gets the frozen scenario, a manifest with the seed and the
             engine version, and one CSV per result. <code>sweep</code> runs a batch protocol &mdash; in the example, the
             H-reflex and M-wave curve from 5 to 40 mA &mdash; and writes one row of measurements per simulation. There
             are also <code>validate</code>, which checks scenario files, and <code>export-legacy</code>, which converts

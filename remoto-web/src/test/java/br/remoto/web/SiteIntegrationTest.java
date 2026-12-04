@@ -1,5 +1,6 @@
 package br.remoto.web;
 
+import br.remoto.web.security.ContentSecurityPolicy;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +17,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -91,6 +93,24 @@ class SiteIntegrationTest {
         HttpResponse<String> missing = get("/nao-existe");
         assertThat(missing.statusCode()).isEqualTo(404);
         assertThat(missing.body()).contains("essa pagina nao existe");
+    }
+
+    /**
+     * The site is outside the filters of the simulator, so it sends the Content-Security-Policy
+     * itself (a filter on its context in SiteConfig): on a page, on an asset and on its 404, which
+     * comes through the ERROR dispatch. A failure means a response of the site left without the
+     * policy, and an injected script in it would run.
+     */
+    @Test
+    void everyResponseOfTheSiteCarriesTheContentSecurityPolicy() throws Exception {
+        for (String path : List.of("/", "/pt/", "/assets/site.css", "/nao-existe")) {
+            HttpResponse<String> response = get(path);
+            assertThat(response.headers().firstValue(ContentSecurityPolicy.HEADER))
+                    .as("%s (status %d) must carry the Content-Security-Policy", path, response.statusCode())
+                    .hasValue(ContentSecurityPolicy.POLICY);
+        }
+        assertThat(get("/nao-existe").body()).as("the 404 that carries it is the page of the site")
+                .contains("essa pagina nao existe");
     }
 
     @Test

@@ -24,23 +24,8 @@
   <link rel="stylesheet" href="../../assets/site.css">
   <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
   <script src="../../assets/site.js" defer></script>
-  <script>
-    // Idioma: a escolha da pessoa (localStorage) manda; sem escolha, vale o idioma do navegador.
-    // Sem JavaScript nada disso roda e o seletor EN / PT continua funcionando como link comum.
-    (function () {
-      var HERE = 'pt', OTHER = '../';
-      try {
-        document.addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[data-lang]');
-          if (a) { try { localStorage.setItem('remoto.lang', a.getAttribute('data-lang')); } catch (x) { } }
-        }, true);
-        var saved = localStorage.getItem('remoto.lang');
-        var want = saved || (navigator.languages && navigator.languages[0]) || navigator.language || HERE;
-        want = /^pt\b/i.test(want) || want === 'pt' ? 'pt' : 'en';
-        if (want !== HERE) location.replace(OTHER);
-      } catch (e) { }
-    })();
-  </script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../assets/lang.js" data-here="pt" data-other="../"></script>
 </head>
 
 <body id="top">
@@ -248,7 +233,7 @@
           <figcaption><b>Figura 3</b>O editor, na tela <i>Comandos descendentes</i>. À esquerda, o menu com todas as
             telas do site antigo.</figcaption>
         </figure>
-        <div class="tbl-wrap" style="max-width:50rem">
+        <div class="tbl-wrap mw-50">
           <table>
             <caption><b>Tabela 1</b>As telas do editor, pelos grupos do menu.</caption>
             <thead>
@@ -282,7 +267,7 @@
           </table>
         </div>
         <div class="prose">
-          <p style="margin-top:1.4rem">Os rótulos dos campos continuam em inglês nos dois idiomas, como no original,
+          <p class="mt-14">Os rótulos dos campos continuam em inglês nos dois idiomas, como no original,
             para que o material escrito para ele e os artigos continuem servindo. Os limites também são os de lá: no
             máximo mil neurônios por tipo em cada núcleo, um intervalo mínimo entre disparos, um passo mínimo e os
             períodos refratários mínimos.</p>
@@ -388,7 +373,7 @@
 <span class="p">$</span> java -jar remoto-cli.jar sweep meu-cenario.json \
     --protocol hm --range 5:40:1 -o resultados/curva-hm</pre>
         <div class="prose">
-          <p style="margin-top:1.1rem">A pasta de saída recebe o cenário congelado, o manifesto com a semente e a
+          <p class="mt-11">A pasta de saída recebe o cenário congelado, o manifesto com a semente e a
             versão do motor, e um CSV por resultado. O <code>sweep</code> roda um protocolo em lote &mdash; no exemplo,
             a curva do reflexo H e da onda M de 5 a 40 mA &mdash; e grava uma linha de medidas por simulação. Há ainda
             o <code>validate</code>, que confere arquivos de cenário, e o <code>export-legacy</code>, que converte

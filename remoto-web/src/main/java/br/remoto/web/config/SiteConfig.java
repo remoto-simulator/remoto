@@ -1,17 +1,28 @@
 package br.remoto.web.config;
 
+import br.remoto.web.security.ContentSecurityPolicy;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletResponse;
 import org.apache.catalina.Host;
 import org.apache.catalina.Wrapper;
 import org.apache.catalina.core.StandardContext;
 import org.apache.catalina.servlets.DefaultServlet;
 import org.apache.catalina.startup.Tomcat;
 import org.apache.tomcat.util.descriptor.web.ErrorPage;
+import org.apache.tomcat.util.descriptor.web.FilterDef;
+import org.apache.tomcat.util.descriptor.web.FilterMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.tomcat.TomcatContextCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -29,7 +40,9 @@ import java.nio.file.Path;
  * <p>Tomcat hosts more than one application, and that is what this is about: beside the Spring
  * application comes a second context, at the root, which is only the DefaultServlet serving a
  * folder. So the simulator stays exactly where it is — nothing in it changes address — and the site
- * does not pass through its filters nor its error pages.
+ * does not pass through its filters nor its error pages. So the one thing the site shares with the
+ * simulator is added here: the {@link ContentSecurityPolicy}, on every response of the site,
+ * the page of an error included.
  *
  * <p>The folder is {@code remoto.site-dir} (REMOTO_SITE_DIR), {@code ./docs} by default, which is
  * where it is in the repository. If it does not exist, the simulator starts alone and the root
@@ -74,6 +87,36 @@ class SiteConfig {
         notFound.setErrorCode(404);
         notFound.setLocation("/404.html");
         site.addErrorPage(notFound);
+
+        // the policy of the simulator, on every response: the pages, the assets and, through the
+        // ERROR dispatch, the page of the 404
+        FilterDef csp = new FilterDef();
+        csp.setFilterName("contentSecurityPolicy");
+        csp.setFilterClass(ContentSecurityPolicyFilter.class.getName());
+        csp.setFilter(new ContentSecurityPolicyFilter());
+        site.addFilterDef(csp);
+        FilterMap everything = new FilterMap();
+        everything.setFilterName("contentSecurityPolicy");
+        everything.addURLPattern("/*");
+        everything.setDispatcher(DispatcherType.REQUEST.name());
+        everything.setDispatcher(DispatcherType.ERROR.name());
+        site.addFilterMap(everything);
         return site;
+    }
+
+    /**
+     * Sets the {@link ContentSecurityPolicy} on a response of the site. The pages load their code
+     * from {@code docs/assets} and style by class, so the policy of the simulator fits them as it is.
+     */
+    static final class ContentSecurityPolicyFilter implements Filter {
+
+        @Override
+        public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
+                throws IOException, ServletException {
+            if (response instanceof HttpServletResponse http) {
+                http.setHeader(ContentSecurityPolicy.HEADER, ContentSecurityPolicy.POLICY);
+            }
+            chain.doFilter(request, response);
+        }
     }
 }

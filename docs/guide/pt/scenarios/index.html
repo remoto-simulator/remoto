@@ -24,23 +24,8 @@
   <link rel="stylesheet" href="../../../assets/site.css">
   <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
   <script src="../../../assets/site.js" defer></script>
-  <script>
-    // Idioma: a escolha da pessoa (localStorage) manda; sem escolha, vale o idioma do navegador.
-    // Sem JavaScript nada disso roda e o seletor EN / PT continua funcionando como link comum.
-    (function () {
-      var HERE = 'pt', OTHER = '../../scenarios/';
-      try {
-        document.addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[data-lang]');
-          if (a) { try { localStorage.setItem('remoto.lang', a.getAttribute('data-lang')); } catch (x) { } }
-        }, true);
-        var saved = localStorage.getItem('remoto.lang');
-        var want = saved || (navigator.languages && navigator.languages[0]) || navigator.language || HERE;
-        want = /^pt\b/i.test(want) || want === 'pt' ? 'pt' : 'en';
-        if (want !== HERE) location.replace(OTHER);
-      } catch (e) { }
-    })();
-  </script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../../assets/lang.js" data-here="pt" data-other="../../scenarios/"></script>
 </head>
 
 <body id="top">
@@ -147,7 +132,7 @@
           </div>
         </dl>
         <div class="prose">
-          <p style="margin-top:1.4rem">Um aviso que poupa tempo: quase tudo no modelo começa desligado, e um cenário só
+          <p class="mt-14">Um aviso que poupa tempo: quase tudo no modelo começa desligado, e um cenário só
             cria o que declara. Se um gráfico está chato, o motivo quase sempre é que o elemento não está no cenário
             &mdash; aferentes sem fuso que as mova, interneurônios sem entrada aferente, uma articulação que não pode
             girar. A descrição de cada cenário diz o que está ligado.</p>
@@ -669,7 +654,7 @@
           </li>
         </ol>
         <div class="prose">
-          <p style="margin-top:1.8rem">Daqui, o <a href="../">guia rápido</a>: o editor, a tela de resultados e a
+          <p class="mt-18">Daqui, o <a href="../">guia rápido</a>: o editor, a tela de resultados e a
             linha de comando.</p>
         </div>
       </div>

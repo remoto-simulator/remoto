@@ -74,8 +74,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
   of the error page to files, and the branding of Swagger UI to a stylesheet and a script; htmx is
   configured not to add its indicator styles nor to evaluate code. Swagger UI is drawn without its
   top bar (`springdoc.swagger-ui.layout: BaseLayout`), which was hidden anyway and whose logo is an
-  SVG with a `<style>` element. `data:` images are only for the icons of Swagger UI. The descriptive site at the root of the domain is served by another Tomcat
-  context and is not covered yet: its pages still carry inline scripts and styles.
+  SVG with a `<style>` element. `data:` images are only for the icons of Swagger UI.
+- **The descriptive site at the root of the domain carries the same policy.** It is served by
+  another Tomcat context, outside the filters of the simulator, so a filter on that context sets the
+  header on its pages, its assets and its 404. Its pages carried inline code, now moved: the choice
+  of language to `assets/lang.js` (the language of the page and the address of the other one in
+  `data-*` attributes), the crosshair of the recording in Fig. 1 to `assets/recording.js` (the labels
+  of the readout and the decimal separator in attributes of the figure), and the `style` attributes
+  to classes of `site.css`; `scripts/pages-figure.mjs` emits the classes too. The 404 page wrote its
+  `<base>` with `document.write`; it is now a plain `<base href="/">`, the value it always wrote,
+  since the deploy no longer moves the site to a folder per version. The pages look as before: the
+  computed styles of every element of the eleven pages are the same.
 
 ### Build
 

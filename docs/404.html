@@ -6,16 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found · ReMoto</title>
   <meta name="robots" content="noindex">
-  <!-- Esta página é servida no lugar de qualquer endereço que não existe, em qualquer
-       profundidade (/a/b/c), então os endereços relativos não servem: o <base> diz onde está o
-       resto do site. No servidor, o deploy troca "/" pela pasta da versão (/vX.Y.Z/, ver
-       scripts/site-publish.mjs); sem JavaScript, vale "/". -->
-  <script>
-    (function () {
-      var base = '/';
-      document.write('<base href="' + base + '">');
-    })();
-  </script>
+  <!-- This page is served in place of any address that does not exist, at any depth
+       (/a/b/c), so relative addresses do not work: the <base> says where the rest of the site
+       is. The site is published at the root of the domain. It was written by an inline script,
+       which the Content-Security-Policy of the server refuses (SiteConfig). -->
+  <base href="/">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="assets/remoto-icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">

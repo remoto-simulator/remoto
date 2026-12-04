@@ -24,23 +24,8 @@
   <link rel="stylesheet" href="../../../assets/site.css">
   <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
   <script src="../../../assets/site.js" defer></script>
-  <script>
-    // Idioma: a escolha da pessoa (localStorage) manda; sem escolha, vale o idioma do navegador.
-    // Sem JavaScript nada disso roda e o seletor EN / PT continua funcionando como link comum.
-    (function () {
-      var HERE = 'pt', OTHER = '../../simulation/';
-      try {
-        document.addEventListener('click', function (e) {
-          var a = e.target.closest && e.target.closest('a[data-lang]');
-          if (a) { try { localStorage.setItem('remoto.lang', a.getAttribute('data-lang')); } catch (x) { } }
-        }, true);
-        var saved = localStorage.getItem('remoto.lang');
-        var want = saved || (navigator.languages && navigator.languages[0]) || navigator.language || HERE;
-        want = /^pt\b/i.test(want) || want === 'pt' ? 'pt' : 'en';
-        if (want !== HERE) location.replace(OTHER);
-      } catch (e) { }
-    })();
-  </script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../../assets/lang.js" data-here="pt" data-other="../../simulation/"></script>
 </head>
 
 <body id="top">
@@ -184,7 +169,7 @@
           </li>
         </ol>
         <div class="prose">
-          <p style="margin-top:1.4rem">Essa ordem é a malha de realimentação inteira em miniatura. Os neurônios agem
+          <p class="mt-14">Essa ordem é a malha de realimentação inteira em miniatura. Os neurônios agem
             sobre os músculos dentro do tique; os músculos agem sobre os neurônios só no seguinte, pelos
             proprioceptores e pela articulação. O passo de atraso não é uma aproximação a se desculpar &mdash; é como
             se fecha uma malha em tempo discreto, e é o mesmo atraso que os modelos publicados tinham.</p>
@@ -411,7 +396,7 @@
             ser traçado contra o tempo ou contra outro, baixado em CSV ou como figura, e a execução inteira pode ser
             exportada com sua configuração e sua semente.</p>
         </div>
-        <ul class="links" style="margin-top:1.6rem">
+        <ul class="links mt-16">
           <li><a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a></li>
           <li><a class="btn" href="../models/">Os modelos por dentro</a></li>
           <li><a class="btn" href="../scenarios/">Os cenários, um por um</a></li>
