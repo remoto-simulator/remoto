@@ -963,8 +963,8 @@
               <tr>
                 <th>Fora do navegador</th>
                 <td>Nada</td>
-                <td>Execução pela linha de comando, protocolos em lote e
-                  <a href="../simulator/swagger-ui.html">API REST</a>
+                <td>Execução pela linha de comando, protocolos em lote, um pacote Python com exportação para Neo e
+                  NWB, e a <a href="../simulator/swagger-ui.html">API REST</a>
                 </td>
               </tr>
               <tr>
@@ -1005,7 +1005,10 @@
             <p>O arquivo JSON que você exporta do site roda sem alteração e sem servidor, e grava cada resultado em CSV.
               Protocolos em lote rodam um cenário para cada valor de um parâmetro, como a curva de recrutamento do
               reflexo H e da onda M ou a variabilidade da força, e gravam uma tabela com as medidas de cada simulação.
-              O banco de dados original pode ser convertido em cenários sem instalá-lo.</p>
+              O banco de dados original pode ser convertido em cenários sem instalá-lo. Em Python, o pacote
+              <code>pyremoto</code> roda cenários, lê os resultados como arrays e os exporta para Neo e para
+              Neurodata Without Borders (NWB), com a semente e a versão do motor, para que disparos, EMG e força
+              simulados passem pelas mesmas ferramentas que os registros.</p>
           </li>
           <li>
             <h3>O que veio das versões em Fortran</h3>

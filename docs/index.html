@@ -959,7 +959,7 @@
               <tr>
                 <th>Outside the browser</th>
                 <td>None</td>
-                <td>Command-line runner, batch protocols and a
+                <td>Command-line runner, batch protocols, a Python package with export to Neo and NWB, and a
                   <a href="simulator/swagger-ui.html">REST API</a>
                 </td>
               </tr>
@@ -999,7 +999,10 @@
             <p>The JSON file you export from the site runs unchanged without a server, and writes every result as CSV.
               Batch protocols run a scenario once for each value of a parameter, such as the H-reflex and M-wave
               recruitment curve or force variability, and write a table with the measures of each run. The original
-              database can be converted to scenarios without installing it.</p>
+              database can be converted to scenarios without installing it. From Python, the <code>pyremoto</code>
+              package runs scenarios, reads the results as arrays and exports them to Neo and to Neurodata Without
+              Borders (NWB), with the seed and the engine version, so that simulated spikes, EMG and force go through
+              the same tools as recordings.</p>
           </li>
           <li>
             <h3>What came from the Fortran versions</h3>
