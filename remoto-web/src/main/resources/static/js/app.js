@@ -9,6 +9,10 @@
   // caminho base da aplicação (o context-path, p. ex. /simulator/), publicado por /js/i18n.js
   const API = (window.ReMotoBase || '/') + 'api';
 
+  // what is kept and for how long (index.html, data-console); an inline script said it before the
+  // Content-Security-Policy (SecurityConfig, script-src 'self')
+  if (document.body.dataset.console) console.info(document.body.dataset.console);
+
   const cookie = (name) => {
     const entry = document.cookie.split('; ').find((c) => c.startsWith(name + '='));
     return entry ? decodeURIComponent(entry.substring(name.length + 1)) : null;

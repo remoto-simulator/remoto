@@ -61,11 +61,17 @@ class UnsavedWorkIntegrationTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
-        assertThat(html)
+        // the protection is in /js/editor.js since the Content-Security-Policy (SecurityConfig)
+        // refuses inline scripts: the page must load it, and the file must hold it
+        assertThat(html).as("the editor loads the script that protects typed work")
+                .contains("src=\"/js/editor.js\"");
+        String script = mvc.perform(get("/js/editor.js")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(script)
                 .as("fechar a aba, recarregar e o voltar do navegador não passam pelo tratador de "
                         + "cliques: sem o beforeunload, esses três perdem o trabalho em silêncio")
                 .contains("beforeunload");
-        assertThat(html)
+        assertThat(script)
                 .as("a marca de alteração tem de ser limpa quando a pessoa confirma que aceita "
                         + "descartar, senão o beforeunload abre um segundo diálogo em seguida")
                 .contains("sujo = false");
@@ -119,7 +125,11 @@ class UnsavedWorkIntegrationTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(html).as("the range written next to the duration").contains("valid: above 0");
         assertThat(html).as("the range the browser checks as the person types")
-                .contains("data-min=\"0.0\"").contains("data-min-exclusiva=\"sim\"").contains("fora-da-faixa");
+                .contains("data-min=\"0.0\"").contains("data-min-exclusiva=\"sim\"").contains("src=\"/js/editor.js\"");
+        // the check is in /js/editor.js since the Content-Security-Policy refuses inline scripts
+        String script = mvc.perform(get("/js/editor.js")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(script).as("the script that marks a value outside the range").contains("fora-da-faixa");
     }
 
     /**

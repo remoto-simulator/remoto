@@ -63,6 +63,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
   wait for its number. And a run imported from a `.zip` while its area was being deleted could
   bring the area back with a run without results; the import now fails instead.
 
+### Security
+
+- **Every response of the simulator carries a strict Content-Security-Policy**, as defence in depth
+  against XSS: `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+  object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`. No inline script,
+  inline handler, inline style or `eval` is allowed, so the pages no longer carry any: the figures
+  of the editor that follow the form and the warnings about unsaved work moved to
+  `js/figuras-editor.js` and `js/editor.js`, the console note of the home page and the "Back" button
+  of the error page to files, and the branding of Swagger UI to a stylesheet and a script; htmx is
+  configured not to add its indicator styles nor to evaluate code. `data:` images are only for the
+  icons of Swagger UI. The descriptive site at the root of the domain is served by another Tomcat
+  context and is not covered yet: its pages still carry inline scripts and styles.
+
 ### Build
 
 - **The tests of `remoto-web` run without Mockito**, which none of them uses: on JDK 25 it attached

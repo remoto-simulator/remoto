@@ -75,48 +75,15 @@ class SwaggerUiBranding {
                     .replace("</body>", script(simulator) + "  </body>");
         }
 
+        /**
+         * The icon and the style of the mark. The style is a file ({@code css/swagger-ui-branding.css})
+         * and not a {@code <style>} in the page, so that the Content-Security-Policy can say
+         * {@code style-src 'self'} ({@code SecurityConfig}).
+         */
         private static String head(String contextPath) {
             return """
                         <link rel="icon" type="image/svg+xml" href="%1$s/img/remoto-icon.svg" />
-                        <style>
-                          /* the black bar of Swagger goes: the mark of ReMoto identifies the page */
-                          .swagger-ui .topbar { display: none; }
-                          /* the same sizes and colours as the header of the simulator (app.css) */
-                          .remoto-topo {
-                            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-                            min-height: 56px; padding: 6px 24px;
-                            border-bottom: 1px solid #ddd8ca; background: #fcfaf5;
-                            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-                          }
-                          .remoto-topo .remoto-marca {
-                            display: inline-flex; align-items: center; gap: 8px;
-                            color: #17212b; text-decoration: none;
-                          }
-                          .remoto-topo .remoto-marca:hover strong { text-decoration: underline; }
-                          .remoto-topo strong {
-                            font: 700 1.3rem/1 "Sitka Display", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-                            letter-spacing: -.01em;
-                          }
-                          .remoto-topo .remoto-sub { color: #5d6874; font-size: .9rem; }
-                          /* the places as text, the current one underlined: the bar of the site and of
-                             the simulator (app.css, .lugar) */
-                          .remoto-topo .remoto-lugares {
-                            display: flex; align-items: center; gap: 4px 22px; flex-wrap: wrap; margin-left: auto;
-                          }
-                          .remoto-topo .remoto-lugares a {
-                            display: inline-flex; align-items: center; min-height: 44px; padding-top: 2px;
-                            border-bottom: 2px solid transparent; color: #5d6874; text-decoration: none;
-                            font: .75rem/1 ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
-                            letter-spacing: .08em; text-transform: uppercase;
-                          }
-                          .remoto-topo .remoto-lugares a:hover { color: #17212b; }
-                          .remoto-topo .remoto-lugares a.atual {
-                            color: #17212b; font-weight: 700; border-bottom-color: #1f5f99; cursor: default;
-                          }
-                          /* the title that Swagger builds from the info, now a link */
-                          .swagger-ui .info .title a.remoto-link { color: inherit; text-decoration: none; }
-                          .swagger-ui .info .title a.remoto-link:hover { text-decoration: underline; }
-                        </style>
+                        <link rel="stylesheet" type="text/css" href="%1$s/css/swagger-ui-branding.css" />
                     """.formatted(contextPath);
         }
 
@@ -150,31 +117,14 @@ class SwaggerUiBranding {
         }
 
         /**
-         * The title comes from the React of Swagger UI, so it is linked after that draws it; the
-         * observer covers a redraw (changing the document, for example) and does not repeat the
-         * link.
+         * The title comes from the React of Swagger UI, so it is linked after that draws it, by
+         * {@code js/swagger-ui-branding.js}: a file and not an inline script, so that the
+         * Content-Security-Policy can say {@code script-src 'self'} ({@code SecurityConfig}). The
+         * address of the simulator goes in an attribute of the tag.
          */
         private static String script(String simulator) {
             return """
-                        <script>
-                          (function () {
-                            var simulator = "%1$s";
-                            function linkTitle() {
-                              var title = document.querySelector(".swagger-ui .info .title");
-                              if (!title) return;
-                              var first = title.firstChild;
-                              if (!first || first.nodeType !== Node.TEXT_NODE || !first.textContent.trim()) return;
-                              var link = document.createElement("a");
-                              link.className = "remoto-link";
-                              link.href = simulator;
-                              link.title = "Back to the simulator";
-                              link.textContent = first.textContent;
-                              title.replaceChild(link, first);
-                            }
-                            new MutationObserver(linkTitle).observe(document.body, { childList: true, subtree: true });
-                            linkTitle();
-                          })();
-                        </script>
+                        <script src="%1$sjs/swagger-ui-branding.js" data-simulator="%1$s"></script>
                     """.formatted(simulator);
         }
     }

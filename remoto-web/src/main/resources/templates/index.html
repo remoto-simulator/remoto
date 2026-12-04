@@ -20,6 +20,10 @@
   <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
   <meta name="theme-color" content="#1f5f99">
   <link rel="stylesheet" th:href="@{/css/app.css}">
+  <!-- htmx under the Content-Security-Policy (SecurityConfig): without includeIndicatorStyles it
+       does not add a style element of its own to the page (no element here uses htmx-indicator),
+       and without eval or script tags it runs no code that comes in a fragment -->
+  <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false}'>
   <script th:src="@{/js/i18n.js}"></script>
   <script th:src="@{/vendor/htmx-2.0.11/htmx.min.js}" defer
           integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"></script>
@@ -28,7 +32,9 @@
   <script th:src="@{/js/results.js}" defer></script>
   <script th:src="@{/js/app.js}" defer></script>
 </head>
-<body class="app">
+<!-- data-console: what is kept and for how long, which app.js writes to the console (it was an
+     inline script; see SecurityConfig, script-src 'self') -->
+<body class="app" th:data-console="#{index.console(${areaDays}, ${runDays})}">
 <header class="topo">
   <!-- in the screens of the simulator (this one, the editor and the page of an error) the mark
        leads to the home page of the simulator, as asked by the user (01/12/2026); in the pages of
@@ -48,10 +54,6 @@
   </div>
   <th:block th:replace="~{fragments :: lugares}"></th:block>
 </header>
-
-<script th:inline="javascript">
-  console.info(/*[[#{index.console(${areaDays}, ${runDays})}]]*/ 'ReMoto');
-</script>
 
 <main class="area">
   <!-- The sidebar is one panel with two tabs, one list at a time, each with the whole height:

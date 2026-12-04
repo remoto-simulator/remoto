@@ -9,6 +9,8 @@
   <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
   <meta name="theme-color" content="#1f5f99">
   <link rel="stylesheet" th:href="@{/css/app.css}">
+  <!-- the "Back" button: a handler from a file, not onclick, under script-src 'self' (SecurityConfig) -->
+  <script th:src="@{/js/error.js}" defer></script>
 </head>
 <body>
 <header class="topo">
@@ -53,7 +55,7 @@
 
     <div class="acoes">
       <a th:href="@{/}" class="botao" th:text="#{error.home}">Voltar à página inicial</a>
-      <button type="button" class="secundario" onclick="history.back()" th:text="#{error.back}">Voltar</button>
+      <button type="button" class="secundario" data-voltar th:text="#{error.back}">Voltar</button>
     </div>
     <p class="notas" th:if="${path}" th:text="#{error.path(${path})}">Endereço</p>
   </section>
