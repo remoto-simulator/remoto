@@ -687,7 +687,8 @@
       const unit = /\[([^\]]+)\]\s*$/.exec(first.yLabel || '');
       const u = unit ? ` [${unit[1]}]` : '';
       const items = [];
-      const fmt = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : x);
+      // NaN arrives as the string "NaN" (no points, or a CV with a mean of zero): undefined, a dash
+      const fmt = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : '—');
       const value = { sPoints: stats.points, sMean: `${fmt(stats.mean)}${u}`,
         sVariance: `${fmt(stats.variance)}${unit ? `${u}²` : ''}`, sStd: `${fmt(stats.std)}${u}`,
         sCv: `${fmt(stats.cv)} ${T('r.stat.cv.unit')}`, sMin: `${fmt(stats.min)}${u}`, sMax: `${fmt(stats.max)}${u}` };

@@ -28,7 +28,6 @@ public class DistributionMoments extends ExtrafusalMuscleSuperClass
 		samplerMotorUnitForceStore 	= new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 		samplerForceStore 			= new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 
-		System.out.println("Creating Distributed Moments muscle");
 	}
 
 	/** This muscle in br.remoto.core.model.muscle. */

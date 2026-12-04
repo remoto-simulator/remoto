@@ -30,6 +30,12 @@ import java.util.Optional;
  * <p>O id também fica na sessão, para quem bloqueia cookies continuar com a mesma área enquanto a
  * sessão durar. A origem é o endereço remoto da requisição; atrás de um proxy reverso, ative
  * {@code server.forward-headers-strategy: native} para que seja o do navegador.
+ *
+ * <p>The session is created only by a request that writes (any method but GET, HEAD and OPTIONS),
+ * or kept when it already exists. A reading request from someone with neither cookie nor session
+ * (a crawler, a script, a first visit) gets a fresh, empty area, and allocating a session of
+ * 12 hours on the server for it kept nothing: the area holds nothing until the first write, and
+ * that write creates the session (04/12/2026).
  */
 @Component
 public class CallerResolver implements HandlerMethodArgumentResolver {
@@ -59,8 +65,8 @@ public class CallerResolver implements HandlerMethodArgumentResolver {
 
     public Caller resolve(HttpServletRequest request, HttpServletResponse response) {
         UserId id = fromCookie(request).or(() -> fromSession(request)).orElseGet(UserId::newSession);
-        HttpSession session = request.getSession(true);
-        if (!id.value().equals(session.getAttribute(AREA_ATTRIBUTE))) {
+        HttpSession session = request.getSession(!reads(request));
+        if (session != null && !id.value().equals(session.getAttribute(AREA_ATTRIBUTE))) {
             session.setAttribute(AREA_ATTRIBUTE, id.value());
         }
         if (response != null && !response.isCommitted()) {
@@ -68,6 +74,11 @@ public class CallerResolver implements HandlerMethodArgumentResolver {
         }
         areas.touch(id);
         return new Caller(id, request.getRemoteAddr());
+    }
+
+    private static boolean reads(HttpServletRequest request) {
+        String method = request.getMethod();
+        return "GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method);
     }
 
     /** Esquece a área neste navegador (depois de apagá-la). */

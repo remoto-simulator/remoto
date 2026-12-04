@@ -76,7 +76,18 @@ class SynapsePathwaysTest {
      */
     @Test
     void theTractsHaveTheNamesOfTheDescendingCommands() throws Exception {
-        SynapsePathways.Figure f = figure("modelo-completo");
+        // the complete name is in the language of the request, and a test that ran before on the
+        // same thread could leave Portuguese there: the whole suite failed here on 04/12/2026,
+        // while the class alone passed
+        org.springframework.context.i18n.LocaleContext before =
+                org.springframework.context.i18n.LocaleContextHolder.getLocaleContext();
+        org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.ENGLISH);
+        SynapsePathways.Figure f;
+        try {
+            f = figure("modelo-completo");
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.setLocaleContext(before);
+        }
         assertThat(f.nodes()).filteredOn(n -> n.id().startsWith("TR ")).extracting(SynapsePathways.Node::label)
                 .containsExactly("CM ext", "CM flex", "ExcINs ext", "ExcINs flex", "InhINs ext", "InhINs flex");
         assertThat(f.nodes()).filteredOn(n -> n.id().equals("TR RBE_ext")).singleElement()

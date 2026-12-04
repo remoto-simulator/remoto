@@ -30,7 +30,6 @@ public class Joint
 	public Joint(Configuration conf){
 		this.conf = conf;
 		this.JointModel = conf.getCdJointModel();
-		System.out.println("Creating Joint");
 	}
 
 	public void atualize(double t){

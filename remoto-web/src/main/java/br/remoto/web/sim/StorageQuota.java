@@ -57,8 +57,12 @@ public class StorageQuota implements StorageGuard {
         }
     }
 
-    /** O que todas as áreas ocupam, medido no máximo a cada {@link #TOTAL_FOR}. */
-    public long totalBytes() {
+    /**
+     * O que todas as áreas ocupam, medido no máximo a cada {@link #TOTAL_FOR}. Synchronized: when
+     * the measure expires, one thread walks the data directory and the others wait for its
+     * number, instead of every request of that moment walking it at once.
+     */
+    public synchronized long totalBytes() {
         Instant now = Instant.now();
         if (measuredAt.isBefore(now.minus(TOTAL_FOR))) {
             Path sessions = layout.sessionsDir();

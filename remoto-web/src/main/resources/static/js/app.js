@@ -545,6 +545,9 @@
         } else {
           box.textContent = n ? T('failed.memory', n[1], n[2]) : T('failed.memoryShort');
         }
+      } else if (error === 'interrupted: the server was restarted'
+          || error === 'interrompida: o servidor foi reiniciado') {   // the text before 04/12/2026
+        box.textContent = T('failed.restarted');
       } else {
         box.textContent = T('failed.reason', error);
       }

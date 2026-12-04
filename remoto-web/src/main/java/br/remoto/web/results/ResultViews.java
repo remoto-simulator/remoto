@@ -949,7 +949,12 @@ public final class ResultViews {
         return true;
     }
 
-    /** "Basic statistical parameters" da tela antiga; variância populacional, CV = DP / média. */
+    /**
+     * "Basic statistical parameters" da tela antiga; variância populacional, CV = DP / média.
+     * With a mean of exactly zero the coefficient of variation is undefined: NaN, not the
+     * ±Infinity the division gives when the values are not all zero: NaN in the CSV, a dash on the
+     * page, for every such series.
+     */
     static Stats stats(Options o, double[] y) {
         int n = y.length;
         if (n == 0) {
@@ -970,7 +975,8 @@ public final class ResultViews {
         }
         double variance = squares / n;
         double std = Math.sqrt(variance);
-        return new Stats(n, mean, variance, std, std / mean, min, max);
+        double cv = mean == 0 ? Double.NaN : std / mean;
+        return new Stats(n, mean, variance, std, cv, min, max);
     }
 
     /**

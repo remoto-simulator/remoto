@@ -274,6 +274,12 @@ public final class FileRunRepository implements RunRepository {
                     original.error(), false);
             byte[] configBytes = config;
             return locks.withLock(owner, () -> {
+                // the results were written outside the lock (a large .zip takes long); if the area
+                // was deleted meanwhile, writing the manifest now would bring back a run without
+                // its results, in an area its owner asked to delete
+                if (!Files.isDirectory(dir.resolve(RESULTS))) {
+                    throw new IllegalStateException("the area was deleted during the import");
+                }
                 StorageFiles.writeAtomically(dir.resolve(CONFIG), configBytes);
                 json.writeAtomically(dir.resolve(MANIFEST), imported); // por último: sem ele, a execução não aparece
                 return imported;

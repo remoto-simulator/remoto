@@ -438,9 +438,9 @@ public class Simulation implements Serializable, Runnable
 				}
 			}
 		}
-		catch (Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( "Error while reseting neurons: " + x + "." + y );
+			throw new IllegalStateException("Error while reseting neurons: " + x + "." + y + ": " + e.getMessage(), e);
 		}
 	}
 

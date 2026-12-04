@@ -160,9 +160,9 @@ public class Motoneuron extends SpinalNeuron
 				indexOrthodromicSpike++;
 			}
 		}
-		catch (Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( "Error while atualizing MN: " + cd );
+			throw new IllegalStateException("Error while atualizing MN: " + cd + ": " + e.getMessage(), e);
 		}
 	}
 
@@ -172,9 +172,9 @@ public class Motoneuron extends SpinalNeuron
 		{
 			membrane.stepDendrite(t);
 		}
-		catch(Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( "MN.atualizeDendrite: " + e.getMessage() );
+			throw new IllegalStateException("MN.atualizeDendrite: " + e.getMessage(), e);
 		}
 	}
 
@@ -194,9 +194,9 @@ public class Motoneuron extends SpinalNeuron
 			// Verify PIC activation
 			membrane.checkPersistentInwardCurrent(t);
 		}
-		catch(Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( "MN.atualizeSoma: " + e.getMessage() );
+			throw new IllegalStateException("MN.atualizeSoma: " + e.getMessage(), e);
 		}
 	}
 

@@ -53,6 +53,15 @@ public class SimulationService implements DisposableBean {
 
     private static final Logger log = LoggerFactory.getLogger(SimulationService.class);
 
+    /**
+     * The error a run keeps in its manifest when it fails, in English like the one of the memory
+     * guard ({@link MemoryGuard#PREFIX}): the manifest is a file anyone downloads with the run,
+     * and the page translates the prefixes it knows (app.js, showFailure). Until 04/12/2026 these
+     * two were written in Portuguese.
+     */
+    static final String INTERNAL = "internal error:";
+    static final String RESTARTED = "interrupted: the server was restarted";
+
     private final RunRepository runs;
     private final Engines engines;
     private final ProgressHub progressHub;
@@ -208,7 +217,7 @@ public class SimulationService implements DisposableBean {
             runJob(job);
         } catch (RuntimeException e) {
             log.error("Erro inesperado na execução {}", job.runId(), e);
-            fail(job, "erro interno: " + e.getMessage());
+            fail(job, INTERNAL + " " + e.getMessage());
         } catch (OutOfMemoryError e) {
             // O vigia de memória para a simulação antes disto; se mesmo assim faltar memória (na
             // montagem da rede, por exemplo, antes do primeiro aviso de progresso), a execução
@@ -357,7 +366,7 @@ public class SimulationService implements DisposableBean {
         List<RunManifest> interrupted = runs.findAllByStatus(EnumSet.of(RunStatus.QUEUED, RunStatus.RUNNING));
         for (RunManifest m : interrupted) {
             runs.save(new UserId(m.ownerId()),
-                    m.finished(RunStatus.FAILED, Instant.now(), "interrompida: o servidor foi reiniciado"));
+                    m.finished(RunStatus.FAILED, Instant.now(), RESTARTED));
         }
         if (!interrupted.isEmpty()) {
             log.warn("{} execuções interrompidas pelo reinício foram marcadas como FAILED", interrupted.size());

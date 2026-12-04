@@ -124,9 +124,9 @@ public class NeuralTract extends Neuron
 		{
 			generator.step(t);
 		}
-		catch (Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( "Error while atualizing TR: " + cd );
+			throw new IllegalStateException("Error while atualizing TR: " + cd + ": " + e.getMessage(), e);
 		}
 	}
 

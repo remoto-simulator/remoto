@@ -67,7 +67,6 @@ public class MusculotendonSuperClass
 		sampler1 = new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 		sampler2 = new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 
-		System.out.println("Creating musculotendon nucleus: " + extrafusalMuscle.getCdMuscle());
 	}
 
 	private void calculateLength(String cdMuscle, double ankleAngle, double kneeAngle){

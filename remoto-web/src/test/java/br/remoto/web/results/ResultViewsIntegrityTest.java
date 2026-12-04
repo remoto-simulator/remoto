@@ -124,6 +124,18 @@ class ResultViewsIntegrityTest {
         assertThat(b.max()).isEqualTo(a.max());
     }
 
+    /**
+     * A series with a mean of exactly zero has no coefficient of variation: NaN, not the
+     * Infinity that std / mean gives for symmetric values, nor a sign that depends on rounding.
+     */
+    @Test
+    void theCvOfASeriesWithAMeanOfZeroIsUndefined() {
+        ResultViews.Options all = opcoes(null, null);
+        assertThat(ResultViews.stats(all, new double[] {-1, 1}).cv()).isNaN();
+        assertThat(ResultViews.stats(all, new double[] {0, 0, 0}).cv()).isNaN();
+        assertThat(ResultViews.stats(all, new double[] {1, 3}).cv()).isEqualTo(0.5);
+    }
+
     // ----------------------------------------------------------------- apoio
 
     /** {@code reduce} é privado: o teste chega nele por reflexão para não alargar a API. */

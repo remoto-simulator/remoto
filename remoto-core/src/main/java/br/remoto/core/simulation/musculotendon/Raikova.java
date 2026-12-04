@@ -39,7 +39,6 @@ public class Raikova extends ExtrafusalMuscleSuperClass
 		this.muscle.setUnitForceListener( (unit, t, f) ->
 			samplerMotorUnitForceStore.sample(motorUnitForceStore, byUnit.get(unit).getIndexString(), t, f) );
 
-		System.out.println("Creating Raikova muscle");
 	}
 
 	/** This muscle in br.remoto.core.model.muscle. */

@@ -68,9 +68,9 @@ public class SensoryFiber extends Neuron
 			// Stimulation by the nerve and firing driven by the receptor
 			fiber.generate(t, nerve.getSensoryIntensity());
 		}
-		catch (Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( "Error while atualizing AF: " + cd );
+			throw new IllegalStateException("Error while atualizing AF: " + cd + ": " + e.getMessage(), e);
 		}
 	}
 

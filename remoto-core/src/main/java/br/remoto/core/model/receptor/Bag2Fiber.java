@@ -67,9 +67,9 @@ final class Bag2Fiber extends IntrafusalFiber {
                 fusimotorActivation =  fusimotorActivation + (time_step * (k1_bag2));
 
             }
-            catch(Exception e)
+            catch (RuntimeException e)
             {
-                System.out.println( "Fusimotor Activation: " + e.getMessage() );
+                throw new IllegalStateException("Fusimotor Activation: " + e.getMessage(), e);
             }
         }
         return fusimotorActivation;
@@ -105,9 +105,9 @@ public double calculateFiberTension(double t) {
                 z = z + (time_step * (k1_z));
 
             }
-            catch(Exception e)
+            catch (RuntimeException e)
             {
-                System.out.println( "Fusimotor Activation: " + e.getMessage() );
+                throw new IllegalStateException("Fusimotor Activation: " + e.getMessage(), e);
             }
         }
         return intrafusalFiberTension;

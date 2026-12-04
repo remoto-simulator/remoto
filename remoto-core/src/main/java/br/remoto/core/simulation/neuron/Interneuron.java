@@ -54,9 +54,9 @@ public class Interneuron extends SpinalNeuron
 
 			atualizeSoma(t);
 		}
-		catch (Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( "Error while atualizing IN: " + cd );
+			throw new IllegalStateException("Error while atualizing IN: " + cd + ": " + e.getMessage(), e);
 		}
 	}
 
@@ -69,9 +69,9 @@ public class Interneuron extends SpinalNeuron
 				addSomaSpike(membrane.somaSpikeTime());
 			}
 		}
-		catch(Exception e)
+		catch (RuntimeException e)
 		{
-			System.out.println( e.getMessage() );
+			throw new IllegalStateException("IN.atualizeSoma: " + e.getMessage(), e);
 		}
 	}
 

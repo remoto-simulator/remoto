@@ -12,7 +12,7 @@
 
   <artifactId>remoto-web</artifactId>
   <name>ReMoto :: web</name>
-  <description>Aplicação web multiusuário (Spring Boot 4, OIDC, fila justa de simulações)</description>
+  <description>Multi-user web application without login (Spring Boot 4, one area per browser, fair queue of simulations)</description>
 
   <properties>
     <spring-boot.run.skip>false</spring-boot.run.skip>
@@ -57,6 +57,16 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-webmvc-test</artifactId>
       <scope>test</scope>
+      <!-- No test here uses Mockito. With it on the classpath, Spring's test listeners still load it
+           to look for mocks among the beans, and on JDK 25 Mockito then attaches its agent to the
+           running JVM: a warning on every run, and a test fork that hangs where the attach is
+           refused (a sandboxed Windows, 04/12/2026). Without Mockito the listeners skip it. -->
+      <exclusions>
+        <exclusion>
+          <groupId>org.mockito</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>

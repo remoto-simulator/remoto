@@ -41,7 +41,6 @@ public class SecondOrderCriticallyDampedSystem extends ExtrafusalMuscleSuperClas
 		samplerMotorUnitForceStore 			= new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 		samplerForceStore 					= new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 
-		System.out.println("Creating SOCDS muscle");
 	}
 
 	/** This muscle in br.remoto.core.model.muscle. */

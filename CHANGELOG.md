@@ -23,6 +23,42 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
   "ExcINs ext" and "InhINs ext" where it showed the codes of the rows (RBE_ext, RBI_ext), as on
   *Descending commands* and in the table below the figure; the complete name is the tooltip of the
   box. The scenarios keep their codes, and no result changes (2b7ef28).
+- **An error inside the engine stops the run and says where, instead of being printed and
+  skipped.** The neurons, the descending tracts, the afferents, the spindle fibres and the reset of
+  the network caught every exception, printed a line on standard output and carried on, so a run
+  with an error finished as if nothing had happened. Among what this hid was the guard of the pulse
+  channels, which stops on a NaN conductance precisely so that a run does not end "with a number
+  that looks fine". The exception now goes up with the neuron and the cause, and the run is marked
+  as failed with that message. No output changes: the whole suite of the engine, golden masters
+  included, passes as before, so none of the runs it covers was hiding an error.
+- **Standard output of the engine is clean.** The lines "Creating Joint", "Creating Raikova
+  muscle" and the like, printed on every run, are gone, and what the loader of the legacy tables
+  reports goes to standard error, so that the standard output of the command line is only its own.
+- **The API answers an invalid scenario with 422 and the list under `errors`**, as its OpenAPI
+  description always said; it answered 400, with the list under the Portuguese key `erros`. A file
+  over the upload limit gets a 413 problem with the same message as the pages.
+- **The error kept in the manifest of a failed run is in English** ("internal error: ...",
+  "interrupted: the server was restarted"), like the one of the memory guard; the page translates
+  the restart, the old Portuguese text included.
+- **A reading request without cookie or session no longer creates a session on the server.** A
+  crawler or a script asking for a list got a session of 12 hours it would never use; the session
+  now comes with the first write, which is when the area starts to hold something.
+
+### Fixed
+
+- **The coefficient of variation of a series with a mean of zero is undefined**, NaN in the CSV
+  and a dash on the page, instead of Infinity, or "NaN" on the page.
+- **Two concurrency details of the storage.** When the measure of the disk used by all areas
+  expired, every request of that moment walked the data directory; now one does and the others
+  wait for its number. And a run imported from a `.zip` while its area was being deleted could
+  bring the area back with a run without results; the import now fails instead.
+
+### Build
+
+- **The tests of `remoto-web` run without Mockito**, which none of them uses: on JDK 25 it attached
+  an agent to the running JVM, with a warning on every run and a fork that hangs where the attach
+  is refused. The description of the module no longer mentions OIDC: the site has had no login
+  since commit `1936705`.
 
 ## 4.1.3 (2026-12-03, 4:35 PM UTC-03:00)
 

@@ -375,7 +375,6 @@ public class JointFactory
 			AnkleIsometricModel ankleIsometricModel = new AnkleIsometricModel(conf, musculotendons);
 			joint.setAnkleModel(ankleIsometricModel);
 
-			System.out.println("Creating " + JointModel);
 
 			for(int i = 0; i < numActiveMuscles; i++){
 				musculotendons[i].setAssociatedJoint(joint.getAnkleModel());
@@ -385,7 +384,6 @@ public class JointFactory
 			InvertedPendulumModel invertedPendulumModel = new InvertedPendulumModel(conf, musculotendons);
 			joint.setAnkleModel2(invertedPendulumModel);
 
-			System.out.println("Creating " + JointModel);
 
 			for(int i = 0; i < numActiveMuscles; i++){
 				musculotendons[i].setAssociatedJoint2(joint.getAnkleModel2());
@@ -395,7 +393,6 @@ public class JointFactory
 			PositionTaskModel positionTaskModel = new PositionTaskModel(conf, musculotendons);
 			joint.setAnkleModel3(positionTaskModel);
 
-			System.out.println("Creating " + JointModel);
 
 			for(int i = 0; i < numActiveMuscles; i++){
 				musculotendons[i].setAssociatedJoint3(joint.getAnkleModel3());

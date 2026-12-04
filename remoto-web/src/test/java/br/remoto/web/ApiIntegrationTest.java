@@ -104,13 +104,13 @@ class ApiIntegrationTest {
     void cenarioInvalidoDevolveAsMensagens() throws Exception {
         mvc.perform(post("/api/scenarios").session(session("ana")).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(json("rápido", -1, BASE.engine())))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erros", hasItem("durationMs: must be greater than zero")));
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors", hasItem("durationMs: must be greater than zero")));
         mvc.perform(post("/api/scenarios").session(session("ana")).with(csrf())
                         .header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR")
                         .contentType(MediaType.APPLICATION_JSON).content(json("rápido", -1, BASE.engine())))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erros", hasItem("durationMs: deve ser maior que zero")));
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors", hasItem("durationMs: deve ser maior que zero")));
     }
 
     @Test
@@ -183,7 +183,7 @@ class ApiIntegrationTest {
     void motorDesconhecidoEhRecusado() throws Exception {
         mvc.perform(post("/api/runs").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"scenario\":" + json("rápido", BASE.durationMs(), "outro") + "}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnprocessableContent());
     }
 
     @Test
@@ -239,10 +239,10 @@ class ApiIntegrationTest {
                         .file(new MockMultipartFile("files", "foto.json", MediaType.APPLICATION_JSON_VALUE,
                                 new byte[] {1, 2, 3}))
                         .session(session("ana")).with(csrf()))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erros", hasSize(2)))
-                .andExpect(jsonPath("$.erros[0]", startsWith("notas.json: ")))
-                .andExpect(jsonPath("$.erros[1]", startsWith("foto.json: ")));
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors", hasSize(2)))
+                .andExpect(jsonPath("$.errors[0]", startsWith("notas.json: ")))
+                .andExpect(jsonPath("$.errors[1]", startsWith("foto.json: ")));
         mvc.perform(get("/api/scenarios").session(session("ana"))).andExpect(jsonPath("$", hasSize(0)));
     }
 

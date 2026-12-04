@@ -55,7 +55,6 @@ public abstract class AnkleSuperClass
 	protected double kneeAngle;
 
 	public AnkleSuperClass(JointVO vo){
-		System.out.println("Creating Ankle Joint");
 
 		cd = vo.getCd();
 		name = vo.getName();

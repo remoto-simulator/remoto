@@ -8,18 +8,25 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.util.NoSuchElementException;
 
-/** Erros da API no formato RFC 9457 (application/problem+json). */
+/**
+ * Errors of the API as RFC 9457 problems (application/problem+json).
+ *
+ * <p>An invalid scenario answers 422 with the list of what is wrong in {@code errors}, as the
+ * OpenAPI description of the endpoints says (until 04/12/2026 it answered 400, with the list under
+ * the Portuguese key {@code erros}, in an API that is otherwise in English).
+ */
 @RestControllerAdvice(basePackageClasses = ApiExceptionHandler.class)
 class ApiExceptionHandler {
 
     @ExceptionHandler(InvalidScenarioException.class)
     ProblemDetail invalid(InvalidScenarioException e) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT,
                 Messages.msg("scenario.invalid.title"));
-        problem.setProperty("erros", e.errors());
+        problem.setProperty("errors", e.errors());
         return problem;
     }
 
@@ -36,6 +43,12 @@ class ApiExceptionHandler {
     @ExceptionHandler(QuotaExceededException.class)
     ProblemDetail quota(QuotaExceededException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.TOO_MANY_REQUESTS, e.getMessage());
+    }
+
+    /** A file over the upload limit: the same 413 and message the pages give. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ProblemDetail tooLarge(MaxUploadSizeExceededException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONTENT_TOO_LARGE, Messages.msg("upload.tooLarge"));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
