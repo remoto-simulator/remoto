@@ -17,6 +17,16 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
+### Added
+
+- **pyremoto, ReMoto from Python** (`python/`, issues #18, #19 and #20): run a scenario with the
+  command-line runner or on a server through the API, edit it before, and read the run, from its
+  folder or from the .zip of the site, as NumPy arrays: one spike train per neuron, silent ones
+  included, the series and the stored signals of a neuron. A run exports to Neo (`to_neo`) and to
+  Neurodata Without Borders (`write_nwb`, also `python -m pyremoto nwb`), with the seed, the engine
+  version and the scenario that ran; the NWB file passes the validation of pynwb. A new CI job runs
+  its tests against the runner built from the same commit. No result changes (300f37e).
+
 ### Changed
 
 - **The tracts in the figure of *Synapse - connections* have the names of the other screens**:
