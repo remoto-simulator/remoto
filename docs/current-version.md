@@ -430,6 +430,7 @@ Every path below is relative to the application's base path, which is `/simulato
 | PUT | `/api/runs/{id}/pinned` | pins (`true`) to escape retention |
 | GET | `/api/runs/{id}/config` | the exact configuration used |
 | GET | `/api/runs/{id}/export.zip` | the whole run: manifest, configuration and results as CSV |
+| GET | `/api/runs/{id}/export.nwb` | the finished run as a Neurodata Without Borders file, made by `pyremoto` on servers with Python (`REMOTO_PYTHON_COMMAND`); 404 elsewhere, 409 before the run is done |
 | POST | `/api/runs/import` | imports an exported .zip (`file`, multipart) as a new run of the area |
 | GET | `/api/runs/{id}/results/{name}.csv` | result as CSV |
 | GET | `/api/runs/{id}/results/{name}.png` | figure as PNG |

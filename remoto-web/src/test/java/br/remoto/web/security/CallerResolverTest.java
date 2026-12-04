@@ -31,7 +31,8 @@ class CallerResolverTest {
             new RemotoProperties.Simulation(1, 2, 20, 20, 200, 1, 0),
             new RemotoProperties.Retention(30, 30),
             new RemotoProperties.Storage(DataSize.ofBytes(0), DataSize.ofBytes(0)),
-            new RemotoProperties.Limits(0)));
+            new RemotoProperties.Limits(0),
+            new RemotoProperties.Python("", java.time.Duration.ofMinutes(10))));
 
     @Test
     void aReadWithoutIdentityCreatesNoSession() {

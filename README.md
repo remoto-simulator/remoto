@@ -124,6 +124,8 @@ pip install "./python[neo,nwb]"
 python -m pyremoto nwb results/soleus soleus.nwb
 ```
 
+A server given a Python with this package (`REMOTO_PYTHON_COMMAND`, see `deploy/remoto.env.example`) also makes the NWB file itself: the results screen gets **Export (NWB)**, and the API `GET /api/runs/{id}/export.nwb`. Without it, the screen shows **Use in Python**, with the commands for that run.
+
 ### Installing on a server, and deploying
 
 The site and the simulator are one system on one domain, and one service serves both: a single executable JAR with an embedded web server, installed as a systemd service, which answers at `/simulator` with the simulator and at the root with the descriptive pages of [docs/](docs/), read from the folder the deployment mirrors (`REMOTO_SITE_DIR`). The reverse proxy in front (nginx or Caddy) does the TLS and the compression and passes the whole domain through. There are no accounts to manage: no login, passwords or identity providers.

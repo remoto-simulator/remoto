@@ -86,6 +86,11 @@ write_nwb(run, "soleus.nwb")               # an NWB file
 Or from the shell: `python -m pyremoto nwb results/soleus soleus.nwb`, and
 `python -m pyremoto info results/soleus` to see what a run holds.
 
+A ReMoto server can make the NWB file itself: give it a Python with this package
+(`REMOTO_PYTHON_COMMAND=/opt/remoto/venv/bin/python`, see `deploy/remoto.env.example`), and the
+results screen gets **Export (NWB)**, and the API `GET /api/runs/{id}/export.nwb`. Without it, the
+screen shows **Use in Python**, with the commands above for that run.
+
 In **Neo**, a block with one segment: a `SpikeTrain` per neuron and point of recording (terminal,
 soma, stimulus point), annotated with its nucleus, category, type and name and gathered in one
 `Group` per output, and an `AnalogSignal` per time series and per stored signal. The annotations of

@@ -147,7 +147,8 @@ class MemoryStopSaysWhereTest {
                 new RemotoProperties.Simulation(1, 2, 20, 20, 200, 1, 0),
                 new RemotoProperties.Retention(30, 30),
                 new RemotoProperties.Storage(DataSize.ofBytes(0), DataSize.ofBytes(0)),
-                new RemotoProperties.Limits(0));
+                new RemotoProperties.Limits(0),
+                new RemotoProperties.Python("", java.time.Duration.ofMinutes(10)));
         SimulationService service = new SimulationService(runs, new Engines(List.of(new RampEngine(heap))),
                 new ProgressHub(), props, new MemoryGuard(heap, 0.8));
 

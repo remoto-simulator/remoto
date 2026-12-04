@@ -7,14 +7,18 @@ import br.remoto.storage.run.RunRepository;
 import br.remoto.storage.run.RunStatus;
 import br.remoto.web.i18n.Messages;
 import br.remoto.web.security.Caller;
+import br.remoto.web.sim.NwbExport;
 import br.remoto.web.sim.ProgressHub;
 import br.remoto.web.sim.SimulationService;
 import br.remoto.web.ui.ScenarioTexts;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -25,6 +29,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.ErrorResponseException;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -61,10 +66,12 @@ class RunController {
     private final ScenarioSources sources;
     private final FigureRenderer figures;
     private final ScenarioTexts texts;
+    private final NwbExport nwb;
 
     RunController(SimulationService simulations, RunRepository runs, ProgressHub progressHub,
-                  ScenarioSources sources, FigureRenderer figures, ScenarioTexts texts) {
+                  ScenarioSources sources, FigureRenderer figures, ScenarioTexts texts, NwbExport nwb) {
         this.texts = texts;
+        this.nwb = nwb;
         this.simulations = simulations;
         this.runs = runs;
         this.progressHub = progressHub;
@@ -192,6 +199,38 @@ class RunController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ScenarioController.attachment("remoto-" + m.runId() + ".zip"))
                 .body(body);
+    }
+
+    /**
+     * The run as a Neurodata Without Borders file, made by the Python package of the repository
+     * when the server has it ({@link NwbExport}); the first download of a run waits for the file
+     * to be made.
+     */
+    @Operation(summary = "Download a finished run as a Neurodata Without Borders (NWB) file",
+            description = "Only on servers with Python and pyremoto (remoto.python.command); 404 elsewhere. "
+                    + "The first request of a run makes the file, which can take minutes for a long run.")
+    @GetMapping(path = "/{id}/export.nwb", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+    ResponseEntity<Resource> exportNwb(Caller caller, @PathVariable String id) throws InterruptedException {
+        RunManifest m = find(caller, id);
+        if (!nwb.available()) {
+            throw problem(HttpStatus.NOT_FOUND, Messages.msg("run.nwb.off"));
+        }
+        if (m.status() != RunStatus.DONE) {
+            throw problem(HttpStatus.CONFLICT, Messages.msg("run.nwb.notDone"));
+        }
+        Path file;
+        try {
+            file = nwb.file(caller.id(), m.runId());
+        } catch (java.io.IOException e) {
+            throw problem(HttpStatus.INTERNAL_SERVER_ERROR, Messages.msg("run.nwb.failed", e.getMessage()));
+        }
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ScenarioController.attachment("remoto-" + m.runId() + ".nwb"))
+                .body(new FileSystemResource(file));
+    }
+
+    private static ErrorResponseException problem(HttpStatus status, String detail) {
+        return new ErrorResponseException(status, ProblemDetail.forStatusAndDetail(status, detail), null);
     }
 
     private RunManifest find(Caller caller, String id) {

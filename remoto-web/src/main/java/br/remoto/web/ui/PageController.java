@@ -13,6 +13,7 @@ import br.remoto.web.i18n.RemotoLocaleResolver;
 import br.remoto.web.security.Caller;
 import br.remoto.web.sim.ExampleRun;
 import br.remoto.web.sim.InvalidScenarioException;
+import br.remoto.web.sim.NwbExport;
 import br.remoto.web.sim.QuotaExceededException;
 import br.remoto.web.sim.SimulationService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -88,14 +89,16 @@ class PageController {
     private final ScenarioTexts texts;
     private final ExampleRun example;
     private final SimulatedDurations durations;
+    private final NwbExport nwb;
 
     PageController(PublicScenarioCatalog catalog, ScenarioRepository scenarios, RunRepository runs,
                    SimulationService simulations, ScenarioSources sources, ScenarioFiles files,
                    RemotoLocaleResolver locales, ScenarioTexts texts, ExampleRun example,
-                   SimulatedDurations durations,
+                   SimulatedDurations durations, NwbExport nwb,
                    @Value("${remoto.retention.area-days:30}") int areaDays,
                    @Value("${remoto.retention.run-days:30}") int runDays) {
         this.durations = durations;
+        this.nwb = nwb;
         this.files = files;
         this.locales = locales;
         this.areaDays = areaDays;
@@ -113,6 +116,9 @@ class PageController {
     String index(Caller caller, Model model) {
         model.addAttribute("areaDays", areaDays);
         model.addAttribute("runDays", runDays);
+        // the results screen offers "Export (NWB)" when the server makes the file, and how to do
+        // it in Python when it does not
+        model.addAttribute("nwbExport", nwb.available());
         // the finished example the welcome panel offers, by the name the list gives its scenario
         model.addAttribute("exampleName", example.scenario().map(texts::name).orElse(null));
         // "Continue de onde parou": the last runs of who comes back, and how many there are in all

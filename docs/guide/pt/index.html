@@ -401,7 +401,9 @@ block = to_neo(run)                   <span class="c"># um neo.Block, para o Ele
             série. As saídas mantêm os nomes que o motor grava (<code>disparos</code>, <code>forca</code>,
             <code>sinais</code> de um neurônio), e o <code>results/catalogo.csv</code> descreve cada uma, em inglês.
             Para depositar o arquivo no DANDI, informe o pesquisador, a instituição e a idade do sujeito, que uma
-            simulação não tem; o pacote também edita e roda cenários. Está tudo no
+            simulação não tem; o pacote também edita e roda cenários. Onde o servidor tem Python, a tela de
+            resultados tem o <b>Exportar (NWB)</b> e gera o arquivo ela mesma; nos outros, o <b>Usar em Python</b>
+            mostra estes comandos para a simulação aberta. Está tudo no
             <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a> (em inglês).</p>
           <p>O que fica de fora deste guia &mdash; as instruções de compilação, a
             <a href="../../simulator/swagger-ui.html">API REST</a>, o formato do cenário e a

@@ -622,6 +622,18 @@
     config.className = 'botao secundario pequeno';
     config.target = '_blank';
     links.replaceChildren(zip, config);
+    // NWB: the file itself, when this server makes it (NwbExport), or how to make it in Python
+    if (run.run.status === 'DONE') {
+      if (document.body.dataset.nwb === 'true') {
+        const nwb = link(`${API}/runs/${runId}/export.nwb`, T('export.nwb'));
+        nwb.download = '';
+        nwb.className = 'botao secundario pequeno';
+        nwb.title = T('export.nwb.title');
+        links.append(nwb);
+      } else {
+        links.append(pythonHelp(runId));
+      }
+    }
 
     // motor original: a tela de resultados no modelo do site antigo; os arquivos ficam num bloco recolhível
     showProvenance(run.run);
@@ -713,6 +725,33 @@
     charts.forEach((c) => c.destroy());
     charts = [];
     field('graficos').replaceChildren();
+  }
+
+  // "Use in Python": the commands of pyremoto for this run, installing the package of the version
+  // on line (the tag of a release; master for a SNAPSHOT, which has no tag)
+  function pythonHelp(runId) {
+    const box = document.createElement('details');
+    box.className = 'em-python';
+    const summary = document.createElement('summary');
+    summary.className = 'botao secundario pequeno';
+    summary.textContent = T('python');
+    summary.title = T('python.title');
+    const version = document.body.dataset.version || '';
+    const tag = /^\d+\.\d+\.\d+$/.test(version) ? `v${version}` : '';
+    const repo = (document.body.dataset.repository || '').replace(/\/$/, '');
+    const zip = `remoto-${runId}.zip`;
+    const paragraph = (text) => { const p = document.createElement('p'); p.textContent = text; return p; };
+    const code = (text) => { const pre = document.createElement('pre'); pre.textContent = text; return pre; };
+    box.append(summary, paragraph(T('python.intro')),
+      code(`pip install "pyremoto[neo,nwb] @ git+${repo}.git${tag ? '@' + tag : ''}#subdirectory=python"\n`
+        + `python -m pyremoto nwb ${zip} remoto-${runId}.nwb`),
+      paragraph(T('python.neo')),
+      code(`from pyremoto import Run, to_neo\nblock = to_neo(Run("${zip}"))`));
+    const guide = link(`${repo}/tree/${tag || 'master'}/python#readme`, T('python.readme'));
+    guide.target = '_blank';
+    guide.rel = 'noopener';
+    box.append(guide);
+    return box;
   }
 
   function link(href, text) {

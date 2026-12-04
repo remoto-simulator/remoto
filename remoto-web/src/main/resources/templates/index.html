@@ -33,8 +33,11 @@
   <script th:src="@{/js/app.js}" defer></script>
 </head>
 <!-- data-console: what is kept and for how long, which app.js writes to the console (it was an
-     inline script; see SecurityConfig, script-src 'self') -->
-<body class="app" th:data-console="#{index.console(${areaDays}, ${runDays})}">
+     inline script; see SecurityConfig, script-src 'self'). data-nwb: whether the results screen
+     offers "Export (NWB)" (NwbExport); without it, the screen shows the commands of pyremoto, which
+     install the package of this version from data-repository -->
+<body class="app" th:data-console="#{index.console(${areaDays}, ${runDays})}"
+      th:data-nwb="${nwbExport}" th:data-version="${appVersion}" th:data-repository="#{nav.repository.url}">
 <header class="topo">
   <!-- in the screens of the simulator (this one, the editor and the page of an error) the mark
        leads to the home page of the simulator, as asked by the user (01/12/2026); in the pages of

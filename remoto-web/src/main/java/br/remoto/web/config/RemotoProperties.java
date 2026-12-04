@@ -4,6 +4,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.util.unit.DataSize;
 
+import java.time.Duration;
+
 import java.util.List;
 
 /**
@@ -33,7 +35,8 @@ public record RemotoProperties(
         @DefaultValue Simulation simulation,
         @DefaultValue Retention retention,
         @DefaultValue Storage storage,
-        @DefaultValue Limits limits) {
+        @DefaultValue Limits limits,
+        @DefaultValue Python python) {
 
     /**
      * @param slots            simulações simultâneas no servidor; 0 = número de núcleos da CPU
@@ -107,5 +110,16 @@ public record RemotoProperties(
      * @param apiWritesPerMinute escritas da API aceitas por minuto do mesmo endereço; 0 = sem limite
      */
     public record Limits(@DefaultValue("0") int apiWritesPerMinute) {
+    }
+
+    /**
+     * The Python that exports runs to NWB (see {@code NwbExport}).
+     *
+     * @param command a Python with {@code pyremoto[nwb]} installed, such as
+     *                {@code /opt/remoto/venv/bin/python} or {@code py -3}; empty, the default,
+     *                turns the export off, and the results screen shows how to do it in Python
+     * @param timeout how long one export may take before it is stopped
+     */
+    public record Python(@DefaultValue("") String command, @DefaultValue("10m") Duration timeout) {
     }
 }

@@ -71,6 +71,11 @@ jobs:
         env:
           REMOTO_JAR: remoto-cli/target/remoto-cli.jar
         run: pytest python
+      # "Export (NWB)" of the results screen, which runs this same package from the server
+      - name: Test the export to NWB of the server
+        env:
+          REMOTO_TEST_PYTHON: python
+        run: ./mvnw -B -q -pl remoto-web -am test -Dtest=NwbExportPythonTest -Dsurefire.failIfNoSpecifiedTests=false
 
   # The same scenario with the same seed gives the same result, bit for bit, on any architecture
   # (CONSTITUTION.md, section 2): this job runs the whole suite, golden masters generated on Linux
