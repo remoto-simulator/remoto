@@ -89,6 +89,7 @@
       <a href="#build">Sua simulação</a>
       <a href="#keep">Guardar</a>
       <a href="#cli">Linha de comando</a>
+      <a href="#python">Python</a>
     </span>
   </nav>
   <main>
@@ -207,8 +208,8 @@
             <dt>Baixar</dt>
             <dd><b>Download CSV</b> dá os números do gráfico (a opção "file" do site antigo) e <b>Download PNG</b>, a
               figura. <b>Exportar (ZIP)</b>, no alto, leva a simulação inteira: o manifesto com a semente e a versão do
-              motor, a configuração e todos os resultados em CSV. <b>Configuração (JSON)</b> mostra o cenário exato que
-              foi rodado.</dd>
+              motor, a configuração e todos os resultados em CSV, que o <a href="#python">pyremoto</a> converte em NWB ou
+              Neo. <b>Configuração (JSON)</b> mostra o cenário exato que foi rodado.</dd>
           </div>
         </dl>
       </div>
@@ -378,6 +379,30 @@
             a curva do reflexo H e da onda M de 5 a 40 mA &mdash; e grava uma linha de medidas por simulação. Há ainda
             o <code>validate</code>, que confere arquivos de cenário, e o <code>export-legacy</code>, que converte
             configurações do banco de dados original.</p>
+        </div>
+        <h3 id="python">Em Python, para Neo e NWB</h3>
+        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
+<span class="p">$</span> python -m pyremoto nwb remoto-01M8XXXX.zip minha-simulacao.nwb
+
+<span class="c"># ou, num script</span>
+from pyremoto import Run, to_neo
+run = Run("remoto-01M8XXXX.zip")      <span class="c"># ou a pasta do remoto run</span>
+mns = run.spikes("disparos-SOL")      <span class="c"># um trem de disparos (ms) por motoneurônio</span>
+force = run.series("forca-SOL")       <span class="c"># force.times_ms, force.values, em N</span>
+block = to_neo(run)                   <span class="c"># um neo.Block, para o Elephant ou o SpikeInterface</span></pre>
+        <div class="prose">
+          <p class="mt-11">O .zip do <b>Exportar (ZIP)</b> e a pasta da linha de comando entram no Python pelo
+            pacote <code>pyremoto</code>, que os converte nos formatos em que os registros são analisados e
+            compartilhados. No arquivo <b>NWB</b>, a tabela de unidades tem uma linha por neurônio e ponto de registro
+            (terminal, soma, ponto de estímulo); força, EMG, ângulo da articulação e as demais séries biomecânicas vão
+            para o módulo <code>behavior</code>, nas suas unidades e com o fator para o SI; a semente, a versão do
+            motor e o hash do cenário ficam em <code>notes</code>, e o cenário inteiro em <code>protocol</code>. O bloco
+            <b>Neo</b> tem um SpikeTrain anotado por neurônio, reunidos num grupo por saída, e um AnalogSignal por
+            série. As saídas mantêm os nomes que o motor grava (<code>disparos</code>, <code>forca</code>,
+            <code>sinais</code> de um neurônio), e o <code>results/catalogo.csv</code> descreve cada uma, em inglês.
+            Para depositar o arquivo no DANDI, informe o pesquisador, a instituição e a idade do sujeito, que uma
+            simulação não tem; o pacote também edita e roda cenários. Está tudo no
+            <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a> (em inglês).</p>
           <p>O que fica de fora deste guia &mdash; as instruções de compilação, a
             <a href="../../simulator/swagger-ui.html">API REST</a>, o formato do cenário e a
             instalação num servidor &mdash; está no <a href="https://github.com/rogeriocisi/remoto#readme" target="_blank" rel="noopener">README</a>

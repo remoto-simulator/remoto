@@ -1215,6 +1215,19 @@
           </div>
         </div>
 
+        <h3 class="mt-18" id="python">From Python, to Neo and NWB</h3>
+        <pre class="term"><span class="p">$</span> pip install "./python[neo,nwb]"
+<span class="p">$</span> python -m pyremoto info remoto-01M8XXXX.zip
+<span class="p">$</span> python -m pyremoto nwb remoto-01M8XXXX.zip soleus.nwb</pre>
+        <p class="fine mt-09 mw-43">The <code>pyremoto</code> package, in the <code>python/</code> folder of the
+          repository, reads a run &mdash; the folder written by <code>remoto run</code> or the .zip of
+          <b>Export (ZIP)</b> on the results screen &mdash; and exports it to a Neurodata Without Borders file or, in a
+          script, to a Neo block (<code>pyremoto.to_neo</code>), so that the spike trains, the EMG and the force go
+          through pynwb, Elephant or SpikeInterface like recordings. Every neuron gets its train, the silent ones
+          included, and the export carries the seed, the engine version and the scenario. The same package edits and
+          runs scenarios, locally or on a server through the REST API. Python 3.10 or newer; see its
+          <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a>.</p>
+
         <div class="prose mt-18">
           <p class="fine">The models are detailed, and therefore slow: one simulated second of the public scenarios
             takes

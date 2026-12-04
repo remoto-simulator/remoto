@@ -1226,6 +1226,19 @@
           </div>
         </div>
 
+        <h3 class="mt-18" id="python">Em Python, para Neo e NWB</h3>
+        <pre class="term"><span class="p">$</span> pip install "./python[neo,nwb]"
+<span class="p">$</span> python -m pyremoto info remoto-01M8XXXX.zip
+<span class="p">$</span> python -m pyremoto nwb remoto-01M8XXXX.zip soleus.nwb</pre>
+        <p class="fine mt-09 mw-43">O pacote <code>pyremoto</code>, na pasta <code>python/</code> do repositório,
+          lê uma simulação &mdash; a pasta gravada pelo <code>remoto run</code> ou o .zip do <b>Exportar (ZIP)</b> da
+          tela de resultados &mdash; e a exporta para um arquivo Neurodata Without Borders ou, num script, para um bloco
+          Neo (<code>pyremoto.to_neo</code>), para que os disparos, o EMG e a força passem pelo pynwb, pelo Elephant ou
+          pelo SpikeInterface como os registros. Cada neurônio ganha o seu trem de disparos, inclusive os que não
+          dispararam, e a exportação leva a semente, a versão do motor e o cenário. O mesmo pacote edita e roda
+          cenários, na própria máquina ou num servidor pela API REST. Python 3.10 ou mais novo; veja o
+          <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a> (em inglês).</p>
+
         <div class="prose mt-18">
           <p class="fine">Os modelos são detalhados e, por isso, lentos: um segundo simulado dos cenários públicos leva
             de 19 a 42 segundos com quatro threads (Tabela 3). A interface do simulador está disponível em português e em
