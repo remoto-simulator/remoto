@@ -18,15 +18,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * A marca do ReMoto no alto do Swagger UI, no lugar da barra preta do Swagger: o logotipo e o nome
- * levam de volta ao simulador, e o título "ReMoto" que o Swagger desenha a partir do {@code info}
- * vira link para o mesmo lugar.
+ * The mark of ReMoto at the top of Swagger UI, in place of the black bar of Swagger: the logo and
+ * the name lead back to the simulator, and the title "ReMoto" that Swagger draws from the
+ * {@code info} becomes a link to the same place.
  *
- * <p>A página do Swagger UI vem pronta dentro do webjar, e por isso o jeito de mexer nela é este:
- * o springdoc já passa o index.html por um {@link SwaggerIndexTransformer} (é assim que ele injeta
- * a configuração e o CSRF), e aqui o que ele devolve ganha um cabeçalho, um estilo e um script
- * curto. Nada é copiado do webjar para o repositório, então atualizar o springdoc não deixa uma
- * cópia velha para trás.
+ * <p>The page of Swagger UI comes ready inside the webjar, which is why this is the way to change
+ * it: springdoc already passes index.html through a {@link SwaggerIndexTransformer} (that is how it
+ * injects the configuration and the CSRF), and here what it returns gains a header, a style and a
+ * short script. Nothing is copied from the webjar into the repository, so updating springdoc does
+ * not leave an old copy behind.
  */
 @Configuration(proxyBeanMethods = false)
 class SwaggerUiBranding {
@@ -41,8 +41,8 @@ class SwaggerUiBranding {
     }
 
     /**
-     * O transformador padrão do springdoc mexe no {@code swagger-initializer.js} e deixa o
-     * {@code index.html} passar; este cuida do index e delega o resto.
+     * The default transformer of springdoc changes {@code swagger-initializer.js} and lets
+     * {@code index.html} through; this one takes care of the index and delegates the rest.
      */
     private static final class BrandedIndexTransformer extends SwaggerIndexPageTransformer {
 
@@ -65,7 +65,7 @@ class SwaggerUiBranding {
             return new TransformedResource(transformed, branded.getBytes(StandardCharsets.UTF_8));
         }
 
-        /** O simulador e os ícones ficam na raiz do context-path, ao lado de /swagger-ui/. */
+        /** The simulator and the icons are at the root of the context-path, beside /swagger-ui/. */
         private static String brand(String html, String contextPath) {
             String simulator = contextPath + "/";
             return html
@@ -79,9 +79,9 @@ class SwaggerUiBranding {
             return """
                         <link rel="icon" type="image/svg+xml" href="%1$s/img/remoto-icon.svg" />
                         <style>
-                          /* a barra preta do Swagger sai: quem identifica a página é a marca do ReMoto */
+                          /* the black bar of Swagger goes: the mark of ReMoto identifies the page */
                           .swagger-ui .topbar { display: none; }
-                          /* as mesmas medidas e cores do cabeçalho do simulador (app.css) */
+                          /* the same sizes and colours as the header of the simulator (app.css) */
                           .remoto-topo {
                             display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
                             min-height: 56px; padding: 6px 24px;
@@ -113,7 +113,7 @@ class SwaggerUiBranding {
                           .remoto-topo .remoto-lugares a.atual {
                             color: #17212b; font-weight: 700; border-bottom-color: #1f5f99; cursor: default;
                           }
-                          /* o título que o Swagger monta a partir do info, agora clicável */
+                          /* the title that Swagger builds from the info, now a link */
                           .swagger-ui .info .title a.remoto-link { color: inherit; text-decoration: none; }
                           .swagger-ui .info .title a.remoto-link:hover { text-decoration: underline; }
                         </style>
@@ -121,10 +121,10 @@ class SwaggerUiBranding {
         }
 
         /**
-         * O cabeçalho: a marca e a mesma barra de lugares do site, do guia e do simulador, para
-         * que a página da API não seja o único canto do ReMoto de onde não se sai. Os endereços
-         * do site e do guia saem das chaves {@code nav.*}, que têm uma versão por idioma, e o
-         * idioma é o da requisição.
+         * The header: the mark and the same bar of places as the site, the guide and the
+         * simulator, so that the page of the API is not the one corner of ReMoto with no way out.
+         * The addresses of the site and of the guide come from the keys {@code nav.*}, which have
+         * one version per language, and the language is that of the request.
          */
         private static String header(String simulator) {
             return """
@@ -150,8 +150,9 @@ class SwaggerUiBranding {
         }
 
         /**
-         * O título vem do React do Swagger UI, e por isso é ligado depois que ele desenha; o
-         * observador cobre o redesenho (trocar de documento, por exemplo) e não repete o link.
+         * The title comes from the React of Swagger UI, so it is linked after that draws it; the
+         * observer covers a redraw (changing the document, for example) and does not repeat the
+         * link.
          */
         private static String script(String simulator) {
             return """

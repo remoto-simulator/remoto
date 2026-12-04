@@ -8,8 +8,8 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 /**
- * Sem login e sem contas: cada navegador tem sua área ({@link CallerResolver}). O Spring
- * Security fica para a proteção contra CSRF e os cabeçalhos de segurança.
+ * No login and no accounts: each browser has its own area ({@link CallerResolver}). Spring
+ * Security is here for the protection against CSRF and for the security headers.
  */
 @Configuration(proxyBeanMethods = false)
 class SecurityConfig {
@@ -21,7 +21,7 @@ class SecurityConfig {
         return http.build();
     }
 
-    /** Nenhum usuário: impede o Spring Boot de criar o usuário padrão com senha gerada. */
+    /** No users: keeps Spring Boot from creating its default user with a generated password. */
     @Bean
     UserDetailsService noUsers() {
         return new InMemoryUserDetailsManager();
