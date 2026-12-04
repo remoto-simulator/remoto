@@ -249,8 +249,10 @@
             class="data" th:text="${r.createdDate}">30/11/2026</span> <span
             class="hora" th:text="${r.createdTime}">22:42:47</span></time></td>
         <!-- data-rotulo: on a card, without the column heads, the time says what it is (no title
-             here: a cell with a title is read by its title, not by its time) -->
-        <td class="sem-quebra tempo-execucao" role="cell" th:attr="data-rotulo=#{runs.col.time}"
+             here: a cell with a title is read by its title, not by its time). Shorter than the head
+             of the column, "Executado em 2 min 05 s", so that the time and the buttons share a line
+             of the card (04/12/2026, from a print of the user) -->
+        <td class="sem-quebra tempo-execucao" role="cell" th:attr="data-rotulo=#{runs.card.time}"
             th:text="${r.elapsed}">1 min 05 s</td>
         <!-- the buttons sit in a div: a flex td is no longer a table cell, and the column lost its width -->
         <td class="celula-acoes" role="cell"><div class="acoes">

@@ -88,6 +88,12 @@ class RunListFitsTest {
         assertThat(rule(cards, ".tabela-simulacoes .linha-execucao > .celula-acoes"))
                 .as("when they do not fit beside the time, the buttons go to a line of their own, on the right")
                 .contains("margin-left: auto;");
+        // four icons and "Executado em 2 min 05 s" broke the line of a card in the sidebar (04/12/2026,
+        // from a print of the user): the icons close together and a little narrower on a card
+        assertThat(rule(cards, ".tabela-simulacoes .linha-execucao .acoes"))
+                .as("on a card the icons have no gap between them").contains("gap: 0;");
+        assertThat(rule(cards, ".tabela-simulacoes .linha-execucao .icone"))
+                .as("and are 28 px wide, not 30").contains("width: 28px;");
         assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .duracao-simulada"))
                 .as("the simulated time has a line of its own, the last").contains("flex-basis: 100%;");
         assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .codigo-linha"))
@@ -123,7 +129,7 @@ class RunListFitsTest {
                 texts.load(in);
             }
             for (String key : List.of("runs.open.done", "runs.open.active", "runs.open.failed", "runs.open.other",
-                    "runs.pin", "runs.export", "runs.delete", "runs.cancel", "runs.col.time")) {
+                    "runs.pin", "runs.export", "runs.delete", "runs.cancel", "runs.col.time", "runs.card.time")) {
                 assertThat(texts.getProperty(key, "")).as("%s in %s", key, file).isNotBlank();
             }
         }
@@ -132,7 +138,7 @@ class RunListFitsTest {
                 .contains("<thead role=\"rowgroup\">")
                 .contains("<tbody role=\"rowgroup\">")
                 .contains("class=\"linha-execucao\" role=\"row\"")
-                .contains("th:attr=\"data-rotulo=#{runs.col.time}\"");
+                .contains("th:attr=\"data-rotulo=#{runs.card.time}\"");
         assertThat(count(runs, "<th ")).as("every head of a column keeps its role")
                 .isEqualTo(count(runs, "role=\"columnheader\""));
         assertThat(count(runs, "<td ")).as("every cell keeps its role").isEqualTo(count(runs, "role=\"cell\""));
@@ -141,7 +147,9 @@ class RunListFitsTest {
     /**
      * When a run was created: the date with the year on one line and the hour below, each language
      * in its own way, and the column of how long it took is "Tempo de execução" / "Run time" (asked
-     * by the user, 30/11/2026). Not "Duração": in ReMoto the duration is the simulated time (the
+     * by the user, 30/11/2026); on a card, where the label goes before the time on the line of the
+     * buttons, the shorter "Executado em" / "Ran in" (asked by the user, 04/12/2026, so that the line
+     * does not break). Not "Duração": in ReMoto the duration is the simulated time (the
      * editor's "Duration and Time Step", {@code --duration-ms}), and a run of 300 simulated seconds
      * that took 4 s would read as 4 s simulated. The server writes both lines and app.js writes them
      * again in the hour of the viewer, so both are checked. A failure names the place that went
@@ -162,9 +170,9 @@ class RunListFitsTest {
                 .contains("el.replaceChildren(part('data', date.toLocaleDateString(lang, day)), ' ',")
                 .contains("part('hora', date.toLocaleTimeString(lang, hour)));");
         // English in the English way (11/30/2026, 10:52:07 PM), Portuguese in the Portuguese way
-        record Expected(String file, String date, String hour, String duration) { }
-        for (var e : List.of(new Expected("messages.properties", "M/d/yyyy", "h:mm:ss a", "Run time"),
-                new Expected("messages_pt.properties", "dd/MM/yyyy", "HH:mm:ss", "Tempo de execução"))) {
+        record Expected(String file, String date, String hour, String duration, String card) { }
+        for (var e : List.of(new Expected("messages.properties", "M/d/yyyy", "h:mm:ss a", "Run time", "Ran in"),
+                new Expected("messages_pt.properties", "dd/MM/yyyy", "HH:mm:ss", "Tempo de execução", "Executado em"))) {
             Properties texts = new Properties();
             try (Reader in = Files.newBufferedReader(RESOURCES.resolve(e.file()), StandardCharsets.UTF_8)) {
                 texts.load(in);
@@ -172,6 +180,7 @@ class RunListFitsTest {
             assertThat(texts.getProperty("runs.created.date.pattern")).as("the date in %s", e.file()).isEqualTo(e.date());
             assertThat(texts.getProperty("runs.created.time.pattern")).as("the hour in %s", e.file()).isEqualTo(e.hour());
             assertThat(texts.getProperty("runs.col.time")).as("the column in %s", e.file()).isEqualTo(e.duration());
+            assertThat(texts.getProperty("runs.card.time")).as("the label on a card in %s", e.file()).isEqualTo(e.card());
         }
     }
 

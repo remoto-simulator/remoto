@@ -32,8 +32,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
   delete. The whole row already opened the run, but nothing on it showed that. The tooltip and the
   name a screen reader gives the eye say what a click gives: "View results" on a finished run,
   "Follow" on one that runs, "See why" on one that failed, "Open" otherwise. The row still opens
-  it as before. On a card too narrow for the run time and the buttons side by side, the buttons
-  now take a line of their own instead of covering the time.
+  it as before. So that the card keeps the run time and the icons on one line, its label there is
+  shorter, "Ran in" ("Executado em"; the column of the table keeps "Run time"), and the icons sit
+  closer: the line holds up to "12 min 05 s" on a phone of 375 px. On a card narrower still, the
+  buttons take a line of their own instead of covering the time.
 
 ## 4.1.4 (2026-12-04, 12:18 PM UTC-03:00)
 

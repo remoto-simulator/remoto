@@ -363,6 +363,11 @@ label.botao { cursor: pointer; }
      the buttons may not fit beside it, and then they go to a line of their own, on the right */
   .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 3; flex: 1 0 auto; }
   .tabela-simulacoes .linha-execucao > .celula-acoes { order: 4; width: auto; margin-left: auto; }
+  /* the four icons close together, so that they fit beside the time: "Executado em 12 min 05 s"
+     on a phone of 375 px, and anything in the sidebar. Narrower than that (320 px), they still go
+     to a line of their own */
+  .tabela-simulacoes .linha-execucao .acoes { gap: 0; }
+  .tabela-simulacoes .linha-execucao .icone { width: 28px; }
   .tabela-simulacoes .nome-execucao > .codigo-linha {
     order: 5; flex-basis: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
