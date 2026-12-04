@@ -19,11 +19,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
 ### Changed
 
-- **Each run in *My simulations* has a button that says what a click gives**: "View results" on a
-  finished run, "Follow" on one that runs, "See why" on one that failed, "Open" otherwise. The whole
-  row already opened the run, but only a tooltip said so, and a phone shows no tooltip. The row
-  still opens it as before. On a card too narrow for the run time and the buttons side by side,
-  the buttons now take a line of their own instead of covering the time.
+- **Each run in *My simulations* has an eye that opens it**, beside the buttons to keep, export and
+  delete. The whole row already opened the run, but nothing on it showed that. The tooltip and the
+  name a screen reader gives the eye say what a click gives: "View results" on a finished run,
+  "Follow" on one that runs, "See why" on one that failed, "Open" otherwise. The row still opens
+  it as before. On a card too narrow for the run time and the buttons side by side, the buttons
+  now take a line of their own instead of covering the time.
 
 ## 4.1.4 (2026-12-04, 12:18 PM UTC-03:00)
 

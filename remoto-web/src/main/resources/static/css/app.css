@@ -317,8 +317,8 @@ label.botao { cursor: pointer; }
 /* the buttons (open, keep, export, delete) side by side, so a row is as tall as one button */
 .tabela-simulacoes .acoes { flex-wrap: nowrap; justify-content: flex-end; gap: 4px; }
 .tabela-simulacoes .celula-acoes { width: 1%; }
-/* the button that opens the run, with words: the only one of the row that is not an icon */
-.tabela-simulacoes .abrir-execucao { white-space: nowrap; padding: 3px 10px; min-height: 30px; font-size: .85rem; }
+/* the eye that opens the run, in the colour of a link: the main thing a row does */
+.tabela-simulacoes .abrir-execucao { color: var(--primaria); }
 .linha-execucao { cursor: pointer; }
 .linha-execucao:hover { background: var(--primaria-clara); }
 .linha-execucao.selecionada { background: var(--primaria-clara); box-shadow: inset 3px 0 0 var(--primaria); }

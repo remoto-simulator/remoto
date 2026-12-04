@@ -101,10 +101,10 @@ class ResearchLoopIntegrationTest {
                         + "</span>\\s*<span class=\"meta duracao-simulada\">50 ms simulados</span>");
         String enList = mvc.perform(get("/ui/runs").session(session)).andReturn().getResponse().getContentAsString();
         assertThat(enList).as("in English too").contains("<span class=\"meta duracao-simulada\">50 ms simulated</span>");
-        // a button says what a click on the run gives, by its state (04/12/2026: only a tooltip said it)
+        // an eye opens the run, and says what a click gives by its state (04/12/2026: nothing showed it)
         assertThat(ptList.getContentAsString()).as("a finished run offers its results, and names the run for a reader")
-                .contains("aria-label=\"Ver resultados: Curva do reflexo H e da onda M\">Ver resultados</button>");
-        assertThat(enList).as("in English").contains(">View results</button>");
+                .contains("aria-label=\"Ver resultados: Curva do reflexo H e da onda M\" title=\"Ver resultados\">");
+        assertThat(enList).as("in English").contains("title=\"View results\">");
 
         // who comes back finds the run on the home page, a click from its results (01/12/2026)
         var ptHome = mvc.perform(get("/").session(session).header("Accept-Language", "pt-BR")).andReturn().getResponse();

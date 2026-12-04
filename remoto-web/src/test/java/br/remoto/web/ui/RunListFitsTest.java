@@ -191,24 +191,28 @@ class RunListFitsTest {
     }
 
     /**
-     * Each run has a button that says, in words, what a click on the run gives: the whole row opened
-     * it, but only a tooltip said so, and a phone has no tooltip (asked by the user, 04/12/2026). The
-     * word follows the state: the results of a finished run, the progress of one that runs, the reason
-     * of one that failed. The page opens the run from the button as from the row, while the other
-     * buttons of the row still do only their own thing. A failure names the part that was dropped.
+     * Each run has a button that opens it: the whole row did, but nothing on it showed that (asked by
+     * the user, 04/12/2026). An eye, like the icons beside it: in words ("Ver resultados") it broke
+     * the line of the card, from a print of the user. Its tooltip and its name follow the state: the
+     * results of a finished run, the progress of one that runs, the reason of one that failed. The
+     * page opens the run from the button as from the row, while the other buttons of the row still
+     * do only their own thing. A failure names the part that was dropped.
      *
-     * <p>Checked once in a browser, on a server started from this tree: the button opens the run, in
-     * the sidebar (800 px), in the table (768 px) and on a phone (375 px), with no horizontal scroll;
-     * "Acompanhar" on a run that was running and "Ver resultados" when it ended.
+     * <p>Checked once in a browser, on a server started from this tree: the eye opens the run, and it
+     * sits on the line of the run time, in the sidebar (1024 px), in the table (768 and 860 px) and on
+     * a phone (375 px), with no horizontal scroll; "Acompanhar" on a run that was running and "Ver
+     * resultados" when it ended.
      */
     @Test
     void eachRunHasAButtonThatSaysWhatAClickGives() throws IOException {
         String runs = runsFragment();
         Matcher open = Pattern.compile("<button[^>]*data-abrir-execucao[^>]*>").matcher(runs);
         assertThat(open.find()).as("the list has the button that opens the run").isTrue();
-        assertThat(open.group()).as("its word by the state of the run")
+        assertThat(open.group()).as("an icon, as wide as the others, not words that break the line of a card")
+                .contains("class=\"secundario icone abrir-execucao\"").doesNotContain("th:text")
+                .as("its tooltip by the state of the run")
                 .contains("#{runs.open.done}").contains("#{runs.open.active}")
-                .contains("#{runs.open.failed}").contains("#{runs.open.other}")
+                .contains("#{runs.open.failed}").contains("#{runs.open.other}").contains("th:title=\"${label}\"")
                 .as("and, for a screen reader, which run it opens").contains("th:aria-label=\"|${label}: ${r.scenarioName}|\"");
         String app = read(RESOURCES.resolve(Path.of("static", "js", "app.js")));
         int handler = app.indexOf("if (event.target.closest('[data-abrir-execucao]')) showRun(row.dataset.runId);");
