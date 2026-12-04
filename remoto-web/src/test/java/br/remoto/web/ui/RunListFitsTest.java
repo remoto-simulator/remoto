@@ -49,7 +49,7 @@ class RunListFitsTest {
         assertThat(rule(css, ".nome-execucao")).as("a long name without spaces breaks instead of widening the list")
                 .contains("overflow-wrap: anywhere;");
         assertThat(rule(css, ".tabela-simulacoes .acoes"))
-                .as("the three buttons side by side: one above the other made every row three buttons tall")
+                .as("the buttons side by side: one above the other made every row three buttons tall")
                 .doesNotContain("flex-direction: column")
                 .contains("flex-wrap: nowrap;");
     }
@@ -82,8 +82,12 @@ class RunListFitsTest {
         assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .nome"))
                 .as("the name has a line of its own").contains("flex-basis: 100%;");
         assertThat(rule(cards, ".tabela-simulacoes .linha-execucao > td.tempo-execucao"))
-                .as("the run time takes what the buttons leave, on their line")
-                .contains("flex: 1 1 0;").contains("min-width: 0;");
+                .as("the run time takes what the buttons leave, on their line, but never less than its words:"
+                        + " with the button that opens the run, the time shrank under the buttons")
+                .contains("flex: 1 0 auto;").doesNotContain("min-width: 0;");
+        assertThat(rule(cards, ".tabela-simulacoes .linha-execucao > .celula-acoes"))
+                .as("when they do not fit beside the time, the buttons go to a line of their own, on the right")
+                .contains("margin-left: auto;");
         assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .duracao-simulada"))
                 .as("the simulated time has a line of its own, the last").contains("flex-basis: 100%;");
         assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .codigo-linha"))
@@ -111,14 +115,15 @@ class RunListFitsTest {
             controls++;
             assertThat(control.group()).as("a control of a run is named").contains("th:aria-label=\"");
         }
-        assertThat(controls).as("keep, export and delete (or cancel), and the code of the scenario (own or public)")
-                .isEqualTo(5);
+        assertThat(controls).as("open, keep, export and delete (or cancel), and the code of the scenario (own or public)")
+                .isEqualTo(6);
         for (String file : List.of("messages.properties", "messages_pt.properties")) {
             Properties texts = new Properties();
             try (Reader in = Files.newBufferedReader(RESOURCES.resolve(file), StandardCharsets.UTF_8)) {
                 texts.load(in);
             }
-            for (String key : List.of("runs.pin", "runs.export", "runs.delete", "runs.cancel", "runs.col.time")) {
+            for (String key : List.of("runs.open.done", "runs.open.active", "runs.open.failed", "runs.open.other",
+                    "runs.pin", "runs.export", "runs.delete", "runs.cancel", "runs.col.time")) {
                 assertThat(texts.getProperty(key, "")).as("%s in %s", key, file).isNotBlank();
             }
         }
@@ -183,6 +188,33 @@ class RunListFitsTest {
                 .contains("th:insert=\"~{fragments :: duracao(${r.durationMs})}\"");
         assertThat(rule(read(APP_CSS), ".nome-execucao .duracao-simulada"))
                 .as("on its own line, not bold as the name").contains("display: block;").contains("font-weight: 400;");
+    }
+
+    /**
+     * Each run has a button that says, in words, what a click on the run gives: the whole row opened
+     * it, but only a tooltip said so, and a phone has no tooltip (asked by the user, 04/12/2026). The
+     * word follows the state: the results of a finished run, the progress of one that runs, the reason
+     * of one that failed. The page opens the run from the button as from the row, while the other
+     * buttons of the row still do only their own thing. A failure names the part that was dropped.
+     *
+     * <p>Checked once in a browser, on a server started from this tree: the button opens the run, in
+     * the sidebar (800 px), in the table (768 px) and on a phone (375 px), with no horizontal scroll;
+     * "Acompanhar" on a run that was running and "Ver resultados" when it ended.
+     */
+    @Test
+    void eachRunHasAButtonThatSaysWhatAClickGives() throws IOException {
+        String runs = runsFragment();
+        Matcher open = Pattern.compile("<button[^>]*data-abrir-execucao[^>]*>").matcher(runs);
+        assertThat(open.find()).as("the list has the button that opens the run").isTrue();
+        assertThat(open.group()).as("its word by the state of the run")
+                .contains("#{runs.open.done}").contains("#{runs.open.active}")
+                .contains("#{runs.open.failed}").contains("#{runs.open.other}")
+                .as("and, for a screen reader, which run it opens").contains("th:aria-label=\"|${label}: ${r.scenarioName}|\"");
+        String app = read(RESOURCES.resolve(Path.of("static", "js", "app.js")));
+        int handler = app.indexOf("if (event.target.closest('[data-abrir-execucao]')) showRun(row.dataset.runId);");
+        assertThat(handler).as("app.js opens the run from the button").isNotNegative();
+        assertThat(app.indexOf("else if (!event.target.closest('a, button, form, input, label')) showRun(row.dataset.runId);"))
+                .as("before it leaves the other buttons of the row alone").isGreaterThan(handler);
     }
 
     private static String read(Path file) throws IOException {

@@ -314,9 +314,11 @@ label.botao { cursor: pointer; }
 .lista-execucoes { container: execucoes / inline-size; }
 .tabela-simulacoes { font-size: .88rem; }
 .tabela-simulacoes td { vertical-align: middle; }
-/* the three buttons (keep, export, delete) side by side, so a row is as tall as one button */
+/* the buttons (open, keep, export, delete) side by side, so a row is as tall as one button */
 .tabela-simulacoes .acoes { flex-wrap: nowrap; justify-content: flex-end; gap: 4px; }
 .tabela-simulacoes .celula-acoes { width: 1%; }
+/* the button that opens the run, with words: the only one of the row that is not an icon */
+.tabela-simulacoes .abrir-execucao { white-space: nowrap; padding: 3px 10px; min-height: 30px; font-size: .85rem; }
 .linha-execucao { cursor: pointer; }
 .linha-execucao:hover { background: var(--primaria-clara); }
 .linha-execucao.selecionada { background: var(--primaria-clara); box-shadow: inset 3px 0 0 var(--primaria); }
@@ -357,8 +359,10 @@ label.botao { cursor: pointer; }
   .tabela-simulacoes .linha-execucao > .nome-execucao { display: contents; }
   .tabela-simulacoes .nome-execucao > .nome { order: 0; flex-basis: 100%; min-width: 0; font-size: .95rem; }
   .tabela-simulacoes .linha-execucao::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
-  .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 3; flex: 1 1 0; min-width: 0; }
-  .tabela-simulacoes .linha-execucao > .celula-acoes { order: 4; width: auto; }
+  /* the run time never shrinks under its words: with the button that opens the run (04/12/2026)
+     the buttons may not fit beside it, and then they go to a line of their own, on the right */
+  .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 3; flex: 1 0 auto; }
+  .tabela-simulacoes .linha-execucao > .celula-acoes { order: 4; width: auto; margin-left: auto; }
   .tabela-simulacoes .nome-execucao > .codigo-linha {
     order: 5; flex-basis: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }

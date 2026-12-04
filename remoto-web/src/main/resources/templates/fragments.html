@@ -254,6 +254,14 @@
             th:text="${r.elapsed}">1 min 05 s</td>
         <!-- the buttons sit in a div: a flex td is no longer a table cell, and the column lost its width -->
         <td class="celula-acoes" role="cell"><div class="acoes">
+          <!-- the whole row opens the run, but only a tooltip said so, and a phone has no tooltip
+               (04/12/2026): a button that says what a click gives, by the state of the run. The
+               page opens it like the row (app.js, data-abrir-execucao) -->
+          <button type="button" class="secundario abrir-execucao" data-abrir-execucao
+                  th:with="label=${r.status.name() == 'DONE'} ? #{runs.open.done}
+                                  : (${r.active} ? #{runs.open.active}
+                                  : (${r.status.name() == 'FAILED'} ? #{runs.open.failed} : #{runs.open.other}))"
+                  th:text="${label}" th:aria-label="|${label}: ${r.scenarioName}|">Ver resultados</button>
           <!-- kept: the automatic cleanup leaves it alone (RetentionJob skips a pinned run) -->
           <form th:unless="${r.active}" th:hx-post="@{/ui/runs/{id}/pin(id=${r.runId})}" hx-target="#execucoes">
             <input type="hidden" name="pinned" th:value="${!r.pinned}">

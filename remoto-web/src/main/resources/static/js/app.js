@@ -155,7 +155,10 @@
   // ---- simulações: a linha inteira abre os resultados (os botões da linha fazem só o que dizem) ----
   document.addEventListener('click', (event) => {
     const row = event.target.closest('[data-run-id]');
-    if (row && !event.target.closest('a, button, form, input, label')) showRun(row.dataset.runId);
+    if (!row) return;
+    // the button of the card says what the row does (04/12/2026); the other buttons do only theirs
+    if (event.target.closest('[data-abrir-execucao]')) showRun(row.dataset.runId);
+    else if (!event.target.closest('a, button, form, input, label')) showRun(row.dataset.runId);
   });
   document.addEventListener('keydown', (event) => {
     const row = event.target.closest && event.target.closest('[data-run-id]');
