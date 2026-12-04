@@ -1,0 +1,118 @@
+# pyremoto
+
+ReMoto from Python: run a scenario, read its results, and export them to
+[Neo](https://neo.readthedocs.io) and to [Neurodata Without Borders](https://nwb.org), so that
+simulated spike trains, EMG and force go through the same analysis tools as recordings.
+
+The package reads and writes the files of ReMoto as they are; it does not reimplement the model.
+A run comes from the command-line runner (`remoto run`), from a ReMoto server through its REST API,
+or from the `.zip` of **Export** on the results screen of the site.
+
+## Install
+
+From the root of the repository:
+
+```bash
+pip install ./python              # reading runs, scenarios, the API client
+pip install "./python[neo]"       # + export to Neo
+pip install "./python[nwb]"       # + export to NWB
+```
+
+Python 3.10 or newer. Running locally also needs Java 25 and the runner, built once:
+
+```bash
+./mvnw -pl remoto-cli -am package -DskipTests    # remoto-cli/target/remoto-cli.jar
+```
+
+## Run a scenario
+
+```python
+from pyremoto import Scenario, run_local
+
+scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+scenario.seed = 3
+scenario.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")
+
+run = run_local(scenario, "results/soleus", duration_ms=500, threads=4)
+```
+
+`run_local` finds the runner in `jar=`, then in `REMOTO_JAR`, then in
+`remoto-cli/target/remoto-cli.jar` under the current folder, and Java in `java=`, `REMOTO_JAVA`,
+`JAVA_HOME` or the `PATH`. The number of threads never changes the result.
+
+On a server, through the API (the address is the simulator's, ending in `/simulator`):
+
+```python
+from pyremoto import Client
+
+client = Client("http://localhost:8081/simulator")
+run = client.run(public_scenario_id="remoto-17-default-soleus-contraction")
+run = client.run(scenario)                 # a scenario of your own, edited as above
+```
+
+The server keeps scenarios and runs in an area tied to a cookie, which the client keeps while it
+lives; there are no accounts. `submit`, `wait` and `download` do the three steps of `run` one at a
+time.
+
+## Read a run
+
+```python
+from pyremoto import Run
+
+run = Run("results/soleus")                # or Run("01M8....zip"), the export of the site
+run.provenance()                           # seed, engine version, scenario hash, step, duration
+run.outputs("disparos")                    # the spike outputs; "serie" and "tabela" for the others
+
+mns = run.spikes("disparos-SOL")           # one train (ms) per motoneuron, silent ones included
+mns.neurons[0]                             # Neuron(nucleus='SOL', category='MN', type='S', name='MN S 1', ...)
+force = run.series("forca-SOL")            # force.times_ms, force.values, force.unit == "N"
+vs = run.signals("sinais-SOL-S-1")         # vs.columns["Vs"], vs.units["Vs"] == "mV"
+run.table("tabela-resumo")                 # a table as rows of text
+```
+
+The names of outputs and columns are those the engine writes (in Portuguese: `disparos` are
+spikes, `forca` force, `sinais` the stored signals of a neuron); `results/catalogo.csv` in every
+run describes each one in English, and `Run.catalog` reads it.
+
+## Export
+
+```python
+from pyremoto import to_neo, write_nwb
+
+block = to_neo(run)                        # a neo.Block, for Elephant, SpikeInterface, ...
+write_nwb(run, "soleus.nwb")               # an NWB file
+```
+
+Or from the shell: `python -m pyremoto nwb results/soleus soleus.nwb`, and
+`python -m pyremoto info results/soleus` to see what a run holds.
+
+In **Neo**, a block with one segment: a `SpikeTrain` per neuron and point of recording (terminal,
+soma, stimulus point), annotated with its nucleus, category, type and name and gathered in one
+`Group` per output, and an `AnalogSignal` per time series and per stored signal. The annotations of
+the block identify the run.
+
+In **NWB**, the units table holds one row per neuron and point, with the columns `output`,
+`nucleus`, `category`, `neuron_type`, `neuron_name`, `neuron_index` and `recording_point`; force,
+EMG, joint angle and the other biomechanical series go to the processing module `behavior`, the
+rest to `misc`, in their own units with the factor to SI in `conversion`. `notes` holds the
+provenance and `protocol` the whole scenario, so that the file says how to run it again. Every file
+says it was simulated (`data_collection`), and its subject is the model. The file passes the
+validation of pynwb as it is; to deposit it on DANDI, pass `experimenter`, `institution` and a
+`subject` with an age, which a simulation does not have:
+
+```python
+from pynwb.file import Subject
+
+write_nwb(run, "soleus.nwb", experimenter=["Doe, Jane"], institution="...",
+          subject=Subject(subject_id="remoto-model", species="Homo sapiens", age="P30Y"))
+```
+
+## Tests
+
+```bash
+pip install "./python[test]"
+pytest python
+```
+
+The tests run on a small run written in the layout of the engine. Four of them run the engine
+itself, and are skipped when the runner or Java is not found (`REMOTO_JAR`, `JAVA_HOME`).

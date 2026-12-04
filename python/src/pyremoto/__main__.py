@@ -1,0 +1,36 @@
+"""Command line: ``python -m pyremoto nwb <run> <file.nwb>`` and ``python -m pyremoto info <run>``."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+from .run import Run
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m pyremoto", description="ReMoto runs from Python.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    info = sub.add_parser("info", help="what a run holds: provenance and outputs")
+    info.add_argument("run", help="run folder (remoto run) or exported .zip")
+    nwb = sub.add_parser("nwb", help="export a run to Neurodata Without Borders")
+    nwb.add_argument("run", help="run folder (remoto run) or exported .zip")
+    nwb.add_argument("out", help="the .nwb file to write")
+    args = parser.parse_args(argv)
+
+    with Run(args.run) as run:
+        if args.command == "info":
+            for key, value in run.provenance().items():
+                print(f"{key}: {value}")
+            for kind in ("disparos", "serie", "tabela"):
+                names = [o.name for o in run.outputs(kind)]
+                print(f"{kind} ({len(names)}): {', '.join(names)}")
+        else:
+            from .nwb_export import write_nwb
+
+            print(write_nwb(run, args.out))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

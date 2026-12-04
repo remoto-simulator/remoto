@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyremoto"
+dynamic = ["version"]
+description = "ReMoto from Python: run scenarios, read results, export to Neo and NWB"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "requests>=2.28"]
+
+[project.optional-dependencies]
+neo = ["neo>=0.13", "quantities>=0.15"]
+nwb = ["pynwb>=2.8"]
+test = ["pytest>=7", "neo>=0.13", "quantities>=0.15", "pynwb>=2.8", "nwbinspector>=0.5"]
+
+[tool.setuptools.dynamic]
+version = { attr = "pyremoto.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

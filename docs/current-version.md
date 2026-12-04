@@ -38,6 +38,7 @@ remoto-core          scenario, the ReMoto models, the "legacy" engine, reader of
 remoto-storage       file-based repositories: scenarios, runs and the area of each browser
 remoto-web           Spring Boot application with no login (REST API + pages), including the scenario editor
 remoto-cli           running without a server: remoto run / sweep / validate / export-legacy
+python/              pyremoto: runs and results from Python, export to Neo and NWB (not a Maven module)
 scenarios/           public scenarios versioned in Git (the old "guest" user)
 ```
 
@@ -1142,7 +1143,8 @@ always uses both compartments (there, only in "All MNs").
 2. ~~Performance of the original engine.~~ Done: see "Performance" in
    [Original engine](#original-engine-legacy). The next gain: taking the muscle force off the
    simulation's thread, separating what draws at random (spindle, disturbances) from what does not.
-3. Parameter sweeps, Python client, NWB export.
+3. Parameter sweeps in the web application. ~~Python client, export to Neo and NWB.~~ Done: the
+   package `pyremoto`, in `python/` (see its README).
 4. ~~Licence of the project.~~ Done: MIT, in `LICENSE`.
 5. ~~A results screen with everything the old site's had.~~ Done: see
    [Results screen](#results-screen).

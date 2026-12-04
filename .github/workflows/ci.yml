@@ -49,6 +49,29 @@ jobs:
       - name: Conferir a regra do e-mail do site
         run: node scripts/site-domain-test.mjs
 
+  # The Python package (python/), against the runner built from this same commit: its tests read
+  # a run written in the layout of the engine, and four of them run the engine itself.
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build the command-line runner
+        run: ./mvnw -B -q -pl remoto-cli -am package -DskipTests
+      - name: Install pyremoto with the test dependencies
+        run: pip install "./python[test]"
+      - name: Test pyremoto
+        env:
+          REMOTO_JAR: remoto-cli/target/remoto-cli.jar
+        run: pytest python
+
   # The same scenario with the same seed gives the same result, bit for bit, on any architecture
   # (CONSTITUTION.md, section 2): this job runs the whole suite, golden masters generated on Linux
   # included, on Windows (x86-64) and macOS (arm64). The deploy does not depend on it, so that a

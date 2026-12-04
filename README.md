@@ -34,6 +34,7 @@ remoto-core/          scenario format, the ReMoto models and engine ("legacy"), 
 remoto-storage/       file-based persistence (JSON scenarios, CSV.gz results)
 remoto-web/           web application (Spring Boot, no login), including the scenario editor
 remoto-cli/           command-line runner for scripts and clusters, and export of old configurations
+python/               pyremoto: run scenarios and read results from Python, export to Neo and NWB
 scenarios/            public scenarios (JSON)
 deploy/            systemd service, configuration template and the reverse-proxy examples (nginx, Caddy)
 docs/              project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), served from the root of the domain by the application itself, and documentation of the new version (in Portuguese)
@@ -113,6 +114,15 @@ java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto -
 `sweep` runs a scenario once for each value of a parameter and writes one row of measures per run to `sweep.csv`: `--protocol hm` is the H-reflex and M-wave recruitment curve (stimulus intensity), `--protocol ct` the conditioning of the H reflex (the interval between the conditioning pulse on one nerve and the test pulse on the other), `--protocol force` the force variability (ISI mean of a descending tract), and `--param` with `--measure` any other batch (see `sweep --help`). `export-legacy` converts configurations from the old HSQLDB database file into JSON scenarios (it reads the file directly; HSQLDB is not needed). `--threads` sets how many threads update the neurons (default: CPU cores); the results are identical, bit for bit, with any value.
 
 Memory grows in a straight line with the simulated time, because every stored series is kept until the end: a 30 s position or force task needs about 8 GB, more than the default heap of the JVM (a quarter of the RAM). Give long runs more heap with `-Xmx`, as in `java -Xmx12g -jar remoto-cli/target/remoto-cli.jar run ...`; with a heap close to what the run needs, the garbage collector also slows it down several times over. A run that will not fit is stopped as soon as the projection of its memory crosses the limit, instead of failing near the end, with exit code 3 and a message saying how much it needs, which `-Xmx` to use, at which fraction of the simulation it stopped and after how long. The projection is redone as the run goes: a run whose activity is steady stops in its first few percent, one whose activity grows stops later (a 12 s ramp of the descending drive, under `-Xmx4500m`, was stopped at 80%, after 8 minutes).
+
+### Python
+
+`python/` holds **pyremoto**, which runs scenarios (with the runner above or on a server, through the API), reads the results into NumPy arrays and exports them to [Neo](https://neo.readthedocs.io) and to [Neurodata Without Borders](https://nwb.org), so that simulated spike trains, EMG and force go through the tools used for recordings. Each export carries the seed, the engine version and the scenario that ran. See [python/README.md](python/README.md).
+
+```bash
+pip install "./python[neo,nwb]"
+python -m pyremoto nwb results/soleus soleus.nwb
+```
 
 ### Installing on a server, and deploying
 
@@ -220,7 +230,7 @@ A complete `messages_<tag>.properties` in `remoto-web/src/main/resources`, and t
 6. ~~Results screen with everything the old one had.~~ Done.
 7. ~~English and Portuguese, in the application and on the project site.~~ Done.
 8. ~~The features of the Fortran versions (projectFR and ReMoto_AIDP), and parameter sweeps on the command line.~~ Done, except the integrate-and-fire motoneuron.
-9. Parameter sweeps in the web application, a Python client and NWB export.
+9. Parameter sweeps in the web application. ~~A Python client, and export to Neo and NWB.~~ Done: [python/](python/README.md).
 
 ## Legacy version
 
