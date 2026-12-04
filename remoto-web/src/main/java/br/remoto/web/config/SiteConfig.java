@@ -16,24 +16,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * O site descritivo (as páginas de {@code docs/}) na raiz do domínio, servido pelo mesmo Tomcat
- * que serve o simulador.
+ * The descriptive site (the pages of {@code docs/}) at the root of the domain, served by the same
+ * Tomcat that serves the simulator.
  *
- * <p>Os dois são um sistema só num domínio só, e os links entre eles são relativos a ele
- * ({@code /pt/} no menu do simulador, {@code simulator/} nas páginas do site). Quem serve o quê é
- * decidido pelo caminho: o simulador tem context-path {@code /simulator} e fica com tudo que
- * comece por aí; o resto é o site. Em desenvolvimento isso faz os dois lados funcionarem em
- * localhost como funcionam no ar, sem servidor nenhum na frente; em produção, o reverse proxy
- * cuida só do TLS e repassa o domínio inteiro.
+ * <p>The two are one system on one domain, and the links between them are relative to it
+ * ({@code /pt/} in the menu of the simulator, {@code simulator/} in the pages of the site). The path
+ * decides who serves what: the simulator has the context-path {@code /simulator} and takes
+ * everything that starts with it; the rest is the site. In development this makes both sides work
+ * on localhost as they do online, with no server in front; in production the reverse proxy only
+ * takes care of TLS and passes the whole domain on.
  *
- * <p>O Tomcat hospeda mais de uma aplicação, e é disso que se trata aqui: ao lado da aplicação do
- * Spring entra um segundo contexto, na raiz, que é só o DefaultServlet servindo uma pasta. Assim o
- * simulador continua exatamente onde está — nada nele muda de endereço, e o site não passa pelos
- * filtros nem pelas páginas de erro dele.
+ * <p>Tomcat hosts more than one application, and that is what this is about: beside the Spring
+ * application comes a second context, at the root, which is only the DefaultServlet serving a
+ * folder. So the simulator stays exactly where it is — nothing in it changes address — and the site
+ * does not pass through its filters nor its error pages.
  *
- * <p>A pasta é {@code remoto.site-dir} (REMOTO_SITE_DIR), {@code ./docs} por padrão, que é onde
- * ela está no repositório. Se não existir, o simulador sobe sozinho e a raiz fica sem nada: é o
- * caso de quem roda só a aplicação.
+ * <p>The folder is {@code remoto.site-dir} (REMOTO_SITE_DIR), {@code ./docs} by default, which is
+ * where it is in the repository. If it does not exist, the simulator starts alone and the root
+ * stays empty: that is the case of someone who runs only the application.
  */
 @Configuration(proxyBeanMethods = false)
 class SiteConfig {
@@ -59,7 +59,7 @@ class SiteConfig {
     private static StandardContext siteContext(Path dir) {
         StandardContext site = new StandardContext();
         site.setName("site");
-        site.setPath("");                    // a raiz: o que não for do simulador cai aqui
+        site.setPath("");                    // the root: what is not the simulator's falls here
         site.setDocBase(dir.toString());
         site.addLifecycleListener(new Tomcat.FixContextListener());
         Tomcat.addDefaultMimeTypeMappings(site);
@@ -69,7 +69,7 @@ class SiteConfig {
         files.addMapping("/");
         site.addWelcomeFile("index.html");
 
-        // a mesma página de erro que o GitHub Pages serve no espelho do site
+        // the same page of an error that GitHub Pages served on the mirror of the site
         ErrorPage notFound = new ErrorPage();
         notFound.setErrorCode(404);
         notFound.setLocation("/404.html");
