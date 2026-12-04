@@ -72,8 +72,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
   of the editor that follow the form and the warnings about unsaved work moved to
   `js/figuras-editor.js` and `js/editor.js`, the console note of the home page and the "Back" button
   of the error page to files, and the branding of Swagger UI to a stylesheet and a script; htmx is
-  configured not to add its indicator styles nor to evaluate code. `data:` images are only for the
-  icons of Swagger UI. The descriptive site at the root of the domain is served by another Tomcat
+  configured not to add its indicator styles nor to evaluate code. Swagger UI is drawn without its
+  top bar (`springdoc.swagger-ui.layout: BaseLayout`), which was hidden anyway and whose logo is an
+  SVG with a `<style>` element. `data:` images are only for the icons of Swagger UI. The descriptive site at the root of the domain is served by another Tomcat
   context and is not covered yet: its pages still carry inline scripts and styles.
 
 ### Build

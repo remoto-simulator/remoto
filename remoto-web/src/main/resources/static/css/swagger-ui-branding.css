@@ -1,7 +1,9 @@
 /* ReMoto — the mark of ReMoto on the page of Swagger UI (SwaggerUiBranding). It was a <style> in the
    page; it is a file so that the Content-Security-Policy can say style-src 'self' (SecurityConfig). */
 
-/* the black bar of Swagger goes: the mark of ReMoto identifies the page */
+/* the black bar of Swagger goes: the mark of ReMoto identifies the page. application.yml already
+   asks for the layout without it (springdoc.swagger-ui.layout: BaseLayout); this keeps it hidden if
+   the layout changes back */
 .swagger-ui .topbar { display: none; }
 /* the same sizes and colours as the header of the simulator (app.css) */
 .remoto-topo {

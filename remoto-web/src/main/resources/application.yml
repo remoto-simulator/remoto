@@ -91,6 +91,10 @@ springdoc:
     operations-sorter: method
     tags-sorter: alpha
     display-request-duration: true
+    # without the black bar of Swagger, which the mark of ReMoto replaces (SwaggerUiBranding): the
+    # logo in that bar is an SVG with a <style> element, which the Content-Security-Policy
+    # (SecurityConfig, style-src 'self') refuses, so the bar is not drawn at all instead of hidden
+    layout: BaseLayout
 
 management:
   endpoints:

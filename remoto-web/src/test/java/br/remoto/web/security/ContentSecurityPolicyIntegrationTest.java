@@ -129,6 +129,20 @@ class ContentSecurityPolicyIntegrationTest {
     }
 
     /**
+     * Swagger UI draws its page in the browser, so the check of the HTML above cannot see this: the
+     * logo of its top bar is an SVG with a {@code <style>} element, which {@code style-src 'self'}
+     * refuses (one violation in the console on every visit, seen on 04/12/2026). The layout without
+     * the bar ({@code springdoc.swagger-ui.layout}) does not draw it. A failure means the layout
+     * went back to the one with the bar.
+     */
+    @Test
+    void swaggerUiDoesNotDrawItsTopBar() throws Exception {
+        String initializer = page(get("/swagger-ui/swagger-initializer.js"), new MockHttpSession());
+        assertThat(initializer).as("the layout of Swagger UI").contains("\"BaseLayout\"")
+                .doesNotContain("\"StandaloneLayout\"");
+    }
+
+    /**
      * The figures of the editor were checked on the screens above; these are the scripts they
      * moved to. A failure means a figure lost its code, which the rendered page alone would not
      * show: the figure is still drawn, it just no longer follows the form.
