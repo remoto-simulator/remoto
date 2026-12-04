@@ -14,21 +14,21 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Lê as tabelas do banco original (o campo {@code legacy.tables} de um cenário) para um
- * {@link ModelConfig}, com o mesmo resultado que o {@code ConfigurationDAO} original obtinha do
+ * Reads the tables of the original database (the {@code legacy.tables} field of a scenario) into
+ * a {@link ModelConfig}, with the same result the original {@code ConfigurationDAO} obtained from
  * HSQLDB.
  *
- * <p>Por isso reproduz o que o banco fazia com os valores e com a ordem das linhas:
+ * <p>So it reproduces what the database did with the values and with the order of the rows:
  * <ul>
- * <li>{@code NUMERIC(128,4)} arredonda para 4 casas, com a metade para baixo: 0,12345 vira 0,1234
- * e 0,12347 vira 0,1235. Um decimal numa coluna {@code INTEGER} é truncado ({@code SQL CONVERT
- * TRUNCATE}): 2,7 vira 2.</li>
- * <li>Nulo vira 0, {@code false} ou {@code null}, como {@code getDouble}, {@code getInt},
- * {@code getBoolean} e {@code getString} do JDBC.</li>
- * <li>A ordem é a do {@code ORDER BY} de cada consulta do DAO, com nulos primeiro; os empates
- * ficam na ordem da chave primária, que é a ordem em que o banco percorre a tabela, ou na ordem
- * das linhas quando a tabela não tem chave. Texto se compara por código de caractere.</li>
- * <li>Coluna desconhecida ou chave primária repetida são erro, como eram no {@code INSERT}.</li>
+ * <li>{@code NUMERIC(128,4)} rounds to 4 places, half down: 0.12345 becomes 0.1234 and 0.12347
+ * becomes 0.1235. A decimal in an {@code INTEGER} column is truncated ({@code SQL CONVERT
+ * TRUNCATE}): 2.7 becomes 2.</li>
+ * <li>Null becomes 0, {@code false} or {@code null}, like {@code getDouble}, {@code getInt},
+ * {@code getBoolean} and {@code getString} of JDBC.</li>
+ * <li>The order is that of the {@code ORDER BY} of each query of the DAO, nulls first; ties stay in
+ * the order of the primary key, which is the order in which the database walks the table, or in
+ * the order of the rows when the table has no key. Text compares by character code.</li>
+ * <li>An unknown column or a repeated primary key is an error, as it was in the {@code INSERT}.</li>
  * </ul>
  */
 public final class LegacyTablesReader {
@@ -39,8 +39,8 @@ public final class LegacyTablesReader {
     }
 
     /**
-     * Uma tabela do banco original: colunas e tipos (do esquema), chave primária, se a consulta
-     * do DAO filtra por ID_CONFIGURATION, e o ORDER BY dela.
+     * A table of the original database: columns and types (from the schema), primary key, whether
+     * the query of the DAO filters by ID_CONFIGURATION, and its ORDER BY.
      */
     private record Spec(String name, Map<String, Type> columns, List<String> primaryKey,
                         boolean byConfiguration, List<Order> orderBy) {
@@ -117,7 +117,7 @@ public final class LegacyTablesReader {
                 rows(INTERFACE_PARAMETERS, t, idConfiguration, r -> new InterfaceParams(r.text("CD_NUCLEUS"))));
     }
 
-    // ---- esquema do banco original e consultas do ConfigurationDAO ----------------------------
+    // ---- schema of the original database and queries of the ConfigurationDAO -----------------
 
     private static final Spec CONFIGURATION = spec("CONFIGURATION",
             "ID_CONFIGURATION:I CD_USER:S NM_CONFIGURATION:S DS_CONFIGURATION:S DT_CONFIGURATION:O TFIN:N STEP:N "
@@ -175,16 +175,16 @@ public final class LegacyTablesReader {
                     + "FREQ:N WIDTH:N ACTIVE:I INDEX:I DELAY:N",
             "ID_CONFIGURATION CD_NUCLEUS CD_NEURON_TYPE", true, "CD_NUCLEUS INDEX");
 
-    /** Tabelas que o DAO não lê, mas que existem no cenário: aceitas e ignoradas. */
+    /** Tables the DAO does not read but that exist in the scenario: accepted and ignored. */
     private static final Set<String> IGNORED = Set.of("NOTHING", "SCENARIO_MODELS");
 
-    /** Todas as tabelas conhecidas, para recusar nomes desconhecidos como o INSERT recusava. */
+    /** All the known tables, to refuse unknown names as the INSERT refused them. */
     private static final Set<String> KNOWN = new HashSet<>(List.of(CONFIGURATION.name, JOINTS.name, NUCLEUS.name,
             CATEGORY.name, MISCELLANEOUS.name, NERVE.name, HILL.name, CONDUCTANCE_TYPE.name, NEURON_TYPE.name,
             MARKOV_TYPE.name, MOTORUNIT_TYPE.name, SYNAPTIC_DYNAMICS.name, MU_POSITION.name,
             INTERFACE_PARAMETERS.name, DESCENDING_COMMANDS.name, INJECTED_CURRENT.name));
 
-    /** Tabela desconhecida com linhas é erro, como era o INSERT; vazia era ignorada. */
+    /** An unknown table with rows is an error, as the INSERT was; an empty one was ignored. */
     private static void checkTableNames(Map<String, TableData> tables) {
         for (Map.Entry<String, TableData> e : tables.entrySet()) {
             String name = e.getKey();
@@ -222,7 +222,7 @@ public final class LegacyTablesReader {
         return new Spec(name, types, pk, byConfiguration, order);
     }
 
-    // ---- leitura --------------------------------------------------------------------------------
+    // ---- reading --------------------------------------------------------------------------------
 
     private static <T> List<T> rows(Spec spec, Map<String, TableData> tables, int idConfiguration,
                                     Function<Row, T> mapper) {
@@ -254,15 +254,16 @@ public final class LegacyTablesReader {
             converted.add(row);
         }
 
-        // ordem em que o banco percorre a tabela: a da chave primária, ou a de inserção
+        // order in which the database walks the table: that of the primary key, or of insertion
         if (!spec.primaryKey.isEmpty()) {
             converted.sort(comparing(spec.primaryKey.stream().map(c -> new Order(c, false)).toList()));
         }
         if (spec.byConfiguration) {
             converted.removeIf(row -> !Long.valueOf(idConfiguration).equals(row.get("ID_CONFIGURATION")));
         }
-        // ORDER BY da consulta do DAO, com o algoritmo do HSQLDB: ele não é estável, e a ordem dos
-        // empates (tratos de um mesmo núcleo, por exemplo) decide a ordem de criação dos neurônios
+        // ORDER BY of the query of the DAO, with the algorithm of HSQLDB: it is not stable, and the
+        // order of the ties (tracts of the same nucleus, for example) decides the order in which
+        // the neurons are created
         if (!spec.orderBy.isEmpty()) {
             hsqldbSort(converted, comparing(spec.orderBy));
         }
@@ -275,9 +276,10 @@ public final class LegacyTablesReader {
     }
 
     /**
-     * O mesmo algoritmo de {@code org.hsqldb.lib.ArraySort.sort} (HSQLDB 2.7.3), que o banco usa
-     * no ORDER BY: quicksort com mediana de três nos trechos com mais de 16 linhas, depois
-     * inserção. Os empates saem numa ordem que depende do algoritmo, por isso ele é copiado.
+     * The same algorithm as {@code org.hsqldb.lib.ArraySort.sort} (HSQLDB 2.7.3), which the
+     * database uses in ORDER BY: quicksort with median of three on stretches of more than 16 rows,
+     * then insertion. Ties come out in an order that depends on the algorithm, which is why it is
+     * copied.
      */
     static <T> void hsqldbSort(List<T> rows, Comparator<? super T> c) {
         int n = rows.size();
@@ -313,10 +315,10 @@ public final class LegacyTablesReader {
         int v = j;
         while (true) {
             while (c.compare(a[++i], a[v]) < 0) {
-                // avança
+                // advance
             }
             while (c.compare(a[v], a[--j]) < 0) {
-                // recua
+                // step back
             }
             if (j < i) {
                 break;
@@ -357,7 +359,7 @@ public final class LegacyTablesReader {
         return comparator;
     }
 
-    /** Nulo é o menor valor; texto por código de caractere; números pelo valor. */
+    /** Null is the smallest value; text by character code; numbers by value. */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static int compareValues(Object a, Object b) {
         if (a == null || b == null) {
@@ -369,7 +371,7 @@ public final class LegacyTablesReader {
         return ((Comparable) a).compareTo(b);
     }
 
-    /** Converte para o tipo da coluna: String, Long (INTEGER, truncado) ou BigDecimal (NUMERIC, 4 casas). */
+    /** Converts to the type of the column: String, Long (INTEGER, truncated) or BigDecimal (NUMERIC, 4 places). */
     private static Object convert(Type type, Object value, String table, String column) {
         if (value == null) {
             return null;
@@ -396,7 +398,7 @@ public final class LegacyTablesReader {
             return b ? BigDecimal.ONE : BigDecimal.ZERO;
         }
         if (value instanceof Double || value instanceof Float) {
-            // o mesmo que o Jackson faz ao ler um número de ponto flutuante como BigDecimal
+            // the same as Jackson does when it reads a floating-point number as BigDecimal
             return BigDecimal.valueOf(((Number) value).doubleValue());
         }
         if (value instanceof String s) {
@@ -409,7 +411,7 @@ public final class LegacyTablesReader {
         throw new IllegalArgumentException("valor inválido em " + table + "." + column + ": " + value);
     }
 
-    /** Uma linha já convertida, lida como o DAO lia: nulo vira 0, false ou null. */
+    /** A row already converted, read as the DAO read it: null becomes 0, false or null. */
     private record Row(Map<String, Object> values) {
 
         String text(String column) {

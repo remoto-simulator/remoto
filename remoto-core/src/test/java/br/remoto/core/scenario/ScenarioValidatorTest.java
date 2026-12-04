@@ -11,14 +11,14 @@ class ScenarioValidatorTest {
     private static final Map<String, Object> CONFIG = Map.of("format", "remoto-legacy-db/1");
 
     @Test
-    void cenarioValidoNaoTemErros() {
+    void aValidScenarioHasNoErrors() {
         Scenario s = new Scenario(null, "ok", "", 1, 1, 100, 0.05, Scenario.ENGINE_LEGACY, CONFIG);
 
         assertThat(ScenarioValidator.validate(s)).isEmpty();
     }
 
     @Test
-    void apontaCadaCampoInvalido() {
+    void pointsAtEveryInvalidField() {
         Scenario s = new Scenario(null, " ", "", 99, 1, -1, 0, null, null);
 
         assertThat(ScenarioValidator.validate(s)).containsExactlyInAnyOrder(
@@ -30,36 +30,36 @@ class ScenarioValidatorTest {
     }
 
     @Test
-    void limitaONumeroDePassos() {
+    void limitsTheNumberOfSteps() {
         Scenario s = new Scenario(null, "longo", "", 1, 1, 1_000_000, 0.01, Scenario.ENGINE_LEGACY, CONFIG);
 
         assertThat(ScenarioValidator.validate(s)).anyMatch(e -> e.startsWith("durationMs/stepMs"));
     }
 
     /**
-     * {@code Simulation.run} faz {@code totSteps = (int)(tFin/step)}, que trunca. Enquanto
-     * {@code totalSteps()} arredondava, os dois discordavam em uma unidade sempre que a duração
-     * não é múltipla exata do passo, e o validador contava um passo que o motor nunca roda.
+     * {@code Simulation.run} does {@code totSteps = (int)(tFin/step)}, which truncates. While
+     * {@code totalSteps()} rounded, the two disagreed by one whenever the duration is not an exact
+     * multiple of the step, and the validator counted a step the engine never runs.
      */
     @Test
-    void aContagemDePassosEhADoMotor() {
-        assertThat(passos(8.6, 0.05)).as("8,6 / 0,05 = 171,999…: trunca para 171").isEqualTo(171);
-        assertThat(passos(4.3, 0.05)).as("4,3 / 0,05 = 85,999…").isEqualTo(85);
-        assertThat(passos(9.1, 0.05)).as("9,1 / 0,05 = 181,999…").isEqualTo(181);
-        assertThat(passos(16.2, 0.05)).as("16,2 / 0,05 = 323,999…").isEqualTo(323);
-        assertThat(passos(100, 0.05)).as("múltiplo exato continua exato").isEqualTo(2000);
-        assertThat(passos(5000, 0.05)).as("a duração do cenário padrão").isEqualTo(100_000);
+    void theStepCountIsTheEngines() {
+        assertThat(steps(8.6, 0.05)).as("8.6 / 0.05 = 171.999…: truncates to 171").isEqualTo(171);
+        assertThat(steps(4.3, 0.05)).as("4.3 / 0.05 = 85.999…").isEqualTo(85);
+        assertThat(steps(9.1, 0.05)).as("9.1 / 0.05 = 181.999…").isEqualTo(181);
+        assertThat(steps(16.2, 0.05)).as("16.2 / 0.05 = 323.999…").isEqualTo(323);
+        assertThat(steps(100, 0.05)).as("an exact multiple stays exact").isEqualTo(2000);
+        assertThat(steps(5000, 0.05)).as("the duration of the default scenario").isEqualTo(100_000);
     }
 
     /**
-     * Antes desta verificação, um cenário que pedisse um motor inexistente passava pela validação
-     * inteira e só falhava ao executar, em {@code Engines.forScenario}. O erro chegava tarde e sem
-     * distinguir um identificador escrito errado de um motor que ainda não foi registrado, que são
-     * problemas diferentes para quem edita o cenário. O conjunto de identificadores válidos é
-     * conhecido em tempo de validação, em {@link Scenario#KNOWN_ENGINES}.
+     * Before this check, a scenario that asked for an engine that does not exist passed the whole
+     * validation and failed only when run, in {@code Engines.forScenario}. The error came late and
+     * without telling a misspelled identifier from an engine not registered yet, which are
+     * different problems for whoever edits the scenario. The set of valid identifiers is known at
+     * validation time, in {@link Scenario#KNOWN_ENGINES}.
      */
     @Test
-    void motorDesconhecidoEhRecusadoNaValidacao() {
+    void anUnknownEngineIsRefusedByTheValidation() {
         Scenario s = new Scenario(null, "ok", "", 1, 1, 100, 0.05, "remoto2", CONFIG);
 
         assertThat(ScenarioValidator.validate(s))
@@ -67,27 +67,27 @@ class ScenarioValidatorTest {
     }
 
     /**
-     * O campo é opcional: ausente ou em branco, {@link Scenario#engineOrDefault()} devolve
-     * {@value Scenario#ENGINE_LEGACY}. A validação do identificador não pode transformar essa
-     * omissão em erro, porque os 45 cenários públicos e todo cenário exportado antes deste campo
-     * existir dependem do padrão.
+     * The field is optional: missing or blank, {@link Scenario#engineOrDefault()} returns
+     * {@value Scenario#ENGINE_LEGACY}. Validating the identifier must not turn that omission into
+     * an error, because the 45 public scenarios and every scenario exported before this field
+     * existed depend on the default.
      */
     @Test
-    void motorAusenteOuEmBrancoCaiNoPadraoESemErro() {
+    void aMissingOrBlankEngineFallsBackToTheDefaultWithoutError() {
         assertThat(ScenarioValidator.validate(
                 new Scenario(null, "ok", "", 1, 1, 100, 0.05, null, CONFIG)))
-                .as("ausente").isEmpty();
+                .as("missing").isEmpty();
         assertThat(ScenarioValidator.validate(
                 new Scenario(null, "ok", "", 1, 1, 100, 0.05, "  ", CONFIG)))
-                .as("em branco").isEmpty();
+                .as("blank").isEmpty();
     }
 
     /**
-     * Um motor desconhecido não dispensa o resto da validação: os erros se acumulam, para que
-     * quem corrigir o identificador não descubra os outros problemas um a um.
+     * An unknown engine does not skip the rest of the validation: the errors add up, so that
+     * whoever fixes the identifier does not discover the other problems one at a time.
      */
     @Test
-    void motorDesconhecidoNaoEscondeOsOutrosErros() {
+    void anUnknownEngineDoesNotHideTheOtherErrors() {
         Scenario s = new Scenario(null, " ", "", 1, 1, -1, 0.05, "nenhum", CONFIG);
 
         assertThat(ScenarioValidator.validate(s)).containsExactlyInAnyOrder(
@@ -96,7 +96,7 @@ class ScenarioValidatorTest {
                 "engine: motor desconhecido \"nenhum\" (disponíveis: legacy)");
     }
 
-    private static long passos(double durationMs, double stepMs) {
+    private static long steps(double durationMs, double stepMs) {
         return new Scenario(null, "p", "", 1, 1, durationMs, stepMs, Scenario.ENGINE_LEGACY, CONFIG).totalSteps();
     }
 }

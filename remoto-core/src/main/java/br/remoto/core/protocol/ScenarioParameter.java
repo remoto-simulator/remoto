@@ -11,15 +11,15 @@ import java.util.Map;
 import java.util.function.DoubleUnaryOperator;
 
 /**
- * Um parâmetro de um cenário que um protocolo em lote varia, escrito como texto:
+ * A parameter of a scenario that a batch protocol varies, written as text:
  * <ul>
- *   <li>uma célula das tabelas da configuração original: {@code TABELA:CHAVE=VALOR[,CHAVE=VALOR]:COLUNA},
- *   por exemplo {@code NERVE:CD_NERVE=PTN:PEAK} (a intensidade do estímulo do nervo tibial) ou
- *   {@code NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN} (o intervalo médio de um trato).
- *   Todas as linhas que batem com as chaves mudam;</li>
- *   <li>um valor do campo settings: {@code settings.} e o caminho, por exemplo
+ *   <li>a cell of the tables of the original configuration: {@code TABLE:KEY=VALUE[,KEY=VALUE]:COLUMN},
+ *   for example {@code NERVE:CD_NERVE=PTN:PEAK} (the intensity of the stimulus of the tibial nerve)
+ *   or {@code NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN} (the mean interval of a tract).
+ *   Every row that matches the keys changes;</li>
+ *   <li>a value of the settings field: {@code settings.} and the path, for example
  *   {@code settings.nerveStimulus.PTN.pulseWidth};</li>
- *   <li>{@code seed} (repetições com sorteios diferentes) ou {@code durationMs}.</li>
+ *   <li>{@code seed} (repetitions with different draws) or {@code durationMs}.</li>
  * </ul>
  */
 public final class ScenarioParameter {
@@ -55,10 +55,10 @@ public final class ScenarioParameter {
     }
 
     /**
-     * Um parâmetro derivado: o lote varia o que {@code spec} nomeia (é o que sai na tabela de
-     * medidas), e o cenário recebe {@code target} valendo {@code map} desse valor. É o caso do
-     * intervalo condicionamento-teste, que no cenário é o instante do pulso condicionante, contado
-     * para trás a partir do pulso teste.
+     * A derived parameter: the batch varies what {@code spec} names (it is what comes out in the
+     * table of measures), and the scenario gets {@code target} set to {@code map} of that value. It
+     * is the case of the conditioning-test interval, which in the scenario is the instant of the
+     * conditioning pulse, counted backwards from the test pulse.
      */
     public static ScenarioParameter mapped(String spec, ScenarioParameter target, DoubleUnaryOperator map) {
         if (spec == null || spec.isBlank() || target == null || map == null) {
@@ -67,7 +67,7 @@ public final class ScenarioParameter {
         return new ScenarioParameter(spec, Kind.MAPPED, null, null, null, null, target, map);
     }
 
-    /** @throws IllegalArgumentException se o texto não for um parâmetro */
+    /** @throws IllegalArgumentException if the text is not a parameter */
     public static ScenarioParameter parse(String spec) {
         if (spec == null || spec.isBlank()) {
             throw new IllegalArgumentException("parâmetro vazio");
@@ -102,12 +102,12 @@ public final class ScenarioParameter {
         return new ScenarioParameter(s, Kind.TABLE, parts[0].trim(), keys, parts[2].trim(), null);
     }
 
-    /** O parâmetro como foi escrito. */
+    /** The parameter as it was written. */
     public String spec() {
         return spec;
     }
 
-    /** O cenário com o parâmetro valendo {@code value}. */
+    /** The scenario with the parameter set to {@code value}. */
     public Scenario apply(Scenario scenario, double value) {
         return switch (kind) {
             case SEED -> scenario.withSeed(Math.round(value));
@@ -117,7 +117,7 @@ public final class ScenarioParameter {
         };
     }
 
-    /** O valor atual do parâmetro no cenário (na primeira linha que bate, numa célula de tabela). */
+    /** The current value of the parameter in the scenario (in the first matching row, for a table cell). */
     public Object read(Scenario scenario) {
         return switch (kind) {
             case SEED -> scenario.seed();
@@ -237,7 +237,7 @@ public final class ScenarioParameter {
         return new IllegalArgumentException("nenhuma linha da tabela " + table + " tem " + keys);
     }
 
-    /** Um inteiro continua inteiro quando o valor é inteiro (a coluna QUANTITY, por exemplo). */
+    /** An integer stays an integer when the value is whole (the QUANTITY column, for example). */
     private static Object number(Object old, double value) {
         if (old instanceof Number n && n.doubleValue() == Math.rint(n.doubleValue()) && value == Math.rint(value)
                 && Math.abs(value) < Integer.MAX_VALUE) {

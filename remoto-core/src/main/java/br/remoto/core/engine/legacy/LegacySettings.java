@@ -17,14 +17,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Propriedades da {@code Configuration} que as telas do site antigo editavam, mas que o
- * {@code ConfigurationDAO} original não gravava: valiam só durante a sessão e voltavam ao padrão
- * ao recarregar. Na nova plataforma elas ficam no campo {@code settings} do cenário e são aplicadas
- * depois do carregamento pelo DAO, por cima dos padrões dele.
+ * Properties of the {@code Configuration} that the screens of the old site edited but the original
+ * {@code ConfigurationDAO} did not save: they held only during the session and went back to the
+ * default on reload. In the new platform they live in the {@code settings} field of the scenario and
+ * are applied after the DAO has loaded, over its defaults.
  */
 public final class LegacySettings {
 
-    /** Na ordem das telas: Biomechanical Elements, Muscle Units/EMG, Stimulation, Joint, Muscle Spindle. */
+    /** In the order of the screens: Biomechanical Elements, Muscle Units/EMG, Stimulation, Joint, Muscle Spindle. */
     public static final List<String> PROPERTIES = List.of(
             "cdJointModel", "cdMuscleModel", "cdSpindleModel", "cdGtoModel", "cdEMGModel",
             "cdMotoneuronModel",
@@ -33,94 +33,97 @@ public final class LegacySettings {
             "secondaryBag2AndChainGain");
 
     /**
-     * Os neurônios que guardam sinais, escolhidos nas telas de motoneurônios e interneurônios
-     * ("Index of MNs that will have signals stored"): "núcleo:tipo" → os dois índices; -1 é o padrão
-     * (o primeiro e o do meio do tipo).
+     * The neurons that store signals, chosen on the motoneuron and interneuron screens ("Index of
+     * MNs that will have signals stored"): "nucleus:type" → the two indexes; -1 is the default (the
+     * first one and the middle one of the type).
      */
     public static final String STORED_NEURONS = "storedNeurons";
 
     /**
-     * O Std dos tratos descendentes (tela Descending Commands): no processo gama, a ordem, que deve
-     * ser inteira; no gaussiano, o desvio-padrão do intervalo (ms). O {@code ConfigurationDAO}
-     * original gravava na coluna STD outro campo ({@code order}, que nada lê) e o Std se perdia,
-     * deixando os tratos gama mudos depois de t = 0. Aqui fica no settings: "DT:tipo" → valor;
-     * sem valor, vale o do DAO (0).
+     * The Std of the descending tracts (Descending Commands screen): in the gamma process, the
+     * order, which must be an integer; in the Gaussian one, the standard deviation of the interval
+     * (ms). The original {@code ConfigurationDAO} saved another field in the STD column
+     * ({@code order}, which nothing reads) and the Std was lost, leaving the gamma tracts silent
+     * after t = 0. Here it lives in the settings: "DT:type" → value; without a value, the DAO's
+     * holds (0).
      */
     public static final String TRACT_STD = "tractStd";
 
     /**
-     * Sinais no tempo, que o site antigo não tinha: o ângulo imposto ao tornozelo (graus, somado ao
-     * inicial, no modelo de articulação "imposed") e os disparos fusimotores dinâmico e estático
-     * (Hz, somados aos constantes). Cada um é a forma e os parâmetros de um sinal modulante; só é
-     * gravado quando tem forma ("none" é o padrão: o comportamento do original). Na forma "series",
-     * os pontos vão em {@code points}, uma lista de pares [tempo (ms), valor].
+     * Signals in time, which the old site did not have: the angle imposed on the ankle (degrees,
+     * added to the initial one, in the "imposed" joint model) and the dynamic and static fusimotor
+     * drives (Hz, added to the constant ones). Each is the shape and the parameters of a modulating
+     * signal; it is saved only when it has a shape ("none" is the default: the behaviour of the
+     * original). In the "series" shape, the points go in {@code points}, a list of pairs
+     * [time (ms), value].
      */
     public static final List<String> SIGNALS = List.of("jointAngleSignal", "gammaDynamicSignal", "gammaStaticSignal");
 
     /**
-     * O pulso e o limiar do estímulo de cada nervo, que o site antigo não deixava mudar: nervo →
-     * {@code pulseWidth} (ms), {@code thresholdModel} ("current", o do original, ou "charge", por
-     * carga com vazamento) e as constantes de tempo {@code tauMotor} e {@code tauSensory} (ms). Só é
-     * gravado o nervo que sai do padrão (pulso de 1 ms, limiar por corrente).
+     * The pulse and the threshold of the stimulus of each nerve, which the old site did not let one
+     * change: nerve → {@code pulseWidth} (ms), {@code thresholdModel} ("current", the original's, or
+     * "charge", by leaky charge) and the time constants {@code tauMotor} and {@code tauSensory} (ms).
+     * Only a nerve that departs from the default (1 ms pulse, current threshold) is saved.
      */
     public static final String NERVE_STIMULUS = "nerveStimulus";
 
     /**
-     * A ordem do processo gama do disparo das fibras aferentes pelo receptor, que no original era
-     * fixa no código (Ia 25, Ib 30, II 400): "músculo:tipo" → ordem inteira. Sem valor, a do original.
+     * The order of the gamma process with which the receptor fires the afferent fibres, which in
+     * the original was fixed in the code (Ia 25, Ib 30, II 400): "muscle:type" → integer order.
+     * Without a value, the original's.
      */
     public static final String AFFERENT_GAMMA_ORDER = "afferentGammaOrder";
 
     /**
-     * O decaimento com a distância de cada tipo de sinapse, que o original só tinha entre células
-     * de Renshaw e motoneurônios (na tela Miscellaneous): "núcleoPré>núcleo:tipo" → dec (mm²), com o
-     * peso {@code dec / (dec + d²)}. Sem valor, peso 1.
+     * The decay with distance of each type of synapse, which the original had only between Renshaw
+     * cells and motoneurons (on the Miscellaneous screen): "preNucleus>nucleus:type" → dec (mm²),
+     * with the weight {@code dec / (dec + d²)}. Without a value, weight 1.
      */
     public static final String SYNAPSE_DISTANCE_DECAY = "synapseDistanceDecay";
 
     /**
-     * Os pontos da forma "series" dos tratos descendentes, que o original não tinha: "DT:tipo" →
-     * lista de pares [tempo (ms), valor]. Com o alvo "rate", o valor soma à taxa do intervalo
-     * médio (Hz); com o intervalo médio 0, é a própria taxa.
+     * The points of the "series" shape of the descending tracts, which the original did not have:
+     * "DT:type" → list of pairs [time (ms), value]. With the "rate" target, the value adds to the
+     * rate of the mean interval (Hz); with a mean interval of 0, it is the rate itself.
      */
     public static final String TRACT_SERIES = "tractSeries";
 
     /**
-     * O bloqueio de condução dos axônios motores, que o original não tinha: "núcleo" → a fração do
-     * núcleo bloqueada (de 0 a 1), contada do axônio mais lento para o mais rápido. É o bloqueio da
-     * versão em Fortran para doenças desmielinizantes (M. C. de Oliveira, R. N. Watanabe e A. F.
-     * Kohn, 2022); sem valor, nenhum axônio é bloqueado.
+     * The conduction block of the motor axons, which the original did not have: "nucleus" → the
+     * blocked fraction of the nucleus (from 0 to 1), counted from the slowest axon to the fastest.
+     * It is the block of the Fortran version for demyelinating diseases (M. C. de Oliveira, R. N.
+     * Watanabe and A. F. Kohn, 2022); without a value, no axon is blocked.
      */
     public static final String AXON_CONDUCTION_BLOCK = "axonConductionBlock";
 
     /**
-     * A carga da tarefa de posição (a fração do torque voluntário máximo que o pedal opõe ao pé),
-     * que o site antigo não deixava mudar. Só é gravada quando sai do valor do original, 0,15.
-     */
-    /**
-     * A carga da tarefa de posicao: uma FRACAO da contracao voluntaria maxima, nao uma
-     * porcentagem. O padrao e 0,15 e os cenarios usam 0,1; o nome gravado herdou "percentage"
-     * do codigo original e fica como esta, porque e dado em cenario que alguem pode ter salvo.
+     * The load of the position task (the fraction of the maximum voluntary torque that the pedal
+     * opposes to the foot), which the old site did not let one change. It is saved only when it
+     * departs from the original's value, 0.15.
+     *
+     * <p>It is a FRACTION of the maximum voluntary contraction, not a percentage. The default is
+     * 0.15 and the scenarios use 0.1; the saved name inherited "percentage" from the original code
+     * and stays as it is, because it is data in scenarios someone may have saved.
      */
     public static final String MVC_FRACTION = "percentageOfMVC";
 
     /**
-     * A razão tetania/abalo e o fator de saturação de cada tipo de unidade motora, que no original
-     * eram fixos no código do {@code ConfigurationAssembler} e não apareciam em tela nenhuma:
-     * "núcleo:tipo" → [twTet1, twTet2, b1, b2], do primeiro ao último do tipo.
+     * The tetanus/twitch ratio and the saturation factor of each type of motor unit, which in the
+     * original were fixed in the code of the {@code ConfigurationAssembler} and appeared on no
+     * screen: "nucleus:type" → [twTet1, twTet2, b1, b2], from the first to the last of the type.
      *
-     * <p>São eles, e não a coluna {@code TETANIC_TENSION} do banco, que determinam a força máxima
-     * do núcleo: {@code CriticallyDampedMuscle} e {@code HillMuscle} a calculam como a soma de
-     * {@code gpeak * twTet} sobre as unidades, e {@code b} é o fator do sigmoide de saturação.
-     * A coluna {@code TETANIC_TENSION} é lida do banco, devolvida ao banco e nunca entra em
-     * cálculo de força.
+     * <p>They, and not the {@code TETANIC_TENSION} column of the database, determine the maximum
+     * force of the nucleus: {@code CriticallyDampedMuscle} and {@code HillMuscle} compute it as the
+     * sum of {@code gpeak * twTet} over the units, and {@code b} is the factor of the saturation
+     * sigmoid. The {@code TETANIC_TENSION} column is read from the database, written back to it and
+     * never enters a force computation.
      *
-     * <p>Sem valor, valem os do código, de modo que um cenário que não traga a chave dá o mesmo
-     * resultado de antes, bit a bit.
+     * <p>Without a value, the code's hold, so that a scenario without the key gives the same result
+     * as before, bit for bit.
      */
     public static final String MOTOR_UNIT_FORCE = "motorUnitForce";
 
-    /** A carga da tarefa de posição do original, posta pelo {@code ConfigurationAssembler}. */
+    /** The load of the position task in the original, set by the {@code ConfigurationAssembler}. */
     private static final double ORIGINAL_PERCENTAGE_OF_MVC = 0.15;
 
     private static final List<String> SIGNAL_FIELDS =
@@ -255,9 +258,9 @@ public final class LegacySettings {
     }
 
     /**
-     * Propriedades que o site antigo não tinha: só vão para o {@code settings} quando saem do
-     * padrão, de modo que um cenário que nunca as escolheu continue gravando exatamente o que
-     * gravava. As demais são sempre gravadas, como o original fazia.
+     * Properties the old site did not have: they go into the {@code settings} only when they depart
+     * from the default, so that a scenario that never chose them keeps saving exactly what it used
+     * to. The others are always saved, as the original did.
      */
     private static final Map<String, Object> ADDED_DEFAULTS =
             Map.of("cdMotoneuronModel", ReMoto.mnModelPulse);
@@ -376,7 +379,7 @@ public final class LegacySettings {
         return settings;
     }
 
-    /** Uma lista de pares [tempo, valor] como a série achatada (t0, v0, t1, v1...), conferida. */
+    /** A list of pairs [time, value] as the flattened series (t0, v0, t1, v1...), checked. */
     private static double[] points(Object raw, String key) {
         if (!(raw instanceof List<?> points)) {
             throw new IllegalArgumentException(key + ": os pontos são uma lista de pares [tempo, valor]");

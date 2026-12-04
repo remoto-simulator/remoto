@@ -8,12 +8,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Converte entre o campo {@code legacy} do cenário (o mapa genérico lido do JSON) e
+ * Converts between the {@code legacy} field of a scenario (the generic map read from the JSON) and
  * {@link LegacyConfig}.
  *
- * <p>Os números decimais viram {@code BigDecimal}, pelo mesmo {@code BigDecimal.valueOf} que o
- * leitor de JSON usava; inteiros, textos e nulos ficam como estão. Assim, gravar um cenário que
- * não foi editado devolve o mesmo JSON.
+ * <p>Decimal numbers become {@code BigDecimal}, through the same {@code BigDecimal.valueOf} the
+ * JSON reader used; integers, texts and nulls stay as they are. So saving a scenario that was not
+ * edited gives back the same JSON.
  */
 public final class LegacyJson {
 
@@ -23,7 +23,7 @@ public final class LegacyJson {
     private LegacyJson() {
     }
 
-    /** @throws IllegalArgumentException se o campo não existe, tem outro formato ou está malformado */
+    /** @throws IllegalArgumentException if the field is missing, has another format or is malformed */
     public static LegacyConfig toConfig(Map<String, Object> legacy) {
         if (legacy == null) {
             throw new IllegalArgumentException("cenário sem o campo legacy");
@@ -42,7 +42,7 @@ public final class LegacyJson {
         return new LegacyConfig(LegacyConfig.FORMAT, integer(legacy.get("idConfiguration")), tables, settings);
     }
 
-    /** O campo {@code legacy} do cenário; {@code settings} só aparece quando não está vazio. */
+    /** The {@code legacy} field of the scenario; {@code settings} appears only when it is not empty. */
     public static Map<String, Object> toMap(LegacyConfig config) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("format", config.format());
@@ -83,7 +83,7 @@ public final class LegacyJson {
         return new LegacyConfig.Table(columns, rows);
     }
 
-    /** Decimal vira BigDecimal; listas e mapas são copiados com a mesma regra. */
+    /** A decimal becomes a BigDecimal; lists and maps are copied with the same rule. */
     private static Object value(Object v) {
         if (v instanceof Double || v instanceof Float) {
             return BigDecimal.valueOf(((Number) v).doubleValue());

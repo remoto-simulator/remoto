@@ -7,10 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** Regras de validade de um {@link Scenario}; devolve mensagens em vez de lançar exceção. */
+/** The rules a valid {@link Scenario} follows; returns messages instead of throwing. */
 public final class ScenarioValidator {
 
-    /** Limite de passos por simulação (protege memória e CPU do servidor). */
+    /** Limit of steps per simulation (protects the memory and CPU of the server). */
     public static final long MAX_STEPS = 2_000_000L;
 
     private ScenarioValidator() {
@@ -52,7 +52,7 @@ public final class ScenarioValidator {
         return List.copyOf(errors);
     }
 
-    /** Os motores conhecidos em ordem alfabética, para que a mensagem de erro não varie entre execuções. */
+    /** The known engines in alphabetical order, so that the error message does not vary between runs. */
     private static String knownEngines() {
         return String.join(", ", new TreeSet<>(Scenario.KNOWN_ENGINES));
     }
