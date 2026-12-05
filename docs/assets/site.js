@@ -106,7 +106,168 @@
       .catch(function () { then(null); });
   }
 
+  /**
+   * The menu at the left of the guide (04/12/2026): the four pages of the guide, and under the open
+   * one its sections, with the one being read marked. On a wide screen it stays at the left; on a
+   * narrow one it is a drawer behind a button in the top bar.
+   *
+   * It is built from the two menus every page of the guide already has, the pages (nav.secoes) and
+   * the sections of this page (nav.indice), so there is one list to keep and the page reads the same
+   * without JavaScript, with those two menus. The site's home has nav.secoes and no nav.indice, and
+   * gets nothing.
+   */
+  function guideMenu() {
+    if (!document.querySelector || !document.createElement) {
+      return; // read outside a browser (scripts/site-domain-test.mjs)
+    }
+    var pages = document.querySelector('nav.secoes');
+    var index = document.querySelector('nav.indice');
+    var top = document.querySelector('header.top');
+    if (!pages || !index || !top || document.getElementById('guia-lateral')) {
+      return;
+    }
+    var pt = /^pt/i.test(document.documentElement.lang || '');
+
+    var menu = document.createElement('nav');
+    menu.id = 'guia-lateral';
+    menu.className = 'guia-lateral';
+    menu.setAttribute('aria-label', pages.getAttribute('aria-label') || (pt ? 'Guia' : 'Guide'));
+    var list = document.createElement('ul');
+    var sectionLinks = [];
+    var pageLinks = pages.querySelectorAll('a');
+    for (var i = 0; i < pageLinks.length; i++) {
+      var item = document.createElement('li');
+      var page = pageLinks[i].cloneNode(true);
+      item.appendChild(page);
+      if (page.getAttribute('aria-current') === 'page') {
+        item.className = 'aberta';
+        var sub = document.createElement('ul');
+        sub.setAttribute('aria-label', index.getAttribute('aria-label') || '');
+        var anchors = index.querySelectorAll('a');
+        for (var j = 0; j < anchors.length; j++) {
+          var li = document.createElement('li');
+          var a = anchors[j].cloneNode(true);
+          li.appendChild(a);
+          sub.appendChild(li);
+          sectionLinks.push(a);
+        }
+        item.appendChild(sub);
+      }
+      list.appendChild(item);
+    }
+    menu.appendChild(list);
+
+    // the button of the drawer, at the start of the top bar; shown only where the menu is a drawer
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'guia-botao';
+    button.setAttribute('aria-controls', menu.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', pt ? 'Páginas e seções do guia' : 'Pages and sections of the guide');
+    button.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'
+        + '<path d="M3 6h18M3 12h18M3 18h18"/></svg>';
+    var shade = document.createElement('div');
+    shade.className = 'guia-sombra';
+    shade.hidden = true;
+
+    top.insertBefore(button, top.firstChild);
+    pages.parentNode.insertBefore(menu, pages);
+    document.body.appendChild(shade);
+    // the two menus it came from leave the page, and the accessibility tree, with it
+    pages.hidden = true;
+    index.hidden = true;
+    document.documentElement.classList.add('com-lateral');
+
+    var drawer = window.matchMedia ? window.matchMedia('(max-width: 1099px)') : null;
+    function setOpen(open, focus) {
+      document.documentElement.classList.toggle('lateral-aberta', open);
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      shade.hidden = !open;
+      if (open && focus) {
+        var first = menu.querySelector('[aria-current="page"]') || menu.querySelector('a');
+        if (first) {
+          first.focus();
+        }
+      } else if (!open && focus) {
+        button.focus();
+      }
+    }
+    button.addEventListener('click', function () {
+      setOpen(button.getAttribute('aria-expanded') !== 'true', true);
+    });
+    shade.addEventListener('click', function () { setOpen(false, true); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && button.getAttribute('aria-expanded') === 'true') {
+        setOpen(false, true);
+      }
+    });
+    // a link chosen in the drawer closes it, and the page goes where the link points. A section of
+    // this page is reached after the drawer has closed: while it is open the page does not scroll
+    // (overflow hidden), and the jump made in the same moment was lost
+    menu.addEventListener('click', function (e) {
+      var link = e.target.closest && e.target.closest('a');
+      if (!link || !drawer || !drawer.matches) {
+        return;
+      }
+      setOpen(false, false);
+      var href = link.getAttribute('href') || '';
+      var section = href.charAt(0) === '#' && document.getElementById(decodeURIComponent(href.slice(1)));
+      if (section) {
+        e.preventDefault();
+        window.requestAnimationFrame(function () {
+          if (window.history && window.history.pushState) {
+            window.history.pushState(null, '', href);
+          }
+          section.scrollIntoView();
+          link.blur();
+        });
+      }
+    });
+    if (drawer && drawer.addEventListener) {
+      drawer.addEventListener('change', function () { setOpen(false, false); });
+    }
+
+    // the section being read: the last one whose top has gone above a fifth of the window
+    if (!sectionLinks.length) {
+      return;
+    }
+    var targets = [];
+    for (var k = 0; k < sectionLinks.length; k++) {
+      var id = decodeURIComponent((sectionLinks[k].getAttribute('href') || '').replace(/^#/, ''));
+      var target = id && document.getElementById(id);
+      if (target) {
+        targets.push({ link: sectionLinks[k], el: target });
+      }
+    }
+    var ticking = false;
+    function mark() {
+      ticking = false;
+      var line = window.innerHeight / 5;
+      var current = null;
+      for (var m = 0; m < targets.length; m++) {
+        if (targets[m].el.getBoundingClientRect().top <= line) {
+          current = targets[m];
+        }
+      }
+      for (var n = 0; n < targets.length; n++) {
+        if (targets[n] === current) {
+          targets[n].link.setAttribute('aria-current', 'location');
+        } else {
+          targets[n].link.removeAttribute('aria-current');
+        }
+      }
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(mark);
+      }
+    }, { passive: true });
+    mark();
+  }
+
   function start() {
+    guideMenu();
     // o deduzido primeiro, para a página não ficar esperando a rede; o configurado corrige depois
     fill(null);
     configured(function (info) {

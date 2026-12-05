@@ -431,3 +431,64 @@ footer .brand span i { color: #8fc0ee; }
 .mw-43 { max-width: 43rem !important; }
 .mw-50 { max-width: 50rem !important; }
 .mw-58 { max-width: 58rem !important; }
+
+/* ---- the menu at the left of the guide (built by site.js from .secoes and .indice) ----
+   The four pages of the guide, and under the open one its sections, the one being read marked. At
+   1100 px and up it stays at the left, under the top bar, and the page moves right to make room;
+   below, it is a drawer that opens from a button at the start of the top bar (04/12/2026). */
+:root { --lateral: 15.5rem; }
+/* without the bar of the guide's pages, a section reached by its link stops just under the top bar */
+html.com-lateral { scroll-padding-top: 4.6rem; }
+.guia-lateral {
+  position: fixed; left: 0; top: 3.1rem; bottom: 0; z-index: 18; width: var(--lateral);
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 1.4rem 1rem 2rem 1.4rem;
+  background: var(--sheet); border-right: 1px solid var(--rule);
+  font-size: .92rem; line-height: 1.35;
+}
+.guia-lateral ul { list-style: none; margin: 0; padding: 0; }
+.guia-lateral > ul > li { margin: 0 0 .25rem; }
+.guia-lateral a {
+  display: block; padding: .38rem .6rem; border-left: 2px solid transparent;
+  color: var(--ink-2); text-decoration: none;
+}
+.guia-lateral a:hover { color: var(--ink); border-left-color: var(--amber); }
+.guia-lateral > ul > li > a { font: 600 .74rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.guia-lateral a[aria-current="page"] { color: var(--ink); border-left-color: var(--blue); }
+/* the sections of the open page, indented under it; the one being read in blue */
+.guia-lateral li.aberta > ul { margin: .2rem 0 .8rem .6rem; border-left: 1px solid var(--rule); }
+.guia-lateral li.aberta > ul a { padding: .3rem .7rem; margin-left: -1px; }
+.guia-lateral a[aria-current="location"] { color: var(--blue); font-weight: 600; border-left-color: var(--blue); }
+/* the two menus it is built from leave the page (their display would win over hidden) */
+.secoes[hidden], .indice[hidden] { display: none !important; }
+.guia-botao { display: none; }
+.guia-sombra { display: none; }
+@media (min-width: 1100px) {
+  html.com-lateral body { padding-left: var(--lateral); }
+  /* the top bar stays the width of the window, the same on every page of the site */
+  html.com-lateral .top { margin-left: calc(-1 * var(--lateral)); }
+}
+/* a drawer: over the page, from the left, with a shade behind it; closed, it is out of reach of
+   the keyboard too (visibility) */
+@media (max-width: 1099px) {
+  .guia-lateral {
+    top: 0; z-index: 40; width: min(20rem, 86vw); padding-top: 1.6rem;
+    box-shadow: 0 0 2rem rgba(23, 33, 43, .25);
+    transform: translateX(-105%); visibility: hidden;
+    transition: transform .2s ease, visibility 0s linear .2s;
+  }
+  html.lateral-aberta .guia-lateral { transform: none; visibility: visible; transition: transform .2s ease; }
+  .guia-sombra:not([hidden]) { display: block; position: fixed; inset: 0; z-index: 39; background: rgba(23, 33, 43, .35); }
+  .guia-botao {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    width: 2.5rem; height: 2.5rem; margin-right: -.3rem; padding: 0;
+    background: none; border: 1px solid transparent; border-radius: 2px; color: var(--ink); cursor: pointer;
+  }
+  .guia-botao:hover, .guia-botao:focus-visible { border-color: #c9c3b2; }
+  .guia-botao svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  html.lateral-aberta { overflow: hidden; }
+}
+@media (max-width: 1099px) and (prefers-reduced-motion: reduce) {
+  .guia-lateral, html.lateral-aberta .guia-lateral { transition: none; }
+}
+@media print { .guia-lateral, .guia-botao, .guia-sombra { display: none !important; } }
