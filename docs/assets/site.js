@@ -113,9 +113,9 @@
    */
   var DOCS = {
     pt: { project: 'Projeto', guide: '../guide/pt/', pages: [['', 'Guia rápido'], ['scenarios/', 'Os cenários'],
-      ['teaching/', 'Roteiro de aula'], ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos']] },
+      ['teaching/', 'Roteiro didático'], ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos']] },
     en: { project: 'Project', guide: 'guide/', pages: [['', 'Quick guide'], ['scenarios/', 'The scenarios'],
-      ['teaching/', 'Lesson plan'], ['simulation/', 'Inside a simulation'], ['models/', 'The models']] }
+      ['teaching/', 'Teaching guide'], ['simulation/', 'Inside a simulation'], ['models/', 'The models']] }
   };
 
   /**
