@@ -135,9 +135,10 @@ The site and the simulator are one system on one domain, and one service serves 
 | `/`, `/pt/` | the project description, in English and Portuguese |
 | `/guide/`, `/guide/pt/` | the quick guide |
 | `/guide/scenarios/`, `/guide/pt/scenarios/` | what each public scenario is, what to look at in it and what to change |
-| `/guide/teaching/`, `/guide/pt/teaching/` | four-task teaching guide with guided variations for students |
 | `/guide/simulation/`, `/guide/pt/simulation/` | how time advances and what each iteration computes |
 | `/guide/models/`, `/guide/pt/models/` | scientific reference and equations of each model |
+| `/guide/glossary/`, `/guide/pt/glossary/` | quick-reference glossary of abbreviations and terms |
+| `/guide/teaching/`, `/guide/pt/teaching/` | four-task teaching guide with guided variations for students |
 | `/simulator/`, `/simulator/pt/` | the simulator itself |
 
 The pages redirect to the reader's language on the first visit, and the language selector of every page keeps the choice.

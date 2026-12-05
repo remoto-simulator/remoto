@@ -37,8 +37,8 @@ class GuideMenuTest {
     /** Every page of the guide has the two menus the script reads, in both languages. */
     @Test
     void everyPageOfTheGuideHasTheMenusTheScriptReads() throws IOException {
-        for (String page : List.of("guide", "guide/scenarios", "guide/teaching", "guide/simulation", "guide/models",
-                "guide/pt", "guide/pt/scenarios", "guide/pt/teaching", "guide/pt/simulation", "guide/pt/models")) {
+        for (String page : List.of("guide", "guide/scenarios", "guide/simulation", "guide/models", "guide/glossary", "guide/teaching",
+                "guide/pt", "guide/pt/scenarios", "guide/pt/simulation", "guide/pt/models", "guide/pt/glossary", "guide/pt/teaching")) {
             String html = read(DOCS.resolve(page).resolve("index.html"));
             assertThat(html).as("%s: the pages of the guide", page).contains("<nav class=\"secoes\" aria-label=\"");
             assertThat(html).as("%s: the sections of this page", page).contains("<nav class=\"indice\" aria-label=\"");
@@ -86,7 +86,7 @@ class GuideMenuTest {
                 inGuide.add(link.group(1) + " " + link.group(2));
             }
             assertThat(inScript).as("DOCS.%s.pages against the bar of %s", lang[0], lang[1])
-                    .hasSize(5).isEqualTo(inGuide);
+                    .hasSize(6).isEqualTo(inGuide);
         }
     }
 
@@ -98,6 +98,7 @@ class GuideMenuTest {
                 .as("the two menus leave the page and the accessibility tree")
                 .contains("bar.hidden = true;").contains("index.hidden = true;")
                 .as("the drawer says whether it is open").contains("aria-expanded")
+                .as("the open page toggles its section list on click").contains("sub.hidden = !expanded;")
                 .as("and closes with Escape").contains("e.key === 'Escape'");
         String css = read(DOCS.resolve("assets/site.css"));
         assertThat(css).as("hidden wins over the display of the two menus, also on a phone")

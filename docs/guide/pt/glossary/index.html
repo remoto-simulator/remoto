@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Glossário do ReMoto 4</title>
+  <meta name="description"
+    content="Glossário de consulta rápida do ReMoto 4: siglas da interface, conceitos neurofisiológicos, modelos mecânicos, métricas dos gráficos e termos de execução.">
+  <meta name="theme-color" content="#1f5f99">
+  <meta property="og:title" content="Glossário do ReMoto 4">
+  <meta property="og:description"
+    content="Siglas, conceitos fisiológicos, saídas e termos do simulador em verbetes curtos com links para as seções principais.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:locale:alternate" content="en">
+  <link rel="canonical" href="./">
+  <link rel="alternate" hreflang="pt-BR" href="./">
+  <link rel="alternate" hreflang="en" href="../../glossary/">
+  <link rel="alternate" hreflang="x-default" href="../../glossary/">
+  <link rel="icon" href="../../../favicon.ico" sizes="any">
+  <link rel="icon" href="../../../assets/remoto-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../../assets/site.css">
+  <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
+  <script src="../../../assets/site.js" defer></script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../../assets/lang.js" data-here="pt" data-other="../../glossary/"></script>
+</head>
+
+<body id="top">
+  <a class="skip" href="#anatomy">Ir para o conteúdo</a>
+
+  <header class="top">
+    <a class="brand" href="../../../pt/" aria-label="ReMoto, site do projeto">
+      <img src="../../../assets/remoto-icon.svg" width="28" height="28" alt="">
+      <span><i>Re</i>Moto</span>
+    </a>
+    <nav aria-label="ReMoto">
+      <a class="lugar keep" href="../../../pt/" aria-current="true">Documentação</a>
+      <a class="sim keep" href="../../../simulator/pt/">Simulador</a>
+      <a class="api" href="../../../simulator/swagger-ui.html" title="Descrição OpenAPI da API REST (Swagger UI)">API</a>
+      <a class="gh" href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <span class="lang" role="group" aria-label="Idioma">
+      <a class="keep" href="../../glossary/" hreflang="en" data-lang="en" lang="en">EN</a><i
+        aria-hidden="true">&middot;</i><a class="keep" href="./" hreflang="pt-BR" data-lang="pt"
+        aria-current="page">PT</a>
+    </span>
+  </header>
+  <nav class="secoes" aria-label="Guia">
+    <a href="../">Guia rápido</a>
+    <a href="../scenarios/">Os cenários</a>
+    <a href="../simulation/">Por dentro da simulação</a>
+    <a href="../models/">Os modelos</a>
+    <a href="../glossary/" aria-current="page">Glossário</a>
+    <a href="../teaching/">Roteiro didático</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-in">
+      <p class="eyebrow">
+        <svg width="92" height="22" viewBox="0 0 92 22" aria-hidden="true">
+          <path class="trace" d="M1 14H34L39 2 45 20 49 14H91" fill="none" stroke="#1f5f99" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Guia &middot; </span><span>Consulta rápida</span>
+      </p>
+      <h1>Siglas e termos, <span class="hl">de A a Z</span>.</h1>
+      <p class="lede">Definições curtas das siglas, grandezas fisiológicas e termos de execução que aparecem no editor,
+        nos resultados e nos arquivos de saída &mdash; com links para a explicação completa em cada página do guia.</p>
+      <p class="cta">
+        <a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a>
+      </p>
+    </div>
+  </div>
+
+  <nav class="indice" aria-label="Nesta página">
+    <b>Nesta página</b>
+    <span>
+      <a href="#anatomy">Anatomia e circuito</a>
+      <a href="#electrophysiology">Canais, sinapses e reflexos</a>
+      <a href="#mechanics">Músculo e proprioceptores</a>
+      <a href="#simulator">Sinais, gráficos e execução</a>
+    </span>
+  </nav>
+  <main>
+
+    <section class="sec" id="anatomy">
+      <div class="sec-no"><b>1</b>Circuito</div>
+      <div class="sec-body">
+        <h2>Músculos, neurônios e vias</h2>
+        <dl class="sheet">
+          <div>
+            <dt>SOL, MG (GM), LG (GL), TA</dt>
+            <dd>Os quatro músculos e núcleos motores do tornozelo simulados: sóleo (SOL), gastrocnêmio medial (MG/GM) e
+              gastrocnêmio lateral (LG/GL), extensores (flexores plantares), e tibial anterior (TA), flexor (dorsiflexor).
+              Ver <a href="../#start">Tabela 1 do Guia rápido</a>.</dd>
+          </div>
+          <div>
+            <dt>S, FR, FF</dt>
+            <dd>Tipos de motoneurônio e unidade motora: lenta (<i>S</i>, <i>slow</i>), rápida resistente à fadiga
+              (<i>FR</i>, <i>fast fatigue-resistant</i>) e rápida fatigável (<i>FF</i>, <i>fast fatigable</i>). Ver
+              <a href="../models/#membrane">Membranas em Modelos</a>.</dd>
+          </div>
+          <div>
+            <dt>Ia, II, Ib</dt>
+            <dd>Fibras aferentes sensoriais: Ia (primária) e II (secundária) saem do fuso muscular levando informação de
+              comprimento e velocidade; Ib sai do órgão tendinoso de Golgi levando informação de força. Ver
+              <a href="../models/#receptors">Receptores</a>.</dd>
+          </div>
+          <div>
+            <dt>RC, IaIn, IbIn, gII</dt>
+            <dd>Os quatro tipos de interneurônio espinhal do modelo: células de Renshaw (<i>RC</i>), interneurônios Ia
+              recíprocos (<i>IaIn</i>), interneurônios Ib (<i>IbIn</i>) e interneurônios do grupo II (<i>gII</i>). Ver
+              <a href="../models/#membrane">Membranas</a>.</dd>
+          </div>
+          <div>
+            <dt>PTN, CPN</dt>
+            <dd>Nervos estimulados eletricamente em <i>Estimulação &rarr; Estimulação do nervo</i>: nervo tibial
+              posterior (PTN, inerva SOL, MG e LG) e nervo fibular comum (CPN, inerva TA). Ver
+              <a href="../models/#axon">Axônios e nervo</a>.</dd>
+          </div>
+          <div>
+            <dt>CM, RBE, RBI</dt>
+            <dd>Nomes dos tratos descendentes em <i>Estrutura &rarr; Comandos descendentes</i> e nas conexões: comando
+              motor cortical (<code>CM_ext</code>, <code>CM_flex</code>) e entradas reticulo/vestibuloespinhais
+              excitatórias (<code>RBE</code>) e inibitórias (<code>RBI</code>) para extensores e flexores. Ver
+              <a href="../models/#drive">Comando</a>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="electrophysiology">
+      <div class="sec-no"><b>2</b>Eletrofisiologia</div>
+      <div class="sec-body">
+        <h2>Canais, sinapses e reflexos</h2>
+        <dl class="sheet">
+          <div>
+            <dt>AHP</dt>
+            <dd>Hiperpolarização pós-potencial (<i>afterhyperpolarization</i>): queda lenta do potencial após um disparo,
+              governada sobretudo pelo canal de potássio lento, que limita a frequência máxima de disparo do
+              motoneurônio. Ver <a href="../models/#membrane">Membranas</a>.</dd>
+          </div>
+          <div>
+            <dt>Colisão antidrômica</dt>
+            <dd>Aniquilamento mútuo no axônio motor entre o potencial de ação que sobe do estímulo periférico (sentido
+              antidrômico) e o disparo reflexo que desce do soma (ortodrômico). Explica a queda do reflexo H em estímulos
+              altos. Ver <a href="../models/#axon">Axônios e nervo</a>.</dd>
+          </div>
+          <div>
+            <dt>gNaM, gNaH, gKN, gKQ, gCaP</dt>
+            <dd>Condutâncias iônicas ativas da membrana: sódio que ativa/inativa no soma (<i>gNaM</i>/<i>gNaH</i>),
+              potássio rápido e lento (<i>gKN</i>, <i>gKQ</i>) e cálcio tipo L no dendrito (<i>gCaP</i>). Ver
+              <a href="../models/#membrane">Membranas</a>.</dd>
+          </div>
+          <div>
+            <dt>Inibição recorrente</dt>
+            <dd>Alça intramedular em que motoneurônios excitam células de Renshaw (<i>RC</i>), que por sua vez inibem os
+              próprios motoneurônios e seus vizinhos, caindo com a distância ao longo da coluna. Ver
+              <a href="../scenarios/#recurrent">Cenários recorrentes</a>.</dd>
+          </div>
+          <div>
+            <dt>Inibição recíproca</dt>
+            <dd>Via em que aferentes Ia do músculo antagonista (ex.: TA via CPN) excitam interneurônios <i>IaIn</i>, que
+              inibem os motoneurônios do músculo agonista (ex.: SOL). Explorada na <a href="../teaching/#task-4">Tarefa 4
+                do Roteiro didático</a>.</dd>
+          </div>
+          <div>
+            <dt>Onda M e Reflexo H</dt>
+            <dd>Duas respostas no EMG após um pulso no nervo: a <b>onda M</b> vem direto da ativação dos axônios
+              motores (menor latência); o <b>reflexo H</b> vem depois, pela excitação das aferentes Ia até a medula e
+              retorno pelos motoneurônios. Ver <a href="../teaching/#task-3">Tarefa 3</a>.</dd>
+          </div>
+          <div>
+            <dt>PIC</dt>
+            <dd>Corrente persistente de entrada (<i>persistent inward current</i>), carregada pela condutância de cálcio
+              no dendrito e modulada pelo fator &gamma; (e, nos canais contínuos, também pelo sódio persistente somático).
+              Produz platôs de despolarização. Ver <a href="../models/#membrane">Membranas</a>.</dd>
+          </div>
+          <div>
+            <dt>PPSE e PPSI (EPSP / IPSP)</dt>
+            <dd>Potencial pós-sináptico excitatório (despolarizante, reversão positiva) e inibitório (hiperpolarizante,
+              reversão negativa). No modelo, surgem de condutâncias somadas por grupo sináptico. Ver
+              <a href="../models/#synapse">Sinapses</a>.</dd>
+          </div>
+          <div>
+            <dt>Princípio do tamanho</dt>
+            <dd>Recrutamento ordenado dos motoneurônios do menor (alta resistência de entrada e baixo limiar, tipo S)
+              para os maiores (FR e FF) conforme a entrada sináptica ou corrente cresce. Ver
+              <a href="../models/#membrane">Membranas</a>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="mechanics">
+      <div class="sec-no"><b>3</b>Periferia</div>
+      <div class="sec-body">
+        <h2>Músculo, proprioceptores e alterações</h2>
+        <dl class="sheet">
+          <div>
+            <dt>Abalo (twitch)</dt>
+            <dd>Pulso elementar de força produzido por um único disparo de unidade motora. No modelo original segue uma
+              função alfa de duas constantes de tempo; pode também usar a formulação de Raikova e Aladjov. Ver
+              <a href="../models/#unit">Unidade motora</a>.</dd>
+          </div>
+          <div>
+            <dt>Bloqueio de condução</dt>
+            <dd>Opção de doenças desmielinizantes em que uma fração dos axônios motores (contados do mais lento) dispara
+              no soma, mas o sinal é bloqueado antes da placa motora e não gera força. Ver
+              <a href="../models/#axon">Axônios e nervo</a>.</dd>
+          </div>
+          <div>
+            <dt>Drive fusimotor (&gamma; dinâmico e estático)</dt>
+            <dd>Comando eferente para as fibras intrafusais do fuso muscular que ajusta o ganho de comprimento (estático)
+              e de velocidade (dinâmico) das aferentes Ia e II. Ver <a href="../models/#receptors">Receptores</a>.</dd>
+          </div>
+          <div>
+            <dt>Fibras intrafusais (bolsa dinâmica, bolsa estática, cadeia)</dt>
+            <dd>Os três elementos mecânicos do fuso de Mileusnic et al., sensíveis a comprimento, velocidade e aceleração
+              do fascículo muscular. Só são integrados quando o músculo usa o modelo de Hill e a articulação se move.
+              Ver <a href="../models/#receptors">Receptores</a>.</dd>
+          </div>
+          <div>
+            <dt>Modelo de Hill e músculo criticamente amortecido</dt>
+            <dd>Os dois modelos principais de geração de força muscular: o de 2ª ordem criticamente amortecido (padrão,
+              para tornozelo isométrico) e o modelo tipo Hill com tendão em série e relação força&ndash;comprimento&ndash;velocidade.
+              Ver <a href="../models/#muscle">Músculo e EMG</a>.</dd>
+          </div>
+          <div>
+            <dt>OTG (GTO)</dt>
+            <dd>Órgão tendinoso de Golgi (<i>Golgi tendon organ</i>): sensor de tensão no tendão modelado segundo Lin e
+              Crago, que alimenta as fibras aferentes Ib. Ver <a href="../models/#receptors">Receptores</a>.</dd>
+          </div>
+          <div>
+            <dt>PAUM (MUAP)</dt>
+            <dd>Potencial de ação da unidade motora (<i>motor-unit action potential</i>), modelado por funções de
+              Hermite-Rodriguez cuja largura e amplitude dependem da distância da unidade até a pele. A soma de todos os
+              PAUMs forma o EMG de superfície. Ver <a href="../models/#unit">Unidade motora</a>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="simulator">
+      <div class="sec-no"><b>4</b>Simulador</div>
+      <div class="sec-body">
+        <h2>Sinais, métricas e execução</h2>
+        <dl class="sheet">
+          <div>
+            <dt>Área do navegador</dt>
+            <dd>Espaço isolado associado a um cookie de 30 dias onde ficam seus cenários e simulações, sem conta nem
+              login. Simulações sem alfinete expiram 30 dias após o término; a área inteira expira após 30 dias sem
+              visita. Ver <a href="../#keep">Guardar</a>.</dd>
+          </div>
+          <div>
+            <dt>CV</dt>
+            <dd>Coeficiente de variação: razão entre o desvio padrão e a média de uma série (mostrado em
+              <i>Análise</i> nos resultados), muito usado para comparar regularidade de trens de disparo e flutuação de
+              força.</dd>
+          </div>
+          <div>
+            <dt>Envelope mín./máx.</dt>
+            <dd>Prévia reduzida desenhada no gráfico para séries muito longas, preservando picos e vales sem travar o
+              navegador. O arquivo entregue por <b>Baixar CSV</b> contém todos os pontos originais. Ver
+              <a href="../#results">Resultados</a>.</dd>
+          </div>
+          <div>
+            <dt>FFT</dt>
+            <dd>Transformada rápida de Fourier (espectro de frequências), oferecida em <i>Análise</i> apenas para séries
+              amostradas em passo constante (força, EMG, potencial), nunca em instantes de disparo ou histogramas. Ver
+              <a href="../#results">Resultados</a>.</dd>
+          </div>
+          <div>
+            <dt>ISI</dt>
+            <dd>Intervalo entre disparos consecutivos (<i>interspike interval</i>), em ms. Aparece nos comandos
+              descendentes, nos histogramas de intervalo e no cálculo da taxa instantânea. Ver
+              <a href="../models/#drive">Comando</a>.</dd>
+          </div>
+          <div>
+            <dt>NWB e Neo</dt>
+            <dd>Formatos padrão de neurofisiologia para análise e compartilhamento (via <b>Exportar (NWB)</b> ou pacote
+              Python <code>pyremoto</code>). Ver <a href="../#python">Python</a>.</dd>
+          </div>
+          <div>
+            <dt>Saídas em arquivo (<code>forca</code>, <code>disparos</code>, <code>sinais</code>)</dt>
+            <dd>Nomes mantidos pelo motor dentro dos arquivos CSV compactados (ex.: <code>forca-SOL</code>,
+              <code>disparos-SOL</code>, <code>sinais-SOL-S-1</code>) usados pelo <code>pyremoto</code> e descritos em
+              <code>results/catalogo.csv</code>. Ver <a href="../simulation/#outputs">O que sai</a>.</dd>
+          </div>
+          <div>
+            <dt>Semente (seed) e versão do motor</dt>
+            <dd>Parâmetros de proveniência gravados em toda simulação: juntos ao JSON do cenário, garantem resultados
+              idênticos bit a bit independentemente do número de threads. Ver
+              <a href="../simulation/#determinism">Repetível</a>.</dd>
+          </div>
+          <div>
+            <dt>TDI (IFR)</dt>
+            <dd>Taxa de disparo instantânea (<i>instantaneous firing rate</i>), em Hz, calculada como o inverso do
+              intervalo entre dois disparos sucessivos de um neurônio.</dd>
+          </div>
+        </dl>
+        <ul class="links mt-16">
+          <li><a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a></li>
+          <li><a class="btn" href="../">Guia rápido</a></li>
+          <li><a class="btn" href="../models/">Os modelos por dentro</a></li>
+          <li><a class="btn" href="../teaching/">Roteiro didático</a></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="in">
+      <div>
+        <a class="brand" href="../../../pt/"><img src="../../../assets/remoto-icon.svg" width="28" height="28"
+            alt=""><span><i>Re</i>Moto</span></a>
+        <p>Um simulador dos núcleos motores da medula espinhal e dos seus nervos e músculos, desenvolvido no
+          Laboratório de Engenharia Biomédica (LEB) da Universidade de São Paulo.</p>
+      </div>
+      <div>
+        <h2>Projeto</h2>
+        <p><a href="../../../simulator/pt/">Simulador online</a><br>
+          <a href="../../../pt/">Site do projeto</a><br>
+          <a href="../">Guia rápido</a><br>
+          <a href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">Código-fonte</a>
+        </p>
+      </div>
+      <div>
+        <h2>Licença</h2>
+        <p>Distribuído sob a <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank" rel="noopener">licença MIT</a>.<br>
+          &copy; 2006&ndash;2026 os contribuidores do ReMoto.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

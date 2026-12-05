@@ -29,16 +29,18 @@ class GuideConsistencyTest {
     private static final List<String> EN_GUIDE_PAGES = List.of(
             "guide/index.html",
             "guide/scenarios/index.html",
-            "guide/teaching/index.html",
             "guide/simulation/index.html",
-            "guide/models/index.html");
+            "guide/models/index.html",
+            "guide/glossary/index.html",
+            "guide/teaching/index.html");
 
     private static final List<String> PT_GUIDE_PAGES = List.of(
             "guide/pt/index.html",
             "guide/pt/scenarios/index.html",
-            "guide/pt/teaching/index.html",
             "guide/pt/simulation/index.html",
-            "guide/pt/models/index.html");
+            "guide/pt/models/index.html",
+            "guide/pt/glossary/index.html",
+            "guide/pt/teaching/index.html");
 
     @Test
     void editorMenuStillHasTheFourCurrentGroups() {
@@ -118,7 +120,8 @@ class GuideConsistencyTest {
                 "guide/scenarios/index.html", "guide/pt/scenarios/index.html",
                 "guide/teaching/index.html", "guide/pt/teaching/index.html",
                 "guide/simulation/index.html", "guide/pt/simulation/index.html",
-                "guide/models/index.html", "guide/pt/models/index.html")) {
+                "guide/models/index.html", "guide/pt/models/index.html",
+                "guide/glossary/index.html", "guide/pt/glossary/index.html")) {
             String text = plainText(DOCS.resolve(page));
             Matcher m = totalCountMention.matcher(text);
             boolean matched = false;

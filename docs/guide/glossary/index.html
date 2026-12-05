@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReMoto 4 glossary</title>
+  <meta name="description"
+    content="Quick-reference glossary for ReMoto 4: UI abbreviations, neurophysiological terms, mechanical models, plot metrics and runtime concepts.">
+  <meta name="theme-color" content="#1f5f99">
+  <meta property="og:title" content="ReMoto 4 glossary">
+  <meta property="og:description"
+    content="Abbreviations, physiological concepts, output signals and simulator terms in short entries linked to the full guide.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <link rel="canonical" href="./">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="pt-BR" href="../pt/glossary/">
+  <link rel="alternate" hreflang="x-default" href="./">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" href="../../assets/remoto-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
+  <script src="../../assets/site.js" defer></script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../assets/lang.js" data-here="en" data-other="../pt/glossary/"></script>
+</head>
+
+<body id="top">
+  <a class="skip" href="#anatomy">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="../../" aria-label="ReMoto, project site">
+      <img src="../../assets/remoto-icon.svg" width="28" height="28" alt="">
+      <span><i>Re</i>Moto</span>
+    </a>
+    <nav aria-label="ReMoto">
+      <a class="lugar keep" href="../../" aria-current="true">Documentation</a>
+      <a class="sim keep" href="../../simulator/en/">Simulator</a>
+      <a class="api" href="../../simulator/swagger-ui.html" title="OpenAPI description of the REST API (Swagger UI)">API</a>
+      <a class="gh" href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <span class="lang" role="group" aria-label="Language">
+      <a class="keep" href="./" hreflang="en" data-lang="en" aria-current="page">EN</a><i
+        aria-hidden="true">&middot;</i><a class="keep" href="../pt/glossary/" hreflang="pt-BR" data-lang="pt"
+        lang="pt-BR">PT</a>
+    </span>
+  </header>
+  <nav class="secoes" aria-label="Guide">
+    <a href="../">Quick guide</a>
+    <a href="../scenarios/">The scenarios</a>
+    <a href="../simulation/">Inside a simulation</a>
+    <a href="../models/">The models</a>
+    <a href="../glossary/" aria-current="page">Glossary</a>
+    <a href="../teaching/">Teaching guide</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-in">
+      <p class="eyebrow">
+        <svg width="92" height="22" viewBox="0 0 92 22" aria-hidden="true">
+          <path class="trace" d="M1 14H34L39 2 45 20 49 14H91" fill="none" stroke="#1f5f99" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Guide &middot; </span><span>Quick reference</span>
+      </p>
+      <h1>Terms and codes, <span class="hl">at a glance</span>.</h1>
+      <p class="lede">Short definitions of the abbreviations, physiological quantities and runtime terms used in the
+        editor, results screen and output files &mdash; each linked to where it is explained in full.</p>
+      <p class="cta">
+        <a class="btn primary" href="../../simulator/en/">Open the simulator</a>
+      </p>
+    </div>
+  </div>
+
+  <nav class="indice" aria-label="On this page">
+    <b>On this page</b>
+    <span>
+      <a href="#anatomy">Anatomy &amp; circuit</a>
+      <a href="#electrophysiology">Channels, synapses &amp; reflexes</a>
+      <a href="#mechanics">Muscle &amp; proprioceptors</a>
+      <a href="#simulator">Signals, plots &amp; runtime</a>
+    </span>
+  </nav>
+  <main>
+
+    <section class="sec" id="anatomy">
+      <div class="sec-no"><b>1</b>Circuit</div>
+      <div class="sec-body">
+        <h2>Muscles, neurons and pathways</h2>
+        <dl class="sheet">
+          <div>
+            <dt>SOL, MG, LG, TA</dt>
+            <dd>The four simulated ankle muscles and motor nuclei: soleus (SOL), medial gastrocnemius (MG) and lateral
+              gastrocnemius (LG), extensors (plantarflexors), and tibialis anterior (TA), flexor (dorsiflexor). See
+              <a href="../#start">Table 1 in the Quick guide</a>.</dd>
+          </div>
+          <div>
+            <dt>S, FR, FF</dt>
+            <dd>Motor unit and motoneuron types: slow (<i>S</i>), fast fatigue-resistant (<i>FR</i>) and fast fatigable
+              (<i>FF</i>). See <a href="../models/#membrane">Membranes in Models</a>.</dd>
+          </div>
+          <div>
+            <dt>Ia, II, Ib</dt>
+            <dd>Sensory afferent fibres: Ia (primary) and II (secondary) from the muscle spindle reporting length and
+              velocity; Ib from the Golgi tendon organ reporting force. See
+              <a href="../models/#receptors">Receptors</a>.</dd>
+          </div>
+          <div>
+            <dt>RC, IaIn, IbIn, gII</dt>
+            <dd>The four spinal interneuron populations: Renshaw cells (<i>RC</i>), reciprocal Ia interneurons
+              (<i>IaIn</i>), Ib interneurons (<i>IbIn</i>) and group II interneurons (<i>gII</i>). See
+              <a href="../models/#membrane">Membranes</a>.</dd>
+          </div>
+          <div>
+            <dt>PTN, CPN</dt>
+            <dd>Nerves stimulated electrically under <i>Stimulation &rarr; Nerve Stimulation</i>: posterior tibial nerve
+              (PTN, supplying SOL, MG and LG) and common peroneal nerve (CPN, supplying TA). See
+              <a href="../models/#axon">Axons and nerve</a>.</dd>
+          </div>
+          <div>
+            <dt>CM, RBE, RBI</dt>
+            <dd>Descending tract names under <i>Structure &rarr; Descending Commands</i> and in synapse tables:
+              corticomotor drive (<code>CM_ext</code>, <code>CM_flex</code>) and excitatory/inhibitory
+              reticulo/vestibulospinal inputs (<code>RBE</code>, <code>RBI</code>) to extensors and flexors. See
+              <a href="../models/#drive">Drive</a>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="electrophysiology">
+      <div class="sec-no"><b>2</b>Electrophysiology</div>
+      <div class="sec-body">
+        <h2>Channels, synapses and reflexes</h2>
+        <dl class="sheet">
+          <div>
+            <dt>AHP</dt>
+            <dd>Afterhyperpolarization: slow hyperpolarizing phase following a spike, driven mainly by the slow potassium
+              conductance, which sets much of a motoneuron's firing-rate range. See
+              <a href="../models/#membrane">Membranes</a>.</dd>
+          </div>
+          <div>
+            <dt>Antidromic collision</dt>
+            <dd>Mutual annihilation along a motor axon when an antidromic spike triggered by nerve stimulation meets a
+              reflex orthodromic spike coming down from the soma. Explains why the H reflex shrinks at high stimulus
+              intensities. See <a href="../models/#axon">Axons and nerve</a>.</dd>
+          </div>
+          <div>
+            <dt>EPSP and IPSP</dt>
+            <dd>Excitatory (depolarizing, positive reversal) and inhibitory (hyperpolarizing, negative reversal)
+              postsynaptic potentials, produced by summed group conductances. See
+              <a href="../models/#synapse">Synapses</a>.</dd>
+          </div>
+          <div>
+            <dt>gNaM, gNaH, gKN, gKQ, gCaP</dt>
+            <dd>Active membrane conductances: somatic fast sodium activation/inactivation (<i>gNaM</i>/<i>gNaH</i>),
+              fast and slow potassium (<i>gKN</i>, <i>gKQ</i>) and dendritic L-type calcium (<i>gCaP</i>). See
+              <a href="../models/#membrane">Membranes</a>.</dd>
+          </div>
+          <div>
+            <dt>M wave and H reflex</dt>
+            <dd>Two EMG responses to a nerve pulse: the <b>M wave</b> comes directly from motor axon stimulation (shorter
+              latency); the <b>H reflex</b> arrives later via Ia afferents exciting motoneurons in the spinal cord. See
+              <a href="../teaching/#task-3">Task 3 in the Teaching guide</a>.</dd>
+          </div>
+          <div>
+            <dt>PIC</dt>
+            <dd>Persistent inward current, carried by dendritic calcium conductance scaled by neuromodulation &gamma;
+              (and, in continuous Hodgkin-Huxley mode, persistent somatic sodium). Produces depolarization plateaus. See
+              <a href="../models/#membrane">Membranes</a>.</dd>
+          </div>
+          <div>
+            <dt>Reciprocal inhibition</dt>
+            <dd>Pathway in which Ia afferents from an antagonist muscle (e.g. TA via CPN) excite <i>IaIn</i>
+              interneurons that inhibit agonist motoneurons (e.g. SOL). Explored in
+              <a href="../teaching/#task-4">Task 4</a>.</dd>
+          </div>
+          <div>
+            <dt>Recurrent inhibition</dt>
+            <dd>Spinal loop where motoneurons excite Renshaw cells (<i>RC</i>), which feed inhibition back onto the
+              motoneuron pool with distance-dependent weight decay. See
+              <a href="../scenarios/#recurrent">Recurrent scenarios</a>.</dd>
+          </div>
+          <div>
+            <dt>Size principle</dt>
+            <dd>Orderly recruitment of motoneurons from smallest (highest input resistance and lowest threshold, type S)
+              to largest (FR and FF) as synaptic drive or injected current grows. See
+              <a href="../models/#membrane">Membranes</a>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="mechanics">
+      <div class="sec-no"><b>3</b>Periphery</div>
+      <div class="sec-body">
+        <h2>Muscle, proprioceptors and pathology</h2>
+        <dl class="sheet">
+          <div>
+            <dt>Conduction block</dt>
+            <dd>Demyelinating-disease option where a fraction of the slowest motor axons still fire at the soma, but
+              spikes are blocked before reaching the end plate and produce no force. See
+              <a href="../models/#axon">Axons and nerve</a>.</dd>
+          </div>
+          <div>
+            <dt>Fusimotor drive (dynamic &amp; static &gamma;)</dt>
+            <dd>Efferent drive to intrafusal spindle fibres adjusting length (static) and velocity (dynamic) sensitivity
+              of Ia and II afferents. See <a href="../models/#receptors">Receptors</a>.</dd>
+          </div>
+          <div>
+            <dt>GTO</dt>
+            <dd>Golgi tendon organ: tendon force sensor modelled after Lin and Crago, driving Ib afferents. See
+              <a href="../models/#receptors">Receptors</a>.</dd>
+          </div>
+          <div>
+            <dt>Hill muscle and critically damped muscle</dt>
+            <dd>The two main force-generation models: the default 2nd-order critically damped model (isometric ankle)
+              and the Hill-type muscle-tendon model with force&ndash;length&ndash;velocity mechanics. See
+              <a href="../models/#muscle">Muscle and EMG</a>.</dd>
+          </div>
+          <div>
+            <dt>Intrafusal fibres (dynamic bag, static bag, chain)</dt>
+            <dd>The three mechanical elements in the Mileusnic et al. spindle model, sensing fascicle length, stretch
+              velocity and acceleration. Only integrated when using the Hill muscle and a moving/imposed joint. See
+              <a href="../models/#receptors">Receptors</a>.</dd>
+          </div>
+          <div>
+            <dt>MUAP</dt>
+            <dd>Motor-unit action potential, modelled with Hermite-Rodriguez functions whose duration and amplitude depend
+              on distance to the skin. Summing all MUAPs yields the surface EMG. See
+              <a href="../models/#unit">Motor unit</a>.</dd>
+          </div>
+          <div>
+            <dt>Twitch</dt>
+            <dd>Elementary force pulse elicited by a single motor-unit spike, modelled by default with a two-time-constant
+              alpha function (or the Raikova&ndash;Aladjov form). See <a href="../models/#unit">Motor unit</a>.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="sec" id="simulator">
+      <div class="sec-no"><b>4</b>Simulator</div>
+      <div class="sec-body">
+        <h2>Signals, metrics and runtime</h2>
+        <dl class="sheet">
+          <div>
+            <dt>Browser workspace</dt>
+            <dd>Isolated storage tied to a 30-day browser cookie holding your scenarios and runs, with no account or
+              login. Unpinned finished runs expire 30 days after completion; the entire workspace expires after 30 days
+              without a visit. See <a href="../#keep">Keep it</a>.</dd>
+          </div>
+          <div>
+            <dt>CV</dt>
+            <dd>Coefficient of variation: standard deviation divided by mean (reported under <i>Analysis</i> in Results),
+              used to quantify spike-train regularity and force steadiness.</dd>
+          </div>
+          <div>
+            <dt>FFT</dt>
+            <dd>Fast Fourier transform (frequency spectrum), available under <i>Analysis</i> only for uniformly sampled
+              time series (force, EMG, membrane potential), never for spike trains or histograms. See
+              <a href="../#results">Results</a>.</dd>
+          </div>
+          <div>
+            <dt>IFR</dt>
+            <dd>Instantaneous firing rate (in Hz), computed as the reciprocal of the interval between two consecutive
+              spikes of a neuron.</dd>
+          </div>
+          <div>
+            <dt>ISI</dt>
+            <dd>Interspike interval (in ms): time between consecutive spikes, used in descending commands, interval
+              histograms and firing-rate calculation. See <a href="../models/#drive">Drive</a>.</dd>
+          </div>
+          <div>
+            <dt>Min/max preview envelope</dt>
+            <dd>Downsampled on-screen preview for long time series that preserves peaks and troughs without stalling the
+              browser. <b>Download CSV</b> always exports all raw samples. See <a href="../#results">Results</a>.</dd>
+          </div>
+          <div>
+            <dt>NWB and Neo</dt>
+            <dd>Standard open neurophysiology formats exported via <b>Export (NWB)</b> or the <code>pyremoto</code>
+              Python package. See <a href="../#python">Python</a>.</dd>
+          </div>
+          <div>
+            <dt>Output file names (<code>forca</code>, <code>disparos</code>, <code>sinais</code>)</dt>
+            <dd>Portuguese output keys preserved by the engine inside exported CSV archives (e.g.
+              <code>forca-SOL</code> for force, <code>disparos-SOL</code> for spikes, <code>sinais-SOL-S-1</code> for
+              stored neuron signals), documented in <code>results/catalogo.csv</code>. See
+              <a href="../simulation/#outputs">What comes out</a>.</dd>
+          </div>
+          <div>
+            <dt>Seed and engine version</dt>
+            <dd>Provenance metadata saved with every run: together with the scenario JSON, they guarantee bit-identical
+              reproducibility regardless of thread count. See
+              <a href="../simulation/#determinism">Reproducible</a>.</dd>
+          </div>
+        </dl>
+        <ul class="links mt-16">
+          <li><a class="btn primary" href="../../simulator/en/">Open the simulator</a></li>
+          <li><a class="btn" href="../">Quick guide</a></li>
+          <li><a class="btn" href="../models/">The models inside</a></li>
+          <li><a class="btn" href="../teaching/">Teaching guide</a></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="in">
+      <div>
+        <a class="brand" href="../../"><img src="../../assets/remoto-icon.svg" width="28" height="28"
+            alt=""><span><i>Re</i>Moto</span></a>
+        <p>A simulator of spinal cord motor nuclei and their nerves and muscles, developed at the Biomedical
+          Engineering Laboratory (LEB) of the University of S&atilde;o Paulo.</p>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <p><a href="../../simulator/en/">Online simulator</a><br>
+          <a href="../../">Project site</a><br>
+          <a href="../">Quick guide</a><br>
+          <a href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">Source code</a>
+        </p>
+      </div>
+      <div>
+        <h2>License</h2>
+        <p>Released under the <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>.<br>
+          &copy; 2006&ndash;2026 the ReMoto contributors.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

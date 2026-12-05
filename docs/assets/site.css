@@ -458,9 +458,13 @@ html.com-lateral { scroll-padding-top: 4.6rem; }
 }
 .guia-lateral a:hover { color: var(--ink); border-left-color: var(--amber); }
 .guia-lateral > ul > li > a { font: 600 .74rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.guia-lateral > ul > li > a[aria-expanded] { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.guia-lateral > ul > li > a[aria-expanded]::after { content: '\25BE'; font-size: .75em; color: var(--ink-3); }
+.guia-lateral > ul > li > a[aria-expanded="false"]::after { content: '\25B8'; }
 .guia-lateral a[aria-current="page"] { color: var(--ink); border-left-color: var(--blue); }
 /* the sections of the open page, indented under it; the one being read in blue */
 .guia-lateral li.aberta > ul { margin: .2rem 0 .8rem .6rem; border-left: 1px solid var(--rule); }
+.guia-lateral ul[hidden] { display: none; }
 .guia-lateral li.aberta > ul a { padding: .3rem .7rem; margin-left: -1px; }
 .guia-lateral a[aria-current="location"] { color: var(--blue); font-weight: 600; border-left-color: var(--blue); }
 /* the name of the group, as the place in the top bar; the other places under a line */

@@ -113,9 +113,11 @@
    */
   var DOCS = {
     pt: { project: 'Projeto', guide: '../guide/pt/', pages: [['', 'Guia rápido'], ['scenarios/', 'Os cenários'],
-      ['teaching/', 'Roteiro didático'], ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos']] },
+      ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos'], ['glossary/', 'Glossário'],
+      ['teaching/', 'Roteiro didático']] },
     en: { project: 'Project', guide: 'guide/', pages: [['', 'Quick guide'], ['scenarios/', 'The scenarios'],
-      ['teaching/', 'Teaching guide'], ['simulation/', 'Inside a simulation'], ['models/', 'The models']] }
+      ['simulation/', 'Inside a simulation'], ['models/', 'The models'], ['glossary/', 'Glossary'],
+      ['teaching/', 'Teaching guide']] }
   };
 
   /**
@@ -172,6 +174,7 @@
         page.setAttribute('aria-current', 'page');
         item.className = 'aberta';
         var sub = document.createElement('ul');
+        sub.id = 'guia-lateral-secoes';
         sub.setAttribute('aria-label', sections.getAttribute('aria-label') || '');
         var anchors = sections.querySelectorAll('a');
         for (var j = 0; j < anchors.length; j++) {
@@ -182,6 +185,14 @@
           sectionLinks.push(a);
         }
         item.appendChild(sub);
+        page.setAttribute('aria-controls', sub.id);
+        page.setAttribute('aria-expanded', 'true');
+        page.addEventListener('click', function (e) {
+          e.preventDefault();
+          var expanded = item.classList.toggle('aberta');
+          sub.hidden = !expanded;
+          page.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+        });
       }
       list.appendChild(item);
     }
@@ -273,7 +284,7 @@
     // (overflow hidden), and the jump made in the same moment was lost
     menu.addEventListener('click', function (e) {
       var link = e.target.closest && e.target.closest('a');
-      if (!link || !drawer || !drawer.matches) {
+      if (!link || link.getAttribute('aria-current') === 'page' || !drawer || !drawer.matches) {
         return;
       }
       setOpen(false, false);
