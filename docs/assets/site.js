@@ -106,25 +106,29 @@
       .catch(function () { then(null); });
   }
 
-  /** The pages of the guide, for the menu of the home, which does not have the bar of them. */
-  var GUIDE_PAGES = {
-    pt: [['', 'Guia rápido'], ['scenarios/', 'Os cenários'], ['simulation/', 'Por dentro da simulação'],
-      ['models/', 'Os modelos']],
-    en: [['', 'Quick guide'], ['scenarios/', 'The scenarios'], ['simulation/', 'Inside a simulation'],
-      ['models/', 'The models']]
+  /**
+   * What the menu at the left adds to what the page has: the name of the home in the menu, and the
+   * pages of the guide for the menu of the home, which does not have the bar of them (GuideMenuTest
+   * keeps this list equal to the bar of the guide).
+   */
+  var DOCS = {
+    pt: { project: 'Projeto', guide: '../guide/pt/', pages: [['', 'Guia rápido'], ['scenarios/', 'Os cenários'],
+      ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos']] },
+    en: { project: 'Project', guide: 'guide/', pages: [['', 'Quick guide'], ['scenarios/', 'The scenarios'],
+      ['simulation/', 'Inside a simulation'], ['models/', 'The models']] }
   };
 
   /**
-   * The menu at the left of the site (04/12/2026): Projeto, the home, and the four pages of the guide;
-   * under the open page its sections, with the one being read marked. On a wide screen it stays at
-   * the left; on a narrow one it is a drawer behind a button in the top bar. The simulator, which has
-   * its own panel at the left, does not load this file.
+   * The menu at the left of the site (04/12/2026). The top bar leads to the four places of ReMoto:
+   * Documentation (this site), Simulator, API and GitHub. The menu repeats them, with Documentation
+   * opened into its pages, Project (the home) and the four pages of the guide, and under the open
+   * page its sections, the one being read marked. On a wide screen it stays at the left; on a narrow
+   * one it is a drawer behind a button in the top bar. The simulator, which has its own panel at the
+   * left, does not load this file.
    *
    * It is built from the menus the pages already have, so the page reads the same without
-   * JavaScript, with those menus: the place of the page in the top bar (Projeto or Guia); on the home,
-   * its sections (nav.secoes); on a page of the guide, the pages of the guide (nav.secoes) and the
-   * sections of this page (nav.indice). The home has no bar of the pages of the guide: those come
-   * from GUIDE_PAGES, under the address of the link Guia (GuideMenuTest keeps the two lists equal).
+   * JavaScript, with those menus: the top bar; on the home, its sections (nav.secoes); on a page of
+   * the guide, the pages of the guide (nav.secoes) and the sections of this page (nav.indice).
    */
   function guideMenu() {
     if (!document.querySelector || !document.createElement) {
@@ -133,23 +137,28 @@
     var bar = document.querySelector('nav.secoes');
     var index = document.querySelector('nav.indice');
     var top = document.querySelector('header.top');
-    var places = top ? top.querySelectorAll('nav a.lugar') : [];
-    if (!bar || !top || places.length < 2 || document.getElementById('guia-lateral')) {
+    var places = top && top.querySelector('nav');
+    var docs = places && places.querySelector('a.lugar');
+    if (!bar || !docs || document.getElementById('guia-lateral')) {
       return;
     }
-    var project = places[0];
-    var guide = places[1];
-    var onHome = !index && project.getAttribute('aria-current') === 'page';
+    var onHome = !index && docs.getAttribute('aria-current') === 'page';
     if (!index && !onHome) {
       return;
     }
     var pt = /^pt/i.test(document.documentElement.lang || '');
+    var words = DOCS[pt ? 'pt' : 'en'];
 
     var menu = document.createElement('nav');
     menu.id = 'guia-lateral';
     menu.className = 'guia-lateral';
     menu.setAttribute('aria-label', pt ? 'Páginas do site' : 'Pages of the site');
+    var title = document.createElement('p');
+    title.className = 'grupo';
+    title.id = 'guia-lateral-docs';
+    title.textContent = docs.textContent;
     var list = document.createElement('ul');
+    list.setAttribute('aria-labelledby', title.id);
     var sectionLinks = [];
 
     /** One page of the menu; the open one gets the links of its sections under it. */
@@ -177,12 +186,10 @@
       list.appendChild(item);
     }
 
-    addPage(project.getAttribute('href'), project.textContent, onHome, bar);
+    addPage(docs.getAttribute('href'), words.project, onHome, bar);
     if (onHome) {
-      var base = guide.getAttribute('href');
-      var pages = GUIDE_PAGES[pt ? 'pt' : 'en'];
-      for (var g = 0; g < pages.length; g++) {
-        addPage(base + pages[g][0], pages[g][1], false, null);
+      for (var g = 0; g < words.pages.length; g++) {
+        addPage(words.guide + words.pages[g][0], words.pages[g][1], false, null);
       }
     } else {
       var pageLinks = bar.querySelectorAll('a');
@@ -191,7 +198,29 @@
         addPage(pageLinks[i].getAttribute('href'), pageLinks[i].textContent, current, index);
       }
     }
+    menu.appendChild(title);
     menu.appendChild(list);
+
+    // the other places of the top bar, after the documentation, as in the bar
+    var others = document.createElement('ul');
+    others.className = 'lugares';
+    var placeLinks = places.querySelectorAll('a:not(.lugar)');
+    for (var p = 0; p < placeLinks.length; p++) {
+      var link = document.createElement('a');
+      link.href = placeLinks[p].getAttribute('href');
+      link.textContent = placeLinks[p].textContent;
+      if (placeLinks[p].title) {
+        link.title = placeLinks[p].title;
+      }
+      if (placeLinks[p].target) {
+        link.target = placeLinks[p].target;
+        link.rel = placeLinks[p].rel;
+      }
+      var item = document.createElement('li');
+      item.appendChild(link);
+      others.appendChild(item);
+    }
+    menu.appendChild(others);
 
     // the button of the drawer, at the start of the top bar; shown only where the menu is a drawer
     var button = document.createElement('button');

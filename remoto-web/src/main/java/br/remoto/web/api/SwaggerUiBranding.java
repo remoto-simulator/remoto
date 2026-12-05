@@ -90,27 +90,25 @@ class SwaggerUiBranding {
         /**
          * The header: the mark and the same bar of places as the site, the guide and the
          * simulator, so that the page of the API is not the one corner of ReMoto with no way out.
-         * The addresses of the site and of the guide come from the keys {@code nav.*}, which have
+         * The address of the site (the documentation) comes from the keys {@code nav.*}, which have
          * one version per language, and the language is that of the request.
          */
         private static String header(String simulator) {
             return """
                         <header class="remoto-topo">
-                          <a class="remoto-marca" href="%11$s" title="%2$s">
+                          <a class="remoto-marca" href="%9$s" title="%2$s">
                             <img src="%1$simg/remoto-icon.svg" alt="" width="30" height="30">
                             <strong>ReMoto</strong>
                           </a>
                           <nav class="remoto-lugares" aria-label="ReMoto">
                             <a href="%3$s">%4$s</a>
-                            <a href="%5$s">%6$s</a>
-                            <a href="%1$s">%7$s</a>
-                            <a class="atual" aria-current="page">%8$s</a>
-                            <a href="%9$s" target="_blank" rel="noopener">%10$s</a>
+                            <a href="%1$s">%5$s</a>
+                            <a class="atual" aria-current="page">%6$s</a>
+                            <a href="%7$s" target="_blank" rel="noopener">%8$s</a>
                           </nav>
                         </header>
                     """.formatted(simulator, Messages.msg("nav.site"),
-                    Messages.msg("nav.site.url"), Messages.msg("nav.site"),
-                    Messages.msg("nav.guide.url"), Messages.msg("nav.guide"),
+                    Messages.msg("nav.site.url"), Messages.msg("nav.docs"),
                     Messages.msg("nav.simulator"), Messages.msg("nav.api"),
                     Messages.msg("nav.repository.url"), Messages.msg("nav.repository"),
                     Messages.msg("nav.site.url"));

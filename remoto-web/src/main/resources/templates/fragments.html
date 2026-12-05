@@ -296,8 +296,9 @@
   </div>
 </th:block>
 
-<!-- A barra 1 da navegação do ReMoto, igual à do site e à do guia: os quatro lugares, o
-     GitHub e os idiomas. "atual" marca onde se está, e no simulador é sempre o simulador.
+<!-- A barra 1 da navegação do ReMoto, igual à do site e à do guia: os quatro lugares
+     (Documentação, Simulador, API, GitHub) e os idiomas. Projeto e Guia became one place,
+     Documentation, on 04/12/2026: the site has a menu at the left with the rest of the way. "atual" marca onde se está, e no simulador é sempre o simulador.
      The languages are a group of their own: on a phone the bar did not fit in one line (they ran
      past the edge of the screen), so they move up beside the version and the places and GitHub
      take a line of their own (app.css).
@@ -306,8 +307,7 @@
 <th:block th:fragment="lugares">
   <div class="barra">
     <nav class="conta lugares" th:aria-label="#{nav.places.aria}">
-      <a th:href="#{nav.site.url}" class="lugar" th:text="#{nav.site}">Projeto</a>
-      <a th:href="#{nav.guide.url}" class="lugar" th:text="#{nav.guide}">Guia</a>
+      <a th:href="#{nav.site.url}" class="lugar" th:text="#{nav.docs}">Documentação</a>
       <a th:href="@{/}" class="lugar atual" aria-current="page"
          th:text="#{nav.simulator}">Simulador</a>
       <a th:href="@{/swagger-ui.html}" class="lugar" th:text="#{nav.api}"

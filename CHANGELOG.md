@@ -19,9 +19,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
 ### Changed
 
-- **The site has a menu at the left**, on the home and in the guide: Project first, then the four
-  pages of the guide, and under the open page its sections, with the one being read marked as the
-  page scrolls. It takes the place of the bar under the top bar (the home's sections, the guide's
+- **The top bar has four places: Documentation, Simulator, API and GitHub**, the same on the site,
+  in the guide, in the simulator and on the API page. Project and Guide became one place,
+  Documentation, which leads to the home.
+- **The site has a menu at the left**, on the home and in the guide, which repeats the top bar:
+  Documentation, opened into Project and the four pages of the guide, then Simulator, API and
+  GitHub. Under the open page are its sections, with the one being read marked as the page
+  scrolls. It takes the place of the bar under the top bar (the home's sections, the guide's
   pages) and of the guide's "On this page" line. From 1100 px it stays at the left of the page; on a
   narrower screen it is a drawer behind a button at the start of the top bar, which closes with
   Escape or a click outside. The simulator keeps its own panel. Without JavaScript the pages show the

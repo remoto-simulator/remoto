@@ -59,6 +59,6 @@ class ExternalLinksTest {
                 "th:href=\"#\\{nav\\.repository\\.url\\}\"[^>]*target=\"_blank\" rel=\"noopener\"");
         String api = Files.readString(Path.of("src", "main", "java", "br", "remoto", "web", "api", "SwaggerUiBranding.java"),
                 StandardCharsets.UTF_8);
-        assertThat(api).contains("<a href=\"%9$s\" target=\"_blank\" rel=\"noopener\">");
+        assertThat(api).contains("<a href=\"%7$s\" target=\"_blank\" rel=\"noopener\">");
     }
 }

@@ -15,11 +15,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The menu at the left of the site (04/12/2026): site.js builds it from the menus the pages already
- * have and hides them: Projeto first, with the sections of the home under it when the home is open,
- * then the four pages of the guide, with the sections of the open one under it. On a guide page the
- * pages come from nav.secoes and the sections from nav.indice; on the home the sections come from
- * nav.secoes and the pages of the guide from the list GUIDE_PAGES in site.js. On a narrow screen the
- * menu is a drawer behind a button in the top bar.
+ * have and hides them. The top bar has four places, Documentation, Simulator, API and GitHub; the
+ * menu has Documentation opened into Projeto, with the sections of the home under it when the home
+ * is open, and the four pages of the guide, with the sections of the open one under it; then the
+ * other three places. On a guide page the pages come from nav.secoes and the sections from
+ * nav.indice; on the home the sections come from nav.secoes and the pages of the guide from the list
+ * DOCS in site.js. On a narrow screen the menu is a drawer behind a button in the top bar.
  *
  * <p>The menu is drawn by the browser and there is no browser in this build, so this test guards
  * what the script reads and what the style sheet needs; it is a net against removal, not a proof.
@@ -44,14 +45,18 @@ class GuideMenuTest {
             assertThat(html).as("%s: the open page is marked", page).containsPattern(
                     "(?s)<nav class=\"secoes\".*?aria-current=\"page\".*?</nav>");
             assertThat(html).as("%s loads site.js", page).contains("assets/site.js");
+            assertThat(html).as("%s: Documentation, the current place, is the one place link of the top bar", page)
+                    .containsPattern("<a class=\"lugar keep\" href=\"(\\.\\./)+(pt/)?\" aria-current=\"true\">"
+                            + "Documenta(tion|ção)</a>\\s*<a class=\"sim")
+                    .doesNotContainPattern("(?s)<a class=\"lugar.*<a class=\"lugar");
         }
         for (String home : List.of("index.html", "pt/index.html")) {
             String html = read(DOCS.resolve(home));
             assertThat(html).as("%s: no section index, which tells the script this is not a guide page", home)
                     .doesNotContain("<nav class=\"indice\"");
-            assertThat(html).as("%s: Projeto, open, then Guia, in the top bar", home).containsPattern(
-                    "<a class=\"lugar[^\"]*\" href=\"\\./\" aria-current=\"page\">[^<]+</a>\\s*"
-                            + "<a class=\"lugar[^\"]*\" href=\"[^\"]*guide/(pt/)?\">");
+            assertThat(html).as("%s: Documentation, open, then Simulator, in the top bar", home).containsPattern(
+                    "<a class=\"lugar keep\" href=\"\\./\" aria-current=\"page\">Documenta(tion|ção)</a>\\s*"
+                            + "<a class=\"sim keep\"");
             assertThat(html).as("%s: the sections of the home", home).contains("<nav class=\"secoes\" aria-label=\"");
             assertThat(html).as("%s loads site.js", home).contains("assets/site.js");
         }
@@ -61,10 +66,12 @@ class GuideMenuTest {
     @Test
     void theGuidePagesTheHomeListsAreThoseOfTheGuide() throws IOException {
         String js = read(DOCS.resolve("assets/site.js"));
-        js = js.substring(js.indexOf("var GUIDE_PAGES"));
-        for (String[] lang : new String[][] {{"en", "guide"}, {"pt", "guide/pt"}}) {
-            Matcher list = Pattern.compile("(?s)\\b" + lang[0] + ": \\[(.*?)\\]\\s*\\]").matcher(js);
-            assertThat(list.find()).as("GUIDE_PAGES.%s", lang[0]).isTrue();
+        js = js.substring(js.indexOf("var DOCS"));
+        // the guide seen from the home of each language: / → guide/, /pt/ → ../guide/pt/
+        for (String[] lang : new String[][] {{"en", "guide", "guide/"}, {"pt", "guide/pt", "../guide/pt/"}}) {
+            Matcher list = Pattern.compile("(?s)\\b" + lang[0] + ": \\{ project: '[^']+', guide: '"
+                    + Pattern.quote(lang[2]) + "', pages: \\[(.*?)\\]\\s*\\]").matcher(js);
+            assertThat(list.find()).as("DOCS.%s", lang[0]).isTrue();
             List<String> inScript = new ArrayList<>();
             Matcher item = Pattern.compile("\\['([^']*)', '([^']*)'\\]").matcher(list.group(1) + "]");
             while (item.find()) {
@@ -78,7 +85,7 @@ class GuideMenuTest {
             while (link.find()) {
                 inGuide.add(link.group(1) + " " + link.group(2));
             }
-            assertThat(inScript).as("GUIDE_PAGES.%s against the bar of %s", lang[0], lang[1])
+            assertThat(inScript).as("DOCS.%s.pages against the bar of %s", lang[0], lang[1])
                     .hasSize(4).isEqualTo(inGuide);
         }
     }

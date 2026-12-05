@@ -67,16 +67,18 @@ em { font-style: italic; }
   border-bottom: 2px solid transparent;
 }
 .top nav a:hover { color: var(--ink); border-bottom-color: var(--amber); }
-/* Os cinco lugares são texto, todos iguais, com o atual sublinhado, como na barra do simulador
+/* Os quatro lugares são texto, todos iguais, com o atual sublinhado, como na barra do simulador
    (01/12/2026): Simulador, API e GitHub eram botões azul, âmbar e escuro, e a mesma barra tinha
-   outro desenho de uma página para a outra. */
+   outro desenho de uma página para a outra. Projeto e Guia viraram um lugar só, Documentação
+   (04/12/2026): o resto do caminho está no menu à esquerda. */
 @media (max-width: 700px) { .top nav a:not(.gh):not(.sim):not(.keep) { display: none; } }
 
-/* A barra 1 (.top) leva aos quatro lugares do ReMoto e é igual no site, no guia e no simulador.
+/* A barra 1 (.top) leva aos quatro lugares do ReMoto (Documentação, Simulador, API, GitHub) e é
+   igual no site, no guia e no simulador; no guia, Documentação é o lugar atual (aria-current="true").
    A barra 2 (.secoes) é só desta página: no site, as seções dela; no guia, as quatro páginas do
    guia. Separar as duas é o que evita confundir o que rola a página com o que sai dela. */
 .top nav a.lugar { font-weight: 600; }
-.top nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--blue); }
+.top nav a[aria-current="page"], .top nav a[aria-current="true"] { color: var(--ink); border-bottom-color: var(--blue); }
 .secoes {
   position: sticky; top: 3.1rem; z-index: 19;
   display: flex; flex-wrap: wrap; align-items: center; gap: .15rem clamp(.6rem, 2vw, 1.4rem);
@@ -433,8 +435,9 @@ footer .brand span i { color: #8fc0ee; }
 .mw-58 { max-width: 58rem !important; }
 
 /* ---- the menu at the left of the site (built by site.js from .secoes and .indice) ----
-   Projeto, then the four pages of the guide; under the open page its sections, the one being read
-   marked. On the home and on every page of the guide; not in the simulator. At
+   Documentation, opened into Project and the four pages of the guide, under the open page its
+   sections, the one being read marked; then the other places of the top bar. On the home and on
+   every page of the guide; not in the simulator. At
    1100 px and up it stays at the left, under the top bar, and the page moves right to make room;
    below, it is a drawer that opens from a button at the start of the top bar (04/12/2026). */
 :root { --lateral: 15.5rem; }
@@ -460,6 +463,10 @@ html.com-lateral { scroll-padding-top: 4.6rem; }
 .guia-lateral li.aberta > ul { margin: .2rem 0 .8rem .6rem; border-left: 1px solid var(--rule); }
 .guia-lateral li.aberta > ul a { padding: .3rem .7rem; margin-left: -1px; }
 .guia-lateral a[aria-current="location"] { color: var(--blue); font-weight: 600; border-left-color: var(--blue); }
+/* the name of the group, as the place in the top bar; the other places under a line */
+.guia-lateral .grupo { margin: 0 0 .5rem; padding: 0 .6rem; font: 500 .66rem/1.4 var(--mono);
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.guia-lateral ul.lugares { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
 /* the two menus it is built from leave the page (their display would win over hidden) */
 .secoes[hidden], .indice[hidden] { display: none !important; }
 .guia-botao { display: none; }
