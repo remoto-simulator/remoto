@@ -1,4 +1,4 @@
-"""Generates Fig. 3 of the site (the electrical model of the neurons) in pt and en, after Fig. 2.
+"""Generates Fig. 1 of Models (the electrical model of the neurons) in pt and en.
 
 Run from the root of the repository: python scripts/site-fig3-circuit.py. It replaces the figure
 when it is already there. The values are those of the engine (remoto-core, model/neuron and
@@ -34,7 +34,7 @@ T = {
   synNote3='excitatória (E = 70 mV) e inibitória (E = −16 mV)',
   synNote4='dos motoneurônios no cenário completo',
   ghk='GHK', trans='transit. + persist.',
-  caption=('<b>Fig. 3</b>O circuito elétrico equivalente de cada neurônio. No motoneurônio e no interneurônio, os '
+  caption=('<b>Fig. 1</b>O circuito elétrico equivalente de cada neurônio. No motoneurônio e no interneurônio, os '
            'potenciais são medidos a partir do repouso, então a fuga reverte em 0 mV. A capacitância, a fuga e o acoplamento de cada motoneurônio vêm '
            'do tamanho do soma e do dendrito, da resistência da membrana e da resistividade do citoplasma, que '
            'variam ao longo do núcleo. No modelo original, cada canal é um pulso de condutância (Destexhe, 1997) '
@@ -72,7 +72,7 @@ T = {
   synNote3='excitatory (E = 70 mV) and inhibitory (E = −16 mV)',
   synNote4='of the motoneurons in the complete scenario',
   ghk='GHK', trans='trans. + pers.',
-  caption=('<b>Fig. 3</b>The equivalent electrical circuit of each neuron. In the motoneuron and the interneuron, '
+  caption=('<b>Fig. 1</b>The equivalent electrical circuit of each neuron. In the motoneuron and the interneuron, '
            'potentials are measured from rest, so the leak reverses at 0 mV. The capacitance, leak and coupling of each motoneuron come from the size of its '
            'soma and dendrite, the membrane resistance and the cytoplasm resistivity, which vary along the nucleus. '
            'In the original model each channel is a pulse of conductance (Destexhe, 1997) that the soma opens when it '
@@ -375,14 +375,13 @@ def insert(path, lang):
         end = s.find('</figure>\n', start) + len('</figure>\n')
         s = s[:start] + fig + s[end:]
     else:
-        i = s.find('<b>Fig. 2</b>')
-        j = s.find('</figure>\n', i) + len('</figure>\n')
-        s = s[:j] + '\n' + fig + s[j:]
+        anchor = s.find('        </div>\n      </div>\n    </section>\n\n    <section class="sec" id="synapse">')
+        s = s[:anchor] + '        </div>\n' + fig + '      </div>\n    </section>\n\n    <section class="sec" id="synapse">' + s[anchor + len('        </div>\n      </div>\n    </section>\n\n    <section class="sec" id="synapse">'):]
     if crlf:
         s = s.replace('\n', '\r\n')
     open(path, 'w', encoding='utf-8', newline='').write(s)
 
 
 if __name__ == '__main__':
-    insert('docs/pt/index.html', 'pt')
-    insert('docs/index.html', 'en')
+    insert('docs/guide/pt/models/index.html', 'pt')
+    insert('docs/guide/models/index.html', 'en')

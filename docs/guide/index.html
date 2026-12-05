@@ -65,9 +65,9 @@
         <span>Quick guide &middot; </span><span>Version 4</span>
       </p>
       <h1>From the scenario you pick to the <span class="hl">plot you download</span>.</h1>
-      <p class="lede">The whole path through the simulator, in seven steps: run a ready-made scenario, read the results
-        screen, change parameters in the editor, build your own simulation and take your work with you. It replaces the
-        quick guide of the legacy site, written for the Java applet version.</p>
+      <p class="lede">How to use ReMoto, step by step: in the browser, from scenario to downloaded plot, and outside
+        it, on your machine, on the command line and in Python. It replaces the quick guide of the legacy site,
+        written for the Java applet version.</p>
       <p class="cta">
         <a class="btn primary" href="../simulator/en/">Open the simulator</a>
         <a class="btn" href="scenarios/">The scenarios, one by one</a>
@@ -88,6 +88,7 @@
       <a href="#editor">Editor</a>
       <a href="#build">Your own</a>
       <a href="#keep">Keep it</a>
+      <a href="#local">On your machine</a>
       <a href="#cli">Command line</a>
       <a href="#python">Python</a>
     </span>
@@ -100,32 +101,85 @@
         <h2>Open the simulator and pick a scenario</h2>
         <div class="prose">
           <p class="lead">Nothing to install and no account to create: ReMoto runs in the browser. Open the
-            <a href="../simulator/en/">public demo</a>, or <code>http://localhost:8081/simulator/</code> on your own
-            machine after <a href="../#run">starting the server</a>.
+            <a href="../simulator/en/">public demo</a>, or <code>http://localhost:8081/simulator/</code> after
+            <a href="#local">starting ReMoto on your own machine</a>.
           </p>
           <p>The page has two columns. On the left, a panel with two tabs: <b>Scenarios</b>, where the work starts,
             and <b>My simulations</b>, with what you have already run. Under Scenarios, the search box filters by
-            name, id or description, and the switch right below chooses between <i>Public</i>, the 45 that ship with
-            the simulator, grouped by theme, and <i>My scenarios</i>, your own copies. The right column holds the
-            simulation you have open; while there is none, the page shows the <b>Open an example</b> button, the four
-            steps and your recent simulations.</p>
+            name, id or description (matching both English and Portuguese), and the switch right below chooses between
+            <i>Public</i>, the 45 scenarios that ship with the simulator, grouped alphabetically by theme (plus
+            <i>Teaching scenarios</i>), and <i>My scenarios</i>, your own copies, with <b>Import…</b> and
+            <b>Export all</b>. At the very foot of the sidebar, <b>My data</b> exports everything at once or erases the
+            browser workspace. The right column holds the simulation you have open; while there is none, the page
+            shows <b>Open an example</b>, the four steps and your recent simulations.</p>
           <p>Each scenario card shows the name, the simulated duration, the id and the first lines of the description
             &mdash; one click shows the rest, which says what that scenario simulates and where it came from. The
-            buttons are <b>Run</b>, <b>Edit</b> and <b>Guide</b> &mdash; the last one opens the explanation of that
-            scenario, here in the guide, in another tab; <b>Copy</b> and <b>Export</b> are in the <b>&#8943;</b> menu
-            of the card.</p>
+            buttons are <b>Run</b> (starts the public scenario directly), <b>Edit</b> (creates a copy in <i>My
+              scenarios</i> and opens the editor; if you already have copies, it asks whether to resume one or create
+            a new dated copy) and <b>Guide</b> (opens that scenario's section here in another tab); <b>Copy</b> and
+            <b>Export</b> are in the <b>&#8943;</b> menu of the card.</p>
           <p>Three good ways in: <i>Soleus contraction</i>, the default scenario of the legacy site;
             <i>H-reflex and M-wave curve</i>, which shows the M wave and the H reflex in 50 ms of
             simulated time; and <i>Full model</i>, with every element switched on, to walk around the results
             screen.
           </p>
         </div>
+        <div class="note">
+          <h3>Your first simulation in three minutes</h3>
+          <ul>
+            <li><b>1. Open an example:</b> click <b>Open an example</b> on the home screen to load a ready-made
+              H-reflex simulation instantly, with no wait. Look at the M wave (~11 ms) and the H reflex (~36 ms) in the
+              soleus EMG.</li>
+            <li><b>2. Switch views:</b> in the Results menus, change <i>Graphic</i> to <i>Muscle Force</i>, or switch
+              <i>Type</i> to <i>Neural Elements &rarr; Motoneurons &rarr; Spike Times</i> to see the same discharges as a
+              raster plot.</li>
+            <li><b>3. Make it yours:</b> click <b>Edit</b> right above the results (or on any scenario card), open
+              <i>Stimulation &rarr; Nerve Stimulation</i>, change the pulse intensity, click <b>Save</b> and then
+              <b>Run this scenario</b>.</li>
+          </ul>
+        </div>
         <figure class="shot">
           <img src="../assets/guia/inicio-en.jpg" width="800" height="579"
-            alt="The ReMoto home screen: on the left, the panel with the tabs Scenarios and My simulations, open on a theme of scenarios; on the right, the Open an example button, the four steps and a recent simulation.">
-          <figcaption><b>Figure 1</b>The home screen. Scenarios and simulations on the left; on the right, while no
-            simulation is open, the place to start.</figcaption>
+            alt="The ReMoto home screen: on the left, the panel with the tabs Scenarios and My simulations; at the foot, My data; on the right, Open an example, the four steps and a recent simulation.">
+          <figcaption><b>Figure 1</b>The home screen. Scenarios, simulations and <i>My data</i> on the left; on the
+            right, while no simulation is open, the place to start.</figcaption>
         </figure>
+        <div class="tbl-wrap mw-50">
+          <table>
+            <caption><b>Table 1</b>Abbreviations used across the simulator and results menus.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">SOL, MG, LG, TA</th>
+                <td>Muscles and motor nuclei: soleus, medial gastrocnemius, lateral gastrocnemius (extensors) and
+                  tibialis anterior (flexor)</td>
+              </tr>
+              <tr>
+                <th scope="row">S, FR, FF</th>
+                <td>Motor unit / motoneuron types: slow, fast fatigue-resistant, fast fatigable</td>
+              </tr>
+              <tr>
+                <th scope="row">Ia, II, Ib</th>
+                <td>Sensory afferents: Ia and II from the muscle spindle (length/velocity), Ib from the Golgi tendon
+                  organ (force)</td>
+              </tr>
+              <tr>
+                <th scope="row">RC, IaIn, IbIn, gII</th>
+                <td>Spinal interneurons: Renshaw cells, reciprocal Ia, Ib and group II interneurons</td>
+              </tr>
+              <tr>
+                <th scope="row">PTN, CPN</th>
+                <td>Nerves for electrical stimulation: posterior tibial nerve (SOL, MG, LG) and common peroneal nerve
+                  (TA)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <div class="note">
           <h3>Every scenario comes explained, one by one</h3>
           <ul>
@@ -142,6 +196,11 @@
           <li><a class="btn" href="simulation/">Inside a simulation</a></li>
           <li><a class="btn" href="models/">The models inside</a></li>
         </ul>
+        <p class="fine mt-12 mw-43">Legacy material: the LEB video tutorial
+          <a href="https://www.youtube.com/watch?v=UMORD8hG5Jk" target="_blank" rel="noopener"><i>Single Neuron
+              Responses to Injected Currents</i> (26 min)</a> and the
+          <a href="http://remoto.leb.usp.br/remoto/Learning/quickguide.pdf" target="_blank" rel="noopener">legacy PDF
+            quick guide</a> remain online for reference.</p>
       </div>
     </section>
 
@@ -151,15 +210,51 @@
         <h2>Click Run and watch it go</h2>
         <div class="prose">
           <p class="lead">The card's <b>Run</b> button opens the simulation in the right column and shows the progress
-            live. It also appears under <i>My simulations</i>, with its state and run time.</p>
-          <p>The models are detailed, and therefore slow: one simulated second takes 17 to 30 seconds on a four-core
-            machine, and the scenarios range from 50 ms to 30 s of simulated time &mdash; the card says which. On the
-            public demo, a small machine shared by every visitor, simulations go into a round-robin queue; on your own
-            machine there is no queue.</p>
-          <p>The <b>&times;</b> on the row cancels a running simulation or deletes a finished one. You can close the
-            browser: the simulation keeps going on the server, and the row will be there when you come back.</p>
-          <p>Every simulation records the exact scenario, the random seed and the engine version. The same scenario with
-            the same seed gives the same results, bit for bit, with any number of threads.</p>
+            live, with an estimate of the time left once the run gets going. Every run also appears under <i>My
+              simulations</i>, with its status, run time and actions to view, <b>Keep</b> (pin), export as <code>.zip</code>
+            or cancel/delete (<b>&times;</b>).</p>
+          <p>The models are detailed, and therefore slow: one simulated second of the public scenarios takes 19 to 42
+            seconds with four threads on a laptop CPU (Table 2), and scenarios range from 50 ms to 30 s of simulated time
+            &mdash; the card says which. On a shared public server, runs share CPU slots in a fair round-robin queue and
+            the panel shows your position while waiting; <a href="#local">on your own machine</a> there is no queue.</p>
+          <p>On a memory-constrained server, a built-in memory guard stops simulations that would exhaust RAM and tells
+            you how much memory was needed vs. allowed: shorten <i>Duration</i> under <i>Simulation &rarr; Duration and
+              Time Step</i>, or run the exported JSON with the command-line tool. The <b>&times;</b> on the row cancels
+            a running simulation or deletes a finished one, and you can close the browser safely while a run is active.</p>
+          <p>Every simulation records the exact scenario, seed and engine version &mdash; why runs repeat bit for bit
+            regardless of thread count is in <a href="simulation/#determinism">Repeatable</a>.</p>
+        </div>
+        <div class="tbl-wrap mw-50">
+          <table>
+            <caption><b>Table 2</b>Wall-clock time for one simulated second, from the command line, including the start
+              of the JVM and writing results: median of three runs on an Intel Core i5-10210U (4 physical cores, 8
+              threads), engine <code>remoto-legacy-2b5-rng1-syn2-int1-strict1</code>. Outputs in both columns are
+              identical byte for byte.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Scenario</th>
+                <th scope="col" class="num">1 thread</th>
+                <th scope="col" class="num">4 threads</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Soleus contraction</th>
+                <td class="num">29 s</td>
+                <td class="num">19 s</td>
+              </tr>
+              <tr>
+                <th scope="row">ISB 2013 &ndash; Stretch reflex</th>
+                <td class="num">71 s</td>
+                <td class="num">42 s</td>
+              </tr>
+              <tr>
+                <th scope="row">Watanabe and Kohn (2015)</th>
+                <td class="num">30 s</td>
+                <td class="num">20 s</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -167,10 +262,12 @@
     <section class="sec" id="results">
       <div class="sec-no"><b>3</b>Results</div>
       <div class="sec-body">
-        <h2>The results screen you already know</h2>
+        <h2>Reading the results screen</h2>
         <div class="prose">
-          <p class="lead">Once the simulation ends, the right column becomes the results screen of the legacy site: the
-            same menus, names and axes. Choose what you want to see and click <b>Plot</b>.</p>
+          <p class="lead">Each scenario opens directly on a plot matched to its experiment (or choose another from the
+            menus and click <b>Plot</b>). At the top of the panel, the provenance bar lists the <b>Simulation</b> and
+            <b>Scenario</b> codes (clickable to jump to the list or open in the editor), the seed, the engine version,
+            and buttons to <b>Run again</b> (same seed) or <b>Edit</b> (copies the exact configuration of that run).</p>
         </div>
         <figure class="shot">
           <img src="../assets/guia/resultados-en.jpg" width="800" height="579"
@@ -182,38 +279,44 @@
           <div>
             <dt>Type</dt>
             <dd><i>Biomechanical Elements</i> (force, EMG, lengths, torque, motor units), <i>Neural Elements</i>
-              (motoneurons, afferents, tracts and interneurons), <i>Properties</i>, <i>Summary</i> and the ready-made
-              layouts, such as <i>Spikes MNs</i>, <i>Forces</i> and <i>General</i>.</dd>
+              (motoneurons, afferents, tracts and interneurons), <i>Properties</i>, <i>Summary</i> and ready-made
+              multi-subplot layouts (<i>Spikes MNs</i>, <i>Spikes Ias</i>, <i>Forces</i>, <i>Lengths</i>,
+              <i>General</i> and <i>General for Soleus/MG/LG/TA</i>), which stack several linked plots at once.</dd>
           </div>
           <div>
-            <dt>Graphic</dt>
-            <dd>The plot itself: 37 biomechanical ones (from the twitch to the joint torque) and 18 per neuron (raster,
-              instantaneous firing rate, interspike-interval histogram, soma and dendrite potentials, conductances,
-              phase plane). The menus beside it choose the muscle, the nucleus and the neuron.</dd>
+            <dt>Graphic &amp; Spec</dt>
+            <dd>The plot itself: 37 biomechanical ones and 18 per neural element (raster, instantaneous firing rate,
+              ISI histogram, soma/dendrite potentials, conductances, phase plane). Adjacent menus pick the muscle,
+              pool, neuron and <i>Specification</i> (e.g. spikes <i>at Terminal</i> vs. <i>at Soma</i>, or which
+              conductance). Note: receptor <i>Mean Firing Rate</i> is one aggregate rate per muscle, not an individual
+              afferent.</dd>
           </div>
           <div>
             <dt>EMG</dt>
-            <dd>When the plot is the EMG, the options of the old screen appear: sampling, a 1st/2nd or 3rd/3rd order
-              filter, cut-offs, noise and attenuation. With the default options it is the EMG the engine recorded;
-              change any of them and it is rebuilt from the raw signal.</dd>
+            <dd>When the plot is the EMG, the legacy options appear: sampling, a 1st/2nd or 3rd/3rd order
+              filter, cut-offs (bounded by half the EMG sampling rate), noise and attenuation. With the defaults it is
+              the EMG the engine recorded; changing any option recomputes it from the raw signal.</dd>
           </div>
           <div>
             <dt>Analysis</dt>
             <dd>Statistics of what is plotted (points, mean, variance, standard deviation, CV, minimum and maximum,
-              with the mean &plusmn; SD lines) and the FFT, with the periodic-signal option and the choice of axes.</dd>
+              with mean &plusmn; SD lines) and the <b>FFT</b> (offered only for uniformly sampled time series, never for
+              spike times, histograms or phase plots), with periodic-signal and axis controls.</dd>
           </div>
           <div>
-            <dt>Advanced</dt>
-            <dd>Under <i>Advanced Graphic Settings</i>, up to eight subplots in one figure, overlay (<i>Hold On</i>),
-              axis limits, title, labels, legend, colour, height and font.</dd>
+            <dt>Subplots &amp; Zoom</dt>
+            <dd>Drag on any chart to zoom in and double-click to reset. Under <i>Advanced Graphic Settings</i>, draw up
+              to eight subplots (picking which is the <i>current</i> subplot for <b>Plot</b> and downloads), enable
+              <i>Hold On</i> to overlay series that share the same axis unit, and customise limits, title, labels,
+              legend, colour, height and font. Time-series subplots share cursor and X zoom.</dd>
           </div>
           <div>
-            <dt>Download</dt>
-            <dd><b>Download CSV</b> gives the numbers behind the plot (the "file" option of the legacy site) and
-              <b>Download PNG</b> the figure. <b>Export (ZIP)</b>, at the top, takes the whole simulation: the manifest
-              with the seed and the engine version, the configuration and every result in CSV, which <a href="#python">pyremoto</a> turns into NWB or Neo. <b>Configuration
-                (JSON)</b> shows the exact scenario that was run.
-            </dd>
+            <dt>Export &amp; Files</dt>
+            <dd>Long time series draw a min/max preview envelope on screen to stay fast while keeping peaks;
+              <b>Download CSV</b> always exports every point of the current subplot and <b>Download PNG</b> saves the
+              image stamped with provenance. At the top, <b>Export (ZIP)</b> bundles manifest, config and all CSVs,
+              <b>Configuration (JSON)</b> opens the exact scenario, and <b>Export (NWB)</b> or <b>Use in Python</b>
+              handles NWB/Neo export.</dd>
           </div>
         </dl>
       </div>
@@ -227,19 +330,27 @@
           <p class="lead">Public scenarios belong to everyone and are read-only. <b>Edit</b> on one of them creates a
             copy under <i>My scenarios</i> and opens the editor on it; <b>Copy</b> only makes the copy. On your own
             scenarios, <b>Edit</b> opens the editor directly.</p>
-          <p>The editor is the one from the legacy site: the same menu on the left, the same screens, labels, units and
-            limits. Each screen saves on its own <b>Save</b> button; <b>Run this scenario</b>, at the top, goes back to
-            the main page with the simulation already starting.</p>
+          <p>The editor reorganises the legacy screens into four clear groups on the left (Table 3), while keeping all
+            original model parameters, units and limits. Each screen saves on its own <b>Save</b> button &mdash; leaving
+            a screen or clicking <b>Run this scenario</b> without saving warns you so changes are not lost. When a
+            value hits a model bound (or when an active nerve stimulus extends <i>Duration</i> to cover its stop time),
+            a notice shows exactly what was adjusted on save.</p>
+          <p>Five editor screens include interactive or live diagrams: <i>Scenario</i> draws the whole circuit (fading
+            elements that are off and dashing unconnected fibers); <i>Synapse - connections</i> plots the saved
+            connectivity graph with clickable arrows; <i>Nerve Stimulation</i> shows the electrode position on PTN/CPN;
+            <i>Injected Current</i> redraws the current waveform live as you type; and <i>Joint</i> illustrates ankle
+            sign conventions, load fraction and the knee-angle warning (MG and LG geometry only exists at 0&deg;, plus
+            90&deg; in Position Task and Inverted Pendulum).</p>
         </div>
         <figure class="shot">
           <img src="../assets/guia/editor-en.jpg" width="800" height="579"
-            alt="The scenario editor on the Descending Commands screen: the table of descending tracts, with axons, distribution and mean interval, and the screen menu on the left.">
-          <figcaption><b>Figure 3</b>The editor, on the <i>Descending Commands</i> screen. On the left, the menu with
-            every screen of the legacy site.</figcaption>
+            alt="The scenario editor on the Nerve Stimulation screen: the four-group menu on the left, the electrode diagram and parameter table on the right.">
+          <figcaption><b>Figure 3</b>The editor, on the <i>Nerve Stimulation</i> screen. On the left, the four menu
+            groups and screens; on the right, the interactive diagram, valid ranges and per-screen <b>Save</b>.</figcaption>
         </figure>
         <div class="tbl-wrap mw-50">
           <table>
-            <caption><b>Table 1</b>The editor screens, by menu group.</caption>
+            <caption><b>Table 3</b>The editor screens, by menu group (sorted alphabetically inside each group).</caption>
             <thead>
               <tr>
                 <th scope="col">Group</th>
@@ -272,10 +383,14 @@
           </table>
         </div>
         <div class="prose">
-          <p class="mt-14">Field labels stay in English in both languages, as in the original, so that the
-            material written for it and the papers still apply. The limits are the old ones too: at most a thousand
-            neurons per type in each nucleus, a minimum interspike interval, a minimum time step and the minimum
-            refractory periods.</p>
+          <p class="mt-14">In <i>Structure &rarr; Neural Elements</i>, a card grid lets you tick and size each pool
+            (0 to 1000 cells per type); in screens with a pool selector (<i>Motoneurons</i>, <i>Synapse -
+              connections</i>, <i>Injected Current</i>, etc.), radio pills mark which pools are <b>active</b> in the
+            scenario, and <i>Synapse - connections</i> starts filtered to active pairs (click <i>Show all</i> to inspect
+            inactive ones). To plot membrane potentials or conductances of an individual neuron in Results, mark at
+            least one neuron to store its signals in <i>Parameters &rarr; Motoneurons / Interneurons</i>. Model limits
+            still apply: up to 2,000,000 integration steps per run (<code>Duration / Time step</code>; e.g. 100,000 ms
+            at 0.05 ms), minimum step 0.0001 ms, minimum ISI and refractory periods.</p>
         </div>
       </div>
     </section>
@@ -297,38 +412,55 @@
           </li>
           <li>
             <h3>What drives the system</h3>
-            <p>Under <i>Descending Commands</i>, switch the tracts on and choose the number of axons, the distribution
-              (Poisson, gamma or Gaussian), the mean interval and the modulation. Under <i>Stimulation</i>, the pulse on
-              the tibial or common peroneal nerve, or a current injected into chosen neurons.</p>
+            <p>Under <i>Structure &rarr; Descending Commands</i>, switch the tracts on and choose the number of axons,
+              the distribution (Poisson, gamma or Gaussian), the mean interval and the modulation. Under
+              <i>Stimulation &rarr; Nerve Stimulation</i> or <i>Injected Current</i>, configure the nerve pulse (PTN or
+              CPN) or a current injected into chosen pools.</p>
           </li>
           <li>
             <h3>The feedback</h3>
-            <p>Afferents only fire if something drives them: the spindle and the Golgi tendon organ, under
-              <i>Proprioceptors</i>, with the Hill muscle and a joint model that changes the length
-              (<i>Joint</i>). With an isometric ankle and the default muscle, the
-              spindle is not integrated.
+            <p>Afferents only fire if something drives them: set the spindle and Golgi tendon organ under
+              <i>Structure &rarr; Proprioceptors</i>, then pick the Hill muscle (<i>Parameters &rarr; Muscle and EMG</i>)
+              and a joint model that allows length changes (<i>Parameters &rarr; Joint</i>). With an isometric ankle and
+              the default muscle, the spindle is not integrated (<a href="models/#receptors">why in Models</a>).
             </p>
           </li>
           <li>
             <h3>The synapses</h3>
-            <p>Under <i>Neural Parameters</i>, the conductance, reversal potential, delay and connectivity of each
-              pathway, short-term depression or facilitation, and, if you want, a weight that falls with the distance
-              between the cells.</p>
+            <p>Under <i>Parameters &rarr; Synapse - connections</i>, <i>Synapse - kinetics</i> and <i>Synapse -
+                dynamics</i>, configure connectivity, delay, conductance, reversal potential, short-term depression or
+              facilitation and distance decay.</p>
           </li>
           <li>
             <h3>Duration, step and seed</h3>
-            <p>Under <i>Simulation &rarr; Duration and Time Step</i>, how long to simulate and with which step; under
-              <i>Scenario</i>, the seed. Start with a short duration: wall-clock time grows with it and with the number
-              of neurons.
-            </p>
+            <p>Under <i>Simulation &rarr; Duration and Time Step</i>, set simulated duration and step
+              (<code>Duration / Time step &le; 2,000,000</code>); under <i>Scenario</i>, set the random seed. Start with
+              a short duration: wall-clock time grows with it and with the number of neurons.</p>
           </li>
           <li>
-            <h3>Run and look</h3>
-            <p><b>Save</b> on every screen you change, then <b>Run this scenario</b>. If nothing happens where you
-              expected it, check whether the element is active: almost everything starts switched off, and the features
-              that came from the Fortran version only act when a scenario chooses them.</p>
+            <h3>Save, run and verify</h3>
+            <p>Click <b>Save</b> on every screen you edit, then <b>Run this scenario</b>. Check the circuit diagram on
+              <i>Scenario</i> or the pathway graph on <i>Synapse - connections</i> after saving to confirm your paths
+              are wired up.</p>
           </li>
         </ol>
+        <div class="note">
+          <h3>Why is my plot flat or missing?</h3>
+          <ul>
+            <li><b>Zero cells or tract switched off:</b> almost every element starts off (<a href="models/#read">how
+                scenarios declare elements in Models</a>); verify <i>Neural Elements</i>, <i>Descending Commands</i> and
+              the active flags in <i>Synapse - connections</i>.</li>
+            <li><b>Changed values without clicking Save:</b> each editor screen saves independently &mdash; unsaved
+              edits are not included when you click <b>Run this scenario</b>.</li>
+            <li><b>Proprioceptors silent or zero force:</b> spindles need the Hill muscle + a moving/imposed joint
+              (<i>Parameters &rarr; Muscle and EMG</i> and <i>Joint</i>), and choosing the legacy <i>distribution moments</i>
+              muscle option always produces zero force.</li>
+            <li><b>Soma potential or conductance not listed in Results:</b> intracellular signals are only recorded for
+              neurons explicitly selected to store under <i>Motoneurons</i> or <i>Interneurons</i>.</li>
+            <li><b>MG/LG length or torque is zero:</b> check <i>Parameters &rarr; Joint</i> &mdash; MG and LG geometry is
+              only defined at knee angle 0&deg; (and 90&deg; in Position Task / Inverted Pendulum).</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -338,9 +470,11 @@
         <h2>No login: keep your work and take it with you</h2>
         <div class="prose">
           <p class="lead">There is no account and no database. Each browser gets a workspace of its own, identified by
-            a 30-day cookie: the work survives closing the browser and server restarts, and is deleted after 30 days
-            without use. No personal data is stored.</p>
-          <p>To keep it longer, or take it to another computer, use the export buttons:</p>
+            a 30-day cookie: scenarios and kept runs survive closing the browser and server restarts while you return at
+            least once every 30 days. Finished simulations are cleaned up after 30 days unless you mark them with the
+            <b>Keep</b> pin in <i>My simulations</i>. No personal data is stored.</p>
+          <p>To keep your work permanently, move it to another computer or wipe the browser workspace, use the export
+            controls and <b>My data</b> at the bottom of the sidebar:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -357,34 +491,67 @@
           <div>
             <dt>One simulation</dt>
             <dd><b>Export (ZIP)</b> takes the manifest, the configuration and the results in CSV. The <b>Import…</b>
-              under <i>My simulations</i> brings that .zip back, checking the manifest against its hash.</dd>
+              under <i>My simulations</i> brings that <code>.zip</code> back, checking the manifest against its hash.</dd>
+          </div>
+          <div>
+            <dt>Everything</dt>
+            <dd><b>My data</b> at the foot of the sidebar has <b>Export all</b> (one <code>.zip</code> with every
+              scenario and simulation in your workspace) and <b>Erase all</b>.</dd>
           </div>
         </dl>
       </div>
     </section>
 
+    <section class="sec" id="local">
+      <div class="sec-no"><b>7</b>Local</div>
+      <div class="sec-body">
+        <h2>Running ReMoto on your own machine</h2>
+        <div class="prose">
+          <p class="lead">To simulate without a queue, change parameters faster or edit the code, run the server locally.
+            It needs <b>JDK 25</b>; Maven is downloaded automatically by the wrapper inside the repository.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> git clone https://github.com/rogeriocisi/remoto.git
+<span class="p">$</span> cd remoto
+<span class="p">$</span> scripts/start.sh        <span class="c"># Linux, macOS, Git Bash</span>
+<span class="p">&gt;</span> scripts\start.cmd       <span class="c"># Windows, cmd</span>
+<span class="p">&gt;</span> .\scripts\start.ps1     <span class="c"># Windows, PowerShell</span></pre>
+        <div class="prose">
+          <p class="mt-11">Then open <code>http://localhost:8081/simulator/</code> in your browser (an optional
+            argument sets another port). The start scripts look for a JDK 25 even when an older Java is the system
+            default.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="sec" id="cli">
-      <div class="sec-no"><b>7</b>Command line</div>
+      <div class="sec-no"><b>8</b>Command line</div>
       <div class="sec-body">
         <h2>Outside the browser, with the same file</h2>
         <div class="prose">
-          <p class="lead">The JSON you export runs unchanged and with no server, writing every result to CSV. It is the
-            way to go for long simulations, parameter sweeps and a cluster.</p>
+          <p class="lead">The JSON you export runs unchanged and with no server, writing compressed CSVs. Build the CLI
+            JAR once from the cloned repository; it is the way to go for long simulations, parameter sweeps and a
+            cluster.</p>
         </div>
-        <pre class="term"><span class="p">$</span> java -jar remoto-cli.jar run my-scenario.json \
-    --duration-ms 500 --threads 4 -o results/
+        <pre class="term"><span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests
+<span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar \
+    run scenarios/remoto-17-default-soleus-contraction.json \
+    --duration-ms 500 --threads 4 -o results/soleus
 
-<span class="p">$</span> java -jar remoto-cli.jar sweep my-scenario.json \
+<span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar \
+    sweep scenarios/remoto-17-default-soleus-contraction.json \
     --protocol hm --range 5:40:1 -o results/hm-curve</pre>
         <div class="prose">
           <p class="mt-11">The output folder gets the frozen scenario, a manifest with the seed and the
             engine version, and one CSV per result. <code>sweep</code> runs a batch protocol &mdash; in the example, the
             H-reflex and M-wave curve from 5 to 40 mA &mdash; and writes one row of measurements per simulation. There
-            are also <code>validate</code>, which checks scenario files, and <code>export-legacy</code>, which converts
+            are also <code>converge</code> (which runs extra seeds until mean/CV settle within a tolerance),
+            <code>validate</code>, which checks scenario files, and <code>export-legacy</code>, which converts
             configurations from the original database.</p>
         </div>
         <h3 id="python">In Python, to Neo and NWB</h3>
         <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
+<span class="c"># or, inside a cloned repository: pip install "./python[neo,nwb]"</span>
+<span class="p">$</span> python -m pyremoto info remoto-01M8XXXX.zip
 <span class="p">$</span> python -m pyremoto nwb remoto-01M8XXXX.zip my-run.nwb
 
 <span class="c"># or, in a script</span>

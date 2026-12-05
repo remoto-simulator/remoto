@@ -65,9 +65,9 @@
         <span>Guia rápido &middot; </span><span>Versão 4</span>
       </p>
       <h1>Do cenário escolhido ao <span class="hl">gráfico baixado</span>.</h1>
-      <p class="lede">O caminho inteiro pelo simulador, em sete passos: rodar um cenário pronto, ler a tela de
-        resultados, mudar parâmetros no editor, montar a sua simulação e levar o trabalho com você. Substitui o guia
-        rápido do site antigo, escrito para a versão em applets.</p>
+      <p class="lede">Como usar o ReMoto, passo a passo: no navegador, do cenário ao gráfico baixado, e fora dele, na
+        sua máquina, na linha de comando e em Python. Substitui o guia rápido do site antigo, escrito para a versão em
+        applets.</p>
       <p class="cta">
         <a class="btn primary" href="../../simulator/pt/">Abrir o simulador</a>
         <a class="btn" href="scenarios/">Os cenários, um por um</a>
@@ -88,6 +88,7 @@
       <a href="#editor">Editor</a>
       <a href="#build">Sua simulação</a>
       <a href="#keep">Guardar</a>
+      <a href="#local">Na sua máquina</a>
       <a href="#cli">Linha de comando</a>
       <a href="#python">Python</a>
     </span>
@@ -100,30 +101,83 @@
         <h2>Abra o simulador e escolha um cenário</h2>
         <div class="prose">
           <p class="lead">Não é preciso instalar nada, nem criar conta: o ReMoto roda no navegador. Abra a
-            <a href="../../simulator/pt/">demonstração pública</a> ou, na sua máquina,
-            <code>http://localhost:8081/simulator/</code> depois de <a href="../../pt/#run">subir o servidor</a>.
+            <a href="../../simulator/pt/">demonstração pública</a> ou <code>http://localhost:8081/simulator/</code>
+            depois de <a href="#local">subir o servidor na sua máquina</a>.
           </p>
           <p>A tela tem duas colunas. À esquerda, um painel com duas abas: <b>Cenários</b>, onde o trabalho começa, e
-            <b>Minhas simulações</b>, com o que você já rodou. Em Cenários, a busca filtra por nome, id ou descrição,
-            e a chave logo abaixo escolhe entre <i>Públicos</i>, os 45 que vêm com o simulador, reunidos por tema, e
-            <i>Meus cenários</i>, as suas cópias. À direita fica a simulação aberta; enquanto não há nenhuma, a página
-            mostra o botão <b>Abrir um exemplo</b>, os quatro passos e as suas simulações recentes.</p>
+            <b>Minhas simulações</b>, com o que você já rodou. Em Cenários, a busca filtra por nome, id ou descrição
+            (nos dois idiomas), e a chave logo abaixo escolhe entre <i>Públicos</i>, os 45 cenários que vêm com o
+            simulador, reunidos em ordem alfabética por tema (incluindo <i>Cenários de ensino</i>), e <i>Meus
+              cenários</i>, as suas cópias, com <b>Importar…</b> e <b>Exportar tudo</b>. No rodapé do painel lateral,
+            <b>Meus dados</b> permite exportar tudo ou apagar a área deste navegador. À direita fica a simulação aberta;
+            enquanto não há nenhuma, a página mostra <b>Abrir um exemplo</b>, os quatro passos e as suas simulações
+            recentes.</p>
           <p>Cada cartão de cenário traz o nome, a duração simulada, o id e as primeiras linhas da descrição &mdash; um
-            clique mostra o resto, que diz o que aquele cenário simula e de onde ele veio. Os botões são <b>Rodar</b>,
-            <b>Editar</b> e <b>Guia</b> &mdash; este último abre em outra aba, aqui no guia, a explicação daquele
-            cenário; <b>Copiar</b> e <b>Exportar</b> ficam no menu <b>&#8943;</b> do cartão.
-          </p>
+            clique mostra o resto, que diz o que aquele cenário simula e de onde ele veio. Os botões são <b>Rodar</b>
+            (inicia o cenário público direto), <b>Editar</b> (cria uma cópia em <i>Meus cenários</i> e abre o editor;
+            se você já tiver cópias daquele cenário, pergunta se quer reabrir uma existente ou criar outra com data e
+            hora) e <b>Guia</b> (abre em outra aba, aqui no guia, a explicação daquele cenário); <b>Copiar</b> e
+            <b>Exportar</b> ficam no menu <b>&#8943;</b> do cartão.</p>
           <p>Para começar, três boas portas de entrada: <i>Soleus contraction</i>, o cenário padrão do
             site antigo; <i>H-reflex and M-wave curve</i>, que em 50 ms simulados mostra a onda M e o
             reflexo H; e <i>Full model</i>, com todos os elementos ligados, para passear pela tela de
             resultados.</p>
         </div>
+        <div class="note">
+          <h3>Sua primeira simulação em três minutos</h3>
+          <ul>
+            <li><b>1. Abra um exemplo:</b> clique em <b>Abrir um exemplo</b> na tela inicial para abrir na hora um
+              resultado pronto do reflexo H, sem esperar na fila. Observe a onda M (~11 ms) e o reflexo H (~36 ms) no
+              EMG do sóleo.</li>
+            <li><b>2. Troque de gráfico:</b> na barra de Resultados, mude <i>Gráfico</i> para <i>Força do músculo</i>, ou
+              mude <i>Tipo</i> para <i>Elementos neurais &rarr; Motoneurônios &rarr; Instantes dos disparos</i> para ver
+              os mesmos disparos em formato raster.</li>
+            <li><b>3. Edite e rode:</b> clique em <b>Editar</b> logo acima dos resultados (ou em qualquer cartão), abra
+              <i>Estimulação &rarr; Estimulação do nervo</i>, altere a intensidade do pulso, clique em <b>Salvar</b> e
+              depois em <b>Rodar este cenário</b>.</li>
+          </ul>
+        </div>
         <figure class="shot">
           <img src="../../assets/guia/inicio-pt.jpg" width="800" height="579"
-            alt="A tela inicial do ReMoto: à esquerda, o painel com as abas Cenários e Minhas simulações, aberto num tema de cenários; à direita, o botão Abrir um exemplo, os quatro passos e uma simulação recente.">
-          <figcaption><b>Figura 1</b>A tela inicial. À esquerda, os cenários e as simulações; à direita, enquanto
-            nenhuma simulação está aberta, o ponto de partida.</figcaption>
+            alt="A tela inicial do ReMoto: à esquerda, o painel com as abas Cenários e Minhas simulações; no rodapé, Meus dados; à direita, Abrir um exemplo, os quatro passos e uma simulação recente.">
+          <figcaption><b>Figura 1</b>A tela inicial. À esquerda, os cenários, as simulações e <i>Meus dados</i>; à
+            direita, enquanto nenhuma simulação está aberta, o ponto de partida.</figcaption>
         </figure>
+        <div class="tbl-wrap mw-50">
+          <table>
+            <caption><b>Tabela 1</b>Siglas usadas no editor e nos menus de resultados.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Sigla</th>
+                <th scope="col">Significado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">SOL, MG, LG, TA</th>
+                <td>Músculos e núcleos motores: sóleo, gastrocnêmio medial (GM), gastrocnêmio lateral (GL) (extensores) e
+                  tibial anterior (flexor)</td>
+              </tr>
+              <tr>
+                <th scope="row">S, FR, FF</th>
+                <td>Tipos de unidade motora / motoneurônio: lenta, rápida resistente à fadiga, rápida fatigável</td>
+              </tr>
+              <tr>
+                <th scope="row">Ia, II, Ib</th>
+                <td>Fibras aferentes sensoriais: Ia e II do fuso muscular (comprimento/velocidade), Ib do órgão
+                  tendinoso de Golgi (força)</td>
+              </tr>
+              <tr>
+                <th scope="row">RC, IaIn, IbIn, gII</th>
+                <td>Interneurônios espinhais: células de Renshaw, interneurônios Ia recíproco, Ib e do grupo II</td>
+              </tr>
+              <tr>
+                <th scope="row">PTN, CPN</th>
+                <td>Nervos de estimulação elétrica: nervo tibial posterior (SOL, MG, LG) e nervo fibular comum (TA)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <div class="note">
           <h3>Cada cenário vem explicado, um por um</h3>
           <ul>
@@ -139,6 +193,11 @@
           <li><a class="btn" href="simulation/">Por dentro de uma simulação</a></li>
           <li><a class="btn" href="models/">Os modelos por dentro</a></li>
         </ul>
+        <p class="fine mt-12 mw-43">Material legado: o vídeo tutorial do LEB
+          <a href="https://www.youtube.com/watch?v=UMORD8hG5Jk" target="_blank" rel="noopener"><i>Single Neuron
+              Responses to Injected Currents</i> (26 min)</a> e o
+          <a href="http://remoto.leb.usp.br/remoto/Learning/quickguide.pdf" target="_blank" rel="noopener">guia rápido em
+            PDF</a> da versão antiga continuam no ar para consulta.</p>
       </div>
     </section>
 
@@ -148,15 +207,51 @@
         <h2>Clique em Rodar e acompanhe</h2>
         <div class="prose">
           <p class="lead">O botão <b>Rodar</b> do cartão abre a simulação na coluna da direita e mostra o progresso ao
-            vivo. Ela também aparece em <i>Minhas simulações</i>, com o estado e o tempo de execução.</p>
-          <p>Os modelos são detalhados e, por isso, lentos: um segundo simulado leva de 17 a 30 segundos numa máquina
-            de quatro núcleos, e os cenários vão de 50 ms a 30 s simulados &mdash; a duração aparece no cartão. Na
-            demonstração pública, que é uma máquina pequena dividida por todos, as simulações entram numa fila em
-            rodízio; na sua máquina, não há fila.</p>
-          <p>O <b>&times;</b> da linha cancela a simulação em andamento ou apaga a que já terminou. Você pode fechar o
-            navegador: a simulação continua no servidor, e a linha estará lá quando você voltar.</p>
-          <p>Toda simulação guarda o cenário exato, a semente dos números aleatórios e a versão do motor. Rodar o mesmo
-            cenário com a mesma semente dá os mesmos resultados, bit a bit, com qualquer número de threads.</p>
+            vivo, com estimativa do tempo restante assim que a execução engrena. Ela também aparece em <i>Minhas
+              simulações</i>, com estado, tempo de execução e ícones para abrir, <b>Guardar</b> (alfinete), baixar em
+            <code>.zip</code> ou cancelar/apagar (<b>&times;</b>).</p>
+          <p>Os modelos são detalhados e, por isso, lentos: um segundo simulado dos cenários públicos leva de 19 a 42
+            segundos com quatro threads num notebook comum (Tabela 2), e os cenários vão de 50 ms a 30 s simulados
+            &mdash; a duração aparece no cartão. Num servidor público compartilhado, as simulações entram numa fila em
+            rodízio e o painel informa sua posição na espera; <a href="#local">na sua máquina</a>, não há fila.</p>
+          <p>Em servidores com limite de memória, um protetor interrompe simulações que estourariam a RAM e informa o
+            quanto foi estimado frente ao limite: encurte a <i>Duração</i> em <i>Simulação &rarr; Duração e passo</i> ou
+            rode o JSON exportado na linha de comando. O <b>&times;</b> da linha cancela a simulação em andamento ou
+            apaga a que já terminou, e você pode fechar o navegador sem interromper uma corrida no servidor.</p>
+          <p>Toda simulação guarda o cenário exato, a semente e a versão do motor &mdash; por que os resultados se
+            repetem bit a bit com qualquer número de threads está em <a href="simulation/#determinism">Repetível</a>.</p>
+        </div>
+        <div class="tbl-wrap mw-50">
+          <table>
+            <caption><b>Tabela 2</b>Tempo de relógio para um segundo simulado, pela linha de comando, contando a partida
+              da JVM e a gravação dos resultados: mediana de três medidas, num notebook com Intel Core i5-10210U (4
+              núcleos físicos, 8 threads), com o motor <code>remoto-legacy-2b5-rng1-syn2-int1-strict1</code>. As saídas
+              das duas colunas são idênticas byte a byte.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Cenário</th>
+                <th scope="col" class="num">1 thread</th>
+                <th scope="col" class="num">4 threads</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Soleus contraction</th>
+                <td class="num">29 s</td>
+                <td class="num">19 s</td>
+              </tr>
+              <tr>
+                <th scope="row">ISB 2013 &ndash; Stretch reflex</th>
+                <td class="num">71 s</td>
+                <td class="num">42 s</td>
+              </tr>
+              <tr>
+                <th scope="row">Watanabe e Kohn (2015)</th>
+                <td class="num">30 s</td>
+                <td class="num">20 s</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -164,52 +259,61 @@
     <section class="sec" id="results">
       <div class="sec-no"><b>3</b>Resultados</div>
       <div class="sec-body">
-        <h2>A tela de resultados, como você a conhece</h2>
+        <h2>Lendo a tela de resultados</h2>
         <div class="prose">
-          <p class="lead">Terminada a simulação, a coluna da direita vira a tela de resultados do site antigo: os
-            mesmos menus, nomes e eixos. Escolha o que quer ver e clique em <b>Plot</b>.</p>
+          <p class="lead">Cada cenário abre direto num gráfico próprio do experimento (ou escolha outro nos menus e clique
+            em <b>Plotar</b>). No alto do painel aparecem os códigos clicáveis de <b>Simulação</b> e <b>Cenário</b>, a
+            proveniência (semente e versão do motor) e os botões <b>Rodar de novo</b> (mesma semente) e <b>Editar</b>
+            (copia a configuração exata daquela corrida).</p>
         </div>
         <figure class="shot">
           <img src="../../assets/guia/resultados-pt.jpg" width="800" height="579"
-            alt="A tela de resultados: os menus Type, Muscle e Graphic, as opções de EMG e o gráfico do EMG do sóleo, com a onda M e o reflexo H.">
+            alt="A tela de resultados: os menus Tipo, Músculo e Gráfico, as opções de EMG e o gráfico do EMG do sóleo, com a onda M e o reflexo H.">
           <figcaption><b>Figura 2</b>O EMG do sóleo no cenário do reflexo H: a onda M, logo depois do pulso, e o
             reflexo H, cerca de 30 ms depois.</figcaption>
         </figure>
         <dl class="sheet">
           <div>
-            <dt>Type</dt>
-            <dd><i>Biomechanical Elements</i> (força, EMG, comprimentos, torque, unidades motoras), <i>Neural
-                Elements</i> (motoneurônios, aferentes, tratos e interneurônios), <i>Properties</i>, <i>Summary</i> e
-              os conjuntos prontos, como <i>Spikes MNs</i>, <i>Forces</i> e <i>General</i>.</dd>
+            <dt>Tipo</dt>
+            <dd><i>Elementos biomecânicos</i> (força, EMG, comprimentos, torque, unidades motoras), <i>Elementos
+                neurais</i> (motoneurônios, aferentes, tratos e interneurônios), <i>Propriedades</i>, <i>Resumo</i> e
+              os conjuntos prontos (<i>Disparos dos MNs</i>, <i>Disparos das Ia</i>, <i>Forças</i>, <i>Comprimentos</i>,
+              <i>Geral</i> e <i>Geral para Sóleo/MG/LG/TA</i>), que empilham vários subgráficos de uma vez.</dd>
           </div>
           <div>
-            <dt>Graphic</dt>
-            <dd>O gráfico em si: 37 biomecânicos (do abalo ao torque na articulação) e 18 por neurônio (raster,
-              frequência instantânea, histograma de intervalos, potenciais do soma e do dendrito, condutâncias, plano
-              de fase). Os menus ao lado escolhem o músculo, o núcleo e o neurônio.</dd>
+            <dt>Gráfico e Espec.</dt>
+            <dd>O gráfico em si: 37 biomecânicos e 18 por elemento neural (raster, taxa de disparo instantânea,
+              histograma de ISI, potenciais do soma e do dendrito, condutâncias, plano de fase). Os menus ao lado
+              escolhem músculo, núcleo, neurônio e <i>Especificação</i> (ex.: disparos <i>no terminal</i> vs. <i>no
+                soma</i>, ou qual condutância). Nota: <i>Taxa média de disparo</i> dos receptores é uma curva por
+              músculo, não de uma fibra isolada.</dd>
           </div>
           <div>
             <dt>EMG</dt>
-            <dd>Quando o gráfico é o EMG, aparecem as opções de lá: amostragem, filtro de 1ª/2ª ou 3ª/3ª ordem, cortes,
-              ruído e atenuação. Com as opções padrão, é o EMG que o motor gravou; mudando qualquer uma, ele é refeito
-              a partir do sinal bruto.</dd>
+            <dd>Quando o gráfico é o EMG, aparecem as opções de amostragem, filtro de 1ª/2ª ou 3ª/3ª ordem, cortes
+              (abaixo da metade da taxa de amostragem do EMG), ruído e atenuação. Com as opções padrão, é o EMG que o
+              motor gravou; mudando qualquer uma, ele é recalculado a partir do sinal bruto.</dd>
           </div>
           <div>
-            <dt>Analysis</dt>
-            <dd>Estatísticas do que está no gráfico (pontos, média, variância, desvio-padrão, CV, mínimo e máximo, com
-              as linhas da média &plusmn; DP) e a FFT, com a opção de sinal periódico e a escolha dos eixos.</dd>
+            <dt>Análise</dt>
+            <dd>Estatísticas do que está no gráfico (pontos, média, variância, desvio padrão, CV, mínimo e máximo, com
+              as linhas da média &plusmn; DP) e a <b>FFT</b> (oferecida apenas em séries amostradas em passo constante,
+              nunca em instantes de disparo, histogramas ou planos de fase), com opção de sinal periódico e eixos.</dd>
           </div>
           <div>
-            <dt>Advanced</dt>
-            <dd>Em <i>Advanced Graphic Settings</i>, até oito subgráficos na mesma figura, sobreposição (<i>Hold
-                On</i>), limites dos eixos, título, rótulos, legenda, cor, altura e fonte.</dd>
+            <dt>Subgráficos e Zoom</dt>
+            <dd>Arraste sobre qualquer gráfico para dar zoom e dê duplo clique para restaurar. Em <i>Ajustes avançados do
+                gráfico</i>, exiba até oito subgráficos (escolhendo o <i>subgráfico atual</i> para <b>Plotar</b> e
+              downloads), use <i>Sobrepor (Hold On)</i> entre séries com a mesma unidade no eixo, e ajuste limites,
+              título, rótulos, legenda, cor, altura e fonte. Subgráficos contra o tempo compartilham cursor e zoom em X.</dd>
           </div>
           <div>
-            <dt>Baixar</dt>
-            <dd><b>Download CSV</b> dá os números do gráfico (a opção "file" do site antigo) e <b>Download PNG</b>, a
-              figura. <b>Exportar (ZIP)</b>, no alto, leva a simulação inteira: o manifesto com a semente e a versão do
-              motor, a configuração e todos os resultados em CSV, que o <a href="#python">pyremoto</a> converte em NWB ou
-              Neo. <b>Configuração (JSON)</b> mostra o cenário exato que foi rodado.</dd>
+            <dt>Exportar e Arquivos</dt>
+            <dd>Séries muito longas mostram na tela uma prévia reduzida (envelope mín./máx. que preserva picos), enquanto
+              <b>Baixar CSV</b> entrega todos os pontos do subgráfico atual e <b>Baixar PNG</b> salva a figura com a
+              proveniência gravada. No topo, <b>Exportar (ZIP)</b> baixa manifesto, configuração e todos os CSVs,
+              <b>Configuração (JSON)</b> abre o cenário exato e <b>Exportar (NWB)</b> ou <b>Usar em Python</b> levam
+              aos formatos NWB/Neo.</dd>
           </div>
         </dl>
       </div>
@@ -224,19 +328,27 @@
             em <i>Meus cenários</i> e abre o editor nela; o <b>Copiar</b> só faz a cópia. Nos seus cenários, o
             <b>Editar</b> abre o editor direto.
           </p>
-          <p>O editor é o do site antigo: o mesmo menu à esquerda, as mesmas telas, os mesmos rótulos, unidades e
-            limites. Cada tela se grava sozinha, no botão <b>Salvar</b>; o <b>Rodar este cenário</b>, no alto, volta
-            para a página principal com a simulação já começando.</p>
+          <p>O editor reorganiza as telas antigas em quatro grupos à esquerda (Tabela 3), preservando os parâmetros, as
+            unidades e os limites dos modelos originais. Cada tela tem seu próprio botão <b>Salvar</b> &mdash; sair da
+            tela ou clicar em <b>Rodar este cenário</b> sem salvar exibe aviso para que você não perca alterações. Quando
+            um valor excede os limites do modelo (ou quando um pulso de nervo ativo estende a <i>Duração</i> para
+            cobrir o tempo de fim), aparece um resumo mostrando o que foi ajustado ao salvar.</p>
+          <p>Cinco telas trazem esquemas ou gráficos integrados: <i>Cenário</i> desenha a estrutura completa (esmaecendo
+            o que está desligado e tracejando fibras sem conexão); <i>Sinapse - conexões</i> mostra o grafo das vias do
+            cenário salvo com setas clicáveis; <i>Estimulação do nervo</i> desenha o eletrodo sobre PTN/CPN e as
+            distâncias até a medula e a placa motora; <i>Corrente injetada</i> atualiza a forma de onda ao vivo enquanto
+            você digita; e <i>Articulação</i> mostra sinais dos ângulos, carga e o aviso do ângulo do joelho (a
+            geometria de MG e LG só existe em 0&deg;, além de 90&deg; em Tarefa de Posição e Pêndulo Invertido).</p>
         </div>
         <figure class="shot">
           <img src="../../assets/guia/editor-pt.jpg" width="800" height="579"
-            alt="O editor de cenários, na tela Comandos descendentes: a tabela dos tratos descendentes, com axônios, distribuição e intervalo médio, e o menu das telas à esquerda.">
-          <figcaption><b>Figura 3</b>O editor, na tela <i>Comandos descendentes</i>. À esquerda, o menu com todas as
-            telas do site antigo.</figcaption>
+            alt="O editor de cenários, na tela Estimulação do nervo: menu com quatro grupos à esquerda, esquema do eletrodo e tabela de parâmetros à direita.">
+          <figcaption><b>Figura 3</b>O editor de cenários, na tela <i>Estimulação do nervo</i>. À esquerda, os quatro
+            grupos de telas; à direita, o esquema interativo, faixas válidas e o botão <b>Salvar</b>.</figcaption>
         </figure>
         <div class="tbl-wrap mw-50">
           <table>
-            <caption><b>Tabela 1</b>As telas do editor, pelos grupos do menu.</caption>
+            <caption><b>Tabela 3</b>As telas do editor, pelos grupos do menu (em ordem alfabética dentro de cada grupo).</caption>
             <thead>
               <tr>
                 <th scope="col">Grupo</th>
@@ -268,10 +380,15 @@
           </table>
         </div>
         <div class="prose">
-          <p class="mt-14">Os rótulos dos campos continuam em inglês nos dois idiomas, como no original,
-            para que o material escrito para ele e os artigos continuem servindo. Os limites também são os de lá: no
-            máximo mil neurônios por tipo em cada núcleo, um intervalo mínimo entre disparos, um passo mínimo e os
-            períodos refratários mínimos.</p>
+          <p class="mt-14">Os grupos, títulos, rótulos de campos e dicas do editor aparecem no idioma escolhido na página
+            (português ou inglês). Em <i>Estrutura &rarr; Elementos neurais</i>, uma grade de cartões permite ativar e
+            definir quantas células entram por tipo (0 a 1000); nas telas com seletor de núcleo (<i>Motoneurônios</i>,
+            <i>Sinapse - conexões</i>, <i>Corrente injetada</i> etc.), os botões marcam quais núcleos estão
+            <b>ativos</b>, e <i>Sinapse - conexões</i> abre filtrada nos pares ativos (clique em <i>Mostrar todas</i>
+            para ver o restante). Para ver potencial do soma ou condutâncias nos Resultados, marque pelo menos um
+            neurônio para gravação em <i>Parâmetros &rarr; Motoneurônios / Interneurônios</i>. Os limites do modelo
+            valem sempre: no máximo 2.000.000 de passos por corrida (<code>Duração / Passo</code>; ex.: 100.000 ms a
+            0,05 ms), passo mínimo de 0,0001 ms, ISI mínimo e períodos refratários mínimos.</p>
         </div>
       </div>
     </section>
@@ -293,38 +410,54 @@
           </li>
           <li>
             <h3>O que move o sistema</h3>
-            <p>Em <i>Comandos descendentes</i>, ative os tratos e escolha o número de axônios, a distribuição (Poisson,
-              gama ou gaussiana), o intervalo médio e a modulação. Em <i>Estimulação</i>, o pulso no nervo tibial ou
-              fibular, ou a corrente injetada em neurônios escolhidos.</p>
+            <p>Em <i>Estrutura &rarr; Comandos descendentes</i>, ative os tratos e escolha o número de axônios, a
+              distribuição (Poisson, gama ou gaussiana), o intervalo médio e a modulação. Em <i>Estimulação &rarr;
+                Estimulação do nervo</i> ou <i>Corrente injetada</i>, configure o pulso no nervo (PTN ou CPN) ou a
+              corrente injetada nos núcleos escolhidos.</p>
           </li>
           <li>
             <h3>A realimentação</h3>
-            <p>Os aferentes só disparam se houver quem os mova: o fuso e o órgão tendinoso de Golgi, em
-              <i>Proprioceptores</i>, com o músculo de Hill e um modelo de articulação que mude o comprimento
-              (<i>Articulação</i>). Com o tornozelo isométrico e o músculo padrão, o fuso não
-              é integrado.
-            </p>
+            <p>Os aferentes só disparam se houver quem os mova: configure fuso e órgão tendinoso de Golgi em <i>Estrutura
+                &rarr; Proprioceptores</i>, escolha o músculo de Hill (<i>Parâmetros &rarr; Músculo e EMG</i>) e um modelo
+              de articulação em que o comprimento mude (<i>Parâmetros &rarr; Articulação</i>). Com o tornozelo isométrico
+              e o músculo padrão, o fuso não é integrado (<a href="models/#receptors">por quê em Modelos</a>).</p>
           </li>
           <li>
             <h3>As sinapses</h3>
-            <p>Em <i>Parâmetros neurais</i>, a condutância, o potencial de equilíbrio, o atraso e a conectividade de
-              cada via, a depressão ou facilitação de curto prazo e, se quiser, o peso que cai com a distância entre as
-              células.</p>
+            <p>Em <i>Parâmetros &rarr; Sinapse - conexões</i>, <i>Sinapse - cinética</i> e <i>Sinapse - dinâmica</i>,
+              defina conectividade, atraso, condutância, potencial de equilíbrio, depressão ou facilitação de curto prazo
+              e declínio com a distância.</p>
           </li>
           <li>
             <h3>Duração, passo e semente</h3>
-            <p>Em <i>Simulação &rarr; Duração e passo</i>, quanto tempo simular e com que passo; em
-              <i>Cenário</i>, a semente. Comece com uma duração curta: o tempo de relógio cresce com ela e com o
-              número de neurônios.
-            </p>
+            <p>Em <i>Simulação &rarr; Duração e passo</i>, ajuste duração simulada e passo (<code>Duração / Passo &le;
+                2.000.000</code>); em <i>Cenário</i>, a semente. Comece com duração curta: o tempo de execução cresce
+              com ela e com o número de neurônios.</p>
           </li>
           <li>
-            <h3>Rodar e olhar</h3>
-            <p><b>Salvar</b> em cada tela que você mudar e <b>Rodar este cenário</b>. Se nada acontecer onde você
-              esperava, confira se o elemento está ativo: quase tudo começa desligado, e os recursos que vieram da
-              versão em Fortran só agem quando o cenário os escolhe.</p>
+            <h3>Salvar, rodar e conferir</h3>
+            <p>Clique em <b>Salvar</b> em cada tela alterada e depois em <b>Rodar este cenário</b>. Depois de salvar,
+              confira o esquema de <i>Cenário</i> ou o grafo de <i>Sinapse - conexões</i> para garantir que as vias estão
+              ligadas.</p>
           </li>
         </ol>
+        <div class="note">
+          <h3>Por que meu gráfico veio zerado ou não aparece?</h3>
+          <ul>
+            <li><b>Células zeradas ou via desligada:</b> quase tudo começa desligado (<a href="models/#read">como os
+                cenários declaram elementos em Modelos</a>); confira <i>Elementos neurais</i>,
+              <i>Comandos descendentes</i> e as marcas de <i>ativo</i> em <i>Sinapse - conexões</i>.</li>
+            <li><b>Alterou o campo e não clicou em Salvar:</b> cada tela grava separadamente &mdash; mudanças não salvas
+              não entram quando você clica em <b>Rodar este cenário</b>.</li>
+            <li><b>Proprioceptores mudos ou força zerada:</b> fusos exigem músculo de Hill + articulação móvel ou ângulo
+              imposto (<i>Parâmetros &rarr; Músculo e EMG</i> e <i>Articulação</i>), e a opção legada <i>distribution
+                moments</i> mantém a força em zero.</li>
+            <li><b>Potencial do soma ou condutâncias ausentes nos Resultados:</b> sinais intracelulares só são gravados
+              para neurônios marcados para armazenamento em <i>Motoneurônios</i> ou <i>Interneurônios</i>.</li>
+            <li><b>Comprimento ou torque de MG/LG zerado:</b> confira <i>Parâmetros &rarr; Articulação</i> &mdash; a
+              geometria de MG e LG só existe para joelho a 0&deg; (e 90&deg; em Tarefa de Posição / Pêndulo Invertido).</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -334,9 +467,12 @@
         <h2>Sem login: guarde e leve o seu trabalho</h2>
         <div class="prose">
           <p class="lead">Não há conta nem banco de dados. Cada navegador ganha uma área própria, identificada por um
-            cookie de 30 dias: o trabalho sobrevive a fechar o navegador e a reinícios do servidor, e é apagado depois
-            de 30 dias sem uso. Nenhum dado pessoal é guardado.</p>
-          <p>Para guardá-lo por mais tempo, ou levá-lo a outro computador, use os botões de exportar:</p>
+            cookie de 30 dias: cenários e simulações fixadas sobrevivem a fechar o navegador e a reinícios do servidor
+            enquanto você voltar pelo menos uma vez a cada 30 dias. Simulações concluídas sem fixação são apagadas após
+            30 dias, a menos que você clique no alfinete <b>Guardar</b> em <i>Minhas simulações</i>. Nenhum dado pessoal
+            é guardado.</p>
+          <p>Para guardar para sempre, levar a outro computador ou limpar tudo, use os botões de exportação e <b>Meus
+              dados</b> no rodapé da barra lateral:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -353,35 +489,69 @@
           <div>
             <dt>Uma simulação</dt>
             <dd><b>Exportar (ZIP)</b> leva o manifesto, a configuração e os resultados em CSV. O <b>Importar…</b> de
-              <i>Minhas simulações</i> traz esse .zip de volta, conferindo o manifesto pelo hash.
+              <i>Minhas simulações</i> traz esse <code>.zip</code> de volta, conferindo o manifesto pelo hash.
             </dd>
+          </div>
+          <div>
+            <dt>Tudo junto</dt>
+            <dd><b>Meus dados</b>, no rodapé da barra lateral, oferece <b>Exportar tudo</b> (um <code>.zip</code> com
+              todos os seus cenários e simulações) e <b>Apagar tudo</b>.</dd>
           </div>
         </dl>
       </div>
     </section>
 
+    <section class="sec" id="local">
+      <div class="sec-no"><b>7</b>Local</div>
+      <div class="sec-body">
+        <h2>Rodando o ReMoto na sua máquina</h2>
+        <div class="prose">
+          <p class="lead">Para simular sem fila, alterar parâmetros mais depressa ou mexer no código, suba o servidor
+            localmente. É preciso o <b>JDK 25</b>; o Maven é baixado automaticamente pelo wrapper incluído no
+            repositório.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> git clone https://github.com/rogeriocisi/remoto.git
+<span class="p">$</span> cd remoto
+<span class="p">$</span> scripts/start.sh        <span class="c"># Linux, macOS, Git Bash</span>
+<span class="p">&gt;</span> scripts\start.cmd       <span class="c"># Windows, cmd</span>
+<span class="p">&gt;</span> .\scripts\start.ps1     <span class="c"># Windows, PowerShell</span></pre>
+        <div class="prose">
+          <p class="mt-11">Depois abra <code>http://localhost:8081/simulator/</code> no navegador (um argumento opcional
+            define outra porta). Os scripts de start procuram um JDK 25 mesmo quando o Java padrão do sistema é mais
+            antigo.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="sec" id="cli">
-      <div class="sec-no"><b>7</b>Linha de comando</div>
+      <div class="sec-no"><b>8</b>Linha de comando</div>
       <div class="sec-body">
         <h2>Fora do navegador, com o mesmo arquivo</h2>
         <div class="prose">
-          <p class="lead">O JSON que você exporta roda sem alteração e sem servidor, e grava cada resultado em CSV. É o
-            caminho para simulações longas, para varreduras de parâmetro e para um cluster.</p>
+          <p class="lead">O JSON que você exporta roda sem alteração e sem servidor, gravando CSVs compactados. Compile o
+            JAR da CLI uma vez a partir do repositório clonado; é o caminho para simulações longas, varreduras e
+            clusters.</p>
         </div>
-        <pre class="term"><span class="p">$</span> java -jar remoto-cli.jar run meu-cenario.json \
-    --duration-ms 500 --threads 4 -o resultados/
+        <pre class="term"><span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests
+<span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar \
+    run scenarios/remoto-17-default-soleus-contraction.json \
+    --duration-ms 500 --threads 4 -o resultados/soleus
 
-<span class="p">$</span> java -jar remoto-cli.jar sweep meu-cenario.json \
+<span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar \
+    sweep scenarios/remoto-17-default-soleus-contraction.json \
     --protocol hm --range 5:40:1 -o resultados/curva-hm</pre>
         <div class="prose">
           <p class="mt-11">A pasta de saída recebe o cenário congelado, o manifesto com a semente e a
             versão do motor, e um CSV por resultado. O <code>sweep</code> roda um protocolo em lote &mdash; no exemplo,
             a curva do reflexo H e da onda M de 5 a 40 mA &mdash; e grava uma linha de medidas por simulação. Há ainda
+            o <code>converge</code> (que roda novas sementes até média/CV estabilizarem dentro de uma tolerância),
             o <code>validate</code>, que confere arquivos de cenário, e o <code>export-legacy</code>, que converte
             configurações do banco de dados original.</p>
         </div>
         <h3 id="python">Em Python, para Neo e NWB</h3>
         <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
+<span class="c"># ou, dentro de um clone do repositório: pip install "./python[neo,nwb]"</span>
+<span class="p">$</span> python -m pyremoto info remoto-01M8XXXX.zip
 <span class="p">$</span> python -m pyremoto nwb remoto-01M8XXXX.zip minha-simulacao.nwb
 
 <span class="c"># ou, num script</span>
