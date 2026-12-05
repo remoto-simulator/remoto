@@ -39,7 +39,8 @@
     <nav aria-label="ReMoto">
       <a class="lugar keep" href="../../" aria-current="true">Documentation</a>
       <a class="sim keep" href="../../simulator/en/">Simulator</a>
-      <a class="api" href="../../simulator/swagger-ui.html" title="OpenAPI description of the REST API (Swagger UI)">API</a>
+      <a class="api" href="../../simulator/swagger-ui.html"
+        title="OpenAPI description of the REST API (Swagger UI)">API</a>
       <a class="gh" href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <span class="lang" role="group" aria-label="Language">
@@ -83,7 +84,7 @@
       <a href="#task-2">2. Descending command</a>
       <a href="#task-3">3. H and M curve</a>
       <a href="#task-4">4. Reciprocal inhibition</a>
-      <a href="#class-notes">Classroom tips</a>
+      <a href="#class-notes">Tips</a>
     </span>
   </nav>
   <main>
@@ -114,13 +115,15 @@
             <tbody>
               <tr>
                 <th scope="row"><a href="#task-1">1. Current ramp</a></th>
-                <td><a href="../../simulator/en/?scenario=demo-2-ramp-mg">Ramp activation of Medial Gastrocnemius</a></td>
+                <td><a href="../../simulator/en/?scenario=demo-2-ramp-mg">Ramp activation of Medial Gastrocnemius</a>
+                </td>
                 <td>Size principle, recruitment order and rate coding without synapses</td>
                 <td class="num">6 s</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-2">2. Descending command</a></th>
-                <td><a href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction">Soleus contraction</a></td>
+                <td><a href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction">Soleus contraction</a>
+                </td>
                 <td>Poisson synaptic drive, force production, EMG and force variability</td>
                 <td class="num">5 s</td>
               </tr>
@@ -132,7 +135,8 @@
               </tr>
               <tr>
                 <th scope="row"><a href="#task-4">4. Reciprocal inhibition</a></th>
-                <td><a href="../../simulator/en/?scenario=ia880-h-reflex-conditioning">Conditioned H reflex (reciprocal inhibition)</a></td>
+                <td><a href="../../simulator/en/?scenario=ia880-h-reflex-conditioning">Conditioned H reflex (reciprocal
+                    inhibition)</a></td>
                 <td>Spinal conditioning, reciprocal Ia interneurons and the C&ndash;T timing window</td>
                 <td class="num">100 ms</td>
               </tr>
@@ -148,16 +152,20 @@
         <h2>Task 1: recruitment and firing rate without synapses</h2>
         <div class="prose">
           <p class="lead"><b>Scenario:</b> <i>Ramp activation of Medial Gastrocnemius</i>
-            (<code>demo-2-ramp-mg</code>, 6 s simulated). All 600 motoneurons of the medial gastrocnemius (300 S, 150 FR,
+            (<code>demo-2-ramp-mg</code>, 6 s simulated). All 600 motoneurons of the medial gastrocnemius (300 S, 150
+            FR,
             150 FF) receive the same somatic current ramp rising from 0 to 20 nA over the first 4 s and holding steady
             until 6 s &mdash; with no descending drive, afferents or nerve stimulation.</p>
           <p><b>What to inspect in the results:</b></p>
           <ul>
             <li>Under <i>Type &rarr; Neural Elements &rarr; Motoneurons</i> (<i>Medial Gastrocnemius</i>), open
-              <i>Spike Times</i> to see S, FR and FF units enter in threshold order (the size principle emerging from cell
-              geometry and input resistance).</li>
+              <i>Spike Times</i> to see S, FR and FF units enter in threshold order (the size principle emerging from
+              cell
+              geometry and input resistance).
+            </li>
             <li>In the same pool, plot <i>Instantaneous Firing Rate (IFR)</i> and <i>Injected Current</i> for
-              <code>MN S 1</code>: the rate rises with the ramp and levels off at the plateau.</li>
+              <code>MN S 1</code>: the rate rises with the ramp and levels off at the plateau.
+            </li>
             <li>Under <i>Biomechanical Elements</i>, inspect <i>Muscle Force</i> (~980 N at plateau with 377/600 units
               firing) and <i>EMG</i> across the 6 s run.</li>
           </ul>
@@ -166,9 +174,11 @@
             <li><b>Lower the peak current:</b> click <b>Edit</b>, open <i>Stimulation &rarr; Injected Current</i>, lower
               <i>Peak</i> from <code>20</code> to <code>8</code> nA across all three types (S, FR and FF), click
               <b>Save</b> and run. Observe how many units still fire (~110 of 600) and how force drops (~74 N), noting
-              which unit types drop out.</li>
+              which unit types drop out.
+            </li>
             <li><b>Dendritic vs. somatic injection:</b> on the same screen, switch compartment from <i>S</i> (soma) to
-              <i>D</i> (dendrite) to examine electrotonic attenuation of current reaching the trigger zone.</li>
+              <i>D</i> (dendrite) to examine electrotonic attenuation of current reaching the trigger zone.
+            </li>
             <li><b>Persistent inward currents:</b> under <i>Parameters &rarr; Motoneurons</i>, switch to continuous
               Hodgkin-Huxley channels with neuromodulation <code>&gamma; &gt; 0</code> to observe plateau potentials and
               self-sustained firing.</li>
@@ -198,7 +208,8 @@
               mean, standard deviation and coefficient of variation (CV) during steady contraction.</li>
             <li>Under <i>Neural Elements &rarr; Motoneurons</i>, compare <i>Spike Times</i> and <i>ISI Histogram</i> of
               an active unit against the descending tract's <i>Spike Times</i> (<i>Descending Tracts</i>).</li>
-            <li>Inspect the soleus <i>EMG</i> resulting from asynchronous summation of motor-unit action potentials.</li>
+            <li>Inspect the soleus <i>EMG</i> resulting from asynchronous summation of motor-unit action potentials.
+            </li>
           </ul>
           <p><b>Variations for students to explore:</b></p>
           <ul>
@@ -206,19 +217,23 @@
               instance, from 3 ms to 6 ms or 1.5 ms) and record how mean force, recruitment and CV respond.</li>
             <li><b>Input spike regularity:</b> on the same screen, change the distribution from <i>Poisson</i> to
               <i>Gamma</i> and increase the order (<i>Std</i> / integer order field) at the same mean rate to test how a
-              more regular descending drive reduces force fluctuations.</li>
+              more regular descending drive reduces force fluctuations.
+            </li>
             <li><b>Synaptic connectivity:</b> under <i>Parameters &rarr; Synapse - connections</i>, change connectivity
               from <code>TR CM_ext</code> to soleus motoneurons (from 30% to 10% or 60%) and inspect force and firing
               synchrony.</li>
             <li><b>Random seed sensitivity:</b> under <i>Simulation &rarr; Scenario</i>, change the seed (from
               <code>17</code> to another integer) to see how macroscopic mean and CV behave across random network
-              realizations.</li>
+              realizations.
+            </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction">Open in the simulator</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction">Open in
+              the simulator</a></li>
           <li><a class="btn" href="../scenarios/#remoto-17-default-soleus-contraction">Entry in Scenarios</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json"
+          <li><a class="btn"
+              href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -236,7 +251,8 @@
           <p><b>What to inspect in the results:</b></p>
           <ul>
             <li>On the soleus <i>EMG</i> plot (shown by default, or via <b>Open an example</b> on the welcome screen),
-              measure the latency and peak-to-peak amplitude of the <b>M wave</b> (~11 ms) and the <b>H reflex</b> (~36 ms).</li>
+              measure the latency and peak-to-peak amplitude of the <b>M wave</b> (~11 ms) and the <b>H reflex</b> (~36
+              ms).</li>
             <li>Under <i>Neural Elements &rarr; Afferent Fibers</i> and <i>Motoneurons</i>, view <i>Spike Times</i>
               (<i>at terminal</i> vs. <i>at soma</i>) to observe orthodromic spikes, antidromic spikes and axonal
               collision.</li>
@@ -250,13 +266,16 @@
               intensities (lower Ia afferent threshold), peaks, and then declines to zero as the M wave saturates
               (antidromic collision in motor axons).</li>
             <li><b>Command-line sweep (optional):</b> generate all 33 intensities at once:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve</code>.</li>
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve</code>.
+            </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave">Open in the simulator</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave">Open in the
+              simulator</a></li>
           <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave">Entry in Scenarios</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave.json"
+          <li><a class="btn"
+              href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -268,55 +287,65 @@
         <h2>Task 4: spinal conditioning by reciprocal inhibition</h2>
         <div class="prose">
           <p class="lead"><b>Scenario:</b> <i>Conditioned H reflex (reciprocal inhibition)</i>
-            (<code>ia880-h-reflex-conditioning</code>, 100 ms simulated). The 13 mA test pulse on the PTN at 20 ms sits on
-            the ascending limb of the H reflex (~1.4 mV alone). The 15 mA conditioning pulse on the common peroneal nerve
+            (<code>ia880-h-reflex-conditioning</code>, 100 ms simulated). The 13 mA test pulse on the PTN at 20 ms sits
+            on
+            the ascending limb of the H reflex (~1.4 mV alone). The 15 mA conditioning pulse on the common peroneal
+            nerve
             (CPN) recruits tibialis anterior Ia afferents, driving 350 reciprocal Ia interneurons that inhibit soleus
             motoneurons.</p>
           <p><b>What to inspect in the results:</b></p>
           <ul>
-            <li>In the baseline file, both pulses fire at 20 ms (0 ms C&ndash;T interval): inhibition arrives too late to
+            <li>In the baseline file, both pulses fire at 20 ms (0 ms C&ndash;T interval): inhibition arrives too late
+              to
               meaningfully suppress the H reflex (~1.17 mV).</li>
             <li>Under <i>Neural Elements &rarr; Interneurons</i> (extensor IaIn group), inspect the interneuron burst
-              triggered by the CPN pulse; under <i>Motoneurons</i>, view the soma potential of an S unit in soleus to see
+              triggered by the CPN pulse; under <i>Motoneurons</i>, view the soma potential of an S unit in soleus to
+              see
               the IPSP overlapping the Ia EPSP.</li>
           </ul>
           <p><b>Variations for students to explore:</b></p>
           <ul>
             <li><b>Map the conditioning&ndash;test (C&ndash;T) window:</b> under <i>Stimulation &rarr; Nerve
                 Stimulation</i>, move the CPN <i>Start</i> time earlier in 1&ndash;2 ms steps (e.g. 19, 18, 17, 15, 13,
-              10 and 5 ms, giving C&ndash;T intervals of 1&ndash;15 ms before the 20 ms test pulse) and find the interval
+              10 and 5 ms, giving C&ndash;T intervals of 1&ndash;15 ms before the 20 ms test pulse) and find the
+              interval
               producing maximal H-reflex depression.</li>
             <li><b>Controls without conditioning and without interneurons:</b> set CPN intensity to 0 to record the
-              unconditioned test reflex, and toggle off IaIn interneurons under <i>Structure &rarr; Neural Elements</i> as
+              unconditioned test reflex, and toggle off IaIn interneurons under <i>Structure &rarr; Neural Elements</i>
+              as
               a circuit control to verify inhibition disappears.</li>
             <li><b>Command-line sweep (optional):</b> run the full 0&ndash;20 ms C&ndash;T curve in one batch:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1 -o results/ct-curve</code>.</li>
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1 -o results/ct-curve</code>.
+            </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=ia880-h-reflex-conditioning">Open in the simulator</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=ia880-h-reflex-conditioning">Open in the
+              simulator</a></li>
           <li><a class="btn" href="../scenarios/#ia880-h-reflex-conditioning">Entry in Scenarios</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/ia880-h-reflex-conditioning.json"
+          <li><a class="btn"
+              href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/ia880-h-reflex-conditioning.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
     </section>
 
     <section class="sec" id="class-notes">
-      <div class="sec-no"><b>&middot;</b>Classroom</div>
+      <div class="sec-no"><b>&middot;</b>Results</div>
       <div class="sec-body">
-        <h2>Practical notes for instructors and lab reports</h2>
+        <h2>Practical notes</h2>
         <div class="prose">
           <ul>
             <li><b>Timing during live sessions:</b> tasks 3 (50 ms) and 4 (100 ms) finish in about 1 s and work well for
-              multiple live iterations in class; tasks 1 (6 s) and 2 (5 s) take tens of seconds to a few minutes on the
+              multiple live iterations; tasks 1 (6 s) and 2 (5 s) take tens of seconds to a few minutes on the
               shared public queue.</li>
-            <li><b>Large classes without queues:</b> if a lab machine is available, starting the server locally (<a
-                href="../#local">on your machine</a>) removes round-robin queuing among students.</li>
-            <li><b>Student submissions:</b> from any result, students can use <b>Download PNG</b> (which embeds the
+            <li><b>Concurrency:</b> if a lab machine is available, starting the server locally (<a href="../#local">on
+                your machine</a>) removes round-robin queuing among users.</li>
+            <li><b>Outcomes:</b> from any result, users can use <b>Download PNG</b> (which embeds the
               provenance footer with scenario, seed and engine version), <b>Download CSV</b> for analysis in Python or
-              spreadsheets, or <b>Export (ZIP)</b> to submit the full simulation so an instructor can reopen it via
-              <i>Import…</i> under <i>My simulations</i>.</li>
+              spreadsheets, or <b>Export (ZIP)</b> to submit the full simulation so it can be reopened via
+              <i>Import…</i> under <i>My simulations</i>.
+            </li>
           </ul>
         </div>
         <ul class="links mt-16">
@@ -348,7 +377,8 @@
       </div>
       <div>
         <h2>License</h2>
-        <p>Released under the <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>.<br>
+        <p>Released under the <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank"
+            rel="noopener">MIT License</a>.<br>
           &copy; 2006&ndash;2026 the ReMoto contributors.</p>
       </div>
     </div>

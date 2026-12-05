@@ -39,7 +39,8 @@
     <nav aria-label="ReMoto">
       <a class="lugar keep" href="../../../pt/" aria-current="true">Documentação</a>
       <a class="sim keep" href="../../../simulator/pt/">Simulador</a>
-      <a class="api" href="../../../simulator/swagger-ui.html" title="Descrição OpenAPI da API REST (Swagger UI)">API</a>
+      <a class="api" href="../../../simulator/swagger-ui.html"
+        title="Descrição OpenAPI da API REST (Swagger UI)">API</a>
       <a class="gh" href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <span class="lang" role="group" aria-label="Idioma">
@@ -84,7 +85,7 @@
       <a href="#task-2">2. Comando descendente</a>
       <a href="#task-3">3. Curva H e M</a>
       <a href="#task-4">4. Inibição recíproca</a>
-      <a href="#class-notes">Em sala</a>
+      <a href="#class-notes">Dicas</a>
     </span>
   </nav>
   <main>
@@ -96,14 +97,16 @@
         <div class="prose">
           <p class="lead">Na barra lateral do simulador, o primeiro grupo da aba <i>Públicos</i> é <b>Cenários de
               ensino</b>, reunindo na ordem exata da sequência abaixo os quatro cenários que vão da resposta intrínseca
-            de um núcleo motor sem sinapses até o condicionamento de um reflexo medular por interneurônios inibitórios.</p>
+            de um núcleo motor sem sinapses até o condicionamento de um reflexo medular por interneurônios inibitórios.
+          </p>
           <p>Cada tarefa começa com uma execução direta do cenário público (clicando em <b>Rodar</b>), passa pela
             inspeção de gráficos específicos na tela de resultados e propõe alterações de parâmetros em cópias editáveis
             (clicando em <b>Editar</b>) ou varreduras em lote na linha de comando.</p>
         </div>
         <div class="tbl-wrap mw-58 mt-14">
           <table>
-            <caption><b>Tabela 1</b>Resumo do roteiro: os quatro cenários, o conceito central e o tempo simulado.</caption>
+            <caption><b>Tabela 1</b>Resumo do roteiro: os quatro cenários, o conceito central e o tempo simulado.
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Tarefa</th>
@@ -115,25 +118,29 @@
             <tbody>
               <tr>
                 <th scope="row"><a href="#task-1">1. Rampa de corrente</a></th>
-                <td><a href="../../../simulator/pt/?scenario=demo-2-ramp-mg">Ativação em rampa do gastrocnêmio medial</a></td>
+                <td><a href="../../../simulator/pt/?scenario=demo-2-ramp-mg">Ativação em rampa do gastrocnêmio
+                    medial</a></td>
                 <td>Princípio do tamanho, recrutamento e modulação por frequência sem sinapses</td>
                 <td class="num">6 s</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-2">2. Comando descendente</a></th>
-                <td><a href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">Contração do sóleo</a></td>
+                <td><a href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">Contração do
+                    sóleo</a></td>
                 <td>Entradas sinápticas de Poisson, geração de força, EMG e variabilidade</td>
                 <td class="num">5 s</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-3">3. Curva H e M</a></th>
-                <td><a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave">Curva do reflexo H e da onda M</a></td>
+                <td><a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave">Curva do reflexo H e da onda
+                    M</a></td>
                 <td>Recrutamento aferente vs. motor, onda M direta, reflexo H e colisão antidrômica</td>
                 <td class="num">50 ms</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-4">4. Inibição recíproca</a></th>
-                <td><a href="../../../simulator/pt/?scenario=ia880-h-reflex-conditioning">Reflexo H condicionado</a></td>
+                <td><a href="../../../simulator/pt/?scenario=ia880-h-reflex-conditioning">Reflexo H condicionado</a>
+                </td>
                 <td>Condicionamento medular, interneurônios Ia recíprocos e janela C&ndash;T</td>
                 <td class="num">100 ms</td>
               </tr>
@@ -156,9 +163,11 @@
           <ul>
             <li>Em <i>Tipo &rarr; Elementos neurais &rarr; Motoneurônios</i> (músculo <i>Gastrocnêmio medial</i>), abra
               <i>Instantes dos disparos</i>: acompanhe a entrada ordenada das unidades S, depois FR e por fim FF
-              (princípio do tamanho emergindo da geometria e da resistência de entrada).</li>
+              (princípio do tamanho emergindo da geometria e da resistência de entrada).
+            </li>
             <li>No mesmo núcleo, abra <i>Taxa de disparo instantânea</i> e <i>Corrente injetada</i> para o neurônio
-              <code>MN S 1</code>: a taxa cresce com a rampa e estabiliza no patamar.</li>
+              <code>MN S 1</code>: a taxa cresce com a rampa e estabiliza no patamar.
+            </li>
             <li>Em <i>Elementos biomecânicos</i>, compare <i>Força do músculo</i> (~980 N no patamar com 377/600
               unidades ativas) e <i>EMG</i> ao longo dos 6 s.</li>
           </ul>
@@ -169,7 +178,8 @@
               e FF), clique em <b>Salvar</b> e rode. Verifique quantas unidades disparam (~110 de 600) e para onde cai
               a força (~74 N), identificando quais tipos deixam de ser recrutados.</li>
             <li><b>Injeção no dendrito vs. no soma:</b> na mesma tela, troque o compartimento de <i>S</i> (soma) para
-              <i>D</i> (dendrito) e observe o efeito da atenuação eletrotônica sobre o limiar de corrente.</li>
+              <i>D</i> (dendrito) e observe o efeito da atenuação eletrotônica sobre o limiar de corrente.
+            </li>
             <li><b>Platôs persistentes:</b> em <i>Parâmetros &rarr; Motoneurônios</i>, ative os canais contínuos
               (Hodgkin-Huxley) com neuromodulação <code>&gamma; &gt; 0</code> para observar disparos autossustentados
               mesmo após variações da corrente.</li>
@@ -198,27 +208,35 @@
             <li>Em <i>Elementos biomecânicos</i>, abra <i>Força do músculo</i> e marque <i>Análise</i> para ler média,
               desvio padrão e coeficiente de variação (CV) da força na contração estacionária.</li>
             <li>Em <i>Elementos neurais &rarr; Motoneurônios</i>, compare <i>Instantes dos disparos</i> e <i>Histograma
-                dos ISI</i> de uma unidade ativa com os <i>Disparos</i> do trato descendente (<i>Tratos descendentes</i>).</li>
-            <li>Observe o <i>EMG</i> do sóleo resultante da soma assíncrona dos potenciais de ação das unidades motoras.</li>
+                dos ISI</i> de uma unidade ativa com os <i>Disparos</i> do trato descendente (<i>Tratos
+                descendentes</i>).</li>
+            <li>Observe o <i>EMG</i> do sóleo resultante da soma assíncrona dos potenciais de ação das unidades motoras.
+            </li>
           </ul>
           <p><b>Variações para os alunos explorarem:</b></p>
           <ul>
             <li><b>Intensidade do comando:</b> em <i>Estrutura &rarr; Comandos descendentes</i>, altere o intervalo
-              médio (por exemplo, de 3 ms para 6 ms ou 1,5 ms) e meça como variam a força média, o recrutamento e o CV.</li>
+              médio (por exemplo, de 3 ms para 6 ms ou 1,5 ms) e meça como variam a força média, o recrutamento e o CV.
+            </li>
             <li><b>Regularidade do trem de entrada:</b> na mesma tela, mude a distribuição de <i>Poisson</i> para
               <i>Gamma</i> e aumente a ordem (campo <i>Desvio padrão</i> / ordem inteira) mantendo a mesma taxa média
-              para testar a hipótese de que comandos mais regulares reduzem a oscilação da força.</li>
+              para testar a hipótese de que comandos mais regulares reduzem a oscilação da força.
+            </li>
             <li><b>Conectividade sináptica:</b> em <i>Parâmetros &rarr; Sinapse - conexões</i>, ajuste a conectividade
               de <code>TR CM_ext</code> para os motoneurônios do sóleo (de 30% para 10% ou 60%) e observe o efeito na
               sincronia e na força.</li>
-            <li><b>Papel da semente aleatória:</b> em <i>Simulação &rarr; Cenário</i>, troque a semente (de <code>17</code>
-              para outro inteiro) e compare se a média e o CV permanecem consistentes apesar da nova rede sorteada.</li>
+            <li><b>Papel da semente aleatória:</b> em <i>Simulação &rarr; Cenário</i>, troque a semente (de
+              <code>17</code>
+              para outro inteiro) e compare se a média e o CV permanecem consistentes apesar da nova rede sorteada.
+            </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">Abrir no simulador</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">Abrir
+              no simulador</a></li>
           <li><a class="btn" href="../scenarios/#remoto-17-default-soleus-contraction">Verbete nos Cenários</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json"
+          <li><a class="btn"
+              href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -238,7 +256,8 @@
             <li>No <i>EMG</i> do sóleo (já aberto por padrão, ou via <b>Abrir um exemplo</b> na tela inicial), meça a
               latência e a amplitude pico a pico da <b>onda M</b> (~11 ms) e do <b>reflexo H</b> (~36 ms).</li>
             <li>Em <i>Elementos neurais &rarr; Fibras aferentes</i> e <i>Motoneurônios</i>, abra <i>Instantes dos
-                disparos</i> (especificação <i>no soma</i> e <i>no terminal</i>) para visualizar os disparos ortodrômicos,
+                disparos</i> (especificação <i>no soma</i> e <i>no terminal</i>) para visualizar os disparos
+              ortodrômicos,
               antidrômicos e a colisão axonal.</li>
           </ul>
           <p><b>Variações para os alunos explorarem:</b></p>
@@ -250,13 +269,16 @@
               intensidades baixas (limiar menor das fibras Ia), atinge um máximo e depois cai até desaparecer quando a
               onda M satura (aniquilamento por colisão antidrômica nos axônios motores).</li>
             <li><b>Lote pela linha de comando (opcional):</b> reproduza a curva inteira com 33 pontos num único comando:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o resultados/curva-hm</code>.</li>
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o resultados/curva-hm</code>.
+            </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave">Abrir no simulador</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave">Abrir no
+              simulador</a></li>
           <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave">Verbete nos Cenários</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave.json"
+          <li><a class="btn"
+              href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -290,32 +312,35 @@
               teste basal e, como experimento de controle, desligue os interneurônios IaIn em <i>Estrutura &rarr;
                 Elementos neurais</i> para verificar o desaparecimento da inibição.</li>
             <li><b>Lote pela linha de comando (opcional):</b> gere a curva completa de intervalo C&ndash;T de 0 a 20 ms:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1 -o resultados/curva-ct</code>.</li>
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1 -o resultados/curva-ct</code>.
+            </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=ia880-h-reflex-conditioning">Abrir no simulador</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=ia880-h-reflex-conditioning">Abrir no
+              simulador</a></li>
           <li><a class="btn" href="../scenarios/#ia880-h-reflex-conditioning">Verbete nos Cenários</a></li>
-          <li><a class="btn" href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/ia880-h-reflex-conditioning.json"
+          <li><a class="btn"
+              href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/ia880-h-reflex-conditioning.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
     </section>
 
     <section class="sec" id="class-notes">
-      <div class="sec-no"><b>&middot;</b>Em sala</div>
+      <div class="sec-no"><b>&middot;</b>Dicas</div>
       <div class="sec-body">
-        <h2>Orientações práticas para aulas e relatórios</h2>
+        <h2>Orientações práticas</h2>
         <div class="prose">
           <ul>
-            <li><b>Gestão de tempo em sala:</b> as tarefas 3 (50 ms) e 4 (100 ms) executam em cerca de 1 s e são ideais
-              para múltiplas rodadas ao vivo durante a aula; as tarefas 1 (6 s) e 2 (5 s) levam de dezenas de segundos a
+            <li><b>Gestão de tempo:</b> as tarefas 3 (50 ms) e 4 (100 ms) executam em cerca de 1 s e são ideais
+              para múltiplas rodadas ao vivo; as tarefas 1 (6 s) e 2 (5 s) levam de dezenas de segundos a
               poucos minutos na fila compartilhada.</li>
-            <li><b>Turmas grandes sem fila:</b> quando houver laboratório local ou máquina disponível, subir o servidor
-              localmente (<a href="../#local">como rodar na sua máquina</a>) elimina a espera em rodízio entre alunos.</li>
-            <li><b>Entrega pelos alunos:</b> em cada resultado, os alunos podem usar <b>Baixar PNG</b> (já leva a
+            <li><b>Concorrência:</b> quando houver laboratório local ou máquina disponível, subir o servidor
+              localmente (<a href="../#local">como rodar na sua máquina</a>) elimina a espera em rodízio.</li>
+            <li><b>Entregas:</b> em cada resultado, pode-se usar <b>Baixar PNG</b> (já leva a
               proveniência com cenário, semente e versão do motor gravada na imagem), <b>Baixar CSV</b> para análise em
-              Python/planilha ou <b>Exportar (ZIP)</b> para enviar a simulação completa ao professor, que pode reabri-la
+              Python/planilha ou <b>Exportar (ZIP)</b> para se obter a simulação completa, que poderá ser reaberta
               via <i>Importar…</i> em <i>Minhas simulações</i>.</li>
           </ul>
         </div>
@@ -348,7 +373,8 @@
       </div>
       <div>
         <h2>Licença</h2>
-        <p>Distribuído sob a <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank" rel="noopener">licença MIT</a>.<br>
+        <p>Distribuído sob a <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank"
+            rel="noopener">licença MIT</a>.<br>
           &copy; 2006&ndash;2026 os contribuidores do ReMoto.</p>
       </div>
     </div>
