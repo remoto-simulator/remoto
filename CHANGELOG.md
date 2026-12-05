@@ -19,12 +19,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
 ### Changed
 
-- **The guide has a menu at the left**: its four pages, and under the open one the sections of that
-  page, with the one being read marked as the page scrolls. It takes the place of the bar of pages
-  and of the "On this page" line. From 1100 px it stays at the left of the page; on a narrower
-  screen it is a drawer behind a button at the start of the top bar, which closes with Escape or a
-  click outside. The site's home and the simulator keep their menus. Without JavaScript the guide
-  shows the two menus it had.
+- **The site has a menu at the left**, on the home and in the guide: Project first, then the four
+  pages of the guide, and under the open page its sections, with the one being read marked as the
+  page scrolls. It takes the place of the bar under the top bar (the home's sections, the guide's
+  pages) and of the guide's "On this page" line. From 1100 px it stays at the left of the page; on a
+  narrower screen it is a drawer behind a button at the start of the top bar, which closes with
+  Escape or a click outside. The simulator keeps its own panel. Without JavaScript the pages show the
+  menus they had.
 
 ## 4.1.5 (2026-12-04, 4:22 PM UTC-03:00)
 

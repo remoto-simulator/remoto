@@ -6,22 +6,28 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The menu at the left of the guide (04/12/2026): site.js builds it from the two menus each page of
- * the guide has, the pages (nav.secoes) and the sections of the page (nav.indice), and hides them; on
- * a narrow screen it is a drawer behind a button in the top bar.
+ * The menu at the left of the site (04/12/2026): site.js builds it from the menus the pages already
+ * have and hides them: Projeto first, with the sections of the home under it when the home is open,
+ * then the four pages of the guide, with the sections of the open one under it. On a guide page the
+ * pages come from nav.secoes and the sections from nav.indice; on the home the sections come from
+ * nav.secoes and the pages of the guide from the list GUIDE_PAGES in site.js. On a narrow screen the
+ * menu is a drawer behind a button in the top bar.
  *
  * <p>The menu is drawn by the browser and there is no browser in this build, so this test guards
  * what the script reads and what the style sheet needs; it is a net against removal, not a proof.
  * Checked once in a browser, on a server started from this tree: at 1280 and 1440 px the menu at the
  * left, the section being read marked while scrolling, the top bar the width of the window; at 1024
  * and 375 px the drawer, which opens with the focus on the open page, closes with Escape giving the
- * focus back to the button, and goes to a section chosen in it; the home gets no menu; in English and
- * in Portuguese.
+ * focus back to the button, and goes to a section chosen in it; on the home at 1280, 1100 and 375 px,
+ * Projeto open with its sections, then the guide; in English and in Portuguese.
  */
 class GuideMenuTest {
 
@@ -40,8 +46,40 @@ class GuideMenuTest {
             assertThat(html).as("%s loads site.js", page).contains("assets/site.js");
         }
         for (String home : List.of("index.html", "pt/index.html")) {
-            assertThat(read(DOCS.resolve(home))).as("the home has no section index, and so no menu at the left")
+            String html = read(DOCS.resolve(home));
+            assertThat(html).as("%s: no section index, which tells the script this is not a guide page", home)
                     .doesNotContain("<nav class=\"indice\"");
+            assertThat(html).as("%s: Projeto, open, then Guia, in the top bar", home).containsPattern(
+                    "<a class=\"lugar[^\"]*\" href=\"\\./\" aria-current=\"page\">[^<]+</a>\\s*"
+                            + "<a class=\"lugar[^\"]*\" href=\"[^\"]*guide/(pt/)?\">");
+            assertThat(html).as("%s: the sections of the home", home).contains("<nav class=\"secoes\" aria-label=\"");
+            assertThat(html).as("%s loads site.js", home).contains("assets/site.js");
+        }
+    }
+
+    /** The home has no bar of the guide pages; site.js lists them, and the list has to follow the guide. */
+    @Test
+    void theGuidePagesTheHomeListsAreThoseOfTheGuide() throws IOException {
+        String js = read(DOCS.resolve("assets/site.js"));
+        js = js.substring(js.indexOf("var GUIDE_PAGES"));
+        for (String[] lang : new String[][] {{"en", "guide"}, {"pt", "guide/pt"}}) {
+            Matcher list = Pattern.compile("(?s)\\b" + lang[0] + ": \\[(.*?)\\]\\s*\\]").matcher(js);
+            assertThat(list.find()).as("GUIDE_PAGES.%s", lang[0]).isTrue();
+            List<String> inScript = new ArrayList<>();
+            Matcher item = Pattern.compile("\\['([^']*)', '([^']*)'\\]").matcher(list.group(1) + "]");
+            while (item.find()) {
+                inScript.add(item.group(1) + " " + item.group(2));
+            }
+            String bar = read(DOCS.resolve(lang[1]).resolve("index.html"));
+            Matcher nav = Pattern.compile("(?s)<nav class=\"secoes\"[^>]*>(.*?)</nav>").matcher(bar);
+            assertThat(nav.find()).isTrue();
+            List<String> inGuide = new ArrayList<>();
+            Matcher link = Pattern.compile("<a href=\"\\./([^\"]*)\"[^>]*>([^<]+)</a>").matcher(nav.group(1));
+            while (link.find()) {
+                inGuide.add(link.group(1) + " " + link.group(2));
+            }
+            assertThat(inScript).as("GUIDE_PAGES.%s against the bar of %s", lang[0], lang[1])
+                    .hasSize(4).isEqualTo(inGuide);
         }
     }
 
@@ -51,7 +89,7 @@ class GuideMenuTest {
         assertThat(js).contains("document.querySelector('nav.secoes')")
                 .contains("document.querySelector('nav.indice')")
                 .as("the two menus leave the page and the accessibility tree")
-                .contains("pages.hidden = true;").contains("index.hidden = true;")
+                .contains("bar.hidden = true;").contains("index.hidden = true;")
                 .as("the drawer says whether it is open").contains("aria-expanded")
                 .as("and closes with Escape").contains("e.key === 'Escape'");
         String css = read(DOCS.resolve("assets/site.css"));

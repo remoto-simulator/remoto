@@ -106,24 +106,41 @@
       .catch(function () { then(null); });
   }
 
+  /** The pages of the guide, for the menu of the home, which does not have the bar of them. */
+  var GUIDE_PAGES = {
+    pt: [['', 'Guia rápido'], ['scenarios/', 'Os cenários'], ['simulation/', 'Por dentro da simulação'],
+      ['models/', 'Os modelos']],
+    en: [['', 'Quick guide'], ['scenarios/', 'The scenarios'], ['simulation/', 'Inside a simulation'],
+      ['models/', 'The models']]
+  };
+
   /**
-   * The menu at the left of the guide (04/12/2026): the four pages of the guide, and under the open
-   * one its sections, with the one being read marked. On a wide screen it stays at the left; on a
-   * narrow one it is a drawer behind a button in the top bar.
+   * The menu at the left of the site (04/12/2026): Projeto, the home, and the four pages of the guide;
+   * under the open page its sections, with the one being read marked. On a wide screen it stays at
+   * the left; on a narrow one it is a drawer behind a button in the top bar. The simulator, which has
+   * its own panel at the left, does not load this file.
    *
-   * It is built from the two menus every page of the guide already has, the pages (nav.secoes) and
-   * the sections of this page (nav.indice), so there is one list to keep and the page reads the same
-   * without JavaScript, with those two menus. The site's home has nav.secoes and no nav.indice, and
-   * gets nothing.
+   * It is built from the menus the pages already have, so the page reads the same without
+   * JavaScript, with those menus: the place of the page in the top bar (Projeto or Guia); on the home,
+   * its sections (nav.secoes); on a page of the guide, the pages of the guide (nav.secoes) and the
+   * sections of this page (nav.indice). The home has no bar of the pages of the guide: those come
+   * from GUIDE_PAGES, under the address of the link Guia (GuideMenuTest keeps the two lists equal).
    */
   function guideMenu() {
     if (!document.querySelector || !document.createElement) {
       return; // read outside a browser (scripts/site-domain-test.mjs)
     }
-    var pages = document.querySelector('nav.secoes');
+    var bar = document.querySelector('nav.secoes');
     var index = document.querySelector('nav.indice');
     var top = document.querySelector('header.top');
-    if (!pages || !index || !top || document.getElementById('guia-lateral')) {
+    var places = top ? top.querySelectorAll('nav a.lugar') : [];
+    if (!bar || !top || places.length < 2 || document.getElementById('guia-lateral')) {
+      return;
+    }
+    var project = places[0];
+    var guide = places[1];
+    var onHome = !index && project.getAttribute('aria-current') === 'page';
+    if (!index && !onHome) {
       return;
     }
     var pt = /^pt/i.test(document.documentElement.lang || '');
@@ -131,19 +148,23 @@
     var menu = document.createElement('nav');
     menu.id = 'guia-lateral';
     menu.className = 'guia-lateral';
-    menu.setAttribute('aria-label', pages.getAttribute('aria-label') || (pt ? 'Guia' : 'Guide'));
+    menu.setAttribute('aria-label', pt ? 'Páginas do site' : 'Pages of the site');
     var list = document.createElement('ul');
     var sectionLinks = [];
-    var pageLinks = pages.querySelectorAll('a');
-    for (var i = 0; i < pageLinks.length; i++) {
+
+    /** One page of the menu; the open one gets the links of its sections under it. */
+    function addPage(href, text, open, sections) {
       var item = document.createElement('li');
-      var page = pageLinks[i].cloneNode(true);
+      var page = document.createElement('a');
+      page.href = href;
+      page.textContent = text;
       item.appendChild(page);
-      if (page.getAttribute('aria-current') === 'page') {
+      if (open) {
+        page.setAttribute('aria-current', 'page');
         item.className = 'aberta';
         var sub = document.createElement('ul');
-        sub.setAttribute('aria-label', index.getAttribute('aria-label') || '');
-        var anchors = index.querySelectorAll('a');
+        sub.setAttribute('aria-label', sections.getAttribute('aria-label') || '');
+        var anchors = sections.querySelectorAll('a');
         for (var j = 0; j < anchors.length; j++) {
           var li = document.createElement('li');
           var a = anchors[j].cloneNode(true);
@@ -155,6 +176,21 @@
       }
       list.appendChild(item);
     }
+
+    addPage(project.getAttribute('href'), project.textContent, onHome, bar);
+    if (onHome) {
+      var base = guide.getAttribute('href');
+      var pages = GUIDE_PAGES[pt ? 'pt' : 'en'];
+      for (var g = 0; g < pages.length; g++) {
+        addPage(base + pages[g][0], pages[g][1], false, null);
+      }
+    } else {
+      var pageLinks = bar.querySelectorAll('a');
+      for (var i = 0; i < pageLinks.length; i++) {
+        var current = pageLinks[i].getAttribute('aria-current') === 'page';
+        addPage(pageLinks[i].getAttribute('href'), pageLinks[i].textContent, current, index);
+      }
+    }
     menu.appendChild(list);
 
     // the button of the drawer, at the start of the top bar; shown only where the menu is a drawer
@@ -163,7 +199,7 @@
     button.className = 'guia-botao';
     button.setAttribute('aria-controls', menu.id);
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-label', pt ? 'Páginas e seções do guia' : 'Pages and sections of the guide');
+    button.setAttribute('aria-label', pt ? 'Páginas e seções do site' : 'Pages and sections of the site');
     button.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">'
         + '<path d="M3 6h18M3 12h18M3 18h18"/></svg>';
     var shade = document.createElement('div');
@@ -171,11 +207,13 @@
     shade.hidden = true;
 
     top.insertBefore(button, top.firstChild);
-    pages.parentNode.insertBefore(menu, pages);
+    bar.parentNode.insertBefore(menu, bar);
     document.body.appendChild(shade);
-    // the two menus it came from leave the page, and the accessibility tree, with it
-    pages.hidden = true;
-    index.hidden = true;
+    // the menus it came from leave the page, and the accessibility tree, with it
+    bar.hidden = true;
+    if (index) {
+      index.hidden = true;
+    }
     document.documentElement.classList.add('com-lateral');
 
     var drawer = window.matchMedia ? window.matchMedia('(max-width: 1099px)') : null;
