@@ -95,6 +95,8 @@ class ScenarioTextsTest {
                 Path.of("..", "remoto-web", "src", "main", "resources", "scenario-texts_pt.properties"),
                 docs.resolve("index.html"), docs.resolve(Path.of("pt", "index.html")),
                 docs.resolve(Path.of("guide", "scenarios", "index.html")), GUIDE,
+                docs.resolve(Path.of("guide", "teaching", "index.html")),
+                docs.resolve(Path.of("guide", "pt", "teaching", "index.html")),
                 docs.resolve("current-version.md"), Path.of("..", "README.md"), Path.of("..", "CHANGELOG.md"))) {
             assertThat(Files.readString(file, StandardCharsets.UTF_8)).as("%s", file)
                     .doesNotContainPattern(course.pattern());

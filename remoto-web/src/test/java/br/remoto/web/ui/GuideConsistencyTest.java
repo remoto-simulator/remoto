@@ -29,12 +29,14 @@ class GuideConsistencyTest {
     private static final List<String> EN_GUIDE_PAGES = List.of(
             "guide/index.html",
             "guide/scenarios/index.html",
+            "guide/teaching/index.html",
             "guide/simulation/index.html",
             "guide/models/index.html");
 
     private static final List<String> PT_GUIDE_PAGES = List.of(
             "guide/pt/index.html",
             "guide/pt/scenarios/index.html",
+            "guide/pt/teaching/index.html",
             "guide/pt/simulation/index.html",
             "guide/pt/models/index.html");
 
@@ -114,6 +116,7 @@ class GuideConsistencyTest {
                 "index.html", "pt/index.html",
                 "guide/index.html", "guide/pt/index.html",
                 "guide/scenarios/index.html", "guide/pt/scenarios/index.html",
+                "guide/teaching/index.html", "guide/pt/teaching/index.html",
                 "guide/simulation/index.html", "guide/pt/simulation/index.html",
                 "guide/models/index.html", "guide/pt/models/index.html")) {
             String text = plainText(DOCS.resolve(page));
@@ -131,6 +134,28 @@ class GuideConsistencyTest {
             if (page.equals("index.html") || page.endsWith("scenarios/index.html")
                     || page.equals("guide/index.html") || page.equals("guide/pt/index.html")) {
                 assertThat(matched).as("%s should state the catalog count", page).isTrue();
+            }
+        }
+    }
+
+    @Test
+    void teachingGuideCoversEveryTeachingScenarioWithSimulatorLink() throws IOException {
+        List<String> teachingIds = List.of(
+                "demo-2-ramp-mg",
+                "remoto-17-default-soleus-contraction",
+                "projectfr-h-reflex-m-wave",
+                "ia880-h-reflex-conditioning");
+        for (String[] lang : new String[][] {{"en", "guide/teaching/index.html"}, {"pt", "guide/pt/teaching/index.html"}}) {
+            String html = Files.readString(DOCS.resolve(lang[1]), StandardCharsets.UTF_8);
+            int previousIndex = -1;
+            for (String id : teachingIds) {
+                assertThat(ScenarioGroups.groupOf(id, ScenarioGroups.TEACHING))
+                        .as("%s belongs to ScenarioGroups.TEACHING", id)
+                        .isEqualTo(ScenarioGroups.TEACHING);
+                String marker = "simulator/" + lang[0] + "/?scenario=" + id;
+                int at = html.indexOf(marker);
+                assertThat(at).as("%s links to %s", lang[1], marker).isGreaterThan(previousIndex);
+                previousIndex = at;
             }
         }
     }
