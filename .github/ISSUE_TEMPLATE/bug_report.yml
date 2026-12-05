@@ -1,0 +1,43 @@
+name: Bug report
+description: Report incorrect simulator behaviour, UI issue, or regression
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Please write issues in English (see `CONSTITUTION.md`).
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the observed behaviour and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Scenario ID (or JSON), parameters changed, seed, and interface (Web UI, CLI, or pyremoto).
+    validations:
+      required: true
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: Pillar (optional)
+      options:
+        - none
+        - pilar-01
+        - pilar-02
+        - pilar-03
+        - pilar-04
+        - pilar-05
+        - pilar-06
+        - pilar-07
+        - pilar-08
+        - pilar-09
+        - pilar-10
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Model impact
+      options:
+        - label: Touches numerical simulation core (`modelo`)

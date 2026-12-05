@@ -1,0 +1,13 @@
+## Summary
+
+<!-- What does this pull request change and why? -->
+
+Closes #
+
+## Invariants checklist
+
+- [ ] **Reproducibility:** simulation core uses `StrictMath` (never `Math`), and outputs remain identical across threads and architectures.
+- [ ] **Off by default:** any new model/feature is disabled by default and explicitly selected by the scenario JSON; existing 45 public scenarios keep their behaviour unless intentionally updated.
+- [ ] **Golden masters / engine version:** if simulation results changed, the engine version was bumped, [CHANGELOG.md](CHANGELOG.md) was updated under *Results changed*, and golden-master references were regenerated in a dedicated commit.
+- [ ] **Language:** new or modified code, Javadoc, comments and docs follow English conventions (bilingual UI/guide updates included where applicable).
+- [ ] **Checks:** `./mvnw -B verify` and `node scripts/site-domain-test.mjs` pass locally (and `pytest python` / `NwbExportPythonTest` if `python/` or outputs were touched).

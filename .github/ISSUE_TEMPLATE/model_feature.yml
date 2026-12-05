@@ -1,0 +1,47 @@
+name: Model or scenario feature
+description: Propose a new biophysical model option, protocol, or public scenario
+labels: ["enhancement", "modelo"]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Every new model or feature must be **off by default** and selectable via the scenario JSON,
+        preserving bit-for-bit reproducibility of existing scenarios (see `CONTRIBUTING.md`).
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Scientific motivation and references
+      description: Cite the paper, equation or legacy/Fortran feature being implemented.
+    validations:
+      required: true
+  - type: textarea
+    id: selection
+    attributes:
+      label: Scenario selection and default behaviour
+      description: How will a scenario opt into this feature while keeping existing scenarios unchanged?
+    validations:
+      required: true
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: Pillar
+      options:
+        - pilar-01
+        - pilar-02
+        - pilar-03
+        - pilar-04
+        - pilar-05
+        - pilar-06
+        - pilar-07
+        - pilar-08
+        - pilar-09
+        - pilar-10
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when
+      description: Measurable acceptance criteria and characterization tests.
+    validations:
+      required: true

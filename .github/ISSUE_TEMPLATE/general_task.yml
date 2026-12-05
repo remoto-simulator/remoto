@@ -1,0 +1,35 @@
+name: Roadmap or documentation task
+description: Propose documentation, tooling, CI, or governance work
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal and context
+      description: Explain what needs to change and why.
+    validations:
+      required: true
+  - type: dropdown
+    id: pillar
+    attributes:
+      label: Pillar
+      options:
+        - pilar-01
+        - pilar-02
+        - pilar-03
+        - pilar-04
+        - pilar-05
+        - pilar-06
+        - pilar-07
+        - pilar-08
+        - pilar-09
+        - pilar-10
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Done when
+      placeholder: |
+        - [ ] ...
+    validations:
+      required: true
