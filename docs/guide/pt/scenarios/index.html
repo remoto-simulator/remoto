@@ -198,7 +198,7 @@
               8 nA, 110 disparam e a força fica em torno de 74 N.</p>
             <p><b>Olhe</b> a taxa de disparos do MN S 1, que sobe enquanto a corrente sobe e fica constante quando a
               rampa chega ao pico, e a corrente injetada nele, que o cenário guarda. <b>Mude</b> o pico em Estimulação
-              &rarr; Corrente injetada (campo <i>Peak</i>, uma linha por tipo). É a primeira tarefa de um
+              &rarr; Corrente injetada (campo <i>Pico</i>, uma linha por tipo). É a primeira tarefa de um
               trabalho computacional de ensino.</p>
           </li>
           <li id="remoto-32-variability-gamma">
@@ -207,7 +207,7 @@
             <p>Uma contração isométrica do tríceps sural com comando forte (intervalo médio de 3 ms), gravada num estudo
               de variabilidade da força com comandos de Poisson e gama. A ordem do processo gama não estava no banco,
               então aqui os axônios disparam em Poisson.</p>
-            <p><b>Mude</b> a distribuição para Gamma e informe a ordem (campo <i>Std</i>, em Comandos descendentes) para
+            <p><b>Mude</b> a distribuição para Gamma e informe a ordem (campo <i>Desvio padrão</i>, em Comandos descendentes) para
               ter a comparação do estudo original: com a mesma taxa média, um comando mais regular dá uma força mais
               firme.</p>
           </li>
@@ -244,7 +244,7 @@
               4 a 140 disparos/s, com o tornozelo isométrico. É uma das combinações de um exemplo que rodava nove taxas
               em lote.</p>
             <p><b>Olhe</b> as estatísticas da força (média, desvio-padrão e coeficiente de variação) em
-              <i>Analysis</i>, na segunda metade da simulação. <b>Para o lote inteiro</b>, na linha de comando:
+              <i>Análise</i>, na segunda metade da simulação. <b>Para o lote inteiro</b>, na linha de comando:
               <code>remoto sweep --protocol force --tract CM_ext</code>.</p>
           </li>
         </ol>
@@ -281,7 +281,7 @@
               posterior, um pulso condicionante no fibular comum recruta as aferentes Ia do tibial anterior, que
               excitam 350 interneurônios Ia recíprocos, que por sua vez inibem os motoneurônios do sóleo.</p>
             <p><b>Olhe</b> o reflexo H no EMG do SOL e os disparos dos interneurônios. <b>Mude</b> o instante do pulso
-              condicionante (Estimulação &rarr; Estimulação do nervo, campo <i>Start</i> do CPN) e a inibição aparece e
+              condicionante (Estimulação &rarr; Estimulação do nervo, campo <i>Início</i> do CPN) e a inibição aparece e
               desaparece: o intervalo condicionamento-teste é o que a quarta tarefa de um
               trabalho computacional de ensino pede. Na linha de comando:
               <code>remoto sweep --protocol ct --range 0:20:1</code>.</p>
@@ -480,7 +480,7 @@
             <p>O cenário do artigo sobre como a medula decodifica comandos oscilatórios rápidos: o sóleo recebe 400
               axônios descendentes com intervalo médio de 15 ms e um ruído sináptico excitatório, e de 3 s em diante a
               taxa dos axônios ganha uma senoide de 20 Hz modulada em amplitude a 1 Hz.</p>
-            <p><b>Olhe</b> a FFT da força (em <i>Analysis</i>): os 20 Hz do comando e o 1 Hz do envelope não estão na
+            <p><b>Olhe</b> a FFT da força (em <i>Análise</i>): os 20 Hz do comando e o 1 Hz do envelope não estão na
               força na mesma proporção, que é o ponto do artigo.</p>
           </li>
           <li id="remoto-34-identification-sol-mg">
@@ -534,7 +534,7 @@
             <i>10 s &middot; projectfr-neural-tract-unit &middot; <a href="../../../simulator/pt/?scenario=projectfr-neural-tract-unit">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-neural-tract-unit.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um único axônio descendente com intervalo médio de 4 ms num processo gama de ordem 1.</p>
             <p><b>Olhe</b> a média, o desvio-padrão e o coeficiente de variação dos intervalos, no histograma de
-              intervalos do trato: com ordem 1 o coeficiente de variação é 1, e aumentar a ordem (campo <i>Std</i>)
+              intervalos do trato: com ordem 1 o coeficiente de variação é 1, e aumentar a ordem (campo <i>Desvio padrão</i>)
               baixa esse valor.</p>
           </li>
         </ol>
@@ -667,6 +667,12 @@
           <p class="mt-18">Daqui, o <a href="../">guia rápido</a>: o editor, a tela de resultados e a
             linha de comando.</p>
         </div>
+        <ul class="links mt-16">
+          <li><a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a></li>
+          <li><a class="btn" href="../">Guia rápido</a></li>
+          <li><a class="btn" href="../simulation/">Por dentro de uma simulação</a></li>
+          <li><a class="btn" href="../models/">Os modelos por dentro</a></li>
+        </ul>
       </div>
     </section>
 
