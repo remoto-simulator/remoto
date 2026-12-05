@@ -22,6 +22,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 - **The top bar has four places: Documentation, Simulator, API and GitHub**, the same on the site,
   in the guide, in the simulator and on the API page. Project and Guide became one place,
   Documentation, which leads to the home.
+- **One button at the top of every page of the site and the guide: Open the simulator.** The other
+  buttons there (Get the code, Run it locally, Publications, the other guide pages, the project
+  site, the README) were a different set on each page, and each repeated a link of the top bar or
+  of the menu at the left.
 - **The site has a menu at the left**, on the home and in the guide, which repeats the top bar:
   Documentation, opened into Project and the four pages of the guide, then Simulator, API and
   GitHub. Under the open page are its sections, with the one being read marked as the page
