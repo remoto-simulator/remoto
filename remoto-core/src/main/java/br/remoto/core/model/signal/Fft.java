@@ -1,16 +1,26 @@
-package br.remoto.web.results;
+package br.remoto.core.model.signal;
 
-/** FFT radix-2 iterativa, no lugar (o {@code br.remoto.util.FFT} da tela antiga era a recursiva de Princeton). */
-final class Fft {
+/**
+ * Iterative in-place radix-2 FFT. The result screen used it alone until the layered EMG noise
+ * needed it in the core too; the twiddle factors come from {@link StrictMath}, so the output is the
+ * same bit for bit on every architecture (MODEL-NOTES.md, section 1). The original screen used the
+ * recursive FFT of Princeton, {@code br.remoto.util.FFT}.
+ */
+public final class Fft {
 
     private Fft() {
     }
 
-    /** @param re parte real; @param im parte imaginária; o tamanho é uma potência de 2 */
-    static void transform(double[] re, double[] im) {
+    /**
+     * Forward transform, in place, with no normalization.
+     *
+     * @param re real part
+     * @param im imaginary part; both arrays have the same length, a power of 2
+     */
+    public static void transform(double[] re, double[] im) {
         int n = re.length;
         if (n != im.length || Integer.bitCount(n) != 1) {
-            throw new IllegalArgumentException("tamanho deve ser potência de 2: " + n);
+            throw new IllegalArgumentException("length must be a power of 2: " + n);
         }
         for (int i = 1, j = 0; i < n; i++) {
             int bit = n >> 1;
@@ -49,5 +59,24 @@ final class Fft {
                 }
             }
         }
+    }
+
+    /** Inverse transform, in place, divided by the length: {@code inverse(transform(x)) == x}. */
+    public static void inverse(double[] re, double[] im) {
+        int n = re.length;
+        for (int i = 0; i < im.length; i++) {
+            im[i] = -im[i];
+        }
+        transform(re, im);
+        for (int i = 0; i < n; i++) {
+            re[i] /= n;
+            im[i] = -im[i] / n;
+        }
+    }
+
+    /** The smallest power of 2 that is at least {@code n} (and at least 2). */
+    public static int size(int n) {
+        int m = Integer.highestOneBit(Math.max(2, n));
+        return m < n ? m << 1 : m;
     }
 }

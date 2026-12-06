@@ -3,6 +3,7 @@ package br.remoto.web.results;
 import br.remoto.core.engine.Seeds;
 import br.remoto.core.model.emg.BandPassFilter;
 import br.remoto.core.model.emg.ThirdOrderBandPass;
+import br.remoto.core.model.signal.Fft;
 import br.remoto.storage.run.ResultFiles;
 
 import br.remoto.web.i18n.Messages;
