@@ -1000,8 +1000,8 @@ another field in the `STD` column (`order`, which nothing reads), and the Std wa
 leaving the gamma tracts mute after t = 0. The tables are still the same as the DAO's; without
 `tractStd`, the DAO's value holds (0).
 
-The features the old site did not have (and the Fortran versions do; see item 13 of
-[Next steps](#next-steps)) also live in the `settings`, and without them everything is as in the
+The features the old site did not have (and the Fortran versions do; see *What the Fortran versions have*, in
+[State at the end of the modernization](#state-at-the-end-of-the-modernization)) also live in the `settings`, and without them everything is as in the
 original:
 
 - **Angle imposed on the ankle** (the *Joint* screen, with the *Imposed angle* joint model,
@@ -1139,13 +1139,20 @@ pointed at the noises; the stimulus rate × force paired up lists that were out 
 here it is the phase plane of the soma, Vs against dVs/dt. The input resistance of the motoneurons
 always uses both compartments (there, only in "All MNs").
 
-## Next steps
+## State at the end of the modernization
 
-1. **Port and clean up the models** into `remoto-core` (records, a `sealed interface` for the
+This section was the plan of the modernization, *Next steps*, and is now its closing record: what
+was done, what stays open and whose decision each open thing is. The work is closed by issue #49
+of the repository. Closed does not mean that every decision was taken: it means that each one that
+is still pending is written down with what holds until it comes.
+
+### What was done
+
+1. **The models, ported and cleaned up** into `remoto-core` (records, a `sealed interface` for the
    families of models), in phases, each one with outputs identical bit for bit to the original
    engine:
-   1. ~~Typed configuration, with no HSQLDB at run time.~~ Done: `br.remoto.core.model.config`.
-   2. The numerical core, **slice by slice**: each family of models goes into `remoto-core` and the
+   1. **Typed configuration, with no HSQLDB at run time.** Done: `br.remoto.core.model.config`.
+   2. **The numerical core, slice by slice**: each family of models goes into `remoto-core` and the
       original engine starts using it at once, instead of a new engine in parallel that would only
       be comparable at the end (the three public scenarios load the same 83 classes). At each
       slice, the golden master, 1 × 4 threads and 1 s of the three scenarios check bit for bit.
@@ -1189,7 +1196,7 @@ always uses both compartments (there, only in "All MNs").
       one is not copied from the configuration): both things are the original's and were kept. None
       of the three public scenarios turns on a nerve or a current; the equivalence was checked with
       variants of 17 that do.
-   3. ~~Afferents, motor units, muscles, proprioceptors and joint.~~ Done, with the same checking
+   3. **Afferents, motor units, muscles, proprioceptors and joint.** Done, with the same checking
       and eight more variants of 17 that swap the models through the scenario's `settings` field
       (Hill, Raikova, *DistributionMoments*, pendulum, position task, Prochazka spindle, linear and
       pre-defined distribution of the units). The models are fixed by the `ConfigurationDAO`
@@ -1219,8 +1226,8 @@ always uses both compartments (there, only in "All MNs").
       Gone, unused: `Vestibular`, the spindle simulator of the old servlets
       (`br.remoto.servlet`, `br.remoto.spindle_simulator`) and the `javax.servlet` dependency. The
       classes of the original that remain in those packages keep only the sampling of the signals.
-   4. ~~The engine runs on `remoto-core` alone, the editor saves without a database and
-      `remoto-legacy-model` ceases to exist.~~ Done. What was left of the original (the
+   4. **The engine runs on `remoto-core` alone, the editor saves without a database and
+      `remoto-legacy-model` ceases to exist.** Done. What was left of the original (the
       `Simulation`, the `NeuronUpdater`, the factories, the classes of each element, the
       `Configuration` and the VOs) went to `br.remoto.core.simulation`, in UTF-8 and without the
       commented-out and dead code (the writing of the `.sim`, the static registry of simulations,
@@ -1243,38 +1250,35 @@ always uses both compartments (there, only in "All MNs").
       stopped using Jackson, and `remoto-core` is still free of dependencies. The names recorded in
       the scenarios (`"engine": "legacy"`, the `remoto-legacy-db/1` format and the engine version)
       did not change, and the result is still the same, bit for bit.
-2. ~~Performance of the original engine.~~ Done: see "Performance" in
-   [Original engine](#original-engine-legacy). The next gain: taking the muscle force off the
-   simulation's thread, separating what draws at random (spindle, disturbances) from what does not.
-3. Parameter sweeps in the web application. ~~Python client, export to Neo and NWB.~~ Done: the
-   package `pyremoto`, in `python/` (see its README).
-4. ~~Licence of the project.~~ Done: MIT, in `LICENSE`.
-5. ~~A results screen with everything the old site's had.~~ Done: see
+2. **Performance of the original engine.** Done: see "Performance" in
+   [Original engine](#original-engine-legacy).
+3. **Python client, export to Neo and NWB.** Done: the package `pyremoto`, in `python/` (see its
+   README).
+4. **Licence of the project.** Done: MIT, in `LICENSE`.
+5. **A results screen with everything the old site's had.** Done: see
    [Results screen](#results-screen).
-6. ~~A single engine and more experiment scenarios.~~ Done: the provisional engine left, and
+6. **A single engine and more experiment scenarios.** Done: the provisional engine left, and
    `scenarios/` gained four experiments from the old database (14, 16, 18 and 19) and
    `modelo-completo`; 24 and 42 now have their tracts in Poisson. See
    [Public scenarios](#public-scenarios).
-7. ~~No login, with export and import of scenarios.~~ Done: see
+7. **No login, with export and import of scenarios.** Done: see
    [No login and no database](#no-login-and-no-database). Gone are the OIDC login (ORCID, GitHub),
    the test users, the profiles, account deletion and the sharing links (the exported file plays
    that part); and in came the limit of simulations per origin address and the ceiling of the
    queue.
-8. ~~Order of the gamma process of the tracts.~~ Done: the editor stores the *Std* of the tracts in
+8. **Order of the gamma process of the tracts.** Done: the editor stores the *Std* of the tracts in
    the `settings` (`tractStd`), and a gamma tract with an order fires; see
    [Scenario editor](#scenario-editor).
-9. ~~More configurations from the old database.~~ Done: those that had gamma tracts (25 to 28, 32,
+9. **More configurations from the old database.** Done: those that had gamma tracts (25 to 28, 32,
    34 to 36, 38, 39, 41 and 44) were published with Poisson, and the *Position Task* ones with the
    ankle in position task; see [Public scenarios](#public-scenarios).
-10. ~~Data that survives restarts.~~ Done: the area stopped depending on the session (which lived
+10. **Data that survives restarts.** Done: the area stopped depending on the session (which lived
     only in the server's memory and, on stopping, erased the areas) and came to be identified by a
     30-day cookie; see [Areas and the cookie](#areas-and-the-cookie).
-11. ~~A site in two languages.~~ Done: English and Portuguese in the application and in the
+11. **A site in two languages.** Done: English and Portuguese in the application and in the
     presentation, from the browser's language and with a selector on every page; see
     [Languages](#languages).
-12. **Gamma process orders of the original works.** If the orders used in the publications are
-    recovered, the scenarios with gamma tracts can go back to gamma, with the `tractStd`.
-13. **What the Fortran versions have and this one does not.**
+12. **What the Fortran versions have, brought here.**
     [projectFR](https://github.com/rnwatanabe/projectFR) (R. N. Watanabe, last commit in December
     2019) is a version of ReMoto in Fortran. The core of the models coincides with that of this
     version (the Hill muscle of *Virtual Muscle* with type I and II fibers, SOCDS with saturation,
@@ -1331,14 +1335,60 @@ always uses both compartments (there, only in "All MNs").
       (`axonConductionBlock`), with the `aidp-force-task-s2` and `aidp-position-task-s2` scenarios.
 
     Those that change the model live in the `settings` (see *Fields the original DAO did not store*,
-    in the Editor), and without them the simulations are the same as before. Two are missing:
-    - [ ] **Integrate-and-fire motoneuron** (without ion channels), for fast simulations.
-    - [ ] **Conduction velocity drawn from a truncated Gaussian** per type of unit, as in
-      ReMoto_AIDP. The `axonVelocitySTD` of the *Nerve Stimulation* screen already puts Gaussian noise
-      on the ramp, but it is a single coefficient of variation for the motor and the sensory axons,
-      and ReMoto_AIDP uses a mean and a deviation of its own for each nucleus and does not
-      demyelinate the sensory ones.
+    in the Editor), and without them the simulations are the same as before. Two things those
+    versions have were not brought: see *What stays open*, below.
 
     projectFR and ReMoto_AIDP are GPL-3 and this version is MIT: the items must be implemented from
     the papers and the equations, without copying the code, or with the licence agreed with the
     authors.
+13. **The scientific additions of ReMoto 4**, each one an option that the published scenarios do
+    not turn on, so that none of them changed:
+    - the motoneuron with continuous channel kinetics, and the neuromodulation level that scales
+      its persistent calcium current (issues #10 to #13), with the scenario of bistability and
+      self-sustained discharge built on it (#17);
+    - the calibration of the descending command for a target force (#24) and the script of the
+      recruitment and variability curves per level of maximal contraction (#25);
+    - the EMG noise in layers, the measures CV₂ and geometric coverage, and the guide page on using
+      ReMoto outside the browser (#21 to #23).
+14. **The checks that hold all of it**, besides the golden masters of
+    [Guarantees](#guarantees-tests-in-brremotocoreenginelegacy-those-of-the-editor-in-remoto-web):
+    every public scenario for 40 ms on each push, with sanity checks (#45), and for its whole
+    duration once a week, with the two documented conditions of the bistability (#46); the two
+    membranes of the motoneuron against the integration step (#47, `MODEL-NOTES.md`, section 2.1);
+    and the editor marking, checked against the engine, each parameter that the model choices of
+    the scenario leave unread (#48).
+
+### What stays open
+
+Not done, and nobody's decision but the maintainers'. None of these was started:
+
+- **Parameter sweeps in the web application.** The command line has them (`remoto sweep`, see
+  [Batch protocols](#batch-protocols)); the site does not.
+- **The muscle force off the simulation's thread**, separating what draws at random (spindle,
+  disturbances) from what does not: the next gain in [Performance](#performance).
+- **An integrate-and-fire motoneuron** (without ion channels), for fast simulations, as projectFR
+  has.
+- **Conduction velocity drawn from a truncated Gaussian** per type of unit, as in ReMoto_AIDP. The
+  `axonVelocitySTD` of the *Nerve Stimulation* screen already puts Gaussian noise on the ramp, but
+  it is a single coefficient of variation for the motor and the sensory axons, and ReMoto_AIDP uses
+  a mean and a deviation of its own for each nucleus and does not demyelinate the sensory ones.
+- **Protecting `master` and requiring pull requests** (issue #5), which is what lets the project
+  receive outside contributors, and **each release**, which is made by tag when the maintainers
+  decide ([RELEASING.md](../RELEASING.md)).
+
+### What waits for other people
+
+No option is preferred here and there is no deadline. Each line says what holds until the decision
+comes, and nothing changes in the code without it.
+
+| Subject | Where | What holds meanwhile |
+|---|---|---|
+| A GitHub organization with a second owner | issue #3 | The repository stays in a personal account. |
+| The fork link with the repository of origin | issue #4 | The link stays; the README and `CITATION.cff` record the lineage and the credits. |
+| A second machine, to separate test from production | issue #8 | There is one instance, production, updated by tag. |
+| The final addresses of the site and of the repository | issues #3 and #8 | The present ones are provisional; a paper should not fix them before that decision. |
+| Gamma process orders of the original works | the publications | The scenarios that had gamma tracts are published with Poisson. If the orders are recovered, they can go back to gamma, with the `tractStd` (see [Scenario editor](#scenario-editor)). |
+| Constants and defaults of the EMG noise in layers | issue #21 | They are choices of the implementation, documented, waiting for the review of the authors of the model. |
+| The two choices of the geometric coverage (Scott's rule for the band; each density divided by its own peak) | issue #22 | They stay as they are, described in the CHANGELOG, until the authors of the measure confirm them. |
+| Modelling questions: every behaviour of the engine that was measured and left as a question | [MODEL-NOTES.md](../MODEL-NOTES.md) | The engine stays as it is, each number with the condition it was measured under, and no published scenario changes without an answer. |
+| The first scientific review recorded in a pull request | [CONTRIBUTING.md](../CONTRIBUTING.md), section 7 | The protocol exists; no pull request had a recorded scientific review so far. |
