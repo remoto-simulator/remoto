@@ -126,6 +126,51 @@ potential (55 to 85 mV), and the 40 mV is the half-voltage of the sodium gates. 
 pins the defect and no value: at every step, in the range of repetitive firing, no interval equal
 to the refractory period and a rate that rises with the current.
 
+**The same question on the network.** The scenario `bistability-spasticity` (900 soleus
+motoneurons with the continuous membrane, 8 s, seed 17, engine `ap1`) was run with
+`remoto converge` at 0.05, 0.025 and 0.0125 ms, with `gammaCa` 0.3 (as stored) and 0.05, over the
+whole run and over the last 2 s, when there is no command. The noise floor is the spread of three
+seeds at 0.05 ms. The mean force of the soleus:
+
+| `gammaCa` | window | 0.05 ms | 0.025 ms | 0.0125 ms | change, step to step | spread between seeds |
+|---|---|---|---|---|---|---|
+| 0.3 | 0 to 8 s | 1236.2 N | 1230.6 N | 1229.2 N | 0.46%, then 0.11% | 1.13% |
+| 0.3 | 6 to 8 s | 347.80 N | 347.61 N | 346.41 N | 0.05%, then 0.35% | 0.09% |
+| 0.05 | 0 to 8 s | 43.7 N | 39.7 N | 41.2 N | 9.1%, then 3.8% | 17.7% |
+| 0.05 | 6 to 8 s | 0.00004 N | 0.00003 N | 0.00003 N | 11.7%, then 0.6% | 7.4% |
+
+- **What the documentation says about the scenario holds at the three steps.** With 0.3 the
+  motoneurons fire to the end without command: 9426, 9433 and 9438 spikes in the last 2 s. With
+  0.05 there is no spike at all in the last 2 s, at any step.
+- **Over the whole run the step moves the force less than the seed does**, in both conditions.
+  With 0.05 the percentages are large because the pool is near its recruitment threshold for most
+  of the ramp (280 units fire, 3300 to 3600 spikes in all): the spread between seeds, 17.7%, is the
+  size of the effect of anything on that condition, the step included.
+- **In the self-sustained discharge the step is not below the seed.** In the last 2 s with 0.3 the
+  force is almost independent of the seed (0.09%: the command is off and the discharge is of the
+  motoneurons alone), and halving the step from 0.025 to 0.0125 ms moves it by 0.35%, 1.2 N in 347.
+  That is under the 1% the tool takes as tolerance, and it does not shrink with the step in these
+  three points. Whether it converges below 0.0125 ms was not measured.
+- **The one verdict of "sensitive to the step" is about a force of 0.00004 N**: the tail of the
+  last twitches with 0.05, four seconds after the last spike. It says nothing about the behaviour.
+- **The boundary between the two behaviours does not move with the step.** Units of the soleus
+  firing at the first peak (0.9 to 1.1 s), at the trough between the cycles (1.95 to 2.05 s) and
+  without command (6 to 8 s), one run of each, seed 17:
+
+  | `gammaCa` | 0.05 ms | 0.025 ms |
+  |---|---|---|
+  | 0.05 | 274, 0, 0; last spike at 3.42 s | 261, 0, 0; last spike at 3.47 s |
+  | 0.2 | 717, 0, 0 | 709, 0, 0 |
+  | 0.3 | 811, 326, 310; 346.5 N in the last second | 811, 323, 308; 346.8 N |
+
+  At both steps the pool goes from one behaviour to the other between 0.2 and 0.3. Where inside
+  that interval was not measured, at either step, and the counts are of one seed: the number of
+  units recruited at the peak with the low levels changes by about 5% with the step, which the
+  spread between seeds of that condition covers.
+
+The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical claims on the 8 s of
+the scenario at the default step.
+
 ## 3. The 45 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
