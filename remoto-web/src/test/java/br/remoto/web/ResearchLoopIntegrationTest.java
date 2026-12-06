@@ -186,6 +186,42 @@ class ResearchLoopIntegrationTest {
                 .doesNotContain("data-codigo=");
     }
 
+    /**
+     * "Cancelar" beside the progress of the results stops a run that is running or waiting, which
+     * stays in the list as cancelled; on a run that has ended it does nothing, where the ✕ of its row
+     * would delete it (06/12/2026). A failure names which of the two it broke.
+     */
+    @Test
+    void cancelStopsARunAndNeverDeletesOne() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String done = submit(session, post("/ui/runs").param("publicScenarioId", SCENARIO));
+        assertThat(waitUntilFinished(session, done)).isEqualTo("DONE");
+        mvc.perform(post("/ui/runs/" + done + "/cancel").session(session).with(csrf()))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+        assertThat((String) JsonPath.read(body(session, "/api/runs/" + done), "$.run.status"))
+                .as("a run that has ended is left as it is, not deleted").isEqualTo("DONE");
+
+        // a run of five simulated seconds, long enough to be cancelled while it runs or waits
+        br.remoto.storage.JsonCodec codec = new br.remoto.storage.JsonCodec();
+        br.remoto.core.scenario.Scenario soleus = codec.read(Path.of("..", "scenarios",
+                "remoto-17-default-soleus-contraction.json"), br.remoto.core.scenario.Scenario.class).withDuration(5000);
+        String created = mvc.perform(post("/api/runs").session(session).with(csrf())
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"scenario\":" + new String(codec.toBytes(soleus), java.nio.charset.StandardCharsets.UTF_8) + "}"))
+                .andReturn().getResponse().getContentAsString();
+        String running = JsonPath.read(created, "$.runId");
+        mvc.perform(post("/ui/runs/" + running + "/cancel").session(session).with(csrf()));
+        assertThat(waitUntilFinished(session, running)).as("the run is stopped").isEqualTo("CANCELED");
+        for (int i = 0; i < 600 && simulations.isActive(running); i++) {
+            Thread.sleep(50);   // the worker leaves before the temporary folder is deleted (QuotaIntegrationTest)
+        }
+        assertThat(pt(session, get("/ui/runs"))).as("and stays in the list, as cancelled")
+                .contains("data-run-id=\"" + running + "\"").contains("cancelada");
+    }
+
+    @Autowired
+    br.remoto.web.sim.SimulationService simulations;
+
     private String pt(MockHttpSession session,
                       org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request) throws Exception {
         var response = mvc.perform(request.session(session).header("Accept-Language", "pt-BR")).andReturn().getResponse();

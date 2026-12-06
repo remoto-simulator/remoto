@@ -696,8 +696,12 @@ kbd {
 @media (max-width: 560px) {
   .progresso { flex: 1 1 100%; flex-wrap: wrap; row-gap: 4px; min-width: 0; }
   .progresso progress { width: auto; flex: 1 1 120px; max-width: 220px; }
+  .estado-execucao { flex: 1 1 100%; min-width: 0; }
 }
 .progresso progress[hidden] { display: none; }
+/* the progress and, beside it while the run runs or waits, "Cancelar" */
+.estado-execucao { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.estado-execucao [data-campo="cancelar"][hidden] { display: none; }
 .links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; }
 .links a { color: var(--primaria); }
 .grafico { width: 100%; margin-top: 12px; overflow-x: auto; }

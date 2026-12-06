@@ -163,7 +163,29 @@
     }
   });
   // o servidor pede para abrir a simulação que acabou de criar (botão Rodar)
-  document.body.addEventListener('abrir-execucao', (event) => showRun(event.detail.value));
+  document.body.addEventListener('abrir-execucao', (event) => followNewRun(event.detail.value));
+
+  // A run just started ("Rodar", "Rodar de novo", "Abrir um exemplo") opens on the right, and the
+  // sidebar turns to "Minhas simulações" with it selected and in view (asked by the user,
+  // 06/12/2026). Its row arrives with the list the same answer brings, after this event: it is
+  // brought into view when the list is drawn (afterRuns). On one column the page goes to the
+  // results, and the list is not scrolled
+  let revealRun = null;
+  function followNewRun(runId) {
+    showSide('simulacoes', true);
+    revealRun = runId;
+    showRun(runId);
+    scrollToRun();
+  }
+  function scrollToRun() {
+    if (!revealRun) return;
+    const tr = runRow(revealRun);
+    if (!tr) return;
+    revealRun = null;
+    // the list filtered to another scenario would hide the new run: all of them again
+    if (tr.hidden) filterRuns(null);
+    if (!stacked()) tr.scrollIntoView({ block: 'nearest' });
+  }
 
   function markSelected() {
     document.querySelectorAll('.linha-execucao').forEach((tr) =>
@@ -289,6 +311,7 @@
     markSelected();
     showContext();
     checkOpenRun();
+    scrollToRun();
   }
 
   function showRun(runId) {
@@ -311,6 +334,8 @@
     field('erro').hidden = true;
     field('fila').hidden = true;
     field('restante').textContent = '';
+    field('cancelar').hidden = true;
+    field('cancelar').disabled = false;
     // the label of the run open before stayed until the first event of this one, and for good when
     // this one no longer existed (interface risk 17)
     field('status').textContent = '';
@@ -351,6 +376,7 @@
       if (p.status !== 'QUEUED' && queuePoll) { clearInterval(queuePoll); queuePoll = null; field('fila').hidden = true; }
       if (p.status === 'RUNNING' && startedAt == null) refresh();
       field('restante').textContent = p.status === 'RUNNING' ? remaining(startedAt, p.fraction) : '';
+      field('cancelar').hidden = p.status !== 'RUNNING' && p.status !== 'QUEUED';
       if (FINISHED.includes(p.status)) {
         if (queuePoll) { clearInterval(queuePoll); queuePoll = null; }
         field('fila').hidden = true;
@@ -403,6 +429,7 @@
     field('proveniencia').hidden = true;
     field('fila').hidden = true;
     field('restante').textContent = '';
+    field('cancelar').hidden = true;
     panel.querySelector('progress').hidden = true;
     const status = field('status');
     status.textContent = T('run.gone.status');
@@ -523,7 +550,7 @@
       afterRuns(list);
       const trigger = r.headers.get('HX-Trigger');
       const next = trigger && JSON.parse(trigger)['abrir-execucao'];
-      if (next) showRun(next);
+      if (next) followNewRun(next);
       else { const err = list.querySelector('.erro'); if (err) notify(err.textContent); }
     } catch (e) {
       notify(T('requestFailed', '—'));
@@ -531,6 +558,29 @@
       button.disabled = false;
     }
   }
+
+  // "Cancel", beside the progress: stops the open run after asking, and never deletes it (the ✕ of
+  // its row deletes a run that has ended). The stream of progress then says it was cancelled, and
+  // the panel offers "Run again"
+  field('cancelar').addEventListener('click', async () => {
+    const button = field('cancelar');
+    const runId = current;
+    if (!runId || !confirm(button.dataset.confirmar)) return;
+    button.disabled = true;
+    try {
+      const r = await fetch(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/cancel`, {
+        method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
+      });
+      if (!r.ok) { notify(T('requestFailed', r.status)); button.disabled = false; return; }
+      const list = document.getElementById('execucoes');
+      list.innerHTML = await r.text();
+      if (window.htmx) window.htmx.process(list);
+      afterRuns(list);
+    } catch (e) {
+      notify(T('requestFailed', '—'));
+      button.disabled = false;
+    }
+  });
 
   // ?scenario=<id>: the scenario in the list, open and in view (a link to a scenario can be sent)
   let pendingScenario = new URLSearchParams(location.search).get('scenario');

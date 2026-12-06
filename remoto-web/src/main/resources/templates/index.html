@@ -237,12 +237,20 @@
               th:text="#{index.detail.simulation}">Simulação</span></h2>
           <p class="meta-execucao" data-campo="meta"></p>
         </div>
-        <!-- role=status: the progress, the place in the queue and the time left are read out as
-             they change, without taking the focus -->
-        <div class="progresso" role="status" aria-live="polite">
-          <span data-campo="status" class="status"></span>
-          <progress max="100" value="0" th:aria-label="#{index.detail.progress}"></progress>
-          <span data-campo="restante" class="restante"></span>
+        <div class="estado-execucao">
+          <!-- role=status: the progress, the place in the queue and the time left are read out as
+               they change, without taking the focus -->
+          <div class="progresso" role="status" aria-live="polite">
+            <span data-campo="status" class="status"></span>
+            <progress max="100" value="0" th:aria-label="#{index.detail.progress}"></progress>
+            <span data-campo="restante" class="restante"></span>
+          </div>
+          <!-- stops the run while it runs or waits (06/12/2026, asked by the user): it could be
+               stopped only from its row in "Minhas simulações". Shown by app.js with the progress;
+               outside the live region, which would read it out each time it appears -->
+          <button type="button" class="secundario pequeno perigo" data-campo="cancelar" hidden
+                  th:attr="data-confirmar=#{runs.cancel.confirm}" th:title="#{runs.cancel.title}"
+                  th:text="#{runs.cancel}">Cancelar</button>
         </div>
       </div>
       <div data-campo="origem" class="acoes acoes-execucao"></div>

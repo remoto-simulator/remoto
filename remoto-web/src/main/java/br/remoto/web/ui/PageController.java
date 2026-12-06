@@ -439,6 +439,17 @@ class PageController {
         return runs(caller, model);
     }
 
+    /**
+     * Stops a run that is running or waiting: the "Cancel" beside the progress of the results
+     * (06/12/2026, asked by the user: a run could be stopped only from its row in the list). Unlike
+     * the ✕ of the row, it never deletes: a run that ended in the meantime stays as it is.
+     */
+    @PostMapping("/ui/runs/{id}/cancel")
+    String cancel(Caller caller, @PathVariable String id, Model model) {
+        simulations.cancel(caller.id(), id);
+        return runs(caller, model);
+    }
+
     @PostMapping("/ui/runs/{id}/delete")
     String deleteRun(Caller caller, @PathVariable String id, Model model) {
         if (!simulations.cancel(caller.id(), id)) {
