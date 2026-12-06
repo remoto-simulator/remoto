@@ -99,3 +99,47 @@ Roadmap issues are tagged with one of the repository's pillar labels:
 | `pilar-10` | Source-code governance and collaboration |
 
 Cross-cutting labels: `modelo` (touches numerical core and requires golden-master verification) and `coordenacao` (depends on agreement outside code).
+
+## 6. What the CI checks, and how to run each check yourself
+
+`.github/workflows/ci.yml` runs on every pull request and on every push to `master`. Each row is a job; the command is the one to run locally to reproduce a failure.
+
+| Job | Runs on | What it checks | Run it locally |
+|---|---|---|---|
+| `build` | Linux | Build and tests of the four modules (`remoto-core`, `remoto-storage`, `remoto-web`, `remoto-cli`), and the site helper | `./mvnw -B verify` and `node scripts/site-domain-test.mjs` |
+| `python` | Linux | `pyremoto` over the command-line runner, and the NWB export of the server | the commands under *Python* in section 1 |
+| `portabilidade` | Windows on every run; macOS arm64 on release tags, once a week and on demand | The same build and tests against the references generated on Linux: a difference is a break of bit-for-bit reproducibility | `./mvnw -B verify` on that system |
+
+The scientific reference scenarios are part of `./mvnw -B verify`, in `remoto-core`:
+
+- **`PublicScenariosTest`** runs every scenario in `scenarios/` for 40 ms, checks that the outputs are sane (no NaN, no negative force, no spike outside the simulated window) and compares the SHA-256 of all outputs with `public-scenarios.properties`. A new public scenario fails until its reference is recorded.
+- **`LegacyEngineTest`** and its reference `golden-master.properties` do the same for the 30 configurations of the original database, and for three of them (17, 24 and 42) also with the EMG and with every output switched on.
+- **Characterization tests** pin behaviours with measured numbers (firing rates, forces, reflex amplitudes); their Javadoc says which behaviour and why, and points at [MODEL-NOTES.md](MODEL-NOTES.md).
+
+To run one deterministic scenario by hand and compare two runs:
+
+```bash
+./mvnw -B -q -pl remoto-cli -am package -DskipTests
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json -o out-a --duration-ms 200
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json -o out-b --duration-ms 200 --threads 1
+diff -r out-a/results out-b/results
+```
+
+Each `manifest.json` records the engine version and the seed, and `diff` prints nothing: the result files are identical byte for byte, whatever the number of threads. Leave `--duration-ms` out to run the scenario at its full length.
+
+A red job names the test and prints the assertion message, which says what the failure means. If the failure is a real defect that the change did not cause, open an issue with the matching pillar label and link it from the pull request instead of weakening the test.
+
+## 7. Review of changes to models, parameters and calculations
+
+A change that can move a simulated number gets two reviews, and the pull request must show both.
+
+**Technical review** (any maintainer): the invariants of section 2 hold. The checklist in the pull request template is filled in, the CI is green on Linux and Windows, any regenerated reference is in its own commit with the reason written in the reference file, and the engine version and *Results changed* in [CHANGELOG.md](CHANGELOG.md) were updated if a published result moved.
+
+**Scientific review** (an author of the model, or a researcher the authors name): the change is right as physiology and as modelling, which no test can decide. The pull request description must give the reviewer what is needed to judge it:
+
+1. **The source**: the paper, equation, thesis section or original code the change implements, with page or equation number.
+2. **The decision, if there is one**: a parameter value the source does not give, a choice between published values, a formula clamped or left unclamped. Section 3 of [CONSTITUTION.md](CONSTITUTION.md) reserves these decisions to the authors of the model; name the choice and who made it.
+3. **The measurement**: what was run, on which scenario and seed, and the numbers before and after. A claim about behaviour without a measurement is a hypothesis, and is written as one.
+4. **The test that pins it**: a characterization test with those numbers, and an entry in [MODEL-NOTES.md](MODEL-NOTES.md) when the behaviour is likely to surprise a reader.
+
+The scientific reviewer records the outcome as an approving review or a comment on the pull request, so the decision stays with the change in the history. A change to the site, the interface, the tooling or the documentation that cannot move a number needs only the technical review.
