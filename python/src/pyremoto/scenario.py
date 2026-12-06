@@ -130,8 +130,17 @@ class Scenario:
 
     @property
     def settings(self) -> dict[str, Any]:
-        """The optional choices outside the tables; created empty when the file has none."""
-        return self.data.setdefault("settings", {})
+        """The optional choices outside the tables; created empty when the file has none.
+
+        They are the ``settings`` of the original engine, next to its tables (``legacy.settings``
+        in the file): a ``settings`` at the top of the file is not a field of the scenario, and
+        the runner drops it without a word.
+        """
+        try:
+            legacy = self.data["legacy"]
+        except KeyError as e:
+            raise ValueError("this scenario has no settings of the original engine") from e
+        return legacy.setdefault("settings", {})
 
     # ---------------------------------------------------------------- tables
 

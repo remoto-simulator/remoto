@@ -16,6 +16,8 @@ def test_read_edit_and_save(scenario_dict, tmp_path):
     assert again.seed == 3 and again.duration_ms == 500.0
     assert again.table("NEURON_TYPE").rows(CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")[0]["QUANTITY"] == 400
     assert again.settings == {"cdMotoneuronModel": "continuous"}
+    # where the engine reads them: beside the tables, not at the top of the file, which it ignores
+    assert again.data["legacy"]["settings"] == {"cdMotoneuronModel": "continuous"} and "settings" not in again.data
 
 
 def test_copy_is_independent(scenario_dict):
@@ -33,3 +35,5 @@ def test_unknown_names_are_refused(scenario_dict):
         s.table("NEURON_TYPE").set({"QUANTTY": 1})
     with pytest.raises(ValueError):
         Scenario({"name": "x"}).tables
+    with pytest.raises(ValueError):
+        Scenario({"name": "x"}).settings
