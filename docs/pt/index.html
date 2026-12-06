@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto: um simulador dos núcleos motores da medula espinhal, nervos e músculos</title>
   <meta name="description"
-    content="O ReMoto é um simulador de código aberto das redes da medula espinhal que controlam os músculos humanos: núcleos de motoneurônios, interneurônios, aferentes, músculos e proprioceptores do tornozelo, das condutâncias da membrana ao torque na articulação.">
+    content="O ReMoto é um simulador científico de código aberto das redes da medula espinhal que controlam os músculos humanos: núcleos de motoneurônios, interneurônios, aferentes, músculos e proprioceptores do tornozelo, das condutâncias da membrana ao torque na articulação.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto: os circuitos motores da medula, simulados disparo por disparo">
   <meta property="og:description"
-    content="Simulador de código aberto das redes da medula espinhal que controlam os músculos humanos. Simulações reprodutíveis, no navegador ou na linha de comando.">
+    content="Simulador científico de código aberto das redes da medula espinhal que controlam os músculos humanos. Simulações reprodutíveis bit a bit, no navegador, na linha de comando ou pelo Python.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -69,9 +69,11 @@
         <span>Versão 4, 2026</span>
       </p>
       <h1 class="rise d1">Os circuitos motores da medula, simulados <span class="hl">disparo por disparo</span>.</h1>
-      <p class="lede rise d2">O ReMoto simula as redes da medula espinhal que controlam os músculos
-        humanos&thinsp;&mdash;&thinsp;das condutâncias da membrana e trens de disparos até a força muscular e o torque
-        no tornozelo. Roda no navegador ou na linha de comando, a partir de 46 cenários prontos.</p>
+      <p class="lede rise d2">O ReMoto é um simulador científico das redes da medula espinhal que controlam os
+        músculos humanos&thinsp;&mdash;&thinsp;das condutâncias da membrana e trens de disparos até a força muscular e
+        o torque no tornozelo, feito para testar hipóteses sobre como o sistema nervoso produz o movimento. Toda
+        simulação é reprodutível bit a bit, no navegador, na linha de comando ou pelo Python, a partir de 46 cenários
+        prontos.</p>
       <p class="cta rise d3">
         <a class="btn primary" href="../simulator/pt/">Abrir o simulador</a>
       </p>
@@ -275,9 +277,14 @@
             membrana de um motoneurônio, a estatística de disparos de um núcleo, o eletromiograma, a força de um
             músculo e o torque na articulação. Os núcleos simulados controlam a flexão e a extensão do tornozelo
             humano: sóleo (SOL), gastrocnêmio medial (MG), gastrocnêmio lateral (LG) e tibial anterior (TA).</p>
-          <p>Ele é usado para interpretar experimentos neurofisiológicos em humanos, propor e testar hipóteses sobre o
-            processamento na medula, conferir um protocolo experimental antes de executá-lo e ensinar neurofisiologia.
-          </p>
+          <p>Ele foi feito para a pesquisa: interpretar experimentos neurofisiológicos em humanos, propor e testar
+            hipóteses sobre o processamento na medula e conferir um protocolo experimental antes de executá-lo. Uma
+            simulação pode ser repetida sobre sementes e parâmetros, medida como o experimento mede (estatística de
+            disparos por unidade motora, CV<sub>2</sub> do intervalo entre disparos, cobertura contra uma distribuição
+            registrada), calibrada contra alvos e exportada para Neo e NWB; o mesmo cenário, com a mesma semente e a
+            mesma versão do motor, dá o mesmo resultado bit a bit em qualquer plataforma.</p>
+          <p>Os mesmos modelos servem também ao ensino de neurofisiologia: o simulador tem um grupo de cenários de
+            ensino, com um <a href="../guide/pt/teaching/">roteiro para as aulas</a>.</p>
         </div>
 
         <figure class="diagram">

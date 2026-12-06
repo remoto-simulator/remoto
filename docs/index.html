@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto: a simulator of spinal cord motor nuclei, nerves and muscles</title>
   <meta name="description"
-    content="ReMoto is an open-source simulator of the spinal cord networks that control human muscles: motoneuron pools, interneurons, afferents, muscles and proprioceptors of the ankle, from membrane conductances to joint torque.">
+    content="ReMoto is an open-source research simulator of the spinal cord networks that control human muscles: motoneuron pools, interneurons, afferents, muscles and proprioceptors of the ankle, from membrane conductances to joint torque.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto: spinal motor circuits, simulated spike by spike">
   <meta property="og:description"
-    content="Open-source simulator of the spinal cord networks that control human muscles. Reproducible runs, in a browser or on the command line.">
+    content="Open-source research simulator of the spinal cord networks that control human muscles. Runs reproducible bit for bit, in a browser, on the command line or from Python.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -68,9 +68,10 @@
         <span>Version 4, 2026</span>
       </p>
       <h1 class="rise d1">Spinal motor circuits, simulated <span class="hl">spike by spike</span>.</h1>
-      <p class="lede rise d2">ReMoto simulates the spinal cord networks that control human muscles&thinsp;&mdash;&thinsp;from
-        membrane conductances and spike trains to muscle force and ankle torque. Run it in the browser or on the
-        command line, starting from 46 built-in scenarios.</p>
+      <p class="lede rise d2">ReMoto is a research simulator of the spinal cord networks that control human
+        muscles&thinsp;&mdash;&thinsp;from membrane conductances and spike trains to muscle force and ankle torque,
+        built to test hypotheses about how the nervous system produces movement. Every run is reproducible bit for
+        bit, in the browser, on the command line or from Python, starting from 46 built-in scenarios.</p>
       <p class="cta rise d3">
         <a class="btn primary" href="simulator/en/">Open the simulator</a>
       </p>
@@ -274,8 +275,14 @@
             single motoneuron, the firing statistics of a pool, the electromyogram, the force of a muscle and the
             torque at the joint. The simulated nuclei control flexion and extension of the human ankle: soleus (SOL),
             medial gastrocnemius (MG), lateral gastrocnemius (LG) and tibialis anterior (TA).</p>
-          <p>It is used to interpret neurophysiological experiments in humans, to propose and test hypotheses about
-            spinal processing, to check an experimental protocol before running it, and to teach neurophysiology.</p>
+          <p>It is built for research: to interpret neurophysiological experiments in humans, to propose and test
+            hypotheses about spinal processing, and to check an experimental protocol before running it. A run can be
+            repeated over seeds and parameters, measured the way the experiment measures it (discharge statistics per
+            motor unit, CV<sub>2</sub> of the interspike interval, coverage against a recorded distribution),
+            calibrated against targets and exported to Neo and NWB; the same scenario, seed and engine version give the
+            same result bit for bit on any platform.</p>
+          <p>The same models are also used to teach neurophysiology: the simulator has a group of teaching scenarios,
+            with a <a href="guide/teaching/">guide for the classroom</a>.</p>
         </div>
 
         <figure class="diagram">

@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 title: ReMoto
 abstract: >-
-  Simulator of the spinal cord networks that control human muscles: motoneuron
+  Research simulator of the spinal cord networks that control human muscles: motoneuron
   pools, interneurons, afferents, muscles and proprioceptors of the ankle, from
   membrane conductances to joint torque.
 type: software
