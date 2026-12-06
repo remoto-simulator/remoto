@@ -2,7 +2,9 @@ package br.remoto.core.protocol;
 
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
+import br.remoto.core.engine.legacy.LegacyConfigurations;
 import br.remoto.core.engine.legacy.LegacySettings;
+import br.remoto.core.simulation.setup.ConfigurationAssembler;
 import br.remoto.core.scenario.Scenario;
 
 import java.util.ArrayList;
@@ -157,6 +159,15 @@ public final class ScenarioParameter {
     private LegacyConfig legacy(Scenario scenario, double value) {
         LegacyConfig config = config(scenario);
         if (kind == Kind.SETTINGS) {
+            if (path.size() > 1) {
+                // an entry that matches nothing in the tables would be created and skipped by the engine
+                Set<String> entries = LegacySettings.entries(
+                        ConfigurationAssembler.assemble(LegacyConfigurations.modelConfig(config))).get(path.get(0));
+                if (entries != null && !entries.contains(path.get(1))) {
+                    throw new IllegalArgumentException(path.get(1) + " não existe neste cenário, em " + spec
+                            + " (há " + entries + ")");
+                }
+            }
             Map<String, Object> settings = copy(config.settings());
             Map<String, Object> node = settings;
             for (int i = 0; i < path.size() - 1; i++) {

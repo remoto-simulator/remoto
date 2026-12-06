@@ -168,6 +168,35 @@ class ScenarioValidatorTest {
                 "legacy.settings.nerveStimulus.PTN.pulseWidht: campo desconhecido (quis dizer pulseWidth?)");
     }
 
+    /**
+     * The entries of the maps of the settings name things in the tables, and {@code apply} skips an
+     * entry that matches nothing. Each kind is checked against what the scenario has: a tract that
+     * does not exist, a neuron that is not a tract, an afferent, a motoneuron pool, a motor unit
+     * type, a synapse, a nerve. The right names of the same scenario pass.
+     */
+    @Test
+    void entriesOfTheSettingsThatMatchNothingInTheTablesAreReported() {
+        Map<String, Object> legacy = publicLegacy("remoto-17-default-soleus-contraction");
+        Map<String, Object> settings = new LinkedHashMap<>();
+        settings.put("tractStd", Map.of("DT:CM_ex", 2));
+        settings.put("tractSeries", Map.of("MG:S", List.of(List.of(0, 0), List.of(10, 1))));
+        settings.put("afferentGammaOrder", Map.of("SOL:Ia", 10));
+        settings.put("axonConductionBlock", Map.of("SOLL", 0.1));
+        settings.put("motorUnitForce", Map.of("MG:SS", List.of(1, 1, 1, 1)));
+        settings.put("synapseDistanceDecay", Map.of("nothing>MG:x", 1));
+        settings.put("storedNeurons", Map.of("IN_ext:RC", List.of(1, 2)));
+        settings.put("nerveStimulus", Map.of("PTM", Map.of("pulseWidth", 0.5)));
+        legacy.put("settings", settings);
+
+        assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
+                "legacy.settings.tractStd.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
+                "legacy.settings.tractSeries.MG:S: não existe neste cenário",
+                "legacy.settings.axonConductionBlock.SOLL: não existe neste cenário (quis dizer SOL?)",
+                "legacy.settings.motorUnitForce.MG:SS: não existe neste cenário (quis dizer MG:S?)",
+                "legacy.settings.synapseDistanceDecay.nothing>MG:x: não existe neste cenário",
+                "legacy.settings.nerveStimulus.PTM: não existe neste cenário (quis dizer PTN?)");
+    }
+
     /** {@code LegacySettings.apply} reads these only when they are objects, and skips anything else. */
     @Test
     void aSettingThatShouldBeAnObjectAndIsNotIsReported() {

@@ -1,6 +1,7 @@
 package br.remoto.core.engine.legacy;
 
 import br.remoto.core.model.config.LegacyTablesReader;
+import br.remoto.core.simulation.setup.ConfigurationAssembler;
 import br.remoto.core.text.Texts;
 
 import java.math.BigDecimal;
@@ -58,7 +59,8 @@ public final class LegacyJson {
      * <p>It exists because the engine ignores, without a word, what it does not know: a table or a
      * column with a name it does not read when the table is empty, a key of the settings it does
      * not read, a field of a signal or of a nerve stimulus, a map of the settings that is not an
-     * object. A misspelled name in a hand-written scenario then runs with the default value and
+     * object, an entry of such a map ("nucleus:type", a nerve) that matches nothing in the tables
+     * of the scenario. A misspelled name in a hand-written scenario then runs with the default value and
      * reports success (Constitution, section 9). The names come from what the engine reads, in
      * {@link br.remoto.core.model.config.LegacyTablesReader#knownColumns()} and
      * {@link LegacySettings#fieldsAt(List)}.
@@ -87,8 +89,41 @@ public final class LegacyJson {
         }
         if (object(legacy.get("settings"), "legacy.settings", problems) instanceof Map<?, ?> settings) {
             settingsProblems(settings, new ArrayList<>(), "legacy.settings", problems);
+            if (problems.isEmpty()) {
+                entryProblems(legacy, settings, problems);
+            }
         }
         return problems;
+    }
+
+    /**
+     * The entries of the maps of the settings ("nucleus:type", a nerve...) that match nothing in the
+     * tables of this scenario. It assembles the configuration as the engine does, so it runs only
+     * when the names are right and some map has entries; tables the engine cannot read are
+     * reported where the scenario is loaded, as before.
+     */
+    private static void entryProblems(Map<String, Object> legacy, Map<?, ?> settings, List<String> problems) {
+        if (settings.values().stream().noneMatch(v -> v instanceof Map<?, ?> m && !m.isEmpty())) {
+            return;
+        }
+        Map<String, Set<String>> entries;
+        try {
+            entries = LegacySettings.entries(
+                    ConfigurationAssembler.assemble(LegacyConfigurations.modelConfig(toConfig(legacy))));
+        } catch (RuntimeException e) {
+            return;
+        }
+        entries.forEach((key, known) -> {
+            if (settings.get(key) instanceof Map<?, ?> map) {
+                for (Object entry : map.keySet()) {
+                    String name = String.valueOf(entry);
+                    if (!known.contains(name)) {
+                        problems.add(Texts.text("legacy.entry.unknown", "{0}: não existe neste cenário",
+                                "legacy.settings." + key + "." + name) + suggestion(name, known));
+                    }
+                }
+            }
+        });
     }
 
     private static void tableProblems(Map<?, ?> tables, List<String> problems) {

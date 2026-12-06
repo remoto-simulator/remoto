@@ -4,11 +4,13 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
 import br.remoto.core.simulation.setup.NerveVO;
 import br.remoto.core.text.Texts;
+import br.remoto.storage.JsonCodec;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.context.support.ResourceBundleMessageSource;
 
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -76,7 +78,7 @@ class CoreTextsTest {
         // the Portuguese bundle repeats the defaults written in the code: with no resolver (the
         // command line) and with the resolver in Portuguese, the reader gets the same sentence
         LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
-        List<Scenario> scenarios = List.of(TOO_LONG, MISSPELLED, ALL_LEGACY_PROBLEMS, NO_FORMAT);
+        List<Scenario> scenarios = List.of(TOO_LONG, MISSPELLED, ALL_LEGACY_PROBLEMS, NO_FORMAT, unknownTract());
         List<String> withoutResolver = scenarios.stream().map(s -> ScenarioValidator.validate(s).toString()).toList();
         install();
         assertThat(scenarios.stream().map(s -> ScenarioValidator.validate(s).toString()).toList())
@@ -95,6 +97,23 @@ class CoreTextsTest {
         assertThat(ScenarioValidator.validate(MISSPELLED)).containsExactly(
                 "legacy.tables.CONDUCTANCE_TYPE.columns[1]: coluna desconhecida \"GMAXX\" (quis dizer GMAX?)",
                 "legacy.settings.cdJointModle: campo desconhecido (quis dizer cdJointModel?)");
+    }
+
+    @Test
+    void anEntryOfTheSettingsThatMatchesNothingIsReportedInTheLanguageOfTheRequest() {
+        install();
+        LocaleContextHolder.setLocale(Locale.ENGLISH);
+        assertThat(ScenarioValidator.validate(unknownTract()))
+                .containsExactly("legacy.settings.tractStd.DT:CM_ex: not in this scenario (did you mean DT:CM_ext?)");
+    }
+
+    /** A public scenario whose settings give the Std of a tract it does not have. */
+    private static Scenario unknownTract() {
+        Scenario s = new JsonCodec().read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+                Scenario.class);
+        Map<String, Object> legacy = new LinkedHashMap<>(s.legacy());
+        legacy.put("settings", Map.of("tractStd", Map.of("DT:CM_ex", 2)));
+        return legacy(legacy);
     }
 
     private static Scenario legacy(Map<String, Object> legacy) {

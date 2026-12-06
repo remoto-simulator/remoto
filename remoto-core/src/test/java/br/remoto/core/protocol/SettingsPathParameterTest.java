@@ -1,6 +1,11 @@
 package br.remoto.core.protocol;
 
+import br.remoto.core.scenario.Scenario;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.nio.file.Path;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -25,6 +30,21 @@ class SettingsPathParameterTest {
                 .hasMessageStartingWith("campo desconhecido no settings: pulseWidht");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.jointAngleSignal.ampl"))
                 .hasMessageStartingWith("campo desconhecido no settings: ampl");
+    }
+
+    /** The entry is data, so it is checked against the scenario when the parameter is applied. */
+    @Test
+    void anEntryThatMatchesNothingInTheScenarioIsRefusedWhenApplied() throws Exception {
+        Scenario scenario = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()
+                .readValue(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json").toFile(),
+                        Scenario.class);
+
+        assertThatThrownBy(() -> ScenarioParameter.parse("settings.tractStd.DT:CM_ex").apply(scenario, 2))
+                .hasMessageStartingWith("DT:CM_ex não existe neste cenário");
+        assertThatThrownBy(() -> ScenarioParameter.parse("settings.nerveStimulus.PTM.pulseWidth").apply(scenario, 2))
+                .hasMessageStartingWith("PTM não existe neste cenário");
+        ScenarioParameter tract = ScenarioParameter.parse("settings.tractStd.DT:CM_ext");
+        assertThat(String.valueOf(tract.read(tract.apply(scenario, 2)))).isEqualTo("2.0");
     }
 
     @Test

@@ -313,6 +313,60 @@ public final class LegacySettings {
     }
 
     /**
+     * The entries each map of the settings can name in this configuration, matched as
+     * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
+     * descending tract for {@link #TRACT_STD} and {@link #TRACT_SERIES}, of an afferent for
+     * {@link #AFFERENT_GAMMA_ORDER}, of a motor unit type for {@link #MOTOR_UNIT_FORCE}; the
+     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}; "pre>nucleus:type" of a
+     * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; the code of a nerve for {@link #NERVE_STIMULUS}.
+     *
+     * <p>An entry outside its set matches nothing, so {@link #apply} skips it without a word; the
+     * scenario validator refuses it. The filters here must stay those of {@link #apply}, right
+     * above; {@code SettingsKeysTest} checks that everything the editor saves is in these sets.
+     *
+     * @param conf the configuration assembled from the tables, before the settings are applied
+     */
+    public static Map<String, Set<String>> entries(Configuration conf) {
+        Map<String, Set<String>> entries = new LinkedHashMap<>();
+        MAP_KEYS.forEach(k -> entries.put(k, new java.util.TreeSet<>()));
+        for (Object o : conf.getNeuronTypes()) {
+            if (!(o instanceof NeuronVO neu)) {
+                continue;
+            }
+            String key = neu.getCdNucleus() + ":" + neu.getType();
+            entries.get(STORED_NEURONS).add(key);
+            if (ReMoto.TR.equals(neu.getCategory())) {
+                entries.get(TRACT_STD).add(key);
+                entries.get(TRACT_SERIES).add(key);
+            } else if (ReMoto.AF.equals(neu.getCategory())) {
+                entries.get(AFFERENT_GAMMA_ORDER).add(key);
+            } else if (ReMoto.MN.equals(neu.getCategory())) {
+                entries.get(AXON_CONDUCTION_BLOCK).add(neu.getCdNucleus());
+            }
+        }
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu) {
+                    entries.get(MOTOR_UNIT_FORCE).add(mu.getCdNucleus() + ":" + mu.getType());
+                }
+            }
+        }
+        if (conf.getSynapseTypes() != null) {
+            for (Object o : conf.getSynapseTypes().values()) {
+                if (o instanceof ConductanceVO g) {
+                    entries.get(SYNAPSE_DISTANCE_DECAY).add(g.settingsKey());
+                }
+            }
+        }
+        for (Object o : nerves(conf)) {
+            if (o instanceof NerveVO nerve) {
+                entries.get(NERVE_STIMULUS).add(nerve.getCdNerve());
+            }
+        }
+        return entries;
+    }
+
+    /**
      * Properties the old site did not have: they go into the {@code settings} only when they depart
      * from the default, so that a scenario that never chose them keeps saving exactly what it used
      * to. The others are always saved, as the original did.

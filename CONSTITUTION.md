@@ -223,8 +223,8 @@ prose document cannot outrank a digest: it can only agree with it or be wrong.
   success. The names are now strict. The validator refuses a table, a column or a key of the
   settings that the engine does not read, and a batch parameter on a settings path that does not
   exist, and the known names are derived from what the engine reads, not listed by hand
-  (`LegacyJson.problems`). What is still open is the data inside the names: a "nucleus:type" or a
-  nerve in the settings that matches no row of the tables is still skipped without a word.
+  (`LegacyJson.problems`). The entries of the maps of the settings, a "nucleus:type" or a nerve,
+  are checked against the tables of the scenario as the engine assembles them.
   The simulation core has no runtime dependencies, so strictness there is hand-written or enforced
   in the layer above it; that is a design choice to make deliberately.
 - **Prose that states a number about the code should fail a test when it is wrong.** A
