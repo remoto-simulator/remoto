@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 45 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 46 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 45 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 46 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -66,7 +66,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 45 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 46 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page groups the 8 themes in conceptual order (in the simulator sidebar, themes &mdash; plus
         <i>Teaching scenarios</i> &mdash; appear alphabetically by title in the active language).</p>
@@ -97,13 +97,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 45 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 46 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the name as it appears in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 45 scenarios come from is part of what they are:</p>
+          <p>Where the 46 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -126,9 +126,11 @@
           </div>
           <div>
             <dt>The others</dt>
-            <dd><b>4 scenarios</b> built on top of configuration 24 for this version: <i>Ankle stretch reflex</i>,
-              <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and <i>Conditioned H reflex</i> (for
-              teaching tasks not covered in the old database).</dd>
+            <dd><b>5 scenarios</b> built for this version. Four on top of configuration 24: <i>Ankle stretch
+              reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and <i>Conditioned H
+              reflex</i> (for teaching tasks not covered in the old database). And one on top of configuration 17,
+              <i>Bistability and self-sustained firing</i>, the only one that uses the motoneuron with continuous
+              kinetics.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -203,6 +205,28 @@
               the ramp reaches its peak, and at its injected current, which the scenario stores. <b>Change</b> the peak in
               Stimulation &rarr; Injected Current (field <i>Peak</i>, one row per type). It is the first task of a
               computational teaching assignment.</p>
+          </li>
+          <li id="bistability-spasticity">
+            <b>Bistability and self-sustained firing</b>
+            <i>8 s &middot; bistability-spasticity &middot; <a href="../../simulator/en/?scenario=bistability-spasticity">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/bistability-spasticity.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The persistent inward current of the motoneurons, and what it does to a voluntary command. The 900
+              motoneurons of the soleus use the membrane with continuous kinetics, in which the calcium current of the
+              dendrite is scaled by the neuromodulation level, &gamma;. The command is a cyclic ramp: the 100 descending
+              axons go from 0 to 250 spikes/s each and back to 0 in 2 s, twice, and from 4 s to the end the command is
+              withdrawn. With &gamma; = 0.3, as the scenario is stored, 811 motoneurons fire at the peaks, 352 are still
+              firing at the trough between the two cycles, when the command is zero, and about 315 keep firing at about 57
+              spikes/s until the end, with the force near 400 N: a discharge that nothing drives but the current of the
+              motoneurons themselves. With &gamma; = 0.05 and nothing else changed, about 310 motoneurons fire at each peak,
+              none at the trough and none after the command is withdrawn, and the force falls back to zero.</p>
+            <p><b>Look at</b> the raster of the soleus, which empties at 2 s and after 4 s with the low level and never
+              empties with the high one, at the force, and at the calcium conductance of the dendrite (<i>gCa</i>) of the
+              motoneurons that store their signals, which stays open after the command ends. <b>Change</b> the field
+              <i>Neuromodulation level</i>, at the end of the Motoneurons screen of the editor: between 0.2 and 0.3 the
+              pool goes from one behaviour to the other. These are the three conditions that the MyoGen simulator shows
+              by changing only the persistent current, recruitment and derecruitment in every cycle, loss of
+              derecruitment, and firing that outlasts the command; the numbers here are those of ReMoto, and only the
+              behaviour is compared. The time course and the origin of the currents are in
+              <a href="../models/#membrane">The models</a>.</p>
           </li>
           <li id="remoto-32-variability-gamma">
             <b>variability_gamma</b>

@@ -46,7 +46,7 @@ ref.bib            BibTeX references
 
 Detailed documentation, including the REST API and the data layout, is in [docs/current-version.md](docs/current-version.md).
 
-What the model does where it is likely to surprise you — bit-for-bit reproducibility, the integration step, how the 45 public scenarios differ from the configurations of the old database, the gamma process of the descending command, the afferents, the muscle spindle, the muscle, and coincident synaptic events — is written down in [MODEL-NOTES.md](MODEL-NOTES.md). The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
+What the model does where it is likely to surprise you — bit-for-bit reproducibility, the integration step, how the 46 public scenarios differ from the configurations of the old database, the gamma process of the descending command, the afferents, the muscle spindle, the muscle, and coincident synaptic events — is written down in [MODEL-NOTES.md](MODEL-NOTES.md). The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
 
 The rules this repository holds itself to — language, the reproducibility contract, fidelity to the original model, what a test has to carry, and what belongs in a public repository — are in [CONSTITUTION.md](CONSTITUTION.md). For build, tests, invariants, commits and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md). Read both before a first contribution.
 

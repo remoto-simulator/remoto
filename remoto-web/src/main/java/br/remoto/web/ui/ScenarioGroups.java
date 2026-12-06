@@ -63,6 +63,7 @@ final class ScenarioGroups {
                 "remoto-14-isometric-contraction",
                 "remoto-16-recruitment",
                 "demo-2-ramp-mg",
+                "bistability-spasticity",
                 "remoto-32-variability-gamma",
                 "remoto-39-isometrictaskam",
                 "projectfr-descending-command",

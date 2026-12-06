@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 45 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 46 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 45 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 46 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -66,7 +66,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 45 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 46 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página reúne os 8 temas em ordem conceitual (na barra lateral do simulador, os grupos &mdash; incluindo
         <i>Cenários de ensino</i> &mdash; aparecem em ordem alfabética no idioma ativo).</p>
@@ -97,13 +97,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 45 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 46 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o nome como ele aparece no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 45 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 46 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -126,9 +126,10 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>4 cenários</b> montados sobre a configuração 24 para esta versão: <i>Ankle stretch reflex</i>,
-              <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> e o reflexo H condicionado (para
-              tarefas de ensino ausentes do banco antigo).</dd>
+            <dd><b>5 cenários</b> montados para esta versão. Quatro sobre a configuração 24: <i>Ankle stretch
+              reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> e o reflexo H condicionado
+              (para tarefas de ensino ausentes do banco antigo). E um sobre a configuração 17, <i>Bistability and
+              self-sustained firing</i>, o único que usa o motoneurônio de cinética contínua.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -203,6 +204,27 @@
               rampa chega ao pico, e a corrente injetada nele, que o cenário guarda. <b>Mude</b> o pico em Estimulação
               &rarr; Corrente injetada (campo <i>Pico</i>, uma linha por tipo). É a primeira tarefa de um
               trabalho computacional de ensino.</p>
+          </li>
+          <li id="bistability-spasticity">
+            <b>Bistability and self-sustained firing</b>
+            <i>8 s &middot; bistability-spasticity &middot; <a href="../../../simulator/pt/?scenario=bistability-spasticity">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/bistability-spasticity.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A corrente persistente de entrada dos motoneurônios, e o que ela faz com um comando voluntário. Os 900
+              motoneurônios do sóleo usam a membrana de cinética contínua, em que a corrente de cálcio do dendrito é
+              escalada pelo nível de neuromodulação, &gamma;. O comando é uma rampa cíclica: os 100 axônios
+              descendentes vão de 0 a 250 disparos/s cada um e voltam a 0 em 2 s, duas vezes, e de 4 s até o fim o
+              comando é retirado. Com &gamma; = 0,3, como o cenário está gravado, 811 motoneurônios disparam nos picos,
+              352 continuam disparando no vale entre os dois ciclos, quando o comando é zero, e cerca de 315 seguem disparando a
+              cerca de 57 disparos/s até o fim, com a força perto de 400 N: uma descarga que nada sustenta além da
+              corrente dos próprios motoneurônios. Com &gamma; = 0,05 e mais nada alterado, cerca de 310 motoneurônios disparam
+              em cada pico, nenhum no vale e nenhum depois que o comando é retirado, e a força volta a zero.</p>
+            <p><b>Olhe</b> os disparos do sóleo, que se esvaziam em 2 s e depois de 4 s com o nível baixo e nunca se
+              esvaziam com o alto, a força, e a condutância de cálcio do dendrito (<i>gCa</i>) dos motoneurônios que
+              guardam sinais, que continua aberta depois que o comando termina. <b>Mude</b> o campo <i>Nível de
+              neuromodulação</i>, no fim da tela Motoneurônios do editor: entre 0,2 e 0,3 o núcleo passa de um
+              comportamento ao outro. São as três condições que o simulador MyoGen mostra mudando só a corrente
+              persistente, recrutamento e desrecrutamento a cada ciclo, perda do desrecrutamento, e disparo que
+              sobrevive ao comando; os números aqui são os do ReMoto, e só o comportamento é comparado. O curso no
+              tempo e a origem das correntes estão em <a href="../models/#membrane">Os modelos</a>.</p>
           </li>
           <li id="remoto-32-variability-gamma">
             <b>variability_gamma</b>

@@ -21,7 +21,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <li>{@code gammaCa} — o nível de neuromodulação, que liga a corrente persistente de entrada
  * (PIC) no dendrito. É ele que produz a biestabilidade que o MyoGen demonstra, e é o que
  * Elias et al. 2012 e 2013 exigem. O modelo de membrana tem cobertura de unidade (0, 0,2, 0,5 e
- * 1), mas nenhum cenário público o liga.</li>
+ * 1), mas nenhum cenário público o liga.
+ * Since 2026-12-05 one does: {@code bistability-spasticity}, with gammaCa = 0.3 and the
+ * continuous-kinetics membrane (issue #17).</li>
  * <li>{@code axonVelocitySTD} — a dispersão da velocidade de condução. Além de valer zero nos 45,
  * <b>não é editável na interface</b>: existe no modelo e não há como chegar nele pelo editor.</li>
  * </ul>

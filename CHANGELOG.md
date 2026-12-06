@@ -17,6 +17,31 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
+### Added
+
+- **A public scenario of bistability: *Bistability and self-sustained firing***
+  (`bistability-spasticity`, issue #17), the first one that uses the motoneuron with continuous
+  kinetics and a neuromodulation level above zero. The 900 motoneurons of the soleus get a cyclic
+  ramp of descending command, 0 to 250 spikes/s per axon and back in 2 s, twice, and then 4 s with
+  no command. Only `gammaCa` separates the two behaviours, measured with the scenario as published:
+
+  | `gammaCa` | motoneurons firing at the first peak | at the trough, command at zero | from 6 to 8 s, no command | mean force, 7 to 8 s |
+  |---|---|---|---|---|
+  | 0.05 | 306 | 0 | 0 | 0 N |
+  | 0.3 (as stored) | 811 | 352 | 316 | 402 N |
+
+  With the low level the pool is recruited and derecruited in every cycle; with the high one it
+  loses the derecruitment and keeps firing after the command is withdrawn. These are the three
+  conditions of the example of pathological discharge of the MyoGen simulator, obtained there too
+  by changing only the persistent current; the comparison is of behaviour, not of numbers (another
+  pool, a triangular command, `gammaCa` alone). The table comes from one command:
+  `remoto sweep scenarios/bistability-spasticity.json --param "MISCELLANEOUS:PROPERTY=gammaCa:VALUE"
+  --values 0.05,0.3 --measure "peak=units(disparos-soma-SOL,900,1100)" --measure
+  "trough=units(disparos-soma-SOL,1950,2050)" --measure "after=units(disparos-soma-SOL,6000,8000)"
+  --measure "force=mean(forca-SOL,7000,8000)"`. The catalog now has 46 public scenarios; the other
+  45 are untouched, and no result of theirs changes. The scenario has its entry in the guide of the
+  scenarios, in both languages, and is in the group *Contraction and recruitment*.
+
 ### Changed
 
 - **The top bar has four places: Documentation, Simulator, API and GitHub**, the same on the site,

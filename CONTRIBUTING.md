@@ -50,7 +50,7 @@ Every contribution must preserve two invariants:
    - Public scenario outputs are pinned by characterization and golden-master tests (`remoto-core` and `remoto-web`). A failing test is a real difference, never platform noise.
    - Implementation defects in the `legacy` engine are fixed deliberately with an engine-version bump, an entry in [CHANGELOG.md](CHANGELOG.md) (under *Results changed*) and a dedicated commit regenerating golden-master references with the reason written into the reference file. Archived releases (such as `v4.0.0` on Zenodo) preserve earlier published numbers.
 2. **Every new feature or model option is off by default and selectable by the scenario.**
-   - A scenario JSON that does not enable a new mechanism must behave identically to before, keeping all 45 public scenarios reproducible as the simulator grows.
+   - A scenario JSON that does not enable a new mechanism must behave identically to before, keeping all 46 public scenarios reproducible as the simulator grows.
    - New model choices (for example continuous channels, conduction block or alternative twitch/spindle models) are exposed through the scenario schema and editor without changing the default behaviour when omitted.
 
 Additional rules from [CONSTITUTION.md](CONSTITUTION.md):
