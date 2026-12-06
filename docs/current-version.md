@@ -655,6 +655,51 @@ from `--values 5,10,20` or from `--range FROM:TO:STEP`; `--keep-runs` also store
 each simulation. The simulations run one after another, and the site does not have the batch
 protocols yet.
 
+Three more functions measure a spike train **unit by unit** (`DischargeStatistics`), the way
+simulated and recorded motor units are compared: `rate` (mean discharge rate, 1000 / mean
+interval, in Hz), `isicv` (the coefficient of variation of the interspike intervals, with the
+standard deviation of n − 1) and `cv2` (CV₂ of Holt et al., 1996: the mean of
+2·|ISIₙ₊₁ − ISIₙ| / (ISIₙ₊₁ + ISIₙ) over consecutive intervals, which a slow drift of the rate
+hardly moves). All three are fractions, not percentages. A unit is measured when it has three
+intervals or more in the window, and a fourth argument is the longest interval that counts, in ms:
+a longer one is a pause, left out with the CV₂ pairs it would join
+(`cv2(disparos-SOL,2000,5000,300)`); without it every interval of the window counts. The name
+alone is the **median** across the measured units; `rate_mean` and `rate_sd` (and the same for
+`isicv` and `cv2`) are the mean and the standard deviation across units. No unit measured is an
+empty cell, never a zero.
+
+`rate_coverage`, `isicv_coverage` and `cv2_coverage` are the **geometric coverage** of a reference
+distribution by the simulated units (eq. 2 of Sîmpetru et al., 2026), in %:
+100 · ∫ min(f_ref, f_sim) dx / ∫ f_ref dx, from 0 (no overlap) to 100 (the simulation covers the
+whole reference). The reference comes from `--reference QUANTITY=FILE[:COLUMN]`, one column of a
+CSV with the values of that quantity across recorded units (the column by its header name or by
+its number from 1; without it, the only column or the one named as the quantity):
+
+```bash
+java -jar remoto-cli/target/remoto-cli.jar sweep scenario.json \
+  --param NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN --values 4,5,6 \
+  --measure "rate=rate(disparos-SOL,2000,5000,300)" --measure "cv2=cv2(disparos-SOL,2000,5000,300)" \
+  --measure "coverage=rate_coverage(disparos-SOL,2000,5000,300)" \
+  --reference rate=recorded-units.csv:rate -o results/coverage
+```
+
+The article does not say how the densities are estimated nor how they are normalised, and the
+number depends on both, so the two choices made here are stated (`GeometricCoverage`): each
+density is a Gaussian kernel estimate with Scott's bandwidth (the default of
+`scipy.stats.gaussian_kde`), divided by its own peak, which is the reading under which the measure
+is asymmetric and its denominator is needed. A test pins the value against the same definition
+computed with scipy. Until the authors of the measure confirm both, a coverage computed here is
+comparable with another computed here, and only approximately with published figures.
+
+The result screen has the same statistics: the graphics *Mean Discharge Rate per Unit*, *ISI CV
+per Unit* and *ISI CV₂ per Unit* of every neural element with spikes, with the window and the
+longest interval as fields and, with a reference CSV read in the browser, the two distributions
+and their coverage. In the API they are the graphics `unitRate`, `unitIsiCv` and `unitCv2` of
+`/api/runs/{id}/view`, with `unitFrom`, `unitTo`, `unitMaxIsi` and `reference` (the values,
+separated by commas; a POST with the same fields when they do not fit a URL), and the answer
+carries the numbers in `numbers` (`units`, `measured`, `median`, `mean`, `sd`, `referenceValues`,
+`coverage`).
+
 The public scenarios of `scenarios/` are in the [Public scenarios](#public-scenarios) section. The
 database is a text file (`remoto.script`, with one `CREATE TABLE` per table and one `INSERT` per
 row), and `LegacyDatabase` reads it directly, without HSQLDB.

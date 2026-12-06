@@ -279,8 +279,9 @@
           </div>
           <div>
             <dt>Gráfico e Espec.</dt>
-            <dd>O gráfico em si: 37 biomecânicos e 18 por elemento neural (raster, taxa de disparo instantânea,
-              histograma de ISI, potenciais do soma e do dendrito, condutâncias, plano de fase). Os menus ao lado
+            <dd>O gráfico em si: 37 biomecânicos e 21 por elemento neural (raster, taxa de disparo instantânea,
+              histograma de ISI, estatísticas por unidade, potenciais do soma e do dendrito, condutâncias, plano de
+              fase). Os menus ao lado
               escolhem músculo, núcleo, neurônio e <i>Especificação</i> (ex.: disparos <i>no terminal</i> vs. <i>no
                 soma</i>, ou qual condutância). Nota: <i>Taxa média de disparo</i> dos receptores é uma curva por
               músculo, não de uma fibra isolada.</dd>
@@ -293,6 +294,22 @@
               <i>Branco</i>, o da tela antiga e o padrão, ou o <i>Em camadas</i>, o ruído de um registro: um piso
               colorido, a rede elétrica e uma deriva da linha de base, os mesmos em repouso e na contração
               (<a href="models/#emg-noise">Os modelos</a>).</dd>
+          </div>
+          <div>
+            <dt>Estatísticas por unidade</dt>
+            <dd>Três gráficos dão um ponto para cada unidade, do jeito que unidades motoras simuladas e registradas
+              são comparadas: <i>Taxa média de disparo por unidade</i>, <i>CV do ISI por unidade</i> e <i>CV&#8322;
+                do ISI por unidade</i> (o CV&#8322; compara cada intervalo só com o seguinte, e por isso uma deriva
+              lenta da taxa quase não o altera). Uma unidade é medida com três intervalos entre disparos ou mais
+              dentro da janela; um intervalo acima do <i>Maior intervalo</i> é pausa e fica de fora. Escolha a janela
+              do disparo estável, não a execução inteira. A mensagem abaixo dos botões diz quantas unidades foram
+              medidas e a mediana, a média e o DP delas. Com uma <i>Distribuição de referência</i>, uma coluna de um
+              CSV com a mesma grandeza em unidades registradas, o gráfico passa a ser as duas distribuições e a
+              mensagem dá a <b>cobertura geométrica</b>: quanto da referência a simulação reproduz, de 0 a
+              100&nbsp;%. O arquivo é lido no navegador e não é guardado no servidor. As densidades são estimativas
+              por núcleo gaussiano com a largura de banda de Scott, cada uma dividida pelo seu pico; essas duas
+              escolhas são nossas, então compare uma cobertura com outra calculada aqui, e só aproximadamente com
+              valores publicados.</dd>
           </div>
           <div>
             <dt>Análise</dt>

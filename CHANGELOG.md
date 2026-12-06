@@ -19,6 +19,30 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
 ### Added
 
+- **Measures that compare simulated units with recorded ones: ISI CV₂ and geometric coverage**
+  (issue #22). Three quantities are measured for each unit of a spike output in a window: the mean
+  discharge rate (1000 / mean interval), the ISI CV and the ISI CV₂ of Holt et al. (1996), which
+  compares each interval only with the next one and so hardly moves with a slow drift of the rate.
+  A unit is measured with three intervals or more; an optional longest interval turns a longer gap
+  into a pause, left out, which keeps the statistics inside the stretches of steady firing. In
+  `remoto sweep` they are the functions `rate`, `isicv` and `cv2` of `--measure` (the median across
+  units; `_mean` and `_sd` for the mean and the standard deviation), and `rate_coverage`,
+  `isicv_coverage` and `cv2_coverage` give the geometric coverage of a reference distribution, a
+  CSV column given with `--reference` (eq. 2 of Sîmpetru et al., 2026: how much of the distribution
+  across recorded units the simulation reproduces, 0 to 100 %). On the result screen they are three
+  graphics of every neural element with spikes, one point per unit, with the window and the longest
+  interval as fields; with a reference CSV, read in the browser and not stored on the server, the
+  graphic becomes the two distributions and the message gives the coverage. The API takes the same
+  fields (`unitFrom`, `unitTo`, `unitMaxIsi`, `reference`), answers `/view` and `/view.csv` by POST
+  too, for a reference that does not fit a URL, and carries the numbers of the message in
+  `numbers`. **Two choices of the coverage are ours**, because the article states neither and the
+  number depends on both: the densities are Gaussian kernel estimates with Scott's bandwidth, and
+  each is divided by its own peak (the reading under which the measure is asymmetric). A coverage
+  computed here is comparable with another computed here, and only approximately with published
+  figures, until the authors of the measure confirm them. In scenario 17 run for 1 s with seed 1
+  and measured from 300 ms on, 331 soleus motoneurons fire; those with three intervals or more
+  have a median rate of 12.96 Hz and, with a longest interval of 300 ms, a median ISI CV of 0.117
+  and a median CV₂ of 0.134.
 - **A layered model of the EMG noise, as an option of the EMG screen** (issue #21). Under *EMG
   noise* the screen now offers a noise model: *White*, the noise of the original screen and still
   the default, or *Layered*, the noise of a recording, the same at rest and in contraction, in three

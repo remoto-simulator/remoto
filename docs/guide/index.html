@@ -282,8 +282,8 @@
           </div>
           <div>
             <dt>Graphic &amp; Spec</dt>
-            <dd>The plot itself: 37 biomechanical ones and 18 per neural element (raster, instantaneous firing rate,
-              ISI histogram, soma/dendrite potentials, conductances, phase plane). Adjacent menus pick the muscle,
+            <dd>The plot itself: 37 biomechanical ones and 21 per neural element (raster, instantaneous firing rate,
+              ISI histogram, statistics per unit, soma/dendrite potentials, conductances, phase plane). Adjacent menus pick the muscle,
               pool, neuron and <i>Specification</i> (e.g. spikes <i>at Terminal</i> vs. <i>at Soma</i>, or which
               conductance). Note: receptor <i>Mean Firing Rate</i> is one aggregate rate per muscle, not an individual
               afferent.</dd>
@@ -296,6 +296,21 @@
               <i>White</i>, the noise of the old screen and the default, or <i>Layered</i>, the noise of a recording:
               a colored floor, the mains and a baseline drift, the same at rest and in contraction
               (<a href="models/#emg-noise">The models</a>).</dd>
+          </div>
+          <div>
+            <dt>Statistics per unit</dt>
+            <dd>Three graphics give one point for each unit, the way simulated and recorded motor units are
+              compared: <i>Mean Discharge Rate per Unit</i>, <i>ISI CV per Unit</i> and <i>ISI CV&#8322; per Unit</i>
+              (CV&#8322; compares each interval only with the next one, so a slow drift of the rate hardly moves it).
+              A unit is measured with three interspike intervals or more inside the window; an interval above the
+              <i>Longest interval</i> is a pause and is left out. Choose the window of the steady discharge, not the
+              whole run. The message under the buttons gives how many units were measured and their median, mean and
+              SD. With a <i>Reference distribution</i>, a CSV column with the same quantity across recorded units,
+              the graphic becomes the two distributions and the message gives the <b>geometric coverage</b>: how
+              much of the reference the simulation reproduces, from 0 to 100&nbsp;%. The file is read in the browser
+              and is not stored on the server. The densities are Gaussian kernel estimates with Scott&rsquo;s
+              bandwidth, each divided by its own peak; these two choices are ours, so compare a coverage with another
+              computed here, and only approximately with published figures.</dd>
           </div>
           <div>
             <dt>Analysis</dt>
