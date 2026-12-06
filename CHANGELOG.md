@@ -71,6 +71,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 ### Added
 
+- **A weekly check of every public scenario at the duration it declares** (issue #46). The CI runs
+  each scenario for 40 ms on every push, and what a scenario shows only later had no net: the
+  bistability, the force of a strong contraction, the end of a ramp. The workflow
+  `full-duration.yml` runs the 46 scenarios for their whole duration (453 simulated seconds) once a
+  week and on demand, on Linux and Windows, and compares the SHA-256 of the outputs with a
+  reference of its own, `full-duration-scenarios.properties`; no existing reference was
+  regenerated. It also checks, over the 8 s of `bistability-spasticity`, the two claims the
+  documentation makes: with `gammaCa` = 0.3 motoneurons fire at the trough between the cycles and
+  in the last second, with no command, and with 0.05 nobody fires at the trough nor after the
+  command ends. Each job reports the time and the memory of each run. The workflow is apart from
+  the CI and blocks no release by itself; `CONTRIBUTING.md`, section 6, has the local commands and
+  what to do when it is red.
+
 - **The editor says which parameters have no effect with the models the scenario chose** (issue
   #48). A scenario stores the parameters of every model it could choose, and the screens showed
   them all alike: with the SOCDS muscle, the ten mechanical parameters of the Hill muscle could be

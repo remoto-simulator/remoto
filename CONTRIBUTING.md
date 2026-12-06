@@ -127,6 +127,26 @@ diff -r out-a/results out-b/results
 
 Each `manifest.json` records the engine version and the seed, and `diff` prints nothing: the result files are identical byte for byte, whatever the number of threads. Leave `--duration-ms` out to run the scenario at its full length.
 
+### The weekly check at full duration
+
+`.github/workflows/full-duration.yml` runs once a week (Mondays, 07:00 UTC) and on demand (*Run workflow*), apart from the CI: it does not run on a push, on a pull request or on a release tag, and the release script does not read it.
+
+| Job | Runs on | What it checks | Run it locally |
+|---|---|---|---|
+| `scenarios`, parts `1/4` to `4/4` | Linux and Windows | **`FullDurationScenariosTest`**: every scenario in `scenarios/` at the duration it declares (453 simulated seconds in all), and the SHA-256 of its outputs against `full-duration-scenarios.properties` | `./mvnw -B -pl remoto-core test -Dtest=FullDurationScenariosTest -Dremoto.full=true -Dremoto.full.shard=1/4` (leave the shard out for the whole catalog, or give `-Dremoto.full.only=<id>,<id>` for some scenarios) |
+| `scenarios`, part `bistability` | Linux and Windows | **`BistabilityFullDurationTest`**: what the documentation claims about `bistability-spasticity` over its 8 s. With `gammaCa` = 0.3, motoneurons fire at the trough between the two cycles and in the last second, with no command; with 0.05, nobody fires at the trough nor after the command ends | `./mvnw -B -pl remoto-core test -Dtest=BistabilityFullDurationTest -Dremoto.full=true` |
+
+Without `-Dremoto.full=true` both tests are skipped, so `./mvnw -B verify` does not pay for them. The time and the memory of each run are in the summary of each job of the workflow, and in `remoto-core/target/full-duration/cost.csv` of a local run; a run needs little memory (the stored series go to disk while it lasts) and a few gigabytes of temporary disk for the longest scenarios.
+
+The full-duration references follow the rule of the 40 ms ones. They are generated on Linux (the workflow, with *print* ticked, writes `references.properties` in the artifact `full-duration-hashes-ubuntu-latest-*`) and checked on Linux and Windows. A line of `full-duration-scenarios.properties` changes only in the commit of an engine correction that changes results on purpose, the one that changes the engine version and adds the line under *Results changed* in the CHANGELOG; a new public scenario gets its line in the commit that adds it.
+
+When this workflow is red:
+
+1. Read the assertion message of the job: it names the scenario and says what the failure means.
+2. For a hash that differs, download the two artifacts of the job: `full-duration-hashes-*` has the hash of each output (`outputs/<scenario>.sha256`), and `full-duration-outputs-*` has the outputs of the scenario that differed, one gzip file each. Run the same scenario on the last commit whose weekly run was green (`-Dremoto.full.only=<id> -Dremoto.full.keep=true`) and compare the two `outputs/<id>.sha256`, then the files of the outputs that differ.
+3. If only one system is red, bit-for-bit reproducibility broke on it: that is a defect, never a reason to record a second reference.
+4. Open an issue with the matching pillar label and link the commit or pull request that introduced the difference. Do not regenerate the reference to make the run green, and do not loosen a claim of `BistabilityFullDurationTest`: a reference changes only for a result change that was meant, reviewed as section 7 asks.
+
 A red job names the test and prints the assertion message, which says what the failure means. If the failure is a real defect that the change did not cause, open an issue with the matching pillar label and link it from the pull request instead of weakening the test.
 
 ## 7. Review of changes to models, parameters and calculations
