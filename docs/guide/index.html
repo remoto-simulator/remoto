@@ -291,7 +291,10 @@
             <dt>EMG</dt>
             <dd>When the plot is the EMG, the legacy options appear: sampling, a 1st/2nd or 3rd/3rd order
               filter, cut-offs (bounded by half the EMG sampling rate), noise and attenuation. With the defaults it is
-              the EMG the engine recorded; changing any option recomputes it from the raw signal.</dd>
+              the EMG the engine recorded; changing any option recomputes it from the raw signal. The noise model is
+              <i>White</i>, the noise of the old screen and the default, or <i>Layered</i>, the noise of a recording:
+              a colored floor, the mains and a baseline drift, the same at rest and in contraction
+              (<a href="models/#emg-noise">The models</a>).</dd>
           </div>
           <div>
             <dt>Analysis</dt>
@@ -541,8 +544,9 @@
             engine version, and one CSV per result. <code>sweep</code> runs a batch protocol &mdash; in the example, the
             H-reflex and M-wave curve from 5 to 40 mA &mdash; and writes one row of measurements per simulation. There
             are also <code>converge</code> (which runs extra seeds until mean/CV settle within a tolerance),
-            <code>validate</code>, which checks scenario files, and <code>export-legacy</code>, which converts
-            configurations from the original database.</p>
+            <code>validate</code>, which checks scenario files, <code>export-legacy</code>, which converts
+            configurations from the original database, and <code>emg-noise</code>, which measures the noise of a real
+            EMG recording on its rest segments, for the layered noise of the EMG screen.</p>
         </div>
         <h3 id="python">In Python, to Neo and NWB</h3>
         <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"

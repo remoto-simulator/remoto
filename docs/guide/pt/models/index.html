@@ -763,6 +763,23 @@
             essa soma com ruído e um passa-faixa de 50 a 1000&nbsp;Hz, que é como o site antigo apresentava; a ordem
             do filtro, as frequências de corte, o nível de ruído, a atenuação e a amostragem são todos opções, e a
             soma sem filtro está disponível, assim como o EMG de uma unidade guardada.</p>
+          <p id="emg-noise">O ruído da tela antiga é branco e uniforme, escalado pela média de |EMG|: cresce com a
+            contração e some no repouso. O modelo de ruído <i>Em camadas</i> é, em vez disso, o ruído de um registro,
+            o mesmo em repouso e na contração, em três camadas somadas ao EMG antes do filtro: um piso de banda larga
+            com densidade espectral de potência proporcional a f<sup>inclinação</sup> (0 é branco, &minus;1 é rosa),
+            moldado na ponta de baixo pelo acoplamento AC do amplificador, um passa-altas de primeira ordem, e cortado
+            no limite superior do registro; a rede elétrica, a 60 ou 50&nbsp;Hz, com o segundo e o terceiro harmônicos
+            a 1/2 e 1/3 da amplitude, a frequência variando cerca de 0,05&nbsp;Hz e a amplitude modulada em 20&nbsp;%;
+            e uma deriva da linha de base, uma oscilação 1/f<sup>1,75</sup> entre 0,05 e 1&nbsp;Hz. Os níveis são em
+            &micro;V RMS. A amplitude do EMG simulado depende do modelo de MUAP e não é a de um eletrodo determinado
+            (o RMS vai de cerca de 2 a cerca de 25&nbsp;&micro;V nos cenários públicos); por isso a tela usa, por
+            padrão, um SNR de 20&nbsp;dB, que escala os três níveis juntos de modo que o piso fique tantos decibéis
+            abaixo do RMS do EMG simulado; com o SNR vazio, os níveis valem como estão. Essas constantes e esses
+            padrões são escolhas desta implementação, não medidas. Os níveis de um equipamento determinado vêm de
+            trechos de repouso de um registro real, com <code>remoto emg-noise registro.csv --fs 2048 --rest
+            0:3</code>, que escreve os valores para a tela e para a API. A banda padrão da tela, de 50 a
+            1000&nbsp;Hz, remove a deriva: só o EMG sem filtro a mostra. As camadas seguem o modelo de ruído do
+            simulador MyoGen, e o ruído é o mesmo, bit a bit, para a mesma semente.</p>
         </div>
       </div>
     </section>

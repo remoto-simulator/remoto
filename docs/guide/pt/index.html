@@ -288,7 +288,10 @@
             <dt>EMG</dt>
             <dd>Quando o gráfico é o EMG, aparecem as opções de amostragem, filtro de 1ª/2ª ou 3ª/3ª ordem, cortes
               (abaixo da metade da taxa de amostragem do EMG), ruído e atenuação. Com as opções padrão, é o EMG que o
-              motor gravou; mudando qualquer uma, ele é recalculado a partir do sinal bruto.</dd>
+              motor gravou; mudando qualquer uma, ele é recalculado a partir do sinal bruto. O modelo de ruído é o
+              <i>Branco</i>, o da tela antiga e o padrão, ou o <i>Em camadas</i>, o ruído de um registro: um piso
+              colorido, a rede elétrica e uma deriva da linha de base, os mesmos em repouso e na contração
+              (<a href="models/#emg-noise">Os modelos</a>).</dd>
           </div>
           <div>
             <dt>Análise</dt>
@@ -541,8 +544,9 @@
             versão do motor, e um CSV por resultado. O <code>sweep</code> roda um protocolo em lote &mdash; no exemplo,
             a curva do reflexo H e da onda M de 5 a 40 mA &mdash; e grava uma linha de medidas por simulação. Há ainda
             o <code>converge</code> (que roda novas sementes até média/CV estabilizarem dentro de uma tolerância),
-            o <code>validate</code>, que confere arquivos de cenário, e o <code>export-legacy</code>, que converte
-            configurações do banco de dados original.</p>
+            o <code>validate</code>, que confere arquivos de cenário, o <code>export-legacy</code>, que converte
+            configurações do banco de dados original, e o <code>emg-noise</code>, que mede o ruído de um registro real
+            de EMG nos trechos de repouso, para o ruído em camadas da tela de EMG.</p>
         </div>
         <h3 id="python">Em Python, para Neo e NWB</h3>
         <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"

@@ -763,6 +763,23 @@
             sum with noise added and a band pass from 50 to 1000&nbsp;Hz, which is how the old site presented it; the
             filter order, the cut-offs, the noise level, the attenuation and the sampling are all options, and the
             unfiltered sum is available, as is the EMG of a single stored unit.</p>
+          <p id="emg-noise">The noise of the old screen is white and uniform, scaled by the mean of |EMG|: it grows
+            with the contraction and disappears at rest. The noise model <i>Layered</i> is the noise of a recording
+            instead, the same at rest and in contraction, in three layers added to the EMG before the filter: a
+            broadband floor with a power spectral density proportional to f<sup>slope</sup> (0 is white, &minus;1
+            pink), shaped at the low end by the AC coupling of the amplifier, a first-order high-pass, and cut at the
+            upper edge of the recording; the mains, at 60 or 50&nbsp;Hz, with its second and third harmonics at 1/2 and
+            1/3 of the amplitude, its frequency wandering by about 0.05&nbsp;Hz and its amplitude modulated by 20&nbsp;%;
+            and a baseline drift, a 1/f<sup>1.75</sup> wander between 0.05 and 1&nbsp;Hz. The levels are in
+            &micro;V RMS. The amplitude of the simulated EMG depends on the MUAP model and is not that of a given
+            electrode (its RMS goes from about 2 to about 25&nbsp;&micro;V in the public scenarios), so the screen sets
+            by default an SNR of 20&nbsp;dB, which scales the three levels together so that the floor is that many
+            decibels below the RMS of the simulated EMG; with the SNR empty, the levels are used as given. These
+            constants and defaults are choices of this implementation, not measurements. The levels of a given setup
+            come from rest segments of a real recording, with <code>remoto emg-noise recording.csv --fs 2048 --rest
+            0:3</code>, which writes the values for the screen and for the API. The default band of the screen,
+            50 to 1000&nbsp;Hz, removes the drift: it takes the unfiltered EMG to see it. The layers follow the noise
+            model of the MyoGen simulator, and the noise is the same, bit for bit, for the same seed.</p>
         </div>
       </div>
     </section>

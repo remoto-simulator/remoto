@@ -19,6 +19,34 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
 
 ### Added
 
+- **A layered model of the EMG noise, as an option of the EMG screen** (issue #21). Under *EMG
+  noise* the screen now offers a noise model: *White*, the noise of the original screen and still
+  the default, or *Layered*, the noise of a recording, the same at rest and in contraction, in three
+  layers added to the EMG before the filter of the screen: a broadband floor with power spectral
+  density proportional to f^slope, shaped by the AC coupling of the amplifier and cut at the upper
+  edge of the recording; the mains (60 or 50 Hz, with its second and third harmonics), with a
+  wandering frequency and a modulated amplitude; and a 1/f^1.75 baseline drift between 0.05 and
+  1 Hz. The levels are in µV RMS; by default an SNR of 20 dB scales them together, so that the floor
+  is 20 dB below the RMS of the simulated EMG, whose amplitude depends on the MUAP model and is not
+  that of a given electrode (its RMS goes from about 2 to about 25 µV in the public scenarios). The
+  API takes the same fields (`emgNoiseModel=layered`, `emgSnrDb`, `emgFloorUv`, ...), and the CSV
+  says which noise made its numbers. The constants of the layers and the defaults are choices of
+  this implementation, written in the guide (*The models*); the layers follow the noise model of
+  the MyoGen simulator, whose code was not used. The noise is the same, bit for bit, for the same
+  seed.
+- **`remoto emg-noise`**, the calibration of the layered noise from a real recording: it reads the
+  recording (text or CSV), takes the rest segments given with `--rest start:end`, and writes the
+  levels measured on them (floor, slope, mains and its frequency, drift), ready for the screen and
+  for the API. Checked against the layered noise itself, made with a floor of 5 µV, slope −0.5,
+  mains of 3 µV at 60 Hz and drift of 20 µV, at 2048 Hz, with 2 s of activity in the middle: on two
+  rest segments of 4 s it gives a floor of 5.05 µV, slope −0.42, the mains at 60 Hz with 2.63 µV
+  and a drift of 15 µV, and on the whole recording, activity included, a floor of 230 µV. The
+  slope varies with the seed, by about ±0.06 on 8 s of rest and ±0.03 on 60 s, around −0.5; the
+  drift of a 4 s segment shows only part of its slowest components. The AC coupling is given, not
+  estimated.
+- The engine, its outputs and the golden masters do not change: the noise is computed by the
+  result screen from the raw EMG the engine already records.
+
 - **A public scenario of bistability: *Bistability and self-sustained firing***
   (`bistability-spasticity`, issue #17), the first one that uses the motoneuron with continuous
   kinetics and a neuromodulation level above zero. The 900 motoneurons of the soleus get a cyclic

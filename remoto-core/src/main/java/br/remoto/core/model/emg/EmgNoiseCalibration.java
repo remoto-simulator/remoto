@@ -19,7 +19,7 @@ import java.util.List;
  *       edge of the recording, minus the excess of the mains lines;</li>
  *   <li><b>slope</b>: the least-squares slope of log power against log frequency, over 24
  *       log-spaced groups between 20 Hz (or four times the AC coupling) and 70 % of the upper edge,
- *       with the mains lines left out.</li>
+ *       with the mains lines left out and the response of the AC coupling divided out.</li>
  * </ul>
  *
  * <p>The AC coupling is not estimated: a rest recording shows it only below a few tens of hertz,
@@ -158,7 +158,9 @@ public final class EmgNoiseCalibration {
                         continue;
                     }
                     int g = Math.min(SLOPE_GROUPS - 1, (int) (StrictMath.log(f / fitFrom) / ratio));
-                    sum[g] += seg.hann[k];
+                    // the AC coupling is known, so its response comes out of the fit
+                    double h = LayeredEmgNoise.highPass(f, acCouplingHz);
+                    sum[g] += seg.hann[k] / (h * h);
                     count[g]++;
                 }
             }
