@@ -99,6 +99,13 @@ final class EditEverything {
                                     k++;
                                     continue;
                                 }
+                                if (cell.name().contains("Raikova")) {
+                                    // the Raikova-Aladjov twitch was in the reference, but the original DAO
+                                    // had no column for it and lost it on saving; today it goes to the
+                                    // settings. It counts in the numbering and stays as it was.
+                                    k++;
+                                    continue;
+                                }
                                 k++;
                                 form.put(cell.name(), changed(cell, k));
                             }

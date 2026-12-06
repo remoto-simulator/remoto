@@ -976,8 +976,7 @@ fusimotor drive, of the Mileusnic spindle; the load of the position task and the
 the joint model; the pulse width and the time constants of the axons by the threshold model. The
 mark follows the saved scenario: while a choice on the screen differs from the saved one, the page
 says so next to it. `IdleFieldsTest` checks every declaration against the engine, in both
-directions (`MODEL-NOTES.md`, section 9, which also says why the three Raikova-Aladjov fields of
-*Muscle and Tendon* are not marked: they are not stored).
+directions (`MODEL-NOTES.md`, section 9).
 
 **Fields the original DAO did not store.** Some old screens edited properties of the
 `Configuration` that `ConfigurationDAO` did not save (they held only for the session): joint,
@@ -1071,6 +1070,13 @@ original:
   each nucleus, in *Neural Elements*); the afferents of a muscle spread over its motor nucleus, and
   the descending axons over the whole column. Between Renshaw cells and motoneurons, 0 keeps the
   declining factors at the end of the same screen.
+- **Twitch of Raikova and Aladjov** (`motorUnitRaikova`: "nucleus:type" → [peak1, peak2,
+  timeToPeak1, timeToPeak2, halfRelaxation1, halfRelaxation2], in N, ms and ms, from the first to
+  the last unit of the type). The three fields of that model on *Muscle and Tendon* had nowhere to
+  be saved, and a value typed there was lost. The key is written only for a type whose parameters
+  were changed in the editor; without it the loader fills them as the original did (peak and
+  time-to-peak from the second-order twitch, the rest from constants by muscle and type), so a
+  scenario without the key gives the same result as before.
 - **Tetanus-to-twitch ratio and saturation factor of the motor units** (`motorUnitForce`:
   "nucleus:type" → [twTet1, twTet2, b1, b2], from the first to the last unit of the type). These
   are the parameters that set the force scale of a nucleus: both `CriticallyDampedMuscle` and

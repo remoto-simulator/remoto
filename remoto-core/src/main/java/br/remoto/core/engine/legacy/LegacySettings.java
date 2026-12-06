@@ -126,6 +126,21 @@ public final class LegacySettings {
      */
     public static final String MOTOR_UNIT_FORCE = "motorUnitForce";
 
+    /**
+     * The twitch of Raikova and Aladjov of each type of motor unit, when someone set it:
+     * "nucleus:type" → [peak1, peak2, timeToPeak1, timeToPeak2, halfRelaxation1, halfRelaxation2],
+     * from the first to the last unit of the type (N, ms, ms).
+     *
+     * <p>The tables have no column for them. Without a value, the {@code ConfigurationAssembler}
+     * fills the peak and the time-to-peak from those of the second-order twitch
+     * ({@code TWITCH_TENSION}, {@code TAU_FORCE}) and the rest from constants by muscle and type, as
+     * the original did, so a scenario without the key gives the same result as before, bit for bit.
+     * The key is written only for a type whose three parameters were changed
+     * ({@link #capture}): until then the peak and the time-to-peak keep following the second-order
+     * ones.
+     */
+    public static final String MOTOR_UNIT_RAIKOVA = "motorUnitRaikova";
+
     /** The load of the position task in the original, set by the {@code ConfigurationAssembler}. */
     private static final double ORIGINAL_PERCENTAGE_OF_MVC = 0.15;
 
@@ -145,7 +160,8 @@ public final class LegacySettings {
      * them only when the value is an object, and skips anything else without a word.
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
-            AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTOR_UNIT_FORCE);
+            AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTOR_UNIT_FORCE,
+            MOTOR_UNIT_RAIKOVA);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -273,6 +289,19 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(MOTOR_UNIT_RAIKOVA) instanceof Map<?, ?> twitches && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu
+                        && twitches.get(mu.getCdNucleus() + ":" + mu.getType()) instanceof List<?> v && v.size() == 6) {
+                    mu.setTwitchTension1Raikova(((Number) number(v.get(0))).doubleValue());
+                    mu.setTwitchTension2Raikova(((Number) number(v.get(1))).doubleValue());
+                    mu.setContractionTime1Raikova(((Number) number(v.get(2))).doubleValue());
+                    mu.setContractionTime2Raikova(((Number) number(v.get(3))).doubleValue());
+                    mu.setHalfRelaxationTimeRaikova1(((Number) number(v.get(4))).doubleValue());
+                    mu.setHalfRelaxationTimeRaikova2(((Number) number(v.get(5))).doubleValue());
+                }
+            }
+        }
         if (settings.get(SYNAPSE_DISTANCE_DECAY) instanceof Map<?, ?> decays && conf.getSynapseTypes() != null) {
             for (Object o : conf.getSynapseTypes().values()) {
                 if (o instanceof ConductanceVO g && decays.get(g.settingsKey()) != null) {
@@ -348,6 +377,7 @@ public final class LegacySettings {
             for (Object o : conf.getMotorunitsTypes()) {
                 if (o instanceof MotorUnitVO mu) {
                     entries.get(MOTOR_UNIT_FORCE).add(mu.getCdNucleus() + ":" + mu.getType());
+                    entries.get(MOTOR_UNIT_RAIKOVA).add(mu.getCdNucleus() + ":" + mu.getType());
                 }
             }
         }
@@ -373,6 +403,45 @@ public final class LegacySettings {
      */
     private static final Map<String, Object> ADDED_DEFAULTS =
             Map.of("cdMotoneuronModel", ReMoto.mnModelPulse);
+
+    /**
+     * @param before   the scenario as it was loaded, before the editing
+     * @param original its settings: what was already stored stays stored
+     */
+    static Map<String, Object> capture(Configuration conf, Configuration before, Map<String, Object> original) {
+        Map<String, Object> settings = capture(conf);
+        Map<String, Object> twitches = new LinkedHashMap<>();
+        Map<?, ?> stored = original != null && original.get(MOTOR_UNIT_RAIKOVA) instanceof Map<?, ?> m ? m : Map.of();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (!(o instanceof MotorUnitVO mu)) {
+                    continue;
+                }
+                String key = mu.getCdNucleus() + ":" + mu.getType();
+                List<Double> now = raikova(mu);
+                // A type nobody changed and nobody had stored is not written: its peak and its
+                // time-to-peak go on following those of the second-order twitch
+                boolean changed = true;
+                for (Object b : before.getMotorunitsTypes()) {
+                    if (b instanceof MotorUnitVO was && key.equals(was.getCdNucleus() + ":" + was.getType())) {
+                        changed = !raikova(was).equals(now);
+                    }
+                }
+                if (changed || stored.containsKey(key)) {
+                    twitches.put(key, now);
+                }
+            }
+        }
+        if (!twitches.isEmpty()) {
+            settings.put(MOTOR_UNIT_RAIKOVA, twitches);
+        }
+        return settings;
+    }
+
+    private static List<Double> raikova(MotorUnitVO mu) {
+        return List.of(mu.getTwitchTension1Raikova(), mu.getTwitchTension2Raikova(), mu.getContractionTime1Raikova(),
+                mu.getContractionTime2Raikova(), mu.getHalfRelaxationTimeRaikova1(), mu.getHalfRelaxationTimeRaikova2());
+    }
 
     static Map<String, Object> capture(Configuration conf) {
         Map<String, Object> settings = new LinkedHashMap<>();

@@ -327,6 +327,8 @@ What is declared, and where it comes from in the code:
 |---|---|
 | Twitch peak and time-to-peak (*Muscle and EMG*, *Muscle and Tendon*) | the SOCDS, the Hill and the Raikova-Aladjov muscle |
 | Tetanus-to-twitch ratio and saturation factor (*Muscle and EMG*) | the SOCDS and the Hill muscle |
+| Peak and time-to-peak of the Raikova-Aladjov twitch (*Muscle and Tendon*) | the Raikova-Aladjov muscle |
+| Half relaxation time of the Raikova-Aladjov twitch (*Muscle and Tendon*) | the Raikova-Aladjov and the distributed-moments muscle |
 | The ten mechanical parameters of the Hill muscle (*Muscle and Tendon*) | the Hill muscle |
 | The spindle: its model, the γ rates, the three gains, the fusimotor drive over time (*Proprioceptors*) | the Hill muscle, or any muscle with the inverted pendulum or the position task; the γ rates, the gains and the drive, only the Mileusnic spindle |
 | Load of the position task (*Joint*) | the position task |
@@ -345,18 +347,23 @@ activation is the same second-order twitch, with the same peak, time-to-peak, ra
 factor. The twitch of Raikova and Aladjov has a peak and a time-to-peak of its own in the
 `Configuration`, but the loader fills them from the same two columns of the scenario
 (`TWITCH_TENSION`, `TAU_FORCE` of `MOTORUNIT_TYPE`), so the numbers on the screen under the SOCDS
-title are the ones that model runs with. The distributed-moments muscle reads none of them.
+title are the ones that model runs with, until its own are set (next paragraph). The
+distributed-moments muscle reads none of them.
 
-**The Raikova-Aladjov fields of *Muscle and Tendon* are not stored, and stay unmarked.** Its three
-fields (peak, time-to-peak, half relaxation time) edit properties that
-`ConfigurationAssembler` sets on loading and that no save writes: the peak and the time-to-peak
-come from the two columns above, except the time-to-peak of the FF units, fixed in the code (96 to
-84 ms in the soleus, 55 to 25 ms in the other muscles), and the half relaxation times, the ratio
-and the saturation factor of that model are fixed in the code by muscle and type. A value typed in
-those three fields is gone when the scenario is saved, so no choice makes the engine read it: in
-the survey below, changing any of the three moved no output under any muscle model, the
-Raikova-Aladjov one included. They are left as they are until the scenario stores them; marking
-them "in effect with Raikova-Aladjov" would be a claim the check refutes.
+**The Raikova-Aladjov twitch is stored once it is set.** The tables of the scenario have no column
+for its peak, time-to-peak and half relaxation time. `ConfigurationAssembler` fills them on loading:
+the peak and the time-to-peak from the two columns above, except the time-to-peak of the FF units,
+fixed in the code (96 to 84 ms in the soleus, 55 to 25 ms in the other muscles), and the half
+relaxation times from constants by muscle and type. Until the survey below, no save wrote them: a
+value typed in those three fields of *Muscle and Tendon* was gone when the scenario was saved, and
+changing any of them moved no output under any muscle model, the Raikova-Aladjov one included. They
+now go to `legacy.settings.motorUnitRaikova`, for the types of unit whose three parameters differ
+from what was loaded (`RaikovaTwitchStoreTest`); a type nobody set is not written, so its peak and
+its time-to-peak go on following the SOCDS fields and a scenario without the key runs as before. The
+ratio and the saturation factor of that model stay fixed in the code. The distributed-moments muscle
+reads the half relaxation time as the window in which a spike still counts, ten times its value:
+with the shortest at 65 ms, longer than the run of the check, which therefore verifies that
+declaration in one direction only.
 
 **What a mark does not say.** It is about the model choices only. A field that is not dimmed may
 still change nothing in a given scenario: the parameters of a cell type that is off, the stop time
@@ -368,4 +375,4 @@ is why every row of the table names where the engine branches.
 **The survey the marks came from** is kept in the test: `-Dremoto.idle.survey=FILE` changes every
 number of those screens under each model choice, one choice away from the complete model at a time,
 and writes which outputs moved. It is how the pulse width (unread by the threshold by current) and
-the unstored Raikova-Aladjov fields were found.
+the Raikova-Aladjov fields that were not stored were found.

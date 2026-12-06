@@ -4,6 +4,7 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.ConductanceVO;
 import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.core.simulation.setup.MotorUnitVO;
 import br.remoto.core.simulation.setup.NerveVO;
 import br.remoto.core.simulation.setup.NeuronVO;
 import org.junit.jupiter.api.Test;
@@ -78,6 +79,8 @@ class SettingsKeysTest {
             }
         }
         ((ConductanceVO) conf.getSynapseTypes().values().iterator().next()).setDistanceDecay(1);
+        // written only for a type of unit whose Raikova-Aladjov twitch was changed
+        ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHalfRelaxationTimeRaikova1(123);
 
         LegacyConfig stored = LegacyConfigurations.store(conf, original);
         Map<String, Object> legacy = LegacyJson.toMap(stored);

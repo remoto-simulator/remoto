@@ -1181,14 +1181,18 @@ public final class LegacyScreens {
                 // the same two numbers of the screen Muscle and EMG: also the Hill activation and
                 // the peak and the time-to-peak of the Raikova-Aladjov twitch
                 .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Raikova, ReMoto.Hill);
-        // Not marked: these three are not stored with the scenario, so no choice makes the engine
-        // read what is typed here (MODEL-NOTES.md, section 9)
+        // Stored in the settings once someone changes them (LegacySettings.MOTOR_UNIT_RAIKOVA). The
+        // distributed-moments muscle also reads the half relaxation time, as the length of the
+        // window in which a spike still counts
         Part raikova = new Part("Twitch parameters (Raikova-Aladjov model)", Layout.MATRIX,
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
-                List.of(Field.number("Peak", "N", "twitchTension1Raikova", "twitchTension2Raikova"),
-                        Field.number("Time-to-peak", "ms", "contractionTime1Raikova", "contractionTime2Raikova"),
-                        Field.number("Half relaxation time", "ms", "halfRelaxationTimeRaikova1", "halfRelaxationTimeRaikova2")));
+                List.of(Field.number("Peak", "N", "twitchTension1Raikova", "twitchTension2Raikova")
+                                .onlyWith(byMuscle(), ReMoto.Raikova),
+                        Field.number("Time-to-peak", "ms", "contractionTime1Raikova", "contractionTime2Raikova")
+                                .onlyWith(byMuscle(), ReMoto.Raikova),
+                        Field.number("Half relaxation time", "ms", "halfRelaxationTimeRaikova1", "halfRelaxationTimeRaikova2")
+                                .onlyWith(byMuscle(), ReMoto.Raikova, ReMoto.DistributionMoments)));
         Part hill = new Part("Mechanical parameters (Hill-type model)", Layout.MATRIX,
                 (conf, sel) -> {
                     MuscleVO vo = conf.getMuscle(sel.get("pool"), ReMoto.Hill);

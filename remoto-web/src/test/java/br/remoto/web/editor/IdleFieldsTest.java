@@ -197,6 +197,17 @@ class IdleFieldsTest {
      */
     private static final java.util.Set<String> NOT_READ_BY_A_SINE = java.util.Set.of("width", "modFreq", "modFactor");
 
+    /**
+     * The half relaxation time under the distributed-moments muscle: that model reads it as the window
+     * in which a spike still counts, ten times its value, and the shortest of the scenario (650 ms)
+     * is longer than this run. The declaration rests on the code (DistributionMomentsMuscle), and only
+     * the first direction is checked.
+     */
+    private static boolean windowLongerThanTheRun(Declared declared, Choices choices) {
+        return declared.target().name().endsWith(".halfRelaxationTimeRaikova1")
+                && choices.toString().contains("Distributed-Moments");
+    }
+
     /** A number that declares the choices it depends on: its place on the screen and its declaration. */
     private record Declared(String screen, int part, Field field, Target target) {
 
@@ -386,6 +397,9 @@ class IdleFieldsTest {
                 "a field of a signal that the sine of the control does not read");
         for (Field.Need need : declared.field().needs()) {
             for (Choices choices : met(declared, need)) {
+                if (windowLongerThanTheRun(declared, choices)) {
+                    continue;
+                }
                 LegacyConfig config = choices.scenario(declared);
                 assertThat(dimmed(config, declared))
                         .as("%s is shown as in effect with %s", declared, choices).isFalse();

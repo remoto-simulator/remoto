@@ -60,7 +60,7 @@ public final class LegacyConfigurations {
             tables.put("NOTHING", original.tables().get("NOTHING"));
         }
         return new LegacyConfig(LegacyConfig.FORMAT, original.idConfiguration(), tables,
-                LegacySettings.capture(conf));
+                LegacySettings.capture(conf, load(original), original.settings()));
     }
 
     private static Map<String, TableData> tables(LegacyConfig config) {

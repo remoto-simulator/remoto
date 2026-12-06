@@ -58,10 +58,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
   engine in both directions by `IdleFieldsTest`: under the choices a field does not list, changing
   it moves no series and no spike train of a run, and under each one it lists, it does. The survey
   behind the marks found two things nobody had declared: the pulse width is not read by the
-  threshold by current, and **the three Raikova-Aladjov fields of *Muscle and Tendon* are not
-  stored with the scenario** — that model runs with the peak and the time-to-peak of the SOCDS
-  fields, and what is typed in its own three is gone on saving. They stay unmarked and are
-  described in `MODEL-NOTES.md`, section 9. Display only: no scenario and no result changed.
+  threshold by current, and the three Raikova-Aladjov fields of *Muscle and Tendon* were not
+  stored with the scenario (fixed, below). `MODEL-NOTES.md`, section 9. No scenario and no result
+  changed.
 - **Measures that compare simulated units with recorded ones: ISI CV₂ and geometric coverage**
   (issue #22). Three quantities are measured for each unit of a spike output in a window: the mean
   discharge rate (1000 / mean interval), the ISI CV and the ISI CV₂ of Holt et al. (1996), which
@@ -229,6 +228,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
   packages validate as before, and no result changes.
 
 ### Fixed
+
+- **The twitch of Raikova and Aladjov typed in the editor is saved** (found by the survey of issue
+  #48). The peak, the time-to-peak and the half relaxation time on *Muscle and Tendon* edited
+  properties that no save wrote: the scenario has no column for them, the loader refills them (the
+  first two from the second-order twitch, the third from constants in the code), and the editor
+  answered "Saved" while the values went back. They are now kept in
+  `legacy.settings.motorUnitRaikova` ("nucleus:type" → peak, time-to-peak and half relaxation, from
+  the first to the last unit), written only for the types of unit someone changed. A scenario
+  without the key loads and runs exactly as before, and its Raikova-Aladjov peak and time-to-peak
+  still follow the second-order ones; the engine is untouched. The three fields are now marked as
+  the others: without effect unless the muscle model reads them.
 
 - **`Scenario.settings` of pyremoto wrote a field the engine ignores.** It created a `settings` at
   the top of the scenario file, where the scenario has no such field, and the runner dropped it
