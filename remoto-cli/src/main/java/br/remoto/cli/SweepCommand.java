@@ -45,7 +45,7 @@ final class SweepCommand implements Callable<Integer> {
     @Parameters(index = "0", description = "arquivo JSON do cenário")
     Path scenarioFile;
 
-    @Option(names = "--protocol", description = "hm ou force")
+    @Option(names = "--protocol", description = "hm, ct ou force")
     String protocol;
 
     @Option(names = "--param", description = "o parâmetro que varia: TABELA:CHAVE=VALOR[,CHAVE=VALOR]:COLUNA"
