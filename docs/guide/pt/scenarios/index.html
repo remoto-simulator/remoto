@@ -69,8 +69,8 @@
       </p>
       <h1>Os 46 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
-        página reúne os 8 temas em ordem conceitual (na barra lateral do simulador, os grupos &mdash; incluindo
-        <i>Cenários de ensino</i> &mdash; aparecem em ordem alfabética no idioma ativo).</p>
+        página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
+        científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas.</p>
       <p class="cta">
         <a class="btn primary" href="../../../simulator/pt/">Abrir o simulador</a>
       </p>
@@ -80,14 +80,15 @@
   <nav class="indice" aria-label="Nesta página">
     <b>Nesta página</b>
     <span>
-      <a href="#contraction">Contração</a>
-      <a href="#reflexes">Reflexos</a>
-      <a href="#recurrent">Recorrente</a>
-      <a href="#proprioception">Proprioceptores</a>
-      <a href="#command">Comando</a>
-      <a href="#posture">Postura</a>
-      <a href="#demyelination">Desmielinização</a>
-      <a href="#complete">O modelo completo</a>
+      <a href="#contraction">A Contração</a>
+      <a href="#reflexes">B Reflexos</a>
+      <a href="#command">C Comando</a>
+      <a href="#recurrent">D Recorrente</a>
+      <a href="#proprioception">E Proprioceptores</a>
+      <a href="#posture">F Postura</a>
+      <a href="#demyelination">G Desmielinização</a>
+      <a href="#complete">H O modelo completo</a>
+      <a href="#teaching">I Ensino</a>
     </span>
   </nav>
   <main>
@@ -137,26 +138,11 @@
           <p class="mt-14">Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
         </div>
-        <div class="note">
-          <h3>Cenários de ensino (roteiro recomendado para começar)</h3>
-          <p>Para passo a passo detalhado, variações guiadas e notas para aulas, veja o <a href="../teaching/">Roteiro didático</a>.</p>
-          <ul>
-            <li><b>1. Rampa de corrente sem sinapses:</b> <a href="#demo-2-ramp-mg">Ramp activation of Medial
-                Gastrocnemius</a> (6 s) &mdash; recrutamento puro e taxa de disparo por corrente injetada no soma.</li>
-            <li><b>2. Comando descendente e variabilidade da força:</b> <a
-                href="#remoto-17-default-soleus-contraction">Soleus contraction</a> (5 s) &mdash; os 900 motoneurônios do
-              sóleo movidos por 100 axônios de Poisson.</li>
-            <li><b>3. Arco reflexo em 50 ms:</b> <a href="#projectfr-h-reflex-m-wave">H-reflex and M-wave curve</a>
-              (50 ms) &mdash; onda M direta seguida pelo reflexo H mediado pelas fibras Ia.</li>
-            <li><b>4. Condicionamento medular:</b> <a href="#ia880-h-reflex-conditioning">H-reflex conditioning by
-                reciprocal Ia inhibition</a> (100 ms) &mdash; pulso condicionante no CPN inibindo o reflexo H do PTN.</li>
-          </ul>
-        </div>
       </div>
     </section>
 
     <section class="sec" id="contraction">
-      <div class="sec-no"><b>1</b>Contração</div>
+      <div class="sec-no"><b>A</b>Contração</div>
       <div class="sec-body">
         <h2>Contração e recrutamento</h2>
         <div class="prose">
@@ -278,7 +264,7 @@
     </section>
 
     <section class="sec" id="reflexes">
-      <div class="sec-no"><b>2</b>Reflexos</div>
+      <div class="sec-no"><b>B</b>Reflexos</div>
       <div class="sec-body">
         <h2>Reflexos e estimulação do nervo</h2>
         <div class="prose">
@@ -374,125 +360,8 @@
       </div>
     </section>
 
-    <section class="sec" id="recurrent">
-      <div class="sec-no"><b>3</b>Recorrente</div>
-      <div class="sec-body">
-        <h2>Inibição recorrente</h2>
-        <div class="prose">
-          <p class="lead">Motoneurônios e células de Renshaw: a única alça do modelo que fica inteira dentro da medula
-            espinhal.</p>
-        </div>
-        <ol class="cat">
-          <li id="remoto-44-identsolrenshaw">
-            <b>identSOLRenshaw</b>
-            <i>1,5 s &middot; remoto-44-identsolrenshaw &middot; <a href="../../../simulator/pt/?scenario=remoto-44-identsolrenshaw">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-44-identsolrenshaw.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O sóleo com as suas 350 células de Renshaw, do banco original: os motoneurônios recebem 400 axônios
-              descendentes com intervalo médio de 6 ms, excitam as células de Renshaw e são inibidos de volta por
-              elas.</p>
-            <p><b>Olhe</b> os disparos das células de Renshaw ao lado dos dos motoneurônios, e a força. <b>Compare</b>
-              com o mesmo cenário sem a via recorrente (Estrutura &rarr; Elementos neurais): sem ela a força é maior e
-              menos lisa.</p>
-          </li>
-          <li id="projectfr-mn-pool-renshaw">
-            <b>MN pool with Renshaw cells</b>
-            <i>5 s &middot; projectfr-mn-pool-renshaw &middot; <a href="../../../simulator/pt/?scenario=projectfr-mn-pool-renshaw">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-mn-pool-renshaw.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A mesma alça com os parâmetros do exemplo do projectFR: 800 motoneurônios S, 350 células de Renshaw, 6%
-              de conectividade num sentido e 4% no outro, uma sinapse com 5% de depressão, e as duas vias enfraquecendo
-              com a distância ao longo da coluna.</p>
-            <p><b>Olhe</b> a taxa das células de Renshaw contra a dos motoneurônios. <b>Mude</b> os fatores de
-              declínio (Parâmetros &rarr; Sinapse - conexões) para ver quanto a distância entre as células
-              pesa.</p>
-          </li>
-          <li id="projectfr-renshaw-injected-current">
-            <b>Renshaw cells with injected current</b>
-            <i>100 ms &middot; projectfr-renshaw-injected-current &middot; <a href="../../../simulator/pt/?scenario=projectfr-renshaw-injected-current">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-renshaw-injected-current.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>350 células de Renshaw sozinhas, sem motoneurônios: uma corrente constante de 5 nA no soma de cada uma,
-              além do disparo espontâneo de 7 Hz.</p>
-            <p><b>Olhe</b> o histograma de intervalos das células: é a resposta do modelo de interneurônio a uma entrada
-              constante, sem mais nada em volta.</p>
-          </li>
-          <li id="projectfr-antidromic-stimulation">
-            <b>Antidromic stimulation of MN and RC</b>
-            <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../../simulator/pt/?scenario=projectfr-antidromic-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A alça movida ao contrário: pulsos de 20 mA a 60 Hz no nervo tibial posterior, em 5 motoneurônios S
-              ligados a 2 células de Renshaw com 100% de conectividade nos dois sentidos. Os disparos antidrômicos
-              sobem pelos axônios, ativam as células de Renshaw, e elas inibem os motoneurônios.</p>
-            <p><b>Olhe</b> os trens de disparos no soma e no terminal dos motoneurônios: a colisão entre os disparos que
-              vêm do soma e os que vêm do estímulo é explícita no modelo.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="sec" id="proprioception">
-      <div class="sec-no"><b>4</b>Proprioceptores</div>
-      <div class="sec-body">
-        <h2>Proprioceptores e tarefa de posição</h2>
-        <div class="prose">
-          <p class="lead">O fuso, o órgão de Golgi e a realimentação aferente, com o pé livre para girar: os cenários em
-            que a mecânica fecha a alça.</p>
-        </div>
-        <ol class="cat">
-          <li id="remoto-25-position-task">
-            <b>Position Task</b>
-            <i>30 s &middot; remoto-25-position-task &middot; <a href="../../../simulator/pt/?scenario=remoto-25-position-task">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-25-position-task.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O pé contra uma carga de 15% do torque voluntário máximo, sustentado pelo tríceps sural: 400 axônios
-              descendentes com intervalo médio de 10 ms e as aferentes Ia dos três músculos excitando os
-              motoneurônios.</p>
-            <p><b>Olhe</b> o ângulo do tornozelo ao longo dos 30 s e a variabilidade dele: a tarefa é manter uma
-              posição, e o que ela custa aparece na flutuação do ângulo e da força.</p>
-          </li>
-          <li id="remoto-26-position-task-iia">
-            <b>Position Task &ndash; IIa</b>
-            <i>30 s &middot; remoto-26-position-task-iia &middot; <a href="../../../simulator/pt/?scenario=remoto-26-position-task-iia">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-26-position-task-iia.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A mesma tarefa com as aferentes do grupo II do sóleo e dos gastrocnêmios acrescentadas (500, 200 e 200).
-              Os interneurônios do grupo II estão desligados, então as aferentes II disparam mas não chegam aos
-              motoneurônios.</p>
-            <p><b>Olhe</b> a taxa da aferência do grupo II: ela não acompanha o movimento do pé, porque com o músculo
-              padrão o comprimento do músculo fica constante e o fuso não vê estiramento (só o músculo de Hill passa
-              o movimento ao fuso). Para fechar essa via, ligue os interneurônios do grupo II em Estrutura &rarr;
-              Elementos neurais.</p>
-          </li>
-          <li id="remoto-27-position-task-iia-no-ia">
-            <b>Position Task &ndash; IIa no Ia</b>
-            <i>30 s &middot; remoto-27-position-task-iia-no-ia &middot; <a href="../../../simulator/pt/?scenario=remoto-27-position-task-iia-no-ia">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-27-position-task-iia-no-ia.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A mesma coisa, sem as aferentes Ia: sobram só as do grupo II, que também não chegam aos motoneurônios, de
-              modo que o tríceps sural sustenta a posição sem nenhuma realimentação aferente.</p>
-            <p><b>Compare</b> o ângulo com o dos dois cenários acima. O que muda é o que as aferentes Ia dão como
-              excitação constante dos motoneurônios, e não uma alça reflexa: com o músculo padrão, o fuso não vê o
-              movimento do tornozelo.</p>
-          </li>
-          <li id="remoto-28-position-task-ib">
-            <b>Position Task &ndash; Ib</b>
-            <i>30 s &middot; remoto-28-position-task-ib &middot; <a href="../../../simulator/pt/?scenario=remoto-28-position-task-ib">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-28-position-task-ib.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A mesma tarefa com as aferentes Ib do órgão de Golgi (300, 120 e 120), que inibem os motoneurônios do
-              tríceps sural por meio de 350 interneurônios Ib: a via que informa força, e não comprimento.</p>
-            <p><b>Olhe</b> a aferência Ib contra a força do tendão, e os disparos dos interneurônios Ib.</p>
-          </li>
-          <li id="projectfr-muscle-spindle">
-            <b>Fuso muscular (Muscle spindle)</b>
-            <i>20 s &middot; projectfr-muscle-spindle &middot; <a href="../../../simulator/pt/?scenario=projectfr-muscle-spindle">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-muscle-spindle.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O fuso do tibial anterior num estiramento senoidal lento, a 0,25 Hz, com os comandos fusimotores dinâmico
-              e estático em 10 disparos/s. O ângulo do tornozelo é imposto e o músculo não contrai, então sobra o
-              receptor sozinho.</p>
-            <p><b>Olhe</b> a taxa da aferência Ia ao lado do comprimento e da velocidade do fascículo: a sensibilidade
-              dinâmica do fuso é o avanço de fase entre eles.</p>
-          </li>
-          <li id="projectfr-isometric-closed-loop">
-            <b>Closed loop with Ia feedback</b>
-            <i>5 s &middot; projectfr-isometric-closed-loop &middot; <a href="../../../simulator/pt/?scenario=projectfr-isometric-closed-loop">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-isometric-closed-loop.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O sóleo com a alça fechada: 400 axônios descendentes e as aferentes Ia movidas pelo fuso excitam os
-              motoneurônios, com o músculo de Hill e o tornozelo seguindo uma senoide imposta de 5,7&deg; a 1 Hz, com os
-              comandos fusimotores em 32 disparos/s.</p>
-            <p><b>Olhe</b> a força contra o ângulo: parte da excitação dos motoneurônios agora vem do próprio
-              movimento. <b>Compare</b> com as aferentes Ia desligadas.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
     <section class="sec" id="command">
-      <div class="sec-no"><b>5</b>Comando</div>
+      <div class="sec-no"><b>C</b>Comando</div>
       <div class="sec-body">
         <h2>Comando descendente e identificação</h2>
         <div class="prose">
@@ -567,8 +436,125 @@
       </div>
     </section>
 
+    <section class="sec" id="recurrent">
+      <div class="sec-no"><b>D</b>Recorrente</div>
+      <div class="sec-body">
+        <h2>Inibição recorrente</h2>
+        <div class="prose">
+          <p class="lead">Motoneurônios e células de Renshaw: a única alça do modelo que fica inteira dentro da medula
+            espinhal.</p>
+        </div>
+        <ol class="cat">
+          <li id="remoto-44-identsolrenshaw">
+            <b>identSOLRenshaw</b>
+            <i>1,5 s &middot; remoto-44-identsolrenshaw &middot; <a href="../../../simulator/pt/?scenario=remoto-44-identsolrenshaw">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-44-identsolrenshaw.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O sóleo com as suas 350 células de Renshaw, do banco original: os motoneurônios recebem 400 axônios
+              descendentes com intervalo médio de 6 ms, excitam as células de Renshaw e são inibidos de volta por
+              elas.</p>
+            <p><b>Olhe</b> os disparos das células de Renshaw ao lado dos dos motoneurônios, e a força. <b>Compare</b>
+              com o mesmo cenário sem a via recorrente (Estrutura &rarr; Elementos neurais): sem ela a força é maior e
+              menos lisa.</p>
+          </li>
+          <li id="projectfr-mn-pool-renshaw">
+            <b>MN pool with Renshaw cells</b>
+            <i>5 s &middot; projectfr-mn-pool-renshaw &middot; <a href="../../../simulator/pt/?scenario=projectfr-mn-pool-renshaw">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-mn-pool-renshaw.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A mesma alça com os parâmetros do exemplo do projectFR: 800 motoneurônios S, 350 células de Renshaw, 6%
+              de conectividade num sentido e 4% no outro, uma sinapse com 5% de depressão, e as duas vias enfraquecendo
+              com a distância ao longo da coluna.</p>
+            <p><b>Olhe</b> a taxa das células de Renshaw contra a dos motoneurônios. <b>Mude</b> os fatores de
+              declínio (Parâmetros &rarr; Sinapse - conexões) para ver quanto a distância entre as células
+              pesa.</p>
+          </li>
+          <li id="projectfr-renshaw-injected-current">
+            <b>Renshaw cells with injected current</b>
+            <i>100 ms &middot; projectfr-renshaw-injected-current &middot; <a href="../../../simulator/pt/?scenario=projectfr-renshaw-injected-current">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-renshaw-injected-current.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>350 células de Renshaw sozinhas, sem motoneurônios: uma corrente constante de 5 nA no soma de cada uma,
+              além do disparo espontâneo de 7 Hz.</p>
+            <p><b>Olhe</b> o histograma de intervalos das células: é a resposta do modelo de interneurônio a uma entrada
+              constante, sem mais nada em volta.</p>
+          </li>
+          <li id="projectfr-antidromic-stimulation">
+            <b>Antidromic stimulation of MN and RC</b>
+            <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../../simulator/pt/?scenario=projectfr-antidromic-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A alça movida ao contrário: pulsos de 20 mA a 60 Hz no nervo tibial posterior, em 5 motoneurônios S
+              ligados a 2 células de Renshaw com 100% de conectividade nos dois sentidos. Os disparos antidrômicos
+              sobem pelos axônios, ativam as células de Renshaw, e elas inibem os motoneurônios.</p>
+            <p><b>Olhe</b> os trens de disparos no soma e no terminal dos motoneurônios: a colisão entre os disparos que
+              vêm do soma e os que vêm do estímulo é explícita no modelo.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="proprioception">
+      <div class="sec-no"><b>E</b>Proprioceptores</div>
+      <div class="sec-body">
+        <h2>Proprioceptores e tarefa de posição</h2>
+        <div class="prose">
+          <p class="lead">O fuso, o órgão de Golgi e a realimentação aferente, com o pé livre para girar: os cenários em
+            que a mecânica fecha a alça.</p>
+        </div>
+        <ol class="cat">
+          <li id="remoto-25-position-task">
+            <b>Position Task</b>
+            <i>30 s &middot; remoto-25-position-task &middot; <a href="../../../simulator/pt/?scenario=remoto-25-position-task">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-25-position-task.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O pé contra uma carga de 15% do torque voluntário máximo, sustentado pelo tríceps sural: 400 axônios
+              descendentes com intervalo médio de 10 ms e as aferentes Ia dos três músculos excitando os
+              motoneurônios.</p>
+            <p><b>Olhe</b> o ângulo do tornozelo ao longo dos 30 s e a variabilidade dele: a tarefa é manter uma
+              posição, e o que ela custa aparece na flutuação do ângulo e da força.</p>
+          </li>
+          <li id="remoto-26-position-task-iia">
+            <b>Position Task &ndash; IIa</b>
+            <i>30 s &middot; remoto-26-position-task-iia &middot; <a href="../../../simulator/pt/?scenario=remoto-26-position-task-iia">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-26-position-task-iia.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A mesma tarefa com as aferentes do grupo II do sóleo e dos gastrocnêmios acrescentadas (500, 200 e 200).
+              Os interneurônios do grupo II estão desligados, então as aferentes II disparam mas não chegam aos
+              motoneurônios.</p>
+            <p><b>Olhe</b> a taxa da aferência do grupo II: ela não acompanha o movimento do pé, porque com o músculo
+              padrão o comprimento do músculo fica constante e o fuso não vê estiramento (só o músculo de Hill passa
+              o movimento ao fuso). Para fechar essa via, ligue os interneurônios do grupo II em Estrutura &rarr;
+              Elementos neurais.</p>
+          </li>
+          <li id="remoto-27-position-task-iia-no-ia">
+            <b>Position Task &ndash; IIa no Ia</b>
+            <i>30 s &middot; remoto-27-position-task-iia-no-ia &middot; <a href="../../../simulator/pt/?scenario=remoto-27-position-task-iia-no-ia">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-27-position-task-iia-no-ia.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A mesma coisa, sem as aferentes Ia: sobram só as do grupo II, que também não chegam aos motoneurônios, de
+              modo que o tríceps sural sustenta a posição sem nenhuma realimentação aferente.</p>
+            <p><b>Compare</b> o ângulo com o dos dois cenários acima. O que muda é o que as aferentes Ia dão como
+              excitação constante dos motoneurônios, e não uma alça reflexa: com o músculo padrão, o fuso não vê o
+              movimento do tornozelo.</p>
+          </li>
+          <li id="remoto-28-position-task-ib">
+            <b>Position Task &ndash; Ib</b>
+            <i>30 s &middot; remoto-28-position-task-ib &middot; <a href="../../../simulator/pt/?scenario=remoto-28-position-task-ib">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-28-position-task-ib.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A mesma tarefa com as aferentes Ib do órgão de Golgi (300, 120 e 120), que inibem os motoneurônios do
+              tríceps sural por meio de 350 interneurônios Ib: a via que informa força, e não comprimento.</p>
+            <p><b>Olhe</b> a aferência Ib contra a força do tendão, e os disparos dos interneurônios Ib.</p>
+          </li>
+          <li id="projectfr-muscle-spindle">
+            <b>Fuso muscular (Muscle spindle)</b>
+            <i>20 s &middot; projectfr-muscle-spindle &middot; <a href="../../../simulator/pt/?scenario=projectfr-muscle-spindle">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-muscle-spindle.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O fuso do tibial anterior num estiramento senoidal lento, a 0,25 Hz, com os comandos fusimotores dinâmico
+              e estático em 10 disparos/s. O ângulo do tornozelo é imposto e o músculo não contrai, então sobra o
+              receptor sozinho.</p>
+            <p><b>Olhe</b> a taxa da aferência Ia ao lado do comprimento e da velocidade do fascículo: a sensibilidade
+              dinâmica do fuso é o avanço de fase entre eles.</p>
+          </li>
+          <li id="projectfr-isometric-closed-loop">
+            <b>Closed loop with Ia feedback</b>
+            <i>5 s &middot; projectfr-isometric-closed-loop &middot; <a href="../../../simulator/pt/?scenario=projectfr-isometric-closed-loop">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-isometric-closed-loop.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O sóleo com a alça fechada: 400 axônios descendentes e as aferentes Ia movidas pelo fuso excitam os
+              motoneurônios, com o músculo de Hill e o tornozelo seguindo uma senoide imposta de 5,7&deg; a 1 Hz, com os
+              comandos fusimotores em 32 disparos/s.</p>
+            <p><b>Olhe</b> a força contra o ângulo: parte da excitação dos motoneurônios agora vem do próprio
+              movimento. <b>Compare</b> com as aferentes Ia desligadas.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <section class="sec" id="posture">
-      <div class="sec-no"><b>6</b>Postura</div>
+      <div class="sec-no"><b>F</b>Postura</div>
       <div class="sec-body">
         <h2>Postura e biomecânica</h2>
         <div class="prose">
@@ -608,7 +594,7 @@
     </section>
 
     <section class="sec" id="demyelination">
-      <div class="sec-no"><b>7</b>Desmielinização</div>
+      <div class="sec-no"><b>G</b>Desmielinização</div>
       <div class="sec-body">
         <h2>Doenças desmielinizantes</h2>
         <div class="prose">
@@ -672,7 +658,7 @@
     </section>
 
     <section class="sec" id="complete">
-      <div class="sec-no"><b>8</b>Tudo</div>
+      <div class="sec-no"><b>H</b>Tudo</div>
       <div class="sec-body">
         <h2>O modelo completo</h2>
         <ol class="cat">
@@ -702,6 +688,31 @@
       </div>
     </section>
 
+    <section class="sec" id="teaching">
+      <div class="sec-no"><b>I</b>Ensino</div>
+      <div class="sec-body">
+        <h2>Cenários de ensino</h2>
+        <div class="prose">
+          <p class="lead">Quatro cenários dos temas acima, reunidos na ordem de uma disciplina, de um núcleo motor movido por
+            corrente até o condicionamento medular por interneurônios inibitórios. O passo a passo, as variações
+            guiadas e as notas para as aulas estão no <a href="../teaching/">Roteiro didático</a>.</p>
+        </div>
+        <div class="note">
+          <ul>
+            <li><b>1. Rampa de corrente sem sinapses:</b> <a href="#demo-2-ramp-mg">Ramp activation of Medial
+                Gastrocnemius</a> (6 s) &mdash; recrutamento puro e taxa de disparo por corrente injetada no soma.</li>
+            <li><b>2. Comando descendente e variabilidade da força:</b> <a
+                href="#remoto-17-default-soleus-contraction">Soleus contraction</a> (5 s) &mdash; os 900 motoneurônios do
+              sóleo movidos por 100 axônios de Poisson.</li>
+            <li><b>3. Arco reflexo em 50 ms:</b> <a href="#projectfr-h-reflex-m-wave">H-reflex and M-wave curve</a>
+              (50 ms) &mdash; onda M direta seguida pelo reflexo H mediado pelas fibras Ia.</li>
+            <li><b>4. Condicionamento medular:</b> <a href="#ia880-h-reflex-conditioning">H-reflex conditioning by
+                reciprocal Ia inhibition</a> (100 ms) &mdash; pulso condicionante no CPN inibindo o reflexo H do PTN.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
@@ -709,7 +720,7 @@
       <div>
         <a class="brand" href="../../../pt/"><img src="../../../assets/remoto-icon.svg" width="28" height="28"
             alt=""><span><i>Re</i>Moto</span></a>
-        <p>Um simulador dos núcleos motores da medula espinhal e dos seus nervos e músculos, desenvolvido no
+        <p>Um simulador científico dos núcleos motores da medula espinhal e dos seus nervos e músculos, desenvolvido no
           Laboratório de Engenharia Biomédica (LEB) da Universidade de São Paulo.</p>
       </div>
       <div>

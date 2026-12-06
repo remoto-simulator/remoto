@@ -25,17 +25,21 @@ import java.util.function.Function;
  * {@code ScenarioGroupsTest} falha se algum cenário público ficar lá: acrescentar um cenário é
  * também classificá-lo.
  *
- * <p>Antes dos temas vem o grupo dos cenários de ensino (issue #23): os de uma disciplina, para a
+ * <p>Depois dos temas vem o grupo dos cenários de ensino (issue #23): os de uma disciplina, para a
  * turma achá-los juntos. Eles continuam também no seu tema, que é onde quem procura um fenômeno os
- * procura; um cenário pode estar, assim, em dois grupos. Na página, cada grupo vem em ordem
- * alfabética do título, no idioma dela.
+ * procura; um cenário pode estar, assim, em dois grupos.
+ *
+ * <p>The groups follow {@link #ORDER}, by scientific relevance, and each carries a fixed letter
+ * from that order (request of 06/12/2026, replacing the alphabetical order of 03/12/2026): the
+ * letter stays the same when a group is empty, so a text can refer to "group C". Inside a group,
+ * the scenarios are in alphabetical order of the title, in the language of the page.
  */
 final class ScenarioGroups {
 
     /** O grupo de quem não foi classificado; é o último da lista. */
     static final String UNCLASSIFIED = "other";
 
-    /** O grupo dos cenários de ensino; é o primeiro da lista. */
+    /** O grupo dos cenários de ensino; vem depois dos temas. */
     static final String TEACHING = "teaching";
 
     /**
@@ -50,9 +54,17 @@ final class ScenarioGroups {
             "projectfr-h-reflex-m-wave",
             "ia880-h-reflex-conditioning");
 
-    /** A ordem em que os grupos aparecem na tela. */
-    private static final List<String> ORDER = List.of("contraction", "reflexes", "recurrent",
-            "proprioception", "command", "posture", "demyelination", "complete", UNCLASSIFIED);
+    /**
+     * The order of the groups on the page, by scientific relevance, and the source of their
+     * letters (A for the first). The motoneuron pool and the force it produces, the reflexes and the
+     * descending command are the phenomena most of the published work of ReMoto is about; then the
+     * spinal circuits and the feedback that shape them, the mechanics, the clinical application and
+     * the scenario with everything on. Teaching comes after the themes: its scenarios are also in
+     * them.
+     */
+    private static final List<String> ORDER = List.of("contraction", "reflexes", "command",
+            "recurrent", "proprioception", "posture", "demyelination", "complete", TEACHING,
+            UNCLASSIFIED);
 
     private static final Map<String, String> THEME = new LinkedHashMap<>();
 
@@ -143,6 +155,15 @@ final class ScenarioGroups {
     record Group(String key, String label, String purpose, List<Scenario> scenarios) {
     }
 
+    /** The letter of a group, from its place in {@link #ORDER}: A, B, C... */
+    static String letterOf(String key) {
+        int i = ORDER.indexOf(key);
+        if (i < 0) {
+            throw new IllegalArgumentException("group not in ORDER: " + key);
+        }
+        return String.valueOf((char) ('A' + i));
+    }
+
     /** O tema de um cenário, ou {@value #UNCLASSIFIED} se ele não foi classificado. */
     static String themeOf(String id) {
         return THEME.getOrDefault(id, UNCLASSIFIED);
@@ -164,11 +185,11 @@ final class ScenarioGroups {
     }
 
     /**
-     * Os grupos em ordem alfabética do nome que a página mostra, os de ensino entre eles (pedido de
-     * 03/12/2026); grupo sem cenário não aparece. Cada cenário está em exatamente um tema. Dentro
-     * de cada grupo, os cenários vão em ordem alfabética do título que a página mostra
-     * ({@code title}, no idioma dela). As duas ordens são a desse idioma: maiúsculas e minúsculas
-     * juntas, e um acento não manda a palavra para o fim.
+     * The groups in the order of {@link #ORDER}, each label preceded by its letter; a group with no
+     * scenario does not appear. Each scenario is in exactly one theme. Inside each group, the
+     * scenarios are in alphabetical order of the title the page shows ({@code title}, in its
+     * language), with the collation of that language: upper and lower case together, and an accent
+     * does not send a word to the end.
      */
     static List<Group> of(List<Scenario> scenarios, Function<Scenario, String> title) {
         Collator collator = Collator.getInstance(LocaleContextHolder.getLocale());
@@ -180,17 +201,16 @@ final class ScenarioGroups {
             list.sort(Comparator.comparing(title, collator));
             sorted.add(new Group(g.key(), g.label(), g.purpose(), List.copyOf(list)));
         }
-        sorted.sort(Comparator.comparing(Group::label, collator));
         return sorted;
     }
 
     /**
-     * Os grupos, com os cenários na ordem em que chegam (os de ensino na ordem das tarefas); a
-     * página usa {@link #of(List, Function)}, que os põe em ordem alfabética.
+     * The groups in the order of {@link #ORDER}, with the scenarios in the order they arrive (the
+     * teaching ones in the order of the tasks); the page uses {@link #of(List, Function)}, which
+     * puts the scenarios of each group in alphabetical order.
      */
     static List<Group> of(List<Scenario> scenarios) {
         Map<String, List<Scenario>> byKey = new LinkedHashMap<>();
-        byKey.put(TEACHING, new ArrayList<>());
         for (String key : ORDER) {
             byKey.put(key, new ArrayList<>());
         }
@@ -207,7 +227,7 @@ final class ScenarioGroups {
         List<Group> groups = new ArrayList<>();
         byKey.forEach((key, list) -> {
             if (!list.isEmpty()) {
-                groups.add(new Group(key, Messages.msg("scenarios.group." + key),
+                groups.add(new Group(key, letterOf(key) + ". " + Messages.msg("scenarios.group." + key),
                         Messages.msg("scenarios.group." + key + ".purpose"), list));
             }
         });

@@ -69,8 +69,8 @@
       </p>
       <h1>The 46 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
-        change in it. This page groups the 8 themes in conceptual order (in the simulator sidebar, themes &mdash; plus
-        <i>Teaching scenarios</i> &mdash; appear alphabetically by title in the active language).</p>
+        change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
+        themes, A to H, and I, the teaching scenarios, which are also in their themes.</p>
       <p class="cta">
         <a class="btn primary" href="../../simulator/en/">Open the simulator</a>
       </p>
@@ -80,14 +80,15 @@
   <nav class="indice" aria-label="On this page">
     <b>On this page</b>
     <span>
-      <a href="#contraction">Contraction</a>
-      <a href="#reflexes">Reflexes</a>
-      <a href="#recurrent">Recurrent</a>
-      <a href="#proprioception">Proprioceptors</a>
-      <a href="#command">Command</a>
-      <a href="#posture">Posture</a>
-      <a href="#demyelination">Demyelination</a>
-      <a href="#complete">The whole model</a>
+      <a href="#contraction">A Contraction</a>
+      <a href="#reflexes">B Reflexes</a>
+      <a href="#command">C Command</a>
+      <a href="#recurrent">D Recurrent</a>
+      <a href="#proprioception">E Proprioceptors</a>
+      <a href="#posture">F Posture</a>
+      <a href="#demyelination">G Demyelination</a>
+      <a href="#complete">H The whole model</a>
+      <a href="#teaching">I Teaching</a>
     </span>
   </nav>
   <main>
@@ -138,26 +139,11 @@
           <p class="mt-14">Almost everything in the model starts switched off (<a href="../models/#read">see
               Models</a>): each entry below says what is switched on in that scenario.</p>
         </div>
-        <div class="note">
-          <h3>Teaching scenarios (recommended starting path)</h3>
-          <p>For step-by-step instructions, guided variations and classroom notes, see the <a href="../teaching/">Teaching guide</a>.</p>
-          <ul>
-            <li><b>1. Current ramp without synapses:</b> <a href="#demo-2-ramp-mg">Ramp activation of Medial
-                Gastrocnemius</a> (6 s) &mdash; pure recruitment and firing rate by somatic current injection.</li>
-            <li><b>2. Descending command &amp; force variability:</b> <a href="#remoto-17-default-soleus-contraction">Soleus
-                contraction</a> (5 s) &mdash; 900 soleus motoneurons driven by 100 Poisson descending axons.</li>
-            <li><b>3. Reflex arc in 50 ms:</b> <a href="#projectfr-h-reflex-m-wave">H-reflex and M-wave curve</a>
-              (50 ms) &mdash; direct M wave followed by the Ia-mediated H reflex.</li>
-            <li><b>4. Spinal conditioning:</b> <a href="#ia880-h-reflex-conditioning">H-reflex conditioning by
-                reciprocal Ia inhibition</a> (100 ms) &mdash; CPN conditioning pulse inhibiting the PTN test
-              reflex.</li>
-          </ul>
-        </div>
       </div>
     </section>
 
     <section class="sec" id="contraction">
-      <div class="sec-no"><b>1</b>Contraction</div>
+      <div class="sec-no"><b>A</b>Contraction</div>
       <div class="sec-body">
         <h2>Contraction and recruitment</h2>
         <div class="prose">
@@ -281,7 +267,7 @@
     </section>
 
     <section class="sec" id="reflexes">
-      <div class="sec-no"><b>2</b>Reflexes</div>
+      <div class="sec-no"><b>B</b>Reflexes</div>
       <div class="sec-body">
         <h2>Reflexes and nerve stimulation</h2>
         <div class="prose">
@@ -380,126 +366,8 @@
       </div>
     </section>
 
-    <section class="sec" id="recurrent">
-      <div class="sec-no"><b>3</b>Recurrent</div>
-      <div class="sec-body">
-        <h2>Recurrent inhibition</h2>
-        <div class="prose">
-          <p class="lead">Motoneurons and Renshaw cells: the only loop of the model that is entirely inside the spinal
-            cord.</p>
-        </div>
-        <ol class="cat">
-          <li id="remoto-44-identsolrenshaw">
-            <b>identSOLRenshaw</b>
-            <i>1.5 s &middot; remoto-44-identsolrenshaw &middot; <a href="../../simulator/en/?scenario=remoto-44-identsolrenshaw">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-44-identsolrenshaw.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The soleus with its 350 Renshaw cells, from the original database: the motoneurons receive 400 descending
-              axons with a mean interval of 6 ms, excite the Renshaw cells and are inhibited back by them.</p>
-            <p><b>Look at</b> the spikes of the Renshaw cells beside those of the motoneurons, and at the force.
-              <b>Compare</b> with the same scenario with the recurrent pathway switched off (Structure &rarr; Neural
-              Elements): the force is higher and less smooth without it.</p>
-          </li>
-          <li id="projectfr-mn-pool-renshaw">
-            <b>MN pool with Renshaw cells</b>
-            <i>5 s &middot; projectfr-mn-pool-renshaw &middot; <a href="../../simulator/en/?scenario=projectfr-mn-pool-renshaw">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-mn-pool-renshaw.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The same loop with the parameters of the projectFR example: 800 S motoneurons, 350 Renshaw cells, 6%
-              connectivity one way and 4% the other, a synapse with 5% depression, and both pathways weakening with the
-              distance along the spinal column.</p>
-            <p><b>Look at</b> the rate of the Renshaw cells against the rate of the motoneurons. <b>Change</b> the
-              declining factors (Parameters &rarr; Synapse - connections) to see how much the distance between cells
-              matters.</p>
-          </li>
-          <li id="projectfr-renshaw-injected-current">
-            <b>Renshaw cells with injected current</b>
-            <i>100 ms &middot; projectfr-renshaw-injected-current &middot; <a href="../../simulator/en/?scenario=projectfr-renshaw-injected-current">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-renshaw-injected-current.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>350 Renshaw cells on their own, with no motoneurons: a constant current of 5 nA in the soma of each one,
-              on top of their spontaneous firing of 7 Hz.</p>
-            <p><b>Look at</b> the interval histogram of the cells: it is the response of the interneuron model to a
-              steady input, with nothing else around it.</p>
-          </li>
-          <li id="projectfr-antidromic-stimulation">
-            <b>Antidromic stimulation of MN and RC</b>
-            <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../simulator/en/?scenario=projectfr-antidromic-stimulation">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The loop driven backwards: 20 mA pulses at 60 Hz on the posterior tibial nerve, on 5 S motoneurons
-              connected to 2 Renshaw cells with 100% connectivity both ways. The antidromic spikes travel up the axons,
-              activate the Renshaw cells, and the cells inhibit the motoneurons.</p>
-            <p><b>Look at</b> the soma and terminal spike trains of the motoneurons: the collision between the spikes
-              that come from the soma and those that come from the stimulus is explicit in the model.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="sec" id="proprioception">
-      <div class="sec-no"><b>4</b>Proprioceptors</div>
-      <div class="sec-body">
-        <h2>Proprioceptors and the position task</h2>
-        <div class="prose">
-          <p class="lead">The spindle, the Golgi tendon organ and the afferent feedback, with the foot free to rotate:
-            the scenarios where the mechanics closes the loop.</p>
-        </div>
-        <ol class="cat">
-          <li id="remoto-25-position-task">
-            <b>Position Task</b>
-            <i>30 s &middot; remoto-25-position-task &middot; <a href="../../simulator/en/?scenario=remoto-25-position-task">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-25-position-task.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The foot against a load of 15% of the maximum voluntary torque, held by the triceps surae: 400 descending
-              axons with a mean interval of 10 ms and the Ia afferents of the three muscles exciting the
-              motoneurons.</p>
-            <p><b>Look at</b> the ankle angle over the 30 s and at its variability: the task is to hold a position, and
-              what it costs is visible in the fluctuation of the angle and of the force.</p>
-          </li>
-          <li id="remoto-26-position-task-iia">
-            <b>Position Task &ndash; IIa</b>
-            <i>30 s &middot; remoto-26-position-task-iia &middot; <a href="../../simulator/en/?scenario=remoto-26-position-task-iia">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-26-position-task-iia.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The same task with the group II afferents of the soleus and of the gastrocnemii added (500, 200 and
-              200). The group II interneurons are off, so the II afferents fire but do not reach the
-              motoneurons.</p>
-            <p><b>Look at</b> the rate of the group II afference: it does not follow the movement of the foot,
-              because with the default muscle the length of the muscle stays constant and the spindle sees no
-              stretch (only the Hill muscle passes the movement to the spindle). To close that pathway, switch the
-              group II interneurons on in Structure &rarr; Neural Elements.</p>
-          </li>
-          <li id="remoto-27-position-task-iia-no-ia">
-            <b>Position Task &ndash; IIa no Ia</b>
-            <i>30 s &middot; remoto-27-position-task-iia-no-ia &middot; <a href="../../simulator/en/?scenario=remoto-27-position-task-iia-no-ia">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-27-position-task-iia-no-ia.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The same, without the Ia afferents: only the group II ones are left, and they do not reach the
-              motoneurons either, so the triceps surae holds the position with no afferent feedback at all.</p>
-            <p><b>Compare</b> the angle with that of the two scenarios above. What differs is what the Ia afferents
-              give as a steady excitation of the motoneurons, not a reflex loop: with the default muscle the
-              spindle does not see the movement of the ankle.</p>
-          </li>
-          <li id="remoto-28-position-task-ib">
-            <b>Position Task &ndash; Ib</b>
-            <i>30 s &middot; remoto-28-position-task-ib &middot; <a href="../../simulator/en/?scenario=remoto-28-position-task-ib">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-28-position-task-ib.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The same task with the Ib afferents of the Golgi tendon organ (300, 120 and 120), which inhibit the
-              motoneurons of the triceps surae through 350 Ib interneurons: the pathway that reports force, not
-              length.</p>
-            <p><b>Look at</b> the Ib afference against the force of the tendon, and at the spikes of the Ib
-              interneurons.</p>
-          </li>
-          <li id="projectfr-muscle-spindle">
-            <b>Muscle spindle</b>
-            <i>20 s &middot; projectfr-muscle-spindle &middot; <a href="../../simulator/en/?scenario=projectfr-muscle-spindle">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-muscle-spindle.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The spindle of the tibialis anterior on a slow sinusoidal stretch at 0.25 Hz, with the dynamic and static
-              fusimotor drives at 10 spikes/s. The ankle angle is imposed and the muscle does not contract, so what is
-              left is the receptor on its own.</p>
-            <p><b>Look at</b> the rate of the Ia afference beside the length and the velocity of the fascicle: the
-              dynamic sensitivity of the spindle is the phase lead between them.</p>
-          </li>
-          <li id="projectfr-isometric-closed-loop">
-            <b>Closed loop with Ia feedback</b>
-            <i>5 s &middot; projectfr-isometric-closed-loop &middot; <a href="../../simulator/en/?scenario=projectfr-isometric-closed-loop">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-isometric-closed-loop.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The soleus with the loop closed: 400 descending axons and the Ia afferents driven by the spindle, with
-              the Hill muscle and the ankle following an imposed sinusoid of 5.7&deg; at 1 Hz, with the fusimotor drives
-              at 32 spikes/s.</p>
-            <p><b>Look at</b> the force against the angle: part of the excitation of the motoneurons now comes from the
-              movement itself. <b>Compare</b> with the Ia afferents switched off.</p>
-          </li>
-        </ol>
-      </div>
-    </section>
-
     <section class="sec" id="command">
-      <div class="sec-no"><b>5</b>Command</div>
+      <div class="sec-no"><b>C</b>Command</div>
       <div class="sec-body">
         <h2>Descending command and identification</h2>
         <div class="prose">
@@ -576,8 +444,126 @@
       </div>
     </section>
 
+    <section class="sec" id="recurrent">
+      <div class="sec-no"><b>D</b>Recurrent</div>
+      <div class="sec-body">
+        <h2>Recurrent inhibition</h2>
+        <div class="prose">
+          <p class="lead">Motoneurons and Renshaw cells: the only loop of the model that is entirely inside the spinal
+            cord.</p>
+        </div>
+        <ol class="cat">
+          <li id="remoto-44-identsolrenshaw">
+            <b>identSOLRenshaw</b>
+            <i>1.5 s &middot; remoto-44-identsolrenshaw &middot; <a href="../../simulator/en/?scenario=remoto-44-identsolrenshaw">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-44-identsolrenshaw.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The soleus with its 350 Renshaw cells, from the original database: the motoneurons receive 400 descending
+              axons with a mean interval of 6 ms, excite the Renshaw cells and are inhibited back by them.</p>
+            <p><b>Look at</b> the spikes of the Renshaw cells beside those of the motoneurons, and at the force.
+              <b>Compare</b> with the same scenario with the recurrent pathway switched off (Structure &rarr; Neural
+              Elements): the force is higher and less smooth without it.</p>
+          </li>
+          <li id="projectfr-mn-pool-renshaw">
+            <b>MN pool with Renshaw cells</b>
+            <i>5 s &middot; projectfr-mn-pool-renshaw &middot; <a href="../../simulator/en/?scenario=projectfr-mn-pool-renshaw">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-mn-pool-renshaw.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The same loop with the parameters of the projectFR example: 800 S motoneurons, 350 Renshaw cells, 6%
+              connectivity one way and 4% the other, a synapse with 5% depression, and both pathways weakening with the
+              distance along the spinal column.</p>
+            <p><b>Look at</b> the rate of the Renshaw cells against the rate of the motoneurons. <b>Change</b> the
+              declining factors (Parameters &rarr; Synapse - connections) to see how much the distance between cells
+              matters.</p>
+          </li>
+          <li id="projectfr-renshaw-injected-current">
+            <b>Renshaw cells with injected current</b>
+            <i>100 ms &middot; projectfr-renshaw-injected-current &middot; <a href="../../simulator/en/?scenario=projectfr-renshaw-injected-current">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-renshaw-injected-current.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>350 Renshaw cells on their own, with no motoneurons: a constant current of 5 nA in the soma of each one,
+              on top of their spontaneous firing of 7 Hz.</p>
+            <p><b>Look at</b> the interval histogram of the cells: it is the response of the interneuron model to a
+              steady input, with nothing else around it.</p>
+          </li>
+          <li id="projectfr-antidromic-stimulation">
+            <b>Antidromic stimulation of MN and RC</b>
+            <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../simulator/en/?scenario=projectfr-antidromic-stimulation">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The loop driven backwards: 20 mA pulses at 60 Hz on the posterior tibial nerve, on 5 S motoneurons
+              connected to 2 Renshaw cells with 100% connectivity both ways. The antidromic spikes travel up the axons,
+              activate the Renshaw cells, and the cells inhibit the motoneurons.</p>
+            <p><b>Look at</b> the soma and terminal spike trains of the motoneurons: the collision between the spikes
+              that come from the soma and those that come from the stimulus is explicit in the model.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="proprioception">
+      <div class="sec-no"><b>E</b>Proprioceptors</div>
+      <div class="sec-body">
+        <h2>Proprioceptors and the position task</h2>
+        <div class="prose">
+          <p class="lead">The spindle, the Golgi tendon organ and the afferent feedback, with the foot free to rotate:
+            the scenarios where the mechanics closes the loop.</p>
+        </div>
+        <ol class="cat">
+          <li id="remoto-25-position-task">
+            <b>Position Task</b>
+            <i>30 s &middot; remoto-25-position-task &middot; <a href="../../simulator/en/?scenario=remoto-25-position-task">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-25-position-task.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The foot against a load of 15% of the maximum voluntary torque, held by the triceps surae: 400 descending
+              axons with a mean interval of 10 ms and the Ia afferents of the three muscles exciting the
+              motoneurons.</p>
+            <p><b>Look at</b> the ankle angle over the 30 s and at its variability: the task is to hold a position, and
+              what it costs is visible in the fluctuation of the angle and of the force.</p>
+          </li>
+          <li id="remoto-26-position-task-iia">
+            <b>Position Task &ndash; IIa</b>
+            <i>30 s &middot; remoto-26-position-task-iia &middot; <a href="../../simulator/en/?scenario=remoto-26-position-task-iia">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-26-position-task-iia.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The same task with the group II afferents of the soleus and of the gastrocnemii added (500, 200 and
+              200). The group II interneurons are off, so the II afferents fire but do not reach the
+              motoneurons.</p>
+            <p><b>Look at</b> the rate of the group II afference: it does not follow the movement of the foot,
+              because with the default muscle the length of the muscle stays constant and the spindle sees no
+              stretch (only the Hill muscle passes the movement to the spindle). To close that pathway, switch the
+              group II interneurons on in Structure &rarr; Neural Elements.</p>
+          </li>
+          <li id="remoto-27-position-task-iia-no-ia">
+            <b>Position Task &ndash; IIa no Ia</b>
+            <i>30 s &middot; remoto-27-position-task-iia-no-ia &middot; <a href="../../simulator/en/?scenario=remoto-27-position-task-iia-no-ia">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-27-position-task-iia-no-ia.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The same, without the Ia afferents: only the group II ones are left, and they do not reach the
+              motoneurons either, so the triceps surae holds the position with no afferent feedback at all.</p>
+            <p><b>Compare</b> the angle with that of the two scenarios above. What differs is what the Ia afferents
+              give as a steady excitation of the motoneurons, not a reflex loop: with the default muscle the
+              spindle does not see the movement of the ankle.</p>
+          </li>
+          <li id="remoto-28-position-task-ib">
+            <b>Position Task &ndash; Ib</b>
+            <i>30 s &middot; remoto-28-position-task-ib &middot; <a href="../../simulator/en/?scenario=remoto-28-position-task-ib">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-28-position-task-ib.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The same task with the Ib afferents of the Golgi tendon organ (300, 120 and 120), which inhibit the
+              motoneurons of the triceps surae through 350 Ib interneurons: the pathway that reports force, not
+              length.</p>
+            <p><b>Look at</b> the Ib afference against the force of the tendon, and at the spikes of the Ib
+              interneurons.</p>
+          </li>
+          <li id="projectfr-muscle-spindle">
+            <b>Muscle spindle</b>
+            <i>20 s &middot; projectfr-muscle-spindle &middot; <a href="../../simulator/en/?scenario=projectfr-muscle-spindle">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-muscle-spindle.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The spindle of the tibialis anterior on a slow sinusoidal stretch at 0.25 Hz, with the dynamic and static
+              fusimotor drives at 10 spikes/s. The ankle angle is imposed and the muscle does not contract, so what is
+              left is the receptor on its own.</p>
+            <p><b>Look at</b> the rate of the Ia afference beside the length and the velocity of the fascicle: the
+              dynamic sensitivity of the spindle is the phase lead between them.</p>
+          </li>
+          <li id="projectfr-isometric-closed-loop">
+            <b>Closed loop with Ia feedback</b>
+            <i>5 s &middot; projectfr-isometric-closed-loop &middot; <a href="../../simulator/en/?scenario=projectfr-isometric-closed-loop">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-isometric-closed-loop.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The soleus with the loop closed: 400 descending axons and the Ia afferents driven by the spindle, with
+              the Hill muscle and the ankle following an imposed sinusoid of 5.7&deg; at 1 Hz, with the fusimotor drives
+              at 32 spikes/s.</p>
+            <p><b>Look at</b> the force against the angle: part of the excitation of the motoneurons now comes from the
+              movement itself. <b>Compare</b> with the Ia afferents switched off.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <section class="sec" id="posture">
-      <div class="sec-no"><b>6</b>Posture</div>
+      <div class="sec-no"><b>F</b>Posture</div>
       <div class="sec-body">
         <h2>Posture and biomechanics</h2>
         <div class="prose">
@@ -618,7 +604,7 @@
     </section>
 
     <section class="sec" id="demyelination">
-      <div class="sec-no"><b>7</b>Demyelination</div>
+      <div class="sec-no"><b>G</b>Demyelination</div>
       <div class="sec-body">
         <h2>Demyelinating diseases</h2>
         <div class="prose">
@@ -680,7 +666,7 @@
     </section>
 
     <section class="sec" id="complete">
-      <div class="sec-no"><b>8</b>Everything</div>
+      <div class="sec-no"><b>H</b>Everything</div>
       <div class="sec-body">
         <h2>The whole model</h2>
         <ol class="cat">
@@ -710,6 +696,31 @@
       </div>
     </section>
 
+    <section class="sec" id="teaching">
+      <div class="sec-no"><b>I</b>Teaching</div>
+      <div class="sec-body">
+        <h2>Teaching scenarios</h2>
+        <div class="prose">
+          <p class="lead">Four scenarios from the themes above, gathered in the order of a course, from a single motor
+            nucleus driven by current to spinal conditioning by inhibitory interneurons. Step-by-step instructions,
+            guided variations and classroom notes are in the <a href="../teaching/">Teaching guide</a>.</p>
+        </div>
+        <div class="note">
+          <ul>
+            <li><b>1. Current ramp without synapses:</b> <a href="#demo-2-ramp-mg">Ramp activation of Medial
+                Gastrocnemius</a> (6 s) &mdash; pure recruitment and firing rate by somatic current injection.</li>
+            <li><b>2. Descending command &amp; force variability:</b> <a href="#remoto-17-default-soleus-contraction">Soleus
+                contraction</a> (5 s) &mdash; 900 soleus motoneurons driven by 100 Poisson descending axons.</li>
+            <li><b>3. Reflex arc in 50 ms:</b> <a href="#projectfr-h-reflex-m-wave">H-reflex and M-wave curve</a>
+              (50 ms) &mdash; direct M wave followed by the Ia-mediated H reflex.</li>
+            <li><b>4. Spinal conditioning:</b> <a href="#ia880-h-reflex-conditioning">H-reflex conditioning by
+                reciprocal Ia inhibition</a> (100 ms) &mdash; CPN conditioning pulse inhibiting the PTN test
+              reflex.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <footer>
@@ -717,7 +728,7 @@
       <div>
         <a class="brand" href="../../"><img src="../../assets/remoto-icon.svg" width="28" height="28"
             alt=""><span><i>Re</i>Moto</span></a>
-        <p>A simulator of spinal cord motor nuclei and their nerves and muscles, developed at the Biomedical
+        <p>A research simulator of spinal cord motor nuclei and their nerves and muscles, developed at the Biomedical
           Engineering Laboratory (LEB) of the University of S&atilde;o Paulo.</p>
       </div>
       <div>

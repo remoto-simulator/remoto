@@ -52,7 +52,7 @@ class ScenarioGroupsTest {
     }
 
     /**
-     * Os grupos saem na ordem declarada, os de ensino primeiro, nenhum vazio, e nenhum cenário se
+     * Os grupos saem na ordem declarada, os de ensino depois dos temas, nenhum vazio, e nenhum cenário se
      * perde pelo caminho: cada um está em exatamente um tema, e os de uma disciplina também no
      * grupo de ensino.
      */
@@ -65,7 +65,12 @@ class ScenarioGroupsTest {
         List<ScenarioGroups.Group> grupos = ScenarioGroups.of(cenarios);
 
         assertThat(grupos).extracting(ScenarioGroups.Group::key)
-                .containsExactly("teaching", "contraction", "reflexes", "demyelination", "complete");
+                .containsExactly("contraction", "reflexes", "demyelination", "complete", "teaching");
+        assertThat(grupos).extracting(ScenarioGroups.Group::label)
+                .as("each label starts with the fixed letter of its group, even with groups missing")
+                .satisfiesExactly(l -> assertThat(l).startsWith("A. "), l -> assertThat(l).startsWith("B. "),
+                        l -> assertThat(l).startsWith("G. "), l -> assertThat(l).startsWith("H. "),
+                        l -> assertThat(l).startsWith("I. "));
         assertThat(grupos).allSatisfy(g -> {
             assertThat(g.scenarios()).as("grupo %s", g.key()).isNotEmpty();
             assertThat(g.label()).as("rótulo de %s", g.key()).isNotBlank().doesNotContain("scenarios.group");
@@ -75,7 +80,7 @@ class ScenarioGroupsTest {
         assertThat(grupos.stream().filter(g -> !g.key().equals(ScenarioGroups.TEACHING))
                 .mapToLong(g -> g.scenarios().size()).sum())
                 .as("cada cenário em exatamente um tema").isEqualTo(cenarios.size());
-        assertThat(grupos.get(0).scenarios()).extracting(Scenario::id)
+        assertThat(grupos.get(grupos.size() - 1).scenarios()).extracting(Scenario::id)
                 .as("os de ensino na ordem das tarefas, e não na do catálogo")
                 .containsExactly("remoto-17-default-soleus-contraction", "projectfr-h-reflex-m-wave");
     }
@@ -92,8 +97,9 @@ class ScenarioGroupsTest {
 
         List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos);
 
-        assertThat(grupos.get(0).key()).isEqualTo(ScenarioGroups.TEACHING);
-        assertThat(grupos.get(0).scenarios()).extracting(Scenario::id).containsExactlyElementsOf(tarefas);
+        ScenarioGroups.Group ensino = grupos.stream().filter(g -> g.key().equals(ScenarioGroups.TEACHING))
+                .findFirst().orElseThrow();
+        assertThat(ensino.scenarios()).extracting(Scenario::id).containsExactlyElementsOf(tarefas);
         for (String id : tarefas) {
             assertThat(ScenarioGroups.themeOf(id)).as("o tema de %s", id).isNotEqualTo(ScenarioGroups.UNCLASSIFIED);
             assertThat(ScenarioGroups.groupOf(id, "teaching")).as("o Editar no grupo de ensino").isEqualTo("teaching");
@@ -127,9 +133,16 @@ class ScenarioGroupsTest {
                 List<String> titulos = g.scenarios().stream().map(titulo).toList();
                 assertThat(titulos).as("grupo %s", g.key()).isSortedAccordingTo(ordem);
             });
+            assertThat(grupos).extracting(ScenarioGroups.Group::key)
+                    .as("the groups by scientific relevance, teaching after the themes (request of 06/12/2026)")
+                    .containsExactly("contraction", "reflexes", "command", "recurrent", "proprioception",
+                            "posture", "demyelination", "complete", "teaching");
             assertThat(grupos.stream().map(ScenarioGroups.Group::label).toList())
-                    .as("os grupos também, pelo nome que a página mostra (pedido de 03/12/2026)")
-                    .isSortedAccordingTo(ordem);
+                    .as("lettered A to I, in the order they are shown")
+                    .containsExactly("A. Contração e recrutamento", "B. Reflexos e estimulação do nervo",
+                            "C. Comando descendente e identificação", "D. Inibição recorrente",
+                            "E. Proprioceptores e tarefa de posição", "F. Postura e biomecânica",
+                            "G. Doenças desmielinizantes", "H. Modelo completo", "I. Cenários de ensino");
             assertThat(grupos.stream().filter(g -> g.key().equals(ScenarioGroups.TEACHING)).findFirst()
                     .orElseThrow().scenarios().stream().map(titulo).toList())
                     .as("os de ensino também, e não mais na ordem das tarefas")
