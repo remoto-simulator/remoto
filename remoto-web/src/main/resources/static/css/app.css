@@ -182,6 +182,10 @@ a { color: var(--primaria); }
   display: inline-flex; align-items: center; min-height: 32px; padding: 0 2px; cursor: pointer;
   color: var(--primaria); font-size: .88rem; text-decoration: underline; text-underline-offset: 2px;
 }
+/* as a <button> it would take the filled look of every button, and its text has the colour of that
+   fill: a blank blue block. */
+button.botao-texto { border: 0; background: none; white-space: normal; text-align: left; }
+button.botao-texto:hover { filter: none; }
 .botao-texto:hover { text-decoration-thickness: 2px; }
 .botao-texto:focus-within { outline: 2px solid var(--primaria); outline-offset: 2px; }
 /* what is kept in this browser, at the foot of the panel, closed until asked for */
