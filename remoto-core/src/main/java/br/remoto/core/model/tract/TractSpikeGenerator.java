@@ -117,7 +117,15 @@ public final class TractSpikeGenerator {
 
     /** Volta ao início da simulação: sorteia o limiar e o primeiro disparo. */
     public void reset() {
-        thres = Draws.gamma(1 / std, std);
+        // Only the gamma process reads the threshold, but its draws have always been taken here for
+        // every distribution, and the random sequence of a scenario depends on them. Outside the
+        // gamma process the Std is not an order (in the Gaussian tract it is the standard deviation
+        // of the interval, a fractional number in the noise of the Renshaw cells), so the draw stays
+        // the one of before engine gam1, the whole part alone. The references of the public
+        // scenarios with Renshaw noise fail without this.
+        thres = distribution == Distribution.GAMMA
+                ? Draws.gamma(1 / std, std)
+                : Draws.gamma(1 / std, StrictMath.floor(std));
 
         tTerminalSpike = T_MAX;
         lastSpike = false;

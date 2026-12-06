@@ -15,7 +15,30 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
+
+### Results changed
+
+- **A gamma order that is not a whole number is now a gamma process of that order** (`gam1`). The
+  order of a descending command (the *Std* of a gamma tract, `legacy.settings.tractStd`) was read
+  as a number, but the draw of each firing threshold multiplied only as many uniform draws as the
+  whole part of the order, with the scale of the whole of it. A tract of order 2.5 therefore fired
+  1.25 times as fast as its mean interval declares, with the variation of order 2 (in 10⁶ draws of
+  the threshold, a mean of 0.800 where 1 is expected and a CV of 0.706 where 0.632 is), and a tract
+  of an order between 0 and 1 had a threshold of exactly 0 and fired on every integration step.
+  The fractional part of the order now adds a gamma draw of that order (Jöhnk's rejection for the
+  beta variate, times an exponential), after the draws of the whole part. With mean interval 20 ms
+  over 200 s, orders 0.5, 1.5, 2.5 and 2.9 give the declared interval within 4% and a CV of the
+  intervals of 1/√order within 6% (`TractSpikeGeneratorTest`); `DrawsTest` checks the draw against
+  the cumulative gamma distribution. **A whole order draws the same numbers in the same sequence
+  as before**, the 15 public scenarios with a gamma command all have whole orders, and no reference
+  changed. Outside the gamma process the *Std* is not an order, and the draw taken at the start of
+  the run stays the old one: the Gaussian noise of the Renshaw cells has a fractional *Std*, and the
+  references of the five public scenarios with it are what showed that. Order 0 stays as the
+  original has it, a tract that never fires, and the gamma order of the afferents stays a whole
+  number. The stochastic-gamma shape of a modulating signal
+  (`Modulation`) uses the same draw and follows it. It is what the calibration of the descending command (issue #24) needs, since it
+  searches the order as a continuous number.
 
 ### Added
 

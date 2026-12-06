@@ -101,13 +101,22 @@ at the map, not at the column.**
 0, and the result is `−Infinity · 0 = NaN`; since `yInt >= NaN` is always false, the tract records
 the initial spike from `reset()` and never fires again. Measured: a tract of 400 fibres adds up to
 exactly 400 spikes over a whole run, the pool stays silent, and the simulation completes and reports
-success. With an order between 0 and 1 the threshold comes out at exactly 0 and the tract fires **on
-every step**.
+success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
 state of the database configurations. The 45 public scenarios escape it because the conversions
-brought the order explicitly. `TractSpikeGeneratorTest` pins both behaviours so that they are not
-discovered by accident again.
+brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
+accident again.
+
+**An order that is not a whole number is a gamma process of that order since engine `gam1`.** The
+loop of `Draws.gamma` runs as many times as the whole part of the order, and until `gam1` that was
+all: an order of 2.5 drew the product of two uniforms with the scale 1/2.5, a threshold of mean 0.8
+instead of 1, so the tract fired 1.25 times as fast as declared with the variation of order 2, and
+an order between 0 and 1 gave a threshold of exactly 0 and a spike **on every step**. Now the
+fractional part adds a gamma draw of that order, drawn after the whole part, so a whole order draws
+exactly what it drew before. Nobody would choose the old arithmetic, and the orders of the published
+work are whole numbers, so this is a correction and not a modelling decision; the order to give
+each force level still is one (below).
 
 **The order is not a constant of the model: it is a function of the force level.** In the group's
 literature it runs from 7 at 10% of maximum voluntary contraction down to 2 at 80%, with 5 at 20%

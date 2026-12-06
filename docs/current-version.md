@@ -944,8 +944,10 @@ hold: the first and the middle one of each type of motoneuron, and the first of 
 interneuron.
 
 The *Std* of the descending tracts (the *Descending Commands* screen) also lives in the `settings`,
-under the `tractStd` key ("DT:type" → value). In the gamma process it is the order, which must be a
-whole number; in the Gaussian one, the standard deviation of the interval. The original DAO wrote
+under the `tractStd` key ("DT:type" → value). In the gamma process it is the order (the
+intervals have a coefficient of variation of 1/√order; since engine `gam1` it may be any positive
+number, and before that only the whole part of it counted, with the rate off by order/⌊order⌋); in
+the Gaussian one, the standard deviation of the interval. The original DAO wrote
 another field in the `STD` column (`order`, which nothing reads), and the Std was lost on saving,
 leaving the gamma tracts mute after t = 0. The tables are still the same as the DAO's; without
 `tractStd`, the DAO's value holds (0).

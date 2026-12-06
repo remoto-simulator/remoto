@@ -122,9 +122,10 @@ class TractSpikeGeneratorTest {
      * {@code ordem} sorteios uniformes e devolve {@code -(1/ordem)·log(produto)}. Com
      * <b>ordem 0</b> o laço não roda, o produto fica 1, o logaritmo dá 0, e o resultado é
      * {@code -Infinity · 0 = NaN}. Como {@code yInt >= NaN} é sempre falso, o trato anota o disparo
-     * inicial do {@code reset()} e fica mudo pelo resto da simulação. Com ordem entre 0 e 1 o laço
-     * também não roda, mas {@code 1/ordem} é finito, então o limiar sai exatamente 0 e o trato
-     * dispara <b>a cada passo</b> — 20 kHz no passo padrão.
+     * inicial do {@code reset()} e fica mudo pelo resto da simulação. (Com ordem entre 0 e 1 o
+     * limiar saía exatamente 0 e o trato disparava a cada passo; desde o motor {@code gam1} a ordem
+     * fracionária é um processo gama de verdade, ver
+     * {@link #aFractionalOrderFiresAtTheDeclaredRateWithItsOwnVariation}.)
      *
      * <p><b>Isto não é borda teórica: é o estado do banco original.</b> As 18 linhas de
      * {@code NEURON_TYPE} com distribuição {@code 'Gm'} do banco têm todas {@code STD = 0} e estão
@@ -166,20 +167,39 @@ class TractSpikeGeneratorTest {
                         + "sinapses — é o que faz um trato de 400 fibras somar exatamente 400 "
                         + "disparos numa corrida inteira")
                 .hasSize(1);
+    }
 
-        fired.clear();
-        recorded.clear();
+    /**
+     * A gamma order that is not a whole number is a gamma process of that order: the tract fires at
+     * the rate its mean interval declares, with a coefficient of variation of the intervals of 1/√k.
+     *
+     * <p>Until engine {@code gam1} the draw of the threshold ran only the whole part of the order
+     * ({@code Draws.gamma}): with order 2.5 the tract fired 1.25 times as fast as declared, with the
+     * variation of order 2, and with an order between 0 and 1 the threshold was exactly 0 and it
+     * fired on every step, 20 kHz at the default step. The orders of Watanabe et al. (2013) are whole
+     * numbers at the force levels they tabulate, and a calibration that searches the order between
+     * them needs the ones in between.
+     *
+     * <p>Mean interval of 20 ms over 200 s, about 10 000 intervals for each order.
+     */
+    @Test
+    void aFractionalOrderFiresAtTheDeclaredRateWithItsOwnVariation() {
+        for (double order : new double[] {0.5, 1.5, 2.5, 2.9}) {
+            fired.clear();
+            recorded.clear();
+            run(new TractSpikeGenerator(Distribution.GAMMA, 20, order, NO_SIGNAL, false, STEP, output), 200_000);
 
-        TractSpikeGenerator freneticoP5 =
-                new TractSpikeGenerator(Distribution.GAMMA, 20, 0.5, NO_SIGNAL, false, STEP, output);
-        run(freneticoP5, 10);
-
-        assertThat(fired)
-                .as("com ordem entre 0 e 1 o laço do sorteio também não roda, mas 1/ordem é "
-                        + "finito, então o limiar sai exatamente 0 e o trato dispara a cada passo: "
-                        + "%d disparos em 10 ms, que é 1 por passo de %.2f ms",
-                        fired.size(), STEP)
-                .hasSize((int) Math.round(10 / STEP));
+            double meanInterval = (fired.get(fired.size() - 1) - fired.get(0)) / (fired.size() - 1);
+            assertThat(meanInterval)
+                    .as("order %s: the mean interval is the declared 20 ms (%d spikes). 20·⌊k⌋/k ms is the"
+                            + " defect of before gam1; 0.05 ms, a spike on every step, is what an order below"
+                            + " 1 gave", order, fired.size())
+                    .isCloseTo(20, org.assertj.core.data.Percentage.withPercentage(4));
+            assertThat(coefficientOfVariation(fired))
+                    .as("order %s: the CV of the intervals is 1/√k = %.4f, not that of the whole part of the"
+                            + " order", order, 1 / Math.sqrt(order))
+                    .isCloseTo(1 / Math.sqrt(order), org.assertj.core.data.Percentage.withPercentage(6));
+        }
     }
 
     /**

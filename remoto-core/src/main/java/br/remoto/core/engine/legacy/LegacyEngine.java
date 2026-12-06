@@ -60,6 +60,13 @@ public final class LegacyEngine implements SimulationEngine {
      *   a period of two steps, its exported force alternating by ±20% and its acceleration by
      *   ±800 m/s², and the Mileusnic spindle answered that acceleration with Ia bursts of 450 Hz.
      *   The exported force and acceleration are now those of the state, not of a trial point.</li>
+     *   <li>{@code gam1}: a gamma order that is not a whole number is a gamma process of that
+     *   order. The draw of the threshold ({@code Draws.gamma}) ran only the whole part of the
+     *   order with the scale of the whole of it, so a tract of order 2.5 fired 1.25 times as fast
+     *   as its mean interval declares, with the variation of order 2, and an order between 0 and 1
+     *   fired on every step. A whole order draws the same numbers as before, and no public
+     *   scenario has another, so no reference changed. Order 0 is still the mute tract of the
+     *   original.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -68,7 +75,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 
