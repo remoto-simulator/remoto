@@ -84,7 +84,7 @@ a tag can still be deleted, but a version published on Zenodo cannot.
 ## Procedure
 
 Work in a clean checkout of `master`, at a commit where the CI is green. `PREV` below is the
-previous release tag, or the commit that stands for it (see *Next release* for 4.1.0).
+previous release tag, or the commit that stands for it (see *Releases so far* for 4.0.0).
 
 1. **Check that every change of results has its engine suffix.** Every commit that regenerated a
    reference changed a result:
@@ -150,19 +150,22 @@ previous release tag, or the commit that stands for it (see *Next release* for 4
    Commit as `Start X.(Y+1).0-SNAPSHOT` and push. A `master` that still says `X.Y.Z` after the
    release would claim to be the release.
 
-## Next release: 4.1.0
+## Releases so far
 
-**When:** once the corrections now in progress in the review of the model are closed and each is
-recorded under *Results changed*.
+| release | DOI on Zenodo |
+|---|---|
+| concept (always the latest archived version) | [10.5281/zenodo.24488862](https://doi.org/10.5281/zenodo.24488862) |
+| 4.0.0 | [10.5281/zenodo.24501093](https://doi.org/10.5281/zenodo.24501093) |
+| 4.1.0 | [10.5281/zenodo.24733802](https://doi.org/10.5281/zenodo.24733802) |
+| 4.1.1 to 4.1.5 | none: PATCH releases, which change no result (see *A DOI, or not*) |
 
-**What is already in it:** the three changes of results since 4.0.0 (`strict1`, `syn2`, `int1`),
-the fixes listed under *Fixed*, deployment by tag, and the version of the command line.
+The dates and the content of each release are in [CHANGELOG.md](CHANGELOG.md). A release that got
+a DOI has the line *Archived on Zenodo* under its heading there, written by `scripts/deploy.sh`.
+Any of the releases without a DOI can still get one with `scripts/deploy.sh -doi-only vX.Y.Z`.
 
-**Two things specific to this release:**
-
-- **`PREV` is `17eaca9`, not `v4.0.0`.** The published history was rewritten after 4.0.0 (section
-  7.1 of the constitution), and the tag still points at the history before the rewrite, so
-  `v4.0.0..HEAD` would list commits that are not new. `17eaca9` is the commit on `master` that
-  stands for the tagged one, and `scripts/deploy.sh` finds it by itself, by author date and subject.
-- **It is the first release deployed from a tag.** Until it is cut, the public server keeps running
-  the last `master` deployed automatically, which reports `4.1.0-SNAPSHOT`.
+**One thing to know about 4.0.0.** The published history was rewritten after 4.0.0 (section 7.1 of
+the constitution), and the tag `v4.0.0` still points at the history before the rewrite. A range
+that starts at that release therefore uses `17eaca9`, the commit on `master` that stands for the
+tagged one, and not `v4.0.0`: `v4.0.0..HEAD` would list commits that are not new.
+`scripts/deploy.sh` finds that commit by itself, by author date and subject. From `v4.1.0` on,
+every tag is on `master` and can be used as `PREV` directly.
