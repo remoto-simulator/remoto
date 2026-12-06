@@ -733,7 +733,42 @@ for t in found.trials:                     <span class="c"># every candidate: a 
             the number of seeds in simulations: it is the heaviest thing on this page. The same call tries the
             same candidates (<code>sampler_seed</code>), and the scenario given is not changed.
             <code>set_descending_command</code> writes a command into a scenario without searching:
-            <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>.</p>
+            <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>. The rate goes where the
+            scenario declares it: into the constant signal of the tract when it has one, into its mean interval
+            otherwise, since the engine adds the two.</p>
+        </div>
+        <h3 class="mt-14">Measuring a contraction as an experiment does</h3>
+        <div class="prose">
+          <p><code>remoto sweep</code> measures a series as the engine wrote it. An experiment on force variability
+            measures the torque after a low-pass filter and after removing its drift. <code>steady</code> does the
+            same to a run, so that the simulated number and the published one are the same measure. The filters
+            need SciPy, an extra of the package: <code>pip install "./python[analysis]"</code>.</p>
+        </div>
+        <pre class="term">from pyremoto import Run, discharge_statistics, power_law, steady
+
+run = Run("results/contraction")
+torque = steady(run.series("torque"), 2000, 5000)   <span class="c"># 25 Hz, zero phase, regression line removed</span>
+torque.mean, torque.sd, torque.cv                   <span class="c"># a Steady</span>
+emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remove_trend=False)
+
+units = discharge_statistics(run.spikes("disparos-SOL"), 2000, 5000)
+units.rate_hz, units.isi_cv, units.cv2              <span class="c"># a UnitStatistics: one value per motoneuron</span>
+
+law = power_law(mean_torques, torque_sds)           <span class="c"># a PowerLaw: slope in log-log, with its interval</span>
+law.slope, law.low, law.high</pre>
+        <div class="prose">
+          <p class="mt-11">The defaults of <code>steady</code> are the torque of Watanabe et al. (2013): a zero-phase
+            4th-order Butterworth filter at 25 Hz, and the regression line subtracted before the standard deviation.
+            With <code>rectify=True</code> and 5 Hz it is the envelope of an EMG. <code>discharge_statistics</code>
+            uses the definitions of <code>rate</code>, <code>isicv</code> and <code>cv2</code> of the sweep, unit
+            by unit, with <code>nan</code> for a unit that is not measured. <code>power_law</code> is the slope of
+            one measure against another across contraction levels, with the 95 % interval of a simple
+            regression.</p>
+          <p class="mt-11">The script <code>python/examples/force_variability.py</code> uses the three on the
+            scenario <code>projectfr-force-variability</code>: the maximal contraction of the model, eight levels
+            with the gamma commands of that study, ten seeds each, and a report with the table per level and the
+            slope of the torque SD against the mean torque beside the published one. Its <code>--help</code> lists
+            the stages (<code>run</code>, <code>calibrate</code>, <code>report</code>).</p>
         </div>
       </div>
     </section>

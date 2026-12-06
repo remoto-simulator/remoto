@@ -150,6 +150,27 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
   takes the standard deviation across units of their mean rates and adds two penalties; this
   follows the equation of the article with the standard deviation of the script (`rate_sd`), and
   no penalty. Any other measure can be a target instead. pyremoto is now 0.2.0.
+- **The measures of an isometric experiment, from Python, and the script of the force-variability
+  study** (issue #25). `remoto sweep` measures a series as the engine wrote it; an experiment on
+  force variability measures the torque after a filter and after removing its drift.
+  `pyremoto.steady` does that to a run: a zero-phase Butterworth low-pass filter over the whole
+  series (25 Hz and 4th order by default, the torque of Watanabe et al., 2013), the window cut, and
+  the regression line subtracted before the standard deviation; with `rectify=True` and 5 Hz it is
+  the envelope of an EMG. `discharge_statistics` gives the mean rate, the ISI CV and the ISI CV₂ of
+  each unit with the definitions of the runner, which a test compares with `remoto sweep` on the
+  same run, and `power_law` the slope of one measure against another in log-log with the interval
+  of a simple regression. SciPy is an extra of the package (`pip install "./python[analysis]"`).
+  **One reading is ours**: "zero-phase 4th-order" is taken as a 4th-order filter run forwards and
+  backwards (−6 dB at the cutoff); `order=2` gives the other reading.
+  `python/examples/force_variability.py` uses them on `projectfr-force-variability`: the maximal
+  contraction of the model (Poisson axons at 250 spikes/s), the eight levels with the gamma
+  commands of the 2013 study (and the same rates as Poisson processes, on request), ten seeds each,
+  5 s simulated and the last 3 s analysed, normalised by the simulated MVC. It keeps one record per
+  run, with seed, engine version and scenario hash, resumes where it stopped, and writes the table
+  per level, the slope of the torque SD against the mean torque beside the published 0.80 (0.63 to
+  0.97), the recruitment and the figures; a `calibrate` stage searches the rate of each level
+  against the torque of the MVC. The rates between the two ends the article gives are those of the
+  ForceVariability example of projectFR. pyremoto is now 0.3.0.
 
 ### Changed
 

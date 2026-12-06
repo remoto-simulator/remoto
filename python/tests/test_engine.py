@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pyremoto import (Scenario, calibrate, run_local, set_descending_command, sweep_local, to_neo,
-                      write_nwb)
+from pyremoto import (Scenario, calibrate, discharge_statistics, run_local, set_descending_command,
+                      sweep_local, to_neo, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
@@ -86,6 +86,24 @@ def test_a_sweep_gives_the_measures_of_each_run(engine, tmp_path):
     trains = run_local(SOLEUS, tmp_path / "run", duration_ms=400, seed=1, jar=jar, java=java).spikes(
         "disparos-SOL").trains
     assert rows[0]["units"] == sum(1 for t in trains if np.any((t > 100) & (t <= 400))) > 0
+
+
+def test_the_statistics_in_python_are_the_ones_of_the_runner(engine, tmp_path):
+    """One definition in two languages: a figure with a point per unit and a summary of the sweep agree."""
+    jar, java = engine
+    measures = {f"{quantity}{summary}": f"{quantity}{summary}(disparos-SOL,100,600,150)"
+                for quantity in ("rate", "isicv", "cv2") for summary in ("", "_mean", "_sd")}
+    measures["units"] = "units(disparos-SOL,100,600)"
+    row = sweep_local(SOLEUS, "seed", [1], measures, duration_ms=600, jar=jar, java=java)[0]
+    run = run_local(SOLEUS, tmp_path / "run", duration_ms=600, seed=1, jar=jar, java=java)
+    found = discharge_statistics(run.spikes("disparos-SOL"), 100, 600, max_isi_ms=150)
+    summary = found.summary()
+    assert summary["active"] == row["units"] > 0 and summary["measured"] > 10
+    for quantity, name in (("rate", "rate_hz"), ("isicv", "isi_cv"), ("cv2", "cv2")):
+        # sweep.csv has six significant digits
+        assert summary[name + "_median"] == pytest.approx(row[quantity], rel=1e-5)
+        assert summary[name + "_mean"] == pytest.approx(row[quantity + "_mean"], rel=1e-5)
+        assert summary[name + "_sd"] == pytest.approx(row[quantity + "_sd"], rel=1e-5)
 
 
 def test_a_gamma_order_between_whole_numbers_fires_at_the_declared_rate(engine):

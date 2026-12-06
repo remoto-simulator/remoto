@@ -17,6 +17,7 @@ pip install ./python              # reading runs, scenarios, the API client
 pip install "./python[neo]"       # + export to Neo
 pip install "./python[nwb]"       # + export to NWB
 pip install "./python[calibrate]" # + calibration of a descending command (Optuna)
+pip install "./python[analysis]"  # + filters and the measures of a steady contraction (SciPy)
 ```
 
 Python 3.10 or newer. Running locally also needs Java 25 and the runner, built once:
@@ -126,6 +127,12 @@ sampler), and `simulate=` replaces the local runner by a function of your own, f
 scenario to its measures. `set_descending_command` writes a command into a scenario without
 searching.
 
+**Where the rate is written.** A scenario declares the rate of a tract as a mean interval or as a
+constant modulating signal, and the engine adds the two. `rate_hz` goes where the scenario has it:
+into the constant signal when the tract has one (`projectfr-force-variability`), into the mean
+interval otherwise. A tract whose rate follows a ramp or a series of points has no single rate, and
+`rate_hz` is refused for it.
+
 ## Read a run
 
 ```python
@@ -145,6 +152,65 @@ run.table("tabela-resumo")                 # a table as rows of text
 The names of outputs and columns are those the engine writes (in Portuguese: `disparos` are
 spikes, `forca` force, `sinais` the stored signals of a neuron); `results/catalogo.csv` in every
 run describes each one in English, and `Run.catalog` reads it.
+
+## Measure a steady contraction
+
+`remoto sweep` measures a series as the engine wrote it. An experiment on force variability
+measures it after a filter and after removing its drift, and `pyremoto.analysis` does the same to a
+run, so that a simulated number and a published one are the same measure:
+
+```python
+from pyremoto import Run, discharge_statistics, power_law, steady
+
+run = Run("results/contraction")
+torque = steady(run.series("torque"), 2000, 5000)        # 25 Hz, zero phase, detrended
+torque.mean, torque.sd, torque.cv                        # in the unit of the series; cv = sd / |mean|
+emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remove_trend=False)
+
+units = discharge_statistics(run.spikes("disparos-SOL"), 2000, 5000)
+units.rate_hz, units.isi_cv, units.cv2                   # one value per motoneuron, nan when not measured
+units.summary()                                          # active and measured units, median, mean and SD
+
+law = power_law(mean_torques, torque_sds)                # the slope in log-log, with its 95 % interval
+law.slope, law.low, law.high
+```
+
+- **`steady`** filters the whole series (a zero-phase Butterworth low-pass, `cutoff_hz=25` and
+  `order=4` by default; `None` for no filter), cuts the window and, with `remove_trend`, subtracts
+  the regression line before the standard deviation. It is the torque of Watanabe et al. (2013).
+  `rectify=True` takes the absolute value first: with a 5 Hz cutoff, the envelope of an EMG. The
+  order is that of the filter designed, which runs forwards and backwards (−6 dB at the cutoff);
+  a text that means a 2nd-order filter run twice wants `order=2`. It returns a `Steady`.
+- **`discharge_statistics`** gives the mean rate, the ISI CV and the ISI CV₂ of each unit, with the
+  definitions of the runner (`rate`, `isicv` and `cv2` of `remoto sweep`: three intervals or more,
+  spikes in `(from, to]`, an optional longest interval). It returns a `UnitStatistics`; its
+  summaries are the numbers of the sweep.
+- **`power_law`** fits `y = a·xᵇ` as a line in log-log and gives the slope with the confidence
+  interval of a simple regression, a `PowerLaw`. It is how the scaling of the standard deviation of
+  a force with its mean is reported: 1 is a constant coefficient of variation.
+
+`pyremoto.analysis` also has the pieces: `lowpass`, `detrend` and `envelope`.
+
+### The study of force variability
+
+`python/examples/force_variability.py` puts the pieces together for the isometric plantar flexion
+of Watanabe et al. (2013), on the scenario `projectfr-force-variability`: the maximal contraction
+of the model (Poisson axons at 250 spikes/s), the eight levels with the gamma commands of the study
+(and, on request, the same rates as Poisson processes), ten seeds each, 5 s simulated and the last
+3 s analysed, everything in % of the simulated MVC.
+
+```bash
+python python/examples/force_variability.py run    --out results/force-variability
+python python/examples/force_variability.py report --out results/force-variability
+```
+
+`run` keeps one small JSON record per run, with the seed, the engine version and the hash of the
+scenario, and simulates only what has no record yet, so it can be stopped and started again.
+`report` writes `table.csv`, `report.md` (the table per level, the slope of the torque SD against
+the mean torque beside the published 0.80, the recruitment) and the figures, with Matplotlib.
+`calibrate` searches the rate of each level against the torque of the MVC with `calibrate`, and
+`run --groups calibrated` runs what it found. A run of 5 s of this scenario (1760 motoneurons)
+takes minutes: `--help` has the options to run less.
 
 ## Export
 
@@ -192,5 +258,5 @@ pytest python
 ```
 
 The tests run on a small run written in the layout of the engine, and the search of the calibration
-on a formula in place of the simulator. Seven of them run the engine itself, and are skipped when
+on a formula in place of the simulator. Eight of them run the engine itself, and are skipped when
 the runner or Java is not found (`REMOTO_JAR`, `JAVA_HOME`).

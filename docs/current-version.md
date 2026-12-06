@@ -721,7 +721,20 @@ should have, and the cost is the sum of the relative errors against them, the eq
 calibration published with MyoGen. The standard deviation of the rate is the one across units
 (`rate_sd`), as in the script MyoGen publishes; its article cites eq. 9 of Watanabe et al. (2013),
 the variability of one unit in time, which is not a measure here yet. It costs the number of trials
-times the number of seeds in simulations. See `python/README.md`.
+times the number of seeds in simulations. The rate is written where the scenario declares it: in
+the constant signal of the tract (`DESCENDING_COMMANDS.AMP`) when it has one, since the engine adds
+a signal to the mean interval. See `python/README.md`.
+
+**The measures of an isometric experiment.** The measures of `remoto sweep` are taken on the series
+as the engine wrote them. `pyremoto.analysis` (Python) measures a run as an experiment on force
+variability does: `steady` filters the whole series with a zero-phase Butterworth low-pass filter
+(25 Hz and 4th order by default), cuts the window and subtracts the regression line before the
+standard deviation, and with the absolute value and 5 Hz gives the envelope of an EMG;
+`discharge_statistics` gives the rate, the ISI CV and the CV₂ of each unit with the definitions of
+the runner; `power_law` gives the slope of one measure against another in log-log, with its
+interval. `python/examples/force_variability.py` is the study of Watanabe et al. (2013) on
+`projectfr-force-variability` with them: the MVC of the model, eight levels, ten seeds each, a
+record per run and a report with the table and the figures.
 
 ### Public scenarios
 
