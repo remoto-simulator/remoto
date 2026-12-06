@@ -52,6 +52,7 @@
     <a href="./scenarios/">Os cenários</a>
     <a href="./simulation/">Por dentro da simulação</a>
     <a href="./models/">Os modelos</a>
+    <a href="./scripting/">Fora do navegador</a>
     <a href="./glossary/">Glossário</a>
     <a href="./teaching/">Roteiro didático</a>
   </nav>
@@ -543,10 +544,12 @@
           <p class="mt-11">A pasta de saída recebe o cenário congelado, o manifesto com a semente e a
             versão do motor, e um CSV por resultado. O <code>sweep</code> roda um protocolo em lote &mdash; no exemplo,
             a curva do reflexo H e da onda M de 5 a 40 mA &mdash; e grava uma linha de medidas por simulação. Há ainda
-            o <code>converge</code> (que roda novas sementes até média/CV estabilizarem dentro de uma tolerância),
-            o <code>validate</code>, que confere arquivos de cenário, o <code>export-legacy</code>, que converte
-            configurações do banco de dados original, e o <code>emg-noise</code>, que mede o ruído de um registro real
-            de EMG nos trechos de repouso, para o ruído em camadas da tela de EMG.</p>
+            o <code>converge</code>, que roda o cenário com passos de integração cada vez menores e diz se o resultado
+            depende do passo além do ruído do sorteio, o <code>validate</code>, que confere arquivos de cenário, o
+            <code>export-legacy</code>, que converte configurações do banco de dados original, e o
+            <code>emg-noise</code>, que mede o ruído de um registro real de EMG nos trechos de repouso, para o ruído em
+            camadas da tela de EMG. Cada comando com as suas opções, a pasta de resultados, os lotes num cluster, o
+            pacote Python e a API REST estão em <a href="scripting/">Fora do navegador</a>.</p>
         </div>
         <h3 id="python">Em Python, para Neo e NWB</h3>
         <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
@@ -575,9 +578,7 @@ block = to_neo(run)                   <span class="c"># um neo.Block, para o Ele
             resultados tem o <b>Exportar (NWB)</b> e gera o arquivo ela mesma; nos outros, o <b>Usar em Python</b>
             mostra estes comandos para a simulação aberta. Está tudo no
             <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a> (em inglês).</p>
-          <p>O que fica de fora deste guia &mdash; as instruções de compilação, a
-            <a href="../../simulator/swagger-ui.html">API REST</a>, o formato do cenário e a
-            instalação num servidor &mdash; está no <a href="https://github.com/rogeriocisi/remoto#readme" target="_blank" rel="noopener">README</a>
+          <p>O que fica de fora do guia &mdash; o formato do cenário e a instalação num servidor &mdash; está no <a href="https://github.com/rogeriocisi/remoto#readme" target="_blank" rel="noopener">README</a>
             e na <a href="https://github.com/rogeriocisi/remoto/blob/master/docs/current-version.md" target="_blank" rel="noopener">documentação
               completa</a> (as duas em inglês). Os modelos estão descritos nas
             <a href="../../pt/#publications">publicações</a>.
@@ -588,6 +589,7 @@ block = to_neo(run)                   <span class="c"># um neo.Block, para o Ele
           <li><a class="btn" href="scenarios/">Os cenários, um por um</a></li>
           <li><a class="btn" href="simulation/">Por dentro de uma simulação</a></li>
           <li><a class="btn" href="models/">Os modelos por dentro</a></li>
+          <li><a class="btn" href="scripting/">Fora do navegador, a fundo</a></li>
         </ul>
       </div>
     </section>

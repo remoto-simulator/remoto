@@ -69,6 +69,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1`.
   --measure "force=mean(forca-SOL,7000,8000)"`. The catalog now has 46 public scenarios; the other
   45 are untouched, and no result of theirs changes. The scenario has its entry in the guide of the
   scenarios, in both languages, and is in the group *Contraction and recruitment*.
+- **A page of the guide on running ReMoto outside the browser** (`/guide/scripting/`, and
+  `/guide/pt/scripting/` in Portuguese; *Outside the browser* in the menu). It covers the four ways
+  to run the same scenario (the simulator, the command line, pyremoto and the REST API) and, in
+  depth: building the CLI; `remoto run` and the folder it writes (manifest, scenario, the shapes of
+  the CSVs, the catalog); `remoto sweep` with its three protocols, the forms of `--param`, every
+  function of `--measure` and the reference of a coverage; `remoto converge` and how to read its
+  report; `validate`, `emg-noise` and `export-legacy`; threads, memory, stopping and the exit codes
+  of a campaign, with an example for SLURM; pyremoto (editing scenarios, `run_local`, reading a run,
+  `python -m pyremoto`); the API with `Client` and with `curl`; NWB and Neo; and what to keep to
+  reproduce a run. The outputs shown are those of real runs. `ScriptingPageTest` fails when a
+  subcommand, an option, a function of `--measure`, a public name of pyremoto or a subcommand of
+  `python -m pyremoto` is missing from either language. The quick guide described `converge` as a
+  command that runs extra seeds until mean and CV settle; it runs the scenario at smaller and smaller
+  integration steps, with a noise floor between seeds, and the quick guide now says so and points to
+  the new page.
 
 ### Changed
 

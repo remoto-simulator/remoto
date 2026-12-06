@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The menu at the left of the site (04/12/2026): site.js builds it from the menus the pages already
  * have and hides them. The top bar has four places, Documentation, Simulator, API and GitHub; the
  * menu has Documentation opened into Projeto, with the sections of the home under it when the home
- * is open, and the four pages of the guide, with the sections of the open one under it; then the
+ * is open, and the pages of the guide, with the sections of the open one under it; then the
  * other three places. On a guide page the pages come from nav.secoes and the sections from
  * nav.indice; on the home the sections come from nav.secoes and the pages of the guide from the list
  * DOCS in site.js. On a narrow screen the menu is a drawer behind a button in the top bar.
@@ -37,8 +37,9 @@ class GuideMenuTest {
     /** Every page of the guide has the two menus the script reads, in both languages. */
     @Test
     void everyPageOfTheGuideHasTheMenusTheScriptReads() throws IOException {
-        for (String page : List.of("guide", "guide/scenarios", "guide/simulation", "guide/models", "guide/glossary", "guide/teaching",
-                "guide/pt", "guide/pt/scenarios", "guide/pt/simulation", "guide/pt/models", "guide/pt/glossary", "guide/pt/teaching")) {
+        for (String page : List.of("guide", "guide/scenarios", "guide/simulation", "guide/models", "guide/scripting",
+                "guide/glossary", "guide/teaching", "guide/pt", "guide/pt/scenarios", "guide/pt/simulation",
+                "guide/pt/models", "guide/pt/scripting", "guide/pt/glossary", "guide/pt/teaching")) {
             String html = read(DOCS.resolve(page).resolve("index.html"));
             assertThat(html).as("%s: the pages of the guide", page).contains("<nav class=\"secoes\" aria-label=\"");
             assertThat(html).as("%s: the sections of this page", page).contains("<nav class=\"indice\" aria-label=\"");
@@ -86,7 +87,7 @@ class GuideMenuTest {
                 inGuide.add(link.group(1) + " " + link.group(2));
             }
             assertThat(inScript).as("DOCS.%s.pages against the bar of %s", lang[0], lang[1])
-                    .hasSize(6).isEqualTo(inGuide);
+                    .hasSize(7).isEqualTo(inGuide);
         }
     }
 

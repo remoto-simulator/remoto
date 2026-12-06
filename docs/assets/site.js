@@ -113,17 +113,17 @@
    */
   var DOCS = {
     pt: { project: 'Projeto', guide: '../guide/pt/', pages: [['', 'Guia rápido'], ['scenarios/', 'Os cenários'],
-      ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos'], ['glossary/', 'Glossário'],
-      ['teaching/', 'Roteiro didático']] },
+      ['simulation/', 'Por dentro da simulação'], ['models/', 'Os modelos'], ['scripting/', 'Fora do navegador'],
+      ['glossary/', 'Glossário'], ['teaching/', 'Roteiro didático']] },
     en: { project: 'Project', guide: 'guide/', pages: [['', 'Quick guide'], ['scenarios/', 'The scenarios'],
-      ['simulation/', 'Inside a simulation'], ['models/', 'The models'], ['glossary/', 'Glossary'],
-      ['teaching/', 'Teaching guide']] }
+      ['simulation/', 'Inside a simulation'], ['models/', 'The models'], ['scripting/', 'Outside the browser'],
+      ['glossary/', 'Glossary'], ['teaching/', 'Teaching guide']] }
   };
 
   /**
    * The menu at the left of the site (04/12/2026). The top bar leads to the four places of ReMoto:
    * Documentation (this site), Simulator, API and GitHub. The menu repeats them, with Documentation
-   * opened into its pages, Project (the home) and the four pages of the guide, and under the open
+   * opened into its pages, Project (the home) and the pages of the guide, and under the open
    * page its sections, the one being read marked. On a wide screen it stays at the left; on a narrow
    * one it is a drawer behind a button in the top bar. The simulator, which has its own panel at the
    * left, does not load this file.

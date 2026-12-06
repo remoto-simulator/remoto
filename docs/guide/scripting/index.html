@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReMoto outside the browser: command line, Python and API</title>
+  <meta name="description"
+    content="Running ReMoto scenarios in a terminal, a Python script or a cluster: remoto run, sweep and converge, the pyremoto package, the REST API and the export to NWB and Neo.">
+  <meta name="theme-color" content="#1f5f99">
+  <meta property="og:title" content="ReMoto outside the browser: command line, Python and API">
+  <meta property="og:description"
+    content="Running ReMoto scenarios in a terminal, a Python script or a cluster: remoto run, sweep and converge, the pyremoto package, the REST API and the export to NWB and Neo.">
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en">
+  <meta property="og:locale:alternate" content="pt_BR">
+  <link rel="canonical" href="./">
+  <link rel="alternate" hreflang="en" href="./">
+  <link rel="alternate" hreflang="pt-BR" href="../pt/scripting/">
+  <link rel="alternate" hreflang="x-default" href="./">
+  <link rel="icon" href="../../favicon.ico" sizes="any">
+  <link rel="icon" href="../../assets/remoto-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <!-- A versão no ar, ao lado do nome, sai do servidor (ver assets/site.js). -->
+  <script src="../../assets/site.js" defer></script>
+  <!-- the language the page opens in (assets/lang.js) -->
+  <script src="../../assets/lang.js" data-here="en" data-other="../pt/scripting/"></script>
+</head>
+
+<body id="top">
+  <a class="skip" href="#read">Skip to content</a>
+
+  <header class="top">
+    <a class="brand" href="../../" aria-label="ReMoto, project site">
+      <img src="../../assets/remoto-icon.svg" width="28" height="28" alt="">
+      <span><i>Re</i>Moto</span>
+    </a>
+    <nav aria-label="ReMoto">
+      <a class="lugar keep" href="../../" aria-current="true">Documentation</a>
+      <a class="sim keep" href="../../simulator/en/">Simulator</a>
+      <a class="api" href="../../simulator/swagger-ui.html" title="OpenAPI description of the REST API (Swagger UI)">API</a>
+      <a class="gh" href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <span class="lang" role="group" aria-label="Language">
+      <a class="keep" href="./" hreflang="en" data-lang="en" aria-current="page">EN</a><i
+        aria-hidden="true">&middot;</i><a class="keep" href="../pt/scripting/" hreflang="pt-BR" data-lang="pt"
+        lang="pt-BR">PT</a>
+    </span>
+  </header>
+  <nav class="secoes" aria-label="Guide">
+    <a href="../">Quick guide</a>
+    <a href="../scenarios/">The scenarios</a>
+    <a href="../simulation/">Inside a simulation</a>
+    <a href="../models/">The models</a>
+    <a href="../scripting/" aria-current="page">Outside the browser</a>
+    <a href="../glossary/">Glossary</a>
+    <a href="../teaching/">Teaching guide</a>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-in">
+      <p class="eyebrow">
+        <svg width="92" height="22" viewBox="0 0 92 22" aria-hidden="true">
+          <path class="trace" d="M1 14H34L39 2 45 20 49 14H91" fill="none" stroke="#1f5f99" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Guide &middot; </span><span>Outside the browser</span>
+      </p>
+      <h1>The same scenario, in a terminal, a script or a <span class="hl">cluster</span>.</h1>
+      <p class="lede">Everything the simulator does on screen also runs without it: a long simulation, a whole
+        recruitment curve, hundreds of seeds, a check of the integration step, reading the results in Python and
+        exporting them to NWB and Neo. The file is always the same JSON the simulator exports.</p>
+      <p class="cta">
+        <a class="btn primary" href="#install">Install</a>
+        <a class="btn" href="../../simulator/en/">Open the simulator</a>
+      </p>
+    </div>
+  </div>
+
+  <nav class="indice" aria-label="On this page">
+    <b>On this page</b>
+    <span>
+      <a href="#install">Install</a>
+      <a href="#run">run</a>
+      <a href="#folder">The folder</a>
+      <a href="#sweep">sweep</a>
+      <a href="#converge">converge</a>
+      <a href="#tools">Other commands</a>
+      <a href="#batch">In batch</a>
+      <a href="#python">Python</a>
+      <a href="#api">API</a>
+      <a href="#formats">NWB and Neo</a>
+      <a href="#reproduce">Reproduce</a>
+    </span>
+  </nav>
+  <main>
+
+    <section class="sec" id="read">
+      <div class="sec-no"><b>&middot;</b>How to read</div>
+      <div class="sec-body">
+        <h2>Four ways to run the same file</h2>
+        <div class="prose">
+          <p class="lead">A ReMoto scenario is a JSON file, and four programs can run it. They share one engine: with
+            the same scenario, the same seed and the same engine version they give the same numbers, bit for bit.
+            Choose by what you want to do with the result.</p>
+        </div>
+        <div class="tbl-wrap mw-58 mt-16">
+          <table>
+            <caption><b>Table 1</b>The four ways, and what each one needs.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Way</th>
+                <th scope="col">What for</th>
+                <th scope="col">Needs</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">The simulator</th>
+                <td>Exploring, editing parameters, looking at the charts (<a href="../">quick guide</a>)</td>
+                <td>A browser</td>
+              </tr>
+              <tr>
+                <th scope="row">The command line</th>
+                <td>Long simulations, batches of simulations, clusters, checking the step</td>
+                <td>JDK 25 and the repository</td>
+              </tr>
+              <tr>
+                <th scope="row">Python (<code>pyremoto</code>)</th>
+                <td>Editing scenarios in code, running them, reading the results, exporting to NWB and Neo</td>
+                <td>Python 3.10; to run on your machine, also JDK 25</td>
+              </tr>
+              <tr>
+                <th scope="row">The REST API</th>
+                <td>Running on a ReMoto server from any language</td>
+                <td>HTTP</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p class="mt-14">The JSON comes from the simulator (<b>Export</b> on a scenario's card downloads the file,
+            and the results screen has the exact <b>Configuration (JSON)</b> of a simulation) or from the
+            <code>scenarios/</code> folder of the repository, which holds the public scenarios. The commands speak
+            Portuguese, and so do the names of the outputs (<code>forca</code> is force, <code>disparos</code> are
+            spikes); a catalog in every result describes each output in English.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="install">
+      <div class="sec-no"><b>1</b>Install</div>
+      <div class="sec-body">
+        <h2>One build, and Python if you want it</h2>
+        <div class="prose">
+          <p class="lead">The command line is a JAR built from the repository. It needs <b>JDK 25</b>; Maven comes
+            through the wrapper in the repository.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> git clone https://github.com/rogeriocisi/remoto.git
+<span class="p">$</span> cd remoto
+<span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># builds remoto-cli/target/remoto-cli.jar</span>
+<span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
+ReMoto 4.2.0-SNAPSHOT
+Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1</pre>
+        <div class="prose">
+          <p class="mt-11">The second line of <code>--version</code> is the <b>engine version</b>, which decides
+            whether two results can be compared (<a href="#reproduce">Reproduce</a>). <code>--help</code> lists the
+            commands, and <code>remoto &lt;command&gt; --help</code> the options of each. To avoid typing the path of
+            the JAR, make a shortcut; the rest of this page writes <code>remoto</code> for
+            <code>java -jar remoto-cli/target/remoto-cli.jar</code>.</p>
+        </div>
+        <pre class="term"><span class="c"># bash (Linux, macOS, Git Bash)</span>
+alias remoto='java -jar ~/remoto/remoto-cli/target/remoto-cli.jar'
+<span class="c"># PowerShell</span>
+function remoto { java -jar C:\remoto\remoto-cli\target\remoto-cli.jar @args }</pre>
+        <div class="prose">
+          <p class="mt-11">The examples break long lines with the bash backslash; in PowerShell, use the backtick
+            (<code>`</code>) or write it all on one line. The Python package is installed separately, with an extra
+            for each format:</p>
+        </div>
+        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
+<span class="c"># or, inside the clone: pip install "./python[neo,nwb]"
+# without extras it reads results, edits scenarios and talks to the API (numpy and requests);
+# [neo] adds neo and quantities, [nwb] adds pynwb</span></pre>
+      </div>
+    </section>
+
+    <section class="sec" id="run">
+      <div class="sec-no"><b>2</b>run</div>
+      <div class="sec-body">
+        <h2>Running a scenario</h2>
+        <div class="prose">
+          <p class="lead"><code>remoto run</code> runs a scenario once and writes everything to a folder. No server,
+            no queue, no limit on the duration other than memory.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> remoto run scenarios/remoto-17-default-soleus-contraction.json \
+    --duration-ms 500 --threads 4 -o results/soleus
+   0%
+  10%
+  ...
+ 100%
+/home/you/remoto/results/soleus</pre>
+        <div class="tbl-wrap mw-58 mt-16">
+          <table>
+            <caption><b>Table 2</b>The options of <code>remoto run</code>.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Option</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>-o</code>, <code>--out</code></th>
+                <td>The output folder. Without it, <code>./resultados/&lt;id&gt;</code>, with a new id for every
+                  simulation.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>--duration-ms</code></th>
+                <td>Replaces the duration of the scenario, without changing the file.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>--seed</code></th>
+                <td>Replaces the seed of the scenario.</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>--threads</code></th>
+                <td>How many threads the engine uses; the default is the cores of the machine, and <code>1</code> is the
+                  sequential loop. The result is the same with any value.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p class="mt-14">The progress goes to standard error, every 10&nbsp;%, and the folder, at the end, to standard
+            output: in a script, <code>dir=$(remoto run scenario.json)</code> keeps where the result went. An invalid
+            scenario does not run: each error is printed on a line, and the exit code is 2.</p>
+          <p>Lengthening a simulation does not lengthen the task. If the last command of the scenario (the descending
+            tract, the current, the stimulus) ended with the simulation, and <code>--duration-ms</code> goes beyond
+            it, the command warns you: after that instant nothing acts, and to extend the task the end of the command
+            has to grow in the scenario too. It is only a warning, because sometimes the relaxation afterwards is what
+            you want.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="folder">
+      <div class="sec-no"><b>3</b>The folder</div>
+      <div class="sec-body">
+        <h2>What is written</h2>
+        <div class="prose">
+          <p class="lead">Three things: what was run, how it was run and what came out. It is the same content as
+            <b>Export (ZIP)</b> on the results screen, which has the CSVs uncompressed.</p>
+        </div>
+        <pre class="term">results/soleus/
+  manifest.json          <span class="c"># the seed, the engine version, the hash of the scenario, the status</span>
+  config.json            <span class="c"># the scenario exactly as it ran, with --seed and --duration-ms applied</span>
+  results/
+    catalogo.csv.gz      <span class="c"># what each output is, in English</span>
+    forca-SOL.csv.gz     <span class="c"># the force of the soleus, in N</span>
+    disparos-SOL.csv.gz  <span class="c"># the spikes of the motoneurons at the terminal</span>
+    emg-SOL.csv.gz       <span class="c"># the filtered EMG, in mV</span>
+    ...</pre>
+        <div class="prose">
+          <p class="mt-11"><code>manifest.json</code> holds the <code>seed</code>, the <code>engineVersion</code>, the
+            <code>scenarioSha256</code> (the SHA-256 of <code>config.json</code>), the <code>status</code>
+            (<code>DONE</code>, <code>CANCELED</code> or <code>FAILED</code>), the start and end times and, on a
+            failure, the <code>error</code>. Each output is a compressed CSV with a header, in three shapes:</p>
+        </div>
+        <pre class="term"><span class="p">$</span> gzip -dc results/forca-SOL.csv.gz | head -3        <span class="c"># a series: time and value, the unit in the header</span>
+t_ms,valor[N]
+0.0,0.0
+0.05,0.0
+<span class="p">$</span> gzip -dc results/disparos-SOL.csv.gz | head -3     <span class="c"># spikes: the instant and the neuron</span>
+t_ms,unidade
+25.400000000000002,11
+26.150000000000002,95
+<span class="p">$</span> gzip -dc results/catalogo.csv.gz | head -3
+nome,tipo,grupo,elemento,nucleo,subtipo,grandeza,ponto,unidade,rotulo,indice
+forca-SOL,serie,biomecanico,musculo,SOL,,muscleForce,,N,Muscle force,
+disparos-SOL,disparos,neural,motoneuronios,SOL,,spikeTimes,terminal,,MNs at terminal,</pre>
+        <div class="prose">
+          <p class="mt-11">The series have one sample per integration step. The tables (<code>tabela-*</code>,
+            <code>sinais-*</code>) hold the properties of each neuron and motor unit and the signals of the stored
+            neurons (potentials and conductances). How many outputs there are depends on the scenario: the soleus
+            contraction, at 500&nbsp;ms, writes 47, plus the catalog. What each one measures is in
+            <a href="../simulation/#outputs">Inside a simulation</a>, and the catalog gives the kind, the nucleus, the
+            quantity and the unit of each.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="sweep">
+      <div class="sec-no"><b>4</b>sweep</div>
+      <div class="sec-body">
+        <h2>Sweeping a parameter</h2>
+        <div class="prose">
+          <p class="lead"><code>remoto sweep</code> runs the scenario once for each value of a parameter, takes the
+            measures you ask for from each simulation and writes one row per value to <code>sweep.csv</code>. It is
+            the recruitment curve, the conditioning curve, the force variability against the drive, or any other curve
+            you describe.</p>
+        </div>
+        <h3>Three ready protocols</h3>
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+    --protocol hm --values 5,15,30 -o results/hm-curve
+[1/3] NERVE:CD_NERVE=PTN:PEAK = 5.0
+[2/3] NERVE:CD_NERVE=PTN:PEAK = 15.0
+[3/3] NERVE:CD_NERVE=PTN:PEAK = 30.0
+NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
+5,0.00420027,0.0829645,0,171
+15,6.27679,1.76179,473,427
+30,7.65758,0.148522,900,3</pre>
+        <div class="prose">
+          <p class="mt-11">At 5&nbsp;mA only the H reflex shows; at 15, the M wave and the H together; at 30, the
+            maximal M wave, with all 900 motoneurons, and the H almost gone (3 motoneurons), as expected from the
+            collision of antidromic spikes with the reflex ones, which the model includes. The first column is the
+            value of the parameter; the others are the measures, with the unit in brackets.</p>
+        </div>
+        <ol class="cat">
+          <li id="sweep-hm">
+            <b><code>--protocol hm</code>: the H-reflex and M-wave curve</b>
+            <p>Varies the intensity (mA) of the stimulus of a nerve (<code>--nerve</code>, PTN by default) and
+              measures, on the EMG of the muscle (<code>--muscle</code>, SOL by default), the peak to peak and how
+              many motoneurons fired in the window of the M wave (<code>--m-window</code>, 2:20&nbsp;ms after the
+              start of the stimulus by default) and in that of the H reflex (<code>--h-window</code>, 20:50 by
+              default). The nerve is activated; with no stimulus window in the scenario, it gives a single pulse, at
+              the start of the table. The simulation goes to 10&nbsp;ms after the end of the H window.</p>
+          </li>
+          <li id="sweep-ct">
+            <b><code>--protocol ct</code>: the conditioning of the H reflex</b>
+            <p>The test pulse stays where the scenario puts it, on one nerve (<code>--nerve</code>, PTN by default),
+              and the conditioning pulse, on the other (<code>--cond-nerve</code>, CPN by default, with
+              <code>--cond-peak</code> for its intensity in mA), moves: what varies is the conditioning-test interval,
+              in ms, counted backwards from the test pulse as in the literature (3 is the conditioning pulse 3&nbsp;ms
+              before the test one; negative is after it). The measures are those of <code>hm</code>, in windows fixed
+              on the test pulse. In <code>ia880-h-reflex-conditioning</code>, the reciprocal Ia inhibition takes the H
+              reflex of the soleus from 1.17&nbsp;mV at an interval of 0 to 0.03&nbsp;mV at 1 and 2&nbsp;ms, and it is
+              back at 1.20&nbsp;mV at 20&nbsp;ms, with the M wave steady at 3.69&nbsp;mV.</p>
+          </li>
+          <li id="sweep-force">
+            <b><code>--protocol force</code>: force variability</b>
+            <p>Varies the mean interval (ms) between the spikes of a descending tract (<code>--tract</code>, CM_ext by
+              default) and measures the mean, the standard deviation and the coefficient of variation of the force of
+              the muscle, and how many motoneurons fired, in a window (<code>--from</code> and <code>--to</code>, in
+              ms; by default the second half of the simulation, after the transient).</p>
+          </li>
+        </ol>
+        <h3 class="mt-14">Any other batch: <code>--param</code> and <code>--measure</code></h3>
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+    --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
+    --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" \
+    --keep-runs -o results/batch</pre>
+        <div class="prose">
+          <p class="mt-11">The <b>parameter</b> (<code>--param</code>) is one of four things:</p>
+          <ul>
+            <li>a cell of the tables of the scenario, <code>TABLE:KEY=VALUE[,KEY=VALUE]:COLUMN</code>
+              (<code>NERVE:CD_NERVE=PTN:PEAK</code> is the intensity of the PTN nerve); every row that matches the keys
+              changes. The names of the tables and columns are those of the scenario, and <a href="#python">pyremoto</a>
+              lists them;</li>
+            <li>a value of the <code>settings</code> of the scenario, by its path
+              (<code>settings.nerveStimulus.PTN.pulseWidth</code>);</li>
+            <li><code>seed</code>: repetitions of the same scenario with different draws
+              (<code>--param seed --range 1:20:1</code> is twenty seeds);</li>
+            <li><code>durationMs</code>: the duration.</li>
+          </ul>
+          <p>The <b>values</b> come from <code>--values 5,10,20</code> or from <code>--range FROM:TO:STEP</code>, one
+            or the other. Each <b>measure</b> (<code>--measure</code>, which repeats) is
+            <code>[name=]function(output[,from,to])</code>, with the window in ms (without a window, the whole
+            simulation) and the output by the name of its file, without <code>.csv.gz</code>. The name becomes the
+            header of the column.</p>
+        </div>
+        <div class="tbl-wrap mw-58 mt-16">
+          <table>
+            <caption><b>Table 3</b>The functions of <code>--measure</code>.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Function</th>
+                <th scope="col">On</th>
+                <th scope="col">What it gives</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>p2p</code></th>
+                <td>a series</td>
+                <td>the peak to peak in the window</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>max</code>, <code>min</code></th>
+                <td>a series</td>
+                <td>the largest and the smallest value</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>mean</code>, <code>sd</code>, <code>cv</code></th>
+                <td>a series</td>
+                <td>the mean, the standard deviation and the standard deviation over the mean</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>count</code></th>
+                <td>spikes</td>
+                <td>how many spikes there were in the window</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>units</code></th>
+                <td>spikes</td>
+                <td>how many neurons fired at least once</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>rate</code>, <code>isicv</code>, <code>cv2</code></th>
+                <td>spikes, unit by unit</td>
+                <td>the median, across units, of the mean discharge rate (Hz), of the CV of the interspike intervals and
+                  of the CV<sub>2</sub> of the intervals</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>rate_mean</code>, <code>isicv_mean</code>, <code>cv2_mean</code></th>
+                <td>spikes, unit by unit</td>
+                <td>the mean across units</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>rate_sd</code>, <code>isicv_sd</code>, <code>cv2_sd</code></th>
+                <td>spikes, unit by unit</td>
+                <td>the standard deviation across units</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>rate_coverage</code>, <code>isicv_coverage</code>, <code>cv2_coverage</code></th>
+                <td>spikes, unit by unit</td>
+                <td>the geometric coverage (%) of a reference distribution by the simulated units</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose">
+          <p class="mt-14">The unit-by-unit functions take a fourth argument, the longest interval that counts, in ms:
+            above it is a pause, not an interval (<code>cv2(disparos-SOL,2000,5000,300)</code>). Only units with three
+            intervals or more count. The <b>coverage</b> functions compare the distribution of a quantity across the
+            simulated units with that of recorded units, and take that distribution from
+            <code>--reference QUANTITY=FILE[:COLUMN]</code>: a CSV with one value per line, the column by its header
+            name or its number (from 1); without it, the only column or the one named after the quantity. Instead of the
+            quantity (<code>rate</code>, <code>isicv</code>, <code>cv2</code>) the name of a measure can be given, when
+            two coverages of the same quantity use different references.</p>
+          <p>The coverage goes from 0&nbsp;% (nothing in common) to 100&nbsp;% (the simulation covers the whole recorded
+            distribution) and is equation 2 of S&icirc;mpetru et al. (2026). Two choices the article does not spell out
+            are made here, and the number depends on both: the density of each sample is a Gaussian kernel estimate
+            with the bandwidth of Scott's rule, and each density is divided by its own peak. A coverage computed here
+            compares with another computed here; with the published values, only approximately.</p>
+          <p>The simulations run one after another, so the total time is that of one times the number of values (to
+            split them between machines, see <a href="#batch">In batch</a>). The table goes to standard output and to
+            <code>sweep.csv</code>, in the folder of <code>-o</code> (<code>./varredura</code> by default);
+            <code>--keep-runs</code> also keeps the whole folder of each simulation (<code>run-1/</code>,
+            <code>run-2/</code>...), with the scenario of that value. <code>--seed</code>, <code>--duration-ms</code>
+            and <code>--threads</code> do what they do in <code>run</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="converge">
+      <div class="sec-no"><b>5</b>converge</div>
+      <div class="sec-body">
+        <h2>Does the integration step matter?</h2>
+        <div class="prose">
+          <p class="lead"><code>remoto converge</code> runs the scenario with the step of the file, with half of it,
+            with a quarter, and compares. It is the check to make before publishing a number that depends on one spike
+            more or less.</p>
+          <p>For each nucleus it compares the mean force, the spike count and the instant of the first spike, in a
+            window that goes from the start of the first timed input of the scenario (drive, current, stimulus) to the
+            end; with no timed input, the whole simulation, and <code>--window-ms 2000:12000</code> (or
+            <code>2000:</code>, to the end) sets it by hand. ReMoto integrates the membranes by Runge-Kutta and detects
+            a spike only at the boundary of a step, so changing the step can change which marginal threshold
+            crossings exist.</p>
+          <p>But changing the step also changes the <b>draws</b>: the Poisson tracts and the afferents draw once per
+            step, and halving the step doubles the draws. So the command first measures the <b>noise floor</b>: the
+            same scenario, at the coarsest step, with different seeds (<code>--seeds</code>, 3 by default). Variation
+            below that floor is the draw, not the step, and is reported apart.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> remoto converge scenarios/remoto-17-default-soleus-contraction.json \
+    --duration-ms 200 --refinements 2 --seeds 2
+...
+piso de ruído: 2 sementes no passo 0.05
+  SOL    dispersão entre sementes: +13,9% na força, 1,450 ms no primeiro disparo
+
+0.05 -> 0.025
+  núcleo força (grosso)   força (fino)   variação     disparos
+  SOL           71,8001        66,4862     +7,40%   748 -> 672
+
+DENTRO DO RUÍDO DE REALIZAÇÃO (não é sensibilidade ao passo):
+  - SOL: força média varia +7,40% de 0.05 para 0.025, abaixo do piso de +13,9%
+  ...
+SENSÍVEL AO PASSO:
+  - SOL: o primeiro disparo anda 1,900 ms de 0.05 para 0.025, mais que um passo (piso de ruído: 1,450 ms)</pre>
+        <div class="prose">
+          <p class="mt-11">The report is in Portuguese: <i>piso de ruído</i> is the noise floor, <i>dentro do ruído de
+            realização</i> what stays within it, and <i>sensível ao passo</i> what changes with the step beyond it.
+            <code>--refinements</code> says how many steps to compare (3 by default: that of the file, half and a
+            quarter), and <code>--tolerance</code> the variation accepted between two steps, in % (1 by default). The
+            exit code is 0 when everything is stable within the tolerance or the floor, and 3 when it is not. The cost
+            grows fast: each halving of the step doubles the time, so three steps cost seven simulations, plus the
+            seeds of the floor. <code>--seed</code>, <code>--duration-ms</code> and <code>--threads</code> do what they
+            do in <code>run</code>.</p>
+          <p>The engine converges. Measured on 29/11/2026 on a scenario with a deliberately fixed realization (a
+            Gaussian descending tract, which draws per spike and not per step, and no afferents), the convergence is of
+            order 1.01 and the error at the default step of 0.05&nbsp;ms is 0.15&nbsp;%. On the equivalent scenario with
+            Poisson and afferents, the first halving of the step changes the result by 1.71&nbsp;% &plusmn; 1.20: almost
+            all of it is a change of draws.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="tools">
+      <div class="sec-no"><b>6</b>Others</div>
+      <div class="sec-body">
+        <h2>Checking, measuring and converting</h2>
+        <ol class="cat">
+          <li id="validate">
+            <b><code>remoto validate</code>: checking scenarios</b>
+            <p>Reads one or more files and says, for each, <code>ok</code> or <code>inválido</code> with the errors.
+              It exits with 0 when all are valid and 2 when one is not; in a script or a continuous integration, it is
+              the check before spending hours of machine time.</p>
+          </li>
+          <li id="emg-noise">
+            <b><code>remoto emg-noise</code>: the noise of a real recording</b>
+            <p>Measures the noise of an EMG recording in its rest segments and gives the levels of the
+              <a href="../models/#emg-noise">layered noise</a> of the EMG screen, ready for the fields of the screen and
+              for the API. The file is text or CSV, one sample per line (<code>--column</code> picks the column; a
+              header and comments with <code>#</code> are skipped). <code>--fs</code> is the sampling rate, required;
+              <code>--unit</code> the unit (uV, mV or V); <code>--rest 0:3</code> a rest segment in seconds, which
+              repeats; <code>--mains</code> the mains frequency (without it, detected between 50 and 60&nbsp;Hz);
+              <code>--up-to</code> the low-pass of the amplifier; <code>--ac-coupling</code> the AC coupling, which is
+              not estimated (10&nbsp;Hz by default).</p>
+          </li>
+          <li id="export-legacy">
+            <b><code>remoto export-legacy</code>: from the database of the old site to JSON</b>
+            <p>Converts the configurations of the database of the original ReMoto (<code>--db legacy-db/remoto</code>,
+              which comes with the repository) into scenarios. <code>--list</code> only lists them;
+              <code>--id 17,24,42</code> picks the configurations, <code>--owner guest</code> those of a user of the old
+              site, and <code>--out</code> the folder (<code>./scenarios</code> by default).</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="batch">
+      <div class="sec-no"><b>7</b>In batch</div>
+      <div class="sec-body">
+        <h2>Many simulations, on your machine or on a cluster</h2>
+        <div class="prose">
+          <p class="lead">Three things rule a long campaign: the threads, which do not change the result; the memory,
+            which grows with the simulated time; and the exit codes, which tell the script what happened.</p>
+          <p><b>Threads.</b> The engine updates the neurons in parallel, and the result is identical, bit for bit,
+            with one thread or with all of them. On a machine of your own, leave the default. On a shared node, give
+            <code>--threads</code> the cores the scheduler reserved. For several simulations at once, run separate
+            processes, each with its own folder: <code>sweep</code> runs its values one after another, and splitting
+            the values between processes is the way to use several machines.</p>
+        </div>
+        <pre class="term"><span class="c"># four seeds at once, two threads each</span>
+for s in 1 2 3 4; do
+  java -Xmx6g -jar remoto-cli.jar run scenario.json --seed $s --threads 2 -o res/seed-$s &amp;
+done
+wait
+
+<span class="c"># on a cluster with SLURM: one task per seed</span>
+#SBATCH --array=1-20
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=12G
+java -Xmx10g -jar remoto-cli.jar run scenario.json --seed $SLURM_ARRAY_TASK_ID \
+    --threads $SLURM_CPUS_PER_TASK -o res/seed-$SLURM_ARRAY_TASK_ID</pre>
+        <div class="prose">
+          <p class="mt-11"><b>Memory.</b> The engine keeps every sample of every stored series until the end, so the
+            memory grows in a straight line with the simulated time: a 30&nbsp;s force or position task needs about
+            8&nbsp;GB, and the JVM uses a quarter of the RAM by default. Give it more with <code>-Xmx</code>, before
+            <code>-jar</code>, and on a cluster ask the scheduler for a little more than the <code>-Xmx</code>, because
+            the JVM uses memory beyond the heap. A simulation that will not fit is stopped as soon as the projection of
+            its use crosses the limit, not near the end: the message says how much memory it would need, which
+            <code>-Xmx</code> to use, at which fraction it stopped and after how long, and the manifest is left
+            <code>FAILED</code> with the same numbers. With a heap close to the need, garbage collection also makes the
+            simulation several times slower.</p>
+          <p><b>Stopping.</b> Ctrl+C (or the termination signal of the scheduler) stops the simulation at the next
+            step, writes the manifest as <code>CANCELED</code> and exits with 130.</p>
+        </div>
+        <div class="tbl-wrap mw-50 mt-16">
+          <table>
+            <caption><b>Table 4</b>The exit codes.</caption>
+            <thead>
+              <tr>
+                <th scope="col" class="num">Code</th>
+                <th scope="col">Means</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num">0</td>
+                <td>Finished; for <code>converge</code>, the result is stable.</td>
+              </tr>
+              <tr>
+                <td class="num">2</td>
+                <td>Invalid input: scenario, option, measure, file. Nothing ran.</td>
+              </tr>
+              <tr>
+                <td class="num">3</td>
+                <td>Not enough memory (<code>run</code>, <code>sweep</code>, <code>converge</code>); for
+                  <code>converge</code>, also a result that changes with the step. The message says which.</td>
+              </tr>
+              <tr>
+                <td class="num">130</td>
+                <td>Stopped (Ctrl+C).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="python">
+      <div class="sec-no"><b>8</b>Python</div>
+      <div class="sec-body">
+        <h2><code>pyremoto</code>: the scenario and the result in code</h2>
+        <div class="prose">
+          <p class="lead">The package reads and writes the files of ReMoto as they are, without reimplementing the
+            model: it edits scenarios, runs them through the command line or a server, and reads the result as numpy
+            arrays.</p>
+        </div>
+        <pre class="term">from pyremoto import Scenario
+
+s = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+s.seed = 3
+s.duration_ms = 2000                       <span class="c"># also s.step_ms and s.name</span>
+s.tables                                   <span class="c"># the names of the tables of the scenario</span>
+s.table("NEURON_TYPE").rows(CD_NUCLEUS="SOL")
+s.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")   <span class="c"># how many rows changed</span>
+s.settings                                 <span class="c"># the choices outside the tables, a dict</span>
+s.save("my-scenario.json")</pre>
+        <div class="prose">
+          <p class="mt-11"><code>run_local</code> runs a scenario (a <code>Scenario</code> or the path of a file) with
+            <code>remoto run</code> and returns the result, open. It finds the JAR in <code>jar=</code>, in the variable
+            <code>REMOTO_JAR</code> or at <code>remoto-cli/target/remoto-cli.jar</code> under the current folder, and
+            Java in <code>java=</code>, <code>REMOTO_JAVA</code>, <code>JAVA_HOME</code> or on the <code>PATH</code>.
+            <code>duration_ms</code>, <code>seed</code> and <code>threads</code> do what the options of
+            <code>run</code> do; a simulation that fails raises <code>RunFailed</code>, with the message of the command.
+            Three seeds of the soleus contraction:</p>
+        </div>
+        <pre class="term">from pyremoto import Scenario, run_local
+
+base = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+for seed in (1, 2, 3):
+    s = base.copy()
+    s.seed = seed
+    run = run_local(s, f"results/s17-seed-{seed}", duration_ms=500)
+    force = run.series("forca-SOL")                    <span class="c"># times_ms, values, unit</span>
+    late = force.times_ms &gt;= 250
+    mns = run.spikes("disparos-SOL")                   <span class="c"># one train (ms) per motoneuron</span>
+    active = sum(1 for t in mns.trains if len(t) &gt; 0)
+    print(seed, f"{force.values[late].mean():.2f} {force.unit}", f"{active} of {len(mns.trains)} MNs")
+
+<span class="c"># 1 297.78 N 316 of 900 MNs
+# 2 280.00 N 314 of 900 MNs
+# 3 269.20 N 306 of 900 MNs</span></pre>
+        <div class="prose">
+          <p class="mt-11"><code>Run</code> opens a finished result: the folder of <code>remoto run</code> or the .zip of
+            <b>Export (ZIP)</b> on the site. <code>run.provenance()</code> gives the seed, the engine version, the hash
+            of the scenario, the step and the duration; <code>run.outputs("disparos")</code> lists the outputs of one
+            kind (<code>"serie"</code>, <code>"disparos"</code>, <code>"tabela"</code>), and <code>run.catalog</code>
+            describes them. <code>run.spikes(name)</code> gives the spike trains, with <code>neurons</code> giving the
+            nucleus, type and name of each neuron, the silent ones included; <code>run.series(name)</code> a series;
+            <code>run.signals(name)</code> the signals of a stored neuron (<code>columns["Vs"]</code>, with the units in
+            <code>units</code>); <code>run.table(name)</code> a table as rows of text. In a terminal, without writing
+            code:</p>
+        </div>
+        <pre class="term"><span class="p">$</span> python -m pyremoto info results/s17-seed-1
+run_id: 01M95PTYT27A3RY61785ZCF5W4
+scenario_name: Soleus contraction
+seed: 1
+engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1
+...
+disparos (5): disparos-SOL, disparos-soma-SOL, disparos-SOL-Ia, disparos-estimulo-SOL-Ia, disparos-DT-CM_ext
+serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
+<span class="p">$</span> python -m pyremoto nwb results/s17-seed-1 soleus.nwb</pre>
+      </div>
+    </section>
+
+    <section class="sec" id="api">
+      <div class="sec-no"><b>9</b>API</div>
+      <div class="sec-body">
+        <h2>On a server, from any language</h2>
+        <div class="prose">
+          <p class="lead">A ReMoto server runs the simulations itself and keeps the results in an area tied to a
+            cookie: there are no accounts. From Python, <code>Client</code> takes care of it; from another language, it
+            is four HTTP requests.</p>
+        </div>
+        <pre class="term">from pyremoto import Client
+
+client = Client("http://localhost:8081/simulator")     <span class="c"># the address of the simulator, ending in /simulator</span>
+run = client.run(public_scenario_id="remoto-17-default-soleus-contraction")
+run = client.run(s)                                    <span class="c"># a scenario of your own, edited as above</span></pre>
+        <div class="prose">
+          <p class="mt-11"><code>client.run</code> submits, waits and downloads; <code>submit</code>, <code>wait</code>
+            and <code>download</code> do the three steps one at a time, and <code>public_scenarios()</code> and
+            <code>scenarios()</code> list the scenarios of the server and those of the area. With <code>curl</code>,
+            the same path: open the area (which returns the cookie and the token against CSRF), submit, follow and
+            download.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> B=http://localhost:8081/simulator
+<span class="p">$</span> curl -s -c jar -b jar $B/api/me
+{"id":"g-f181c33bb7e048eba9a59b5bf8eee215","diskUsageBytes":0}
+<span class="p">$</span> T=$(awk '$6=="XSRF-TOKEN"{print $7}' jar)
+<span class="p">$</span> curl -s -c jar -b jar -H "X-XSRF-TOKEN: $T" -H "Content-Type: application/json" \
+    -d '{"publicScenarioId":"projectfr-h-reflex-m-wave"}' $B/api/runs
+{"runId":"01M95PQK3GVEKYXW4RFKZWJTTD", ... "status":"QUEUED", ...}
+<span class="p">$</span> curl -s -b jar $B/api/runs/01M95PQK3GVEKYXW4RFKZWJTTD               <span class="c"># the status and the progress</span>
+<span class="p">$</span> curl -s -b jar -o run.zip $B/api/runs/01M95PQK3GVEKYXW4RFKZWJTTD/export.zip
+<span class="p">$</span> curl -s -b jar $B/api/runs/01M95PQK3GVEKYXW4RFKZWJTTD/results/forca-SOL.csv | head -2
+t_ms,valor[N]
+0.0,0.0</pre>
+        <div class="prose">
+          <p class="mt-11">The body of the submission is <code>{"publicScenarioId": ...}</code>,
+            <code>{"scenarioId": ...}</code> (a scenario of the area) or <code>{"scenario": {...}}</code> (the whole
+            JSON). Every request that changes data carries the token in the <code>X-XSRF-TOKEN</code> header, and the
+            errors come in the format of RFC 9457, with the explanation in <code>detail</code>. There is also the live
+            progress (<code>/events</code>, SSE), each chart of the results screen as JSON or CSV (<code>/view</code>
+            and <code>/view.csv</code>) and the NWB file, where the server has Python. The whole list, generated from the
+            code itself and with a button to try each request, is in the
+            <a href="../../simulator/swagger-ui.html">OpenAPI description</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="formats">
+      <div class="sec-no"><b>10</b>NWB and Neo</div>
+      <div class="sec-body">
+        <h2>Taking the result to the analysis tools</h2>
+        <div class="prose">
+          <p class="lead">Simulated spikes, EMG and force go through the same tools as recordings when they are in the
+            same formats: <b>Neo</b>, for Elephant and SpikeInterface, and <b>Neurodata Without Borders</b>, to keep
+            and deposit them.</p>
+        </div>
+        <pre class="term">from pyremoto import Run, to_neo, to_nwb, write_nwb
+
+run = Run("results/s17-seed-1")             <span class="c"># or the .zip of the site</span>
+block = to_neo(run)                         <span class="c"># a neo.Block</span>
+nwb = to_nwb(run)                           <span class="c"># a pynwb.NWBFile, in memory</span>
+write_nwb(run, "soleus.nwb")
+write_nwb(run, "soleus-only.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "emg-SOL"], signals=[])</pre>
+        <div class="prose">
+          <p class="mt-11"><code>spikes</code>, <code>series</code> and <code>signals</code> pick outputs by name;
+            without them, every output of each kind goes in. In the <b>Neo</b> block there is a <code>SpikeTrain</code>
+            per neuron and point of recording (terminal, soma, stimulus point), annotated with its nucleus, category,
+            type and name, and gathered in one <code>Group</code> per output, and an <code>AnalogSignal</code> per series
+            and per stored signal. In the <b>NWB</b> file, the units table has one row per neuron and point; force,
+            EMG, joint angle and the other biomechanical series go to the <code>behavior</code> module, in their own
+            units with the factor to SI; the provenance is in <code>notes</code> and the whole scenario in
+            <code>protocol</code>, so that the file says how to run it again.</p>
+          <p>The file passes the validation of pynwb as it is. To deposit it on DANDI, give what a simulation does not
+            have: <code>write_nwb(run, "s.nwb", experimenter=[...], institution="...", subject=Subject(...))</code>,
+            with the age of the subject. Where the server has Python, the results screen has <b>Export (NWB)</b> and
+            makes the file itself; elsewhere, <b>Use in Python</b> shows these commands for the open simulation. The
+            <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README
+              of the package</a> has the rest.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="reproduce">
+      <div class="sec-no"><b>11</b>Reproduce</div>
+      <div class="sec-body">
+        <h2>What to keep so that someone can redo it</h2>
+        <div class="prose">
+          <p class="lead">Three things are enough to redo a ReMoto simulation, number for number: the scenario, the
+            seed and the engine version. All three are in every result folder.</p>
+          <p><code>config.json</code> is the scenario as it ran, with <code>--seed</code> and <code>--duration-ms</code>
+            already applied, and the manifest keeps its hash, the seed and the <code>engineVersion</code>. With the
+            three the same, the result is the same bit for bit, with any number of threads, on the site or on the
+            command line, on x86-64 or on arm64. With different engine versions the numbers do not compare: each suffix
+            of the version marks a change in what the engine computes. In a paper, cite the engine version with the
+            scenario; the project page says <a href="../../#validation">which version to use</a> to reproduce the
+            original code or compare with the 4.x series, and <a href="../simulation/#determinism">Inside a
+              simulation</a> explains why the seed is enough.</p>
+        </div>
+        <ul class="links mt-16">
+          <li><a class="btn primary" href="#install">Install</a></li>
+          <li><a class="btn" href="../../simulator/swagger-ui.html">The REST API</a></li>
+          <li><a class="btn" href="../simulation/">Inside a simulation</a></li>
+          <li><a class="btn" href="../">Quick guide</a></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="in">
+      <div>
+        <a class="brand" href="../../"><img src="../../assets/remoto-icon.svg" width="28" height="28"
+            alt=""><span><i>Re</i>Moto</span></a>
+        <p>A simulator of spinal cord motor nuclei and their nerves and muscles, developed at the Biomedical
+          Engineering Laboratory (LEB) of the University of S&atilde;o Paulo.</p>
+      </div>
+      <div>
+        <h2>Project</h2>
+        <p><a href="../../simulator/en/">Online simulator</a><br>
+          <a href="../../">Project site</a><br>
+          <a href="../">Quick guide</a><br>
+          <a href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">Source code</a>
+        </p>
+      </div>
+      <div>
+        <h2>License</h2>
+        <p>Released under the <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>.<br>
+          &copy; 2006&ndash;2026 the ReMoto contributors.</p>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

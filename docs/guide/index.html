@@ -52,6 +52,7 @@
     <a href="./scenarios/">The scenarios</a>
     <a href="./simulation/">Inside a simulation</a>
     <a href="./models/">The models</a>
+    <a href="./scripting/">Outside the browser</a>
     <a href="./glossary/">Glossary</a>
     <a href="./teaching/">Teaching guide</a>
   </nav>
@@ -543,10 +544,12 @@
           <p class="mt-11">The output folder gets the frozen scenario, a manifest with the seed and the
             engine version, and one CSV per result. <code>sweep</code> runs a batch protocol &mdash; in the example, the
             H-reflex and M-wave curve from 5 to 40 mA &mdash; and writes one row of measurements per simulation. There
-            are also <code>converge</code> (which runs extra seeds until mean/CV settle within a tolerance),
-            <code>validate</code>, which checks scenario files, <code>export-legacy</code>, which converts
-            configurations from the original database, and <code>emg-noise</code>, which measures the noise of a real
-            EMG recording on its rest segments, for the layered noise of the EMG screen.</p>
+            are also <code>converge</code>, which runs the scenario at smaller and smaller integration steps and says
+            whether the result depends on the step beyond the noise of the draws, <code>validate</code>, which checks
+            scenario files, <code>export-legacy</code>, which converts configurations from the original database, and
+            <code>emg-noise</code>, which measures the noise of a real EMG recording on its rest segments, for the
+            layered noise of the EMG screen. Every command with its options, the output folder, batches on a cluster,
+            the Python package and the REST API are in <a href="scripting/">Outside the browser</a>.</p>
         </div>
         <h3 id="python">In Python, to Neo and NWB</h3>
         <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
@@ -576,9 +579,7 @@ block = to_neo(run)                   <span class="c"># a neo.Block, for Elephan
             <b>Export (NWB)</b> and makes the file itself; elsewhere, <b>Use in Python</b> shows these commands
             for the run on screen. Everything is in its
             <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a>.</p>
-          <p>What this guide leaves out &mdash; build instructions, the
-            <a href="../simulator/swagger-ui.html">REST API</a>, the scenario format and installing on
-            a server &mdash; is in the <a href="https://github.com/rogeriocisi/remoto#readme" target="_blank" rel="noopener">README</a> and in the
+          <p>What the guide leaves out &mdash; the scenario format and installing on a server &mdash; is in the <a href="https://github.com/rogeriocisi/remoto#readme" target="_blank" rel="noopener">README</a> and in the
             <a href="https://github.com/rogeriocisi/remoto/blob/master/docs/current-version.md" target="_blank" rel="noopener">full
               documentation</a>. The models are described in the <a href="../#publications">papers</a>.
           </p>
@@ -588,6 +589,7 @@ block = to_neo(run)                   <span class="c"># a neo.Block, for Elephan
           <li><a class="btn" href="scenarios/">The scenarios, one by one</a></li>
           <li><a class="btn" href="simulation/">Inside a simulation</a></li>
           <li><a class="btn" href="models/">The models inside</a></li>
+          <li><a class="btn" href="scripting/">Outside the browser, in depth</a></li>
         </ul>
       </div>
     </section>
