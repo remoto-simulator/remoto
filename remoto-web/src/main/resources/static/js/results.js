@@ -24,6 +24,13 @@
   const NUMBERS = ['fcLow', 'fcHigh', 'emgDecimation', 'fftPoints', 'xmin', 'xmax', 'ymin', 'ymax',
     'fftXmin', 'fftXmax', 'fftYmin', 'fftYmax'];
 
+  // The layered noise of the EMG (issue #21): form field, the name of its label and its default,
+  // the one of LayeredEmgNoise.Profile.DEFAULT on the server (LayeredNoiseScreenTest keeps the two
+  // equal). The mains frequency is a menu of its own.
+  const LAYERS = [['emgFloorUv', 'floorUv', '5'], ['emgSlope', 'slope', '-0.5'], ['emgAcHz', 'acCouplingHz', '10'],
+    ['emgFloorUpToHz', 'floorUpToHz', '1000'], ['emgMainsUv', 'mainsUv', '2'], ['emgDriftUv', 'driftUv', '20']];
+  const MAINS_HZ = '60';
+
   // the statistics offered, in the order of the original screen: form field and text key
   // the statistics lines come from the server by these names, which tell them apart; shown in the page language
   const STAT_SERIES = { 'Mean': 'r.series.mean', 'Mean - SD': 'r.series.meanMinusSd', 'Mean + SD': 'r.series.meanPlusSd' };
@@ -175,7 +182,8 @@
     f.append(el('div', { class: 'acoes acoes-resultado' }, el('button', { type: 'submit', text: T('r.plot') }), csv, png));
     for (const e of f.elements) {
       if (e.name === 'cdSubplot') e.addEventListener('change', () => selectSubplot(Number(e.value)));
-      if (['type', 'nucleus', 'element', 'graphic', 'neuron', 'analysis', 'analysisOn', 'advanced', 'numSubplots', 'emgFiltering'].includes(e.name)) {
+      if (['type', 'nucleus', 'element', 'graphic', 'neuron', 'analysis', 'analysisOn', 'advanced', 'numSubplots', 'emgFiltering',
+        'emgNoise', 'emgNoiseModel'].includes(e.name)) {
         e.addEventListener('change', () => {
           rebuild(e.name);
           if (['type', 'nucleus', 'element', 'graphic', 'neuron'].includes(e.name) && !values().holdOn) plot();
@@ -207,7 +215,22 @@
         { value: '1st2nd', label: T('r.filter.1st2nd') },
         { value: '3rd3rd', label: T('r.filter.3rd3rd') }], v.emgFilter ?? '1st2nd')));
     }
-    box.append(labeled(T('r.emgNoise'), checkbox('emgNoise', v.emgNoise ?? true)));
+    const noise = v.emgNoise ?? true;
+    box.append(labeled(T('r.emgNoise'), checkbox('emgNoise', noise)));
+    if (noise) {
+      const model = v.emgNoiseModel === 'layered' ? 'layered' : 'white';
+      box.append(labeled(T('r.emgNoiseModel'), select('emgNoiseModel', [
+        { value: 'white', label: T('r.emgNoise.white') },
+        { value: 'layered', label: T('r.emgNoise.layered') }], model)));
+      if (model === 'layered') {
+        for (const [name, label, value] of LAYERS) {
+          box.append(labeled(T(`r.emgLayer.${label}`), input(name, v[name] ?? value, { inputmode: 'decimal' })));
+        }
+        box.append(labeled(T('r.emgLayer.mainsHz'), select('emgMainsHz',
+          [{ value: '60', label: '60 Hz' }, { value: '50', label: '50 Hz' }], v.emgMainsHz ?? MAINS_HZ)));
+        box.append(el('p', { class: 'nota-campo', text: T('r.emgLayers.hint') }));
+      }
+    }
     box.append(labeled(T('r.emgAttenuation'), checkbox('emgAttenuation', v.emgAttenuation ?? true)));
     return box;
   }
@@ -276,6 +299,13 @@
     if (v.graphic === 'EMG') {
       p.set('emgFilter', v.emgFiltering === false ? 'noFiltering' : (v.emgFilter || '1st2nd'));
       p.set('emgNoise', !!v.emgNoise); p.set('emgAttenuation', !!v.emgAttenuation);
+      if (v.emgNoise && v.emgNoiseModel === 'layered') {
+        p.set('emgNoiseModel', 'layered');
+        for (const [name] of LAYERS) {
+          if (v[name] != null && String(v[name]).trim() !== '') p.set(name, String(v[name]).trim().replace(',', '.'));
+        }
+        p.set('emgMainsHz', v.emgMainsHz || MAINS_HZ);
+      }
     }
     if (v.analysisOn) {
       p.set('analysis', v.analysis || 'parameters');

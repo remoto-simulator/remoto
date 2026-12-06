@@ -274,6 +274,52 @@ class ResultViewsTest {
     }
 
     /**
+     * Issue #21: the layered noise of a recording, an option of the EMG screen. The noise is the
+     * same whatever the muscle does, so the EMG with the layers minus the EMG without noise is the
+     * same series with and without the attenuation of the MUAPs, and its RMS is the level of the
+     * floor. A failure means the noise came to depend on the signal, lost its level, changed from
+     * one request to the next, or took the place of the white noise as the default.
+     */
+    @Test
+    void layeredNoiseIsAnOptionAndTheWhiteNoiseStaysTheDefault() throws Exception {
+        ResultViews views = new ResultViews(soleus, catalog(soleus), SEED);
+        java.util.function.BiFunction<Boolean, br.remoto.core.model.emg.LayeredEmgNoise.Profile, double[]> emg =
+                (attenuation, layers) -> views.view(new ResultViews.Options("biomechanical", "", "SOL", "todos",
+                        "EMG", "", "noFiltering", 50, 1000, layers != null, attenuation, 1, null, 0, false, null,
+                        null, null, null, null, null, null, null, 0, layers)).series().get(0).y();
+        var floorOnly = new br.remoto.core.model.emg.LayeredEmgNoise.Profile(5, -0.5, 10, 1000, 0, 60, 0);
+        var all = br.remoto.core.model.emg.LayeredEmgNoise.Profile.DEFAULT;
+
+        double[] raw = emg.apply(true, null);
+        double[] rawFlat = emg.apply(false, null);
+        assertThat(raw).as("the attenuation changes the signal, or this test proves nothing").isNotEqualTo(rawFlat);
+        double[] noisy = emg.apply(true, floorOnly);
+        double[] noisyFlat = emg.apply(false, floorOnly);
+        double sum = 0;
+        for (int i = 0; i < raw.length; i++) {
+            double n = noisy[i] - raw[i];
+            assertThat(noisyFlat[i] - rawFlat[i]).isCloseTo(n, org.assertj.core.api.Assertions.within(1e-12));
+            sum += n * n;
+        }
+        assertThat(Math.sqrt(sum / raw.length)).as("RMS of the floor, in mV")
+                .isCloseTo(0.005, org.assertj.core.api.Assertions.within(1e-9));
+
+        assertThat(emg.apply(true, all)).as("the same request, the same noise").containsExactly(emg.apply(true, all));
+        assertThat(emg.apply(true, new br.remoto.core.model.emg.LayeredEmgNoise.Profile(0, -0.5, 10, 1000, 0, 60, 0)))
+                .as("levels of zero leave the sum of the MUAPs as it is").containsExactly(raw);
+
+        ResultViews.Options standard = options("biomechanical", "", "SOL", "todos", "EMG", "");
+        assertThat(standard.emgLayers()).isNull();
+        assertThat(views.view(standard).series().get(0).y())
+                .as("the default is still the EMG the engine recorded, with the white noise")
+                .containsExactly(ResultFiles.read(soleus, "emg-SOL", Integer.MAX_VALUE).y());
+        ResultViews.View filtered = views.view(new ResultViews.Options("biomechanical", "", "SOL", "todos", "EMG", "",
+                "1st2nd", 50, 1000, true, true, 1, null, 0, false, null, null, null, null, null, null, null, null, 0,
+                all));
+        assertThat(java.util.Arrays.stream(filtered.series().get(0).y()).allMatch(Double::isFinite)).isTrue();
+    }
+
+    /**
      * Interface risk 15: the band of the EMG filter came from two free text fields and went into
      * the filter unchecked, so a band past half the sampling rate, a lower cut of zero or a band
      * upside down was drawn as an EMG. The run of this test has a step of 0.05 ms, 20 kHz, so the

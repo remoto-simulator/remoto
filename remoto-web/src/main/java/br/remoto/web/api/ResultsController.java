@@ -1,5 +1,6 @@
 package br.remoto.web.api;
 
+import br.remoto.core.model.emg.LayeredEmgNoise;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
@@ -61,7 +62,10 @@ class ResultsController {
     }
 
     @Operation(summary = "One view of the results: a chart, a table or its statistics",
-            description = "The parameters are the fields of the original result screen; the ones left out keep its defaults.")
+            description = "The parameters are the fields of the original result screen; the ones left out keep its defaults. "
+                    + "For the EMG, emgNoiseModel=layered replaces the white noise of that screen with the layered "
+                    + "noise of a recording: emgFloorUv, emgSlope, emgAcHz, emgFloorUpToHz, emgMainsUv, emgMainsHz "
+                    + "and emgDriftUv, levels in uV RMS; the ones left out take the defaults of the screen.")
     @GetMapping("/view")
     ResultViews.View view(Caller caller, @PathVariable String id, ViewParams p) {
         return ResultLabels.localize(views(caller, id).view(p.options()));
@@ -81,7 +85,7 @@ class ResultsController {
                 o.neuron(), o.graphic(), o.spec(), o.emgFilter(), o.fcLow(), o.fcHigh(), o.emgNoise(),
                 o.emgAttenuation(), o.emgDecimation(), o.analysis(), o.fftPoints(), o.periodic(), o.xmin(), o.xmax(),
                 o.ymin(), o.ymax(), o.fftXmin(), o.fftXmax(), o.fftYmin(), o.fftYmax(),
-                ResultViews.ALL_POINTS));
+                ResultViews.ALL_POINTS, o.emgLayers()));
         // o id da execucao entra no nome: sem ele, dois downloads do mesmo grafico de execucoes
         // diferentes saem com nome identico, e quem coleta dados sobrescreve um com o outro
         String file = (fileName(o) + "-" + manifest.runId()).replaceAll("[^A-Za-z0-9_-]", "_");
@@ -99,7 +103,40 @@ class ResultsController {
                       String emgFilter, Double fcLow, Double fcHigh, Boolean emgNoise, Boolean emgAttenuation,
                       Integer emgDecimation, String analysis, Integer fftPoints, Boolean periodic,
                       Double xmin, Double xmax, Double ymin, Double ymax,
-                      Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, Integer maxPoints) {
+                      Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, Integer maxPoints,
+                      String emgNoiseModel, Double emgFloorUv, Double emgSlope, Double emgAcHz, Double emgFloorUpToHz,
+                      Double emgMainsUv, Double emgMainsHz, Double emgDriftUv) {
+
+        /**
+         * The layered noise asked for (issue #21), or null for the white noise of the original
+         * screen. A field left out takes the default of the screen; a field out of range is refused
+         * with its name, as the screen shows it.
+         */
+        LayeredEmgNoise.Profile emgLayers() {
+            if (emgNoiseModel == null || emgNoiseModel.isBlank() || "white".equals(emgNoiseModel.trim())) {
+                return null;
+            }
+            if (!"layered".equals(emgNoiseModel.trim())) {
+                throw new IllegalArgumentException(Messages.msg("results.emgNoiseModel", emgNoiseModel));
+            }
+            LayeredEmgNoise.Profile d = LayeredEmgNoise.Profile.DEFAULT;
+            double floor = or(emgFloorUv, d.floorUv());
+            double slope = or(emgSlope, d.slope());
+            double ac = or(emgAcHz, d.acCouplingHz());
+            double upTo = or(emgFloorUpToHz, d.floorUpToHz());
+            double mains = or(emgMainsUv, d.mainsUv());
+            double mainsHz = or(emgMainsHz, d.mainsHz());
+            double drift = or(emgDriftUv, d.driftUv());
+            String bad = LayeredEmgNoise.Profile.invalid(floor, slope, ac, upTo, mains, mainsHz, drift);
+            if (bad != null) {
+                throw new IllegalArgumentException(Messages.msg("results.emgLayers", Messages.msg("js.r.emgLayer." + bad)));
+            }
+            return new LayeredEmgNoise.Profile(floor, slope, ac, upTo, mains, mainsHz, drift);
+        }
+
+        private static double or(Double value, double fallback) {
+            return value == null ? fallback : value;
+        }
 
         ResultViews.Options options() {
             return new ResultViews.Options(type, element, nucleus, neuron, graphic, spec, emgFilter,
@@ -110,7 +147,7 @@ class ResultsController {
                     periodic != null && periodic, xmin, xmax, ymin, ymax, fftXmin, fftXmax, fftYmin, fftYmax,
                     // negativo e o pedido interno de serie inteira (ALL_POINTS), e nao pode
                     // vir de fora: o grafico sem teto serializaria milhoes de pontos
-                    maxPoints == null ? 0 : Math.max(0, maxPoints));
+                    maxPoints == null ? 0 : Math.max(0, maxPoints), emgLayers());
         }
     }
 
@@ -171,7 +208,25 @@ class ResultsController {
         if (o.emgFilter() != null && !o.emgFilter().isBlank()) {
             linha(sb, "emg filter", o.emgFilter() + " [" + valor(o.fcLow()) + ", " + valor(o.fcHigh()) + "] Hz");
         }
+        if ("EMG".equals(o.graphic())) {
+            linha(sb, "emg noise", emgNoise(o));
+        }
         return sb.append("#\n").toString();
+    }
+
+    /** The noise of an EMG view, as the file must say it: it changes every number of the series. */
+    static String emgNoise(ResultViews.Options o) {
+        if (!o.emgNoise()) {
+            return "off";
+        }
+        LayeredEmgNoise.Profile p = o.emgLayers();
+        if (p == null) {
+            return "white, uniform, mean |EMG| x noiseEMG of the scenario";
+        }
+        return "layered: floor " + number(p.floorUv()) + " uV RMS, slope " + number(p.slope()) + ", AC coupling "
+                + number(p.acCouplingHz()) + " Hz, up to " + number(p.floorUpToHz()) + " Hz; mains "
+                + number(p.mainsUv()) + " uV RMS at " + number(p.mainsHz()) + " Hz; drift " + number(p.driftUv())
+                + " uV RMS";
     }
 
     private static void linha(StringBuilder sb, String chave, String valor) {

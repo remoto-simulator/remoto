@@ -2,6 +2,7 @@ package br.remoto.web.results;
 
 import br.remoto.core.engine.Seeds;
 import br.remoto.core.model.emg.BandPassFilter;
+import br.remoto.core.model.emg.LayeredEmgNoise;
 import br.remoto.core.model.emg.ThirdOrderBandPass;
 import br.remoto.core.model.signal.Fft;
 import br.remoto.storage.run.ResultFiles;
@@ -55,12 +56,26 @@ public final class ResultViews {
      * @param analysis "", "parameters" ou "fft"
      * @param fftPoints pontos usados na FFT (0 = todos), arredondados para a potência de 2 seguinte
      * @param maxPoints pontos por série enviados para o gráfico (o cálculo usa todos)
+     * @param emgLayers the layered noise of the recording, in place of the white noise of the original
+     *                  screen; null for the white noise (issue #21)
      */
     public record Options(String type, String element, String nucleus, String neuron, String graphic, String spec,
                           String emgFilter, double fcLow, double fcHigh, boolean emgNoise, boolean emgAttenuation,
                           int emgDecimation, String analysis, int fftPoints, boolean periodic,
                           Double xmin, Double xmax, Double ymin, Double ymax,
-                          Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, int maxPoints) {
+                          Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, int maxPoints,
+                          LayeredEmgNoise.Profile emgLayers) {
+
+        /** The options with the white noise of the original screen. */
+        public Options(String type, String element, String nucleus, String neuron, String graphic, String spec,
+                       String emgFilter, double fcLow, double fcHigh, boolean emgNoise, boolean emgAttenuation,
+                       int emgDecimation, String analysis, int fftPoints, boolean periodic,
+                       Double xmin, Double xmax, Double ymin, Double ymax,
+                       Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, int maxPoints) {
+            this(type, element, nucleus, neuron, graphic, spec, emgFilter, fcLow, fcHigh, emgNoise, emgAttenuation,
+                    emgDecimation, analysis, fftPoints, periodic, xmin, xmax, ymin, ymax, fftXmin, fftXmax, fftYmin,
+                    fftYmax, maxPoints, null);
+        }
 
         public Options {
             type = blank(type, "neural");
@@ -86,7 +101,7 @@ public final class ResultViews {
 
         boolean defaultEmg() {
             return DEFAULT_FILTER.equals(emgFilter) && fcLow == DEFAULT_FC_LOW && fcHigh == DEFAULT_FC_HIGH
-                    && emgNoise && emgAttenuation && "todos".equals(neuron);
+                    && emgNoise && emgLayers == null && emgAttenuation && "todos".equals(neuron);
         }
     }
 
@@ -473,7 +488,8 @@ public final class ResultViews {
      * O EMG como o ramo "EMG" do {@code ResultDisplay}: a soma dos MUAPs (com ou sem atenuação, do
      * músculo ou de uma unidade), mais ruído uniforme de média |EMG| × noiseEMG, e o filtro
      * escolhido. O ruído vem de um gerador com a seed da execução, o mesmo das saídas: com as opções
-     * padrão, o resultado é o {@code emg-<músculo>} gravado pelo motor.
+     * padrão, o resultado é o {@code emg-<músculo>} gravado pelo motor. With
+     * {@link Options#emgLayers()}, the white noise gives way to the layered noise of the recording.
      */
     private View emg(Options o, Graphics.Graphic g, String who) {
         String m = o.nucleus();
@@ -495,6 +511,56 @@ public final class ResultViews {
         double[] t = raw.x();
         double[] x = raw.y();
         double step = t.length > 1 ? t[1] - t[0] : parameter("passo", 0.05);
+        double[] y = o.emgNoise() && o.emgLayers() != null
+                ? layered(o, x, step, "emg-camadas/" + m + (id == null ? "" : "/" + id[1]))
+                : white(o, x, step, "emg-ruido/" + m + (id == null ? "" : "/" + id[1]));
+        int k = o.emgDecimation();
+        if (k > 1) {
+            int n = (x.length + k - 1) / k;
+            double[] td = new double[n];
+            double[] yd = new double[n];
+            for (int i = 0, j = 0; i < x.length; i += k, j++) {
+                td[j] = t[i];
+                yd[j] = y[i];
+            }
+            t = td;
+            y = yd;
+        }
+        return finish(o, title, g, "linha", List.of(new Series(who, t, y)));
+    }
+
+    /**
+     * The layered noise of the recording ({@link LayeredEmgNoise}), added to the sum of the MUAPs
+     * before the filter, whichever it is: the noise is in the recording, and the filter of the
+     * screen is applied to it. Each layer has its own stream of the run's seed.
+     */
+    private double[] layered(Options o, double[] x, double step, String stream) {
+        double[] noise = LayeredEmgNoise.generateMv(o.emgLayers(), x.length, step,
+                Seeds.stream(seed, stream + "/piso"), Seeds.stream(seed, stream + "/rede"),
+                Seeds.stream(seed, stream + "/deriva"));
+        double[] noisy = new double[x.length];
+        for (int i = 0; i < x.length; i++) {
+            noisy[i] = x[i] + noise[i];
+        }
+        return switch (o.emgFilter()) {
+            case "3rd3rd" -> ThirdOrderBandPass.bandPass(noisy, o.fcLow(), o.fcHigh(), step * 1e-3);
+            case "noFiltering" -> noisy;
+            default -> {
+                BandPassFilter filter = new BandPassFilter(o.fcLow(), o.fcHigh(), step * 1e-3);
+                double[] y = new double[noisy.length];
+                for (int i = 0; i < noisy.length; i++) {
+                    y[i] = filter.next(noisy[i]);
+                }
+                yield y;
+            }
+        };
+    }
+
+    /**
+     * The noise of the original screen: uniform, of mean |EMG| × noiseEMG, before the filter in
+     * "1st2nd" and after it in "3rd3rd", as there.
+     */
+    private double[] white(Options o, double[] x, double step, String stream) {
         double meanNoise = 0;
         if (o.emgNoise()) {
             for (double v : x) {
@@ -502,7 +568,7 @@ public final class ResultViews {
             }
             meanNoise = x.length == 0 ? 0 : meanNoise / x.length * parameter("ruido_emg", 0);
         }
-        RandomGenerator noise = Seeds.stream(seed, "emg-ruido/" + m + (id == null ? "" : "/" + id[1]));
+        RandomGenerator noise = Seeds.stream(seed, stream);
         double[] y = new double[x.length];
         switch (o.emgFilter()) {
             case "3rd3rd" -> {
@@ -523,19 +589,7 @@ public final class ResultViews {
                 }
             }
         }
-        int k = o.emgDecimation();
-        if (k > 1) {
-            int n = (x.length + k - 1) / k;
-            double[] td = new double[n];
-            double[] yd = new double[n];
-            for (int i = 0, j = 0; i < x.length; i += k, j++) {
-                td[j] = t[i];
-                yd[j] = y[i];
-            }
-            t = td;
-            y = yd;
-        }
-        return finish(o, title, g, "linha", List.of(new Series(who, t, y)));
+        return y;
     }
 
     /**
