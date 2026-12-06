@@ -61,7 +61,7 @@ class LayeredEmgNoiseTest {
 
     @Test
     void theSameSeedGivesTheSameNoiseAndAnotherStreamAnother() {
-        Profile p = Profile.DEFAULT;
+        Profile p = Profile.DEFAULT.atSignal(10);
         double[] a = LayeredEmgNoise.generateMv(p, 4000, 0.05, rng("a"), rng("b"), rng("c"));
         double[] b = LayeredEmgNoise.generateMv(p, 4000, 0.05, rng("a"), rng("b"), rng("c"));
         double[] c = LayeredEmgNoise.generateMv(p, 4000, 0.05, rng("x"), rng("b"), rng("c"));
@@ -71,22 +71,48 @@ class LayeredEmgNoiseTest {
 
     @Test
     void levelsOfZeroGiveNoNoise() {
-        Profile off = new Profile(0, -0.5, 10, 1000, 0, 60, 0);
+        Profile off = new Profile(0, -0.5, 10, 1000, 0, 60, 0, Double.NaN);
         double[] y = LayeredEmgNoise.generateMv(off, 2000, 0.05, rng("a"), rng("b"), rng("c"));
         assertThat(y).containsOnly(0.0);
     }
 
     @Test
     void valuesOutOfRangeAreRefusedWithTheNameOfTheField() {
-        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 60, 20)).isNull();
-        assertThat(Profile.invalid(-1, -0.5, 10, 1000, 2, 60, 20)).isEqualTo("floorUv");
-        assertThat(Profile.invalid(5, -4, 10, 1000, 2, 60, 20)).isEqualTo("slope");
-        assertThat(Profile.invalid(5, -0.5, Double.NaN, 1000, 2, 60, 20)).isEqualTo("acCouplingHz");
-        assertThat(Profile.invalid(5, -0.5, 10, 0, 2, 60, 20)).isEqualTo("floorUpToHz");
-        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 0, 20)).isEqualTo("mainsHz");
-        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 60, Double.POSITIVE_INFINITY)).isEqualTo("driftUv");
-        assertThatThrownBy(() -> new Profile(5, -0.5, 10, 1000, -2, 60, 20))
+        double nan = Double.NaN;
+        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 60, 20, nan)).isNull();
+        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 60, 20, 20)).isNull();
+        assertThat(Profile.invalid(-1, -0.5, 10, 1000, 2, 60, 20, nan)).isEqualTo("floorUv");
+        assertThat(Profile.invalid(5, -4, 10, 1000, 2, 60, 20, nan)).isEqualTo("slope");
+        assertThat(Profile.invalid(5, -0.5, Double.NaN, 1000, 2, 60, 20, nan)).isEqualTo("acCouplingHz");
+        assertThat(Profile.invalid(5, -0.5, 10, 0, 2, 60, 20, nan)).isEqualTo("floorUpToHz");
+        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 0, 20, nan)).isEqualTo("mainsHz");
+        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 60, Double.POSITIVE_INFINITY, nan)).isEqualTo("driftUv");
+        assertThat(Profile.invalid(5, -0.5, 10, 1000, 2, 60, 20, 200)).isEqualTo("snrDb");
+        assertThat(Profile.invalid(0, -0.5, 10, 1000, 2, 60, 20, 20)).as("a ratio scales the floor").isEqualTo("floorUv");
+        assertThatThrownBy(() -> new Profile(5, -0.5, 10, 1000, -2, 60, 20, nan))
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("mainsUv");
+    }
+
+    /**
+     * The signal-to-noise ratio scales the three levels together: the floor that many decibels below
+     * the EMG, the mains and the drift in the proportion the profile gives them.
+     */
+    @Test
+    void aSignalToNoiseRatioScalesTheLevelsTogether() {
+        Profile at50 = Profile.DEFAULT.atSignal(50);
+        assertThat(at50.relative()).isFalse();
+        assertThat(at50.floorUv()).isCloseTo(5, within(1e-12));
+        assertThat(at50.mainsUv()).isCloseTo(2, within(1e-12));
+        assertThat(at50.driftUv()).isCloseTo(20, within(1e-12));
+        Profile at10 = Profile.DEFAULT.atSignal(10);
+        assertThat(at10.floorUv()).isCloseTo(1, within(1e-12));
+        assertThat(at10.mainsUv()).isCloseTo(0.4, within(1e-12));
+        assertThat(at10.driftUv()).isCloseTo(4, within(1e-12));
+        assertThat(Profile.DEFAULT.atSignal(0).floorUv()).as("an EMG of zero, no noise").isZero();
+        Profile absolute = new Profile(5, -0.5, 10, 1000, 2, 60, 20, Double.NaN);
+        assertThat(absolute.atSignal(50)).isSameAs(absolute);
+        assertThatThrownBy(() -> LayeredEmgNoise.generateMv(Profile.DEFAULT, 100, 0.05, rng("a"), rng("b"), rng("c")))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("atSignal");
     }
 
     @Test

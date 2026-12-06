@@ -287,7 +287,7 @@ class ResultViewsTest {
                 (attenuation, layers) -> views.view(new ResultViews.Options("biomechanical", "", "SOL", "todos",
                         "EMG", "", "noFiltering", 50, 1000, layers != null, attenuation, 1, null, 0, false, null,
                         null, null, null, null, null, null, null, 0, layers)).series().get(0).y();
-        var floorOnly = new br.remoto.core.model.emg.LayeredEmgNoise.Profile(5, -0.5, 10, 1000, 0, 60, 0);
+        var floorOnly = new br.remoto.core.model.emg.LayeredEmgNoise.Profile(5, -0.5, 10, 1000, 0, 60, 0, Double.NaN);
         var all = br.remoto.core.model.emg.LayeredEmgNoise.Profile.DEFAULT;
 
         double[] raw = emg.apply(true, null);
@@ -305,7 +305,17 @@ class ResultViewsTest {
                 .isCloseTo(0.005, org.assertj.core.api.Assertions.within(1e-9));
 
         assertThat(emg.apply(true, all)).as("the same request, the same noise").containsExactly(emg.apply(true, all));
-        assertThat(emg.apply(true, new br.remoto.core.model.emg.LayeredEmgNoise.Profile(0, -0.5, 10, 1000, 0, 60, 0)))
+        // the default ratio, 20 dB: the floor a tenth of the RMS of the EMG
+        double[] ratio = emg.apply(true, new br.remoto.core.model.emg.LayeredEmgNoise.Profile(5, -0.5, 10, 1000, 0, 60,
+                0, 20));
+        double signal = 0;
+        double floor = 0;
+        for (int i = 0; i < raw.length; i++) {
+            signal += raw[i] * raw[i];
+            floor += (ratio[i] - raw[i]) * (ratio[i] - raw[i]);
+        }
+        assertThat(Math.sqrt(floor / signal)).isCloseTo(0.1, org.assertj.core.api.Assertions.within(1e-9));
+        assertThat(emg.apply(true, new br.remoto.core.model.emg.LayeredEmgNoise.Profile(0, -0.5, 10, 1000, 0, 60, 0, Double.NaN)))
                 .as("levels of zero leave the sum of the MUAPs as it is").containsExactly(raw);
 
         ResultViews.Options standard = options("biomechanical", "", "SOL", "todos", "EMG", "");

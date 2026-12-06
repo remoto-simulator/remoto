@@ -25,10 +25,12 @@
     'fftXmin', 'fftXmax', 'fftYmin', 'fftYmax'];
 
   // The layered noise of the EMG (issue #21): form field, the name of its label and its default,
-  // the one of LayeredEmgNoise.Profile.DEFAULT on the server (LayeredNoiseScreenTest keeps the two
-  // equal). The mains frequency is a menu of its own.
-  const LAYERS = [['emgFloorUv', 'floorUv', '5'], ['emgSlope', 'slope', '-0.5'], ['emgAcHz', 'acCouplingHz', '10'],
-    ['emgFloorUpToHz', 'floorUpToHz', '1000'], ['emgMainsUv', 'mainsUv', '2'], ['emgDriftUv', 'driftUv', '20']];
+  // the one of LayeredEmgNoise.Profile.DEFAULT on the server (LayeredNoiseParamsTest keeps the two
+  // equal). The mains frequency is a menu of its own, after the level of the mains. An empty SNR is
+  // sent as "none": the levels as given, absolute.
+  const LAYERS = [['emgSnrDb', 'snrDb', '20'], ['emgFloorUv', 'floorUv', '5'], ['emgSlope', 'slope', '-0.5'],
+    ['emgAcHz', 'acCouplingHz', '10'], ['emgFloorUpToHz', 'floorUpToHz', '1000'], ['emgMainsUv', 'mainsUv', '2'],
+    ['emgDriftUv', 'driftUv', '20']];
   const MAINS_HZ = '60';
 
   // the statistics offered, in the order of the original screen: form field and text key
@@ -225,9 +227,11 @@
       if (model === 'layered') {
         for (const [name, label, value] of LAYERS) {
           box.append(labeled(T(`r.emgLayer.${label}`), input(name, v[name] ?? value, { inputmode: 'decimal' })));
+          if (name === 'emgMainsUv') {
+            box.append(labeled(T('r.emgLayer.mainsHz'), select('emgMainsHz',
+              [{ value: '60', label: '60 Hz' }, { value: '50', label: '50 Hz' }], v.emgMainsHz ?? MAINS_HZ)));
+          }
         }
-        box.append(labeled(T('r.emgLayer.mainsHz'), select('emgMainsHz',
-          [{ value: '60', label: '60 Hz' }, { value: '50', label: '50 Hz' }], v.emgMainsHz ?? MAINS_HZ)));
         box.append(el('p', { class: 'nota-campo', text: T('r.emgLayers.hint') }));
       }
     }
@@ -303,6 +307,7 @@
         p.set('emgNoiseModel', 'layered');
         for (const [name] of LAYERS) {
           if (v[name] != null && String(v[name]).trim() !== '') p.set(name, String(v[name]).trim().replace(',', '.'));
+          else if (name === 'emgSnrDb') p.set(name, 'none');
         }
         p.set('emgMainsHz', v.emgMainsHz || MAINS_HZ);
       }

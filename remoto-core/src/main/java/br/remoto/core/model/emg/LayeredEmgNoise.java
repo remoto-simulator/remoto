@@ -32,6 +32,14 @@ import java.util.random.RandomGenerator;
  *       filter it again.</li>
  * </ol>
  *
+ * <p>The levels can be absolute or relative to the simulated EMG. The amplitude of the EMG of a
+ * run depends on the MUAP model, and it is not that of a given electrode: in the public scenarios its
+ * RMS goes from about 2 to about 25 µV. So the screen sets, by default, a signal-to-noise ratio: with
+ * {@code snrDb}, {@link Profile#atSignal} scales the three levels together, so that the floor is
+ * that many decibels below the RMS of the EMG and the other two keep their proportion to it.
+ * Without it (NaN), the levels are used as they are, which is what a calibration from a real
+ * recording gives.
+ *
  * <p>The noise does not filter the simulated EMG: the AC coupling shapes the floor, and the band
  * of the whole recording is the filter of the result screen, applied to EMG and noise together.
  * With the default band of the screen, 50 to 1000 Hz, the drift is removed and the floor below
@@ -76,18 +84,21 @@ public final class LayeredEmgNoise {
      * @param mainsUv      RMS of the mains interference
      * @param mainsHz      frequency of the mains
      * @param driftUv      RMS of the baseline drift
+     * @param snrDb        signal-to-noise ratio of the floor to the RMS of the EMG, in dB, which scales
+     *                     the three levels together ({@link #atSignal}); NaN for absolute levels
      */
     public record Profile(double floorUv, double slope, double acCouplingHz, double floorUpToHz,
-                          double mainsUv, double mainsHz, double driftUv) {
+                          double mainsUv, double mainsHz, double driftUv, double snrDb) {
 
         /**
          * Orders of magnitude for surface EMG with a good amplifier, for a first look; they are not
-         * measurements. 60 Hz is the mains in Brazil.
+         * measurements. 60 Hz is the mains in Brazil. The floor 20 dB below the EMG, the others in
+         * proportion: a clean recording, in which the EMG stands out.
          */
-        public static final Profile DEFAULT = new Profile(5, -0.5, 10, 1000, 2, 60, 20);
+        public static final Profile DEFAULT = new Profile(5, -0.5, 10, 1000, 2, 60, 20, 20);
 
         public Profile {
-            String bad = invalid(floorUv, slope, acCouplingHz, floorUpToHz, mainsUv, mainsHz, driftUv);
+            String bad = invalid(floorUv, slope, acCouplingHz, floorUpToHz, mainsUv, mainsHz, driftUv, snrDb);
             if (bad != null) {
                 throw new IllegalArgumentException("layered EMG noise: " + bad + " out of range");
             }
@@ -96,10 +107,11 @@ public final class LayeredEmgNoise {
         /**
          * The name of the first component out of range, or null if all are valid: levels finite and
          * not negative, slope between −3 and 3, AC coupling finite and not negative, upper edge and
-         * mains frequency finite and positive.
+         * mains frequency finite and positive, the signal-to-noise ratio NaN or between −40 and 100
+         * dB, and then a floor above zero, which the ratio scales.
          */
         public static String invalid(double floorUv, double slope, double acCouplingHz, double floorUpToHz,
-                                     double mainsUv, double mainsHz, double driftUv) {
+                                     double mainsUv, double mainsHz, double driftUv, double snrDb) {
             if (!(Double.isFinite(floorUv) && floorUv >= 0)) {
                 return "floorUv";
             }
@@ -121,12 +133,38 @@ public final class LayeredEmgNoise {
             if (!(Double.isFinite(driftUv) && driftUv >= 0)) {
                 return "driftUv";
             }
+            if (!Double.isNaN(snrDb) && !(snrDb >= -40 && snrDb <= 100)) {
+                return "snrDb";
+            }
+            if (!Double.isNaN(snrDb) && floorUv == 0) {
+                return "floorUv";
+            }
             return null;
+        }
+
+        /** Whether the levels are relative to the EMG ({@link #snrDb} given). */
+        public boolean relative() {
+            return !Double.isNaN(snrDb);
+        }
+
+        /**
+         * The absolute levels for an EMG of RMS {@code signalRmsUv}: with {@link #snrDb}, the three
+         * levels times the same factor, the floor at {@code signalRmsUv / 10^(snrDb / 20)}; without
+         * it, this profile. An EMG of RMS zero gives no noise.
+         */
+        public Profile atSignal(double signalRmsUv) {
+            if (!relative()) {
+                return this;
+            }
+            double k = signalRmsUv / StrictMath.pow(10, snrDb / 20) / floorUv;
+            return new Profile(floorUv * k, slope, acCouplingHz, floorUpToHz, mainsUv * k, mainsHz, driftUv * k,
+                    Double.NaN);
         }
     }
 
     /**
-     * The noise of a run, in mV, the unit of the EMG series.
+     * The noise of a run, in mV, the unit of the EMG series. The levels must be absolute: a relative
+     * profile goes through {@link Profile#atSignal} first.
      *
      * @param n      number of samples
      * @param stepMs sampling step, in ms
@@ -138,6 +176,9 @@ public final class LayeredEmgNoise {
                                       RandomGenerator mains, RandomGenerator drift) {
         if (!(stepMs > 0)) {
             throw new IllegalArgumentException("step must be positive: " + stepMs);
+        }
+        if (p.relative()) {
+            throw new IllegalArgumentException("a relative profile needs the RMS of the EMG: use atSignal first");
         }
         double dt = stepMs * 1e-3;
         double[] a = floor(p.floorUv(), p.slope(), p.acCouplingHz(), p.floorUpToHz(), n, dt, floor);

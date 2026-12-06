@@ -65,7 +65,9 @@ class ResultsController {
             description = "The parameters are the fields of the original result screen; the ones left out keep its defaults. "
                     + "For the EMG, emgNoiseModel=layered replaces the white noise of that screen with the layered "
                     + "noise of a recording: emgFloorUv, emgSlope, emgAcHz, emgFloorUpToHz, emgMainsUv, emgMainsHz "
-                    + "and emgDriftUv, levels in uV RMS; the ones left out take the defaults of the screen.")
+                    + "and emgDriftUv, levels in uV RMS, and emgSnrDb, which scales the three levels so that the "
+                    + "floor is that many dB below the RMS of the simulated EMG (none: the levels as given). "
+                    + "The ones left out take the defaults of the screen.")
     @GetMapping("/view")
     ResultViews.View view(Caller caller, @PathVariable String id, ViewParams p) {
         return ResultLabels.localize(views(caller, id).view(p.options()));
@@ -105,12 +107,12 @@ class ResultsController {
                       Double xmin, Double xmax, Double ymin, Double ymax,
                       Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, Integer maxPoints,
                       String emgNoiseModel, Double emgFloorUv, Double emgSlope, Double emgAcHz, Double emgFloorUpToHz,
-                      Double emgMainsUv, Double emgMainsHz, Double emgDriftUv) {
+                      Double emgMainsUv, Double emgMainsHz, Double emgDriftUv, String emgSnrDb) {
 
         /**
          * The layered noise asked for (issue #21), or null for the white noise of the original
          * screen. A field left out takes the default of the screen; a field out of range is refused
-         * with its name, as the screen shows it.
+         * with its name, as the screen shows it. {@code emgSnrDb=none} keeps the levels absolute.
          */
         LayeredEmgNoise.Profile emgLayers() {
             if (emgNoiseModel == null || emgNoiseModel.isBlank() || "white".equals(emgNoiseModel.trim())) {
@@ -127,11 +129,29 @@ class ResultsController {
             double mains = or(emgMainsUv, d.mainsUv());
             double mainsHz = or(emgMainsHz, d.mainsHz());
             double drift = or(emgDriftUv, d.driftUv());
-            String bad = LayeredEmgNoise.Profile.invalid(floor, slope, ac, upTo, mains, mainsHz, drift);
+            double snr = snrDb(d.snrDb());
+            String bad = LayeredEmgNoise.Profile.invalid(floor, slope, ac, upTo, mains, mainsHz, drift, snr);
             if (bad != null) {
                 throw new IllegalArgumentException(Messages.msg("results.emgLayers", Messages.msg("js.r.emgLayer." + bad)));
             }
-            return new LayeredEmgNoise.Profile(floor, slope, ac, upTo, mains, mainsHz, drift);
+            return new LayeredEmgNoise.Profile(floor, slope, ac, upTo, mains, mainsHz, drift, snr);
+        }
+
+        /** The ratio asked for: the default when left out, NaN for "none", refused when not a number. */
+        private double snrDb(double fallback) {
+            if (emgSnrDb == null || emgSnrDb.isBlank()) {
+                return fallback;
+            }
+            String v = emgSnrDb.trim();
+            if ("none".equalsIgnoreCase(v)) {
+                return Double.NaN;
+            }
+            try {
+                double snr = Double.parseDouble(v.replace(',', '.'));
+                return Double.isNaN(snr) ? Double.POSITIVE_INFINITY : snr;
+            } catch (NumberFormatException e) {
+                return Double.POSITIVE_INFINITY;
+            }
         }
 
         private static double or(Double value, double fallback) {
@@ -226,7 +246,8 @@ class ResultsController {
         return "layered: floor " + number(p.floorUv()) + " uV RMS, slope " + number(p.slope()) + ", AC coupling "
                 + number(p.acCouplingHz()) + " Hz, up to " + number(p.floorUpToHz()) + " Hz; mains "
                 + number(p.mainsUv()) + " uV RMS at " + number(p.mainsHz()) + " Hz; drift " + number(p.driftUv())
-                + " uV RMS";
+                + " uV RMS; " + (p.relative() ? "levels scaled together so that the floor is " + number(p.snrDb())
+                + " dB below the RMS of the simulated EMG" : "levels as given");
     }
 
     private static void linha(StringBuilder sb, String chave, String valor) {

@@ -186,7 +186,7 @@ public final class EmgNoiseCalibration {
             }
         }
         LayeredEmgNoise.Profile profile = new LayeredEmgNoise.Profile(Math.sqrt(floor), slope, acCouplingHz, top,
-                Math.sqrt(mains), f0, Math.sqrt(drift));
+                Math.sqrt(mains), f0, Math.sqrt(drift), Double.NaN);
         return new Result(profile, segments.length, samples / fsHz, detected, floorFrom, fitFrom, fitTo, fitted);
     }
 

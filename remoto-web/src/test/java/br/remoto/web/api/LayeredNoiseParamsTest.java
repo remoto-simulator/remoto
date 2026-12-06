@@ -22,9 +22,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class LayeredNoiseParamsTest {
 
     private static ResultsController.ViewParams params(String model, Double floor, Double slope, Double mainsHz) {
+        return params(model, floor, slope, mainsHz, null);
+    }
+
+    private static ResultsController.ViewParams params(String model, Double floor, Double slope, Double mainsHz,
+                                                       String snr) {
         return new ResultsController.ViewParams("biomechanical", "", "SOL", "todos", "EMG", "", null, null, null,
                 true, true, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                model, floor, slope, null, null, null, mainsHz, null);
+                model, floor, slope, null, null, null, mainsHz, null, snr);
     }
 
     @Test
@@ -40,7 +45,17 @@ class LayeredNoiseParamsTest {
         Profile p = params("layered", 8.0, null, 50.0).options().emgLayers();
         Profile d = Profile.DEFAULT;
         assertThat(p).isEqualTo(new Profile(8, d.slope(), d.acCouplingHz(), d.floorUpToHz(), d.mainsUv(), 50,
-                d.driftUv()));
+                d.driftUv(), d.snrDb()));
+        assertThat(p.relative()).as("by default the levels follow the EMG").isTrue();
+    }
+
+    @Test
+    void noneKeepsTheLevelsAbsolute() {
+        Profile p = params("layered", 8.0, null, null, "none").options().emgLayers();
+        assertThat(p.relative()).isFalse();
+        assertThat(p.atSignal(1000).floorUv()).isEqualTo(8);
+        assertThat(params("layered", null, null, null, "30").options().emgLayers().snrDb()).isEqualTo(30);
+        assertThat(params("layered", null, null, null, "12,5").options().emgLayers().snrDb()).isEqualTo(12.5);
     }
 
     @Test
@@ -57,6 +72,11 @@ class LayeredNoiseParamsTest {
                     .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Mains frequency");
             assertThatThrownBy(() -> params("pink", null, null, null).options())
                     .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("pink");
+            assertThatThrownBy(() -> params("layered", null, null, null, "loud").options())
+                    .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("SNR (dB)");
+            assertThatThrownBy(() -> params("layered", 0.0, null, null, "20").options())
+                    .as("a ratio with no floor to scale").isInstanceOf(IllegalArgumentException.class)
+                    .hasMessageContaining("Floor (µV RMS)");
         } finally {
             LocaleContextHolder.setLocale(before);
         }
@@ -68,10 +88,12 @@ class LayeredNoiseParamsTest {
         ResultViews.Options layered = params("layered", 8.0, null, null).options();
         assertThat(ResultsController.emgNoise(white)).startsWith("white");
         assertThat(ResultsController.emgNoise(layered)).startsWith("layered").contains("floor 8.0 uV RMS")
-                .contains("at 60.0 Hz");
+                .contains("at 60.0 Hz").contains("20.0 dB below the RMS of the simulated EMG");
+        assertThat(ResultsController.emgNoise(params("layered", 8.0, null, null, "none").options()))
+                .endsWith("levels as given");
         ResultViews.Options off = new ResultsController.ViewParams("biomechanical", "", "SOL", "todos", "EMG", "",
                 null, null, null, false, true, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, "layered", null, null, null, null, null, null, null).options();
+                null, null, "layered", null, null, null, null, null, null, null, null).options();
         assertThat(ResultsController.emgNoise(off)).isEqualTo("off");
     }
 
@@ -83,6 +105,7 @@ class LayeredNoiseParamsTest {
     void theScreenShowsTheDefaultsOfTheServer() throws Exception {
         String js = Files.readString(Path.of("src/main/resources/static/js/results.js"));
         Profile d = Profile.DEFAULT;
+        assertThat(jsDefault(js, "emgSnrDb")).isEqualTo(d.snrDb());
         assertThat(jsDefault(js, "emgFloorUv")).isEqualTo(d.floorUv());
         assertThat(jsDefault(js, "emgSlope")).isEqualTo(d.slope());
         assertThat(jsDefault(js, "emgAcHz")).isEqualTo(d.acCouplingHz());

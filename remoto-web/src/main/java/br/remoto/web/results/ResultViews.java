@@ -532,10 +532,16 @@ public final class ResultViews {
     /**
      * The layered noise of the recording ({@link LayeredEmgNoise}), added to the sum of the MUAPs
      * before the filter, whichever it is: the noise is in the recording, and the filter of the
-     * screen is applied to it. Each layer has its own stream of the run's seed.
+     * screen is applied to it. Each layer has its own stream of the run's seed. A signal-to-noise
+     * ratio is taken against the RMS of this series, the sum of the MUAPs over the whole run.
      */
     private double[] layered(Options o, double[] x, double step, String stream) {
-        double[] noise = LayeredEmgNoise.generateMv(o.emgLayers(), x.length, step,
+        double sum = 0;
+        for (double v : x) {
+            sum += v * v;
+        }
+        double rmsUv = x.length == 0 ? 0 : Math.sqrt(sum / x.length) * 1000;
+        double[] noise = LayeredEmgNoise.generateMv(o.emgLayers().atSignal(rmsUv), x.length, step,
                 Seeds.stream(seed, stream + "/piso"), Seeds.stream(seed, stream + "/rede"),
                 Seeds.stream(seed, stream + "/deriva"));
         double[] noisy = new double[x.length];
