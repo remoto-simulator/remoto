@@ -205,6 +205,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
   series of points is refused, since it has no mean interval to vary; in the same window, 10.5 ms
   and 4 ms now give 94.6 and 248.2 spikes/s. The column of `sweep.csv` is named as before. Batches run with this protocol on a scenario with a constant signal are not
   comparable with the ones run now; a scenario without a signal on the tract is not affected.
+- **`set_descending_command` and `calibrate` of pyremoto had the same sum.** `rate_hz` wrote the
+  mean interval of the tract, which the engine adds to a constant signal: on
+  `projectfr-force-variability` a candidate of 80 spikes/s would have fired at 220. The rate now
+  goes into the constant signal when the tract has one (79.7 spikes/s measured there for 80, seed
+  1, 100 to 400 ms), and a tract whose rate follows a signal of another shape refuses `rate_hz`.
+  The calibrations of issue #24 were run on `remoto-17-default-soleus-contraction`, whose tract
+  has no signal, and are not affected.
 
 ## 4.1.5 (2026-12-04, 4:22 PM UTC-03:00)
 

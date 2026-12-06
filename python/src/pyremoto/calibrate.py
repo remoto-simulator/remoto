@@ -126,13 +126,20 @@ def set_descending_command(scenario: Scenario, tract: str = "CM_ext", *, axons: 
                            order: float | None = None, nuclei: Sequence[str] | None = None) -> Scenario:
     """Writes the properties of a descending tract into the scenario, in place, and returns it.
 
-    ``axons`` is the number of axons of the tract; ``rate_hz`` the mean rate of each one (the
-    scenario stores the mean interval, 1000 / rate, in ms); ``order`` makes the tract a gamma
+    ``axons`` is the number of axons of the tract; ``rate_hz`` the mean rate of each one;
+    ``order`` makes the tract a gamma
     process of that order (1 is Poisson, a higher order is more regular: the intervals have a
     coefficient of variation of 1/√order; any positive number since engine ``gam1``);
     ``connectivity`` is the probability, from 0 to 1, that an axon connects to each motoneuron, set
     in the motoneurons of ``nuclei`` (every pool the tract reaches, without it). What is not given
     stays as it is.
+
+    The rate is written where the scenario declares it, because the engine adds the two places: the
+    mean interval of the tract (``MEAN`` of ``NEURON_TYPE``, 1000 / rate, in ms) when the tract has
+    no modulating signal, and the constant signal of the tract (``DESCENDING_COMMANDS``) when it has
+    one, with the mean interval at zero: the tract then fires at ``rate_hz`` inside the window of
+    that signal, as it did. A tract whose rate follows a signal of another shape (a ramp, a series
+    of points) has no single rate, and ``rate_hz`` is refused for it.
     """
     types = scenario.table("NEURON_TYPE")
     rows = types.rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)
@@ -149,7 +156,7 @@ def set_descending_command(scenario: Scenario, tract: str = "CM_ext", *, axons: 
     if rate_hz is not None:
         if not rate_hz > 0:
             raise ValueError(f"the mean rate must be positive: {rate_hz}")
-        values["MEAN"] = 1000.0 / float(rate_hz)
+        values["MEAN"] = _set_rate(scenario, tract, float(rate_hz))
     if order is not None:
         if not order > 0:
             raise ValueError(f"the gamma order must be positive: {order}")
@@ -173,6 +180,21 @@ def set_descending_command(scenario: Scenario, tract: str = "CM_ext", *, axons: 
             where = "" if nuclei is None else f" of {list(nuclei)}"
             raise KeyError(f"the tract {tract} has no synapse on the motoneurons{where} in this scenario")
     return scenario
+
+
+def _set_rate(scenario: Scenario, tract: str, rate_hz: float) -> float:
+    """Writes the rate in the constant signal of the tract, if it has one; returns its ``MEAN``."""
+    signals = scenario.table("DESCENDING_COMMANDS") if "DESCENDING_COMMANDS" in scenario.tables else None
+    rows = signals.rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract) if signals is not None else []
+    shape = rows[0].get("CD_SIGNAL") if rows else None
+    if shape in (None, "none"):
+        return 1000.0 / rate_hz
+    if shape != "constant":
+        raise ValueError(f"the rate of the tract {tract} follows a signal over time ({shape!r}, in "
+                         "DESCENDING_COMMANDS): it has no single mean rate to set")
+    on_rate = rows[0].get("MOD_TYPE") == "rate"
+    signals.set({"AMP": rate_hz if on_rate else 1000.0 / rate_hz}, CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)
+    return 0
 
 
 def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, tract: str = "CM_ext",

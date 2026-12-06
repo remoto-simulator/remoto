@@ -92,6 +92,31 @@ def test_the_command_is_written_where_the_engine_reads_it(soleus):
     assert _connectivity(soleus, "RBE_ext") == _connectivity(Scenario.load(SOLEUS), "RBE_ext")
 
 
+def test_the_rate_goes_into_the_constant_signal_of_a_tract_that_has_one():
+    # the engine adds the mean interval to the signal: 80/s written as an interval on top of the
+    # 140/s of this scenario would be 220/s
+    scenario = Scenario.load(REPO / "scenarios" / "projectfr-force-variability.json")
+    signal = lambda s: s.table("DESCENDING_COMMANDS").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_ext")[0]
+    assert (signal(scenario)["CD_SIGNAL"], signal(scenario)["AMP"], _tract(scenario)["MEAN"]) == ("constant", 140.0, 0)
+    window = (signal(scenario)["TINI"], signal(scenario)["TFIN"])
+    set_descending_command(scenario, rate_hz=80)
+    assert signal(scenario)["AMP"] == 80 and _tract(scenario)["MEAN"] == 0
+    assert (signal(scenario)["TINI"], signal(scenario)["TFIN"]) == window
+    # on the interval instead of on the rate, the signal carries the interval
+    scenario.table("DESCENDING_COMMANDS").set({"MOD_TYPE": "ISI"}, CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_ext")
+    set_descending_command(scenario, rate_hz=80)
+    assert signal(scenario)["AMP"] == pytest.approx(12.5) and _tract(scenario)["MEAN"] == 0
+
+
+def test_a_rate_that_follows_a_signal_cannot_be_set():
+    series = Scenario.load(REPO / "scenarios" / "aidp-force-task-s1.json")
+    with pytest.raises(ValueError, match="follows a signal over time"):
+        set_descending_command(series, rate_hz=80)
+    # the rest of the command can still be written
+    set_descending_command(series, axons=300, order=3)
+    assert _tract(series)["QUANTITY"] == 300
+
+
 def test_what_is_not_given_stays_and_the_pools_can_be_chosen(soleus):
     original = _tract(soleus)
     set_descending_command(soleus, connectivity=0.6, nuclei=["SOL"])
