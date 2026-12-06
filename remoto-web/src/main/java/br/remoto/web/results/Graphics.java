@@ -6,20 +6,20 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Os gráficos da tela de resultados do site antigo ({@code ResultsAction.setFormProperties}), com
- * os mesmos códigos, nomes, títulos e eixos, na ordem dos menus de lá.
+ * The graphics of the result screen of the old site ({@code ResultsAction.setFormProperties}), with
+ * the same codes, names, titles and axes, in the order of its menus.
  */
 public final class Graphics {
 
-    /** Como os pontos são desenhados. */
+    /** How the points are drawn. */
     public enum Kind { LINE, POINTS, HISTOGRAM, TABLE }
 
     /**
-     * @param code   código do gráfico na tela antiga ({@code cdGraphicType})
-     * @param label  nome no menu
-     * @param title  título do gráfico (o nome do elemento é acrescentado, como lá)
-     * @param xLabel eixo x
-     * @param yLabel eixo y
+     * @param code   code of the graphic on the old screen ({@code cdGraphicType})
+     * @param label  name in the menu
+     * @param title  title of the graphic (the name of the element is appended, as there)
+     * @param xLabel x axis
+     * @param yLabel y axis
      */
     public record Graphic(String code, String label, String title, String xLabel, String yLabel, Kind kind) {
 
@@ -35,9 +35,9 @@ public final class Graphics {
         }
     }
 
-    /** Elementos neurais do menu "Neural element", com os gráficos de cada um. */
+    /** The neural elements of the menu "Neural element", with the graphics of each one. */
     public static final Map<String, List<Graphic>> NEURAL = new LinkedHashMap<>();
-    /** Gráficos do tipo "Biomechanical Elements". */
+    /** The graphics of the type "Biomechanical Elements". */
     public static final List<Graphic> BIOMECHANICAL;
 
     private static final String TIME = "Time [ms]";
@@ -165,10 +165,10 @@ public final class Graphics {
         return BIOMECHANICAL.stream().filter(g -> g.code().equals(code)).findFirst();
     }
 
-    /** As condutâncias da tela antiga ({@code cdSpecification} do gráfico "Conductance"). */
+    /** The conductances of the old screen ({@code cdSpecification} of the graphic "Conductance"). */
     public static final List<String> CONDUCTANCES = List.of("gNa", "gKf", "gKs", "gCa", "gNap", "gExc-dend",
             "gInib-dend", "gExc-soma", "gInib-soma");
 
-    /** Condutâncias que só os motoneurônios têm. {@code gNap}, só com a membrana contínua. */
+    /** Conductances only the motoneurons have. {@code gNap}, only with the continuous membrane. */
     public static final List<String> MOTONEURON_ONLY = List.of("gCa", "gNap");
 }

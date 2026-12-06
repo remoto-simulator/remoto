@@ -27,8 +27,8 @@ import java.util.concurrent.Callable;
 import java.util.function.IntFunction;
 
 /**
- * {@code remoto sweep cenario.json ...}: um protocolo em lote, o mesmo cenário rodado para cada
- * valor de um parâmetro, com uma tabela das medidas de cada simulação (sweep.csv).
+ * {@code remoto sweep scenario.json ...}: a batch protocol, the same scenario run for each value
+ * of a parameter, with a table of the measures of each simulation (sweep.csv).
  */
 @Command(name = "sweep",
         description = {"Roda o cenário uma vez para cada valor de um parâmetro e grava as medidas de cada"
@@ -153,7 +153,7 @@ final class SweepCommand implements Callable<Integer> {
                 base = scenario;
                 sweep = new Sweep(ScenarioParameter.parse(param), list, measures.stream().map(Measure::parse).toList());
             }
-            // confere o parâmetro antes de rodar
+            // checks the parameter before running
             sweep.parameter().apply(base, list.get(0));
         } catch (IllegalArgumentException e) {
             System.err.println("erro: " + e.getMessage());

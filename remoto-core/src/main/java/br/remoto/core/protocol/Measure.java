@@ -7,18 +7,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Uma medida de cada simulação de um protocolo em lote, escrita como texto:
- * {@code [nome=]função(saída[, de, até])}, com a janela em ms (sem janela, a simulação toda).
+ * One measure of each simulation of a batch protocol, written as text:
+ * {@code [name=]function(output[, from, to])}, with the window in ms (without a window, the whole
+ * simulation).
  * <ul>
- *   <li>numa série (força, EMG, ângulo...): {@code p2p} (pico a pico), {@code max}, {@code min},
- *   {@code mean} (média), {@code sd} (desvio-padrão) e {@code cv} (desvio-padrão / média);</li>
- *   <li>num trem de disparos: {@code count} (disparos) e {@code units} (unidades que dispararam).</li>
+ *   <li>on a series (force, EMG, angle...): {@code p2p} (peak to peak), {@code max}, {@code min},
+ *   {@code mean}, {@code sd} (standard deviation) and {@code cv} (standard deviation / mean);</li>
+ *   <li>on a spike train: {@code count} (spikes) and {@code units} (units that fired).</li>
  * </ul>
- * Por exemplo, {@code M=p2p(emg-SOL,7,25)} é a onda M de um pulso em 5 ms.
+ * For example, {@code M=p2p(emg-SOL,7,25)} is the M wave of a pulse at 5 ms.
  */
 public record Measure(String name, Function function, String output, double from, double to) {
 
-    /** As funções, pelo nome no texto. */
+    /** The functions, by their name in the text. */
     public enum Function {
         P2P(false), MAX(false), MIN(false), MEAN(false), SD(false), CV(false), COUNT(true), UNITS(true);
 
@@ -28,7 +29,7 @@ public record Measure(String name, Function function, String output, double from
             this.spikes = spikes;
         }
 
-        /** Se a função se aplica a um trem de disparos (e não a uma série). */
+        /** Whether the function applies to a spike train (and not to a series). */
         public boolean spikes() {
             return spikes;
         }
@@ -37,7 +38,7 @@ public record Measure(String name, Function function, String output, double from
     private static final Pattern TEXT = Pattern.compile(
             "\\s*(?:([^=()\\s]+)\\s*=\\s*)?(\\w+)\\(\\s*([^,()\\s]+)\\s*(?:,\\s*([^,()\\s]+)\\s*,\\s*([^,()\\s]+)\\s*)?\\)\\s*");
 
-    /** @throws IllegalArgumentException se o texto não for uma medida */
+    /** @throws IllegalArgumentException when the text is not a measure */
     public static Measure parse(String text) {
         Matcher m = TEXT.matcher(text == null ? "" : text);
         if (!m.matches()) {
@@ -68,15 +69,15 @@ public record Measure(String name, Function function, String output, double from
         return new Measure(name, function, m.group(3), from, to);
     }
 
-    /** O valor da medida numa série; NaN se a janela não tem pontos. */
+    /** The value of the measure on a series; NaN when the window has no points. */
     public double ofSeries(double[] timeMs, double[] values) {
         double min = Double.POSITIVE_INFINITY;
         double max = Double.NEGATIVE_INFINITY;
-        // Média e variância por Welford: a forma fechada (sum2 - n*média²)/(n-1) subtrai dois
-        // números grandes e quase iguais numa série longa em torno de um valor alto — uma força de
-        // 1000 N com flutuação pequena, por exemplo —, e podia dar negativo, o que o
-        // Math.max(0, ...) de antes escondia. Aqui a soma acumulada é a dos desvios, que são
-        // pequenos, e o resultado não depende da ordem de grandeza do sinal.
+        // Mean and variance by Welford: the closed form (sum2 - n*mean²)/(n-1) subtracts two large
+        // and nearly equal numbers on a long series around a high value (a force of 1000 N with a
+        // small fluctuation, for example), and could come out negative, which the Math.max(0, ...)
+        // of before hid. Here the running sum is that of the deviations, which are small, and the
+        // result does not depend on the magnitude of the signal.
         double mean = 0;
         double m2 = 0;
         int n = 0;
@@ -106,7 +107,7 @@ public record Measure(String name, Function function, String output, double from
         };
     }
 
-    /** O valor da medida num trem de disparos (os disparos em (de, até]). */
+    /** The value of the measure on a spike train (the spikes in (from, to]). */
     public double ofSpikes(int[] units, double[] timeMs) {
         int count = 0;
         Set<Integer> fired = new HashSet<>();
