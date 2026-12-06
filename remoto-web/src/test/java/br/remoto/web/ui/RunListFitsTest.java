@@ -96,9 +96,11 @@ class RunListFitsTest {
                 .as("and are 28 px wide, not 30").contains("width: 28px;");
         assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .duracao-simulada"))
                 .as("the simulated time has a line of its own, the last").contains("flex-basis: 100%;");
-        assertThat(rule(cards, ".tabela-simulacoes .nome-execucao > .codigo-linha"))
-                .as("each code has a line of its own, and does not wrap")
-                .contains("flex-basis: 100%;").contains("white-space: nowrap;");
+        // the list filtered to the runs of one scenario hides the others with the attribute, which the
+        // display of a card would undo (06/12/2026); the ids of the run and of its scenario left the
+        // card for the provenance of the results
+        assertThat(rule(read(APP_CSS), ".linha-execucao[hidden]"))
+                .as("a run hidden by the filter stays hidden on a card").contains("display: none !important;");
         assertThat(rule(cards, ".tabela-simulacoes thead"))
                 .as("the heads of the columns are hidden from the eye, not from a screen reader")
                 .contains("position: absolute;").doesNotContain("display: none");
@@ -121,8 +123,9 @@ class RunListFitsTest {
             controls++;
             assertThat(control.group()).as("a control of a run is named").contains("th:aria-label=\"");
         }
-        assertThat(controls).as("open, keep, export and delete (or cancel), and the code of the scenario (own or public)")
-                .isEqualTo(6);
+        // the links of the codes of the scenario left the row on 06/12/2026: its results have "Mostrar o
+        // cenário" and the editing, and its card the last runs
+        assertThat(controls).as("open, keep, export and delete (or cancel)").isEqualTo(4);
         for (String file : List.of("messages.properties", "messages_pt.properties")) {
             Properties texts = new Properties();
             try (Reader in = Files.newBufferedReader(RESOURCES.resolve(file), StandardCharsets.UTF_8)) {

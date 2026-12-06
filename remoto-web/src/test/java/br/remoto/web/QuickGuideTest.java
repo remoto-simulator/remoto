@@ -131,7 +131,7 @@ class QuickGuideTest {
                 .contains("pointToSide('cenarios');")
                 .as("a recent run").contains("showRun(recent.dataset.abrirRun);")
                 .as("the menu of a card").contains("document.querySelectorAll('details.mais[open]')");
-        assertThat(between(app, "function revealScenario(id, updateAddress) {", "const pane"))
+        assertThat(between(app, "function revealScenario(id, updateAddress) {", "const search"))
                 .as("a scenario shown brings its list").contains("showSide('cenarios', true)");
         String css = Files.readString(STATIC.resolve(Path.of("css", "app.css")), StandardCharsets.UTF_8);
         assertThat(css)

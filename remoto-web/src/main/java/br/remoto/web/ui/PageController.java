@@ -50,12 +50,31 @@ class PageController {
      * @param durationMs how much time it simulates, as the card of its scenario shows it; {@code null}
      *                   when its configuration cannot be read
      * @param pinned     kept: the retention does not remove it
-     * @param scenarioCode the code of the scenario the run came from, shown under its name
+     * @param scenarioCode the id of the scenario the run came from: the cards of the scenarios find
+     *                     their runs by it (app.js)
      * @param scenarioOrigin where that scenario is now: "mine", "public" or null (gone)
+     * @param code         the short code of a public scenario (B1), shown before the name, or null
+     * @param copyOf       the code of the public scenario that one's own was copied from, or null
+     * @param theme        the group of a public scenario ("B. Reflexos..."), for the results, or null
      */
     record RunRow(String runId, String scenarioName, Double durationMs, RunStatus status, String statusLabel,
                   Integer percent, String createdDate, String createdTime, String createdIso, String elapsed,
-                  boolean active, boolean pinned, String scenarioCode, String scenarioOrigin) {
+                  boolean active, boolean pinned, String scenarioCode, String scenarioOrigin,
+                  String code, String copyOf, String theme) {
+    }
+
+    /**
+     * How one's own scenario is shown. A copy of a public scenario keeps the stored name of that
+     * scenario, in English, until it is renamed: while it does, the list shows the name in the
+     * language of the page and says whose copy it is ("cópia de B1"), as the copy is recognized
+     * when "Edit" asks about copies ({@link #isCopyName}). Nothing stored changes.
+     *
+     * @param name         the name to show
+     * @param copyOf       the code of the public scenario it is a copy of, or null
+     * @param originalName the name of that public scenario in the language of the page, or null
+     * @param search       what the search of the list matches, in lower case
+     */
+    record OwnLabel(String name, String copyOf, String originalName, String search) {
     }
 
     /** How many runs the home page offers to go back to ("Continue de onde parou"). */
@@ -166,19 +185,52 @@ class PageController {
         model.addAttribute("scenarioCodes", ScenarioGroups.codes());
         // name, description and search text in the language of the page (ScenarioTexts)
         model.addAttribute("texts", texts.of(publicScenarios));
-        // one's own in alphabetical order of the name, by the order of the language of the page
+        // one's own, first in the list ("Meus cenários"), in alphabetical order of the name they
+        // show, by the order of the language of the page; a copy shows whose copy it is
         java.text.Collator collator = java.text.Collator.getInstance(LocaleContextHolder.getLocale());
         collator.setStrength(java.text.Collator.SECONDARY);
-        model.addAttribute("mine", scenarios.list(caller.id()).stream()
-                .sorted(java.util.Comparator.comparing(Scenario::name, collator)).toList());
+        java.util.Map<String, OwnLabel> labels = new java.util.HashMap<>();
+        List<Scenario> mine = scenarios.list(caller.id());
+        mine.forEach(s -> labels.put(s.id(), ownLabel(s, publicScenarios)));
+        model.addAttribute("ownLabels", labels);
+        model.addAttribute("mine", mine.stream()
+                .sorted(java.util.Comparator.comparing((Scenario s) -> labels.get(s.id()).name(), collator)).toList());
         return "fragments :: scenarios";
+    }
+
+    /** The name, the origin and the search text of one's own scenario ({@link OwnLabel}). */
+    private OwnLabel ownLabel(Scenario s, List<Scenario> publicScenarios) {
+        OwnLabel label = ownLabel(s.name(), publicScenarios);
+        String search = String.join(" ", label.name(), String.valueOf(s.name()), s.id(),
+                String.valueOf(s.description()), label.copyOf() == null ? "" : label.copyOf());
+        return new OwnLabel(label.name(), label.copyOf(), label.originalName(),
+                search.toLowerCase(LocaleContextHolder.getLocale()));
+    }
+
+    /**
+     * The name to show for a scenario of one's own stored under {@code name}: a copy of a public
+     * scenario shows the name of that scenario in the language of the page, with the date of a
+     * later copy after it, and the code of its original; any other keeps its name.
+     */
+    private OwnLabel ownLabel(String name, List<Scenario> publicScenarios) {
+        if (name != null) {
+            for (Scenario p : publicScenarios) {
+                if (p.name() != null && isCopyName(p.name(), name)) {
+                    String code = ScenarioGroups.codeOf(p.id());
+                    String original = texts.name(p);
+                    String date = ScenarioTexts.withoutFormerPrefix(name).substring(p.name().length());
+                    return new OwnLabel(original + date, code.isEmpty() ? null : code, original, null);
+                }
+            }
+        }
+        return new OwnLabel(name, null, null, null);
     }
 
     /** Copiar não pergunta nada, mas a segunda cópia leva a data e a hora, para não repetir o nome. */
     @PostMapping("/ui/scenarios/copy")
     String copy(Caller caller, @RequestParam String publicScenarioId, Model model) {
-        catalog.find(publicScenarioId).ifPresent(s -> scenarios.create(caller.id(),
-                copiesOf(caller, s).isEmpty() ? s : withName(s, copyName(s.name(), LocalDateTime.now()))));
+        catalog.find(publicScenarioId).ifPresent(s -> model.addAttribute("revelar", scenarios.create(caller.id(),
+                copiesOf(caller, s).isEmpty() ? s : withName(s, copyName(s.name(), LocalDateTime.now()))).value().id()));
         model.addAttribute("aba", "meus"); // mostra a cópia
         return scenarios(caller, model);
     }
@@ -395,14 +447,27 @@ class PageController {
         return runs(caller, model);
     }
 
+    /**
+     * A run as the lists show it: by the code and the name of its scenario ("B1 Curva do reflexo
+     * H..."), or, for a copy of a public scenario, by the name of that scenario and whose copy it is,
+     * as the card of the copy shows it. The run and the scenario are no longer named by their ids
+     * here: those are in the provenance of the results.
+     */
     private RunRow row(Caller caller, RunManifest m) {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
-        return new RunRow(m.runId(), texts.runName(m), durations.of(caller.id(), m), m.status(), label(m.status()),
+        String origin = sources.origin(caller, m.scenarioId());
+        boolean isPublic = "public".equals(origin);
+        String code = isPublic ? ScenarioGroups.codeOf(m.scenarioId()) : "";
+        OwnLabel own = isPublic ? null : ownLabel(m.scenarioName(), catalog.list());
+        String name = own != null && own.copyOf() != null ? own.name() : texts.runName(m);
+        return new RunRow(m.runId(), name, durations.of(caller.id(), m), m.status(), label(m.status()),
                 percent,
                 created("date").format(m.createdAt()), created("time").format(m.createdAt()),
                 m.createdAt().toString(), elapsed(m),
                 simulations.isActive(m.runId()), m.pinned(),
-                m.scenarioId(), sources.origin(caller, m.scenarioId()));
+                m.scenarioId(), origin,
+                code.isEmpty() ? null : code, own == null ? null : own.copyOf(),
+                isPublic ? ScenarioGroups.themeLabel(m.scenarioId()) : null);
     }
 
     static String label(RunStatus status) {

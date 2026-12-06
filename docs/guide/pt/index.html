@@ -102,10 +102,13 @@
             depois de <a href="#local">subir o servidor na sua máquina</a>.
           </p>
           <p>A tela tem duas colunas. À esquerda, um painel com duas abas: <b>Cenários</b>, onde o trabalho começa, e
-            <b>Minhas simulações</b>, com o que você já rodou. Em Cenários, a busca filtra por nome, id ou descrição
-            (nos dois idiomas), e a chave logo abaixo escolhe entre <i>Públicos</i>, os 46 cenários que vêm com o
-            simulador, reunidos por tema e identificados por letras de A a I, em ordem de relevância científica (o último grupo é <i>Cenários de ensino</i>), e <i>Meus
-              cenários</i>, as suas cópias, com <b>Importar…</b> e <b>Exportar tudo</b>. No rodapé do painel lateral,
+            <b>Minhas simulações</b>, com o que você já rodou. Em Cenários, a busca filtra por nome, código, id ou
+            descrição (nos dois idiomas) numa lista só: primeiro o grupo <i>Meus cenários</i>, com as suas cópias e
+            os cenários que você importou (<b>Importar…</b> fica no alto da lista, <b>Exportar todos</b> no pé do
+            grupo), e depois os 46 cenários públicos que vêm com o simulador, reunidos por tema e identificados por
+            letras de A a I, em ordem de relevância científica (o último grupo é <i>Cenários de ensino</i>). Uma
+            cópia de um cenário público aparece com o nome dele e o selo <i>cópia de B1</i>, enquanto você não a
+            renomear. No rodapé do painel lateral,
             <b>Meus dados</b> permite exportar tudo ou apagar a área deste navegador. À direita fica a simulação aberta;
             enquanto não há nenhuma, a página mostra <b>Abrir um exemplo</b>, os quatro passos e as suas simulações
             recentes.</p>
@@ -114,7 +117,10 @@
             (inicia o cenário público direto), <b>Editar</b> (cria uma cópia em <i>Meus cenários</i> e abre o editor;
             se você já tiver cópias daquele cenário, pergunta se quer reabrir uma existente ou criar outra com data e
             hora) e <b>Guia</b> (abre em outra aba, aqui no guia, a explicação daquele cenário); <b>Copiar</b> e
-            <b>Exportar</b> ficam no menu <b>&#8943;</b> do cartão.</p>
+            <b>Exportar</b> ficam no menu <b>&#8943;</b> do cartão. Depois que você roda um cenário, o cartão dele
+            mostra as suas últimas três simulações, cada uma com a hora e o estado (&#10003; concluída); um clique
+            abre os resultados, e o cartão da simulação aberta fica marcado. Com mais de três, <b>+n</b> mostra
+            todas em <i>Minhas simulações</i>.</p>
           <p>Para começar, três boas portas de entrada: <i>Soleus contraction</i>, o cenário padrão do
             site antigo; <i>H-reflex and M-wave curve</i>, que em 50 ms simulados mostra a onda M e o
             reflexo H; e <i>Full model</i>, com todos os elementos ligados, para passear pela tela de
@@ -259,9 +265,13 @@
         <h2>Lendo a tela de resultados</h2>
         <div class="prose">
           <p class="lead">Cada cenário abre direto num gráfico próprio do experimento (ou escolha outro nos menus e clique
-            em <b>Plotar</b>). No alto do painel aparecem os códigos clicáveis de <b>Simulação</b> e <b>Cenário</b>, a
-            proveniência (semente e versão do motor) e os botões <b>Rodar de novo</b> (mesma semente) e <b>Editar</b>
-            (copia a configuração exata daquela corrida).</p>
+            em <b>Plotar</b>). No alto do painel aparece o que a simulação é: de onde vem o cenário
+            (<i>Cenário público · B. Reflexos e estimulação do nervo</i>, ou <i>Meu cenário · cópia de B1</i>), o
+            código e o nome dele, e quando ela foi feita e quanto tempo simula. Logo abaixo, os botões <b>Rodar de
+              novo</b> (mesma semente), <b>Editar uma cópia</b> (num cenário público; copia a configuração exata
+            daquela corrida) ou <b>Editar</b> (num cenário seu), <b>Mostrar o cenário</b> (o cartão dele na lista,
+            aberto e marcado) e <b>Simulações deste cenário</b> (a lista só com as dele). A proveniência traz os
+            códigos da simulação e do cenário, o SHA-256 do cenário, a semente e a versão do motor.</p>
         </div>
         <figure class="shot">
           <img src="../../assets/guia/resultados-pt.jpg" width="800" height="579"
@@ -509,8 +519,8 @@
           </div>
           <div>
             <dt>Todos os seus</dt>
-            <dd><b>Exportar tudo</b>, na aba <i>Meus cenários</i>, dá um .zip com um JSON para cada um; o
-              <b>Importar…</b> ao lado aceita de volta os dois formatos.
+            <dd><b>Exportar todos</b>, no pé do grupo <i>Meus cenários</i>, dá um .zip com um JSON para cada um; o
+              <b>Importar…</b> no alto da lista aceita de volta os dois formatos.
             </dd>
           </div>
           <div>

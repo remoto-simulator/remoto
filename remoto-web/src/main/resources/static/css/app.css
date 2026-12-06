@@ -171,7 +171,8 @@ a { color: var(--primaria); }
 .aba-lado[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
 .aba-lado:focus-visible { outline-offset: -2px; }
 /* a run is running or waiting: the count of the tab says so, even with the other list open */
-.aba-lado .contagem.ativa { background: var(--rodando-clara); color: var(--rodando); font-weight: 600; }
+.aba-lado .rodando-agora { width: 8px; height: 8px; border-radius: 50%; background: var(--rodando); flex: none; }
+.aba-lado .rodando-agora[hidden] { display: none; }
 .painel-lado { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; scrollbar-gutter: stable; }
 .painel-lado[hidden] { display: none; }
 /* the first line of a list: what it shows at the left, "Importar…" at the right, in both lists */
@@ -238,7 +239,7 @@ button, .botao {
   white-space: nowrap;
 }
 button:hover, .botao:hover { filter: brightness(1.08); }
-button:focus-visible, .botao:focus-visible, .linha-execucao:focus-visible, .aba:focus-visible {
+button:focus-visible, .botao:focus-visible, .linha-execucao:focus-visible {
   outline: 2px solid var(--primaria);
   outline-offset: 2px;
 }
@@ -328,10 +329,9 @@ label.botao { cursor: pointer; }
 .nome-execucao { font-weight: 600; min-width: 8em; overflow-wrap: anywhere; }
 /* how much time the run simulates, on its own line under the name, as on the card of a scenario */
 .nome-execucao .duracao-simulada { display: block; font-weight: 400; }
-/* the codes of the run and of its scenario, one per line, small and light like the duration */
-.nome-execucao .codigo-linha { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
-.nome-execucao .codigo-linha a { color: var(--primaria); }
-.nome-execucao .rotulo-codigo { margin-right: .3em; }
+/* a run of the list filtered to one scenario ("Simulações deste cenário"): the display of a card
+   would show it in spite of the attribute */
+.linha-execucao[hidden] { display: none !important; }
 /* Narrower than the table: each run is a card. The name and the buttons on the first line, the
    status, the date and the time below, wrapping as the width asks. The heads of the columns stay
    for a screen reader. 40rem: status, date, time and buttons take some 370 px of a table, and
@@ -353,9 +353,8 @@ label.botao { cursor: pointer; }
   }
   .tabela-simulacoes .linha-execucao > td { display: block; padding: 0; border-top: 0; order: 1; margin-top: 4px; }
   /* the name on a line of its own; then the status and the date, right below it, since the list
-     goes by the date, newest first; the run time and the buttons on the next line; then the code
-     of the run and the code of the scenario, a line each and never broken (a code too long for
-     the card ends in "…", whole in its title); and the simulated time */
+     goes by the date, newest first; the run time and the buttons on the next line; and the
+     simulated time */
   .tabela-simulacoes .linha-execucao > .nome-execucao { display: contents; }
   .tabela-simulacoes .nome-execucao > .nome { order: 0; flex-basis: 100%; min-width: 0; font-size: .95rem; }
   .tabela-simulacoes .linha-execucao::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
@@ -368,9 +367,6 @@ label.botao { cursor: pointer; }
      to a line of their own */
   .tabela-simulacoes .linha-execucao .acoes { gap: 0; }
   .tabela-simulacoes .linha-execucao .icone { width: 28px; }
-  .tabela-simulacoes .nome-execucao > .codigo-linha {
-    order: 5; flex-basis: 100%; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
   .tabela-simulacoes .nome-execucao > .duracao-simulada { order: 6; flex-basis: 100%; min-width: 0; margin-top: 4px; }
   /* the same on every card: the date and the hour on one line */
   .tabela-simulacoes .hora-local > span { display: inline; }
@@ -381,7 +377,7 @@ label.botao { cursor: pointer; }
   }
 }
 
-/* ---- cenários: busca, "Públicos / Meus cenários" e cartões ------------------------------------- */
+/* ---- cenários: busca, "Meus cenários", os temas e os cartões ----------------------------------- */
 /* the search, with its lens, 44 px tall */
 .campo-busca {
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; margin-bottom: 12px;
@@ -390,28 +386,6 @@ label.botao { cursor: pointer; }
 .campo-busca:focus-within { border-color: var(--primaria); box-shadow: 0 0 0 2px var(--primaria-clara); }
 .campo-busca svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .busca { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; }
-/* which list: a switch of two halves, the open one filled, each with its count */
-.abas { display: flex; border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); overflow: hidden; }
-.aba {
-  gap: 6px; padding: 5px 12px; border: 0; border-radius: 0;
-  background: var(--cartao); color: var(--suave); font-size: .85rem; white-space: nowrap;
-}
-.aba:hover { color: var(--texto); filter: none; }
-.aba.ativa { background: var(--texto); color: var(--cartao); }
-.aba:focus-visible { outline-offset: -2px; }
-.contagem {
-  display: inline-block;
-  min-width: 20px;
-  padding: 0 6px;
-  border-radius: var(--raio-controle);
-  background: var(--fundo);
-  color: var(--suave);
-  font-size: .75rem;
-  font-weight: 400;
-  text-align: center;
-}
-.aba .contagem { min-width: 0; padding: 0; background: none; color: inherit; font-size: inherit; }
-.aba .contagem::before { content: "· "; }
 /* ---- os cenários públicos, reunidos por tema (ScenarioGroups) ---- */
 /* A theme: an arrow, its name and, under it, its purpose in the colour of a note. Two lines of the
    purpose while the theme is closed, all of it when open. Names were small capitals with an arrow
@@ -712,7 +686,6 @@ kbd {
   border-bottom: 1px solid var(--borda);
 }
 .cabecalho-detalhe h2 { margin: 0; }
-.id-execucao { font-size: .75rem; color: var(--suave); }
 .progresso { display: flex; gap: 8px; align-items: center; margin: 0; }
 .progresso progress { width: 220px; }
 /* Status, bar and time left of a run that is running: on a phone the three did not fit in one
@@ -968,12 +941,55 @@ kbd {
 .tabela-editor .aviso-escolha { display: block; font-size: .75rem; color: var(--suave); max-width: 28ch; }
 
 /* Phase 5: the data of this browser, the way back from a run, the queue, the time left and the pin */
-.origem-execucao { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: .9rem; }
-.origem-execucao .rotulo { color: var(--suave); }
-.origem-execucao a { color: var(--primaria); }
 .restante { color: var(--suave); font-size: .85rem; white-space: nowrap; }
 .fila { margin: 6px 0 0; color: var(--suave); font-size: .9rem; }
 .guardar { color: var(--suave); }
 .guardar.guardada { color: var(--primaria); background: var(--primaria-clara); }
 .guardar.guardada svg { fill: currentColor; }
 .cenario.destacado { border-color: var(--primaria); box-shadow: 0 0 0 2px var(--primaria-clara); }
+
+/* ---- from the scenario to its runs and back (06/12/2026, from a mock-up approved by the user) ---- */
+/* "Meus cenários", the first group of the list: a line under it parts one's own from the themes */
+.grupo-meus { border-top: 0; border-bottom: 2px solid var(--borda); margin-bottom: 4px; }
+.grupo-meus > .vazio { margin: 0 0 12px 26px; }
+.grupo-meus[open] > .lista-cenarios { padding-bottom: 10px; }
+.acoes-grupo { margin: 0 0 12px; justify-content: flex-end; }
+/* whose copy one's own scenario is, beside its name */
+.selo-copia {
+  display: inline-block; margin-left: .5em; padding: 0 6px; vertical-align: 1px;
+  border: 1px solid var(--borda-forte); border-radius: var(--raio-controle);
+  color: var(--suave); font-size: .72rem; font-weight: 400; white-space: nowrap;
+}
+/* the last runs of a scenario, on its card: each a click from its results */
+.ultimas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--borda); }
+.rotulo-ultimas { color: var(--suave); font-size: .78rem; margin-right: 2px; }
+.chip-execucao {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 8px;
+  border: 1px solid var(--borda-forte); border-radius: 13px; background: var(--cartao);
+  color: var(--texto); font-size: .78rem; font-weight: 400; font-variant-numeric: tabular-nums;
+}
+.chip-execucao:hover { border-color: var(--primaria); color: var(--primaria); filter: none; }
+.chip-execucao .marca-status { font-weight: 600; }
+.chip-execucao.DONE .marca-status { color: var(--ok); }
+.chip-execucao.RUNNING .marca-status, .chip-execucao.QUEUED .marca-status { color: var(--rodando); }
+.chip-execucao.FAILED .marca-status, .chip-execucao.CANCELED .marca-status { color: var(--erro); }
+.chip-execucao[aria-current="true"] { border-color: var(--primaria); background: var(--primaria-clara); color: var(--primaria); }
+.mais-execucoes { font-size: .78rem; }
+/* the card whose run is open in the results */
+.cenario.aberto { border-color: var(--primaria); background: var(--primaria-clara); }
+.cenario.aberto .chip-execucao:not([aria-current]) { background: var(--cartao); }
+/* the results say what the run is: where its scenario is, its code and name, when and how long */
+.titulo-execucao { min-width: 0; }
+.contexto-execucao { margin: 0 0 2px; color: var(--suave); font-size: .85rem; }
+.contexto-execucao:empty, .meta-execucao:empty { display: none; }
+.titulo-execucao h2 { overflow-wrap: anywhere; }
+.meta-execucao { margin: 4px 0 0; color: var(--suave); font-size: .85rem; }
+.acoes-execucao { gap: 8px; margin: 0 0 10px; }
+.acoes-execucao:empty { display: none; }
+/* "Simulações deste cenário": which scenario the list shows, and the way back to all of them */
+.filtro-simulacoes {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px;
+  margin: 0 0 10px; padding: 6px 10px; border: 1px solid var(--primaria); border-radius: var(--raio);
+  background: var(--primaria-clara); font-size: .85rem;
+}
+.filtro-simulacoes[hidden] { display: none; }

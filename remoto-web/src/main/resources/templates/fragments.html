@@ -15,24 +15,18 @@
                            : #{duration.ms(${#numbers.formatInteger(ms, 1)})}">5,0 s simulados</th:block></th:block>
 
 <th:block th:fragment="scenarios">
-  <div class="cenarios" th:data-aba-inicial="${aba}">
-    <!-- the search first, since it looks in both lists; then which list, as a switch with the
-         count of each, and "Importar…" at the right of that line, where "Minhas simulações" has
-         its own. What is imported goes to "Meus cenários", and the list comes back there (aba=meus) -->
+  <!-- data-abrir-meus: the list comes back after a copy, an import or a delete, and shows "Meus
+       cenários"; data-revelar: the copy just made, marked and in view (app.js) -->
+  <div class="cenarios" th:data-abrir-meus="${aba == 'meus'} ? 'true' : null" th:data-revelar="${revelar}">
+    <!-- the search first, since it looks in all the list; then a line with what to do at the left
+         and "Importar…" at the right, where "Minhas simulações" has its own -->
     <label class="campo-busca">
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input type="search" class="busca" th:placeholder="#{scenarios.search.placeholder}"
              th:aria-label="#{scenarios.search.aria}">
     </label>
     <div class="barra-lista">
-      <div class="abas" role="tablist">
-        <button type="button" class="aba" role="tab" data-aba="publicos">
-          <th:block th:text="#{scenarios.tab.public}">Públicos</th:block>
-          <span class="contagem" th:text="${#lists.size(publicScenarios)}">20</span></button>
-        <button type="button" class="aba" role="tab" data-aba="meus">
-          <th:block th:text="#{scenarios.tab.mine}">Meus cenários</th:block>
-          <span class="contagem" th:text="${#lists.size(mine)}">0</span></button>
-      </div>
+      <span class="notas" th:text="#{scenarios.hint}">Abra um tema e rode um cenário.</span>
       <form th:hx-post="@{/ui/scenarios/import}" hx-target="#cenarios" hx-encoding="multipart/form-data"
             hx-trigger="change from:find input" class="inline">
         <label class="botao-texto" th:title="#{scenarios.import.title}">
@@ -42,7 +36,66 @@
       </form>
     </div>
 
-    <div class="painel-aba" data-painel="publicos" role="tabpanel">
+    <!-- One's own scenarios are the first group of the list, above A: "Públicos" and "Meus cenários"
+         were two tabs inside the tab "Cenários", and a copy was looked for in one list or the other
+         (06/12/2026, from a mock-up approved by the user). Open while it has scenarios; closed and
+         empty, its purpose says how one is made -->
+    <details class="grupo grupo-meus" data-grupo="meus" th:open="${!#lists.isEmpty(mine) or aba == 'meus'}">
+      <summary>
+        <span class="nome-grupo" th:text="#{scenarios.tab.mine}">Meus cenários</span>
+        <span class="proposito" th:text="#{scenarios.mine.purpose}">As suas cópias e os cenários que você importou.</span>
+      </summary>
+      <p th:if="${imported != null and imported > 0}" class="ok"
+         th:text="${imported == 1} ? #{scenarios.imported.one} : #{scenarios.imported.many(${imported})}">importados</p>
+      <ul th:if="${importErrors != null and !#lists.isEmpty(importErrors)}" class="erro">
+        <li th:each="e : ${importErrors}" th:text="${e}">erro</li>
+      </ul>
+      <p th:if="${#lists.isEmpty(mine)}" class="vazio" th:text="#{scenarios.mine.empty}">
+        Nenhum ainda. Copie ou edite um cenário público.
+      </p>
+      <ul class="lista-cenarios" th:unless="${#lists.isEmpty(mine)}">
+        <!-- a copy of a public scenario shows its name in the language of the page and whose copy it
+             is, while it keeps the name it was copied with (PageController.OwnLabel) -->
+        <li th:each="s : ${mine}" class="cenario" th:data-scenario-id="${s.id}"
+            th:with="l=${ownLabels[s.id]}" th:data-busca="${l.search}">
+          <div class="cenario-topo">
+            <strong><th:block th:text="${l.name}">nome</th:block><span th:if="${l.copyOf != null}"
+                class="selo-copia" th:text="#{scenario.copyOf(${l.copyOf})}"
+                th:title="#{scenario.copyOf.title(${l.copyOf}, ${l.originalName})}">cópia de B1</span></strong>
+            <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
+          </div>
+          <code class="id-cenario" th:text="${s.id}">id</code>
+          <p class="descricao" th:text="${s.description}" th:title="#{scenario.description.title}">descrição</p>
+          <div class="acoes">
+            <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
+              <input type="hidden" name="scenarioId" th:value="${s.id}">
+              <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
+                  class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
+                  th:text="#{scenario.run}">Rodar</span></button>
+            </form>
+            <a th:href="@{/editor/{id}(id=${s.id})}" class="botao secundario pequeno"
+               th:text="#{scenario.edit}">Editar</a>
+            <details class="mais">
+              <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
+                  viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
+              <div class="menu">
+                <a th:href="@{/api/scenarios/{id}/export(id=${s.id})}" class="item-menu" download
+                   th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
+                <form th:hx-post="@{/ui/scenarios/{id}/delete(id=${s.id})}" hx-target="#cenarios"
+                      th:hx-confirm="#{scenario.delete.confirm}">
+                  <button type="submit" class="item-menu perigo" th:text="#{scenario.delete}">Apagar</button>
+                </form>
+              </div>
+            </details>
+          </div>
+        </li>
+      </ul>
+      <div class="acoes acoes-grupo" th:unless="${#lists.isEmpty(mine)}">
+        <a th:href="@{/api/scenarios/export}" class="botao secundario pequeno"
+           download th:title="#{scenarios.exportAll.title}" th:text="#{scenarios.exportAll}">Exportar todos</a>
+      </div>
+    </details>
+
       <!-- Os cenários públicos vêm reunidos por tema (ScenarioGroups): são 45, e quem procura um
            fenômeno quer ver juntos os que tratam dele, venham de onde vierem. Os grupos começam
            fechados, para a lista inteira caber na tela; a busca procura em todos, abre os que têm
@@ -141,57 +194,7 @@
           </li>
         </ul>
       </details>
-      <p class="vazio sem-resultado" hidden th:text="#{scenarios.none.search}">Nenhum cenário com esse texto.</p>
-    </div>
-
-    <div class="painel-aba" data-painel="meus" role="tabpanel" hidden>
-      <div class="importar" th:unless="${#lists.isEmpty(mine)}">
-        <a th:href="@{/api/scenarios/export}" class="botao secundario pequeno"
-           download th:title="#{scenarios.exportAll.title}" th:text="#{scenarios.exportAll}">Exportar todos</a>
-      </div>
-      <p th:if="${imported != null and imported > 0}" class="ok"
-         th:text="${imported == 1} ? #{scenarios.imported.one} : #{scenarios.imported.many(${imported})}">importados</p>
-      <ul th:if="${importErrors != null and !#lists.isEmpty(importErrors)}" class="erro">
-        <li th:each="e : ${importErrors}" th:text="${e}">erro</li>
-      </ul>
-      <p th:if="${#lists.isEmpty(mine)}" class="vazio" th:text="#{scenarios.mine.empty}">
-        Nenhum ainda. Copie ou edite um cenário público.
-      </p>
-      <ul class="lista-cenarios">
-        <li th:each="s : ${mine}" class="cenario" th:data-scenario-id="${s.id}"
-            th:data-busca="${#strings.toLowerCase(s.name + ' ' + s.id + ' ' + s.description)}">
-          <div class="cenario-topo">
-            <strong th:text="${s.name}">nome</strong>
-            <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
-          </div>
-          <code class="id-cenario" th:text="${s.id}">id</code>
-          <p class="descricao" th:text="${s.description}" th:title="#{scenario.description.title}">descrição</p>
-          <div class="acoes">
-            <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
-              <input type="hidden" name="scenarioId" th:value="${s.id}">
-              <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
-                  class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
-                  th:text="#{scenario.run}">Rodar</span></button>
-            </form>
-            <a th:href="@{/editor/{id}(id=${s.id})}" class="botao secundario pequeno"
-               th:text="#{scenario.edit}">Editar</a>
-            <details class="mais">
-              <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
-                  viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
-              <div class="menu">
-                <a th:href="@{/api/scenarios/{id}/export(id=${s.id})}" class="item-menu" download
-                   th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
-                <form th:hx-post="@{/ui/scenarios/{id}/delete(id=${s.id})}" hx-target="#cenarios"
-                      th:hx-confirm="#{scenario.delete.confirm}">
-                  <button type="submit" class="item-menu perigo" th:text="#{scenario.delete}">Apagar</button>
-                </form>
-              </div>
-            </details>
-          </div>
-        </li>
-      </ul>
-      <p class="vazio sem-resultado" hidden th:text="#{scenarios.none.search}">Nenhum cenário com esse texto.</p>
-    </div>
+    <p class="vazio sem-resultado" hidden th:text="#{scenarios.none.search}">Nenhum cenário com esse texto.</p>
   </div>
 </th:block>
 
@@ -222,26 +225,23 @@
         <th scope="col" role="columnheader"><span class="so-leitor" th:text="#{runs.col.actions}">Ações</span></th></tr>
       </thead>
       <tbody role="rowgroup">
+      <!-- data-scenario: the cards of the scenarios show their last runs from these rows, and the
+           results of a run say what it is from them (app.js): the code, the copy, the group -->
       <tr th:each="r : ${runs}" class="linha-execucao" role="row" th:data-run-id="${r.runId}" tabindex="0"
-          th:title="#{runs.open.title}">
-        <!-- under the name, how much time it simulates, as the card of its scenario shows it ("6,0 s
-             simulados"): the run time beside it says only how long the server took -->
-        <td class="nome-execucao" role="cell"><span class="nome" th:text="${r.scenarioName}">cenário</span>
+          th:title="#{runs.open.title}" th:data-scenario="${r.scenarioCode}" th:data-status="${r.status}"
+          th:data-origem="${r.scenarioOrigin}" th:data-codigo="${r.code}" th:data-copia="${r.copyOf}"
+          th:data-tema="${r.theme}">
+        <!-- the run is named by its scenario, with the code a public scenario has (B1) or whose copy
+             one's own is; the ids of the run and of the scenario were two lines of every run, and
+             are in the provenance of the results (06/12/2026). Under the name, how much time it
+             simulates, as the card of its scenario shows it ("6,0 s simulados"): the run time beside
+             it says only how long the server took -->
+        <td class="nome-execucao" role="cell"><span class="nome"><span th:if="${r.code != null}"
+            class="codigo-cenario" th:text="${r.code}">B1</span><span class="nome-texto"
+            th:text="${r.scenarioName}">cenário</span><span th:if="${r.copyOf != null}" class="selo-copia"
+            th:text="#{scenario.copyOf(${r.copyOf})}">cópia de B1</span></span>
           <span th:if="${r.durationMs != null}" class="meta duracao-simulada"
-                th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span>
-          <!-- the two codes on every run: the run, and the scenario that made it, a link to the editor
-               (one's own) or to the Edit of the public card, which makes the copy -->
-          <span class="codigo-linha"><span class="rotulo-codigo" th:text="#{runs.code.run}">Simulação:</span>
-            <code th:text="${r.runId}">01M8…</code></span>
-          <span class="codigo-linha"><span class="rotulo-codigo" th:text="#{runs.code.scenario}">Cenário:</span>
-            <a th:if="${r.scenarioOrigin == 'mine'}" th:href="@{/editor/{id}(id=${r.scenarioCode})}"
-               th:title="#{runs.code.scenario.mine.title}"
-               th:aria-label="|${r.scenarioCode}: #{runs.code.scenario.mine.title}|"><code th:text="${r.scenarioCode}">01M8…</code></a>
-            <a th:if="${r.scenarioOrigin == 'public'}" href="#" th:attr="data-editar-publico=${r.scenarioCode},data-execucao=${r.runId}"
-               th:title="#{runs.code.scenario.public.title}"
-               th:aria-label="|${r.scenarioCode}: #{runs.code.scenario.public.title}|"><code th:text="${r.scenarioCode}">remoto-17</code></a>
-            <code th:if="${r.scenarioOrigin == null}" th:text="${r.scenarioCode}"
-                  th:title="#{runs.code.scenario.gone.title}">01M8…</code></span></td>
+                th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span></td>
         <td class="sem-quebra" role="cell">
           <span th:class="|status ${r.status}|" th:text="${r.statusLabel}">concluída</span>
           <small th:if="${r.percent != null}" th:text="|${r.percent}%|">50%</small>

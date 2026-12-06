@@ -60,10 +60,11 @@
 
 <main class="area">
   <!-- The sidebar is one panel with two tabs, one list at a time, each with the whole height:
-       "Cenários", where the work starts, and "Minhas simulações", with the count of what it holds
-       (approved from a mock-up, 01/12/2026). Stacked cards made a list scroll inside a sidebar that
-       scrolled too, and the heading of a list left the screen. app.js shows one panel and keeps the
-       choice; the tab of the simulations is hidden here, so the two never flash together -->
+       "Cenários", where the work starts, and "Minhas simulações" (approved from a mock-up,
+       01/12/2026). Stacked cards made a list scroll inside a sidebar that scrolled too, and the
+       heading of a list left the screen. app.js shows one panel and keeps the choice; the tab of the
+       simulations is hidden here, so the two never flash together. The tabs no longer show how many
+       runs there are (06/12/2026, asked by the user): only a dot while one runs or waits -->
   <aside class="lateral">
     <div class="cartao painel-lateral">
       <div class="abas-lado" role="tablist" th:aria-label="#{index.side.aria}">
@@ -72,10 +73,11 @@
                 th:text="#{index.scenarios.heading}">Cenários</button>
         <button type="button" class="aba-lado" role="tab" id="aba-simulacoes" data-lado="simulacoes"
                 aria-controls="lado-simulacoes" aria-selected="false"><span
-            th:text="#{index.runs.heading}">Minhas simulações</span><span class="contagem" data-contagem hidden></span></button>
+            th:text="#{index.runs.heading}">Minhas simulações</span><span class="rodando-agora" data-rodando hidden
+            th:title="#{index.runs.busy}"><span class="so-leitor" th:text="#{index.runs.busy}">uma simulação em andamento</span></span></button>
       </div>
 
-      <!-- the search, "Públicos / Meus cenários", "Importar…" and the lists come with the fragment -->
+      <!-- the search, "Importar…", "Meus cenários" and the groups of the public ones come with the fragment -->
       <div class="painel-lado" id="lado-cenarios" role="tabpanel" aria-labelledby="aba-cenarios"
            data-painel-lado="cenarios">
         <div id="cenarios" th:hx-get="@{/ui/scenarios}" hx-trigger="load" th:text="#{index.loading}">Carregando…</div>
@@ -95,6 +97,12 @@
           </form>
         </div>
         <div id="importacao-simulacao" class="mensagem"></div>
+        <!-- "Simulações deste cenário", from the results or from a card: the list shows only the runs
+             of one scenario, until this is closed (app.js) -->
+        <div class="filtro-simulacoes" data-filtro hidden>
+          <span data-filtro-nome></span>
+          <button type="button" class="botao-texto" data-limpar-filtro th:text="#{index.runs.filter.clear}">Mostrar todas</button>
+        </div>
         <div id="execucoes" th:hx-get="@{/ui/runs}" hx-trigger="load, every 4s, execucoes from:body"
              th:text="#{index.loading}">Carregando…</div>
       </div>
@@ -201,7 +209,9 @@
         </div>
         <div class="lista-recentes">
           <a th:each="r : ${recentRuns}" class="cartao recente" th:href="@{/(run=${r.runId})}" th:data-abrir-run="${r.runId}">
-            <strong th:text="${r.scenarioName}">cenário</strong>
+            <strong><span th:if="${r.code != null}" class="codigo-cenario" th:text="${r.code}">B1</span><th:block
+                th:text="${r.scenarioName}">cenário</th:block><span th:if="${r.copyOf != null}" class="selo-copia"
+                th:text="#{scenario.copyOf(${r.copyOf})}">cópia de B1</span></strong>
             <span class="linha-meta"><span th:class="|ponto ${r.status}|" aria-hidden="true"></span><span
                 th:text="${r.statusLabel}">concluída</span><span th:if="${r.durationMs != null}"
                 th:insert="~{fragments :: duracao(${r.durationMs})}">50 ms simulados</span><span
@@ -214,16 +224,18 @@
     </div>
 
     <section id="detalhe" class="cartao" hidden>
+      <!-- What the run is, in words (06/12/2026, from a mock-up approved by the user): where its
+           scenario is ("Cenário público · B. Reflexos..." or "Meu cenário · cópia de B1"), the code
+           and the name of the scenario, and when the run was made and how much time it simulates.
+           The ids of the run and of the scenario were the two lines under the name; they are in the
+           provenance. Under it the ways on: run it again, edit it, the scenario in the list, and the
+           runs of the same scenario (app.js) -->
       <div class="cabecalho-detalhe">
-        <div>
-          <h2 data-campo="nome" th:text="#{index.detail.simulation}">Simulação</h2>
-          <!-- the two codes, each with what it is: the run (a link to it in "Minhas simulações") and the
-               scenario that made it (a link to it in "Meus cenários" or "Públicos"), then the way
-               back: run it again, edit it -->
-          <div class="origem-execucao"><span class="rotulo" th:text="#{runs.code.run}">Simulação:</span>
-            <a href="#" class="id-execucao" data-campo="id" data-mostrar-execucao
-               th:title="#{runs.code.run.title}"></a></div>
-          <div data-campo="origem" class="origem-execucao"></div>
+        <div class="titulo-execucao">
+          <p class="contexto-execucao" data-campo="contexto"></p>
+          <h2><span class="codigo-cenario" data-campo="codigo" hidden></span><span data-campo="nome"
+              th:text="#{index.detail.simulation}">Simulação</span></h2>
+          <p class="meta-execucao" data-campo="meta"></p>
         </div>
         <!-- role=status: the progress, the place in the queue and the time left are read out as
              they change, without taking the focus -->
@@ -233,6 +245,7 @@
           <span data-campo="restante" class="restante"></span>
         </div>
       </div>
+      <div data-campo="origem" class="acoes acoes-execucao"></div>
       <p data-campo="fila" class="fila" hidden></p>
       <p data-campo="erro" class="erro" hidden></p>
       <div data-campo="links" class="links"></div>

@@ -129,17 +129,12 @@
     if (new URLSearchParams(location.search).has('run')) return 'simulacoes';
     try { return sessionStorage.getItem(SIDE) || 'cenarios'; } catch (e) { return 'cenarios'; }
   })(), false);
-  // how many runs there are, on the tab, so the count is in view with the other list open; and
-  // whether one of them is running or waiting
-  document.body.addEventListener('htmx:afterSwap', (event) => {
-    const target = event.detail.target;
-    if (target.id !== 'execucoes') return;
-    const badge = document.querySelector('.aba-lado [data-contagem]');
-    if (!badge) return;
-    badge.textContent = String(target.querySelectorAll('.linha-execucao').length);
-    badge.hidden = false;
-    badge.classList.toggle('ativa', !!target.querySelector('.status.RUNNING, .status.QUEUED'));
-  });
+  // whether a run is running or waiting, on the tab of the simulations, so it is in view with the
+  // scenarios open; the tab no longer counts the runs (06/12/2026, asked by the user)
+  function showBusy(list) {
+    const dot = document.querySelector('.aba-lado [data-rodando]');
+    if (dot) dot.hidden = !list.querySelector('.status.RUNNING, .status.QUEUED');
+  }
 
   const panel = document.getElementById('detalhe');
   const welcome = document.getElementById('boas-vindas');
@@ -173,6 +168,127 @@
   function markSelected() {
     document.querySelectorAll('.linha-execucao').forEach((tr) =>
       tr.classList.toggle('selecionada', tr.dataset.runId === current));
+    decorateCards();
+  }
+
+  // the row of a run in "Minhas simulações": what it is (its scenario, its code, its copy) is said there
+  const runRow = (runId) => [...document.querySelectorAll('#execucoes .linha-execucao')]
+    .find((tr) => tr.dataset.runId === runId);
+  const runsOf = (scenarioId) => [...document.querySelectorAll('#execucoes .linha-execucao')]
+    .filter((tr) => tr.dataset.scenario === scenarioId);
+  const cardOf = (scenarioId) => [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
+    .find((li) => li.dataset.scenarioId === scenarioId);
+
+  // ---- each card of a scenario shows its last runs (06/12/2026, from a mock-up approved by the user) ----
+  // "Rodar" left no trace on the card that was clicked: the run went to the other tab, among runs
+  // told apart by their time and an id. Now the card has its last three runs, each a click from its
+  // results, and is marked while one of them is open. Drawn from the rows of the list of runs, which
+  // the page reads again every few seconds, so the status of each run follows.
+  const RUNS_ON_A_CARD = 3;
+  function decorateCards() {
+    const today = new Date().toDateString();
+    const lang = window.ReMotoLang || undefined;
+    document.querySelectorAll('#cenarios .cenario[data-scenario-id]').forEach((li) => {
+      const rows = runsOf(li.dataset.scenarioId);
+      let box = li.querySelector(':scope > .ultimas');
+      li.classList.toggle('aberto', rows.some((tr) => tr.dataset.runId === current));
+      if (!rows.length) { if (box) box.remove(); return; }
+      if (!box) {
+        box = document.createElement('div');
+        box.className = 'ultimas';
+        li.querySelector(':scope > .acoes').after(box);
+      }
+      const label = Object.assign(document.createElement('span'), { className: 'rotulo-ultimas', textContent: T('card.runs') });
+      // the hour of a run of today, the day of an older one; with the seconds (or the hour) when two
+      // runs of the card would read the same
+      const shown = rows.slice(0, RUNS_ON_A_CARD);
+      const dates = shown.map((tr) => {
+        const time = tr.querySelector('time[datetime]');
+        const when = time ? new Date(time.getAttribute('datetime')) : null;
+        return when && !Number.isNaN(when.getTime()) ? when : null;
+      });
+      const shortOf = (when, fine) => !when ? '—' : when.toDateString() === today
+        ? when.toLocaleTimeString(lang, fine ? { hour: '2-digit', minute: '2-digit', second: '2-digit' } : { hour: '2-digit', minute: '2-digit' })
+        : when.toLocaleDateString(lang, { day: '2-digit', month: '2-digit' })
+          + (fine ? ` ${when.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })}` : '');
+      const coarse = dates.map((when) => shortOf(when, false));
+      const fine = new Set(coarse).size < coarse.length;
+      const chips = shown.map((tr, i) => {
+        const when = dates[i];
+        const short = shortOf(when, fine);
+        const full = when ? `${when.toLocaleDateString(lang)} ${when.toLocaleTimeString(lang)}` : '';
+        const status = tr.dataset.status || '';
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `chip-execucao ${status}`;
+        chip.dataset.abrirFicha = tr.dataset.runId;
+        if (tr.dataset.runId === current) chip.setAttribute('aria-current', 'true');
+        const mark = Object.assign(document.createElement('span'), { className: 'marca-status', textContent: T(`chip.${status}`) });
+        mark.setAttribute('aria-hidden', 'true');
+        chip.append(short, mark);
+        const words = T('card.run', full, T(`status.${status}`));
+        chip.title = words;
+        chip.setAttribute('aria-label', words);
+        return chip;
+      });
+      box.replaceChildren(label, ...chips);
+      if (rows.length > RUNS_ON_A_CARD) {
+        const more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'botao-texto mais-execucoes';
+        more.dataset.filtrarCenario = li.dataset.scenarioId;
+        more.textContent = T('card.more', rows.length - RUNS_ON_A_CARD);
+        more.title = T('card.more.title', rows.length);
+        box.append(more);
+      }
+    });
+  }
+  document.addEventListener('click', (event) => {
+    const chip = event.target.closest('[data-abrir-ficha]');
+    if (chip) { showRun(chip.dataset.abrirFicha); return; }
+    const filter = event.target.closest('[data-filtrar-cenario]');
+    if (filter) { filterRuns(filter.dataset.filtrarCenario); return; }
+    if (event.target.closest('[data-limpar-filtro]')) { filterRuns(null); return; }
+    const show = event.target.closest('[data-mostrar-cenario]');
+    if (show) revealScenario(show.dataset.mostrarCenario, false);
+  });
+
+  // ---- "Simulações deste cenário": the list shows the runs of one scenario only ----
+  let runFilter = null;
+  function filterRuns(scenarioId) {
+    runFilter = scenarioId;
+    applyRunFilter();
+    if (scenarioId) pointToSide('simulacoes');
+  }
+  function applyRunFilter() {
+    const rows = [...document.querySelectorAll('#execucoes .linha-execucao')];
+    // the runs of the scenario were all deleted: the whole list again
+    if (runFilter && !rows.some((tr) => tr.dataset.scenario === runFilter)) runFilter = null;
+    rows.forEach((tr) => { tr.hidden = !!runFilter && tr.dataset.scenario !== runFilter; });
+    const bar = document.querySelector('[data-filtro]');
+    if (!bar) return;
+    bar.hidden = !runFilter;
+    if (runFilter) {
+      const first = rows.find((tr) => tr.dataset.scenario === runFilter);
+      bar.querySelector('[data-filtro-nome]').textContent = T('runs.filter', scenarioWords(first));
+    }
+  }
+  // "B1 Curva do reflexo H e da onda M", or the name of one's own, with whose copy it is
+  function scenarioWords(tr) {
+    const name = tr.querySelector('.nome-texto');
+    const text = name ? name.textContent.trim() : '';
+    if (tr.dataset.codigo) return `${tr.dataset.codigo} ${text}`;
+    return tr.dataset.copia ? `${text} (${T('copyOf', tr.dataset.copia)})` : text;
+  }
+
+  // after the list of runs is drawn again (htmx, or "Run again")
+  function afterRuns(list) {
+    localTimes(list);
+    showBusy(list);
+    applyRunFilter();
+    markSelected();
+    showContext();
+    checkOpenRun();
   }
 
   function showRun(runId) {
@@ -183,8 +299,11 @@
     history.replaceState(null, '', `${location.pathname}?run=${encodeURIComponent(runId)}`);
     if (welcome) welcome.hidden = true;
     panel.hidden = false;
-    field('id').textContent = runId;
     field('nome').textContent = T('simulation');
+    field('codigo').hidden = true;
+    field('contexto').textContent = '';
+    field('meta').textContent = '';
+    showContext();
     field('origem').replaceChildren();
     field('links').replaceChildren();
     field('proveniencia').replaceChildren();
@@ -322,64 +441,73 @@
     box.hidden = false;
   }
 
-  // the way back from a run: to the scenario it came from, and to the same run again (Phase 5,
-  // "research loop": from a run there was no way to the scenario that made it, nor to run it again)
+  // the ways on from a run (Phase 5, "research loop": from a run there was no way to the scenario
+  // that made it, nor to run it again): the same run again; to change its scenario (one's own in
+  // the editor, a public one through a copy); the scenario in the list; and its other runs. A row of
+  // buttons of their own under the name: beside the codes they were small and close, and a click
+  // meant for one started another (06/12/2026)
   function showOrigin(view) {
     const box = field('origem');
     box.replaceChildren();
     const m = view.run;
-    const label = document.createElement('span');
-    label.className = 'rotulo';
-    label.textContent = T('run.scenario');
-    box.append(label);
-    // the code of the scenario opens it in the editor, as in the list of runs: one's own scenario
-    // directly; a public one through the "Edit" of its card, which makes the copy (or asks)
-    if (view.scenarioOrigin === 'mine') {
-      const a = link(`${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`, m.scenarioId);
-      a.className = 'id-execucao';
-      a.title = T('run.scenario.mine.title');
-      box.append(a);
-    } else if (view.scenarioOrigin === 'public') {
-      const a = link('#', m.scenarioId);
-      a.className = 'id-execucao';
-      a.title = T('run.edit.public.title');
-      a.dataset.editarPublico = m.scenarioId;
-      a.dataset.execucao = m.runId;
-      box.append(a);
-    } else {
-      const code = document.createElement('code');
-      code.className = 'id-execucao';
-      code.textContent = m.scenarioId || '—';
-      const gone = document.createElement('span');
-      gone.textContent = T('run.scenario.gone.short');
-      box.append(code, gone);
-    }
+    const button = (text, title, act) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'secundario pequeno';
+      b.textContent = text;
+      b.title = title;
+      if (act) b.addEventListener('click', () => act(b));
+      box.append(b);
+      return b;
+    };
     if (!view.queue && FINISHED.includes(m.status)) {
-      const again = document.createElement('button');
-      again.type = 'button';
-      again.className = 'secundario pequeno';
-      again.textContent = T('run.again');
-      again.title = T('run.again.title');
-      again.addEventListener('click', () => rerun(m.runId, again));
-      box.append(' ', again);
+      button(T('run.again'), T('run.again.title'), (b) => rerun(m.runId, b));
     }
-    // and to change it: one's own scenario opens in the editor; a public one goes through the
-    // "Edit" of its card in the list, which makes the copy (or asks, when there are copies already)
-    if (view.scenarioOrigin === 'mine' || view.scenarioOrigin === 'public') {
-      const edit = document.createElement('button');
-      edit.type = 'button';
-      edit.className = 'secundario pequeno';
-      edit.textContent = T('run.edit');
-      edit.title = T(view.scenarioOrigin === 'mine' ? 'run.scenario.mine.title' : 'run.edit.public.title');
-      edit.addEventListener('click', () => {
-        if (view.scenarioOrigin === 'mine') {
-          location.href = `${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`;
-          return;
-        }
-        editPublic(m.scenarioId, m.runId);
+    if (view.scenarioOrigin === 'mine') {
+      button(T('run.edit'), T('run.scenario.mine.title'), () => {
+        location.href = `${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`;
       });
-      box.append(' ', edit);
+    } else if (view.scenarioOrigin === 'public') {
+      // a public scenario is read only: "Edit" makes a copy, and the button says so
+      button(T('run.edit.copy'), T('run.edit.public.title'), () => editPublic(m.scenarioId, m.runId));
     }
+    if (view.scenarioOrigin === 'mine' || view.scenarioOrigin === 'public') {
+      button(T('run.show'), T('run.show.title')).dataset.mostrarCenario = m.scenarioId;
+    } else {
+      const gone = Object.assign(document.createElement('span'), { className: 'notas', textContent: T('run.scenario.gone') });
+      box.append(gone);
+    }
+    const list = button(T('run.list', runsOf(m.scenarioId).length || 1), T('run.list.title'));
+    list.dataset.filtrarCenario = m.scenarioId;
+    list.dataset.contarSimulacoes = '';
+    showContext();
+  }
+
+  // What the open run is, from its row in the list: where its scenario is, its code and name, when
+  // it was made and how much it simulates. Called again when the list is drawn again, which may
+  // arrive after the run was opened (a page opened on ?run=)
+  function showContext() {
+    if (!current) return;
+    const tr = runRow(current);
+    if (!tr) return;
+    const d = tr.dataset;
+    const code = field('codigo');
+    code.textContent = d.codigo || '';
+    code.hidden = !d.codigo;
+    const name = tr.querySelector('.nome-texto');
+    if (name) field('nome').textContent = name.textContent.trim();
+    field('contexto').textContent = d.origem === 'public'
+      ? (d.tema ? T('run.context.public.theme', d.tema) : T('run.context.public'))
+      : d.origem === 'mine'
+        ? (d.copia ? T('run.context.copy', d.copia) : T('run.context.mine'))
+        : T('run.context.gone');
+    const time = tr.querySelector('time.hora-local');
+    const simulated = tr.querySelector('.duracao-simulada');
+    const when = time ? time.textContent.replace(/\s+/g, ' ').trim() : '';
+    field('meta').textContent = simulated
+      ? T('run.meta.simulated', when, simulated.textContent.trim()) : T('run.meta', when);
+    const count = panel.querySelector('[data-contar-simulacoes]');
+    if (count) count.textContent = T('run.list', runsOf(d.scenario).length || 1);
   }
 
   async function rerun(runId, button) {
@@ -392,7 +520,7 @@
       const list = document.getElementById('execucoes');
       list.innerHTML = await r.text();
       if (window.htmx) window.htmx.process(list);
-      localTimes(list);
+      afterRuns(list);
       const trigger = r.headers.get('HX-Trigger');
       const next = trigger && JSON.parse(trigger)['abrir-execucao'];
       if (next) showRun(next);
@@ -406,22 +534,6 @@
 
   // ?scenario=<id>: the scenario in the list, open and in view (a link to a scenario can be sent)
   let pendingScenario = new URLSearchParams(location.search).get('scenario');
-  // the code of the run on its results: the run in "Minhas simulações", marked and in view
-  document.addEventListener('click', (event) => {
-    const a = event.target.closest('[data-mostrar-execucao]');
-    if (!a) return;
-    event.preventDefault();
-    pointToSide('simulacoes');
-    const row = [...document.querySelectorAll('#execucoes [data-run-id]')].find((tr) => tr.dataset.runId === current);
-    if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.focus({ preventScroll: true }); }
-  });
-  // the code of a public scenario on a run: the Edit of its card, which makes the copy (or asks)
-  document.addEventListener('click', (event) => {
-    const a = event.target.closest('[data-editar-publico]');
-    if (!a) return;
-    event.preventDefault();
-    editPublic(a.dataset.editarPublico, a.dataset.execucao);
-  });
 
   // Edit of a public scenario from a run: the "Edit" of its card, which makes the copy (or asks,
   // when there are copies already), with the run, so the copy is the scenario as that run ran it
@@ -449,14 +561,12 @@
     if (run && !button.form.querySelector('input[name=novo]')) run.value = '';
   }, true);
 
+  // the card of a scenario, in its group (opened), marked and in view: one's own are in "Meus
+  // cenários", the first group, and a public one in its theme, the first group it is in
   function revealScenario(id, updateAddress) {
-    const li = [...document.querySelectorAll('#cenarios .cenario[data-scenario-id]')]
-      .find((x) => x.dataset.scenarioId === id);
+    const li = cardOf(id);
     if (!li) return false;
     showSide('cenarios', true);
-    const pane = li.closest('.painel-aba');
-    const tab = pane && document.querySelector(`#cenarios .aba[data-aba="${pane.dataset.painel}"]`);
-    if (tab && pane.hidden) tab.click();
     const search = document.querySelector('#cenarios .busca');
     if (search && search.value && li.hidden) { search.value = ''; search.dispatchEvent(new Event('input')); }
     const group = li.closest('details');
@@ -479,58 +589,54 @@
     else notify(T('area.eraseFailed', r.status));
   });
 
-  // ---- cenários: abas "Públicos" / "Meus cenários" e busca, mantidas quando a lista é recarregada ----
+  // ---- cenários: one list, "Meus cenários" first and then the themes, and the search, kept when
+  // the list is loaded again. "Públicos" and "Meus cenários" were two tabs inside the tab
+  // "Cenários" until 06/12/2026 ----
   function setupScenarios(root) {
     const box = root.querySelector('.cenarios');
     if (!box) return;
-    const tab = box.dataset.abaInicial || sessionStorage.getItem('remoto.aba') || 'publicos';
     const search = box.querySelector('.busca');
     search.value = sessionStorage.getItem('remoto.busca') || '';
-    const show = (name) => {
-      sessionStorage.setItem('remoto.aba', name);
-      box.querySelectorAll('.aba').forEach((b) => {
-        const on = b.dataset.aba === name;
-        b.classList.toggle('ativa', on);
-        b.setAttribute('aria-selected', on);
-      });
-      box.querySelectorAll('.painel-aba').forEach((p) => { p.hidden = p.dataset.painel !== name; });
-    };
     const filter = () => {
       const q = search.value.trim().toLowerCase();
       sessionStorage.setItem('remoto.busca', search.value);
-      box.querySelectorAll('.painel-aba').forEach((p) => {
-        let visible = 0;
-        p.querySelectorAll('.cenario').forEach((li) => {
-          const match = !q || li.dataset.busca.includes(q);
-          li.hidden = !match;
-          if (match) visible++;
-        });
-        // grupo sem nenhum cenário à mostra some; havendo resultado, abre para ele aparecer.
-        // Os grupos nascem fechados, então o que a busca abriu ela mesma fecha quando o texto
-        // sai — sem mexer no que a pessoa abriu com a mão.
-        p.querySelectorAll('.grupo').forEach((g) => {
-          const achou = [...g.querySelectorAll('.cenario')].some((li) => !li.hidden);
-          g.hidden = !achou;
-          if (q && achou && !g.open) {
-            g.open = true;
-            g.dataset.abertoPelaBusca = '';
-          } else if (!q && 'abertoPelaBusca' in g.dataset) {
-            g.open = false;
-            delete g.dataset.abertoPelaBusca;
-          }
-        });
-        const none = p.querySelector('.sem-resultado');
-        if (none) none.hidden = !q || visible > 0;
+      let visible = 0;
+      box.querySelectorAll('.cenario').forEach((li) => {
+        const match = !q || li.dataset.busca.includes(q);
+        li.hidden = !match;
+        if (match) visible++;
       });
+      // grupo sem nenhum cenário à mostra some durante a busca; havendo resultado, abre para ele
+      // aparecer. O que a busca abriu ela mesma fecha quando o texto sai — sem mexer no que a
+      // pessoa abriu com a mão. Sem busca, todo grupo aparece, até "Meus cenários" vazio, que diz
+      // como se faz um
+      box.querySelectorAll('.grupo').forEach((g) => {
+        const achou = [...g.querySelectorAll('.cenario')].some((li) => !li.hidden);
+        g.hidden = !!q && !achou;
+        if (q && achou && !g.open) {
+          g.open = true;
+          g.dataset.abertoPelaBusca = '';
+        } else if (!q && 'abertoPelaBusca' in g.dataset) {
+          g.open = false;
+          delete g.dataset.abertoPelaBusca;
+        }
+      });
+      const none = box.querySelector('.sem-resultado');
+      if (none) none.hidden = !q || visible > 0;
     };
-    box.querySelectorAll('.aba').forEach((b) => b.addEventListener('click', () => show(b.dataset.aba)));
     search.addEventListener('input', filter);
     box.addEventListener('click', (event) => {
       const d = event.target.closest('.descricao');
       if (d) d.classList.toggle('aberta');
     });
-    show(tab);
     filter();
+    decorateCards();
+    // after a copy, an import or a delete: "Meus cenários" in view, and the copy just made marked
+    if (box.dataset.revelar) revealScenario(box.dataset.revelar, false);
+    else if (box.dataset.abrirMeus) {
+      const mine = box.querySelector('.grupo-meus');
+      if (mine) { mine.open = true; mine.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+    }
   }
 
   // ---- por que a simulação falhou: o texto do manifesto, com o caso da memória explicado ----
@@ -585,11 +691,7 @@
       setupScenarios(event.detail.target);
       if (pendingScenario && revealScenario(pendingScenario, false)) pendingScenario = null;
     }
-    if (event.detail.target.id === 'execucoes') {
-      markSelected();
-      localTimes(event.detail.target);
-      checkOpenRun();
-    }
+    if (event.detail.target.id === 'execucoes') afterRuns(event.detail.target);
   });
 
   // the recent runs of the home page come with the page: their hours too are of who looks
@@ -712,6 +814,9 @@
       dd.append(code);
       box.append(dt, dd);
     };
+    // the ids of the run and of its scenario, which the header no longer shows: what the API and
+    // pyremoto take, and what names the files of an export
+    item(T('provenance.run'), m.runId);
     item(T('provenance.scenario'), m.scenarioId ? `${m.scenarioName} (${m.scenarioId})` : m.scenarioName);
     if (m.scenarioSha256) item(T('provenance.sha'), m.scenarioSha256.slice(0, 12), m.scenarioSha256);
     item(T('provenance.seed'), String(m.seed));

@@ -97,8 +97,14 @@ class ResearchLoopIntegrationTest {
         // under the name, how much time the run simulates, as the card of the scenario says it
         // (01/12/2026: the list showed only how long the run took)
         assertThat(ptList.getContentAsString()).as("the simulated time of the run, in the name of the run")
-                .containsPattern("class=\"nome-execucao\" role=\"cell\"><span class=\"nome\">Curva do reflexo H e da onda M"
-                        + "</span>\\s*<span class=\"meta duracao-simulada\">50 ms simulados</span>");
+                .containsPattern("class=\"nome-execucao\" role=\"cell\"><span class=\"nome\"><span\\s+class=\"codigo-cenario\">B1</span>"
+                        + "<span\\s+class=\"nome-texto\">Curva do reflexo H e da onda M</span></span>"
+                        + "\\s*<span class=\"meta duracao-simulada\">50 ms simulados</span>");
+        // the row says which scenario made the run, so that its card shows the run (06/12/2026)
+        assertThat(ptList.getContentAsString()).as("the run names its scenario, its origin, its code and its group")
+                .contains("data-scenario=\"projectfr-h-reflex-m-wave\"").contains("data-origem=\"public\"")
+                .contains("data-codigo=\"B1\"").contains("data-tema=\"B. Reflexos e estimulação do nervo\"")
+                .doesNotContain("data-copia=");
         String enList = mvc.perform(get("/ui/runs").session(session)).andReturn().getResponse().getContentAsString();
         assertThat(enList).as("in English too").contains("<span class=\"meta duracao-simulada\">50 ms simulated</span>");
         // an eye opens the run, and says what a click gives by its state (04/12/2026: nothing showed it)
@@ -114,7 +120,7 @@ class ResearchLoopIntegrationTest {
                 .as("\"Continue de onde parou\", with the run, what it is in one line, and all of them a click away")
                 .contains("Continue de onde parou")
                 .contains("data-abrir-run=\"" + runId + "\"")
-                .contains("<strong>Curva do reflexo H e da onda M</strong>")
+                .contains("<strong><span class=\"codigo-cenario\">B1</span>Curva do reflexo H e da onda M</strong>")
                 .contains("concluída").contains("50 ms simulados").contains("rodou em ")
                 .contains("data-ver-simulacoes").contains("Ver todas as simulações (1)</a>");
 
@@ -144,6 +150,47 @@ class ResearchLoopIntegrationTest {
         mvc.perform(post("/ui/runs/" + runId + "/pin").param("pinned", "false").session(session).with(csrf()));
         assertThat((Boolean) JsonPath.read(body(session, "/api/runs/" + runId), "$.run.pinned"))
                 .as("the pin can be taken back").isFalse();
+    }
+
+    /**
+     * A copy of a public scenario keeps the stored name of that scenario, in English; the list of
+     * one's own scenarios, first in the list, shows it in the language of the page with whose copy it
+     * is, and so does a run of it (06/12/2026: "H-reflex and M-wave curve" with an id was all that
+     * said where a copy came from). A failure names what the copy or its run lost.
+     */
+    @Test
+    void aCopyShowsTheNameOfItsOriginalAndWhoseCopyItIs() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String first = pt(session, post("/ui/scenarios/copy").param("publicScenarioId", SCENARIO).with(csrf()));
+        var revealed = java.util.regex.Pattern.compile("data-revelar=\"([0-9A-Z]+)\"").matcher(first);
+        assertThat(revealed.find()).as("the list comes back with the copy just made, to show it").isTrue();
+        String id = revealed.group(1);
+        assertThat(first).as("one's own scenarios are the first group, open, before the themes")
+                .containsPattern("<details class=\"grupo grupo-meus\" data-grupo=\"meus\" open")
+                .as("the copy shows the name of its original in Portuguese, and whose copy it is")
+                .contains("Curva do reflexo H e da onda M<span")
+                .contains("class=\"selo-copia\" title=\"Cópia do cenário público B1, Curva do reflexo H e da onda M.")
+                .contains(">cópia de B1</span>");
+        assertThat(first.indexOf("data-grupo=\"meus\"")).as("above group A")
+                .isLessThan(first.indexOf("data-grupo=\"contraction\""));
+        String second = pt(session, post("/ui/scenarios/copy").param("publicScenarioId", SCENARIO).with(csrf()));
+        assertThat(second).as("a later copy, with the date in its name, is still shown as a copy")
+                .containsPattern("Curva do reflexo H e da onda M \\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}<span");
+
+        String runId = submit(session, post("/ui/runs").param("scenarioId", id));
+        assertThat(waitUntilFinished(session, runId)).isEqualTo("DONE");
+        String runs = pt(session, get("/ui/runs"));
+        assertThat(runs).as("the run of the copy says whose copy it is, in the language of the page")
+                .contains("data-origem=\"mine\"").contains("data-copia=\"B1\"")
+                .contains("<span class=\"nome-texto\">Curva do reflexo H e da onda M</span>")
+                .doesNotContain("data-codigo=");
+    }
+
+    private String pt(MockHttpSession session,
+                      org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request) throws Exception {
+        var response = mvc.perform(request.session(session).header("Accept-Language", "pt-BR")).andReturn().getResponse();
+        response.setCharacterEncoding("UTF-8");
+        return response.getContentAsString();
     }
 
     /**

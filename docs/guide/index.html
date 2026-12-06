@@ -103,10 +103,12 @@
           </p>
           <p>The page has two columns. On the left, a panel with two tabs: <b>Scenarios</b>, where the work starts,
             and <b>My simulations</b>, with what you have already run. Under Scenarios, the search box filters by
-            name, id or description (matching both English and Portuguese), and the switch right below chooses between
-            <i>Public</i>, the 46 scenarios that ship with the simulator, grouped by theme and lettered A to I by
-            scientific relevance, the last group being <i>Teaching scenarios</i>, and <i>My scenarios</i>, your own copies, with <b>Import…</b> and
-            <b>Export all</b>. At the very foot of the sidebar, <b>My data</b> exports everything at once or erases the
+            name, code, id or description (matching both English and Portuguese) in a single list: first the group
+            <i>My scenarios</i>, with your copies and the scenarios you imported (<b>Import…</b> is at the top of the
+            list, <b>Export all</b> at the foot of the group), then the 46 public scenarios that ship with the
+            simulator, grouped by theme and lettered A to I by scientific relevance, the last group being
+            <i>Teaching scenarios</i>. A copy of a public scenario shows that scenario's name and the label
+            <i>copy of B1</i> until you rename it. At the very foot of the sidebar, <b>My data</b> exports everything at once or erases the
             browser workspace. The right column holds the simulation you have open; while there is none, the page
             shows <b>Open an example</b>, the four steps and your recent simulations.</p>
           <p>Each scenario card shows the name, the simulated duration, the id and the first lines of the description
@@ -114,7 +116,9 @@
             buttons are <b>Run</b> (starts the public scenario directly), <b>Edit</b> (creates a copy in <i>My
               scenarios</i> and opens the editor; if you already have copies, it asks whether to resume one or create
             a new dated copy) and <b>Guide</b> (opens that scenario's section here in another tab); <b>Copy</b> and
-            <b>Export</b> are in the <b>&#8943;</b> menu of the card.</p>
+            <b>Export</b> are in the <b>&#8943;</b> menu of the card. Once you run a scenario, its card shows your
+            last three runs, each with its time and state (&#10003; done); a click opens the results, and the card of
+            the open run is marked. With more than three, <b>+n</b> shows them all in <i>My simulations</i>.</p>
           <p>Three good ways in: <i>Soleus contraction</i>, the default scenario of the legacy site;
             <i>H-reflex and M-wave curve</i>, which shows the M wave and the H reflex in 50 ms of
             simulated time; and <i>Full model</i>, with every element switched on, to walk around the results
@@ -262,9 +266,13 @@
         <h2>Reading the results screen</h2>
         <div class="prose">
           <p class="lead">Each scenario opens directly on a plot matched to its experiment (or choose another from the
-            menus and click <b>Plot</b>). At the top of the panel, the provenance bar lists the <b>Simulation</b> and
-            <b>Scenario</b> codes (clickable to jump to the list or open in the editor), the seed, the engine version,
-            and buttons to <b>Run again</b> (same seed) or <b>Edit</b> (copies the exact configuration of that run).</p>
+            menus and click <b>Plot</b>). The top of the panel says what the run is: where its scenario comes from
+            (<i>Public scenario · B. Reflexes and nerve stimulation</i>, or <i>My scenario · copy of B1</i>), its
+            code and name, and when the run was made and how much time it simulates. Right below are the buttons
+            <b>Run again</b> (same seed), <b>Edit a copy</b> (for a public scenario; copies the exact configuration of
+            that run) or <b>Edit</b> (for one of yours), <b>Show the scenario</b> (its card in the list, open and
+            marked) and <b>Runs of this scenario</b> (the list with only its runs). The provenance lists the codes
+            of the run and of the scenario, the SHA-256 of the scenario, the seed and the engine version.</p>
         </div>
         <figure class="shot">
           <img src="../assets/guia/resultados-en.jpg" width="800" height="579"
@@ -508,8 +516,8 @@
           </div>
           <div>
             <dt>All of yours</dt>
-            <dd><b>Export all</b>, on the <i>My scenarios</i> tab, gives a .zip with one JSON per scenario;
-              <b>Import…</b> beside it takes both formats back.
+            <dd><b>Export all</b>, at the foot of the group <i>My scenarios</i>, gives a .zip with one JSON per
+              scenario; <b>Import…</b> at the top of the list takes both formats back.
             </dd>
           </div>
           <div>

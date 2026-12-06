@@ -185,6 +185,15 @@ final class ScenarioGroups {
         return String.valueOf((char) ('A' + i));
     }
 
+    /**
+     * The label of the theme of a public scenario as its group shows it ("B. Reflexes and nerve
+     * stimulation"), for the results of a run; {@code null} for a scenario not classified.
+     */
+    static String themeLabel(String id) {
+        String key = THEME.get(id);
+        return key == null ? null : letterOf(key) + ". " + Messages.msg("scenarios.group." + key);
+    }
+
     /** O tema de um cenário, ou {@value #UNCLASSIFIED} se ele não foi classificado. */
     static String themeOf(String id) {
         return THEME.getOrDefault(id, UNCLASSIFIED);
