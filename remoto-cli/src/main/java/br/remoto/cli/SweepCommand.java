@@ -22,7 +22,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.IntFunction;
 
@@ -54,9 +59,22 @@ final class SweepCommand implements Callable<Integer> {
     String param;
 
     @Option(names = "--measure", description = "uma medida de cada simulação: [nome=]função(saída[,de,até]),"
-            + " com a janela em ms; funções p2p, max, min, mean, sd, cv (séries) e count, units (disparos)."
-            + " Ex.: M=p2p(emg-SOL,7,25). Pode repetir.")
+            + " com a janela em ms; funções p2p, max, min, mean, sd, cv (séries), count, units (disparos) e,"
+            + " unidade por unidade, rate (taxa média de disparo, Hz), isicv (CV dos intervalos entre disparos)"
+            + " e cv2 (CV2 dos intervalos): o nome sozinho é a mediana entre as unidades; com _mean e _sd, a"
+            + " média e o desvio-padrão entre elas; com _coverage, a cobertura geométrica (%%) de uma"
+            + " distribuição de referência (--reference). Estas três aceitam um quarto argumento, o maior"
+            + " intervalo que conta, em ms (acima dele é pausa); só entra a unidade com três intervalos ou"
+            + " mais. Ex.: M=p2p(emg-SOL,7,25), cv2(disparos-SOL,2000,5000,300). Pode repetir.")
     List<String> measures = new ArrayList<>();
+
+    @Option(names = "--reference", paramLabel = "GRANDEZA=ARQUIVO[:COLUNA]",
+            description = "a distribuição de referência das medidas _coverage: os valores de rate, isicv ou"
+                    + " cv2 de unidades registradas, um por linha de uma coluna de um CSV (a coluna pelo nome"
+                    + " do cabeçalho ou pelo número, a partir de 1; sem ela, a única ou a que tem o nome da"
+                    + " grandeza). No lugar da grandeza pode ir o nome de uma medida. Ex.:"
+                    + " --reference rate=registros.csv:taxa. Pode repetir.")
+    List<String> references = new ArrayList<>();
 
     @Option(names = "--values", split = ",", description = "os valores do parâmetro, separados por vírgula")
     List<Double> values;
@@ -131,6 +149,10 @@ final class SweepCommand implements Callable<Integer> {
         Sweep sweep;
         try {
             List<Double> list = values();
+            if (protocol != null && !references.isEmpty()) {
+                throw new IllegalArgumentException("--reference é das medidas _coverage de --measure; o protocolo "
+                        + protocol + " tem as suas medidas e não a usaria");
+            }
             if ("hm".equals(protocol)) {
                 Protocols.Prepared p = Protocols.hmCurve(scenario, nerve, muscle, list, window(mWindow), window(hWindow));
                 base = durationMs != null ? p.scenario().withDuration(durationMs) : p.scenario();
@@ -151,7 +173,7 @@ final class SweepCommand implements Callable<Integer> {
                     throw new IllegalArgumentException("sem --protocol, dê --param e pelo menos uma --measure");
                 }
                 base = scenario;
-                sweep = new Sweep(ScenarioParameter.parse(param), list, measures.stream().map(Measure::parse).toList());
+                sweep = new Sweep(ScenarioParameter.parse(param), list, measures());
             }
             // checks the parameter before running
             sweep.parameter().apply(base, list.get(0));
@@ -225,6 +247,52 @@ final class SweepCommand implements Callable<Integer> {
         System.out.print(csv);
         System.err.println(out.resolve("sweep.csv").toAbsolutePath());
         return 0;
+    }
+
+    /** The measures of the batch, each coverage with the reference given for it. */
+    private List<Measure> measures() {
+        Map<String, ReferenceFile> files = new LinkedHashMap<>();
+        for (String reference : references) {
+            int equals = reference.indexOf('=');
+            if (equals <= 0 || equals == reference.length() - 1) {
+                throw new IllegalArgumentException("--reference é GRANDEZA=ARQUIVO[:COLUNA], por exemplo"
+                        + " rate=registros.csv:taxa (grandezas: rate, isicv, cv2): " + reference);
+            }
+            String key = reference.substring(0, equals).trim();
+            String quantity = key.toLowerCase(Locale.ROOT);
+            if (files.put(key, ReferenceFile.read(reference.substring(equals + 1), quantity)) != null) {
+                throw new IllegalArgumentException("--reference dada duas vezes para " + key);
+            }
+        }
+        Set<String> used = new HashSet<>();
+        List<Measure> result = new ArrayList<>();
+        for (String text : measures) {
+            Measure m = Measure.parse(text);
+            if (m.needsReference()) {
+                String function = m.function().text();
+                String quantity = function.substring(0, function.length() - "_coverage".length());
+                // the reference of this very measure first, then the one of its quantity
+                String key = files.containsKey(m.name()) ? m.name() : quantity;
+                ReferenceFile file = files.get(key);
+                if (file == null) {
+                    throw new IllegalArgumentException("a medida " + m.name() + " precisa de uma distribuição de"
+                            + " referência: --reference " + quantity + "=ARQUIVO[:COLUNA]");
+                }
+                used.add(key);
+                m = m.withReference(file.values());
+            }
+            result.add(m);
+        }
+        for (Map.Entry<String, ReferenceFile> e : files.entrySet()) {
+            if (!used.contains(e.getKey())) {
+                throw new IllegalArgumentException("--reference " + e.getKey() + " não serve a nenhuma medida: as"
+                        + " grandezas são rate, isicv e cv2, das medidas rate_coverage, isicv_coverage e"
+                        + " cv2_coverage");
+            }
+            System.err.printf("referência de %s: %s, coluna %s, %d valores%n", e.getKey(), e.getValue().file(),
+                    e.getValue().column(), e.getValue().values().length);
+        }
+        return result;
     }
 
     private List<Double> values() {
