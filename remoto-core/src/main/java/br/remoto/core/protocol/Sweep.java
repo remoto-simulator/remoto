@@ -59,6 +59,13 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         }
         values = List.copyOf(values);
         measures = List.copyOf(measures);
+        for (Measure m : measures) {
+            // before the first simulation, not at the end of it
+            if (m.needsReference() && m.reference() == null) {
+                throw new IllegalArgumentException("a medida " + m.name() + " (" + m.function().text()
+                        + ") precisa de uma distribuição de referência");
+            }
+        }
     }
 
     /** Os valores de {@code from} a {@code to} (inclusive), de {@code step} em {@code step}. */
