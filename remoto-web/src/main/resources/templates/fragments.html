@@ -63,10 +63,13 @@
         <ul class="lista-cenarios">
           <!-- name and description in the language of the page (ScenarioTexts); the search matches
                both languages -->
+          <!-- the code (A1, B3...) is fixed per scenario and found by the search too -->
           <li th:each="s : ${g.scenarios}" class="cenario" th:data-scenario-id="${s.id}"
-              th:data-busca="${texts.get(s.id).search}">
+              th:with="code=${scenarioCodes[s.id]}"
+              th:data-busca="${code != null ? #strings.toLowerCase(code) + ' ' + texts.get(s.id).search : texts.get(s.id).search}">
             <div class="cenario-topo">
-              <strong th:text="${texts.get(s.id).name}">nome</strong>
+              <strong><span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span><th:block
+                  th:text="${texts.get(s.id).name}">nome</th:block></strong>
               <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
             </div>
             <code class="id-cenario" th:text="${s.id}">id</code>

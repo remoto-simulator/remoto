@@ -162,6 +162,8 @@ class PageController {
         model.addAttribute("publicScenarios", publicScenarios);
         // a lista pública sai reunida por tema; a contagem da aba continua sendo o total
         model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name));
+        // the fixed short code of each public scenario (A1, B3...), shown before its name
+        model.addAttribute("scenarioCodes", ScenarioGroups.codes());
         // name, description and search text in the language of the page (ScenarioTexts)
         model.addAttribute("texts", texts.of(publicScenarios));
         // one's own in alphabetical order of the name, by the order of the language of the page

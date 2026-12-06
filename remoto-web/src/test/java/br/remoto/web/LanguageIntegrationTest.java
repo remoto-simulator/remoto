@@ -117,6 +117,9 @@ class LanguageIntegrationTest {
         search = search.substring(0, search.indexOf('>'));
         assertThat(search).as("its search text holds the Portuguese words and the English ones")
                 .contains("reflexo", "h-reflex and m-wave curve");
+        assertThat(search).as("and its code, so a search for b1 finds it").contains("b1 ");
+        assertThat(pt).as("the code is shown before the name")
+                .contains("<span class=\"codigo-cenario\">B1</span>Curva do reflexo H e da onda M");
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();

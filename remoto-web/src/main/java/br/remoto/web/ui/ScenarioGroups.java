@@ -31,8 +31,9 @@ import java.util.function.Function;
  *
  * <p>The groups follow {@link #ORDER}, by scientific relevance, and each carries a fixed letter
  * from that order (request of 06/12/2026, replacing the alphabetical order of 03/12/2026): the
- * letter stays the same when a group is empty, so a text can refer to "group C". Inside a group,
- * the scenarios are in alphabetical order of the title, in the language of the page.
+ * letter stays the same when a group is empty, so a text can refer to "group C". Inside a theme,
+ * each scenario has a fixed code, the letter and its place in the theme (A1, A2...), and the
+ * scenarios follow it.
  */
 final class ScenarioGroups {
 
@@ -68,6 +69,14 @@ final class ScenarioGroups {
 
     private static final Map<String, String> THEME = new LinkedHashMap<>();
 
+    /**
+     * The short code of each public scenario: the letter of its theme and its place in the theme,
+     * as declared below (A1, A2...). The code is fixed: it is how a paper, a report or a class
+     * refers to a scenario, so a new scenario takes the next number of its theme, and no scenario
+     * is renumbered (request of 06/12/2026).
+     */
+    private static final Map<String, String> CODE = new LinkedHashMap<>();
+
     static {
         // o núcleo motor movido por um comando descendente, com o tornozelo parado
         group("contraction",
@@ -75,50 +84,50 @@ final class ScenarioGroups {
                 "remoto-14-isometric-contraction",
                 "remoto-16-recruitment",
                 "demo-2-ramp-mg",
-                "bistability-spasticity",
-                "remoto-32-variability-gamma",
-                "remoto-39-isometrictaskam",
                 "projectfr-descending-command",
                 "projectfr-motor-unit-pool-emg",
-                "projectfr-force-variability");
+                "projectfr-force-variability",
+                "remoto-32-variability-gamma",
+                "remoto-39-isometrictaskam",
+                "bistability-spasticity");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",
-                "ia880-h-reflex-conditioning",
+                "projectfr-h-reflex-m-wave",
                 "remoto-18-neuroscience-meeting-2012",
                 "remoto-19-biceps-brachii-stim-ia",
                 "remoto-24-isb-2013-stretch-reflex",
                 "estiramento-tornozelo",
-                "projectfr-h-reflex-m-wave",
                 "projectfr-reciprocal-inhibition",
+                "ia880-h-reflex-conditioning",
                 "projectfr-node-axons");
 
         // motoneurônios e células de Renshaw
         group("recurrent",
-                "remoto-44-identsolrenshaw",
                 "projectfr-mn-pool-renshaw",
+                "projectfr-antidromic-stimulation",
                 "projectfr-renshaw-injected-current",
-                "projectfr-antidromic-stimulation");
+                "remoto-44-identsolrenshaw");
 
         // fuso, OTG e a realimentação aferente, com o pé livre para girar
         group("proprioception",
+                "projectfr-muscle-spindle",
+                "projectfr-isometric-closed-loop",
                 "remoto-25-position-task",
                 "remoto-26-position-task-iia",
                 "remoto-27-position-task-iia-no-ia",
-                "remoto-28-position-task-ib",
-                "projectfr-muscle-spindle",
-                "projectfr-isometric-closed-loop");
+                "remoto-28-position-task-ib");
 
         // a estatística do comando e a resposta do núcleo a ele
         group("command",
+                "remoto-42-jn-watanabe-and-kohn-2015",
+                "projectfr-neural-tract",
+                "projectfr-neural-tract-unit",
                 "remoto-34-identification-sol-mg",
                 "remoto-36-identification-sol-mg",
                 "remoto-35-identification-lg",
                 "remoto-38-identsol",
-                "remoto-41-ammodrenshaw",
-                "remoto-42-jn-watanabe-and-kohn-2015",
-                "projectfr-neural-tract",
-                "projectfr-neural-tract-unit");
+                "remoto-41-ammodrenshaw");
 
         // o corpo e a articulação, com o músculo de Hill
         group("posture",
@@ -135,16 +144,28 @@ final class ScenarioGroups {
                 "aidp-position-task-s1",
                 "aidp-position-task-s2");
 
-        group("complete", "modelo-completo");
+        group("complete",
+                "modelo-completo");
     }
 
     private ScenarioGroups() {
     }
 
     private static void group(String key, String... ids) {
-        for (String id : ids) {
-            THEME.put(id, key);
+        for (int i = 0; i < ids.length; i++) {
+            THEME.put(ids[i], key);
+            CODE.put(ids[i], letterOf(key) + (i + 1));
         }
+    }
+
+    /** The code of a public scenario (A1, B3...), or the empty string for one not classified. */
+    static String codeOf(String id) {
+        return CODE.getOrDefault(id, "");
+    }
+
+    /** The codes of all classified scenarios, for the page. */
+    static Map<String, String> codes() {
+        return java.util.Collections.unmodifiableMap(CODE);
     }
 
     /**
@@ -186,19 +207,23 @@ final class ScenarioGroups {
 
     /**
      * The groups in the order of {@link #ORDER}, each label preceded by its letter; a group with no
-     * scenario does not appear. Each scenario is in exactly one theme. Inside each group, the
-     * scenarios are in alphabetical order of the title the page shows ({@code title}, in its
-     * language), with the collation of that language: upper and lower case together, and an accent
-     * does not send a word to the end.
+     * scenario does not appear. Each scenario is in exactly one theme. Inside a theme, the
+     * scenarios are in the order of their codes (A1, A2...), the same in every language; the
+     * teaching group keeps the order of the tasks. A scenario not classified goes to the last
+     * group, in alphabetical order of the title the page shows ({@code title}, in its language).
      */
     static List<Group> of(List<Scenario> scenarios, Function<Scenario, String> title) {
         Collator collator = Collator.getInstance(LocaleContextHolder.getLocale());
         collator.setStrength(Collator.SECONDARY);
-        List<Group> groups = of(scenarios);
+        List<String> declared = List.copyOf(CODE.keySet());
         List<Group> sorted = new ArrayList<>();
-        for (Group g : groups) {
+        for (Group g : of(scenarios)) {
             List<Scenario> list = new ArrayList<>(g.scenarios());
-            list.sort(Comparator.comparing(title, collator));
+            if (UNCLASSIFIED.equals(g.key())) {
+                list.sort(Comparator.comparing(title, collator));
+            } else if (!TEACHING.equals(g.key())) {
+                list.sort(Comparator.comparingInt(s -> declared.indexOf(s.id())));
+            }
             sorted.add(new Group(g.key(), g.label(), g.purpose(), List.copyOf(list)));
         }
         return sorted;

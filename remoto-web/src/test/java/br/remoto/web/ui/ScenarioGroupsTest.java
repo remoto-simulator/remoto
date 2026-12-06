@@ -110,12 +110,33 @@ class ScenarioGroupsTest {
     }
 
     /**
-     * Dentro de cada grupo, os cenários vão em ordem alfabética do título que a página mostra, pela
-     * ordem do idioma (pedido de 01/12/2026). Conferido com os títulos em português de verdade, já
-     * com a maiúscula da exibição. Uma falha diz o grupo fora de ordem.
+     * Every public scenario has a code, the codes are unique, and inside each theme they run from 1
+     * with no gap (request of 06/12/2026). A failure names the code out of place.
      */
     @Test
-    void dentroDeCadaGrupoOsCenariosVaoEmOrdemAlfabeticaDoTitulo() throws IOException {
+    void everyPublicScenarioHasAFixedCode() throws IOException {
+        Set<String> ids = publicIds();
+        assertThat(ids).allSatisfy(id -> assertThat(ScenarioGroups.codeOf(id)).as("code of %s", id)
+                .matches("[A-H][1-9][0-9]*"));
+        java.util.Map<String, String> codes = ScenarioGroups.codes();
+        assertThat(java.util.Set.copyOf(codes.values())).as("codes are unique").hasSize(codes.size());
+        java.util.Map<Character, List<Integer>> byLetter = new java.util.TreeMap<>();
+        codes.values().forEach(c -> byLetter.computeIfAbsent(c.charAt(0), k -> new java.util.ArrayList<>())
+                .add(Integer.parseInt(c.substring(1))));
+        byLetter.forEach((letter, numbers) -> assertThat(numbers).as("numbers of %s", letter)
+                .isEqualTo(java.util.stream.IntStream.rangeClosed(1, numbers.size()).boxed().toList()));
+        assertThat(ScenarioGroups.codeOf("remoto-17-default-soleus-contraction")).isEqualTo("A1");
+        assertThat(ScenarioGroups.codeOf("projectfr-h-reflex-m-wave")).isEqualTo("B1");
+        assertThat(ScenarioGroups.codeOf("remoto-42-jn-watanabe-and-kohn-2015")).isEqualTo("C1");
+        assertThat(ScenarioGroups.codeOf("modelo-completo")).isEqualTo("H1");
+    }
+
+    /**
+     * Inside each theme, the scenarios go in the order of their codes, the same in every language;
+     * the teaching group keeps the order of the tasks. Checked with the real Portuguese titles.
+     */
+    @Test
+    void dentroDeCadaGrupoOsCenariosVaoNaOrdemDosCodigos() throws IOException {
         java.util.Locale antes = org.springframework.context.i18n.LocaleContextHolder.getLocale();
         try {
             java.util.Locale pt = java.util.Locale.forLanguageTag("pt-BR");
@@ -123,16 +144,17 @@ class ScenarioGroupsTest {
             java.util.Properties textos = ScenarioTexts.load("pt");
             java.util.function.Function<Scenario, String> titulo =
                     s -> ScenarioTexts.capitalized(textos.getProperty(s.id() + ".name", s.id()));
-            java.text.Collator ordem = java.text.Collator.getInstance(pt);
-            ordem.setStrength(java.text.Collator.SECONDARY);
             List<Scenario> todos = publicIds().stream().map(ScenarioGroupsTest::cenario).toList();
 
             List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, titulo);
 
-            assertThat(grupos).isNotEmpty().allSatisfy(g -> {
-                List<String> titulos = g.scenarios().stream().map(titulo).toList();
-                assertThat(titulos).as("grupo %s", g.key()).isSortedAccordingTo(ordem);
-            });
+            assertThat(grupos).isNotEmpty().filteredOn(g -> !g.key().equals(ScenarioGroups.TEACHING))
+                    .allSatisfy(g -> {
+                        List<String> codigos = g.scenarios().stream().map(s -> ScenarioGroups.codeOf(s.id())).toList();
+                        String letra = ScenarioGroups.letterOf(g.key());
+                        assertThat(codigos).as("grupo %s", g.key()).isEqualTo(java.util.stream.IntStream
+                                .rangeClosed(1, codigos.size()).mapToObj(n -> letra + n).toList());
+                    });
             assertThat(grupos).extracting(ScenarioGroups.Group::key)
                     .as("the groups by scientific relevance, teaching after the themes (request of 06/12/2026)")
                     .containsExactly("contraction", "reflexes", "command", "recurrent", "proprioception",
@@ -145,7 +167,7 @@ class ScenarioGroupsTest {
                             "G. Doenças desmielinizantes", "H. Modelo completo", "I. Cenários de ensino");
             assertThat(grupos.stream().filter(g -> g.key().equals(ScenarioGroups.TEACHING)).findFirst()
                     .orElseThrow().scenarios().stream().map(titulo).toList())
-                    .as("os de ensino também, e não mais na ordem das tarefas")
+                    .as("the teaching ones in the order of the tasks")
                     .containsExactly("Ativação em rampa do gastrocnêmio medial",
                             "Contração do sóleo",
                             "Curva do reflexo H e da onda M",
