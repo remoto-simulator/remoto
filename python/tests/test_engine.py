@@ -1,4 +1,5 @@
-"""The package against the real engine: a short run of a public scenario with ``remoto run``.
+"""The package against the real engine: short runs of a public scenario with ``remoto run`` and
+``remoto sweep``.
 
 Skipped when ``remoto-cli.jar`` or Java 25 is not at hand (``REMOTO_JAR``, ``REMOTO_JAVA`` or
 ``JAVA_HOME``); the CI builds the jar and runs it.
@@ -9,7 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pyremoto import Scenario, run_local, to_neo, write_nwb
+from pyremoto import (Scenario, calibrate, run_local, set_descending_command, sweep_local, to_neo,
+                      write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
@@ -70,3 +72,42 @@ def test_a_changed_scenario_changes_the_run(engine, tmp_path):
     assert sum(1 for n in run.neurons if n.nucleus == "SOL" and n.type == "S") == 10
     # the run keeps the scenario that ran, with the change
     assert run.scenario["legacy"]["tables"]["NEURON_TYPE"] == scenario.data["legacy"]["tables"]["NEURON_TYPE"]
+
+
+def test_a_sweep_gives_the_measures_of_each_run(engine, tmp_path):
+    jar, java = engine
+    rows = sweep_local(SOLEUS, "seed", [1, 2], {"units": "units(disparos-SOL,100,400)",
+                                                "rate": "rate(disparos-SOL,100,400)"},
+                       tmp_path / "sweep", duration_ms=400, jar=jar, java=java)
+    assert [row["seed"] for row in rows] == [1.0, 2.0] and (tmp_path / "sweep" / "sweep.csv").is_file()
+    assert all(3 < row["rate"] < 40 for row in rows)
+    assert rows[0] != {**rows[1], "seed": 1.0}          # another seed, another draw
+    # the measure is the runner's, and it agrees with the spikes of the same run made on its own
+    trains = run_local(SOLEUS, tmp_path / "run", duration_ms=400, seed=1, jar=jar, java=java).spikes(
+        "disparos-SOL").trains
+    assert rows[0]["units"] == sum(1 for t in trains if np.any((t > 100) & (t <= 400))) > 0
+
+
+def test_a_gamma_order_between_whole_numbers_fires_at_the_declared_rate(engine):
+    """Until engine gam1 an order of 2.5 fired 1.25 times as fast as declared: 62.5 Hz here."""
+    jar, java = engine
+    scenario = set_descending_command(Scenario.load(SOLEUS), rate_hz=50, order=2.5)
+    row = sweep_local(scenario, "seed", [1], {"rate": "rate_mean(disparos-DT-CM_ext,200,1000)",
+                                              "cv": "isicv_mean(disparos-DT-CM_ext,200,1000)"},
+                      duration_ms=1000, jar=jar, java=java)[0]
+    assert row["rate"] == pytest.approx(50, rel=0.05)
+    assert row["cv"] == pytest.approx(1 / np.sqrt(2.5), rel=0.08)      # and not the 0.707 of order 2
+
+
+def test_a_calibration_runs_on_the_engine(engine):
+    pytest.importorskip("optuna")
+    jar, java = engine
+    target = "rate_mean(disparos-SOL,100,400)"
+    found = calibrate(SOLEUS, {target: 10.0}, n_trials=2, duration_ms=400, jar=jar, java=java,
+                      space={"rate_hz": (150.0, 400.0)})
+    assert len(found.trials) == 2 and found.cost == min(t.cost for t in found.trials) < 1000
+    assert found.cost == pytest.approx(abs(10.0 - found.measures[target]) / 10.0)
+    # the scenario returned gives the measure of the best trial again: same scenario, same seed
+    again = sweep_local(found.scenario, "seed", [found.scenario.seed], [target], duration_ms=400,
+                        jar=jar, java=java)[0]
+    assert again[target] == found.measures[target]

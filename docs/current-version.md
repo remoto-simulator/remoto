@@ -704,6 +704,20 @@ The public scenarios of `scenarios/` are in the [Public scenarios](#public-scena
 database is a text file (`remoto.script`, with one `CREATE TABLE` per table and one `INSERT` per
 row), and `LegacyDatabase` reads it directly, without HSQLDB.
 
+**Calibration of a descending command.** A sweep varies one parameter; reaching a discharge rate or
+a force usually takes several at once. `pyremoto.calibrate` (Python, in `python/`) searches the
+properties of a descending tract with the Bayesian optimiser of Optuna: the number of axons
+(`NEURON_TYPE.QUANTITY`), the probability of connection with the motoneurons
+(`CONDUCTANCE_TYPE.CONNECTIVITY` of the synapses `TR <tract>-MN ...`), the mean rate of each axon
+(`NEURON_TYPE.MEAN`, stored as the mean interval) and, when asked, the gamma order
+(`settings.tractStd`), a continuous number since engine `gam1`. Each candidate is one
+`remoto sweep` over the seeds given, the targets are measures of `--measure` with the value each
+should have, and the cost is the sum of the relative errors against them, the equation of the
+calibration published with MyoGen. The standard deviation of the rate is the one across units
+(`rate_sd`), as in the script MyoGen publishes; its article cites eq. 9 of Watanabe et al. (2013),
+the variability of one unit in time, which is not a measure here yet. It costs the number of trials
+times the number of seeds in simulations. See `python/README.md`.
+
 ### Public scenarios
 
 | File | Scenario | Simulated |

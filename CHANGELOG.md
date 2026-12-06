@@ -132,6 +132,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
   integration steps, with a noise floor between seeds, and the quick guide now says so and points to
   the new page.
 
+- **Calibration of the descending command, from Python** (issue #24). `pyremoto.calibrate` searches
+  the properties of a descending tract that bring measures of a scenario to their targets: the
+  number of axons, the probability of connection of an axon with each motoneuron, the mean rate of
+  each axon and, when asked, the order of its gamma process as a continuous number (which engine
+  `gam1`, above, makes possible). The search is the Tree-structured Parzen Estimator of Optuna, an
+  extra of the package (`pip install "./python[calibrate]"`), and the motoneurons are not touched.
+  The targets are measures of `remoto sweep`, written as on its command line; `rate_targets` writes
+  the mean and the standard deviation across units of the discharge rate. The cost is the sum of
+  `|target − simulated| / |target|` over the targets, the equation of the calibration published
+  with MyoGen (Sîmpetru et al., 2026); a candidate whose measure does not exist costs 1000. Each
+  candidate is one `remoto sweep` over the seeds given, so the measures are the runner's own, and
+  `pyremoto.sweep_local` is that command from Python for any other batch. The same call tries the
+  same candidates. `set_descending_command` writes a command into a scenario without searching.
+  **One choice is ours**: the article says the standard deviation of the rate follows eq. 9 of
+  Watanabe et al. (2013), the variability of one unit in time, while the script MyoGen publishes
+  takes the standard deviation across units of their mean rates and adds two penalties; this
+  follows the equation of the article with the standard deviation of the script (`rate_sd`), and
+  no penalty. Any other measure can be a target instead. pyremoto is now 0.2.0.
+
 ### Changed
 
 - **The top bar has four places: Documentation, Simulator, API and GitHub**, the same on the site,
@@ -167,6 +186,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
   database and to what the editor saves. The tables nothing reads but every scenario carries,
   `NOTHING` and `SCENARIO_MODELS`, are accepted. All 45 public scenarios and the 223 of the campaign
   packages validate as before, and no result changes.
+
+### Fixed
+
+- **`Scenario.settings` of pyremoto wrote a field the engine ignores.** It created a `settings` at
+  the top of the scenario file, where the scenario has no such field, and the runner dropped it
+  without a word: a model chosen with `s.settings["cdMotoneuronModel"] = "continuous"` never
+  reached the engine. It now returns the settings of the original engine, `legacy.settings`,
+  where every other tool reads and writes them.
 
 ## 4.1.5 (2026-12-04, 4:22 PM UTC-03:00)
 

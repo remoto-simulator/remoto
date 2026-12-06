@@ -16,6 +16,7 @@ From the root of the repository:
 pip install ./python              # reading runs, scenarios, the API client
 pip install "./python[neo]"       # + export to Neo
 pip install "./python[nwb]"       # + export to NWB
+pip install "./python[calibrate]" # + calibration of a descending command (Optuna)
 ```
 
 Python 3.10 or newer. Running locally also needs Java 25 and the runner, built once:
@@ -53,6 +54,77 @@ run = client.run(scenario)                 # a scenario of your own, edited as a
 The server keeps scenarios and runs in an area tied to a cookie, which the client keeps while it
 lives; there are no accounts. `submit`, `wait` and `download` do the three steps of `run` one at a
 time.
+
+## Sweep a parameter
+
+`sweep_local` is `remoto sweep` from Python: the same scenario run once for each value of a
+parameter, with the measures of each simulation computed by the runner. The parameter and the
+measures are written as on the command line (`remoto sweep --help`).
+
+```python
+from pyremoto import sweep_local
+
+rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json", "seed", [1, 2, 3],
+                   {"units": "units(disparos-SOL,300,1000)", "rate": "rate(disparos-SOL,300,1000)"},
+                   duration_ms=1000)
+rows[0]                                    # {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}
+```
+
+Each row is a dict with the parameter and each measure under its name. A measure that does not
+exist in a simulation (no unit fired steadily, an empty window) is `nan`, never zero.
+`references=` gives the reference distribution of a `_coverage` measure, `out=` keeps `sweep.csv`.
+
+## Calibrate a descending command
+
+`calibrate` searches the properties of a descending tract that bring the measures of a scenario to
+their targets: the number of axons, the probability of connection of an axon with each motoneuron,
+the mean rate of each axon and, when asked, the order of its gamma process. The search is the
+Tree-structured Parzen Estimator of [Optuna](https://optuna.org); the motoneurons are not touched.
+
+```python
+from pyremoto import Scenario, calibrate, rate_targets
+
+scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+targets = rate_targets("disparos-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
+found = calibrate(scenario, targets, duration_ms=1500, n_trials=25,
+                  space={"axons": (100, 1000), "connectivity": (0, 1),
+                         "rate_hz": (10, 250), "order": (1, 10)})
+
+found.params                               # the best command: axons, connectivity, rate_hz, order
+found.measures, found.cost                 # what it gave, and how far from the targets
+found.scenario.save("calibrated.json")     # the scenario with that command written in
+found.trials                               # every candidate: number, params, measures, cost
+```
+
+**The targets** are measures of `remoto sweep` with the value each should have. `rate_targets`
+writes the mean and the standard deviation across units of the discharge rate (`rate_mean` and
+`rate_sd`: the rate of a unit is 1000 over its mean interspike interval in the window, for the
+units with three intervals or more). Any other measure works the same way, a force for example:
+`{"mean(forca-SOL,500,1500)": 150}`.
+
+**The cost** of a candidate is `relative_error`: the sum over the targets of
+`|target − simulated| / |target|`. With the two targets of `rate_targets` it is the cost of the
+calibration published with MyoGen (Sîmpetru et al., 2026, eq. 1). That article says the standard
+deviation of the rate follows eq. 9 of Watanabe et al. (2013), the variability of the rate of one
+unit in time; the optimisation script MyoGen publishes
+(`examples/02_finetune/01_optimize_dd_for_target_firing_rate.py`) takes the standard deviation
+across units of their mean rates, which is `rate_sd` here, and adds two penalties that are not in
+the article. This package follows the equation of the article with the standard deviation of the
+script, and no penalty. A candidate whose measure does not exist (a pool that does not fire) costs
+`undefined=1000`, far above any error.
+
+**The space.** Without `space`, 100 to 1000 axons, a probability of 0 to 1 and 10 to 250 Hz, the
+ranges of that article, and the tract keeps the process the scenario gives it. `"order": (low,
+high)` searches the gamma order too, a continuous number (engine `gam1` or later: before it only
+the whole part of the order counted). A property left out of the space stays as it is, and
+`nuclei=["SOL"]` limits the connectivity to those pools.
+
+**What it costs.** Each candidate is one `remoto sweep` over `seeds=` (the seed of the scenario
+alone, without it), each measure averaged across them: `n_trials` times the number of seeds in
+simulations. The same call tries the same candidates (`sampler_seed`; `sampler=` takes any Optuna
+sampler), and `simulate=` replaces the local runner by a function of your own, from the candidate
+scenario to its measures. `set_descending_command` writes a command into a scenario without
+searching.
 
 ## Read a run
 
@@ -119,5 +191,6 @@ pip install "./python[test]"
 pytest python
 ```
 
-The tests run on a small run written in the layout of the engine. Four of them run the engine
-itself, and are skipped when the runner or Java is not found (`REMOTO_JAR`, `JAVA_HOME`).
+The tests run on a small run written in the layout of the engine, and the search of the calibration
+on a formula in place of the simulator. Seven of them run the engine itself, and are skipped when
+the runner or Java is not found (`REMOTO_JAR`, `JAVA_HOME`).

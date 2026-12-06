@@ -1,0 +1,185 @@
+"""The calibration of a descending command: the cost, the edits of the scenario and the search.
+
+The search runs here on a stand-in for the simulator, a formula from the command to the measures,
+so that these tests need no engine; ``test_engine.py`` runs a short one on the engine itself.
+"""
+
+import math
+from pathlib import Path
+
+import pytest
+
+from pyremoto import Scenario, calibrate, rate_targets, relative_error, set_descending_command
+from pyremoto.calibrate import DEFAULT_SPACE
+
+REPO = Path(__file__).resolve().parents[2]
+SOLEUS = REPO / "scenarios" / "remoto-17-default-soleus-contraction.json"
+
+
+@pytest.fixture()
+def soleus():
+    return Scenario.load(SOLEUS)
+
+
+def _tract(scenario, name="CM_ext"):
+    return scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=name)[0]
+
+
+def _connectivity(scenario, tract="CM_ext"):
+    return {(r["CD_NUCLEUS"], r["CD_CONDUCTANCE_TYPE"]): r["CONNECTIVITY"]
+            for r in scenario.table("CONDUCTANCE_TYPE").rows(CD_NUCLEUS_PRE="DT")
+            if r["CD_CONDUCTANCE_TYPE"].startswith(f"TR {tract}-")}
+
+
+# ---------------------------------------------------------------------------- the cost
+
+
+def test_the_cost_is_the_sum_of_the_relative_errors():
+    targets = {"rate_mean(disparos-SOL)": 10.0, "rate_sd(disparos-SOL)": 2.0}
+    assert relative_error({"rate_mean(disparos-SOL)": 12.0, "rate_sd(disparos-SOL)": 1.5}, targets) \
+        == pytest.approx(2 / 10 + 0.5 / 2)
+    assert relative_error({"rate_mean(disparos-SOL)": 10.0, "rate_sd(disparos-SOL)": 2.0}, targets) == 0
+
+
+def test_a_measure_that_does_not_exist_is_not_an_error_of_zero():
+    targets = {"rate_mean(disparos-SOL)": 10.0, "rate_sd(disparos-SOL)": 2.0}
+    silent = {"rate_mean(disparos-SOL)": math.nan, "rate_sd(disparos-SOL)": math.nan}
+    # a pool that does not fire must cost more than any pool that fires wrong
+    assert relative_error(silent, targets) == 1000.0
+    assert relative_error({"rate_mean(disparos-SOL)": 10.0}, targets, undefined=50.0) == 50.0
+    assert relative_error({"rate_mean(disparos-SOL)": 500.0, "rate_sd(disparos-SOL)": 90.0}, targets) < 1000.0
+
+
+def test_a_target_of_zero_is_refused():
+    with pytest.raises(ValueError, match="other than zero"):
+        relative_error({"mean(forca-SOL)": 1.0}, {"mean(forca-SOL)": 0.0})
+    with pytest.raises(ValueError, match="at least one target"):
+        relative_error({}, {})
+
+
+def test_rate_targets_writes_the_measures_of_the_sweep():
+    assert rate_targets("disparos-SOL", 12, 3) == {"rate_mean(disparos-SOL)": 12.0, "rate_sd(disparos-SOL)": 3.0}
+    assert rate_targets("disparos-SOL", 12, from_ms=1000, to_ms=3000.5) == {
+        "rate_mean(disparos-SOL,1000,3000.5)": 12.0}
+    assert list(rate_targets("disparos-SOL", 12, 3, from_ms=1000, to_ms=3000, max_isi_ms=300)) == [
+        "rate_mean(disparos-SOL,1000,3000,300)", "rate_sd(disparos-SOL,1000,3000,300)"]
+    with pytest.raises(ValueError, match="both ends"):
+        rate_targets("disparos-SOL", 12, from_ms=1000)
+    with pytest.raises(ValueError, match="after a window"):
+        rate_targets("disparos-SOL", 12, max_isi_ms=300)
+
+
+# ---------------------------------------------------------------------------- the scenario
+
+
+def test_the_command_is_written_where_the_engine_reads_it(soleus):
+    before = _connectivity(soleus)
+    set_descending_command(soleus, axons=250, connectivity=0.4, rate_hz=80, order=2.5)
+    row = _tract(soleus)
+    assert row["QUANTITY"] == 250
+    assert row["MEAN"] == pytest.approx(12.5)          # the mean interval, ms
+    assert row["DISTRIBUTION"] == "Gm"
+    # the order of a gamma tract is in the settings of the original engine, not in the STD column
+    assert soleus.data["legacy"]["settings"]["tractStd"] == {"DT:CM_ext": 2.5}
+    after = _connectivity(soleus)
+    motoneurons = {k for k in after if k[1].startswith("TR CM_ext-MN ")}
+    assert {k[0] for k in motoneurons} == {"SOL", "MG", "LG"} and len(motoneurons) == 9
+    assert all(after[k] == 40.0 for k in motoneurons)
+    # the synapses on the interneurons are not the probability the calibration searches
+    assert all(after[k] == before[k] for k in after if k not in motoneurons)
+    # and the other tracts are left alone
+    assert _tract(soleus, "RBE_ext") == _tract(Scenario.load(SOLEUS), "RBE_ext")
+    assert _connectivity(soleus, "RBE_ext") == _connectivity(Scenario.load(SOLEUS), "RBE_ext")
+
+
+def test_what_is_not_given_stays_and_the_pools_can_be_chosen(soleus):
+    original = _tract(soleus)
+    set_descending_command(soleus, connectivity=0.6, nuclei=["SOL"])
+    assert _tract(soleus) == original and "settings" not in soleus.data["legacy"]
+    after = _connectivity(soleus)
+    assert {k[0]: v for k, v in after.items() if "-MN " in k[1]} == {"SOL": 60.0, "MG": 30, "LG": 30}
+
+
+def test_a_tract_that_is_not_there_or_not_active_is_refused(soleus):
+    with pytest.raises(KeyError, match="CM_ext"):
+        set_descending_command(soleus, "CM_extensor", axons=10)
+    with pytest.raises(ValueError, match="not active"):
+        set_descending_command(soleus, "CM_flex", axons=10)
+    with pytest.raises(KeyError, match="no synapse on the motoneurons"):
+        set_descending_command(soleus, connectivity=0.5, nuclei=["TA"])
+    for bad in ({"axons": 0}, {"rate_hz": 0}, {"order": 0}, {"connectivity": 1.5}):
+        with pytest.raises(ValueError):
+            set_descending_command(soleus, **bad)
+
+
+# ---------------------------------------------------------------------------- the search
+
+
+def _stand_in(targets):
+    """A pool whose rate grows with the drive it gets and whose spread falls with the order."""
+
+    def simulate(scenario):
+        row = _tract(scenario)
+        probability = _connectivity(scenario)[("SOL", "TR CM_ext-MN S")] / 100
+        order = scenario.data["legacy"].get("settings", {}).get("tractStd", {}).get("DT:CM_ext", 1.0)
+        drive = row["QUANTITY"] * probability * 1000 / row["MEAN"]        # spikes/s reaching a motoneuron
+        if drive < 500:
+            return {name: math.nan for name in targets}                    # below it, nobody fires
+        mean, sd = 4 + drive / 1500, 6 / math.sqrt(order)
+        return {name: mean if name.startswith("rate_mean") else sd for name in targets}
+
+    return simulate
+
+
+def test_the_search_finds_the_command_and_leaves_the_scenario_alone(soleus):
+    pytest.importorskip("optuna")
+    targets = rate_targets("disparos-SOL", 12.0, 3.0, from_ms=1000, to_ms=3000)
+    untouched = soleus.to_json()
+    seen = []
+    found = calibrate(soleus, targets, space={**DEFAULT_SPACE, "order": (1.0, 9.0)}, n_trials=60,
+                      simulate=_stand_in(targets), progress=seen.append)
+
+    assert soleus.to_json() == untouched
+    assert len(found.trials) == 60 and seen == found.trials
+    assert found.cost == min(t.cost for t in found.trials) < 0.15
+    assert set(found.params) == {"axons", "connectivity", "rate_hz", "order"}
+    assert isinstance(found.params["axons"], int) and 100 <= found.params["axons"] <= 1000
+    assert found.measures["rate_mean(disparos-SOL,1000,3000)"] == pytest.approx(12.0, rel=0.15)
+    # the scenario returned is the one of the best trial: simulating it gives its measures again
+    assert _stand_in(targets)(found.scenario) == pytest.approx(found.measures)
+    assert _tract(found.scenario)["QUANTITY"] == found.params["axons"]
+    assert found.scenario.data["legacy"]["settings"]["tractStd"]["DT:CM_ext"] == found.params["order"]
+    # a silent pool is in the trials with the cost of what does not exist, never as the best one
+    assert all(t.cost == 1000.0 for t in found.trials if math.isnan(next(iter(t.measures.values()))))
+
+
+def test_the_same_call_tries_the_same_candidates(soleus):
+    pytest.importorskip("optuna")
+    targets = rate_targets("disparos-SOL", 12.0, 3.0)
+    a = calibrate(soleus, targets, n_trials=12, simulate=_stand_in(targets))
+    b = calibrate(soleus, targets, n_trials=12, simulate=_stand_in(targets))
+    c = calibrate(soleus, targets, n_trials=12, simulate=_stand_in(targets), sampler_seed=7)
+    assert [t.params for t in a.trials] == [t.params for t in b.trials]
+    assert [t.params for t in a.trials] != [t.params for t in c.trials]
+    # without the order in the space, the tract keeps the process the scenario gives it
+    assert set(a.params) == {"axons", "connectivity", "rate_hz"}
+    assert _tract(a.scenario)["DISTRIBUTION"] == _tract(soleus)["DISTRIBUTION"]
+
+
+def test_a_bad_space_or_target_is_refused_before_any_simulation(soleus):
+    pytest.importorskip("optuna")
+    targets = rate_targets("disparos-SOL", 12.0)
+
+    def never(_):
+        raise AssertionError("nothing should be simulated")
+
+    for space in ({"gain": (1, 2)}, {"rate_hz": (50, 10)}, {"rate_hz": (0, 10)}, {"connectivity": (0, 2)},
+                  {"axons": (0, 10)}, {}):
+        with pytest.raises((KeyError, ValueError)):
+            calibrate(soleus, targets, space=space, simulate=never)
+    with pytest.raises(ValueError, match="other than zero"):
+        calibrate(soleus, {"mean(forca-SOL)": 0}, simulate=never)
+    with pytest.raises(ValueError, match="not active"):
+        calibrate(soleus, targets, tract="CM_flex", simulate=never)
+    with pytest.raises(ValueError, match="at least one trial"):
+        calibrate(soleus, targets, n_trials=0, simulate=never)

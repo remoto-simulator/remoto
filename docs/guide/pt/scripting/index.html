@@ -664,6 +664,61 @@ engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1
 disparos (5): disparos-SOL, disparos-soma-SOL, disparos-SOL-Ia, disparos-estimulo-SOL-Ia, disparos-DT-CM_ext
 serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
 <span class="p">$</span> python -m pyremoto nwb resultados/s17-semente-1 soleus.nwb</pre>
+        <h3 class="mt-14">Uma varredura pelo Python</h3>
+        <div class="prose">
+          <p><code>sweep_local</code> é o <code>remoto sweep</code> chamado do Python. O parâmetro e as medidas são
+            escritos como em <a href="#sweep">Varrer</a>, quem calcula é o próprio comando, e cada valor do parâmetro
+            volta como uma linha, um dict com o parâmetro e cada medida sob o nome que você deu. Uma medida que não
+            existe numa simulação (nenhuma unidade disparou com regularidade, uma janela vazia) vem como
+            <code>nan</code>, nunca como zero. <code>references=</code> dá a referência de uma medida
+            <code>_coverage</code>, e <code>out=</code> guarda o <code>sweep.csv</code>.</p>
+        </div>
+        <pre class="term">from pyremoto import sweep_local
+
+linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json", "seed", [1, 2, 3],
+                     {"unidades": "units(disparos-SOL,300,1000)", "taxa": "rate(disparos-SOL,300,1000)"},
+                     duration_ms=1000)
+linhas[0]                                  <span class="c"># {'seed': 1.0, 'unidades': 331.0, 'taxa': 12.9565}</span></pre>
+        <h3 class="mt-14">Calibrar um comando descendente</h3>
+        <div class="prose">
+          <p>Chegar a uma taxa de disparo ou a uma força à mão é varrer um parâmetro de cada vez.
+            <code>calibrate</code> procura as propriedades de um trato descendente juntas, com o otimizador bayesiano
+            do <a href="https://optuna.org" rel="noopener">Optuna</a> (o Tree-structured Parzen Estimator): o número de
+            <b>axônios</b>, a probabilidade de <b>conexão</b> de um axônio com cada motoneurônio, a <b>taxa</b> média
+            de cada axônio e, se você pedir, a <b>ordem</b> do processo gama, que é um número contínuo. Os
+            motoneurônios não são tocados. O Optuna é um extra do pacote:
+            <code>pip install "./python[calibrate]"</code>.</p>
+          <p class="mt-11">Os alvos são medidas do <code>remoto sweep</code> com o valor que cada uma deve ter.
+            <code>rate_targets</code> escreve as duas de costume, a média e o desvio-padrão entre as unidades da taxa
+            de disparo (<code>rate_mean</code> e <code>rate_sd</code>); com uma força é igual,
+            <code>{"mean(forca-SOL,500,1500)": 150}</code>. O custo de um candidato é <code>relative_error</code>, a
+            soma de <code>|alvo − simulado| / |alvo|</code> sobre os alvos; um candidato cuja medida não existe custa
+            1000, muito acima de qualquer erro.</p>
+        </div>
+        <pre class="term">from pyremoto import Scenario, calibrate, rate_targets
+
+cenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+alvos = rate_targets("disparos-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
+achado = calibrate(cenario, alvos, duration_ms=1500, n_trials=25,
+                   space={"axons": (100, 1000), "connectivity": (0, 1),
+                          "rate_hz": (10, 250), "order": (1, 10)})
+
+achado.params                              <span class="c"># o melhor comando: axons, connectivity, rate_hz, order</span>
+achado.measures, achado.cost               <span class="c"># o que ele deu, e a que distância dos alvos</span>
+achado.scenario.save("calibrado.json")     <span class="c"># o cenário com esse comando gravado</span>
+for t in achado.trials:                    <span class="c"># cada candidato: um Trial com number, params, measures, cost</span>
+    print(t.number, t.params, t.cost)</pre>
+        <div class="prose">
+          <p class="mt-11">O resultado é um <code>Calibration</code>, e cada candidato um <code>Trial</code>. Sem
+            <code>space</code>, a busca cobre de 100 a 1000 axônios, probabilidade de 0 a 1 e de 10 a 250 Hz, e o
+            trato fica com o processo que o cenário lhe dá; uma propriedade fora do espaço fica como está. Cada
+            candidato é um <code>remoto sweep</code> sobre <code>seeds=</code> (sem ele, só a semente do cenário), com
+            cada medida tirada pela média entre elas, então uma calibração custa <code>n_trials</code> vezes o número
+            de sementes em simulações: é o que há de mais pesado nesta página. A mesma chamada tenta os mesmos
+            candidatos (<code>sampler_seed</code>), e o cenário dado não é alterado.
+            <code>set_descending_command</code> grava um comando num cenário sem procurar:
+            <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>.</p>
+        </div>
       </div>
     </section>
 
