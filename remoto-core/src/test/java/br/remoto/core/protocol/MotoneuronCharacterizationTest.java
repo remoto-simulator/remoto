@@ -108,22 +108,24 @@ class MotoneuronCharacterizationTest {
     void aCurvaFiNaoDecresceENaoPassaDoTetoDoRefratario() {
         MotoneuronCharacterization c = new MotoneuronCharacterization(
                 MotoneuronCharacterizationTest::excitavel, STEP);
-        List<MotoneuronCharacterization.Point> curva = c.fiCurve(10, 30, 5);
+        List<MotoneuronCharacterization.Point> curva = c.fiCurve(0.5, 2.5, 0.5);
 
         assertThat(curva).hasSize(5);
-        assertThat(curva.get(0).currentNa()).isEqualTo(10.0);
-        assertThat(curva.get(4).currentNa()).isCloseTo(30.0, within(1e-9));
+        assertThat(curva.get(0).currentNa()).isEqualTo(0.5);
+        assertThat(curva.get(4).currentNa()).isCloseTo(2.5, within(1e-9));
 
         List<Double> taxas = curva.stream().map(MotoneuronCharacterization.Point::rateHz).toList();
         for (int i = 1; i < taxas.size(); i++) {
-            // no teto, os instantes de disparo ficam quantizados pelo passo de integração e a
-            // taxa oscila na terceira casa; a tolerância cobre essa quantização, não o modelo
-            assertThat(taxas.get(i)).isGreaterThanOrEqualTo(taxas.get(i - 1) * 0.999);
+            assertThat(taxas.get(i)).as("in the range in which this membrane fires repetitively, more current"
+                    + " is a higher rate").isGreaterThan(taxas.get(i - 1));
         }
-        // o período refratário de 5 ms põe um teto de 200 disparos por segundo, e com estes
-        // parâmetros provisórios a curva já chega nele em 10 nA: a faixa útil está abaixo disso
+        // o período refratário de 5 ms põe um teto de 200 disparos por segundo
         assertThat(taxas).allSatisfy(r -> assertThat(r).isLessThanOrEqualTo(200.0));
-        assertThat(taxas.get(0)).isGreaterThan(150.0);
+        assertThat(taxas.get(0)).isPositive();
+        // Above about 3 nA this membrane stops firing: one action potential and a soma that stays
+        // depolarised (a spike is an action potential since engine ap1; before it the same currents
+        // read 200 spikes per second, the count of the refractory period)
+        assertThat(c.firingRate(15)).as("depolarisation block is not firing").isZero();
     }
 
     @Test
@@ -142,7 +144,9 @@ class MotoneuronCharacterizationTest {
     void semCorrenteNaoHaReobaseNemDisparo() {
         MotoneuronCharacterization c = new MotoneuronCharacterization(
                 () -> passiva(0.1, 0.2), STEP);
-        assertThat(c.rheobase(40, 0.01)).isNaN();
+        // up to 5 nA: above 5.6 nA the ohmic drop alone takes this passive soma past the level at
+        // which a spike is detected, which a membrane with sodium channels reaches only in a spike
+        assertThat(c.rheobase(5, 0.01)).isNaN();
         assertThat(c.firingRate(10)).isZero();
     }
 

@@ -86,7 +86,7 @@ class IdleFieldsTest {
      * the inverted pendulum, the Mileusnic spindle with a fusimotor drive that changes over time, an
      * imposed angle ready for the joint model that reads it, and both nerves stimulated with a pulse
      * shorter than 1 ms (with 1 ms the threshold by charge is the one by current, whatever the time
-     * constant).
+     * constant), and a steady current in the soma of the slow motoneurons.
      */
     private static LegacyConfig small(Consumer<Configuration> choice) {
         Scenario scenario = new JsonCodec().read(SCENARIO, Scenario.class);
@@ -112,6 +112,23 @@ class IdleFieldsTest {
             nerve.setPulseWidth(0.5);
             nerve.setThresholdModel(NerveVO.CURRENT_THRESHOLD);
         }
+        // a steady current in the soma of the slow motoneurons, at the level of their thresholds:
+        // without it no motoneuron fires through its soma in so short a run, and the thresholds of
+        // the pulse membrane would move nothing
+        for (Object o : conf.getInjectedCurrents()) {
+            br.remoto.core.simulation.Current current = (br.remoto.core.simulation.Current) o;
+            if (ReMoto.S.equals(current.getCdNeuronType())) {
+                current.setActive(true);
+                current.setCompartment(ReMoto.somaCompartment);
+                current.setImax(7);
+                current.setCdSignal("constant");
+                current.setIni(0);
+                current.setFin(DURATION_MS);
+                current.setAmp(0);
+            }
+        }
+        // and some neuromodulation, or the calcium current that the dendrite threshold starts is zero
+        conf.setMiscellaneous(ReMoto.gammaCa, 0.3);
         choice.accept(conf);
         return editor.save().config();
     }
@@ -365,8 +382,9 @@ class IdleFieldsTest {
         assertThat(declared().stream().map(d -> d.screen()).distinct().toList())
                 .as("the screens with fields that declare the model choice they depend on: the twitch and"
                         + " the Hill parameters, the spindle and its fusimotor drive, the task load and the"
-                        + " imposed angle, the time constants of the axons")
-                .contains("motorunit", "musculotendon", "proprioceptors", "joint", "stimulation");
+                        + " imposed angle, the time constants of the axons, the thresholds of the pulse"
+                        + " membrane of the motoneurons")
+                .contains("motorunit", "musculotendon", "proprioceptors", "joint", "stimulation", "motoneuron");
     }
 
     @ParameterizedTest

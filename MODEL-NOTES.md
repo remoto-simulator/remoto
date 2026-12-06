@@ -67,6 +67,65 @@ convergence is of order ≈ 1 and the error at 0.05 ms is around 0.15%. Comparin
 run each measures both things added together, and the spread across seeds is of the same order as
 the difference between steps.
 
+### 2.1 The two membranes of the motoneuron, step by step
+
+The numbers above come from scenarios with the pulse membrane. The continuous-kinetics membrane
+(new in ReMoto 4, chosen by scenario) was measured in the same terms for issue #47, first on
+isolated motoneurons: three of the 900 of the soleus of `bistability-spasticity` (the first slow
+one, a fast fatigue-resistant one and the last fast one; units 1, 825 and 900), built by the
+factory of the engine with each membrane and `gammaCa` 0.3 and 0.05, and characterised by
+`MotoneuronCharacterization` at 0.1, 0.05, 0.025, 0.0125 and 0.00625 ms. The currents of the f–I
+points are multiples of the rheobase found at the finest step, the same at every step. Engine
+`ap1`; `MotoneuronStepSurveyTest` writes the whole table with `-Dremoto.step.survey=FILE`.
+
+Error of the default step, 0.05 ms, against 0.00625 ms (range over the three units and the two
+levels):
+
+| quantity | pulse membrane | continuous membrane |
+|---|---|---|
+| input resistance | none (0.0000%) | none (0.0000%) |
+| time constant | 0.006 to 0.014%, order 2 | 0.09 to 0.18%, order 1 |
+| rheobase | −2.7 to −0.04%, not converging | none: the same to the 0.0002 nA of the search |
+| rate at 1.1 to 3 times the rheobase | −6.0 to +4.6% | −0.41 to +0.49% |
+| amplitude of the afterhyperpolarisation | −2.7 to −1.6% | −1.8 to +2.3% |
+| duration of the afterhyperpolarisation | −0.34 to +0.20% | −0.01 to +0.16% |
+
+- **The continuous membrane converges, with an apparent order near 2 in the rates** (1.2 to 2.2
+  between the three finest steps in most points), and its error at the default step is under 0.5%.
+  The time constant converges with order 1: the gates advance by exponential Euler with the
+  potential frozen in the step. That "time constant" is not passive in this membrane — 57 ms in
+  the smallest unit with `gammaCa` 0.3, 22 ms with 0.05, against 11.5 ms in the pulse membrane:
+  the persistent currents are already open at the 0.5 nA of the probe.
+- **The pulse membrane does not converge smoothly**: the rheobase of the smallest unit with
+  `gammaCa` 0.3 reads 3.459, 3.297, 3.053, 3.459 and 3.388 nA from the coarsest to the finest step,
+  and the rates near the rheobase move by several percent. That is the grid-pinned event of the
+  table above (the start of a pulse, of the calcium current here), not the integrator; it is
+  larger near the rheobase, where one event more or less changes the interval.
+- **0.1 ms is too coarse for the continuous membrane**: at 3 times the rheobase a fast unit reads
+  103 spikes/s where the finer steps read 94.5 to 94.9, and another 125 where they read 180.
+- **Above the range in which they fire repetitively, the motoneurons of the continuous membrane
+  stop**: at about 3 times the rheobase in the largest unit (69 nA) the soma fires once and stays
+  between 36 and 41 mV — depolarisation block. The pulse membrane has no such state and reads the
+  ceiling of the refractory period, 200 spikes/s. Just below the block, an action potential that
+  comes less than a refractory period after the last one is not reported, and the reported rate
+  can fall (unit 825 with `gammaCa` 0.3 reads 94.5 spikes/s at 3 times its rheobase and 111, at
+  intervals of exactly 9.0 ms, at 5 times).
+
+**What that measurement found: a spike that was not an action potential** (fixed in engine `ap1`).
+The soma of either membrane reported a spike on every step with its potential above the threshold
+of the neuron and the refractory period over. In the pulse membrane that is the model: the spike
+opens the pulses. In the continuous one the smallest motoneurons pass their threshold (12.5 mV) in
+a slow rise, long before the action potential or without one, and reported 200 spikes per second
+meanwhile. The f–I curve of unit 1 fell with the current, and 45% of the spikes of the public
+scenario came exactly one refractory period after the previous one of the same unit. A spike in
+that membrane is now the upward crossing of 40 mV above rest, re-armed below 20 mV
+(`ContinuousMotoneuronMembrane`), and the thresholds of the neuron are not read by it. The two
+levels are a choice of this version, not of a published model: between the highest potential of a
+soma that is not firing (under 20 mV on a plateau, 36 to 41 mV in block) and the peak of an action
+potential (55 to 85 mV), and the 40 mV is the half-voltage of the sodium gates. `MotoneuronStepTest`
+pins the defect and no value: at every step, in the range of repetitive firing, no interval equal
+to the refractory period and a rate that rises with the current.
+
 ## 3. The 45 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
@@ -330,6 +389,7 @@ What is declared, and where it comes from in the code:
 | Peak and time-to-peak of the Raikova-Aladjov twitch (*Muscle and Tendon*) | the Raikova-Aladjov muscle |
 | Half relaxation time of the Raikova-Aladjov twitch (*Muscle and Tendon*) | the Raikova-Aladjov and the distributed-moments muscle |
 | The ten mechanical parameters of the Hill muscle (*Muscle and Tendon*) | the Hill muscle |
+| Soma threshold and threshold of the calcium channel of the dendrite (*Motoneurons*) | the pulse membrane |
 | The spindle: its model, the γ rates, the three gains, the fusimotor drive over time (*Proprioceptors*) | the Hill muscle, or any muscle with the inverted pendulum or the position task; the γ rates, the gains and the drive, only the Mileusnic spindle |
 | Load of the position task (*Joint*) | the position task |
 | Imposed ankle angle, the whole signal (*Joint*) | the imposed-angle joint |

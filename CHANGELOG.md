@@ -15,10 +15,39 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.2.0. Software version on `master`: `4.2.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 ### Results changed
 
+- **In the continuous-kinetics membrane of the motoneuron, a spike is an action potential**
+  (`ap1`; found by the step measurement of issue #47). The soma reported a spike on every step in
+  which its potential was above the threshold of the neuron and the refractory period had passed,
+  the rule of the pulse membrane, where the spike is what opens the sodium and potassium pulses. In
+  the continuous membrane the action potential comes from the kinetics, and a small motoneuron
+  (threshold of 12.5 mV) passes that value in a slow rise, tens of milliseconds before the action
+  potential takes off, or without it taking off at all. While it stayed above it, a spike was
+  reported every 5 ms, went down the axon and added a twitch. Measured on the smallest motoneuron
+  of the soleus alone, at 1.1 times its rheobase with `gammaCa` 0.05: one action potential every
+  65 ms and 5 to 8 reported spikes between two of them, with the soma between 12.5 and 14.7 mV;
+  its rate fell when the current rose (59.8, 63.6, 69.5 and 41.3 spikes/s at 1.1, 1.5, 2 and 3
+  times the rheobase; now 28.2, 31.3, 34.7 and 41.0). A spike is now the upward crossing of 40 mV
+  above rest, the half-voltage of the sodium gates of the model, and the next one is reported only
+  after the soma has repolarised below 20 mV; the instant is interpolated inside the step as
+  before, and an action potential inside the refractory period is not reported. The thresholds of
+  the soma and of the calcium channel of the dendrite are not read by this membrane, and the editor
+  marks them as without effect with it. A soma held depolarised by a strong current (depolarisation
+  block, from about 3 times the rheobase in the largest motoneurons) fires once and stops, where
+  it read 200 spikes/s.
+  **What moved**: only `bistability-spasticity`, the one public scenario with this membrane, not
+  yet released. In the scenario as published (seed 17, 8 s), 45% of the 170,925 spikes of the
+  soleus came exactly 5 ms after the previous one of the same unit, and 73% of those between 6
+  and 8 s. With `gammaCa` = 0.3: 93,059 spikes; 811 motoneurons at the first peak (unchanged), 326
+  at the trough (352), 310 from 6 to 8 s (316), firing at about 15 spikes/s (57), and a mean force
+  of 347 N from 7 to 8 s (402). With 0.05: 274 at the first peak (306), none at the trough and none
+  after the command, as before. The pool still goes from one behaviour to the other between 0.2
+  and 0.3 (0.1 and 0.2: none firing after the command; 0.4: 729; 0.6: 820). Its reference of 40 ms
+  did not change (nothing fires in that stretch), and no reference was regenerated. The pulse
+  membrane and the other 45 scenarios are untouched. `MODEL-NOTES.md`, section 2.
 - **A gamma order that is not a whole number is now a gamma process of that order** (`gam1`). The
   order of a descending command (the *Std* of a gamma tract, `legacy.settings.tractStd`) was read
   as a number, but the draw of each firing threshold multiplied only as many uniform draws as the
@@ -121,14 +150,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
 
   | `gammaCa` | motoneurons firing at the first peak | at the trough, command at zero | from 6 to 8 s, no command | mean force, 7 to 8 s |
   |---|---|---|---|---|
-  | 0.05 | 306 | 0 | 0 | 0 N |
-  | 0.3 (as stored) | 811 | 352 | 316 | 402 N |
+  | 0.05 | 274 | 0 | 0 | 0 N |
+  | 0.3 (as stored) | 811 | 326 | 310 | 347 N |
 
   With the low level the pool is recruited and derecruited in every cycle; with the high one it
   loses the derecruitment and keeps firing after the command is withdrawn. These are the three
   conditions of the example of pathological discharge of the MyoGen simulator, obtained there too
   by changing only the persistent current; the comparison is of behaviour, not of numbers (another
-  pool, a triangular command, `gammaCa` alone). The table comes from one command:
+  pool, a triangular command, `gammaCa` alone). The numbers are those of engine `ap1` (see *Results
+  changed*; the first version of this entry, with engine `gam1`, had 306, 352, 316 and 402 N). The
+  table comes from one command:
   `remoto sweep scenarios/bistability-spasticity.json --param "MISCELLANEOUS:PROPERTY=gammaCa:VALUE"
   --values 0.05,0.3 --measure "peak=units(disparos-soma-SOL,900,1100)" --measure
   "trough=units(disparos-soma-SOL,1950,2050)" --measure "after=units(disparos-soma-SOL,6000,8000)"

@@ -67,6 +67,12 @@ public final class LegacyEngine implements SimulationEngine {
      *   fired on every step. A whole order draws the same numbers as before, and no public
      *   scenario has another, so no reference changed. Order 0 is still the mute tract of the
      *   original.</li>
+     *   <li>{@code ap1}: in the continuous-kinetics membrane of the motoneuron a spike is an action
+     *   potential, the upward crossing of 40 mV above rest. It was any step with the soma above
+     *   the threshold of the pulse model and outside the refractory period, so a soma held above
+     *   that threshold by a plateau reported 200 spikes per second with no action potential: 45%
+     *   of the spikes of {@code bistability-spasticity}, the only public scenario with that
+     *   membrane and the only reference that changed. The pulse membrane is untouched.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -75,7 +81,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

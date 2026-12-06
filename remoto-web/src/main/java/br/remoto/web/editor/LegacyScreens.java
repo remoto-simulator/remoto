@@ -490,8 +490,13 @@ public final class LegacyScreens {
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.MN),
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.number("Dendrite specific resistance", "Ωcm²", "rmDend1", "rmDend2"),
-                        Field.number("Dendrite Ca⁺⁺ channel threshold", "mV", "thresholdCa1", "thresholdCa2"),
-                        Field.number("Soma threshold", "mV", "threshold1", "threshold2"),
+                        // the two thresholds open the pulses of the original membrane; in the
+                        // continuous one the calcium current and the action potential come from the
+                        // kinetics, and a spike is the action potential itself (engine ap1)
+                        Field.number("Dendrite Ca⁺⁺ channel threshold", "mV", "thresholdCa1", "thresholdCa2")
+                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse),
+                        Field.number("Soma threshold", "mV", "threshold1", "threshold2")
+                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse),
                         Field.number("Soma specific resistance", "Ωcm²", "rmSoma1", "rmSoma2"),
                         Field.number("Axon threshold", "mA", "axonThreshold1", "axonThreshold2"),
                         Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2"),
@@ -727,6 +732,11 @@ public final class LegacyScreens {
     /** The muscle model: the twitch of each model, and the mechanics of the Hill muscle. */
     static ModelChoice byMuscle() {
         return ModelChoice.ofScenario(muscleModel());
+    }
+
+    /** The membrane of the motoneurons: the thresholds that open the pulses of the original one. */
+    static ModelChoice byMotoneuron() {
+        return ModelChoice.ofScenario(motoneuronModel());
     }
 
     /** The joint model: the load of the position task, the imposed angle. */

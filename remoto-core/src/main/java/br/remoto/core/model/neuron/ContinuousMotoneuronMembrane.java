@@ -30,6 +30,17 @@ import java.util.function.DoubleUnaryOperator;
  * <p><b>Disparo.</b> Aqui o potencial de ação é produzido pela própria dinâmica, então
  * {@link #fireSoma(double)} apenas registra o instante, para quem cuida do axônio e das colisões,
  * e {@link #checkPersistentInwardCurrent(double)} não faz nada: a PIC é contínua.
+ *
+ * <p><b>A spike is an action potential</b> (engine {@code ap1}). The soma reports one when its
+ * potential crosses {@link #SPIKE_LEVEL} upwards, outside the refractory period, and not again
+ * until it has repolarised below {@link #REARM_LEVEL}. An action potential that the kinetics
+ * produce inside the refractory period is not reported. The threshold of the neuron, which in the pulse model
+ * is what opens the sodium and potassium pulses, opens nothing here and is not read. Until
+ * {@code ap1} it was the level of detection, and by level only ({@code vs > threshold}): in a
+ * small motoneuron (threshold of 12.5 mV) the soma passes that value in a slow rise, tens of
+ * milliseconds before the action potential takes off or without it taking off at all, and while
+ * it stayed above it a spike was reported every refractory period, 200 per second, each one
+ * going down the axon and adding a twitch.
  */
 public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneModel {
 
@@ -41,6 +52,21 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private static final double ESE = 120.0;
     /** "Nenhum disparo ainda". */
     private static final double NEVER = -1_000_000;
+    /**
+     * The level, above {@link #vTraubSoma}, whose upward crossing is an action potential (mV): the
+     * half-voltage of the closing of the fast sodium activation and of its inactivation
+     * ({@link #M_BETA_V}, {@link #H_BETA_V}). A plateau held by the persistent currents stays far
+     * below it (under 20 mV in the soleus of the public scenario) and an action potential passes
+     * it (peaks of 60 to 85 mV there).
+     */
+    static final double SPIKE_LEVEL = 40.0;
+    /**
+     * The level, above {@link #vTraubSoma}, below which the soma must come before another spike is
+     * reported (mV): half of {@link #SPIKE_LEVEL}. Under a current strong enough to block it, the
+     * soma settles between 36 and 41 mV, at the level of detection itself, and the synaptic input
+     * moving it across that level is not firing; an action potential repolarises below 15 mV.
+     */
+    static final double REARM_LEVEL = SPIKE_LEVEL / 2;
 
     // Coeficientes das taxas α e β, na convenção de potencial relativo ao repouso.
     private static final double M_ALPHA_A = 0.64, M_ALPHA_V = 15.0, M_ALPHA_K = 4.0;
@@ -63,6 +89,8 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private double gLeakSoma;
     private double threshold;
     private double somaSpikeTime;
+    /** The soma has repolarised since the last action potential, and the next crossing is a spike. */
+    private boolean armed = true;
 
     private double tSomaSpike;
     private double gNaBar;
@@ -110,6 +138,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     public void reset() {
         tSomaSpike = NEVER;
         tDendritePIC = NEVER;
+        armed = true;
         vs = 0;
         vd = 0;
         m = steadyState(alphaM(0), betaM(0));
@@ -156,12 +185,17 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         double k4 = dVsDt(t + settings.step(), saturate(vs + settings.step() * k3));
         vs = saturate(vs + settings.stepBySix() * (k1 + 2 * k2 + 2 * k3 + k4));
 
-        if (!(vs > threshold)) {
+        if (vs < vTraubSoma + REARM_LEVEL) {
+            armed = true;
+        }
+        double level = vTraubSoma + SPIKE_LEVEL;
+        if (!(armed && vsBefore < level && vs >= level)) {
             return false;
         }
-        double instant = Membrane.spikeInstant(t, settings.step(), vsBefore, vs, threshold,
-                tSomaSpike, settings.motoneuronSomaRefractoryPeriod());
-        if (instant > t + settings.step()) {
+        armed = false;
+        // the crossing, interpolated inside the step as in the pulse model
+        double instant = t + settings.step() * (level - vsBefore) / (vs - vsBefore);
+        if (instant < tSomaSpike + settings.motoneuronSomaRefractoryPeriod()) {
             return false;
         }
         somaSpikeTime = instant;
