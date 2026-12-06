@@ -63,6 +63,11 @@ class ApiWriteRateFilter extends OncePerRequestFilter {
             return true;
         }
         String path = request.getRequestURI().substring(request.getContextPath().length());
+        // A view of the results asked by POST reads: the method only carries a reference
+        // distribution too long for a URL (issue #22), and each change of a menu asks for one.
+        if (path.startsWith("/api/runs/") && (path.endsWith("/view") || path.endsWith("/view.csv"))) {
+            return true;
+        }
         return !path.startsWith("/api/");
     }
 

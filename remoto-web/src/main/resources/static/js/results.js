@@ -22,7 +22,13 @@
     : ['#1f5f99', '#b35900', '#7b3fa0', '#00796b', '#c0392b', '#5d6d7e', '#8c564b', '#2e7d32'];
   const DASHES = [undefined, [8, 4], [2, 3], [10, 3, 2, 3], [4, 4], [1, 3], [12, 4, 4, 4], [6, 2, 2, 2]];
   const NUMBERS = ['fcLow', 'fcHigh', 'emgDecimation', 'fftPoints', 'xmin', 'xmax', 'ymin', 'ymax',
-    'fftXmin', 'fftXmax', 'fftYmin', 'fftYmax'];
+    'fftXmin', 'fftXmax', 'fftYmin', 'fftYmax', 'unitFrom', 'unitTo', 'unitMaxIsi'];
+
+  // The discharge statistics of each unit (issue #22): the graphics, and what in the header of a
+  // reference file says that a column is the quantity of each one. A column is preselected only
+  // when its name says so or when it is the only one: comparing with the wrong column draws a
+  // plausible figure of the wrong data.
+  const UNIT_GRAPHICS = { unitRate: /rate|taxa|freq|hz/i, unitIsiCv: /cv(?![\s_-]*[2₂])/i, unitCv2: /cv[\s_-]*[2₂]/i };
 
   // The layered noise of the EMG (issue #21): form field, the name of its label and its default,
   // the one of LayeredEmgNoise.Profile.DEFAULT on the server (LayeredNoiseParamsTest keeps the two
@@ -169,6 +175,7 @@
         select('neuron', neurons, pick(v.neuron, neurons))));
       row.append(labeled(T('r.graphic'), select('graphic', graphics, graphic)));
       if (g && g.specs.length) row.append(labeled(T('r.spec'), select('spec', g.specs, pick(v.spec, g.specs))));
+      if (UNIT_GRAPHICS[graphic]) f.append(unitOptions(v, graphic));
       current = g;
     } else if (type === 'properties') {
       const tables = m.properties;
@@ -237,6 +244,86 @@
     }
     box.append(labeled(T('r.emgAttenuation'), checkbox('emgAttenuation', v.emgAttenuation ?? true)));
     return box;
+  }
+
+  // The window and the pause rule of the statistics of each unit, and the reference their
+  // distribution is compared with. The reference is read from a CSV in this browser and kept in
+  // state, not in a form field, which a rebuild of the menus would empty: only the values of the
+  // chosen column go with a request, and nothing of it is stored on the server.
+  function unitOptions(v, graphic) {
+    const box = el('fieldset', { class: 'opcoes-resultado' }, el('legend', { text: T('r.units.legend') }));
+    box.append(labeled(T('r.units.from'), input('unitFrom', v.unitFrom, { inputmode: 'decimal' })),
+      labeled(T('r.units.to'), input('unitTo', v.unitTo, { inputmode: 'decimal' })),
+      labeled(T('r.units.maxIsi'), input('unitMaxIsi', v.unitMaxIsi, { inputmode: 'decimal' })),
+      el('p', { class: 'nota-campo', text: T('r.units.hint') }));
+    box.append(labeled(T('r.units.reference'), el('input', { type: 'file', accept: '.csv,.tsv,.txt,text/csv,text/plain',
+      'data-r': 'referencia', onchange: (e) => loadReference(e.target.files[0], graphic) })));
+    const ref = state.reference;
+    if (ref) {
+      // another graphic is another quantity: the column chosen for the rate is not the one of the CV₂
+      if (ref.graphic !== graphic) {
+        ref.column = referenceColumn(ref.columns, graphic);
+        ref.graphic = graphic;
+      }
+      const columns = ref.columns.map((c, i) => ({ value: String(i), label: c.name }));
+      if (ref.column < 0) columns.unshift({ value: '-1', label: '—' });
+      const column = select('referenceColumn', columns, String(ref.column));
+      column.addEventListener('change', () => { ref.column = Number(column.value); rebuild(); plot(); });
+      box.append(labeled(T('r.units.column'), column));
+      if (ref.column >= 0) {
+        box.append(el('span', { class: 'campo-resultado', 'data-r': 'referencia-lida',
+          text: T('r.units.loaded', ref.name, ref.columns[ref.column].values.length) }));
+      }
+      box.append(el('button', { type: 'button', class: 'secundario', text: T('r.units.remove'),
+        onclick: () => { state.reference = null; rebuild(); plot(); } }));
+    }
+    box.append(el('p', { class: 'nota-campo', text: T('r.units.reference.hint') }));
+    return box;
+  }
+
+  // The columns of numbers of a reference file: comma, semicolon or tab between columns, lines
+  // that start with # skipped, a first line that is not all numbers taken as the header. A column
+  // with a cell that is not a number is not offered (a decimal comma would be read as another value).
+  function referenceColumns(text) {
+    const rows = [];
+    for (const raw of text.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith('#')) continue;
+      const separator = raw.includes('\t') ? '\t' : raw.includes(';') ? ';' : ',';
+      rows.push(raw.split(separator).map((c) => c.trim().replace(/^"|"$/g, '')));
+    }
+    if (rows.length === 0) return [];
+    const numeric = (c) => c !== '' && Number.isFinite(Number(c));
+    const header = rows[0].some((c) => c !== '' && !numeric(c)) ? rows.shift() : null;
+    const width = Math.max(header ? header.length : 0, ...rows.map((r) => r.length));
+    const columns = [];
+    for (let i = 0; i < width; i++) {
+      const cells = rows.map((r) => r[i]).filter((c) => c != null && c !== '');
+      if (cells.length < 2 || !cells.every(numeric)) continue;
+      columns.push({ name: header && header[i] ? header[i] : T('r.units.columnNumber', i + 1), values: cells.map(Number) });
+    }
+    return columns;
+  }
+
+  // The column of a reference for a graphic: the one its name says, or the only one; otherwise
+  // none (-1), and the reference is not sent until the person chooses.
+  function referenceColumn(columns, graphic) {
+    const named = columns.findIndex((c) => UNIT_GRAPHICS[graphic].test(c.name));
+    return named >= 0 ? named : columns.length === 1 ? 0 : -1;
+  }
+
+  async function loadReference(file, graphic) {
+    if (!file) return;
+    const ticket = showing;
+    const columns = referenceColumns(await file.text());
+    if (ticket !== showing || !state) return;
+    if (columns.length === 0) {
+      state.root.querySelector('[data-r="aviso"]').textContent = T('r.units.badFile', file.name);
+      return;
+    }
+    state.reference = { name: file.name, columns, column: referenceColumn(columns, graphic), graphic };
+    rebuild();
+    plot();
   }
 
   // The FFT is offered only for series sampled at a constant time step (graphic.uniform, from the
@@ -312,6 +399,9 @@
         p.set('emgMainsHz', v.emgMainsHz || MAINS_HZ);
       }
     }
+    if (type === 'neural' && UNIT_GRAPHICS[v.graphic] && state.reference && state.reference.column >= 0) {
+      p.set('reference', state.reference.columns[state.reference.column].values.join(','));
+    }
     if (v.analysisOn) {
       p.set('analysis', v.analysis || 'parameters');
       p.set('periodic', !!v.periodic);
@@ -324,10 +414,21 @@
     return p;
   }
 
+  // A reference distribution may be longer than a URL can be: a view with one is asked by POST,
+  // with the same fields in the body. It reads all the same, and the CSRF token goes with it as
+  // with every POST of the page.
+  function request(path, params, signal) {
+    const url = `${API}/runs/${state.runId}/${path}`;
+    if (!params.has('reference')) return fetch(`${url}?${params}`, { signal });
+    const token = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='));
+    return fetch(url, { method: 'POST', body: new URLSearchParams(params), signal,
+      headers: { 'X-XSRF-TOKEN': token ? decodeURIComponent(token.substring('XSRF-TOKEN='.length)) : '' } });
+  }
+
   async function fetchView(params, signal) {
     let r;
     try {
-      r = await fetch(`${API}/runs/${state.runId}/view?${params}`, { signal });
+      r = await request('view', params, signal);
     } catch (e) {
       return e.name === 'AbortError' ? { aborted: true } : { error: T('sseOffline') };
     }
@@ -768,7 +869,33 @@
       if (!slot || !slot.params) { nothingToDownload(); return; }
       params = slot.params;
     }
+    if (params.has('reference')) { downloadWithReference(params); return; }
     window.location.href = `${API}/runs/${state.runId}/view.csv?${params}`;
+  }
+
+  // The CSV of a view with a reference: asked by POST as the view was, and saved from the answer
+  // under the name the server gives it.
+  async function downloadWithReference(params) {
+    const aviso = state.root.querySelector('[data-r="aviso"]');
+    let r;
+    try {
+      r = await request('view.csv', params);
+    } catch (e) {
+      aviso.textContent = T('sseOffline');
+      return;
+    }
+    if (!r.ok) {
+      const problem = await r.json().catch(() => ({}));
+      aviso.textContent = problem.detail || `erro ${r.status}`;
+      return;
+    }
+    const name = /filename="([^"]+)"/.exec(r.headers.get('Content-Disposition') || '');
+    const url = URL.createObjectURL(await r.blob());
+    const a = el('a', { href: url, download: name ? name[1] : 'view.csv' });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
   function nothingToDownload() {

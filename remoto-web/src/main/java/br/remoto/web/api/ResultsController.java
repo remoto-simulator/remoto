@@ -5,6 +5,7 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.results.Graphics;
 import br.remoto.web.results.InitialGraphic;
 import br.remoto.web.results.ResultLabels;
 import br.remoto.web.results.ResultCatalog;
@@ -19,12 +20,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.NoSuchElementException;
 
 /**
@@ -67,8 +71,17 @@ class ResultsController {
                     + "noise of a recording: emgFloorUv, emgSlope, emgAcHz, emgFloorUpToHz, emgMainsUv, emgMainsHz "
                     + "and emgDriftUv, levels in uV RMS, and emgSnrDb, which scales the three levels so that the "
                     + "floor is that many dB below the RMS of the simulated EMG (none: the levels as given). "
-                    + "The ones left out take the defaults of the screen.")
-    @GetMapping("/view")
+                    + "The ones left out take the defaults of the screen. "
+                    + "The graphics unitRate, unitIsiCv and unitCv2 are the mean discharge rate, the ISI CV and "
+                    + "the ISI CV2 of each unit with three interspike intervals or more: unitFrom and unitTo are "
+                    + "the window (ms; left out, the whole simulation), unitMaxIsi the longest interval that counts "
+                    + "(ms; left out, no limit), and the answer carries, in numbers, the units, the measured ones "
+                    + "and their median, mean and sd. With reference (the values of the same quantity across "
+                    + "recorded units, separated by commas) the series are the two distributions, each with its "
+                    + "peak at 1, and numbers.coverage is the geometric coverage of the reference by the "
+                    + "simulation, in %. A reference too long for a URL goes in the body of a POST, as form "
+                    + "fields; that POST reads, and writes nothing.")
+    @RequestMapping(path = "/view", method = {RequestMethod.GET, RequestMethod.POST})
     ResultViews.View view(Caller caller, @PathVariable String id, ViewParams p) {
         return ResultLabels.localize(views(caller, id).view(p.options()));
     }
@@ -79,15 +92,11 @@ class ResultsController {
                     + "lines (#): run, scenario, scenario SHA-256, seed, engine version and the view "
                     + "parameters that change the numbers. Without it the file cannot be traced back "
                     + "to what produced it.")
-    @GetMapping(path = "/view.csv", produces = "text/csv")
+    @RequestMapping(path = "/view.csv", produces = "text/csv", method = {RequestMethod.GET, RequestMethod.POST})
     ResponseEntity<byte[]> csv(Caller caller, @PathVariable String id, ViewParams p) {
         RunManifest manifest = find(caller, id);
         ResultViews.Options o = p.options();
-        ResultViews.View v = views(caller, id).view(new ResultViews.Options(o.type(), o.element(), o.nucleus(),
-                o.neuron(), o.graphic(), o.spec(), o.emgFilter(), o.fcLow(), o.fcHigh(), o.emgNoise(),
-                o.emgAttenuation(), o.emgDecimation(), o.analysis(), o.fftPoints(), o.periodic(), o.xmin(), o.xmax(),
-                o.ymin(), o.ymax(), o.fftXmin(), o.fftXmax(), o.fftYmin(), o.fftYmax(),
-                ResultViews.ALL_POINTS, o.emgLayers()));
+        ResultViews.View v = views(caller, id).view(o.withAllPoints());
         // o id da execucao entra no nome: sem ele, dois downloads do mesmo grafico de execucoes
         // diferentes saem com nome identico, e quem coleta dados sobrescreve um com o outro
         String file = (fileName(o) + "-" + manifest.runId()).replaceAll("[^A-Za-z0-9_-]", "_");
@@ -107,7 +116,55 @@ class ResultsController {
                       Double xmin, Double xmax, Double ymin, Double ymax,
                       Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, Integer maxPoints,
                       String emgNoiseModel, Double emgFloorUv, Double emgSlope, Double emgAcHz, Double emgFloorUpToHz,
-                      Double emgMainsUv, Double emgMainsHz, Double emgDriftUv, String emgSnrDb) {
+                      Double emgMainsUv, Double emgMainsHz, Double emgDriftUv, String emgSnrDb,
+                      Double unitFrom, Double unitTo, Double unitMaxIsi, String reference) {
+
+        /** The most values a reference distribution may have: far above any set of recorded units. */
+        static final int MAX_REFERENCE = 100_000;
+
+        /**
+         * The window of the statistics of each unit and their reference (issue #22), or null when
+         * nothing is asked: the whole simulation, every interval, no reference. The reference is a
+         * list of numbers with a decimal point, separated by commas or spaces; what cannot be a
+         * window, an interval or a number is refused, and not read as something else.
+         */
+        ResultViews.UnitWindow units() {
+            boolean none = reference == null || reference.isBlank();
+            if (unitFrom == null && unitTo == null && unitMaxIsi == null && none) {
+                return null;
+            }
+            if (unitFrom != null && unitTo != null && !(unitTo >= unitFrom)) {
+                throw new IllegalArgumentException(Messages.msg("results.units.window", ResultsController.number(unitFrom),
+                        ResultsController.number(unitTo)));
+            }
+            if (unitMaxIsi != null && !(unitMaxIsi > 0)) {
+                throw new IllegalArgumentException(Messages.msg("results.units.maxIsi"));
+            }
+            List<Double> values = null;
+            if (!none) {
+                values = new ArrayList<>();
+                for (String token : reference.trim().split("[,\\s]+")) {
+                    if (token.isEmpty()) {
+                        continue;
+                    }
+                    double v;
+                    try {
+                        v = Double.parseDouble(token);
+                    } catch (NumberFormatException e) {
+                        v = Double.NaN;
+                    }
+                    if (!Double.isFinite(v)) {
+                        throw new IllegalArgumentException(Messages.msg("results.units.referenceValue", token));
+                    }
+                    if (values.size() == MAX_REFERENCE) {
+                        throw new IllegalArgumentException(Messages.msg("results.units.referenceTooLong",
+                                MAX_REFERENCE));
+                    }
+                    values.add(v);
+                }
+            }
+            return new ResultViews.UnitWindow(unitFrom, unitTo, unitMaxIsi, values);
+        }
 
         /**
          * The layered noise asked for (issue #21), or null for the white noise of the original
@@ -167,7 +224,7 @@ class ResultsController {
                     periodic != null && periodic, xmin, xmax, ymin, ymax, fftXmin, fftXmax, fftYmin, fftYmax,
                     // negativo e o pedido interno de serie inteira (ALL_POINTS), e nao pode
                     // vir de fora: o grafico sem teto serializaria milhoes de pontos
-                    maxPoints == null ? 0 : Math.max(0, maxPoints), emgLayers());
+                    maxPoints == null ? 0 : Math.max(0, maxPoints), emgLayers(), units());
         }
     }
 
@@ -231,6 +288,24 @@ class ResultsController {
         if ("EMG".equals(o.graphic())) {
             linha(sb, "emg noise", emgNoise(o));
         }
+        if ("neural".equals(o.type()) && Graphics.UNIT_STATISTICS.contains(o.graphic())) {
+            // the window and the pause rule decide which units are measured and with which
+            // intervals: two files of the same graphic with different windows hold different units
+            ResultViews.UnitWindow w = o.units();
+            linha(sb, "unit statistics", "one value per unit with 3 interspike intervals or more;"
+                    + " rate = 1000 / mean interval, ISI CV = SD (n - 1) / mean, CV2 = mean of"
+                    + " 2|ISI(n+1) - ISI(n)| / (ISI(n+1) + ISI(n)) over consecutive intervals");
+            linha(sb, "unit window", "(" + (w.from() == null ? "start" : number(w.from()) + " ms") + ", "
+                    + (w.to() == null ? "end" : number(w.to()) + " ms") + "]");
+            linha(sb, "longest interval", w.maxIsiMs() == null ? "no limit"
+                    : number(w.maxIsiMs()) + " ms (a longer one is a pause, left out)");
+            if (w.reference() != null) {
+                linha(sb, "reference", w.reference().size() + " values given with the request; the series are the"
+                        + " densities of the reference and of the simulated units (Gaussian kernel, Scott's"
+                        + " bandwidth, each divided by its peak); coverage = 100 x integral of min(reference,"
+                        + " simulated) / integral of reference");
+            }
+        }
         return sb.append("#\n").toString();
     }
 
@@ -262,6 +337,15 @@ class ResultsController {
 
     static String csv(ResultViews.View v) {
         StringBuilder sb = new StringBuilder();
+        if (v.numbers() != null) {
+            // what the screen says in its message, as comment lines the reader of the file can parse
+            for (Map.Entry<String, Double> e : v.numbers().entrySet()) {
+                double n = e.getValue();
+                sb.append("# ").append(e.getKey()).append(": ")
+                        .append(n == Math.rint(n) && Math.abs(n) < 1e15 ? Long.toString((long) n) : number(n))
+                        .append('\n');
+            }
+        }
         if (v.table() != null) {
             sb.append(String.join(",", v.table().columns())).append('\n');
             for (List<String> row : v.table().rows()) {

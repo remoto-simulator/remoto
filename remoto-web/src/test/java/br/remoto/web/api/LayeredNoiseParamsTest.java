@@ -29,7 +29,7 @@ class LayeredNoiseParamsTest {
                                                        String snr) {
         return new ResultsController.ViewParams("biomechanical", "", "SOL", "todos", "EMG", "", null, null, null,
                 true, true, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                model, floor, slope, null, null, null, mainsHz, null, snr);
+                model, floor, slope, null, null, null, mainsHz, null, snr, null, null, null, null);
     }
 
     @Test
@@ -93,7 +93,7 @@ class LayeredNoiseParamsTest {
                 .endsWith("levels as given");
         ResultViews.Options off = new ResultsController.ViewParams("biomechanical", "", "SOL", "todos", "EMG", "",
                 null, null, null, false, true, null, null, null, null, null, null, null, null, null, null, null,
-                null, null, "layered", null, null, null, null, null, null, null, null).options();
+                null, null, "layered", null, null, null, null, null, null, null, null, null, null, null, null).options();
         assertThat(ResultsController.emgNoise(off)).isEqualTo("off");
     }
 

@@ -75,7 +75,7 @@ public final class ResultLabels {
                         : new ResultViews.Series(l.translate(s.label()), s.x(), s.y()))
                 .toList();
         return new ResultViews.View(l.translate(v.title()), l.translate(v.xLabel()), l.translate(v.yLabel()),
-                v.kind(), series, v.stats(), v.table(), v.totalPoints(), v.message());
+                v.kind(), series, v.stats(), v.table(), v.totalPoints(), v.message(), v.numbers());
     }
 
     /** One label in the language of this request (tests, and anything outside the two records). */

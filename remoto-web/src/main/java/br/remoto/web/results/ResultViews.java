@@ -5,6 +5,8 @@ import br.remoto.core.model.emg.BandPassFilter;
 import br.remoto.core.model.emg.LayeredEmgNoise;
 import br.remoto.core.model.emg.ThirdOrderBandPass;
 import br.remoto.core.model.signal.Fft;
+import br.remoto.core.protocol.DischargeStatistics;
+import br.remoto.core.protocol.GeometricCoverage;
 import br.remoto.storage.run.ResultFiles;
 
 import br.remoto.web.i18n.Messages;
@@ -15,6 +17,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -58,13 +61,15 @@ public final class ResultViews {
      * @param maxPoints pontos por série enviados para o gráfico (o cálculo usa todos)
      * @param emgLayers the layered noise of the recording, in place of the white noise of the original
      *                  screen; null for the white noise (issue #21)
+     * @param units    the window of the discharge statistics of each unit and the reference they are
+     *                 compared with (issue #22); null for the whole simulation and no reference
      */
     public record Options(String type, String element, String nucleus, String neuron, String graphic, String spec,
                           String emgFilter, double fcLow, double fcHigh, boolean emgNoise, boolean emgAttenuation,
                           int emgDecimation, String analysis, int fftPoints, boolean periodic,
                           Double xmin, Double xmax, Double ymin, Double ymax,
                           Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, int maxPoints,
-                          LayeredEmgNoise.Profile emgLayers) {
+                          LayeredEmgNoise.Profile emgLayers, UnitWindow units) {
 
         /** The options with the white noise of the original screen. */
         public Options(String type, String element, String nucleus, String neuron, String graphic, String spec,
@@ -74,10 +79,23 @@ public final class ResultViews {
                        Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, int maxPoints) {
             this(type, element, nucleus, neuron, graphic, spec, emgFilter, fcLow, fcHigh, emgNoise, emgAttenuation,
                     emgDecimation, analysis, fftPoints, periodic, xmin, xmax, ymin, ymax, fftXmin, fftXmax, fftYmin,
-                    fftYmax, maxPoints, null);
+                    fftYmax, maxPoints, null, null);
+        }
+
+        /** The options with the statistics of each unit over the whole simulation. */
+        public Options(String type, String element, String nucleus, String neuron, String graphic, String spec,
+                       String emgFilter, double fcLow, double fcHigh, boolean emgNoise, boolean emgAttenuation,
+                       int emgDecimation, String analysis, int fftPoints, boolean periodic,
+                       Double xmin, Double xmax, Double ymin, Double ymax,
+                       Double fftXmin, Double fftXmax, Double fftYmin, Double fftYmax, int maxPoints,
+                       LayeredEmgNoise.Profile emgLayers) {
+            this(type, element, nucleus, neuron, graphic, spec, emgFilter, fcLow, fcHigh, emgNoise, emgAttenuation,
+                    emgDecimation, analysis, fftPoints, periodic, xmin, xmax, ymin, ymax, fftXmin, fftXmax, fftYmin,
+                    fftYmax, maxPoints, emgLayers, null);
         }
 
         public Options {
+            units = units == null ? UnitWindow.WHOLE : units;
             type = blank(type, "neural");
             element = blank(element, "mns");
             nucleus = blank(nucleus, "");
@@ -99,9 +117,36 @@ public final class ResultViews {
             return s == null || s.isBlank() ? fallback : s.trim();
         }
 
+        /** The same view with every point, as the CSV takes it. */
+        public Options withAllPoints() {
+            return new Options(type, element, nucleus, neuron, graphic, spec, emgFilter, fcLow, fcHigh, emgNoise,
+                    emgAttenuation, emgDecimation, analysis, fftPoints, periodic, xmin, xmax, ymin, ymax, fftXmin,
+                    fftXmax, fftYmin, fftYmax, ALL_POINTS, emgLayers, units);
+        }
+
         boolean defaultEmg() {
             return DEFAULT_FILTER.equals(emgFilter) && fcLow == DEFAULT_FC_LOW && fcHigh == DEFAULT_FC_HIGH
                     && emgNoise && emgLayers == null && emgAttenuation && "todos".equals(neuron);
+        }
+    }
+
+    /**
+     * The window of the discharge statistics of each unit (issue #22), and the reference their
+     * distribution is compared with.
+     *
+     * @param from      start of the window (ms), exclusive; null for the start of the simulation
+     * @param to        end of the window (ms), inclusive; null for the end of the simulation
+     * @param maxIsiMs  the longest interval that counts (ms), above which it is a pause; null for no limit
+     * @param reference the values of the same quantity across recorded units; null for none, and then
+     *                  the graphic is one point for each unit and not the two distributions
+     */
+    public record UnitWindow(Double from, Double to, Double maxIsiMs, List<Double> reference) {
+
+        /** The whole simulation, every interval, no reference. */
+        public static final UnitWindow WHOLE = new UnitWindow(null, null, null, null);
+
+        public UnitWindow {
+            reference = reference == null || reference.isEmpty() ? null : List.copyOf(reference);
         }
     }
 
@@ -118,9 +163,20 @@ public final class ResultViews {
      * @param kind        "linha", "pontos", "histograma" ou "tabela"
      * @param totalPoints pontos calculados (antes da redução para o gráfico)
      * @param message     aviso para quem vê (por exemplo, quando não há dados)
+     * @param numbers     the numbers the message says in words, for who reads the answer with a program:
+     *                    in the statistics of each unit, {@code units} (with a spike in the window),
+     *                    {@code measured}, {@code median}, {@code mean}, {@code sd} and, with a
+     *                    reference, {@code referenceValues} and {@code coverage} (%). A number that does
+     *                    not exist is left out. Null in every other view.
      */
     public record View(String title, String xLabel, String yLabel, String kind, List<Series> series, Stats stats,
-                       Table table, int totalPoints, String message) {
+                       Table table, int totalPoints, String message, Map<String, Double> numbers) {
+
+        /** A view with nothing to say in numbers besides its series. */
+        public View(String title, String xLabel, String yLabel, String kind, List<Series> series, Stats stats,
+                    Table table, int totalPoints, String message) {
+            this(title, xLabel, yLabel, kind, series, stats, table, totalPoints, message, null);
+        }
     }
 
     private final Path dir;
@@ -159,6 +215,7 @@ public final class ResultViews {
         return switch (g.code()) {
             case "spikeTimes" -> spikeTimes(o, g, who);
             case "firingRate", "ISI", "histogram", "stimulusRate", "stimulusRateVsForce" -> fromIntervals(o, g, who);
+            case "unitRate", "unitIsiCv", "unitCv2" -> unitStatistics(o, g, who);
             case "somaPotential", "dendritePotential", "conductance", "injectedCurrent", "VsxVdot" -> stored(o, g, who);
             case "meanFiringRate" -> meanFiringRate(o, g, who);
             case "meanISI" -> line(o, g, who, "trato-isi-medio-" + type(o));
@@ -231,6 +288,96 @@ public final class ResultViews {
         }
         String title = g.title() + " - " + who;
         return finish(o, title, g, "pontos", List.of(series(who, points)));
+    }
+
+    /**
+     * The discharge statistics of each unit (issue #22): one point for each unit that has three
+     * interspike intervals or more in the window, with the median, the mean and the standard
+     * deviation across units in the message. With a reference, the graphic is the distribution of
+     * those values and the one of the reference, each with its peak at 1, and the message says how
+     * much of the reference the simulation covers ({@link GeometricCoverage}).
+     */
+    private View unitStatistics(Options o, Graphics.Graphic g, String who) {
+        DischargeStatistics.Quantity quantity = switch (g.code()) {
+            case "unitRate" -> DischargeStatistics.Quantity.RATE;
+            case "unitIsiCv" -> DischargeStatistics.Quantity.ISI_CV;
+            default -> DischargeStatistics.Quantity.CV2;
+        };
+        UnitWindow w = o.units();
+        double[][] s = spikes(spikesFile(o));
+        Set<Integer> selected = selectedUnits(o);
+        int[] units = new int[s[0].length];
+        double[] times = new double[s[0].length];
+        int n = 0;
+        for (int i = 0; i < times.length; i++) {
+            if (selected == null || selected.contains((int) s[1][i])) {
+                units[n] = (int) s[1][i];
+                times[n++] = s[0][i];
+            }
+        }
+        List<DischargeStatistics.Unit> all = DischargeStatistics.of(Arrays.copyOf(units, n), Arrays.copyOf(times, n),
+                w.from() == null ? Double.NEGATIVE_INFINITY : w.from(),
+                w.to() == null ? Double.POSITIVE_INFINITY : w.to(),
+                w.maxIsiMs() == null ? Double.POSITIVE_INFINITY : w.maxIsiMs());
+        List<double[]> points = new ArrayList<>();
+        for (DischargeStatistics.Unit u : all) {
+            double v = quantity.of(u);
+            if (!Double.isNaN(v)) {
+                points.add(new double[] {u.unit(), v});
+            }
+        }
+        double[] values = DischargeStatistics.values(all, quantity);
+        String title = g.title() + " - " + who;
+        Map<String, Double> numbers = new LinkedHashMap<>();
+        numbers.put("units", (double) all.size());
+        numbers.put("measured", (double) values.length);
+        String summary;
+        if (values.length == 0) {
+            summary = Messages.msg("results.units.none", all.size());
+        } else {
+            numbers.put("median", DischargeStatistics.median(values));
+            numbers.put("mean", DischargeStatistics.mean(values));
+            if (values.length > 1) {
+                numbers.put("sd", DischargeStatistics.sd(values));
+            }
+            summary = Messages.msg("results.units.summary", values.length, all.size(), significant(numbers.get("median")),
+                    significant(numbers.get("mean")), values.length > 1 ? significant(numbers.get("sd")) : "—");
+        }
+
+        if (w.reference() == null) {
+            if (values.length == 0) {
+                return new View(title, g.xLabel(), g.yLabel(), "pontos", List.of(), null, null, 0, summary, numbers);
+            }
+            View v = finish(o, title, g, "pontos", List.of(series(who, points)));
+            return new View(v.title(), v.xLabel(), v.yLabel(), v.kind(), v.series(), v.stats(), v.table(),
+                    v.totalPoints(), v.message() == null ? summary : summary + " " + v.message(), numbers);
+        }
+
+        GeometricCoverage.Result coverage;
+        try {
+            coverage = GeometricCoverage.of(w.reference().stream().mapToDouble(Double::doubleValue).toArray(), values);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(Messages.msg("results.units.reference"));
+        }
+        numbers.put("referenceValues", (double) w.reference().size());
+        List<Series> curves = new ArrayList<>();
+        curves.add(reduce(new Series("Reference (n=" + w.reference().size() + ")", coverage.x(), coverage.reference()), o));
+        String message;
+        if (Double.isNaN(coverage.percent())) {
+            message = Messages.msg("results.units.coverageUndefined", values.length) + " " + summary;
+        } else {
+            numbers.put("coverage", coverage.percent());
+            curves.add(reduce(new Series("Simulated (n=" + values.length + ")", coverage.x(), coverage.simulated()), o));
+            message = Messages.msg("results.units.coverage", String.format(Locale.ROOT, "%.1f", coverage.percent()),
+                    w.reference().size(), values.length) + " " + summary;
+        }
+        return new View(title + " - Geometric coverage", g.yLabel(), "Density (peak = 1)", "linha", curves, null, null,
+                coverage.x().length, message, numbers);
+    }
+
+    /** A number of a message, with four significant digits. */
+    private static String significant(double v) {
+        return String.format(Locale.ROOT, "%.4g", v);
     }
 
     /** Cada taxa de estímulo com a primeira amostra da força do músculo depois dela, como a tela antiga. */

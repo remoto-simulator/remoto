@@ -7,7 +7,9 @@ import java.util.Optional;
 
 /**
  * The graphics of the result screen of the old site ({@code ResultsAction.setFormProperties}), with
- * the same codes, names, titles and axes, in the order of its menus.
+ * the same codes, names, titles and axes, in the order of its menus. The three graphics of the
+ * discharge statistics of each unit ({@link #UNIT_STATISTICS}, issue #22) are not from there: they
+ * come after the ISI histogram wherever there are spikes.
  */
 public final class Graphics {
 
@@ -42,6 +44,12 @@ public final class Graphics {
 
     private static final String TIME = "Time [ms]";
 
+    /**
+     * The graphics of {@link br.remoto.core.protocol.DischargeStatistics}: one point for each unit
+     * that has at least three interspike intervals in the window.
+     */
+    public static final List<String> UNIT_STATISTICS = List.of("unitRate", "unitIsiCv", "unitCv2");
+
     static {
         Graphic spikeTimes = g("spikeTimes", "Spike Times", "Spike times", TIME, "Index", Kind.POINTS);
         Graphic firingRate = g("firingRate", "Instantaneous Firing Rate (IFR)", "Instantaneous firing rate", TIME,
@@ -50,6 +58,11 @@ public final class Graphics {
                 "Interspike interval (ISI) [ms]", Kind.POINTS);
         Graphic histogram = g("histogram", "ISI Histogram", "Histogram", "ISI [ms]", "Number of elements in each bin",
                 Kind.HISTOGRAM);
+        Graphic unitRate = g("unitRate", "Mean Discharge Rate per Unit", "Mean discharge rate per unit", "Index",
+                "Mean rate [Hz]", Kind.POINTS);
+        Graphic unitIsiCv = g("unitIsiCv", "ISI CV per Unit", "ISI CV per unit", "Index", "ISI CV", Kind.POINTS);
+        Graphic unitCv2 = g("unitCv2", "ISI CV₂ per Unit", "ISI CV₂ per unit", "Index", "ISI CV₂",
+                Kind.POINTS);
         Graphic soma = g("somaPotential", "Soma potential", "Soma potential", TIME, "Membrane potential [mV]", Kind.LINE);
         Graphic dendrite = g("dendritePotential", "Dendrite potential", "Dendrite potential", TIME,
                 "Membrane potential [mV]", Kind.LINE);
@@ -74,18 +87,19 @@ public final class Graphics {
         Graphic thresholdConductance = g("thresholdVsInputConductance", "Threshold VS Input Conductance",
                 "Threshold VS Input Conductance", "Input conductance [uS]", "Threshold [mV]", Kind.POINTS);
 
-        NEURAL.put("mns", List.of(spikeTimes, firingRate, isi, histogram, soma, dendrite, conductance, injected,
-                recruitment, velocity, resistance, rheobase, axonThresholds, positions, phase, stimulusRate,
-                stimulusForce, thresholdConductance));
+        NEURAL.put("mns", List.of(spikeTimes, firingRate, isi, histogram, unitRate, unitIsiCv, unitCv2, soma, dendrite,
+                conductance, injected, recruitment, velocity, resistance, rheobase, axonThresholds, positions, phase,
+                stimulusRate, stimulusForce, thresholdConductance));
         NEURAL.put("afs", List.of(
                 g("meanFiringRate", "Mean Firing Rate", "Mean Firing Rate", TIME, "Firing rate [Hz]", Kind.LINE),
-                spikeTimes, firingRate, isi, histogram, velocity, axonThresholds,
+                spikeTimes, firingRate, isi, histogram, unitRate, unitIsiCv, unitCv2, velocity, axonThresholds,
                 g("recruitmentThresholds", "Recruitment Threshold", "Thresholds", "Index", "Threshold", Kind.POINTS)));
         NEURAL.put("dts", List.of(
                 g("meanISI", "Mean ISI", "ISI mean value", TIME, "ISI [ms]", Kind.LINE),
-                firingRate, spikeTimes, isi, histogram));
+                firingRate, spikeTimes, isi, histogram, unitRate, unitIsiCv, unitCv2));
         NEURAL.put("ins", List.of(soma, g("conductance", "Conductance", "Conductance", TIME, "Conductance [nS]",
-                Kind.LINE), injected, spikeTimes, firingRate, isi, histogram, recruitment, resistance, rheobase,
+                Kind.LINE), injected, spikeTimes, firingRate, isi, histogram, unitRate, unitIsiCv, unitCv2,
+                recruitment, resistance, rheobase,
                 thresholdConductance));
 
         BIOMECHANICAL = List.of(
