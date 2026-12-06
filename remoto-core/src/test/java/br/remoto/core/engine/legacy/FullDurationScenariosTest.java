@@ -210,6 +210,18 @@ class FullDurationScenariosTest {
     }
 
     @Test
+    void everyPublicScenarioHasAFullDurationReference() throws Exception {
+        assertThat(references().stringPropertyNames())
+                .as("every public scenario is checked at its declared duration by the weekly "
+                        + "workflow, and one without a line in %s turns that workflow red a week "
+                        + "later, far from the commit that added it. Record the hash of a Linux run "
+                        + "(full-duration.yml with print ticked, or -Dremoto.full=true "
+                        + "-Dremoto.full.only=<id> -Dremoto.full.print=true on Linux) in the commit "
+                        + "that adds the scenario", REFERENCES)
+                .containsAll(catalog().stream().map(Entry::id).toList());
+    }
+
+    @Test
     void everyReferenceIsOfAScenarioThatExists() throws Exception {
         List<String> ids = catalog().stream().map(Entry::id).toList();
         assertThat(references().stringPropertyNames())
