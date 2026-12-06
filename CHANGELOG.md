@@ -42,6 +42,26 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
 
 ### Added
 
+- **The editor says which parameters have no effect with the models the scenario chose** (issue
+  #48). A scenario stores the parameters of every model it could choose, and the screens showed
+  them all alike: with the SOCDS muscle, the ten mechanical parameters of the Hill muscle could be
+  typed, saved, and change nothing. A field the engine does not read under the saved choices is now
+  dimmed, with a note naming the choice that leaves it without effect and the ones that make it
+  count (*no effect with “Second-order critically-damped system” (Muscle model); in effect with
+  “Hill-type Model”*); it stays editable and is saved as before, so the parameters of a model can be
+  prepared before switching to it. Marked: the twitch parameters and the Hill mechanics by the
+  muscle model; the whole spindle block, read with the Hill muscle or with a joint that moves (the
+  inverted pendulum, the position task), and within it the γ rates, the gains and the fusimotor
+  drive, which are of the Mileusnic spindle; the load of the position task and the imposed angle by
+  the joint model; the pulse width and the time constants of the axons by the threshold model of
+  each nerve. Each mark is declared next to its field (`Field.onlyWith`) and checked against the
+  engine in both directions by `IdleFieldsTest`: under the choices a field does not list, changing
+  it moves no series and no spike train of a run, and under each one it lists, it does. The survey
+  behind the marks found two things nobody had declared: the pulse width is not read by the
+  threshold by current, and **the three Raikova-Aladjov fields of *Muscle and Tendon* are not
+  stored with the scenario** — that model runs with the peak and the time-to-peak of the SOCDS
+  fields, and what is typed in its own three is gone on saving. They stay unmarked and are
+  described in `MODEL-NOTES.md`, section 9. Display only: no scenario and no result changed.
 - **Measures that compare simulated units with recorded ones: ISI CV₂ and geometric coverage**
   (issue #22). Three quantities are measured for each unit of a spike output in a window: the mean
   discharge rate (1000 / mean interval), the ISI CV and the ISI CV₂ of Holt et al. (1996), which

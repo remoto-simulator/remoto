@@ -143,6 +143,27 @@
     });
   });
 
+  // A model choice that fields of this screen depend on: the fields without effect are dimmed by
+  // the saved scenario, so while the choice differs from the saved one the page says that the
+  // marks still follow the saved choice.
+  var avisoEscolha = form.dataset.avisoEscolha || '';
+  form.querySelectorAll('select[data-decide]').forEach(function (s) {
+    var aviso = null;
+    s.addEventListener('change', function () {
+      var mudou = s.value !== s.dataset.salvo;
+      if (mudou && !aviso) {
+        aviso = document.createElement('small');
+        aviso.className = 'aviso-escolha';
+        aviso.setAttribute('role', 'status');
+        aviso.textContent = avisoEscolha;
+        s.insertAdjacentElement('afterend', aviso);
+      } else if (!mudou && aviso) {
+        aviso.remove();
+        aviso = null;
+      }
+    });
+  });
+
   // sair da tela por um link (outra tela, a página inicial, o outro idioma) ou rodar o cenário
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a[href]') : null;

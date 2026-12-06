@@ -406,6 +406,15 @@
             least one neuron to store its signals in <i>Parameters &rarr; Motoneurons / Interneurons</i>. Model limits
             still apply: up to 2,000,000 integration steps per run (<code>Duration / Time step</code>; e.g. 100,000 ms
             at 0.05 ms), minimum step 0.0001 ms, minimum ISI and refractory periods.</p>
+          <p>A scenario keeps the parameters of every model it could use, and the simulation reads only those of
+            the models it chose. A field that has <b>no effect</b> with the saved choices appears <b>dimmed</b>, and
+            a line above its table says why and what would make it count &mdash; for example, in <i>Muscle and
+              Tendon</i>, <i>no effect with &ldquo;Second-order critically-damped system&rdquo; (Muscle model); in
+              effect with &ldquo;Hill-type Model&rdquo;</i>. The field can still be edited and is saved as usual, so
+            you can prepare the parameters of a model before switching to it. The marks cover the muscle model
+            (twitch and Hill mechanics), the spindle (<i>Proprioceptors</i>), the joint model (load of the position
+            task, imposed angle) and the axon threshold of each nerve (pulse width, time constants); they follow the
+            <b>saved</b> scenario, so save after changing a model to see them move.</p>
         </div>
       </div>
     </section>

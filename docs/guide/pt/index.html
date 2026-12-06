@@ -406,6 +406,16 @@
             neurônio para gravação em <i>Parâmetros &rarr; Motoneurônios / Interneurônios</i>. Os limites do modelo
             valem sempre: no máximo 2.000.000 de passos por corrida (<code>Duração / Passo</code>; ex.: 100.000 ms a
             0,05 ms), passo mínimo de 0,0001 ms, ISI mínimo e períodos refratários mínimos.</p>
+          <p>Um cenário guarda os parâmetros de todos os modelos que poderia usar, e a simulação lê só os dos
+            modelos escolhidos. Um campo <b>sem efeito</b> com as escolhas salvas aparece <b>esmaecido</b>, e uma
+            linha acima da tabela diz por quê e o que o faria valer &mdash; por exemplo, em <i>Músculo e
+              tendão</i>, <i>sem efeito com &ldquo;Sistema de segunda ordem criticamente amortecido&rdquo; (Modelo
+              de músculo); com efeito com &ldquo;Modelo do tipo Hill&rdquo;</i>. O campo continua editável e é
+            salvo como sempre, de modo que dá para preparar os parâmetros de um modelo antes de trocar para ele. As
+            marcas cobrem o modelo de músculo (abalo e mecânica de Hill), o fuso (<i>Proprioceptores</i>), o modelo
+            de articulação (carga da tarefa de posição, ângulo imposto) e o limiar do axônio de cada nervo (largura
+            do pulso, constantes de tempo); elas seguem o cenário <b>salvo</b>: salve depois de trocar um modelo
+            para vê-las mudar.</p>
         </div>
       </div>
     </section>

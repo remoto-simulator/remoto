@@ -957,6 +957,14 @@ kbd {
 .ajustes-salvos ul { margin: 0; padding-left: 20px; }
 .tabela-editor .faixa { display: block; font-weight: 400; font-size: .75rem; color: var(--suave); }
 .tabela-editor input.fora-da-faixa { border-color: var(--erro); background: var(--erro-clara); }
+/* a field the engine does not read with the model choices of the saved scenario: it steps back
+   (the muted ink keeps the contrast of small text) and stays editable */
+.tabela-editor input.sem-efeito, .tabela-editor select.sem-efeito {
+  color: var(--suave); background: transparent; border-style: dashed; }
+.tabela-editor input[type=checkbox].sem-efeito { opacity: .6; }
+.nota-sem-efeito { margin: 0 0 8px; color: var(--suave); font-size: .85rem; max-width: 75ch; }
+.marca-sem-efeito { margin-left: 2px; color: var(--suave); font-size: .7rem; }
+.tabela-editor .aviso-escolha { display: block; font-size: .75rem; color: var(--suave); max-width: 28ch; }
 
 /* Phase 5: the data of this browser, the way back from a run, the queue, the time left and the pin */
 .origem-execucao { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font-size: .9rem; }

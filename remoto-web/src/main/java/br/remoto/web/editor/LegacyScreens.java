@@ -454,7 +454,7 @@ public final class LegacyScreens {
                 }
             }
         };
-        return new Field(label, null, Field.Kind.INTEGER, List.of(), List.of(accessor), null);
+        return new Field(label, null, Field.Kind.INTEGER, List.of(), List.of(accessor), null, null, List.of());
     }
 
     /**
@@ -648,10 +648,17 @@ public final class LegacyScreens {
         Part muscle = new Part("Force: twitch parameters", Layout.MATRIX,
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
-                List.of(Field.number("Twitch peak", "N", "twitchTension1", "twitchTension2"),
-                        Field.number("Tetanus-to-twitch ratio", null, "twTet1", "twTet2"),
-                        Field.number("Saturation factor", null, "b1", "b2"),
-                        Field.number("Twitch time-to-peak", "ms", "contractionTime1", "contractionTime2")));
+                // The peak and the time-to-peak are also the ones of the Raikova-Aladjov twitch (its
+                // own are not stored, MODEL-NOTES.md, section 9); the ratio and the factor of the saturation
+                // curve of that model are fixed in the code
+                List.of(Field.number("Twitch peak", "N", "twitchTension1", "twitchTension2")
+                                .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Raikova, ReMoto.Hill),
+                        Field.number("Tetanus-to-twitch ratio", null, "twTet1", "twTet2")
+                                .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Hill),
+                        Field.number("Saturation factor", null, "b1", "b2")
+                                .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Hill),
+                        Field.number("Twitch time-to-peak", "ms", "contractionTime1", "contractionTime2")
+                                .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Raikova, ReMoto.Hill)));
         Part muap = new Part("Action potential: MUAP parameters", Layout.MATRIX,
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
@@ -700,6 +707,41 @@ public final class LegacyScreens {
         return Field.choice("Muscle model", "cdMuscleModel",
                 ReMoto.SOCDS, "Second-order critically-damped system", ReMoto.Raikova, "Raikova-Aladjov Model",
                 ReMoto.Hill, "Hill-type Model", ReMoto.DistributionMoments, "Distributed-Moments Model");
+    }
+
+    static Field spindleModel() {
+        return Field.choice("Model", "cdSpindleModel",
+                ReMoto.spindleModelMileusnic, "Mileusnic", ReMoto.spindleModelProchazka, "Prochazka");
+    }
+
+    static Field axonThreshold() {
+        return Field.choice("Axon threshold", "thresholdModel",
+                NerveVO.CURRENT_THRESHOLD, "By current (original)",
+                NerveVO.CHARGE_THRESHOLD, "By charge, with leak",
+                NerveVO.NODE_THRESHOLD, "Node of Ranvier");
+    }
+
+    // The model choices that fields depend on (Field.onlyWith). Methods, and not constants: the
+    // screens are registered before the static fields of this class are initialized.
+
+    /** The muscle model: the twitch of each model, and the mechanics of the Hill muscle. */
+    static ModelChoice byMuscle() {
+        return ModelChoice.ofScenario(muscleModel());
+    }
+
+    /** The joint model: the load of the position task, the imposed angle. */
+    static ModelChoice byJoint() {
+        return ModelChoice.ofScenario(jointModel());
+    }
+
+    /** The spindle model: the fusimotor drive and the gains of the Mileusnic spindle. */
+    static ModelChoice bySpindle() {
+        return ModelChoice.ofScenario(spindleModel());
+    }
+
+    /** How the axons of a nerve decide to fire, nerve by nerve: the time constants of the charge. */
+    static ModelChoice byAxonThreshold() {
+        return ModelChoice.ofItem(axonThreshold());
     }
 
     static Field emgModel() {
@@ -798,13 +840,14 @@ public final class LegacyScreens {
         Part pulse = new Part("Pulse and axon threshold (new in ReMoto 4)", Layout.LIST,
                 (conf, sel) -> conf.getNerves(),
                 item -> ((NerveVO) item).getCdNerve(),
-                List.of(Field.number("Pulse width", "ms", "pulseWidth"),
-                        Field.choice("Axon threshold", "thresholdModel",
-                                NerveVO.CURRENT_THRESHOLD, "By current (original)",
-                                NerveVO.CHARGE_THRESHOLD, "By charge, with leak",
-                                NerveVO.NODE_THRESHOLD, "Node of Ranvier"),
-                        Field.number("Time constant, motor axons", "ms", "tauMotor"),
-                        Field.number("Time constant, sensory axons", "ms", "tauSensory")));
+                // by current, an axon fires when the intensity passes its threshold, whatever the width
+                List.of(Field.number("Pulse width", "ms", "pulseWidth")
+                                .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD, NerveVO.NODE_THRESHOLD),
+                        axonThreshold(),
+                        Field.number("Time constant, motor axons", "ms", "tauMotor")
+                                .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
+                        Field.number("Time constant, sensory axons", "ms", "tauSensory")
+                                .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD)));
         Part spread = miscPart("Spread of the axons, motor and sensory (all nerves)",
                 ReMoto.axonThresholdCv, ReMoto.axonVelocityCv);
         return new LegacyScreen("stimulation", "Nerve Stimulation",
@@ -1042,16 +1085,24 @@ public final class LegacyScreens {
      * proprioceptores, cada um no seu bloco. Nenhum dos dois grava nada além dos campos.
      */
     private static LegacyScreen proprioceptors() {
-        Part spindle = confPart("Muscle spindle", List.of(
-                Field.choice("Model", "cdSpindleModel",
-                        ReMoto.spindleModelMileusnic, "Mileusnic", ReMoto.spindleModelProchazka, "Prochazka"),
-                Field.number("Gamma dynamic", "spikes/s", "gammaDynamic"),
-                Field.number("Gamma static", "spikes/s", "gammaStatic"),
-                Field.number("Gain of bag1 fiber primary afferent activity", null, "primaryBag1Gain"),
-                Field.number("Gain of bag 2 and chain fibers primary afferent activity", null, "primaryBag2AndChainGain"),
-                Field.number("Gain of bag 2 and chain fibers secondary afferent activity", null, "secondaryBag2AndChainGain")));
-        Part fusimotor = signalPart("Fusimotor drive over time (added to the values above)",
-                conf -> List.of(conf.getGammaDynamicSignal(), conf.getGammaStaticSignal()));
+        // The spindle is integrated when the muscle is the Hill one or the joint moves
+        // (MusculotendonSuperClass.atualize: with the isometric ankle, imposed or not, only the Hill
+        // muscle updates it); the fusimotor drive and the gains are of the Mileusnic spindle
+        Part spindle = integrated(confPart("Muscle spindle", List.of(
+                spindleModel(),
+                Field.number("Gamma dynamic", "spikes/s", "gammaDynamic")
+                        .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
+                Field.number("Gamma static", "spikes/s", "gammaStatic")
+                        .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
+                Field.number("Gain of bag1 fiber primary afferent activity", null, "primaryBag1Gain")
+                        .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
+                Field.number("Gain of bag 2 and chain fibers primary afferent activity", null, "primaryBag2AndChainGain")
+                        .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
+                Field.number("Gain of bag 2 and chain fibers secondary afferent activity", null, "secondaryBag2AndChainGain")
+                        .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic))));
+        Part fusimotor = integrated(signalPart("Fusimotor drive over time (added to the values above)",
+                conf -> List.of(conf.getGammaDynamicSignal(), conf.getGammaStaticSignal()))
+                .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic));
         Part gto = confPart("Golgi tendon organ", List.of(
                 Field.choice("Model", "cdGtoModel", ReMoto.lumpedGtoModelCrago, "Crago")));
         return new LegacyScreen("proprioceptors", "Proprioceptors",
@@ -1063,11 +1114,17 @@ public final class LegacyScreens {
                 List.of(SETTINGS_NOTE,
                         "Fusimotor drive over time: each signal is added to the constant rate above (a negative"
                                 + " total counts as 0); with \"none\", the rate stays constant. Only the Mileusnic"
-                                + " spindle uses it, and the spindle is only integrated with the Hill muscle model.",
+                                + " spindle uses it. The spindle is integrated with the Hill muscle model, or with"
+                                + " any muscle model when the joint is the inverted pendulum or the position task.",
                         "Crago model: the force of the muscle drives the firing of its Ib afferents. It"
                                 + " is the only model there is, so there is nothing else to choose here. The Ib"
                                 + " fibers themselves are on the Sensory Fibers screen, and where they arrive is on"
                                 + " the Synapses screen."));
+    }
+
+    /** A block of the spindle: read when the muscle is the Hill one or the joint is one that moves. */
+    private static Part integrated(Part part) {
+        return part.onlyWith(byMuscle(), ReMoto.Hill).or(byJoint(), "pendulum", "position");
     }
 
     // ------------------------------------------------------------------ Joint, Musculotendon, EMG
@@ -1082,9 +1139,9 @@ public final class LegacyScreens {
                 Field.number("Ankle initial angle", "deg", "jointAngle"),
                 Field.number("Knee angle", "deg", "kneeAngle"),
                 Field.number("Load of the position task (fraction of the MVC)", null, "percentageOfMVC")
-                        .clampedTo(0.0, MAXIMUM_MVC_FRACTION)));
+                        .clampedTo(0.0, MAXIMUM_MVC_FRACTION).onlyWith(byJoint(), "position")));
         Part imposed = signalPart("Imposed ankle angle (added to the initial angle)",
-                conf -> List.of(conf.getJointAngleSignal()));
+                conf -> List.of(conf.getJointAngleSignal())).onlyWith(byJoint(), ReMoto.imposedAngle);
         return new LegacyScreen("joint", "Joint Parameters",
                 "The ankle: its model, the angle it starts from, the knee angle that fixes the geometry,"
                         + " and the load it works against in the position task.", List.of(), List.of(part, imposed),
@@ -1120,7 +1177,12 @@ public final class LegacyScreens {
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
                 List.of(Field.number("Peak", "N", "twitchTension1", "twitchTension2"),
-                        Field.number("Time-to-peak", "ms", "contractionTime1", "contractionTime2")));
+                        Field.number("Time-to-peak", "ms", "contractionTime1", "contractionTime2")))
+                // the same two numbers of the screen Muscle and EMG: also the Hill activation and
+                // the peak and the time-to-peak of the Raikova-Aladjov twitch
+                .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Raikova, ReMoto.Hill);
+        // Not marked: these three are not stored with the scenario, so no choice makes the engine
+        // read what is typed here (MODEL-NOTES.md, section 9)
         Part raikova = new Part("Twitch parameters (Raikova-Aladjov model)", Layout.MATRIX,
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
@@ -1142,7 +1204,8 @@ public final class LegacyScreens {
                         Field.number("Slack Tendon Length", "m", "slackTendonLength"),
                         Field.number("Tendon Stiffness", "F0/L0T", "k_T"),
                         Field.number("Toe curvature", "-", "c_T"),
-                        Field.number("Length at linear region onset", "L0T", "LR_T")));
+                        Field.number("Length at linear region onset", "L0T", "LR_T")))
+                .onlyWith(byMuscle(), ReMoto.Hill);
         return new LegacyScreen("musculotendon", "Muscle and Tendon",
                 "The mechanics of the muscle and of its tendon, in the parameters of whichever muscle"
                         + " model is in use.",

@@ -962,6 +962,23 @@ The old *Biomechanical Elements* screen, which only had the two model choices, i
 model is chosen on *Joint* and the muscle model on *Muscle and EMG*, and the old links to it open
 *Joint*. The neural and the biomechanical parameters are one group, *Parameters*.
 
+**Fields without effect.** A scenario stores the parameters of every model it could choose, and
+the engine reads those of the models it chose. A field the engine does not read under the saved
+choices is dimmed on its screen, with a note above the table naming the choice that leaves it
+without effect and the ones that make it count; it stays editable, and a save writes it as any
+other (the view is the only thing that changes: `ScreenView.Cell.idle`). The dependency is declared
+next to the field, `Field.onlyWith(choice, values...)`, with `or(...)` for an alternative, on a
+`ModelChoice` built from the very field that edits the choice (the muscle, the joint and the
+spindle model of the scenario, the threshold model of each nerve). Declared today: the twitch
+parameters and the Hill mechanics by the muscle model; the spindle block, read with the Hill muscle
+or with the inverted pendulum or the position task, and in it the γ rates, the gains and the
+fusimotor drive, of the Mileusnic spindle; the load of the position task and the imposed angle by
+the joint model; the pulse width and the time constants of the axons by the threshold model. The
+mark follows the saved scenario: while a choice on the screen differs from the saved one, the page
+says so next to it. `IdleFieldsTest` checks every declaration against the engine, in both
+directions (`MODEL-NOTES.md`, section 9, which also says why the three Raikova-Aladjov fields of
+*Muscle and Tendon* are not marked: they are not stored).
+
 **Fields the original DAO did not store.** Some old screens edited properties of the
 `Configuration` that `ConfigurationDAO` did not save (they held only for the session): joint,
 muscle, spindle, GTO and MUAP models, distribution of the motor units, FES recruitment order, ankle

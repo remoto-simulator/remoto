@@ -160,7 +160,8 @@
       <th:block th:if="${screen == 'injectedCurrent'}" th:insert="~{figuras-editor :: corrente}"></th:block>
 
       <form th:action="@{/editor/{id}(id=${scenario.id})}" method="post" id="form-tela"
-            th:data-aviso-grupo="#{editor.group.moves}" th:attr="data-nao-salvo=${unsaved} ? 'sim' : null">
+            th:data-aviso-grupo="#{editor.group.moves}" th:data-aviso-escolha="#{editor.idle.saved}"
+            th:attr="data-nao-salvo=${unsaved} ? 'sim' : null">
         <input type="hidden" name="screen" th:value="${screen}">
         <input type="hidden" name="etag" th:value="${etag}">
         <input th:each="s : ${view.selectors}" type="hidden" th:name="|sel.${s.name}|" th:value="${s.selected}">
@@ -212,6 +213,20 @@
                  th:classappend="${(#lists.size(view.sections) > 1 ? 'cartao secao-cartao' : '')
                      + (screen == 'stimulation' ? ' secao-compacta' : '')}">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>
+          <!-- Fields that the engine does not read with the model choices of the saved scenario
+               (the twitch of a muscle model that was not chosen): dimmed, still editable, and the
+               note says which choice leaves them without effect and which makes them count. One
+               note for the whole section when all its fields share it; else one per reason, tied to
+               the fields by a number when there is more than one -->
+          <th:block th:with="notas=${sec.idleNotes()}" th:unless="${#lists.isEmpty(sec.rows)}">
+            <p th:if="${sec.idle() != null}" class="nota-sem-efeito" th:text="#{editor.idle.block(${sec.idle()})}">
+              Estes campos: sem efeito com o modelo escolhido.</p>
+            <th:block th:if="${sec.idle() == null}">
+              <p th:each="n, ni : ${notas}" class="nota-sem-efeito"
+                 th:text="${#lists.size(notas) == 1} ? #{editor.idle.fields(${n})} : #{editor.idle.marked(${ni.count}, ${n})}">
+                Campos esmaecidos: sem efeito com o modelo escolhido.</p>
+            </th:block>
+          </th:block>
           <!-- uma lista vazia diz por quê: nas sinapses, o filtro "ativas" esconde as ligações
                de um núcleo cujas células estão desligadas no cenário, e o link mostra todas -->
           <th:block th:if="${#lists.isEmpty(sec.rows)}"
@@ -245,7 +260,8 @@
                   <small class="faixa" th:if="${!#lists.isEmpty(r.cells) and r.cells[0].range() != null}"
                          th:text="${r.cells[0].range().text()}">faixa</small></th>
                 <td th:each="c : ${r.cells}" th:colspan="${c.span}">
-                  <th:block th:replace="~{editor-campo :: campo(${c}, false)}"></th:block>
+                  <th:block th:replace="~{editor-campo :: campo(${c}, false)}"></th:block><sup
+                      class="marca-sem-efeito" th:unless="${sec.idleMark(c) == ''}" th:text="${sec.idleMark(c)}">1</sup>
                 </td>
               </tr>
               </tbody>
@@ -270,7 +286,9 @@
                   <th scope="row" th:text="${r.label}">item</th>
                   <td th:each="i : ${sec.order}"><th:block
                       th:replace="~{editor-campo :: campo(${r.cells[i]},
-                          ${sec.groupProperty != null and #strings.endsWith(r.cells[i].name(), '.' + sec.groupProperty)})}"></th:block></td>
+                          ${sec.groupProperty != null and #strings.endsWith(r.cells[i].name(), '.' + sec.groupProperty)})}"></th:block><sup
+                      class="marca-sem-efeito" th:unless="${sec.idleMark(r.cells[i]) == ''}"
+                      th:text="${sec.idleMark(r.cells[i])}">1</sup></td>
                 </tr>
               </th:block>
               </tbody>

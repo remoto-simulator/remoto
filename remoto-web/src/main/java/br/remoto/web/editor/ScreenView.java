@@ -52,6 +52,35 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
      */
     public record Section(String title, Layout layout, List<String> headers, boolean paired, List<Row> rows,
                           List<Integer> order, String groupProperty, String rowHeader) {
+
+        /**
+         * The note of a section whose fields are all without effect for the same reason, shown once
+         * under its title instead of on every row; {@code null} otherwise.
+         */
+        public String idle() {
+            return shared(rows.stream().filter(r -> !r.header()).flatMap(r -> r.cells().stream()).toList());
+        }
+
+        /** The different notes of the fields without effect of this section, in the order they appear. */
+        public List<String> idleNotes() {
+            return rows.stream().flatMap(r -> r.cells().stream()).map(Cell::idle)
+                    .filter(java.util.Objects::nonNull).distinct().toList();
+        }
+
+        /**
+         * The mark that ties a field without effect to its note, when the section has more than one
+         * note: the number of the note. Empty when the field counts or there is one note only.
+         */
+        public String idleMark(Cell cell) {
+            List<String> notes = idleNotes();
+            return cell.idle() == null || notes.size() < 2 ? "" : Integer.toString(notes.indexOf(cell.idle()) + 1);
+        }
+    }
+
+    /** The note that every one of these cells has, or {@code null}. */
+    private static String shared(List<Cell> cells) {
+        String note = cells.isEmpty() ? null : cells.get(0).idle();
+        return note != null && cells.stream().allMatch(c -> note.equals(c.idle())) ? note : null;
     }
 
     /**
@@ -66,6 +95,7 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
         public Row(String label, boolean header, List<Cell> cells) {
             this(label, header, false, cells);
         }
+
     }
 
     /**
@@ -79,9 +109,20 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
      * @param label    the item and the field, as a person reads them ("S — Soma threshold [mV]"), for
      *                 messages about this one value
      * @param range    the values the field accepts, shown next to it; {@code null} when undeclared
+     * @param idle     why the engine does not read this field in the scenario as it is saved: the
+     *                 model choice that leaves it without effect and the one that makes it count
+     *                 ({@link Field#onlyWith}); {@code null} for a field that counts. Display only:
+     *                 the field is edited and saved as any other
+     * @param decides  a model choice that fields of this screen depend on: while it differs from
+     *                 the saved one, the page says that the marks still follow the saved choice
      */
     public record Cell(String name, String value, String selected, Field.Kind kind, List<Field.Option> options,
-                       int span, String label, Field.Range range) {
+                       int span, String label, Field.Range range, String idle, boolean decides) {
+
+        /** How a screen reader announces the field: its label, and why it has no effect when it has none. */
+        public String spoken() {
+            return idle == null ? label : label + " (" + idle + ")";
+        }
 
         public boolean checked() {
             return "true".equals(value);

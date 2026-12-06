@@ -89,6 +89,22 @@ public final class LegacyScreen {
                     Function<Object, String> itemLabel, List<Field> fields) {
             this(title, layout, items, itemLabel, fields, null, null);
         }
+
+        /**
+         * This block, with every field read by the engine only under {@code values} of
+         * {@code choice}: the parameters of one model among those the scenario chooses from
+         * ({@link Field#onlyWith}).
+         */
+        public Part onlyWith(ModelChoice choice, String... values) {
+            return new Part(title, layout, items, itemLabel,
+                    fields.stream().map(f -> f.onlyWith(choice, values)).toList(), grouping, firstColumn);
+        }
+
+        /** This block, with an alternative to the last condition of every field ({@link Field#or}). */
+        public Part or(ModelChoice choice, String... values) {
+            return new Part(title, layout, items, itemLabel,
+                    fields.stream().map(f -> f.or(choice, values)).toList(), grouping, firstColumn);
+        }
     }
 
     @FunctionalInterface
@@ -133,6 +149,11 @@ public final class LegacyScreen {
 
     public String intro() {
         return intro;
+    }
+
+    /** The blocks of the screen, for the test that checks against the engine what each field declares. */
+    List<Part> parts() {
+        return parts;
     }
 
     /** Seleção efetiva: o que veio do pedido, se for uma opção válida, ou o padrão do Action original. */
@@ -191,8 +212,8 @@ public final class LegacyScreen {
         for (int p = 0; p < parts.size(); p++) {
             Part part = parts.get(p);
             List<?> items = part.items().apply(conf, selection);
-            sections.add(part.layout() == ScreenView.Layout.MATRIX ? matrix(p, part, items, typed)
-                    : list(p, part, items, typed));
+            sections.add(deciding(part.layout() == ScreenView.Layout.MATRIX ? matrix(conf, p, part, items, typed)
+                    : list(conf, p, part, items, typed)));
         }
         return new ScreenView(id, EditorTexts.t(title), EditorTexts.t(intro), selectorViews, sections,
                 notes.stream().map(EditorTexts::t).toList());
@@ -254,7 +275,8 @@ public final class LegacyScreen {
         return errors;
     }
 
-    private ScreenView.Section matrix(int p, Part part, List<?> items, Map<String, String> typed) {
+    private ScreenView.Section matrix(Configuration conf, int p, Part part, List<?> items,
+                                      Map<String, String> typed) {
         boolean paired = part.fields().stream().anyMatch(Field::paired);
         List<String> headers = items.stream().map(part.itemLabel()).toList();
         List<ScreenView.Row> rows = new ArrayList<>();
@@ -262,8 +284,8 @@ public final class LegacyScreen {
             List<ScreenView.Cell> cells = new ArrayList<>();
             for (int i = 0; i < items.size(); i++) {
                 for (Field.Accessor accessor : field.accessors()) {
-                    cells.add(cell(p, i, items.get(i), part, field, accessor, paired && !field.paired() ? 2 : 1,
-                            typed));
+                    cells.add(cell(conf, p, i, items.get(i), part, field, accessor,
+                            paired && !field.paired() ? 2 : 1, typed));
                 }
             }
             rows.add(new ScreenView.Row(field.labelWithUnit(), false, cells));
@@ -272,7 +294,8 @@ public final class LegacyScreen {
                 rows, List.of(), null, null);
     }
 
-    private ScreenView.Section list(int p, Part part, List<?> items, Map<String, String> typed) {
+    private ScreenView.Section list(Configuration conf, int p, Part part, List<?> items,
+                                    Map<String, String> typed) {
         List<String> headers = part.fields().stream().map(Field::labelWithUnit).toList();
         List<ScreenView.Row> rows = new ArrayList<>();
         List<Integer> groupRows = new ArrayList<>();
@@ -290,7 +313,7 @@ public final class LegacyScreen {
             List<ScreenView.Cell> cells = new ArrayList<>();
             for (Field field : part.fields()) {
                 for (Field.Accessor accessor : field.accessors()) {
-                    cells.add(cell(p, i, item, part, field, accessor, 1, typed));
+                    cells.add(cell(conf, p, i, item, part, field, accessor, 1, typed));
                 }
             }
             rows.add(new ScreenView.Row(part.itemLabel().apply(item), false, isDivision(item), cells));
@@ -379,8 +402,8 @@ public final class LegacyScreen {
         return order;
     }
 
-    private static ScreenView.Cell cell(int p, int i, Object item, Part part, Field field, Field.Accessor accessor,
-                                        int span, Map<String, String> typed) {
+    private static ScreenView.Cell cell(Configuration conf, int p, int i, Object item, Part part, Field field,
+                                        Field.Accessor accessor, int span, Map<String, String> typed) {
         String name = name(p, i, accessor);
         String value = Field.format(accessor.get(item));
         if (typed != null) {
@@ -407,7 +430,69 @@ public final class LegacyScreen {
                         ? "editor.matrix.from" : "editor.matrix.to") + ")" : "";
         String label = part.itemLabel().apply(item) + " — " + field.labelWithUnit() + suffix;
         return new ScreenView.Cell(name, value, selected, field.kind(), translated(options), span, label,
-                field.range());
+                field.range(), idle(conf, item, field), false);
+    }
+
+    /** The section, with the model choices that fields of this screen depend on marked as such. */
+    private ScreenView.Section deciding(ScreenView.Section section) {
+        java.util.Set<String> choices = new java.util.HashSet<>();
+        for (Part part : parts) {
+            for (Field field : part.fields()) {
+                field.needs().forEach(n -> n.alternatives()
+                        .forEach(a -> choices.add(a.choice().field().accessors().get(0).name())));
+            }
+        }
+        if (choices.isEmpty()) {
+            return section;
+        }
+        List<ScreenView.Row> rows = new ArrayList<>();
+        for (ScreenView.Row row : section.rows()) {
+            List<ScreenView.Cell> cells = new ArrayList<>();
+            for (ScreenView.Cell c : row.cells()) {
+                boolean decides = c.kind() == Field.Kind.CHOICE
+                        && choices.contains(c.name().substring(c.name().lastIndexOf('.') + 1));
+                cells.add(decides ? new ScreenView.Cell(c.name(), c.value(), c.selected(), c.kind(), c.options(),
+                        c.span(), c.label(), c.range(), c.idle(), true) : c);
+            }
+            rows.add(new ScreenView.Row(row.label(), row.header(), row.endsGroup(), cells));
+        }
+        return new ScreenView.Section(section.title(), section.layout(), section.headers(), section.paired(), rows,
+                section.order(), section.groupProperty(), section.rowHeader());
+    }
+
+    /**
+     * Why the engine does not read a field in this scenario, or {@code null} when it counts: for each
+     * condition that fails, the models chosen that leave the field without effect and the ones that
+     * would make it count. It follows the stored scenario, not what is being typed: the mark changes
+     * when the choice is saved. A choice with no value the screen knows says nothing, and the field
+     * is shown as any other.
+     */
+    private static String idle(Configuration conf, Object item, Field field) {
+        List<String> notes = new ArrayList<>();
+        for (Field.Need need : field.needs()) {
+            List<String> chosen = new ArrayList<>();
+            List<String> wanted = new ArrayList<>();
+            boolean holds = false;
+            for (Field.Among among : need.alternatives()) {
+                String current = among.choice().current(conf, item);
+                holds |= current == null || among.values().contains(current);
+                String of = " (" + among.choice().label() + ")";
+                chosen.add(quoted(among.choice().label(current)) + of);
+                wanted.add(String.join(" " + Messages.msg("editor.idle.or") + " ",
+                        among.values().stream().map(v -> quoted(among.choice().label(v))).toList())
+                        + (need.alternatives().size() > 1 ? of : ""));
+            }
+            if (!holds) {
+                notes.add(Messages.msg("editor.idle",
+                        String.join(" " + Messages.msg("editor.idle.and") + " ", chosen),
+                        String.join(" " + Messages.msg("editor.idle.or") + " ", wanted)));
+            }
+        }
+        return notes.isEmpty() ? null : String.join("; ", notes);
+    }
+
+    private static String quoted(String text) {
+        return "“" + text + "”";
     }
 
     private static boolean isOption(List<Field.Option> options, String value) {

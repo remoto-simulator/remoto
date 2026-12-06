@@ -301,3 +301,71 @@ by about **17%**, and the step bias described in section 2 lost its direction �
 increments out of eight, to zero out of eight. The fix **changed references of both the engine and
 the public scenarios**, regenerated in a single commit with the reason written into the reference
 file. `SynapseCoincidenceTest` pins the corrected behaviour.
+
+## 9. Parameters that a model choice leaves unread
+
+A scenario stores the parameters of every model it could choose, and the engine reads those of the
+models it did choose: the twitch of one muscle model, the mechanics of the Hill muscle, the time
+constants of one way of deciding when an axon fires. The editor shows the rest as **without
+effect** — dimmed, still editable, with a note naming the choice that leaves the field unread and
+the one that makes it count — and each mark is a claim about the engine, declared next to the field
+(`Field.onlyWith`, in `LegacyScreens`).
+
+**The engine checks every declaration, in both directions** (`IdleFieldsTest`, in `remoto-web`). On
+the complete model cut down to six cells of each type and 100 ms, with both nerves stimulated and
+sine signals on the fusimotor drive and on the imposed angle, each declared number is changed by a
+quarter through its own screen, as the browser posts the form. Under every combination of choices
+the field does not list, no series and no spike train of the run may change; under each choice it
+lists, something must. The second direction is the control of the first: without it, a field the
+test scenario never exercises would pass as unread. The tables of a run are left out of the
+comparison, because they list parameters as given (the half relaxation time of each unit, whatever
+the muscle model).
+
+What is declared, and where it comes from in the code:
+
+| Field (screen) | Read with |
+|---|---|
+| Twitch peak and time-to-peak (*Muscle and EMG*, *Muscle and Tendon*) | the SOCDS, the Hill and the Raikova-Aladjov muscle |
+| Tetanus-to-twitch ratio and saturation factor (*Muscle and EMG*) | the SOCDS and the Hill muscle |
+| The ten mechanical parameters of the Hill muscle (*Muscle and Tendon*) | the Hill muscle |
+| The spindle: its model, the γ rates, the three gains, the fusimotor drive over time (*Proprioceptors*) | the Hill muscle, or any muscle with the inverted pendulum or the position task; the γ rates, the gains and the drive, only the Mileusnic spindle |
+| Load of the position task (*Joint*) | the position task |
+| Imposed ankle angle, the whole signal (*Joint*) | the imposed-angle joint |
+| Pulse width (*Nerve Stimulation*) | the threshold by charge and the node of Ranvier, nerve by nerve |
+| Time constants of the motor and the sensory axons (*Nerve Stimulation*) | the threshold by charge, nerve by nerve |
+
+**The spindle is integrated with the Hill muscle or with a joint that moves.** With the isometric
+ankle, imposed angle included, `MusculotendonSuperClass.atualize` updates the spindle only in the
+branch of the Hill muscle; with the inverted pendulum and the position task it updates it for every
+muscle model. So the default combination, the SOCDS muscle on the isometric ankle, leaves the whole
+spindle block unread.
+
+**The Hill muscle and the Raikova-Aladjov muscle read the twitch of the SOCDS.** The Hill
+activation is the same second-order twitch, with the same peak, time-to-peak, ratio and saturation
+factor. The twitch of Raikova and Aladjov has a peak and a time-to-peak of its own in the
+`Configuration`, but the loader fills them from the same two columns of the scenario
+(`TWITCH_TENSION`, `TAU_FORCE` of `MOTORUNIT_TYPE`), so the numbers on the screen under the SOCDS
+title are the ones that model runs with. The distributed-moments muscle reads none of them.
+
+**The Raikova-Aladjov fields of *Muscle and Tendon* are not stored, and stay unmarked.** Its three
+fields (peak, time-to-peak, half relaxation time) edit properties that
+`ConfigurationAssembler` sets on loading and that no save writes: the peak and the time-to-peak
+come from the two columns above, except the time-to-peak of the FF units, fixed in the code (96 to
+84 ms in the soleus, 55 to 25 ms in the other muscles), and the half relaxation times, the ratio
+and the saturation factor of that model are fixed in the code by muscle and type. A value typed in
+those three fields is gone when the scenario is saved, so no choice makes the engine read it: in
+the survey below, changing any of the three moved no output under any muscle model, the
+Raikova-Aladjov one included. They are left as they are until the scenario stores them; marking
+them "in effect with Raikova-Aladjov" would be a claim the check refutes.
+
+**What a mark does not say.** It is about the model choices only. A field that is not dimmed may
+still change nothing in a given scenario: the parameters of a cell type that is off, the stop time
+of a signal after the end of the run, the width of a signal whose shape has none, the time-to-peak
+of the FF units under the Raikova-Aladjov muscle. And the check is made on one small scenario: the
+direction "changes nothing" is as strong as the reading of the code behind each declaration, which
+is why every row of the table names where the engine branches.
+
+**The survey the marks came from** is kept in the test: `-Dremoto.idle.survey=FILE` changes every
+number of those screens under each model choice, one choice away from the complete model at a time,
+and writes which outputs moved. It is how the pulse width (unread by the threshold by current) and
+the unstored Raikova-Aladjov fields were found.

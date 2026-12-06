@@ -18,15 +18,62 @@ import java.util.Locale;
  *                opções, porque na configuração a ausência tem esse significado (uma corrente
  *                injetada sem código de sinal não modula, como "none"). {@code null} = a ausência
  *                não significa nenhuma das opções, e a tela mostra {@link #KEEP_LABEL}.
+ * @param needs   the model choices under which the engine reads this field; under any other the
+ *                screen shows it as without effect ({@link #onlyWith}). Empty for a field that
+ *                counts whatever the scenario chooses.
  */
 public record Field(String label, String unit, Kind kind, List<Option> options, List<Accessor> accessors,
-                    String missing, Range range) {
+                    String missing, Range range, List<Need> needs) {
 
     public enum Kind { NUMBER, INTEGER, BOOLEAN, CHOICE, TEXT }
 
     public Field(String label, String unit, Kind kind, List<Option> options, List<Accessor> accessors,
                  String missing) {
-        this(label, unit, kind, options, accessors, missing, null);
+        this(label, unit, kind, options, accessors, missing, null, List.of());
+    }
+
+    /**
+     * One condition for the engine to read a field: at least one of the alternatives holds in the
+     * scenario. Most conditions have one alternative (the muscle model is this or that one); the
+     * spindle has two, because it is integrated with the Hill muscle or with a joint that moves.
+     */
+    public record Need(List<Among> alternatives) {
+    }
+
+    /** A model choice of the scenario with one of these values. */
+    public record Among(ModelChoice choice, List<String> values) {
+    }
+
+    /**
+     * This field, read by the engine only when the scenario has one of {@code values} in
+     * {@code choice}. Under any other value the screen shows the field dimmed, with a note saying
+     * which choice leaves it without effect and which one makes it count; the field stays editable
+     * and a save writes it as always. Declared twice, both conditions must hold; {@link #or} adds
+     * an alternative to the last condition.
+     *
+     * <p>Each declaration is checked against the engine by {@code IdleFieldsTest}: under values
+     * that are not listed, changing the field must leave the outputs of a simulation as they were,
+     * and under each listed one it must change them.
+     */
+    public Field onlyWith(ModelChoice choice, String... values) {
+        List<Need> all = new java.util.ArrayList<>(needs);
+        all.add(new Need(List.of(new Among(choice, List.of(values)))));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
+    }
+
+    /**
+     * This field, whose last condition ({@link #onlyWith}) also holds when the scenario has one of
+     * {@code values} in {@code choice}: the engine reads the field under either.
+     */
+    public Field or(ModelChoice choice, String... values) {
+        if (needs.isEmpty()) {
+            throw new IllegalStateException(label + ": or() comes after onlyWith()");
+        }
+        List<Need> all = new java.util.ArrayList<>(needs);
+        List<Among> alternatives = new java.util.ArrayList<>(all.remove(all.size() - 1).alternatives());
+        alternatives.add(new Among(choice, List.of(values)));
+        all.add(new Need(List.copyOf(alternatives)));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
     }
 
     /**
@@ -61,17 +108,17 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
 
     /** This field, with the values it accepts; outside them the save is refused. */
     public Field between(Double min, Double max) {
-        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, false));
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, false), needs);
     }
 
     /** This field, accepting only values above {@code min}; the save refuses the others. */
     public Field above(double min) {
-        return new Field(label, unit, kind, options, accessors, missing, new Range(min, null, true, false));
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, null, true, false), needs);
     }
 
     /** This field, whose screen handler brings a value outside the range to its limit. */
     public Field clampedTo(Double min, Double max) {
-        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, true));
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, true), needs);
     }
 
     /**
@@ -139,7 +186,7 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
      * nenhum no campo, e a tela mostra esta opção em vez de "—".
      */
     public Field whenMissing(String option) {
-        return new Field(label, unit, kind, options, accessors, option, range);
+        return new Field(label, unit, kind, options, accessors, option, range, needs);
     }
 
     private static List<Accessor> beans(String... properties) {
