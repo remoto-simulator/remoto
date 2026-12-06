@@ -344,6 +344,12 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
               default) and measures the mean, the standard deviation and the coefficient of variation of the force of
               the muscle, and how many motoneurons fired, in a window (<code>--from</code> and <code>--to</code>, in
               ms; by default the second half of the simulation, after the transient).</p>
+            <p>The value is the mean interval of the tract wherever the scenario declares it. In a scenario that
+              gives the tract a constant signal (<code>projectfr-force-variability</code>: 140 spikes/s, with the
+              mean interval at zero), the interval of the batch replaces the signal; the engine adds a signal to
+              the mean interval, so setting only the mean interval would run 10.5 ms as 140 + 95 spikes/s. A
+              tract whose rate follows a series of points has no mean interval to vary, and the batch is
+              refused.</p>
           </li>
         </ol>
         <h3 class="mt-14">Any other batch: <code>--param</code> and <code>--measure</code></h3>

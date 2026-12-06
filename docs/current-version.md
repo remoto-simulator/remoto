@@ -636,7 +636,12 @@ ready:
 - `--protocol force`: force variability. It varies the mean interval (ms) of a descending tract
   (`--tract`, CM_ext by default) and measures the mean, the standard deviation and the coefficient
   of variation of the muscle force, and how many motoneurons fired, in a window (`--from` and
-  `--to`; the default is the second half of the simulation, after the transient).
+  `--to`; the default is the second half of the simulation, after the transient). The value is the
+  mean interval of the tract wherever the scenario declares it: in a scenario that gives the tract
+  a constant signal (`projectfr-force-variability`, 140 spikes/s with the mean interval at zero),
+  the interval of the batch replaces the signal, since the engine adds a signal to the mean
+  interval; a tract whose rate follows a series of points has no mean interval to vary, and the
+  batch is refused.
 
 Any other batch is a `--param` and one or more `--measure`:
 

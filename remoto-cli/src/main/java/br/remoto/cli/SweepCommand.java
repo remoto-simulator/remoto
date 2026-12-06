@@ -42,7 +42,8 @@ import java.util.function.IntFunction;
                         + " a intensidade do estímulo do nervo), --protocol ct (condicionamento do reflexo H,"
                         + " variando o intervalo condicionamento-teste entre o pulso de um nervo e o do outro) e"
                         + " --protocol force (variabilidade da força, variando o intervalo médio de um trato"
-                        + " descendente).",
+                        + " descendente; num trato declarado por um sinal constante, o intervalo substitui o"
+                        + " sinal).",
                 "Ou um lote qualquer: --param e --measure (ver abaixo)."},
         sortOptions = false)
 final class SweepCommand implements Callable<Integer> {

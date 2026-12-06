@@ -1,5 +1,6 @@
 package br.remoto.core.protocol;
 
+import br.remoto.core.model.signal.Modulation;
 import br.remoto.core.scenario.Scenario;
 
 import java.util.List;
@@ -130,12 +131,18 @@ public final class Protocols {
     }
 
     /**
-     * A variabilidade da força: o intervalo médio (ms) dos axônios de um trato descendente varia,
-     * e cada simulação mede a média, o desvio-padrão e o coeficiente de variação da força do
-     * músculo numa janela, e quantos motoneurônios dispararam nela.
+     * Force variability: the mean interval (ms) of the axons of a descending tract varies, and each
+     * simulation measures the mean, the standard deviation and the coefficient of variation of the
+     * force of the muscle in a window, and how many motoneurons fired in it.
      *
-     * @param from início da janela (ms); null para a metade da simulação (depois do transitório)
-     * @param to fim da janela; null para o fim da simulação
+     * <p>The value of the batch is the mean interval of the tract, wherever the scenario declares it
+     * (see {@link #tractInterval}): a tract declared by a constant signal gets the interval in the
+     * signal, and the column of the table of measures is the interval in both cases.
+     *
+     * @param from start of the window (ms); null for the middle of the simulation (after the transient)
+     * @param to end of the window; null for the end of the simulation
+     * @throws IllegalArgumentException when the tract has no single mean interval (its rate follows
+     *     a signal over time)
      */
     public static Prepared forceVariability(Scenario scenario, String tract, String muscle, List<Double> isiMeans,
             Double from, Double to) {
@@ -147,8 +154,65 @@ public final class Protocols {
                 new Measure("forca_dp", Measure.Function.SD, force, a, b),
                 new Measure("forca_cv", Measure.Function.CV, force, a, b),
                 new Measure("motoneuronios", Measure.Function.UNITS, "disparos-" + muscle, a, b));
-        Sweep sweep = new Sweep(ScenarioParameter.parse("NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=" + tract + ":MEAN"),
-                isiMeans, measures);
-        return new Prepared(scenario, sweep);
+        TractInterval interval = tractInterval(scenario, tract);
+        return new Prepared(interval.scenario(), new Sweep(interval.parameter(), isiMeans, measures));
+    }
+
+    /**
+     * The mean interval (ms) of the axons of a descending tract as a parameter of a batch, and the
+     * scenario ready for it.
+     *
+     * <p>A scenario declares the interval of a tract in one of two places, and the engine adds
+     * them: the {@code MEAN} column of {@code NEURON_TYPE}, and a modulating signal in
+     * {@code DESCENDING_COMMANDS}, on the rate (Hz) or on the interval (ms). A batch that only set
+     * {@code MEAN} on a tract declared by a constant signal of 140 spikes/s would run 10.5 ms as
+     * 140 + 95 spikes/s. So:
+     * <ul>
+     *   <li>without a signal, the parameter is {@code MEAN};</li>
+     *   <li>with a constant signal, the parameter is the amplitude of the signal (1000 / interval
+     *   when it is on the rate) and {@code MEAN} goes to 0: the tract fires at the interval of the
+     *   batch, inside the window of the signal as before;</li>
+     *   <li>with a signal of another shape and a {@code MEAN} above zero, the parameter is
+     *   {@code MEAN}: the signal modulates around the interval of the batch;</li>
+     *   <li>with a signal of another shape and no {@code MEAN}, the tract has no single interval,
+     *   and the batch is refused.</li>
+     * </ul>
+     * In every case the parameter is named as the {@code MEAN} cell, which is what the column of
+     * the table of measures shows.
+     */
+    static TractInterval tractInterval(Scenario scenario, String tract) {
+        String keys = "CD_NUCLEUS=DT,CD_NEURON_TYPE=" + tract;
+        ScenarioParameter mean = ScenarioParameter.parse("NEURON_TYPE:" + keys + ":MEAN");
+        double base = mean.read(scenario) instanceof Number n ? n.doubleValue() : 0;
+        Modulation.Shape shape = Modulation.Shape.of(String.valueOf(signalCell(scenario, keys, "CD_SIGNAL", "none")));
+        if (shape == Modulation.Shape.NONE) {
+            return new TractInterval(scenario, mean);
+        }
+        if (shape != Modulation.Shape.CONSTANT) {
+            if (base > Modulation.T_TOLERANCE) {
+                return new TractInterval(scenario, mean);
+            }
+            throw new IllegalArgumentException("o trato " + tract + " não tem um intervalo médio para variar: a taxa"
+                    + " dele segue o sinal \"" + shape.code() + "\" ao longo do tempo (DESCENDING_COMMANDS)");
+        }
+        boolean onRate = "rate".equals(signalCell(scenario, keys, "MOD_TYPE", ""));
+        ScenarioParameter amplitude = ScenarioParameter.parse("DESCENDING_COMMANDS:" + keys + ":AMP");
+        ScenarioParameter interval = ScenarioParameter.mapped(mean.spec(), amplitude,
+                isi -> onRate ? 1000 / isi : isi);
+        return new TractInterval(mean.apply(scenario, 0), interval);
+    }
+
+    /** The mean interval of a tract as a parameter, and the scenario in which it is that interval. */
+    record TractInterval(Scenario scenario, ScenarioParameter parameter) {
+    }
+
+    /** A cell of the row of a tract in DESCENDING_COMMANDS; {@code missing} when the tract has no row. */
+    private static Object signalCell(Scenario scenario, String keys, String column, Object missing) {
+        try {
+            Object cell = ScenarioParameter.parse("DESCENDING_COMMANDS:" + keys + ":" + column).read(scenario);
+            return cell != null ? cell : missing;
+        } catch (IllegalArgumentException e) {
+            return missing;
+        }
     }
 }

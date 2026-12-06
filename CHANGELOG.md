@@ -194,6 +194,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1`.
   without a word: a model chosen with `s.settings["cdMotoneuronModel"] = "continuous"` never
   reached the engine. It now returns the settings of the original engine, `legacy.settings`,
   where every other tool reads and writes them.
+- **`remoto sweep --protocol force` added its interval to the constant signal of the tract.** A
+  scenario declares the interval of a descending tract in the `MEAN` column or in a modulating
+  signal, and the engine adds the two. The protocol only set `MEAN`, so in
+  `projectfr-force-variability`, whose tract is a constant signal of 140 spikes/s with `MEAN` at
+  zero, the batch its own description suggests (`--values 10.5,9.1,...,4`, 95 to 250 spikes/s) ran
+  at 235 to 390 spikes/s: with `MEAN` at 10.5 ms the 400 axons fired at 238 spikes/s (seed 1,
+  100 to 400 ms). The interval of the batch now goes where the scenario declares it: into the
+  constant signal when there is one, into `MEAN` otherwise, and a tract whose rate follows a
+  series of points is refused, since it has no mean interval to vary; in the same window, 10.5 ms
+  and 4 ms now give 94.6 and 248.2 spikes/s. The column of `sweep.csv` is named as before. Batches run with this protocol on a scenario with a constant signal are not
+  comparable with the ones run now; a scenario without a signal on the tract is not affected.
 
 ## 4.1.5 (2026-12-04, 4:22 PM UTC-03:00)
 

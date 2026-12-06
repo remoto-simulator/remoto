@@ -340,6 +340,11 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
               CM_ext) e mede a média, o desvio-padrão e o coeficiente de variação da força do músculo, e quantos
               motoneurônios dispararam, numa janela (<code>--from</code> e <code>--to</code>, em ms; o padrão é a
               segunda metade da simulação, depois do transitório).</p>
+            <p>O valor é o intervalo médio do trato onde quer que o cenário o declare. Num cenário que dá ao trato
+              um sinal constante (<code>projectfr-force-variability</code>: 140 disparos/s, com o intervalo médio
+              em zero), o intervalo do lote substitui o sinal; o motor soma o sinal ao intervalo médio, então
+              mexer só no intervalo médio rodaria 10,5 ms como 140 + 95 disparos/s. Um trato cuja taxa segue uma
+              série de pontos não tem intervalo médio para variar, e o lote é recusado.</p>
           </li>
         </ol>
         <h3 class="mt-14">Qualquer outro lote: <code>--param</code> e <code>--measure</code></h3>

@@ -7,7 +7,11 @@ import br.remoto.core.scenario.Scenario;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -187,5 +191,58 @@ class SweepTest {
         assertThat(rows.get(0).measures()[0]).isGreaterThan(rows.get(1).measures()[0]);
         assertThat(rows.get(0).measures()[2]).isCloseTo(rows.get(0).measures()[1] / rows.get(0).measures()[0], within(1e-9));
         assertThat(LegacyJson.toConfig(force.scenario().legacy())).isNotNull();
+    }
+
+    /**
+     * The tract of the public scenario of force variability is declared by a constant signal of
+     * 140 spikes/s, with the MEAN column at zero, and the engine adds the two. The batch has to put
+     * its interval where the scenario declares it.
+     */
+    @Test
+    void theForceProtocolSetsTheIntervalOfATractDeclaredByAConstantSignal() throws IOException {
+        Scenario base = small(publicScenario("projectfr-force-variability")).withDuration(300);
+        Protocols.Prepared force = Protocols.forceVariability(base, "CM_ext", "SOL", List.of(10.0), 100.0, 300.0);
+        assertThat(force.sweep().parameter().spec())
+                .as("the column of the table of measures is still the mean interval of the tract")
+                .isEqualTo("NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN");
+
+        Sweep tract = new Sweep(force.sweep().parameter(), List.of(10.0),
+                List.of(Measure.parse("spikes=count(disparos-DT-CM_ext,100,300)")));
+        double spikes = tract.run(force.scenario(), new LegacyEngine(1), null, null).get(0).measures()[0];
+        // 400 axons at 10 ms for 200 ms are 8000 spikes; adding the 140/s of the signal, 19200
+        assertThat(spikes)
+                .as("spikes of the 400 axons in 200 ms with the interval of the batch at 10 ms: about 8000 when the"
+                        + " tract fires at that interval, about 19200 when the batch adds it to the 140 spikes/s of"
+                        + " the constant signal of the scenario")
+                .isBetween(7600.0, 8400.0);
+    }
+
+    /** A rate that follows a series of points has no mean interval to vary: the batch says so. */
+    @Test
+    void theForceProtocolRefusesATractWhoseRateFollowsASignal() throws IOException {
+        Scenario series = publicScenario("aidp-force-task-s1");
+        assertThatThrownBy(() -> Protocols.forceVariability(series, "CM_ext", "SOL", List.of(10.0), null, null))
+                .as("the tract of this scenario goes from 40 to 250 spikes/s along a series: an interval added to"
+                        + " it would not be the interval of the tract")
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("não tem um intervalo médio")
+                .hasMessageContaining("series");
+    }
+
+    private static Scenario publicScenario(String name) throws IOException {
+        return JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()
+                .readValue(Files.readAllBytes(Path.of("..", "scenarios", name + ".json")), Scenario.class);
+    }
+
+    /** The same scenario with five motoneurons of each type, to run in a test: the tract is what is measured. */
+    private static Scenario small(Scenario scenario) {
+        Scenario s = scenario;
+        for (String nucleus : List.of("SOL", "MG", "LG")) {
+            for (String type : List.of("S", "FR", "FF")) {
+                s = ScenarioParameter.parse("NEURON_TYPE:CD_NUCLEUS=" + nucleus + ",CD_NEURON_TYPE=" + type
+                        + ":QUANTITY").apply(s, 5);
+            }
+        }
+        return s;
     }
 }
