@@ -47,7 +47,7 @@
   window.ReMotoNotify = notify;
 
   const offline = document.createElement('div');
-  offline.className = 'sem-conexao';
+  offline.className = 'aviso-offline';
   offline.textContent = T('offline');
   offline.hidden = true;
   document.body.append(offline);

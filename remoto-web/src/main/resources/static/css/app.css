@@ -576,6 +576,8 @@ label.botao { cursor: pointer; }
 .esquema-estrutura .seta-af { fill: var(--rodando); }
 .esquema-estrutura .seta-ib { fill: var(--ok); }
 .esquema-estrutura .seta-dt { fill: var(--texto); }
+.esquema-estrutura .descendente.sem-conexao { stroke-dasharray: 5 4; opacity: .6; }
+.esquema-estrutura .rotulo.sem-conexao { opacity: .6; }
 .esquema-estrutura .pipeta { fill: none; stroke: var(--erro); stroke-width: 1.6; }
 .esquema-estrutura .estimulador { fill: var(--cartao); stroke: var(--suave); stroke-width: 1.2; }
 .esquema-estrutura .pulso { fill: none; stroke: var(--erro); stroke-width: 1.6; stroke-linejoin: round; }
@@ -746,7 +748,7 @@ kbd {
 }
 .aviso-flutuante p { margin: 0; flex: 1; }
 .aviso-flutuante button { padding: 0 6px; border: 0; background: transparent; color: var(--suave); font-size: 1.1rem; }
-.sem-conexao {
+.aviso-offline {
   position: fixed;
   left: 50%;
   bottom: 16px;
