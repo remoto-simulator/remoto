@@ -187,6 +187,42 @@ class ResearchLoopIntegrationTest {
     }
 
     /**
+     * One's own scenario deleted, its run leads back to editing it (07/12/2026): the run keeps the
+     * scenario as it ran, and "Deleted scenario - edit a copy" makes a copy of that in "Meus
+     * cenários" and opens it in the editor. A failure names the step that broke.
+     */
+    @Test
+    void aRunOfADeletedScenarioEditsACopyOfIt() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String list = pt(session, post("/ui/scenarios/copy").param("publicScenarioId", SCENARIO).with(csrf()));
+        var revealed = java.util.regex.Pattern.compile("data-revelar=\"([0-9A-Z]+)\"").matcher(list);
+        assertThat(revealed.find()).isTrue();
+        String mine = revealed.group(1);
+        String runId = submit(session, post("/ui/runs").param("scenarioId", mine));
+        assertThat(waitUntilFinished(session, runId)).isEqualTo("DONE");
+
+        mvc.perform(post("/ui/scenarios/" + mine + "/delete").session(session).with(csrf()));
+        assertThat((String) JsonPath.read(body(session, "/api/runs/" + runId), "$.scenarioOrigin"))
+                .as("the scenario of the run is gone from the list").isNotIn("mine", "public");
+
+        var response = mvc.perform(post("/ui/runs/" + runId + "/edit-copy").session(session).with(csrf())
+                .header("HX-Request", "true")).andReturn().getResponse();
+        String to = response.getHeader("HX-Redirect");
+        assertThat(to).as("the page goes to the editor of the copy").isNotNull().contains("/editor/");
+        String copy = to.substring(to.lastIndexOf('/') + 1);
+        assertThat(copy).as("a new scenario, not the deleted one").isNotEqualTo(mine);
+        assertThat(pt(session, get("/ui/scenarios"))).as("the copy is in the list of one's own scenarios")
+                .contains("data-scenario-id=\"" + copy + "\"");
+        mvc.perform(get("/editor/" + copy).session(session))
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.status().isOk());
+        String again = submit(session, post("/ui/runs").param("scenarioId", copy));
+        assertThat(waitUntilFinished(session, again)).isEqualTo("DONE");
+        assertThat(body(session, "/api/runs/" + again + "/results/emg-bruto-SOL.csv"))
+                .as("the copy is the scenario as the run ran it, seed included: the same EMG")
+                .isEqualTo(body(session, "/api/runs/" + runId + "/results/emg-bruto-SOL.csv"));
+    }
+
+    /**
      * "Cancelar" beside the progress of the results stops a run that is running or waiting, which
      * stays in the list as cancelled; on a run that has ended it does nothing, where the ✕ of its row
      * would delete it (06/12/2026). A failure names which of the two it broke.

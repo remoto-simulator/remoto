@@ -425,6 +425,28 @@ class PageController {
     }
 
     /**
+     * A copy of the scenario of a run, as the run ran it, in "Meus cenários" and open in the editor
+     * (07/12/2026, asked by the user: when one's own scenario was deleted, its runs had no way back
+     * to editing it, as the runs of a public scenario have with "Edit a copy"). The scenario comes
+     * from the configuration kept with the run, seed included.
+     */
+    @PostMapping("/ui/runs/{id}/edit-copy")
+    String editRunCopy(Caller caller, @PathVariable String id, Model model,
+                       HttpServletRequest request, HttpServletResponse response) {
+        Optional<Scenario> ran = runs.config(caller.id(), id);
+        if (ran.isEmpty()) {
+            model.addAttribute("error", Messages.msg("run.notFound"));
+            return runs(caller, model);
+        }
+        String copy = scenarios.create(caller.id(), ran.get()).value().id();
+        if (request.getHeader("HX-Request") != null) {
+            response.setHeader("HX-Redirect", request.getContextPath() + "/editor/" + copy);
+            return "fragments :: vazio";
+        }
+        return "redirect:/editor/" + copy;
+    }
+
+    /**
      * Keeps a run, or lets the retention take it again. A finished run is removed some days after
      * it ends whatever use its area has, unless it is kept (Phase 5, "life of the work": the page
      * said everything lasted while the area was in use, and offered no way to keep a run).

@@ -501,8 +501,9 @@
     if (view.scenarioOrigin === 'mine' || view.scenarioOrigin === 'public') {
       button(T('run.show'), T('run.show.title')).dataset.mostrarCenario = m.scenarioId;
     } else {
-      const gone = Object.assign(document.createElement('span'), { className: 'notas', textContent: T('run.scenario.gone') });
-      box.append(gone);
+      // one's own scenario, deleted: its runs keep it as they ran it, and a copy of that goes to
+      // "Meus cenários" and to the editor (07/12/2026)
+      button(T('run.edit.gone'), T('run.edit.gone.title'), (b) => editRunCopy(m.runId, b));
     }
     const list = button(T('run.list', runsOf(m.scenarioId).length || 1), T('run.list.title'));
     list.dataset.filtrarCenario = m.scenarioId;
@@ -535,6 +536,23 @@
       ? T('run.meta.simulated', when, simulated.textContent.trim()) : T('run.meta', when);
     const count = panel.querySelector('[data-contar-simulacoes]');
     if (count) count.textContent = T('run.list', runsOf(d.scenario).length || 1);
+  }
+
+  // "Deleted scenario - edit a copy": the server copies the scenario kept with the run and says
+  // where the editor of the copy is
+  async function editRunCopy(runId, button) {
+    button.disabled = true;
+    try {
+      const r = await fetch(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/edit-copy`, {
+        method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
+      });
+      const to = r.ok && r.headers.get('HX-Redirect');
+      if (to) { location.href = to; return; }
+      notify(T('requestFailed', r.status));
+    } catch (e) {
+      notify(T('requestFailed', '—'));
+    }
+    button.disabled = false;
   }
 
   async function rerun(runId, button) {
