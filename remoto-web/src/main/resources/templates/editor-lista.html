@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html th:lang="#{lang.htmlTag}" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- The head and the rows of a LIST section (used by editor.html): the table of the section and
+     the cards of Synapse - connections, which arrange the same rows by origin (SynapseCards), draw
+     them with these fragments, so a row is the same field, with the same name, in both -->
+
+<!-- sec.order: the order of the columns on the screen, which may not be that of the fields; the
+     range of a column, from its first row: every row of a list has the same fields -->
+<tr th:fragment="cabecalho(sec)" th:with="primeira=${#lists.isEmpty(sec.rows.?[!header]) ? null : sec.rows.?[!header][0]}">
+  <th scope="col" th:text="${sec.rowHeader}"></th>
+  <th scope="col" th:each="i : ${sec.order}"><th:block th:text="${sec.headers[i]}">campo</th:block>
+    <small class="faixa" th:if="${primeira != null and primeira.cells[i].range() != null}"
+           th:text="${primeira.cells[i].range().text()}">faixa</small></th></tr>
+
+<tr th:fragment="divisao(sec, titulo)" class="divisao">
+  <th th:colspan="${#lists.size(sec.headers) + 1}" th:text="${titulo}">grupo</th>
+</tr>
+
+<tr th:fragment="linha(sec, r)" th:classappend="${r.endsGroup} ? 'fim-de-grupo' : ''">
+  <th scope="row" th:text="${r.label}">item</th>
+  <td th:each="i : ${sec.order}"><th:block
+      th:replace="~{editor-campo :: campo(${r.cells[i]},
+          ${sec.groupProperty != null and #strings.endsWith(r.cells[i].name(), '.' + sec.groupProperty)})}"></th:block><sup
+      class="marca-sem-efeito" th:unless="${sec.idleMark(r.cells[i]) == ''}"
+      th:text="${sec.idleMark(r.cells[i])}">1</sup></td>
+</tr>
+
+</body>
+</html>

@@ -210,8 +210,31 @@
           <p class="nota-rede" th:text="#{editor.network.cards.note}">Marque para criar o tipo; o número é quantas células.</p>
         </div>
 
+        <!-- Synapse - connections: the list in cards by the cell the synapses come from, the
+             descending tracts first, and in each card those on the dendrite before those on the
+             soma. The rows are those of the list (same names), only arranged (SynapseCards) -->
+        <div th:if="${cartoesSinapse != null}" class="cartoes-sinapse" th:with="sec=${view.sections[0]}">
+          <section th:each="card : ${cartoesSinapse.cards()}" class="cartao secao-cartao cartao-sinapse">
+            <h3 th:text="#{${card.titleKey}}">Dos tratos descendentes</h3>
+            <div class="tabela-rolavel">
+              <table class="tabela tabela-editor">
+                <thead>
+                <tr th:replace="~{editor-lista :: cabecalho(${sec})}"></tr>
+                </thead>
+                <tbody>
+                <th:block th:each="part : ${card.parts}">
+                  <th:block th:if="${part.title != null}"><tr th:replace="~{editor-lista :: divisao(${sec}, ${part.title})}"></tr></th:block>
+                  <th:block th:each="r : ${part.rows}"><tr th:replace="~{editor-lista :: linha(${sec}, ${r})}"></tr></th:block>
+                </th:block>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
         <!-- numa tela com mais de um grupo de parâmetros, cada grupo é um cartão -->
-        <section th:each="sec, st : ${view.sections}" th:unless="${cartoesRede != null and st.index == 0}" class="secao-editor"
+        <section th:each="sec, st : ${view.sections}"
+                 th:unless="${(cartoesRede != null or cartoesSinapse != null) and st.index == 0}" class="secao-editor"
                  th:classappend="${(#lists.size(view.sections) > 1 ? 'cartao secao-cartao' : '')
                      + (screen == 'stimulation' ? ' secao-compacta' : '')}">
           <h3 th:if="${sec.title != null}" th:text="${sec.title}">Seção</h3>
@@ -271,27 +294,12 @@
             <!-- LIST: um item por linha -->
             <table th:if="${sec.layout.name() == 'LIST'}" class="tabela tabela-editor">
               <thead>
-              <!-- sec.order: a ordem das colunas na tela, que pode não ser a dos campos -->
-              <!-- the range of a column, from its first row: every row of a list has the same fields -->
-              <tr th:with="primeira=${#lists.isEmpty(sec.rows.?[!header]) ? null : sec.rows.?[!header][0]}">
-                <th scope="col" th:text="${sec.rowHeader}"></th>
-                <th scope="col" th:each="i : ${sec.order}"><th:block th:text="${sec.headers[i]}">campo</th:block>
-                  <small class="faixa" th:if="${primeira != null and primeira.cells[i].range() != null}"
-                         th:text="${primeira.cells[i].range().text()}">faixa</small></th></tr>
+              <tr th:replace="~{editor-lista :: cabecalho(${sec})}"></tr>
               </thead>
               <tbody>
               <th:block th:each="r : ${sec.rows}">
-                <tr th:if="${r.header}" class="divisao">
-                  <th th:colspan="${#lists.size(sec.headers) + 1}" th:text="${r.label}">grupo</th>
-                </tr>
-                <tr th:unless="${r.header}" th:classappend="${r.endsGroup} ? 'fim-de-grupo' : ''">
-                  <th scope="row" th:text="${r.label}">item</th>
-                  <td th:each="i : ${sec.order}"><th:block
-                      th:replace="~{editor-campo :: campo(${r.cells[i]},
-                          ${sec.groupProperty != null and #strings.endsWith(r.cells[i].name(), '.' + sec.groupProperty)})}"></th:block><sup
-                      class="marca-sem-efeito" th:unless="${sec.idleMark(r.cells[i]) == ''}"
-                      th:text="${sec.idleMark(r.cells[i])}">1</sup></td>
-                </tr>
+                <th:block th:if="${r.header}"><tr th:replace="~{editor-lista :: divisao(${sec}, ${r.label})}"></tr></th:block>
+                <th:block th:unless="${r.header}"><tr th:replace="~{editor-lista :: linha(${sec}, ${r})}"></tr></th:block>
               </th:block>
               </tbody>
             </table>

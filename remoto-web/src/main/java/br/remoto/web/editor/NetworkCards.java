@@ -112,8 +112,8 @@ public record NetworkCards(Card motoneurons, Card afferents, List<Card> interneu
         return new Card(title, columns, lines);
     }
 
-    /** The item of a field name, "p0.i12.active" → 12. */
-    private static int index(String name) {
+    /** The item of a field name, "p0.i12.active" → 12 (also for {@link SynapseCards}). */
+    static int index(String name) {
         String[] parts = name.split("\\.");
         if (parts.length < 3 || !parts[1].startsWith("i")) {
             return -1;

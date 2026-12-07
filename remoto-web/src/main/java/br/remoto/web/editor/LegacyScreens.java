@@ -383,7 +383,7 @@ public final class LegacyScreens {
         Part part = new Part(null, Layout.LIST,
                 // reading them used to rewrite a row of synaptic dynamics; fixed in
                 // Configuration.getDynamicType, and EditorSaveTruthTest keeps it fixed
-                (conf, sel) -> conf.getSynapticConductances(sel.get("pool"), sel.get("typePre"), sel.get("typePos")),
+                LegacyScreens::synapseItems,
                 item -> {
                     ConductanceVO c = (ConductanceVO) item;
                     return c.getPre() + " → " + c.getPos() + " (" + EditorTexts.t(c.getPolarity()) + ")";
@@ -409,10 +409,12 @@ public final class LegacyScreens {
                     conf.setChangedConfiguration(true);
                     conf.setSynapseTypes(new ArrayList<>(items.get(0)));
                 },
-                List.of("The list is grouped and ordered by compartment, as in the original site: changing the"
-                        + " compartment of a synapse moves its line to the group of the new compartment when you"
-                        + " save. Only motoneurons have two compartments; an interneuron has a single one, so"
-                        + " its incoming synapses have no compartment to choose and the column is left out.",
+                List.of("The synapses are in cards by the cell they come from, the descending tracts first, and in"
+                        + " each card those on the dendrite come before those on the soma (the original site had a"
+                        + " single list, the soma first): changing the compartment of a synapse moves its line to"
+                        + " the part of the new compartment when you save. Only motoneurons have two compartments;"
+                        + " an interneuron has a single one, so its incoming synapses have no compartment to choose"
+                        + " and the column is left out.",
                         "Distance decay (new in ReMoto 4): each synapse of the type gets the weight"
                         + " dec / (dec + d\u00B2), d being the distance (mm) between the two cells in the"
                         + " caudal-rostral column, and no synapse is made below 1%. 0 = no decay (weight 1)."
@@ -467,11 +469,21 @@ public final class LegacyScreens {
     }
 
     /**
+     * The synapses of the screen Synapse - connections for a selection, in the order of its list
+     * and of its field names ({@code ConductanceVO.compareTo}, as the original site: the soma
+     * first). The page shows them in cards by origin ({@link SynapseCards}).
+     */
+    static List<?> synapseItems(Configuration conf, Map<String, String> sel) {
+        return conf.getSynapticConductances(sel.get("pool"), sel.get("typePre"), sel.get("typePos"));
+    }
+
+    /**
      * O título do grupo de uma sinapse na tela "Synaptic Parameters". A lista vem ordenada pelo
      * compartimento ({@code ConductanceVO.compareTo}, como no site antigo), então mudar o
      * compartimento muda a linha de lugar; com o grupo à vista, a linha não some sem explicação.
+     * The cards of the page ({@link SynapseCards}) title each part of a card with it.
      */
-    private static String compartmentGroup(String compartment) {
+    static String compartmentGroup(String compartment) {
         if (ReMoto.somaCompartment.equals(compartment)) {
             return "Synapses on the soma";
         }

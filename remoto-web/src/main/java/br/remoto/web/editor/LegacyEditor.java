@@ -60,6 +60,21 @@ public final class LegacyEditor {
         }).toList();
     }
 
+    /**
+     * The synapses of the screen Synapse - connections, item by item in the order of its list, for
+     * the selection the page shows (the selected values of {@link ScreenView#selectors}). The page
+     * draws them as cards by origin ({@code SynapseCards}) without changing the list, its field
+     * names or what a save writes.
+     */
+    public List<SynapseCards.Key> synapseKeys(Map<String, String> selection) {
+        return LegacyScreens.synapseItems(conf, selection).stream().map(o -> {
+            br.remoto.core.simulation.setup.ConductanceVO c = (br.remoto.core.simulation.setup.ConductanceVO) o;
+            String type = String.valueOf(c.getCdConductanceType());
+            return new SynapseCards.Key(type.substring(0, Math.max(0, type.indexOf(' '))), c.getCompartment(),
+                    EditorTexts.t(LegacyScreens.compartmentGroup(c.getCompartment())));
+        }).toList();
+    }
+
     /** What a page opened with no option asked for shows (see {@link LegacyScreen#opening}). */
     public Map<String, String> opening(String screenId) {
         return screen(screenId).opening(conf);

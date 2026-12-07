@@ -815,6 +815,12 @@ kbd {
 .nota-seletor[hidden] { display: none; }
 .secao-editor h3 { margin-top: 16px; }
 /* Neural Elements as cards (NetworkCards): a grid of pools by type, and the interneurons of each side */
+/* Synapse - connections in cards by origin: each card is a table of its own, and the column of the
+   names takes the same width in all of them, so the fields of one card fall under those of the
+   card above (the other columns hold the same fields). A minimum, wide enough for the longest
+   name ("IN IaIn antagonist → IN IaIn"), on the cells of the names: a width on the head was not
+   kept when the table is wider than the page and scrolls */
+.cartao-sinapse .tabela-editor tbody th[scope="row"] { min-width: 21em; }
 .cartoes-rede { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 0 14px; }
 .cartoes-rede .cartao-rede.grade { grid-column: 1 / -1; }
 .cartoes-rede .nota-rede { grid-column: 1 / -1; margin: -4px 0 14px; color: var(--suave); font-size: .85rem; }
