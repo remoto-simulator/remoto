@@ -1,11 +1,17 @@
 package br.remoto.web.ui;
 
+import br.remoto.core.engine.legacy.LegacyConfig;
+import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -85,6 +91,36 @@ class ModelPresenceTest {
     void aTractAloneReachesNothing() throws Exception {
         assertThat(unconnected("projectfr-neural-tract")).containsExactlyInAnyOrder("DT-MN", "DT-IN");
         assertThat(unconnected("remoto-17-default-soleus-contraction")).containsExactly("DT-IN");
+    }
+
+    /**
+     * The indirect tracts synapse onto the motoneurons as the direct ones do, so the target cannot
+     * tell the arrows apart: with only ExcINs_ext (RBE_ext) on, onto the soleus, the direct arrow has
+     * nothing and the indirect one is wired (request of 06/12/2026: the direct arrow was drawn
+     * as wired with no CM tract on).
+     */
+    @Test
+    void theArrowFollowsTheTractNotItsTarget() throws Exception {
+        LegacyConfig config = LegacyJson.toConfig(scenario("remoto-17-default-soleus-contraction").legacy());
+        LegacyConfig.Table types = config.tables().get("NEURON_TYPE");
+        int name = types.columns().indexOf("CD_NEURON_TYPE");
+        int active = types.columns().indexOf("ACTIVE");
+        List<List<Object>> rows = new ArrayList<>();
+        for (List<Object> row : types.rows()) {
+            List<Object> r = new ArrayList<>(row);
+            if ("CM_ext".equals(r.get(name))) {
+                r.set(active, 0);
+            } else if ("RBE_ext".equals(r.get(name))) {
+                r.set(active, 1);
+            }
+            rows.add(r);
+        }
+        Map<String, LegacyConfig.Table> tables = new HashMap<>(config.tables());
+        tables.put("NEURON_TYPE", new LegacyConfig.Table(types.columns(), rows));
+        LegacyConfig onlyIndirect = new LegacyConfig(config.format(), config.idConfiguration(), tables,
+                config.settings());
+
+        assertThat(ModelPresence.unconnected(onlyIndirect)).containsExactly("DT-MN");
     }
 
     /**

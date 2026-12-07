@@ -109,7 +109,12 @@ public final class ModelPresence {
         return Set.copyOf(absent);
     }
 
-    /** The arrows of the figure that can be present but unconnected. */
+    /**
+     * The two descending arrows of the figure, which can be present but unconnected: the direct
+     * pathway (the CM tracts) and the indirect one (ExcINs and InhINs, RBE and RBI in the tables).
+     * Every tract of the model synapses onto the motoneurons, the indirect ones too, whose
+     * interneurons are folded into the tract; so the arrow follows the tract, not the target.
+     */
     public static final String DT_TO_MN = "DT-MN", DT_TO_IN = "DT-IN";
 
     /**
@@ -134,7 +139,7 @@ public final class ModelPresence {
             if ("AF".equals(s.preCategory())) {
                 connected.add(s.preType());
             } else if ("TR".equals(s.preCategory())) {
-                connected.add("MN".equals(s.postCategory()) ? DT_TO_MN : DT_TO_IN);
+                connected.add(s.preType().startsWith("CM") ? DT_TO_MN : DT_TO_IN);
             }
         }
         Set<String> unconnected = new TreeSet<>();
