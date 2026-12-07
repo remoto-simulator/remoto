@@ -171,7 +171,7 @@ a { color: var(--primaria); }
 .aba-lado[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
 .aba-lado:focus-visible { outline-offset: -2px; }
 /* a run is running or waiting: the count of the tab says so, even with the other list open */
-.aba-lado .rodando-agora { width: 8px; height: 8px; border-radius: 50%; background: var(--rodando); flex: none; }
+.aba-lado .rodando-agora { width: 8px; height: 8px; border-radius: var(--raio-controle); background: var(--rodando); flex: none; }
 .aba-lado .rodando-agora[hidden] { display: none; }
 .painel-lado { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; scrollbar-gutter: stable; }
 .painel-lado[hidden] { display: none; }
@@ -975,7 +975,7 @@ kbd {
 .rotulo-ultimas { color: var(--suave); font-size: .78rem; margin-right: 2px; }
 .chip-execucao {
   display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 8px;
-  border: 1px solid var(--borda-forte); border-radius: 13px; background: var(--cartao);
+  border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); background: var(--cartao);
   color: var(--texto); font-size: .78rem; font-weight: 400; font-variant-numeric: tabular-nums;
 }
 .chip-execucao:hover { border-color: var(--primaria); color: var(--primaria); filter: none; }
