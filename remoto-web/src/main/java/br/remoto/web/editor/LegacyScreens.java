@@ -97,9 +97,11 @@ public final class LegacyScreens {
                 // e os parâmetros vêm depois, os neurais e em seguida os do tornozelo e do músculo,
                 // onde também se escolhem os modelos de articulação e de músculo
                 group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"),
+                // Synapse - connections in the structure (request of 06/12/2026): it says what is
+                // wired to what, as Descending Commands and Neural Elements say what exists
                 group("Structure", "input", "Descending Commands", "network", "Neural Elements",
-                        "proprioceptors", "Proprioceptors"),
-                group("Parameters", "synapse", "Synapse - connections", "markov", "Synapse - kinetics",
+                        "proprioceptors", "Proprioceptors", "synapse", "Synapse - connections"),
+                group("Parameters", "markov", "Synapse - kinetics",
                         "dynamics", "Synapse - dynamics", "conductance", "Conductances",
                         "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers",
                         "joint", "Joint", "motorunit", "Muscle and EMG",
@@ -363,14 +365,21 @@ public final class LegacyScreens {
 
     // ------------------------------------------------------------------ Neural Parameters
 
-    /** synapse.jsp / SynapseAction (filtros de célula de origem/alvo: "active" ou "all"). */
+    /**
+     * synapse.jsp / SynapseAction (filtros de célula de origem/alvo: "active" ou "all"). The page
+     * opens both on "all" (request of 06/12/2026: with "active", the synapses of a tract or a pool
+     * turned off were out of sight); the default stays "active", what an edit with no selection
+     * changes, as the golden masters of the editor save it.
+     */
     private static LegacyScreen synapses() {
         List<SelectorDef> selectors = List.of(
                 new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells"),
                 new SelectorDef("typePre", "Incoming cell", conf -> List.of(
-                        new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE),
+                        new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE)
+                        .opensOn(ReMoto.ALL),
                 new SelectorDef("typePos", "Target cell", conf -> List.of(
-                        new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE));
+                        new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE)
+                        .opensOn(ReMoto.ALL));
         Part part = new Part(null, Layout.LIST,
                 // reading them used to rewrite a row of synaptic dynamics; fixed in
                 // Configuration.getDynamicType, and EditorSaveTruthTest keeps it fixed

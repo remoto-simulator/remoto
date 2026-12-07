@@ -76,7 +76,7 @@ class ModelPresenceTest {
      */
     @Test
     void theGroupIIOfThePositionTaskReachNothing() throws Exception {
-        assertThat(unconnected("remoto-26-position-task-iia")).containsExactlyInAnyOrder("II", "DT-IN");
+        assertThat(unconnected("remoto-26-position-task-iia")).containsExactlyInAnyOrder("II", "DT-indirect", "DT-IN");
     }
 
     /** The conditioned H reflex has every fiber it has wired: Ia onto the motoneurons and IaIn. */
@@ -89,8 +89,10 @@ class ModelPresenceTest {
     /** A tract alone, with no motoneuron and no interneuron, reaches nothing. */
     @Test
     void aTractAloneReachesNothing() throws Exception {
-        assertThat(unconnected("projectfr-neural-tract")).containsExactlyInAnyOrder("DT-MN", "DT-IN");
-        assertThat(unconnected("remoto-17-default-soleus-contraction")).containsExactly("DT-IN");
+        assertThat(unconnected("projectfr-neural-tract"))
+                .containsExactlyInAnyOrder("DT-direct", "DT-indirect", "DT-IN");
+        assertThat(unconnected("remoto-17-default-soleus-contraction"))
+                .containsExactlyInAnyOrder("DT-indirect", "DT-IN");
     }
 
     /**
@@ -102,25 +104,45 @@ class ModelPresenceTest {
     @Test
     void theArrowFollowsTheTractNotItsTarget() throws Exception {
         LegacyConfig config = LegacyJson.toConfig(scenario("remoto-17-default-soleus-contraction").legacy());
-        LegacyConfig.Table types = config.tables().get("NEURON_TYPE");
-        int name = types.columns().indexOf("CD_NEURON_TYPE");
-        int active = types.columns().indexOf("ACTIVE");
+        LegacyConfig onlyIndirect = withActive(config, "NEURON_TYPE", "CD_NEURON_TYPE",
+                Map.of("CM_ext", 0, "RBE_ext", 1));
+
+        assertThat(ModelPresence.unconnected(onlyIndirect)).containsExactlyInAnyOrder("DT-direct", "DT-IN");
+    }
+
+    /**
+     * The tracts also synapse onto the interneurons IaIn, IbIn and gII (SynapsesFactory, "DTs over
+     * Ins"): the complete model has ExcINs_ext onto the Ia interneurons, and the arrow to the
+     * interneurons loses its line when that synapse is turned off (request of 06/12/2026).
+     */
+    @Test
+    void aTractOntoTheInterneuronsHasItsOwnArrow() throws Exception {
+        LegacyConfig config = LegacyJson.toConfig(scenario("modelo-completo").legacy());
+        assertThat(ModelPresence.unconnected(config)).doesNotContain("DT-IN");
+
+        LegacyConfig without = withActive(config, "CONDUCTANCE_TYPE", "CD_CONDUCTANCE_TYPE",
+                Map.of("TR RBE_ext-IN IaIn", 0));
+        assertThat(ModelPresence.unconnected(without)).containsExactly("DT-IN");
+    }
+
+    /** The configuration with ACTIVE set on the rows of a table whose key column has a given value. */
+    private static LegacyConfig withActive(LegacyConfig config, String table, String keyColumn,
+                                           Map<String, Integer> active) {
+        LegacyConfig.Table t = config.tables().get(table);
+        int key = t.columns().indexOf(keyColumn);
+        int flag = t.columns().indexOf("ACTIVE");
         List<List<Object>> rows = new ArrayList<>();
-        for (List<Object> row : types.rows()) {
+        for (List<Object> row : t.rows()) {
             List<Object> r = new ArrayList<>(row);
-            if ("CM_ext".equals(r.get(name))) {
-                r.set(active, 0);
-            } else if ("RBE_ext".equals(r.get(name))) {
-                r.set(active, 1);
+            Integer value = active.get(String.valueOf(r.get(key)));
+            if (value != null) {
+                r.set(flag, value);
             }
             rows.add(r);
         }
         Map<String, LegacyConfig.Table> tables = new HashMap<>(config.tables());
-        tables.put("NEURON_TYPE", new LegacyConfig.Table(types.columns(), rows));
-        LegacyConfig onlyIndirect = new LegacyConfig(config.format(), config.idConfiguration(), tables,
-                config.settings());
-
-        assertThat(ModelPresence.unconnected(onlyIndirect)).containsExactly("DT-MN");
+        tables.put(table, new LegacyConfig.Table(t.columns(), rows));
+        return new LegacyConfig(config.format(), config.idConfiguration(), tables, config.settings());
     }
 
     /**

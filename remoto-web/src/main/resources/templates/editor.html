@@ -119,8 +119,10 @@
       <th:block th:if="${screen == 'synapse' and vias != null and !vias.empty()}"
                 th:insert="~{figuras-editor :: vias}"></th:block>
 
+      <!-- in Synapse - connections the pool has a line of its own, and the two filters share the one
+           below (request of 06/12/2026) -->
       <form th:if="${!#lists.isEmpty(view.selectors)}" th:action="@{/editor/{id}(id=${scenario.id})}" method="get"
-            class="seletores" id="seletores-tela">
+            class="seletores" th:classappend="${screen == 'synapse'} ? 'seletores-filtros'" id="seletores-tela">
         <input type="hidden" name="screen" th:value="${screen}">
         <th:block th:each="s : ${view.selectors}">
           <!-- few options: radio buttons, all in sight, each with its mark when it has something on

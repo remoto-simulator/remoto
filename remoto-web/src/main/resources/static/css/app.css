@@ -794,6 +794,7 @@ kbd {
 .conteudo-editor { min-width: 0; }
 .seletores { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
 .seletores label { display: flex; gap: 6px; align-items: center; }
+.seletores-filtros > fieldset:first-of-type { flex: 1 1 100%; }
 /* a selector of few options: radio buttons in sight, the chosen one filled, and the options with
    something on in the scenario (a pool that exists, a pool with a current) with their mark */
 .seletor-radios { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; }

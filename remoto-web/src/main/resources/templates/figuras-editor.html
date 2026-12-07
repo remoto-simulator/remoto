@@ -162,10 +162,13 @@
 
     <!-- the descending lines go over the cord, whose fill would hide them -->
     <g th:classappend="${ausentes != null and ausentes.contains('DT')} ? 'ausente'">
-    <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-MN')} ? 'sem-conexao'" d="M170 52V106" marker-end="url(#fs-dt)"/>
-    <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-IN')} ? 'sem-conexao'" d="M210 52V106" marker-end="url(#fs-dt)"/>
-    <text class="rotulo" th:classappend="${semConexao != null and semConexao.contains('DT-MN')} ? 'sem-conexao'" x="164" y="67" text-anchor="end" th:text="#{editor.fig.struct.dt.direct}">direto</text>
-    <text class="rotulo" th:classappend="${semConexao != null and semConexao.contains('DT-IN')} ? 'sem-conexao'" x="216" y="67" th:text="#{editor.fig.struct.dt.indirect}">indireto</text>
+    <!-- onto the interneurons, down the left side of the cord: clear of the nerve fibers -->
+    <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-IN')} ? 'sem-conexao'" d="M56 52V60Q56 66 50 66H35Q29 66 29 72V235Q29 241 35 241H37" marker-end="url(#fs-dt)"/>
+    <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-direct')} ? 'sem-conexao'" d="M180 52V106" marker-end="url(#fs-dt)"/>
+    <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-indirect')} ? 'sem-conexao'" d="M232 52V106" marker-end="url(#fs-dt)"/>
+    <text class="rotulo" th:classappend="${semConexao != null and semConexao.contains('DT-IN')} ? 'sem-conexao'" x="62" y="67" th:text="#{editor.fig.struct.dt.in}">aos interneurônios</text>
+    <text class="rotulo" th:classappend="${semConexao != null and semConexao.contains('DT-direct')} ? 'sem-conexao'" x="186" y="67" th:text="#{editor.fig.struct.dt.direct}">direto</text>
+    <text class="rotulo" th:classappend="${semConexao != null and semConexao.contains('DT-indirect')} ? 'sem-conexao'" x="238" y="67" th:text="#{editor.fig.struct.dt.indirect}">indireto</text>
     </g>
 
     <!-- corrente injetada: um microeletrodo no motoneurônio -->

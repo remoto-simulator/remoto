@@ -65,6 +65,11 @@ public final class LegacyEditor {
         return screen(screenId).opening(conf);
     }
 
+    /** What a page that asked for {@code requested} shows (see {@link LegacyScreen#shown}). */
+    public Map<String, String> shown(String screenId, Map<String, String> requested) {
+        return screen(screenId).shown(conf, requested);
+    }
+
     /** The screen with the values of a refused form instead of the stored ones. */
     public ScreenView view(String screenId, Map<String, String> selection, Map<String, String> typed) {
         return screen(screenId).view(conf, selection, typed);

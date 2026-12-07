@@ -110,16 +110,17 @@ public final class ModelPresence {
     }
 
     /**
-     * The two descending arrows of the figure, which can be present but unconnected: the direct
-     * pathway (the CM tracts) and the indirect one (ExcINs and InhINs, RBE and RBI in the tables).
-     * Every tract of the model synapses onto the motoneurons, the indirect ones too, whose
-     * interneurons are folded into the tract; so the arrow follows the tract, not the target.
+     * The three descending arrows of the figure, which can be present but unconnected: onto the
+     * motoneurons, the direct pathway (the CM tracts) and the indirect one (ExcINs and InhINs, RBE
+     * and RBI in the tables, whose interneurons are folded into the tract, so the arrow follows the
+     * tract and not the target); and any tract onto the interneurons drawn in the cord, IaIn, IbIn
+     * and gII (SynapsesFactory, "DTs over Ins", makes none onto a Renshaw cell).
      */
-    public static final String DT_TO_MN = "DT-MN", DT_TO_IN = "DT-IN";
+    public static final String DT_DIRECT = "DT-direct", DT_INDIRECT = "DT-indirect", DT_TO_IN = "DT-IN";
 
     /**
      * The arrows whose fiber exists but makes no synapse onto anything present: {@code Ia},
-     * {@code II}, {@code Ib}, {@link #DT_TO_MN} and {@link #DT_TO_IN}. Nothing, for a scenario that is
+     * {@code II}, {@code Ib}, {@link #DT_DIRECT}, {@link #DT_INDIRECT} and {@link #DT_TO_IN}. Nothing, for a scenario that is
      * not of the legacy engine or has no tables.
      */
     public static Set<String> unconnected(Scenario scenario) {
@@ -139,7 +140,8 @@ public final class ModelPresence {
             if ("AF".equals(s.preCategory())) {
                 connected.add(s.preType());
             } else if ("TR".equals(s.preCategory())) {
-                connected.add(s.preType().startsWith("CM") ? DT_TO_MN : DT_TO_IN);
+                connected.add(!"MN".equals(s.postCategory()) ? DT_TO_IN
+                        : s.preType().startsWith("CM") ? DT_DIRECT : DT_INDIRECT);
             }
         }
         Set<String> unconnected = new TreeSet<>();
@@ -149,7 +151,7 @@ public final class ModelPresence {
             }
         }
         if (groups.stream().anyMatch(g -> g.contains(" TR "))) {
-            for (String arrow : List.of(DT_TO_MN, DT_TO_IN)) {
+            for (String arrow : List.of(DT_DIRECT, DT_INDIRECT, DT_TO_IN)) {
                 if (!connected.contains(arrow)) {
                     unconnected.add(arrow);
                 }

@@ -25,7 +25,15 @@ public final class LegacyScreen {
                               BiFunction<Configuration, Map<String, String>, List<Field.Option>> options,
                               String defaultValue,
                               BiFunction<Configuration, Map<String, String>, java.util.Set<String>> marked,
-                              String mark) {
+                              String mark, String opensOn) {
+
+        public SelectorDef(String name, String label,
+                           BiFunction<Configuration, Map<String, String>, List<Field.Option>> options,
+                           String defaultValue,
+                           BiFunction<Configuration, Map<String, String>, java.util.Set<String>> marked,
+                           String mark) {
+            this(name, label, options, defaultValue, marked, mark, null);
+        }
 
         public SelectorDef(String name, String label,
                            BiFunction<Configuration, Map<String, String>, List<Field.Option>> options,
@@ -47,7 +55,17 @@ public final class LegacyScreen {
          */
         public SelectorDef marking(BiFunction<Configuration, Map<String, String>, java.util.Set<String>> which,
                                    String messageKey) {
-            return new SelectorDef(name, label, options, defaultValue, which, messageKey);
+            return new SelectorDef(name, label, options, defaultValue, which, messageKey, opensOn);
+        }
+
+        /**
+         * The option a page shows when it does not name this selector, other than the default: the
+         * default stays what an edit with no selection changes (and what the golden masters of the
+         * editor save), while the page opens on {@code value} (request of 06/12/2026: Synapse -
+         * connections opens on "all" cells).
+         */
+        public SelectorDef opensOn(String value) {
+            return new SelectorDef(name, label, options, defaultValue, marked, mark, value);
         }
     }
 
@@ -186,8 +204,29 @@ public final class LegacyScreen {
                 s.options().apply(conf, sofar).stream().map(Field.Option::value).filter(marked::contains)
                         .findFirst().ifPresent(v -> chosen.put(s.name(), v));
             }
+            if (s.opensOn() != null) {
+                chosen.put(s.name(), s.opensOn());
+            }
         }
         return chosen;
+    }
+
+    /**
+     * What a page shows: the opening when it names no selector, else what it names, with the
+     * selectors that open on a value of their own ({@link SelectorDef#opensOn}) on that value when
+     * it leaves them out (a link with only the pool).
+     */
+    public Map<String, String> shown(Configuration conf, Map<String, String> requested) {
+        if (requested.isEmpty()) {
+            return opening(conf);
+        }
+        Map<String, String> shown = new LinkedHashMap<>(requested);
+        for (SelectorDef s : selectors) {
+            if (s.opensOn() != null) {
+                shown.putIfAbsent(s.name(), s.opensOn());
+            }
+        }
+        return shown;
     }
 
     public ScreenView view(Configuration conf, Map<String, String> requested) {
