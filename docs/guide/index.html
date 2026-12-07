@@ -361,7 +361,7 @@
             value hits a model bound (or when an active nerve stimulus extends <i>Duration</i> to cover its stop time),
             a notice shows exactly what was adjusted on save.</p>
           <p>Five editor screens include interactive or live diagrams: <i>Scenario</i> draws the whole circuit (fading
-            elements that are off and dashing unconnected fibers); <i>Synapse - connections</i> plots the saved
+            elements that are off and dashing unconnected fibers); <i>Synapses - connections</i> plots the saved
             connectivity graph with clickable arrows; <i>Nerve Stimulation</i> shows the electrode position on PTN/CPN;
             <i>Injected Current</i> redraws the current waveform live as you type; and <i>Joint</i> illustrates ankle
             sign conventions, load fraction and the knee-angle warning (MG and LG geometry only exists at 0&deg;, plus
@@ -394,14 +394,14 @@
               </tr>
               <tr>
                 <th scope="row">Structure</th>
-                <td><i>Descending Commands</i>, <i>Neural Elements</i>, <i>Synapse - connections</i></td>
+                <td><i>Descending Commands</i>, <i>Neural Elements</i>, <i>Synapses - connections</i></td>
               </tr>
               <tr>
                 <th scope="row">Parameters</th>
-                <td><i>Synapse - dynamics</i>, <i>Synapse - kinetics</i>, <i>Conductances</i>,
+                <td><i>Synapses - dynamics</i>, <i>Synapses - kinetics</i>, <i>Conductances</i>,
                   <i>Motoneurons</i>, <i>Interneurons</i>, <i>Sensory Fibers</i>, <i>Proprioceptors</i> (the muscle spindle
                   and the Golgi tendon organ), <i>Joint</i> (with the joint model),
-                  <i>Muscle and EMG</i> (with the muscle and MUAP models), <i>Muscle and Tendon</i>
+                  <i>Muscles and EMG</i> (with the muscle and MUAP models), <i>Muscles and Tendons</i>
                 </td>
               </tr>
             </tbody>
@@ -411,7 +411,7 @@
           <p class="mt-14">In <i>Structure &rarr; Neural Elements</i>, a card grid lets you tick and size each pool
             (0 to 1000 cells per type); in screens with a pool selector (<i>Motoneurons</i>, <i>Synapse -
               connections</i>, <i>Injected Current</i>, etc.), radio pills mark which pools are <b>active</b> in the
-            scenario, and <i>Synapse - connections</i> opens with every connection of the pool (choose <i>active</i> in
+            scenario, and <i>Synapses - connections</i> opens with every connection of the pool (choose <i>active</i> in
             <i>Incoming cell</i> and <i>Target cell</i> to see only those of the cells on in the scenario). To plot membrane potentials or conductances of an individual neuron in Results, mark at
             least one neuron to store its signals in <i>Parameters &rarr; Motoneurons / Interneurons</i>. Model limits
             still apply: up to 2,000,000 integration steps per run (<code>Duration / Time step</code>; e.g. 100,000 ms
@@ -454,15 +454,15 @@
           <li>
             <h3>The feedback</h3>
             <p>Afferents only fire if something drives them: set the spindle and Golgi tendon organ under
-              <i>Parameters &rarr; Proprioceptors</i>, then pick the Hill muscle (<i>Parameters &rarr; Muscle and EMG</i>)
+              <i>Parameters &rarr; Proprioceptors</i>, then pick the Hill muscle (<i>Parameters &rarr; Muscles and EMG</i>)
               and a joint model that allows length changes (<i>Parameters &rarr; Joint</i>). With an isometric ankle and
               the default muscle, the spindle is not integrated (<a href="models/#receptors">why in Models</a>).
             </p>
           </li>
           <li>
             <h3>The synapses</h3>
-            <p>Under <i>Structure &rarr; Synapse - connections</i> and <i>Parameters &rarr; Synapse - kinetics</i> and
-              <i>Synapse - dynamics</i>, configure connectivity, delay, conductance, reversal potential, short-term depression or
+            <p>Under <i>Structure &rarr; Synapses - connections</i> and <i>Parameters &rarr; Synapses - kinetics</i> and
+              <i>Synapses - dynamics</i>, configure connectivity, delay, conductance, reversal potential, short-term depression or
               facilitation and distance decay.</p>
           </li>
           <li>
@@ -474,7 +474,7 @@
           <li>
             <h3>Save, run and verify</h3>
             <p>Click <b>Save</b> on every screen you edit, then <b>Run this scenario</b>. Check the circuit diagram on
-              <i>Scenario</i> or the pathway graph on <i>Synapse - connections</i> after saving to confirm your paths
+              <i>Scenario</i> or the pathway graph on <i>Synapses - connections</i> after saving to confirm your paths
               are wired up.</p>
           </li>
         </ol>
@@ -483,11 +483,11 @@
           <ul>
             <li><b>Zero cells or tract switched off:</b> almost every element starts off (<a href="models/#read">how
                 scenarios declare elements in Models</a>); verify <i>Neural Elements</i>, <i>Descending Commands</i> and
-              the active flags in <i>Synapse - connections</i>.</li>
+              the active flags in <i>Synapses - connections</i>.</li>
             <li><b>Changed values without clicking Save:</b> each editor screen saves independently &mdash; unsaved
               edits are not included when you click <b>Run this scenario</b>.</li>
             <li><b>Proprioceptors silent or zero force:</b> spindles need the Hill muscle + a moving/imposed joint
-              (<i>Parameters &rarr; Muscle and EMG</i> and <i>Joint</i>), and choosing the legacy <i>distribution moments</i>
+              (<i>Parameters &rarr; Muscles and EMG</i> and <i>Joint</i>), and choosing the legacy <i>distribution moments</i>
               muscle option always produces zero force.</li>
             <li><b>Soma potential or conductance not listed in Results:</b> intracellular signals are only recorded for
               neurons explicitly selected to store under <i>Motoneurons</i> or <i>Interneurons</i>.</li>

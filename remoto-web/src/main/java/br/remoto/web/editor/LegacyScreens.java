@@ -97,17 +97,17 @@ public final class LegacyScreens {
                 // e os parâmetros vêm depois, os neurais e em seguida os do tornozelo e do músculo,
                 // onde também se escolhem os modelos de articulação e de músculo
                 group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"),
-                // Synapse - connections in the structure (request of 06/12/2026): it says what is
+                // Synapses - connections in the structure (request of 06/12/2026): it says what is
                 // wired to what, as Descending Commands and Neural Elements say what exists
                 group("Structure", "input", "Descending Commands", "network", "Neural Elements",
-                        "synapse", "Synapse - connections"),
+                        "synapse", "Synapses - connections"),
                 // Proprioceptors in the parameters (request of 07/12/2026): the screen has no on/off
                 // and no quantity, only the models and constants of the spindle and the tendon organ
-                group("Parameters", "markov", "Synapse - kinetics", "proprioceptors", "Proprioceptors",
-                        "dynamics", "Synapse - dynamics", "conductance", "Conductances",
+                group("Parameters", "markov", "Synapses - kinetics", "proprioceptors", "Proprioceptors",
+                        "dynamics", "Synapses - dynamics", "conductance", "Conductances",
                         "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers",
-                        "joint", "Joint", "motorunit", "Muscle and EMG",
-                        "musculotendon", "Muscle and Tendon"));
+                        "joint", "Joint", "motorunit", "Muscles and EMG",
+                        "musculotendon", "Muscles and Tendons"));
     }
 
     private static MenuGroup group(String title, String... idsAndTitles) {
@@ -404,7 +404,7 @@ public final class LegacyScreens {
                 "Compartment");
         Part declining = miscPart("Renshaw loop: declining factors (all pools)",
                 ReMoto.decliningRCtoMN, ReMoto.decliningMNtoRC);
-        return new LegacyScreen("synapse", "Synapse - connections",
+        return new LegacyScreen("synapse", "Synapses - connections",
                 "Every connection of the circuit, one line per kind of synapse: how strong it is, where"
                         + " it lands on the target cell, how many of the target cells it reaches and how long it"
                         + " takes to arrive.", selectors, List.of(part, declining),
@@ -472,7 +472,7 @@ public final class LegacyScreens {
     }
 
     /**
-     * The synapses of the screen Synapse - connections for a selection, in the order of its list
+     * The synapses of the screen Synapses - connections for a selection, in the order of its list
      * and of its field names ({@code ConductanceVO.compareTo}, as the original site: the soma
      * first). The page shows them in cards by origin ({@link SynapseCards}).
      */
@@ -666,7 +666,7 @@ public final class LegacyScreens {
                         + " conduction velocities is on the Nerve Stimulation screen."));
     }
 
-    // ------------------------------------------------------------------ Muscle and EMG
+    // ------------------------------------------------------------------ Muscles and EMG
 
     /**
      * motorunit.jsp / MotorUnitAction e emg.jsp / EMGAction numa tela só: as duas tinham o mesmo
@@ -697,7 +697,7 @@ public final class LegacyScreens {
                 ReMoto.thickness + ReMoto.SOL, ReMoto.thickness + ReMoto.MG, ReMoto.thickness + ReMoto.LG,
                 ReMoto.thickness + ReMoto.TA, ReMoto.skinLayer, ReMoto.tauAttenuation, ReMoto.cteEnlargement,
                 ReMoto.noiseEMG);
-        return new LegacyScreen("motorunit", "Muscle and EMG",
+        return new LegacyScreen("motorunit", "Muscles and EMG",
                 "What a motoneuron spike produces in the muscle: a twitch, which sums into the force, and"
                         + " an action potential, which sums into the electromyogram.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
@@ -1024,7 +1024,7 @@ public final class LegacyScreens {
                         Field.number("Forward rate", "1/ms", "alpha"),
                         Field.number("Backward rate", "1/ms", "beta"),
                         Field.number("Reversal potential", "mV", "e")));
-        return new LegacyScreen("markov", "Synapse - kinetics",
+        return new LegacyScreen("markov", "Synapses - kinetics",
                 "The kinetics of the synapses that arrive at a pool: how much transmitter a spike"
                         + " releases, how fast the receptors bind it and let it go, and which way the current then"
                         + " flows.",
@@ -1064,7 +1064,7 @@ public final class LegacyScreens {
                 List.of(Field.choice("Type", "dynamicType", "N", "none", "D", "Depressing", "F", "Facilitating"),
                         Field.number("Variation", "%", "variation"),
                         Field.number("Time constant", "ms", "tau")));
-        return new LegacyScreen("dynamics", "Synapse - dynamics",
+        return new LegacyScreen("dynamics", "Synapses - dynamics",
                 "Whether a synapse gets weaker or stronger as it is used, and how fast it recovers.",
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells")),
                 List.of(part),
@@ -1212,7 +1212,7 @@ public final class LegacyScreens {
                 item -> ((MotorUnitVO) item).getType(),
                 List.of(Field.number("Peak", "N", "twitchTension1", "twitchTension2"),
                         Field.number("Time-to-peak", "ms", "contractionTime1", "contractionTime2")))
-                // the same two numbers of the screen Muscle and EMG: also the Hill activation and
+                // the same two numbers of the screen Muscles and EMG: also the Hill activation and
                 // the peak and the time-to-peak of the Raikova-Aladjov twitch
                 .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Raikova, ReMoto.Hill);
         // Stored in the settings once someone changes them (LegacySettings.MOTOR_UNIT_RAIKOVA). The
@@ -1244,7 +1244,7 @@ public final class LegacyScreens {
                         Field.number("Toe curvature", "-", "c_T"),
                         Field.number("Length at linear region onset", "L0T", "LR_T")))
                 .onlyWith(byMuscle(), ReMoto.Hill);
-        return new LegacyScreen("musculotendon", "Muscle and Tendon",
+        return new LegacyScreen("musculotendon", "Muscles and Tendons",
                 "The mechanics of the muscle and of its tendon, in the parameters of whichever muscle"
                         + " model is in use.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
@@ -1255,7 +1255,7 @@ public final class LegacyScreens {
                         conf.setMuscle(sel.get("pool"), ReMoto.Hill, (MuscleVO) items.get(2).get(0));
                     }
                 },
-                List.of("The parameters used depend on the muscle model chosen in Muscle and EMG."));
+                List.of("The parameters used depend on the muscle model chosen in Muscles and EMG."));
     }
 
     // ------------------------------------------------------------------ apoio
