@@ -237,6 +237,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 ### Changed
 
+- **In the menu of the editor, *Proprioceptors* is under Parameters**, not under Structure: the
+  screen has no on/off and no quantity, only the models and the constants of the spindle and of the
+  Golgi tendon organ. The guide follows.
 - **The top bar has four places: Documentation, Simulator, API and GitHub**, the same on the site,
   in the guide, in the simulator and on the API page. Project and Guide became one place,
   Documentation, which leads to the home.

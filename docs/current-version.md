@@ -955,8 +955,8 @@ it was.
 |---|---|
 | Simulation | Scenario (name, description, seed), Duration and Time Step (on the old site, *Run → Simulation Start*; here the screen only keeps the duration and the step, and what runs it is the "Run this scenario" button) |
 | Stimulation | Nerve Stimulation, Injected Current |
-| Structure | Descending Commands, Neural Elements, Proprioceptors (the old *Muscle Spindle* and *Golgi Tendon Organ* screens in one) |
-| Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers, Joint (with the joint model), Muscle and EMG (the old *Muscle Units* and *Electromyogram* screens in one, with the muscle and MUAP models), Muscle and Tendon (the old *Musculotendon*) |
+| Structure | Descending Commands, Neural Elements |
+| Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers, Proprioceptors (the old *Muscle Spindle* and *Golgi Tendon Organ* screens in one), Joint (with the joint model), Muscle and EMG (the old *Muscle Units* and *Electromyogram* screens in one, with the muscle and MUAP models), Muscle and Tendon (the old *Musculotendon*) |
 
 The old *Biomechanical Elements* screen, which only had the two model choices, is gone: the joint
 model is chosen on *Joint* and the muscle model on *Muscle and EMG*, and the old links to it open

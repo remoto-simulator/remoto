@@ -394,13 +394,13 @@
               </tr>
               <tr>
                 <th scope="row">Structure</th>
-                <td><i>Descending Commands</i>, <i>Neural Elements</i>, <i>Proprioceptors</i> (the muscle spindle and
-                  the Golgi tendon organ), <i>Synapse - connections</i></td>
+                <td><i>Descending Commands</i>, <i>Neural Elements</i>, <i>Synapse - connections</i></td>
               </tr>
               <tr>
                 <th scope="row">Parameters</th>
                 <td><i>Synapse - dynamics</i>, <i>Synapse - kinetics</i>, <i>Conductances</i>,
-                  <i>Motoneurons</i>, <i>Interneurons</i>, <i>Sensory Fibers</i>, <i>Joint</i> (with the joint model),
+                  <i>Motoneurons</i>, <i>Interneurons</i>, <i>Sensory Fibers</i>, <i>Proprioceptors</i> (the muscle spindle
+                  and the Golgi tendon organ), <i>Joint</i> (with the joint model),
                   <i>Muscle and EMG</i> (with the muscle and MUAP models), <i>Muscle and Tendon</i>
                 </td>
               </tr>
@@ -454,7 +454,7 @@
           <li>
             <h3>The feedback</h3>
             <p>Afferents only fire if something drives them: set the spindle and Golgi tendon organ under
-              <i>Structure &rarr; Proprioceptors</i>, then pick the Hill muscle (<i>Parameters &rarr; Muscle and EMG</i>)
+              <i>Parameters &rarr; Proprioceptors</i>, then pick the Hill muscle (<i>Parameters &rarr; Muscle and EMG</i>)
               and a joint model that allows length changes (<i>Parameters &rarr; Joint</i>). With an isometric ankle and
               the default muscle, the spindle is not integrated (<a href="models/#receptors">why in Models</a>).
             </p>

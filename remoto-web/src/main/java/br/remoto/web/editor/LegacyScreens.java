@@ -93,15 +93,17 @@ public final class LegacyScreens {
         return List.of(
                 group("Simulation", "start", "Duration and Time Step"),
                 // a estimulação logo depois da simulação: é o que se muda de um experimento para
-                // outro; a estrutura reúne o que existe no modelo, dos comandos aos proprioceptores,
+                // outro; a estrutura reúne o que existe no modelo e como se liga,
                 // e os parâmetros vêm depois, os neurais e em seguida os do tornozelo e do músculo,
                 // onde também se escolhem os modelos de articulação e de músculo
                 group("Stimulation", "stimulation", "Nerve Stimulation", "injectedCurrent", "Injected Current"),
                 // Synapse - connections in the structure (request of 06/12/2026): it says what is
                 // wired to what, as Descending Commands and Neural Elements say what exists
                 group("Structure", "input", "Descending Commands", "network", "Neural Elements",
-                        "proprioceptors", "Proprioceptors", "synapse", "Synapse - connections"),
-                group("Parameters", "markov", "Synapse - kinetics",
+                        "synapse", "Synapse - connections"),
+                // Proprioceptors in the parameters (request of 07/12/2026): the screen has no on/off
+                // and no quantity, only the models and constants of the spindle and the tendon organ
+                group("Parameters", "markov", "Synapse - kinetics", "proprioceptors", "Proprioceptors",
                         "dynamics", "Synapse - dynamics", "conductance", "Conductances",
                         "motoneuron", "Motoneurons", "interneuron", "Interneurons", "sensory", "Sensory Fibers",
                         "joint", "Joint", "motorunit", "Muscle and EMG",
