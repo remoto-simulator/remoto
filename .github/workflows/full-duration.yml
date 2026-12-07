@@ -25,7 +25,7 @@ on:
         type: string
         default: ""
       keep:
-        description: "Keep the outputs of every run as an artifact, not only those of a run that differs"
+        description: "Keep the outputs of every run as an artifact, not only those of a run that differs (about 2 GB a part, 17 GB in all)"
         type: boolean
         default: false
 
@@ -94,12 +94,16 @@ jobs:
           retention-days: 35
           if-no-files-found: ignore
       # The outputs themselves, one gzip file each: only of a run whose hash differs (or of all of
-      # them, on request), to compare file by file.
+      # them, on request), to compare file by file. retention-days is 2 because the whole catalog
+      # weighs about 2 GB a part even gzipped: the keep=true run of 2026-12-06 left 16.8 GB alive
+      # across the eight parts, 34 times the 0.5 GB of Actions storage the account includes, and
+      # the quota alert arrived the same day. Two days are enough to download the part that
+      # differs; what has to last is the hashes artifact above, which is small.
       - name: Keep the outputs of the runs that differ
         if: always() && matrix.part != 'bistability'
         uses: actions/upload-artifact@v4
         with:
           name: full-duration-outputs-${{ env.name }}
           path: remoto-core/target/full-duration/csv/
-          retention-days: 7
+          retention-days: 2
           if-no-files-found: ignore
