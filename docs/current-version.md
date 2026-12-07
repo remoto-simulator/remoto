@@ -1372,9 +1372,12 @@ Not done, and nobody's decision but the maintainers'. None of these was started:
   `axonVelocitySTD` of the *Nerve Stimulation* screen already puts Gaussian noise on the ramp, but
   it is a single coefficient of variation for the motor and the sensory axons, and ReMoto_AIDP uses
   a mean and a deviation of its own for each nucleus and does not demyelinate the sensory ones.
-- **Protecting `master` and requiring pull requests** (issue #5), which is what lets the project
-  receive outside contributors, and **each release**, which is made by tag when the maintainers
-  decide ([RELEASING.md](../RELEASING.md)).
+- **Requiring pull requests on `master`**, which is what lets the project receive outside
+  contributors. Issue #5 closed on 2026-12-07 with a lighter protection: repository rules forbid
+  force pushes to `master` and its deletion, and moving or deleting a `v*` tag. Work still goes
+  straight to `master` while there is a single developer; pull requests become required with the
+  first outside contributor. Each release is made by tag when the maintainers decide
+  ([RELEASING.md](../RELEASING.md)).
 
 ### What waits for other people
 
