@@ -136,9 +136,11 @@
     <g th:classappend="${ausentes != null and ausentes.contains('DT')} ? 'ausente'">
     <rect class="caixa" x="40" y="4" width="250" height="48" rx="3"/>
     <text class="rotulo forte" x="165" y="22" text-anchor="middle" th:text="#{editor.fig.struct.descending}">Comandos descendentes</text>
-    <text class="rotulo" x="165" y="43" text-anchor="middle" th:text="#{editor.fig.struct.tracts}">diretos e por interneurônios</text>
+    <text class="rotulo" x="165" y="43" text-anchor="middle" th:text="#{editor.fig.struct.tracts}">CM, ExcINs e InhINs (ext e flex)</text>
     <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-MN')} ? 'sem-conexao'" d="M120 52V106" marker-end="url(#fs-dt)"/>
     <path class="descendente" th:classappend="${semConexao != null and semConexao.contains('DT-IN')} ? 'sem-conexao'" d="M210 52V96Q210 104 226 104H262V194" marker-end="url(#fs-dt)"/>
+    <text class="rotulo" x="114" y="67" text-anchor="end" th:text="#{editor.fig.struct.dt.direct}">direto</text>
+    <text class="rotulo" x="216" y="67" th:text="#{editor.fig.struct.dt.indirect}">por interneurônios</text>
     </g>
 
     <!-- medula espinhal: núcleos motores e interneurônios -->
