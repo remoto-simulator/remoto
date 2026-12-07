@@ -158,6 +158,7 @@ previous release tag, or the commit that stands for it (see *Releases so far* fo
 | 4.0.0 | [10.5281/zenodo.24501093](https://doi.org/10.5281/zenodo.24501093) |
 | 4.1.0 | [10.5281/zenodo.24733802](https://doi.org/10.5281/zenodo.24733802) |
 | 4.1.1 to 4.1.5 | none: PATCH releases, which change no result (see *A DOI, or not*) |
+| 4.2.0 | [10.5281/zenodo.24937859](https://doi.org/10.5281/zenodo.24937859) |
 
 The dates and the content of each release are in [CHANGELOG.md](CHANGELOG.md). A release that got
 a DOI has the line *Archived on Zenodo* under its heading there, written by `scripts/deploy.sh`.
