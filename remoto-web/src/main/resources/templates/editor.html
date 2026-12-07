@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title th:text="#{editor.title(${scenario.name})}">Editar – ReMoto</title>
+  <title th:text="#{editor.title(${shownName})}">Editar – ReMoto</title>
   <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
   <link rel="icon" th:href="@{/img/remoto-icon.svg}" type="image/svg+xml">
   <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
@@ -30,7 +30,7 @@
 <!-- a barra 2 do editor: o cenário aberto e o que se faz com ele -->
 <div class="barra-cenario">
   <a th:href="@{/}" class="voltar" th:text="#{editor.back}">Meus cenários</a>
-  <strong th:text="${scenario.name}">cenário</strong>
+  <strong th:text="${shownName}">cenário</strong>
   <span class="codigo-cenario"><span th:text="#{runs.code.scenario}">Cenário:</span>
     <code th:text="${scenario.id}">01M8…</code></span>
   <form th:action="@{/editor/{id}/run(id=${scenario.id})}" method="post" class="inline" id="rodar-cenario">

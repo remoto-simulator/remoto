@@ -48,10 +48,12 @@ class EditorController {
 
     private final ScenarioRepository scenarios;
     private final SimulationService simulations;
+    private final ScenarioTexts texts;
 
-    EditorController(ScenarioRepository scenarios, SimulationService simulations) {
+    EditorController(ScenarioRepository scenarios, SimulationService simulations, ScenarioTexts texts) {
         this.scenarios = scenarios;
         this.simulations = simulations;
+        this.texts = texts;
     }
 
     @GetMapping
@@ -232,6 +234,9 @@ class EditorController {
             screen = LegacyScreens.find(screen).orElseThrow().id();
         }
         model.addAttribute("scenario", scenario);
+        // the title of the page: a copy of a public scenario under the name the list gave it, in the
+        // language of the page. The "Name" field of the General screen keeps the stored name.
+        model.addAttribute("shownName", texts.ownName(scenario.name()));
         // what the figure of the structure fades: the elements this scenario leaves out
         model.addAttribute("ausentes", ModelPresence.absent(scenario));
         // and the arrows whose fiber is there but reaches nothing present: dashed

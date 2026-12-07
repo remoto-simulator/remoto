@@ -116,6 +116,24 @@ public class ScenarioTexts {
                 .orElse(run.scenarioName());
     }
 
+    /**
+     * The name to show for a scenario of one's own stored under {@code name}: a copy of a public
+     * scenario has the name of that scenario in the language of the page, with the date of a later
+     * copy after it, as the list of scenarios shows it; any other keeps its name. Only what is
+     * shown changes: the copy keeps the English name it was stored under, which is how it is
+     * recognized as a copy.
+     */
+    public String ownName(String name) {
+        if (name != null) {
+            for (Scenario p : catalog.list()) {
+                if (p.name() != null && PageController.isCopyName(p.name(), name)) {
+                    return name(p) + withoutFormerPrefix(name).substring(p.name().length());
+                }
+            }
+        }
+        return name;
+    }
+
     /** What the search box of the list matches: id, and name and description in English and in the page language. */
     public String search(Scenario s) {
         String local = name(s) + ' ' + description(s);

@@ -108,6 +108,28 @@ class EditorIntegrationTest {
                 .andExpect(content().contentTypeCompatibleWith("application/problem+json"));
     }
 
+    /**
+     * The title of the editor names a copy of a public scenario as the list of scenarios does: in
+     * the language of the page. A failure in the first pair means the page in Portuguese shows the
+     * English name again; in the last one, that the "Name" field stopped holding the stored name,
+     * and saving the screen would rename the copy without anyone typing.
+     */
+    @Test
+    void theTitleOfACopyIsInTheLanguageOfThePage() throws Exception {
+        String id = copyAs("ana");
+        String pt = mvc.perform(get("/editor/" + id).session(session("ana")).header("Accept-Language", "pt-BR"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        String en = mvc.perform(get("/editor/" + id).session(session("ana")).header("Accept-Language", "en-US"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        assertThat(pt).as("the title bar of the editor, page in Portuguese")
+                .contains("<strong>Contração do sóleo</strong>");
+        assertThat(en).as("the title bar of the editor, page in English")
+                .contains("<strong>Soleus contraction</strong>");
+        assertThat(pt).as("the Name field holds the name the copy is stored under")
+                .contains("name=\"name\" value=\"Soleus contraction\"");
+    }
+
     @Test
     void outroUsuarioNaoAbreOEditor() throws Exception {
         String id = copyAs("ana");
