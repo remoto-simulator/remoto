@@ -104,11 +104,11 @@
           <p>Duas coisas valem antes da lista. Primeiro, <b>quase tudo começa desligado</b>: um cenário cria só o que
             declara, e um modelo que não está no cenário não é simulado &mdash; não é simulado como zero. Segundo,
             vários elementos vêm em <b>mais de um modelo</b>, e o cenário escolhe: o músculo, o fuso, a articulação
-            e, agora, a membrana do motoneurônio. A escolha que o site antigo fazia continua sendo o padrão em todos
-            eles, para que os cenários publicados continuem dando os resultados publicados.</p>
+            e, agora, a membrana do motoneurônio. O padrão, em todos eles, é o modelo dos trabalhos publicados, para
+            que os cenários publicados continuem dando os resultados publicados.</p>
           <p>Todo parâmetro nomeado aqui é editável, e o editor preserva os parâmetros, as unidades e os limites dos
-            modelos originais enquanto organiza as telas em quatro grupos &mdash; e é por isso que os artigos escritos
-            para o site antigo ainda descrevem o que você configura.</p>
+            modelos originais enquanto organiza as telas em quatro grupos &mdash; e é por isso que os artigos publicados
+            com o ReMoto ainda descrevem o que você configura.</p>
         </div>
       </div>
     </section>
@@ -761,10 +761,10 @@
             para que uma curva de força achatada com esse modelo selecionado seja reconhecida pelo que é.</p>
           <p>O <b>EMG</b> é um caminho separado a partir dos mesmos disparos. O sinal bruto é a soma dos potenciais
             de ação de todas as unidades, com a atenuação de cada uma. O que a tela de resultados mostra por padrão é
-            essa soma com ruído e um passa-faixa de 50 a 1000&nbsp;Hz, que é como o site antigo apresentava; a ordem
+            essa soma com ruído e um passa-faixa de 50 a 1000&nbsp;Hz; a ordem
             do filtro, as frequências de corte, o nível de ruído, a atenuação e a amostragem são todos opções, e a
             soma sem filtro está disponível, assim como o EMG de uma unidade guardada.</p>
-          <p id="emg-noise">O ruído da tela antiga é branco e uniforme, escalado pela média de |EMG|: cresce com a
+          <p id="emg-noise">O ruído padrão, <i>Branco</i>, é branco e uniforme, escalado pela média de |EMG|: cresce com a
             contração e some no repouso. O modelo de ruído <i>Em camadas</i> é, em vez disso, o ruído de um registro,
             o mesmo em repouso e na contração, em três camadas somadas ao EMG antes do filtro: um piso de banda larga
             com densidade espectral de potência proporcional a f<sup>inclinação</sup> (0 é branco, &minus;1 é rosa),
@@ -818,7 +818,7 @@
           </li>
           <li>
             <b>Ângulo imposto</b>
-            <p>Não existia no site original, e é o jeito mais simples de entregar uma perturbação: o cenário conduz o
+            <p>É o jeito mais simples de entregar uma perturbação: o cenário conduz o
               ângulo por um sinal próprio &mdash; um toque de tendão, um estiramento em rampa &mdash; e tudo rio
               abaixo responde livremente.</p>
           </li>

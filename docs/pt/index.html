@@ -422,57 +422,42 @@
     <section class="sec" id="versions">
       <div class="sec-no" id="version"><b>2</b>Versões</div>
       <div class="sec-body">
-        <h2>Os modelos publicados numa plataforma que roda hoje</h2>
+        <h2>Rodar, repetir e automatizar</h2>
         <div class="prose">
-          <p class="lead">O site antigo do ReMoto dependia de applets Java e de software de servidor que
-            não recebe mais atualizações de segurança. A versão 4 mantém os modelos e troca tudo em volta deles, e
-            acrescenta, como opção, os recursos das versões em Fortran.</p>
+          <p class="lead">A versão 4 roda os modelos publicados do ReMoto no navegador, sem plug-ins, e também fora dele: na linha
+            de comando, em Python e pela API REST. Cada simulação guarda o cenário, a semente e a versão do motor, e
+            os recursos das versões em Fortran entram como opções do cenário.</p>
         </div>
 
         <div class="tbl-wrap">
           <table>
-            <caption><b>Tabela 1</b>O que mudou entre o site legado e a versão 4.</caption>
-            <thead>
-              <tr>
-                <th></th>
-                <th>Versão legada</th>
-                <th>Versão 4</th>
-              </tr>
-            </thead>
+            <caption><b>Tabela 1</b>A versão 4 em resumo.</caption>
             <tbody>
               <tr>
-                <th>Tecnologias</th>
-                <td>Java 8, Struts 1, JSP, applets Java, Tomcat 7, HSQLDB</td>
-                <td>Java 25, Spring Boot 4, Thymeleaf, htmx e uPlot; arquivos em vez de banco de dados; um JAR
-                  executável</td>
+                <th scope="row">Tecnologias</th>
+                <td>Java 25, Spring Boot 4, Thymeleaf, htmx e uPlot; arquivos em vez de banco de dados; um JAR executável</td>
               </tr>
               <tr>
-                <th>Modelos</th>
-                <td>Todos os modelos publicados</td>
-                <td>Os mesmos modelos, portados na 4.0.0 com resultados idênticos bit a bit e corrigidos desde
-                  então, e os recursos da versão em Fortran, como opção</td>
+                <th scope="row">Modelos</th>
+                <td>Os modelos publicados, portados na 4.0.0 com resultados idênticos bit a bit aos do código original e
+                  corrigidos desde então, e os recursos das versões em Fortran, como opção</td>
               </tr>
               <tr>
-                <th>Números aleatórios</th>
-                <td>Sem seed: nenhuma simulação igual à outra</td>
+                <th scope="row">Números aleatórios</th>
                 <td>Uma seed por cenário: a mesma seed dá os mesmos resultados</td>
               </tr>
               <tr>
-                <th>Usuários</th>
-                <td>Contas guardadas no banco de dados</td>
+                <th scope="row">Usuários</th>
                 <td>Sem login: cada navegador tem sua área, guardada por um cookie de 30 dias; os cenários viajam como
                   arquivos</td>
               </tr>
               <tr>
-                <th>Fora do navegador</th>
-                <td>Nada</td>
+                <th scope="row">Fora do navegador</th>
                 <td>Execução pela linha de comando, protocolos em lote, um pacote Python com exportação para Neo e
-                  NWB, e a <a href="../simulator/swagger-ui.html">API REST</a>
-                </td>
+                  NWB, e a <a href="../simulator/swagger-ui.html">API REST</a></td>
               </tr>
               <tr>
-                <th>Estado</th>
-                <td>Sem manutenção, mantida no <a href="https://github.com/rnwatanabe/remoto" target="_blank" rel="noopener">repositório pai</a></td>
+                <th scope="row">Estado</th>
                 <td>Mantida e testada a cada commit</td>
               </tr>
             </tbody>
@@ -491,6 +476,14 @@
               href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a>) são
             opções do cenário desligadas por padrão; veja <a href="../guide/pt/models/#choices">o que o cenário pode
               trocar</a> e <a href="#credits">Créditos</a>.</p>
+        </div>
+
+        <div class="prose mt-18">
+          <p><b>De onde vem.</b> O ReMoto foi publicado primeiro como um site com applets Java, cuja última versão
+            estável é de dezembro de 2011 (Tabela 2) e continua, sem manutenção, no <a
+              href="https://github.com/rnwatanabe/remoto" target="_blank" rel="noopener">repositório pai</a>. A
+            versão 4 trouxe os modelos dele para Java 25, conferindo no porte, a 4.0.0, que cada um dava os mesmos
+            resultados, bit a bit.</p>
         </div>
 
         <div class="note" id="validation">
@@ -653,8 +646,7 @@
       <div class="sec-body">
         <h2>Os artigos por trás dos modelos</h2>
         <div class="prose">
-          <p class="lead">Tudo o que foi publicado sobre o ReMoto e os modelos que ele simula, como está no site
-            antigo. Se usar o ReMoto num trabalho, cite os artigos em periódicos; para citar o próprio programa, use o
+          <p class="lead">Tudo o que foi publicado sobre o ReMoto e os modelos que ele simula. Se usar o ReMoto num trabalho, cite os artigos em periódicos; para citar o próprio programa, use o
             <a href="https://doi.org/10.5281/zenodo.24488862" target="_blank" rel="noopener">DOI</a> dele, que resolve sempre para a última
             versão.
           </p>

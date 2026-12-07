@@ -104,11 +104,11 @@
           <p>Two things are worth knowing before the list. First, <b>almost everything starts switched off</b>: a
             scenario creates only what it declares, and a model that is not in the scenario is not simulated at all
             &mdash; not simulated as zero. Second, several elements come in <b>more than one model</b>, and the
-            scenario chooses: the muscle, the spindle, the joint, and now the motoneuron membrane. The choice the old
-            site made is still the default everywhere, so published scenarios keep giving published results.</p>
+            scenario chooses: the muscle, the spindle, the joint, and now the motoneuron membrane. The default
+            everywhere is the model of the published work, so published scenarios keep giving published results.</p>
           <p>Every parameter named here is editable, and the editor preserves the names, units and limits of the
-            original models while organising screens into four groups &mdash; which is why the papers written for the
-            legacy site still describe what you configure.</p>
+            original models while organising screens into four groups &mdash; which is why the papers published with
+            ReMoto still describe what you configure.</p>
         </div>
       </div>
     </section>
@@ -761,10 +761,10 @@
             so that a flat force curve with that model selected is recognised for what it is.</p>
           <p>The <b>EMG</b> is a separate path with the same spikes. The raw signal is the sum of the action
             potentials of every unit, with the attenuation of each. What the results screen shows by default is that
-            sum with noise added and a band pass from 50 to 1000&nbsp;Hz, which is how the old site presented it; the
+            sum with noise added and a band pass from 50 to 1000&nbsp;Hz; the
             filter order, the cut-offs, the noise level, the attenuation and the sampling are all options, and the
             unfiltered sum is available, as is the EMG of a single stored unit.</p>
-          <p id="emg-noise">The noise of the old screen is white and uniform, scaled by the mean of |EMG|: it grows
+          <p id="emg-noise">The default noise, <i>White</i>, is white and uniform, scaled by the mean of |EMG|: it grows
             with the contraction and disappears at rest. The noise model <i>Layered</i> is the noise of a recording
             instead, the same at rest and in contraction, in three layers added to the EMG before the filter: a
             broadband floor with a power spectral density proportional to f<sup>slope</sup> (0 is white, &minus;1
@@ -818,7 +818,7 @@
           </li>
           <li>
             <b>Imposed angle</b>
-            <p>Not in the original site, and the simplest way to deliver a perturbation: the scenario drives the
+            <p>The simplest way to deliver a perturbation: the scenario drives the
               angle along a signal of its own &mdash; a tendon tap, a ramp stretch &mdash; and everything downstream
               responds freely.</p>
           </li>
