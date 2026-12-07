@@ -16,7 +16,7 @@ ReMoto was developed over more than a decade at the Biomedical Engineering Labor
 
 ## Repository status
 
-This repository contains the new version of ReMoto. Of the legacy version, only the parts the new one still uses are kept; the rest (the Struts/JSP site, applets and classes outside the build) was removed and remains in the Git history and in the parent repository, [rnwatanabe/remoto](https://github.com/rnwatanabe/remoto).
+This repository contains the new version of ReMoto. Of the legacy version, only the parts the new one still uses are kept; the rest (the Struts/JSP site, applets and classes outside the build) was removed and remains in the Git history and in the parent repository, [rnwatanabe/remoto](https://github.com/rnwatanabe/remoto). This repository started as a fork of it; the fork link was detached on GitHub so that the project shows up in search (issue #4), and the lineage is kept here and in [CITATION.cff](CITATION.cff).
 
 | | Legacy version | New version |
 |---|---|---|
