@@ -373,7 +373,8 @@ public final class LegacyScreens {
      */
     private static LegacyScreen synapses() {
         List<SelectorDef> selectors = List.of(
-                new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells"),
+                // "Target pool" (request of 06/12/2026): the synapses listed are those that arrive at it
+                new SelectorDef("pool", "Target pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells"),
                 new SelectorDef("typePre", "Incoming cell", conf -> List.of(
                         new Field.Option(ReMoto.ACTIVE, "active"), new Field.Option(ReMoto.ALL, "all")), ReMoto.ACTIVE)
                         .opensOn(ReMoto.ALL),
