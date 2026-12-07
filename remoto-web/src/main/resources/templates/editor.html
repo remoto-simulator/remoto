@@ -115,7 +115,7 @@
            contam as duas distâncias da tabela -->
       <th:block th:if="${screen == 'stimulation'}" th:insert="~{figuras-editor :: estimulacao}"></th:block>
       <th:block th:if="${screen == 'joint'}" th:insert="~{figuras-editor :: articulacao}"></th:block>
-      <!-- Sinapse - conexões abre com as vias do cenário salvo, desenhadas da própria tabela -->
+      <!-- Sinapses - conexões abre com as vias do cenário salvo, desenhadas da própria tabela -->
       <th:block th:if="${screen == 'synapse' and vias != null and !vias.empty()}"
                 th:insert="~{figuras-editor :: vias}"></th:block>
 
