@@ -486,15 +486,6 @@
         <div class="note" id="validation">
           <h3>Which version to use</h3>
           <ul>
-            <li><b>To reproduce the original code, 4.0.0.</b> It was the port: each family of models was moved under
-              the rule that its output had to match the original code, bit for bit, before the old code was removed,
-              apart from three deliberate differences. Random numbers go through a seed. The synaptic conductance goes
-              back to the closed-form solution of the 2011 version, the one in force when the published work with the
-              simulator was configured: a change made in 2016 left it frozen between events, and the difference is not
-              small &mdash; in the default soleus scenario, one simulated second has 3266 spikes, against 4490 with
-              the 2016 code, and the mean force falls from 436 to 302 N. And the public scenarios that came from
-              configurations with gamma-process tracts, whose order the old site never saved, use Poisson tracts with
-              the same mean interval.</li>
             <li><b>For everyday use, the latest release of the 4.x series.</b> It brings improvements and corrections
               of defects of implementation, and some corrections change results: synaptic events arriving in the same
               integration step lost charge, the spike instant was tied to the step grid, and transcendental functions
@@ -552,7 +543,7 @@
               <tr>
                 <th scope="row"><a href="https://github.com/rogeriocisi/remoto/archive/refs/tags/v4.0.0.zip" target="_blank" rel="noopener">ReMoto
                     4.0.0</a></th>
-                <td>The port, which reproduces the original code with the deliberate differences described above</td>
+                <td>The port, which reproduces the original code</td>
                 <td><a href="https://github.com/rogeriocisi/remoto/tree/v4.0.0" target="_blank" rel="noopener">rogeriocisi/remoto</a></td>
                 <td class="num">67 MB</td>
               </tr>

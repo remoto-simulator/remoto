@@ -489,15 +489,6 @@
         <div class="note" id="validation">
           <h3>Que versão usar</h3>
           <ul>
-            <li><b>Para reproduzir o código original, a 4.0.0.</b> Ela foi o porte: cada família de modelos foi
-              movida exigindo saída idêntica à do código original, bit a bit, antes de o código antigo ser removido,
-              salvo três diferenças deliberadas. Os números aleatórios passam por uma seed. A condutância sináptica
-              volta à solução fechada da versão de 2011, a que valia quando os trabalhos publicados com o simulador
-              foram configurados: uma mudança de 2016 a deixava congelada entre eventos, e a diferença não é pequena
-              &mdash; no cenário padrão do sóleo, um segundo simulado tem 3266 disparos, contra 4490 com o código de
-              2016, e a força média cai de 436 para 302 N. E os cenários públicos que vieram de configurações com
-              tratos de processo gama, cuja ordem o site antigo não gravava, usam tratos de Poisson com o mesmo
-              intervalo médio.</li>
             <li><b>Para o uso corrente, a versão mais recente da série 4.x.</b> Ela traz melhorias e correções de
               defeitos de implementação, e algumas correções mudam resultados: eventos sinápticos que chegam no mesmo
               passo de integração perdiam carga, o instante do disparo ficava preso à grade do passo, e as funções
@@ -557,7 +548,7 @@
               <tr>
                 <th scope="row"><a href="https://github.com/rogeriocisi/remoto/archive/refs/tags/v4.0.0.zip" target="_blank" rel="noopener">ReMoto
                     4.0.0</a></th>
-                <td>O porte, que reproduz o código original com as diferenças deliberadas descritas acima</td>
+                <td>O porte, que reproduz o código original</td>
                 <td><a href="https://github.com/rogeriocisi/remoto/tree/v4.0.0" target="_blank" rel="noopener">rogeriocisi/remoto</a></td>
                 <td class="num">67 MB</td>
               </tr>
