@@ -87,7 +87,11 @@ jobs:
   # ("not acquired by Runner of type hosted") on six pushes in a row, which turned every run red
   # and would have blocked the release script, which refuses a commit whose CI is not green.
   # Windows gets a machine at once and keeps running on every push.
+  # On macOS the job may fail without turning the run red: on 2026-12-07 the tag v4.2.0 deployed,
+  # yet its run ended in failure only because no macOS machine took the job. A macOS failure still
+  # shows on the job itself, so it must be read there before trusting a release.
   portabilidade:
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
