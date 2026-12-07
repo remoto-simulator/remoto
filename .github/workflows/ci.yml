@@ -169,7 +169,9 @@ jobs:
       # retention-days existe porque o padrão do GitHub é 90 dias e este JAR tem 32 MB: em
       # 28/11/2026 havia 52 cópias vivas somando 1,57 GB, 99% do armazenamento de Actions da
       # conta, e o alerta de 90% da cota chegou. O JAR já é publicado no servidor por este mesmo
-      # workflow, então guardá-lo serve só para rollback rápido — e para isso uma semana basta.
+      # workflow, então guardá-lo serve só para rollback rápido — e para isso três dias bastam.
+      # Eram sete dias até 06/12/2026, quando as sete cópias vivas ocupavam 228 MB, 46% da cota
+      # de 0,5 GB, e um dia de dois pushes chegava a dez cópias.
       - name: Guardar o JAR desta versão
         if: steps.config.outputs.pronto == 'true'
         uses: actions/upload-artifact@v4
@@ -177,7 +179,7 @@ jobs:
           name: remoto-web-jar
           path: remoto-web/target/remoto-web-*.jar
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 3
 
       - name: Preparar o acesso ao servidor
         if: steps.config.outputs.pronto == 'true'
