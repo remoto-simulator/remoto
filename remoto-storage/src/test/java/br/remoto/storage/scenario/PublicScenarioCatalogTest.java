@@ -1,0 +1,58 @@
+package br.remoto.storage.scenario;
+
+import br.remoto.storage.DataLayout;
+import br.remoto.storage.JsonCodec;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+
+import static br.remoto.storage.StorageTestSupport.scenario;
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The signature that lets the list of runs keep the public scenarios it read (issue #54): it must
+ * change whenever what {@code list()} would give can have changed, and only then.
+ */
+class PublicScenarioCatalogTest {
+
+    @TempDir
+    Path data;
+
+    @Test
+    void theSignatureChangesWithTheFolderAndOnlyWithIt() throws Exception {
+        Path folder = Files.createDirectories(data.resolve("public"));
+        JsonCodec json = new JsonCodec();
+        PublicScenarioCatalog catalog = new PublicScenarioCatalog(new DataLayout(data, folder), json);
+        Path a = folder.resolve("a.json");
+        json.writeAtomically(a, scenario("A"));
+
+        long first = catalog.signature();
+        assertThat(catalog.signature()).as("nothing changed").isEqualTo(first);
+
+        json.writeAtomically(folder.resolve("b.json"), scenario("B"));
+        long added = catalog.signature();
+        assertThat(added).as("a file added").isNotEqualTo(first);
+
+        json.writeAtomically(a, scenario("A, longer name"));
+        Files.setLastModifiedTime(a, FileTime.fromMillis(Files.getLastModifiedTime(a).toMillis() + 2_000));
+        long rewritten = catalog.signature();
+        assertThat(rewritten).as("a file rewritten").isNotEqualTo(added);
+
+        Files.delete(folder.resolve("b.json"));
+        assertThat(catalog.signature()).as("a file removed").isNotEqualTo(rewritten);
+    }
+
+    @Test
+    void existsSaysWhetherTheFileIsThereWithoutReadingIt() throws Exception {
+        Path folder = Files.createDirectories(data.resolve("public"));
+        PublicScenarioCatalog catalog = new PublicScenarioCatalog(new DataLayout(data, folder), new JsonCodec());
+        Files.writeString(folder.resolve("broken.json"), "not json");
+
+        assertThat(catalog.exists("broken")).as("there, even if it would not read").isTrue();
+        assertThat(catalog.exists("missing")).isFalse();
+        assertThat(catalog.exists("../public/broken")).as("an unsafe id").isFalse();
+    }
+}

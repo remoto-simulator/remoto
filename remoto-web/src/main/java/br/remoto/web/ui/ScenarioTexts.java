@@ -11,8 +11,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -110,7 +112,19 @@ public class ScenarioTexts {
         if (run.scenarioId() == null) {
             return run.scenarioName();
         }
-        return catalog.find(run.scenarioId())
+        return runName(run, catalog.find(run.scenarioId()));
+    }
+
+    /** {@link #runName(RunManifest)}, with the public scenarios already read by the caller. */
+    public String runName(RunManifest run, List<Scenario> publicScenarios) {
+        if (run.scenarioId() == null) {
+            return run.scenarioName();
+        }
+        return runName(run, publicScenarios.stream().filter(s -> run.scenarioId().equals(s.id())).findFirst());
+    }
+
+    private String runName(RunManifest run, Optional<Scenario> scenario) {
+        return scenario
                 .filter(s -> s.name() != null && s.name().equals(withoutFormerPrefix(run.scenarioName())))
                 .map(this::name)
                 .orElse(run.scenarioName());

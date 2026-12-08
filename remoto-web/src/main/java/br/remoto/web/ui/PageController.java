@@ -143,7 +143,8 @@ class PageController {
         // "Continue de onde parou": the last runs of who comes back, and how many there are in all
         List<RunManifest> all = runs.list(caller.id());
         model.addAttribute("runCount", all.size());
-        model.addAttribute("recentRuns", all.stream().limit(RECENT_RUNS).map(m -> row(caller, m)).toList());
+        List<Scenario> publicScenarios = publicScenariosForRows();
+        model.addAttribute("recentRuns", all.stream().limit(RECENT_RUNS).map(m -> row(caller, m, publicScenarios)).toList());
         return "index";
     }
 
@@ -338,7 +339,8 @@ class PageController {
 
     @GetMapping("/ui/runs")
     String runs(Caller caller, Model model) {
-        List<RunRow> rows = runs.list(caller.id()).stream().map(m -> row(caller, m)).toList();
+        List<Scenario> publicScenarios = publicScenariosForRows();
+        List<RunRow> rows = runs.list(caller.id()).stream().map(m -> row(caller, m, publicScenarios)).toList();
         model.addAttribute("runs", rows);
         return "fragments :: runs";
     }
@@ -480,19 +482,41 @@ class PageController {
         return runs(caller, model);
     }
 
+    /** The public scenarios as last read, and the {@link PublicScenarioCatalog#signature()} of that reading. */
+    private record PublicScenarios(long signature, List<Scenario> scenarios) {
+    }
+
+    private volatile PublicScenarios lastPublicRead;
+
+    /**
+     * The public scenarios that name the rows of the runs, read again only when the folder changes
+     * (issue #54): the list of runs comes back every 4 s, and each run of one's own scenario read
+     * the 46 files again, 6.5 MB of JSON, so that an area with a dozen such runs took more than a
+     * second a poll. Only the names of these are used: they are not handed to the engine.
+     */
+    private List<Scenario> publicScenariosForRows() {
+        long signature = catalog.signature();
+        PublicScenarios read = lastPublicRead;
+        if (read == null || read.signature() != signature) {
+            read = new PublicScenarios(signature, catalog.list());
+            lastPublicRead = read;
+        }
+        return read.scenarios();
+    }
+
     /**
      * A run as the lists show it: by the code and the name of its scenario ("B1 Curva do reflexo
      * H..."), or, for a copy of a public scenario, by the name of that scenario and whose copy it is,
      * as the card of the copy shows it. The run and the scenario are no longer named by their ids
      * here: those are in the provenance of the results.
      */
-    private RunRow row(Caller caller, RunManifest m) {
+    private RunRow row(Caller caller, RunManifest m, List<Scenario> publicScenarios) {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
         String origin = sources.origin(caller, m.scenarioId());
         boolean isPublic = "public".equals(origin);
         String code = isPublic ? ScenarioGroups.codeOf(m.scenarioId()) : "";
-        OwnLabel own = isPublic ? null : ownLabel(m.scenarioName(), catalog.list());
-        String name = own != null && own.copyOf() != null ? own.name() : texts.runName(m);
+        OwnLabel own = isPublic ? null : ownLabel(m.scenarioName(), publicScenarios);
+        String name = own != null && own.copyOf() != null ? own.name() : texts.runName(m, publicScenarios);
         return new RunRow(m.runId(), name, durations.of(caller.id(), m), m.status(), label(m.status()),
                 percent,
                 created("date").format(m.createdAt()), created("time").format(m.createdAt()),

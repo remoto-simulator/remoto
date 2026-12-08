@@ -6,6 +6,7 @@ import br.remoto.storage.Ids;
 import br.remoto.storage.JsonCodec;
 import br.remoto.storage.StorageFiles;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -37,6 +38,30 @@ public final class PublicScenarioCatalog {
         }
         Path file = layout.publicScenariosDir().resolve(id + ".json");
         return Files.isRegularFile(file) ? Optional.of(load(file)) : Optional.empty();
+    }
+
+    /** Whether a public scenario with this id exists, without reading it. */
+    public boolean exists(String id) {
+        return Ids.isSafe(id) && Files.isRegularFile(layout.publicScenariosDir().resolve(id + ".json"));
+    }
+
+    /**
+     * A number that changes when a file of the folder is added, removed or rewritten (name, size and
+     * time of change), so that who keeps what {@link #list()} gave knows when to read it again
+     * without reading it: the list is 46 files and 6.5 MB of JSON.
+     */
+    public long signature() {
+        long signature = 17;
+        for (Path file : StorageFiles.filesEndingWith(layout.publicScenariosDir(), ".json")) {
+            signature = 31 * signature + file.getFileName().toString().hashCode();
+            try {
+                signature = 31 * signature + Files.getLastModifiedTime(file).toMillis();
+                signature = 31 * signature + Files.size(file);
+            } catch (IOException e) {
+                signature = 31 * signature - 1;
+            }
+        }
+        return signature;
     }
 
     private Scenario load(Path file) {

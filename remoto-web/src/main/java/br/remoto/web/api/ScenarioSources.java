@@ -37,7 +37,7 @@ public class ScenarioSources {
         if (scenarios.find(caller.id(), scenarioId).isPresent()) {
             return "mine";
         }
-        return catalog.find(scenarioId).isPresent() ? "public" : null;
+        return catalog.exists(scenarioId) ? "public" : null;
     }
 
     public Scenario resolve(Caller caller, RunRequest request) {
