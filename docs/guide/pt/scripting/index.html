@@ -670,8 +670,8 @@ s.save("meu-cenario.json")</pre>
             variável <code>REMOTO_JAR</code> ou em <code>remoto-cli/target/remoto-cli.jar</code> a partir da pasta
             atual, e o Java em <code>java=</code>, <code>REMOTO_JAVA</code>, <code>JAVA_HOME</code> ou no
             <code>PATH</code>. <code>duration_ms</code>, <code>seed</code> e <code>threads</code> fazem o mesmo que
-            as opções do <code>run</code>; uma simulação que falha levanta <code>RunFailed</code>, com a mensagem do
-            comando. Três sementes da contração do sóleo:</p>
+            as opções do <code>run</code>, e a pasta, como no <code>-o</code>, tem de ser nova ou estar vazia; uma
+            simulação que falha levanta <code>RunFailed</code>, com a mensagem do comando. Três sementes da contração do sóleo:</p>
         </div>
         <pre class="term">from pyremoto import Scenario, run_local
 
@@ -773,9 +773,11 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
             mesmo com uma execução, para que o número simulado e o publicado sejam a mesma medida. Os filtros
             precisam do SciPy, um extra do pacote: <code>pip install "./python[analysis]"</code>.</p>
         </div>
-        <pre class="term">from pyremoto import Run, discharge_statistics, power_law, steady
+        <pre class="term">from pyremoto import (Scenario, discharge_statistics, power_law, run_local, set_descending_command,
+                      steady)
 
-run = Run("resultados/contracao")
+cenario = Scenario.load("scenarios/projectfr-force-variability.json")
+run = run_local(cenario, "resultados/contracao", duration_ms=5000)   <span class="c"># ou Run(...) de uma execução que você tem</span>
 torque = steady(run.series("torque"), 2000, 5000)   <span class="c"># 25 Hz, fase zero, sem a reta de regressão</span>
 torque.mean, torque.sd, torque.cv                   <span class="c"># um Steady</span>
 emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remove_trend=False)
@@ -783,8 +785,12 @@ emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remov
 units = discharge_statistics(run.spikes("disparos-SOL"), 2000, 5000)
 units.rate_hz, units.isi_cv, units.cv2              <span class="c"># um UnitStatistics: um valor por motoneurônio</span>
 
-law = power_law(torques_medios, dps_do_torque)      <span class="c"># um PowerLaw: inclinação em log-log, com o intervalo</span>
-law.slope, law.low, law.high</pre>
+torques = []                                        <span class="c"># uma execução por nível do comando descendente</span>
+for taxa in (50, 100, 150):
+    nivel = set_descending_command(Scenario.load("scenarios/projectfr-force-variability.json"), rate_hz=taxa)
+    torques.append(steady(run_local(nivel, duration_ms=5000).series("torque"), 2000, 5000))
+law = power_law([abs(t.mean) for t in torques], [t.sd for t in torques])   <span class="c"># o torque aqui é negativo</span>
+law.slope, law.low, law.high                        <span class="c"># um PowerLaw: inclinação em log-log, com o intervalo</span></pre>
         <div class="prose">
           <p class="mt-11">Os padrões do <code>steady</code> são o torque de Watanabe et al. (2013): Butterworth de
             4ª ordem em fase zero a 25 Hz, com a reta de regressão subtraída antes do desvio-padrão. Com
