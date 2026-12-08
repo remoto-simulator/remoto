@@ -885,6 +885,10 @@ kbd {
 .tabela-editor.matriz th { white-space: normal; }
 .tabela-editor.matriz th, .tabela-editor.matriz td { padding-right: 4px; }
 .tabela-editor.matriz input.numero, .tabela-editor.matriz select { width: 100%; box-sizing: border-box; }
+/* a matrix of one column of values holds the choices of a model (membrane, muscle, EMG, joint): its
+   combo is as wide as its options, which the column of a type cut ("Pulse channels (origi"; issue
+   #72, S26). It is the last column, so it grows over no other, and the rows keep their alignment */
+.tabela-editor.matriz.uma-coluna select { width: auto; min-width: 100%; }
 .tabela-editor thead th { text-align: center; }
 /* o título da coluna dos nomes das linhas acompanha os nomes, à esquerda */
 .tabela-editor thead tr > :first-child { text-align: left; }
@@ -935,10 +939,14 @@ kbd {
 .campo-resultado { display: inline-flex; flex-direction: column; gap: 2px; font-size: .9rem; }
 .campo-resultado > span { color: var(--suave); }
 .campo-resultado input[type="checkbox"] { align-self: flex-start; }
+/* min-width 0: a fieldset is as wide as its widest content by default, and on a phone of 375 px
+   the box of the EMG went past the card and the page scrolled sideways (issue #72, S13) */
 .opcoes-resultado {
-  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end;
+  display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; min-width: 0;
   border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 6px 10px; margin: 0;
 }
+.opcoes-resultado .campo-resultado { min-width: 0; max-width: 100%; }
+.opcoes-resultado select { max-width: 100%; }
 .opcoes-resultado legend { color: var(--suave); font-size: .85rem; }
 .acoes-resultado { flex-wrap: wrap; }
 .aviso-resultado { color: var(--suave); font-size: .9rem; min-height: 1.2em; margin: 6px 0; }

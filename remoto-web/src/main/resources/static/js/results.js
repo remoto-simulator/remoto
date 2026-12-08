@@ -60,6 +60,18 @@
   // a run opened while another was still loading takes the panel (interface risk 14)
   let showing = 0;
 
+  // The charts follow the width of the panel: uPlot draws at the width it is given, and a window
+  // made narrower or wider kept the width of the last Plot, with the title cut or a scroll bar under
+  // the chart until Plot was clicked again (issue #72, S12). One observer, on the box of the
+  // subplots of the panel shown; the new widths are applied once per frame.
+  let resizeFrame = 0;
+  const resizeWatcher = typeof ResizeObserver === 'function'
+    ? new ResizeObserver(() => {
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; resizeCharts(); });
+    })
+    : null;
+
   function el(tag, attrs = {}, ...children) {
     const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -114,6 +126,10 @@
     root.append(form, el('div', { class: 'aviso-resultado', 'data-r': 'aviso' }),
       el('p', { class: 'nota-subgraficos', 'data-r': 'nota', hidden: true }),
       el('div', { 'data-r': 'graficos', class: 'subgraficos' }));
+    if (resizeWatcher) {
+      resizeWatcher.disconnect();
+      resizeWatcher.observe(root.querySelector('[data-r="graficos"]'));
+    }
     // when uPlot does not load (a damaged copy, a failed request), say so, instead of a screen with no chart and
     // no reason (Phase 5, "robustness"); the tables and the CSV downloads still work
     if (typeof uPlot === 'undefined') {
@@ -660,10 +676,7 @@
     if (!state) return;
     // one width for all: a subplot drawn before the page grew a scroll bar was wider than the
     // ones drawn after it, and the same instant fell a few pixels apart
-    for (const s of state.subplots) {
-      const width = Math.max(320, s.body.clientWidth || s.div.clientWidth || 600);
-      if (s.chart && s.chart.width !== width) s.chart.setSize({ width, height: s.chart.height });
-    }
+    resizeCharts();
     const group = state.subplots.filter((s) => s.chart && s.timeAxis && !s.ownX && s.extentX);
     let range = null;
     if (group.length > 1) {
@@ -962,8 +975,18 @@
     a.remove();
   }
 
+  // each chart as wide as its subplot is now (syncAxes, and the observer of the width above)
+  function resizeCharts() {
+    if (!state) return;
+    for (const s of state.subplots) {
+      const width = Math.max(320, s.body.clientWidth || s.div.clientWidth || 600);
+      if (s.chart && s.chart.width !== width) s.chart.setSize({ width, height: s.chart.height });
+    }
+  }
+
   function clear() {
     showing++;
+    if (resizeWatcher) resizeWatcher.disconnect();
     if (state) {
       for (const s of state.subplots) {
         if (s.controller) s.controller.abort();

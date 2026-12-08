@@ -271,7 +271,9 @@
           </th:block>
           <div class="tabela-rolavel" th:unless="${#lists.isEmpty(sec.rows)}">
             <!-- MATRIX: parâmetros nas linhas, tipos nas colunas (from/to) -->
-            <table th:if="${sec.layout.name() == 'MATRIX'}" class="tabela tabela-editor matriz">
+            <!-- uma-coluna: a matrix with one column of values, where the combos of the models are (app.css) -->
+            <table th:if="${sec.layout.name() == 'MATRIX'}" class="tabela tabela-editor matriz"
+                   th:classappend="${#lists.size(sec.headers) == 1 and !sec.paired} ? 'uma-coluna'">
               <thead>
               <tr>
                 <td></td>

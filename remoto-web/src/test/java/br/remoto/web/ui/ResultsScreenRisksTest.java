@@ -87,6 +87,34 @@ class ResultsScreenRisksTest {
     }
 
     /**
+     * The charts follow the width of the panel (issue #72, S12): uPlot draws at the width it is
+     * given, and a window made narrower or wider kept the width of the last Plot. A failure means
+     * the width of the box of the subplots is no longer watched, or the watcher outlives its panel.
+     */
+    @Test
+    void theChartsFollowTheWidthOfThePanel() throws IOException {
+        assertThat(read("results.js"))
+                .contains("new ResizeObserver(")
+                .contains("resizeWatcher.observe(root.querySelector('[data-r=\"graficos\"]'));")
+                .contains("resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; resizeCharts(); });")
+                .contains("if (resizeWatcher) resizeWatcher.disconnect();");
+    }
+
+    /**
+     * A box of options of the results (the EMG, the units) fits a phone of 375 px (issue #72, S13):
+     * a fieldset is as wide as its widest content unless told otherwise. Checked in a browser at
+     * 375 px; this guards the rules.
+     */
+    @Test
+    void theBoxesOfOptionsFitAPhone() throws IOException {
+        String css = Files.readString(STATIC.resolveSibling("css").resolve("app.css"), StandardCharsets.UTF_8);
+        assertThat(css)
+                .contains("display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; min-width: 0;")
+                .contains(".opcoes-resultado .campo-resultado { min-width: 0; max-width: 100%; }")
+                .contains(".opcoes-resultado select { max-width: 100%; }");
+    }
+
+    /**
      * Interface risk 14. A failure means a request no longer cancels the one before it on the same
      * subplot, or an answer that is no longer the last one asked for is drawn again.
      */
@@ -122,6 +150,6 @@ class ResultsScreenRisksTest {
                 .contains("checkOpenRun();")
                 .as("opening a deleted run says it is gone, not that the connection was lost")
                 .contains("if (r.status === 404) { gone(runId); return null; }")
-                .contains("fetch(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); else lost(); }).catch(lost);");
+                .contains("send(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); else lost(); }).catch(lost);");
     }
 }

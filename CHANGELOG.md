@@ -88,6 +88,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 - **Both *Import…* are reached with Tab** (issue #72, S41). Their file input was hidden from the
   keyboard as well as from the eye; it is now hidden on screen only, Tab stops on it with the
   outline around *Import…*, and Enter or Space opens the choice of files.
+- **The charts follow the width of the window** (issue #72, S12). A chart kept the width of the
+  last *Plot*: made narrower, the window cut its title and put a scroll bar under it; made wider,
+  it left a blank band, until *Plot* was clicked again. The charts are now resized with the panel.
+  In a browser at 1024 px wide, then 1400 and 800, the chart measured 488, 864 and 727 px, the
+  width of its box each time.
+- **The options of the results fit a phone** (issue #72, S13). At 375 px the box of the EMG options
+  went 38 px past its card and the whole page scrolled sideways. It now ends with the card, and its
+  filter list shrinks to fit.
+- **The combos of the models show their whole choice** (issue #72, S26). In the editor, *Membrane
+  model*, *Muscle model* and *Joint model* sat in a column of a type and cut the option chosen
+  (*Pulse channels (origi*). The combo of a table with one column of values is now as wide as its
+  longest option; the tables of the types keep their columns.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

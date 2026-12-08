@@ -236,6 +236,24 @@ class EditorIntegrationTest {
                 .andExpect(content().string(containsString("Semente: número inteiro inválido")));
     }
 
+    /**
+     * The combo of a model sits in a matrix of one column, marked so that app.css lets it be as wide
+     * as its options (issue #72, S26); the matrices of the types keep their fixed columns. A failure
+     * names the table that lost or gained the mark.
+     */
+    @Test
+    void theComboOfAModelIsMarkedToBeAsWideAsItsOptions() throws Exception {
+        String id = copyAs("ana");
+        String html = mvc.perform(get("/editor/" + id).session(session("ana")).param("screen", "motoneuron"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        int marked = html.indexOf("class=\"tabela tabela-editor matriz uma-coluna\"");
+        assertThat(marked).as("the membrane model is in a matrix of one column").isNotNegative();
+        assertThat(html.substring(marked, html.indexOf("</table>", marked))).contains("cdMotoneuronModel");
+        assertThat(html).as("only that one").containsOnlyOnce("uma-coluna\"")
+                .as("the matrices of the types").contains("class=\"tabela tabela-editor matriz\"");
+    }
+
     @Test
     void seletoresDaTelaVemDaUrl() throws Exception {
         String id = copyAs("ana");
