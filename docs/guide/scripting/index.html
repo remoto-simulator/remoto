@@ -531,6 +531,15 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             of value leaves the number and the order of the draws alone. A change of the step does not (a Poisson tract
             and the afferents draw once per step), nor does anything that changes the spikes of the afferents, which draw
             in closed loop.</p>
+          <p><b>How many seeds.</b> In the stretch-reflex scenario (<code>remoto-24-isb-2013-stretch-reflex</code>, its
+            first 5&nbsp;s, step 0.05&nbsp;ms, ten seeds, engine
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</code>), the standard deviation of the
+            mean force of the soleus between seeds is 4.8&nbsp;% of the mean. The standard error of the mean of 1, 5, 10,
+            20 and 30 seeds is then 4.8, 2.2, 1.5, 1.1 and 0.9&nbsp;%, and telling apart two conditions 5&nbsp;% apart
+            (two-sided t test at 5&nbsp;%, power of 80&nbsp;%) takes 16 seeds per condition. Another measure or scenario
+            has its own spread, which <code>--seeds</code> measures. The measurement, with its conditions and the
+            earlier numbers, is in
+            <a href="https://github.com/rogeriocisi/remoto/blob/master/MODEL-NOTES.md#22-one-run-is-a-sample-the-spread-between-seeds" target="_blank" rel="noopener">MODEL-NOTES.md, section 2.2</a>.</p>
         </div>
       </div>
     </section>

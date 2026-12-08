@@ -65,7 +65,8 @@ categorical, with no tolerance. The command takes `--seeds` because **part of th
 steps is the realisation of the random draw, not discretisation**: with a fixed realisation,
 convergence is of order ≈ 1 and the error at 0.05 ms is around 0.15%. Comparing two steps with one
 run each measures both things added together, and the spread across seeds is of the same order as
-the difference between steps.
+the difference between steps. How far the seed alone moves a result, and how many seeds a
+comparison needs, is in section 2.2.
 
 ### 2.1 The two membranes of the motoneuron, step by step
 
@@ -170,6 +171,74 @@ seeds at 0.05 ms. The mean force of the soleus:
 
 The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical claims on the 8 s of
 the scenario at the default step.
+
+### 2.2 One run is a sample: the spread between seeds
+
+**In a scenario with a random input, the seed moves a result far more than the step does.** The
+stretch-reflex scenario, `remoto-24-isb-2013-stretch-reflex` (the four ankle muscles, 400
+descending axons firing as Poisson processes onto the triceps surae, and the Ia afferents of the
+soleus and the gastrocnemii), was run with ten seeds, 24 to 33 (the seed of the file plus 0 to 9),
+for 5 s at the default step of 0.05 ms, with engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1` (software 4.3.0-SNAPSHOT, issue #50):
+
+```
+remoto sweep scenarios/remoto-24-isb-2013-stretch-reflex.json --param durationMs --values 5000 \
+    --seeds 10 --measure "sol_force=mean(forca-SOL)" --threads 4
+```
+
+The machine was an Intel Core i5-10210U with Java 25.0.2 and `-Xmx6g`; the numbers do not depend
+on the machine nor on the threads (section 1). The measure is the mean of the force of the soleus
+over the whole run, 0 to 5 s: the scenario declares 30 s, and 5 s with that measure is the
+condition of the earlier numbers below, which `remoto converge` produced with `--duration-ms 5000`
+when it still measured over the whole run.
+
+| mean force of the soleus, 0 to 5 s, ten seeds | |
+|---|---|
+| mean | 314.0 N |
+| standard deviation | 15.1 N, **4.8%** of the mean |
+| standard error of the mean | 4.8 N, 1.5% of the mean |
+| 95% confidence interval of the mean (Student's t, 9 degrees of freedom) | 303.2 to 324.8 N |
+| smallest and largest run | 291.9 and 334.7 N, a range of 13.6% of the mean |
+
+Ten seeds still estimate a standard deviation loosely: the 95% interval of the standard deviation
+itself goes from 0.69 to 1.83 times the estimate (chi-square with 9 degrees of freedom), that is,
+3.3 to 8.8% of the mean.
+
+**The earlier numbers, kept as history.** With the engine of release 4.0.0 and four seeds (24, 11,
+22 and 33), in the same 5 s, step and measure: mean 271.6 N, standard deviation 11.6 N (**4.25%**),
+from 256.8 to 285.1 N (10.4% of the mean). After the correction of coincident synaptic events
+(engine `syn2`, section 8), the same four seeds gave a standard deviation of 3.82%, with the mean at
+318.5 N. With four seeds the interval of a standard deviation goes from 0.57 to 3.7 times the
+estimate, so neither number differs from the one above beyond what four seeds can tell; the
+ten-seed number replaces them as the current one.
+
+**For comparison**, the error of discretization of the mean force of the soleus at the default
+step is around 0.15%, measured on a variant of the default scenario with the random input fixed
+(section 2 above). The scenarios differ, and the comparison is one of order of magnitude: in the
+stretch-reflex scenario the seed of one run moves its mean force about thirty times as much as the
+step does.
+
+**How many seeds.** The standard error of the mean of *n* seeds is the standard deviation over
+√*n*. With the 4.8% above:
+
+| seeds | standard error of the mean |
+|---|---|
+| 1 | 4.8% |
+| 5 | 2.2% |
+| 10 | 1.5% |
+| 20 | 1.1% |
+| 30 | 0.9% |
+
+To tell two conditions apart as independent samples, with a two-sided t test at 5% and a power of
+80%, a difference of 5% of the mean needs 16 seeds per condition, and one of 2% needs 92 (computed
+with the noncentral t distribution from the same 4.8%; the normal approximation gives one fewer).
+These hold for this measure in this scenario; another measure or scenario has its own spread, and
+`remoto sweep --seeds N` measures it: `sweep-summary.csv` has, for each value of the parameter and
+each measure, *n*, the mean, the standard deviation, the standard error and the 95% interval of the
+mean. It treats the values as independent samples, not paired: the draws of a run come from one
+sequential generator, so the same seed at two values gives the same draws only when the change of
+value leaves the number and the order of the draws alone, which a change of step, or of anything
+that changes the spikes of the afferents, does not.
 
 ## 3. The 46 public scenarios and the old database configurations
 

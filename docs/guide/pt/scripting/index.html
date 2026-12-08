@@ -526,6 +526,16 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             sorteios se a mudança de valor não altera quantos sorteios acontecem nem em que ordem. Mudar o passo
             altera (um trato de Poisson e os aferentes sorteiam a cada passo), e também qualquer coisa que mude os
             disparos dos aferentes, que sorteiam em malha fechada.</p>
+          <p><b>Quantas sementes.</b> No cenário de reflexo de estiramento
+            (<code>remoto-24-isb-2013-stretch-reflex</code>, nos seus primeiros 5&nbsp;s, passo de 0,05&nbsp;ms, dez
+            sementes, motor <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</code>), o desvio-padrão
+            da força média do sóleo entre sementes é de 4,8&nbsp;% da média. O erro-padrão da média de 1, 5, 10, 20 e 30
+            sementes é então de 4,8, 2,2, 1,5, 1,1 e 0,9&nbsp;%, e distinguir duas condições que diferem em 5&nbsp;%
+            (teste t bilateral a 5&nbsp;%, poder de 80&nbsp;%) pede 16 sementes por condição. Outra medida ou outro
+            cenário tem a sua própria dispersão, que o <code>--seeds</code> mede. A medição, com as suas condições e os
+            números anteriores, está no
+            <a href="https://github.com/rogeriocisi/remoto/blob/master/MODEL-NOTES.md#22-one-run-is-a-sample-the-spread-between-seeds" target="_blank" rel="noopener">MODEL-NOTES.md, seção 2.2</a>
+            (em inglês).</p>
         </div>
       </div>
     </section>

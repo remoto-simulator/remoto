@@ -32,7 +32,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   refused with it. Without `--seeds`, `sweep.csv` is the same, byte for byte, and no summary is
   written. The help of `run` and of `sweep` now says that one run is a sample.
   `pyremoto.sweep_local` takes `seeds=` too: one row per run, with its seed, and the summary in
-  `rows.summary`.
+  `rows.summary`. Measured with it on the stretch-reflex scenario (its first 5 s, step 0.05 ms, ten
+  seeds, this engine), the standard deviation of the mean force of the soleus between seeds is
+  4.8 % of the mean, where four seeds had given 4.25 % with the engine of 4.0.0 and 3.82 % after
+  `syn2`; MODEL-NOTES.md, section 2.2, has the conditions and how many seeds a comparison needs.
 
 ### Fixed
 
