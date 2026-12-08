@@ -218,7 +218,9 @@
               em lote.</p>
             <p><b>Olhe</b> as estatísticas da força (média, desvio-padrão e coeficiente de variação) em
               <i>Análise</i>, na segunda metade da simulação. <b>Para o lote inteiro</b>, na linha de comando:
-              <code>remoto sweep --protocol force --tract CM_ext</code>.</p>
+              <code>remoto sweep scenarios/projectfr-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4</code>
+              (o intervalo médio do trato em ms, um para cada uma das nove taxas, de 95 a 250 disparos/s; a ordem
+              gama fica em 4).</p>
           </li>
           <li id="remoto-32-variability-gamma">
             <b>A8 &middot; Variability_gamma</b>
@@ -285,7 +287,8 @@
               reflexo H, cerca de 0,6 mV.</p>
             <p><b>Olhe</b> o EMG do SOL: a onda M e o reflexo H num traço só. <b>Mude</b> a intensidade (Estimulação
               &rarr; Estimulação do nervo) e a curva inteira aparece, uma simulação por vez; na linha de comando o lote é
-              um comando: <code>remoto sweep --protocol hm --range 9:25:0.5</code>. É a terceira tarefa de um
+              um comando:
+              <code>remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. É a terceira tarefa de um
               trabalho computacional de ensino.</p>
           </li>
           <li id="remoto-18-neuroscience-meeting-2012">
@@ -345,7 +348,7 @@
               condicionante (Estimulação &rarr; Estimulação do nervo, campo <i>Início</i> do CPN) e a inibição aparece e
               desaparece: o intervalo condicionamento-teste é o que a quarta tarefa de um
               trabalho computacional de ensino pede. Na linha de comando:
-              <code>remoto sweep --protocol ct --range 0:20:1</code>.</p>
+              <code>remoto sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1</code>.</p>
           </li>
           <li id="projectfr-node-axons">
             <b>B8 &middot; Unidades motoras com axônios com nódulos de Ranvier</b>
@@ -577,7 +580,10 @@
               parado por cerca de um segundo e cai para trás.</p>
             <p>O exemplo original repetia até 100 tentativas e registrava o tempo até a queda; aqui é uma. Para várias,
               varie o comando fusimotor na linha de comando:
-              <code>remoto sweep --param settings.gammaDynamic --measure "max(articulacao-angulo)"</code>.</p>
+              <code>remoto sweep scenarios/projectfr-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000</code>.
+              A medida é o ângulo mais negativo, o quanto o corpo caiu para trás nesses 3 s (cerca de &minus;49&deg;,
+              &minus;56&deg; e &minus;63&deg; para os três valores); a varredura não tem medida do tempo até a
+              queda.</p>
           </li>
           <li id="projectfr-ankle-impedance">
             <b>F2 &middot; Impedância do tornozelo</b>

@@ -222,7 +222,9 @@
               nine rates in a batch.</p>
             <p><b>Look at</b> the statistics of the force (mean, standard deviation and coefficient of variation) under
               <i>Analysis</i>, in the second half of the simulation. <b>For the whole batch</b>, on the command line:
-              <code>remoto sweep --protocol force --tract CM_ext</code>.</p>
+              <code>remoto sweep scenarios/projectfr-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4</code>
+              (the mean interval of the tract in ms, one for each of the nine rates, from 95 to 250 spikes/s; the
+              gamma order stays at 4).</p>
           </li>
           <li id="remoto-32-variability-gamma">
             <b>A8 &middot; Variability_gamma</b>
@@ -290,7 +292,8 @@
               reflex, about 0.6 mV.</p>
             <p><b>Look at</b> the EMG of the SOL: the M wave and the H reflex in one trace. <b>Change</b> the intensity
               (Stimulation &rarr; Nerve Stimulation) and the whole curve appears, one run at a time; on the command
-              line the batch is one command: <code>remoto sweep --protocol hm --range 9:25:0.5</code>. It is the third
+              line the batch is one command:
+              <code>remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. It is the third
               task of a computational teaching assignment.</p>
           </li>
           <li id="remoto-18-neuroscience-meeting-2012">
@@ -353,7 +356,7 @@
               <b>Change</b> the instant of the conditioning pulse (Stimulation &rarr; Nerve Stimulation, field
               <i>Start</i> of the CPN) and the inhibition appears and disappears: the conditioning&ndash;test interval
               is what the fourth task of a computational teaching assignment asks for. On the command line:
-              <code>remoto sweep --protocol ct --range 0:20:1</code>.</p>
+              <code>remoto sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1</code>.</p>
           </li>
           <li id="projectfr-node-axons">
             <b>B8 &middot; Motor units with node-of-Ranvier axons</b>
@@ -588,7 +591,10 @@
               still for about a second and falls backwards.</p>
             <p>The original example repeated up to 100 trials and recorded the time to fall; here it is one trial. For
               several, vary the fusimotor drive on the command line:
-              <code>remoto sweep --param settings.gammaDynamic --measure "max(articulacao-angulo)"</code>.</p>
+              <code>remoto sweep scenarios/projectfr-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000</code>.
+              The measure is the most negative angle, how far the body fell backwards in those 3 s (about
+              &minus;49&deg;, &minus;56&deg; and &minus;63&deg; for the three values); the sweep has no measure of the
+              time to fall.</p>
           </li>
           <li id="projectfr-ankle-impedance">
             <b>F2 &middot; Ankle impedance</b>
