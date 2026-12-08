@@ -164,6 +164,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   been deleted. Each browser has its own area, and the server cannot tell the two cases apart for
   the caller, so the message now gives both and says how to take a run to another browser (export
   there, import here).
+- **The numbers of the results follow the decimal mark of the page** (issue #72, details). The
+  Portuguese editor wrote *0,5* while the results wrote *0.5* in the statistics of a chart, in the
+  summary and the properties tables, and in the summary and the coverage of the statistics per
+  unit; the axes of the charts followed the language of the browser, not of the page, so an English
+  page in a Portuguese browser wrote *0,5* on its axes. These now use the mark of the page, and so
+  do the details of the lines of the synapse figure. Only the mark changes, not the digits; the CSV
+  keeps the point, and the number fields of the editor still take it.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

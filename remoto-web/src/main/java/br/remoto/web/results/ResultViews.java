@@ -17,7 +17,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -347,8 +346,8 @@ public final class ResultViews {
             if (values.length > 1) {
                 numbers.put("sd", DischargeStatistics.sd(values));
             }
-            summary = Messages.msg("results.units.summary", values.length, all.size(), significant(numbers.get("median")),
-                    significant(numbers.get("mean")), values.length > 1 ? significant(numbers.get("sd")) : "—");
+            summary = Messages.msg("results.units.summary", values.length, all.size(), localSignificant(numbers.get("median")),
+                    localSignificant(numbers.get("mean")), values.length > 1 ? localSignificant(numbers.get("sd")) : "—");
         }
 
         if (w.reference() == null) {
@@ -375,21 +374,18 @@ public final class ResultViews {
         } else {
             numbers.put("coverage", coverage.percent());
             curves.add(reduce(new Series("Simulated (n=" + values.length + ")", coverage.x(), coverage.simulated()), o));
-            message = Messages.msg("results.units.coverage", String.format(Locale.ROOT, "%.1f", coverage.percent()),
+            message = Messages.msg("results.units.coverage", String.format(
+                    org.springframework.context.i18n.LocaleContextHolder.getLocale(), "%.1f", coverage.percent()),
                     w.reference().size(), values.length) + " " + summary;
         }
         return new View(title + " - Geometric coverage", g.yLabel(), "Density (peak = 1)", "linha", curves, null, null,
                 coverage.x().length, message, numbers);
     }
 
-    /** A number of a message, with four significant digits. */
-    private static String significant(double v) {
-        return String.format(Locale.ROOT, "%.4g", v);
-    }
-
     /**
-     * As {@link #significant}, in the decimal mark of the language of the page: the histogram said
-     * "1.000 ms" on a page that writes "1,000 ms" (issue #72, S32).
+     * A number of a message, with four significant digits, in the decimal mark of the language of
+     * the page: the histogram said "1.000 ms" on a page that writes "1,000 ms" (issue #72, S32), and
+     * the summary and the coverage of the statistics per unit did the same (issue #72, details).
      */
     private static String localSignificant(double v) {
         return String.format(org.springframework.context.i18n.LocaleContextHolder.getLocale(), "%.4g", v);

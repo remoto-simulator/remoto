@@ -365,7 +365,13 @@ public final class SynapsePathways {
         return out;
     }
 
+    /**
+     * A number of the detail of a line, in the decimal mark of the page: the Portuguese editor said
+     * "0.5 nS" next to a figure that writes "0,5" (issue #72, details).
+     */
     private static String plain(double v) {
-        return v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
+        String s = v == Math.rint(v) ? String.valueOf((long) v) : String.valueOf(v);
+        return s.replace('.', java.text.DecimalFormatSymbols.getInstance(
+                org.springframework.context.i18n.LocaleContextHolder.getLocale()).getDecimalSeparator());
     }
 }

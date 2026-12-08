@@ -175,7 +175,9 @@ class UnitStatisticsViewTest {
         assertThat(v.xLabel()).isEqualTo("CV₂ do ISI");
         assertThat(v.yLabel()).isEqualTo("Densidade (pico = 1)");
         assertThat(v.series()).extracting(ResultViews.Series::label).contains("Referência (n=3)");
-        assertThat(v.message()).contains("Cobertura geométrica");
+        assertThat(v.message()).contains("Cobertura geométrica")
+                .as("the numbers of the message in the decimal mark of the page")
+                .containsPattern("[0-9],[0-9]").doesNotContainPattern("[0-9][.][0-9]");
         assertThat(v.numbers()).as("the numbers survive the translation of the labels").containsKey("referenceValues");
         assertThat(ResultLabels.translate("Mean Discharge Rate per Unit")).isEqualTo("Taxa média de disparo por unidade");
         assertThat(ResultLabels.translate("ISI CV per Unit")).isEqualTo("CV do ISI por unidade");

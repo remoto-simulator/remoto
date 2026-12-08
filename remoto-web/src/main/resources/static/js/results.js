@@ -17,6 +17,18 @@
   const send = (url, init = {}) => fetch(url, { ...init,
     headers: { ...(init.headers || {}), 'X-ReMoto-Lang': document.documentElement.lang } });
 
+  // Numbers on screen in the decimal mark of the page (issue #72, details: the Portuguese page
+  // wrote "0,5" in the editor and "0.5" here). uPlot numbers its axes in the language of the
+  // browser, not of the page; the CSV keeps the point.
+  const LANG = document.documentElement.lang || 'en';
+  const NUMBER = new Intl.NumberFormat(LANG);
+  const MARK = NUMBER.format(1.5).charAt(1);
+  // only the mark changes, not the digits: "12.3456" becomes "12,3456", and a text stays as it is
+  const decimal = (c) => {
+    const s = typeof c === 'number' ? String(c) : c;
+    return typeof s === 'string' && /^-?[0-9]+[.][0-9]+([eE][-+]?[0-9]+)?$/.test(s) ? s.replace('.', MARK) : s;
+  };
+
   // Colours with a contrast of at least 3:1 on the background of the chart, light or dark (Phase 5:
   // four colours of the old palette were below 3:1 on white, and red came right after green). The
   // order keeps red and green apart, and each series after the first also has its own dash, so
@@ -778,7 +790,8 @@
         k++;
       }
     }
-    const axis = { font, labelFont: font, stroke: getComputedStyle(document.documentElement).getPropertyValue('--texto').trim() || '#222' };
+    const axis = { font, labelFont: font, stroke: getComputedStyle(document.documentElement).getPropertyValue('--texto').trim() || '#222',
+      values: (u, splits) => splits.map((s) => (s == null ? '' : NUMBER.format(s))) };
     const scales = { x: { time: false }, y: {} };
     if (adv) {
       const num = (x) => (x != null && String(x).trim() !== '' ? Number(String(x).replace(',', '.')) : null);
@@ -843,7 +856,7 @@
       const u = unit ? ` [${unit[1]}]` : '';
       const items = [];
       // NaN arrives as the string "NaN" (no points, or a CV with a mean of zero): undefined, a dash
-      const fmt = (x) => (Number.isFinite(x) ? Number(x.toPrecision(6)) : '—');
+      const fmt = (x) => (Number.isFinite(x) ? decimal(Number(x.toPrecision(6))) : '—');
       const value = { sPoints: stats.points, sMean: `${fmt(stats.mean)}${u}`,
         sVariance: `${fmt(stats.variance)}${unit ? `${u}²` : ''}`, sStd: `${fmt(stats.std)}${u}`,
         sCv: `${fmt(stats.cv)} ${T('r.stat.cv.unit')}`, sMin: `${fmt(stats.min)}${u}`, sMax: `${fmt(stats.max)}${u}` };
@@ -869,7 +882,7 @@
     const heads = view.table.labels || view.table.columns;
     table.append(el('thead', {}, el('tr', {}, ...heads.map((c) => el('th', { scope: 'col', text: c })))));
     const body = el('tbody');
-    for (const row of view.table.rows.slice(0, limit)) body.append(el('tr', {}, ...row.map((c) => el('td', { text: c }))));
+    for (const row of view.table.rows.slice(0, limit)) body.append(el('tr', {}, ...row.map((c) => el('td', { text: decimal(c) }))));
     table.append(body);
     box.append(el('h4', { text: view.title }), el('div', { class: 'tabela-rolavel' }, table));
     if (view.table.rows.length > limit) {
