@@ -759,7 +759,17 @@
       setupScenarios(event.detail.target);
       if (pendingScenario && revealScenario(pendingScenario, false)) pendingScenario = null;
     }
-    if (event.detail.target.id === 'execucoes') afterRuns(event.detail.target);
+    if (event.detail.target.id === 'execucoes') {
+      afterRuns(event.detail.target);
+      // a refused run (quota, full queue, a scenario deleted in another tab) comes back as an error
+      // inside the list, which sits in the hidden side "My runs" and is replaced by the next poll:
+      // say it where the click was, as "Run again" does (issue #53). Only after a POST, so the
+      // poll of the list does not repeat it.
+      const config = event.detail.requestConfig;
+      const error = config && String(config.verb).toLowerCase() === 'post'
+        && event.detail.target.querySelector('.erro');
+      if (error) notify(error.textContent.trim());
+    }
   });
 
   // the recent runs of the home page come with the page: their hours too are of who looks
