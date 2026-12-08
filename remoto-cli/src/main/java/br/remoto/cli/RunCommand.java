@@ -53,6 +53,19 @@ final class RunCommand implements Callable<Integer> {
     /** The memory guard; visible so that a test can give it a heap of its own. */
     MemoryLimit memory;
 
+    /** Whether a path is not there or is an empty folder. */
+    static boolean empty(Path dir) throws java.io.IOException {
+        if (!Files.exists(dir)) {
+            return true;
+        }
+        if (!Files.isDirectory(dir)) {
+            return false;
+        }
+        try (var entries = Files.list(dir)) {
+            return entries.findAny().isEmpty();
+        }
+    }
+
     @Override
     public Integer call() throws Exception {
         JsonCodec json = new JsonCodec();
@@ -74,6 +87,13 @@ final class RunCommand implements Callable<Integer> {
         }
         if (durationMs != null) {
             DurationCheck.warn(scenario, fileDurationMs);
+        }
+        // A folder of an earlier run kept its results next to the new ones, and a reader of the
+        // folder could not tell them apart (issue #73, G22).
+        if (out != null && !empty(out)) {
+            System.err.println("erro: a pasta de saída já existe e não está vazia: " + out
+                    + " (os arquivos dela se misturariam aos desta simulação; use outra pasta ou apague esta)");
+            return 2;
         }
 
         SimulationEngine engine = RemotoCli.engines(threads).forScenario(scenario);

@@ -71,7 +71,7 @@ class EmgNoiseCommandTest {
                 "--rest", "0:4", "--rest", "8:12");
         assertThat(r.exit()).as(r.err()).isZero();
         assertThat(r.out()).contains("2 trecho(s) de repouso, 8.0 s").contains("frequência detectada")
-                .contains("emgNoiseModel=layered&emgSnrDb=none");
+                .contains("type=biomechanical&nucleus=SOL&graphic=EMG&emgNoiseModel=layered&emgSnrDb=none");
         assertThat(param(r.out(), "emgFloorUv")).isCloseTo(5, within(0.4));
         assertThat(param(r.out(), "emgSlope")).isCloseTo(-0.5, within(0.15));
         assertThat(param(r.out(), "emgMainsUv")).isCloseTo(3, within(0.5));

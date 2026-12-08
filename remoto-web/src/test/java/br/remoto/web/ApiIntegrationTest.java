@@ -165,6 +165,10 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.detail", startsWith("tabela-resumo is not a series of two numeric columns")));
         mvc.perform(get("/api/runs/" + runId + "/results/tabela-resumo.png").session(session))
                 .andExpect(status().isBadRequest());
+        // the EMG is of a muscle: without type=biomechanical the answer says so (issue #73, G29)
+        mvc.perform(get("/api/runs/" + runId + "/view?graphic=EMG").session(session))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail", containsString("type=biomechanical")));
         mvc.perform(get("/api/runs/" + runId + "/results/..%2F..%2Fmanifest.csv").session(session))
                 .andExpect(status().is4xxClientError());
         byte[] zip = download(get("/api/runs/" + runId + "/export.zip").session(session));

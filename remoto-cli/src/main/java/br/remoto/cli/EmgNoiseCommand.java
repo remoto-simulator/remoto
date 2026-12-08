@@ -99,8 +99,10 @@ final class EmgNoiseCommand implements Callable<Integer> {
         out.println();
         out.println("Na tela de resultados: EMG, Ruído do EMG, Modelo Em camadas, com o campo SNR vazio e estes "
                 + "valores.");
-        out.println("Pela API (/api/runs/{id}/view?graphic=EMG&...):");
-        out.printf(Locale.ROOT, "emgNoiseModel=layered&emgSnrDb=none&emgFloorUv=%s&emgSlope=%s&emgAcHz=%s"
+        // the EMG is a graphic of a muscle: without type=biomechanical the API looked for it among
+        // the neural graphics and answered 404 (issue #73, G29)
+        out.println("Pela API (/api/runs/{id}/view?...; troque SOL pelo músculo):");
+        out.printf(Locale.ROOT, "type=biomechanical&nucleus=SOL&graphic=EMG&emgNoiseModel=layered&emgSnrDb=none&emgFloorUv=%s&emgSlope=%s&emgAcHz=%s"
                         + "&emgFloorUpToHz=%s&emgMainsUv=%s&emgMainsHz=%s&emgDriftUv=%s%n",
                 n(p.floorUv()), n(p.slope()), n(p.acCouplingHz()), n(p.floorUpToHz()), n(p.mainsUv()),
                 n(p.mainsHz()), n(p.driftUv()));

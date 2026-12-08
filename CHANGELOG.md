@@ -206,6 +206,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 - **`remoto <command> --help` prints the help** (issue #73, G30). Only `remoto --help` knew the
   option; `remoto sweep --help` began with *Unknown option* and exited with 2. Every subcommand now
   takes `-h`/`--help` and `-V`/`--version`, and exits with 0.
+- **`remoto run -o` refuses a folder that is not empty** (issue #73, G22). Running into the folder
+  of an earlier run kept that run's results next to the new ones, and nothing in the folder told
+  them apart. `run` now stops before running, with exit code 2, and says to use another folder or
+  delete this one. An empty folder, or one that does not exist, is taken as before.
+- **The EMG hint of `emg-noise` reaches the EMG** (issue #73, G29). The query it printed for the API
+  had no `type=biomechanical`, and `/api/runs/{id}/view` answered 404, *unknown graphic: EMG*. The
+  hint now starts with `type=biomechanical&nucleus=SOL&graphic=EMG`, and the API, asked for a
+  graphic of a muscle without that type, answers 400 saying which parameters it needs.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

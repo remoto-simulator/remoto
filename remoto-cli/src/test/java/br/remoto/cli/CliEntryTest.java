@@ -43,6 +43,23 @@ class CliEntryTest {
         assertThat(tmp.resolve("out")).doesNotExist();
     }
 
+    /**
+     * A folder with the files of an earlier run mixed them with the new ones (G22): run refuses a
+     * folder that is not empty, before running, and takes an empty one.
+     */
+    @Test
+    void runRefusesAFolderThatIsNotEmpty() throws Exception {
+        Path scenario = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        Path used = Files.createDirectories(tmp.resolve("used"));
+        Files.writeString(used.resolve("manifest.json"), "{}");
+        assertThat(RemotoCli.commandLine().execute("run", scenario.toString(), "-o", used.toString(),
+                "--duration-ms", "5")).isEqualTo(2);
+        assertThat(used.resolve("results")).doesNotExist();
+        assertThat(RunCommand.empty(Files.createDirectories(tmp.resolve("empty")))).isTrue();
+        assertThat(RunCommand.empty(tmp.resolve("not-there"))).isTrue();
+        assertThat(RunCommand.empty(used)).isFalse();
+    }
+
     /** "remoto sweep --help" began with "Unknown option: '--help'" and exited with 2. */
     @Test
     void theHelpOfEverySubcommandIsHelp() {

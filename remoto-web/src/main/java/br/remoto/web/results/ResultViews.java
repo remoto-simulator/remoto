@@ -215,6 +215,10 @@ public final class ResultViews {
     // ---- elementos neurais ---------------------------------------------------------------------
 
     private View neural(Options o) {
+        if (Graphics.neural(o.element(), o.graphic()).isEmpty() && Graphics.biomechanical(o.graphic()).isPresent()) {
+            // graphic=EMG without type=biomechanical said "unknown graphic: EMG" (issue #73, G29)
+            throw new IllegalArgumentException(Messages.msg("results.graphicNeedsType", o.graphic()));
+        }
         Graphics.Graphic g = Graphics.neural(o.element(), o.graphic())
                 .orElseThrow(() -> new NoSuchElementException(Messages.msg("results.unknownGraphic", o.graphic())));
         String who = neuronLabel(o);
