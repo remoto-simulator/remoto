@@ -158,7 +158,7 @@ class RunController {
     @GetMapping(path = "/{id}/results/{name}.png", produces = MediaType.IMAGE_PNG_VALUE)
     byte[] png(Caller caller, @PathVariable String id, @PathVariable String name) {
         Path dir = resultsDir(caller, id, name);
-        return figures.png(name, ResultFiles.read(dir, name, 20_000), name.startsWith("disparos-"));
+        return figures.png(name, series(dir, name, 20_000), name.startsWith("disparos-"));
     }
 
     record Preview(String header, int totalPoints, double[] x, double[] y) {
@@ -174,8 +174,22 @@ class RunController {
     Preview preview(Caller caller, @PathVariable String id, @PathVariable String name,
                     @org.springframework.web.bind.annotation.RequestParam(defaultValue = "5000") int max) {
         Path dir = resultsDir(caller, id, name);
-        ResultFiles.Columns reduced = ResultFiles.read(dir, name, Math.max(100, Math.min(max, 50_000)));
+        ResultFiles.Columns reduced = series(dir, name, Math.max(100, Math.min(max, 50_000)));
         return new Preview(reduced.header(), reduced.totalPoints(), reduced.x(), reduced.y());
+    }
+
+    /**
+     * A result of two numeric columns. The tables and the signals of single neurons have more
+     * columns, and asking their figure or preview answered 400 with the message of the Java parser
+     * ("For input string: ...", issue #72, details); it now says what the result is not and where
+     * its CSV is.
+     */
+    private static ResultFiles.Columns series(Path dir, String name, int maxPoints) {
+        try {
+            return ResultFiles.read(dir, name, maxPoints);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(Messages.msg("run.notASeries", name));
+        }
     }
 
     /** Traz de volta uma execução exportada (.zip), com um id novo, para ver os resultados de novo. */

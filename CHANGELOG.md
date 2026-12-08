@@ -171,6 +171,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   page in a Portuguese browser wrote *0,5* on its axes. These now use the mark of the page, and so
   do the details of the lines of the synapse figure. Only the mark changes, not the digits; the CSV
   keeps the point, and the number fields of the editor still take it.
+- **The figure and the preview of a table say why there are none** (issue #72, details).
+  `GET /api/runs/{id}/results/{name}.png` and `.../{name}/preview` of a table or of the signals of a
+  neuron, which have more than two columns, answered 400 with the message of the Java parser
+  (*For input string: "SOL"*). They still answer 400, now saying that the result is not a series of
+  two numeric columns and where its CSV is, in the language of the request.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

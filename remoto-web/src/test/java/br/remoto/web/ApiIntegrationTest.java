@@ -159,6 +159,12 @@ class ApiIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalPoints").value(400))
                 .andExpect(jsonPath("$.x", hasSize(100)));
+        // a table has no figure nor preview: the answer says so, not the message of the Java parser
+        mvc.perform(get("/api/runs/" + runId + "/results/tabela-resumo/preview").session(session))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail", startsWith("tabela-resumo is not a series of two numeric columns")));
+        mvc.perform(get("/api/runs/" + runId + "/results/tabela-resumo.png").session(session))
+                .andExpect(status().isBadRequest());
         mvc.perform(get("/api/runs/" + runId + "/results/..%2F..%2Fmanifest.csv").session(session))
                 .andExpect(status().is4xxClientError());
         byte[] zip = download(get("/api/runs/" + runId + "/export.zip").session(session));
