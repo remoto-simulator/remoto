@@ -205,8 +205,9 @@
         <dl class="sheet">
           <div>
             <dt>Abalo (twitch)</dt>
-            <dd>Pulso elementar de força produzido por um único disparo de unidade motora. No modelo original segue uma
-              função alfa de duas constantes de tempo; pode também usar a formulação de Raikova e Aladjov. Ver
+            <dd>Pulso elementar de força produzido por um único disparo de unidade motora. Por padrão segue uma função alfa,
+              (t/T)&middot;e<sup>1&minus;t/T</sup>, definida pela amplitude do pico e pelo tempo até o pico T; pode
+              também usar a formulação de Raikova e Aladjov. Ver
               <a href="../models/#unit">Unidade motora</a>.</dd>
           </div>
           <div>
@@ -217,8 +218,8 @@
           </div>
           <div>
             <dt>Drive fusimotor (&gamma; dinâmico e estático)</dt>
-            <dd>Comando eferente para as fibras intrafusais do fuso muscular que ajusta o ganho de comprimento (estático)
-              e de velocidade (dinâmico) das aferentes Ia e II. Ver <a href="../models/#receptors">Receptores</a>.</dd>
+            <dd>Comando eferente para as fibras intrafusais do fuso muscular: o &gamma; dinâmico ajusta a sensibilidade
+              à velocidade da aferente Ia; o &gamma; estático, a sensibilidade ao comprimento das aferentes Ia e II. Ver <a href="../models/#receptors">Receptores</a>.</dd>
           </div>
           <div>
             <dt>Fibras intrafusais (bolsa dinâmica, bolsa estática, cadeia)</dt>
