@@ -183,6 +183,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 - **The English texts spell one way** (issue #72, details). Three texts used British spellings
   (*behaviour*, *realisation*, *fibre*) among American ones; they are now *behavior*,
   *realization* and *fiber*. A scan of the English labels and notes for repeated words found none.
+- **Ticking *Active* in *Injected Current* no longer moves the table** (issue #72, details). The
+  chip of the pool took the words *current on* and the row of pools wrapped, and a line came and
+  went under the pools and under the preview, so the table moved under the pointer. The mark is now
+  a dot (its words stay for screen readers and in the tooltip), and one line under the pools always
+  says either the warning, that no pool has a current, or what the dot means. Checked at 1280 px:
+  the table kept its place through ticking, typing an amplitude and unticking.
+- **The labels of the structure figure are readable at 1280 px** (issue #72, details). Beside the
+  form of the *Scenario* screen, the figure was drawn 462 px wide at a window of 1280 px, and its
+  labels about 7.5 px high. It now stays beside the form only from 640 px wide, and drops below it
+  otherwise; at 1280 px it is drawn 766 px wide, with labels about 12 px high.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

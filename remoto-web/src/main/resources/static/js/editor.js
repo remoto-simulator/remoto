@@ -93,16 +93,21 @@
         marca = document.createElement('small');
         marca.className = 'marca-opcao';
         marca.textContent = corrente.dataset.textoMarca;
+        marca.title = corrente.dataset.textoMarca;
         label.appendChild(marca);
       } else if (!liga && marca) {
         marca.remove();
       }
       label.classList.toggle('marcada', liga);
       var outras = corrente.querySelectorAll('.opcao-seletor.marcada').length > 0;
-      if (nenhuma) nenhuma.hidden = outras;
       var texto = liga ? '' : semCelulas ? corrente.dataset.avisoSemCelulas : zero ? corrente.dataset.avisoZero : '';
-      aviso.textContent = texto;
-      aviso.hidden = !texto;
+      // One line under the pools, always: the warning; or else that no pool has a current; or else
+      // what the dot of a pool means. Ticking Active added and removed lines here, and the table
+      // moved under the pointer (issue #72, details).
+      if (nenhuma) nenhuma.hidden = outras || !!texto;
+      aviso.textContent = texto || (outras ? corrente.dataset.textoLegenda : '');
+      aviso.classList.toggle('legenda-marca', !texto);
+      aviso.hidden = !texto && !outras;
     };
     form.addEventListener('input', atualizarCorrente);
     form.addEventListener('change', atualizarCorrente);

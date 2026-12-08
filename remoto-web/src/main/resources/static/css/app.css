@@ -519,7 +519,7 @@ label.botao { cursor: pointer; }
 .previa-corrente .marca { fill: var(--suave); font: 11px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .previa-corrente .curva { fill: none; stroke-width: 2; stroke-linejoin: round; }
 .previa-corrente .vazio-previa { fill: var(--suave); font: 13px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-.legenda-corrente { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--suave); font-size: .85rem; margin-top: 2px; }
+.legenda-corrente { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--suave); font-size: .85rem; margin-top: 2px; min-height: 1lh; }
 .legenda-corrente span { display: inline-flex; align-items: center; gap: 6px; }
 .legenda-corrente i { display: inline-block; width: 18px; height: 3px; border-radius: var(--raio-controle); }
 .esquema-estimulo .ausente { opacity: .22; }
@@ -550,12 +550,14 @@ label.botao { cursor: pointer; }
 .esquema-estimulo .seta-cota { fill: var(--texto); }
 /* the structure of the model, at the foot of the Scenario screen of the editor: every element, with
    the screen of the menu where it is set */
-/* beside the form while both fit (the form down to 380 px, the sketch down to 440 px), so the sketch is
-   seen without scrolling on a wide screen; on a narrower one it drops below the form */
+/* beside the form while both fit (the form down to 380 px, the sketch down to 640 px), so the sketch is
+   seen without scrolling on a wide screen; on a narrower one it drops below the form. Down to 440 px,
+   at 1280 px of window it was drawn 462 px wide and its labels about 7.5 px high (issue #72, details);
+   from 640 px for 800 units they are at least 10 px */
 .geral-com-figura { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 32px; }
 .geral-com-figura .form-geral { flex: 1 1 380px; min-width: 0; }
-.esquema-estrutura { flex: 1 1 440px; max-width: 800px; margin: 0; }
-/* beside the form the sketch is drawn at 500 to 650 px for 800 units: larger letters keep it readable */
+.esquema-estrutura { flex: 1 1 640px; max-width: 800px; margin: 0; }
+/* the sketch is drawn at 640 to 800 px for 800 units: larger letters keep it readable */
 .esquema-estrutura .rotulo { font-size: 13px; }
 .esquema-estrutura .rotulo.forte { font-size: 14px; }
 .esquema-estrutura figcaption { max-width: 76ch; }
@@ -815,6 +817,15 @@ kbd {
 .opcao-seletor:has(input:focus-visible) { outline: 2px solid var(--primaria); outline-offset: 2px; }
 .nota-seletor { flex-basis: 100%; margin: 2px 0 0; color: var(--suave); font-size: .85rem; }
 .nota-seletor.aviso-corrente { color: var(--rodando); }
+.nota-seletor.aviso-corrente.legenda-marca { color: var(--suave); }
+/* Injected Current: the mark that follows the typing is a dot, so the chip keeps about its width
+   and the row of pools does not wrap when a current is turned on (issue #72, details); the text
+   stays for screen readers and in the title, and the line below says what the dot means */
+.seletor-radios[data-corrente] .marca-opcao {
+  width: .6em; height: .6em; overflow: hidden; white-space: nowrap; color: transparent;
+  border-radius: 50%; background: var(--ok); align-self: center;
+}
+.seletor-radios[data-corrente] .opcao-seletor:has(input:checked) .marca-opcao { color: transparent; background: #b9e4c6; }
 .nota-seletor[hidden] { display: none; }
 .secao-editor h3 { margin-top: 16px; }
 /* Neural Elements as cards (NetworkCards): a grid of pools by type, and the interneurons of each side */

@@ -137,6 +137,7 @@
                              data-tipos-presentes=${s.mark == 'editor.mark.current'} ? ${tiposPresentes} : null,
                              data-texto-marca=${s.mark != null} ? #{${s.mark}} : null,
                              data-aviso-zero=#{editor.mark.current.zero},
+                             data-texto-legenda=#{editor.mark.current.legend},
                              data-aviso-sem-celulas=#{editor.mark.current.absent}">
             <legend th:text="${s.label}">Pool</legend>
             <label th:each="o : ${s.options}" class="opcao-seletor"
@@ -144,11 +145,16 @@
               <input type="radio" th:name="${s.name}" th:value="${o.value}" th:checked="${o.value == s.selected}">
               <span th:text="${o.label}">opção</span>
               <small th:if="${s.mark != null and s.marked.contains(o.value)}" class="marca-opcao"
+                     th:attr="title=${s.mark == 'editor.mark.current'} ? #{${s.mark}} : null"
                      th:text="#{${s.mark}}">ativo</small>
             </label>
-            <p th:if="${s.mark == 'editor.mark.current' and s.marked.isEmpty()}" class="nota-seletor"
+            <!-- one line under the pools of Injected Current, always: a warning, or that no pool has
+                 a current, or what the dot of a pool means; ticking a row does not move the table -->
+            <p th:if="${s.mark == 'editor.mark.current'}" class="nota-seletor"
+               th:hidden="${!s.marked.isEmpty()}"
                data-nenhuma th:text="#{editor.mark.current.none}">Nenhum núcleo com corrente ativa.</p>
-            <p th:if="${s.mark == 'editor.mark.current'}" class="nota-seletor aviso-corrente" hidden></p>
+            <p th:if="${s.mark == 'editor.mark.current'}" class="nota-seletor aviso-corrente legenda-marca"
+               th:hidden="${s.marked.isEmpty()}" th:text="#{editor.mark.current.legend}"></p>
           </fieldset>
           <label th:unless="${s.radios()}">
             <span th:text="${s.label}">Pool</span>
