@@ -117,6 +117,27 @@ class LegacyEditorTest {
     }
 
     /**
+     * A negative distance of the nerve stimulus, or a time constant of 0 of a synaptic dynamics, is
+     * refused by the save, with the range said (issue #72, S16): a negative distance gave a response
+     * before the stimulus. Zero stays a valid distance, which public scenarios store.
+     */
+    @Test
+    void impossibleValuesOfTheStimulusAndOfTheDynamicsAreRefused() {
+        LegacyEditor editor = LegacyEditor.open(db.export(24), 5000, 0.05);
+        String endPlate = editor.view("stimulation", Map.of()).sections().get(1).rows().get(0).cells().stream()
+                .map(ScreenView.Cell::name).filter(n -> n.endsWith(".stimulusEndPlate")).findFirst().orElseThrow();
+        assertThat(editor.apply("stimulation", Map.of(), Map.of(endPlate, "-0.1")))
+                .singleElement().asString().contains("-0.1");
+        assertThat(editor.apply("stimulation", Map.of(), Map.of(endPlate, "0"))).isEmpty();
+        ScreenView dynamics = editor.view("dynamics", Map.of("pool", "SOL"));
+        if (!dynamics.sections().get(0).rows().isEmpty()) {
+            String tau = dynamics.sections().get(0).rows().get(0).cells().stream()
+                    .map(ScreenView.Cell::name).filter(n -> n.endsWith(".tau")).findFirst().orElseThrow();
+            assertThat(editor.apply("dynamics", Map.of("pool", "SOL"), Map.of(tau, "0"))).hasSize(1);
+        }
+    }
+
+    /**
      * Nerve Stimulation shows the pulse (start, stop, intensity...) before the two distances, so it is
      * in view on a laptop screen, while the form keeps the order of the original Action (issue #56).
      */

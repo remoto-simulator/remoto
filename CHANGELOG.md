@@ -144,6 +144,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   in one more copy of the finished example, all with the same date and time, the time the server
   computed it. A click now opens the copy already in the area, while it is the one of the current
   scenario and engine, and the tooltip says so.
+- **The editor refuses a negative distance of the nerve stimulus** (issue #72, S16). *Nerve
+  Stimulation* took a negative distance to the spinal entry or to the end plate, a negative
+  intensity, frequency or width, and *Synapses - dynamics* a time constant of 0 or less and a
+  negative variation, with no word; a negative distance gave a response before the stimulus. These
+  fields now declare their range, which the page checks as it is typed and the save enforces.
+  Zero stays a valid distance, since public scenarios store it for a nerve they do not use. The
+  API and the import do not check these values yet.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

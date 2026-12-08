@@ -885,17 +885,20 @@ public final class LegacyScreens {
         Part part = new Part("Stimulation electrode placed on the skin, just over the nerve", Layout.LIST,
                 (conf, sel) -> conf.getNerves(),
                 LegacyScreens::nerveLabel,
+                // no negative distance, intensity, frequency or width: a negative distance gave a
+                // response before the stimulus, with no word from the editor (issue #72, S16). Zero
+                // stays allowed: public scenarios store 0 for a nerve they do not use
                 List.of(Field.bool("Active", "active"),
-                        Field.number("Distance to the spinal entry", "m", "stimulusSpinalEntry"),
-                        Field.number("Distance to the end plate", "m", "stimulusEndPlate"),
+                        Field.number("Distance to the spinal entry", "m", "stimulusSpinalEntry").between(0.0, null),
+                        Field.number("Distance to the end plate", "m", "stimulusEndPlate").between(0.0, null),
                         Field.number("Start", "ms", "tini"),
                         Field.number("Stop", "ms", "tfin"),
-                        Field.number("Intensity", "mA", "amp"),
-                        Field.number("Frequency", "Hz", "freq"),
+                        Field.number("Intensity", "mA", "amp").between(0.0, null),
+                        Field.number("Frequency", "Hz", "freq").between(0.0, null),
                         Field.choice("Modulation", "cdSignal", "none", "none", "constant", "constant", "ramp", "ramp",
                                 "sine", "sine", "random", "random", "trapezoid", "trapezoid", "triangle", "triangle",
                                 "stochastic", "stochastic"),
-                        Field.number("Width", null, "width")))
+                        Field.number("Width", null, "width").between(0.0, null)))
                 .showingFirst("Active", "Start", "Stop", "Intensity", "Frequency", "Modulation", "Width");
         Part order = confPart(null, List.of(Field.choice("Motor-unit recruitment order", "recruitmentOrderFES",
                 "linear", "Linear")));
@@ -1099,8 +1102,9 @@ public final class LegacyScreens {
                     return d.getCdNucleusPre() + " → " + d.getCdNucleus() + " (" + d.getCdConductanceType() + ")";
                 },
                 List.of(Field.choice("Type", "dynamicType", "N", "none", "D", "Depressing", "F", "Facilitating"),
-                        Field.number("Variation", "%", "variation"),
-                        Field.number("Time constant", "ms", "tau")));
+                        // a time constant of 0 or less, or a negative variation, has no meaning (issue #72, S16)
+                        Field.number("Variation", "%", "variation").between(0.0, null),
+                        Field.number("Time constant", "ms", "tau").above(0)));
         return new LegacyScreen("dynamics", "Synapses - dynamics",
                 "Whether a synapse gets weaker or stronger as it is used, and how fast it recovers.",
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, true)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN, ReMoto.IN), "editor.mark.cells")),
