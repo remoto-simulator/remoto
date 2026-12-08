@@ -40,4 +40,4 @@ body:
     attributes:
       label: Model impact
       options:
-        - label: Touches numerical simulation core (`modelo`)
+        - label: Touches numerical simulation core (`model`)

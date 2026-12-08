@@ -26,12 +26,15 @@ in two speeds:
   behaviour changes, so that a diff is either a translation or a change — never both at once, where
   a reviewer cannot tell them apart.
 
-Two deliberate exceptions:
+Three deliberate exceptions:
 
 - **The user interface is bilingual by design**, English and Portuguese, and its message bundles
   stay that way. The editor screens and the results menus are translated from the English labels of
   the original site — the ones the papers cite —, which stay as the keys of the translation.
 - **Private working material is not bound by this rule.** See section 7.
+- **The issues written so far are in Portuguese**: #2 to #75, those of the 2026 modernization and of
+  the reviews of its releases, comments included. They are kept as they were written; new issues
+  follow the rule.
 
 ## 2. Reproducibility is a contract, not an aspiration
 

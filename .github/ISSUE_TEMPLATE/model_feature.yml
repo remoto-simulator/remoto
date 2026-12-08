@@ -1,6 +1,6 @@
 name: Model or scenario feature
 description: Propose a new biophysical model option, protocol, or public scenario
-labels: ["enhancement", "modelo"]
+labels: ["enhancement", "model"]
 body:
   - type: markdown
     attributes:
