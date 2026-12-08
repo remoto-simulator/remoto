@@ -234,7 +234,8 @@
             <i>8 s &middot; remoto-39-isometrictaskam &middot; <a href="../../../simulator/pt/?scenario=remoto-39-isometrictaskam">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-39-isometrictaskam.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural com 400 axônios descendentes (intervalo médio de 15 ms) e um ruído sináptico excitatório,
               com as aferentes Ia dos três músculos declaradas. Apesar do nome, o comando não é modulado.</p>
-            <p>É um bom exemplo do aviso acima: com o tornozelo isométrico e o músculo padrão, o fuso não é integrado, e
+            <p>É um bom exemplo da consequência apontada em <a href="../models/#receptors">Modelos &rarr;
+              Receptores</a>: com o tornozelo isométrico e o músculo padrão, o fuso não é integrado, e
               as aferentes Ia estão lá sem nunca disparar. Para acordá-las, escolha o músculo de Hill (Parâmetros &rarr;
               Músculos e EMG) e uma articulação que se mova (Parâmetros &rarr; Articulação).</p>
           </li>
@@ -462,7 +463,8 @@
           <li id="projectfr-antidromic-stimulation">
             <b>D2 &middot; Estimulação antidrômica de MN e CR</b>
             <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../../simulator/pt/?scenario=projectfr-antidromic-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A alça movida ao contrário: pulsos de 20 mA a 60 Hz no nervo tibial posterior, em 5 motoneurônios S
+            <p>A alça movida ao contrário: pulsos de 20 mA no nervo tibial posterior, a 60 Hz de 100 a 200 ms e a
+              120 Hz de 200 a 300 ms, em 5 motoneurônios S
               ligados a 2 células de Renshaw com 100% de conectividade nos dois sentidos. Os disparos antidrômicos
               sobem pelos axônios, ativam as células de Renshaw, e elas inibem os motoneurônios.</p>
             <p><b>Olhe</b> os trens de disparos no soma e no terminal dos motoneurônios: a colisão entre os disparos que

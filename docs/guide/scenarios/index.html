@@ -238,7 +238,8 @@
             <i>8 s &middot; remoto-39-isometrictaskam &middot; <a href="../../simulator/en/?scenario=remoto-39-isometrictaskam">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-39-isometrictaskam.json" target="_blank" rel="noopener">JSON</a></i>
             <p>The triceps surae with 400 descending axons (mean interval of 15 ms) and an excitatory synaptic noise,
               with the Ia afferents of the three muscles declared. Despite the name, the command is not modulated.</p>
-            <p>A good example of the warning above: with the isometric ankle and the default muscle the spindle is not
+            <p>A good example of the consequence noted in <a href="../models/#receptors">Models &rarr; Receptors</a>:
+              with the isometric ankle and the default muscle the spindle is not
               integrated, so the Ia afferents are there and never fire. To wake them up, choose the Hill muscle
               (Parameters &rarr; Muscles and EMG) and a joint that moves (Parameters &rarr; Joint).</p>
           </li>
@@ -472,8 +473,8 @@
           <li id="projectfr-antidromic-stimulation">
             <b>D2 &middot; Antidromic stimulation of MN and RC</b>
             <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../simulator/en/?scenario=projectfr-antidromic-stimulation">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The loop driven backwards: 20 mA pulses at 60 Hz on the posterior tibial nerve, on 5 S motoneurons
-              connected to 2 Renshaw cells with 100% connectivity both ways. The antidromic spikes travel up the axons,
+            <p>The loop driven backwards: 20 mA pulses on the posterior tibial nerve, at 60 Hz from 100 to 200 ms and
+              at 120 Hz from 200 to 300 ms, on 5 S motoneurons connected to 2 Renshaw cells with 100% connectivity both ways. The antidromic spikes travel up the axons,
               activate the Renshaw cells, and the cells inhibit the motoneurons.</p>
             <p><b>Look at</b> the soma and terminal spike trains of the motoneurons: the collision between the spikes
               that come from the soma and those that come from the stimulus is explicit in the model.</p>
