@@ -14,7 +14,8 @@
 # e-mail de contato sai do próprio domínio (docs/assets/site.js). Este arquivo, no servidor, é o
 # único lugar em que o domínio aparece — e por isso está aqui como exemplo, com um nome qualquer.
 #
-# Instalação e variáveis do deploy automático: README.md, seção "Deployment".
+# Installation and the variables of the automatic deploy: README.md, section "Installing on a
+# server, and deploying".
 
 server {
     listen 80;

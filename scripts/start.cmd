@@ -3,7 +3,7 @@ rem Sobe o ReMoto (versao nova) em modo desenvolvimento: um Tomcat so, que serve
 rem /simulator e o site descritivo de docs/ na raiz, como no ar.
 rem Uso: scripts\start.cmd [porta]      (padrao: 8081)
 rem Procura um JDK 25+ (JAVA_HOME ou pastas comuns) e roda o remoto-web com o perfil "dev"
-rem (usuarios de teste em application-dev.yml).
+rem (application-dev.yml: templates are read again on every request).
 setlocal EnableExtensions EnableDelayedExpansion
 
 set "PORT=%~1"

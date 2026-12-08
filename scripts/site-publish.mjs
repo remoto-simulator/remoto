@@ -5,7 +5,7 @@
 // O repositório não sabe em que domínio o site é servido: os endereços das páginas são
 // relativos. A prévia do link (og:url, og:image), porém, só funciona com endereço absoluto —
 // Facebook, LinkedIn, WhatsApp e afins não aceitam relativo —, e por isso entra aqui, a partir da
-// variável SITE_URL do GitHub (README, seção "Deployment"):
+// variável SITE_URL do GitHub (README, section "Installing on a server, and deploying"):
 //
 //   --site-url  o endereço público do site. Sem ela, as páginas saem sem prévia, e a cópia sai
 //               igual à origem.

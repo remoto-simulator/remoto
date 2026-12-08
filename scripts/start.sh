@@ -3,7 +3,7 @@
 # /simulator e o site descritivo de docs/ na raiz, como no ar.
 # Uso: scripts/start.sh [porta]      (padrao: 8081)
 # Procura um JDK 25+ (JAVA_HOME, java do PATH ou pastas comuns) e roda o remoto-web
-# com o perfil "dev" (usuarios de teste em application-dev.yml).
+# com o perfil "dev" (application-dev.yml: templates are read again on every request).
 set -eu
 
 PORT="${1:-8081}"

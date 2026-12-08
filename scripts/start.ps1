@@ -2,7 +2,7 @@
 # /simulator e o site descritivo de docs/ na raiz, como no ar.
 # Uso: .\scripts\start.ps1 [-Port 8081]
 # Procura um JDK 25+ (JAVA_HOME ou pastas comuns) e roda o remoto-web com o perfil "dev"
-# (usuarios de teste em application-dev.yml).
+# (application-dev.yml: templates are read again on every request).
 # Se o Windows bloquear scripts: powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
 param([int]$Port = 8081)
 
