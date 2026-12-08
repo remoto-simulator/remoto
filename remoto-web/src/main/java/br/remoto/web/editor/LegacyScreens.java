@@ -490,10 +490,10 @@ public final class LegacyScreens {
     }
 
     /**
-     * O título do grupo de uma sinapse na tela "Synaptic Parameters". A lista vem ordenada pelo
-     * compartimento ({@code ConductanceVO.compareTo}, como no site antigo), então mudar o
-     * compartimento muda a linha de lugar; com o grupo à vista, a linha não some sem explicação.
-     * The cards of the page ({@link SynapseCards}) title each part of a card with it.
+     * The title of the group of a synapse on the screen Synapses - connections. The list is sorted by
+     * compartment ({@code ConductanceVO.compareTo}, as on the old site), so changing the compartment
+     * moves the row; with the group in sight, the row does not vanish without explanation. The cards
+     * of the page ({@link SynapseCards}) title each part of a card with it.
      */
     static String compartmentGroup(String compartment) {
         if (ReMoto.somaCompartment.equals(compartment)) {
