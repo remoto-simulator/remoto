@@ -49,11 +49,14 @@ const poolSize = rows('tabela-motoneuronios-' + NUCLEUS).lines.length;
 
 // ---- geometria -------------------------------------------------------------------------------
 const W = 1000, ML = 64, MR = 16, PW = W - ML - MR;
+// The force axis reaches the next hundred above the peak: a fixed top cut the curve when the engine
+// changed and the force went past it (issue #63).
+const forceTop = Math.max(100, Math.ceil(force.v.reduce((m, v) => Math.max(m, v), 0) / 100) * 100);
 const P = {
   vs:     { top: 30,  h: 66,  min: -6,   max: 90,  ticks: [0, 40, 80] },
   raster: { top: 132, h: 190 },
   emg:    { top: 358, h: 76,  min: -0.2, max: 0.2, ticks: [-0.1, 0, 0.1] },
-  force:  { top: 470, h: 104, min: 0,    max: 350, ticks: [0, 100, 200, 300] },
+  force:  { top: 470, h: 104, min: 0,    max: forceTop, ticks: Array.from({ length: forceTop / 100 + 1 }, (_, i) => i * 100) },
 };
 const H = 614;
 const n1 = x => (Math.round(x * 10) / 10).toString();
