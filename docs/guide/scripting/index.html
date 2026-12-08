@@ -161,10 +161,11 @@
 <span class="p">$</span> cd remoto
 <span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># builds remoto-cli/target/remoto-cli.jar</span>
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
-ReMoto 4.2.0-SNAPSHOT
+ReMoto 4.3.0-SNAPSHOT                               <span class="c"># the version of the code you built</span>
 Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</pre>
         <div class="prose">
-          <p class="mt-11">The second line of <code>--version</code> is the <b>engine version</b>, which decides
+          <p class="mt-11">The first line of <code>--version</code> is the version of the code you built (a
+            <code>-SNAPSHOT</code> between two releases); the second is the <b>engine version</b>, which decides
             whether two results can be compared (<a href="#reproduce">Reproduce</a>). <code>--help</code> lists the
             commands, and <code>remoto &lt;command&gt; --help</code> the options of each. To avoid typing the path of
             the JAR, make a shortcut; the rest of this page writes <code>remoto</code> for
@@ -275,7 +276,8 @@ function remoto {
             (<code>DONE</code>, <code>CANCELED</code> or <code>FAILED</code>), the start and end times and, on a
             failure, the <code>error</code>. Each output is a compressed CSV with a header, in three shapes:</p>
         </div>
-        <pre class="term"><span class="p">$</span> gzip -dc results/forca-SOL.csv.gz | head -3        <span class="c"># a series: time and value, the unit in the header</span>
+        <pre class="term"><span class="p">$</span> cd results/soleus
+<span class="p">$</span> gzip -dc results/forca-SOL.csv.gz | head -3        <span class="c"># a series: time and value, the unit in the header</span>
 t_ms,valor[N]
 0.0,0.0
 0.05,0.0
