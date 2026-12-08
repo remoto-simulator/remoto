@@ -351,7 +351,9 @@ They are translated by three dictionaries of their own, each a `.properties` fil
   each language, and `ScenarioTextsTest` fails when the two drift apart). A copy of a public
   scenario keeps the English name and description of the file, which is how it is recognized;
   while its description is the one it was copied with, the card and the editor show the public
-  one in the language of the page, and the list shows the translated name.
+  one in the language of the page, and the list shows the translated name. Saving without changing
+  the description keeps the stored one; the Name field of the editor keeps the English name, with
+  a note beside it that says so and how the list shows the name.
 
 The key of each translation is the English text of the original site, the labels, units and names
 the papers cite (`LegacyScreens`, `ResultMenu`), so the cited label is the one on the English page.
@@ -468,7 +470,8 @@ Every path below is relative to the application's base path, which is `/simulato
 | GET | `/api/runs/{id}/view.csv?...` | the same, as CSV (the old site's "file" option) |
 
 Requests that change data require the CSRF token (the `XSRF-TOKEN` cookie → the `X-XSRF-TOKEN`
-header). Errors follow RFC 9457 (`application/problem+json`).
+header). Errors follow RFC 9457 (`application/problem+json`), the 403 of a request under
+`/api/` without the token, or with an invalid one, included: its `detail` says how to send it.
 
 The same API, described in OpenAPI and generated from the controllers themselves, is at
 `/simulator/v3/api-docs`, and Swagger UI shows it at `/simulator/swagger-ui.html` — with
