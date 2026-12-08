@@ -575,12 +575,12 @@
     --duration-ms 500 --threads 4 -o resultados/soleus
 
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar \
-    sweep scenarios/remoto-17-default-soleus-contraction.json \
-    --protocol hm --range 5:40:1 -o resultados/curva-hm</pre>
+    sweep scenarios/projectfr-h-reflex-m-wave.json \
+    --protocol hm --range 9:25:0.5 -o resultados/curva-hm</pre>
         <div class="prose">
           <p class="mt-11">A pasta de saída recebe o cenário congelado, o manifesto com a semente e a
             versão do motor, e um CSV por resultado. O <code>sweep</code> roda um protocolo em lote &mdash; no exemplo,
-            a curva do reflexo H e da onda M de 5 a 40 mA &mdash; e grava uma linha de medidas por simulação. Há ainda
+            a curva do reflexo H e da onda M de 9 a 25 mA &mdash; e grava uma linha de medidas por simulação. Há ainda
             o <code>converge</code>, que roda o cenário com passos de integração cada vez menores e diz se o resultado
             depende do passo além do ruído do sorteio, o <code>validate</code>, que confere arquivos de cenário, o
             <code>export-legacy</code>, que converte configurações do banco de dados original, e o

@@ -83,8 +83,8 @@ The equivalent commands, without the scripts:
 # CLI
 ./mvnw -pl remoto-cli -am package -DskipTests
 java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 -o results/test
-# batch protocol: the H/M curve, from 5 to 40 mA (see "Batch protocols")
-java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/remoto-17-default-soleus-contraction.json --protocol hm --range 5:40:1 -o results/hm-curve
+# batch protocol: the H/M curve, from 9 to 25 mA (see "Batch protocols")
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve
 ```
 
 On Windows, use `mvnw.cmd` instead of `./mvnw`. In PowerShell, keep the quotes in
@@ -631,7 +631,7 @@ ready:
   the table is the curve of the inhibition (or of the facilitation) of the H reflex against the
   interval, and the first column is the interval itself. Both nerves give a single pulse. In
   `ia880-h-reflex-conditioning`, the reciprocal Ia inhibition of the soleus takes the H reflex from
-  1.17 mV at CT = 0 to 0.03 mV at CT = 1 and 2 ms, and it is back at 1.20 mV at CT = 20 ms, with
+  2.08 mV at CT = 0 to 0.03 mV at CT = 1 and 2 ms, and it is back at 2.09 mV at CT = 20 ms, with
   the M wave untouched at 3.69 mV.
 - `--protocol force`: force variability. It varies the mean interval (ms) of a descending tract
   (`--tract`, CM_ext by default) and measures the mean, the standard deviation and the coefficient

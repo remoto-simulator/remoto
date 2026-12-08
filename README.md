@@ -106,7 +106,7 @@ The folder is `remoto.site-dir` (`REMOTO_SITE_DIR`), `./docs` by default, which 
 ```bash
 ./mvnw -pl remoto-cli -am package -DskipTests
 java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 --threads 4 -o results/soleus
-java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/remoto-17-default-soleus-contraction.json --protocol hm --range 5:40:1 -o results/hm-curve
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve
 java -jar remoto-cli/target/remoto-cli.jar validate scenarios/*.json
 java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --list
 java -jar remoto-cli/target/remoto-cli.jar emg-noise recording.csv --fs 2048 --rest 0:3 --rest 20:23
