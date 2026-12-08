@@ -9,8 +9,9 @@ alter one bit of the output therefore does two things in the same commit: it cha
 version, and it gets a line here saying what moved and by how much. A fix that does not touch the
 output goes under **Fixed**.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Releases are tagged
-and archived on Zenodo; the commit identifiers below are those of `master`.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Every release is
+tagged; the releases archived on Zenodo carry their DOI below (see `RELEASING.md`). The commit
+identifiers below are those of `master`.
 
 ## Unreleased
 
