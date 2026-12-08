@@ -11,7 +11,7 @@
 // "recording:end", com os rótulos no idioma de cada uma. A mesma seed e a mesma versão do motor
 // dão a mesma figura.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { deflateSync, gunzipSync } from 'node:zlib';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -160,6 +160,29 @@ const forcePath = pts.map((q, i) => (i ? 'L' : 'M') + n1(q[0]) + ' ' + n1(q[1]))
 const base = P.force.top + P.force.h;
 
 const name = esc(manifest.scenarioName);
+
+// The Portuguese page names the scenario as the simulator does in Portuguese, from the Portuguese
+// texts of the public scenarios; the file of the scenario is the public one with the same name.
+function readProperties(file) {
+  const out = {};
+  const unescape = s => s.replace(/\\u([0-9a-fA-F]{4})|\\(.)/g,
+      (_, u, c) => (u ? String.fromCharCode(parseInt(u, 16)) : ({ n: '\n', t: '\t', r: '\r', f: '\f' }[c] ?? c)));
+  let pending = '';
+  for (const raw of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const line = pending ? raw.replace(/^[ \t]+/, '') : raw;
+    if (!pending && /^[ \t]*([#!]|$)/.test(line)) continue;
+    if (line.match(/\\*$/)[0].length % 2 === 1) { pending += line.slice(0, -1); continue; }
+    const m = (pending + line).match(/^[ \t]*((?:\\.|[^=:\s\\])+)[ \t]*[=:\s][ \t]*(.*)$/);
+    pending = '';
+    if (m) out[unescape(m[1])] = unescape(m[2]);
+  }
+  return out;
+}
+const repo = resolve(docs, '..');
+const scenarioId = readdirSync(join(repo, 'scenarios')).filter(f => f.endsWith('.json'))
+    .find(f => JSON.parse(readFileSync(join(repo, 'scenarios', f), 'utf8')).name === manifest.scenarioName)?.slice(0, -5);
+const namePt = esc(readProperties(join(repo, 'remoto-web', 'src', 'main', 'resources', 'scenario-texts_pt.properties'))[
+    scenarioId + '.name'] ?? manifest.scenarioName);
 function rowType(unit) {
   const { header, lines } = rowType.table ??= rows('tabela-motoneuronios-' + NUCLEUS);
   const iu = header.indexOf('unidade'), it = header.indexOf('tipo');
@@ -173,7 +196,7 @@ const types = [...new Set([...recruited].map(u => rowType(u)))].sort();
 // "dec" é o separador decimal e "assets" o caminho da pasta de imagens vista pela página.
 const LANGS = [
   {
-    file: 'index.html', assets: 'assets/', dec: '.',
+    file: 'index.html', assets: 'assets/', dec: '.', name,
     recording: 'Recording', engine: 'engine',
     svgTitle: `Simulated recording of the scenario ${name}`,
     svgDesc: `Four stacked panels over ${seconds} seconds: the soma potential of one motoneuron, the spikes of the`
@@ -194,9 +217,9 @@ const LANGS = [
     columns: ['Time (s)', 'Force (N)', `Units firing in the last ${WINDOW} ms`, 'Units recruited so far'],
   },
   {
-    file: 'pt/index.html', assets: '../assets/', dec: ',',
+    file: 'pt/index.html', assets: '../assets/', dec: ',', name: namePt,
     recording: 'Registro', engine: 'motor',
-    svgTitle: `Registro simulado do cenário ${name}`,
+    svgTitle: `Registro simulado do cenário ${namePt}`,
     svgDesc: `Quatro painéis empilhados ao longo de ${seconds} segundos: o potencial do soma de um motoneurônio, os`
         + ` disparos do núcleo de motoneurônios, o EMG de superfície e a força do músculo, que sobe no primeiro`
         + ` segundo e se acomoda perto de ${Math.round(plateau)} newtons. Os valores estão na tabela abaixo da figura.`,
@@ -206,7 +229,7 @@ const LANGS = [
     force: ['FORÇA DO MÚSCULO', 'N'],
     time: 'tempo (s)',
     readout: 'Passe o ponteiro sobre o registro, ou foque-o e use as setas do teclado, para ler os valores.',
-    caption: (typeText) => `<b>Fig. 1</b>Saída do cenário público <em>${name}</em>: 100 axônios descendentes disparando como
+    caption: (typeText) => `<b>Fig. 1</b>Saída do cenário público <em>${namePt}</em>: 100 axônios descendentes disparando como
         processos de Poisson movem os ${poolSize} motoneurônios do sóleo. ${recruited.size} deles são recrutados, ${typeText}, e a
         força se acomoda perto de ${Math.round(plateau)}&nbsp;N. Nada aqui é desenhado à mão: os painéis são a saída do simulador para a
         seed ${esc(manifest.seed)}, e a mesma seed com a mesma versão do motor dão a mesma figura de novo.`,
@@ -265,7 +288,7 @@ function buildBlock(L) {
         + `<td class="num">${firingUnits(t)}</td><td class="num">${recruitedBy(t)}</td></tr>`);
   }
 
-  return `      <div class="strip-head"><span><b>${L.recording}</b> &middot; ${name}</span><span>seed ${esc(manifest.seed)} &middot; ${L.engine} ${esc(manifest.engineVersion)}</span></div>
+  return `      <div class="strip-head"><span><b>${L.recording}</b> &middot; ${L.name}</span><span>seed ${esc(manifest.seed)} &middot; ${L.engine} ${esc(manifest.engineVersion)}</span></div>
       <div class="scroll-x">
         <svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-labelledby="rec-title rec-desc">
           <title id="rec-title">${L.svgTitle}</title>
