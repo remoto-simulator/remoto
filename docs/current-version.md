@@ -42,7 +42,7 @@ install and maintain.
 remoto-core          scenario, the ReMoto models, the "legacy" engine, reader of the old database (plain Java, no dependencies)
 remoto-storage       file-based repositories: scenarios, runs and the area of each browser
 remoto-web           Spring Boot application with no login (REST API + pages), including the scenario editor
-remoto-cli           running without a server: remoto run / sweep / validate / export-legacy
+remoto-cli           running without a server: remoto run / sweep / converge / validate / export-legacy / emg-noise
 python/              pyremoto: runs and results from Python, export to Neo and NWB (not a Maven module)
 scenarios/           public scenarios versioned in Git (the old "guest" user)
 ```
@@ -377,9 +377,10 @@ not a released version.
 
 The presentation in `docs/` is static and is served at the **root of the domain**, with the
 simulator at `/simulator`; the header of every page shows the version online, which it asks the
-simulator for (`api/site`). There are four
+simulator for (`api/site`). There are sixteen
 pages, one document per language (they are two parallel texts, not the same HTML with the strings
-swapped):
+swapped): the home page and the guide (overview, scenarios, simulation, models, scripting, glossary
+and teaching), in English and in Portuguese:
 
 | Address | File |
 |---|---|
@@ -387,12 +388,16 @@ swapped):
 | `/pt/` | `docs/pt/index.html` |
 | `/guide/` | `docs/guide/index.html` |
 | `/guide/pt/` | `docs/guide/pt/index.html` |
+| `/guide/<section>/` | `docs/guide/<section>/index.html` |
+| `/guide/pt/<section>/` | `docs/guide/pt/<section>/index.html` |
+
+where `<section>` is `scenarios`, `simulation`, `models`, `scripting`, `glossary` or `teaching`.
 
 The CSS lives in one place (`docs/assets/site.css`), and `canonical` and `hreflang` are
 **relative**, pointing at each other: that way the deployment domain does not enter the repository. In
 `docs/pt/guia/` a redirect was left to `/guide/pt/`, the guide's old address.
 
-A small script, in the `<head>` of the four pages, sends the first visit to the version for the
+A small script (`docs/assets/lang.js`), in the `<head>` of every page, sends the first visit to the version for the
 browser's language; whoever clicks the selector fixes the choice (`localStorage`, key
 `remoto.lang`, written through the `data-lang` attribute of the selector's links), and the redirect
 never undoes it. Without JavaScript there is no redirect, and the selector still works.
@@ -570,7 +575,7 @@ corrections made since, each with a suffix of its own in the engine version:
     `instantMuscleEMG`, with attenuation);
   - `emg-<nucleus>`: what the results screen of the old site showed by default — the raw EMG with
     noise (the mean of |EMG| times the `noiseEMG` of the configuration) and a 50 to 1000 Hz
-    band-pass (`ButterworthImpulseInvariance`). In the original code that calculation lived in the
+    band-pass (`emg.BandPassFilter`, the original `ButterworthImpulseInvariance`). In the original code that calculation lived in the
     charting layer (`ResultDisplay`); now the engine does it at the end of the simulation. The
     only difference is the noise, which comes from a generator with the scenario's seed instead of
     `Math.random()`.
