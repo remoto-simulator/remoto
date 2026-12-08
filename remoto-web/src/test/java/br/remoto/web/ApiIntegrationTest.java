@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.env.Environment;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
@@ -20,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -61,6 +63,20 @@ class ApiIntegrationTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    Environment env;
+
+    /**
+     * The .zip downloads are streamed, and a streamed answer ends at the async timeout, 30 s by
+     * default: past it the browser got a cut file with status 200 (issue #51). MockMvc has no such
+     * timeout, so the setting itself is what can be checked here.
+     */
+    @Test
+    void streamedDownloadsOutliveTheDefaultThirtySeconds() {
+        assertThat(env.getProperty("spring.mvc.async.request-timeout", Duration.class))
+                .isGreaterThanOrEqualTo(Duration.ofMinutes(30));
+    }
 
     @Test
     void qualquerSessaoVeOsCenariosPublicos() throws Exception {

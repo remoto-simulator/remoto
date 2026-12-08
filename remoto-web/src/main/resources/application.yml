@@ -4,6 +4,12 @@ spring:
   mvc:
     problemdetails:
       enabled: true
+    async:
+      # The .zip downloads (a run, every scenario, the whole area) are streamed, and by default
+      # Spring ends a streamed answer after 30 s: a large run, or a slow connection, got a cut
+      # file with status 200 (issue #51). One hour, as proxy_read_timeout in
+      # deploy/nginx-remoto.conf.example. The progress stream sets its own timeout (ProgressHub).
+      request-timeout: 1h
 
   messages:
     basename: messages        # messages.properties (inglês, padrão) e messages_pt.properties
