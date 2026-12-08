@@ -98,6 +98,11 @@ public class ScenarioFiles {
         for (MultipartFile file : files == null ? List.<MultipartFile>of() : files) {
             String name = file.getOriginalFilename() == null ? "arquivo" : file.getOriginalFilename();
             if (file.isEmpty()) {
+                // a chosen file with nothing in it is not "no file sent" (issue #72, S15); a part
+                // with no name is the empty field of a form, and that one is
+                if (file.getOriginalFilename() != null && !file.getOriginalFilename().isBlank()) {
+                    errors.add(Messages.msg("import.empty", name));
+                }
                 continue;
             }
             try (InputStream in = file.getInputStream()) {
@@ -118,16 +123,27 @@ public class ScenarioFiles {
 
     private void importZip(UserId owner, String zipName, InputStream in, int[] count,
                            List<Scenario> created, List<String> errors) throws IOException {
+        int entries = 0;
+        int scenarioFiles = 0;
         try (ZipInputStream zip = new ZipInputStream(in)) {
             for (ZipEntry entry; (entry = zip.getNextEntry()) != null; ) {
+                entries++;
                 String entryName = entry.getName();
                 String base = entryName.substring(entryName.lastIndexOf('/') + 1);
                 if (entry.isDirectory() || base.startsWith(".") || entryName.startsWith("__MACOSX/")
                         || !base.toLowerCase(Locale.ROOT).endsWith(".json")) {
                     continue;
                 }
+                scenarioFiles++;
                 importOne(owner, zipName + "/" + entryName, readLimited(zip), count, created, errors);
             }
+        }
+        // A file that is not a zip reads as one with no entries, and a zip with no .json inside
+        // imported nothing: both ended in "no file sent" (issue #72, S15).
+        if (entries == 0) {
+            errors.add(Messages.msg("import.zip.corrupt", zipName));
+        } else if (scenarioFiles == 0) {
+            errors.add(Messages.msg("import.zip.noJson", zipName));
         }
     }
 

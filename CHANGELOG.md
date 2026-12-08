@@ -35,6 +35,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   limit is passed on *Nerve Stimulation*, which has no duration field, the message says that the
   stop time of an active nerve would lengthen the simulation and where to change the step. The API
   and the import keep the names of the JSON fields, which are those of the file.
+- **The imports say what is wrong with the file** (issue #72, S15). An empty file, a `.zip` with no
+  scenario in it and a file that is not a zip at all were each answered with *no file sent*, and a
+  scenario sent to the import of runs with *manifest.json or config.json missing*. Each now says
+  which of these it is, and the scenario sent to the runs is pointed to *Import…* under *My
+  scenarios*. A scenario of another format version says that this is what the number means.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

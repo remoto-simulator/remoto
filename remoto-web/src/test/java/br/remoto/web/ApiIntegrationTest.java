@@ -247,6 +247,41 @@ class ApiIntegrationTest {
         mvc.perform(get("/api/runs").session(session("ana"))).andExpect(jsonPath("$", hasSize(0)));
     }
 
+    /**
+     * An empty file, a .zip with no scenario in it and a file that is not a zip each say what they
+     * are; they all answered "no file sent" (issue #72, S15). So does a scenario sent to the import
+     * of runs, which answered that manifest.json or config.json was missing.
+     */
+    @Test
+    void importSaysWhatIsWrongWithTheFile() throws Exception {
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.ZipOutputStream zip = new java.util.zip.ZipOutputStream(bytes)) {
+            zip.putNextEntry(new java.util.zip.ZipEntry("notes.txt"));
+            zip.write("nothing".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        mvc.perform(multipart("/api/scenarios/import")
+                        .file(new MockMultipartFile("files", "empty.json", MediaType.APPLICATION_JSON_VALUE, new byte[0]))
+                        .file(new MockMultipartFile("files", "notes.zip", "application/zip", bytes.toByteArray()))
+                        .file(new MockMultipartFile("files", "photo.zip", "application/zip",
+                                "not a zip".getBytes(StandardCharsets.UTF_8)))
+                        .header("Accept-Language", "en-US")
+                        .session(session("ana")).with(csrf()))
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.errors", hasSize(3)))
+                .andExpect(jsonPath("$.errors[0]").value("empty.json: the file is empty"))
+                .andExpect(jsonPath("$.errors[1]").value("notes.zip: the .zip has no scenario (.json) in it"))
+                .andExpect(jsonPath("$.errors[2]").value("photo.zip: not a .zip that can be read"));
+
+        mvc.perform(multipart("/ui/runs/import")
+                        .file(new MockMultipartFile("file", "rapido.json", MediaType.APPLICATION_JSON_VALUE,
+                                "{}".getBytes(StandardCharsets.UTF_8)))
+                        .header("Accept-Language", "pt-BR")
+                        .session(session("ana")).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("rapido.json: isto é um cenário, não uma simulação")));
+    }
+
     @Test
     void importacaoRecusaArquivoQueNaoEhCenario() throws Exception {
         mvc.perform(multipart("/api/scenarios/import")

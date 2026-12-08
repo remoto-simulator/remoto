@@ -368,8 +368,15 @@ class PageController {
     @PostMapping(path = "/ui/runs/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     String importRun(Caller caller, @RequestParam(name = "file", required = false) MultipartFile file, Model model,
                      HttpServletResponse response) {
-        if (file == null || file.isEmpty()) {
+        String fileName = file == null || file.getOriginalFilename() == null ? "" : file.getOriginalFilename();
+        if (file == null || file.isEmpty() && fileName.isBlank()) {
             model.addAttribute("importError", Messages.msg("import.noFile"));
+        } else if (file.isEmpty()) {
+            model.addAttribute("importError", Messages.msg("import.empty", fileName));
+        } else if (fileName.toLowerCase(java.util.Locale.ROOT).endsWith(".json")) {
+            // a scenario sent to the import of runs read as a zip with no entries, and the answer
+            // was that manifest.json or config.json was missing (issue #72, S15)
+            model.addAttribute("importError", Messages.msg("import.run.isScenario", fileName));
         } else {
             try (var in = file.getInputStream()) {
                 RunManifest m = runs.importZip(caller.id(), in);
