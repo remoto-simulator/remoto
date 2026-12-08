@@ -36,10 +36,10 @@ remoto-web/           web application (Spring Boot, no login), including the sce
 remoto-cli/           command-line runner for scripts and clusters, and export of old configurations
 python/               pyremoto: run scenarios and read results from Python, export to Neo and NWB
 scenarios/            public scenarios (JSON)
-deploy/            systemd service, configuration template and the reverse-proxy examples (nginx, Caddy)
-docs/              project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), served from the root of the domain by the application itself, and documentation of the new version (in Portuguese)
-legacy-db/         original HSQLDB database (text script), read by export-legacy without HSQLDB
-ref.bib            BibTeX references
+deploy/               systemd service, configuration template and the reverse-proxy examples (nginx, Caddy)
+docs/                 project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), served from the root of the domain by the application itself, and documentation of the new version (in Portuguese)
+legacy-db/            original HSQLDB database (text script), read by export-legacy without HSQLDB
+ref.bib               BibTeX references
 ```
 
 ## New version
