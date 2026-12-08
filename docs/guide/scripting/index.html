@@ -356,16 +356,20 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
           </li>
         </ol>
         <h3 class="mt-14">Any other batch: <code>--param</code> and <code>--measure</code></h3>
-        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/projectfr-h-reflex-m-wave.json \
     --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
     --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" \
-    --keep-runs -o results/batch</pre>
+    --duration-ms 60 -o results/batch</pre>
         <div class="prose">
           <p class="mt-11">The <b>parameter</b> (<code>--param</code>) is one of four things:</p>
           <ul>
             <li>a cell of the tables of the scenario, <code>TABLE:KEY=VALUE[,KEY=VALUE]:COLUMN</code>
               (<code>NERVE:CD_NERVE=PTN:PEAK</code> is the intensity of the PTN nerve); every row that matches the keys
-              changes. The names of the tables and columns are those of the scenario, and <a href="#python">pyremoto</a>
+              changes. Only the value changes, and nothing is switched on: in the example the PTN is already active
+              in the scenario, with one pulse at 5 ms, and the 60 ms of <code>--duration-ms</code> cover the window of
+              the H reflex. With the nerve off, as in <code>remoto-17-default-soleus-contraction</code>, every row of
+              the table would come out the same (<code>--protocol hm</code> and <code>ct</code> switch the nerve on
+              themselves). The names of the tables and columns are those of the scenario, and <a href="#python">pyremoto</a>
               lists them;</li>
             <li>a value of the <code>settings</code> of the scenario, by its path
               (<code>settings.nerveStimulus.PTN.pulseWidth</code>);</li>
@@ -376,8 +380,8 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
           <p>The <b>values</b> come from <code>--values 5,10,20</code> or from <code>--range FROM:TO:STEP</code>, one
             or the other. Each <b>measure</b> (<code>--measure</code>, which repeats) is
             <code>[name=]function(output[,from,to])</code>, with the window in ms (without a window, the whole
-            simulation) and the output by the name of its file, without <code>.csv.gz</code>. The name becomes the
-            header of the column.</p>
+            simulation) and the output by the name of its file, without <code>.csv.gz</code>. The name becomes the header of the column. <code>--keep-runs</code> also keeps the results of each
+            simulation of the batch.</p>
         </div>
         <div class="tbl-wrap mw-58 mt-16">
           <table>

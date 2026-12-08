@@ -351,16 +351,19 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
           </li>
         </ol>
         <h3 class="mt-14">Qualquer outro lote: <code>--param</code> e <code>--measure</code></h3>
-        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/projectfr-h-reflex-m-wave.json \
     --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
     --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" \
-    --keep-runs -o resultados/lote</pre>
+    --duration-ms 60 -o resultados/lote</pre>
         <div class="prose">
           <p class="mt-11">O <b>parâmetro</b> (<code>--param</code>) é uma de quatro coisas:</p>
           <ul>
             <li>uma célula das tabelas do cenário, <code>TABELA:CHAVE=VALOR[,CHAVE=VALOR]:COLUNA</code>
               (<code>NERVE:CD_NERVE=PTN:PEAK</code> é a intensidade do nervo PTN); toda linha que casa com as chaves
-              muda. Os nomes das tabelas e colunas são os do cenário, e o <a href="#python">pyremoto</a> os lista;</li>
+              muda. Só o valor muda, e nada é ligado: no exemplo, o PTN já está ativo no cenário, com um pulso em
+              5 ms, e os 60 ms de <code>--duration-ms</code> cobrem a janela do reflexo H. Com o nervo desligado,
+              como no <code>remoto-17-default-soleus-contraction</code>, todas as linhas da tabela sairiam iguais (o
+              <code>--protocol hm</code> e o <code>ct</code> ligam o nervo por conta própria). Os nomes das tabelas e colunas são os do cenário, e o <a href="#python">pyremoto</a> os lista;</li>
             <li>um valor dos <code>settings</code> do cenário, pelo caminho
               (<code>settings.nerveStimulus.PTN.pulseWidth</code>);</li>
             <li><code>seed</code>: repetições do mesmo cenário com sorteios diferentes
@@ -370,7 +373,8 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
           <p>Os <b>valores</b> vêm de <code>--values 5,10,20</code> ou de <code>--range DE:ATÉ:PASSO</code>, um ou
             outro. Cada <b>medida</b> (<code>--measure</code>, que se repete) é
             <code>[nome=]função(saída[,de,até])</code>, com a janela em ms (sem janela, a simulação inteira) e a saída
-            pelo nome do arquivo, sem o <code>.csv.gz</code>. O nome vira o cabeçalho da coluna.</p>
+            pelo nome do arquivo, sem o <code>.csv.gz</code>. O nome vira o cabeçalho da coluna. O <code>--keep-runs</code> guarda também os resultados de
+            cada simulação do lote.</p>
         </div>
         <div class="tbl-wrap mw-58 mt-16">
           <table>

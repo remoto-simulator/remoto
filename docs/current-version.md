@@ -646,9 +646,9 @@ ready:
 Any other batch is a `--param` and one or more `--measure`:
 
 ```bash
-java -jar remoto-cli/target/remoto-cli.jar sweep scenario.json \
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json \
   --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
-  --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" --keep-runs -o results/batch
+  --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" --duration-ms 60 -o results/batch
 ```
 
 The parameter is a cell of the tables (`TABLE:KEY=VALUE[,KEY=VALUE]:COLUMN`; every matching row

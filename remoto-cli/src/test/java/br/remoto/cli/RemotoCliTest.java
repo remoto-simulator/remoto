@@ -85,6 +85,26 @@ class RemotoCliTest {
         assertThat(cli.execute("sweep", scenario.toString(), "--protocol", "hm", "-o", tmp.toString())).isEqualTo(2);
     }
 
+    /**
+     * A --param on a nerve that is off says so before the batch runs (issue #60), and says nothing
+     * when the nerve is on or the column is ACTIVE itself.
+     */
+    @Test
+    void aParamOnANerveThatIsOffIsWarnedAbout() throws Exception {
+        br.remoto.storage.JsonCodec json = new br.remoto.storage.JsonCodec();
+        br.remoto.core.scenario.Scenario off = json.read(
+                Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+                br.remoto.core.scenario.Scenario.class);
+        br.remoto.core.scenario.Scenario on = json.read(
+                Path.of("..", "scenarios", "projectfr-h-reflex-m-wave.json"), br.remoto.core.scenario.Scenario.class);
+
+        assertThat(SweepCommand.inactiveNerve("NERVE:CD_NERVE=PTN:PEAK", off))
+                .hasValueSatisfying(w -> assertThat(w).contains("ACTIVE=0", "--protocol hm"));
+        assertThat(SweepCommand.inactiveNerve("NERVE:CD_NERVE=PTN:PEAK", on)).isEmpty();
+        assertThat(SweepCommand.inactiveNerve("NERVE:CD_NERVE=PTN:ACTIVE", off)).isEmpty();
+        assertThat(SweepCommand.inactiveNerve("seed", off)).isEmpty();
+    }
+
     @Test
     void cancelarParaASimulacaoEMarcaOManifesto() throws Exception {
         // O motor consulta isCancelled() na thread do vigia de progresso, não nesta. Enquanto a CLI

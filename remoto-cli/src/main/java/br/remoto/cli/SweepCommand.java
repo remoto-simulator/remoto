@@ -27,6 +27,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.IntFunction;
@@ -183,6 +184,9 @@ final class SweepCommand implements Callable<Integer> {
             return 2;
         }
 
+        if (protocol == null) {
+            inactiveNerve(param, base).ifPresent(System.err::println);
+        }
         if (durationMs != null) {
             DurationCheck.warn(base, fileDurationMs);
         }
@@ -322,5 +326,32 @@ final class SweepCommand implements Callable<Integer> {
             throw new IllegalArgumentException("janela inválida: " + text + " (use DE:ATÉ, em ms)");
         }
         return new double[] {Double.parseDouble(f[0]), Double.parseDouble(f[1])};
+    }
+
+    /**
+     * The warning for a {@code --param} on a column of a nerve that is off in the scenario: the
+     * value changes, the nerve sends no pulse whatever it is, and every row of the table comes out
+     * the same (issue #60: the example of the guide swept the intensity of the PTN of remoto-17,
+     * where it is off, over 36 runs of 5 s). Only the first nerve that matches the keys is looked
+     * at, as {@link ScenarioParameter#read} does.
+     */
+    static Optional<String> inactiveNerve(String param, Scenario scenario) {
+        String[] parts = param == null ? new String[0] : param.trim().split(":");
+        if (parts.length != 3 || !parts[0].trim().equals("NERVE") || parts[2].trim().equals("ACTIVE")) {
+            return Optional.empty();
+        }
+        Object active;
+        try {
+            active = ScenarioParameter.parse(parts[0] + ":" + parts[1] + ":ACTIVE").read(scenario);
+        } catch (RuntimeException e) {
+            return Optional.empty(); // the parameter itself was checked before
+        }
+        boolean off = active instanceof Number n ? n.doubleValue() == 0 : Boolean.FALSE.equals(active);
+        if (!off) {
+            return Optional.empty();
+        }
+        return Optional.of("aviso: o nervo de " + param.trim() + " está desligado (ACTIVE=0) no cenário, e --param"
+                + " só muda o valor: todas as linhas vão sair iguais. Ligue o nervo no cenário ("
+                + parts[0] + ":" + parts[1] + ":ACTIVE) ou use --protocol hm ou ct, que o ligam.");
     }
 }
