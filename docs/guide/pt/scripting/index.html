@@ -536,7 +536,9 @@ SENSÍVEL AO PASSO:
             <p>Converte as configurações do banco do ReMoto original (<code>--db legacy-db/remoto</code>, que vem no
               repositório) em cenários. <code>--list</code> só lista; <code>--id 17,24,42</code> escolhe as
               configurações, <code>--owner guest</code> as de um usuário do site antigo, e <code>--out</code> a pasta
-              (padrão <code>./scenarios</code>).</p>
+              (padrão <code>./exported</code>). Não a <code>scenarios/</code> do repositório: os cenários do site
+              antigo que ela guarda têm os mesmos nomes de arquivo e foram corrigidos depois da exportação. Um arquivo
+              que já existe é mantido, e nada é gravado, salvo com <code>--force</code>.</p>
           </li>
         </ol>
       </div>

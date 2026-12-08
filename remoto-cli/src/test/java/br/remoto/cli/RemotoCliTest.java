@@ -86,6 +86,31 @@ class RemotoCliTest {
     }
 
     /**
+     * export-legacy writes to ./exported by default and keeps a file that exists, writing nothing,
+     * unless --force (issue #61: into scenarios/ it overwrote three corrected public scenarios).
+     */
+    @Test
+    void exportLegacyKeepsTheFilesThatExistUnlessForced() throws Exception {
+        assertThat(new ExportLegacyCommand().out).isEqualTo(Path.of("exported"));
+        String db = Path.of("..", "legacy-db", "remoto").toString();
+        Path out = tmp.resolve("exported");
+        CommandLine cli = new CommandLine(new RemotoCli());
+        assertThat(cli.execute("export-legacy", "--db", db, "--id", "17", "--out", out.toString())).isZero();
+        Path file = out.resolve("remoto-17-default-soleus-contraction.json");
+        Files.writeString(file, "kept");
+
+        assertThat(cli.execute("export-legacy", "--db", db, "--id", "17,24", "--out", out.toString())).isEqualTo(2);
+        assertThat(Files.readString(file)).isEqualTo("kept");
+        try (var files = Files.list(out)) {
+            assertThat(files.toList()).as("nothing written").containsExactly(file);
+        }
+
+        assertThat(cli.execute("export-legacy", "--db", db, "--id", "17", "--out", out.toString(), "--force"))
+                .isZero();
+        assertThat(Files.readString(file)).startsWith("{");
+    }
+
+    /**
      * A --param on a nerve that is off says so before the batch runs (issue #60), and says nothing
      * when the nerve is on or the column is ACTIVE itself.
      */

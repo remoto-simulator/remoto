@@ -605,9 +605,14 @@ When porting or refactoring a model, the golden master shows at once whether the
 
 ```bash
 java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --list
-java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --owner guest --out scenarios
+java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --owner guest --out exported
 java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --id 34,41 --out my-scenarios
 ```
+
+The folder is `./exported` by default. Not `scenarios/`: the public scenarios that came from the
+same configurations have the same file names and were corrected after the export (names,
+descriptions, the distribution of CM_ext in 24 and 42), and an export would undo that. A file that
+already exists is kept, and nothing is written, unless `--force`.
 
 ### Batch protocols
 

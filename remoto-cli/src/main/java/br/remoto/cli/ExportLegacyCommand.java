@@ -7,15 +7,23 @@ import br.remoto.storage.StorageFiles;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.Normalizer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
 
 /**
- * {@code remoto export-legacy --db legacy-db/remoto --out scenarios} converte configurações
+ * {@code remoto export-legacy --db legacy-db/remoto --out exported} converte configurações
  * do banco HSQLDB do ReMoto original em cenários JSON da nova plataforma.
+ *
+ * <p>The files are named as the public scenarios of the repository that came from the same
+ * configurations (remoto-17-default-soleus-contraction...), and those were corrected after the
+ * export: names, descriptions, and the distribution of CM_ext in 24 and 42 (MODEL-NOTES.md). So the
+ * folder is ./exported by default, not ./scenarios, and a file that exists is kept unless
+ * {@code --force} (issue #61: exporting into scenarios/ overwrote three of them without a word).
  */
 @Command(name = "export-legacy",
         description = "Converte configurações do banco do ReMoto original em cenários JSON.")
@@ -25,8 +33,11 @@ final class ExportLegacyCommand implements Callable<Integer> {
             description = "banco legado, sem extensão (ex.: legacy-db/remoto)")
     Path database;
 
-    @Option(names = "--out", description = "pasta de saída (padrão: ./scenarios)")
-    Path out = Path.of("scenarios");
+    @Option(names = "--out", description = "pasta de saída (padrão: ./exported)")
+    Path out = Path.of("exported");
+
+    @Option(names = "--force", description = "sobrescreve os arquivos que já existem na pasta de saída")
+    boolean force;
 
     @Option(names = "--id", split = ",", description = "IDs das configurações (ex.: 17,24,42)")
     List<Integer> ids;
@@ -45,6 +56,21 @@ final class ExportLegacyCommand implements Callable<Integer> {
                     .filter(c -> ids == null || ids.contains(c.id()))
                     .filter(c -> owner == null || owner.equals(c.owner()))
                     .toList();
+            if (!list && !force) {
+                // nothing is written while any file would be overwritten
+                List<Path> existing = new ArrayList<>();
+                for (LegacyDatabase.ConfigurationInfo info : selected) {
+                    Path file = out.resolve(slug(info.id(), info.name()) + ".json");
+                    if (Files.exists(file)) {
+                        existing.add(file);
+                    }
+                }
+                if (!existing.isEmpty()) {
+                    existing.forEach(f -> System.err.println("já existe: " + f));
+                    System.err.println("nada foi gravado; use outra pasta (--out) ou --force para sobrescrever");
+                    return 2;
+                }
+            }
             for (LegacyDatabase.ConfigurationInfo info : selected) {
                 if (list) {
                     System.out.printf("%4d  %-12s %8.0f ms  %s%n", info.id(), info.owner(), info.durationMs(), info.name());

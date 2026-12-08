@@ -546,7 +546,9 @@ SENSÍVEL AO PASSO:
             <p>Converts the configurations of the database of the original ReMoto (<code>--db legacy-db/remoto</code>,
               which comes with the repository) into scenarios. <code>--list</code> only lists them;
               <code>--id 17,24,42</code> picks the configurations, <code>--owner guest</code> those of a user of the old
-              site, and <code>--out</code> the folder (<code>./scenarios</code> by default).</p>
+              site, and <code>--out</code> the folder (<code>./exported</code> by default). Not <code>scenarios/</code>
+              of the repository: its scenarios of the old site have the same file names and were corrected after the
+              export. A file that already exists is kept, and nothing is written, unless <code>--force</code>.</p>
           </li>
         </ol>
       </div>
