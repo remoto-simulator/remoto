@@ -9,6 +9,9 @@
 // O servidor deve estar no ar (ex.: scripts/start.sh ou scripts/start.ps1). Cada idioma usa um
 // diretório de perfil temporário isolado, então o exemplo aparece como primeira execução recente
 // sem interferir com a sessão normal do navegador.
+//
+// The version chip next to the logo is hidden in the captures: the guide says nothing about it, and
+// with it every release would leave the six images one version behind (issue #64).
 
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -187,6 +190,10 @@ async function launchBrowser(userDataDir) {
 }
 
 async function captureJpeg(cdp, filePath) {
+  // through the element: the content security policy of the site refuses a <style> added to the page
+  await cdp.eval(`document.querySelectorAll("header .marca .versao")
+      .forEach(v => v.style.setProperty("display", "none", "important"))`);
+  await sleep(100);
   const { data } = await cdp.call('Page.captureScreenshot', {
     format: 'jpeg',
     quality: 90,
@@ -209,12 +216,19 @@ async function captureLanguage(lang) {
     await cdp.eval('document.querySelector("form.exemplo button[type=submit]").click()');
     await cdp.waitFor('Boolean(document.querySelector("#detalhe .uplot, #detalhe canvas"))');
     await sleep(400);
+    // the results start below the fold: the panel scrolls to them, so the menus, the EMG options
+    // and the plot with the M wave and the H reflex are on the image, as the guide describes
+    await cdp.eval(`(() => {
+      const pane = document.querySelector(".trabalho"), res = document.querySelector("#detalhe .resultados");
+      pane.scrollTop += res.getBoundingClientRect().top - pane.getBoundingClientRect().top - 8;
+    })()`);
+    await sleep(300);
     await captureJpeg(cdp, join(outDir, `resultados-${lang}.jpg`));
 
     // 2. Editor: copia/edita a partir da tela de resultados e abre Estimulação do nervo
     await cdp.eval(`(() => {
-      const btn = document.querySelector("#detalhe [data-editar-publico], #detalhe a[href*='/editor/']");
-      if (!btn) throw new Error("Botão Editar não encontrado em #detalhe");
+      const btn = document.querySelector("#detalhe [data-editar-copia]");
+      if (!btn) throw new Error("Botão Editar uma cópia não encontrado em #detalhe");
       btn.click();
     })()`);
     await cdp.waitFor('location.pathname.includes("/editor/")');
@@ -224,17 +238,23 @@ async function captureLanguage(lang) {
     await sleep(300);
     await captureJpeg(cdp, join(outDir, `editor-${lang}.jpg`));
 
-    // 3. Início: volta ao simulador com 1 simulação recente e abre o primeiro grupo de cenários
+    // 3. Início: volta ao simulador com 1 simulação recente, na aba Cenários, com o primeiro grupo
+    // de cenários aberto
     await cdp.call('Page.navigate', { url: simUrl });
     await cdp.waitFor('Boolean(document.querySelector(".recentes"))');
     await cdp.waitFor('Boolean(document.querySelector("#cenarios details"))');
+    await cdp.eval('document.querySelector("#aba-cenarios").click()');
+    await cdp.waitFor('document.querySelector("#aba-cenarios").getAttribute("aria-selected") === "true"');
     await cdp.eval('document.querySelector("#cenarios details").open = true');
     await sleep(250);
     await captureJpeg(cdp, join(outDir, `inicio-${lang}.jpg`));
   } finally {
     cdp.close();
+    // the browser holds the profile until it exits, and Windows refuses to delete it before
+    const exited = new Promise(r => (proc.exitCode !== null ? r() : proc.once('exit', r)));
     proc.kill();
-    rmSync(profileDir, { recursive: true, force: true });
+    await exited;
+    rmSync(profileDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 }
 

@@ -496,7 +496,9 @@
       });
     } else if (view.scenarioOrigin === 'public') {
       // a public scenario is read only: "Edit" makes a copy, and the button says so
-      button(T('run.edit.copy'), T('run.edit.public.title'), () => editPublic(m.scenarioId, m.runId));
+      // data-editar-copia: the hook of scripts/guide-screenshots.mjs, which opens the editor from here
+      button(T('run.edit.copy'), T('run.edit.public.title'), () => editPublic(m.scenarioId, m.runId))
+        .dataset.editarCopia = '';
     }
     if (view.scenarioOrigin === 'mine' || view.scenarioOrigin === 'public') {
       button(T('run.show'), T('run.show.title')).dataset.mostrarCenario = m.scenarioId;
