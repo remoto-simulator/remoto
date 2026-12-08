@@ -44,8 +44,9 @@ final class AidpExamples {
             new Subject("s1", "S1, demyelinated", "confForceTask_S1.rmto / confPositionTask_S1.rmto",
                     new double[] {5, 51}, new double[] {51, 52}, new double[] {52, 40}, 0,
                     "Moderate demyelination (S1): the range of the motor axons drops to 5 to 51 m/s in the S units"
-                            + " and falls from 52 to 40 m/s in the FF ones, so that the thickest axons become the"
-                            + " slowest. The sensory axons stay as in S0."),
+                            + " and falls from 52 to 40 m/s in the FF ones, so that within the FF units the velocity"
+                            + " falls with size; the slowest axons are still the smallest S ones, at 5 m/s. The"
+                            + " sensory axons stay as in S0."),
             new Subject("s2", "S2, demyelinated with conduction block",
                     "confForceTask_S2.rmto / confPositionTask_S2.rmto",
                     new double[] {5, 51}, new double[] {51, 52}, new double[] {52, 40}, 0.65,

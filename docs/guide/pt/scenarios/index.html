@@ -350,12 +350,16 @@
           <li id="projectfr-node-axons">
             <b>B8 &middot; Motor units with node-of-Ranvier axons</b>
             <i>100 ms &middot; projectfr-node-axons &middot; <a href="../../../simulator/pt/?scenario=projectfr-node-axons">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-node-axons.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Três motoneurônios S do sóleo com pulsos de 20 mA a 10 Hz no nervo tibial posterior, e o único recurso
-              que nenhum outro cenário usa: no ponto do estímulo cada axônio tem um nó de Ranvier com os canais do
+            <p>Três motoneurônios S do sóleo, movidos por um comando descendente (400 axônios a 185 disparos/s), e um
+              pulso de 20 mA no nervo tibial posterior em t = 0 (a 10 Hz, só um pulso cabe nos 100 ms), com o único
+              recurso que nenhum outro cenário usa: no ponto do estímulo cada axônio tem um nó de Ranvier com os canais do
               modelo de axônio humano de Howells et al. (2012), em vez de um limiar de corrente simples. O passo é de
               0,005 ms, vinte vezes mais fino que o de sempre.</p>
-            <p><b>Olhe</b> os disparos dos três axônios de pulso em pulso: refratariedade, supernormalidade e acomodação
-              saem do modelo do nó. <b>Mude</b> a largura do pulso (Estimulação do nervo) para levantar a curva
+            <p><b>Olhe</b> quando o pulso chega ao terminal de cada axônio: de 4,3 a 5,5 ms. <b>Mude</b> a frequência
+              (Estimulação do nervo) para 200 Hz, um pulso a cada 5 ms: a latência muda de pulso em pulso, e dois dos
+              três axônios deixam de responder por um tempo depois de alguns pulsos. Com o limiar de corrente simples,
+              os três seguem todos os pulsos, cada um com a mesma latência; a diferença é do modelo do nó, que tem
+              refratariedade, supernormalidade e acomodação. <b>Mude</b> a largura do pulso para levantar a curva
               intensidade&ndash;duração.</p>
           </li>
         </ol>
@@ -618,7 +622,8 @@
             <b>G2 &middot; Force task (S1, demyelinated)</b>
             <i>12 s &middot; aidp-force-task-s1 &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s1">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/aidp-force-task-s1.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A mesma tarefa com desmielinização moderada: os axônios motores das unidades S passam a conduzir de 5 a
-              51 m/s e os das FF caem de 52 para 40 m/s, de modo que os axônios mais grossos se tornam os mais lentos.
+              51 m/s e os das FF caem de 52 para 40 m/s: nas FF, a velocidade cai com o tamanho, e os axônios mais grossos do núcleo conduzem
+              a 40 m/s, mais devagar que os FR. Os mais lentos continuam sendo os S menores, a 5 m/s.
               Os axônios sensoriais ficam como em S0.</p>
             <p><b>Compare</b> a força com a de S0: o comando é o mesmo, e o que mudou foi só quando cada disparo chega à
               placa motora.</p>

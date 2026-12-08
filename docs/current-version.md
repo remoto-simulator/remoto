@@ -856,7 +856,8 @@ there, which in the files `confForceTask_S*.rmto` and `confPositionTask_S*.rmto`
 conduction velocity ranges of the motor axons and, in S2, in the block: the healthy S0 conducts
 from 44 to 53 m/s (the S units from 44 to 51, the FR ones from 51 to 52, the FF ones from 52 to
 53); in S1 and S2 the range of the S units drops to 5 to 51 m/s and that of the FF ones falls from
-52 to 40, so that the thickest axons become the slowest; and S2 blocks 65% of each nucleus,
+52 to 40, so that within the FF units the velocity falls with size (the slowest axons are still
+the smallest S ones, at 5 m/s); and S2 blocks 65% of each nucleus,
 counting from the slowest. In the force task, the triceps surae stays isometric and the 400
 descending axons go from 40 to 250 spikes/s in 2 s; in the position one, the foot rotates freely
 from 5° on against 10% of the maximum voluntary torque, the tibialis anterior comes in, and the

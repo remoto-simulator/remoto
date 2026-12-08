@@ -205,7 +205,8 @@ final class ProjectFrExamples {
         return example(c, "projectfr-node-axons", "MotorUnitWithNodeAxonsAndDescendingCommand",
                 "Motor units with node-of-Ranvier axons", 100, 0.005,
                 "Three S motoneurons of the soleus, driven by 400 descending axons at 185 spikes/s (gamma process"
-                        + " of order 2), with 1 ms pulses at 10 Hz on the posterior tibial nerve, with a step of"
+                        + " of order 2), with 1 ms pulses at 10 Hz on the posterior tibial nerve (one pulse, at 0"
+                        + " ms, fits in the run), with a step of"
                         + " 0.005 ms. In the example, the axon is a chain of 50 nodes of Ranvier; here, each axon has"
                         + " one node of Ranvier at the stimulus point (the Node of Ranvier threshold, with the model"
                         + " of Howells et al., 2012), and conduction to the spinal cord and to the muscle is still a"
