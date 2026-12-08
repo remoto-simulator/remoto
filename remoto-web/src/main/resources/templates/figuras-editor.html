@@ -116,7 +116,7 @@
   A estrutura do modelo, no pé da tela "Cenário" do editor: cada elemento com a tela do menu em que se
   configura. Medula com os núcleos motores (SOL, GM, GL, TA, cada um com MNs S, FR e FF) e os
   interneurônios (Renshaw, Ia recíproco, Ib, grupo II); os tratos descendentes; o nervo com o axônio
-  motor e as fibras Ia, II e Ib; o músculo de Hill com o fuso e o órgão tendinoso de Golgi; a
+  motor e as fibras Ia, II e Ib; o músculo com o fuso e o órgão tendinoso de Golgi; a
   articulação; e as duas entradas de fora (estimulação do nervo e corrente injetada) e o EMG.
 -->
 <figure th:fragment="estrutura" class="ilustracao esquema-estrutura">
@@ -194,9 +194,9 @@
     <text class="rotulo estimulo-rotulo" x="531" y="88" text-anchor="middle" th:text="#{editor.fig.struct.stim}">estimulação do nervo</text>
     </g>
 
-    <!-- músculo de Hill, com o fuso, o tendão, o órgão de Golgi e a articulação -->
+    <!-- the muscle, named by the model of the scenario, with the spindle, the tendon, the Golgi organ and the joint -->
     <ellipse class="musculo" cx="630" cy="178" rx="58" ry="50"/>
-    <text class="rotulo forte" x="630" y="248" text-anchor="middle" th:text="#{editor.fig.struct.muscle}">Músculo (Hill)</text>
+    <text class="rotulo forte" x="630" y="248" text-anchor="middle" th:text="${modeloMusculo == null} ? #{editor.fig.struct.muscle} : #{${'editor.fig.struct.muscle.' + modeloMusculo}}">Músculo (Hill)</text>
     <g th:classappend="${ausentes != null and ausentes.contains('spindle')} ? 'ausente'">
     <ellipse class="fuso" cx="608" cy="176" rx="12" ry="5"/>
     <text class="rotulo" x="624" y="166" th:text="#{editor.fig.struct.spindle}">fuso</text>

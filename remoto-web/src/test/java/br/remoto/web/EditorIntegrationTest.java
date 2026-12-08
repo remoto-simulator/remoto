@@ -250,8 +250,28 @@ class EditorIntegrationTest {
         int marked = html.indexOf("class=\"tabela tabela-editor matriz uma-coluna\"");
         assertThat(marked).as("the membrane model is in a matrix of one column").isNotNegative();
         assertThat(html.substring(marked, html.indexOf("</table>", marked))).contains("cdMotoneuronModel");
-        assertThat(html).as("only that one").containsOnlyOnce("uma-coluna\"")
-                .as("the matrices of the types").contains("class=\"tabela tabela-editor matriz\"");
+        assertThat(html).as("the matrices of the types are not")
+                .contains("class=\"tabela tabela-editor matriz\"");
+    }
+
+    /**
+     * The muscle of the figure of the structure is named by the model the scenario runs with, and
+     * not always "Hill" (issue #72, S24): the second-order system when the scenario stores none.
+     */
+    @Test
+    void theFigureNamesTheMuscleModelOfTheScenario() throws Exception {
+        String socds = copyAs("ana");
+        mvc.perform(get("/editor/" + socds).session(session("ana")).header("Accept-Language", "en-US"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(">Muscle (2nd order)</text>")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Muscle (Hill)"))));
+        MvcResult r = mvc.perform(post("/api/scenarios/public/projectfr-hill-muscle/copy")
+                        .session(session("ana")).with(csrf()))
+                .andExpect(status().isCreated()).andReturn();
+        String hill = JsonPath.read(r.getResponse().getContentAsString(), "$.id");
+        mvc.perform(get("/editor/" + hill).session(session("ana")).header("Accept-Language", "pt-BR"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString(">Músculo (Hill)</text>")));
     }
 
     @Test

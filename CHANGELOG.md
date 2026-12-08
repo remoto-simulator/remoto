@@ -125,6 +125,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   *Tibial anterior*, the Portuguese name, and the English selectors of the editor and the menu of
   the results showed it. The screens now show *Tibialis anterior* in English; the scenarios keep the
   name they store, so no scenario and no hash changes.
+- **The editor says that the Distributed-Moments muscle makes no force** (issue #72, S23). Kept
+  from the original, that model computes the activation of the units but never computed force: the
+  force of the muscle stays at 0, and nothing on the screen said so. The option now reads
+  *Distributed-Moments Model (no force)*, and a note on *Muscles and EMG* says why.
+- **The figure of the structure names the muscle model of the scenario** (issue #72, S24). Its
+  muscle read *Muscle (Hill)* whatever the model; it now reads *Muscle (2nd order)*, *(Raikova)*,
+  *(Hill)* or *(moments)*, by the model the scenario runs with, the second-order system when it
+  stores none.
+- **The blocked fraction of a pool is typed once** (issue #72, S25). *Motoneurons* had a field for
+  each type (S, FR and FF) for a value the scenario keeps once per pool, so on reload the type read
+  last overwrote the other two. It is now one field, and saving gives its value to the three types.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

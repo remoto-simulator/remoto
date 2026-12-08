@@ -250,6 +250,8 @@ class EditorController {
         model.addAttribute("ausentes", ModelPresence.absent(scenario));
         // and the arrows whose fiber is there but reaches nothing present: dashed
         model.addAttribute("semConexao", ModelPresence.unconnected(scenario));
+        // and the muscle model, which its label names
+        model.addAttribute("modeloMusculo", ModelPresence.muscleModel(scenario));
         if ("stimulation".equals(screen)) {
             Map<String, java.util.Set<String>> reach = ModelPresence.nerveReach(scenario);
             // "-" when the muscles of the nerve have neither: an empty attribute would be dropped

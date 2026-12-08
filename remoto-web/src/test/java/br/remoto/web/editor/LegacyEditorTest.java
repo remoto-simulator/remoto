@@ -94,6 +94,29 @@ class LegacyEditorTest {
     }
 
     /**
+     * The blocked fraction of a pool is one field, and saving it gives the value to the three types,
+     * which the stored settings keep as one per pool (issue #72, S25): with a field per type, the
+     * type read last overwrote the others on reload. A failure says which part broke.
+     */
+    @Test
+    void theBlockedFractionIsOneFieldForThePool() {
+        LegacyEditor editor = LegacyEditor.open(db.export(24), 5000, 0.05);
+        ScreenView view = editor.view("motoneuron", Map.of("pool", "SOL"));
+        ScreenView.Section block = view.sections().stream()
+                .filter(s -> "Conduction block (new in ReMoto 4)".equals(s.title())).findFirst().orElseThrow();
+        assertThat(block.rows()).as("one row").hasSize(1);
+        assertThat(block.rows().get(0).cells()).as("one field").hasSize(1);
+        List<String> errors = editor.apply("motoneuron", Map.of("pool", "SOL"),
+                Map.of(block.rows().get(0).cells().get(0).name(), "0.25"));
+        assertThat(errors).isEmpty();
+        LegacyConfig saved = editor.save().config();
+        assertThat(((Map<?, ?>) saved.settings().get("axonConductionBlock")).get("SOL")).isEqualTo(0.25);
+        ScreenView again = LegacyEditor.open(saved, 5000, 0.05).view("motoneuron", Map.of("pool", "SOL"));
+        assertThat(again.sections().stream().filter(s -> "Conduction block (new in ReMoto 4)".equals(s.title()))
+                .findFirst().orElseThrow().rows().get(0).cells().get(0).value()).isEqualTo("0.25");
+    }
+
+    /**
      * Nerve Stimulation shows the pulse (start, stop, intensity...) before the two distances, so it is
      * in view on a laptop screen, while the form keeps the order of the original Action (issue #56).
      */

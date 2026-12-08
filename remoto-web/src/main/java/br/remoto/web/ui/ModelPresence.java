@@ -130,6 +130,24 @@ public final class ModelPresence {
         return unconnected(LegacyJson.toConfig(scenario.legacy()));
     }
 
+    /**
+     * The muscle model the scenario runs with, for the label of the muscle in the figure: the one it
+     * stores, or the second-order system when it stores none (ConfigurationAssembler). {@code null}
+     * for a scenario that is not of the legacy engine, or a model the figure has no label for. The
+     * label said "Hill" whatever the model (issue #72, S24).
+     */
+    public static String muscleModel(Scenario scenario) {
+        if (!Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault()) || scenario.legacy() == null) {
+            return null;
+        }
+        Object stored = LegacyJson.toConfig(scenario.legacy()).settings().get("cdMuscleModel");
+        String model = stored == null ? "SOCDS" : stored.toString();
+        return MUSCLE_MODELS.contains(model) ? model : null;
+    }
+
+    /** The values of the muscle model (ReMoto.SOCDS, Raikova, Hill, DistributionMoments). */
+    private static final Set<String> MUSCLE_MODELS = Set.of("SOCDS", "raikova", "hill", "distributionMoments");
+
     static Set<String> unconnected(LegacyConfig config) {
         Set<String> groups = SynapsePathways.groups(config);
         Set<String> connected = new HashSet<>();

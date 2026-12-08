@@ -545,9 +545,15 @@ public final class LegacyScreens {
                 item -> ((NeuronVO) item).getType(),
                 List.of(storedIndex("Index of MNs that will have signals stored (1)", false),
                         storedIndex("Index of MNs that will have signals stored (2)", true)));
+        // one value for the pool, typed once: the settings keep one per pool, and three fields (S, FR,
+        // FF) let the last type typed overwrite the other two on reload (issue #72, S25). The field
+        // reads the first type of the pool, and the save below copies it to the others.
         Part block = new Part("Conduction block (new in ReMoto 4)", Layout.MATRIX,
-                (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.MN),
-                item -> ((NeuronVO) item).getType(),
+                (conf, sel) -> {
+                    List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
+                    return types.isEmpty() ? types : List.of(types.get(0));
+                },
+                item -> EditorTexts.t("Value"),
                 List.of(Field.number("Blocked fraction of the pool", null, "blockedAxons").between(0.0, 1.0)));
         Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
                 ReMoto.mnSomaRefractoryPeriod, ReMoto.mnAxonRefractoryPeriod,
@@ -563,6 +569,12 @@ public final class LegacyScreens {
                 List.of(membrane, electrotonic, geometry, stored, block, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
+                    if (!items.get(4).isEmpty()) {
+                        double blocked = ((NeuronVO) items.get(4).get(0)).getBlockedAxons();
+                        for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
+                            ((NeuronVO) o).setBlockedAxons(blocked);
+                        }
+                    }
                     conf.setListNeuronTypes(items.get(1));
                     conf.setMerge(true);
                     refractoryFloor(conf, ReMoto.mnSomaRefractoryPeriod, ReMoto.mnAxonRefractoryPeriod);
@@ -590,7 +602,7 @@ public final class LegacyScreens {
                         "Blocked fraction of the pool: a fraction from 0 (none, as in the original) to 1 of the"
                                 + " motor axons of the pool, counted from the slowest one, whose conduction is"
                                 + " blocked: the spike of the soma never reaches the end-plate and the motor unit"
-                                + " makes no force. The value is the same for the three types, since it is a"
+                                + " makes no force. It is one value for the whole pool, typed once, since it is a"
                                 + " fraction of the whole pool. It is the conduction block of the Fortran version"
                                 + " for demyelinating diseases (de Oliveira, Watanabe and Kohn, 2022)."));
     }
@@ -734,6 +746,10 @@ public final class LegacyScreens {
                                 + " the noise added to the signal, as a fraction of it. One value for every muscle,"
                                 + " whichever is chosen above.",
                         "Which muscles take part is set in Structure → Neural Elements.",
+                        // it computes no force, which nothing said (issue #72, S23)
+                        "Distributed-Moments Model: kept from the original, it computes the activation of the"
+                                + " units but never computed force; with it the force of the muscle stays at 0."
+                                + " Choose another muscle model to see force.",
                         SETTINGS_NOTE));
     }
 
@@ -743,7 +759,7 @@ public final class LegacyScreens {
     static Field muscleModel() {
         return Field.choice("Muscle model", "cdMuscleModel",
                 ReMoto.SOCDS, "Second-order critically-damped system", ReMoto.Raikova, "Raikova-Aladjov Model",
-                ReMoto.Hill, "Hill-type Model", ReMoto.DistributionMoments, "Distributed-Moments Model");
+                ReMoto.Hill, "Hill-type Model", ReMoto.DistributionMoments, "Distributed-Moments Model (no force)");
     }
 
     static Field spindleModel() {
