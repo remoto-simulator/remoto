@@ -260,84 +260,12 @@ DOI, which always resolves to the latest version; each release also gets its own
 
 If you use ReMoto, please cite the following papers:
 
-- CISI, R. R. L.; KOHN, A. F. Simulation system of spinal cord motor nuclei and associated nerves and muscles, in a Web-based architecture. *Journal of Computational Neuroscience*, v. 25, n. 3, p. 520–542, 2008.
-- ELIAS, L. A.; CHAUD, V. M.; KOHN, A. F. Models of passive and active dendrite motoneuron pools and their differences in muscle force control. *Journal of Computational Neuroscience*, v. 33, n. 3, p. 515–531, 2012.
-- ELIAS, L. A.; KOHN, A. F. Individual and collective properties of computationally efficient motoneuron models of types S and F with active dendrites. *Neurocomputing*, v. 99, p. 521–533, 2013.
-- WATANABE, R. N. et al. Influences of premotoneuronal command statistics on the scaling of motor output variability during isometric plantarflexion. *Journal of Neurophysiology*, v. 110, n. 11, p. 2592–2606, 2013.
-- ELIAS, L. A.; WATANABE, R. N.; KOHN, A. F. Spinal mechanisms may provide a combination of intermittent and continuous control of human posture: predictions from a biologically based neuromusculoskeletal model. *PLoS Computational Biology*, v. 10, n. 11, p. e1003944, 2014.
-- WATANABE, R. N.; KOHN, A. F. Fast oscillatory commands from the motor cortex can be decoded by the spinal cord for force control. *Journal of Neuroscience*, v. 35, n. 40, p. 13687–13697, 2015.
-- OLIVEIRA, M. C.; WATANABE, R. N.; KOHN, A. F. Electrophysiological and functional signs of Guillain–Barré syndrome predicted by a multiscale neuromuscular computational model. *Journal of Neural Engineering*, v. 19, n. 5, p. 056022, 2022.
+- CISI, R. R. L.; KOHN, A. F. Simulation system of spinal cord motor nuclei and associated nerves and muscles, in a Web-based architecture. *Journal of Computational Neuroscience*, v. 25, n. 3, p. 520–542, 2008. DOI: [10.1007/s10827-008-0092-8](https://doi.org/10.1007/s10827-008-0092-8).
+- ELIAS, L. A.; CHAUD, V. M.; KOHN, A. F. Models of passive and active dendrite motoneuron pools and their differences in muscle force control. *Journal of Computational Neuroscience*, v. 33, n. 3, p. 515–531, 2012. DOI: [10.1007/s10827-012-0398-4](https://doi.org/10.1007/s10827-012-0398-4).
+- ELIAS, L. A.; KOHN, A. F. Individual and collective properties of computationally efficient motoneuron models of types S and F with active dendrites. *Neurocomputing*, v. 99, p. 521–533, 2013. DOI: [10.1016/j.neucom.2012.06.038](https://doi.org/10.1016/j.neucom.2012.06.038).
+- WATANABE, R. N. et al. Influences of premotoneuronal command statistics on the scaling of motor output variability during isometric plantarflexion. *Journal of Neurophysiology*, v. 110, n. 11, p. 2592–2606, 2013. DOI: [10.1152/jn.00073.2013](https://doi.org/10.1152/jn.00073.2013).
+- ELIAS, L. A.; WATANABE, R. N.; KOHN, A. F. Spinal mechanisms may provide a combination of intermittent and continuous control of human posture: predictions from a biologically based neuromusculoskeletal model. *PLoS Computational Biology*, v. 10, n. 11, p. e1003944, 2014. DOI: [10.1371/journal.pcbi.1003944](https://doi.org/10.1371/journal.pcbi.1003944).
+- WATANABE, R. N.; KOHN, A. F. Fast oscillatory commands from the motor cortex can be decoded by the spinal cord for force control. *Journal of Neuroscience*, v. 35, n. 40, p. 13687–13697, 2015. DOI: [10.1523/JNEUROSCI.1950-15.2015](https://doi.org/10.1523/JNEUROSCI.1950-15.2015).
+- OLIVEIRA, M. C.; WATANABE, R. N.; KOHN, A. F. Electrophysiological and functional signs of Guillain–Barré syndrome predicted by a multiscale neuromuscular computational model. *Journal of Neural Engineering*, v. 19, n. 5, p. 056022, 2022. DOI: [10.1088/1741-2552/ac91f8](https://doi.org/10.1088/1741-2552/ac91f8).
 
-The BibTeX entries are in [ref.bib](ref.bib) and below:
-
-```bibtex
-@article{Cisi2008,
-  author = {Cisi, R R L and Kohn, A F},
-  title = {Simulation system of spinal cord motor nuclei and associated nerves and muscles, in a Web-based architecture},
-  journal = {Journal of Computational Neuroscience},
-  volume = {25},
-  number = {3},
-  pages = {520--542},
-  year = {2008}
-}
-
-@article{Elias2012,
-  author = {Elias, Leonardo Abdala and Chaud, Vitor Martins and Kohn, Andr{\'{e}} F{\'{a}}bio},
-  title = {Models of passive and active dendrite motoneuron pools and their differences in muscle force control},
-  journal = {Journal of Computational Neuroscience},
-  volume = {33},
-  number = {3},
-  pages = {515--531},
-  year = {2012}
-}
-
-@article{Elias2013,
-  author = {Elias, Leonardo Abdala and Kohn, Andr{\'{e}} Fabio},
-  title = {Individual and collective properties of computationally efficient motoneuron models of types S and F with active dendrites},
-  journal = {Neurocomputing},
-  volume = {99},
-  pages = {521--533},
-  year = {2013}
-}
-
-@article{Watanabe2013,
-  author = {Watanabe, Renato Naville and Magalh{\~{a}}es, Fernando Henrique and Elias, Leonardo Abdala and Chaud, Vitor Martins and Mello, Emanuele Moraes and Kohn, Andre F},
-  title = {Influences of premotoneuronal command statistics on the scaling of motor output variability during isometric plantarflexion},
-  journal = {Journal of Neurophysiology},
-  volume = {110},
-  number = {11},
-  pages = {2592--2606},
-  year = {2013}
-}
-
-@article{Elias2014,
-  author = {Elias, Leonardo Abdala and Watanabe, Renato Naville and Kohn, Andr{\'{e}} Fabio},
-  title = {Spinal mechanisms may provide a combination of intermittent and continuous control of human posture: predictions from a biologically based neuromusculoskeletal model},
-  journal = {PLoS Computational Biology},
-  volume = {10},
-  number = {11},
-  pages = {e1003944},
-  year = {2014}
-}
-
-@article{Watanabe2015,
-  author = {Watanabe, R N and Kohn, A F},
-  title = {Fast Oscillatory Commands from the Motor Cortex Can Be Decoded by the Spinal Cord for Force Control},
-  journal = {Journal of Neuroscience},
-  volume = {35},
-  number = {40},
-  pages = {13687--13697},
-  year = {2015}
-}
-
-@article{Oliveira2022,
-  author = {Oliveira, Marina Cardoso de and Watanabe, Renato Naville and Kohn, Andr{\'{e}} Fabio},
-  title = {Electrophysiological and functional signs of Guillain-Barr{\'{e}} syndrome predicted by a multiscale neuromuscular computational model},
-  journal = {Journal of Neural Engineering},
-  volume = {19},
-  number = {5},
-  pages = {056022},
-  doi = {10.1088/1741-2552/ac91f8},
-  year = {2022}
-}
-```
+The BibTeX entries of these papers, and of the other journal papers listed on the website (Publications), are in [ref.bib](ref.bib), with their DOIs.
