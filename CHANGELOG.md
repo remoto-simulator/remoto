@@ -136,6 +136,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 - **The blocked fraction of a pool is typed once** (issue #72, S25). *Motoneurons* had a field for
   each type (S, FR and FF) for a value the scenario keeps once per pool, so on reload the type read
   last overwrote the other two. It is now one field, and saving gives its value to the three types.
+- **A value the save refuses is marked where it is** (issue #72, S28). The message above the form
+  named the field, but nothing marked it, and in a wide table it was often out of view. The field
+  now has the red border of a value out of range and `aria-invalid`, the page brings the first one
+  into view and gives it the focus, and the mark goes once the value is changed.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

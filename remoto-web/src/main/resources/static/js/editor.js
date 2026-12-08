@@ -109,6 +109,23 @@
     atualizarCorrente();
   }
 
+  // A value the save refused comes back marked by the server (data-recusado), and the first one
+  // is brought into view: the message above named it, but nothing showed where it was, often
+  // out of view in a wide table (issue #72, S28). The mark goes once the value is changed;
+  // registered before the check of the range below, which then marks it again if still outside.
+  var recusados = form.querySelectorAll('[data-recusado]');
+  recusados.forEach(function (campo) {
+    campo.addEventListener('input', function () {
+      campo.removeAttribute('data-recusado');
+      campo.classList.remove('fora-da-faixa');
+      campo.removeAttribute('aria-invalid');
+    });
+  });
+  if (recusados.length) {
+    recusados[0].scrollIntoView({ block: 'center', inline: 'nearest' });
+    recusados[0].focus({ preventScroll: true });
+  }
+
   // The declared range of a number field, checked as the person types: the field is marked and
   // says the range, so a value outside it is seen before the save refuses it (interface risk 11).
   form.querySelectorAll('input[data-min], input[data-max]').forEach(function (input) {
@@ -119,6 +136,8 @@
       var max = input.dataset.max !== undefined ? Number(input.dataset.max) : null;
       var exclusive = input.dataset.minExclusiva === 'sim';
       var out = text !== '' && !isNaN(v) && ((min !== null && (exclusive ? v <= min : v < min)) || (max !== null && v > max));
+      // a value the server refused stays marked until it is changed
+      out = out || input.hasAttribute('data-recusado');
       input.classList.toggle('fora-da-faixa', out);
       if (out) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
     }

@@ -282,6 +282,15 @@ public final class LegacyScreen {
      * @return erros de validação ("rótulo: mensagem"); vazio se tudo foi aplicado
      */
     public List<String> apply(Configuration conf, Map<String, String> requested, Map<String, String> form) {
+        return apply(conf, requested, form, new java.util.HashSet<>());
+    }
+
+    /**
+     * As {@link #apply(Configuration, Map, Map)}, and adds to {@code refused} the name of each field
+     * whose value was refused, so that the page marks it (issue #72, S28).
+     */
+    public List<String> apply(Configuration conf, Map<String, String> requested, Map<String, String> form,
+                              java.util.Set<String> refused) {
         Map<String, String> selection = selection(conf, requested);
         List<String> errors = new ArrayList<>();
         List<List<?>> allItems = new ArrayList<>();
@@ -318,6 +327,7 @@ public final class LegacyScreen {
                             }
                             accessor.set(item, raw, field.kind());
                         } catch (IllegalArgumentException e) {
+                            refused.add(name);
                             errors.add(part.labelOf(item) + " — " + EditorTexts.t(field.label())
                                     + ": " + e.getMessage());
                         }

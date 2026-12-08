@@ -86,7 +86,10 @@ class EditorController {
             requireLegacy(scenario);
             LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()),
                     scenario.durationMs(), scenario.stepMs());
-            errors.addAll(editor.apply(screen, selection, form));
+            // the fields refused are marked on the page, which brings the first into view (issue #72, S28)
+            java.util.Set<String> refused = new java.util.HashSet<>();
+            errors.addAll(editor.apply(screen, selection, form, refused));
+            model.addAttribute("recusados", refused);
             updated = null;
             if (errors.isEmpty()) {
                 LegacyEditor.Saved saved = editor.save();

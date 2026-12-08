@@ -13,22 +13,29 @@
        com os dois, a tela marca a linha que vai mudar de grupo quando for salva -->
   <select th:if="${c.kind().name() == 'CHOICE'}" th:name="${c.name()}" th:aria-label="${c.spoken()}"
           th:classappend="${c.idle() != null} ? 'sem-efeito'"
-          th:attr="data-salvo=${c.selected()},data-agrupa=${agrupa} ? 'sim' : null,data-decide=${c.decides()} ? 'sim' : null">
+          th:attr="data-salvo=${c.selected()},data-agrupa=${agrupa} ? 'sim' : null,data-decide=${c.decides()} ? 'sim' : null,
+                   data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null,
+                   aria-invalid=${recusados != null and recusados.contains(c.name())} ? 'true' : null">
     <option th:each="o : ${c.options()}" th:value="${o.value()}" th:text="${o.label()}"
             th:selected="${o.value() == c.selected()}">opção</option>
   </select>
   <!-- data-min / data-max: the declared range, which the page checks as the person types and the
-       save enforces (or, for a range the original handler clamps, reports) -->
+       save enforces (or, for a range the original handler clamps, reports). data-recusado: the save
+       refused this value; the field stays marked until it is changed (editor.js) -->
   <input th:if="${c.kind().name() == 'NUMBER' or c.kind().name() == 'INTEGER'}" type="text" th:name="${c.name()}"
          th:value="${c.value()}" th:aria-label="${c.spoken()}" size="8" inputmode="decimal" class="numero"
-         th:classappend="${c.idle() != null} ? 'sem-efeito'"
-         th:attr="data-min=${c.range() != null and c.range().min() != null} ? ${c.range().min()} : null,
+         th:classappend="${(c.idle() != null ? 'sem-efeito ' : '') + (recusados != null and recusados.contains(c.name()) ? 'fora-da-faixa' : '')}"
+         th:attr="data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null,
+                  aria-invalid=${recusados != null and recusados.contains(c.name())} ? 'true' : null,
+                  data-min=${c.range() != null and c.range().min() != null} ? ${c.range().min()} : null,
                   data-max=${c.range() != null and c.range().max() != null} ? ${c.range().max()} : null,
                   data-min-exclusiva=${c.range() != null and c.range().minExclusive()} ? 'sim' : null,
                   title=${c.range() != null} ? ${c.range().text()} : null">
   <input th:if="${c.kind().name() == 'TEXT'}" type="text" th:name="${c.name()}" th:value="${c.value()}"
          th:aria-label="${c.spoken()}"
-         class="texto" th:classappend="${c.idle() != null} ? 'sem-efeito'">
+         class="texto" th:classappend="${(c.idle() != null ? 'sem-efeito ' : '') + (recusados != null and recusados.contains(c.name()) ? 'fora-da-faixa' : '')}"
+         th:attr="data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null,
+                  aria-invalid=${recusados != null and recusados.contains(c.name())} ? 'true' : null">
 </th:block>
 </body>
 </html>

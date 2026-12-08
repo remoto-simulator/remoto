@@ -95,6 +95,12 @@ public final class LegacyEditor {
         return screen(screenId).apply(conf, selection, form);
     }
 
+    /** As {@link #apply(String, Map, Map)}, adding to {@code refused} the fields whose value was refused. */
+    public List<String> apply(String screenId, Map<String, String> selection, Map<String, String> form,
+                              java.util.Set<String> refused) {
+        return screen(screenId).apply(conf, selection, form, refused);
+    }
+
     public Saved save() {
         return new Saved(LegacyConfigurations.store(conf, original), conf.getTFin(), conf.getStep());
     }

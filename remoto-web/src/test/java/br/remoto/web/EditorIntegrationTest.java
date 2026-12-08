@@ -194,6 +194,26 @@ class EditorIntegrationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("<html"))));
     }
 
+    /**
+     * The field whose value the save refused is marked on the page, for the eye and for a screen
+     * reader, and only that one (issue #72, S28): the message named it, but nothing showed where.
+     */
+    @Test
+    void theFieldTheSaveRefusedIsMarked() throws Exception {
+        String id = copyAs("ana");
+        String html = mvc.perform(post("/editor/" + id).session(session("ana")).with(csrf())
+                        .param("screen", "motoneuron").param("sel.pool", "SOL").param("etag", etag("ana", id))
+                        .param("p1.i0.threshold1", "abc"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        int field = html.indexOf("name=\"p1.i0.threshold1\"");
+        assertThat(field).isNotNegative();
+        String input = html.substring(html.lastIndexOf("<input", field), html.indexOf(">", field));
+        assertThat(input).contains("data-recusado=\"sim\"").contains("aria-invalid=\"true\"")
+                .contains("fora-da-faixa");
+        assertThat(html).containsOnlyOnce("data-recusado=");
+    }
+
     @Test
     void numeroInvalidoMostraOErroSemGravar() throws Exception {
         String id = copyAs("ana");
