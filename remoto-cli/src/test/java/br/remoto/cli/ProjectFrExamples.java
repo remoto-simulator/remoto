@@ -94,7 +94,8 @@ final class ProjectFrExamples {
                         + " process of order 4, at 140 spikes/s, and the ankle stays isometric. It is one of the"
                         + " combinations of the example, which runs 9 rates in a batch (from 95 to 250/s, with orders"
                         + " from 7 to 1) and 5 sets of conduction velocities, and records the force and the torque of"
-                        + " each. To sweep the rate here: remoto sweep --protocol force --tract CM_ext --values"
+                        + " each. To sweep the rate here: remoto sweep scenarios/projectfr-force-variability.json"
+                        + " --protocol force --tract CM_ext --values"
                         + " 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4 (the mean interval in ms; the gamma order stays fixed). The"
                         + " conduction velocities were not converted.");
     }
@@ -110,8 +111,10 @@ final class ProjectFrExamples {
                         + " which excite the motoneurons (H reflex, about 30 ms later). At 12 mA, the pulse passes the"
                         + " threshold of about a third of the Ia afferents and of 54 of the 900 motor axons, most of fast"
                         + " units, whose potentials are the largest: the M wave, about 1.6 mV peak to peak, is larger"
-                        + " than the H reflex, about 0.6 mV. The example repeats the simulation for 35 intensities, from 9 to 25 mA,"
-                        + " and draws the recruitment curve; here: remoto sweep --protocol hm --range 9:25:0.5.");
+                        + " than the H reflex, about 0.6 mV. The example repeats the simulation for 35 intensities, 0.47 mA"
+                        + " apart, from about 9.5 to 25.5 mA, and draws the recruitment curve; here, 33 runs from 9 to"
+                        + " 25 mA, 0.5 mA apart: remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm"
+                        + " --range 9:25:0.5.");
     }
 
     private static ScenarioEdit.Example ankleImpedance(Scenario base) {
@@ -322,8 +325,10 @@ final class ProjectFrExamples {
                         + " example, zero). The example repeats up to 100 trials of 12 s, stopping each one at a fall"
                         + " (angle above 12° or below −5°), and records the time to fall; here, one trial. With these"
                         + " values, the body stays still in the first second and falls backwards (the angle passes"
-                        + " −5° at about 1.3 s). For several: remoto sweep --param settings.gammaDynamic --values ..."
-                        + " --measure \"max(articulacao-angulo)\".");
+                        + " −5° at about 1.3 s). For several: remoto sweep scenarios/projectfr-postural-control.json"
+                        + " --param settings.gammaDynamic --values 30,37.1,45 --measure \"min(articulacao-angulo)\""
+                        + " --duration-ms 3000 (the most negative angle, how far the body fell backwards; the sweep"
+                        + " has no measure of the time to fall).");
     }
 
     private static ScenarioEdit.Example reciprocalInhibition(Scenario base) {
@@ -339,12 +344,14 @@ final class ProjectFrExamples {
         c.nerve("CPN", 1001, 1100, 19, 1);
         return example(c, "projectfr-reciprocal-inhibition", "reciprocalInhibition",
                 "Reciprocal inhibition", 1100, 0.05,
-                "Reciprocal inhibition: a 13 mA pulse on the posterior tibial nerve at 2 ms and a 19 mA one on the"
-                        + " common peroneal nerve at 1001 ms. The Ia afferents of the soleus and of the lateral"
+                "Reciprocal inhibition: 13 mA pulses on the posterior tibial nerve at 1 Hz (at 2 ms and again at"
+                        + " 1002 ms) and a 19 mA pulse on the common peroneal nerve at 1001 ms, which conditions the"
+                        + " second tibial pulse (1 ms interval). The Ia afferents of the soleus and of the lateral"
                         + " gastrocnemius excite the motoneurons of the soleus; those of the tibialis anterior excite"
                         + " 350 reciprocal Ia interneurons, which inhibit the motoneurons of the soleus. The EMG of"
                         + " the soleus, the spikes of the interneurons and the potential of one motoneuron show the"
-                        + " two responses.");
+                        + " two responses: the first tibial pulse gives an M wave and an H reflex, the second the same"
+                        + " M wave without the H reflex, abolished by reciprocal Ia inhibition.");
     }
 
     // ------------------------------------------------------------------ sinais

@@ -101,6 +101,7 @@ final class Ia880Examples {
                         + " potential arrives too late to meet the excitatory one. Moving the conditioning pulse earlier (Stimulation > Nerve Stimulation,"
                         + " field Start of the CPN) brings the inhibition in, and the interval of the largest"
                         + " inhibition is what the fourth task asks for. On the command line the whole curve is one"
-                        + " command: remoto sweep --protocol ct --range 0:20:1. " + String.format(SOURCE, "4"));
+                        + " command: remoto sweep scenarios/ia880-h-reflex-conditioning.json"
+                        + " --protocol ct --range 0:20:1. " + String.format(SOURCE, "4"));
     }
 }
