@@ -180,6 +180,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   file twice, or a .zip with two scenarios of the same name, gave scenarios with identical names in
   the list. The scenario still comes in, now with " (2)", " (3)"... after its name, and a public
   scenario imported again is still shown as a copy of it.
+- **The English texts spell one way** (issue #72, details). Three texts used British spellings
+  (*behaviour*, *realisation*, *fibre*) among American ones; they are now *behavior*,
+  *realization* and *fiber*. A scan of the English labels and notes for repeated words found none.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

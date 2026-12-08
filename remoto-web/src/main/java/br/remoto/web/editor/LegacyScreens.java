@@ -590,7 +590,7 @@ public final class LegacyScreens {
                                 + " calcium current; the γ gain of the calcium current is the neuromodulation level"
                                 + " at the end of this screen. What is marked \"new in ReMoto 4\", here and on the"
                                 + " other screens, is an addition of this version, and its default is always the"
-                                + " original behaviour.",
+                                + " original behavior.",
                         "Refractory periods, spread of the thresholds and neuromodulation: one value for every"
                                 + " pool. The refractory periods are at least " + ReMoto.minRefractoryPeriod
                                 + " ms, and the neuromodulation level stays in [0, 1]. The properties marked with an"
