@@ -88,6 +88,7 @@
       <a href="#muscle">Músculo</a>
       <a href="#joint">Articulação</a>
       <a href="#choices">Padrões</a>
+      <a href="#references">Referências</a>
     </span>
   </nav>
   <main>
@@ -781,7 +782,7 @@
             trechos de repouso de um registro real, com <code>remoto emg-noise registro.csv --fs 2048 --rest
             0:3</code>, que escreve os valores para a tela e para a API. A banda padrão da tela, de 50 a
             1000&nbsp;Hz, remove a deriva: só o EMG sem filtro a mostra. As camadas seguem o modelo de ruído do
-            simulador MyoGen, e o ruído é o mesmo, bit a bit, para a mesma semente.</p>
+            simulador <a href="#ref-simpetru-2026">MyoGen</a>, e o ruído é o mesmo, bit a bit, para a mesma semente.</p>
         </div>
       </div>
     </section>
@@ -895,9 +896,49 @@
           <li><a class="btn" href="../simulation/">Por dentro de uma simulação</a></li>
           <li><a class="btn" href="../scenarios/">Os cenários, um por um</a></li>
         </ul>
-        <p class="fine mt-12 mw-43">Os valores de parâmetro de cada modelo, e os
-          artigos de onde vêm, estão nas <a href="../../../pt/#publications">publicações listadas no site do
-            projeto</a>. Esta página descreve o que os modelos representam; aqueles dão os números.</p>
+        <p class="fine mt-12 mw-43">Os valores de parâmetro de cada modelo vêm dos artigos do grupo, nas
+          <a href="../../../pt/#publications">publicações listadas no site do projeto</a>, e das obras externas
+          nas <a href="#references">Referências</a> abaixo. Esta página descreve o que os modelos representam;
+          aqueles dão os números.</p>
+      </div>
+    </section>
+
+    <section class="sec" id="references">
+      <div class="sec-no"><b>10</b>Referências</div>
+      <div class="sec-body">
+        <h2>Obras externas citadas</h2>
+        <div class="prose">
+          <p>As obras de outros grupos que esta página cita, na ordem do primeiro autor.</p>
+        </div>
+        <ol class="refs">
+          <li id="ref-destexhe-1994"><a class="t" href="https://doi.org/10.1162/neco.1994.6.1.14" target="_blank" rel="noopener">An efficient method for computing synaptic conductances based on a kinetic model of receptor binding</a>
+            <span>Destexhe, A.; Mainen, Z. F.; Sejnowski, T. J. <em>Neural Computation</em>, 6(1), 14&ndash;18, 1994.</span>
+          </li>
+          <li id="ref-destexhe-1997"><a class="t" href="https://doi.org/10.1162/neco.1997.9.3.503" target="_blank" rel="noopener">Conductance-based integrate-and-fire models</a>
+            <span>Destexhe, A. <em>Neural Computation</em>, 9(3), 503&ndash;514, 1997.</span>
+          </li>
+          <li id="ref-howells-2012"><a class="t" href="https://doi.org/10.1113/jphysiol.2011.225573" target="_blank" rel="noopener">The voltage dependence of <i>I</i><sub>h</sub> in human myelinated axons</a>
+            <span>Howells, J.; Trevillion, L.; Bostock, H.; Burke, D. <em>The Journal of Physiology</em>, 590(7), 1625&ndash;1640, 2012.</span>
+          </li>
+          <li id="ref-lin-crago-2002"><a class="t" href="https://doi.org/10.1114/1.1432692" target="_blank" rel="noopener">Neural and mechanical contributions to the stretch reflex: a model synthesis</a>
+            <span>Lin, C.-C. K.; Crago, P. E. <em>Annals of Biomedical Engineering</em>, 30(1), 54&ndash;67, 2002.</span>
+          </li>
+          <li id="ref-lytton-1996"><a class="t" href="https://doi.org/10.1162/neco.1996.8.3.501" target="_blank" rel="noopener">Optimizing synaptic conductance calculation for network simulations</a>
+            <span>Lytton, W. W. <em>Neural Computation</em>, 8(3), 501&ndash;509, 1996.</span>
+          </li>
+          <li id="ref-mileusnic-2006"><a class="t" href="https://doi.org/10.1152/jn.00868.2005" target="_blank" rel="noopener">Mathematical models of proprioceptors. I. Control and transduction in the muscle spindle</a>
+            <span>Mileusnic, M. P.; Brown, I. E.; Lan, N.; Loeb, G. E. <em>Journal of Neurophysiology</em>, 96(4), 1772&ndash;1788, 2006.</span>
+          </li>
+          <li id="ref-prochazka-1999"><a class="t" href="https://doi.org/10.1016/S0079-6123(08)62850-2" target="_blank" rel="noopener">Quantifying proprioception</a>
+            <span>Prochazka, A. <em>Progress in Brain Research</em>, 123, 133&ndash;142, 1999.</span>
+          </li>
+          <li id="ref-raikova-2002"><a class="t" href="https://doi.org/10.1016/S0021-9290(02)00031-3" target="_blank" rel="noopener">Hierarchical genetic algorithm versus static optimization &mdash; investigation of elbow flexion and extension movements</a>
+            <span>Raikova, R. T.; Aladjov, H. Ts. <em>Journal of Biomechanics</em>, 35(8), 1123&ndash;1135, 2002.</span>
+          </li>
+          <li id="ref-simpetru-2026"><a class="t" href="https://doi.org/10.1038/s41467-026-79273-3" target="_blank" rel="noopener">MyoGen: unified biophysical modeling of human neuromotor activity and resulting signals</a>
+            <span>S&icirc;mpetru, R. C.; Molinari, R. G.; Rohlf, D. R.; Batichotti, R. L.; Watanabe, R. N.; Elias, L. A.; Del Vecchio, A. <em>Nature Communications</em>, 17, 11532, 2026.</span>
+          </li>
+        </ol>
       </div>
     </section>
 
