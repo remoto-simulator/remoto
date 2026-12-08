@@ -5,7 +5,10 @@ The numerical models were ported to `remoto-core`, with output identical, bit fo
 the original code, apart from the deliberate differences listed in
 [Original engine](#original-engine-legacy) (a seed, the synaptic decay of 2011); of the legacy,
 only the original database is kept, in `legacy-db/`, read without
-HSQLDB. The JSP site and the original code remain in the history and in the parent repository.
+HSQLDB. The JSP site and the original code remain in the history and in the parent repository,
+[rnwatanabe/remoto](https://github.com/rnwatanabe/remoto). This repository started as a fork of
+it; the fork link was detached on GitHub on 2026-12-07 so that the project shows up in search
+(issue #4), and the README and `CITATION.cff` record the lineage and the credits.
 
 > **State:** the infrastructure (login-free areas, queue, storage, API, interface, CLI, CI) works
 > and is tested. The **original ReMoto models run on the new platform** (the `legacy` engine, see
@@ -1414,7 +1417,6 @@ comes, and nothing changes in the code without it.
 | Subject | Where | What holds meanwhile |
 |---|---|---|
 | A GitHub organization with a second owner | issue #3 | The repository stays in a personal account. |
-| The fork link with the repository of origin | issue #4 | The link stays; the README and `CITATION.cff` record the lineage and the credits. |
 | A second machine, to separate test from production | issue #8 | There is one instance, production, updated by tag. |
 | The final addresses of the site and of the repository | issues #3 and #8 | The present ones are provisional; a paper should not fix them before that decision. |
 | Gamma process orders of the original works | the publications | The scenarios that had gamma tracts are published with Poisson. If the orders are recovered, they can go back to gamma, with the `tractStd` (see [Scenario editor](#scenario-editor)). |

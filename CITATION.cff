@@ -49,3 +49,14 @@ preferred-citation:
   start: 520
   end: 542
   year: 2008
+references:
+  - type: software
+    title: ReMoto (legacy version, Struts and JSP)
+    abstract: >-
+      The original web simulator this repository started from, as a fork. Its
+      models were ported here with output identical, bit for bit, apart from
+      the deliberate differences the documentation lists.
+    authors:
+      - name: >-
+          Biomedical Engineering Laboratory (LEB), University of São Paulo
+    repository-code: https://github.com/rnwatanabe/remoto
