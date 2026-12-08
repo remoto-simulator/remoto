@@ -5,20 +5,24 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * As sinapses de um tipo (excitatórias ou inibitórias) num compartimento de um neurônio, somadas
- * pela agregação de Lytton (1996) sobre a cinética de Destexhe et al. (1994).
+ * The synapses of one kind (excitatory or inhibitory) on one compartment of a neuron, summed by the
+ * aggregation of Lytton (1996) over the kinetics of Destexhe et al. (1994).
  *
- * <p>Cada disparo pré-sináptico chega depois do atraso da sinapse e libera transmissor por um
- * pulso de duração fixa. Durante o pulso, a fração ligada sobe para r∞ com constante τon; depois
- * cai com τoff. Em vez de integrar uma equação por sinapse, o grupo guarda duas somas, a das
- * sinapses em pulso (Ron) e a das demais (Roff), cada uma com solução fechada desde o último evento.
+ * <p>Each presynaptic spike arrives after the synaptic delay and releases transmitter for a pulse of
+ * fixed duration. During the pulse the bound fraction rises towards r∞ with the time constant τon;
+ * afterwards it falls with τoff. Instead of integrating one equation per synapse, the group keeps two
+ * sums, that of the synapses in a pulse (Ron) and that of the others (Roff), each with a closed-form
+ * solution since the last event.
  *
- * <p>A aritmética é a do {@code MultSynapticConductance} do ReMoto original, operação por operação,
- * para que o resultado seja o mesmo bit a bit.
+ * <p>The arithmetic follows the {@code MultSynapticConductance} of the original ReMoto, operation by
+ * operation, with two corrections of the engine: since {@code syn1} the decay is the closed-form
+ * solution, and since {@code syn2} events of the same step add up instead of overwriting each other.
+ * The result is therefore no longer the original's bit for bit; see
+ * {@link br.remoto.core.engine.legacy.LegacyEngine#VERSION}.
  */
 public final class SynapseGroup {
 
-    /** Folga para comparar instantes de eventos com o tempo da simulação (ms). */
+    /** Tolerance for comparing the instants of events with the simulation time (ms). */
     private static final double T_TOLERANCE = 0.001;
 
     private final double e;
@@ -42,8 +46,8 @@ public final class SynapseGroup {
     private double roff;
     private double t0;
 
-    // valor no último instante pedido, guardado só quando aquela chamada não começou nem terminou
-    // nenhum pulso: os estágios k2 e k3 do Runge-Kutta pedem o mesmo instante duas vezes seguidas
+    // the value at the last instant asked for, kept only when that call neither started nor ended
+    // a pulse: stages k2 and k3 of the Runge-Kutta ask for the same instant twice in a row
     private double cachedT = Double.NaN;
     private double cachedValue;
 
@@ -51,12 +55,13 @@ public final class SynapseGroup {
     }
 
     /**
-     * @param e             potencial de reversão (mV)
-     * @param pulseDuration duração do pulso de transmissor (ms)
-     * @param tmax          concentração de transmissor no pulso (mM)
-     * @param alpha         taxa de ligação (1/(mM·ms))
-     * @param beta          taxa de desligamento (1/ms)
-     * @param active        se o grupo já começa ativo; senão, ativa no primeiro disparo recebido
+     * @param e             reversal potential (mV)
+     * @param pulseDuration duration of the transmitter pulse (ms)
+     * @param tmax          transmitter concentration during the pulse (mM)
+     * @param alpha         binding rate (1/(mM·ms))
+     * @param beta          unbinding rate (1/ms)
+     * @param active        whether the group starts active; otherwise it becomes active at the first
+     *                      spike it receives
      */
     public SynapseGroup(double e, double pulseDuration, double tmax, double alpha, double beta, boolean active) {
         this.e = e;
@@ -70,11 +75,11 @@ public final class SynapseGroup {
     }
 
     /**
-     * Uma sinapse do neurônio pré-sináptico identificado por {@code key}. Se a chave já existe, a
-     * sinapse nova a substitui, mas a condutância das duas continua somada no total, como no
+     * A synapse from the presynaptic neuron identified by {@code key}. If the key already exists, the
+     * new synapse replaces the old one, but the conductance of both stays in the total, as in the
      * original.
      *
-     * @param gmax condutância máxima (µS)
+     * @param gmax maximal conductance (µS)
      */
     public Synapse add(String key, double gmax, double delay, SynapticDynamics dynamics) {
         gMaxTot += gmax;
@@ -83,12 +88,12 @@ public final class SynapseGroup {
         return s;
     }
 
-    /** A sinapse que os disparos do neurônio pré-sináptico {@code key} ligam, ou null. */
+    /** The synapse that the spikes of the presynaptic neuron {@code key} drive, or null. */
     public Synapse synapse(String key) {
         return synapses.get(key);
     }
 
-    /** Um disparo pré-sináptico no instante {@code t}; chega depois do atraso da sinapse. */
+    /** A presynaptic spike at the instant {@code t}; it arrives after the synaptic delay. */
     public void receiveSpike(double t, Synapse synapse) {
         active = true;
         spikesReceived++;
@@ -96,7 +101,7 @@ public final class SynapseGroup {
         cachedT = Double.NaN;
     }
 
-    /** Corrente sináptica (nA) com o potencial {@code v} (mV) no instante {@code t} (ms). */
+    /** Synaptic current (nA) at the potential {@code v} (mV) and the instant {@code t} (ms). */
     public double current(double t, double v) {
         if (gMaxTot <= 0) {
             return 0;
@@ -104,7 +109,7 @@ public final class SynapseGroup {
         return value(t) * (e - v);
     }
 
-    /** Condutância (µS) no instante {@code t}, depois de começar e terminar os pulsos devidos. */
+    /** Conductance (µS) at the instant {@code t}, after starting and ending the pulses that are due. */
     public double value(double t) {
         if (!active) {
             return 0;
@@ -115,7 +120,7 @@ public final class SynapseGroup {
 
         boolean changed = false;
 
-        // solução fechada desde o último evento (Lytton, 1996)
+        // closed-form solution since the last event (Lytton, 1996)
         sumOn = non * rInf + (ron - non * rInf) * StrictMath.exp(-(t - t0) / tauOn);
         sumOff = roff * StrictMath.exp(-(t - t0) / tauOff);
 
@@ -153,7 +158,7 @@ public final class SynapseGroup {
         return value;
     }
 
-    /** A última condutância calculada (µS). */
+    /** The last conductance computed (µS). */
     public double lastValue() {
         if (gMaxTot <= 0) {
             return 0;
@@ -161,7 +166,7 @@ public final class SynapseGroup {
         return gMaxTot * (sumOn + sumOff);
     }
 
-    /** A soma das condutâncias máximas das sinapses do grupo (µS). */
+    /** The sum of the maximal conductances of the synapses of the group (µS). */
     public double gMaxTotal() {
         return gMaxTot;
     }
@@ -186,7 +191,7 @@ public final class SynapseGroup {
         }
     }
 
-    /** Começa o pulso de uma sinapse; com dinâmica, a condutância máxima depende do último disparo. */
+    /** Starts the pulse of a synapse; with dynamics, its maximal conductance depends on the last spike. */
     private void start(double t, Synapse g) {
         double synContrib;
 
@@ -202,7 +207,7 @@ public final class SynapseGroup {
                 double lastGmax = g.lastGmax;
 
                 if (g.dynamics.kind() == SynapticDynamics.Kind.DEPRESSING) {
-                    // variation/100 = 1 - p em Capek e Esplin (1977) e Kohn et al. (1995)
+                    // variation/100 = 1 - p in Capek and Esplin (1977) and Kohn et al. (1995)
                     lastGmax = lastGmax * (1 - variation / 100);
                     gMax = lastGmax + (gMax - lastGmax) * (1 - StrictMath.exp(-(t - lastSpike) / tauDynamics));
                 } else {
@@ -216,7 +221,7 @@ public final class SynapseGroup {
             g.lastGmax = gMax;
         }
 
-        // um disparo durante o pulso só prolonga o pulso
+        // a spike during the pulse only extends the pulse
         if (!g.on) {
             double ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / tauOff);
 
@@ -237,7 +242,7 @@ public final class SynapseGroup {
         g.endOfPulse = t + pulseDuration;
     }
 
-    /** Termina o pulso de uma sinapse: a fração dela passa de Ron para Roff. */
+    /** Ends the pulse of a synapse: its fraction moves from Ron to Roff. */
     private void stop(double t, Synapse g) {
         double synContrib;
 

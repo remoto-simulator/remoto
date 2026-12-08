@@ -5,37 +5,39 @@ import br.remoto.core.model.random.Rng;
 import br.remoto.core.model.signal.Modulation;
 
 /**
- * Disparos de um trato descendente ou de um ruído: um processo de Poisson, um processo gama de
- * ordem inteira (integra a taxa até um limiar sorteado) ou intervalos gaussianos, com a média
- * modulada por um sinal.
+ * The spikes of a descending tract or of a noise source: a Poisson process, a gamma process of any
+ * positive order (it integrates the rate up to a drawn threshold; a fractional order has been a gamma
+ * process of that order since engine {@code gam1}) or Gaussian intervals, with the mean modulated by
+ * a signal.
  *
- * <p>Fiel ao ReMoto original, inclusive onde ele surpreende:
+ * <p>Faithful to the original ReMoto, including where it surprises:
  * <ul>
- *   <li>o limiar do processo gama é sorteado a cada {@link #reset()}, qualquer que seja a
- *   distribuição, e a integral da taxa não volta a zero no reset;</li>
- *   <li>o reset anota no trem do terminal um disparo inicial (em 0 ou no início do sinal) também
- *   nos processos de Poisson e gama, embora esse disparo não chegue às sinapses;</li>
- *   <li>nos intervalos gaussianos, o trem recebe o próximo disparo já sorteado, e o reset sorteia
- *   o primeiro intervalo duas vezes quando ele passa do início do sinal.</li>
+ *   <li>the threshold of the gamma process is drawn at every {@link #reset()}, whatever the
+ *   distribution, and the integral of the rate does not go back to zero at the reset;</li>
+ *   <li>the reset records an initial spike in the terminal train (at 0 or at the start of the
+ *   signal) also in the Poisson and gamma processes, although that spike does not reach the
+ *   synapses;</li>
+ *   <li>with Gaussian intervals, the train receives the next spike already drawn, and the reset
+ *   draws the first interval twice when it passes the start of the signal.</li>
  * </ul>
  */
 public final class TractSpikeGenerator {
 
-    /** Valor inicial do próximo disparo (ms), o T_MAX do original. */
+    /** Initial value of the next spike (ms), the T_MAX of the original. */
     static final double T_MAX = 1000000;
 
-    /** Limite superior da média do intervalo (ms) quando o sinal modula a taxa. */
+    /** Upper bound of the mean interval (ms) when the signal modulates the rate. */
     private static final double MAX_MEAN = 2000;
 
-    /** Limite inferior da média do intervalo (ms): no máximo 2 kHz. */
+    /** Lower bound of the mean interval (ms): at most 2 kHz. */
     private static final double MIN_MEAN = 0.5;
 
-    /** As distribuições dos intervalos, pelos códigos da configuração. */
+    /** The distributions of the intervals, by their codes in the configuration. */
     public enum Distribution {
         POISSON("P"),
         GAMMA("Gm"),
         GAUSSIAN("G"),
-        /** Código desconhecido: o trato não dispara, mas o reset anota o disparo inicial. */
+        /** Unknown code: the tract does not fire, but the reset records the initial spike. */
         OTHER(null);
 
         private final String code;
@@ -44,12 +46,12 @@ public final class TractSpikeGenerator {
             this.code = code;
         }
 
-        /** O código desta distribuição na configuração; null para {@link #OTHER}. */
+        /** The code of this distribution in the configuration; null for {@link #OTHER}. */
         public String code() {
             return code;
         }
 
-        /** A distribuição de um código da configuração; o código não pode ser nulo. */
+        /** The distribution of a code of the configuration; the code must not be null. */
         public static Distribution of(String code) {
             if (code == null) {
                 throw new NullPointerException("distribuição do trato nula");
@@ -63,19 +65,19 @@ public final class TractSpikeGenerator {
         }
     }
 
-    /** Para onde vão os disparos do trato. */
+    /** Where the spikes of the tract go. */
     public interface Output {
 
-        /** O trato disparou em {@code t}: o disparo segue para as sinapses. */
+        /** The tract fired at {@code t}: the spike goes on to the synapses. */
         void fire(double t);
 
-        /** Anota {@code t} no trem do terminal, que vai para as saídas. */
+        /** Records {@code t} in the terminal train, which goes to the outputs. */
         void record(double t);
 
-        /** Desfaz a primeira anotação do trem. */
+        /** Undoes the first record of the train. */
         void unrecordFirst();
 
-        /** O intervalo médio (ms) que o gerador usou em {@code t}, já com a modulação do sinal. */
+        /** The mean interval (ms) the generator used at {@code t}, with the modulation of the signal. */
         default void mean(double t, double mean) {
         }
     }
@@ -94,12 +96,12 @@ public final class TractSpikeGenerator {
     private double yInt = 0;
 
     /**
-     * @param mean intervalo médio entre disparos (ms); até {@link Modulation#T_TOLERANCE}, o trato
-     *     só dispara dentro da janela do sinal
-     * @param std desvio-padrão do intervalo gaussiano (ms); no processo gama, a ordem
-     * @param signal o sinal que modula a média
-     * @param modulatesRate se o sinal soma à taxa (Hz) em vez de ao intervalo (ms)
-     * @param step passo de integração (ms)
+     * @param mean mean interval between spikes (ms); up to {@link Modulation#T_TOLERANCE}, the tract
+     *     fires only inside the window of the signal
+     * @param std standard deviation of the Gaussian interval (ms); in the gamma process, the order
+     * @param signal the signal that modulates the mean
+     * @param modulatesRate whether the signal adds to the rate (Hz) instead of to the interval (ms)
+     * @param step integration step (ms)
      */
     public TractSpikeGenerator(Distribution distribution, double mean, double std, Modulation signal,
             boolean modulatesRate, double step, Output output) {
@@ -115,7 +117,7 @@ public final class TractSpikeGenerator {
         this.output = output;
     }
 
-    /** Volta ao início da simulação: sorteia o limiar e o primeiro disparo. */
+    /** Goes back to the start of the simulation: draws the threshold and the first spike. */
     public void reset() {
         // Only the gamma process reads the threshold, but its draws have always been taken here for
         // every distribution, and the random sequence of a scenario depends on them. Outside the
@@ -131,8 +133,8 @@ public final class TractSpikeGenerator {
         lastSpike = false;
 
         if (mean > Modulation.T_TOLERANCE) {
-            // o primeiro disparo depois de t = 0; se passar do início do sinal, sorteia de novo
-            // a partir dele
+            // the first spike after t = 0; if it passes the start of the signal, draw again from
+            // there
             tTerminalSpike = 0;
             addSpike(0);
 
@@ -148,7 +150,7 @@ public final class TractSpikeGenerator {
         }
     }
 
-    /** Avança um passo a partir de {@code t}. */
+    /** Advances one step from {@code t}. */
     public void step(double t) {
         switch (distribution) {
             case POISSON -> poisson(t);
@@ -206,13 +208,13 @@ public final class TractSpikeGenerator {
         }
     }
 
-    // com média positiva, sempre; sem ela, só dentro da janela aberta do sinal
+    // with a positive mean, always; without one, only inside the open window of the signal
     private boolean canFire(double t) {
         return mean > Modulation.T_TOLERANCE
                 || (t > signal.tini() && t < signal.tfin() + Modulation.T_TOLERANCE);
     }
 
-    // sorteia o próximo intervalo gaussiano e anota o próximo disparo
+    // draws the next Gaussian interval and records the next spike
     private void addSpike(double t) {
         double instantMean = meanValue(t);
         output.mean(t, instantMean);
@@ -229,7 +231,7 @@ public final class TractSpikeGenerator {
         output.record(tTerminalSpike);
     }
 
-    /** Intervalo médio entre disparos (ms) em {@code time}, com a modulação do sinal. */
+    /** Mean interval between spikes (ms) at {@code time}, with the modulation of the signal. */
     public double meanValue(double time) {
         double ret = mean;
 
@@ -259,7 +261,7 @@ public final class TractSpikeGenerator {
         return ret;
     }
 
-    /** O próximo disparo (gaussiano) ou o último (Poisson e gama), em ms. */
+    /** The next spike (Gaussian) or the last one (Poisson and gamma), in ms. */
     public double tTerminalSpike() {
         return tTerminalSpike;
     }
