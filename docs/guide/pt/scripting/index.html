@@ -198,7 +198,7 @@ function remoto {
         <h2>Rodar um cenário</h2>
         <div class="prose">
           <p class="lead"><code>remoto run</code> roda um cenário uma vez e grava tudo numa pasta. Sem servidor, sem
-            fila, sem limite de duração além da memória.</p>
+            fila, sem limite de duração além do espaço em disco (<a href="#batch">seção 7</a>).</p>
         </div>
         <pre class="term"><span class="p">$</span> remoto run scenarios/remoto-17-default-soleus-contraction.json \
     --duration-ms 500 --threads 4 -o resultados/soleus
@@ -556,8 +556,8 @@ SENSÍVEL AO PASSO:
       <div class="sec-body">
         <h2>Muitas simulações, na sua máquina ou num cluster</h2>
         <div class="prose">
-          <p class="lead">Três coisas mandam numa campanha longa: as threads, que não mudam o resultado; a memória,
-            que cresce com o tempo simulado; e os códigos de saída, que dizem ao script o que aconteceu.</p>
+          <p class="lead">Três coisas mandam numa campanha longa: as threads, que não mudam o resultado; a memória e o
+            disco, onde as séries guardadas esperam até o fim; e os códigos de saída, que dizem ao script o que aconteceu.</p>
           <p><b>Threads.</b> O motor atualiza os neurônios em paralelo, e o resultado é idêntico, bit a bit, com uma
             thread ou com todas. Numa máquina só sua, deixe o padrão. Num nó compartilhado, dê a
             <code>--threads</code> os núcleos que o escalonador reservou. Para várias simulações ao mesmo tempo, rode
@@ -566,22 +566,27 @@ SENSÍVEL AO PASSO:
         </div>
         <pre class="term"><span class="c"># quatro sementes ao mesmo tempo, duas threads cada</span>
 for s in 1 2 3 4; do
-  java -Xmx6g -jar remoto-cli.jar run cenario.json --seed $s --threads 2 -o res/semente-$s &amp;
+  java -Xmx2g -jar remoto-cli.jar run cenario.json --seed $s --threads 2 -o res/semente-$s &amp;
 done
 wait
 
 <span class="c"># num cluster com SLURM: uma tarefa por semente</span>
 #SBATCH --array=1-20
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=12G
-java -Xmx10g -jar remoto-cli.jar run cenario.json --seed $SLURM_ARRAY_TASK_ID \
+#SBATCH --mem=3G
+java -Xmx2g -jar remoto-cli.jar run cenario.json --seed $SLURM_ARRAY_TASK_ID \
     --threads $SLURM_CPUS_PER_TASK -o res/semente-$SLURM_ARRAY_TASK_ID</pre>
         <div class="prose">
-          <p class="mt-11"><b>Memória.</b> O motor guarda cada amostra de cada série até o fim, então a memória cresce
-            em linha reta com o tempo simulado: uma tarefa de força ou de posição de 30&nbsp;s precisa de cerca de
-            8&nbsp;GB, e a JVM, por padrão, usa um quarto da RAM. Dê mais com <code>-Xmx</code>, antes do
+          <p class="mt-11"><b>Memória e disco.</b> Uma simulação precisa de pouca memória: enquanto ela dura, as séries
+            guardadas vão para um arquivo temporário, apagado no fim, e são lidas de volta quando os resultados são
+            gravados. O <code>run</code> põe esse arquivo na sua pasta de saída; o <code>sweep</code> e o
+            <code>converge</code>, no diretório temporário do sistema, que <code>-Djava.io.tmpdir=</code>, antes do
+            <code>-jar</code>, muda (num nó cujo <code>/tmp</code> fica na memória, aponte-o para um disco). Uma tarefa
+            de posição de 30&nbsp;s mantém o heap abaixo de 500&nbsp;MB enquanto roda e chega a cerca de
+            850&nbsp;MB ao gravar os resultados, então <code>-Xmx1g</code> basta; o arquivo chega a cerca de
+            3,6&nbsp;GB, então deixe alguns gigabytes livres onde ele fica. Dê o heap com <code>-Xmx</code>, antes do
             <code>-jar</code>, e num cluster peça ao escalonador um pouco mais que o <code>-Xmx</code>, porque a JVM
-            usa memória além do heap. Uma simulação que não vai caber é interrompida assim que a projeção do seu
+            usa memória além do heap. Uma simulação que ainda assim não vai caber é interrompida assim que a projeção do seu
             consumo passa do limite, e não perto do fim: a mensagem diz quanta memória ela precisaria, qual
             <code>-Xmx</code> usar, em que fração parou e depois de quanto tempo, e o manifesto fica
             <code>FAILED</code> com os mesmos números. Com o heap muito justo, a coleta de lixo também deixa a

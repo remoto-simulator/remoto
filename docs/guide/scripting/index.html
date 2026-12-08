@@ -199,7 +199,7 @@ function remoto {
         <h2>Running a scenario</h2>
         <div class="prose">
           <p class="lead"><code>remoto run</code> runs a scenario once and writes everything to a folder. No server,
-            no queue, no limit on the duration other than memory.</p>
+            no queue, no limit on the duration other than the disk space (<a href="#batch">section 7</a>).</p>
         </div>
         <pre class="term"><span class="p">$</span> remoto run scenarios/remoto-17-default-soleus-contraction.json \
     --duration-ms 500 --threads 4 -o results/soleus
@@ -566,8 +566,8 @@ SENSÍVEL AO PASSO:
       <div class="sec-body">
         <h2>Many simulations, on your machine or on a cluster</h2>
         <div class="prose">
-          <p class="lead">Three things rule a long campaign: the threads, which do not change the result; the memory,
-            which grows with the simulated time; and the exit codes, which tell the script what happened.</p>
+          <p class="lead">Three things rule a long campaign: the threads, which do not change the result; the memory and
+            the disk, where the stored series wait until the end; and the exit codes, which tell the script what happened.</p>
           <p><b>Threads.</b> The engine updates the neurons in parallel, and the result is identical, bit for bit,
             with one thread or with all of them. On a machine of your own, leave the default. On a shared node, give
             <code>--threads</code> the cores the scheduler reserved. For several simulations at once, run separate
@@ -576,22 +576,27 @@ SENSÍVEL AO PASSO:
         </div>
         <pre class="term"><span class="c"># four seeds at once, two threads each</span>
 for s in 1 2 3 4; do
-  java -Xmx6g -jar remoto-cli.jar run scenario.json --seed $s --threads 2 -o res/seed-$s &amp;
+  java -Xmx2g -jar remoto-cli.jar run scenario.json --seed $s --threads 2 -o res/seed-$s &amp;
 done
 wait
 
 <span class="c"># on a cluster with SLURM: one task per seed</span>
 #SBATCH --array=1-20
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=12G
-java -Xmx10g -jar remoto-cli.jar run scenario.json --seed $SLURM_ARRAY_TASK_ID \
+#SBATCH --mem=3G
+java -Xmx2g -jar remoto-cli.jar run scenario.json --seed $SLURM_ARRAY_TASK_ID \
     --threads $SLURM_CPUS_PER_TASK -o res/seed-$SLURM_ARRAY_TASK_ID</pre>
         <div class="prose">
-          <p class="mt-11"><b>Memory.</b> The engine keeps every sample of every stored series until the end, so the
-            memory grows in a straight line with the simulated time: a 30&nbsp;s force or position task needs about
-            8&nbsp;GB, and the JVM uses a quarter of the RAM by default. Give it more with <code>-Xmx</code>, before
-            <code>-jar</code>, and on a cluster ask the scheduler for a little more than the <code>-Xmx</code>, because
-            the JVM uses memory beyond the heap. A simulation that will not fit is stopped as soon as the projection of
+          <p class="mt-11"><b>Memory and disk.</b> A simulation needs little memory: while it lasts, the stored series go to
+            a temporary file, deleted at the end, and are read back when the results are written. <code>run</code>
+            puts that file in its output folder; <code>sweep</code> and <code>converge</code> in the system's
+            temporary directory, which <code>-Djava.io.tmpdir=</code>, before <code>-jar</code>, moves (on a node whose
+            <code>/tmp</code> is kept in memory, point it at a disk). A 30&nbsp;s position task keeps its heap below
+            500&nbsp;MB while it runs and reaches about 850&nbsp;MB while it writes the results, so
+            <code>-Xmx1g</code> is enough; the file reaches about 3.6&nbsp;GB, so leave a few gigabytes free where it
+            goes. Give the heap with <code>-Xmx</code>, before <code>-jar</code>, and on a cluster ask the scheduler for
+            a little more than the <code>-Xmx</code>, because the JVM uses memory beyond the heap. A simulation that
+            still will not fit is stopped as soon as the projection of
             its use crosses the limit, not near the end: the message says how much memory it would need, which
             <code>-Xmx</code> to use, at which fraction it stopped and after how long, and the manifest is left
             <code>FAILED</code> with the same numbers. With a heap close to the need, garbage collection also makes the

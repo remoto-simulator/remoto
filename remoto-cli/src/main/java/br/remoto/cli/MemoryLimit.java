@@ -8,21 +8,23 @@ import java.util.function.LongSupplier;
 /**
  * The memory guard of the web application, for the command line.
  *
- * <p>The engine keeps every sample of every stored series until the end, so the memory of a run
- * grows in a straight line with the simulated time. A run that needs more than the heap printed
- * progress for hours and died of {@code OutOfMemoryError} near the end: a test campaign lost three
- * 30 s force tasks that way, at 90%, after almost two hours each. The task needs about 8 GB, and the
- * default heap is a quarter of the RAM, 4 GB on a 16 GB machine.
+ * <p>Before 4.1.0 the engine kept every sample of every stored series until the end, so the
+ * memory of a run grew in a straight line with the simulated time. A run that needed more than the
+ * heap printed progress for hours and died of {@code OutOfMemoryError} near the end: a test campaign
+ * lost three 30 s force tasks that way, at 90%, after almost two hours each. The stored series now
+ * go to disk while the run lasts ({@code SpillScope}), and a 30 s position task finishes with
+ * {@code -Xmx1g}; the guard stays for a run that still does not fit, such as a large network in a
+ * small heap.
  *
  * <p>{@link MemoryGuard} projects the growth from measurements taken after garbage collections and
  * stops the run as soon as the projection does not fit. The command line runs one simulation at a
  * time in its own JVM, so the projection always applies. The projection is redone at each
  * measurement, so a run whose activity is steady stops in its first few percent, but a run whose
  * activity grows stops only when the line crosses the limit: on 2026-12-01 a 12 s ramp of the
- * descending drive, under {@code -Xmx4500m}, was stopped at 80%, after 8 minutes. When the guard
- * stops a run, the message says how much memory the run needs, which {@code -Xmx} would give it,
- * at which fraction of the simulation it stopped and how long the run took until then; the
- * manifest records the same facts, in English.
+ * descending drive, under {@code -Xmx4500m}, was stopped at 80%, after 8 minutes, before the
+ * series went to disk. When the guard stops a run, the message says how much memory the run
+ * needs, which {@code -Xmx} would give it, at which fraction of the simulation it stopped and how
+ * long the run took until then; the manifest records the same facts, in English.
  *
  * <p>Results never change: the guard only reads the heap and, when it stops a run, stops it the
  * same way a Ctrl+C does.

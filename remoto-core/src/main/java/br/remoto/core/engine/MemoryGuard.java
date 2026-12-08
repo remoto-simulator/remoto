@@ -14,14 +14,16 @@ import java.util.stream.Collectors;
  *
  * <p>Serves both hosts: the web application, where several runs share one heap, and the command
  * line, where a run has its JVM to itself and would otherwise print progress for hours before
- * dying of {@code OutOfMemoryError} near the end (a 30 s force task needs about 8 GB, more than
- * the default heap of a 16 GB machine). It moved here from {@code remoto-web} for that reason.
+ * dying of {@code OutOfMemoryError} near the end (a 30 s force task needed about 8 GB, more than
+ * the default heap of a 16 GB machine, before the stored series went to disk in 4.1.0). It moved
+ * here from {@code remoto-web} for that reason.
  *
- * <p>O motor guarda todas as amostras de todas as séries até o fim, então a memória de uma
- * simulação cresce em linha reta com o tempo simulado: um cenário longo, com muitos neurônios de
- * sinais guardados, pede vários gigabytes. Sem este vigia, a JVM lança {@code OutOfMemoryError}
- * na thread que estiver alocando naquele instante, que pode ser a de outra pessoa abrindo uma
- * página, e a simulação fica presa em "rodando".
+ * <p>Since 4.1.0 the stored series go to disk while the run lasts ({@code SpillScope}), so the
+ * memory of a run no longer grows in a straight line with the simulated time; what stays in memory
+ * is the network and the last few thousand samples of each series, and in the web application
+ * several runs share one heap. Without this guard, the JVM throws {@code OutOfMemoryError} on
+ * whichever thread is allocating at that moment, which may be someone else's opening a page, and
+ * the run is left stuck as "running".
  *
  * <p>O que se mede é a memória em uso logo depois de cada coleta de lixo, que é o que está de fato
  * vivo. Duas regras, e nas duas uma coleta completa confirma a medida antes de interromper:
