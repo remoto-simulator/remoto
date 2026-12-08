@@ -172,10 +172,17 @@ Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</pre>
         <pre class="term"><span class="c"># bash (Linux, macOS, Git Bash)</span>
 alias remoto='java -jar ~/remoto/remoto-cli/target/remoto-cli.jar'
 <span class="c"># PowerShell</span>
-function remoto { java -jar C:\remoto\remoto-cli\target\remoto-cli.jar @args }</pre>
+function remoto {
+  $OFS = ','
+  $a = @($args | ForEach-Object { if ($_ -is [array]) { "$_" } else { $_ } })
+  java -jar C:\remoto\remoto-cli\target\remoto-cli.jar @a
+}</pre>
         <div class="prose">
           <p class="mt-11">Os exemplos quebram linhas longas com a barra invertida do bash; no PowerShell, use o acento
-            grave (<code>`</code>) ou escreva tudo numa linha. O pacote Python é instalado à parte, com os extras de
+            grave (<code>`</code>) ou escreva tudo numa linha. A função mantém inteiro o que tem vírgulas fora de
+            aspas (<code>--values 5,15,30</code>, <code>--id 17,24</code>, as chaves de um <code>--param</code>): o
+            PowerShell o lê como lista, e um <code>@args</code> simples passaria cada item ao Java como um argumento
+            separado. O pacote Python é instalado à parte, com os extras de
             cada formato:</p>
         </div>
         <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
@@ -354,14 +361,14 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
         <pre class="term"><span class="p">$</span> remoto sweep scenarios/projectfr-h-reflex-m-wave.json \
     --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
     --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" \
-    --duration-ms 60 -o resultados/lote</pre>
+    -o resultados/lote</pre>
         <div class="prose">
           <p class="mt-11">O <b>parâmetro</b> (<code>--param</code>) é uma de quatro coisas:</p>
           <ul>
             <li>uma célula das tabelas do cenário, <code>TABELA:CHAVE=VALOR[,CHAVE=VALOR]:COLUNA</code>
               (<code>NERVE:CD_NERVE=PTN:PEAK</code> é a intensidade do nervo PTN); toda linha que casa com as chaves
               muda. Só o valor muda, e nada é ligado: no exemplo, o PTN já está ativo no cenário, com um pulso em
-              5 ms, e os 60 ms de <code>--duration-ms</code> cobrem a janela do reflexo H. Com o nervo desligado,
+              5 ms, e as linhas de 12, 13 e 20 mA dão o M e o H do exemplo do <code>--protocol hm</code> acima. Com o nervo desligado,
               como no <code>remoto-17-default-soleus-contraction</code>, todas as linhas da tabela sairiam iguais (o
               <code>--protocol hm</code> e o <code>ct</code> ligam o nervo por conta própria). Os nomes das tabelas e colunas são os do cenário, e o <a href="#python">pyremoto</a> os lista;</li>
             <li>um valor dos <code>settings</code> do cenário, pelo caminho
