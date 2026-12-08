@@ -18,7 +18,7 @@ import java.util.Locale;
  * far more than the error of the default integration step (MODEL-NOTES.md, section 2.2, with the
  * conditions of each number), and a table with one run per value did not show it.
  *
- * <p>Each value is summarised as an independent sample. The draws of a run come from one
+ * <p>Each value is summarized as an independent sample. The draws of a run come from one
  * sequential generator, so the same seed at two values gives the same draws only when the change
  * of value leaves the number and the order of the draws alone; a change of step, or of anything
  * that changes the spikes of a generator that draws in closed loop (the afferents), does not. A

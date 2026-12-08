@@ -484,7 +484,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
         <h3 class="mt-14">Repetitions with several seeds: <code>--seeds</code></h3>
         <div class="prose">
           <p>One run of a scenario with a random input (descending tracts, afferents, noise) is one sample: another
-            seed gives another number. <code>--seeds N</code> runs each value with N seeds and summarises each measure
+            seed gives another number. <code>--seeds N</code> runs each value with N seeds and summarizes each measure
             across them, with the ready protocols too.</p>
         </div>
         <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
@@ -526,7 +526,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             of the mean with Student's t. With one run the spread is an empty cell, not zero. Without
             <code>--seeds</code> nothing changes: <code>sweep.csv</code> has no seed column and no summary is written.
             <code>--seeds</code> does not go with <code>--param seed</code>, whose values are already the seeds.</p>
-          <p>Each value is summarised as an <b>independent sample</b>, not paired with the others. The draws of a run
+          <p>Each value is summarized as an <b>independent sample</b>, not paired with the others. The draws of a run
             come from one sequential generator, so the same seed at two values gives the same draws only if the change
             of value leaves the number and the order of the draws alone. A change of the step does not (a Poisson tract
             and the afferents draw once per step), nor does anything that changes the spikes of the afferents, which draw
@@ -779,14 +779,25 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             comes back as a row, a dict with the parameter and each measure under the name you gave it. A measure that
             does not exist in a simulation (no unit fired steadily, an empty window) is <code>nan</code>, never zero.
             <code>references=</code> gives the reference of a <code>_coverage</code> measure, and <code>out=</code>
-            keeps <code>sweep.csv</code>.</p>
+            keeps <code>sweep.csv</code>. <code>seeds=</code> repeats each value with that many seeds, as
+            <a href="#sweep"><code>--seeds</code></a> does: the rows are then one per run, the seeds of each value
+            together, each with its <code>"seed"</code>, and <code>rows.summary</code> has one row per value, with each
+            measure as a dict of <code>n</code>, <code>mean</code>, <code>sd</code>, <code>se</code>,
+            <code>ci95_low</code> and <code>ci95_high</code> (<code>nan</code> where a statistic does not exist).</p>
         </div>
         <pre class="term">from pyremoto import sweep_local
 
 rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json", "seed", [1, 2, 3],
                    {"units": "units(disparos-SOL,300,1000)", "rate": "rate(disparos-SOL,300,1000)"},
                    duration_ms=1000)
-rows[0]                                    <span class="c"># {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}</span></pre>
+rows[0]                                    <span class="c"># {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}</span>
+
+rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+                   "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN", [3, 4],
+                   {"force": "mean(forca-SOL,500,1000)"}, duration_ms=1000, seeds=5)
+rows[0]["seed"], rows[0]["force"]          <span class="c"># (17, 338.344): ten rows, five seeds of each value</span>
+rows.summary[0]["force"]                   <span class="c"># {'n': 5, 'mean': 340.098, 'sd': 9.9044, 'se': 4.42938,</span>
+                                           <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span></pre>
         <h3 class="mt-14">Calibrating a descending command</h3>
         <div class="prose">
           <p>Reaching a discharge rate or a force by hand means sweeping one parameter at a time.

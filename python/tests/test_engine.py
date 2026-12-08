@@ -88,6 +88,42 @@ def test_a_sweep_gives_the_measures_of_each_run(engine, tmp_path):
     assert rows[0]["units"] == sum(1 for t in trains if np.any((t > 100) & (t <= 400))) > 0
 
 
+def test_a_sweep_with_seeds_repeats_each_value_and_summarises_it(engine, tmp_path):
+    """Three seeds per value: the seed of each run, and the summary is that of its rows."""
+    jar, java = engine
+    measures = {"force": "mean(forca-SOL)", "spikes": "count(disparos-SOL)"}
+    rows = sweep_local(SOLEUS, "durationMs", [60, 80], measures, tmp_path / "sweep", seeds=3, jar=jar, java=java)
+    seed = Scenario.load(SOLEUS).seed
+    assert [(row["durationMs"], row["seed"]) for row in rows] == [
+        (60.0, seed), (60.0, seed + 1), (60.0, seed + 2), (80.0, seed), (80.0, seed + 1), (80.0, seed + 2)]
+    assert (tmp_path / "sweep" / "sweep-summary.csv").is_file()
+    assert [summary["durationMs"] for summary in rows.summary] == [60.0, 80.0]
+    for summary in rows.summary:
+        forces = [row["force"] for row in rows if row["durationMs"] == summary["durationMs"]]
+        force = summary["force"]
+        assert force["n"] == 3 and summary["spikes"]["n"] == 3
+        # sweep.csv has six significant digits, the summary is computed before they are cut
+        assert force["mean"] == pytest.approx(np.mean(forces), rel=1e-5)
+        assert force["sd"] == pytest.approx(np.std(forces, ddof=1), rel=1e-3) and force["sd"] > 0
+        assert force["se"] == pytest.approx(force["sd"] / np.sqrt(3), rel=1e-5)
+        # Student's t at 0.975 with 2 degrees of freedom is 4.30265
+        assert force["ci95_high"] - force["mean"] == pytest.approx(4.30265 * force["se"], rel=1e-4)
+        assert force["mean"] - force["ci95_low"] == pytest.approx(4.30265 * force["se"], rel=1e-4)
+    # the first seed of each value is the run without seeds
+    plain = sweep_local(SOLEUS, "durationMs", [60], measures, jar=jar, java=java)
+    assert plain[0] == {key: value for key, value in rows[0].items() if key != "seed"}
+    assert plain.summary is None
+
+
+def test_seeds_that_cannot_run_are_refused_before_running():
+    with pytest.raises(ValueError, match="1 or more"):
+        sweep_local(SOLEUS, "durationMs", [60], ["mean(forca-SOL)"], seeds=0)
+    with pytest.raises(ValueError, match="already the seeds"):
+        sweep_local(SOLEUS, "seed", [1, 2], ["mean(forca-SOL)"], seeds=2)
+    with pytest.raises(ValueError, match="column of the seed"):
+        sweep_local(SOLEUS, "durationMs", [60], {"seed": "mean(forca-SOL)"}, seeds=2)
+
+
 def test_the_statistics_in_python_are_the_ones_of_the_runner(engine, tmp_path):
     """One definition in two languages: a figure with a point per unit and a summary of the sweep agree."""
     jar, java = engine

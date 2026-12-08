@@ -20,7 +20,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 ### Added
 
-- **`remoto sweep --seeds N` repeats each value with N seeds and summarises each measure** (issue
+- **`remoto sweep --seeds N` repeats each value with N seeds and summarizes each measure** (issue
   #50). One run of a scenario with a random input is one sample, and nothing on the command line
   said so. Repetition *i*, from 0 to N − 1, runs with the seed of the scenario (or of `--seed`) plus
   *i*, so the first is the run without the option. `sweep.csv` gets the seed of each run in a new
@@ -31,6 +31,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   draws a run makes. It works with `--protocol hm`, `ct` and `force` too, and `--param seed` is
   refused with it. Without `--seeds`, `sweep.csv` is the same, byte for byte, and no summary is
   written. The help of `run` and of `sweep` now says that one run is a sample.
+  `pyremoto.sweep_local` takes `seeds=` too: one row per run, with its seed, and the summary in
+  `rows.summary`.
 
 ### Fixed
 

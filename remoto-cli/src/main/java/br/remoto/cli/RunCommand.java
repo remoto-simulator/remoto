@@ -27,7 +27,7 @@ import java.util.concurrent.Callable;
  * {@code remoto run scenario.json -o out/} writes manifest.json, config.json and results/*.csv.gz.
  *
  * <p>One run is one sample, and the help says so (issue #50): repeating a run here would only give
- * N folders, with no measure to summarise, so the repetitions are in {@code sweep --seeds}.
+ * N folders, with no measure to summarize, so the repetitions are in {@code sweep --seeds}.
  */
 @Command(name = "run", description = {"Roda um cenário e grava os resultados (CSV.gz) com manifesto.",
         "Uma execução é uma amostra: num cenário com entrada aleatória (tratos, aferentes, ruído), outra semente"

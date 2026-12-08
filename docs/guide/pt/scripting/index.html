@@ -769,14 +769,26 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             volta como uma linha, um dict com o parâmetro e cada medida sob o nome que você deu. Uma medida que não
             existe numa simulação (nenhuma unidade disparou com regularidade, uma janela vazia) vem como
             <code>nan</code>, nunca como zero. <code>references=</code> dá a referência de uma medida
-            <code>_coverage</code>, e <code>out=</code> guarda o <code>sweep.csv</code>.</p>
+            <code>_coverage</code>, e <code>out=</code> guarda o <code>sweep.csv</code>. <code>seeds=</code> repete cada
+            valor com tantas sementes, como o <a href="#sweep"><code>--seeds</code></a>: as linhas passam a ser uma por
+            simulação, com as sementes de cada valor juntas, cada uma com a sua <code>"seed"</code>, e
+            <code>linhas.summary</code> tem uma linha por valor, com cada medida num dict de <code>n</code>,
+            <code>mean</code>, <code>sd</code>, <code>se</code>, <code>ci95_low</code> e <code>ci95_high</code>
+            (<code>nan</code> onde a estatística não existe).</p>
         </div>
         <pre class="term">from pyremoto import sweep_local
 
 linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json", "seed", [1, 2, 3],
                      {"unidades": "units(disparos-SOL,300,1000)", "taxa": "rate(disparos-SOL,300,1000)"},
                      duration_ms=1000)
-linhas[0]                                  <span class="c"># {'seed': 1.0, 'unidades': 331.0, 'taxa': 12.9565}</span></pre>
+linhas[0]                                  <span class="c"># {'seed': 1.0, 'unidades': 331.0, 'taxa': 12.9565}</span>
+
+linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+                     "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN", [3, 4],
+                     {"forca": "mean(forca-SOL,500,1000)"}, duration_ms=1000, seeds=5)
+linhas[0]["seed"], linhas[0]["forca"]      <span class="c"># (17, 338.344): dez linhas, cinco sementes de cada valor</span>
+linhas.summary[0]["forca"]                 <span class="c"># {'n': 5, 'mean': 340.098, 'sd': 9.9044, 'se': 4.42938,</span>
+                                           <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span></pre>
         <h3 class="mt-14">Calibrar um comando descendente</h3>
         <div class="prose">
           <p>Chegar a uma taxa de disparo ou a uma força à mão é varrer um parâmetro de cada vez.
