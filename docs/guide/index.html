@@ -136,7 +136,7 @@
             <li><b>2. Switch views:</b> in the Results menus, change <i>Graphic</i> to <i>Muscle Force</i>, or switch
               <i>Type</i> to <i>Neural Elements &rarr; Motoneurons &rarr; Spike Times</i> to see the same discharges as a
               raster plot.</li>
-            <li><b>3. Make it yours:</b> click <b>Edit</b> right above the results (or on any scenario card), open
+            <li><b>3. Make it yours:</b> click <b>Edit a copy</b> right above the results (or <b>Edit</b> on the scenario card), open
               <i>Stimulation &rarr; Nerve Stimulation</i>, change the pulse intensity, click <b>Save</b> and then
               <b>Run this scenario</b>.</li>
           </ul>
@@ -300,7 +300,7 @@
           </div>
           <div>
             <dt>EMG</dt>
-            <dd>When the plot is the EMG, the legacy options appear: sampling, a 1st/2nd or 3rd/3rd order
+            <dd>When the plot is the EMG, the EMG options appear: sampling, a 1st/2nd or 3rd/3rd order
               filter, cut-offs (bounded by half the EMG sampling rate), noise and attenuation. With the defaults it is
               the EMG the engine recorded; changing any option recomputes it from the raw signal. The noise model is
               <i>White</i>, the default, or <i>Layered</i>, the noise of a recording:
@@ -365,7 +365,7 @@
             connectivity graph with clickable arrows; <i>Nerve Stimulation</i> shows the electrode position on PTN/CPN;
             <i>Injected Current</i> redraws the current waveform live as you type; and <i>Joint</i> illustrates ankle
             sign conventions, load fraction and the knee-angle warning (MG and LG geometry only exists at 0&deg;, plus
-            90&deg; in Position Task and Inverted Pendulum).</p>
+            90&deg; in <i>Position Task</i> and <i>Inverted Pendulum</i>).</p>
         </div>
         <figure class="shot">
           <img src="../assets/guia/editor-en.jpg" width="800" height="579"
@@ -485,12 +485,12 @@
             <li><b>Changed values without clicking Save:</b> each editor screen saves independently &mdash; unsaved
               edits are not included when you click <b>Run this scenario</b>.</li>
             <li><b>Proprioceptors silent or zero force:</b> spindles need the Hill muscle, or the inverted pendulum or the
-              position task with any muscle model (<i>Parameters &rarr; Muscles and EMG</i> and <i>Joint</i>), and choosing the legacy <i>distribution moments</i>
-              muscle option always produces zero force.</li>
+              position task with any muscle model (<i>Parameters &rarr; Muscles and EMG</i> and <i>Joint</i>), and the <i>Distributed-Moments Model</i>,
+              kept only for compatibility, always gives zero force.</li>
             <li><b>Soma potential or conductance not listed in Results:</b> intracellular signals are only recorded for
               neurons explicitly selected to store under <i>Motoneurons</i> or <i>Interneurons</i>.</li>
             <li><b>MG/LG length or torque is zero:</b> check <i>Parameters &rarr; Joint</i> &mdash; MG and LG geometry is
-              only defined at knee angle 0&deg; (and 90&deg; in Position Task / Inverted Pendulum).</li>
+              only defined at knee angle 0&deg; (and 90&deg; in <i>Position Task</i> / <i>Inverted Pendulum</i>).</li>
           </ul>
         </div>
       </div>
