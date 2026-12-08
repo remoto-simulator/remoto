@@ -108,7 +108,7 @@
             scenario chooses: the muscle, the spindle, the joint, and now the motoneuron membrane. The default
             everywhere is the model of the published work, so published scenarios keep giving published results.</p>
           <p>Every parameter named here is editable, and the editor preserves the names, units and limits of the
-            original models while organising screens into four groups &mdash; which is why the papers published with
+            original models while organizing screens into four groups &mdash; which is why the papers published with
             ReMoto still describe what you configure.</p>
         </div>
       </div>
@@ -130,7 +130,7 @@
             cell.</p>
           <p>On top of the passive membrane sit the <b>active conductances</b>. In the soma, a sodium channel that
             activates and inactivates, a fast potassium channel and a slow one; the slow one is what sets the
-            afterhyperpolarisation, and therefore most of the firing rate. In the dendrite, a calcium conductance
+            afterhyperpolarization, and therefore most of the firing rate. In the dendrite, a calcium conductance
             that carries the persistent inward current, scaled by a gain usually written &gamma;: at zero the
             dendrite is passive, and the pool behaves as in the model published in 2008; above zero it has the
             active dendrite of the later work.</p>
@@ -621,7 +621,7 @@
             with a closed-form solution between events, in the way proposed by Lytton. The conductance is the maximal
             conductance of the group times those sums, and that conductance only becomes a <b>current</b> against the
             membrane potential of the moment: <i>I</i>&nbsp;=&nbsp;<i>g</i>&nbsp;&times;&nbsp;(<i>E</i>&nbsp;&minus;&nbsp;<i>V</i>).
-            That is why the same synaptic input delivers less current as the cell depolarises, and why an inhibitory
+            That is why the same synaptic input delivers less current as the cell depolarizes, and why an inhibitory
             synapse can be silent at rest and strong during a contraction.</p>
           <p>Two refinements are available. A synapse may show <b>depression or facilitation</b>: its maximal
             conductance changes by a fixed percentage at each spike and recovers exponentially, so a train does not
@@ -656,19 +656,19 @@
       <div class="sec-body">
         <h2>Conduction, collision and stimulation</h2>
         <div class="prose">
-          <p class="lead">Each motoneuron and each afferent fibre has a conduction velocity, graded across the pool,
+          <p class="lead">Each motoneuron and each afferent fiber has a conduction velocity, graded across the pool,
             and from it come the latencies between the spinal cord, the stimulation site and the end plate.</p>
           <p>Spikes travel in both directions. One leaving the soma goes to the muscle; one raised by a nerve
             stimulus in the middle of the axon goes both ways, towards the muscle, giving the <b>M wave</b>, and back
             towards the soma. Two spikes meeting on the same axon <b>annihilate</b> &mdash; that collision is why the
-            <b>H reflex</b> shrinks as the stimulus grows, and it is modelled rather than drawn.</p>
+            <b>H reflex</b> shrinks as the stimulus grows, and it is modeled rather than drawn.</p>
           <p>How a stimulus decides which axons it excites has <b>three models</b>. The original compares the stimulus
-            intensity against a plain current threshold for each fibre. The second, <b>leaky charge</b>
+            intensity against a plain current threshold for each fiber. The second, <b>leaky charge</b>
             (<i>by charge, with leak</i>), integrates the intensity with a membrane time constant &tau; and fires when
             the accumulated charge crosses threshold, producing Lapicque&rsquo;s strength-duration curve. The third, from
             the Fortran version, models the <b>node of Ranvier</b>: a human axon model with its channels, pumps and the
             internode, with motor and sensory parameters from Howells and colleagues (2012); with it, pulse width and
-            refractoriness emerge from the membrane (around 0.4&nbsp;ms chronaxie in motor fibres and 0.5&nbsp;ms in
+            refractoriness emerge from the membrane (around 0.4&nbsp;ms chronaxie in motor fibers and 0.5&nbsp;ms in
             sensory ones), so paired pulses behave properly.</p>
           <p>A pool may also have a fraction of its axons <b>blocked</b>, counted from the slowest. Those
             motoneurons fire at the soma and appear in the raster, but nothing reaches the end plate: it is the
@@ -686,18 +686,18 @@
           <p class="lead">The two receptors differ in what they measure, in how elaborate they are and in how much
             of them you can control.</p>
           <p>The <b>muscle spindle</b> is the detailed one. The default model, after Mileusnic and colleagues, reads
-            fascicle length, stretch velocity and acceleration through three intrafusal fibres &mdash; a dynamic bag, a
+            fascicle length, stretch velocity and acceleration through three intrafusal fibers &mdash; a dynamic bag, a
             static bag and a chain &mdash; each with its own mechanics and tension, forming the primary (Ia) and
             secondary (II) afferent activities with their own gains. Its sensitivity is under control through the
             <b>fusimotor drive</b>: dynamic and static gamma inputs, constant or varying over time. A lumped
             alternative, named after Prochazka in the code, replaces the whole thing with a direct relation from length
             and velocity to firing rate &mdash; much cheaper, and enough when the spindle is an input rather than an
             object of study.</p>
-          <p>The <b>Golgi tendon organ</b> is lumped in both senses: a single model by <b>Lin and Crago</b> (labelled
+          <p>The <b>Golgi tendon organ</b> is lumped in both senses: a single model by <b>Lin and Crago</b> (labeled
             <i>Crago</i> in the editor), turning tendon force into the Ib afferent rate. It is a tension sensor, so what
             it reports is what the muscle is actually pulling with &mdash; which is not the same as how hard the pool is
             being driven, and the difference is most of what makes Ib feedback interesting.</p>
-          <p>Both receptors reach the circuit the same way: the afferent fibre fires as a gamma process whose rate
+          <p>Both receptors reach the circuit the same way: the afferent fiber fires as a gamma process whose rate
             follows the receptor, conducts with its own velocity, and lands on synapses of motoneurons and
             interneurons. The order of that gamma process was fixed in the original code and is editable here.</p>
           <p class="fine">A practical consequence of how the defaults are wired: with the critically damped muscle
@@ -744,7 +744,8 @@
           </li>
           <li>
             <b>Hill-type muscle with tendon</b>
-            <p>The units drive an activation, separately for type I and type II units, and the activation drives a
+            <p>The units drive an activation, separately for the S units and for the F ones (FR and FF), and the
+              activation drives a
               contractile element with its force-length and force-velocity properties, at a pennation angle, in
               series with an elastic tendon. Force now depends on how long the muscle is and how fast it is
               changing. This is the model to use when the joint moves, and the one that gives the spindle and the
@@ -759,7 +760,7 @@
         <div class="prose">
           <p class="mt-14">A fourth option, the <i>Distributed-Moments Model</i>, exists in the editor and is kept
             for compatibility with the old database, but it never computed force: it stays at zero. It is listed here
-            so that a flat force curve with that model selected is recognised for what it is.</p>
+            so that a flat force curve with that model selected is recognized for what it is.</p>
           <p>The <b>EMG</b> is a separate path with the same spikes. The raw signal is the sum of the action
             potentials of every unit, with the attenuation of each. What the results screen shows by default is that
             sum with noise added and a band pass from 50 to 1000&nbsp;Hz; the
@@ -796,7 +797,7 @@
             the knee angle taken into account for the muscles that cross it.</p>
           <p>They work both ways on every step. The angle gives each muscle its current length, which is what the
             spindle reads; the force times the moment arm gives the torque the joint receives. Four muscles are
-            modelled &mdash; soleus, medial and lateral gastrocnemius, tibialis anterior &mdash; so the ankle has a
+            modeled &mdash; soleus, medial and lateral gastrocnemius, tibialis anterior &mdash; so the ankle has a
             plantar flexor group and a dorsiflexor antagonist.</p>
         </div>
         <ol class="cat">
@@ -843,7 +844,7 @@
             motor-axon conduction block. The Hill muscle, the Raikova twitch, the Prochazka spindle and the
             distributions of the units in the cross-section are choices too: they were already in the Java ReMoto,
             whose database could not record them. The continuous motoneuron membrane is new in this version (see <a
-              href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behaviour, which keeps the 46 public
+              href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behavior, which keeps the 46 public
             scenarios reproducible as the model grows.</p>
           <p>Where the parameters live, screen by screen, is in the <a href="../">quick guide</a>; what each public
             scenario switches on is in <a href="../scenarios/">the scenario list</a>; and the order in which all of

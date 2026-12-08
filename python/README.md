@@ -110,7 +110,7 @@ units with three intervals or more). Any other measure works the same way, a for
 `|target − simulated| / |target|`. With the two targets of `rate_targets` it is the cost of the
 calibration published with MyoGen (Sîmpetru et al., 2026, eq. 1). That article says the standard
 deviation of the rate follows eq. 9 of Watanabe et al. (2013), the variability of the rate of one
-unit in time; the optimisation script MyoGen publishes
+unit in time; the optimization script MyoGen publishes
 (`examples/02_finetune/01_optimize_dd_for_target_firing_rate.py`) takes the standard deviation
 across units of their mean rates, which is `rate_sd` here, and adds two penalties that are not in
 the article. This package follows the equation of the article with the standard deviation of the
@@ -209,7 +209,7 @@ law.slope, law.low, law.high                             # the slope in log-log,
 of Watanabe et al. (2013), on the scenario `projectfr-force-variability`: the maximal contraction
 of the model (Poisson axons at 250 spikes/s), the eight levels with the gamma commands of the study
 (and, on request, the same rates as Poisson processes), ten seeds each, 5 s simulated and the last
-3 s analysed, everything in % of the simulated MVC.
+3 s analyzed, everything in % of the simulated MVC.
 
 ```bash
 python python/examples/force_variability.py run    --out results/force-variability

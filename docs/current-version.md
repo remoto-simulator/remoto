@@ -548,9 +548,9 @@ corrections made since, each with a suffix of its own in the engine version:
   regenerated, which is why it is a suffix of the version and not only a note about platforms.
 - **The engine version is the contract.** It is written into every run's manifest and into the
   provenance of every exported CSV, and the whole point of the suffixes is that a number means
-  something only next to the engine that produced it. A change in engine behaviour and the suffix
+  something only next to the engine that produced it. A change in engine behavior and the suffix
   for it belong in the same commit: `strict1`, `syn2` and `int1` were added to the code before they
-  were added to the version, and until then runs that produced different numbers were labelled
+  were added to the version, and until then runs that produced different numbers were labeled
   `syn1`.
 - **No prints in the loop:** the original code printed to the console at every step of every
   descending tract (`"Poisson " + mean`), at every firing of a synapse with dynamics, at every
@@ -727,7 +727,7 @@ java -jar remoto-cli/target/remoto-cli.jar sweep scenario.json \
   --reference rate=recorded-units.csv:rate -o results/coverage
 ```
 
-The article does not say how the densities are estimated nor how they are normalised, and the
+The article does not say how the densities are estimated nor how they are normalized, and the
 number depends on both, so the two choices made here are stated (`GeometricCoverage`): each
 density is a Gaussian kernel estimate with Scott's bandwidth (the default of
 `scipy.stats.gaussian_kde`), divided by its own peak, which is the reading under which the measure
@@ -750,7 +750,7 @@ row), and `LegacyDatabase` reads it directly, without HSQLDB.
 
 **Calibration of a descending command.** A sweep varies one parameter; reaching a discharge rate or
 a force usually takes several at once. `pyremoto.calibrate` (Python, in `python/`) searches the
-properties of a descending tract with the Bayesian optimiser of Optuna: the number of axons
+properties of a descending tract with the Bayesian optimizer of Optuna: the number of axons
 (`NEURON_TYPE.QUANTITY`), the probability of connection with the motoneurons
 (`CONDUCTANCE_TYPE.CONNECTIVITY` of the synapses `TR <tract>-MN ...`), the mean rate of each axon
 (`NEURON_TYPE.MEAN`, stored as the mean interval) and, when asked, the gamma order
@@ -1062,10 +1062,10 @@ original:
   `rheobase / (1 − e^(−d/τ))` (Lapicque), and the chronaxie is τ ln 2. The thresholds of the tables
   are still the current of a 1 ms pulse. The defaults, 0.45 ms in the motor axons and 0.65 ms in
   the sensory ones, are of the order of those measured in human nerves, in which the constant of
-  the sensory ones is the larger (which is why long pulses favour the H reflex); check the
+  the sensory ones is the larger (which is why long pulses favor the H reflex); check the
   literature before using them in a piece of work.
 - **Node of Ranvier at the stimulus point** (the third threshold option, `thresholdModel` =
-  `"node"`): each axon of the nerve, motor or afferent, has a node of Ranvier and the neighbouring
+  `"node"`): each axon of the nerve, motor or afferent, has a node of Ranvier and the neighboring
   internode, linked by the Barrett-Barrett pathway, with the channels of Bostock's human axon model
   (transient and persistent sodium, fast and slow potassium, h current in the internode, leakage
   and pumps) and the motor and sensory parameters of Howells, Trevillion, Bostock and Burke (2012,
@@ -1166,7 +1166,7 @@ When a run of the original engine is opened, the page shows the results screen o
 | Neural | motoneurons (18 charts: raster at the soma or at the terminal, instantaneous frequency, ISI, histogram, soma and dendrite potentials, conductances, injected current, properties, Vs × dVs/dt, stimulus rate), afferents, tracts and interneurons; for all of them, one type or one stored neuron |
 | EMG | filter (1st/2nd or 3rd/3rd order, or none), cut-offs, noise, attenuation, sampling, and the EMG of a stored unit |
 | Analysis | statistics (points, mean, variance, standard deviation, CV, minimum, maximum, with the lines of the mean ± SD) and FFT (points, periodic signal, axes) |
-| Advanced Graphic Settings | up to 8 subplots, overlay (*Hold On*), axis limits, title, labels, legend, colour, height and font |
+| Advanced Graphic Settings | up to 8 subplots, overlay (*Hold On*), axis limits, title, labels, legend, color, height and font |
 
 Every chart downloads as CSV (like the "file" option from there) and as PNG. The calculations are on
 the server (`br.remoto.web.results`): `ResultMenu` builds the menus from the run's `catalogo`, and
@@ -1297,7 +1297,7 @@ is still pending is written down with what holds until it comes.
    [Original engine](#original-engine-legacy).
 3. **Python client, export to Neo and NWB.** Done: the package `pyremoto`, in `python/` (see its
    README).
-4. **Licence of the project.** Done: MIT, in `LICENSE`.
+4. **License of the project.** Done: MIT, in `LICENSE`.
 5. **A results screen with everything the old site's had.** Done: see
    [Results screen](#results-screen).
 6. **A single engine and more experiment scenarios.** Done: the provisional engine left, and
@@ -1382,7 +1382,7 @@ is still pending is written down with what holds until it comes.
     versions have were not brought: see *What stays open*, below.
 
     projectFR and ReMoto_AIDP are GPL-3 and this version is MIT: the items must be implemented from
-    the papers and the equations, without copying the code, or with the licence agreed with the
+    the papers and the equations, without copying the code, or with the license agreed with the
     authors.
 13. **The scientific additions of ReMoto 4**, each one an option that the published scenarios do
     not turn on, so that none of them changed:
@@ -1435,5 +1435,5 @@ comes, and nothing changes in the code without it.
 | Gamma process orders of the original works | the publications | The scenarios that had gamma tracts are published with Poisson. If the orders are recovered, they can go back to gamma, with the `tractStd` (see [Scenario editor](#scenario-editor)). |
 | Constants and defaults of the EMG noise in layers | issue #21 | They are choices of the implementation, documented, waiting for the review of the authors of the model. |
 | The two choices of the geometric coverage (Scott's rule for the band; each density divided by its own peak) | issue #22 | They stay as they are, described in the CHANGELOG, until the authors of the measure confirm them. |
-| Modelling questions: every behaviour of the engine that was measured and left as a question | [MODEL-NOTES.md](../MODEL-NOTES.md) | The engine stays as it is, each number with the condition it was measured under, and no published scenario changes without an answer. |
+| Modeling questions: every behavior of the engine that was measured and left as a question | [MODEL-NOTES.md](../MODEL-NOTES.md) | The engine stays as it is, each number with the condition it was measured under, and no published scenario changes without an answer. |
 | The first scientific review recorded in a pull request | [CONTRIBUTING.md](../CONTRIBUTING.md), section 7 | The protocol exists; no pull request had a recorded scientific review so far. |
