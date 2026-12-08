@@ -823,7 +823,7 @@ kbd {
    stays for screen readers and in the title, and the line below says what the dot means */
 .seletor-radios[data-corrente] .marca-opcao {
   width: .6em; height: .6em; overflow: hidden; white-space: nowrap; color: transparent;
-  border-radius: 50%; background: var(--ok); align-self: center;
+  border-radius: var(--raio-controle); background: var(--ok); align-self: center;
 }
 .seletor-radios[data-corrente] .opcao-seletor:has(input:checked) .marca-opcao { color: transparent; background: #b9e4c6; }
 .nota-seletor[hidden] { display: none; }
