@@ -236,8 +236,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   reflex; the file spoke of one tibial pulse. The command suggested in
   `projectfr-postural-control` measured `max(articulacao-angulo)`, which was 0 for the three values
   tried, and now measures the most negative angle; the one of `projectfr-h-reflex-m-wave` gives 33
-  runs, not the 35 of the original example. The commands of these and of `projectfr-force-variability` and
-  `ia880-h-reflex-conditioning` now name the scenario file, so they run as copied. Only the
+  runs, not the 35 of the original example. The commands of these and of
+  `projectfr-force-variability` and `ia880-h-reflex-conditioning` now name the scenario file, so
+  they run as copied. Only the
   `description` field changed: no result does.
 - **The Portuguese note under a receptor curve names the spike-times graphic as the menu does**
   (2a6b44f): *Instantes dos disparos*, not *Spike Times*.
