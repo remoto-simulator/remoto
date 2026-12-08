@@ -847,14 +847,37 @@ kbd {
 .tabela-editor { width: auto; }
 .tabela-editor th, .tabela-editor td { padding-right: 18px; }
 .tabela-editor th { white-space: nowrap; font-weight: 600; }
+/* In a list wider than the page, a long head or row name wraps instead of widening its column: with
+   every head on one line, the Nerve Stimulation table was twice the page and the pulse (start, stop,
+   intensity) out of view, and so were columns of Descending Commands and of the synapse cards
+   (issue #56). A list that fits keeps its heads on one line: an automatic table only shrinks a
+   column below its widest line when the page is narrower than that. */
+.tabela-editor:not(.matriz) thead th, .tabela-editor:not(.matriz) tbody th[scope="row"] { white-space: normal; }
+.tabela-editor:not(.matriz) thead th { vertical-align: bottom; }
+.tabela-editor.rotulos-longos tbody th[scope="row"] { min-width: 12em; }
+/* and its columns are a little narrower: the values of the lists have a few digits, and 5.5em still
+   shows nine */
+.tabela-editor:not(.matriz) th, .tabela-editor:not(.matriz) td { padding-right: 10px; }
+/* A table still wider than the card (Descending Commands has fifteen fields) scrolls sideways, and with
+   the scroll bars of macOS, hidden until one scrolls, nothing said there was more: a shade on the
+   right edge says so. The shade stays with the box; a cover in the colour of the card scrolls with
+   the table and hides the shade once its end is in view. */
+.conteudo-editor .tabela-rolavel {
+  background:
+    linear-gradient(to left, var(--cartao) 40%, transparent) right / 36px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--texto) 28%, transparent), transparent)
+    right / 14px 100% no-repeat scroll;
+}
 /* Cada grupo de parâmetros é uma tabela, e cada uma dimensionava as colunas pelo seu próprio
    conteúdo: os tipos (S, FR, FF) de um grupo não caíam embaixo dos do grupo de cima. Com a coluna
    dos rótulos na mesma largura em todas, e as células de valor iguais entre si, os grupos de uma
    tela se alinham. Um rótulo mais largo que isso empurra a coluna, em vez de ser cortado. */
 .tabela-editor.matriz { table-layout: fixed; width: max-content; }
-.tabela-editor.matriz thead th { width: 15em; }      /* um tipo (S, FR, FF...) */
-.tabela-editor.matriz tr.sub th { width: 7.5em; }    /* as subcolunas from/to de um tipo */
-.tabela-editor.matriz thead tr > :first-child { width: 19em; }
+/* the widths fit the four interneuron types (IaIn, IbIn, RC, gII) of Interneurons in the card at
+   1280 px: with 15em a type and 19em the names, gII was out of view (issue #56) */
+.tabela-editor.matriz thead th { width: 13em; }      /* um tipo (S, FR, FF...) */
+.tabela-editor.matriz tr.sub th { width: 6.5em; }    /* as subcolunas from/to de um tipo */
+.tabela-editor.matriz thead tr > :first-child { width: 17em; }
 /* o rótulo quebra em vez de alargar a coluna: um rótulo longo desalinhava o grupo inteiro */
 .tabela-editor.matriz th { white-space: normal; }
 .tabela-editor.matriz th, .tabela-editor.matriz td { padding-right: 4px; }
@@ -887,6 +910,7 @@ kbd {
   white-space: normal;
 }
 .tabela-editor input.numero { width: 7em; }
+.tabela-editor:not(.matriz) input.numero { width: 5.5em; }
 .tabela-editor input.texto { width: 100%; min-width: 12em; box-sizing: border-box; }
 .tabela-editor input, .tabela-editor select, .form-geral input, .form-geral textarea {
   font: inherit;

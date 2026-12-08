@@ -401,7 +401,7 @@ public final class LegacyScreens {
                         Field.number("Distance decay", "mm²", "distanceDecay").between(0.0, null)),
                 new LegacyScreen.Grouping("compartment",
                         item -> compartmentGroup(((ConductanceVO) item).getCompartment())),
-                "Compartment");
+                List.of("Compartment"));
         Part declining = miscPart("Renshaw loop: declining factors (all pools)",
                 ReMoto.decliningRCtoMN, ReMoto.decliningMNtoRC);
         return new LegacyScreen("synapse", "Synapses - connections",
@@ -850,15 +850,17 @@ public final class LegacyScreens {
 
     /** stimulation.jsp / StimulationAction. */
     private static LegacyScreen nerveStimulation() {
-        // As distâncias contam a partir do eletrodo, que fica na pele sobre o nervo: o título
-        // diz onde é esse ponto, e as colunas dizem de onde e até onde se mede.
+        // The distances count from the electrode, on the skin over the nerve: the title says where
+        // that point is, the figure above draws both stretches, and each column says where it ends.
+        // On the screen the pulse comes first (start, stop, intensity...), which is what a reader
+        // changes, and the two distances last; the form keeps the order of the original Action
+        // (issue #56: at 1280 px the pulse was out of view, behind the two long distance headers).
         Part part = new Part("Stimulation electrode placed on the skin, just over the nerve", Layout.LIST,
                 (conf, sel) -> conf.getNerves(),
                 LegacyScreens::nerveLabel,
                 List.of(Field.bool("Active", "active"),
-                        Field.number("Distance from the stimulus site to the spinal entry", "m",
-                                "stimulusSpinalEntry"),
-                        Field.number("Distance from the stimulus site to the end plate", "m", "stimulusEndPlate"),
+                        Field.number("Distance to the spinal entry", "m", "stimulusSpinalEntry"),
+                        Field.number("Distance to the end plate", "m", "stimulusEndPlate"),
                         Field.number("Start", "ms", "tini"),
                         Field.number("Stop", "ms", "tfin"),
                         Field.number("Intensity", "mA", "amp"),
@@ -866,7 +868,8 @@ public final class LegacyScreens {
                         Field.choice("Modulation", "cdSignal", "none", "none", "constant", "constant", "ramp", "ramp",
                                 "sine", "sine", "random", "random", "trapezoid", "trapezoid", "triangle", "triangle",
                                 "stochastic", "stochastic"),
-                        Field.number("Width", null, "width")));
+                        Field.number("Width", null, "width")))
+                .showingFirst("Active", "Start", "Stop", "Intensity", "Frequency", "Modulation", "Width");
         Part order = confPart(null, List.of(Field.choice("Motor-unit recruitment order", "recruitmentOrderFES",
                 "linear", "Linear")));
         // aqui basta a sigla: o nome por extenso já está na tabela de cima, e repeti-lo empurrava

@@ -291,8 +291,10 @@
               </tr>
               </tbody>
             </table>
-            <!-- LIST: um item por linha -->
-            <table th:if="${sec.layout.name() == 'LIST'}" class="tabela tabela-editor">
+            <!-- LIST: um item por linha. Long row names (the tracts, the nerves) wrap within a minimum
+                 width when the list is wider than the page, instead of one word per line (issue #56) -->
+            <table th:if="${sec.layout.name() == 'LIST'}" class="tabela tabela-editor"
+                   th:classappend="${!#lists.isEmpty(sec.rows.?[!header and label.length() > 24])} ? 'rotulos-longos'">
               <thead>
               <tr th:replace="~{editor-lista :: cabecalho(${sec})}"></tr>
               </thead>

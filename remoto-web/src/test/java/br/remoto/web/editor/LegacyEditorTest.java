@@ -79,6 +79,21 @@ class LegacyEditorTest {
                 .contains(3.5);
     }
 
+    /**
+     * Nerve Stimulation shows the pulse (start, stop, intensity...) before the two distances, so it is
+     * in view on a laptop screen, while the form keeps the order of the original Action (issue #56).
+     */
+    @Test
+    void theNerveStimulationShowsThePulseBeforeTheDistances() {
+        LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
+        ScreenView.Section nerves = editor.view("stimulation", Map.of()).sections().get(1);
+        List<String> shown = nerves.order().stream().map(i -> nerves.headers().get(i)).toList();
+
+        assertThat(shown).startsWith("Active", "Start [ms]", "Stop [ms]", "Intensity [mA]");
+        assertThat(shown.subList(shown.size() - 2, shown.size())).allMatch(h -> h.startsWith("Distance to the"));
+        assertThat(nerves.headers().get(1)).as("the form, as the original").startsWith("Distance to the spinal entry");
+    }
+
     @Test
     void editarQuantidadeDeMotoneuroniosGravaSoEssaMudanca() {
         LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);

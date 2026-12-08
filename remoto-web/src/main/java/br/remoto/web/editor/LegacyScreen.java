@@ -93,14 +93,15 @@ public final class LegacyScreen {
      * Um bloco da tela: uma lista de itens e os campos de cada item.
      *
      * @param grouping    LIST: os grupos da lista, ou {@code null} para uma lista corrida
-     * @param firstColumn LIST: o rótulo do campo que aparece na primeira coluna, ou {@code null}
-     *                    para a ordem dos campos. Só muda a tela: {@code fields} continua na
-     *                    ordem do Action original, que é a do formulário.
+     * @param firstColumns LIST: the labels of the fields shown in front, in this order, the others
+     *                     after them in the order of the fields; {@code null} for the order of the
+     *                     fields. Only the screen changes: {@code fields} stays in the order of the
+     *                     original Action, which is that of the form (and of the golden masters).
      */
     public record Part(String title, ScreenView.Layout layout,
                        BiFunction<Configuration, Map<String, String>, List<?>> items,
                        Function<Object, String> itemLabel, List<Field> fields,
-                       Grouping grouping, String firstColumn) {
+                       Grouping grouping, List<String> firstColumns) {
 
         public Part(String title, ScreenView.Layout layout,
                     BiFunction<Configuration, Map<String, String>, List<?>> items,
@@ -115,13 +116,21 @@ public final class LegacyScreen {
          */
         public Part onlyWith(ModelChoice choice, String... values) {
             return new Part(title, layout, items, itemLabel,
-                    fields.stream().map(f -> f.onlyWith(choice, values)).toList(), grouping, firstColumn);
+                    fields.stream().map(f -> f.onlyWith(choice, values)).toList(), grouping, firstColumns);
         }
 
         /** This block, with an alternative to the last condition of every field ({@link Field#or}). */
         public Part or(ModelChoice choice, String... values) {
             return new Part(title, layout, items, itemLabel,
-                    fields.stream().map(f -> f.or(choice, values)).toList(), grouping, firstColumn);
+                    fields.stream().map(f -> f.or(choice, values)).toList(), grouping, firstColumns);
+        }
+
+        /**
+         * This block, with the fields of these labels shown in front, in this order: the columns
+         * a reader changes most come into view on a narrow screen without reordering the form.
+         */
+        public Part showingFirst(String... labels) {
+            return new Part(title, layout, items, itemLabel, fields, grouping, List.of(labels));
         }
     }
 
@@ -414,30 +423,35 @@ public final class LegacyScreen {
     }
 
     /**
-     * A ordem das colunas na tela: o campo de {@link Part#firstColumn()} na frente, os outros
-     * atrás, na ordem em que foram declarados. Numa lista cada campo é uma coluna (nenhuma tem
-     * parâmetros em par, que é coisa do MATRIX), então o índice serve para o cabeçalho e para a
-     * célula.
+     * The order of the columns on the screen: the fields of {@link Part#firstColumns()} in front, in
+     * that order, the others after them in the order they were declared. In a list each field is
+     * one column (none has paired parameters, which belong to MATRIX), so the index serves the
+     * head and the cell alike.
      */
     private static List<Integer> columnOrder(Part part, int columns) {
         List<Integer> order = new ArrayList<>();
         for (int i = 0; i < columns; i++) {
             order.add(i);
         }
-        if (part.firstColumn() == null || part.fields().size() != columns
+        if (part.firstColumns() == null || part.fields().size() != columns
                 || part.fields().stream().anyMatch(Field::paired)) {
             return order;
         }
-        int first = -1;
-        for (int i = 0; i < part.fields().size(); i++) {
-            if (part.fields().get(i).label().equals(part.firstColumn())) {
-                first = i;
+        List<Integer> front = new ArrayList<>();
+        for (String label : part.firstColumns()) {
+            int first = -1;
+            for (int i = 0; i < part.fields().size(); i++) {
+                if (part.fields().get(i).label().equals(label)) {
+                    first = i;
+                }
             }
+            if (first < 0) {
+                throw new IllegalStateException("unknown column to show first: " + label);
+            }
+            front.add(first);
         }
-        if (first < 0) {
-            throw new IllegalStateException("primeira coluna desconhecida: " + part.firstColumn());
-        }
-        order.add(0, order.remove(first));
+        order.removeAll(front);
+        order.addAll(0, front);
         return order;
     }
 
