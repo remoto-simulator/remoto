@@ -300,7 +300,7 @@ public final class LegacyScreens {
                         Field.number("Peak", null, "amp"),
                         Field.number("Frequency", "Hz", "freq"),
                         Field.number("Delay", "ms", "delay"),
-                        Field.number("Width", null, "width"),
+                        Field.number("Width", "ms", "width"),
                         Field.number("Modulating frequency", "Hz", "modFreq"),
                         Field.number("Modulating factor", null, "modFactor")));
         Part noises = new Part("Synaptic noise", Layout.LIST,
@@ -357,6 +357,12 @@ public final class LegacyScreens {
                     conf.setListNeuronTypes(items.get(1));
                 },
                 List.of("Only active tracts keep their modulating signal when the scenario is saved.",
+                        // what Std, Peak and Width are, which their labels could not say (issue #72, S19)
+                        "Std: with the Gaussian distribution, the standard deviation of the interval, in ms; with"
+                                + " the Gamma distribution, the order of the process; the Poisson distribution does"
+                                + " not use it. Peak: the height of the signal, added to the ISI mean in ms with the"
+                                + " target \"ISI\", or to the rate in spikes/s with the target \"rate\".",
+                        WIDTH_NOTE,
                         "Series modulation: with the modulation \"series\", the signal follows these points,"
                                 + " linearly interpolated, from the first to the last; two points at the same time"
                                 + " make a step. Write them as time and value separated by a space, the points"
@@ -797,6 +803,10 @@ public final class LegacyScreens {
 
     private static final String SETTINGS_NOTE = "Model choices, gains and angles are saved with the scenario.";
 
+    /** What the Width of a signal is, on the screens whose signals have no stochastic shape (issue #72, S19). */
+    private static final String WIDTH_NOTE = "Width: each pulse of the square signal, the rise of the ramp, and each"
+            + " segment of the triangle and of the trapezoid, in ms.";
+
     /** Uma "linha" só: a própria Configuration, como os formulários que usavam conf.get/set direto. */
     private static Part confPart(String title, List<Field> fields) {
         return new Part(title, Layout.MATRIX, (conf, sel) -> List.of(conf),
@@ -904,6 +914,9 @@ public final class LegacyScreens {
                 },
                 List.of("A stop time of an active nerve after the end of the simulation extends its duration;"
                                 + " that of an inactive nerve does not. The message after saving says so.",
+                        "Width: the rise of the ramp and each segment of the triangle and of the trapezoid, in ms;"
+                                + " with the stochastic modulation, the order of the gamma draw, without unit. It is"
+                                + " not the pulse width of the section below.",
                         "Spread of the axons: the coefficients of variation (marked with an asterisk) of the"
                                 + " threshold and of the conduction velocity of every axon, motor and sensory, around"
                                 + " the values of the Motoneurons and Sensory Fibers screens. The velocity has no"
@@ -945,7 +958,7 @@ public final class LegacyScreens {
                         Field.number("Peak", "nA", "amp"),
                         Field.number("Frequency", "Hz", "freq"),
                         Field.number("Delay", "ms", "delay"),
-                        Field.number("Width", null, "width")));
+                        Field.number("Width", "ms", "width")));
         return new LegacyScreen("injectedCurrent", "Injected Current",
                 "Current injected straight into the cells of a pool, bypassing the synapses: a steady"
                         + " amplitude and a signal that shapes it over time.",
@@ -963,7 +976,7 @@ public final class LegacyScreens {
                     }
                     conf.setListInjectedCurrents(new ArrayList<>(items.get(0)));
                 },
-                List.of("Amplitudes are limited to " + ReMoto.maxAmpCurrent + " nA."));
+                List.of("Amplitudes are limited to " + ReMoto.maxAmpCurrent + " nA.", WIDTH_NOTE));
     }
 
     // ------------------------------------------------------------------ Neural Parameters (cont.)
@@ -1116,7 +1129,7 @@ public final class LegacyScreens {
                         Field.number("Peak", null, "amp"),
                         Field.number("Frequency", "Hz", "freq"),
                         Field.number("Delay", "ms", "delay"),
-                        Field.number("Width", null, "width"),
+                        Field.number("Width", "ms", "width"),
                         Field.number("Modulating frequency", "Hz", "modFreq"),
                         Field.number("Modulating factor", null, "modFactor"),
                         Field.text("Series points: time [ms] and value", "seriesText")));
@@ -1161,7 +1174,8 @@ public final class LegacyScreens {
                         "Crago model: the force of the muscle drives the firing of its Ib afferents. It"
                                 + " is the only model there is, so there is nothing else to choose here. The Ib"
                                 + " fibers themselves are on the Sensory Fibers screen, and where they arrive is on"
-                                + " the Synapses - connections screen."));
+                                + " the Synapses - connections screen.",
+                        WIDTH_NOTE));
     }
 
     /** A block of the spindle: read when the muscle is the Hill one or the joint is one that moves. */
@@ -1210,6 +1224,7 @@ public final class LegacyScreens {
                                 + " with the Hill muscle model, which computes the fascicle length. With the"
                                 + " modulation \"series\", the angle follows the points (time and value separated"
                                 + " by a space, the points by \";\"), linearly interpolated: any trajectory.",
+                        WIDTH_NOTE,
                         SETTINGS_NOTE));
     }
 
@@ -1337,7 +1352,16 @@ public final class LegacyScreens {
     }
 
     static List<Field.Option> options(List<Nucleus> nuclei) {
-        return nuclei.stream().map(n -> new Field.Option(n.getCd(), n.getName())).toList();
+        return nuclei.stream().map(n -> new Field.Option(n.getCd(), poolName(n.getName()))).toList();
+    }
+
+    /**
+     * The name of a pool as the screens show it. The scenarios name the TA pool "Tibial anterior",
+     * which is the Portuguese name; in English the muscle is the tibialis anterior (issue #72, S22).
+     * The stored name is left as it is, so that saved scenarios and their hashes do not change.
+     */
+    static String poolName(String stored) {
+        return "Tibial anterior".equals(stored) ? "Tibialis anterior" : stored;
     }
 
     /**

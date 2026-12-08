@@ -34,7 +34,7 @@ class EditorTextsTest {
     private static final Set<String> SAME = Set.of("S", "FR", "FF", "SOL", "MG", "LG", "TA",
             "IN_ext", "IN_flex", "RC", "IaIn", "IbIn", "gII", "Ia", "II", "Ib", "—", "EMG", "ReMoto",
             "ISI", "AM", "Poisson", "Mileusnic", "Prochazka", "Crago", "Hermite-Rodriguez",
-            "Tibial anterior", "soma", "linear", "Linear", "Final", "Final [mm]", "Amplitude",
+            "soma", "linear", "Linear", "Final", "Final [mm]", "Amplitude",
             "Amplitude [nA]", "Musculotendon");
 
     private static LegacyDatabase db;

@@ -64,7 +64,7 @@ public final class ResultMenu {
 
     static final List<String> MUSCLES = List.of("SOL", "MG", "LG", "TA");
     private static final Map<String, String> MUSCLE_NAMES = Map.of("SOL", "Soleus", "MG", "Medial Gastrocnemius",
-            "LG", "Lateral Gastrocnemius", "TA", "Tibial Anterior");
+            "LG", "Lateral Gastrocnemius", "TA", "Tibialis Anterior");
     private static final Map<String, String> TRACT_NAMES = Map.of("CM_ext", "CM_ext", "CM_flex", "CM_flex",
             "RBE_ext", "ExcINs_ext", "RBE_flex", "ExcINs_flex", "RBI_ext", "InhINs_ext", "RBI_flex", "InhINs_flex",
             "excitatory_MN", "Noise excitatory (MNs)", "inhibitory_MN", "Noise inhibitory (MNs)",

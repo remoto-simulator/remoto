@@ -113,6 +113,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   had two lines with the same label, *FF* and *FF*; they are now *FF (excitatory)* and *FF
   (inhibitory)*, by the sign of the reversal potential, and the note says so. A label follows a
   change of that sign when the screen is drawn again after saving.
+- **The editor says what Width, Std and Peak of a signal are** (issue #72, S19). These fields had
+  no unit and no note. *Width* is now in ms on *Descending Commands*, *Injected Current*,
+  *Proprioceptors* and *Joint*, and a note says what it is for each shape. On *Nerve Stimulation*
+  it keeps no unit, since with the stochastic modulation it is the order of the gamma draw, and the
+  note says so and that it is not the pulse width below. On *Descending Commands*, a note says that
+  *Std* is the standard deviation of the interval with the Gaussian distribution, the order of the
+  process with the Gamma one, and unused with Poisson, and that *Peak* is in ms with the target
+  *ISI* and in spikes/s with the target *rate*.
+- **The English screens say *Tibialis anterior*** (issue #72, S22). The scenarios name the TA pool
+  *Tibial anterior*, the Portuguese name, and the English selectors of the editor and the menu of
+  the results showed it. The screens now show *Tibialis anterior* in English; the scenarios keep the
+  name they store, so no scenario and no hash changes.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 
