@@ -348,7 +348,10 @@ They are translated by three dictionaries of their own, each a `.properties` fil
   `result-labels_<code>.properties`);
 - the **names and descriptions of the public scenarios** (`ScenarioTexts`,
   `scenario-texts_<code>.properties`; the descriptions are the entries of the scenario guide of
-  each language, and `ScenarioTextsTest` fails when the two drift apart).
+  each language, and `ScenarioTextsTest` fails when the two drift apart). A copy of a public
+  scenario keeps the English name and description of the file, which is how it is recognized;
+  while its description is the one it was copied with, the card and the editor show the public
+  one in the language of the page, and the list shows the translated name.
 
 The key of each translation is the English text of the original site, the labels, units and names
 the papers cite (`LegacyScreens`, `ResultMenu`), so the cited label is the one on the English page.
