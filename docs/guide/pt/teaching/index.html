@@ -178,11 +178,12 @@
                 injetada</i>, reduza o campo <i>Pico</i> de <code>20</code> para <code>8</code> nA nos três tipos (S, FR
               e FF), clique em <b>Salvar</b> e rode. Verifique quantas unidades disparam (~110 de 600) e para onde cai
               a força (~74 N), identificando quais tipos deixam de ser recrutados.</li>
-            <li><b>Injeção no dendrito vs. no soma:</b> na mesma tela, troque o compartimento de <i>S</i> (soma) para
-              <i>D</i> (dendrito) e observe o efeito da atenuação eletrotônica sobre o limiar de corrente.
+            <li><b>Injeção no dendrito vs. no soma:</b> na mesma tela, troque o <i>Compartimento do neurônio</i> de
+              <i>soma</i> para <i>dendrito</i> e observe o efeito da atenuação eletrotônica sobre o limiar de corrente.
             </li>
-            <li><b>Platôs persistentes:</b> em <i>Parâmetros &rarr; Motoneurônios</i>, ative os canais contínuos
-              (Hodgkin-Huxley) com neuromodulação <code>&gamma; &gt; 0</code> para observar disparos autossustentados
+            <li><b>Platôs persistentes:</b> em <i>Parâmetros &rarr; Motoneurônios</i>, escolha <i>Cinética contínua (Na
+              persistente e Ca)</i> em <i>Modelo de membrana</i> e ponha o <i>Nível de neuromodulação</i>, no fim da
+              tela, acima de 0 para observar disparos autossustentados
               mesmo após variações da corrente.</li>
           </ul>
         </div>
@@ -220,11 +221,12 @@
               médio (por exemplo, de 3 ms para 6 ms ou 1,5 ms) e meça como variam a força média, o recrutamento e o CV.
             </li>
             <li><b>Regularidade do trem de entrada:</b> na mesma tela, mude a distribuição de <i>Poisson</i> para
-              <i>Gamma</i> e aumente a ordem (campo <i>Desvio padrão</i> / ordem inteira) mantendo a mesma taxa média
+              <i>Gama</i> e aumente a ordem (o campo <i>Desvio padrão</i>, que no processo gama guarda a ordem) mantendo a mesma taxa média
               para testar a hipótese de que comandos mais regulares reduzem a oscilação da força.
             </li>
             <li><b>Conectividade sináptica:</b> em <i>Estrutura &rarr; Sinapses - conexões</i>, ajuste a conectividade
-              de <code>TR CM_ext</code> para os motoneurônios do sóleo (de 30% para 10% ou 60%) e observe o efeito na
+              das linhas <code>CM_ext &rarr; MN S</code>, <code>MN FR</code> e <code>MN FF</code> do núcleo SOL (de 30%
+              para 10% ou 60%) e observe o efeito na
               sincronia e na força.</li>
             <li><b>Papel da semente aleatória:</b> em <i>Simulação &rarr; Cenário</i>, troque a semente (de
               <code>17</code>
@@ -300,7 +302,8 @@
             <li>Na configuração inicial, ambos os pulsos estão em 20 ms (intervalo C&ndash;T de 0 ms): a inibição chega
               tarde demais para reduzir de forma expressiva o reflexo H (~2,1 mV, quase o mesmo que com o pulso
               condicionante 20 ms antes).</li>
-            <li>Em <i>Elementos neurais &rarr; Interneurônios</i> (grupo <i>Interneurônios extensores</i> / IaIn),
+            <li>Em <i>Elementos neurais &rarr; Interneurônios</i> (núcleo <i>IN_ext</i>, o dos interneurônios dos
+              extensores, e grupo <i>IaIN</i>),
               confira o disparo dos interneurônios logo após o pulso no CPN; em <i>Motoneurônios</i>, abra o potencial
               do soma de uma unidade S do sóleo para ver o PPSI sobreposto ao PPSE das fibras Ia.</li>
           </ul>

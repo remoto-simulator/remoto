@@ -178,11 +178,12 @@
               <b>Save</b> and run. Observe how many units still fire (~110 of 600) and how force drops (~74 N), noting
               which unit types drop out.
             </li>
-            <li><b>Dendritic vs. somatic injection:</b> on the same screen, switch compartment from <i>S</i> (soma) to
-              <i>D</i> (dendrite) to examine electrotonic attenuation of current reaching the trigger zone.
+            <li><b>Dendritic vs. somatic injection:</b> on the same screen, switch the <i>Neuron compartment</i> from
+              <i>soma</i> to <i>dendrite</i> to examine electrotonic attenuation of current reaching the trigger zone.
             </li>
-            <li><b>Persistent inward currents:</b> under <i>Parameters &rarr; Motoneurons</i>, switch to continuous
-              Hodgkin-Huxley channels with neuromodulation <code>&gamma; &gt; 0</code> to observe plateau potentials and
+            <li><b>Persistent inward currents:</b> under <i>Parameters &rarr; Motoneurons</i>, choose <i>Continuous kinetics
+              (persistent Na and Ca)</i> as the <i>Membrane model</i> and set the <i>Neuromodulation level</i>, at the
+              end of the screen, above 0 to observe plateau potentials and
               self-sustained firing.</li>
           </ul>
         </div>
@@ -218,11 +219,13 @@
             <li><b>Drive intensity:</b> under <i>Structure &rarr; Descending Commands</i>, vary the mean ISI (for
               instance, from 3 ms to 6 ms or 1.5 ms) and record how mean force, recruitment and CV respond.</li>
             <li><b>Input spike regularity:</b> on the same screen, change the distribution from <i>Poisson</i> to
-              <i>Gamma</i> and increase the order (<i>Std</i> / integer order field) at the same mean rate to test how a
+              <i>Gamma</i> and increase the order (the <i>Std</i> field, which in a gamma process holds the order) at the
+              same mean rate to test how a
               more regular descending drive reduces force fluctuations.
             </li>
-            <li><b>Synaptic connectivity:</b> under <i>Structure &rarr; Synapses - connections</i>, change connectivity
-              from <code>TR CM_ext</code> to soleus motoneurons (from 30% to 10% or 60%) and inspect force and firing
+            <li><b>Synaptic connectivity:</b> under <i>Structure &rarr; Synapses - connections</i>, change the connectivity
+              of the rows <code>CM_ext &rarr; MN S</code>, <code>MN FR</code> and <code>MN FF</code> of the SOL pool
+              (from 30% to 10% or 60%) and inspect force and firing
               synchrony.</li>
             <li><b>Random seed sensitivity:</b> under <i>Simulation &rarr; Scenario</i>, change the seed (from
               <code>17</code> to another integer) to see how macroscopic mean and CV behave across random network
@@ -301,7 +304,8 @@
               to
               meaningfully suppress the H reflex (~2.1 mV, about what it is with the conditioning pulse 20 ms
               earlier).</li>
-            <li>Under <i>Neural Elements &rarr; Interneurons</i> (extensor IaIn group), inspect the interneuron burst
+            <li>Under <i>Neural Elements &rarr; Interneurons</i> (nucleus <i>IN_ext</i>, the interneurons of the
+              extensors, and group <i>IaIN</i>), inspect the interneuron burst
               triggered by the CPN pulse; under <i>Motoneurons</i>, view the soma potential of an S unit in soleus to
               see
               the IPSP overlapping the Ia EPSP.</li>
