@@ -2,9 +2,21 @@ package br.remoto.cli;
 
 import br.remoto.core.engine.Engines;
 import br.remoto.core.engine.legacy.LegacyEngine;
+import br.remoto.core.scenario.Scenario;
+import br.remoto.storage.JsonCodec;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.ScopeType;
 
+import java.io.BufferedOutputStream;
+import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.io.PrintStream;
+import java.io.PrintWriter;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.List;
 
 /**
@@ -12,6 +24,9 @@ import java.util.List;
  * Substitui os ~30 scripts {@code main()} copiados em br.remoto.teste do código legado.
  */
 @Command(name = "remoto",
+        // -h/--help and -V/--version on every subcommand too: "remoto sweep --help" began with
+        // "Unknown option" and exited with 2 (issue #73, G30)
+        scope = ScopeType.INHERIT,
         mixinStandardHelpOptions = true,
         versionProvider = RemotoCli.Version.class,
         description = "Executa cenários do ReMoto sem servidor (mesmo JSON do site).",
@@ -20,7 +35,60 @@ import java.util.List;
 public final class RemotoCli implements Runnable {
 
     public static void main(String[] args) {
-        System.exit(new CommandLine(new RemotoCli()).execute(args));
+        Charset outCharset = charset(System.getProperty("stdout.encoding"), System.getProperty("native.encoding"));
+        Charset errCharset = charset(System.getProperty("stderr.encoding"), System.getProperty("native.encoding"));
+        System.setOut(new PrintStream(new BufferedOutputStream(new FileOutputStream(FileDescriptor.out)), true, outCharset));
+        System.setErr(new PrintStream(new BufferedOutputStream(new FileOutputStream(FileDescriptor.err)), true, errCharset));
+        CommandLine cli = commandLine();
+        cli.setOut(new PrintWriter(new OutputStreamWriter(System.out, outCharset), true));
+        cli.setErr(new PrintWriter(new OutputStreamWriter(System.err, errCharset), true));
+        System.exit(cli.execute(args));
+    }
+
+    /**
+     * The command line with the handling of an unexpected error: one line on stderr and exit code 1,
+     * instead of the Java stack trace (issue #73, G23). Invalid input is answered by the commands
+     * themselves, with exit code 2.
+     */
+    static CommandLine commandLine() {
+        CommandLine cli = new CommandLine(new RemotoCli());
+        cli.setExecutionExceptionHandler((e, cmd, parsed) -> {
+            cmd.getErr().println("erro inesperado: " + e);
+            cmd.getErr().flush();
+            return 1;
+        });
+        return cli;
+    }
+
+    /**
+     * The encoding of a standard stream. On Windows, outside a console (a pipe, a file, Git Bash,
+     * pyremoto), Java wrote in the ANSI code page and the accents arrived as '?' (issue #73, G24): there
+     * the stream is UTF-8. A stream that is a Windows console has its own code page, different from
+     * the native encoding, and keeps it, since it is what the console shows.
+     */
+    static Charset charset(String streamEncoding, String nativeEncoding) {
+        if (streamEncoding != null && !streamEncoding.equalsIgnoreCase(nativeEncoding)) {
+            try {
+                return Charset.forName(streamEncoding);
+            } catch (RuntimeException e) {
+                // an encoding this JVM does not know: UTF-8
+            }
+        }
+        return StandardCharsets.UTF_8;
+    }
+
+    /**
+     * The scenario of a file, or null after saying on stderr why it cannot be read: a missing file
+     * or a broken JSON gave a Java stack trace and exit code 1 (issue #73, G23); the caller exits
+     * with 2, as for any invalid input.
+     */
+    static Scenario readScenario(Path file) {
+        try {
+            return new JsonCodec().read(file, Scenario.class);
+        } catch (RuntimeException e) {
+            System.err.println("erro: não foi possível ler " + file + ": " + e.getMessage());
+            return null;
+        }
     }
 
     /** Os mesmos motores do site. */

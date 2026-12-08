@@ -56,7 +56,10 @@ final class RunCommand implements Callable<Integer> {
     @Override
     public Integer call() throws Exception {
         JsonCodec json = new JsonCodec();
-        Scenario scenario = json.read(scenarioFile, Scenario.class);
+        Scenario scenario = RemotoCli.readScenario(scenarioFile);
+        if (scenario == null) {
+            return 2;
+        }
         double fileDurationMs = scenario.durationMs();
         if (seed != null) {
             scenario = scenario.withSeed(seed);

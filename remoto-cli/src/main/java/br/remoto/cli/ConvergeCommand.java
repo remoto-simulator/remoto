@@ -6,7 +6,6 @@ import br.remoto.core.engine.SimulationCancelledException;
 import br.remoto.core.engine.SimulationEngine;
 import br.remoto.core.engine.legacy.LegacyCommandWindows;
 import br.remoto.core.scenario.Scenario;
-import br.remoto.storage.JsonCodec;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -128,7 +127,10 @@ final class ConvergeCommand implements Callable<Integer> {
             cancellation = Cancellation.onShutdown();
         }
 
-        Scenario base = new JsonCodec().read(file, Scenario.class);
+        Scenario base = RemotoCli.readScenario(file);
+        if (base == null) {
+            return 2;
+        }
         double fileDurationMs = base.durationMs();
         if (durationMs != null) {
             base = base.withDuration(durationMs);

@@ -193,6 +193,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   form of the *Scenario* screen, the figure was drawn 462 px wide at a window of 1280 px, and its
   labels about 7.5 px high. It now stays beside the form only from 640 px wide, and drops below it
   otherwise; at 1280 px it is drawn 766 px wide, with labels about 12 px high.
+- **A scenario file the command line cannot read is invalid input** (issue #73, G23). `run`,
+  `sweep` and `converge` on a missing file or a broken JSON printed a Java stack trace and exited
+  with 1. They now say in one line which file could not be read and why, and exit with 2, as the
+  table of exit codes says for invalid input. Any other unexpected error prints one line
+  (*erro inesperado: ...*) and exits with 1, without the stack trace.
+- **The command line writes UTF-8 outside a console** (issue #73, G24). On Windows, through a pipe
+  or into a file (Git Bash, pyremoto, `> log.txt`), the output was in the ANSI code page and the
+  accents arrived as *?*. Outside a console it is now UTF-8; a Windows console keeps its own code
+  page, which is what it shows. Measured on Windows 11 with JDK 25: `validate` of an invalid file
+  read through a pipe now contains *inválido* in UTF-8.
+- **`remoto <command> --help` prints the help** (issue #73, G30). Only `remoto --help` knew the
+  option; `remoto sweep --help` began with *Unknown option* and exited with 2. Every subcommand now
+  takes `-h`/`--help` and `-V`/`--version`, and exits with 0.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 
