@@ -151,6 +151,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   fields now declare their range, which the page checks as it is typed and the save enforces.
   Zero stays a valid distance, since public scenarios store it for a nerve they do not use. The
   API and the import do not check these values yet.
+- **Two copies made in the same minute have different names** (issue #72, details). A copy of a
+  scenario already in the area is named with the date and the time to the minute, so a second one
+  in the same minute had the same name. It now gets " (2)", " (3)"..., and is still shown as a copy
+  of the scenario.
+- **The Portuguese screens use one word for the run time and for the half-relaxation time**
+  (issue #72, details). The home page said *rodou em 3 s* and the list of runs *Executado em 3 s*;
+  the home page now says *executado em*. The results said *Tempo de meio relaxamento* and the
+  editor *Tempo de meia relaxação*; the results now use the editor's term.
+- **A run linked from another browser no longer says it was deleted** (issue #72, details). Opening
+  `?run=` in a browser other than the one that ran it said the simulation no longer existed and had
+  been deleted. Each browser has its own area, and the server cannot tell the two cases apart for
+  the caller, so the message now gives both and says how to take a run to another browser (export
+  there, import here).
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

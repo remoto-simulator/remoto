@@ -215,7 +215,7 @@
             <span class="linha-meta"><span th:class="|ponto ${r.status}|" aria-hidden="true"></span><span
                 th:text="${r.statusLabel}">concluída</span><span th:if="${r.durationMs != null}"
                 th:insert="~{fragments :: duracao(${r.durationMs})}">50 ms simulados</span><span
-                th:if="${r.status.name() == 'DONE'}" th:text="#{index.recent.ran(${r.elapsed})}">rodou em 4 s</span></span>
+                th:if="${r.status.name() == 'DONE'}" th:text="#{index.recent.ran(${r.elapsed})}">executado em 4 s</span></span>
             <time class="hora-local" th:datetime="${r.createdIso}"><span class="data" th:text="${r.createdDate}">30/11/2026</span>
               <span class="hora" th:text="${r.createdTime}">22:42:47</span></time>
           </a>

@@ -121,7 +121,7 @@ class ResearchLoopIntegrationTest {
                 .contains("Continue de onde parou")
                 .contains("data-abrir-run=\"" + runId + "\"")
                 .contains("<strong><span class=\"codigo-cenario\">B1</span>Curva do reflexo H e da onda M</strong>")
-                .contains("concluída").contains("50 ms simulados").contains("rodou em ")
+                .contains("concluída").contains("50 ms simulados").contains("executado em ")
                 .contains("data-ver-simulacoes").contains("Ver todas as simulações (1)</a>");
 
         // the research loop: from the run to its scenario

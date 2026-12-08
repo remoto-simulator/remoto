@@ -234,7 +234,7 @@ class PageController {
     @PostMapping("/ui/scenarios/copy")
     String copy(Caller caller, @RequestParam String publicScenarioId, Model model) {
         catalog.find(publicScenarioId).ifPresent(s -> model.addAttribute("revelar", scenarios.create(caller.id(),
-                copiesOf(caller, s).isEmpty() ? s : withName(s, copyName(s.name(), LocalDateTime.now()))).value().id()));
+                copiesOf(caller, s).isEmpty() ? s : withName(s, newCopyName(caller, s.name()))).value().id()));
         model.addAttribute("aba", "meus"); // mostra a cópia
         return scenarios(caller, model);
     }
@@ -279,7 +279,7 @@ class PageController {
             return scenarios(caller, model); // a lista volta com a pergunta no cartão do cenário
         }
         Scenario copy = copies.isEmpty() ? base
-                : withName(base, copyName(original.get().name(), LocalDateTime.now()));
+                : withName(base, newCopyName(caller, original.get().name()));
         String id = scenarios.create(caller.id(), copy).value().id();
         // a lista é trocada no lugar (htmx), então quem leva ao editor é o cabeçalho; sem htmx,
         // o formulário é comum e o redirecionamento de sempre resolve
@@ -311,12 +311,31 @@ class PageController {
         String n = ScenarioTexts.withoutFormerPrefix(name);
         return n.equals(original)
                 || n.startsWith(original + " ")
-                && n.substring(original.length() + 1).matches("\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
+                && n.substring(original.length() + 1).matches("\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}( [(][0-9]+[)])?");
     }
 
     /** O nome de mais uma cópia: o do cenário com a data e a hora, para não repetir o anterior. */
     static String copyName(String original, LocalDateTime when) {
         return original + " " + when.format(DateTimeFormatter.ofPattern("yyyy-MM-dd-HH-mm"));
+    }
+
+    /**
+     * The name of one more copy in the area of the caller: with the date and the time, and, when a
+     * copy of the same minute already has it, " (2)", " (3)"... Two copies made in the same minute
+     * had the same name (issue #72, details).
+     */
+    private String newCopyName(Caller caller, String original) {
+        return unique(copyName(original, LocalDateTime.now()),
+                scenarios.list(caller.id()).stream().map(Scenario::name).collect(java.util.stream.Collectors.toSet()));
+    }
+
+    /** The name itself when no scenario has it yet, otherwise it with the first free " (n)", from 2. */
+    static String unique(String name, java.util.Set<String> taken) {
+        String unique = name;
+        for (int n = 2; taken.contains(unique); n++) {
+            unique = name + " (" + n + ")";
+        }
+        return unique;
     }
 
     private static Scenario withName(Scenario s, String name) {
@@ -465,7 +484,7 @@ class PageController {
                 .filter(x -> withName(x, s.name()).withId(null).equals(s.withId(null)))
                 .map(Scenario::id).findFirst()
                 .orElseGet(() -> scenarios.create(caller.id(), copies.isEmpty() ? s
-                        : withName(s, copyName(s.name(), LocalDateTime.now()))).value().id());
+                        : withName(s, newCopyName(caller, s.name()))).value().id());
         String lang = "?lang=" + LocaleContextHolder.getLocale().getLanguage();
         if (request.getHeader("HX-Request") != null) {
             response.setHeader("HX-Redirect", request.getContextPath() + "/editor/" + copy + lang);

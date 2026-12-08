@@ -28,6 +28,22 @@ class ScenarioCopyNameTest {
     }
 
     /**
+     * Duas cópias do mesmo minuto ficavam com o mesmo nome (issue #72, detalhes): a segunda ganha
+     * " (2)", a terceira " (3)", e continuam cópias do cenário.
+     */
+    @Test
+    void aSegundaCopiaDoMesmoMinutoGanhaUmNumero() {
+        String name = PageController.copyName("Full model", LocalDateTime.of(2026, 12, 8, 10, 0));
+        assertThat(PageController.unique(name, java.util.Set.of("Full model"))).isEqualTo(name);
+        assertThat(PageController.unique(name, java.util.Set.of("Full model", name)))
+                .isEqualTo("Full model 2026-12-08-10-00 (2)");
+        assertThat(PageController.unique(name, java.util.Set.of(name, name + " (2)")))
+                .isEqualTo("Full model 2026-12-08-10-00 (3)");
+        assertThat(PageController.isCopyName("Full model", "Full model 2026-12-08-10-00 (2)")).isTrue();
+        assertThat(PageController.isCopyName("Full model", "Full model 2026-12-08-10-00 (x)")).isFalse();
+    }
+
+    /**
      * "Position Task" é o começo do nome de outros três cenários públicos. O sufixo é conferido
      * pelo formato da data, e não por qualquer texto depois do nome.
      */
