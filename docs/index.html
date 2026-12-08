@@ -371,8 +371,9 @@
               </tr>
               <tr>
                 <th scope="row">Models</th>
-                <td>The published models, ported in 4.0.0 with results bit-for-bit identical to the original code and
-                  corrected since, plus the features of the Fortran versions as options</td>
+                <td>The published models, ported in 4.0.0 with results bit-for-bit identical to the original code, save
+                  two deliberate differences (below), and corrected since, plus the features of the Fortran versions
+                  as options</td>
               </tr>
               <tr>
                 <th scope="row">Random numbers</th>
@@ -414,7 +415,14 @@
             version dates from December 2011 (Table 2) and remains, unmaintained, in the <a
               href="https://github.com/rnwatanabe/remoto" target="_blank" rel="noopener">parent repository</a>.
             Version 4 brought its models to Java 25, checking in the port, 4.0.0, that each gave the same results,
-            bit for bit.</p>
+            bit for bit, before the old code was removed. 4.0.0 then differs from the original code on purpose in
+            two points: the random numbers come from a seed, and the synaptic conductance decays again as in the
+            2011 version, the one in force when the published work was configured. A change of 2016 had left it
+            frozen between events, and the difference is not small: in the default soleus scenario, one simulated
+            second has 3266 spikes against 4490 with the 2016 code, and the mean force falls from 436 to 302 N. The
+            public scenarios that came from configurations with gamma-process tracts, whose order the old site did
+            not store, use Poisson tracts with the same mean interval (<a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md" target="_blank"
+              rel="noopener">changelog</a> of 4.0.0).</p>
         </div>
 
         <div class="note" id="validation">
@@ -477,7 +485,7 @@
               <tr>
                 <th scope="row"><a href="https://github.com/rogeriocisi/remoto/archive/refs/tags/v4.0.0.zip" target="_blank" rel="noopener">ReMoto
                     4.0.0</a></th>
-                <td>The port, which reproduces the original code</td>
+                <td>The port, which reproduces the original code save the two deliberate differences described above</td>
                 <td><a href="https://github.com/rogeriocisi/remoto/tree/v4.0.0" target="_blank" rel="noopener">rogeriocisi/remoto</a></td>
                 <td class="num">67 MB</td>
               </tr>

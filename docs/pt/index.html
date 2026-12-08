@@ -373,8 +373,9 @@
               </tr>
               <tr>
                 <th scope="row">Modelos</th>
-                <td>Os modelos publicados, portados na 4.0.0 com resultados idênticos bit a bit aos do código original e
-                  corrigidos desde então, e os recursos das versões em Fortran, como opção</td>
+                <td>Os modelos publicados, portados na 4.0.0 com resultados idênticos bit a bit aos do código original,
+                  salvo duas diferenças deliberadas (abaixo), e corrigidos desde então, e os recursos das versões em
+                  Fortran, como opção</td>
               </tr>
               <tr>
                 <th scope="row">Números aleatórios</th>
@@ -415,9 +416,15 @@
         <div class="prose mt-18">
           <p><b>De onde vem.</b> O ReMoto foi publicado primeiro como um site com applets Java, cuja última versão
             estável é de dezembro de 2011 (Tabela 2) e continua, sem manutenção, no <a
-              href="https://github.com/rnwatanabe/remoto" target="_blank" rel="noopener">repositório pai</a>. A
-            versão 4 trouxe os modelos dele para Java 25, conferindo no porte, a 4.0.0, que cada um dava os mesmos
-            resultados, bit a bit.</p>
+              href="https://github.com/rnwatanabe/remoto" target="_blank" rel="noopener">repositório pai</a>. A versão 4 trouxe os modelos dele para Java 25, conferindo no porte, a 4.0.0, que cada um dava os mesmos
+            resultados, bit a bit, antes de o código antigo ser removido. A 4.0.0 difere então do código original de
+            propósito em dois pontos: os números aleatórios vêm de uma semente, e a condutância sináptica volta a
+            decair como na versão de 2011, a que valia quando os trabalhos publicados foram configurados. Uma mudança
+            de 2016 a deixava congelada entre eventos, e a diferença não é pequena: no cenário padrão do sóleo, um
+            segundo simulado tem 3266 disparos, contra 4490 com o código de 2016, e a força média cai de 436 para
+            302 N. Os cenários públicos que vieram de configurações com tratos de processo gama, cuja ordem o site
+            antigo não gravava, usam tratos de Poisson com o mesmo intervalo médio (<a href="https://github.com/rogeriocisi/remoto/blob/master/CHANGELOG.md"
+              target="_blank" rel="noopener">registro de mudanças</a> da 4.0.0).</p>
         </div>
 
         <div class="note" id="validation">
@@ -482,7 +489,7 @@
               <tr>
                 <th scope="row"><a href="https://github.com/rogeriocisi/remoto/archive/refs/tags/v4.0.0.zip" target="_blank" rel="noopener">ReMoto
                     4.0.0</a></th>
-                <td>O porte, que reproduz o código original</td>
+                <td>O porte, que reproduz o código original salvo as duas diferenças deliberadas descritas acima</td>
                 <td><a href="https://github.com/rogeriocisi/remoto/tree/v4.0.0" target="_blank" rel="noopener">rogeriocisi/remoto</a></td>
                 <td class="num">67 MB</td>
               </tr>

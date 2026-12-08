@@ -2,7 +2,9 @@
 
 The current version of ReMoto, the result of modernizing the original site (Struts 1 + Tomcat 7).
 The numerical models were ported to `remoto-core`, with output identical, bit for bit, to that of
-the original code; of the legacy, only the original database is kept, in `legacy-db/`, read without
+the original code, apart from the deliberate differences listed in
+[Original engine](#original-engine-legacy) (a seed, the synaptic decay of 2011); of the legacy,
+only the original database is kept, in `legacy-db/`, read without
 HSQLDB. The JSP site and the original code remain in the history and in the parent repository.
 
 > **State:** the infrastructure (login-free areas, queue, storage, API, interface, CLI, CI) works
@@ -477,7 +479,9 @@ was removed; old runs of it still open, with the simple charts.
 
 The published ReMoto models (S/F motoneurons with active dendrites, conductances, Markov,
 interneurons, synapses with depression/facilitation, Hill/Raikova/SOCDS, spindle, GTO, joint) run
-on the new platform **with the same results, bit for bit, as the numerical code of the old site**:
+on the new platform **with the same results, bit for bit, as the numerical code of the old site**,
+apart from the deliberate differences below (a seed, and the synaptic decay of 2011) and the
+corrections made since, each with a suffix of its own in the engine version:
 
 - **Ported to `remoto-core`:** the models live in `br.remoto.core.model` (channels, synapses,
   membranes, afferent fibers, tracts, signals, stimuli, motor units, muscles, spindles, GTOs,
