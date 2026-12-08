@@ -607,7 +607,8 @@ block = to_neo(run)                   <span class="c"># a neo.Block, for Elephan
             block has one annotated SpikeTrain per neuron, gathered in one group per output, and one AnalogSignal per
             series. The outputs keep the names the engine writes, in Portuguese (<code>disparos</code> are spikes,
             <code>forca</code> force, <code>sinais</code> the stored signals of a neuron), and
-            <code>results/catalogo.csv</code> describes each one in English. To deposit the file on DANDI, pass the
+            <code>results/catalogo.csv.gz</code> (<code>catalogo.csv</code> in the .zip) describes each one in English.
+            To deposit the file on DANDI, pass the
             experimenter, the institution and the age of the subject, which a simulation does not have; the package
             also edits and runs scenarios. Where the server has Python, the results screen has
             <b>Export (NWB)</b> and makes the file itself; elsewhere, <b>Use in Python</b> shows these commands
