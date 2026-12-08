@@ -4,7 +4,7 @@ Welcome. This page gets you from a fresh clone to a green test suite and summari
 
 ## 1. Clone, build and test
 
-**Requirement:** JDK 25. Maven is downloaded automatically by the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows). Python 3.12+ is needed only if you touch `python/` or NWB export.
+**Requirement:** JDK 25. Maven is downloaded automatically by the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows). Python 3.10+ (the CI uses 3.12) is needed only if you touch `python/` or NWB export.
 
 ```bash
 git clone https://github.com/rogeriocisi/remoto.git
@@ -27,7 +27,7 @@ If your change affects CLI outputs, the REST API or `python/`:
 ./mvnw -B -q -pl remoto-cli -am package -DskipTests
 pip install "./python[test]"
 REMOTO_JAR=remoto-cli/target/remoto-cli.jar pytest python
-REMOTO_TEST_PYTHON=python ./mvnw -B -q -pl remoto-web -am test "-Dtest=NwbExportPythonTest"
+REMOTO_TEST_PYTHON=python ./mvnw -B -q -pl remoto-web -am test -Dtest=NwbExportPythonTest -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
 ### Run locally
