@@ -277,11 +277,12 @@ data/
 
 The simulator comes out **in English or in Portuguese** today, and the person can switch at any
 time. They are always the same pages: what changes are the texts, which come from
-`messages_<code>.properties`.
+`messages_<code>.properties` and, for the editor, the results screen and the scenarios, from three
+dictionaries of their own (below).
 
 The languages are declared in `remoto.languages` (`RemotoProperties`; the `REMOTO_LANGUAGES`
-variable), in order — the first is the default. Adding a language is adding the complete text file
-and the code to that list: no new page, no new route, no language `if` in the code. `MessagesTest`
+variable), in order — the first is the default. Adding a language is adding its text files and the
+code to that list: no new page, no new route, no language `if` in the code. `MessagesTest`
 fails while a key is missing from any of the files, and `ThirdLanguageIntegrationTest` brings the
 application up with a third, made-up language to prove that the path does not depend on there
 being two.
@@ -333,13 +334,27 @@ empty: a new text without a translation would show up on the page as the raw key
 The date format of simulations (day/month or month/day) and the decimal separator of durations
 ("5,0 s simulados" / "5.0 s simulated") also follow the language.
 
-### What stays in English in every language
+### The editor, the results and the scenarios
 
-- The **editor screens** and the **menus of the results screen**: they are the labels, the units
-  and the names of the old site (`LegacyScreens`, `ResultMenu`), the ones the papers cite.
-  Translating them would put the interface out of step with the literature.
-- The **names and descriptions of the scenarios**, which come from the old database and the files
-  in `scenarios/`, and the names of the results (`forca-SOL`, `disparos-SOL`).
+They are translated by three dictionaries of their own, each a `.properties` file per language in
+`remoto-web/src/main/resources`:
+
+- the **editor screens** (`EditorTexts`, `editor-<code>.properties`);
+- the **menus, titles, axes and legends of the results screen** (`ResultLabels`,
+  `result-labels_<code>.properties`);
+- the **names and descriptions of the public scenarios** (`ScenarioTexts`,
+  `scenario-texts_<code>.properties`; the descriptions are the entries of the scenario guide of
+  each language, and `ScenarioTextsTest` fails when the two drift apart).
+
+The key of each translation is the English text of the original site, the labels, units and names
+the papers cite (`LegacyScreens`, `ResultMenu`), so the cited label is the one on the English page.
+A text missing from a dictionary, or a language without one, shows in English.
+
+### What does not change with the language
+
+- The **names of the results** (`forca-SOL`, `disparos-SOL`) and the headers of the CSV files.
+- The **scenario files** in `scenarios/`, whose names and descriptions are the data the API and a
+  copy give as they are.
 - The **bibliographic data** of the publications section of the site (titles, authors, venues).
 
 ### The version

@@ -29,8 +29,8 @@ in two speeds:
 Two deliberate exceptions:
 
 - **The user interface is bilingual by design**, English and Portuguese, and its message bundles
-  stay that way. The editor screens keep the English labels of the original site — the ones the
-  papers cite — regardless of the interface language.
+  stay that way. The editor screens and the results menus are translated from the English labels of
+  the original site — the ones the papers cite —, which stay as the keys of the translation.
 - **Private working material is not bound by this rule.** See section 7.
 
 ## 2. Reproducibility is a contract, not an aspiration
