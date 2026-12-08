@@ -159,7 +159,8 @@
             <p>The default scenario of the original ReMoto (configuration 17), and the shortest way into everything
               else: the 900 motoneurons of
               the soleus receive 100 descending axons firing as Poisson processes with a mean interval of 3 ms, with
-              30% connectivity, and nothing else is on.</p>
+              30% connectivity. Nothing else acts: the 400 Ia afferents of the soleus are in the scenario, but with
+              the default muscle and the isometric ankle the spindle is not integrated, and they do not fire.</p>
             <p><b>Look at</b> the force of the SOL, its EMG, the spike raster, and the interval histogram or the
               firing rate of a single motoneuron. <b>Change</b> the mean interval (Structure &rarr; Descending
               Commands) and the connectivity (Structure &rarr; Synapses - connections) to see how the statistics of the
@@ -322,8 +323,8 @@
             <p>The configuration with everything in place that most of the converted scenarios build on: the four ankle
               muscles with their motoneuron pools, the Ia afferents of the soleus and of the gastrocnemii exciting all
               three, and 400 descending axons on the triceps surae. The ankle is isometric.</p>
-            <p>It is the longest of the group and the one to copy when you want the whole ankle and nothing missing
-              from the tables. For the stretch itself, see the next one.</p>
+            <p>It is, with B3, the longest of the group (30 s), and the one to copy when you want the whole ankle and
+              nothing missing from the tables. For the stretch itself, see the next one.</p>
           </li>
           <li id="estiramento-tornozelo">
             <b>B5 &middot; Ankle stretch reflex</b>
@@ -424,7 +425,7 @@
           <li id="remoto-36-identification-sol-mg">
             <b>C5 &middot; Identification SOL_MG</b>
             <i>1.5 s &middot; remoto-36-identification-sol-mg &middot; <a href="../../simulator/en/?scenario=remoto-36-identification-sol-mg">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-36-identification-sol-mg.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The same configuration as 34 with 1.5 s instead of 15 s. Since the sinusoid of the command only starts at
+            <p>The same configuration as C4 with 1.5 s instead of 15 s. Since the sinusoid of the command only starts at
               2 s, here the command is constant: it is the control condition, and it runs in a fraction of the
               time.</p>
           </li>

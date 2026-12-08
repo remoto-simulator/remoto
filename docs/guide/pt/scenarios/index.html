@@ -156,7 +156,8 @@
             <p>O cenário padrão do ReMoto original (configuração 17), e o caminho mais curto para todo o resto: os 900
               motoneurônios do sóleo
               recebem 100 axônios descendentes disparando em processos de Poisson com intervalo médio de 3 ms e
-              conectividade de 30%, e nada mais está ligado.</p>
+              conectividade de 30%. Nada mais age: as 400 aferentes Ia do sóleo estão no cenário, mas com o músculo
+              padrão e o tornozelo isométrico o fuso não é integrado, e elas não disparam.</p>
             <p><b>Olhe</b> a força do SOL, o EMG dele, o raster dos disparos e o histograma de intervalos ou a taxa de
               disparos de um motoneurônio. <b>Mude</b> o intervalo médio (Estrutura &rarr; Comandos descendentes) e a
               conectividade (Estrutura &rarr; Sinapses - conexões) para ver como a estatística do comando chega à
@@ -315,8 +316,8 @@
             <p>A configuração completa que a maioria dos cenários convertidos usa como base: os quatro músculos do
               tornozelo com os seus grupos de motoneurônios, as aferentes Ia do sóleo e dos gastrocnêmios excitando os
               três, e 400 axônios descendentes sobre o tríceps sural. O tornozelo é isométrico.</p>
-            <p>É o mais longo do grupo e o que copiar quando se quer o tornozelo inteiro e nenhuma tabela faltando. Para
-              o estiramento em si, veja o próximo.</p>
+            <p>É, com o B3, o mais longo do grupo (30 s), e o que copiar quando se quer o tornozelo inteiro e nenhuma
+              tabela faltando. Para o estiramento em si, veja o próximo.</p>
           </li>
           <li id="estiramento-tornozelo">
             <b>B5 &middot; Reflexo de estiramento do tornozelo</b>
@@ -415,7 +416,7 @@
           <li id="remoto-36-identification-sol-mg">
             <b>C5 &middot; Identification SOL_MG</b>
             <i>1,5 s &middot; remoto-36-identification-sol-mg &middot; <a href="../../../simulator/pt/?scenario=remoto-36-identification-sol-mg">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/remoto-36-identification-sol-mg.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A mesma configuração da 34 com 1,5 s em vez de 15 s. Como a senoide do comando só começa em 2 s, aqui o
+            <p>A mesma configuração do C4 com 1,5 s em vez de 15 s. Como a senoide do comando só começa em 2 s, aqui o
               comando é constante: é a condição de controle, e roda numa fração do tempo.</p>
           </li>
           <li id="remoto-35-identification-lg">
