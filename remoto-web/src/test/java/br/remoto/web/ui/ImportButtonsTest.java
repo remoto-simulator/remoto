@@ -42,6 +42,25 @@ class ImportButtonsTest {
     }
 
     /**
+     * Both imports are reached by the keyboard: their file input is hidden on screen only, so Tab stops
+     * on it, Enter or Space opens the choice of files, and its label shows the focus. With
+     * {@code hidden} the input was out of the order of Tab (issue #72, S41). A failure names the
+     * template whose input went back to {@code hidden}.
+     */
+    @Test
+    void theKeyboardReachesBothImports() throws IOException {
+        for (String template : new String[] {"index.html", "fragments.html"}) {
+            String html = read(RESOURCES.resolve(Path.of("templates", template)));
+            Matcher input = Pattern.compile("<input type=\"file\"[^>]*>").matcher(html);
+            assertThat(input.find()).as("%s has its file input", template).isTrue();
+            assertThat(input.group()).as("the file input of %s", template)
+                    .contains("class=\"so-leitor\"").doesNotContain(" hidden");
+        }
+        assertThat(read(RESOURCES.resolve(Path.of("static", "css", "app.css"))))
+                .as("the label of an import shows the focus of its input").contains(".botao-texto:focus-within {");
+    }
+
+    /**
      * The first line of the simulations is not drawn again by htmx, so its form is emptied after each
      * import: otherwise the same file chosen again changes nothing, and nothing is sent.
      */

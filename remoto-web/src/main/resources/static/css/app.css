@@ -287,7 +287,10 @@ label.botao { cursor: pointer; }
 .erro { color: var(--erro); }
 .ok { color: var(--ok); font-weight: 600; }
 .notas { color: var(--suave); font-size: .9rem; }
-.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* hidden on screen but not to a screen reader or to the keyboard: the file inputs of "Import…" are
+   reached by Tab inside their label, which shows the focus (.botao-texto:focus-within; issue #72, S41) */
+.so-leitor { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---- tabelas e status -------------------------------------------------------------------------- */
 /* a explicação da tela do editor, abaixo do título */

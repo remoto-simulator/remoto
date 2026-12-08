@@ -60,8 +60,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   intervals was fixed in Portuguese, with *bins* and a decimal point, whatever the language.
 - **A run brought back from a .zip is no longer said to have a deleted scenario** (issue #72,
   S37). The run of another area, imported, showed *Deleted scenario* and *Deleted scenario - edit a
-  copy*. Its manifest now records that it was imported (`"imported": true`, a field the manifests
-  of other runs do not write), and the panel says *Run imported from a .zip* and offers to edit a
+  copy*. Its manifest now records that it was imported (`"imported": true`, written only for a run
+  brought in from a .zip, the example of the home page included), and the panel says *Run imported from a .zip* and offers to edit a
   copy of the scenario.
 - **Editing a copy from a run opens the copy already made** (issue #72, S34 and S38). Each click of
   *Deleted scenario - edit a copy* made one more copy, all with the same name. A copy of the run
@@ -82,6 +82,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 - **Changing the language keeps the run open** (issue #72, S9). On the home page with a run open
   (`?run=`), the language links went to the bare home page of the other language and closed the
   run; they now keep the address as the page has it.
+- **The keyboard keeps its place in the list of runs** (issue #72, S40). The list is drawn again
+  every 4 s, and a row or a button of it that had the focus lost it at each drawing. The row and
+  its buttons now keep their ids from one drawing to the next, and the focus stays where it was.
+- **Both *Import…* are reached with Tab** (issue #72, S41). Their file input was hidden from the
+  keyboard as well as from the eye; it is now hidden on screen only, Tab stops on it with the
+  outline around *Import…*, and Enter or Space opens the choice of files.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

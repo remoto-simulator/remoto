@@ -31,7 +31,7 @@
             hx-trigger="change from:find input" class="inline">
         <label class="botao-texto" th:title="#{scenarios.import.title}">
           <th:block th:text="#{scenarios.import}">Importar…</th:block>
-          <input type="file" name="files" accept=".json,.zip,application/json,application/zip" multiple hidden>
+          <input type="file" name="files" accept=".json,.zip,application/json,application/zip" multiple class="so-leitor">
         </label>
       </form>
     </div>
@@ -227,7 +227,11 @@
       <tbody role="rowgroup">
       <!-- data-scenario: the cards of the scenarios show their last runs from these rows, and the
            results of a run say what it is from them (app.js): the code, the copy, the group -->
+      <!-- the row and each of its buttons have an id that stays from one drawing to the next: the
+           list is drawn again every 4 s, and htmx gives the focus back only to an element with the
+           id of the one that had it, so the keyboard lost its place (issue #72, S40) -->
       <tr th:each="r : ${runs}" class="linha-execucao" role="row" th:data-run-id="${r.runId}" tabindex="0"
+          th:id="|execucao-${r.runId}|"
           th:title="#{runs.open.title}" th:data-scenario="${r.scenarioCode}" th:data-status="${r.status}"
           th:data-origem="${r.scenarioOrigin}" th:data-codigo="${r.code}" th:data-copia="${r.copyOf}"
           th:data-tema="${r.theme}">
@@ -264,6 +268,7 @@
                state of the run. In words it broke the line of the card. The page opens it like the
                row (app.js, data-abrir-execucao) -->
           <button type="button" class="secundario icone abrir-execucao" data-abrir-execucao
+                  th:id="|execucao-${r.runId}-abrir|"
                   th:with="label=${r.status.name() == 'DONE'} ? #{runs.open.done}
                                   : (${r.active} ? #{runs.open.active}
                                   : (${r.status.name() == 'FAILED'} ? #{runs.open.failed} : #{runs.open.other}))"
@@ -274,6 +279,7 @@
           <form th:unless="${r.active}" th:hx-post="@{/ui/runs/{id}/pin(id=${r.runId})}" hx-target="#execucoes">
             <input type="hidden" name="pinned" th:value="${!r.pinned}">
             <button type="submit" class="secundario icone guardar" th:classappend="${r.pinned} ? 'guardada'"
+                    th:id="|execucao-${r.runId}-guardar|"
                     th:attr="aria-pressed=${r.pinned}" th:aria-label="#{runs.pin}"
                     th:title="${r.pinned} ? #{runs.pin.on.title} : #{runs.pin.off.title}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l-1 6 3 4H5l3-4-1-6zm5 10v8"/></svg>
@@ -281,12 +287,13 @@
           </form>
           <a th:unless="${r.active}" th:href="@{/api/runs/{id}/export.zip(id=${r.runId})}"
              class="botao secundario icone" download th:aria-label="#{runs.export}"
+             th:id="|execucao-${r.runId}-exportar|"
              th:title="#{runs.export.title}">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
           </a>
           <form th:hx-post="@{/ui/runs/{id}/delete(id=${r.runId})}" hx-target="#execucoes"
                 th:hx-confirm="${r.active} ? #{runs.cancel.confirm} : #{runs.delete.confirm}">
-            <button type="submit" class="secundario icone perigo"
+            <button type="submit" class="secundario icone perigo" th:id="|execucao-${r.runId}-apagar|"
                     th:aria-label="${r.active} ? #{runs.cancel} : #{runs.delete}"
                     th:title="${r.active} ? #{runs.cancel.title} : #{runs.delete.title}">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>

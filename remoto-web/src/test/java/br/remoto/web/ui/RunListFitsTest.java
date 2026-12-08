@@ -237,6 +237,22 @@ class RunListFitsTest {
         return Files.readString(file, StandardCharsets.UTF_8);
     }
 
+    /**
+     * The list is drawn again every 4 s, and htmx gives the focus back after a swap only to an element
+     * with the id of the one that had it: the row and each of its controls have an id made of the run
+     * (issue #72, S40). A failure names the control without one.
+     */
+    @Test
+    void theKeyboardKeepsItsPlaceWhenTheListIsDrawnAgain() throws IOException {
+        String runs = runsFragment();
+        assertThat(runs).contains("th:id=\"|execucao-${r.runId}|\"");
+        Matcher control = Pattern.compile("<(button|a) [^>]*>").matcher(runs);
+        while (control.find()) {
+            assertThat(control.group()).as("a control of a run keeps its id").containsPattern(
+                    "th:id=\"[|]execucao-[$][{]r[.]runId[}]-[a-z]+[|]\"");
+        }
+    }
+
     /** The fragment of the list of runs, as written in fragments.html. */
     private static String runsFragment() throws IOException {
         String html = read(FRAGMENTS);
