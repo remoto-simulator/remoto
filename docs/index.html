@@ -400,7 +400,7 @@
           <p>Version 4 runs without plugins in any modern browser, keeps a private 30-day workspace per browser cookie
             with JSON and ZIP export (no login or personal data), and records the scenario, random seed, and engine
             version on every run so results repeat bit for bit regardless of thread count (see <a
-              href="guide/simulation/#determinism">reproducibility</a>). A single-JAR deployment with round-robin queue
+              href="guide/simulation/#determinism">reproducibility</a>). A single-JAR deployment with a round-robin queue
             serves multiple visitors fairly, while a standalone CLI, batch sweeps, a <a
               href="simulator/swagger-ui.html">REST API</a>, and the <code>pyremoto</code> package (Neo and NWB export)
             cover scripted and cluster workflows. Extensions implemented from the Fortran lineages (<a
@@ -414,8 +414,8 @@
           <p><b>Where it comes from.</b> ReMoto was first published as a website with Java applets, whose last stable
             version dates from December 2011 (Table 2) and remains, unmaintained, in the <a
               href="https://github.com/rnwatanabe/remoto" target="_blank" rel="noopener">parent repository</a>.
-            Version 4 brought its models to Java 25, checking in the port, 4.0.0, that each gave the same results,
-            bit for bit, before the old code was removed. 4.0.0 then differs from the original code on purpose in
+            Version 4 brought its models to Java 25 and checked in the port, 4.0.0, that each one gave the same
+            results as before, bit for bit, before the old code was removed. 4.0.0 then differs from the original code on purpose in
             two points: the random numbers come from a seed, and the synaptic conductance decays again as in the
             2011 version, the one in force when the published work was configured. A change of 2016 had left it
             frozen between events, and the difference is not small: in the default soleus scenario, one simulated
@@ -531,7 +531,7 @@
               </tr>
               <tr>
                 <th scope="row"><a href="downloads/remoto1_1_5_2008.zip">ReMoto 1.1.5</a></th>
-                <td>Source code of the 2008 final version, the one of the Cisi and Kohn paper</td>
+                <td>Source code of the final 2008 version, the one used in the Cisi and Kohn paper</td>
                 <td>&mdash;</td>
                 <td class="num">4 MB</td>
               </tr>
@@ -753,7 +753,7 @@
             <dt>Muscle spindle</dt>
             <dd>The <a href="http://remoto.leb.usp.br/remoto/spindle_simulator.htm" target="_blank" rel="noopener">Muscle Spindle Simulator</a>, by
               Vitor M. Chaud and Andr&eacute; F. Kohn, is a Java implementation of the spindle model of Mileusnic et
-              al. (2006), one of the two ReMoto offers.</dd>
+              al. (2006), one of the two spindle models ReMoto offers.</dd>
           </div>
           <div>
             <dt>Fortran version</dt>

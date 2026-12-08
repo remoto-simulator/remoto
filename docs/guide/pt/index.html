@@ -598,7 +598,7 @@
 
 <span class="c"># ou, num script</span>
 from pyremoto import Run, to_neo
-run = Run("remoto-01M8XXXX.zip")      <span class="c"># ou a pasta do remoto run</span>
+run = Run("remoto-01M8XXXX.zip")      <span class="c"># ou a pasta de saída do remoto run</span>
 mns = run.spikes("disparos-SOL")      <span class="c"># um trem de disparos (ms) por motoneurônio</span>
 force = run.series("forca-SOL")       <span class="c"># force.times_ms, force.values, em N</span>
 block = to_neo(run)                   <span class="c"># um neo.Block, para o Elephant ou o SpikeInterface</span></pre>
