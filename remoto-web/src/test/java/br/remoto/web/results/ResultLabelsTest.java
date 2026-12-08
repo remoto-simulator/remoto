@@ -73,4 +73,49 @@ class ResultLabelsTest {
             LocaleContextHolder.resetLocaleContext();
         }
     }
+
+    /**
+     * The interneurons by the names the editor gives them, the axis of the FFT, and the heads of a
+     * table, which keeps its columns for the CSV (issue #72, S35 and S42; issue #73, G64 and G65).
+     */
+    @Test
+    void interneuronsFftAndTablesAreInPortuguese() {
+        assertThat(pt.translate("Interneurons of the extensors (SOL, MG and LG)"))
+                .isEqualTo("Interneurônios dos extensores (SOL, MG e LG)");
+        assertThat(pt.translate("Spike Times - All IaIns (extensors)"))
+                .isEqualTo("Instantes dos disparos - Todos os IaIn (extensores)");
+        assertThat(pt.translate("Frequency [Hz]")).isEqualTo("Frequência [Hz]");
+        assertThat(pt.column("axon_threshold[mA]")).isEqualTo("limiar do axônio [mA]");
+        assertThat(pt.column("interval_3_rate[Hz]")).isEqualTo("taxa do intervalo 3 [Hz]");
+        assertThat(pt.column("something_else")).isEqualTo("something_else");
+
+        var table = new ResultViews.View("Properties - Interneurons of the flexor (TA)", "", "", "tabela", List.of(),
+                null, new ResultViews.Table(List.of("unit", "threshold[mV]"), List.of()), 0, null);
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
+        try {
+            var shown = ResultLabels.localize(table);
+            assertThat(shown.title()).isEqualTo("Propriedades - Interneurônios do flexor (TA)");
+            assertThat(shown.table().labels()).containsExactly("unidade", "limiar [mV]");
+            assertThat(shown.table().columns()).as("the names of the CSV").containsExactly("unit", "threshold[mV]");
+        } finally {
+            LocaleContextHolder.resetLocaleContext();
+        }
+    }
+
+    /** The line under a histogram, in the language and the number format of the page (issue #72, S32). */
+    @Test
+    void theHistogramSummaryFollowsTheLanguage() {
+        LocaleContextHolder.setLocale(Locale.forLanguageTag("pt-BR"));
+        try {
+            assertThat(br.remoto.web.i18n.Messages.msg("results.histogram.summary", 1234, 20, "1,000"))
+                    .isEqualTo("1.234 intervalos em 20 classes de 1,000 ms");
+            assertThat(br.remoto.web.i18n.Messages.msg("results.histogram.summary", 1, 20, "1,000"))
+                    .isEqualTo("1 intervalo em 20 classes de 1,000 ms");
+            LocaleContextHolder.setLocale(Locale.ENGLISH);
+            assertThat(br.remoto.web.i18n.Messages.msg("results.histogram.summary", 1234, 20, "1.000"))
+                    .isEqualTo("1,234 intervals in 20 bins of 1.000 ms");
+        } finally {
+            LocaleContextHolder.resetLocaleContext();
+        }
+    }
 }

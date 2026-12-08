@@ -60,15 +60,22 @@ public final class ResultLabels {
     }
 
     /**
-     * The title, axes and series names of a graphic in the language of this request. A table keeps
-     * its title: the page recognises the summary table by it. The statistics lines ("Mean",
-     * "Mean - SD", "Mean + SD") keep their names too: the page draws them by those names, and
-     * shows them in its own language.
+     * The title, axes and series names of a graphic in the language of this request. The statistics
+     * lines ("Mean", "Mean - SD", "Mean + SD") keep their names: the page draws them by those names,
+     * and shows them in its own language. A table has its title and the heads of its columns
+     * translated, in {@link ResultViews.Table#labels}; its columns keep the names of the CSV
+     * (issue #73, G64).
      */
     public static ResultViews.View localize(ResultViews.View v) {
         Labels l = labels(LocaleContextHolder.getLocale());
-        if (l.isEmpty() || v.table() != null) {
+        if (l.isEmpty()) {
             return v;
+        }
+        if (v.table() != null) {
+            ResultViews.Table t = v.table();
+            return new ResultViews.View(l.translate(v.title()), v.xLabel(), v.yLabel(), v.kind(), v.series(),
+                    v.stats(), new ResultViews.Table(t.columns(), t.rows(), t.columns().stream().map(l::column).toList()),
+                    v.totalPoints(), v.message(), v.numbers());
         }
         List<ResultViews.Series> series = v.series() == null ? null : v.series().stream()
                 .map(s -> s.label() == null || s.label().startsWith("Mean") ? s
@@ -140,6 +147,23 @@ public final class ResultLabels {
 
         boolean isEmpty() {
             return exact.isEmpty() && patterns.isEmpty();
+        }
+
+        /**
+         * The head of a column of a results table ({@code axon_threshold[mA]}), from the entry
+         * {@code column.<name>} without the unit, which is kept; a column without an entry stays
+         * as it is.
+         */
+        String column(String english) {
+            if (english == null || english.isBlank() || isEmpty()) {
+                return english;
+            }
+            int bracket = english.indexOf('[');
+            String name = bracket < 0 ? english : english.substring(0, bracket);
+            String key = "column." + name;
+            String translated = translate(key);
+            return translated.equals(key) ? english : bracket < 0 ? translated
+                    : translated + " " + english.substring(bracket);
         }
 
         String translate(String english) {

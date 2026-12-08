@@ -69,8 +69,20 @@ public final class ResultMenu {
             "RBE_ext", "ExcINs_ext", "RBE_flex", "ExcINs_flex", "RBI_ext", "InhINs_ext", "RBI_flex", "InhINs_flex",
             "excitatory_MN", "Noise excitatory (MNs)", "inhibitory_MN", "Noise inhibitory (MNs)",
             "excitatory_RC", "Noise excitatory (RCs)", "inhibitory_RC", "Noise inhibitory (RCs)");
-    private static final Map<String, String> IN_NAMES = Map.of("RC", "renshaw", "IaIn", "IaIN", "IbIn", "IbIN",
-            "gII", "gII");
+    /**
+     * The groups of interneurons, as "All MNs" names the motoneurons. They read "renshaw", "IaIN" and
+     * "IbIN", the codes of the original screen, which the editor spells IaIn and IbIn (issue #72, S35).
+     */
+    private static final Map<String, String> IN_NAMES = Map.of("RC", "All Renshaw cells", "IaIn", "All IaIns",
+            "IbIn", "All IbIns", "gII", "All gIIs");
+    /**
+     * The pools of interneurons by the names the editor gives them; the menu showed the codes
+     * {@code IN_ext} and {@code IN_flex} (issue #72, S35; issue #73, G65).
+     */
+    static final Map<String, String> IN_POOL_NAMES = Map.of("IN_ext", "Interneurons of the extensors (SOL, MG and LG)",
+            "IN_flex", "Interneurons of the flexor (TA)");
+    /** The same pools in the title of a graphic, after the group: "All IaIns (extensors)". */
+    static final Map<String, String> IN_POOL_SHORT = Map.of("IN_ext", "extensors", "IN_flex", "flexor");
     private static final List<Option> MN_SPIKE_POINTS = List.of(new Option("terminal", "at Terminal"),
             new Option("soma", "at Soma"));
     private static final List<Option> AF_SPIKE_POINTS = List.of(new Option("terminal", "at Terminal"),
@@ -284,7 +296,7 @@ public final class ResultMenu {
                 }
             }
             boolean stored = addStored(catalog, "interneuronios", n, "IN", list);
-            nuclei.add(new Option(n, n));
+            nuclei.add(new Option(n, IN_POOL_NAMES.getOrDefault(n, n)));
             neurons.put(n, list);
             boolean properties = names.contains("tabela-interneuronios-" + n);
             List<GraphicOption> g = new ArrayList<>();

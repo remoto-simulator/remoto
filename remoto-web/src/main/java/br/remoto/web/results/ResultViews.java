@@ -156,7 +156,14 @@ public final class ResultViews {
     public record Stats(int points, double mean, double variance, double std, double cv, double min, double max) {
     }
 
-    public record Table(List<String> columns, List<List<String>> rows) {
+    /**
+     * @param labels the heads of the columns as the page shows them, in its language; the columns
+     *               keep the names of the CSV (issue #73, G64)
+     */
+    public record Table(List<String> columns, List<List<String>> rows, List<String> labels) {
+        public Table(List<String> columns, List<List<String>> rows) {
+            this(columns, rows, columns);
+        }
     }
 
     /**
@@ -380,6 +387,14 @@ public final class ResultViews {
         return String.format(Locale.ROOT, "%.4g", v);
     }
 
+    /**
+     * As {@link #significant}, in the decimal mark of the language of the page: the histogram said
+     * "1.000 ms" on a page that writes "1,000 ms" (issue #72, S32).
+     */
+    private static String localSignificant(double v) {
+        return String.format(org.springframework.context.i18n.LocaleContextHolder.getLocale(), "%.4g", v);
+    }
+
     /** Cada taxa de estímulo com a primeira amostra da força do músculo depois dela, como a tela antiga. */
     private View stimulusRateVsForce(Options o, Graphics.Graphic g, String who, List<double[]> rates) {
         ResultFiles.Columns force = column("forca-" + o.nucleus());
@@ -404,7 +419,7 @@ public final class ResultViews {
             }
         }
         if (values.isEmpty()) {
-            return empty(o, g.title() + " - " + who, g, "histograma", "Sem intervalos entre disparos.");
+            return empty(o, g.title() + " - " + who, g, "histograma", Messages.msg("results.histogram.empty"));
         }
         double min = values.stream().mapToDouble(Double::doubleValue).min().orElse(0);
         double max = values.stream().mapToDouble(Double::doubleValue).max().orElse(0);
@@ -422,8 +437,7 @@ public final class ResultViews {
         Series s = new Series(who, centers, counts);
         return new View(g.title() + " - " + who, g.xLabel(), g.yLabel(), "histograma", List.of(s),
                 stats(o, values.stream().mapToDouble(Double::doubleValue).toArray()), null, values.size(),
-                values.size() + " intervalos em " + bins + " bins de " + String.format(java.util.Locale.ROOT, "%.4g", width)
-                        + " ms");
+                Messages.msg("results.histogram.summary", values.size(), bins, localSignificant(width)));
     }
 
     /** Sinais de um neurônio guardado: potenciais, condutâncias, corrente injetada e o plano de fase do soma. */
@@ -790,7 +804,8 @@ public final class ResultViews {
             case "mus" -> "tabela-unidades-motoras-";
             default -> "tabela-motoneuronios-";
         } + o.nucleus();
-        return tableView(name, "Properties - " + o.nucleus(), o);
+        return tableView(name, "Properties - " + ("ins".equals(o.element())
+                ? ResultMenu.IN_POOL_NAMES.getOrDefault(o.nucleus(), o.nucleus()) : o.nucleus()), o);
     }
 
     private View summaryTable(Options o) {
@@ -925,13 +940,16 @@ public final class ResultViews {
             case "mns" -> "todos".equals(n) ? "All MNs" : "All MNs " + n;
             case "afs" -> "All " + n + " afferents";
             case "ins" -> switch (n) {
-                case "RC" -> "renshaw";
-                case "IaIn" -> "IaIN";
-                case "IbIn" -> "IbIN";
+                case "RC" -> "All Renshaw cells";
+                case "IaIn" -> "All IaIns";
+                case "IbIn" -> "All IbIns";
+                case "gII" -> "All gIIs";
                 default -> n;
             };
             default -> n;
-        } + (o.nucleus().isEmpty() || "dts".equals(o.element()) ? "" : " (" + o.nucleus() + ")");
+        } + (o.nucleus().isEmpty() || "dts".equals(o.element()) ? ""
+                : " (" + ("ins".equals(o.element()) ? ResultMenu.IN_POOL_SHORT.getOrDefault(o.nucleus(), o.nucleus())
+                        : o.nucleus()) + ")");
     }
 
     private static String muscleLabel(Options o) {

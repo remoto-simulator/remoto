@@ -846,7 +846,9 @@
     if (!view.table) return;
     const limit = 2000;
     const table = el('table', { class: 'tabela tabela-resultados' });
-    table.append(el('thead', {}, el('tr', {}, ...view.table.columns.map((c) => el('th', { scope: 'col', text: c })))));
+    // the heads in the language of the page; the CSV keeps the names of the columns (issue #73, G64)
+    const heads = view.table.labels || view.table.columns;
+    table.append(el('thead', {}, el('tr', {}, ...heads.map((c) => el('th', { scope: 'col', text: c })))));
     const body = el('tbody');
     for (const row of view.table.rows.slice(0, limit)) body.append(el('tr', {}, ...row.map((c) => el('td', { text: c }))));
     table.append(body);

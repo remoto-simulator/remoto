@@ -48,6 +48,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   the editor show the one of the public scenario in the language of the page, and the question
   names the copy as the list does. Saving without touching the description keeps the stored one.
   The *Name* field still holds the stored English name, and now says so and how the list shows it.
+- **The results in Portuguese name the interneurons, the tables and the FFT in Portuguese** (issue
+  #72, S32, S35 and S42; issue #73, G64 and G65). The pools of interneurons were offered as
+  `IN_ext` and `IN_flex` and their groups as `renshaw`, `IaIN` and `IbIN`; they are now named as
+  the editor names them, *Interneurons of the extensors (SOL, MG and LG)* and *All IaIns*, in both
+  languages. The tables *Summary* and *Properties* kept an English title and the column names of
+  the CSV on a Portuguese page; the page now shows *Resumo* and the heads in Portuguese
+  (*limiar do axônio [mA]*), and the CSV keeps its columns (the API gives the heads in
+  `table.labels`). The axis of the FFT read *Frequency [Hz]*, and the line under a histogram of
+  intervals was fixed in Portuguese, with *bins* and a decimal point, whatever the language.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 
