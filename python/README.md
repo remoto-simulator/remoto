@@ -35,12 +35,15 @@ scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
 scenario.seed = 3
 scenario.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")
 
-run = run_local(scenario, "results/soleus", duration_ms=500, threads=4)
+run = run_local(scenario, "results/soleus-400", duration_ms=500, threads=4)
 ```
 
 `run_local` finds the runner in `jar=`, then in `REMOTO_JAR`, then in
 `remoto-cli/target/remoto-cli.jar` under the current folder, and Java in `java=`, `REMOTO_JAVA`,
-`JAVA_HOME` or the `PATH`. The number of threads never changes the result.
+`JAVA_HOME` or the `PATH`. The number of threads never changes the result. The folder has to be
+new or empty: the runner refuses one that already has files (exit code 2, raised as `RunFailed`),
+so that the files of two runs do not mix; run the example again with another folder, or delete
+this one. Without a folder, the run goes to a new temporary one.
 
 On a server, through the API (the address is the simulator's, ending in `/simulator`):
 
@@ -138,20 +141,23 @@ interval otherwise. A tract whose rate follows a ramp or a series of points has 
 ```python
 from pyremoto import Run
 
-run = Run("results/soleus")                # or Run("01M8....zip"), the export of the site
+run = Run("results/soleus-400")            # or Run("01M8....zip"), the export of the site
 run.provenance()                           # seed, engine version, scenario hash, step, duration
 run.outputs("disparos")                    # the spike outputs; "serie" and "tabela" for the others
 
 mns = run.spikes("disparos-SOL")           # one train (ms) per motoneuron, silent ones included
-mns.neurons[0]                             # Neuron(nucleus='SOL', category='MN', type='S', name='MN S 1', ...)
+mns.neurons[0]                             # Neuron(nucleus='SOL', category='MN', type='FF', name='MN FF 1', index=451, ...)
 force = run.series("forca-SOL")            # force.times_ms, force.values, force.unit == "N"
 vs = run.signals("sinais-SOL-S-1")         # vs.columns["Vs"], vs.units["Vs"] == "mV"
 run.table("tabela-resumo")                 # a table as rows of text
 ```
 
 The names of outputs and columns are those the engine writes (in Portuguese: `disparos` are
-spikes, `forca` force, `sinais` the stored signals of a neuron); `results/catalogo.csv` in every
-run describes each one in English, and `Run.catalog` reads it.
+spikes, `forca` force, `sinais` the stored signals of a neuron); `results/catalogo.csv.gz` in every
+run (`catalogo.csv` in the `.zip` of the site) describes each one in English, and `Run.catalog`
+reads it. The neurons of a spike output come in the order of the summary table (`tabela-resumo`),
+not of size: in the run above, the 50 FF units first, then the 400 S and the 50 FR. `index` is the
+number of the neuron in the spike file.
 
 ## Measure a steady contraction
 
@@ -160,9 +166,11 @@ measures it after a filter and after removing its drift, and `pyremoto.analysis`
 run, so that a simulated number and a published one are the same measure:
 
 ```python
-from pyremoto import Run, discharge_statistics, power_law, steady
+from pyremoto import (Scenario, discharge_statistics, power_law, run_local, set_descending_command,
+                      steady)
 
-run = Run("results/contraction")
+scenario = Scenario.load("scenarios/projectfr-force-variability.json")
+run = run_local(scenario, "results/contraction", duration_ms=5000)   # or Run(...) of a run you have
 torque = steady(run.series("torque"), 2000, 5000)        # 25 Hz, zero phase, detrended
 torque.mean, torque.sd, torque.cv                        # in the unit of the series; cv = sd / |mean|
 emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remove_trend=False)
@@ -171,8 +179,12 @@ units = discharge_statistics(run.spikes("disparos-SOL"), 2000, 5000)
 units.rate_hz, units.isi_cv, units.cv2                   # one value per motoneuron, nan when not measured
 units.summary()                                          # active and measured units, median, mean and SD
 
-law = power_law(mean_torques, torque_sds)                # the slope in log-log, with its 95 % interval
-law.slope, law.low, law.high
+torques = []                                             # one run per level of the descending command
+for rate in (50, 100, 150):
+    level = set_descending_command(Scenario.load("scenarios/projectfr-force-variability.json"), rate_hz=rate)
+    torques.append(steady(run_local(level, duration_ms=5000).series("torque"), 2000, 5000))
+law = power_law([abs(t.mean) for t in torques], [t.sd for t in torques])  # the torque is negative here
+law.slope, law.low, law.high                             # the slope in log-log, with its 95 % interval
 ```
 
 - **`steady`** filters the whole series (a zero-phase Butterworth low-pass, `cutoff_hz=25` and
@@ -221,8 +233,8 @@ block = to_neo(run)                        # a neo.Block, for Elephant, SpikeInt
 write_nwb(run, "soleus.nwb")               # an NWB file
 ```
 
-Or from the shell: `python -m pyremoto nwb results/soleus soleus.nwb`, and
-`python -m pyremoto info results/soleus` to see what a run holds.
+Or from the shell: `python -m pyremoto nwb results/soleus-400 soleus.nwb`, and
+`python -m pyremoto info results/soleus-400` to see what a run holds.
 
 A ReMoto server can make the NWB file itself: give it a Python with this package
 (`REMOTO_PYTHON_COMMAND=/opt/remoto/venv/bin/python`, see `deploy/remoto.env.example`), and the
