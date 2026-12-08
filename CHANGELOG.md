@@ -18,6 +18,20 @@ identifiers below are those of `master`.
 To be released as 4.3.0. Software version on `master`: `4.3.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
+### Added
+
+- **`remoto sweep --seeds N` repeats each value with N seeds and summarises each measure** (issue
+  #50). One run of a scenario with a random input is one sample, and nothing on the command line
+  said so. Repetition *i*, from 0 to N − 1, runs with the seed of the scenario (or of `--seed`) plus
+  *i*, so the first is the run without the option. `sweep.csv` gets the seed of each run in a new
+  `seed` column, and `sweep-summary.csv` has, per value and per measure, *n*, the mean, the
+  standard deviation (with *n* − 1), the standard error and the 95 % confidence interval of the
+  mean with Student's t; with one run the spread is an empty cell, not zero. Each value is treated
+  as an independent sample: the same seed does not pair two values when the value changes how many
+  draws a run makes. It works with `--protocol hm`, `ct` and `force` too, and `--param seed` is
+  refused with it. Without `--seeds`, `sweep.csv` is the same, byte for byte, and no summary is
+  written. The help of `run` and of `sweep` now says that one run is a sample.
+
 ### Fixed
 
 - **The Portuguese editor names the duration screen as its menu does** (issue #72, S10, S27 and

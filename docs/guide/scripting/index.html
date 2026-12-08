@@ -390,7 +390,8 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <li>a value of the <code>settings</code> of the scenario, by its path
               (<code>settings.nerveStimulus.PTN.pulseWidth</code>);</li>
             <li><code>seed</code>: repetitions of the same scenario with different draws
-              (<code>--param seed --range 1:20:1</code> is twenty seeds);</li>
+              (<code>--param seed --range 1:20:1</code> is twenty seeds; to repeat each value of another parameter
+              with several seeds, see <code>--seeds</code> below);</li>
             <li><code>durationMs</code>: the duration.</li>
           </ul>
           <p>The <b>values</b> come from <code>--values 5,10,20</code> or from <code>--range FROM:TO:STEP</code>, one
@@ -479,6 +480,57 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <code>--keep-runs</code> also keeps the whole folder of each simulation (<code>run-1/</code>,
             <code>run-2/</code>...), with the scenario of that value. <code>--seed</code>, <code>--duration-ms</code>
             and <code>--threads</code> do what they do in <code>run</code>.</p>
+        </div>
+        <h3 class="mt-14">Repetitions with several seeds: <code>--seeds</code></h3>
+        <div class="prose">
+          <p>One run of a scenario with a random input (descending tracts, afferents, noise) is one sample: another
+            seed gives another number. <code>--seeds N</code> runs each value with N seeds and summarises each measure
+            across them, with the ready protocols too.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+    --protocol force --values 3,4 --seeds 5 --duration-ms 1000 -o results/force-seeds
+[1/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 17
+[2/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 18
+...
+[10/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4.0, seed = 21
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",seed,forca_media,forca_dp,forca_cv,motoneuronios
+3,17,338.344,17.1572,0.0507093,322
+3,18,330.242,9.82796,0.0297599,315
+...
+4,21,64.8221,4.98386,0.0768852,127
+/home/you/remoto/results/force-seeds/sweep.csv
+/home/you/remoto/results/force-seeds/sweep-summary.csv
+<span class="p">$</span> cat results/force-seeds/sweep-summary.csv
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",measure,n,mean,sd,se,ci95_low,ci95_high
+3,forca_media,5,340.098,9.90440,4.42938,327.800,352.395
+3,forca_dp,5,15.1490,6.71792,3.00434,6.80760,23.4904
+3,forca_cv,5,0.0443677,0.0187968,0.00840617,0.0210285,0.0677070
+3,motoneuronios,5,322.600,10.6442,4.76025,309.383,335.817
+4,forca_media,5,63.2058,5.73660,2.56549,56.0829,70.3288
+4,forca_dp,5,4.66807,1.19635,0.535024,3.18260,6.15353
+4,forca_cv,5,0.0730850,0.0137106,0.00613155,0.0560611,0.0901089
+4,motoneuronios,5,132.800,11.0091,4.92341,119.130,146.470</pre>
+        <div class="prose">
+          <p class="mt-11">Here the mean force of the soleus in the window of the protocol, the second half of the
+            second, is 340.1&nbsp;N when the mean interval of the tract is 3&nbsp;ms (95&nbsp;% confidence interval
+            327.8 to 352.4&nbsp;N, five seeds) and 63.2&nbsp;N at 4&nbsp;ms (56.1 to 70.3&nbsp;N).</p>
+          <p>Repetition <i>i</i>, from 0 to N&minus;1, runs with the seed of the scenario (or that of
+            <code>--seed</code>) plus <i>i</i>: here 17 to 21. The first repetition is therefore the run without
+            <code>--seeds</code>, and the same command gives the same files. The runs still go one after another, so
+            N seeds take N times as long. <code>sweep.csv</code> gets a
+            <code>seed</code> column after the parameter, one row per run, the seeds of each value together
+            (<code>run-<i>k</i>/</code> of <code>--keep-runs</code> is row <i>k</i>). <code>sweep-summary.csv</code>
+            has one row per value and measure: <code>n</code>, the runs in which the measure has a value; the
+            <code>mean</code>; <code>sd</code>, the standard deviation with n&minus;1; <code>se</code>, the standard
+            error, sd/&radic;n; and <code>ci95_low</code> and <code>ci95_high</code>, the 95&nbsp;% confidence interval
+            of the mean with Student's t. With one run the spread is an empty cell, not zero. Without
+            <code>--seeds</code> nothing changes: <code>sweep.csv</code> has no seed column and no summary is written.
+            <code>--seeds</code> does not go with <code>--param seed</code>, whose values are already the seeds.</p>
+          <p>Each value is summarised as an <b>independent sample</b>, not paired with the others. The draws of a run
+            come from one sequential generator, so the same seed at two values gives the same draws only if the change
+            of value leaves the number and the order of the draws alone. A change of the step does not (a Poisson tract
+            and the afferents draw once per step), nor does anything that changes the spikes of the afferents, which draw
+            in closed loop.</p>
         </div>
       </div>
     </section>

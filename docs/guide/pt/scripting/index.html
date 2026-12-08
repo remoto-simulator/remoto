@@ -384,7 +384,8 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <li>um valor dos <code>settings</code> do cenário, pelo caminho
               (<code>settings.nerveStimulus.PTN.pulseWidth</code>);</li>
             <li><code>seed</code>: repetições do mesmo cenário com sorteios diferentes
-              (<code>--param seed --range 1:20:1</code> são vinte sementes);</li>
+              (<code>--param seed --range 1:20:1</code> são vinte sementes; para repetir cada valor de outro
+              parâmetro com várias sementes, veja <code>--seeds</code> abaixo);</li>
             <li><code>durationMs</code>: a duração.</li>
           </ul>
           <p>Os <b>valores</b> vêm de <code>--values 5,10,20</code> ou de <code>--range DE:ATÉ:PASSO</code>, um ou
@@ -473,6 +474,58 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <code>--keep-runs</code> guarda também a pasta completa de cada simulação (<code>run-1/</code>,
             <code>run-2/</code>...), com o cenário daquele valor. <code>--seed</code>, <code>--duration-ms</code> e
             <code>--threads</code> fazem o mesmo que no <code>run</code>.</p>
+        </div>
+        <h3 class="mt-14">Repetições com várias sementes: <code>--seeds</code></h3>
+        <div class="prose">
+          <p>Uma simulação de um cenário com entrada aleatória (tratos descendentes, aferentes, ruído) é uma amostra:
+            outra semente dá outro número. <code>--seeds N</code> roda cada valor com N sementes e resume cada medida
+            entre elas, também nos protocolos prontos.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+    --protocol force --values 3,4 --seeds 5 --duration-ms 1000 -o resultados/forca-sementes
+[1/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 17
+[2/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 18
+...
+[10/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4.0, seed = 21
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",seed,forca_media,forca_dp,forca_cv,motoneuronios
+3,17,338.344,17.1572,0.0507093,322
+3,18,330.242,9.82796,0.0297599,315
+...
+4,21,64.8221,4.98386,0.0768852,127
+/home/you/remoto/resultados/forca-sementes/sweep.csv
+/home/you/remoto/resultados/forca-sementes/sweep-summary.csv
+<span class="p">$</span> cat resultados/forca-sementes/sweep-summary.csv
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",measure,n,mean,sd,se,ci95_low,ci95_high
+3,forca_media,5,340.098,9.90440,4.42938,327.800,352.395
+3,forca_dp,5,15.1490,6.71792,3.00434,6.80760,23.4904
+3,forca_cv,5,0.0443677,0.0187968,0.00840617,0.0210285,0.0677070
+3,motoneuronios,5,322.600,10.6442,4.76025,309.383,335.817
+4,forca_media,5,63.2058,5.73660,2.56549,56.0829,70.3288
+4,forca_dp,5,4.66807,1.19635,0.535024,3.18260,6.15353
+4,forca_cv,5,0.0730850,0.0137106,0.00613155,0.0560611,0.0901089
+4,motoneuronios,5,132.800,11.0091,4.92341,119.130,146.470</pre>
+        <div class="prose">
+          <p class="mt-11">Aqui a força média do sóleo na janela do protocolo, a segunda metade do segundo, é de
+            340,1&nbsp;N quando o intervalo médio do trato é de 3&nbsp;ms (intervalo de confiança de 95&nbsp;% de 327,8 a
+            352,4&nbsp;N, em cinco sementes) e de 63,2&nbsp;N com 4&nbsp;ms (de 56,1 a 70,3&nbsp;N).</p>
+          <p>A repetição <i>i</i>, de 0 a N&minus;1, roda com a semente do cenário (ou a de
+            <code>--seed</code>) mais <i>i</i>: aqui, de 17 a 21. A primeira repetição é, portanto, a simulação sem
+            <code>--seeds</code>, e o mesmo comando dá os mesmos arquivos. As simulações continuam rodando uma depois da
+            outra, então N sementes levam N vezes o tempo. O <code>sweep.csv</code> ganha a coluna
+            <code>seed</code> depois do parâmetro, uma linha por simulação, com as sementes de cada valor juntas
+            (a <code>run-<i>k</i>/</code> do <code>--keep-runs</code> é a linha <i>k</i>). O
+            <code>sweep-summary.csv</code> tem uma linha por valor e por medida: <code>n</code>, as simulações em que a
+            medida tem valor; a média (<code>mean</code>); <code>sd</code>, o desvio-padrão com n&minus;1;
+            <code>se</code>, o erro-padrão, sd/&radic;n; e <code>ci95_low</code> e <code>ci95_high</code>, o intervalo
+            de confiança de 95&nbsp;% da média, com o t de Student. Com uma simulação só, a dispersão fica em branco, e
+            não zero. Sem <code>--seeds</code> nada muda: o <code>sweep.csv</code> não tem a coluna da semente e nenhum
+            resumo é gravado. <code>--seeds</code> não combina com <code>--param seed</code>, cujos valores já são as
+            sementes.</p>
+          <p>Cada valor é resumido como uma <b>amostra independente</b>, não pareada com as outras. Os sorteios de uma
+            simulação saem de um único gerador sequencial, então a mesma semente em dois valores só dá os mesmos
+            sorteios se a mudança de valor não altera quantos sorteios acontecem nem em que ordem. Mudar o passo
+            altera (um trato de Poisson e os aferentes sorteiam a cada passo), e também qualquer coisa que mude os
+            disparos dos aferentes, que sorteiam em malha fechada.</p>
         </div>
       </div>
     </section>

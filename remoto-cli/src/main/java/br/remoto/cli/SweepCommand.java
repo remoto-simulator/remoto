@@ -35,6 +35,11 @@ import java.util.function.IntFunction;
 /**
  * {@code remoto sweep scenario.json ...}: a batch protocol, the same scenario run for each value
  * of a parameter, with a table of the measures of each simulation (sweep.csv).
+ *
+ * <p>With {@code --seeds N} each value runs with N seeds, the seed of the scenario plus 0 to N - 1,
+ * so that the first repetition is the run without the option; sweep.csv gets the seed of each run,
+ * and {@link SweepSummary} writes the mean and the confidence interval of each measure (issue #50).
+ * Without the option the files are those of before, byte for byte.
  */
 @Command(name = "sweep",
         description = {"Roda o cenário uma vez para cada valor de um parâmetro e grava as medidas de cada"
@@ -45,7 +50,11 @@ import java.util.function.IntFunction;
                         + " --protocol force (variabilidade da força, variando o intervalo médio de um trato"
                         + " descendente; num trato declarado por um sinal constante, o intervalo substitui o"
                         + " sinal).",
-                "Ou um lote qualquer: --param e --measure (ver abaixo)."},
+                "Ou um lote qualquer: --param e --measure (ver abaixo).",
+                "Uma simulação é uma amostra: num cenário com entrada aleatória (tratos, aferentes, ruído),"
+                        + " outra semente dá outro número. Com --seeds N cada valor roda com N sementes, e"
+                        + " sweep-summary.csv traz a média, o desvio-padrão, o erro-padrão e o intervalo de"
+                        + " confiança de 95%% de cada medida."},
         sortOptions = false)
 final class SweepCommand implements Callable<Integer> {
 
@@ -124,6 +133,16 @@ final class SweepCommand implements Callable<Integer> {
     @Option(names = "--seed", description = "sobrescreve a seed do cenário")
     Long seed;
 
+    @Option(names = "--seeds", paramLabel = "N",
+            description = "repete cada valor com N sementes: a repetição i, de 0 a N-1, usa a seed do cenário (ou a"
+                    + " de --seed) mais i, e a repetição 0 é a simulação sem --seeds. sweep.csv ganha a coluna"
+                    + " seed, com uma linha por simulação, e sweep-summary.csv traz, por valor e por medida, n,"
+                    + " a média, o desvio-padrão (com n-1), o erro-padrão e o intervalo de confiança de 95%% da"
+                    + " média (t de Student). Cada valor é uma amostra independente: a mesma semente não emparelha"
+                    + " dois valores, porque o valor pode mudar quantos sorteios a simulação faz. Não combina com"
+                    + " --param seed.")
+    Integer seeds;
+
     @Option(names = "--duration-ms", description = "sobrescreve a duração simulada (ms)")
     Double durationMs;
 
@@ -182,6 +201,7 @@ final class SweepCommand implements Callable<Integer> {
             }
             // checks the parameter before running
             sweep.parameter().apply(base, list.get(0));
+            checkSeeds(sweep, base);
         } catch (IllegalArgumentException e) {
             System.err.println("erro: " + e.getMessage());
             return 2;
@@ -196,45 +216,49 @@ final class SweepCommand implements Callable<Integer> {
 
         Files.createDirectories(out);
         SimulationEngine engine = RemotoCli.engines(threads).forScenario(base);
-        IntFunction<ResultSink> extra = null;
-        if (keepRuns) {
-            Scenario b = base;
-            Sweep s = sweep;
-            extra = i -> {
-                Path dir = out.resolve("run-" + (i + 1));
-                try {
-                    Files.createDirectories(dir.resolve("results"));
-                    StorageFiles.writeAtomically(dir.resolve("config.json"),
-                            json.toBytes(s.parameter().apply(b, s.values().get(i))));
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
-                return new CsvGzResultSink(dir.resolve("results"));
-            };
-        }
 
-        int total = sweep.values().size();
+        int repetitions = seeds == null ? 1 : seeds;
+        long total = (long) sweep.values().size() * repetitions;
         Cancellation cancellation = Cancellation.onShutdown();
         MemoryLimit memory = MemoryLimit.ofJvm();
-        List<Sweep.Row> rows;
+        List<Sweep.Row> rows = new ArrayList<>();
+        List<Long> rowSeeds = new ArrayList<>();
         try {
-            rows = sweep.run(base, engine, extra, new Sweep.Listener() {
-                @Override
-                public void started(int index, double value) {
-                    memory.next();
-                    System.err.printf("[%d/%d] %s = %s%n", index + 1, total, sweep.parameter().spec(), value);
-                }
+            // value by value, and each value with its seeds in a row: run k of the batch (run-k/ of
+            // --keep-runs) is row k of sweep.csv
+            for (double value : sweep.values()) {
+                Sweep one = new Sweep(sweep.parameter(), List.of(value), sweep.measures());
+                for (int r = 0; r < repetitions; r++) {
+                    // repetition 0 is the scenario as it is: the run without --seeds
+                    Scenario seeded = r == 0 ? base : base.withSeed(base.seed() + r);
+                    int index = rows.size();
+                    IntFunction<ResultSink> extra = !keepRuns ? null
+                            : i -> keep(json, index, one.parameter().apply(seeded, value));
+                    rows.addAll(one.run(seeded, engine, extra, new Sweep.Listener() {
+                        @Override
+                        public void started(int i, double v) {
+                            memory.next();
+                            if (seeds == null) {
+                                System.err.printf("[%d/%d] %s = %s%n", index + 1, total, sweep.parameter().spec(), v);
+                            } else {
+                                System.err.printf("[%d/%d] %s = %s, seed = %d%n", index + 1, total,
+                                        sweep.parameter().spec(), v, seeded.seed());
+                            }
+                        }
 
-                @Override
-                public void progress(int index, double fraction) {
-                    memory.progress(fraction);
-                }
+                        @Override
+                        public void progress(int i, double fraction) {
+                            memory.progress(fraction);
+                        }
 
-                @Override
-                public boolean cancelled() {
-                    return cancellation.cancelled() || memory.exceeded();
+                        @Override
+                        public boolean cancelled() {
+                            return cancellation.cancelled() || memory.exceeded();
+                        }
+                    }));
+                    rowSeeds.add(seeded.seed());
                 }
-            });
+            }
         } catch (SimulationCancelledException cancelled) {
             if (memory.exceeded()) {
                 System.err.println(memory.message());
@@ -250,11 +274,56 @@ final class SweepCommand implements Callable<Integer> {
         }
 
         StringBuilder csv = new StringBuilder();
-        sweep.writeCsv(rows, csv);
+        if (seeds == null) {
+            sweep.writeCsv(rows, csv);
+        } else {
+            SweepSummary.writeRuns(sweep, rows, rowSeeds, csv);
+        }
         StorageFiles.writeAtomically(out.resolve("sweep.csv"), csv.toString().getBytes(StandardCharsets.UTF_8));
         System.out.print(csv);
         System.err.println(out.resolve("sweep.csv").toAbsolutePath());
+        if (seeds != null) {
+            StringBuilder summary = new StringBuilder();
+            SweepSummary.writeSummary(sweep, rows, repetitions, summary);
+            Path file = out.resolve(SweepSummary.FILE);
+            StorageFiles.writeAtomically(file, summary.toString().getBytes(StandardCharsets.UTF_8));
+            System.err.println(file.toAbsolutePath());
+        }
         return 0;
+    }
+
+    /**
+     * Refuses a {@code --seeds} that cannot run as the help says, before anything runs: fewer than
+     * one seed, seeds that are already the parameter, or a last seed past the largest long.
+     */
+    private void checkSeeds(Sweep sweep, Scenario base) {
+        if (seeds == null) {
+            return;
+        }
+        if (seeds < 1) {
+            throw new IllegalArgumentException("--seeds é quantas sementes rodar em cada valor, 1 ou mais: " + seeds);
+        }
+        if (sweep.parameter().spec().equals("seed")) {
+            throw new IllegalArgumentException("--seeds e --param seed não combinam: com --param seed os valores já"
+                    + " são as sementes. Para repetir cada valor de outro parâmetro com várias sementes, use --seeds;"
+                    + " para rodar sementes escolhidas, --param seed --values.");
+        }
+        if (base.seed() > Long.MAX_VALUE - (seeds - 1)) {
+            throw new IllegalArgumentException("com --seeds " + seeds + ", a última semente passaria do maior"
+                    + " inteiro a partir da seed " + base.seed() + "; use --seed com um número menor");
+        }
+    }
+
+    /** The folder of run {@code index} of the batch, for {@code --keep-runs}: its scenario and its results. */
+    private ResultSink keep(JsonCodec json, int index, Scenario scenario) {
+        Path dir = out.resolve("run-" + (index + 1));
+        try {
+            Files.createDirectories(dir.resolve("results"));
+            StorageFiles.writeAtomically(dir.resolve("config.json"), json.toBytes(scenario));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return new CsvGzResultSink(dir.resolve("results"));
     }
 
     /** The measures of the batch, each coverage with the reference given for it. */
