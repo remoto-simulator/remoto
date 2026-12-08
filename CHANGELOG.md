@@ -176,6 +176,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   neuron, which have more than two columns, answered 400 with the message of the Java parser
   (*For input string: "SOL"*). They still answer 400, now saying that the result is not a series of
   two numeric columns and where its CSV is, in the language of the request.
+- **A scenario imported again gets a name of its own** (issue #72, details). Importing the same
+  file twice, or a .zip with two scenarios of the same name, gave scenarios with identical names in
+  the list. The scenario still comes in, now with " (2)", " (3)"... after its name, and a public
+  scenario imported again is still shown as a copy of it.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

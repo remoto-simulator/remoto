@@ -232,6 +232,14 @@ class ApiIntegrationTest {
                 .andExpect(jsonPath("$.created[0].name").value("rápido"))
                 .andExpect(jsonPath("$.errors", hasSize(0)));
         mvc.perform(get("/api/scenarios").session(session("bruno"))).andExpect(jsonPath("$", hasSize(1)));
+
+        // the same file again comes in once more, with a name of its own (issue #72, details)
+        mvc.perform(multipart("/api/scenarios/import").file(new MockMultipartFile("files", "rapido.json",
+                                MediaType.APPLICATION_JSON_VALUE, exported))
+                        .session(session("bruno")).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.created[0].name").value("rápido (2)"));
+        mvc.perform(get("/api/scenarios").session(session("bruno"))).andExpect(jsonPath("$", hasSize(2)));
     }
 
     @Test
@@ -245,7 +253,8 @@ class ApiIntegrationTest {
                                 "application/zip", zip))
                         .session(session("bruno")).with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.created", hasSize(2)));
+                .andExpect(jsonPath("$.created", hasSize(2)))
+                .andExpect(jsonPath("$.created[1].name").value("rápido (2)"));
     }
 
     @Test

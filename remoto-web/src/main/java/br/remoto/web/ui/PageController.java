@@ -311,7 +311,7 @@ class PageController {
         String n = ScenarioTexts.withoutFormerPrefix(name);
         return n.equals(original)
                 || n.startsWith(original + " ")
-                && n.substring(original.length() + 1).matches("\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}( [(][0-9]+[)])?");
+                && n.substring(original.length() + 1).matches("(\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2} )?[(][0-9]+[)]|\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
     }
 
     /** O nome de mais uma cópia: o do cenário com a data e a hora, para não repetir o anterior. */
@@ -325,17 +325,8 @@ class PageController {
      * had the same name (issue #72, details).
      */
     private String newCopyName(Caller caller, String original) {
-        return unique(copyName(original, LocalDateTime.now()),
+        return ScenarioFiles.uniqueName(copyName(original, LocalDateTime.now()),
                 scenarios.list(caller.id()).stream().map(Scenario::name).collect(java.util.stream.Collectors.toSet()));
-    }
-
-    /** The name itself when no scenario has it yet, otherwise it with the first free " (n)", from 2. */
-    static String unique(String name, java.util.Set<String> taken) {
-        String unique = name;
-        for (int n = 2; taken.contains(unique); n++) {
-            unique = name + " (" + n + ")";
-        }
-        return unique;
     }
 
     private static Scenario withName(Scenario s, String name) {

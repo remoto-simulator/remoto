@@ -94,6 +94,8 @@ public class ScenarioFiles {
     public Imported importFiles(UserId owner, List<MultipartFile> files) {
         List<Scenario> created = new ArrayList<>();
         List<String> errors = new ArrayList<>();
+        Set<String> taken = new HashSet<>();
+        scenarios.list(owner).forEach(s -> taken.add(s.name()));
         int[] count = {0};
         for (MultipartFile file : files == null ? List.<MultipartFile>of() : files) {
             String name = file.getOriginalFilename() == null ? "arquivo" : file.getOriginalFilename();
@@ -107,9 +109,9 @@ public class ScenarioFiles {
             }
             try (InputStream in = file.getInputStream()) {
                 if (name.toLowerCase(Locale.ROOT).endsWith(".zip")) {
-                    importZip(owner, name, in, count, created, errors);
+                    importZip(owner, name, in, count, created, errors, taken);
                 } else {
-                    importOne(owner, name, readLimited(in), count, created, errors);
+                    importOne(owner, name, readLimited(in), count, created, errors, taken);
                 }
             } catch (IOException | IllegalStateException e) {
                 errors.add(Messages.msg("import.unreadable", name, e.getMessage()));
@@ -122,7 +124,7 @@ public class ScenarioFiles {
     }
 
     private void importZip(UserId owner, String zipName, InputStream in, int[] count,
-                           List<Scenario> created, List<String> errors) throws IOException {
+                           List<Scenario> created, List<String> errors, Set<String> taken) throws IOException {
         int entries = 0;
         int scenarioFiles = 0;
         try (ZipInputStream zip = new ZipInputStream(in)) {
@@ -135,7 +137,7 @@ public class ScenarioFiles {
                     continue;
                 }
                 scenarioFiles++;
-                importOne(owner, zipName + "/" + entryName, readLimited(zip), count, created, errors);
+                importOne(owner, zipName + "/" + entryName, readLimited(zip), count, created, errors, taken);
             }
         }
         // A file that is not a zip reads as one with no entries, and a zip with no .json inside
@@ -148,7 +150,7 @@ public class ScenarioFiles {
     }
 
     private void importOne(UserId owner, String name, byte[] content, int[] count,
-                           List<Scenario> created, List<String> errors) {
+                           List<Scenario> created, List<String> errors, Set<String> taken) {
         if (++count[0] > MAX_SCENARIOS) {
             if (count[0] == MAX_SCENARIOS + 1) {
                 errors.add(Messages.msg("import.tooMany", MAX_SCENARIOS));
@@ -175,13 +177,35 @@ public class ScenarioFiles {
             errors.add(name + ": " + String.join("; ", problems));
             return;
         }
+        // Importing the same file again gave a second scenario with the same name (issue #72,
+        // details): it still comes in, with " (2)", " (3)"... after the name.
+        String unique = uniqueName(scenario.name(), taken);
+        Scenario stored = java.util.Objects.equals(unique, scenario.name()) ? scenario.withId(null)
+                : new Scenario(null, unique, scenario.description(), scenario.schemaVersion(), scenario.seed(),
+                        scenario.durationMs(), scenario.stepMs(), scenario.engine(), scenario.legacy());
         try {
-            created.add(scenarios.create(owner, scenario.withId(null)).value());
+            created.add(scenarios.create(owner, stored).value());
+            taken.add(unique);
         } catch (br.remoto.web.sim.QuotaExceededException e) {
             // the area filled up: this file and the next say so, and those already in stay
             // (issue #72, S36)
             errors.add(name + ": " + e.getMessage());
         }
+    }
+
+    /**
+     * The name itself when no scenario of the area has it yet, otherwise it with the first free
+     * " (n)", from 2; a scenario with no name keeps none.
+     */
+    public static String uniqueName(String name, Set<String> taken) {
+        if (name == null) {
+            return null;
+        }
+        String unique = name;
+        for (int n = 2; taken.contains(unique); n++) {
+            unique = name + " (" + n + ")";
+        }
+        return unique;
     }
 
     /** Lê até {@link #MAX_SCENARIO_BYTES}; um arquivo maior não é um cenário (nem uma bomba de zip). */

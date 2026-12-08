@@ -1,5 +1,6 @@
 package br.remoto.web.ui;
 
+import br.remoto.web.api.ScenarioFiles;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
@@ -34,13 +35,25 @@ class ScenarioCopyNameTest {
     @Test
     void aSegundaCopiaDoMesmoMinutoGanhaUmNumero() {
         String name = PageController.copyName("Full model", LocalDateTime.of(2026, 12, 8, 10, 0));
-        assertThat(PageController.unique(name, java.util.Set.of("Full model"))).isEqualTo(name);
-        assertThat(PageController.unique(name, java.util.Set.of("Full model", name)))
+        assertThat(ScenarioFiles.uniqueName(name, java.util.Set.of("Full model"))).isEqualTo(name);
+        assertThat(ScenarioFiles.uniqueName(name, java.util.Set.of("Full model", name)))
                 .isEqualTo("Full model 2026-12-08-10-00 (2)");
-        assertThat(PageController.unique(name, java.util.Set.of(name, name + " (2)")))
+        assertThat(ScenarioFiles.uniqueName(name, java.util.Set.of(name, name + " (2)")))
                 .isEqualTo("Full model 2026-12-08-10-00 (3)");
         assertThat(PageController.isCopyName("Full model", "Full model 2026-12-08-10-00 (2)")).isTrue();
         assertThat(PageController.isCopyName("Full model", "Full model 2026-12-08-10-00 (x)")).isFalse();
+    }
+
+    /**
+     * Importar de novo o mesmo arquivo trazia um segundo cenário com o mesmo nome (issue #72,
+     * detalhes): ele entra com " (2)", e o de um cenário público continua reconhecido como cópia.
+     */
+    @Test
+    void oCenarioImportadoDeNovoGanhaUmNumero() {
+        assertThat(ScenarioFiles.uniqueName("Full model", java.util.Set.of("Full model"))).isEqualTo("Full model (2)");
+        assertThat(ScenarioFiles.uniqueName(null, java.util.Set.of("Full model"))).isNull();
+        assertThat(PageController.isCopyName("Full model", "Full model (2)")).isTrue();
+        assertThat(PageController.isCopyName("Full model", "Full model ()")).isFalse();
     }
 
     /**
