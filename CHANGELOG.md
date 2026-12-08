@@ -100,6 +100,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   model*, *Muscle model* and *Joint model* sat in a column of a type and cut the option chosen
   (*Pulse channels (origi*). The combo of a table with one column of values is now as wide as its
   longest option; the tables of the types keep their columns.
+- **The notes of the editor say what the screen does, not what the old site did** (issue #72, S18
+  and S20). The note of *Interneurons* said that the interneuron has one value per type, not a
+  range, while the table gives the threshold a *from* and a *to*; it now says that the threshold
+  goes from the first cell of a type to the last and the other three have one value per type. Notes
+  of *Descending Commands*, *Synapses - connections*, *Nerve Stimulation*, *Proprioceptors*, *Joint*
+  and *Muscles and EMG* cited Java classes of the old site (`InputAction`, `ConfigurationDAO`,
+  `StimulationAction`) and *the original site*, as did the message of a save whose values were
+  brought into range; they now say only what happens here. On the Portuguese *Interneurons* screen,
+  the note on stored signals spoke of motoneurons; it now speaks of interneurons, as the English one.
+- **The lines of *Synapses - kinetics* say which synapse each one is** (issue #72, S21). Each type
+  had two lines with the same label, *FF* and *FF*; they are now *FF (excitatory)* and *FF
+  (inhibitory)*, by the sign of the reversal potential, and the note says so. A label follows a
+  change of that sign when the screen is drawn again after saving.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

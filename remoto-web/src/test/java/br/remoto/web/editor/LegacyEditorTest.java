@@ -80,6 +80,20 @@ class LegacyEditorTest {
     }
 
     /**
+     * The lines of a type on Synapses - kinetics are its excitatory and its inhibitory synapses, and
+     * their labels say which, by the sign of the reversal potential (issue #72, S21): the type alone
+     * named two lines the same. A failure lists the labels.
+     */
+    @Test
+    void theLinesOfTheKineticsSayTheirPolarity() {
+        LegacyEditor editor = LegacyEditor.open(db.export(24), 5000, 0.05);
+        List<String> labels = editor.view("markov", Map.of("pool", "SOL")).sections().get(0).rows().stream()
+                .map(ScreenView.Row::label).toList();
+        assertThat(labels).isNotEmpty().doesNotHaveDuplicates()
+                .allMatch(l -> l.endsWith(" (excitatory)") || l.endsWith(" (inhibitory)"));
+    }
+
+    /**
      * Nerve Stimulation shows the pulse (start, stop, intensity...) before the two distances, so it is
      * in view on a laptop screen, while the form keeps the order of the original Action (issue #56).
      */

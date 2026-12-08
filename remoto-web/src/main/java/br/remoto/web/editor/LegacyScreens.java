@@ -5,6 +5,7 @@ import br.remoto.web.editor.ConfAdapters.SimulationSettings;
 import br.remoto.web.editor.LegacyScreen.Part;
 import br.remoto.web.editor.LegacyScreen.SelectorDef;
 import br.remoto.web.editor.ScreenView.Layout;
+import br.remoto.web.i18n.Messages;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ModulatingSignal;
@@ -355,7 +356,7 @@ public final class LegacyScreens {
                     conf.setListNeuronTypes(items.get(0));
                     conf.setListNeuronTypes(items.get(1));
                 },
-                List.of("Only active tracts keep their modulating signal (as in the original InputAction).",
+                List.of("Only active tracts keep their modulating signal when the scenario is saved.",
                         "Series modulation: with the modulation \"series\", the signal follows these points,"
                                 + " linearly interpolated, from the first to the last; two points at the same time"
                                 + " make a step. Write them as time and value separated by a space, the points"
@@ -413,9 +414,9 @@ public final class LegacyScreens {
                     conf.setSynapseTypes(new ArrayList<>(items.get(0)));
                 },
                 List.of("The synapses are in cards by the cell they come from, the descending tracts first, and in"
-                        + " each card those on the dendrite come before those on the soma (the original site had a"
-                        + " single list, the soma first): changing the compartment of a synapse moves its line to"
-                        + " the part of the new compartment when you save. Only motoneurons have two compartments;"
+                        + " each card those on the dendrite come before those on the soma: changing the"
+                        + " compartment of a synapse moves its line to the part of the new compartment when you"
+                        + " save. Only motoneurons have two compartments;"
                         + " an interneuron has a single one, so its incoming synapses have no compartment to choose"
                         + " and the column is left out.",
                         "Distance decay (new in ReMoto 4): each synapse of the type gets the weight"
@@ -618,8 +619,9 @@ public final class LegacyScreens {
                 List.of(
                         "The interneuron has a single compartment: the threshold, the specific"
                                 + " capacitance, the specific resistance and the total area are what set how it"
-                                + " charges and when it fires. Unlike the motoneuron, it has one value per type, and"
-                                + " not a range from the first cell to the last.",
+                                + " charges and when it fires. The threshold goes from the first cell of each type"
+                                + " to the last, as in the motoneurons; the capacitance, the resistance and the"
+                                + " area have one value per type.",
                         "The refractory period of each type and the spontaneous firing of the Renshaw cells"
                                 + " are at the end of this screen, one value for every pool; the refractory periods"
                                 + " are at least " + ReMoto.minRefractoryPeriod + " ms. The synapses that reach these"
@@ -793,8 +795,7 @@ public final class LegacyScreens {
                 "muDistribution", "1", "preset", "2", "random", "3", "linear");
     }
 
-    private static final String SETTINGS_NOTE = "Model choices, gains and angles were not stored by the original"
-            + " ConfigurationDAO (they lasted only for the session); here they are saved with the scenario.";
+    private static final String SETTINGS_NOTE = "Model choices, gains and angles are saved with the scenario.";
 
     /** Uma "linha" só: a própria Configuration, como os formulários que usavam conf.get/set direto. */
     private static Part confPart(String title, List<Field> fields) {
@@ -901,9 +902,8 @@ public final class LegacyScreens {
                     }
                     conf.setNerves(new ArrayList<>(items.get(1)));
                 },
-                List.of("A stop time of an active nerve after the end of the simulation extends its duration (as"
-                                + " in the original StimulationAction, which also counted inactive nerves); the"
-                                + " message after saving says so.",
+                List.of("A stop time of an active nerve after the end of the simulation extends its duration;"
+                                + " that of an inactive nerve does not. The message after saving says so.",
                         "Spread of the axons: the coefficients of variation (marked with an asterisk) of the"
                                 + " threshold and of the conduction velocity of every axon, motor and sensory, around"
                                 + " the values of the Motoneurons and Sensory Fibers screens. The velocity has no"
@@ -1020,7 +1020,11 @@ public final class LegacyScreens {
                 (conf, sel) -> conf.getSynapticDynamics(sel.get("pool")),
                 item -> {
                     ConductanceVO c = (ConductanceVO) item;
-                    return c.getCdConductanceType() + (c.getCdNucleusPre() == null ? "" : " (from " + c.getCdNucleusPre() + ")");
+                    // two lines of a type are its excitatory and its inhibitory synapses, by the sign of
+                    // the reversal potential: the type alone named both the same (issue #72, S21)
+                    return c.getCdConductanceType() + " (" + EditorTexts.t(c.getPolarity())
+                            + (c.getCdNucleusPre() == null ? "" : ", " + Messages.msg("editor.matrix.from") + " " + c.getCdNucleusPre())
+                            + ")";
                 },
                 List.of(Field.number("Transmitter", "mM", "tmax"),
                         Field.number("Time-to-peak", "ms", "tpeak"),
@@ -1037,7 +1041,8 @@ public final class LegacyScreens {
                     conf.setChangedConfiguration(true);
                     conf.setListMarkovTypes(new ArrayList<>(items.get(0)));
                 },
-                List.of("Each line is one kind of synapse that reaches the pool. The kinetics are those"
+                List.of("Each line is one kind of synapse that reaches the pool, excitatory or inhibitory by the"
+                                + " sign of its reversal potential. The kinetics are those"
                                 + " of Destexhe et al. (1994), summed over the synapses of a compartment as in"
                                 + " Lytton (1996): a presynaptic spike releases transmitter at the concentration"
                                 + " below for the time-to-peak, the bound fraction rises towards αT/(αT+β) with the"
