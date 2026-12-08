@@ -636,7 +636,8 @@
         <div class="prose">
           <p class="lead">Um trato descendente é uma população de axônios que disparam como processos pontuais
             estocásticos. Eles não têm membrana: são fontes de disparo, com a estatística que o cenário escolher.</p>
-          <p>Há três tipos: <b>Poisson</b>, um <b>processo gama de ordem inteira</b> e <b>intervalos gaussianos</b>.
+          <p>Há três tipos: <b>Poisson</b>, um <b>processo gama</b> de ordem positiva qualquer (não necessariamente
+            inteira) e <b>intervalos gaussianos</b>.
             A ordem do processo gama é o botão que mais importa e o mais fácil de passar despercebido: ela controla o
             quanto o trem é regular, e um comando regular e um irregular de mesma taxa média dão variabilidade de
             força visivelmente diferente. As fontes de ruído independente usam a mesma máquina.</p>
@@ -840,9 +841,10 @@
             imposto ao tornozelo, o comando fusimotor variando no tempo, o nó de Ranvier no nervo, a ordem gama dos
             aferentes, o declínio sináptico com a distância e os tratos como série de taxas; do <a
               href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a>
-            vieram o bloqueio de condução nos axônios motores e o abalo de Raikova; além do músculo de Hill, do fuso de
-            Prochazka, da membrana contínua e da distribuição das unidades na secção transversal (ver <a
-              href="../../../pt/#credits">projetos relacionados em Créditos</a>). Um cenário que não escolhe fica com o
+            veio o bloqueio de condução nos axônios motores. O músculo de Hill, o abalo de Raikova, o fuso de
+            Prochazka e as distribuições das unidades na secção transversal também são escolhas: já estavam no ReMoto
+            em Java, cujo banco não conseguia registrá-las. A membrana contínua do motoneurônio é nova nesta versão
+            (ver <a href="../../../pt/#credits">projetos relacionados em Créditos</a>). Um cenário que não escolhe fica com o
             comportamento original, que é a regra que mantém os 46 cenários públicos reproduzíveis enquanto o modelo
             cresce.</p>
           <p>Onde ficam os parâmetros, tela por tela, está no <a href="../">guia rápido</a>; o que cada cenário
@@ -883,7 +885,7 @@
               <tr>
                 <th scope="row">Platôs e disparos autossustentados</th>
                 <td>Qualquer modelo de músculo adequado à tarefa</td>
-                <td>Canais contínuos (Hodgkin-Huxley) + Ca&sup2;&plus; tipo L no dendrito (&gamma; &gt; 0)</td>
+                <td>Canais contínuos (Hodgkin-Huxley) + Ca<sup>2+</sup> tipo L no dendrito (&gamma; &gt; 0)</td>
               </tr>
             </tbody>
           </table>

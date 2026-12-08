@@ -638,8 +638,8 @@
         <div class="prose">
           <p class="lead">A descending tract is a population of axons that fire as stochastic point processes. They
             have no membrane: they are sources of spikes, with statistics the scenario chooses.</p>
-          <p>Three kinds are available: <b>Poisson</b>, a <b>gamma process of integer order</b>, and <b>Gaussian
-              intervals</b>. The order of the gamma process is the knob that matters most and the easiest to
+          <p>Three kinds are available: <b>Poisson</b>, a <b>gamma process</b> of any positive order (not
+            necessarily a whole number), and <b>Gaussian intervals</b>. The order of the gamma process is the knob that matters most and the easiest to
             overlook: it controls how regular the train is, and a regular command and an irregular one of the same
             mean rate give visibly different force variability. Independent noise sources use the same machinery.</p>
           <p>The mean interval, or the mean rate, can follow a <b>modulating signal</b>: constant, sine,
@@ -839,9 +839,10 @@
             imposed ankle angle, time-varying fusimotor drive, node-of-Ranvier nerve thresholds, afferent gamma order,
             synaptic distance decay and rate-series descending commands; from <a
               href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a> came
-            motor-axon conduction block and the Raikova twitch; alongside the Hill muscle, Prochazka spindle, continuous
-            motoneuron membrane and unit cross-section distributions (see <a href="../../#credits">related projects in
-              Credits</a>). A scenario that does not choose gets the original behaviour, which keeps the 46 public
+            motor-axon conduction block. The Hill muscle, the Raikova twitch, the Prochazka spindle and the
+            distributions of the units in the cross-section are choices too: they were already in the Java ReMoto,
+            whose database could not record them. The continuous motoneuron membrane is new in this version (see <a
+              href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behaviour, which keeps the 46 public
             scenarios reproducible as the model grows.</p>
           <p>Where the parameters live, screen by screen, is in the <a href="../">quick guide</a>; what each public
             scenario switches on is in <a href="../scenarios/">the scenario list</a>; and the order in which all of
@@ -881,7 +882,7 @@
               <tr>
                 <th scope="row">Plateau potentials / self-sustained firing</th>
                 <td>Any muscle model matching your task</td>
-                <td>Continuous Hodgkin-Huxley channels + dendritic L-type Ca&sup2;&plus; (&gamma; &gt; 0)</td>
+                <td>Continuous Hodgkin-Huxley channels + dendritic L-type Ca<sup>2+</sup> (&gamma; &gt; 0)</td>
               </tr>
             </tbody>
           </table>
