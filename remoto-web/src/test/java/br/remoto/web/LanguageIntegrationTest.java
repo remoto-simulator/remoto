@@ -189,6 +189,26 @@ class LanguageIntegrationTest {
                 .andExpect(cookie().value("remoto-lang", "en"));
     }
 
+    /**
+     * The parts a page fetches after loading come in the language of the page, which its scripts
+     * send, and not in that of the cookie another tab changed; the cookie is not rewritten (issue
+     * #72, S8). The language links of a page opened on a run keep the run (issue #72, S9).
+     */
+    @Test
+    void aPageKeepsItsLanguageAndItsRunWhateverTheCookie() throws Exception {
+        Cookie en = new Cookie("remoto-lang", "en");
+        mvc.perform(get("/ui/scenarios").cookie(en).header("X-ReMoto-Lang", "pt-BR"))
+                .andExpect(content().string(containsString("Meus cenários")))
+                .andExpect(cookie().doesNotExist("remoto-lang"));
+        mvc.perform(get("/ui/scenarios").cookie(en))
+                .andExpect(content().string(containsString("My scenarios")));
+
+        mvc.perform(get("/pt/?run=ABC"))
+                .andExpect(content().string(containsString("href=\"/?run=ABC&amp;lang=en\"")));
+        mvc.perform(get("/?run=ABC&lang=en"))
+                .andExpect(content().string(containsString("href=\"/pt/?run=ABC\"")));
+    }
+
     /** A página de erro também sai traduzida, com o seletor de idioma. */
     @Test
     void aPaginaDeErroSegueOIdioma() throws Exception {

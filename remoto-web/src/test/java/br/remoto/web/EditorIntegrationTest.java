@@ -259,7 +259,7 @@ class EditorIntegrationTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/editor/*"))
                 .andReturn();
-        String id = r.getResponse().getRedirectedUrl().substring("/editor/".length());
+        String id = r.getResponse().getRedirectedUrl().substring("/editor/".length()).replaceFirst("[?].*$", "");
 
         mvc.perform(get("/editor/" + id).session(session("bruno")))
                 .andExpect(status().isOk())

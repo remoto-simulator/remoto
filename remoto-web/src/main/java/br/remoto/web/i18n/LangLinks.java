@@ -88,8 +88,14 @@ public class LangLinks {
         if (!entryPage) {
             return switchUrl(request, locale);
         }
+        // the rest of the address stays: the run open in the results (?run=) was closed by a change
+        // of language, which went back to the bare home page (issue #72, S9)
         String entry = entryUrl(request, locale);
-        return isDefault(locale) ? entry + "?" + PARAM + "=" + locale.getLanguage() : entry;
+        String kept = keptQuery(request);
+        if (isDefault(locale)) {
+            return entry + "?" + (kept.isEmpty() ? "" : kept + "&") + PARAM + "=" + locale.getLanguage();
+        }
+        return kept.isEmpty() ? entry : entry + "?" + kept;
     }
 
     private boolean isDefault(Locale locale) {
@@ -124,15 +130,20 @@ public class LangLinks {
         return path.length() > 1 && path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
     }
 
+    /** The query of the request without {@code lang}. */
+    private static String keptQuery(HttpServletRequest request) {
+        String query = request.getQueryString();
+        return query == null || query.isBlank() ? "" : Arrays.stream(query.split("&"))
+                .filter(p -> !p.equals(PARAM) && !p.startsWith(PARAM + "="))
+                .collect(Collectors.joining("&"));
+    }
+
     /**
      * A mesma página, com {@code ?lang=} do idioma pedido. Mantém os outros parâmetros (a tela e a
      * seleção do editor, por exemplo).
      */
     public static String switchUrl(HttpServletRequest request, Locale target) {
-        String query = request.getQueryString();
-        String kept = query == null || query.isBlank() ? "" : Arrays.stream(query.split("&"))
-                .filter(p -> !p.equals(PARAM) && !p.startsWith(PARAM + "="))
-                .collect(Collectors.joining("&"));
+        String kept = keptQuery(request);
         String base = request.getRequestURI() + "?" + (kept.isEmpty() ? "" : kept + "&");
         return base + PARAM + "=" + target.getLanguage();
     }

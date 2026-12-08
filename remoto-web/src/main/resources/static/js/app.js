@@ -9,6 +9,12 @@
   // caminho base da aplicação (o context-path, p. ex. /simulator/), publicado por /js/i18n.js
   const API = (window.ReMotoBase || '/') + 'api';
 
+  // Every request of the page says the language of the page. The language cookie is of the whole
+  // browser, and another tab in another language changed the parts that this one fetched after
+  // loading (issue #72, S8); the server reads this header before the cookie, and does not store it.
+  const send = (url, init = {}) => fetch(url, { ...init,
+    headers: { ...(init.headers || {}), 'X-ReMoto-Lang': document.documentElement.lang } });
+
   // what is kept and for how long (index.html, data-console); an inline script said it before the
   // Content-Security-Policy (SecurityConfig, script-src 'self')
   if (document.body.dataset.console) console.info(document.body.dataset.console);
@@ -22,6 +28,8 @@
   document.body.addEventListener('htmx:configRequest', (event) => {
     const token = cookie('XSRF-TOKEN');
     if (token) event.detail.headers['X-XSRF-TOKEN'] = token;
+    // the lists that come back every few seconds, in the language of this page (see send above)
+    event.detail.headers['X-ReMoto-Lang'] = document.documentElement.lang;
   });
 
   // ---- avisos de erro: o htmx não troca o conteúdo quando o servidor responde com erro ----
@@ -314,12 +322,28 @@
     scrollToRun();
   }
 
+  // The language links carry the address as the page has it now: the server wrote them for the
+  // address the page was loaded with, and a change of language closed the run opened since (issue
+  // #72, S9). A link that names its language (lang=) keeps it.
+  function languageLinksFollowAddress() {
+    document.querySelectorAll('a.idioma').forEach((a) => {
+      const url = new URL(a.href, location.href);
+      const lang = url.searchParams.get('lang');
+      const params = new URLSearchParams(location.search);
+      params.delete('lang');
+      if (lang) params.set('lang', lang);
+      url.search = params.toString();
+      a.href = url.toString();
+    });
+  }
+
   function showRun(runId) {
     current = runId;
     markSelected();
     // the address names the open run, so it can be reloaded, kept or sent (Phase 5: the ?run=
     // the editor sends was erased on arrival, and a reload lost the run on screen)
     history.replaceState(null, '', `${location.pathname}?run=${encodeURIComponent(runId)}`);
+    languageLinksFollowAddress();
     if (welcome) welcome.hidden = true;
     panel.hidden = false;
     field('nome').textContent = T('simulation');
@@ -344,7 +368,7 @@
     stopQueuePoll();
     if (source) source.close();
     let startedAt = null;
-    const refresh = () => fetch(`${API}/runs/${runId}`).then((r) => {
+    const refresh = () => send(`${API}/runs/${runId}`).then((r) => {
       if (r.status === 404) { gone(runId); return null; }
       return r.ok ? r.json() : null;
     }).then((view) => {
@@ -401,7 +425,7 @@
         notify(T('progressLost'));
       };
       // a run that no longer exists ends the stream too, and said "no connection": ask first
-      fetch(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); else lost(); }).catch(lost);
+      send(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); else lost(); }).catch(lost);
     };
     if (stacked()) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else panel.parentElement.scrollTo({ top: 0, behavior: 'smooth' });
@@ -445,7 +469,7 @@
     const runId = current;
     if (!runId || lastStatus === 'GONE') return;
     if ([...document.querySelectorAll('#execucoes [data-run-id]')].some((tr) => tr.dataset.runId === runId)) return;
-    fetch(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); }).catch(() => {});
+    send(`${API}/runs/${runId}`).then((r) => { if (r.status === 404) gone(runId); }).catch(() => {});
   }
 
   // ---- the time left, from the progress so far: shown once the run has gone long enough for the
@@ -549,7 +573,7 @@
   async function editRunCopy(runId, button) {
     button.disabled = true;
     try {
-      const r = await fetch(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/edit-copy`, {
+      const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/edit-copy`, {
         method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
       });
       const to = r.ok && r.headers.get('HX-Redirect');
@@ -565,7 +589,7 @@
   async function rerun(runId, button) {
     button.disabled = true;
     try {
-      const r = await fetch(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/rerun`, {
+      const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/rerun`, {
         method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
       });
       if (!r.ok) { notify(T('requestFailed', r.status)); return; }
@@ -593,7 +617,7 @@
     if (!runId || !confirm(button.dataset.confirmar)) return;
     button.disabled = true;
     try {
-      const r = await fetch(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/cancel`, {
+      const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/cancel`, {
         method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
       });
       if (!r.ok) { notify(T('requestFailed', r.status)); button.disabled = false; return; }
@@ -651,7 +675,10 @@
     li.scrollIntoView({ behavior: 'smooth', block: 'center' });
     const first = li.querySelector('button, a');
     if (first) first.focus({ preventScroll: true });
-    if (updateAddress) history.replaceState(null, '', `${location.pathname}?scenario=${encodeURIComponent(id)}`);
+    if (updateAddress) {
+      history.replaceState(null, '', `${location.pathname}?scenario=${encodeURIComponent(id)}`);
+      languageLinksFollowAddress();
+    }
     return true;
   }
 
@@ -659,7 +686,7 @@
   document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-apagar-area]');
     if (!button || !confirm(button.dataset.confirmar)) return;
-    const r = await fetch(`${API}/me`, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '' } });
+    const r = await send(`${API}/me`, { method: 'DELETE', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '' } });
     if (r.ok) location.assign(location.pathname);
     else notify(T('area.eraseFailed', r.status));
   });
@@ -720,7 +747,7 @@
   // (MemoryGuard.Verdict). Older runs have only the two numbers. The units of the time (h, min, s)
   // are the same in both languages; only "less than 1 s" is translated
   function showFailure(runId) {
-    fetch(`${API}/runs/${runId}`).then((r) => r.ok ? r.json() : null).then((view) => {
+    send(`${API}/runs/${runId}`).then((r) => r.ok ? r.json() : null).then((view) => {
       const error = view && view.run && view.run.error;
       if (!error || current !== runId) return;
       const box = field('erro');
@@ -793,7 +820,7 @@
   // Every await below may end after another run was opened: without the checks, the results of
   // this one were drawn under the name and provenance of the other (interface risk 14).
   async function loadResults(runId) {
-    const response = await fetch(`${API}/runs/${runId}`);
+    const response = await send(`${API}/runs/${runId}`);
     if (current !== runId) return;
     if (response.status === 404) { gone(runId); return; }
     if (!response.ok) throw new Error(`erro ${response.status}`);
@@ -841,7 +868,7 @@
       links.append(link(`${API}/runs/${runId}/results/${name}.csv`, `${name}.csv`),
                    link(`${API}/runs/${runId}/results/${name}.png`, `${name}.png`));
       // prévia reduzida no servidor; o CSV completo fica no link acima
-      const preview = await (await fetch(`${API}/runs/${runId}/results/${name}/preview?max=8000`)).json();
+      const preview = await (await send(`${API}/runs/${runId}/results/${name}/preview?max=8000`)).json();
       if (current !== runId) return;
       const box = document.createElement('div');
       box.className = 'grafico';

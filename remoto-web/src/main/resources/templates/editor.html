@@ -46,11 +46,13 @@
            semente, a duração e o passo são o que, junto com a versão do motor, decide o resultado
            de uma simulação. O link fica aqui e não no modelo `menu()` porque aquele modelo é a
            lista das telas legadas portadas, e esta é tela do próprio editor. -->
-      <a th:if="${gStat.first}" th:href="@{/editor/{id}(id=${scenario.id},screen='general')}"
+      <!-- the links of the editor say the language of the page: the cookie is of the whole browser,
+           and another tab may have changed it (issue #72, S8) -->
+      <a th:if="${gStat.first}" th:href="@{/editor/{id}(id=${scenario.id},screen='general',lang=${lang})}"
          th:classappend="${screen == 'general'} ? 'atual'"
          th:text="#{editor.screen.scenario}">Scenario</a>
       <th:block th:each="item : ${g.items}">
-        <a th:if="${item.available}" th:href="@{/editor/{id}(id=${scenario.id},screen=${item.id})}"
+        <a th:if="${item.available}" th:href="@{/editor/{id}(id=${scenario.id},screen=${item.id},lang=${lang})}"
            th:classappend="${screen == item.id} ? 'atual'" th:text="${item.title}">Tela</a>
         <span th:unless="${item.available}" class="indisponivel"
               th:text="#{editor.soon(${item.title})}">Tela</span>

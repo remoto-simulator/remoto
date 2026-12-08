@@ -21,6 +21,10 @@ import java.util.Locale;
  *       {@code LocaleChangeInterceptor} o grava aqui, e daí no cookie);</li>
  *   <li>a <b>porta de entrada por idioma</b>, {@code /pt}: o endereço diz o idioma, então ele
  *       vence o cookie — é o que faz o link do site do projeto abrir no idioma dele;</li>
+ *   <li>the header {@value #PAGE_HEADER} that the scripts of a page send with every request they
+ *       make (the lists refreshed every few seconds, the results): the language of the page that
+ *       asks. The cookie is of the whole browser, and another tab in another language turned the
+ *       parts of this one into it (issue #72, S8). It is not stored;</li>
  *   <li>a escolha anterior da pessoa, guardada no cookie {@value #COOKIE};</li>
  *   <li>o {@code Accept-Language} do navegador, que traz o idioma da região de onde a pessoa
  *       acessa: qualquer variante de um idioma declarado serve (pt, pt-BR e pt-PT caem em pt);</li>
@@ -38,6 +42,8 @@ import java.util.Locale;
 public final class RemotoLocaleResolver implements LocaleResolver {
 
     public static final String COOKIE = "remoto-lang";
+    /** The language of the page that makes a request from its scripts ({@code document.documentElement.lang}). */
+    public static final String PAGE_HEADER = "X-ReMoto-Lang";
     private static final Duration COOKIE_AGE = Duration.ofDays(365);
 
     private final List<Locale> supported;
@@ -87,6 +93,9 @@ public final class RemotoLocaleResolver implements LocaleResolver {
         Locale chosen = justChosen(request);
         if (chosen == null) {
             chosen = fromPath(request);
+        }
+        if (chosen == null) {
+            chosen = match(request.getHeader(PAGE_HEADER));
         }
         if (chosen == null) {
             chosen = fromCookie(request);

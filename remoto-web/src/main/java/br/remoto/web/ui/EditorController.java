@@ -45,7 +45,8 @@ class EditorController {
     private static final String SELECTION_PREFIX = "sel.";
     /** Parâmetros da URL que não são seletores de tela. */
     private static final java.util.Set<String> NOT_SELECTORS = java.util.Set.of(
-            "screen", "saved", "erro", "etag", "name", "description", "seed", "durationMs", "stepMs", "_csrf");
+            "screen", "saved", "erro", "etag", "name", "description", "seed", "durationMs", "stepMs", "_csrf",
+            "lang");
 
     private final ScenarioRepository scenarios;
     private final SimulationService simulations;
@@ -117,6 +118,8 @@ class EditorController {
         redirect.addAttribute("screen", screen);
         selection.forEach(redirect::addAttribute);
         redirect.addAttribute("saved", "1");
+        // the screen saved comes back in the language it was saved in, whatever the cookie says now
+        redirect.addAttribute("lang", org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage());
         redirect.addFlashAttribute("adjusted", adjusted);
         return "redirect:/editor/" + id;
     }

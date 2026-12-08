@@ -73,6 +73,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   stack trace, where the API gave the message of the quota. They now give that message (status
   429, as the API); the editor keeps the form as typed, and an import of scenarios names the files
   that did not fit.
+- **A page keeps its language when another tab changes it** (issue #72, S8). The language is
+  stored in a cookie of the whole browser, and the parts a page fetched after loading (the list of
+  runs, refreshed every 4 s, the scenarios, the results) followed it: a Portuguese tab turned
+  partly English when another tab chose English. The scripts of a page now send its language with
+  each request, and the server answers in it without storing it. The *Edit* links and the screens
+  of the editor carry the language of the page they were opened from.
+- **Changing the language keeps the run open** (issue #72, S9). On the home page with a run open
+  (`?run=`), the language links went to the bare home page of the other language and closed the
+  run; they now keep the address as the page has it.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

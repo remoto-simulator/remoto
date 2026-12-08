@@ -11,6 +11,12 @@
   // caminho base da aplicação (o context-path, p. ex. /simulator/), publicado por /js/i18n.js
   const API = (window.ReMotoBase || '/') + 'api';
 
+  // Every request of the page says the language of the page. The language cookie is of the whole
+  // browser, and another tab in another language changed the parts that this one fetched after
+  // loading (issue #72, S8); the server reads this header before the cookie, and does not store it.
+  const send = (url, init = {}) => fetch(url, { ...init,
+    headers: { ...(init.headers || {}), 'X-ReMoto-Lang': document.documentElement.lang } });
+
   // Colours with a contrast of at least 3:1 on the background of the chart, light or dark (Phase 5:
   // four colours of the old palette were below 3:1 on white, and red came right after green). The
   // order keeps red and green apart, and each series after the first also has its own dash, so
@@ -91,7 +97,7 @@
   // manifest: the run's RunManifest (seed, engine version, scenario SHA), stamped on the PNG
   async function show(runId, root, manifest) {
     const ticket = ++showing;
-    const menu = await (await fetch(`${API}/runs/${runId}/menu`)).json();
+    const menu = await (await send(`${API}/runs/${runId}/menu`)).json();
     // superseded: null, not false, which means a run of another engine and draws the plain graphics
     if (ticket !== showing) return null;
     if (!menu.types || menu.types.length === 0) return false;
@@ -419,9 +425,9 @@
   // with every POST of the page.
   function request(path, params, signal) {
     const url = `${API}/runs/${state.runId}/${path}`;
-    if (!params.has('reference')) return fetch(`${url}?${params}`, { signal });
+    if (!params.has('reference')) return send(`${url}?${params}`, { signal });
     const token = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='));
-    return fetch(url, { method: 'POST', body: new URLSearchParams(params), signal,
+    return send(url, { method: 'POST', body: new URLSearchParams(params), signal,
       headers: { 'X-XSRF-TOKEN': token ? decodeURIComponent(token.substring('XSRF-TOKEN='.length)) : '' } });
   }
 

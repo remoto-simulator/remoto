@@ -73,7 +73,7 @@
                   class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
                   th:text="#{scenario.run}">Rodar</span></button>
             </form>
-            <a th:href="@{/editor/{id}(id=${s.id})}" class="botao secundario pequeno"
+            <a th:href="@{/editor/{id}(id=${s.id},lang=${lang})}" class="botao secundario pequeno"
                th:text="#{scenario.edit}">Editar</a>
             <details class="mais">
               <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
@@ -177,7 +177,7 @@
               <p th:if="${askRun != null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one.run}
                         : #{scenario.edit.exists.many.run(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
               <div class="acoes">
-                <a th:each="c : ${askCopies}" th:href="@{/editor/{id}(id=${c.id})}"
+                <a th:each="c : ${askCopies}" th:href="@{/editor/{id}(id=${c.id},lang=${lang})}"
                    class="botao pequeno" th:title="#{scenario.edit.continue.title}"
                    th:text="#{scenario.edit.continue(${ownLabels[c.id].name})}">Continuar</a>
                 <form th:action="@{/ui/scenarios/edit-copy}" method="post"

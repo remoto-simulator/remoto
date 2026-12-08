@@ -209,7 +209,7 @@ class ResearchLoopIntegrationTest {
                 .header("HX-Request", "true")).andReturn().getResponse();
         String to = response.getHeader("HX-Redirect");
         assertThat(to).as("the page goes to the editor of the copy").isNotNull().contains("/editor/");
-        String copy = to.substring(to.lastIndexOf('/') + 1);
+        String copy = to.substring(to.lastIndexOf('/') + 1).replaceFirst("[?].*$", "");
         assertThat(copy).as("a new scenario, not the deleted one").isNotEqualTo(mine);
         // a second click opens the same copy, not edited since, instead of making another with the
         // same name (issue #72, S34 and S38)

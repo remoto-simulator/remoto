@@ -283,11 +283,13 @@ class PageController {
         String id = scenarios.create(caller.id(), copy).value().id();
         // a lista é trocada no lugar (htmx), então quem leva ao editor é o cabeçalho; sem htmx,
         // o formulário é comum e o redirecionamento de sempre resolve
+        // the editor opens in the language of the page the click came from (issue #72, S8)
+        String lang = "?lang=" + LocaleContextHolder.getLocale().getLanguage();
         if (request.getHeader("HX-Request") != null) {
-            response.setHeader("HX-Redirect", request.getContextPath() + "/editor/" + id);
+            response.setHeader("HX-Redirect", request.getContextPath() + "/editor/" + id + lang);
             return "fragments :: vazio";
         }
-        return "redirect:/editor/" + id;
+        return "redirect:/editor/" + id + lang;
     }
 
     /**
@@ -463,11 +465,12 @@ class PageController {
                 .map(Scenario::id).findFirst()
                 .orElseGet(() -> scenarios.create(caller.id(), copies.isEmpty() ? s
                         : withName(s, copyName(s.name(), LocalDateTime.now()))).value().id());
+        String lang = "?lang=" + LocaleContextHolder.getLocale().getLanguage();
         if (request.getHeader("HX-Request") != null) {
-            response.setHeader("HX-Redirect", request.getContextPath() + "/editor/" + copy);
+            response.setHeader("HX-Redirect", request.getContextPath() + "/editor/" + copy + lang);
             return "fragments :: vazio";
         }
-        return "redirect:/editor/" + copy;
+        return "redirect:/editor/" + copy + lang;
     }
 
     /**
