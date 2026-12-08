@@ -29,7 +29,7 @@ identifiers:
       The concept DOI, which always resolves to the latest version. The DOI
       above is the one of this version, 4.2.0.
 repository-code: https://github.com/rogeriocisi/remoto
-url: https://rogeriocisi.github.io/remoto/
+url: https://remoto.psigama.com/
 license: MIT
 version: 4.2.0
 date-released: 2026-12-07

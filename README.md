@@ -199,7 +199,7 @@ The address is a secret rather than a variable so that it stays masked in the pu
 
 The site describes the version that the server runs, and the header of every page shows its number, which the pages ask the server for (`api/site`), so it is never other than the version online, not even after a rollback. There is one simulator online, so there is one site: a copy of the documentation of an older release would send its *Simulator* buttons to a simulator that is no longer that release. The documentation of each release stays with its tag on GitHub and its archive on Zenodo, together with what is needed to run it.
 
-The site was also mirrored on GitHub Pages until 2026-12-01. The mirror followed `master`, so it described changes that the server did not run yet. `https://rogeriocisi.github.io/remoto/` now only redirects to the site (branch `gh-pages`), because the `CITATION.cff` of release 4.1.0, archived on Zenodo, points to it.
+The site was also mirrored on GitHub Pages until 2026-12-01. The mirror followed `master`, so it described changes that the server did not run yet. `https://rogeriocisi.github.io/remoto/` now only redirects to the site (branch `gh-pages`), because the `CITATION.cff` of the releases up to 4.2.1, two of them archived on Zenodo (4.1.0 and 4.2.0), points to it.
 
 #### On the server, once (what the deployment needs)
 
