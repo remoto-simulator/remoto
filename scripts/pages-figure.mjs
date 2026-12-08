@@ -8,8 +8,8 @@
 //
 // Grava docs/assets/raster-soleus.png e troca, nas duas páginas do site (docs/index.html em inglês
 // e docs/pt/index.html em português), o trecho entre os comentários "recording:begin" e
-// "recording:end", com os rótulos no idioma de cada uma. A mesma seed e a mesma versão do motor
-// dão a mesma figura.
+// "recording:end", com os rótulos no idioma de cada uma. The same seed and the same engine version
+// give the same figure.
 
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { deflateSync, gunzipSync } from 'node:zlib';
@@ -197,7 +197,7 @@ const types = [...new Set([...recruited].map(u => rowType(u)))].sort();
 const LANGS = [
   {
     file: 'index.html', assets: 'assets/', dec: '.', name,
-    recording: 'Recording', engine: 'engine',
+    recording: 'Recording', engine: 'engine', seed: 'seed',
     svgTitle: `Simulated recording of the scenario ${name}`,
     svgDesc: `Four stacked panels over ${seconds} seconds: the soma potential of one motoneuron, the spikes of the`
         + ` motoneuron pool, the surface EMG and the muscle force, which rises in the first second and settles near`
@@ -218,7 +218,7 @@ const LANGS = [
   },
   {
     file: 'pt/index.html', assets: '../assets/', dec: ',', name: namePt,
-    recording: 'Registro', engine: 'motor',
+    recording: 'Registro', engine: 'motor', seed: 'semente',
     svgTitle: `Registro simulado do cenário ${namePt}`,
     svgDesc: `Quatro painéis empilhados ao longo de ${seconds} segundos: o potencial do soma de um motoneurônio, os`
         + ` disparos do núcleo de motoneurônios, o EMG de superfície e a força do músculo, que sobe no primeiro`
@@ -232,7 +232,7 @@ const LANGS = [
     caption: (typeText) => `<b>Fig. 1</b>Saída do cenário público <em>${namePt}</em>: 100 axônios descendentes disparando como
         processos de Poisson movem os ${poolSize} motoneurônios do sóleo. ${recruited.size} deles são recrutados, ${typeText}, e a
         força se acomoda perto de ${Math.round(plateau)}&nbsp;N. Nada aqui é desenhado à mão: os painéis são a saída do simulador para a
-        seed ${esc(manifest.seed)}, e a mesma seed com a mesma versão do motor dão a mesma figura de novo.`,
+        semente ${esc(manifest.seed)}, e a mesma semente com a mesma versão do motor dá a mesma figura de novo.`,
     typeText: types.length === 1 ? `todos do tipo ${esc(types[0])}` : `dos tipos ${esc(types.join(', '))}`,
     summary: 'Valores da figura',
     columns: ['Tempo (s)', 'Força (N)', `Unidades com disparo nos últimos ${WINDOW} ms`, 'Unidades recrutadas até aqui'],
@@ -288,7 +288,7 @@ function buildBlock(L) {
         + `<td class="num">${firingUnits(t)}</td><td class="num">${recruitedBy(t)}</td></tr>`);
   }
 
-  return `      <div class="strip-head"><span><b>${L.recording}</b> &middot; ${L.name}</span><span>seed ${esc(manifest.seed)} &middot; ${L.engine} ${esc(manifest.engineVersion)}</span></div>
+  return `      <div class="strip-head"><span><b>${L.recording}</b> &middot; ${L.name}</span><span>${L.seed} ${esc(manifest.seed)} &middot; ${L.engine} ${esc(manifest.engineVersion)}</span></div>
       <div class="scroll-x">
         <svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-labelledby="rec-title rec-desc">
           <title id="rec-title">${L.svgTitle}</title>
