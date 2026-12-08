@@ -331,12 +331,13 @@
           <li id="projectfr-reciprocal-inhibition">
             <b>B6 &middot; Inibição recíproca</b>
             <i>1,1 s &middot; projectfr-reciprocal-inhibition &middot; <a href="../../../simulator/pt/?scenario=projectfr-reciprocal-inhibition">abrir no simulador</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-reciprocal-inhibition.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>As duas respostas uma depois da outra, bem separadas no tempo: um pulso de 13 mA no nervo tibial
-              posterior em 2 ms e um de 19 mA no fibular comum em 1001 ms, com as conectividades e condutâncias do
-              exemplo do projectFR (100% das aferentes do TA para os interneurônios, 20% deles para os
-              motoneurônios).</p>
+            <p>As duas respostas uma depois da outra, bem separadas no tempo: pulsos de 13 mA a 1 Hz no nervo tibial
+              posterior (em 2 ms e de novo em 1002 ms) e um de 19 mA no fibular comum em 1001 ms, que condiciona o
+              segundo pulso no tibial (intervalo de 1 ms), com as conectividades e condutâncias do exemplo do projectFR
+              (100% das aferentes do TA para os interneurônios, 20% deles para os motoneurônios).</p>
             <p><b>Olhe</b> o EMG do sóleo, os disparos dos interneurônios e o potencial de membrana de um motoneurônio:
-              o primeiro pulso dá um reflexo H, o segundo um potencial inibitório.</p>
+              o primeiro pulso no tibial dá onda M e um reflexo H de cerca de 2,5 mV; o segundo, a mesma onda M e
+              nenhum reflexo H, abolido pela inibição Ia recíproca.</p>
           </li>
           <li id="ia880-h-reflex-conditioning">
             <b>B7 &middot; Reflexo H condicionado (inibição recíproca)</b>

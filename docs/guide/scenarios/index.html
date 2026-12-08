@@ -338,12 +338,14 @@
           <li id="projectfr-reciprocal-inhibition">
             <b>B6 &middot; Reciprocal inhibition</b>
             <i>1.1 s &middot; projectfr-reciprocal-inhibition &middot; <a href="../../simulator/en/?scenario=projectfr-reciprocal-inhibition">open in the simulator</a> &middot; <a href="https://github.com/rogeriocisi/remoto/blob/master/scenarios/projectfr-reciprocal-inhibition.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The two responses one after the other, far apart in time: a 13 mA pulse on the posterior tibial nerve at
-              2 ms and a 19 mA one on the common peroneal nerve at 1001 ms, with the connectivities and conductances of
-              the projectFR example (100% from the TA afferents to the interneurons, 20% from them to the
+            <p>The two responses one after the other, far apart in time: 13 mA pulses on the posterior tibial nerve at
+              1 Hz (at 2 ms and again at 1002 ms) and a 19 mA pulse on the common peroneal nerve at 1001 ms, which
+              conditions the second tibial pulse (a 1 ms interval), with the connectivities and conductances of the
+              projectFR example (100% from the TA afferents to the interneurons, 20% from them to the
               motoneurons).</p>
             <p><b>Look at</b> the EMG of the soleus, the spikes of the interneurons and the membrane potential of one
-              motoneuron: the first pulse gives an H reflex, the second an inhibitory potential.</p>
+              motoneuron: the first tibial pulse gives an M wave and an H reflex of about 2.5 mV; the second, the same
+              M wave and no H reflex, abolished by reciprocal Ia inhibition.</p>
           </li>
           <li id="ia880-h-reflex-conditioning">
             <b>B7 &middot; Conditioned H reflex (reciprocal inhibition)</b>
