@@ -29,6 +29,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * English text. The scenario files are not touched: they are the data, and a copy made in the
  * editor keeps their English name.
  *
+ * <p>English has a file too, with descriptions only: the entries of the English scenario guide, as
+ * Portuguese has those of the Portuguese one. The descriptions of the files were older texts that
+ * sent the reader to a tutorial and to screens that no longer exist (issue #59); they stay in the
+ * files, which the API gives as they are, and in the search.
+ *
  * <p>The search text joins both languages, so a person can find a scenario by the words of either.
  */
 @Component

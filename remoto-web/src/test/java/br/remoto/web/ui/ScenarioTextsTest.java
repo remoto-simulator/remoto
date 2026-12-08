@@ -9,6 +9,7 @@ import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeSet;
@@ -29,6 +30,7 @@ class ScenarioTextsTest {
 
     private static final Path SCENARIOS = Path.of("..", "scenarios");
     private static final Path GUIDE = Path.of("..", "docs", "guide", "pt", "scenarios", "index.html");
+    private static final Path GUIDE_EN = Path.of("..", "docs", "guide", "scenarios", "index.html");
 
     @Test
     void everyPublicScenarioHasAPortugueseNameAndDescription() throws IOException {
@@ -44,12 +46,50 @@ class ScenarioTextsTest {
     @Test
     void theDescriptionsAreTheEntriesOfThePortugueseGuide() throws IOException {
         Properties pt = ScenarioTexts.load("pt");
-        Map<String, String> guide = guideEntries();
+        Map<String, String> guide = guideEntries(GUIDE);
         assertThat(guide).as("the guide has one entry per public scenario").hasSameSizeAs(publicIds());
         for (var entry : guide.entrySet()) {
             assertThat(pt.getProperty(entry.getKey() + ".description"))
                     .as("the description of %s is its entry in %s, as plain text", entry.getKey(), GUIDE)
                     .isEqualTo(entry.getValue());
+        }
+    }
+
+    /**
+     * The English list, too, shows the entries of the English guide (issue #59): it showed the
+     * descriptions of the scenario files, which sent the reader to a "Broad Tutorial" and to screens
+     * the menu no longer has. The names stay those of the files.
+     */
+    @Test
+    void theEnglishDescriptionsAreTheEntriesOfTheEnglishGuide() throws IOException {
+        Properties en = ScenarioTexts.load("en");
+        Map<String, String> guide = guideEntries(GUIDE_EN);
+        assertThat(guide.keySet()).as("the English guide has one entry per public scenario").isEqualTo(publicIds());
+        for (var entry : guide.entrySet()) {
+            assertThat(en.getProperty(entry.getKey() + ".description"))
+                    .as("the description of %s is its entry in %s, as plain text", entry.getKey(), GUIDE_EN)
+                    .isEqualTo(entry.getValue());
+        }
+        assertThat(en.stringPropertyNames()).as("only descriptions: the names are those of the files")
+                .allMatch(k -> k.endsWith(".description"));
+    }
+
+    /**
+     * The scenario files keep their own descriptions, which the API and a copy give as they are: none
+     * of them sends the reader to a screen the editor no longer has, or to the tutorial of the old site
+     * (issue #59). A failure names the scenario and the old name.
+     */
+    @Test
+    void noScenarioDescriptionNamesAnObsoleteScreen() throws IOException {
+        List<String> obsolete = List.of("Neural Parameters", "Biomechanical Parameters", "Synaptic Parameters",
+                "Kinetic Properties", "Muscle Spindle screen", "Golgi Tendon Organ screen", "Muscle and EMG",
+                "Muscle and Tendon", "Broad Tutorial", "parameters/synapses", "Synapses screen");
+        for (String id : publicIds()) {
+            String description = new br.remoto.storage.JsonCodec()
+                    .read(SCENARIOS.resolve(id + ".json"), br.remoto.core.scenario.Scenario.class).description();
+            for (String old : obsolete) {
+                assertThat(description).as("the description of %s names \"%s\"", id, old).doesNotContain(old);
+            }
         }
     }
 
@@ -93,6 +133,7 @@ class ScenarioTextsTest {
         Path docs = Path.of("..", "docs");
         for (Path file : java.util.List.of(
                 Path.of("..", "remoto-web", "src", "main", "resources", "scenario-texts_pt.properties"),
+                Path.of("..", "remoto-web", "src", "main", "resources", "scenario-texts_en.properties"),
                 docs.resolve("index.html"), docs.resolve(Path.of("pt", "index.html")),
                 docs.resolve(Path.of("guide", "scenarios", "index.html")), GUIDE,
                 docs.resolve(Path.of("guide", "glossary", "index.html")),
@@ -175,8 +216,8 @@ class ScenarioTextsTest {
     }
 
     /** Each {@code <li id="...">} of the guide: its paragraphs, without tags, entities decoded, spaces collapsed. */
-    private static Map<String, String> guideEntries() throws IOException {
-        String html = Files.readString(GUIDE, StandardCharsets.UTF_8);
+    private static Map<String, String> guideEntries(Path guide) throws IOException {
+        String html = Files.readString(guide, StandardCharsets.UTF_8);
         Map<String, String> out = new LinkedHashMap<>();
         Matcher item = Pattern.compile("<li id=\"([a-z0-9-]+)\">(.*?)</li>", Pattern.DOTALL).matcher(html);
         while (item.find()) {

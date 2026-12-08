@@ -68,7 +68,7 @@ final class Ia880Examples {
                         + " moves the whole response down: at 8 nA, 110 motoneurons and about 74 N. The scenario stores"
                         + " the signals of two motoneurons of each type, the first and the middle one, so the injected"
                         + " current, the membrane potentials and the conductances of MN S 1 are in the results; the"
-                        + " fields \"Index of MNs that will have signals stored\", in Neural Parameters >"
+                        + " fields \"Index of MNs that will have signals stored\", in Parameters >"
                         + " Motoneurons, choose other ones. " + String.format(SOURCE, "1"));
     }
 
