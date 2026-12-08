@@ -591,8 +591,11 @@ public class Configuration implements Serializable
 		{
 			ConductanceVO g = (ConductanceVO)it.next();
 
+			// Only the synapses: the voltage-dependent conductances kept in the same table are named
+			// "<conductance>-<neuron type>" (gNaM-FF, gKQ-gII). Testing for a leading "g" instead also
+			// dropped the synapses onto the gII interneurons (issue #55).
 			if( ( cdNucleus == null || cdNucleus.equals( "" ) || cdNucleus.equals( g.getCdNucleus() ) ) &&
-				g.getCdConductanceType().indexOf( "g" ) != 0 )
+				g.getCdConductanceType().indexOf( "-" ) < 0 )
 			{
 				list.add(g);
 			}

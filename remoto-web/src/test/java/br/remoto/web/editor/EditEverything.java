@@ -69,6 +69,11 @@ final class EditEverything {
                     Map<String, String> form = new LinkedHashMap<>();
                     for (ScreenView.Section section : view.sections()) {
                         for (ScreenView.Row row : section.rows()) {
+                            if (item.id().equals("markov") && row.label().startsWith("gII")) {
+                                // the synapses onto the gII interneurons, hidden from this screen before issue #55: the
+                                // reference never edited them, so they stay as they were and do not count
+                                continue;
+                            }
                             for (ScreenView.Cell cell : row.cells()) {
                                 if (cell.name().endsWith(".indexStoreVm1") || cell.name().endsWith(".indexStoreVm2")
                                         || cell.name().endsWith(".distanceDecay") || cell.name().endsWith(".rateSeries")

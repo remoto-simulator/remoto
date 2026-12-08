@@ -51,6 +51,34 @@ class LegacyEditorTest {
         assertThat(mn.sections().get(1).paired()).isTrue();
     }
 
+    /**
+     * The kinetics screen of an interneuron pool lists the synapses onto its gII interneurons too,
+     * and none of the voltage-dependent conductances kept in the same table (issue #55); an edit to
+     * a gII line is saved to its row.
+     */
+    @Test
+    void theKineticsOfThePoolIncludeTheGroupIIInterneurons() {
+        LegacyEditor editor = LegacyEditor.open(db.export(24), 5000, 0.05);
+        ScreenView view = editor.view("markov", Map.of("pool", "IN_ext"));
+        List<ScreenView.Row> rows = view.sections().get(0).rows();
+        assertThat(rows).extracting(ScreenView.Row::label).noneMatch(l -> l.contains("-"));
+        List<ScreenView.Row> gII = rows.stream().filter(r -> r.label().startsWith("gII")).toList();
+        assertThat(gII).hasSize(2);
+
+        List<String> errors = editor.apply("markov", Map.of("pool", "IN_ext"),
+                Map.of(gII.get(0).cells().get(0).name(), "3.5"));
+        LegacyConfig.Table t = editor.save().config().tables().get("MARKOV_TYPE");
+
+        assertThat(errors).isEmpty();
+        int cType = t.columns().indexOf("CD_MARKOV_TYPE");
+        int cNucleus = t.columns().indexOf("CD_NUCLEUS");
+        int cTmax = t.columns().indexOf("TMAX");
+        assertThat(t.rows().stream()
+                .filter(r -> "gII".equals(r.get(cType)) && "IN_ext".equals(r.get(cNucleus)))
+                .map(r -> ((Number) Objects.requireNonNull(r.get(cTmax))).doubleValue()))
+                .contains(3.5);
+    }
+
     @Test
     void editarQuantidadeDeMotoneuroniosGravaSoEssaMudanca() {
         LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
