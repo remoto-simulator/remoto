@@ -131,8 +131,13 @@ class ApiIntegrationTest {
 
     @Test
     void gravacaoSemTokenCsrfEhRecusada() throws Exception {
-        mvc.perform(post("/api/scenarios").session(session("ana")).contentType(MediaType.APPLICATION_JSON).content(SCENARIO))
-                .andExpect(status().isForbidden());
+        mvc.perform(post("/api/scenarios").session(session("ana")).contentType(MediaType.APPLICATION_JSON).content(SCENARIO)
+                        .header("Accept-Language", "en"))
+                .andExpect(status().isForbidden())
+                // a problem that says why, as the other errors of the API (issue #73, G28)
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(403))
+                .andExpect(jsonPath("$.detail", containsString("X-XSRF-TOKEN")));
     }
 
     @Test

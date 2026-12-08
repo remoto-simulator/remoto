@@ -214,6 +214,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   had no `type=biomechanical`, and `/api/runs/{id}/view` answered 404, *unknown graphic: EMG*. The
   hint now starts with `type=biomechanical&nucleus=SOL&graphic=EMG`, and the API, asked for a
   graphic of a muscle without that type, answers 400 saying which parameters it needs.
+- **A write to the API without the CSRF token says why it was refused** (issue #73, G28). It
+  answered 403 with an empty body. Under `/api/` it now answers 403 as an RFC 9457 problem
+  (`application/problem+json`) whose `detail` says to `GET /api/me` first and send the
+  `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header, in English or Portuguese; the pages keep the
+  answer they had. pyremoto, given an error with no explanation, now shows at least the status
+  text (*403 Forbidden*).
+- **The editor gives the measured time of a simulated second** (issue #73, G68). The note of
+  *Duration* said that one simulated second of the public scenarios *takes minutes*; the guide
+  measured 19 to 42 seconds with four threads on a laptop CPU, from the command line. The note now
+  gives those numbers with their condition, and says it takes longer on a shared server.
+- **config.json has the same bytes, and the same SHA-256, on Windows and on Linux** (issue #73,
+  G27). Its lines ended in the line separator of the system, so the `scenarioSha256` of a run of
+  the same scenario differed between Windows (CRLF) and Linux (LF). The lines now end in LF
+  everywhere. On Linux and macOS the bytes and the hashes are those of before; on Windows, runs
+  made from now on have the hash Linux gives. The hash still covers the identifier of the scenario,
+  which the command line and the site fill differently.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

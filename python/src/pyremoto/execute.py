@@ -216,7 +216,9 @@ def _raise_for_problem(response) -> None:
     if "json" in response.headers.get("Content-Type", ""):
         try:
             problem = response.json()
-            detail = problem.get("detail") or problem.get("title") or ""
+            detail = problem.get("detail") or problem.get("title") or problem.get("error") or ""
         except ValueError:
             pass
+    # an answer with no explanation still says what the status is ("403 Forbidden")
+    detail = detail or response.reason or ""
     raise RuntimeError(f"{response.request.method} {response.url}: {response.status_code} {detail}".rstrip())

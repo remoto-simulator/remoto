@@ -1,5 +1,7 @@
 package br.remoto.storage;
 
+import tools.jackson.core.util.DefaultIndenter;
+import tools.jackson.core.util.DefaultPrettyPrinter;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -16,8 +18,15 @@ import java.nio.file.Path;
  */
 public final class JsonCodec {
 
+    /**
+     * The lines end in "\n" on every system. The default ended them in the line separator of the
+     * system, so config.json and its SHA-256 (the scenarioSha256 of a run) differed between Windows
+     * and Linux for the same scenario (issue #73, G27). On Linux and macOS the bytes are the same as
+     * before.
+     */
     private final JsonMapper mapper = JsonMapper.builder()
             .enable(SerializationFeature.INDENT_OUTPUT)
+            .defaultPrettyPrinter(new DefaultPrettyPrinter().withObjectIndenter(new DefaultIndenter("  ", "\n")))
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .build();
 
