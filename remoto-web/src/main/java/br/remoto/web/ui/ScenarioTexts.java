@@ -153,6 +153,29 @@ public class ScenarioTexts {
         return name;
     }
 
+    /**
+     * The description to show for a scenario of one's own: while a copy of a public scenario keeps
+     * the description it was copied with, that of the public scenario in the language of the page,
+     * as its card in the public list shows it; once edited, the one stored (issue #72, S11; issue
+     * #73, G61). Only what is shown changes.
+     */
+    public String ownDescription(Scenario own) {
+        return ownDescription(own, catalog.list());
+    }
+
+    /** {@link #ownDescription(Scenario)}, with the public scenarios already read by the caller. */
+    public String ownDescription(Scenario own, List<Scenario> publicScenarios) {
+        if (own.name() != null && own.description() != null) {
+            for (Scenario p : publicScenarios) {
+                if (p.name() != null && PageController.isCopyName(p.name(), own.name())
+                        && own.description().equals(p.description())) {
+                    return description(p);
+                }
+            }
+        }
+        return own.description();
+    }
+
     /** What the search box of the list matches: id, and name and description in English and in the page language. */
     public String search(Scenario s) {
         String local = name(s) + ' ' + description(s);

@@ -65,7 +65,7 @@
             <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
           </div>
           <code class="id-cenario" th:text="${s.id}">id</code>
-          <p class="descricao" th:text="${s.description}" th:title="#{scenario.description.title}">descrição</p>
+          <p class="descricao" th:text="${l.description}" th:title="#{scenario.description.title}">descrição</p>
           <div class="acoes">
             <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
               <input type="hidden" name="scenarioId" th:value="${s.id}">
@@ -179,7 +179,7 @@
               <div class="acoes">
                 <a th:each="c : ${askCopies}" th:href="@{/editor/{id}(id=${c.id})}"
                    class="botao pequeno" th:title="#{scenario.edit.continue.title}"
-                   th:text="#{scenario.edit.continue(${c.name})}">Continuar</a>
+                   th:text="#{scenario.edit.continue(${ownLabels[c.id].name})}">Continuar</a>
                 <form th:action="@{/ui/scenarios/edit-copy}" method="post"
                       th:hx-post="@{/ui/scenarios/edit-copy}" hx-target="#cenarios">
                   <input type="hidden" name="publicScenarioId" th:value="${s.id}">

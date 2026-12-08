@@ -80,7 +80,7 @@ class EditorController {
         List<String> adjusted = List.of();
 
         if (GENERAL.equals(screen)) {
-            updated = general(scenario, form, errors);
+            updated = general(scenario, texts.ownDescription(scenario), form, errors);
         } else {
             requireLegacy(scenario);
             LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()),
@@ -258,8 +258,14 @@ class EditorController {
         model.addAttribute("errors", errors);
         boolean again = typed != null && screen.equals(typed.get("screen"));
         model.addAttribute("generalName", again && typed.containsKey("name") ? typed.get("name") : scenario.name());
+        // a copy that keeps the description of its public scenario shows it in the language of the
+        // page, as the list does; posted back unchanged, the stored one stays (issue #73, G61)
         model.addAttribute("generalDescription",
-                again && typed.containsKey("description") ? typed.get("description") : scenario.description());
+                again && typed.containsKey("description") ? typed.get("description") : texts.ownDescription(scenario));
+        // the Name field keeps the stored name, the English one of a copy, which is how the copy is
+        // recognized; when the list shows it under another, the field says so
+        String shownName = texts.ownName(scenario.name());
+        model.addAttribute("copiedName", shownName != null && !shownName.equals(scenario.name()) ? shownName : null);
         model.addAttribute("generalSeed",
                 again && typed.containsKey("seed") ? typed.get("seed") : Long.toString(scenario.seed()));
         // a form shown again was not saved: the page must still count it as unsaved work
@@ -322,10 +328,20 @@ class EditorController {
         return out;
     }
 
-    /** general.jsp ("Scenarios"): nome e descrição; aqui também a seed. */
-    private static Scenario general(Scenario s, Map<String, String> form, List<String> errors) {
+    /**
+     * general.jsp ("Scenarios"): nome e descrição; aqui também a seed.
+     *
+     * @param shownDescription the description the screen showed ({@link ScenarioTexts#ownDescription});
+     *                         posted back unchanged, the stored one is kept
+     */
+    private static Scenario general(Scenario s, String shownDescription, Map<String, String> form,
+                                    List<String> errors) {
         String name = form.getOrDefault("name", s.name()).trim();
         String description = form.getOrDefault("description", s.description());
+        if (description != null && shownDescription != null && !shownDescription.equals(s.description())
+                && description.strip().equals(shownDescription.strip())) {
+            description = s.description();
+        }
         long seed = s.seed();
         try {
             seed = Long.parseLong(form.getOrDefault("seed", Long.toString(s.seed())).trim());

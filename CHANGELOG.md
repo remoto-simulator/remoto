@@ -40,6 +40,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   scenario sent to the import of runs with *manifest.json or config.json missing*. Each now says
   which of these it is, and the scenario sent to the runs is pointed to *Import…* under *My
   scenarios*. A scenario of another format version says that this is what the number means.
+- **A copy of a public scenario shows its texts in the language of the page** (issue #72, S11,
+  S33 and S39; issue #73, G61). A copy keeps the English name and description of the file, which is
+  how it is recognized as a copy; the list showed the name in Portuguese but the description in
+  English, and the question of a second *Edit* offered *Abrir minha cópia: Soleus contraction*.
+  While the copy keeps the description it was copied with, its card and the *Description* field of
+  the editor show the one of the public scenario in the language of the page, and the question
+  names the copy as the list does. Saving without touching the description keeps the stored one.
+  The *Name* field still holds the stored English name, and now says so and how the list shows it.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

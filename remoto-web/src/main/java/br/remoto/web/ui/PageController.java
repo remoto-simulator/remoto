@@ -73,8 +73,9 @@ class PageController {
      * @param copyOf       the code of the public scenario it is a copy of, or null
      * @param originalName the name of that public scenario in the language of the page, or null
      * @param search       what the search of the list matches, in lower case
+     * @param description  the description to show ({@link ScenarioTexts#ownDescription})
      */
-    record OwnLabel(String name, String copyOf, String originalName, String search) {
+    record OwnLabel(String name, String copyOf, String originalName, String search, String description) {
     }
 
     /** How many runs the home page offers to go back to ("Continue de onde parou"). */
@@ -202,10 +203,12 @@ class PageController {
     /** The name, the origin and the search text of one's own scenario ({@link OwnLabel}). */
     private OwnLabel ownLabel(Scenario s, List<Scenario> publicScenarios) {
         OwnLabel label = ownLabel(s.name(), publicScenarios);
+        String description = texts.ownDescription(s, publicScenarios);
         String search = String.join(" ", label.name(), String.valueOf(s.name()), s.id(),
-                String.valueOf(s.description()), label.copyOf() == null ? "" : label.copyOf());
+                String.valueOf(s.description()), String.valueOf(description),
+                label.copyOf() == null ? "" : label.copyOf());
         return new OwnLabel(label.name(), label.copyOf(), label.originalName(),
-                search.toLowerCase(LocaleContextHolder.getLocale()));
+                search.toLowerCase(LocaleContextHolder.getLocale()), description);
     }
 
     /**
@@ -220,11 +223,11 @@ class PageController {
                     String code = ScenarioGroups.codeOf(p.id());
                     String original = texts.name(p);
                     String date = ScenarioTexts.withoutFormerPrefix(name).substring(p.name().length());
-                    return new OwnLabel(original + date, code.isEmpty() ? null : code, original, null);
+                    return new OwnLabel(original + date, code.isEmpty() ? null : code, original, null, null);
                 }
             }
         }
-        return new OwnLabel(name, null, null, null);
+        return new OwnLabel(name, null, null, null, null);
     }
 
     /** Copiar não pergunta nada, mas a segunda cópia leva a data e a hora, para não repetir o nome. */

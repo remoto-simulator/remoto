@@ -130,6 +130,52 @@ class EditorIntegrationTest {
                 .contains("name=\"name\" value=\"Soleus contraction\"");
     }
 
+    /**
+     * A copy that keeps the texts of its public scenario shows them in the language of the page:
+     * the question of a second "Edit", the card under My scenarios and the Description field. The
+     * Name field keeps the stored English name and says so; saving without touching the
+     * description keeps the stored one (issue #72, S11, S33, S39; issue #73, G61).
+     */
+    @Test
+    void aCopyShowsTheTextsOfItsPublicScenarioInTheLanguageOfThePage() throws Exception {
+        MockHttpSession quem = session("fabio");
+        String publico = "remoto-17-default-soleus-contraction";
+        mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf()).param("publicScenarioId", publico))
+                .andExpect(redirectedUrlPattern("/editor/*"));
+        String pergunta = mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
+                        .header("Accept-Language", "pt-BR").param("publicScenarioId", publico))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(pergunta).contains("Abrir minha cópia: Contração do sóleo")
+                .doesNotContain("Abrir minha cópia: Soleus contraction");
+
+        java.util.Properties pt = new java.util.Properties();
+        try (var in = new java.io.InputStreamReader(new java.io.FileInputStream(
+                "src/main/resources/scenario-texts_pt.properties"), StandardCharsets.UTF_8)) {
+            pt.load(in);
+        }
+        String inicio = pt.getProperty(publico + ".description").substring(0, 30);
+        String id = JsonPath.read(mvc.perform(get("/api/scenarios").session(quem))
+                .andReturn().getResponse().getContentAsString(), "$[0].id");
+        Scenario guardado = scenario("fabio", id);
+        String cartao = mvc.perform(get("/ui/scenarios").session(quem).header("Accept-Language", "pt-BR"))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(cartao).contains("<p class=\"descricao\" title=").contains(inicio);
+
+        String editor = mvc.perform(get("/editor/" + id).session(quem).header("Accept-Language", "pt-BR"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(editor).contains(inicio).contains("id=\"nome-copiado\"")
+                .contains("name=\"name\" value=\"Soleus contraction\"");
+
+        mvc.perform(post("/editor/" + id).session(quem).with(csrf()).header("Accept-Language", "pt-BR")
+                        .param("screen", "general").param("etag", etag("fabio", id))
+                        .param("name", guardado.name()).param("seed", "5")
+                        .param("description", pt.getProperty(publico + ".description")))
+                .andExpect(status().is3xxRedirection());
+        Scenario salvo = scenario("fabio", id);
+        assertThat(salvo.seed()).isEqualTo(5);
+        assertThat(salvo.description()).isEqualTo(guardado.description());
+    }
+
     @Test
     void outroUsuarioNaoAbreOEditor() throws Exception {
         String id = copyAs("ana");

@@ -83,7 +83,10 @@
         <input type="hidden" name="screen" value="general">
         <input type="hidden" name="etag" th:value="${etag}">
         <label><th:block th:text="#{editor.scenario.name}">Name</th:block>
-          <input type="text" name="name" th:value="${generalName}" maxlength="60" required></label>
+          <input type="text" name="name" th:value="${generalName}" maxlength="60" required
+                 th:attr="aria-describedby=${copiedName != null} ? 'nome-copiado' : null"></label>
+        <p th:if="${copiedName != null}" id="nome-copiado" class="nota-seletor"
+           th:text="#{editor.scenario.name.copied(${copiedName})}">O nome com que o cenário público foi copiado.</p>
         <label><th:block th:text="#{editor.scenario.description}">Description</th:block>
           <textarea name="description" rows="14" th:text="${generalDescription}"></textarea></label>
         <label><th:block th:text="#{editor.scenario.seed}">Seed</th:block>
