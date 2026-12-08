@@ -143,7 +143,9 @@
           <p class="mt-14">O JSON vem do simulador (o <b>Exportar</b> do cartão de um cenário baixa o arquivo, e a
             tela de resultados tem a <b>Configuração (JSON)</b> exata de uma simulação) ou da pasta
             <code>scenarios/</code> do repositório, que tem os cenários públicos. As mensagens dos comandos são em português; os nomes das saídas também
-            (<code>forca</code>, <code>disparos</code>), e um catálogo em cada resultado os descreve em inglês.</p>
+            (<code>forca</code>, <code>disparos</code>), e um catálogo em cada resultado os descreve em inglês. Num
+            pipe ou num arquivo (Git Bash, pyremoto, <code>&gt; log.txt</code>) os comandos escrevem em UTF-8; um
+            console do Windows mantém a página de código dele, que é a que ele mostra.</p>
         </div>
       </div>
     </section>
@@ -220,7 +222,10 @@ function remoto {
             <tbody>
               <tr>
                 <th scope="row"><code>-o</code>, <code>--out</code></th>
-                <td>A pasta de saída. Sem ela, <code>./resultados/&lt;id&gt;</code>, com um id novo a cada simulação.</td>
+                <td>A pasta de saída. Sem ela, <code>./resultados/&lt;id&gt;</code>, com um id novo a cada simulação.
+                  Ela tem de ser nova ou estar vazia: uma pasta que já tem arquivos é recusada antes da simulação, com
+                  código de saída 2, para que os arquivos de duas execuções não se misturem; dê outra pasta ou apague
+                  essa.</td>
               </tr>
               <tr>
                 <th scope="row"><code>--duration-ms</code></th>
@@ -241,7 +246,9 @@ function remoto {
         <div class="prose">
           <p class="mt-14">O progresso sai na saída de erro, de 10 em 10&nbsp;%, e a pasta, no fim, na saída padrão:
             num script, <code>pasta=$(remoto run cenario.json)</code> guarda onde o resultado ficou. Um cenário
-            inválido não roda: cada erro sai numa linha, e o código de saída é 2.</p>
+            inválido não roda: cada erro sai numa linha, e o código de saída é 2. O mesmo vale para um arquivo de
+            cenário que não existe ou não é um JSON inteiro, em <code>run</code>, <code>sweep</code> e
+            <code>converge</code>: uma linha diz qual arquivo não pôde ser lido e por quê.</p>
           <p>Encompridar uma simulação não encomprida a tarefa. Se o último comando do cenário (o trato descendente, a
             corrente, o estímulo) terminava junto com a simulação, e <code>--duration-ms</code> vai além, o comando
             avisa: depois daquele instante nada mais age, e para estender a tarefa é preciso aumentar também o fim do
@@ -269,7 +276,8 @@ function remoto {
     ...</pre>
         <div class="prose">
           <p class="mt-11">O <code>manifest.json</code> tem o <code>seed</code>, a <code>engineVersion</code>, o
-            <code>scenarioSha256</code> (o SHA-256 do <code>config.json</code>), o <code>status</code>
+            <code>scenarioSha256</code> (o SHA-256 dos bytes do <code>config.json</code>; veja
+            <a href="#reproduce">Reproduzir</a>), o <code>status</code>
             (<code>DONE</code>, <code>CANCELED</code> ou <code>FAILED</code>), os instantes de início e fim e, numa
             falha, o <code>error</code>. Cada saída é um CSV compactado com cabeçalho, de três formas:</p>
         </div>
@@ -538,7 +546,9 @@ SENSÍVEL AO PASSO:
               obrigatória; <code>--unit</code> a unidade (uV, mV ou V); <code>--rest 0:3</code> um trecho de repouso
               em segundos, que se repete; <code>--mains</code> a frequência da rede (sem ela, detectada entre 50 e
               60&nbsp;Hz); <code>--up-to</code> o passa-baixas do amplificador; <code>--ac-coupling</code> o
-              acoplamento AC, que não é estimado (padrão 10&nbsp;Hz).</p>
+              acoplamento AC, que não é estimado (padrão 10&nbsp;Hz). Para a API, ele imprime a consulta do
+              <code>/view</code>, para colar inteira, começando por
+              <code>type=biomechanical&amp;nucleus=SOL&amp;graphic=EMG</code>; troque <code>SOL</code> pelo músculo.</p>
           </li>
           <li id="export-legacy">
             <b><code>remoto export-legacy</code>: do banco do site antigo para JSON</b>
@@ -608,11 +618,18 @@ java -Xmx2g -jar remoto-cli.jar run cenario.json --seed $SLURM_ARRAY_TASK_ID \
             <tbody>
               <tr>
                 <td class="num">0</td>
-                <td>Terminou; no <code>converge</code>, o resultado é estável.</td>
+                <td>Terminou; no <code>converge</code>, o resultado é estável. Também o <code>--help</code> e o
+                  <code>--version</code>, do <code>remoto</code> e de cada comando.</td>
+              </tr>
+              <tr>
+                <td class="num">1</td>
+                <td>Um erro inesperado, que não é da entrada: uma linha na saída de erro, começando por
+                  <i>erro inesperado</i>, sem a pilha de chamadas do Java.</td>
               </tr>
               <tr>
                 <td class="num">2</td>
-                <td>Entrada inválida: cenário, opção, medida, arquivo. Nada rodou.</td>
+                <td>Entrada inválida: cenário, opção, medida, arquivo (que não existe ou não é um JSON inteiro), no
+                  <code>run</code> uma pasta de saída que não está vazia. Nada rodou.</td>
               </tr>
               <tr>
                 <td class="num">3</td>
@@ -820,9 +837,11 @@ t_ms,valor[N]
           <p class="mt-11">O corpo do envio é <code>{"publicScenarioId": ...}</code>, <code>{"scenarioId": ...}</code>
             (um cenário da área) ou <code>{"scenario": {...}}</code> (o JSON inteiro). Todo pedido que muda dados leva
             o token no cabeçalho <code>X-XSRF-TOKEN</code>, e os erros vêm no formato da RFC 9457, com a explicação em
-            <code>detail</code>. Há também o progresso ao vivo (<code>/events</code>, SSE), cada gráfico da tela de
-            resultados como JSON ou CSV (<code>/view</code> e <code>/view.csv</code>) e o arquivo NWB, onde o servidor
-            tem Python. A lista completa, gerada do próprio código e com um botão para testar cada pedido, está na
+            <code>detail</code>, inclusive o 403 de um pedido sem o token, ou com um token inválido, cujo
+            <code>detail</code> diz como enviá-lo. Há também o progresso ao vivo (<code>/events</code>, SSE), cada
+            gráfico da tela de resultados como JSON ou CSV (<code>/view</code> e <code>/view.csv</code>; um gráfico de
+            músculo, como o EMG, pede <code>type=biomechanical</code> e o músculo em <code>nucleus</code>) e o arquivo
+            NWB, onde o servidor tem Python. A lista completa, gerada do próprio código e com um botão para testar cada pedido, está na
             <a href="../../../simulator/swagger-ui.html">descrição OpenAPI</a>.</p>
         </div>
       </div>
@@ -872,12 +891,21 @@ write_nwb(run, "so-o-soleo.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "
             semente e a versão do motor. As três estão em toda pasta de resultado.</p>
           <p>O <code>config.json</code> é o cenário como rodou, já com <code>--seed</code> e
             <code>--duration-ms</code> aplicados, e o manifesto guarda o hash dele, a semente e a
-            <code>engineVersion</code>. Com os três iguais, o resultado é o mesmo bit a bit, com qualquer número de
-            threads, no site ou na linha de comando, em x86-64 ou em arm64. Com versões do motor diferentes, os números
+            <code>engineVersion</code>. Com o mesmo cenário, a mesma semente e a mesma versão do motor, o resultado é o
+            mesmo bit a bit, com qualquer número de threads, no site ou na linha de comando, em x86-64 ou em arm64. Com versões do motor diferentes, os números
             não se comparam: cada sufixo da versão marca uma mudança no que o motor calcula. Num artigo, cite a versão
             do motor junto com o cenário; a página do projeto diz <a href="../../../pt/#validation">que versão usar</a>
             para comparar com a série 4.x, e <a href="../simulation/#determinism">Por
               dentro da simulação</a> explica por que a semente basta.</p>
+          <p>O hash identifica o arquivo de configuração, não os resultados: é o SHA-256 dos bytes do
+            <code>config.json</code>, que incluem o nome, a descrição e o id do cenário. Dois hashes diferentes não
+            querem dizer duas simulações diferentes. Um cenário público rodado no site e o arquivo dele rodado na linha
+            de comando têm hashes diferentes: o site grava no <code>config.json</code> o id com que guarda o cenário (num público, o nome do
+            arquivo dele, como <code>remoto-17-default-soleus-contraction</code>), e a linha de comando o id que o
+            arquivo tem (<code>null</code> nos arquivos de <code>scenarios/</code>). Para comparar duas simulações de
+            hashes diferentes, compare os <code>config.json</code> delas fora desses três campos. Até a versão 4.2.1,
+            um <code>config.json</code> gravado no Windows terminava as linhas em CRLF, e o hash dele era diferente do
+            mesmo cenário gravado no Linux ou no macOS; agora as linhas terminam em LF em qualquer sistema.</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="#install">Instalar</a></li>

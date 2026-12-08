@@ -144,7 +144,9 @@
             and the results screen has the exact <b>Configuration (JSON)</b> of a simulation) or from the
             <code>scenarios/</code> folder of the repository, which holds the public scenarios. The commands speak
             Portuguese, and so do the names of the outputs (<code>forca</code> is force, <code>disparos</code> are
-            spikes); a catalog in every result describes each output in English.</p>
+            spikes); a catalog in every result describes each output in English. Through a pipe or into a file
+            (Git Bash, pyremoto, <code>&gt; log.txt</code>) the commands write UTF-8; a Windows console keeps its
+            own code page, which is the one it shows.</p>
         </div>
       </div>
     </section>
@@ -222,7 +224,9 @@ function remoto {
               <tr>
                 <th scope="row"><code>-o</code>, <code>--out</code></th>
                 <td>The output folder. Without it, <code>./resultados/&lt;id&gt;</code>, with a new id for every
-                  simulation.</td>
+                  simulation. It has to be new or empty: a folder that already has files is refused before the
+                  simulation, with exit code 2, so that the files of two runs do not mix; give another folder or
+                  delete that one.</td>
               </tr>
               <tr>
                 <th scope="row"><code>--duration-ms</code></th>
@@ -243,7 +247,9 @@ function remoto {
         <div class="prose">
           <p class="mt-14">The progress goes to standard error, every 10&nbsp;%, and the folder, at the end, to standard
             output: in a script, <code>dir=$(remoto run scenario.json)</code> keeps where the result went. An invalid
-            scenario does not run: each error is printed on a line, and the exit code is 2.</p>
+            scenario does not run: each error is printed on a line, and the exit code is 2. The same holds for a scenario
+            file that does not exist or is not complete JSON, in <code>run</code>, <code>sweep</code> and
+            <code>converge</code>: one line says which file could not be read and why.</p>
           <p>Lengthening a simulation does not lengthen the task. If the last command of the scenario (the descending
             tract, the current, the stimulus) ended with the simulation, and <code>--duration-ms</code> goes beyond
             it, the command warns you: after that instant nothing acts, and to extend the task the end of the command
@@ -272,7 +278,8 @@ function remoto {
     ...</pre>
         <div class="prose">
           <p class="mt-11"><code>manifest.json</code> holds the <code>seed</code>, the <code>engineVersion</code>, the
-            <code>scenarioSha256</code> (the SHA-256 of <code>config.json</code>), the <code>status</code>
+            <code>scenarioSha256</code> (the SHA-256 of the bytes of <code>config.json</code>; see
+            <a href="#reproduce">Reproduce</a>), the <code>status</code>
             (<code>DONE</code>, <code>CANCELED</code> or <code>FAILED</code>), the start and end times and, on a
             failure, the <code>error</code>. Each output is a compressed CSV with a header, in three shapes:</p>
         </div>
@@ -548,7 +555,9 @@ SENSÍVEL AO PASSO:
               <code>--unit</code> the unit (uV, mV or V); <code>--rest 0:3</code> a rest segment in seconds, which
               repeats; <code>--mains</code> the mains frequency (without it, detected between 50 and 60&nbsp;Hz);
               <code>--up-to</code> the low-pass of the amplifier; <code>--ac-coupling</code> the AC coupling, which is
-              not estimated (10&nbsp;Hz by default).</p>
+              not estimated (10&nbsp;Hz by default). For the API it prints the query of <code>/view</code>, to be
+              pasted whole, beginning with <code>type=biomechanical&amp;nucleus=SOL&amp;graphic=EMG</code>; change
+              <code>SOL</code> for the muscle.</p>
           </li>
           <li id="export-legacy">
             <b><code>remoto export-legacy</code>: from the database of the old site to JSON</b>
@@ -618,11 +627,18 @@ java -Xmx2g -jar remoto-cli.jar run scenario.json --seed $SLURM_ARRAY_TASK_ID \
             <tbody>
               <tr>
                 <td class="num">0</td>
-                <td>Finished; for <code>converge</code>, the result is stable.</td>
+                <td>Finished; for <code>converge</code>, the result is stable. Also <code>--help</code> and
+                  <code>--version</code>, of <code>remoto</code> and of each command.</td>
+              </tr>
+              <tr>
+                <td class="num">1</td>
+                <td>An unexpected error, not one of the input: one line on standard error, beginning with
+                  <i>erro inesperado</i>, without the Java stack trace.</td>
               </tr>
               <tr>
                 <td class="num">2</td>
-                <td>Invalid input: scenario, option, measure, file. Nothing ran.</td>
+                <td>Invalid input: scenario, option, measure, file (one missing or not complete JSON), for
+                  <code>run</code> an output folder that is not empty. Nothing ran.</td>
               </tr>
               <tr>
                 <td class="num">3</td>
@@ -833,9 +849,12 @@ t_ms,valor[N]
           <p class="mt-11">The body of the submission is <code>{"publicScenarioId": ...}</code>,
             <code>{"scenarioId": ...}</code> (a scenario of the area) or <code>{"scenario": {...}}</code> (the whole
             JSON). Every request that changes data carries the token in the <code>X-XSRF-TOKEN</code> header, and the
-            errors come in the format of RFC 9457, with the explanation in <code>detail</code>. There is also the live
-            progress (<code>/events</code>, SSE), each chart of the results screen as JSON or CSV (<code>/view</code>
-            and <code>/view.csv</code>) and the NWB file, where the server has Python. The whole list, generated from the
+            errors come in the format of RFC 9457, with the explanation in <code>detail</code>; so does the 403 of a
+            request without the token, or with an invalid one, whose <code>detail</code> says how to send it. There is
+            also the live progress (<code>/events</code>, SSE), each chart of the results screen as JSON or CSV
+            (<code>/view</code> and <code>/view.csv</code>; a chart of a muscle, such as the EMG, takes
+            <code>type=biomechanical</code> and the muscle in <code>nucleus</code>) and the NWB file, where the server
+            has Python. The whole list, generated from the
             code itself and with a button to try each request, is in the
             <a href="../../simulator/swagger-ui.html">OpenAPI description</a>.</p>
         </div>
@@ -886,12 +905,22 @@ write_nwb(run, "soleus-only.nwb", spikes=["disparos-SOL"], series=["forca-SOL", 
             seed and the engine version. All three are in every result folder.</p>
           <p><code>config.json</code> is the scenario as it ran, with <code>--seed</code> and <code>--duration-ms</code>
             already applied, and the manifest keeps its hash, the seed and the <code>engineVersion</code>. With the
-            three the same, the result is the same bit for bit, with any number of threads, on the site or on the
-            command line, on x86-64 or on arm64. With different engine versions the numbers do not compare: each suffix
+            same scenario, seed and engine version, the result is the same bit for bit, with any number of threads,
+            on the site or on the command line, on x86-64 or on arm64. With different engine versions the numbers do not compare: each suffix
             of the version marks a change in what the engine computes. In a paper, cite the engine version with the
             scenario; the project page says <a href="../../#validation">which version to use</a> to compare with the
             4.x series, and <a href="../simulation/#determinism">Inside a
               simulation</a> explains why the seed is enough.</p>
+          <p>The hash identifies the configuration file, not the results: it is the SHA-256 of the bytes of
+            <code>config.json</code>, which include the name, the description and the id of the scenario. Two
+            different hashes do not mean two different simulations. A public scenario run on the site and its file
+            run on the command line have different hashes: the site writes in <code>config.json</code> the id under
+            which it keeps the scenario (for a public one, the name of its file, such as
+            <code>remoto-17-default-soleus-contraction</code>), and the command line the id the file has
+            (<code>null</code> in the files of <code>scenarios/</code>). To compare two simulations whose hashes
+            differ, compare their <code>config.json</code> apart from those three fields. Up to version 4.2.1, a
+            <code>config.json</code> written on Windows ended its lines in CRLF, and its hash differed from that of
+            the same scenario written on Linux or macOS; the lines now end in LF on every system.</p>
         </div>
         <ul class="links mt-16">
           <li><a class="btn primary" href="#install">Install</a></li>
