@@ -17,6 +17,17 @@ and archived on Zenodo; the commit identifiers below are those of `master`.
 To be released as 4.3.0. Software version on `master`: `4.3.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
+### Fixed
+
+- **The Portuguese editor names the duration screen as its menu does** (issue #72, S10, S27 and
+  S30; issue #73, G62 and G63). The note of the General screen and the three messages of a run
+  stopped for memory sent the reader to *Simulation → Duration and Time Step*, which the Portuguese
+  menu calls *Simulação → Duração e passo*. The labels of rows that the screen writes itself were
+  not translated: the row of *Duração e passo* read *Simulation*, also in the error messages and in
+  what a screen reader says of its fields, and the imposed angle of *Joint* and the fusimotor drive
+  of *Proprioceptors* read *Ankle angle [deg]* and *Gamma dynamic [spikes/s]*. They now go through
+  the dictionary of the editor; labels that are data (a pool, a parameter code) stay as they are.
+
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.

@@ -132,6 +132,15 @@ public final class LegacyScreen {
         public Part showingFirst(String... labels) {
             return new Part(title, layout, items, itemLabel, fields, grouping, List.of(labels));
         }
+
+        /**
+         * The label of an item in the language of the request. Most labels are data (a pool, a
+         * parameter code) and have no entry in the dictionary, so they stay as they are; those the
+         * screen writes ("Simulation", "Ankle angle [deg]") are translated, unit kept.
+         */
+        public String labelOf(Object item) {
+            return EditorTexts.label(itemLabel.apply(item));
+        }
     }
 
     @FunctionalInterface
@@ -309,7 +318,7 @@ public final class LegacyScreen {
                             }
                             accessor.set(item, raw, field.kind());
                         } catch (IllegalArgumentException e) {
-                            errors.add(part.itemLabel().apply(item) + " — " + EditorTexts.t(field.label())
+                            errors.add(part.labelOf(item) + " — " + EditorTexts.t(field.label())
                                     + ": " + e.getMessage());
                         }
                     }
@@ -326,7 +335,7 @@ public final class LegacyScreen {
     private ScreenView.Section matrix(Configuration conf, int p, Part part, List<?> items,
                                       Map<String, String> typed) {
         boolean paired = part.fields().stream().anyMatch(Field::paired);
-        List<String> headers = items.stream().map(part.itemLabel()).toList();
+        List<String> headers = items.stream().map(part::labelOf).toList();
         List<ScreenView.Row> rows = new ArrayList<>();
         for (Field field : part.fields()) {
             List<ScreenView.Cell> cells = new ArrayList<>();
@@ -364,7 +373,7 @@ public final class LegacyScreen {
                     cells.add(cell(conf, p, i, item, part, field, accessor, 1, typed));
                 }
             }
-            rows.add(new ScreenView.Row(part.itemLabel().apply(item), false, isDivision(item), cells));
+            rows.add(new ScreenView.Row(part.labelOf(item), false, isDivision(item), cells));
         }
         List<Integer> order = columnOrder(part, headers.size());
         String groupProperty = part.grouping() == null ? null : part.grouping().property();
@@ -481,7 +490,7 @@ public final class LegacyScreen {
         String suffix = field.paired()
                 ? " (" + br.remoto.web.i18n.Messages.msg(accessor == field.accessors().get(0)
                         ? "editor.matrix.from" : "editor.matrix.to") + ")" : "";
-        String label = part.itemLabel().apply(item) + " — " + field.labelWithUnit() + suffix;
+        String label = part.labelOf(item) + " — " + field.labelWithUnit() + suffix;
         return new ScreenView.Cell(name, value, selected, field.kind(), translated(options), span, label,
                 field.range(), idle(conf, item, field), false);
     }

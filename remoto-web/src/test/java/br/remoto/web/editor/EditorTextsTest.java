@@ -87,6 +87,32 @@ class EditorTextsTest {
         assertThat(iguais).as("rótulos de Elementos neurais sem tradução (%d)", iguais.size()).isEmpty();
     }
 
+    /**
+     * Row labels the screen writes itself, not read from the scenario, follow the language of the
+     * page (issue #72, S10 and S27; issue #73, G63): "Simulation" on Duration and Time Step, and
+     * the signals of Joint and Proprioceptors, which reached the Portuguese editor in English.
+     */
+    @Test
+    void rowLabelsWrittenByTheScreenAreTranslated() {
+        assertThat(rowLabels("start", Locale.forLanguageTag("pt"))).containsExactly("Simulação");
+        assertThat(rowLabels("joint", Locale.forLanguageTag("pt"))).contains("Ângulo do tornozelo [deg]")
+                .doesNotContain("Ankle angle [deg]");
+        assertThat(rowLabels("proprioceptors", Locale.forLanguageTag("pt")))
+                .contains("Gama dinâmico [spikes/s]", "Gama estático [spikes/s]")
+                .noneMatch(l -> l.startsWith("Gamma"));
+        assertThat(rowLabels("start", Locale.ENGLISH)).containsExactly("Simulation");
+    }
+
+    private static List<String> rowLabels(String screen, Locale locale) {
+        LocaleContextHolder.setLocale(locale);
+        LegacyEditor editor = LegacyEditor.open(config, 5000, 0.05);
+        List<String> labels = new ArrayList<>();
+        for (ScreenView.Section section : editor.view(screen, Map.of()).sections()) {
+            section.rows().stream().filter(r -> !r.header()).forEach(r -> labels.add(r.label()));
+        }
+        return labels;
+    }
+
     /** Os títulos de grupo e os rótulos de linha de Elementos neurais, na ordem da tela. */
     private static List<String> rotulosDaTelaDeElementos(Locale locale) {
         LocaleContextHolder.setLocale(locale);
@@ -117,6 +143,8 @@ class EditorTextsTest {
         usadas.add(EditorTexts.key("Group"));
         usadas.add(EditorTexts.key(ReMoto.excitatory));
         usadas.add(EditorTexts.key(ReMoto.inhibitory));
+        // the row label of a modulating signal of no known kind (LegacyScreens.signalPart)
+        usadas.add(EditorTexts.key("Signal"));
 
         List<String> orfas = EditorTexts.of("pt").keySet().stream()
                 .filter(k -> !usadas.contains(k)).sorted().toList();
