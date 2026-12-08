@@ -171,10 +171,10 @@ seeds at 0.05 ms. The mean force of the soleus:
 The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical claims on the 8 s of
 the scenario at the default step.
 
-## 3. The 45 public scenarios and the old database configurations
+## 3. The 46 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 45 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 46 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -208,7 +208,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 45 public scenarios escape it because the conversions
+state of the database configurations. The 46 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -246,7 +246,7 @@ Two notes on what the code does with that, both faithful to the original:
   with mean 5 Hz and standard deviation 0.5 Hz. The measured effect on irregularity is small next to
   the variability of the gamma threshold, but the term is per step and not per fibre.
 
-None of the 45 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
+None of the 46 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
 is empty in all of them.
 
 **The order does what the theory says.** With a stable muscle (engine `hill1`, section 7) and a

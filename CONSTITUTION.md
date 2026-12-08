@@ -195,7 +195,7 @@ the one in section 7 — decide which side something belongs on *before* committ
 - **No login and no personal data.** A browser area identified by a cookie, deleted after 30 days
   of disuse. Anything that would require storing personal data needs a better reason than
   convenience.
-- **The 45 public scenarios are a reference set**, and the names and labels the published papers
+- **The public scenarios are a reference set**, and the names and labels the published papers
   cite do not change without a migration path for people following those papers.
 - **Scenario behaviour is covered by golden-master tests**, so a change in what a public scenario
   produces is always visible in a diff.
