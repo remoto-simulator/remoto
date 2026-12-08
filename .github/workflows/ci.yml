@@ -7,9 +7,6 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
-  # Once a week, the portability job on macOS (see below), which no longer runs on every push.
-  schedule:
-    - cron: "0 6 * * 1"
 
 # A new push to a branch cancels the run still going for the previous one: only the latest commit
 # of a branch needs its tests, and stacked runs only wait for each other. Tags are never cancelled,
@@ -79,28 +76,20 @@ jobs:
 
   # The same scenario with the same seed gives the same result, bit for bit, on any architecture
   # (CONSTITUTION.md, section 2): this job runs the whole suite, golden masters generated on Linux
-  # included, on Windows (x86-64) and macOS (arm64). The deploy does not depend on it, so that a
-  # divergence stops nothing before someone decides what to do.
+  # included, on Windows (x86-64). The deploy does not depend on it, so that a divergence stops
+  # nothing before someone decides what to do.
   #
-  # macOS runs only on release tags, once a week and on demand, not on every push. GitHub is short
-  # of macOS arm64 machines: on 2026-11-30 the job sat queued for 15 minutes and was cancelled
-  # ("not acquired by Runner of type hosted") on six pushes in a row, which turned every run red
-  # and would have blocked the release script, which refuses a commit whose CI is not green.
-  # Windows gets a machine at once and keeps running on every push.
-  # continue-on-error below covers only a macOS job that runs and fails (GitHub documents that such a
-  # job does not fail the run; not yet seen here). A job that no machine picks up ends cancelled and
-  # still turns the run red: on 2026-12-07 the run of tag v4.2.0 (before continue-on-error) and the
-  # scheduled run on d63f4b2 (run 47893840679, with it) both ended in failure for that reason alone.
-  # Read the macOS job itself before trusting a release.
+  # macOS (arm64) runs in a workflow of its own, macos.yml, on release tags, once a week and on
+  # demand. GitHub is often short of macOS machines, and a job that no machine picks up ends
+  # cancelled and turns its run red, with or without continue-on-error: on 2026-12-07 the run of
+  # tag v4.2.0 and the scheduled run on d63f4b2 (run 47893840679) both ended in failure for that
+  # reason alone. Apart, a missing macOS machine turns only the macOS run red; this run, which
+  # deploys a release, and the release script, which refuses a commit whose CI is not green, no
+  # longer depend on it. The matrix keeps the job name "portabilidade (windows-latest)".
   portabilidade:
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
-      fail-fast: false
       matrix:
-        os: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-          || startsWith(github.ref, 'refs/tags/v')) && '["windows-latest", "macos-latest"]'
-          || '["windows-latest"]') }}
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:

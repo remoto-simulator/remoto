@@ -108,7 +108,7 @@ Cross-cutting labels: `modelo` (touches numerical core and requires golden-maste
 |---|---|---|---|
 | `build` | Linux | Build and tests of the four modules (`remoto-core`, `remoto-storage`, `remoto-web`, `remoto-cli`), and the site helper | `./mvnw -B verify` and `node scripts/site-domain-test.mjs` |
 | `python` | Linux | `pyremoto` over the command-line runner, and the NWB export of the server | the commands under *Python* in section 1 |
-| `portabilidade` | Windows on every run; macOS arm64 on release tags, once a week and on demand | The same build and tests against the references generated on Linux: a difference is a break of bit-for-bit reproducibility | `./mvnw -B verify` on that system |
+| `portabilidade` | Windows on every run; macOS arm64 in its own workflow, `macos.yml`, on release tags, once a week and on demand, so that a missing macOS machine does not turn the CI red | The same build and tests against the references generated on Linux: a difference is a break of bit-for-bit reproducibility | `./mvnw -B verify` on that system |
 
 The scientific reference scenarios are part of `./mvnw -B verify`, in `remoto-core`:
 

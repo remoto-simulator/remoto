@@ -1,0 +1,35 @@
+name: macOS
+
+# The portability check on macOS (arm64): the whole suite, golden masters generated on Linux
+# included, as the job "portabilidade" of ci.yml does on Windows (CONSTITUTION.md, section 2).
+#
+# It runs apart from ci.yml because GitHub is often short of macOS arm64 machines. On 2026-11-30 the
+# job sat queued for 15 minutes and was cancelled ("not acquired by Runner of type hosted") on six
+# pushes in a row, and a job that no machine picks up ends cancelled and turns its run red, with or
+# without continue-on-error (the run of tag v4.2.0 and the scheduled run 47893840679, 2026-12-07).
+# Here a missing machine turns only this run red, and neither the deploy of a release nor the
+# release script waits for it. Read this run after a release; if no machine took it, run it again
+# later (Actions -> macOS -> Run workflow, on the tag).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  portabilidade:
+    name: portabilidade (macos-latest)
+    runs-on: macos-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - name: Compilar e testar, com os golden masters gerados no Linux
+        run: ./mvnw -B verify
