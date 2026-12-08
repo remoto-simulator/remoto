@@ -15,7 +15,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Synapse - connections as cards by origin (requests of 06/12/2026) over the rows of the list: every
+ * Synapses - connections as cards by origin (requests of 06/12/2026) over the rows of the list: every
  * field of the list is in exactly one card, with its name, so a save writes what the list wrote (a
  * box left out would be posted unticked and switch the synapse off); the descending tracts come
  * first, and in each card the dendrite comes before the soma.

@@ -119,7 +119,7 @@
       <th:block th:if="${screen == 'synapse' and vias != null and !vias.empty()}"
                 th:insert="~{figuras-editor :: vias}"></th:block>
 
-      <!-- in Synapse - connections the pool has a line of its own, and the two filters share the one
+      <!-- in Synapses - connections the pool has a line of its own, and the two filters share the one
            below (request of 06/12/2026) -->
       <form th:if="${!#lists.isEmpty(view.selectors)}" th:action="@{/editor/{id}(id=${scenario.id})}" method="get"
             class="seletores" th:classappend="${screen == 'synapse'} ? 'seletores-filtros'" id="seletores-tela">
@@ -210,7 +210,7 @@
           <p class="nota-rede" th:text="#{editor.network.cards.note}">Marque para criar o tipo; o número é quantas células.</p>
         </div>
 
-        <!-- Synapse - connections: the list in cards by the cell the synapses come from, the
+        <!-- Synapses - connections: the list in cards by the cell the synapses come from, the
              descending tracts first, and in each card those on the dendrite before those on the
              soma. The rows are those of the list (same names), only arranged (SynapseCards) -->
         <div th:if="${cartoesSinapse != null}" class="cartoes-sinapse" th:with="sec=${view.sections[0]}">

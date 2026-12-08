@@ -954,12 +954,14 @@ it was.
 | Group | Screens |
 |---|---|
 | Simulation | Scenario (name, description, seed), Duration and Time Step (on the old site, *Run → Simulation Start*; here the screen only keeps the duration and the step, and what runs it is the "Run this scenario" button) |
-| Stimulation | Nerve Stimulation, Injected Current |
-| Structure | Descending Commands, Neural Elements |
-| Parameters | Synapses, Kinetic Properties, Synaptic Dynamics, Conductances, Motoneurons, Interneurons, Sensory Fibers, Proprioceptors (the old *Muscle Spindle* and *Golgi Tendon Organ* screens in one), Joint (with the joint model), Muscle and EMG (the old *Muscle Units* and *Electromyogram* screens in one, with the muscle and MUAP models), Muscle and Tendon (the old *Musculotendon*) |
+| Stimulation | Injected Current, Nerve Stimulation |
+| Structure | Descending Commands, Neural Elements, Synapses - connections (the old *Synapses*) |
+| Parameters | Conductances, Interneurons, Joint (with the joint model), Motoneurons, Muscles and EMG (the old *Muscle Units* and *Electromyogram* screens in one, with the muscle and MUAP models), Muscles and Tendons (the old *Musculotendon*), Proprioceptors (the old *Muscle Spindle* and *Golgi Tendon Organ* screens in one), Sensory Fibers, Synapses - dynamics (the old *Synaptic Dynamics*), Synapses - kinetics (the old *Kinetic Properties*) |
+
+Inside each group the screens are in alphabetical order, as in the menu.
 
 The old *Biomechanical Elements* screen, which only had the two model choices, is gone: the joint
-model is chosen on *Joint* and the muscle model on *Muscle and EMG*, and the old links to it open
+model is chosen on *Joint* and the muscle model on *Muscles and EMG*, and the old links to it open
 *Joint*. The neural and the biomechanical parameters are one group, *Parameters*.
 
 **Fields without effect.** A scenario stores the parameters of every model it could choose, and
@@ -1062,7 +1064,7 @@ original:
   `percentageOfMVC`): the fraction of the maximum voluntary torque (79 N·m) that the pedal opposes
   to the foot, in the *Position Task* joint model. The original `ConfigurationAssembler` fixed it
   at 0.15, and it is only stored when it leaves that value.
-- **Decay with distance** (the *Distance decay* column of the *Synaptic Parameters* screen,
+- **Decay with distance** (the *Distance decay* column of the *Synapses - connections* screen,
   `synapseDistanceDecay`: "preNucleus>nucleus:type" → dec, in mm²): each synapse of that type gets
   the weight `dec / (dec + d²)`, with *d* the distance between the two cells along the
   caudal-rostral column, and is not created below 1%, as the original's Renshaw ones are not.
@@ -1072,7 +1074,7 @@ original:
   declining factors at the end of the same screen.
 - **Twitch of Raikova and Aladjov** (`motorUnitRaikova`: "nucleus:type" → [peak1, peak2,
   timeToPeak1, timeToPeak2, halfRelaxation1, halfRelaxation2], in N, ms and ms, from the first to
-  the last unit of the type). The three fields of that model on *Muscle and Tendon* had nowhere to
+  the last unit of the type). The three fields of that model on *Muscles and Tendons* had nowhere to
   be saved, and a value typed there was lost. The key is written only for a type whose parameters
   were changed in the editor; without it the loader fills them as the original did (peak and
   time-to-peak from the second-order twitch, the rest from constants by muscle and type), so a
@@ -1103,7 +1105,7 @@ original:
   different maxima for the same muscle — 4526 N against 3586 N in the soleus, 4769 against 1306 in
   the medial gastrocnemius, 2067 against 606 in the lateral one and 986 against 674 in the
   tibialis anterior — and by a different factor in each, from 1.26 to 3.65. Changing the muscle
-  model on the *Muscle and EMG* screen rescales the force axis by that factor, silently.
+  model on the *Muscles and EMG* screen rescales the force axis by that factor, silently.
   Which of the two scales is the intended one is an open question for the authors.
 
 **Still left out:** the choice of joint (the converted scenarios only have ankle data), the muscle
@@ -1319,7 +1321,7 @@ is still pending is written down with what holds until it comes.
       replace it), and the spikes from the soma and from the receptor do not pass through the node.
     - [x] **Connections that weaken with distance** in any pathway (the weight
       `dec / (dec + distance²)`); here it was only between motoneurons and Renshaw cells. Done: the
-      *Distance decay* column of the *Synaptic Parameters* screen, with positions for afferents and
+      *Distance decay* column of the *Synapses - connections* screen, with positions for afferents and
       tracts.
     - [x] **Batch protocols**: sweeping a parameter over several simulations, such as the
       recruitment curve of the H reflex and the M wave (stimulus intensity), the conditioning of

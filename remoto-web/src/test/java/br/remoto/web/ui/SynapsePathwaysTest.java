@@ -11,7 +11,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The pathways drawn on "Synapse - connections" (request of 03/12/2026) follow the rules by which
+ * The pathways drawn on "Synapses - connections" (request of 03/12/2026) follow the rules by which
  * SynapsesFactory makes the synapses. Checked on public scenarios: a failure names the arrow drawn,
  * or left out, by mistake.
  */

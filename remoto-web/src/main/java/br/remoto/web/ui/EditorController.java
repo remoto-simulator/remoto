@@ -281,7 +281,7 @@ class EditorController {
                 model.addAttribute("cartoesRede",
                         br.remoto.web.editor.NetworkCards.of(view.sections().get(0), editor.networkKeys()));
             }
-            // Synapse - connections in cards by origin, the descending tracts first, over the same
+            // Synapses - connections in cards by origin, the descending tracts first, over the same
             // fields as the list
             if ("synapse".equals(screen) && !view.sections().isEmpty()) {
                 Map<String, String> sel = new java.util.LinkedHashMap<>();

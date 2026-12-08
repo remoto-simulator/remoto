@@ -61,7 +61,7 @@ public final class LegacyEditor {
     }
 
     /**
-     * The synapses of the screen Synapse - connections, item by item in the order of its list, for
+     * The synapses of the screen Synapses - connections, item by item in the order of its list, for
      * the selection the page shows (the selected values of {@link ScreenView#selectors}). The page
      * draws them as cards by origin ({@code SynapseCards}) without changing the list, its field
      * names or what a save writes.

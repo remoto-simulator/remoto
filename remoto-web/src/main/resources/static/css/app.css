@@ -584,7 +584,7 @@ label.botao { cursor: pointer; }
 .esquema-estrutura .fio { fill: none; stroke: var(--suave); stroke-width: 1; }
 .esquema-estrutura .eletrodo { fill: var(--erro); }
 .esquema-estrutura .eletrodo-emg { fill: var(--suave); }
-/* the pathways of the scenario, on top of "Synapse - connections" (SynapsePathways) */
+/* the pathways of the scenario, on top of "Synapses - connections" (SynapsePathways) */
 .esquema-vias { max-width: 760px; margin: 0 0 18px; }
 .esquema-vias > svg { width: 100%; height: auto; display: block; }
 .esquema-vias .cabeca { fill: var(--suave); font: 600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -815,7 +815,7 @@ kbd {
 .nota-seletor[hidden] { display: none; }
 .secao-editor h3 { margin-top: 16px; }
 /* Neural Elements as cards (NetworkCards): a grid of pools by type, and the interneurons of each side */
-/* Synapse - connections in cards by origin: each card is a table of its own, and the column of the
+/* Synapses - connections in cards by origin: each card is a table of its own, and the column of the
    names takes the same width in all of them, so the fields of one card fall under those of the
    card above (the other columns hold the same fields). A minimum, wide enough for the longest
    name ("IN IaIn antagonist → IN IaIn"), on the cells of the names: a width on the head was not

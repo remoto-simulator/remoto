@@ -389,7 +389,7 @@
               </tr>
               <tr>
                 <th scope="row">Stimulation</th>
-                <td><i>Nerve Stimulation</i>, <i>Injected Current</i></td>
+                <td><i>Injected Current</i>, <i>Nerve Stimulation</i></td>
               </tr>
               <tr>
                 <th scope="row">Structure</th>
@@ -397,18 +397,17 @@
               </tr>
               <tr>
                 <th scope="row">Parameters</th>
-                <td><i>Synapses - dynamics</i>, <i>Synapses - kinetics</i>, <i>Conductances</i>,
-                  <i>Motoneurons</i>, <i>Interneurons</i>, <i>Sensory Fibers</i>, <i>Proprioceptors</i> (the muscle spindle
-                  and the Golgi tendon organ), <i>Joint</i> (with the joint model),
-                  <i>Muscles and EMG</i> (with the muscle and MUAP models), <i>Muscles and Tendons</i>
-                </td>
+                <td><i>Conductances</i>, <i>Interneurons</i>, <i>Joint</i> (with the joint model), <i>Motoneurons</i>,
+                  <i>Muscles and EMG</i> (with the muscle and MUAP models), <i>Muscles and Tendons</i>,
+                  <i>Proprioceptors</i> (the muscle spindle and the Golgi tendon organ), <i>Sensory Fibers</i>,
+                  <i>Synapses - dynamics</i>, <i>Synapses - kinetics</i></td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="prose">
           <p class="mt-14">In <i>Structure &rarr; Neural Elements</i>, a card grid lets you tick and size each pool
-            (0 to 1000 cells per type); in screens with a pool selector (<i>Motoneurons</i>, <i>Synapse -
+            (0 to 1000 cells per type); in screens with a pool selector (<i>Motoneurons</i>, <i>Synapses -
               connections</i>, <i>Injected Current</i>, etc.), radio pills mark which pools are <b>active</b> in the
             scenario, and <i>Synapses - connections</i> opens with every connection of the pool (choose <i>active</i> in
             <i>Incoming cell</i> and <i>Target cell</i> to see only those of the cells on in the scenario). To plot membrane potentials or conductances of an individual neuron in Results, mark at
@@ -417,8 +416,8 @@
             at 0.05 ms), minimum step 0.0001 ms, minimum ISI and refractory periods.</p>
           <p>A scenario keeps the parameters of every model it could use, and the simulation reads only those of
             the models it chose. A field that has <b>no effect</b> with the saved choices appears <b>dimmed</b>, and
-            a line above its table says why and what would make it count &mdash; for example, in <i>Muscle and
-              Tendon</i>, <i>no effect with &ldquo;Second-order critically-damped system&rdquo; (Muscle model); in
+            a line above its table says why and what would make it count &mdash; for example, in <i>Muscles and
+              Tendons</i>, <i>no effect with &ldquo;Second-order critically-damped system&rdquo; (Muscle model); in
               effect with &ldquo;Hill-type Model&rdquo;</i>. The field can still be edited and is saved as usual, so
             you can prepare the parameters of a model before switching to it. The marks cover the muscle model
             (twitch and Hill mechanics), the spindle (<i>Proprioceptors</i>), the joint model (load of the position

@@ -250,7 +250,7 @@ public final class LegacyScreens {
                                 + " occupies, and the cells are spread evenly between them in the order of their"
                                 + " index (cell i of n sits at Initial + (Final − Initial) × i/(n−1);"
                                 + " in a motor nucleus the S units come first). The position only changes a result"
-                                + " where distance counts: the Distance decay of the Synaptic Parameters screen,"
+                                + " where distance counts: the Distance decay of the Synapses - connections screen,"
                                 + " and the declining factors between Renshaw cells and motoneurons on the same"
                                 + " screen."));
     }
@@ -623,7 +623,7 @@ public final class LegacyScreens {
                         "The refractory period of each type and the spontaneous firing of the Renshaw cells"
                                 + " are at the end of this screen, one value for every pool; the refractory periods"
                                 + " are at least " + ReMoto.minRefractoryPeriod + " ms. The synapses that reach these"
-                                + " cells are on the Synapses screen, and how many of them exist is on Neural"
+                                + " cells are on the Synapses - connections screen, and how many of them exist is on Neural"
                                 + " Elements.",
                         "Signals stored (membrane potentials, conductances, injected current) appear in"
                                 + " the results; by default, the first interneuron of each type."));
@@ -1045,7 +1045,7 @@ public final class LegacyScreens {
                         "Reversal potential: with respect to the resting potential, so a positive value"
                                 + " depolarizes the cell (excitatory) and a negative one hyperpolarizes it"
                                 + " (inhibitory). How strong each pathway is, and where it lands, are on the"
-                                + " Synapses screen."));
+                                + " Synapses - connections screen."));
     }
 
     /** dynamics.jsp / DynamicsAction: depressão ou facilitação de cada sinapse do pool. */
@@ -1156,7 +1156,7 @@ public final class LegacyScreens {
                         "Crago model: the force of the muscle drives the firing of its Ib afferents. It"
                                 + " is the only model there is, so there is nothing else to choose here. The Ib"
                                 + " fibers themselves are on the Sensory Fibers screen, and where they arrive is on"
-                                + " the Synapses screen."));
+                                + " the Synapses - connections screen."));
     }
 
     /** A block of the spindle: read when the muscle is the Hill one or the joint is one that moves. */

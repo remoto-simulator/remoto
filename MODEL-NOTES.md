@@ -429,11 +429,11 @@ What is declared, and where it comes from in the code:
 
 | Field (screen) | Read with |
 |---|---|
-| Twitch peak and time-to-peak (*Muscle and EMG*, *Muscle and Tendon*) | the SOCDS, the Hill and the Raikova-Aladjov muscle |
-| Tetanus-to-twitch ratio and saturation factor (*Muscle and EMG*) | the SOCDS and the Hill muscle |
-| Peak and time-to-peak of the Raikova-Aladjov twitch (*Muscle and Tendon*) | the Raikova-Aladjov muscle |
-| Half relaxation time of the Raikova-Aladjov twitch (*Muscle and Tendon*) | the Raikova-Aladjov and the distributed-moments muscle |
-| The ten mechanical parameters of the Hill muscle (*Muscle and Tendon*) | the Hill muscle |
+| Twitch peak and time-to-peak (*Muscles and EMG*, *Muscles and Tendons*) | the SOCDS, the Hill and the Raikova-Aladjov muscle |
+| Tetanus-to-twitch ratio and saturation factor (*Muscles and EMG*) | the SOCDS and the Hill muscle |
+| Peak and time-to-peak of the Raikova-Aladjov twitch (*Muscles and Tendons*) | the Raikova-Aladjov muscle |
+| Half relaxation time of the Raikova-Aladjov twitch (*Muscles and Tendons*) | the Raikova-Aladjov and the distributed-moments muscle |
+| The ten mechanical parameters of the Hill muscle (*Muscles and Tendons*) | the Hill muscle |
 | Soma threshold and threshold of the calcium channel of the dendrite (*Motoneurons*) | the pulse membrane |
 | The spindle: its model, the γ rates, the three gains, the fusimotor drive over time (*Proprioceptors*) | the Hill muscle, or any muscle with the inverted pendulum or the position task; the γ rates, the gains and the drive, only the Mileusnic spindle |
 | Load of the position task (*Joint*) | the position task |
@@ -460,7 +460,7 @@ for its peak, time-to-peak and half relaxation time. `ConfigurationAssembler` fi
 the peak and the time-to-peak from the two columns above, except the time-to-peak of the FF units,
 fixed in the code (96 to 84 ms in the soleus, 55 to 25 ms in the other muscles), and the half
 relaxation times from constants by muscle and type. Until the survey below, no save wrote them: a
-value typed in those three fields of *Muscle and Tendon* was gone when the scenario was saved, and
+value typed in those three fields of *Muscles and Tendons* was gone when the scenario was saved, and
 changing any of them moved no output under any muscle model, the Raikova-Aladjov one included. They
 now go to `legacy.settings.motorUnitRaikova`, for the types of unit whose three parameters differ
 from what was loaded (`RaikovaTwitchStoreTest`); a type nobody set is not written, so its peak and

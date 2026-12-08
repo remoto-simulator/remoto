@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The pathways of a scenario, drawn on the screen "Synapse - connections" (request of 03/12/2026): the
+ * The pathways of a scenario, drawn on the screen "Synapses - connections" (request of 03/12/2026): the
  * groups of cells that exist in three columns (inputs, interneurons, motoneurons) and one arrow for
  * each pair of groups the table connects.
  *

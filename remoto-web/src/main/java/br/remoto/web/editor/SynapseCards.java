@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * The list of Synapse - connections drawn as cards by origin (requests of 06/12/2026): the
+ * The list of Synapses - connections drawn as cards by origin (requests of 06/12/2026): the
  * descending tracts first, then the afferents, the interneurons, the motoneurons and the noise; in
  * each card the synapses on the dendrite come before those on the soma, where the current that the
  * dendrite gathers goes to start the spike.
