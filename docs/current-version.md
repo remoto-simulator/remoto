@@ -105,8 +105,9 @@ template (`remoto.env.example`) and the reverse-proxy examples (`nginx-remoto.co
 
 ```bash
 # 0. The name, before anything else: an A record for the domain pointing at this machine, since
-#    the certificate is only issued once it resolves. In the firewall, 80 and 443 are enough —
-#    the service listens on loopback (SERVER_ADDRESS in remoto.env).
+#    the certificate is only issued once it resolves. In the firewall, 80 and 443 are enough. To
+#    make the service listen only on loopback, set SERVER_ADDRESS=127.0.0.1 in remoto.env (step 3):
+#    the template only mentions it in a comment, and without it the service listens on every address.
 dig +short your-domain
 
 # 1. JDK 25 (Temurin, Corretto or the distribution's package). The service needs a JRE; building
@@ -126,7 +127,7 @@ sudo mkdir -p /opt/remoto/scenarios && sudo cp scenarios/*.json /opt/remoto/scen
 sudo install -d -m 755 /var/www/remoto     # the pages of the site (REMOTO_SITE_DIR), readable by everyone
 sudo cp -a docs/. /var/www/remoto/         # the folder belongs to whoever writes it: root by hand, and
                                            # the deploy user once the automatic deployment mirrors it
-sudo install -D -m 600 deploy/remoto.env.example /etc/remoto/remoto.env   # edit: port, folders, limits
+sudo install -D -m 600 deploy/remoto.env.example /etc/remoto/remoto.env   # edit: address, port, folders, limits
 
 # 4. Service
 sudo cp deploy/remoto.service /etc/systemd/system/
