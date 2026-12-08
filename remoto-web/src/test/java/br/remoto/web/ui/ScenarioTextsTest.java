@@ -75,6 +75,29 @@ class ScenarioTextsTest {
     }
 
     /**
+     * Each entry of the scenario guide opens with the code and the name "as they appear in the
+     * simulator", and they do, in both languages (issue #68: the Portuguese guide named the
+     * scenarios in English, where the list in Portuguese shows their Portuguese names). The name
+     * shown is that of the Portuguese texts, or of the file in English, with a capital first letter.
+     */
+    @Test
+    void theGuidesNameTheScenariosAsTheListDoes() throws IOException {
+        Properties pt = ScenarioTexts.load("pt");
+        Map<String, String> titlesPt = guideTitles(GUIDE);
+        Map<String, String> titlesEn = guideTitles(GUIDE_EN);
+        assertThat(titlesPt.keySet()).as("one title per public scenario in %s", GUIDE).isEqualTo(publicIds());
+        assertThat(titlesEn.keySet()).as("one title per public scenario in %s", GUIDE_EN).isEqualTo(publicIds());
+        for (String id : publicIds()) {
+            String english = new br.remoto.storage.JsonCodec()
+                    .read(SCENARIOS.resolve(id + ".json"), br.remoto.core.scenario.Scenario.class).name();
+            assertThat(titlesPt.get(id)).as("the title of %s in %s", id, GUIDE)
+                    .isEqualTo(ScenarioTexts.capitalized(pt.getProperty(id + ".name")));
+            assertThat(titlesEn.get(id)).as("the title of %s in %s", id, GUIDE_EN)
+                    .isEqualTo(ScenarioTexts.capitalized(english));
+        }
+    }
+
+    /**
      * The scenario files keep their own descriptions, which the API and a copy give as they are: none
      * of them sends the reader to a screen the editor no longer has, or to the tutorial of the old site
      * (issue #59). A failure names the scenario and the old name.
@@ -227,6 +250,19 @@ class ScenarioTextsTest {
                 text.append(p.group(1).replaceAll("<[^>]+>", "")).append(' ');
             }
             out.put(item.group(1), HtmlUtils.htmlUnescape(text.toString()).replaceAll("\\s+", " ").strip());
+        }
+        return out;
+    }
+
+    /** The name in the title of each {@code <li id="...">} of the guide, {@code <b>A1 &middot; name</b>}. */
+    private static Map<String, String> guideTitles(Path guide) throws IOException {
+        String html = Files.readString(guide, StandardCharsets.UTF_8);
+        Map<String, String> out = new LinkedHashMap<>();
+        Matcher item = Pattern.compile("<li id=\"([a-z0-9-]+)\">(.*?)</li>", Pattern.DOTALL).matcher(html);
+        while (item.find()) {
+            Matcher title = Pattern.compile("<b>[A-Z][0-9]+ &middot;(.*?)</b>", Pattern.DOTALL).matcher(item.group(2));
+            assertThat(title.find()).as("the title of %s in %s", item.group(1), guide).isTrue();
+            out.put(item.group(1), HtmlUtils.htmlUnescape(title.group(1)).replaceAll("\\s+", " ").strip());
         }
         return out;
     }
