@@ -796,6 +796,7 @@ record per run and a report with the table and the figures.
 | `estiramento-tornozelo` | Stretch reflex: number 24 with the ankle at an imposed angle, a 5° trapezoid in dorsiflexion from 700 ms on | 1.5 s |
 | `demo-2-ramp-mg` | *Ramp activation of Medial Gastrocnemius*: a ramp of injected current, from 0 to 20 nA in 4 s, in the soma of every motoneuron of the MG | 6 s |
 | `ia880-h-reflex-conditioning` | *Conditioned H reflex*: the H reflex of the soleus (13 mA on the tibial nerve) conditioned by a 15 mA pulse on the common peroneal nerve, through the reciprocal Ia pathway | 0.1 s |
+| `bistability-spasticity` | *Bistability and self-sustained firing*: the 900 motoneurons of the soleus with the continuous-kinetics membrane and a neuromodulated persistent calcium current, under a cyclic ramp of the descending command that is then withdrawn; some keep firing after it ends (#17) | 8 s |
 | `projectfr-antidromic-stimulation` | *AntidromicSimulationofMNandRC*: Antidromic stimulation of 5 soleus motoneurons connected to 2 Renshaw cells | 0.6 s |
 | `projectfr-force-variability` | *ForceVariability*: Isometric force of the triceps surae with 400 axons in a gamma process, at 140 spikes/s | 16 s |
 | `projectfr-h-reflex-m-wave` | *H-ReflexM-WaveCurve*: H reflex and M wave of the soleus with a 12 mA pulse; the curve comes from `remoto sweep` | 0.05 s |
