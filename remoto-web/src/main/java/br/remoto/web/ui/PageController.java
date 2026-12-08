@@ -385,7 +385,7 @@ class PageController {
                 RunManifest m = runs.importZip(caller.id(), in);
                 model.addAttribute("importedRun", texts.runName(m));
                 response.setHeader("HX-Trigger", "execucoes");
-            } catch (IllegalArgumentException | java.io.IOException e) {
+            } catch (IllegalArgumentException | java.io.IOException | QuotaExceededException e) {
                 model.addAttribute("importError", file.getOriginalFilename() + ": " + e.getMessage());
             }
         }
@@ -447,10 +447,22 @@ class PageController {
                        HttpServletRequest request, HttpServletResponse response) {
         Optional<Scenario> ran = runs.config(caller.id(), id);
         if (ran.isEmpty()) {
+            // a 404, so that the page says the run is gone rather than "request failed (200)"
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
             model.addAttribute("error", Messages.msg("run.notFound"));
             return runs(caller, model);
         }
-        String copy = scenarios.create(caller.id(), ran.get()).value().id();
+        // Each click made one more copy, all with the same name, and the button stayed (issue #72,
+        // S34 and S38): a copy of this run not edited since is opened again; when the copies there
+        // are were edited, the new one has the date and the time in its name, as with "Copy".
+        Scenario s = ran.get();
+        List<Scenario> copies = s.name() == null ? List.of() : scenarios.list(caller.id()).stream()
+                .filter(x -> x.name() != null && isCopyName(s.name(), x.name())).toList();
+        String copy = copies.stream()
+                .filter(x -> withName(x, s.name()).withId(null).equals(s.withId(null)))
+                .map(Scenario::id).findFirst()
+                .orElseGet(() -> scenarios.create(caller.id(), copies.isEmpty() ? s
+                        : withName(s, copyName(s.name(), LocalDateTime.now()))).value().id());
         if (request.getHeader("HX-Request") != null) {
             response.setHeader("HX-Redirect", request.getContextPath() + "/editor/" + copy);
             return "fragments :: vazio";
@@ -522,7 +534,7 @@ class PageController {
      */
     private RunRow row(Caller caller, RunManifest m, List<Scenario> publicScenarios) {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
-        String origin = sources.origin(caller, m.scenarioId());
+        String origin = sources.origin(caller, m);
         boolean isPublic = "public".equals(origin);
         String code = isPublic ? ScenarioGroups.codeOf(m.scenarioId()) : "";
         OwnLabel own = isPublic ? null : ownLabel(m.scenarioName(), publicScenarios);

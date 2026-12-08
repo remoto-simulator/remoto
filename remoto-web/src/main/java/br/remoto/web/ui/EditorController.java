@@ -108,6 +108,11 @@ class EditorController {
             // the conflict message asks for the edits again, on top of the values now stored
             fill(model, find(caller, id), screen, selection, List.of(Messages.msg("editor.conflict")), null);
             return "editor";
+        } catch (QuotaExceededException e) {
+            // the area is full: the form comes back as typed, with the message of the quota (issue
+            // #72, S36), instead of the error page that lost every value
+            fill(model, current, screen, selection, List.of(e.getMessage()), form);
+            return "editor";
         }
         redirect.addAttribute("screen", screen);
         selection.forEach(redirect::addAttribute);

@@ -2,6 +2,7 @@ package br.remoto.web.api;
 
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.Versioned;
+import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.scenario.PublicScenarioCatalog;
 import br.remoto.storage.scenario.ScenarioRepository;
 import br.remoto.web.i18n.Messages;
@@ -38,6 +39,16 @@ public class ScenarioSources {
             return "mine";
         }
         return catalog.exists(scenarioId) ? "public" : null;
+    }
+
+    /**
+     * As {@link #origin(Caller, String)} for the scenario of a run, with "imported" for a run
+     * brought back from a .zip whose scenario is neither one's own nor public: it may be of another
+     * area, and was not necessarily deleted (issue #72, S37).
+     */
+    public String origin(Caller caller, RunManifest run) {
+        String origin = origin(caller, run.scenarioId());
+        return origin == null && run.wasImported() ? "imported" : origin;
     }
 
     public Scenario resolve(Caller caller, RunRequest request) {

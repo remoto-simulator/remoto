@@ -180,6 +180,13 @@ class ApiIntegrationTest {
                 .andExpect(content().string(original));
         mvc.perform(get("/api/runs/" + importedId + "/menu").session(session("bruno")))
                 .andExpect(jsonPath("$.complete").value(true));
+        // an imported run says so, and its scenario, of another area, is not called deleted (issue
+        // #72, S37); a run made here writes no such field
+        mvc.perform(get("/api/runs/" + importedId).session(session("bruno")))
+                .andExpect(jsonPath("$.run.imported").value(true))
+                .andExpect(jsonPath("$.scenarioOrigin").value("imported"));
+        mvc.perform(get("/api/runs/" + runId).session(session))
+                .andExpect(jsonPath("$.run.imported").doesNotExist());
         mvc.perform(get("/api/runs/" + runId + "/menu").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.complete").value(true))

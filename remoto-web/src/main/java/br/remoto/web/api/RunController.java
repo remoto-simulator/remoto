@@ -101,7 +101,7 @@ class RunController {
     RunView get(Caller caller, @PathVariable String id) {
         RunManifest m = find(caller, id);
         return new RunView(m, simulations.liveProgress(id).orElse(null), runs.resultNames(caller.id(), id),
-                sources.origin(caller, m.scenarioId()), simulations.queuePlace(caller.id(), id).orElse(null),
+                sources.origin(caller, m), simulations.queuePlace(caller.id(), id).orElse(null),
                 texts.runName(m));
     }
 

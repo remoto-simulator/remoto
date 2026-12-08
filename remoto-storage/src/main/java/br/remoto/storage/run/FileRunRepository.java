@@ -271,7 +271,7 @@ public final class FileRunRepository implements RunRepository {
             RunManifest imported = new RunManifest(runId, owner.value(), original.scenarioId(),
                     original.scenarioName(), original.scenarioSha256(), original.seed(), original.engineVersion(),
                     original.status(), original.createdAt(), original.startedAt(), original.finishedAt(),
-                    original.error(), false);
+                    original.error(), false, true);
             byte[] configBytes = config;
             return locks.withLock(owner, () -> {
                 // the results were written outside the lock (a large .zip takes long); if the area

@@ -175,7 +175,13 @@ public class ScenarioFiles {
             errors.add(name + ": " + String.join("; ", problems));
             return;
         }
-        created.add(scenarios.create(owner, scenario.withId(null)).value());
+        try {
+            created.add(scenarios.create(owner, scenario.withId(null)).value());
+        } catch (br.remoto.web.sim.QuotaExceededException e) {
+            // the area filled up: this file and the next say so, and those already in stay
+            // (issue #72, S36)
+            errors.add(name + ": " + e.getMessage());
+        }
     }
 
     /** Lê até {@link #MAX_SCENARIO_BYTES}; um arquivo maior não é um cenário (nem uma bomba de zip). */

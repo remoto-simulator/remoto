@@ -2,6 +2,7 @@ package br.remoto.web.ui;
 
 import br.remoto.web.i18n.LangLinks;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.sim.QuotaExceededException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,6 +41,16 @@ class PageExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     ModelAndView badRequest(IllegalArgumentException e, HttpServletRequest request) {
         return page(HttpStatus.BAD_REQUEST, e.getMessage(), request);
+    }
+
+    /**
+     * An area or a disk at its limit: copying, editing a copy and importing a run said "Error 500 -
+     * Something went wrong" and logged a stack trace, where the API gave the message of the quota
+     * (issue #72, S36). The same status as the API.
+     */
+    @ExceptionHandler(QuotaExceededException.class)
+    ModelAndView quota(QuotaExceededException e, HttpServletRequest request) {
+        return page(HttpStatus.TOO_MANY_REQUESTS, e.getMessage(), request);
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)

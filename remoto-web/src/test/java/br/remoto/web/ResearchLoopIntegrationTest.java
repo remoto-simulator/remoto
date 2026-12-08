@@ -211,6 +211,15 @@ class ResearchLoopIntegrationTest {
         assertThat(to).as("the page goes to the editor of the copy").isNotNull().contains("/editor/");
         String copy = to.substring(to.lastIndexOf('/') + 1);
         assertThat(copy).as("a new scenario, not the deleted one").isNotEqualTo(mine);
+        // a second click opens the same copy, not edited since, instead of making another with the
+        // same name (issue #72, S34 and S38)
+        String second = mvc.perform(post("/ui/runs/" + runId + "/edit-copy").session(session).with(csrf())
+                .header("HX-Request", "true")).andReturn().getResponse().getHeader("HX-Redirect");
+        assertThat(second).as("the same copy").isEqualTo(to);
+        assertThat(JsonPath.<List<?>>read(body(session, "/api/scenarios"), "$")).as("one copy").hasSize(1);
+        assertThat(mvc.perform(post("/ui/runs/NO-SUCH-RUN/edit-copy").session(session).with(csrf())
+                .header("HX-Request", "true")).andReturn().getResponse().getStatus())
+                .as("a run that is gone is a 404, which the page says as such").isEqualTo(404);
         assertThat(pt(session, get("/ui/scenarios"))).as("the copy is in the list of one's own scenarios")
                 .contains("data-scenario-id=\"" + copy + "\"");
         mvc.perform(get("/editor/" + copy).session(session))

@@ -71,6 +71,44 @@ class StorageQuotaIntegrationTest {
         mvc.perform(get("/api/me").session(ana)).andExpect(status().isOk());
     }
 
+    /**
+     * The pages say the quota too: copying, editing a copy and importing a scenario answered
+     * "Error 500 - Something went wrong" (issue #72, S36), and a save in the editor lost the form.
+     */
+    @Test
+    void thePagesSayTheQuotaInsteadOfAnError500() throws Exception {
+        MockHttpSession carla = new MockHttpSession();
+        String body = scenario();
+        String id = com.jayway.jsonpath.JsonPath.read(mvc.perform(post("/api/scenarios").session(carla).with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), "$.id");
+
+        mvc.perform(post("/ui/scenarios/copy").session(carla).with(csrf()).header("HX-Request", "true")
+                        .header("Accept-Language", "en-US")
+                        .param("publicScenarioId", "remoto-17-default-soleus-contraction"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("16 KB")));
+        // another public scenario: of this one the area already has a copy, and Edit would ask
+        mvc.perform(post("/ui/scenarios/edit-copy").session(carla).with(csrf())
+                        .header("Accept-Language", "en-US")
+                        .param("publicScenarioId", "projectfr-h-reflex-m-wave"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("16 KB")));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/ui/scenarios/import")
+                        .file(new org.springframework.mock.web.MockMultipartFile("files", "again.json",
+                                MediaType.APPLICATION_JSON_VALUE, body.getBytes(StandardCharsets.UTF_8)))
+                        .header("Accept-Language", "en-US")
+                        .session(carla).with(csrf()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("again.json: ")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("16 KB")));
+        mvc.perform(post("/editor/" + id).session(carla).with(csrf()).header("Accept-Language", "en-US")
+                        .param("screen", "general").param("name", "renamed while full").param("seed", "3"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("16 KB")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("value=\"renamed while full\"")));
+    }
+
     @Test
     void outraAreaNaoHerdaOTetoDaPrimeira() throws Exception {
         MockHttpSession bruno = new MockHttpSession();

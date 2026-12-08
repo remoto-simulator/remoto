@@ -502,6 +502,10 @@
     }
     if (view.scenarioOrigin === 'mine' || view.scenarioOrigin === 'public') {
       button(T('run.show'), T('run.show.title')).dataset.mostrarCenario = m.scenarioId;
+    } else if (view.scenarioOrigin === 'imported') {
+      // a run brought back from a .zip of another area: its scenario was never in this list, so it
+      // is not called deleted (issue #72, S37); the copy is made the same way
+      button(T('run.edit.imported'), T('run.edit.imported.title'), (b) => editRunCopy(m.runId, b));
     } else {
       // one's own scenario, deleted: its runs keep it as they ran it, and a copy of that goes to
       // "Meus cenários" and to the editor (07/12/2026)
@@ -530,7 +534,7 @@
       ? (d.tema ? T('run.context.public.theme', d.tema) : T('run.context.public'))
       : d.origem === 'mine'
         ? (d.copia ? T('run.context.copy', d.copia) : T('run.context.mine'))
-        : T('run.context.gone');
+        : d.origem === 'imported' ? T('run.context.imported') : T('run.context.gone');
     const time = tr.querySelector('time.hora-local');
     const simulated = tr.querySelector('.duracao-simulada');
     const when = time ? time.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -550,7 +554,8 @@
       });
       const to = r.ok && r.headers.get('HX-Redirect');
       if (to) { location.href = to; return; }
-      notify(T('requestFailed', r.status));
+      // the run is gone (deleted in another tab or by the retention), not a failed request
+      notify(r.status === 404 ? T('run.gone') : T('requestFailed', r.status));
     } catch (e) {
       notify(T('requestFailed', '—'));
     }

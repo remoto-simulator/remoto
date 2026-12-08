@@ -57,6 +57,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   (*limiar do axônio [mA]*), and the CSV keeps its columns (the API gives the heads in
   `table.labels`). The axis of the FFT read *Frequency [Hz]*, and the line under a histogram of
   intervals was fixed in Portuguese, with *bins* and a decimal point, whatever the language.
+- **A run brought back from a .zip is no longer said to have a deleted scenario** (issue #72,
+  S37). The run of another area, imported, showed *Deleted scenario* and *Deleted scenario - edit a
+  copy*. Its manifest now records that it was imported (`"imported": true`, a field the manifests
+  of other runs do not write), and the panel says *Run imported from a .zip* and offers to edit a
+  copy of the scenario.
+- **Editing a copy from a run opens the copy already made** (issue #72, S34 and S38). Each click of
+  *Deleted scenario - edit a copy* made one more copy, all with the same name. A copy of the run
+  not edited since is now opened again; when the copies there are were edited, the new one has the
+  date and the time in its name, as with *Copy*. A run that no longer exists answers 404, and the
+  page says that the run is gone instead of *request failed (200)*.
+- **An area at its limit says so on every page** (issue #72, S36). Copying, editing a copy,
+  importing a run and saving in the editor answered *Error 500 - Something went wrong* and logged a
+  stack trace, where the API gave the message of the quota. They now give that message (status
+  429, as the API); the editor keeps the form as typed, and an import of scenarios names the files
+  that did not fit.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 
