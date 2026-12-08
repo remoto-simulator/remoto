@@ -1046,7 +1046,7 @@ original:
   angle plus a signal, in degrees (`jointAngleSignal`: the shape and the parameters of a modulating
   signal, like those of the tracts). The length of the muscles and the spindles follow; the spindle
   is only integrated with the Hill muscle.
-- **Fusimotor drive over time** (the *Muscle Spindle* screen): signals added to the constant
+- **Fusimotor drive over time** (the *Proprioceptors* screen): signals added to the constant
   dynamic and static γ firing (`gammaDynamicSignal`, `gammaStaticSignal`), never below zero.
 - **Pulse and threshold of the nerve stimulus** (the *Nerve Stimulation* screen, `nerveStimulus`:
   nerve → `pulseWidth`, `thresholdModel`, `tauMotor`, `tauSensory`). The original's pulse is 1 ms
@@ -1342,7 +1342,7 @@ is still pending is written down with what holds until it comes.
       `estiramento-tornozelo` scenario.
     - [x] **Fusimotor drive varying over time**: the dynamic and static γ firing as signals, and
       not constants (the *PosturalControl* example from there varies them as a ramp). Done: the
-      signals of the *Muscle Spindle* screen.
+      signals of the *Proprioceptors* screen (the old *Muscle Spindle*).
     - [x] **Nerve stimulus with a configurable pulse width** and a leaky-charge threshold (the
       intensity-duration curve), as an option; the default is still the original's (a 1 ms pulse, a
       current threshold). Done: the new part of the *Nerve Stimulation* screen.
