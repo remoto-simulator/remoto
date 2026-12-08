@@ -21,6 +21,76 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
+The engine is that of 4.2.0, and no result changes: this release fixes the web application, the
+command line and the documentation.
+
+### Added
+
+- **A run of a deleted scenario can be edited as a copy.** When one's own scenario is deleted, its
+  runs stay, with the scenario as they ran it, but the panel of such a run only said that the
+  scenario was no longer in the list. It now offers *Deleted scenario - edit a copy* (*Cenário
+  apagado - editar uma cópia*), which copies the scenario kept with the run, seed included, into
+  one's own scenarios and opens it in the editor (`POST /ui/runs/{id}/edit-copy`), as *Edit a copy*
+  does for the runs of a public scenario. Running the copy gives the same EMG as the run (1ddaa4a).
+
+### Changed
+
+- **`export-legacy` writes to `./exported` by default and keeps existing files** (issue #61). It
+  wrote to `./scenarios`, where the public scenarios that came from the same configurations have
+  the same file names; they were corrected after the export, so the export overwrote them without a
+  word. When a file it would write exists, it now says which, writes nothing and ends with code 2,
+  unless `--force` is given (6c84d73).
+- **Wide tables of the editor keep their key columns in view** (issue #56). At 1280 px the table of
+  *Nerve Stimulation* was twice the width of its card, and start, stop and intensity, the columns
+  the guide asks the reader to change, were out of view; *Descending Commands*, the synapse cards,
+  *Injected Current* and *Interneurons* lost columns the same way. In a list wider than its card the
+  heads and row names now wrap, *Nerve Stimulation* shows the pulse first and the two distances
+  last, and a table still wider than the card shows a shade on its right edge. The form, and so the
+  results, keep the order of the original code (6a2e9a7).
+- **The English scenario cards show the entries of the English scenario guide** (issue #59), as the
+  Portuguese cards already did. They showed the descriptions of the scenario files, older texts
+  that named screens and a tutorial that no longer exist. The four descriptions that did so now use
+  the current names (5de22f4).
+- **The screens are named as the current menu names them** (issue #57), in the notes of the editor,
+  in the quick guide and in `docs/current-version.md` (dfb408b).
+- **The documentation was checked against the current engine and interface.** The numbers of the
+  H reflex were measured again (issue #52); the guide's figure 1 was regenerated and its six
+  screenshots retaken (issues #63 and #64); the docs say that the port gives the original results
+  save two deliberate differences (issue #65); the scenario guide, the guide of the spindle and the
+  names of the scenarios and of the descending tracts follow the code and the list (issues #58, #66,
+  #67 and #68); the `--param` example sweeps a nerve that is on (issue #60); the guide gives a
+  PowerShell shortcut that keeps comma lists whole (issue #62); and the editor, the results and the
+  scenarios are documented as translated (issue #69). The memory guidance says that the stored
+  series go to disk since 4.1.0: the position task of 30 s finishes with `-Xmx1g` (a12114b). The
+  README, `docs/current-version.md` and `CITATION.cff` record the lineage of the repository, whose
+  fork link was detached on 2026-12-07 (issue #4; 733f89b, 3e6c33b).
+
+### Fixed
+
+- **Streamed .zip downloads no longer end at 30 s** (issue #51). A run, every scenario and the whole
+  area are downloaded as streamed .zip files, and by default Spring ended a streamed answer after
+  30 s, with status 200: a run of 106 MB downloaded at 2 MB/s stopped at 30.2 s and did not open as
+  a zip. With the timeout at one hour, as `proxy_read_timeout` in the nginx example, the same
+  download took 52.4 s and came whole (26314c7).
+- **A refused run is said where the click was** (issue #53). *Run* on a card and *Open an example*
+  replace the list of runs, which sits in the hidden side *My runs*, so a quota, a full queue or a
+  scenario deleted in another tab gave a click with nothing to see. The error now goes to a
+  floating notice, as for *Run again* (a761cfd).
+- **The list of runs reads the public scenarios once** (issue #54). It comes back every 4 s, and
+  each run of one's own scenario read the 46 public scenarios again (6.5 MB of JSON) to name its
+  row. On a local server, two areas with 12 runs each answered `GET /ui/runs` in 1.1 to 1.6 s
+  before and in 0.15 to 0.25 s after (160ed4c).
+- **The kinetics screen shows the synapses onto the group II interneurons** (issue #55). A filter
+  meant for the voltage-dependent conductances kept in the same table dropped every type starting
+  with "g", `gII` included, so their kinetics could not be edited. The golden masters of the editor
+  are unchanged (302eddd).
+
+### Build
+
+- **A macOS failure no longer turns the CI run red.** On 2026-12-07 the run of tag `v4.2.0` ended in
+  failure although it deployed, only because no macOS machine took the portability job, which now
+  continues on error (d63f4b2).
+
 ## 4.2.0 (2026-12-07, 9:07 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.24937859](https://doi.org/10.5281/zenodo.24937859).
