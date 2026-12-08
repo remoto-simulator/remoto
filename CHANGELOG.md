@@ -230,6 +230,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   everywhere. On Linux and macOS the bytes and the hashes are those of before; on Windows, runs
   made from now on have the hash Linux gives. The hash still covers the identifier of the scenario,
   which the command line and the site fill differently.
+- **The descriptions of five scenario files say what the scenarios do** (0b75193). In
+  `projectfr-reciprocal-inhibition` the tibial pulses repeat at 1 Hz, at 2 and 1002 ms, and the
+  peroneal pulse at 1001 ms conditions the second one, which keeps its M wave and loses its H
+  reflex; the file spoke of one tibial pulse. The command suggested in
+  `projectfr-postural-control` measured `max(articulacao-angulo)`, which was 0 for the three values
+  tried, and now measures the most negative angle; the one of `projectfr-h-reflex-m-wave` gives 33
+  runs, not the 35 of the original example. The commands of these and of `projectfr-force-variability` and
+  `ia880-h-reflex-conditioning` now name the scenario file, so they run as copied. Only the
+  `description` field changed: no result does.
+- **The Portuguese note under a receptor curve names the spike-times graphic as the menu does**
+  (2a6b44f): *Instantes dos disparos*, not *Spike Times*.
+
+### Build
+
+- **macOS runs in a workflow of its own** (7053d76). On 2026-12-07 a job that no macOS machine
+  picked up ended cancelled and turned the run of tag `v4.2.0` red, with or without
+  continue-on-error. The CI on every push, which deploys a release, now runs Linux and Windows;
+  `macos.yml` runs the whole suite on macOS (arm64) on release tags, once a week and on demand. The
+  macOS job passed on `v4.2.1`, still inside the CI (run 48092824230).
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 
@@ -530,6 +549,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 ### Changed
 
+- **Five screens of the editor have plural names** (c6b5c0a, f103a0a and 5e2bcf2). *Synapse -
+  connections*, *Synapse - kinetics* and *Synapse - dynamics* are now *Synapses - connections*,
+  *Synapses - kinetics* and *Synapses - dynamics* (in Portuguese, *Sinapses - conexões*, *Sinapses -
+  cinética* and *Sinapses - dinâmica*), and *Muscle and EMG* and *Muscle and Tendon* are *Muscles and
+  EMG* and *Muscles and Tendons* (*Músculos e EMG* and *Músculos e tendões*). Only the titles changed,
+  in the menu, on the screens and in the guide; the fields and what a save writes are the same. The
+  five had been named in 4.1.3, replacing the *Synapses*, *Kinetic Properties*, *Synaptic Dynamics*,
+  *Muscle Units*, *Electromyogram* and *Musculotendon* of the original site.
 - **In the menu of the editor, *Proprioceptors* is under Parameters**, not under Structure: the
   screen has no on/off and no quantity, only the models and the constants of the spindle and of the
   Golgi tendon organ. The guide follows.
