@@ -159,6 +159,37 @@ class EditorIntegrationTest {
                 .andExpect(content().string(containsString("Soma threshold")));
     }
 
+    /**
+     * The step limit and the seed are said with the names of the screens, not with those of the
+     * JSON file, and the step count with the grouping of the language (issue #72, S17 and S31).
+     */
+    @Test
+    void theEditorSaysTheStepLimitWithTheNamesOfItsScreens() throws Exception {
+        String id = copyAs("ana");
+        String pt = mvc.perform(post("/editor/" + id).session(session("ana")).with(csrf())
+                        .header("Accept-Language", "pt-BR")
+                        .param("screen", "start").param("etag", etag("ana", id))
+                        .param("p0.i0.step", "0.05").param("p0.i0.duration", "200000"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(pt).contains("Duração e passo: no máximo 2.000.000 passos por simulação")
+                .doesNotContain("durationMs");
+        String en = mvc.perform(post("/editor/" + id).session(session("ana")).with(csrf())
+                        .header("Accept-Language", "en-US")
+                        .param("screen", "start").param("etag", etag("ana", id))
+                        .param("p0.i0.step", "0.05").param("p0.i0.duration", "200000"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(en).contains("Duration and Time Step: at most 2,000,000 steps per simulation")
+                .doesNotContain("durationMs");
+        mvc.perform(post("/editor/" + id).session(session("ana")).with(csrf())
+                        .header("Accept-Language", "pt-BR")
+                        .param("screen", "general").param("etag", etag("ana", id))
+                        .param("name", "x").param("seed", "abc"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Semente: número inteiro inválido")));
+    }
+
     @Test
     void seletoresDaTelaVemDaUrl() throws Exception {
         String id = copyAs("ana");

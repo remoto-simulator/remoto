@@ -27,6 +27,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   what a screen reader says of its fields, and the imposed angle of *Joint* and the fusimotor drive
   of *Proprioceptors* read *Ankle angle [deg]* and *Gamma dynamic [spikes/s]*. They now go through
   the dictionary of the editor; labels that are data (a pool, a parameter code) stay as they are.
+- **The editor says its limits with the names of its screens** (issue #72, S17 and S31). A save
+  past the step limit answered `durationMs/stepMs: no máximo 2000000 passos por simulação`, the
+  names of the JSON file, and a bad seed `Seed: número inteiro inválido` on the Portuguese page.
+  The editor now says *Duração e passo: no máximo 2.000.000 passos por simulação* (*Duration and
+  Time Step: at most 2,000,000 steps*, with the grouping of each language) and *Semente*. When the
+  limit is passed on *Nerve Stimulation*, which has no duration field, the message says that the
+  stop time of an active nerve would lengthen the simulation and where to change the step. The API
+  and the import keep the names of the JSON fields, which are those of the file.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

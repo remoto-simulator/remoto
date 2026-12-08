@@ -2,6 +2,7 @@ package br.remoto.web.ui;
 
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
+import br.remoto.core.text.Texts;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.web.editor.Field;
 import br.remoto.web.editor.LegacyEditor;
@@ -95,7 +96,7 @@ class EditorController {
             }
         }
         if (updated != null) {
-            errors.addAll(ScenarioValidator.validate(updated));
+            errors.addAll(inEditorTerms(ScenarioValidator.validate(updated), scenario, updated, screen));
         }
         if (!errors.isEmpty()) {
             fill(model, current, screen, selection, errors, form);
@@ -290,6 +291,35 @@ class EditorController {
                         br.remoto.web.editor.SynapseCards.of(view.sections().get(0), editor.synapseKeys(sel)));
             }
         }
+    }
+
+    /**
+     * The problems of the validator that a screen of the editor can cause, said with the names of
+     * the screens instead of the fields of the JSON file ({@code name}, {@code durationMs/stepMs}),
+     * which the API keeps (issue #72, S17 and S31). When the step count is passed on a screen other
+     * than the duration one, it is the stop time of an active nerve that lengthened the simulation,
+     * and the message says so: the screen where it appeared has no duration field.
+     */
+    static List<String> inEditorTerms(List<String> problems, Scenario before, Scenario updated,
+                                      String screen) {
+        String nameRequired = Texts.text("scenario.name.required", "name: obrigatório");
+        String stepsMax = Texts.text("scenario.steps.max", "durationMs/stepMs: no máximo {0} passos por simulação",
+                Long.toString(ScenarioValidator.MAX_STEPS));
+        List<String> out = new ArrayList<>();
+        for (String problem : problems) {
+            if (problem.equals(nameRequired)) {
+                out.add(Messages.msg("editor.scenario.name.required"));
+            } else if (problem.equals(stepsMax) && !"start".equals(screen)
+                    && updated.durationMs() > before.durationMs()) {
+                out.add(Messages.msg("editor.scenario.steps.extended", Field.formatNumber(updated.durationMs()),
+                        ScenarioValidator.MAX_STEPS, Field.formatNumber(updated.stepMs())));
+            } else if (problem.equals(stepsMax)) {
+                out.add(Messages.msg("editor.scenario.steps.max", ScenarioValidator.MAX_STEPS));
+            } else {
+                out.add(problem);
+            }
+        }
+        return out;
     }
 
     /** general.jsp ("Scenarios"): nome e descrição; aqui também a seed. */
