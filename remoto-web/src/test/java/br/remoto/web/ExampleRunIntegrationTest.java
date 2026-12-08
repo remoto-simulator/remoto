@@ -97,8 +97,14 @@ class ExampleRunIntegrationTest {
                 .as("the copy is the run the scenario gives with the current engine: same EMG, sample by sample")
                 .isEqualTo(body(session, "/api/runs/" + ran + "/results/emg-bruto-SOL.csv"));
 
+        // a second click opens the same copy: one per area, not one per click (issue #72, S14)
+        assertThat(submitExample(session)).as("the copy already there opens again").isEqualTo(copied);
+        String api = mvc.perform(get("/api/runs").session(session)).andReturn().getResponse().getContentAsString();
+        assertThat(api).as("and no third run was made").doesNotContain("QUEUED");
+
         String list = mvc.perform(get("/ui/runs").session(session)).andReturn().getResponse().getContentAsString();
         assertThat(List.of(ran, copied)).as("both are runs of the visitor, in the list").allMatch(list::contains);
+        assertThat(list.split("data-run-id=", -1)).as("two runs, no third").hasSize(3);
     }
 
     private Path prepare() {

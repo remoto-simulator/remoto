@@ -125,6 +125,25 @@ public class ExampleRun {
         }
     }
 
+    /**
+     * The copy of the example already in the area of {@code owner}, if there is one: brought in from
+     * a .zip, finished, of this scenario as it is now and of this engine. "Open an example" opens it
+     * again, instead of a new copy, with the same date and time, at every click (issue #72, S14).
+     */
+    public Optional<RunManifest> copyIn(UserId owner) {
+        Optional<Scenario> found = scenario();
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        Scenario scenario = found.get();
+        String engine = engines.forScenario(scenario).version();
+        String sha = Hashing.sha256Hex(json.toBytes(scenario));
+        return runs.list(owner).stream()
+                .filter(m -> m.wasImported() && m.status() == RunStatus.DONE && scenario.id().equals(m.scenarioId())
+                        && engine.equals(m.engineVersion()) && sha.equals(m.scenarioSha256()))
+                .findFirst();
+    }
+
     /** The copy for the current engine and scenario, if it was computed. */
     Optional<Path> ready() {
         return scenario().map(this::file).filter(Files::isRegularFile);

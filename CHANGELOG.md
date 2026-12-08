@@ -140,6 +140,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   named the field, but nothing marked it, and in a wide table it was often out of view. The field
   now has the red border of a value out of range and `aria-invalid`, the page brings the first one
   into view and gives it the focus, and the mark goes once the value is changed.
+- **"Open an example" opens the example already in the list** (issue #72, S14). Each click brought
+  in one more copy of the finished example, all with the same date and time, the time the server
+  computed it. A click now opens the copy already in the area, while it is the one of the current
+  scenario and engine, and the tooltip says so.
 
 ## 4.2.1 (2026-12-08, 12:22 PM UTC-03:00)
 

@@ -405,7 +405,8 @@ class PageController {
         try {
             Scenario scenario = example.scenario()
                     .orElseThrow(() -> new NoSuchElementException(Messages.msg("route.notFound")));
-            Optional<RunManifest> copy = example.copyTo(caller.id());
+            // the copy already in the area, if any: one per area, not one per click (issue #72, S14)
+            Optional<RunManifest> copy = example.copyIn(caller.id()).or(() -> example.copyTo(caller.id()));
             RunManifest m;
             if (copy.isPresent()) {
                 m = copy.get();
