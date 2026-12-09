@@ -46,6 +46,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 ### Fixed
 
+- **A run ends whatever the engine throws.** The service ended a run as failed on an exception or
+  an `OutOfMemoryError`, but any other `Error` killed the thread that ran it and left the run
+  "running" for good, with its page waiting on a progress that never came. It happened on
+  09/12/2026 on a local server started with `spring-boot:run`: an IDE rebuilt
+  `remoto-web/target/classes` under it, and the engine hit a `NoClassDefFoundError`. Such a run now
+  ends as failed, with the error in its manifest, and the thread goes on serving the queue
+  (`EngineErrorEndsTheRunTest`, which fails without the change).
 - **The Portuguese editor names the duration screen as its menu does** (issue #72, S10, S27 and
   S30; issue #73, G62 and G63). The note of the General screen and the three messages of a run
   stopped for memory sent the reader to *Simulation → Duration and Time Step*, which the Portuguese

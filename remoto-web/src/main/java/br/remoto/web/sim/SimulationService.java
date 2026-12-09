@@ -36,16 +36,18 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Executa simulações de vários usuários ao mesmo tempo.
+ * Runs the simulations of many users at the same time.
  *
  * <ul>
- *   <li>Até {@code slots} simulações em paralelo no servidor (padrão: núcleos da CPU), cada uma
- *       numa thread de plataforma, porque o trabalho é de CPU.</li>
- *   <li>Fila justa por sessão ({@link FairQueue}) com limite de ativas e de enfileiradas.</li>
- *   <li>Sem login, abrir outra sessão é fácil: há também um limite por endereço de origem,
- *       somando as sessões, e um teto para a fila inteira.</li>
- *   <li>Estado durável no manifest.json de cada execução; ao reiniciar, execuções que estavam
- *       na fila ou rodando são marcadas como interrompidas.</li>
+ *   <li>Up to {@code slots} simulations in parallel on the server (default: the CPU cores), each
+ *       in a platform thread, because the work is CPU-bound.</li>
+ *   <li>A fair queue per session ({@link FairQueue}), with limits on active and queued runs.</li>
+ *   <li>With no login, opening another session is easy: there is also a limit per origin
+ *       address, adding the sessions up, and a ceiling for the whole queue.</li>
+ *   <li>Durable state in the manifest.json of each run; on a restart, runs that were queued or
+ *       running are marked as interrupted.</li>
+ *   <li>A run ends, whatever the engine throws: a failure is stored in its manifest, and the
+ *       thread goes on serving the queue.</li>
  * </ul>
  */
 @Service
@@ -225,6 +227,13 @@ public class SimulationService implements DisposableBean {
             // já não tem referência aqui, e a próxima coleta devolve.
             log.error("Faltou memória na execução {}", job.runId());
             fail(job, MemoryGuard.PREFIX + " the server ran out of memory");
+        } catch (Error e) {
+            // Any other Error killed the worker thread and left the run RUNNING for good, with its
+            // page waiting on a progress that would never come (09/12/2026: a NoClassDefFoundError
+            // after an IDE rebuilt target/classes under a server started with spring-boot:run). It
+            // ends as a failure, like an unexpected exception, and the thread goes on serving.
+            log.error("Run {} stopped by an error", job.runId(), e);
+            fail(job, INTERNAL + " " + e);
         } finally {
             jobs.remove(job.runId());
             synchronized (lock) {
