@@ -25,7 +25,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   `CITATION.cff` points there. GitHub redirects the old address, `github.com/rogeriocisi/remoto`,
   for the web and for `git`; a clone made before can switch with
   `git remote set-url origin https://github.com/remoto-simulator/remoto.git`. The Zenodo
-  archive follows the repository, under the same concept DOI.
+  archive follows the repository, under the same concept DOI. GitHub Pages is not redirected:
+  `https://rogeriocisi.github.io/remoto/`, the `url` of the `CITATION.cff` of the releases up to
+  4.2.1, returns 404 since the move, and the page that redirects to the site answers at
+  `https://remoto-simulator.github.io/remoto/`.
 
 ### Added
 
