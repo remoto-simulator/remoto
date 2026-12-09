@@ -15,7 +15,8 @@ identifiers below are those of `master`.
 
 ## Unreleased
 
-Nothing yet.
+To be released as 4.4.0. Software version on `master`: `4.4.0-SNAPSHOT`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
 ## 4.3.0 (2026-12-09, 1:15 PM UTC-03:00)
 
@@ -29,9 +30,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   for the web and for `git`; a clone made before can switch with
   `git remote set-url origin https://github.com/remoto-simulator/remoto.git`. The Zenodo
   archive follows the repository, under the same concept DOI. GitHub Pages is not redirected:
+  the page that redirects to the site answers at `https://remoto-simulator.github.io/remoto/`, and
   `https://rogeriocisi.github.io/remoto/`, the `url` of the `CITATION.cff` of the releases up to
-  4.2.1, returns 404 since the move, and the page that redirects to the site answers at
-  `https://remoto-simulator.github.io/remoto/`.
+  4.2.1, is kept by a copy of it in the user site `rogeriocisi/rogeriocisi.github.io` (it
+  returned 404 for about an hour after the move).
 
 ### Added
 
