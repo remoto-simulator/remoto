@@ -1429,9 +1429,9 @@ comes, and nothing changes in the code without it.
 
 | Subject | Where | What holds meanwhile |
 |---|---|---|
-| A GitHub organization with a second owner | issue #3 | The repository stays in a personal account. |
+| A second owner of the GitHub organization | issue #3 | The repository moved on 2026-12-09 to the organization [remoto-simulator](https://github.com/remoto-simulator), which has one owner so far. |
 | A second machine, to separate test from production | issue #8 | There is one instance, production, updated by tag. |
-| The final addresses of the site and of the repository | issues #3 and #8 | The present ones are provisional; a paper should not fix them before that decision. |
+| The final address of the site | issue #8 | The repository is at its final address, `github.com/remoto-simulator/remoto`; the address of the site is still provisional, and a paper should not fix it before that decision. |
 | Gamma process orders of the original works | the publications | The scenarios that had gamma tracts are published with Poisson. If the orders are recovered, they can go back to gamma, with the `tractStd` (see [Scenario editor](#scenario-editor)). |
 | Constants and defaults of the EMG noise in layers | issue #21 | They are choices of the implementation, documented, waiting for the review of the authors of the model. |
 | The two choices of the geometric coverage (Scott's rule for the band; each density divided by its own peak) | issue #22 | They stay as they are, described in the CHANGELOG, until the authors of the measure confirm them. |

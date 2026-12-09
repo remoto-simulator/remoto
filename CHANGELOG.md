@@ -18,6 +18,15 @@ identifiers below are those of `master`.
 To be released as 4.3.0. Software version on `master`: `4.3.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
+### Changed
+
+- **The repository moved to the organization `remoto-simulator`** (issue #3): it is now
+  `github.com/remoto-simulator/remoto`, and every link of the site, the guide, the simulator and
+  `CITATION.cff` points there. GitHub redirects the old address, `github.com/rogeriocisi/remoto`,
+  for the web and for `git`; a clone made before can switch with
+  `git remote set-url origin https://github.com/remoto-simulator/remoto.git`. The Zenodo
+  archive follows the repository, under the same concept DOI.
+
 ### Added
 
 - **`remoto sweep --seeds N` repeats each value with N seeds and summarizes each measure** (issue
