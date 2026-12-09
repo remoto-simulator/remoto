@@ -21,18 +21,18 @@ authors:
     given-names: Marina Cardoso de
   - family-names: Kohn
     given-names: André Fábio
-doi: 10.5281/zenodo.24937859
+doi: 10.5281/zenodo.25017797
 identifiers:
   - type: doi
     value: 10.5281/zenodo.24488862
     description: >-
       The concept DOI, which always resolves to the latest version. The DOI
-      above is the one of this version, 4.2.0.
+      above is the one of this version, 4.3.0.
 repository-code: https://github.com/remoto-simulator/remoto
 url: https://remoto.psigama.com/
 license: MIT
-version: 4.2.0
-date-released: 2026-12-07
+version: 4.3.0
+date-released: 2026-12-09
 preferred-citation:
   type: article
   title: >-
