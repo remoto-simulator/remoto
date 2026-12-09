@@ -355,6 +355,7 @@
     field('links').replaceChildren();
     field('proveniencia').replaceChildren();
     field('proveniencia').hidden = true;
+    field('amostra').hidden = true;
     field('erro').hidden = true;
     field('fila').hidden = true;
     field('restante').textContent = '';
@@ -513,7 +514,12 @@
     };
     if (!view.queue && FINISHED.includes(m.status)) {
       button(T('run.again'), T('run.again.title'), (b) => rerun(m.runId, b));
+      // the same configuration with the seed plus one, another sample (issue #76): "Run again"
+      // repeats the seed, and its results are the same, bit for bit
+      button(T('run.nextSeed'), T('run.nextSeed.title'), (b) => rerun(m.runId, b, true))
+        .dataset.proximaSemente = '';
     }
+    field('amostra').hidden = !(!view.queue && m.status === 'DONE');
     if (view.scenarioOrigin === 'mine') {
       button(T('run.edit'), T('run.scenario.mine.title'), () => {
         location.href = `${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`;
@@ -586,10 +592,13 @@
     button.disabled = false;
   }
 
-  async function rerun(runId, button) {
+  // "Run again", or "Next seed" with nextSeed: the server works out the seed, which past 2^53 a
+  // number here would round
+  async function rerun(runId, button, nextSeed) {
     button.disabled = true;
     try {
-      const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/rerun`, {
+      const path = nextSeed ? 'rerun-next-seed' : 'rerun';
+      const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/${path}`, {
         method: 'POST', headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'HX-Request': 'true' },
       });
       if (!r.ok) { notify(T('requestFailed', r.status)); return; }

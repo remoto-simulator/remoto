@@ -271,13 +271,16 @@
             menus and click <b>Plot</b>). The top of the panel says what the run is: where its scenario comes from
             (<i>Public scenario · B. Reflexes and nerve stimulation</i>, or <i>My scenario · copy of B1</i>), its
             code and name, and when the run was made and how much time it simulates. Right below are the buttons
-            <b>Run again</b> (same seed), <b>Edit a copy</b> (for a public scenario; copies the exact configuration of
+            <b>Run again</b> (same seed, so the same results, bit for bit), <b>Next seed</b> (the same configuration with
+            the seed plus one: another sample, as the repetitions of <code>remoto sweep --seeds</code>), <b>Edit a copy</b> (for a public scenario; copies the exact configuration of
             that run) or <b>Edit</b> (for one of yours), <b>Show the scenario</b> (its card in the list, open and
             marked) and <b>Runs of this scenario</b> (the list with only its runs). When the scenario is no longer in
             your list, the edit button is <b>Deleted scenario - edit a copy</b>, and for a run imported from a .zip it
             is <b>Imported run - edit a copy of the scenario</b>: both make a copy of the scenario as that run ran it
             and open it in the editor, or open again a copy made before and not edited since. The provenance lists
-            the codes of the run and of the scenario, the SHA-256 of the scenario, the seed and the engine version.</p>
+            the codes of the run and of the scenario, the SHA-256 of the scenario, the seed and the engine version.
+            Under a run that has ended, a short note says that a run is a sample: another seed gives other numbers,
+            so conditions are compared over several seeds.</p>
         </div>
         <figure class="shot">
           <img src="../assets/guia/resultados-en.jpg" width="800" height="579"

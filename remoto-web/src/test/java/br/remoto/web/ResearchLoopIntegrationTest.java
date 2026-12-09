@@ -141,6 +141,20 @@ class ResearchLoopIntegrationTest {
                 .as("same configuration and seed: the same EMG, sample by sample")
                 .isEqualTo(body(session, "/api/runs/" + runId + "/results/emg-bruto-SOL.csv"));
 
+        // ... and to another sample: the same configuration with the seed plus one (issue #76)
+        String next = submit(session, post("/ui/runs/" + runId + "/rerun-next-seed"));
+        assertThat(waitUntilFinished(session, next)).isEqualTo("DONE");
+        long seed = ((Number) JsonPath.read(body(session, "/api/runs/" + runId), "$.run.seed")).longValue();
+        assertThat(((Number) JsonPath.read(body(session, "/api/runs/" + next), "$.run.seed")).longValue())
+                .as("the next seed is the seed of the run plus one").isEqualTo(seed + 1);
+        String anySeed = "\"seed\"\\s*:\\s*-?\\d+";
+        assertThat(body(session, "/api/runs/" + next + "/config").replaceFirst(anySeed, "\"seed\":S"))
+                .as("the seed is all that changes in the configuration")
+                .isEqualTo(body(session, "/api/runs/" + runId + "/config").replaceFirst(anySeed, "\"seed\":S"));
+        assertThat(body(session, "/api/runs/" + next + "/results/emg-bruto-SOL.csv"))
+                .as("another seed: another sample, another EMG")
+                .isNotEqualTo(body(session, "/api/runs/" + runId + "/results/emg-bruto-SOL.csv"));
+
         // the life of the work: the pin keeps a run from the automatic cleanup, and the list shows it
         String list = mvc.perform(post("/ui/runs/" + runId + "/pin").param("pinned", "true").session(session).with(csrf()))
                 .andReturn().getResponse().getContentAsString();

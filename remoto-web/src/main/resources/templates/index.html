@@ -254,6 +254,9 @@
         </div>
       </div>
       <div data-campo="origem" class="acoes acoes-execucao"></div>
+      <!-- a run is a sample (issue #76): another seed gives other numbers, and "Next seed", among
+           the buttons above, runs one. Shown by app.js under a run that has ended well -->
+      <p data-campo="amostra" class="notas amostra" hidden th:utext="#{index.detail.sample}">Uma simulação é uma amostra.</p>
       <p data-campo="fila" class="fila" hidden></p>
       <p data-campo="erro" class="erro" hidden></p>
       <div data-campo="links" class="links"></div>

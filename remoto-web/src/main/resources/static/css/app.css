@@ -1051,6 +1051,8 @@ kbd {
 .meta-execucao { margin: 4px 0 0; color: var(--suave); font-size: .85rem; }
 .acoes-execucao { gap: 8px; margin: 0 0 10px; }
 .acoes-execucao:empty { display: none; }
+/* a run is a sample (issue #76): under the buttons of the run, one short paragraph */
+.amostra { margin: 0 0 10px; max-width: 75ch; }
 /* "Simulações deste cenário": which scenario the list shows, and the way back to all of them */
 .filtro-simulacoes {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px;

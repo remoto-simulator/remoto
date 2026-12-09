@@ -36,6 +36,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   seeds, this engine), the standard deviation of the mean force of the soleus between seeds is
   4.8 % of the mean, where four seeds had given 4.25 % with the engine of 4.0.0 and 3.82 % after
   `syn2`; MODEL-NOTES.md, section 2.2, has the conditions and how many seeds a comparison needs.
+- **Next seed, on the results screen** (part of issue #76). Beside **Run again**, which repeats the
+  seed and gives the same results, bit for bit, **Next seed** runs the same configuration with the
+  seed of the run plus one: another sample, as the repetitions of `sweep --seeds`. The server works
+  out the seed (`POST /ui/runs/{id}/rerun-next-seed`), so a seed past 2^53 keeps its last digits.
+  Under a run that has ended, a short note says that a run is a sample, with the 4.8 % above and
+  how to compare conditions over several seeds. Repetitions in a batch, with a summary on the
+  screen, stay in issue #76.
 
 ### Fixed
 

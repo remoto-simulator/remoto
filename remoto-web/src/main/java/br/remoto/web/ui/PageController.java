@@ -40,8 +40,8 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 
 /**
- * Páginas Thymeleaf. As listas são fragmentos atualizados pelo htmx; o gráfico da execução
- * selecionada é desenhado com uPlot a partir da API (static/js/app.js).
+ * Thymeleaf pages. The lists are fragments that htmx updates; the graphic of the selected run is
+ * drawn with uPlot from the API (static/js/app.js).
  */
 @Controller
 class PageController {
@@ -438,9 +438,31 @@ class PageController {
      */
     @PostMapping("/ui/runs/{id}/rerun")
     String rerun(Caller caller, @PathVariable String id, Model model, HttpServletResponse response) {
+        return resubmit(caller, id, false, model, response);
+    }
+
+    /**
+     * The same run again with the next seed, the seed of the run plus one: another sample of the
+     * same configuration, as repetition i of {@code remoto sweep --seeds} takes the seed plus i.
+     * "Run again" repeats the seed and gives the same results, bit for bit, so the screen had no
+     * way to show that a run is a sample (issue #76). The next seed is worked out here, and not in
+     * the page, where a seed past 2^53 would lose its last digits.
+     */
+    @PostMapping("/ui/runs/{id}/rerun-next-seed")
+    String rerunNextSeed(Caller caller, @PathVariable String id, Model model, HttpServletResponse response) {
+        return resubmit(caller, id, true, model, response);
+    }
+
+    private String resubmit(Caller caller, String id, boolean nextSeed, Model model, HttpServletResponse response) {
         try {
             Scenario scenario = runs.config(caller.id(), id)
                     .orElseThrow(() -> new NoSuchElementException(Messages.msg("run.notFound")));
+            if (nextSeed) {
+                if (scenario.seed() == Long.MAX_VALUE) {
+                    throw new IllegalArgumentException(Messages.msg("run.nextSeed.max"));
+                }
+                scenario = scenario.withSeed(scenario.seed() + 1);
+            }
             RunManifest m = simulations.submit(caller.id(), caller.origin(), scenario);
             response.setHeader("HX-Trigger", "{\"abrir-execucao\": \"" + m.runId() + "\"}");
         } catch (QuotaExceededException | InvalidScenarioException | NoSuchElementException | IllegalArgumentException e) {
