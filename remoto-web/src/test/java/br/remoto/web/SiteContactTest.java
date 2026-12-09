@@ -54,7 +54,7 @@ class SiteContactTest {
         mvc.perform(get("/swagger-ui/index.html"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("remoto-lugares")))
-                .andExpect(content().string(containsString("github.com/rogeriocisi/remoto")))
+                .andExpect(content().string(containsString("github.com/remoto-simulator/remoto")))
                 .andExpect(content().string(containsString("aria-current=\"page\"")));
     }
 }

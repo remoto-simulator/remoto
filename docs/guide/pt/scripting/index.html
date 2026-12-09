@@ -40,7 +40,7 @@
       <a class="lugar keep" href="../../../pt/" aria-current="true">Documentação</a>
       <a class="sim keep" href="../../../simulator/pt/">Simulador</a>
       <a class="api" href="../../../simulator/swagger-ui.html" title="Descrição OpenAPI da API REST (Swagger UI)">API</a>
-      <a class="gh" href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">GitHub</a>
+      <a class="gh" href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <span class="lang" role="group" aria-label="Idioma">
       <a class="keep" href="../../scripting/" hreflang="en" data-lang="en" lang="en">EN</a><i
@@ -158,7 +158,7 @@
           <p class="lead">A linha de comando é um JAR compilado a partir do repositório. É preciso o <b>JDK 25</b>; o
             Maven vem pelo wrapper incluído.</p>
         </div>
-        <pre class="term"><span class="p">$</span> git clone https://github.com/rogeriocisi/remoto.git
+        <pre class="term"><span class="p">$</span> git clone https://github.com/remoto-simulator/remoto.git
 <span class="p">$</span> cd remoto
 <span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># gera remoto-cli/target/remoto-cli.jar</span>
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
@@ -188,7 +188,7 @@ function remoto {
             separado. O pacote Python é instalado à parte, com os extras de
             cada formato:</p>
         </div>
-        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
+        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"
 <span class="c"># ou, dentro do clone: pip install "./python[neo,nwb]"
 # sem extras, ele lê resultados, edita cenários e fala com a API (numpy e requests);
 # [neo] acrescenta neo e quantities, [nwb] acrescenta pynwb</span></pre>
@@ -534,7 +534,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             (teste t bilateral a 5&nbsp;%, poder de 80&nbsp;%) pede 16 sementes por condição. Outra medida ou outro
             cenário tem a sua própria dispersão, que o <code>--seeds</code> mede. A medição, com as suas condições e os
             números anteriores, está no
-            <a href="https://github.com/rogeriocisi/remoto/blob/master/MODEL-NOTES.md#22-one-run-is-a-sample-the-spread-between-seeds" target="_blank" rel="noopener">MODEL-NOTES.md, seção 2.2</a>
+            <a href="https://github.com/remoto-simulator/remoto/blob/master/MODEL-NOTES.md#22-one-run-is-a-sample-the-spread-between-seeds" target="_blank" rel="noopener">MODEL-NOTES.md, seção 2.2</a>
             (em inglês).</p>
         </div>
       </div>
@@ -957,7 +957,7 @@ write_nwb(run, "so-o-soleo.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "
             não tem: <code>write_nwb(run, "s.nwb", experimenter=[...], institution="...", subject=Subject(...))</code>,
             com a idade do sujeito. Onde o servidor tem Python, a tela de resultados tem o <b>Exportar (NWB)</b> e gera
             o arquivo ela mesma; nos outros, o <b>Usar em Python</b> mostra estes comandos para a simulação aberta. O
-            <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README
+            <a href="https://github.com/remoto-simulator/remoto/tree/master/python#readme" target="_blank" rel="noopener">README
               do pacote</a> (em inglês) tem o resto.</p>
         </div>
       </div>
@@ -1012,12 +1012,12 @@ write_nwb(run, "so-o-soleo.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "
         <p><a href="../../../simulator/pt/">Simulador online</a><br>
           <a href="../../../pt/">Site do projeto</a><br>
           <a href="../">Guia rápido</a><br>
-          <a href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">Código-fonte</a>
+          <a href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">Código-fonte</a>
         </p>
       </div>
       <div>
         <h2>Licença</h2>
-        <p>Distribuído sob a <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank" rel="noopener">licença MIT</a>.<br>
+        <p>Distribuído sob a <a href="https://github.com/remoto-simulator/remoto/blob/master/LICENSE" target="_blank" rel="noopener">licença MIT</a>.<br>
           &copy; 2006&ndash;2026 os contribuidores do ReMoto.</p>
       </div>
     </div>

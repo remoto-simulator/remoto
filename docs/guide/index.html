@@ -40,7 +40,7 @@
       <a class="lugar keep" href="../" aria-current="true">Documentation</a>
       <a class="sim keep" href="../simulator/en/">Simulator</a>
       <a class="api" href="../simulator/swagger-ui.html" title="OpenAPI description of the REST API (Swagger UI)">API</a>
-      <a class="gh" href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">GitHub</a>
+      <a class="gh" href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">GitHub</a>
     </nav>
     <span class="lang" role="group" aria-label="Language">
       <a class="keep" href="./" hreflang="en" data-lang="en" aria-current="page">EN</a><i
@@ -550,7 +550,7 @@
           <p class="lead">To simulate without a queue, change parameters faster or edit the code, run the server locally.
             It needs <b>JDK 25</b>; Maven is downloaded automatically by the wrapper inside the repository.</p>
         </div>
-        <pre class="term"><span class="p">$</span> git clone https://github.com/rogeriocisi/remoto.git
+        <pre class="term"><span class="p">$</span> git clone https://github.com/remoto-simulator/remoto.git
 <span class="p">$</span> cd remoto
 <span class="p">$</span> scripts/start.sh        <span class="c"># Linux, macOS, Git Bash</span>
 <span class="p">&gt;</span> scripts\start.cmd       <span class="c"># Windows, cmd</span>
@@ -592,7 +592,7 @@
             the Python package and the REST API are in <a href="scripting/">Outside the browser</a>.</p>
         </div>
         <h3 id="python">In Python, to Neo and NWB</h3>
-        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/rogeriocisi/remoto.git#subdirectory=python"
+        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"
 <span class="c"># or, inside a cloned repository: pip install "./python[neo,nwb]"</span>
 <span class="p">$</span> python -m pyremoto info remoto-01M8XXXX.zip
 <span class="p">$</span> python -m pyremoto nwb remoto-01M8XXXX.zip my-run.nwb
@@ -619,9 +619,9 @@ block = to_neo(run)                   <span class="c"># a neo.Block, for Elephan
             also edits and runs scenarios. Where the server has Python, the results screen has
             <b>Export (NWB)</b> and makes the file itself; elsewhere, <b>Use in Python</b> shows these commands
             for the run on screen. Everything is in its
-            <a href="https://github.com/rogeriocisi/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a>.</p>
-          <p>What the guide leaves out &mdash; the scenario format and installing on a server &mdash; is in the <a href="https://github.com/rogeriocisi/remoto#readme" target="_blank" rel="noopener">README</a> and in the
-            <a href="https://github.com/rogeriocisi/remoto/blob/master/docs/current-version.md" target="_blank" rel="noopener">full
+            <a href="https://github.com/remoto-simulator/remoto/tree/master/python#readme" target="_blank" rel="noopener">README</a>.</p>
+          <p>What the guide leaves out &mdash; the scenario format and installing on a server &mdash; is in the <a href="https://github.com/remoto-simulator/remoto#readme" target="_blank" rel="noopener">README</a> and in the
+            <a href="https://github.com/remoto-simulator/remoto/blob/master/docs/current-version.md" target="_blank" rel="noopener">full
               documentation</a>. The models are described in the <a href="../#publications">papers</a>.
           </p>
         </div>
@@ -652,13 +652,13 @@ block = to_neo(run)                   <span class="c"># a neo.Block, for Elephan
           <a href="scenarios/">The scenarios</a><br>
           <a href="simulation/">Inside a simulation</a><br>
           <a href="models/">The models</a><br>
-          <a href="https://github.com/rogeriocisi/remoto" target="_blank" rel="noopener">Source code</a><br>
-          <a href="https://github.com/rogeriocisi/remoto/issues" target="_blank" rel="noopener">Questions and bug reports</a>
+          <a href="https://github.com/remoto-simulator/remoto" target="_blank" rel="noopener">Source code</a><br>
+          <a href="https://github.com/remoto-simulator/remoto/issues" target="_blank" rel="noopener">Questions and bug reports</a>
         </p>
       </div>
       <div>
         <h2>License</h2>
-        <p>Released under the <a href="https://github.com/rogeriocisi/remoto/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>.<br>
+        <p>Released under the <a href="https://github.com/remoto-simulator/remoto/blob/master/LICENSE" target="_blank" rel="noopener">MIT License</a>.<br>
           &copy; 2006&ndash;2026 the ReMoto contributors.</p>
       </div>
     </div>

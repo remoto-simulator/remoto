@@ -28,7 +28,7 @@ identifiers:
     description: >-
       The concept DOI, which always resolves to the latest version. The DOI
       above is the one of this version, 4.2.0.
-repository-code: https://github.com/rogeriocisi/remoto
+repository-code: https://github.com/remoto-simulator/remoto
 url: https://remoto.psigama.com/
 license: MIT
 version: 4.2.0

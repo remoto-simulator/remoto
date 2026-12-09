@@ -170,7 +170,7 @@ Three things look like mistakes and are not. Do not "fix" them without reading t
 
 1. **The tag `v4.0.0` points at a pre-rewrite commit, on purpose.** Zenodo archives each
    release, and the deposit records `isSupplementTo
-   https://github.com/rogeriocisi/remoto/tree/v4.0.0`. Rewriting that tag would make the DOI point
+   https://github.com/remoto-simulator/remoto/tree/v4.0.0`. Rewriting that tag would make the DOI point
    at a tree that differs from the archived zip, breaking the citation record. The tag does not
    contain `campanha/`, so leaving it costs nothing that the rewrite was meant to achieve.
 

@@ -7,7 +7,7 @@ Welcome. This page gets you from a fresh clone to a green test suite and summari
 **Requirement:** JDK 25. Maven is downloaded automatically by the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows). Python 3.10+ (the CI uses 3.12) is needed only if you touch `python/` or NWB export.
 
 ```bash
-git clone https://github.com/rogeriocisi/remoto.git
+git clone https://github.com/remoto-simulator/remoto.git
 cd remoto
 
 # Build all four modules (core, storage, web, cli) and run the full Java test suite
