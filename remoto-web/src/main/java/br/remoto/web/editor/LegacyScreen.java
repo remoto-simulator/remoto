@@ -555,9 +555,11 @@ public final class LegacyScreen {
                         + (need.alternatives().size() > 1 ? of : ""));
             }
             if (!holds) {
-                notes.add(Messages.msg("editor.idle",
+                String note = Messages.msg("editor.idle",
                         String.join(" " + Messages.msg("editor.idle.and") + " ", chosen),
-                        String.join(" " + Messages.msg("editor.idle.or") + " ", wanted)));
+                        String.join(" " + Messages.msg("editor.idle.or") + " ", wanted));
+                notes.add(need.reason() == null ? note
+                        : Messages.msg("editor.idle.because", note, Messages.msg(need.reason())));
             }
         }
         return notes.isEmpty() ? null : String.join("; ", notes);

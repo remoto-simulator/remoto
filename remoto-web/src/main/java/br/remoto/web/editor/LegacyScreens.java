@@ -527,9 +527,9 @@ public final class LegacyScreens {
                         // continuous one the calcium current and the action potential come from the
                         // kinetics, and a spike is the action potential itself (engine ap1)
                         Field.number("Dendrite Ca⁺⁺ channel threshold", "mV", "thresholdCa1", "thresholdCa2")
-                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse),
+                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse).because("editor.why.mn.threshold"),
                         Field.number("Soma threshold", "mV", "threshold1", "threshold2")
-                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse),
+                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse).because("editor.why.mn.threshold"),
                         Field.number("Soma specific resistance", "Ωcm²", "rmSoma1", "rmSoma2"),
                         Field.number("Axon threshold", "mA", "axonThreshold1", "axonThreshold2"),
                         Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2"),
@@ -557,7 +557,11 @@ public final class LegacyScreens {
                 },
                 item -> EditorTexts.t("Value"),
                 List.of(Field.number("Blocked fraction of the pool", null, "blockedAxons").between(0.0, 1.0)));
+        // the spread of the two thresholds draws each motoneuron's own, which only the pulse membrane reads
         Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
+                Field.number("Value", null, "value")
+                        .onlyWith(byMotoneuron().forItems(LegacyScreens::thresholdSpread), ReMoto.mnModelPulse)
+                        .because("editor.why.mn.thresholdSpread"),
                 ReMoto.mnSomaRefractoryPeriod, ReMoto.mnAxonRefractoryPeriod,
                 ReMoto.thresholdCv, ReMoto.thresholdCaCv, ReMoto.gammaCa);
         return new LegacyScreen("motoneuron", "Parameters of the alpha motoneurons",
@@ -840,6 +844,11 @@ public final class LegacyScreens {
      * só em Duração e passo e em Elementos neurais.
      */
     private static Part miscPart(String title, String... properties) {
+        return miscPart(title, Field.number("Value", null, "value"), properties);
+    }
+
+    /** The same, with the field of the value declared by the screen (a dependency on a model choice). */
+    private static Part miscPart(String title, Field value, String... properties) {
         return new Part(title, Layout.LIST,
                 (conf, sel) -> {
                     List<Object> list = new ArrayList<>();
@@ -849,7 +858,27 @@ public final class LegacyScreens {
                     return list;
                 },
                 Object::toString,
-                List.of(Field.number("Value", null, "value")));
+                List.of(value));
+    }
+
+    /** A constant that spreads the thresholds of the motoneurons around the value of each type. */
+    private static boolean thresholdSpread(Object item) {
+        return item instanceof ConfAdapters.MiscValue v
+                && (ReMoto.thresholdCv.equals(v.property()) || ReMoto.thresholdCaCv.equals(v.property()));
+    }
+
+    /** A voltage-dependent channel of a motoneuron (gNaM-S, gKQ-FF), and not of an interneuron. */
+    private static boolean motoneuronChannel(Object item) {
+        if (!(item instanceof ConductanceVO c) || c.getCdConductanceType() == null) {
+            return false;
+        }
+        String type = c.getCdConductanceType().substring(c.getCdConductanceType().indexOf('-') + 1);
+        return ReMoto.S.equals(type) || ReMoto.FR.equals(type) || ReMoto.FF.equals(type);
+    }
+
+    /** The slow potassium of a motoneuron, whose equilibrium potential only the pulse membrane reads. */
+    private static boolean motoneuronSlowPotassium(Object item) {
+        return motoneuronChannel(item) && ((ConductanceVO) item).getCdConductanceType().startsWith(ReMoto.gKQ + "-");
     }
 
     /** O piso dos períodos refratários, que a tela "Miscellaneous" do original aplicava ao salvar. */
@@ -1031,11 +1060,24 @@ public final class LegacyScreens {
                     return list;
                 },
                 item -> ((ConductanceVO) item).getCdConductanceType(),
+                // the continuous membrane of the motoneurons (ContinuousMotoneuronMembrane) takes from
+                // here the maximal conductances and the potentials of sodium, fast potassium and
+                // calcium; its gates have rates of their own, and both potassium currents revert at
+                // the potential of the fast one (NeuronFactory.continuousConductances)
                 List.of(Field.number("Maximum conductance", "mS/cm²", "gmax"),
-                        Field.number("Equilibrium potential*", "mV", "e"),
-                        Field.number("Time-to-peak", "ms", "tpeak"),
-                        Field.number("Peak value of alpha", "1/ms", "alpha"),
-                        Field.number("Peak value of beta", "1/ms", "beta")));
+                        Field.number("Equilibrium potential*", "mV", "e")
+                                .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronSlowPotassium),
+                                        ReMoto.mnModelPulse)
+                                .because("editor.why.mn.slowPotassium"),
+                        Field.number("Time-to-peak", "ms", "tpeak")
+                                .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronChannel), ReMoto.mnModelPulse)
+                                .because("editor.why.mn.rates"),
+                        Field.number("Peak value of alpha", "1/ms", "alpha")
+                                .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronChannel), ReMoto.mnModelPulse)
+                                .because("editor.why.mn.rates"),
+                        Field.number("Peak value of beta", "1/ms", "beta")
+                                .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronChannel), ReMoto.mnModelPulse)
+                                .because("editor.why.mn.rates")));
         return new LegacyScreen("conductance", "Parameters of the voltage-dependent conductances",
                 "The voltage-dependent channels of one neuron type: sodium, fast and slow potassium and"
                         + " the dendritic calcium current, each with its conductance, its equilibrium potential and"

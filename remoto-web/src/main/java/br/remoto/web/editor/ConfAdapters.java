@@ -79,6 +79,11 @@ public final class ConfAdapters {
             conf.setMiscellaneous(property, value);
         }
 
+        /** The key of the constant in the MISCELLANEOUS table. */
+        public String property() {
+            return property;
+        }
+
         @Override
         public String toString() {
             return EditorTexts.label(label);

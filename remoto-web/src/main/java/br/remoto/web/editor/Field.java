@@ -36,8 +36,16 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
      * One condition for the engine to read a field: at least one of the alternatives holds in the
      * scenario. Most conditions have one alternative (the muscle model is this or that one); the
      * spindle has two, because it is integrated with the Hill muscle or with a joint that moves.
+     *
+     * @param reason message key of why the engine does not read the field when the condition fails
+     *               ({@link #because}), shown with the note on the screen; {@code null} = the note
+     *               only names the choices
      */
-    public record Need(List<Among> alternatives) {
+    public record Need(List<Among> alternatives, String reason) {
+
+        public Need(List<Among> alternatives) {
+            this(alternatives, null);
+        }
     }
 
     /** A model choice of the scenario with one of these values. */
@@ -70,9 +78,25 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
             throw new IllegalStateException(label + ": or() comes after onlyWith()");
         }
         List<Need> all = new java.util.ArrayList<>(needs);
-        List<Among> alternatives = new java.util.ArrayList<>(all.remove(all.size() - 1).alternatives());
+        Need last = all.remove(all.size() - 1);
+        List<Among> alternatives = new java.util.ArrayList<>(last.alternatives());
         alternatives.add(new Among(choice, List.of(values)));
-        all.add(new Need(List.copyOf(alternatives)));
+        all.add(new Need(List.copyOf(alternatives), last.reason()));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
+    }
+
+    /**
+     * This field, whose last condition ({@link #onlyWith}) says why the engine does not read it when
+     * the condition fails: {@code reasonKey} is a message key, and the note of the screen adds the
+     * text to the choices it names.
+     */
+    public Field because(String reasonKey) {
+        if (needs.isEmpty()) {
+            throw new IllegalStateException(label + ": because() comes after onlyWith()");
+        }
+        List<Need> all = new java.util.ArrayList<>(needs);
+        Need last = all.remove(all.size() - 1);
+        all.add(new Need(last.alternatives(), reasonKey));
         return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
     }
 

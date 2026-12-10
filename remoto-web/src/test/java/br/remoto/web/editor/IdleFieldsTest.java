@@ -225,8 +225,11 @@ class IdleFieldsTest {
                 && choices.toString().contains("Distributed-Moments");
     }
 
-    /** A number that declares the choices it depends on: its place on the screen and its declaration. */
-    private record Declared(String screen, int part, Field field, Target target) {
+    /**
+     * A number that declares the choices it depends on: its place on the screen, one condition of its
+     * declaration and the item it is checked on.
+     */
+    private record Declared(String screen, int part, Field field, Field.Need need, Target target) {
 
         @Override
         public String toString() {
@@ -235,12 +238,15 @@ class IdleFieldsTest {
     }
 
     /**
-     * Every number and every choice of every screen with a declared dependency: the first item, and
-     * "from" of a pair. A box and a text are not checked.
+     * Every number and every choice of every screen with a declared dependency, one condition at a
+     * time, on the first item that the condition concerns (the membrane of the motoneurons says
+     * nothing about the channels of an interneuron on the same list), and "from" of a pair. A box and
+     * a text are not checked.
      */
     static List<Declared> declared() {
         LegacyConfig config = small(conf -> { });
         LegacyEditor editor = LegacyEditor.open(config, DURATION_MS, STEP_MS);
+        Configuration conf = editor.configuration();
         List<Declared> all = new ArrayList<>();
         for (LegacyScreens.MenuGroup group : LegacyScreens.menu()) {
             for (LegacyScreens.MenuItem item : group.items()) {
@@ -249,21 +255,33 @@ class IdleFieldsTest {
                 Map<String, String> selection = new LinkedHashMap<>();
                 view.selectors().forEach(s -> selection.put(s.name(), s.selected()));
                 for (int p = 0; p < screen.parts().size(); p++) {
+                    List<?> items = screen.parts().get(p).items().apply(conf, selection);
                     for (Field field : screen.parts().get(p).fields()) {
                         boolean number = field.kind() == Field.Kind.NUMBER || field.kind() == Field.Kind.INTEGER;
                         boolean choice = field.kind() == Field.Kind.CHOICE && field.options().size() > 1;
-                        String name = LegacyScreen.name(p, 0, field.accessors().get(0));
-                        ScreenView.Cell cell = cell(view, name);
-                        if ((number || choice) && !field.needs().isEmpty() && cell != null) {
-                            all.add(new Declared(item.id(), p, field, new Target(item.id(), selection,
-                                    String.valueOf(view.sections().get(p).title()), cell.label(), name,
-                                    choice ? cell.selected() : cell.value(), choice ? field.options() : List.of())));
+                        for (Field.Need need : field.needs()) {
+                            int i = 0;
+                            while (i < items.size() && !concerns(need, items.get(i))) {
+                                i++;
+                            }
+                            String name = LegacyScreen.name(p, i, field.accessors().get(0));
+                            ScreenView.Cell cell = cell(view, name);
+                            if ((number || choice) && cell != null) {
+                                all.add(new Declared(item.id(), p, field, need, new Target(item.id(), selection,
+                                        String.valueOf(view.sections().get(p).title()), cell.label(), name,
+                                        choice ? cell.selected() : cell.value(),
+                                        choice ? field.options() : List.of())));
+                            }
                         }
                     }
                 }
             }
         }
         return all;
+    }
+
+    private static boolean concerns(Field.Need need, Object item) {
+        return need.alternatives().stream().allMatch(a -> a.choice().appliesTo().test(item));
     }
 
     private static ScreenView.Cell cell(ScreenView view, String name) {
@@ -383,14 +401,15 @@ class IdleFieldsTest {
                 .as("the screens with fields that declare the model choice they depend on: the twitch and"
                         + " the Hill parameters, the spindle and its fusimotor drive, the task load and the"
                         + " imposed angle, the time constants of the axons, the thresholds of the pulse"
-                        + " membrane of the motoneurons")
-                .contains("motorunit", "musculotendon", "proprioceptors", "joint", "stimulation", "motoneuron");
+                        + " membrane of the motoneurons and the rates of its channels")
+                .contains("motorunit", "musculotendon", "proprioceptors", "joint", "stimulation", "motoneuron",
+                        "conductance");
     }
 
     @ParameterizedTest
     @MethodSource("declared")
     void aFieldShownAsWithoutEffectDoesNotChangeTheOutputs(Declared declared) {
-        for (Field.Need need : declared.field().needs()) {
+        for (Field.Need need : List.of(declared.need())) {
             for (Choices choices : unmet(declared, need)) {
                 LegacyConfig config = choices.scenario(declared);
                 assertThat(dimmed(config, declared))
@@ -413,7 +432,7 @@ class IdleFieldsTest {
                 .stream().anyMatch(f -> f.accessors().get(0).name().equals("cdSignal"));
         org.junit.jupiter.api.Assumptions.assumeFalse(ofASignal && NOT_READ_BY_A_SINE.contains(property),
                 "a field of a signal that the sine of the control does not read");
-        for (Field.Need need : declared.field().needs()) {
+        for (Field.Need need : List.of(declared.need())) {
             for (Choices choices : met(declared, need)) {
                 if (windowLongerThanTheRun(declared, choices)) {
                     continue;

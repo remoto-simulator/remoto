@@ -18,6 +18,24 @@ identifiers below are those of `master`.
 To be released as 4.4.0. Software version on `master`: `4.4.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
+### Changed
+
+- **The editor dims every field that the continuous-kinetics membrane does not read, and says
+  why.** With that membrane chosen for the motoneurons, it dimmed only the two thresholds of the
+  Motoneurons screen. It now also dims:
+  - on the same screen, the two constants that spread those thresholds from cell to cell;
+  - on the Conductances screen, for the S, FR and FF motoneurons, the time-to-peak and the alpha
+    and beta of the five channels, whose gates have rates of their own in that membrane;
+  - the equilibrium potential of the slow potassium (gKQ), since both potassium currents use the
+    one of the fast potassium (gKN).
+
+  The channels of the interneurons, always on the pulse membrane, are not dimmed. Each note now
+  ends with the reason the field has no effect, and the note shown while a model choice is
+  changed and not yet saved reads "Once you save, the fields the new model does not use will be
+  dimmed", on one line. `IdleFieldsTest` checks each new mark against the engine: changing the
+  field leaves the outputs as they were under the continuous membrane and changes them under the
+  pulse one. No result changes.
+
 ## 4.3.0 (2026-12-09, 1:15 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25017797](https://doi.org/10.5281/zenodo.25017797).
