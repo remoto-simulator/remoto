@@ -150,6 +150,75 @@ public class SimulationService implements DisposableBean {
         }
     }
 
+    /**
+     * A batch of repetitions (issue #76): the scenario {@code repetitions} times, with the seed of
+     * the scenario plus 0, 1, ..., {@code repetitions - 1}, the rule of {@code remoto sweep --seeds};
+     * repetition 0 is the scenario as it is. Each repetition is a run of its own, with its seed in
+     * its manifest and the id of the batch, and waits in the queue like any other, in turns with
+     * the other areas. The batch goes in whole or not at all: the limits of the queue are checked
+     * for all its runs before the first one is created.
+     *
+     * @return the manifests of the runs, in the order of their seeds
+     */
+    public List<RunManifest> submitBatch(UserId owner, String origin, Scenario scenario, int repetitions) {
+        int max = Math.max(1, simulationProps.maxRepetitions());
+        if (repetitions < 1 || repetitions > max) {
+            throw new IllegalArgumentException(Messages.msg("batch.repetitions", max, repetitions));
+        }
+        if (scenario.seed() > Long.MAX_VALUE - (repetitions - 1)) {
+            throw new IllegalArgumentException(Messages.msg("batch.seedOverflow", repetitions));
+        }
+        List<String> errors = ScenarioValidator.validate(scenario);
+        if (!errors.isEmpty()) {
+            throw new InvalidScenarioException(errors);
+        }
+        SimulationEngine engine = engines.forScenario(scenario);
+        synchronized (lock) {
+            if (queue.queued(owner) + repetitions > maxQueuedPerUser) {
+                throw new QuotaExceededException(Messages.msg("quota.batchQueuedPerUser", maxQueuedPerUser,
+                        queue.queued(owner), repetitions));
+            }
+            if (maxPerOrigin > 0 && origin != null
+                    && jobs.values().stream().filter(j -> origin.equals(j.origin())).count() + repetitions
+                    > maxPerOrigin) {
+                throw new QuotaExceededException(Messages.msg("quota.perOrigin", maxPerOrigin));
+            }
+            if (maxQueuedTotal > 0 && jobs.size() - running + repetitions > maxQueuedTotal) {
+                throw new QuotaExceededException(Messages.msg("quota.queueFull"));
+            }
+            String batchId = br.remoto.storage.Ids.newId();
+            List<Job> created = new java.util.ArrayList<>();
+            List<RunManifest> manifests = new java.util.ArrayList<>();
+            try {
+                for (int r = 0; r < repetitions; r++) {
+                    Scenario seeded = r == 0 ? scenario : scenario.withSeed(scenario.seed() + r);
+                    RunManifest manifest = runs.create(owner, seeded, engine.version(), batchId);
+                    Job job = new Job(owner, origin, manifest.runId(), seeded, engine, new AtomicBoolean());
+                    jobs.put(job.runId(), job);
+                    queue.offer(owner, job);
+                    created.add(job);
+                    manifests.add(manifest);
+                    progressHub.publish(job.runId(), RunStatus.QUEUED, 0);
+                }
+            } catch (RuntimeException e) {
+                // the area ran out of room part way: none of the batch stays, not half of it
+                for (Job job : created) {
+                    queue.remove(owner, j -> j.runId().equals(job.runId()));
+                    jobs.remove(job.runId());
+                    runs.delete(owner, job.runId());
+                }
+                throw e;
+            }
+            dispatch();
+            return manifests;
+        }
+    }
+
+    /** The most runs a batch of repetitions may ask for on this server. */
+    public int maxRepetitions() {
+        return Math.max(1, simulationProps.maxRepetitions());
+    }
+
     /** @return false se a execução não está ativa (já terminou) ou não é do usuário */
     public boolean cancel(UserId owner, String runId) {
         Job job = jobs.get(runId);

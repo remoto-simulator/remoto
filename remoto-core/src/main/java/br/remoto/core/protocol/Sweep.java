@@ -192,23 +192,35 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         }
 
         double[] measure() {
-            double[] result = new double[measures.size()];
-            for (int k = 0; k < result.length; k++) {
-                Measure m = measures.get(k);
-                if (m.function().spikes()) {
-                    Object[] s = spikes.get(m.output());
-                    // trem que não veio: nenhum disparo (o motor só grava trens com disparos)
-                    result[k] = s == null ? m.ofSpikes(new int[0], new double[0]) : m.ofSpikes((int[]) s[0], (double[]) s[1]);
-                } else {
-                    double[][] s = series.get(m.output());
-                    if (s == null) {
-                        throw new IllegalArgumentException("a simulação não tem a série " + m.output()
-                                + " (medida " + m.name() + ")");
-                    }
-                    result[k] = m.ofSeries(s[0], s[1]);
-                }
-            }
-            return result;
+            return evaluate(measures, series, spikes);
         }
+    }
+
+    /**
+     * The values of the measures of one run, from its outputs: {@code series} by name, time and
+     * values ({@code {timeMs, values}}), and {@code spikes} by name, units and times
+     * ({@code {int[] units, double[] timeMs}}). A train that is not there has no spikes (the engine
+     * writes only trains with spikes); a series that is not there is an error. The web application
+     * measures the stored runs of a batch with it (issue #76), as the sweep measures its runs.
+     */
+    public static double[] evaluate(List<Measure> measures, Map<String, double[][]> series,
+                                    Map<String, Object[]> spikes) {
+        double[] result = new double[measures.size()];
+        for (int k = 0; k < result.length; k++) {
+            Measure m = measures.get(k);
+            if (m.function().spikes()) {
+                Object[] s = spikes.get(m.output());
+                // trem que não veio: nenhum disparo (o motor só grava trens com disparos)
+                result[k] = s == null ? m.ofSpikes(new int[0], new double[0]) : m.ofSpikes((int[]) s[0], (double[]) s[1]);
+            } else {
+                double[][] s = series.get(m.output());
+                if (s == null) {
+                    throw new IllegalArgumentException("a simulação não tem a série " + m.output()
+                            + " (medida " + m.name() + ")");
+                }
+                result[k] = m.ofSeries(s[0], s[1]);
+            }
+        }
+        return result;
     }
 }

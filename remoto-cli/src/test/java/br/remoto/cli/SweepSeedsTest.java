@@ -1,5 +1,7 @@
 package br.remoto.cli;
 
+import br.remoto.core.protocol.SampleStats;
+import br.remoto.core.protocol.StudentT;
 import br.remoto.core.protocol.Measure;
 import br.remoto.core.protocol.ScenarioParameter;
 import br.remoto.core.protocol.Sweep;
@@ -61,7 +63,7 @@ class SweepSeedsTest {
      */
     @Test
     void theSummaryOfSamplesIsTheOneWorkedOutByHand() {
-        SweepSummary.Stats s = SweepSummary.Stats.of(new double[] {1, 2, 3, 4});
+        SampleStats s = SampleStats.of(new double[] {1, 2, 3, 4});
         assertThat(s.n()).isEqualTo(4);
         assertThat(s.mean()).isEqualTo(2.5);
         assertThat(s.sd()).isCloseTo(1.2909944, within(1e-7));
@@ -69,15 +71,15 @@ class SweepSeedsTest {
         assertThat(s.low()).isCloseTo(0.4457397, within(1e-7));
         assertThat(s.high()).isCloseTo(4.5542603, within(1e-7));
 
-        SweepSummary.Stats one = SweepSummary.Stats.of(new double[] {NAN, 7, NAN});
+        SampleStats one = SampleStats.of(new double[] {NAN, 7, NAN});
         assertThat(one.n()).as("a run without the measure does not count").isEqualTo(1);
         assertThat(one.mean()).isEqualTo(7);
         assertThat(new double[] {one.sd(), one.se(), one.low(), one.high()})
                 .as("one sample has no spread: not a spread of zero").containsOnly(NAN);
-        SweepSummary.Stats none = SweepSummary.Stats.of(new double[] {NAN, NAN});
+        SampleStats none = SampleStats.of(new double[] {NAN, NAN});
         assertThat(none.n()).isZero();
         assertThat(none.mean()).isNaN();
-        SweepSummary.Stats same = SweepSummary.Stats.of(new double[] {5, 5, 5});
+        SampleStats same = SampleStats.of(new double[] {5, 5, 5});
         assertThat(new double[] {same.sd(), same.se(), same.low(), same.high()}).containsExactly(0, 0, 5, 5);
     }
 

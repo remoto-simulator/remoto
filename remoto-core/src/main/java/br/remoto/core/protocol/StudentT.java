@@ -1,10 +1,11 @@
-package br.remoto.cli;
+package br.remoto.core.protocol;
 
 /**
  * Quantiles of Student's t distribution, for the confidence interval of a mean in
- * {@code sweep-summary.csv} ({@link SweepSummary}).
+ * {@code sweep-summary.csv} of the command line and in the summary of a batch of the web
+ * application ({@link SampleStats}).
  *
- * <p>The command line has no library of statistics and needs only this. For a whole number of
+ * <p>The project has no library of statistics and needs only this. For a whole number of
  * degrees of freedom the probability of {@code |T| <= t} has a closed form in the angle
  * {@code theta = atan(t / sqrt(df))}, a finite sum of powers of its cosine (Abramowitz and Stegun,
  * <i>Handbook of Mathematical Functions</i>, 26.7.3 and 26.7.4). The angle lies between 0 and
@@ -12,7 +13,7 @@ package br.remoto.cli;
  * guess. {@link StrictMath}, as in the engine, so that the summary has the same bytes on every
  * machine.
  */
-final class StudentT {
+public final class StudentT {
 
     private StudentT() {
     }
@@ -22,7 +23,7 @@ final class StudentT {
      * fraction {@code p} of the distribution lies. {@code quantile(0.975, n - 1)} is the factor of
      * the standard error in the two-sided 95% interval of the mean of {@code n} samples.
      */
-    static double quantile(double p, int df) {
+    public static double quantile(double p, int df) {
         if (df < 1) {
             throw new IllegalArgumentException("degrees of freedom must be 1 or more: " + df);
         }

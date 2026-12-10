@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Iterable
 
 from .run import Run
 from .scenario import Scenario
@@ -184,6 +184,79 @@ class Client:
         if manifest["status"] != "DONE":
             raise RunFailed(f"run {run_id} ended as {manifest['status']}: {manifest.get('error')}")
         return self.download(run_id, path)
+
+    # ---------------------------------------------------------------- batches of repetitions
+
+    def submit_batch(self, scenario: Scenario | None = None, *, repetitions: int,
+                     scenario_id: str | None = None, public_scenario_id: str | None = None) -> str:
+        """Submits a batch of repetitions and returns its id, without waiting.
+
+        The scenario runs ``repetitions`` times, with its seed plus 0, 1, ..., ``repetitions - 1``,
+        the rule of ``remoto sweep --seeds`` (and of :func:`sweep_local` with ``seeds``). Each run is
+        an ordinary run of the server, in its queue; the batch goes in whole or not at all.
+        """
+        given = [x is not None for x in (scenario, scenario_id, public_scenario_id)]
+        if sum(given) != 1:
+            raise ValueError("give exactly one of scenario, scenario_id and public_scenario_id")
+        body: dict[str, Any] = {"repetitions": repetitions}
+        if scenario is not None:
+            body["scenario"] = scenario.data
+        elif scenario_id is not None:
+            body["scenarioId"] = scenario_id
+        else:
+            body["publicScenarioId"] = public_scenario_id
+        return self._send("POST", "/api/batches", json=body).json()["batchId"]
+
+    def batch(self, batch_id: str) -> list[dict]:
+        """The manifests of the runs of a batch, in the order of their seeds."""
+        return self._get(f"/api/batches/{batch_id}").json()["runs"]
+
+    def wait_batch(self, batch_id: str, *, poll_s: float = 2.0, timeout_s: float | None = None,
+                   progress: Callable[[int, int], None] | None = None) -> list[dict]:
+        """Waits until every run of the batch is done, failed or canceled; returns their manifests.
+
+        ``progress`` receives how many runs ended and how many there are.
+        """
+        start = time.monotonic()
+        while True:
+            runs = self.batch(batch_id)
+            ended = sum(r["status"] in self.TERMINAL for r in runs)
+            if progress is not None:
+                progress(ended, len(runs))
+            if ended == len(runs):
+                return runs
+            if timeout_s is not None and time.monotonic() - start > timeout_s:
+                raise TimeoutError(f"batch {batch_id}: {ended} of {len(runs)} runs ended after {timeout_s} s")
+            time.sleep(poll_s)
+
+    def batch_summary(self, batch_id: str, measures: Iterable[str] | None = None) -> dict:
+        """The summary of a batch, computed by the server with the code of ``remoto sweep --seeds``.
+
+        ``measures`` are written as in ``remoto sweep --measure`` (``"mean(forca-SOL,1000,5000)"``);
+        without them, the server proposes the mean force of each muscle and the median discharge
+        rate of each nucleus. The answer has ``summary``, one dict per measure with ``measure``,
+        ``n``, ``mean``, ``sd``, ``se``, ``ci95Low`` and ``ci95High`` (None where the number does not
+        exist, as the empty cells of ``sweep-summary.csv``), and ``runs``, the value of each measure
+        in each run with its ``seed``. Only finished runs count in ``n``.
+        """
+        params = [("measure", m) for m in (measures or [])]
+        return self._get(f"/api/batches/{batch_id}/summary", params=params).json()
+
+    def run_batch(self, scenario: Scenario | None = None, *, repetitions: int,
+                  measures: Iterable[str] | None = None, scenario_id: str | None = None,
+                  public_scenario_id: str | None = None, poll_s: float = 2.0,
+                  timeout_s: float | None = None,
+                  progress: Callable[[int, int], None] | None = None) -> dict:
+        """Submits a batch of repetitions, waits for it and returns its summary (:meth:`batch_summary`).
+
+        The web counterpart of :func:`sweep_local` with ``seeds``: the same seeds and the same
+        measure give the same numbers.
+        """
+        measures = list(measures) if measures is not None else None
+        batch_id = self.submit_batch(scenario, repetitions=repetitions, scenario_id=scenario_id,
+                                     public_scenario_id=public_scenario_id)
+        self.wait_batch(batch_id, poll_s=poll_s, timeout_s=timeout_s, progress=progress)
+        return self.batch_summary(batch_id, measures)
 
     # ---------------------------------------------------------------- HTTP
 

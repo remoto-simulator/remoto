@@ -57,6 +57,7 @@ remoto:
     max-queued-per-user: 20
     max-per-origin: 20       # rodando ou na fila a partir do mesmo endereço; 0 = sem limite
     max-queued-total: 200    # na fila do servidor inteiro; 0 = sem limite
+    max-repetitions: 20      # simulações de um lote de repetições (sementes); cada uma ocupa um lugar na fila
     threads-per-run: 0       # threads do motor original por simulação; 0 = os núcleos divididos
                              # entre as simulações em andamento quando cada uma começa
   retention:

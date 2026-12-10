@@ -271,6 +271,7 @@
             código e o nome dele, e quando ela foi feita e quanto tempo simula. Logo abaixo, os botões <b>Rodar de
               novo</b> (mesma semente, então os mesmos resultados, bit a bit), <b>Próxima semente</b> (a mesma
             configuração com a semente mais um: outra amostra, como as repetições de <code>remoto sweep --seeds</code>),
+            <b>Várias sementes</b> (um lote de repetições, descrito logo abaixo),
             <b>Editar uma cópia</b> (num cenário público; copia a configuração exata
             daquela corrida) ou <b>Editar</b> (num cenário seu), <b>Mostrar o cenário</b> (o cartão dele na lista,
             aberto e marcado) e <b>Simulações deste cenário</b> (a lista só com as dele). Quando o cenário não está
@@ -281,6 +282,18 @@
             códigos da simulação e do cenário, o SHA-256 do cenário, a semente e a versão do motor. Debaixo de uma
             simulação concluída, uma nota curta diz que uma simulação é uma amostra: outra semente dá outros números,
             então condições se comparam com várias sementes.</p>
+          <p><b>Lotes de repetições.</b> <b>Várias sementes</b> pede quantas simulações rodar e roda a configuração
+            daquela simulação com a semente dela mais 0, 1, 2…, a regra de <code>remoto sweep --seeds</code>; o campo
+            <b>Repetições</b>, ao lado de <b>Rodar este cenário</b> no editor, faz o mesmo com o cenário salvo. Cada
+            repetição é uma simulação comum, na fila como as outras, que se abre, exporta e apaga sozinha; o lote
+            entra inteiro ou não entra, e o servidor público aceita até 20 por lote. A página do lote lista as
+            simulações com a semente e a situação de cada uma, se atualiza enquanto alguma roda e resume as medidas:
+            por medida, n, média, desvio-padrão, erro-padrão e o intervalo de confiança de 95&nbsp;% da média, com as
+            contas de <code>remoto sweep --seeds</code>. As medidas propostas são a força média de cada músculo e a
+            taxa de disparo mediana de cada núcleo, na simulação inteira; troque-as escrevendo outras, uma por linha,
+            como em <code>--measure</code> (<code>mean(forca-SOL,1000,5000)</code>), sem rodar nada de novo. O resumo
+            e os valores de cada simulação se baixam em CSV, com a proveniência. Cada simulação conta como amostra
+            independente.</p>
         </div>
         <figure class="shot">
           <img src="../../assets/guia/resultados-pt.jpg" width="800" height="579"

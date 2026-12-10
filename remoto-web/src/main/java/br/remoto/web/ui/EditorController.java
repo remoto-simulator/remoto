@@ -217,10 +217,20 @@ class EditorController {
         return typed.equals(kept);
     }
 
+    /**
+     * @param repetitions how many runs, each with a seed (issue #76): one is a run on its own, and
+     *                    more is a batch of repetitions, which opens on the page of the batch
+     */
     @PostMapping("/run")
-    String run(Caller caller, @PathVariable String id, RedirectAttributes redirect) {
+    String run(Caller caller, @PathVariable String id,
+               @org.springframework.web.bind.annotation.RequestParam(defaultValue = "1") int repetitions,
+               RedirectAttributes redirect) {
         Scenario scenario = find(caller, id).value();
         try {
+            if (repetitions != 1) {
+                List<RunManifest> batch = simulations.submitBatch(caller.id(), caller.origin(), scenario, repetitions);
+                return "redirect:/batches/" + batch.get(0).batchId();
+            }
             RunManifest m = simulations.submit(caller.id(), caller.origin(), scenario);
             return "redirect:/?run=" + m.runId();
         } catch (QuotaExceededException | InvalidScenarioException | IllegalArgumentException e) {
@@ -246,6 +256,7 @@ class EditorController {
             screen = LegacyScreens.find(screen).orElseThrow().id();
         }
         model.addAttribute("scenario", scenario);
+        model.addAttribute("maxRepetitions", simulations.maxRepetitions());
         // the title of the page: a copy of a public scenario under the name the list gave it, in the
         // language of the page. The "Name" field of the General screen keeps the stored name.
         model.addAttribute("shownName", texts.ownName(scenario.name()));

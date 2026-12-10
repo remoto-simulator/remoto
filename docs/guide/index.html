@@ -272,7 +272,8 @@
             (<i>Public scenario · B. Reflexes and nerve stimulation</i>, or <i>My scenario · copy of B1</i>), its
             code and name, and when the run was made and how much time it simulates. Right below are the buttons
             <b>Run again</b> (same seed, so the same results, bit for bit), <b>Next seed</b> (the same configuration with
-            the seed plus one: another sample, as the repetitions of <code>remoto sweep --seeds</code>), <b>Edit a copy</b> (for a public scenario; copies the exact configuration of
+            the seed plus one: another sample, as the repetitions of <code>remoto sweep --seeds</code>), <b>Several
+            seeds</b> (a batch of repetitions, described just below), <b>Edit a copy</b> (for a public scenario; copies the exact configuration of
             that run) or <b>Edit</b> (for one of yours), <b>Show the scenario</b> (its card in the list, open and
             marked) and <b>Runs of this scenario</b> (the list with only its runs). When the scenario is no longer in
             your list, the edit button is <b>Deleted scenario - edit a copy</b>, and for a run imported from a .zip it
@@ -281,6 +282,18 @@
             the codes of the run and of the scenario, the SHA-256 of the scenario, the seed and the engine version.
             Under a run that has ended, a short note says that a run is a sample: another seed gives other numbers,
             so conditions are compared over several seeds.</p>
+          <p><b>Batches of repetitions.</b> <b>Several seeds</b> asks how many runs and runs the configuration of
+            that run with its seed plus 0, 1, 2…, the rule of <code>remoto sweep --seeds</code>; the
+            <b>Repetitions</b> field, beside <b>Run this scenario</b> in the editor, does the same with the saved
+            scenario. Each repetition is an ordinary run, in the queue like the others, which opens, exports and
+            deletes on its own; the batch goes in whole or not at all, and the public server takes up to 20 per
+            batch. The page of the batch lists the runs with the seed and the status of each, refreshes while one
+            runs, and summarizes the measures: per measure, n, mean, standard deviation, standard error and the
+            95% confidence interval of the mean, computed as <code>remoto sweep --seeds</code> does. The proposed
+            measures are the mean force of each muscle and the median discharge rate of each nucleus over the whole
+            run; change them by writing others, one per line, as in <code>--measure</code>
+            (<code>mean(forca-SOL,1000,5000)</code>), without running anything again. The summary and the values of
+            each run download as CSV, with their provenance. Each run counts as an independent sample.</p>
         </div>
         <figure class="shot">
           <img src="../assets/guia/resultados-en.jpg" width="800" height="579"
