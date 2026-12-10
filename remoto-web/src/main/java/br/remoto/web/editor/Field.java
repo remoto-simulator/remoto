@@ -40,11 +40,18 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
      * @param reason message key of why the engine does not read the field when the condition fails
      *               ({@link #because}), shown with the note on the screen; {@code null} = the note
      *               only names the choices
+     * @param never  the items of the row whose field the engine reads under no choice at all
+     *               ({@link #neverReadFor}), with no alternatives; {@code null} for a condition on
+     *               choices
      */
-    public record Need(List<Among> alternatives, String reason) {
+    public record Need(List<Among> alternatives, String reason, java.util.function.Predicate<Object> never) {
 
         public Need(List<Among> alternatives) {
-            this(alternatives, null);
+            this(alternatives, null, null);
+        }
+
+        public Need(List<Among> alternatives, String reason) {
+            this(alternatives, reason, null);
         }
     }
 
@@ -86,6 +93,20 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
     }
 
     /**
+     * This field, which the engine reads under no model choice for the items that pass {@code items}:
+     * the screen shows it dimmed on those rows, whatever the scenario chooses, with the text of
+     * {@code reasonKey}. The field stays editable and a save writes it as always.
+     *
+     * <p>{@code IdleFieldsTest} checks it against the engine: changing the field on such a row must
+     * leave the outputs of a simulation as they were.
+     */
+    public Field neverReadFor(java.util.function.Predicate<Object> items, String reasonKey) {
+        List<Need> all = new java.util.ArrayList<>(needs);
+        all.add(new Need(List.of(), reasonKey, items));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
+    }
+
+    /**
      * This field, whose last condition ({@link #onlyWith}) says why the engine does not read it when
      * the condition fails: {@code reasonKey} is a message key, and the note of the screen adds the
      * text to the choices it names.
@@ -96,6 +117,9 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
         }
         List<Need> all = new java.util.ArrayList<>(needs);
         Need last = all.remove(all.size() - 1);
+        if (last.never() != null) {
+            throw new IllegalStateException(label + ": because() comes after onlyWith()");
+        }
         all.add(new Need(last.alternatives(), reasonKey));
         return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
     }

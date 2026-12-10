@@ -35,6 +35,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
   dimmed", on one line. `IdleFieldsTest` checks each new mark against the engine: changing the
   field leaves the outputs as they were under the continuous membrane and changes them under the
   pulse one. No result changes.
+- **The editor dims the three fields of the sodium inactivation row (gNaH) that no membrane
+  reads**: its maximum conductance, equilibrium potential and time-to-peak, on the Conductances
+  screen, for every motoneuron and interneuron. The pulse sodium current takes those three from the
+  activation row (gNaM) and only alpha and beta from gNaH; the continuous membrane reads none of
+  that row. The note says so, whatever the scenario chooses. `IdleFieldsTest` checks the mark
+  against the engine, and a control that put the same mark on gNaM made it fail. No result
+  changes.
 
 ## 4.3.0 (2026-12-09, 1:15 PM UTC-03:00)
 

@@ -537,11 +537,18 @@ public final class LegacyScreen {
      * condition that fails, the models chosen that leave the field without effect and the ones that
      * would make it count. It follows the stored scenario, not what is being typed: the mark changes
      * when the choice is saved. A choice with no value the screen knows says nothing, and the field
-     * is shown as any other.
+     * is shown as any other. A field that no choice makes count ({@link Field#neverReadFor}) is
+     * dimmed on its rows whatever the scenario chooses.
      */
     private static String idle(Configuration conf, Object item, Field field) {
         List<String> notes = new ArrayList<>();
         for (Field.Need need : field.needs()) {
+            if (need.never() != null) {
+                if (need.never().test(item)) {
+                    notes.add(Messages.msg("editor.idle.never", Messages.msg(need.reason())));
+                }
+                continue;
+            }
             List<String> chosen = new ArrayList<>();
             List<String> wanted = new ArrayList<>();
             boolean holds = false;

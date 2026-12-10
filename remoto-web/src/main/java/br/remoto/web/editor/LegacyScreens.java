@@ -877,6 +877,16 @@ public final class LegacyScreens {
     }
 
     /** The slow potassium of a motoneuron, whose equilibrium potential only the pulse membrane reads. */
+    /**
+     * The row of the sodium inactivation (gNaH) of any neuron: the pulse sodium of the engine takes the
+     * maximum conductance, the equilibrium potential and the time-to-peak from the activation (gNaM),
+     * and only alpha and beta from this row; the continuous membrane reads none of it.
+     */
+    private static boolean sodiumInactivation(Object item) {
+        return item instanceof ConductanceVO c && c.getCdConductanceType() != null
+                && c.getCdConductanceType().startsWith(ReMoto.gNaH + "-");
+    }
+
     private static boolean motoneuronSlowPotassium(Object item) {
         return motoneuronChannel(item) && ((ConductanceVO) item).getCdConductanceType().startsWith(ReMoto.gKQ + "-");
     }
@@ -1064,12 +1074,15 @@ public final class LegacyScreens {
                 // here the maximal conductances and the potentials of sodium, fast potassium and
                 // calcium; its gates have rates of their own, and both potassium currents revert at
                 // the potential of the fast one (NeuronFactory.continuousConductances)
-                List.of(Field.number("Maximum conductance", "mS/cm²", "gmax"),
+                List.of(Field.number("Maximum conductance", "mS/cm²", "gmax")
+                                .neverReadFor(LegacyScreens::sodiumInactivation, "editor.why.sodiumInactivation"),
                         Field.number("Equilibrium potential*", "mV", "e")
+                                .neverReadFor(LegacyScreens::sodiumInactivation, "editor.why.sodiumInactivation")
                                 .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronSlowPotassium),
                                         ReMoto.mnModelPulse)
                                 .because("editor.why.mn.slowPotassium"),
                         Field.number("Time-to-peak", "ms", "tpeak")
+                                .neverReadFor(LegacyScreens::sodiumInactivation, "editor.why.sodiumInactivation")
                                 .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronChannel), ReMoto.mnModelPulse)
                                 .because("editor.why.mn.rates"),
                         Field.number("Peak value of alpha", "1/ms", "alpha")

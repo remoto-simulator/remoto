@@ -281,6 +281,9 @@ class IdleFieldsTest {
     }
 
     private static boolean concerns(Field.Need need, Object item) {
+        if (need.never() != null) {
+            return need.never().test(item);
+        }
         return need.alternatives().stream().allMatch(a -> a.choice().appliesTo().test(item));
     }
 
@@ -315,8 +318,9 @@ class IdleFieldsTest {
         /** The choices that make the field count: the first value of the first alternative of each condition. */
         static Choices inEffect(Declared declared) {
             Choices choices = new Choices();
-            declared.field().needs().forEach(n -> choices.with(n.alternatives().get(0).choice(),
-                    n.alternatives().get(0).values().get(0)));
+            declared.field().needs().stream().filter(n -> !n.alternatives().isEmpty())
+                    .forEach(n -> choices.with(n.alternatives().get(0).choice(),
+                            n.alternatives().get(0).values().get(0)));
             return choices;
         }
 
