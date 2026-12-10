@@ -1003,7 +1003,7 @@ kbd {
 .tabela-editor input[type=checkbox].sem-efeito { opacity: .6; }
 .nota-sem-efeito { margin: 0 0 8px; color: var(--suave); font-size: .85rem; max-width: 75ch; }
 .marca-sem-efeito { margin-left: 2px; color: var(--suave); font-size: .7rem; }
-.tabela-editor .aviso-escolha { display: block; font-size: .75rem; color: var(--suave); max-width: 28ch; }
+.tabela-editor .aviso-escolha { display: block; font-size: .75rem; color: var(--suave); white-space: nowrap; }
 
 /* Phase 5: the data of this browser, the way back from a run, the queue, the time left and the pin */
 .restante { color: var(--suave); font-size: .85rem; white-space: nowrap; }
