@@ -38,9 +38,10 @@
 
     <!-- One's own scenarios are the first group of the list, above A: "Públicos" and "Meus cenários"
          were two tabs inside the tab "Cenários", and a copy was looked for in one list or the other
-         (06/12/2026, from a mock-up approved by the user). Open while it has scenarios; closed and
-         empty, its purpose says how one is made -->
-    <details class="grupo grupo-meus" data-grupo="meus" th:open="${!#lists.isEmpty(mine) or aba == 'meus'}">
+         (06/12/2026, from a mock-up approved by the user). Closed when the list opens, as the
+         themes are (11/12/2026, asked by the user; it opened whenever it had scenarios), and its
+         purpose says how one is made; open right after a copy, an import or a delete, to show it -->
+    <details class="grupo grupo-meus" data-grupo="meus" th:open="${aba == 'meus'}">
       <summary>
         <span class="nome-grupo" th:text="#{scenarios.tab.mine}">Meus cenários</span>
         <span class="proposito" th:text="#{scenarios.mine.purpose}">As suas cópias e os cenários que você importou.</span>

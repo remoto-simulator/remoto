@@ -187,6 +187,9 @@ class ResearchLoopIntegrationTest {
                 .contains(">cópia de B1</span>");
         assertThat(first.indexOf("data-grupo=\"meus\"")).as("above group A")
                 .isLessThan(first.indexOf("data-grupo=\"contraction\""));
+        assertThat(pt(session, get("/ui/scenarios")))
+                .as("the list opened again, with the copy in it, starts with its own scenarios closed")
+                .containsPattern("<details class=\"grupo grupo-meus\" data-grupo=\"meus\">");
         String second = pt(session, post("/ui/scenarios/copy").param("publicScenarioId", SCENARIO).with(csrf()));
         assertThat(second).as("a later copy, with the date in its name, is still shown as a copy")
                 .containsPattern("Curva do reflexo H e da onda M \\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}<span");
