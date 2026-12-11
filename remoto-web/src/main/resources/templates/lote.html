@@ -66,6 +66,8 @@
       </tbody>
     </table>
     <p th:if="${#lists.isEmpty(lines)}" class="nota" th:text="#{batch.noMeasures}">Nenhuma medida ainda.</p>
+    <p th:if="${torqueNote}" class="nota" id="nota-torque" th:text="#{batch.torque.sign}">Torque negativo é
+      flexão plantar.</p>
     <p class="lote-arquivos" th:if="${!#lists.isEmpty(lines)}">
       <a th:href="@{${summaryCsv}}" th:text="#{batch.csv.summary}" download>Resumo (CSV)</a>
       · <a th:href="@{${runsCsv}}" th:text="#{batch.csv.runs}" download>Valores de cada simulação (CSV)</a>

@@ -134,6 +134,14 @@ class BatchIntegrationTest {
         assertThat(page).as("the page of the batch, with its summary and its runs").contains("id=\"resumo-lote\"")
                 .contains("id=\"execucoes-lote\"").contains("summary.csv")
                 .as("the unit beside each measure").contains("<td class=\"lote-unidade\">N</td>");
+        var noTorque = mvc.perform(get("/batches/" + batchId).session(session).param("measures", "mean(forca-SOL)"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(noTorque).as("no torque measured, no note on its sign")
+                .doesNotContain("id=\"nota-torque\"");
+        var withTorque = mvc.perform(get("/batches/" + batchId).session(session).param("measures", "mean(torque)"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(withTorque).as("with the torque, the page says which sign is plantar flexion")
+                .contains("id=\"nota-torque\"");
 
         String list = body(session, "/ui/runs");
         assertThat(list).as("\"Minhas simulações\" has an entry of the batch, a link to its page, once")

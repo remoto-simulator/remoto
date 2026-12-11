@@ -1,5 +1,6 @@
 package br.remoto.web.ui;
 
+import br.remoto.core.protocol.Measure;
 import br.remoto.core.protocol.SampleStats;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
@@ -91,6 +92,9 @@ class BatchPageController {
         model.addAttribute("refreshS", REFRESH_S);
         model.addAttribute("measuresText", String.join("\n", chosen));
         model.addAttribute("measures", summary.measures());
+        // the sign of the torque is a convention of the model, and the page did not say it (11/12/2026)
+        model.addAttribute("torqueNote", summary.lines().stream()
+                .anyMatch(l -> "torque".equals(Measure.parse(l.measure()).output())));
         model.addAttribute("units", summary.lines().stream().map(l -> unitShown(l.unit())).toList());
         model.addAttribute("lines", summary.lines().stream().map(l -> {
             SampleStats s = l.stats();
