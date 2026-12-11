@@ -100,3 +100,51 @@ def test_problems_carry_the_detail(export):
     client = Client("http://host/simulator", session=_Server(export))
     with pytest.raises(RuntimeError, match="404 not here"):
         client.status("nope")
+
+
+class _BatchServer(_Server):
+    """Answers the routes of BatchController: a batch of two runs that end on the second poll."""
+
+    def get(self, url, timeout=None, params=None, **kw):
+        path = url.split("/simulator", 1)[1]
+        if path == "/api/batches/B1":
+            self.calls.append(("GET", path))
+            self.polls += 1
+            status = "RUNNING" if self.polls < 2 else "DONE"
+            return _Response(json={"batchId": "B1", "runs": [
+                {"runId": "R1", "seed": 17, "status": "DONE", "batchId": "B1"},
+                {"runId": "R2", "seed": 18, "status": status, "batchId": "B1"}]})
+        if path == "/api/batches/B1/summary":
+            self.calls.append(("GET", path, params))
+            return _Response(json={"batchId": "B1", "measures": ["mean(forca-SOL)"], "finished": 2,
+                                   "pending": False,
+                                   "summary": [{"measure": "mean(forca-SOL)", "n": 2, "mean": 10.5,
+                                                "sd": 0.7, "se": 0.5, "ci95Low": 4.1, "ci95High": 16.9}],
+                                   "runs": []})
+        return super().get(url, timeout=timeout, **kw)
+
+    def request(self, method, url, headers=None, timeout=None, json=None):
+        path = url.split("/simulator", 1)[1]
+        if path == "/api/batches":
+            self.calls.append((method, path, (headers or {}).get("X-XSRF-TOKEN"), json))
+            return _Response(202, json={"batchId": "B1", "runs": []})
+        return super().request(method, url, headers=headers, timeout=timeout, json=json)
+
+
+def test_run_batch_submits_waits_and_reads_the_summary(export):
+    server = _BatchServer(export)
+    client = Client("http://host/simulator", session=server)
+    seen = []
+    summary = client.run_batch(public_scenario_id="s17", repetitions=2, measures=["mean(forca-SOL)"],
+                               poll_s=0, progress=lambda ended, total: seen.append((ended, total)))
+    post = next(c for c in server.calls if c[0] == "POST")
+    assert post == ("POST", "/api/batches", "token-1", {"repetitions": 2, "publicScenarioId": "s17"})
+    assert seen == [(1, 2), (2, 2)]
+    assert server.calls[-1] == ("GET", "/api/batches/B1/summary", [("measure", "mean(forca-SOL)")])
+    assert summary["summary"][0]["n"] == 2 and summary["summary"][0]["ci95High"] == 16.9
+
+
+def test_a_batch_needs_exactly_one_source(export):
+    client = Client("http://host/simulator", session=_BatchServer(export))
+    with pytest.raises(ValueError):
+        client.submit_batch(repetitions=3)

@@ -1,0 +1,137 @@
+package br.remoto.web.ui;
+
+import br.remoto.core.protocol.SampleStats;
+import br.remoto.core.scenario.Scenario;
+import br.remoto.storage.run.RunManifest;
+import br.remoto.storage.run.RunRepository;
+import br.remoto.web.i18n.Messages;
+import br.remoto.web.security.Caller;
+import br.remoto.web.sim.BatchSummary;
+import br.remoto.web.sim.InvalidScenarioException;
+import br.remoto.web.sim.QuotaExceededException;
+import br.remoto.web.sim.SimulationService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.util.Arrays;
+import java.util.List;
+import java.util.NoSuchElementException;
+
+/**
+ * The page of a batch of repetitions (issue #76): its runs, the measures chosen and their summary
+ * across the runs, and the CSV files. And the way into a batch from a run on the results screen:
+ * "Several seeds" runs the configuration of that run with N seeds.
+ */
+@Controller
+class BatchPageController {
+
+    /** How long the page waits before it shows again the runs still waiting or running, in seconds. */
+    static final int REFRESH_S = 5;
+
+    private final BatchSummary batches;
+    private final SimulationService simulations;
+    private final RunRepository runs;
+    private final ScenarioTexts texts;
+
+    BatchPageController(BatchSummary batches, SimulationService simulations, RunRepository runs, ScenarioTexts texts) {
+        this.batches = batches;
+        this.simulations = simulations;
+        this.runs = runs;
+        this.texts = texts;
+    }
+
+    /** One line of the summary, the numbers as the page shows them (six significant digits, as the CSV). */
+    record LineRow(String measure, int n, String mean, String sd, String se, String low, String high) {
+    }
+
+    /** One run of the batch, with the value of each measure. */
+    record RunRow(String runId, long seed, String status, List<String> values) {
+    }
+
+    /**
+     * @param measures the measures, one per line, as the form sends them (a textarea), or empty for
+     *                 the ones the page proposes
+     */
+    @GetMapping("/batches/{id}")
+    String page(Caller caller, @PathVariable String id, @RequestParam(name = "measures", required = false) String measures,
+                Model model, HttpServletResponse response) {
+        List<RunManifest> batch = batches.runsOf(caller.id(), id);
+        if (batch.isEmpty()) {
+            throw new NoSuchElementException(Messages.msg("batch.notFound"));
+        }
+        List<String> chosen = measures == null || measures.isBlank()
+                ? batches.defaultMeasures(caller.id(), batch)
+                : Arrays.stream(measures.split("\\R")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+        BatchSummary.Summary summary;
+        try {
+            summary = batches.summarize(caller.id(), id, chosen);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("error", e.getMessage());
+            summary = batches.summarize(caller.id(), id, List.of());
+        }
+        model.addAttribute("batchId", id);
+        model.addAttribute("scenarioName", texts.runName(batch.get(0)));
+        model.addAttribute("scenarioId", batch.get(0).scenarioId());
+        model.addAttribute("engineVersion", batch.get(0).engineVersion());
+        model.addAttribute("firstSeed", String.valueOf(batch.get(0).seed())); // no grouping of digits
+        model.addAttribute("lastSeed", String.valueOf(batch.get(batch.size() - 1).seed()));
+        model.addAttribute("total", batch.size());
+        model.addAttribute("finished", summary.finished());
+        model.addAttribute("pending", summary.pending());
+        model.addAttribute("refreshS", REFRESH_S);
+        model.addAttribute("measuresText", String.join("\n", chosen));
+        model.addAttribute("measures", summary.measures());
+        model.addAttribute("lines", summary.lines().stream().map(l -> {
+            SampleStats s = l.stats();
+            return new LineRow(l.measure(), s.n(), shown(s.mean()), shown(s.sd()), shown(s.se()), shown(s.low()),
+                    shown(s.high()));
+        }).toList());
+        model.addAttribute("runRows", summary.runs().stream().map(r -> new RunRow(r.run().runId(), r.run().seed(),
+                r.run().status().name(), Arrays.stream(r.values()).mapToObj(BatchPageController::shown).toList()))
+                .toList());
+        UriComponentsBuilder query = UriComponentsBuilder.newInstance();
+        summary.measures().forEach(m -> query.queryParam("measure", m));
+        String q = query.encode().build().toUriString();
+        model.addAttribute("summaryCsv", "/api/batches/" + id + "/summary.csv" + q);
+        model.addAttribute("runsCsv", "/api/batches/" + id + "/runs.csv" + q);
+        response.setHeader("Cache-Control", "no-store");
+        return "lote";
+    }
+
+    /**
+     * "Several seeds" on the results screen: the configuration of a run, seed included, run
+     * {@code repetitions} times with that seed plus 0 to {@code repetitions - 1}. Answers with the
+     * address of the page of the new batch in {@code HX-Redirect}, or 400 with the reason.
+     */
+    @PostMapping("/ui/runs/{id}/batch")
+    ResponseEntity<String> fromRun(Caller caller, @PathVariable String id, @RequestParam int repetitions,
+                                   HttpServletRequest request) {
+        try {
+            Scenario scenario = runs.config(caller.id(), id)
+                    .orElseThrow(() -> new NoSuchElementException(Messages.msg("run.notFound")));
+            List<RunManifest> batch = simulations.submitBatch(caller.id(), caller.origin(), scenario, repetitions);
+            return ResponseEntity.ok().header("HX-Redirect",
+                    request.getContextPath() + "/batches/" + batch.get(0).batchId()).body("");
+        } catch (NoSuchElementException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).contentType(MediaType.TEXT_PLAIN).body(e.getMessage());
+        } catch (QuotaExceededException | InvalidScenarioException | IllegalArgumentException e) {
+            return ResponseEntity.badRequest().contentType(new MediaType("text", "plain", java.nio.charset.StandardCharsets.UTF_8))
+                    .body(e.getMessage());
+        }
+    }
+
+    /** A number of the page: six significant digits, as the CSV; a dash where there is no number. */
+    static String shown(double v) {
+        return Double.isNaN(v) ? "—" : SampleStats.number(v);
+    }
+}

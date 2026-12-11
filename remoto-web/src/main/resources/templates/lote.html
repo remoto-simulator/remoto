@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html th:lang="#{lang.htmlTag}" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- while runs wait or run, the page shows itself again: a refresh, not a script, under the
+       Content-Security-Policy of SecurityConfig -->
+  <meta th:if="${pending}" http-equiv="refresh" th:content="${refreshS}">
+  <title th:text="#{batch.title(${scenarioName})}">Lote – ReMoto</title>
+  <link rel="icon" th:href="@{/favicon.ico}" sizes="any">
+  <link rel="icon" th:href="@{/img/remoto-icon.svg}" type="image/svg+xml">
+  <link rel="apple-touch-icon" th:href="@{/img/apple-touch-icon.png}">
+  <meta name="theme-color" content="#1f5f99">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topo">
+  <a th:href="@{/}" class="marca marca-link" th:title="#{nav.simulator.home.title}">
+    <img th:src="@{/img/remoto-icon.svg}" alt="" class="logo" width="26" height="26">
+    <strong>ReMoto</strong>
+    <span class="versao" th:if="${appVersion}" th:text="${appVersion}"
+          th:title="#{app.version.online(${appVersion})}">4.4.0</span>
+  </a>
+  <th:block th:replace="~{fragments :: lugares}"></th:block>
+</header>
+
+<main class="pagina-lote">
+  <p><a th:href="@{/}" class="voltar" th:text="#{batch.back}">Minhas simulações</a></p>
+  <h1 th:text="#{batch.heading(${total}, ${scenarioName})}">Lote de 10 repetições: Contração do sóleo</h1>
+  <p class="lote-sobre" th:text="#{batch.about(${firstSeed}, ${lastSeed})}">As sementes vão de 17 a 26.</p>
+  <p class="lote-codigos">
+    <span th:text="#{batch.code}">Lote:</span> <code th:text="${batchId}">01M…</code>
+    · <span th:text="#{runs.code.scenario}">Cenário:</span> <code th:text="${scenarioId}">…</code>
+    · <span th:text="#{batch.engine}">Motor:</span> <code th:text="${engineVersion}">…</code>
+  </p>
+  <p class="lote-andamento" th:if="${pending}" th:text="#{batch.pending(${finished}, ${total}, ${refreshS})}">
+    3 de 10 terminaram; esta página se atualiza sozinha.</p>
+  <p class="erro" th:if="${error}" th:text="${error}">erro</p>
+
+  <section class="cartao">
+    <h2 th:text="#{batch.summary}">Resumo</h2>
+    <p class="nota" th:text="#{batch.summary.note}">Cada simulação é uma amostra independente…</p>
+    <table class="tabela-lote" th:if="${!#lists.isEmpty(lines)}" id="resumo-lote">
+      <thead>
+      <tr>
+        <th th:text="#{batch.col.measure}">Medida</th>
+        <th>n</th>
+        <th th:text="#{batch.col.mean}">Média</th>
+        <th th:text="#{batch.col.sd}">Desvio-padrão</th>
+        <th th:text="#{batch.col.se}">Erro-padrão</th>
+        <th th:text="#{batch.col.ci}">IC 95% da média</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="l : ${lines}">
+        <td><code th:text="${l.measure}">mean(forca-SOL)</code></td>
+        <td th:text="${l.n}">10</td>
+        <td th:text="${l.mean}">1</td>
+        <td th:text="${l.sd}">1</td>
+        <td th:text="${l.se}">1</td>
+        <td th:text="#{batch.ci.range(${l.low}, ${l.high})}" th:unless="${l.low == '—'}">0 a 2</td>
+        <td th:if="${l.low == '—'}">—</td>
+      </tr>
+      </tbody>
+    </table>
+    <p th:if="${#lists.isEmpty(lines)}" class="nota" th:text="#{batch.noMeasures}">Nenhuma medida ainda.</p>
+    <p class="lote-arquivos" th:if="${!#lists.isEmpty(lines)}">
+      <a th:href="@{${summaryCsv}}" th:text="#{batch.csv.summary}" download>Resumo (CSV)</a>
+      · <a th:href="@{${runsCsv}}" th:text="#{batch.csv.runs}" download>Valores de cada simulação (CSV)</a>
+    </p>
+  </section>
+
+  <section class="cartao">
+    <h2 th:text="#{batch.measures}">Medidas</h2>
+    <form method="get" th:action="@{/batches/{id}(id=${batchId})}" class="form-medidas">
+      <label for="medidas" th:text="#{batch.measures.label}">Uma medida por linha</label>
+      <textarea id="medidas" name="measures" rows="5" cols="48" spellcheck="false"
+                th:text="${measuresText}">mean(forca-SOL)</textarea>
+      <p class="nota" th:utext="#{batch.measures.help}">A mesma escrita de remoto sweep --measure.</p>
+      <button type="submit" th:text="#{batch.measures.apply}">Calcular</button>
+    </form>
+  </section>
+
+  <section class="cartao">
+    <h2 th:text="#{batch.runs}">Simulações do lote</h2>
+    <table class="tabela-lote" id="execucoes-lote">
+      <thead>
+      <tr>
+        <th th:text="#{batch.col.seed}">Semente</th>
+        <th th:text="#{batch.col.status}">Situação</th>
+        <th th:each="m : ${measures}"><code th:text="${m}">mean(forca-SOL)</code></th>
+        <th></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="r : ${runRows}" th:attr="data-run-id=${r.runId}">
+        <td th:text="${r.seed}">17</td>
+        <td th:text="#{'batch.status.' + ${r.status}}">Terminada</td>
+        <td th:each="v : ${r.values}" th:text="${v}">1</td>
+        <td><a th:href="@{/(run=${r.runId})}" th:text="#{batch.open}">Abrir</a></td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

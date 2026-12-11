@@ -901,6 +901,14 @@ run = client.run(s)                                    <span class="c"># um cen�
             <code>download</code> fazem os três passos um a um, e <code>public_scenarios()</code> e
             <code>scenarios()</code> listam os cenários do servidor e os da área. Com <code>curl</code>, o mesmo
             caminho: abrir a área (que devolve o cookie e o token contra CSRF), enviar, acompanhar e baixar.</p>
+          <p>Um lote de repetições, o <code>--seeds</code> do servidor: <code>client.run_batch(public_scenario_id=...,
+            repetitions=10, measures=["mean(forca-SOL,1000,5000)"])</code> roda o cenário com a semente dele mais 0 a
+            9, espera e devolve o resumo, com <code>n</code>, <code>mean</code>, <code>sd</code>, <code>se</code>,
+            <code>ci95Low</code> e <code>ci95High</code> por medida, as mesmas contas de <code>sweep_local</code> com
+            <code>seeds</code>. Pela API, <code>POST /api/batches</code> com <code>repetitions</code> e o cenário como
+            em <code>/api/runs</code>; depois <code>GET /api/batches/{id}</code>, o estado das simulações, e
+            <code>GET /api/batches/{id}/summary?measure=...</code> (ou <code>summary.csv</code> e
+            <code>runs.csv</code>).</p>
         </div>
         <pre class="term"><span class="p">$</span> B=http://localhost:8081/simulator
 <span class="p">$</span> curl -s -c jar -b jar $B/api/me

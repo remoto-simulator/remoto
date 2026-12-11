@@ -518,6 +518,36 @@
       // repeats the seed, and its results are the same, bit for bit
       button(T('run.nextSeed'), T('run.nextSeed.title'), (b) => rerun(m.runId, b, true))
         .dataset.proximaSemente = '';
+      // a batch of repetitions from this configuration (issue #76): how many, then the page of the
+      // batch, with the summary across the seeds
+      const several = button(T('run.batch'), T('run.batch.title'), () => {
+        if (box.querySelector('.repeticoes-lote')) return;
+        const span = document.createElement('span');
+        span.className = 'repeticoes-lote';
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '2';
+        input.step = '1';
+        input.value = '10';
+        input.setAttribute('aria-label', T('run.batch.count'));
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'pequeno';
+        go.textContent = T('run.batch.go');
+        go.dataset.rodarLote = '';
+        go.addEventListener('click', () => batch(m.runId, input.value, go));
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go.click(); });
+        span.append(input, go);
+        several.after(span);
+        input.focus();
+      });
+      several.dataset.variasSementes = '';
+    }
+    if (m.batchId) {
+      // a run of a batch leads back to the page of its batch
+      button(T('run.batch.open'), T('run.batch.open.title'), () => {
+        location.href = `${window.ReMotoBase || '/'}batches/${encodeURIComponent(m.batchId)}`;
+      }).dataset.abrirLote = m.batchId;
     }
     field('amostra').hidden = !(!view.queue && m.status === 'DONE');
     if (view.scenarioOrigin === 'mine') {
@@ -586,6 +616,26 @@
       if (to) { location.href = to; return; }
       // the run is gone (deleted in another tab or by the retention), not a failed request
       notify(r.status === 404 ? T('run.gone') : T('requestFailed', r.status));
+    } catch (e) {
+      notify(T('requestFailed', '—'));
+    }
+    button.disabled = false;
+  }
+
+  // "Several seeds": the server makes the batch from the configuration kept with the run (the seed
+  // past 2^53 would lose digits here) and says where its page is
+  async function batch(runId, repetitions, button) {
+    button.disabled = true;
+    try {
+      const r = await send(`${window.ReMotoBase || '/'}ui/runs/${encodeURIComponent(runId)}/batch`, {
+        method: 'POST',
+        headers: { 'X-XSRF-TOKEN': cookie('XSRF-TOKEN') || '', 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ repetitions: String(repetitions) }),
+      });
+      const to = r.ok && r.headers.get('HX-Redirect');
+      if (to) { location.href = to; return; }
+      const text = r.ok ? '' : await r.text();
+      notify(text || T('requestFailed', r.status));
     } catch (e) {
       notify(T('requestFailed', '—'));
     }

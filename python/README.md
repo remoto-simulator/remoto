@@ -59,6 +59,17 @@ The server keeps scenarios and runs in an area tied to a cookie, which the clien
 lives; there are no accounts. `submit`, `wait` and `download` do the three steps of `run` one at a
 time.
 
+`run_batch` runs a scenario several times on the server, with its seed plus 0, 1, ..., as
+`remoto sweep --seeds`, and returns the summary the server computes with the same code
+(`n`, `mean`, `sd`, `se`, `ci95Low`, `ci95High` per measure):
+
+```python
+summary = client.run_batch(public_scenario_id="remoto-17-default-soleus-contraction",
+                           repetitions=10, measures=["mean(forca-SOL,1000,5000)"])
+```
+
+`submit_batch`, `wait_batch` and `batch_summary` do its steps one at a time.
+
 ## Sweep a parameter
 
 `sweep_local` is `remoto sweep` from Python: the same scenario run once for each value of a

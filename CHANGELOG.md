@@ -18,6 +18,24 @@ identifiers below are those of `master`.
 To be released as 4.4.0. Software version on `master`: `4.4.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
+### Added
+
+- **Batches of repetitions on the web and in the API** (issue #76). A scenario can run N times,
+  with its seed plus 0, 1, ..., N − 1, the rule of `remoto sweep --seeds`: from a run, with
+  **Several seeds**, or from the editor, with the **Repetitions** field beside **Run this
+  scenario**. Each repetition is an ordinary run, in the queue in turns with the other areas, with
+  its seed and the id of its batch in the manifest (`batchId`, absent for a run on its own); the
+  batch goes in whole or not at all, and `remoto.simulation.max-repetitions` (20 by default) caps it.
+  The page of a batch summarizes chosen measures across the finished runs (n, mean, standard
+  deviation, standard error, 95% confidence interval of the mean with Student's t), written as in
+  `--measure` and read from the stored outputs, so they can be changed without running again; the
+  summary and the value of each run download as CSV with a provenance block. The API has
+  `POST /api/batches`, `GET /api/batches/{id}`, `/summary`, `/summary.csv` and `/runs.csv`, and
+  `pyremoto.Client` has `run_batch`, `submit_batch`, `wait_batch` and `batch_summary`. The summary
+  is computed by the same code as `sweep-summary.csv` (`SampleStats` and `StudentT`, moved to
+  `remoto-core`, and `Sweep.evaluate`), and `BatchIntegrationTest` checks that a batch of three seeds
+  gives, line by line, the summary of the sweep for the same seeds and measures. No result changes.
+
 ### Changed
 
 - **The editor dims every field that the continuous-kinetics membrane does not read, and says

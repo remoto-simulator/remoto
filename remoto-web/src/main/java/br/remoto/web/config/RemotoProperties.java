@@ -48,6 +48,8 @@ public record RemotoProperties(
      * @param threadsPerRun    threads do motor original em cada simulação; 0, o padrão, divide os
      *                         núcleos entre as simulações em andamento no instante em que cada
      *                         uma começa (ver {@link Simulation#threadsFor(int)})
+     * @param maxRepetitions   the most runs one batch of repetitions may ask for (issue #76); each
+     *                         one still takes a place in the queue and counts in the limits above
      */
     public record Simulation(
             @DefaultValue("0") int slots,
@@ -56,7 +58,18 @@ public record RemotoProperties(
             @DefaultValue("20") int maxPerOrigin,
             @DefaultValue("200") int maxQueuedTotal,
             @DefaultValue("0") int threadsPerRun,
-            @DefaultValue("0.8") double memoryFraction) {
+            @DefaultValue("0.8") double memoryFraction,
+            @DefaultValue("20") int maxRepetitions) {
+
+        @org.springframework.boot.context.properties.bind.ConstructorBinding
+        public Simulation {
+        }
+
+        public Simulation(int slots, int maxActivePerUser, int maxQueuedPerUser, int maxPerOrigin,
+                          int maxQueuedTotal, int threadsPerRun, double memoryFraction) {
+            this(slots, maxActivePerUser, maxQueuedPerUser, maxPerOrigin, maxQueuedTotal, threadsPerRun,
+                    memoryFraction, 20);
+        }
 
         public int effectiveSlots() {
             return slots > 0 ? slots : Runtime.getRuntime().availableProcessors();

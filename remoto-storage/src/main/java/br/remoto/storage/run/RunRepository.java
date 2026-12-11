@@ -14,7 +14,15 @@ import java.util.Set;
 public interface RunRepository {
 
     /** Cria a execução (status QUEUED) com uma cópia congelada da configuração. */
-    RunManifest create(UserId owner, Scenario scenario, String engineVersion);
+    default RunManifest create(UserId owner, Scenario scenario, String engineVersion) {
+        return create(owner, scenario, engineVersion, null);
+    }
+
+    /**
+     * The same, for a run of a batch of repetitions ({@link RunManifest#batchId}); {@code null}
+     * for a run on its own.
+     */
+    RunManifest create(UserId owner, Scenario scenario, String engineVersion, String batchId);
 
     /** Atualiza o manifesto; não faz nada se a execução foi apagada nesse meio-tempo. */
     void save(UserId owner, RunManifest manifest);

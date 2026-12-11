@@ -1060,3 +1060,15 @@ kbd {
   background: var(--primaria-clara); font-size: .85rem;
 }
 .filtro-simulacoes[hidden] { display: none; }
+
+/* A batch of repetitions (issue #76): its page, and the field of how many runs */
+.pagina-lote { max-width: 72rem; margin: 1rem auto; padding: 0 1rem; }
+.pagina-lote .cartao { margin: 1rem 0; }
+.pagina-lote .lote-codigos, .pagina-lote .lote-andamento { font-size: 0.9rem; }
+.tabela-lote { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.tabela-lote th, .tabela-lote td { padding: 0.3rem 0.6rem; border-bottom: 1px solid #d9dee5; text-align: right; }
+.tabela-lote th:first-child, .tabela-lote td:first-child { text-align: left; }
+.form-medidas textarea { display: block; width: 100%; max-width: 40rem; font-family: monospace; margin: 0.3rem 0; }
+.repeticoes { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.5rem; }
+.repeticoes input, .repeticoes-lote input { width: 4.5rem; }
+.repeticoes-lote { display: inline-flex; align-items: center; gap: 0.3rem; }

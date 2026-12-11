@@ -34,6 +34,9 @@
   <span class="codigo-cenario"><span th:text="#{runs.code.scenario}">Cenário:</span>
     <code th:text="${scenario.id}">01M8…</code></span>
   <form th:action="@{/editor/{id}/run(id=${scenario.id})}" method="post" class="inline" id="rodar-cenario">
+    <!-- more than one: a batch of repetitions with the seeds of remoto sweep --seeds (issue #76) -->
+    <label class="repeticoes" th:title="#{editor.repetitions.title}"><span th:text="#{editor.repetitions}">Repetições</span>
+      <input type="number" name="repetitions" value="1" min="1" th:max="${maxRepetitions}" step="1" inputmode="numeric"></label>
     <button type="submit" th:text="#{editor.run}">Rodar este cenário</button>
   </form>
 </div>

@@ -61,13 +61,13 @@ public final class FileRunRepository implements RunRepository {
     }
 
     @Override
-    public RunManifest create(UserId owner, Scenario scenario, String engineVersion) {
+    public RunManifest create(UserId owner, Scenario scenario, String engineVersion, String batchId) {
         guard.requireRoom(owner);
         String runId = Ids.newId();
         byte[] config = json.toBytes(scenario);
         RunManifest manifest = new RunManifest(runId, owner.value(), scenario.id(), scenario.name(),
                 Hashing.sha256Hex(config), scenario.seed(), engineVersion, RunStatus.QUEUED,
-                Instant.now(), null, null, null, false);
+                Instant.now(), null, null, null, false, null, batchId);
         return locks.withLock(owner, () -> {
             Path dir = layout.runDir(owner, runId);
             try {
