@@ -2,8 +2,9 @@
 """The whole documentation of ReMoto in one PDF, with a table of contents, in each language of the site.
 
 It gathers, in this order: what each item of docs/ is (written here, in the language of the PDF),
-the home page of the project site, the seven pages of the guide, README.md and
-docs/current-version.md (these two exist only in English). Chrome or Edge prints the HTML to PDF,
+the home page of the project site, the seven pages of the guide, a chapter written for the PDF that
+takes the reader through the command line and pyremoto step by step (scripts/docs-pdf/cli-python.*.md,
+one per language), README.md and docs/current-version.md (these two exist only in English). Chrome or Edge prints the HTML to PDF,
 with the bookmarks of the headings; a second print writes the page of each entry in the table of
 contents, read from those bookmarks.
 
@@ -11,7 +12,8 @@ contents, read from those bookmarks.
     python scripts/docs-pdf.py pt         # one of them
 
 Writes docs/downloads/ReMoto-documentacao.pdf (pt) and docs/downloads/ReMoto-documentation.pdf (en),
-linked from the guide. Run it again when the site, the README or current-version.md change, and
+linked from the guide. Run it again when the site, the README, current-version.md or the command line
+change (the options of the command line are written out in the chapter), and
 before a release, so that the PDF served is the one of the version online.
 
 Needs Python 3 with beautifulsoup4, markdown and pypdf, and Chrome or Edge.
@@ -48,6 +50,8 @@ PAGES = {
            ('guide/teaching/index.html', 'teaching')],
 }
 MARKDOWN = [('README.md', 'readme'), ('docs/current-version.md', 'current-version')]
+# written for the PDF, one per language: the way into the command line and pyremoto, step by step
+TUTORIAL = 'scripts/docs-pdf/cli-python.{lang}.md'
 
 T = {
     'pt': {
@@ -60,8 +64,9 @@ T = {
         'p1': 'Parte I — Como a documentação está organizada',
         'p2': 'Parte II — O site do projeto',
         'p3': 'Parte III — O guia',
-        'p4': 'Parte IV — README do repositório',
-        'p5': 'Parte V — A versão atual, em detalhe (current-version.md)',
+        'p4': 'Parte IV — Linha de comando e Python, passo a passo',
+        'p5': 'Parte V — README do repositório',
+        'p6': 'Parte VI — A versão atual, em detalhe (current-version.md)',
         'english': 'Este documento existe só em inglês e segue como está no repositório.',
         'map': 'O que há na pasta docs/',
         'roles': 'Os dois documentos do repositório',
@@ -78,8 +83,9 @@ T = {
         'p1': 'Part I — How the documentation is organized',
         'p2': 'Part II — The project site',
         'p3': 'Part III — The guide',
-        'p4': 'Part IV — The README of the repository',
-        'p5': 'Part V — The current version in detail (current-version.md)',
+        'p4': 'Part IV — The command line and Python, step by step',
+        'p5': 'Part V — The README of the repository',
+        'p6': 'Part VI — The current version in detail (current-version.md)',
         'english': '',
         'map': 'What is in the docs/ folder',
         'roles': 'The two documents of the repository',
@@ -142,9 +148,13 @@ ITEMS = [
               'and EMG, the ankle torque, what is fixed and what can be changed, and the works cited.'}),
     ('guide/scripting/index.html', {
         'pt': 'Fora do navegador (/guide/scripting/): a linha de comando (remoto run, sweep, converge, validate...), '
-              'a API REST e o pacote Python pyremoto, com exemplos.',
+              'a API REST e o pacote Python pyremoto, com exemplos. Quem começa do zero encontra na Parte IV deste '
+              'PDF o caminho passo a passo, da instalação do Java ao primeiro script, e a referência de todas as '
+              'opções.',
         'en': 'Outside the browser (/guide/scripting/): the command line (remoto run, sweep, converge, validate...), '
-              'the REST API and the Python package pyremoto, with examples.'}),
+              'the REST API and the Python package pyremoto, with examples. Anyone starting from nothing finds in '
+              'Part IV of this PDF the way in, step by step, from installing Java to the first script, and the '
+              'reference of every option.'}),
     ('guide/glossary/index.html', {
         'pt': 'O glossário (/guide/glossary/): os termos e as siglas do simulador e da neurofisiologia que ele usa.',
         'en': 'The glossary (/guide/glossary/): the terms and abbreviations of the simulator and of the '
@@ -232,27 +242,27 @@ ITEMS = [
     ('current-version.md', {
         'pt': 'A descrição técnica da versão atual, em inglês: tecnologias, módulos, como rodar e implantar, a API '
               'REST, o formato dos cenários e dos resultados, o motor original e as diferenças deliberadas em relação '
-              'ao código antigo. É a Parte V deste PDF.',
+              'ao código antigo. É a Parte VI deste PDF.',
         'en': 'The technical description of the current version: stack, modules, how to run and deploy, the REST '
               'API, the format of scenarios and results, the original engine and the deliberate differences from the '
-              'old code. It is Part V of this PDF.'}),
+              'old code. It is Part VI of this PDF.'}),
 ]
 
 ROLES = {
     'pt': '<p><b>README.md</b>, na raiz do repositório, é a porta de entrada para quem chega pelo GitHub: o que é o '
           'ReMoto, o que o repositório contém, a comparação entre a versão antiga e a nova, o que a versão atual '
-          'oferece, como começar e como citar. É a Parte IV.</p>'
+          'oferece, como começar e como citar. É a Parte V.</p>'
           '<p><b>docs/current-version.md</b> é o manual técnico de quem mantém, implanta ou integra o ReMoto: a '
           'arquitetura, cada rota da API, os formatos de arquivo, os limites do servidor e as decisões de projeto, '
-          'com as razões. É a Parte V.</p>'
+          'com as razões. É a Parte VI.</p>'
           '<p>Os dois existem só em inglês, a língua do código; as páginas do site e do guia existem nos dois '
           'idiomas.</p>',
     'en': '<p><b>README.md</b>, at the root of the repository, is the way in for anyone arriving from GitHub: what '
           'ReMoto is, what the repository holds, the comparison between the old and the new version, what the '
-          'current version offers, how to start and how to cite. It is Part IV.</p>'
+          'current version offers, how to start and how to cite. It is Part V.</p>'
           '<p><b>docs/current-version.md</b> is the technical manual for whoever maintains, deploys or integrates '
           'ReMoto: the architecture, every route of the API, the file formats, the limits of the server and the '
-          'design decisions, with their reasons. It is Part V.</p>'
+          'design decisions, with their reasons. It is Part VI.</p>'
           '<p>Both exist only in English, the language of the code; the pages of the site and of the guide exist in '
           'both languages.</p>',
 }
@@ -301,6 +311,7 @@ blockquote { margin: 3mm 0; padding: 1mm 4mm; border-left: 3px solid #1f5f99; co
 .toc .l1 { font: bold 11pt 'Segoe UI', Arial, sans-serif; margin-top: 4mm; color: #163f66; }
 .toc .l2 { padding-left: 6mm; font-size: 10pt; margin-top: 1mm; }
 .toc .l3 { padding-left: 12mm; font-size: 9pt; color: #333; }
+.toc .l4 { padding-left: 18mm; font-size: 8.5pt; color: #555; }
 .note { font-style: italic; color: #555; }
 figcaption > b:first-child, figcaption > strong:first-child, caption > b:first-child,
 caption > strong:first-child { margin-right: .35em; }
@@ -365,16 +376,16 @@ class Book:
         self.toc.append((level, hid, text))
         return '<h%d id="%s">%s</h%d>' % (level, hid, tag, level)
 
-    def shift(self, root, pid, by):
+    def shift(self, root, pid, by, deepest=3):
         """Headings one level down, each with an id, and the sections (h3 after the shift) into the contents."""
         for h in sorted(root.find_all(['h1', 'h2', 'h3', 'h4', 'h5']), key=lambda h: -int(h.name[1])):
             h.name = 'h%d' % min(6, int(h.name[1]) + by)
         n = 0
-        for h in root.find_all(['h3']):
+        for h in root.find_all(['h%d' % k for k in range(3, deepest + 1)]):
             n += 1
             if not h.get('id'):
                 h['id'] = '%s--h%d' % (pid, n)
-            self.toc.append((3, h['id'], h.get_text(' ', strip=True)))
+            self.toc.append((int(h.name[1]), h['id'], h.get_text(' ', strip=True)))
 
     # ---- the parts
     def site_page(self, page_file, pid):
@@ -400,7 +411,8 @@ class Book:
         return ('<section class="chapter"><h2 id="%s">%s</h2>%s%s</section>'
                 % (pid, html.escape(head), str(lede) if lede else '', main.decode_contents()))
 
-    def markdown_part(self, rel, pid):
+    def markdown_part(self, rel, pid, own=False):
+        """A Markdown file as a chapter; own: written for this PDF, in its language, with subsections in the contents."""
         text = open(os.path.join(ROOT, rel), encoding='utf-8').read()
         body = markdown.markdown(text, extensions=['tables', 'fenced_code', 'toc', 'sane_lists'])
         soup = BeautifulSoup(body, 'html.parser')
@@ -426,6 +438,10 @@ class Book:
             first.decompose()
         for img in soup.find_all('img', attrs={'align': 'left'}):
             img.decompose()  # the icon beside the title of the README
+        if own:
+            self.toc.append((2, pid, title))
+            self.shift(soup, pid, 1, deepest=4)
+            return '<section class="chapter"><h2 id="%s">%s</h2>%s</section>' % (pid, html.escape(title), str(soup))
         self.toc.append((2, pid, title + ' (' + rel + ')'))
         self.shift(soup, pid, 1)
         note = '<p class="note">%s</p>' % self.t['english'] if self.t['english'] else ''
@@ -476,8 +492,9 @@ class Book:
         part('p1', 'part1', self.map_part)
         part('p2', 'part2', lambda: self.site_page(*site))
         part('p3', 'part3', lambda: ''.join(self.site_page(f, pid) for f, pid in guide))
-        part('p4', 'part4', lambda: self.markdown_part(*MARKDOWN[0]))
-        part('p5', 'part5', lambda: self.markdown_part(*MARKDOWN[1]))
+        part('p4', 'part4', lambda: self.markdown_part(TUTORIAL.format(lang=self.lang), 'cli', own=True))
+        part('p5', 'part5', lambda: self.markdown_part(*MARKDOWN[0]))
+        part('p6', 'part6', lambda: self.markdown_part(*MARKDOWN[1]))
 
         items = []
         for level, hid, text in self.toc:
