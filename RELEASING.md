@@ -88,6 +88,11 @@ a tag can still be deleted, but a version published on Zenodo cannot.
 Work in a clean checkout of `master`, at a commit where the CI is green. `PREV` below is the
 previous release tag, or the commit that stands for it (see *Releases so far* for 4.0.0).
 
+Before it, if the site, the guide, `README.md` or `docs/current-version.md` changed since the last
+release, regenerate the PDF of the whole documentation, which the guide links to, and commit it:
+`python scripts/docs-pdf.py` (it writes `docs/downloads/ReMoto-documentation.pdf` and
+`ReMoto-documentacao.pdf`). The PDF served is then the one of the version online.
+
 1. **Check that every change of results has its engine suffix.** Every commit that regenerated a
    reference changed a result:
 
