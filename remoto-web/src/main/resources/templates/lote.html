@@ -44,6 +44,7 @@
       <thead>
       <tr>
         <th th:text="#{batch.col.measure}">Medida</th>
+        <th th:text="#{batch.col.what}">O que é</th>
         <th th:text="#{batch.col.unit}">Unidade</th>
         <th>n</th>
         <th th:text="#{batch.col.mean}">Média</th>
@@ -55,6 +56,7 @@
       <tbody>
       <tr th:each="l : ${lines}">
         <td><code th:text="${l.measure}">mean(forca-SOL)</code></td>
+        <td class="lote-texto" th:text="${l.what}">Força do músculo · SOL</td>
         <td class="lote-unidade" th:text="${l.unit}">N</td>
         <td th:text="${l.n}">10</td>
         <td th:text="${l.mean}">1</td>
@@ -83,6 +85,30 @@
       <p class="nota" th:utext="#{batch.measures.help}">A mesma escrita de remoto sweep --measure.</p>
       <button type="submit" th:text="#{batch.measures.apply}">Calcular</button>
     </form>
+    <!-- the outputs a measure can read, from the catalog of the first finished run: the page had only
+         the help of the writing, and a name had to be known or looked up in the export (11/12/2026) -->
+    <details class="lote-saidas" th:if="${!#lists.isEmpty(outputs)}" id="saidas-lote">
+      <summary th:text="#{batch.outputs(${#lists.size(outputs)})}">Saídas disponíveis (70)</summary>
+      <p class="nota" th:text="#{batch.outputs.note}">Os nomes são os dos arquivos de resultado.</p>
+      <table class="tabela-lote">
+        <thead>
+        <tr>
+          <th th:text="#{batch.col.output}">Saída</th>
+          <th th:text="#{batch.col.what}">O que é</th>
+          <th th:text="#{batch.col.unit}">Unidade</th>
+          <th th:text="#{batch.col.functions}">Funções</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="o : ${outputs}">
+          <td><code th:text="${o.name}">forca-SOL</code></td>
+          <td class="lote-texto" th:text="${o.what}">Força do músculo · SOL</td>
+          <td class="lote-unidade" th:text="${o.unit}">N</td>
+          <td class="lote-texto"><code th:text="${o.functions}">mean, sd</code></td>
+        </tr>
+        </tbody>
+      </table>
+    </details>
   </section>
 
   <section class="cartao">

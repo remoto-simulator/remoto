@@ -157,9 +157,7 @@ public class BatchSummary {
             }
             values.add(new RunValues(run, v));
         }
-        ResultCatalog catalog = batch.stream().filter(m -> m.status() == RunStatus.DONE).findFirst()
-                .map(m -> ResultCatalog.read(runs.resultsDir(owner, m.runId()), runs.resultNames(owner, m.runId())))
-                .orElse(null);
+        ResultCatalog catalog = catalog(owner, batch);
         List<Line> lines = new ArrayList<>();
         for (int k = 0; k < measures.size(); k++) {
             double[] samples = new double[values.size()];
@@ -172,12 +170,23 @@ public class BatchSummary {
     }
 
     /**
+     * The catalog of results of the first finished run of the batch: the outputs a measure can read,
+     * with what each is and its unit (all the runs of a batch share the scenario, and so the outputs).
+     * Null while no run finished.
+     */
+    public ResultCatalog catalog(UserId owner, List<RunManifest> batch) {
+        return batch.stream().filter(m -> m.status() == RunStatus.DONE).findFirst()
+                .map(m -> ResultCatalog.read(runs.resultsDir(owner, m.runId()), runs.resultNames(owner, m.runId())))
+                .orElse(null);
+    }
+
+    /**
      * The unit of a measure: that of its output for a value of a series (mean, sd, max, min, p2p),
      * none for a ratio (cv, isicv, cv2), Hz for a discharge rate, % for a coverage, and the thing
      * counted for count and units. The unit of an output is the one the run wrote in its catalog of
      * results, as the charts show it; null while no run finished, or when the catalog has no unit.
      */
-    static String unitOf(Measure m, ResultCatalog catalog) {
+    public static String unitOf(Measure m, ResultCatalog catalog) {
         Measure.Function f = m.function();
         if (f.summary() == Measure.Summary.COVERAGE) {
             return "%";

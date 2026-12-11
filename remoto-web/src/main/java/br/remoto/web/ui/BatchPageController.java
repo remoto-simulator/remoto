@@ -6,6 +6,8 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.results.ResultCatalog;
+import br.remoto.web.results.ResultLabels;
 import br.remoto.web.security.Caller;
 import br.remoto.web.sim.BatchSummary;
 import br.remoto.web.sim.InvalidScenarioException;
@@ -52,8 +54,23 @@ class BatchPageController {
     }
 
     /** One line of the summary, the numbers as the page shows them (six significant digits, as the CSV). */
-    record LineRow(String measure, String unit, int n, String mean, String sd, String se, String low, String high) {
+    record LineRow(String measure, String what, String unit, int n, String mean, String sd, String se, String low, String high) {
     }
+
+    /**
+     * One output a measure can read, as the list of the available ones shows it.
+     *
+     * @param name      the name of the output, as a measure writes it (forca-SOL)
+     * @param what      what it is, in the language of the page (Força do músculo · SOL)
+     * @param unit      its unit, or empty for a spike train
+     * @param functions the functions that apply to it
+     */
+    record OutputRow(String name, String what, String unit, String functions) {
+    }
+
+    /** The functions of a measure on a series, and on a spike train (Measure.Function). */
+    private static final String SERIES_FUNCTIONS = "mean, sd, cv, max, min, p2p";
+    private static final String SPIKE_FUNCTIONS = "count, units, rate, isicv, cv2";
 
     /** One run of the batch, with the value of each measure. */
     record RunRow(String runId, long seed, String status, List<String> values) {
@@ -96,9 +113,17 @@ class BatchPageController {
         model.addAttribute("torqueNote", summary.lines().stream()
                 .anyMatch(l -> "torque".equals(Measure.parse(l.measure()).output())));
         model.addAttribute("units", summary.lines().stream().map(l -> unitShown(l.unit())).toList());
+        ResultCatalog catalog = batches.catalog(caller.id(), batch);
+        model.addAttribute("outputs", catalog == null ? List.of() : catalog.entries().stream()
+                .filter(e -> "serie".equals(e.kind()) || "disparos".equals(e.kind()))
+                .map(e -> new OutputRow(e.name(), what(e), "serie".equals(e.kind()) ? unitShown(dotted(e.unit())) : "",
+                        "serie".equals(e.kind()) ? SERIES_FUNCTIONS : SPIKE_FUNCTIONS))
+                .toList());
         model.addAttribute("lines", summary.lines().stream().map(l -> {
             SampleStats s = l.stats();
-            return new LineRow(l.measure(), unitShown(l.unit()), s.n(), shown(s.mean()), shown(s.sd()), shown(s.se()), shown(s.low()),
+            String output = Measure.parse(l.measure()).output();
+            String what = catalog == null ? "" : catalog.entry(output).map(BatchPageController::what).orElse("");
+            return new LineRow(l.measure(), what, unitShown(l.unit()), s.n(), shown(s.mean()), shown(s.sd()), shown(s.se()), shown(s.low()),
                     shown(s.high()));
         }).toList());
         model.addAttribute("runRows", summary.runs().stream().map(r -> new RunRow(r.run().runId(), r.run().seed(),
@@ -111,6 +136,23 @@ class BatchPageController {
         model.addAttribute("runsCsv", "/api/batches/" + id + "/runs.csv" + q);
         response.setHeader("Cache-Control", "no-store");
         return "lote";
+    }
+
+    /**
+     * What an output is, in the language of the page: the label the run wrote in its catalog
+     * ("Muscle force"), translated as on the results screen, and the muscle or nucleus when the label
+     * does not say it. The name of the output stays as it is (forca-SOL): it is the name of its file
+     * and what a measure, the command line and a script write, in any language.
+     */
+    static String what(ResultCatalog.Entry e) {
+        String label = ResultLabels.translate(e.label());
+        String nucleus = e.nucleus() == null ? "" : e.nucleus();
+        return nucleus.isEmpty() || label.contains(nucleus) ? label : label + " · " + nucleus;
+    }
+
+    /** N.m as N·m. */
+    private static String dotted(String unit) {
+        return unit == null || unit.isBlank() ? null : unit.replaceAll("(?<=\\p{L})\\.(?=\\p{L})", "·");
     }
 
     /** The unit as the page writes it: a ratio without unit ("1") in words, none as empty. */

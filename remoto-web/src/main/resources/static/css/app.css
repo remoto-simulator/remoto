@@ -1079,6 +1079,10 @@ kbd {
 /* the unit of each measure: its own column in the summary, beside the measure in the runs */
 .tabela-lote td.lote-unidade { text-align: left; white-space: nowrap; }
 .tabela-lote th .lote-unidade { font-weight: 400; }
+/* what an output is, and the functions that apply to it: text, read from the left */
+.tabela-lote .lote-texto, .lote-saidas .tabela-lote th { text-align: left; }
+.lote-saidas { margin-top: 1rem; }
+.lote-saidas summary { cursor: pointer; font-weight: 600; }
 .form-medidas textarea { display: block; width: 100%; max-width: 40rem; font-family: monospace; margin: 0.3rem 0; }
 .repeticoes { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.5rem; }
 .repeticoes input, .repeticoes-lote input { width: 4.5rem; }

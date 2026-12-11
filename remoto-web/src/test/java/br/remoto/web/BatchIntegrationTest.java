@@ -133,7 +133,11 @@ class BatchIntegrationTest {
         String page = body(session, "/batches/" + batchId);
         assertThat(page).as("the page of the batch, with its summary and its runs").contains("id=\"resumo-lote\"")
                 .contains("id=\"execucoes-lote\"").contains("summary.csv")
-                .as("the unit beside each measure").contains("<td class=\"lote-unidade\">N</td>");
+                .as("the unit beside each measure").contains("<td class=\"lote-unidade\">N</td>")
+                .as("what each measure reads, in words, beside its name")
+                .containsAnyOf("Muscle force · SOL", "Força do músculo · SOL")
+                .as("the outputs a measure can read, from the catalog of the runs").contains("id=\"saidas-lote\"")
+                .contains("<code>forca-SOL</code>").contains("<code>disparos-SOL</code>");
         var noTorque = mvc.perform(get("/batches/" + batchId).session(session).param("measures", "mean(forca-SOL)"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(noTorque).as("no torque measured, no note on its sign")
