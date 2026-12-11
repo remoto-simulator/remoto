@@ -137,7 +137,9 @@ class BatchIntegrationTest {
                 .as("what each measure reads, in words, beside its name")
                 .containsAnyOf("Muscle force · SOL", "Força do músculo · SOL")
                 .as("the outputs a measure can read, from the catalog of the runs").contains("id=\"saidas-lote\"")
-                .contains("<code>forca-SOL</code>").contains("<code>disparos-SOL</code>");
+                .contains("<code>forca-SOL</code>").contains("<code>disparos-SOL</code>")
+                .as("in an H reflex each unit fires once, and a rate has no value: the count is proposed")
+                .contains("count(disparos-SOL)").doesNotContain("rate(disparos-SOL)");
         var noTorque = mvc.perform(get("/batches/" + batchId).session(session).param("measures", "mean(forca-SOL)"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(noTorque).as("no torque measured, no note on its sign")

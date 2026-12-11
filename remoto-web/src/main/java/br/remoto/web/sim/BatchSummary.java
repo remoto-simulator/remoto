@@ -93,6 +93,10 @@ public class BatchSummary {
      * The measures the page proposes when none were given: the mean force of each muscle and the
      * median discharge rate of the units of each nucleus over the whole run, as far as the first
      * finished run has those outputs. Empty while no run finished.
+     *
+     * <p>A rate needs a unit that fires twice. In a reflex (H, M, F waves) each unit fires once, and
+     * the rate had no value in any run (n = 0, 11/12/2026): there, the number of spikes of the
+     * nucleus is proposed instead, decided on the first finished run.
      */
     public List<String> defaultMeasures(UserId owner, List<RunManifest> batch) {
         RunManifest done = batch.stream().filter(m -> m.status() == RunStatus.DONE).findFirst().orElse(null);
@@ -111,7 +115,9 @@ public class BatchSummary {
         }
         for (String name : names) {
             if (name.startsWith("disparos-") && name.indexOf('-', "disparos-".length()) < 0) {
-                measures.add("rate(" + name + ")");
+                String rate = "rate(" + name + ")";
+                boolean hasRate = !Double.isNaN(measure(owner, done, List.of(Measure.parse(rate)))[0]);
+                measures.add(hasRate ? rate : "count(" + name + ")");
             }
         }
         return measures;
