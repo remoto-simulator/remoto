@@ -44,6 +44,7 @@
       <thead>
       <tr>
         <th th:text="#{batch.col.measure}">Medida</th>
+        <th th:text="#{batch.col.unit}">Unidade</th>
         <th>n</th>
         <th th:text="#{batch.col.mean}">Média</th>
         <th th:text="#{batch.col.sd}">Desvio-padrão</th>
@@ -54,6 +55,7 @@
       <tbody>
       <tr th:each="l : ${lines}">
         <td><code th:text="${l.measure}">mean(forca-SOL)</code></td>
+        <td class="lote-unidade" th:text="${l.unit}">N</td>
         <td th:text="${l.n}">10</td>
         <td th:text="${l.mean}">1</td>
         <td th:text="${l.sd}">1</td>
@@ -88,7 +90,9 @@
       <tr>
         <th th:text="#{batch.col.seed}">Semente</th>
         <th th:text="#{batch.col.status}">Situação</th>
-        <th th:each="m : ${measures}"><code th:text="${m}">mean(forca-SOL)</code></th>
+        <th th:each="m, i : ${measures}"><code th:text="${m}">mean(forca-SOL)</code><span
+            th:if="${i.index < #lists.size(units) and !#strings.isEmpty(units[i.index])}" class="lote-unidade"
+            th:text="| (${units[i.index]})|"> (N)</span></th>
         <th></th>
       </tr>
       </thead>

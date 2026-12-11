@@ -9,6 +9,7 @@ import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.storage.run.RunStatus;
 import br.remoto.web.i18n.Messages;
+import br.remoto.web.results.ResultCatalog;
 import org.springframework.stereotype.Component;
 
 import java.nio.file.Path;
@@ -49,8 +50,13 @@ public class BatchSummary {
     public record RunValues(RunManifest run, double[] values) {
     }
 
-    /** One line of the summary: the measure as it was written and the summary of its samples. */
-    public record Line(String measure, SampleStats stats) {
+    /**
+     * One line of the summary: the measure as it was written, its unit and the summary of its samples.
+     *
+     * @param unit the unit of the measure ("N", "N·m", "Hz", "%"), "1" for a ratio without unit
+     *             (cv, isicv, cv2), the word for a count; null when no finished run says it
+     */
+    public record Line(String measure, String unit, SampleStats stats) {
     }
 
     /**
@@ -151,15 +157,48 @@ public class BatchSummary {
             }
             values.add(new RunValues(run, v));
         }
+        ResultCatalog catalog = batch.stream().filter(m -> m.status() == RunStatus.DONE).findFirst()
+                .map(m -> ResultCatalog.read(runs.resultsDir(owner, m.runId()), runs.resultNames(owner, m.runId())))
+                .orElse(null);
         List<Line> lines = new ArrayList<>();
         for (int k = 0; k < measures.size(); k++) {
             double[] samples = new double[values.size()];
             for (int r = 0; r < samples.length; r++) {
                 samples[r] = values.get(r).values()[k];
             }
-            lines.add(new Line(measures.get(k).name(), SampleStats.of(samples)));
+            lines.add(new Line(measures.get(k).name(), unitOf(measures.get(k), catalog), SampleStats.of(samples)));
         }
         return new Summary(batchId, written, values, lines, finished);
+    }
+
+    /**
+     * The unit of a measure: that of its output for a value of a series (mean, sd, max, min, p2p),
+     * none for a ratio (cv, isicv, cv2), Hz for a discharge rate, % for a coverage, and the thing
+     * counted for count and units. The unit of an output is the one the run wrote in its catalog of
+     * results, as the charts show it; null while no run finished, or when the catalog has no unit.
+     */
+    static String unitOf(Measure m, ResultCatalog catalog) {
+        Measure.Function f = m.function();
+        if (f.summary() == Measure.Summary.COVERAGE) {
+            return "%";
+        }
+        if (f.quantity() != null) {
+            return f.quantity() == br.remoto.core.protocol.DischargeStatistics.Quantity.RATE ? "Hz" : "1";
+        }
+        if (f == Measure.Function.COUNT) {
+            return Messages.msg("batch.unit.spikes");
+        }
+        if (f == Measure.Function.UNITS) {
+            return Messages.msg("batch.unit.units");
+        }
+        if (f == Measure.Function.CV) {
+            return "1";
+        }
+        if (catalog == null) {
+            return null;
+        }
+        return catalog.entry(m.output()).map(ResultCatalog.Entry::unit).filter(u -> !u.isBlank())
+                .map(u -> u.replaceAll("(?<=\\p{L})\\.(?=\\p{L})", "·")).orElse(null); // N.m is N·m
     }
 
     private double[] measure(UserId owner, RunManifest run, List<Measure> measures) {
@@ -231,6 +270,11 @@ public class BatchSummary {
         sb.append("# engine version: ").append(first.engineVersion()).append('\n');
         sb.append("# seeds: the seed of the scenario plus 0 to ").append(s.runs().size() - 1)
                 .append(", as remoto sweep --seeds ").append(s.runs().size()).append('\n');
+        for (Line line : s.lines()) {
+            if (line.unit() != null) {
+                sb.append("# unit of ").append(line.measure()).append(": ").append(line.unit()).append('\n');
+            }
+        }
         sb.append("# runs measured: ").append(s.finished()).append(" of ").append(s.runs().size()).append('\n');
         sb.append("# summary: mean, sd with n - 1, se = sd / sqrt(n), 95% CI of the mean with Student's t;"
                 + " each run an independent sample\n");

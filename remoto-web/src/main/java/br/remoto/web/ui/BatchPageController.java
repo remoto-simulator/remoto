@@ -51,7 +51,7 @@ class BatchPageController {
     }
 
     /** One line of the summary, the numbers as the page shows them (six significant digits, as the CSV). */
-    record LineRow(String measure, int n, String mean, String sd, String se, String low, String high) {
+    record LineRow(String measure, String unit, int n, String mean, String sd, String se, String low, String high) {
     }
 
     /** One run of the batch, with the value of each measure. */
@@ -91,9 +91,10 @@ class BatchPageController {
         model.addAttribute("refreshS", REFRESH_S);
         model.addAttribute("measuresText", String.join("\n", chosen));
         model.addAttribute("measures", summary.measures());
+        model.addAttribute("units", summary.lines().stream().map(l -> unitShown(l.unit())).toList());
         model.addAttribute("lines", summary.lines().stream().map(l -> {
             SampleStats s = l.stats();
-            return new LineRow(l.measure(), s.n(), shown(s.mean()), shown(s.sd()), shown(s.se()), shown(s.low()),
+            return new LineRow(l.measure(), unitShown(l.unit()), s.n(), shown(s.mean()), shown(s.sd()), shown(s.se()), shown(s.low()),
                     shown(s.high()));
         }).toList());
         model.addAttribute("runRows", summary.runs().stream().map(r -> new RunRow(r.run().runId(), r.run().seed(),
@@ -106,6 +107,11 @@ class BatchPageController {
         model.addAttribute("runsCsv", "/api/batches/" + id + "/runs.csv" + q);
         response.setHeader("Cache-Control", "no-store");
         return "lote";
+    }
+
+    /** The unit as the page writes it: a ratio without unit ("1") in words, none as empty. */
+    private static String unitShown(String unit) {
+        return unit == null ? "" : "1".equals(unit) ? Messages.msg("batch.unit.none") : unit;
     }
 
     /**

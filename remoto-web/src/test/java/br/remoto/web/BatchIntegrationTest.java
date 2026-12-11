@@ -123,10 +123,17 @@ class BatchIntegrationTest {
         String json = body(session, "/api/batches/" + batchId + "/summary", "count(disparos-SOL)");
         assertThat((Integer) JsonPath.read(json, "$.summary[0].n")).isEqualTo(REPETITIONS);
         assertThat((Boolean) JsonPath.read(json, "$.pending")).isFalse();
+        String units = body(session, "/api/batches/" + batchId + "/summary", "mean(forca-SOL)", "rate(disparos-SOL)",
+                "cv(forca-SOL)", "isicv(disparos-SOL)");
+        assertThat((List<String>) JsonPath.read(units, "$.summary[*].unit")).as("the unit of each measure")
+                .containsExactly("N", "Hz", "1", "1");
+        assertThat(body(session, "/api/batches/" + batchId + "/summary.csv", "mean(forca-SOL)"))
+                .contains("# unit of mean(forca-SOL): N");
 
         String page = body(session, "/batches/" + batchId);
         assertThat(page).as("the page of the batch, with its summary and its runs").contains("id=\"resumo-lote\"")
-                .contains("id=\"execucoes-lote\"").contains("summary.csv");
+                .contains("id=\"execucoes-lote\"").contains("summary.csv")
+                .as("the unit beside each measure").contains("<td class=\"lote-unidade\">N</td>");
 
         String list = body(session, "/ui/runs");
         assertThat(list).as("\"Minhas simulações\" has an entry of the batch, a link to its page, once")

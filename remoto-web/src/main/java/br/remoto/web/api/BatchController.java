@@ -49,11 +49,12 @@ class BatchController {
     }
 
     /** One line of the summary; a number that does not exist (one run, or none) is null. */
-    record LineView(String measure, int n, Double mean, Double sd, Double se, Double ci95Low, Double ci95High) {
+    record LineView(String measure, String unit, int n, Double mean, Double sd, Double se, Double ci95Low,
+                    Double ci95High) {
 
         static LineView of(BatchSummary.Line line) {
             SampleStats s = line.stats();
-            return new LineView(line.measure(), s.n(), num(s.mean()), num(s.sd()), num(s.se()), num(s.low()),
+            return new LineView(line.measure(), line.unit(), s.n(), num(s.mean()), num(s.sd()), num(s.se()), num(s.low()),
                     num(s.high()));
         }
     }

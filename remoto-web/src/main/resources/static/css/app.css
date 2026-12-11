@@ -1076,6 +1076,9 @@ kbd {
 .tabela-lote { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .tabela-lote th, .tabela-lote td { padding: 0.3rem 0.6rem; border-bottom: 1px solid #d9dee5; text-align: right; }
 .tabela-lote th:first-child, .tabela-lote td:first-child { text-align: left; }
+/* the unit of each measure: its own column in the summary, beside the measure in the runs */
+.tabela-lote td.lote-unidade { text-align: left; white-space: nowrap; }
+.tabela-lote th .lote-unidade { font-weight: 400; }
 .form-medidas textarea { display: block; width: 100%; max-width: 40rem; font-family: monospace; margin: 0.3rem 0; }
 .repeticoes { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.5rem; }
 .repeticoes input, .repeticoes-lote input { width: 4.5rem; }
