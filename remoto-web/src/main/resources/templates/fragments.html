@@ -203,19 +203,7 @@
 <th:block th:fragment="erroHtmx"><th:block
     th:text="${message != null} ? ${message} : (${status == 500} ? #{error.htmx.500} : #{error.htmx.other(${status})})">erro</th:block></th:block>
 
-<th:block th:fragment="runImport">
-  <span th:if="${importedRun}" class="ok" th:text="#{runs.imported(${importedRun})}">importada</span>
-  <span th:if="${importError}" class="erro" th:text="${importError}">erro</span>
-</th:block>
-
-<th:block th:fragment="runs">
-  <p th:if="${error}" class="erro" th:text="${error}">erro</p>
-  <p th:if="${#lists.isEmpty(runs)}" class="vazio" th:utext="#{runs.empty}">Nenhuma simulação ainda.</p>
-  <!-- no horizontal scroll: the list measures its own width (a container in app.css) and, when it
-       is narrow, each run becomes a card, with its buttons beside the name. In a sidebar of 360 to
-       440 px the table was wider than the panel, and the buttons were cut at its right edge.
-       The roles keep it a table for a screen reader when the CSS lays the rows out as cards: some
-       browsers drop the semantics of a table whose display is changed -->
+<th:block th:fragment="runBatches">
   <!-- the batches of repetitions, each a link to its page with the summary across the seeds: that
        page was reached only from one of its runs, or by its address (11/12/2026, asked by the user).
        data-scenario: the filter "Simulações deste cenário" hides them as it hides the rows (app.js) -->
@@ -231,6 +219,24 @@
           <span class="hora" th:text="${b.createdTime}">22:42:47</span></time></span>
     </li>
   </ul>
+</th:block>
+
+<th:block th:fragment="runImport">
+  <span th:if="${importedRun}" class="ok" th:text="#{runs.imported(${importedRun})}">importada</span>
+  <span th:if="${importError}" class="erro" th:text="${importError}">erro</span>
+</th:block>
+
+<th:block th:fragment="runs">
+  <p th:if="${error}" class="erro" th:text="${error}">erro</p>
+  <p th:if="${#lists.isEmpty(runs)}" class="vazio" th:utext="#{runs.empty}">Nenhuma simulação ainda.</p>
+  <!-- no horizontal scroll: the list measures its own width (a container in app.css) and, when it
+       is narrow, each run becomes a card, with its buttons beside the name. In a sidebar of 360 to
+       440 px the table was wider than the panel, and the buttons were cut at its right edge.
+       The roles keep it a table for a screen reader when the CSS lays the rows out as cards: some
+       browsers drop the semantics of a table whose display is changed -->
+  <!-- the batches of repetitions, in a fragment of their own: their links are not controls of a run
+       (RunListFitsTest counts those of each row) -->
+  <div th:replace="~{fragments :: runBatches}"></div>
   <div th:unless="${#lists.isEmpty(runs)}" class="lista-execucoes">
     <table class="tabela tabela-simulacoes" role="table">
       <thead role="rowgroup">
