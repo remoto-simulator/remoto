@@ -339,6 +339,14 @@ label.botao { cursor: pointer; }
 /* a run of the list filtered to one scenario ("Simulações deste cenário"): the display of a card
    would show it in spite of the attribute */
 .linha-execucao[hidden] { display: none !important; }
+/* the batches of repetitions, above the runs: each a link to the page of its batch */
+.lista-lotes { list-style: none; margin: 0 0 10px; padding: 0; font-size: .88rem; }
+.linha-lote { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 2px 10px; padding: 6px 8px; border-left: 3px solid var(--primaria); background: var(--primaria-clara);
+  margin-bottom: 4px; overflow-wrap: anywhere; }
+.linha-lote[hidden] { display: none; }
+.linha-lote a { font-weight: 600; }
+.linha-lote .codigo-cenario { margin-right: 4px; }
 /* Narrower than the table: each run is a card. The name and the buttons on the first line, the
    status, the date and the time below, wrapping as the width asks. The heads of the columns stay
    for a screen reader. 40rem: status, date, time and buttons take some 370 px of a table, and

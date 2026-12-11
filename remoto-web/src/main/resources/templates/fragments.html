@@ -216,6 +216,21 @@
        440 px the table was wider than the panel, and the buttons were cut at its right edge.
        The roles keep it a table for a screen reader when the CSS lays the rows out as cards: some
        browsers drop the semantics of a table whose display is changed -->
+  <!-- the batches of repetitions, each a link to its page with the summary across the seeds: that
+       page was reached only from one of its runs, or by its address (11/12/2026, asked by the user).
+       data-scenario: the filter "Simulações deste cenário" hides them as it hides the rows (app.js) -->
+  <ul th:unless="${#lists.isEmpty(batches)}" class="lista-lotes" th:aria-label="#{runs.batches.aria}">
+    <li th:each="b : ${batches}" class="linha-lote" th:data-scenario="${b.scenarioCode}">
+      <a th:href="@{/batches/{id}(id=${b.batchId})}" th:id="|lote-${b.batchId}|"
+         th:title="#{runs.batch.title}"><span th:if="${b.code != null}" class="codigo-cenario"
+          th:text="${b.code}">B1</span><span th:text="#{runs.batch(${b.total}, ${b.scenarioName})}">Lote de 3
+          repetições: cenário</span></a>
+      <span class="meta"><span th:unless="${b.finished == b.total}"
+          th:text="#{runs.batch.pending(${b.finished}, ${b.total})}">1 de 3 terminadas · </span><time
+          class="hora-local" th:datetime="${b.createdIso}"><span class="data" th:text="${b.createdDate}">30/11/2026</span>
+          <span class="hora" th:text="${b.createdTime}">22:42:47</span></time></span>
+    </li>
+  </ul>
   <div th:unless="${#lists.isEmpty(runs)}" class="lista-execucoes">
     <table class="tabela tabela-simulacoes" role="table">
       <thead role="rowgroup">

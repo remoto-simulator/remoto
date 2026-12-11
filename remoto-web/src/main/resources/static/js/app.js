@@ -295,6 +295,9 @@
     // the runs of the scenario were all deleted: the whole list again
     if (runFilter && !rows.some((tr) => tr.dataset.scenario === runFilter)) runFilter = null;
     rows.forEach((tr) => { tr.hidden = !!runFilter && tr.dataset.scenario !== runFilter; });
+    document.querySelectorAll('#execucoes .linha-lote').forEach((li) => {
+      li.hidden = !!runFilter && li.dataset.scenario !== runFilter;
+    });
     const bar = document.querySelector('[data-filtro]');
     if (!bar) return;
     bar.hidden = !runFilter;

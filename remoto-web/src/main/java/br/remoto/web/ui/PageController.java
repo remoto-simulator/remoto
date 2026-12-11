@@ -34,8 +34,12 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
@@ -61,6 +65,24 @@ class PageController {
                   Integer percent, String createdDate, String createdTime, String createdIso, String elapsed,
                   boolean active, boolean pinned, String scenarioCode, String scenarioOrigin,
                   String code, String copyOf, String theme) {
+    }
+
+    /**
+     * A batch of repetitions as "Minhas simulações" lists it, above its runs: the page of the batch
+     * was reached only from one of its runs, or by its address.
+     *
+     * @param batchId      the id of the batch, for its address
+     * @param scenarioName the name of its scenario, as the rows of its runs show it
+     * @param code         the short code of a public scenario (B1), or null
+     * @param scenarioCode the id of its scenario, for the filter "Simulações deste cenário"
+     * @param total        how many runs it has
+     * @param finished     how many of them ended, well or not
+     * @param createdIso   when its first run was created, for the time in the zone of who looks
+     * @param createdDate  the date in the zone of the server
+     * @param createdTime  the hour in the zone of the server
+     */
+    record BatchRow(String batchId, String scenarioName, String code, String scenarioCode, int total, int finished,
+                    String createdIso, String createdDate, String createdTime) {
     }
 
     /**
@@ -355,9 +377,33 @@ class PageController {
     @GetMapping("/ui/runs")
     String runs(Caller caller, Model model) {
         List<Scenario> publicScenarios = publicScenariosForRows();
-        List<RunRow> rows = runs.list(caller.id()).stream().map(m -> row(caller, m, publicScenarios)).toList();
+        List<RunManifest> manifests = runs.list(caller.id());
+        List<RunRow> rows = manifests.stream().map(m -> row(caller, m, publicScenarios)).toList();
         model.addAttribute("runs", rows);
+        model.addAttribute("batches", batchRows(manifests, rows));
         return "fragments :: runs";
+    }
+
+    /** The batches among these runs, in the order the list has their first run met. */
+    static List<BatchRow> batchRows(List<RunManifest> manifests, List<RunRow> rows) {
+        Map<String, List<Integer>> byBatch = new LinkedHashMap<>();
+        for (int i = 0; i < manifests.size(); i++) {
+            String id = manifests.get(i).batchId();
+            if (id != null) {
+                byBatch.computeIfAbsent(id, k -> new ArrayList<>()).add(i);
+            }
+        }
+        List<BatchRow> out = new ArrayList<>();
+        byBatch.forEach((id, idx) -> {
+            // the first run created names the batch and says when it began
+            int first = idx.stream().min(Comparator.comparing(i -> manifests.get(i).createdAt())).orElseThrow();
+            RunRow r = rows.get(first);
+            int finished = (int) idx.stream().map(i -> manifests.get(i).status())
+                    .filter(s -> s != RunStatus.QUEUED && s != RunStatus.RUNNING).count();
+            out.add(new BatchRow(id, r.scenarioName(), r.code(), r.scenarioCode(), idx.size(), finished,
+                    r.createdIso(), r.createdDate(), r.createdTime()));
+        });
+        return out;
     }
 
     @PostMapping("/ui/runs")

@@ -127,6 +127,11 @@ class BatchIntegrationTest {
         String page = body(session, "/batches/" + batchId);
         assertThat(page).as("the page of the batch, with its summary and its runs").contains("id=\"resumo-lote\"")
                 .contains("id=\"execucoes-lote\"").contains("summary.csv");
+
+        String list = body(session, "/ui/runs");
+        assertThat(list).as("\"Minhas simulações\" has an entry of the batch, a link to its page, once")
+                .contains("class=\"linha-lote\"").contains("href=\"/batches/" + batchId + "\"");
+        assertThat(list.split("id=\"lote-" + batchId + "\"", -1)).hasSize(2);
     }
 
     @Test
