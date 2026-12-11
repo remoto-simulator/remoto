@@ -1,0 +1,138 @@
+# O arquivo de cenário
+
+Um cenário é um arquivo JSON, um texto que qualquer editor abre. É o mesmo arquivo em todo lugar: o que o
+editor do navegador grava, o que *Exportar* baixa, o que `remoto run` roda e o que `Scenario.load` lê.
+Normalmente não é preciso abri-lo: o editor do navegador muda tudo. Este capítulo serve para quem vai
+alterar cenários por programa (varreduras, otimização, geração de muitos cenários) e precisa saber onde
+fica cada coisa.
+
+## A estrutura
+
+```json
+{
+  "name": "Soleus contraction",
+  "description": "...",
+  "schemaVersion": 1,
+  "seed": 17,
+  "durationMs": 5000,
+  "stepMs": 0.05,
+  "engine": "legacy",
+  "legacy": {
+    "format": "remoto-legacy-db/1",
+    "idConfiguration": 17,
+    "tables": { "NEURON_TYPE": { "columns": [...], "rows": [[...], [...]] }, "...": {} },
+    "settings": { "cdMuscleModel": "hill" }
+  }
+}
+```
+
+| Campo | O que é |
+|---|---|
+| `name`, `description` | O nome e a descrição, como aparecem na lista |
+| `schemaVersion` | A versão do formato: 1 |
+| `seed` | A semente dos sorteios, um inteiro |
+| `durationMs` | A duração simulada, em ms |
+| `stepMs` | O passo de integração, em ms |
+| `engine` | O motor: `"legacy"`, os modelos publicados do ReMoto |
+| `legacy.tables` | A configuração do modelo, em tabelas: as mesmas do banco de dados do ReMoto original |
+| `legacy.settings` | As opções acrescentadas no ReMoto 4 (modelos de músculo e de articulação, largura do pulso, séries...). Ausente ou vazio: tudo como no original |
+
+Cada tabela tem `columns`, a lista dos nomes das colunas, e `rows`, uma lista de linhas, cada linha uma
+lista de valores na ordem das colunas.
+
+## As tabelas e as telas do editor
+
+| Tabela | O que guarda | Tela do editor |
+|---|---|---|
+| `NEURON_TYPE` | Uma linha por tipo de neurônio de cada núcleo: motoneurônios (S, FR, FF), aferentes (Ia, II, Ib), interneurônios (RC, IaIn, IbIn, gII) e tratos (núcleo `DT`). Quantidade, ativo, limiares, axônio, geometria; nos tratos, a distribuição e o intervalo médio | Elementos neurais; Motoneurônios; Fibras sensoriais; Interneurônios; Comandos descendentes |
+| `DESCENDING_COMMANDS` | O sinal que modula cada trato | Comandos descendentes |
+| `CONDUCTANCE_TYPE` | Uma linha por via sináptica: condutância máxima, conectividade, atraso, compartimento, ativa | Sinapses - conexões |
+| `MARKOV_TYPE` | A cinética das sinapses de cada tipo de célula e os canais dependentes de voltagem (`gNaM-S`, `gKQ-FF`...) | Sinapses - cinética; Condutâncias |
+| `SYNAPTIC_DYNAMICS` | Depressão e facilitação de cada via | Sinapses - dinâmica |
+| `INJECTED_CURRENT` | A corrente injetada em cada tipo de neurônio | Corrente injetada |
+| `NERVE` | O estímulo de cada nervo (PTN, CPN) | Estimulação do nervo |
+| `MOTORUNIT_TYPE` | O abalo e o MUAP de cada tipo de unidade motora | Músculos e EMG; Músculos e tendões |
+| `HILL_TYPE_MUSCULOTENDON_PARAMETERS` | Os parâmetros do músculo de Hill, por músculo | Músculos e tendões |
+| `MU_POSITION` | A posição de cada unidade motora na seção do músculo | Músculos e EMG |
+| `MISCELLANEOUS` | Propriedades gerais, uma por linha (`PROPERTY`, `VALUE`): períodos refratários, dispersões, espessuras, posições dos núcleos, ruído do EMG | As seções "todos os núcleos" de várias telas |
+| `CONFIGURATION`, `NUCLEUS`, `CATEGORY`, `JOINTS`, `INTERFACE_PARAMETERS`, `SCENARIO_MODELS`, `NOTHING` | Tabelas de apoio do banco original. Não precisam ser alteradas | — |
+
+### As colunas que mais se alteram
+
+| Tabela | Como achar a linha | Colunas |
+|---|---|---|
+| `NEURON_TYPE` | `CD_NUCLEUS` (`SOL`, `MG`, `LG`, `TA`, `IN_ext`, `IN_flex`, `DT`) e `CD_NEURON_TYPE` (`S`, `FR`, `FF`, `Ia`, `II`, `Ib`, `RC`, `IaIn`, `IbIn`, `gII`, `CM_ext`...) | `QUANTITY`, `ACTIVE` (1 ou 0); `THRESHOLD1` e `THRESHOLD2` (o limiar, "de" e "até", em mV); `AXON_VELOCITY1/2` (m/s); `AXON_THRESHOLD1/2` (mA). Nos tratos: `DISTRIBUTION`, `MEAN` (a média do ISI, em ms), `STD` |
+| `NERVE` | `CD_NERVE` (`PTN` ou `CPN`) | `ACTIVE`, `START`, `STOP` (ms), `PEAK` (mA), `FREQUENCY` (Hz), `STIMULUS_SPINAL_ENTRY`, `STIMULUS_END_PLATE` (m) |
+| `CONDUCTANCE_TYPE` | `CD_NUCLEUS` (o alvo), `CD_NUCLEUS_PRE` (a origem) e `CD_CONDUCTANCE_TYPE` (`AF Ia-MN S`, `TR CM_ext-MN FF`, `IN RC-MN S`, `MN S-IN RC`...) | `GMAX` (nS), `CONNECTIVITY` (%), `DELAY` (ms), `COMPARTMENT` (`S` soma, `D` dendrito), `ACTIVE` |
+| `INJECTED_CURRENT` | `CD_NUCLEUS` e `CD_NEURON_TYPE` | `ACTIVE`, `IMAX` (nA), `COMPARTMENT`, `CD_SIGNAL`, `TINI`, `TFIN`, `AMP`, `FREQ`, `WIDTH`, `DELAY` |
+| `DESCENDING_COMMANDS` | `CD_NEURON_TYPE` (o trato) | `CD_SIGNAL` (a forma), `MOD_TYPE` (`ISI` ou taxa), `TINI`, `TFIN`, `AMP`, `FREQ`, `WIDTH`, `DELAY` |
+| `MISCELLANEOUS` | `PROPERTY` | `VALUE` |
+
+Nos arquivos, os tratos indiretos têm os nomes internos: `RBE_ext` e `RBE_flex` (na tela, ExcINs) e
+`RBI_ext` e `RBI_flex` (InhINs).
+
+O jeito mais seguro de descobrir onde fica um campo é mudá-lo no editor do navegador, exportar o cenário
+antes e depois, e comparar os dois arquivos.
+
+### As opções do ReMoto 4 (`settings`)
+
+| Chave | O que é |
+|---|---|
+| `cdJointModel` | O modelo de articulação (isométrica, pêndulo invertido, tarefa de posição, ângulo imposto) |
+| `cdMuscleModel` | O modelo de músculo (por exemplo `"hill"`) |
+| `cdSpindleModel`, `cdGtoModel`, `cdEMGModel`, `cdMotoneuronModel` | Os modelos do fuso, do órgão tendinoso, do MUAP e da membrana do motoneurônio |
+| `jointAngle`, `kneeAngle`, `percentageOfMVC` | O ângulo inicial do tornozelo, o ângulo do joelho e a carga da tarefa de posição |
+| `gammaDynamic`, `gammaStatic` e os ganhos do fuso | O comando fusimotor |
+| `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal` | Sinais ao longo do tempo: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` e, na série, `points` |
+| `nerveStimulus` | Por nervo: `pulseWidth` (ms), `thresholdModel` e as constantes de tempo `tauMotor` e `tauSensory` |
+| `tractSeries` | Os pontos da modulação por série de cada trato |
+| `storedNeurons` | Quais neurônios guardam sinais |
+| `axonConductionBlock` | A fração bloqueada de cada núcleo |
+| `afferentGammaOrder`, `synapseDistanceDecay`, `muDistribution` | A ordem gama das aferentes, o decaimento das sinapses com a distância e a distribuição das unidades motoras |
+
+Uma chave ausente vale o padrão, que é sempre o comportamento do ReMoto original.
+
+## Alterar por programa
+
+Em Python, `Scenario` abre o arquivo e `table` dá acesso a cada tabela:
+
+```python
+from pyremoto import Scenario
+
+s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+print(s.name, s.seed, s.duration_ms, s.step_ms)
+print(s.tables)                                        # os nomes das tabelas
+
+print(s.table("NERVE").rows(CD_NERVE="PTN"))           # as linhas que casam com o filtro
+s.table("NERVE").set({"PEAK": 20}, CD_NERVE="PTN")     # a intensidade do pulso, 20 mA
+s.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")
+
+s.seed = 3
+s.duration_ms = 100
+s.name = "Reflexo H, 20 mA"
+s.save("reflexo-h-20mA.json")
+```
+
+`rows(...)` devolve as linhas como dicionários; `set(valores, filtro)` muda as colunas dadas em todas as
+linhas que casam com o filtro e devolve quantas mudou. Confira que mudou as que você esperava. `s.settings`
+é o dicionário das opções do ReMoto 4, e pode ser alterado direto: `s.settings["cdMuscleModel"] = "hill"`.
+
+Na linha de comando, `remoto sweep --param` aponta para uma célula com a mesma lógica,
+`TABELA:CHAVE=VALOR:COLUNA`, ou para uma opção, `settings.caminho`:
+
+```
+remoto sweep cenario.json --param NERVE:CD_NERVE=PTN:PEAK --range 9:25:1 --measure "p2p(emg-SOL,25,50)"
+remoto sweep cenario.json --param settings.nerveStimulus.PTN.pulseWidth --values 0.2,0.5,1 --measure "p2p(emg-SOL,25,50)"
+```
+
+## Conferir um arquivo
+
+Um cenário alterado à mão pode ficar inconsistente. Antes de rodar uma campanha:
+
+```
+remoto validate meu-cenario.json
+```
+
+O comando lê o arquivo como o motor o leria e diz o que está errado (uma tabela faltando, um sinal cuja
+janela não cabe na forma, uma duração que passa do limite de passos). O *Importar…* do navegador faz a
+mesma conferência.

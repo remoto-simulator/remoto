@@ -1,8 +1,9 @@
 # Linha de comando e Python, passo a passo
 
-Este capítulo existe só no PDF. Ele leva quem nunca rodou o ReMoto fora do navegador do zero até um
-script que roda simulações e lê os resultados, explicando cada passo. O capítulo *Fora do navegador*
-do guia (Parte III) vai mais fundo em cada comando; aqui estão o caminho e a referência completa.
+Este capítulo leva quem nunca rodou o ReMoto fora do navegador do zero até um script que roda simulações
+e lê os resultados, explicando cada passo, e traz a referência de todas as opções da linha de comando. O
+capítulo seguinte, *Fora do navegador*, vai mais fundo no uso de cada comando; *Receitas de análise em
+Python* mostra como tirar medidas e figuras dos resultados.
 
 ## Por que sair do navegador
 

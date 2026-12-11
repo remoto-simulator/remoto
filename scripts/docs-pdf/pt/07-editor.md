@@ -1,0 +1,379 @@
+# O editor de cenários
+
+O editor é onde um cenário é montado ou alterado: quais células existem, o que as estimula, como se ligam e
+com que parâmetros. Este capítulo descreve como o editor funciona e percorre as 17 telas, campo por campo.
+O capítulo seguinte usa essas telas em receitas, uma para cada tipo de experimento.
+
+## Como o editor funciona
+
+**Abrir.** O botão *Editar* de um cenário, na tela inicial, ou *Editar uma cópia*, na tela de resultados.
+Um cenário público é só de leitura: o editor trabalha sempre numa cópia sua, que fica em *Meus cenários*.
+
+<figure>
+<img src="../../../docs/assets/guia/editor-pt.jpg" alt="O editor de cenários na tela Estimulação do nervo">
+<figcaption><b>Figura 4.</b> O editor, na tela <i>Estimulação do nervo</i>: à esquerda o menu das telas, no
+alto o nome do cenário e o botão <i>Rodar este cenário</i>.</figcaption>
+</figure>
+
+**O menu.** À esquerda, as telas em quatro grupos:
+
+| Grupo | Telas | O que decide |
+|---|---|---|
+| **Simulação** | Cenário; Duração e passo | O nome, a semente, quanto tempo simular e com que passo |
+| **Estimulação** | Corrente injetada; Estimulação do nervo | O que o experimentador aplica de fora |
+| **Estrutura** | Comandos descendentes; Elementos neurais; Sinapses - conexões | Quais células existem, o que desce do cérebro e quem se liga a quem |
+| **Parâmetros** | Articulação; Condutâncias; Fibras sensoriais; Interneurônios; Motoneurônios; Músculos e EMG; Músculos e tendões; Proprioceptores; Sinapses - cinética; Sinapses - dinâmica | Os valores de cada modelo |
+
+A tela *Cenário* mostra também um diagrama da estrutura do modelo, em que cada parte leva à tela que a
+configura; o que está fora do cenário aparece esmaecido.
+
+**Salvar.** Cada tela tem o seu botão **Salvar**, e só ele grava o que foi mudado naquela tela. Sair de
+uma tela com alterações não salvas pede confirmação, e *Rodar este cenário* avisa que a simulação usa o
+cenário salvo, sem as alterações pendentes.
+
+**Valores fora dos limites.** O editor diz, ao lado do campo, a faixa válida (*válido: 0 ou mais*). Um valor
+fora dela é ajustado ao limite ao salvar, e a mensagem mostra o que foi digitado e o que ficou gravado
+(*Salvo, mas não exatamente como digitado*).
+
+**Campos esmaecidos.** Um campo que não tem efeito com as escolhas atuais aparece esmaecido, com uma nota
+que diz de qual escolha ele depende (por exemplo, os parâmetros do músculo de Hill quando o modelo de
+músculo é outro). O valor continua gravado, e volta a valer quando a escolha mudar.
+
+**Telas por núcleo.** Várias telas mostram um núcleo de cada vez (Sóleo, Gastrocnêmio medial, Gastrocnêmio
+lateral, Tibial anterior, Interneurônios dos extensores, Interneurônios do flexor). O seletor **Núcleo**,
+no alto, troca de um para outro com **Trocar**, e marca os que têm células ativas no cenário.
+
+**"de" e "até".** Muitos parâmetros de motoneurônios, fibras e unidades motoras têm duas colunas: o valor
+da primeira célula do tipo e o da última. As células intermediárias recebem valores entre os dois, na
+ordem do índice. É isso que ordena o recrutamento: o primeiro motoneurônio S tem o menor limiar, o último
+FF tem o maior.
+
+**"novo no ReMoto 4".** Marca os recursos acrescentados nesta versão. O valor padrão de cada um é sempre o
+comportamento do ReMoto original, de modo que um cenário que não mexe neles dá os resultados publicados.
+
+**Saiba mais.** Cada tela tem um texto de ajuda próprio, com o que o modelo faz e de onde ele vem.
+
+**Rodar.** *Rodar este cenário*, no alto, roda o cenário salvo e volta ao simulador com a simulação
+aberta. O campo **Repetições**, ao lado, roda várias sementes de uma vez (capítulo anterior).
+
+## Os sinais ao longo do tempo
+
+Corrente injetada, estimulação do nervo, comandos descendentes, ângulo imposto e comando fusimotor usam o
+mesmo bloco de campos para dizer como uma grandeza varia no tempo. O sinal vale zero fora da janela entre
+**Início** e **Fim**.
+
+| Modulação | Forma do sinal | Campos usados |
+|---|---|---|
+| **nenhum** | Sem sinal: a grandeza fica no valor de base | — |
+| **constante** | O valor do **Pico** do Início ao Fim: um degrau | Início, Fim, Pico |
+| **rampa** | Sobe em linha reta de 0 ao Pico durante a **Largura** e fica no Pico até o Fim | Início, Fim, Pico, Largura |
+| **senoide** | Pico × sen(2π × **Frequência** × (t − **Atraso**)) | Início, Fim, Pico, Frequência, Atraso |
+| **quadrada** | Pulsos de altura Pico e duração Largura, repetidos na Frequência | Início, Fim, Pico, Frequência, Largura |
+| **triângulo** | Sobe até o Pico durante a Largura e desce durante outra Largura | Início, Fim, Pico, Largura |
+| **trapézio** | Sobe durante a Largura, fica no Pico durante outra Largura e desce durante a terceira | Início, Fim, Pico, Largura |
+| **aleatório** | A cada passo, um valor sorteado entre 0 e o Pico | Início, Fim, Pico |
+| **AM** | Uma senoide modulada em amplitude: Pico × sen(2π × Frequência × (t − Atraso)) × (1 + **Fator de modulação** × sen(2π × **Frequência da modulante** × t)) | Início, Fim, Pico, Frequência, Atraso, Frequência da modulante, Fator de modulação |
+| **série** | Segue os **pontos** que você escrever, com interpolação linear entre eles | Pontos da série |
+
+Dois cuidados:
+
+- **Triângulo e trapézio precisam caber na janela.** O intervalo entre Início e Fim tem de ser no máximo
+  2 × Largura (triângulo) ou 3 × Largura (trapézio). Uma janela maior é recusada, com a mensagem dizendo
+  que Fim ou que Largura usar.
+- **A série** se escreve como pares de tempo (ms) e valor separados por espaço, com os pontos separados por
+  ponto e vírgula e decimal com ponto: `0 20; 1000 40; 1000 10; 3000 10`. Dois pontos no mesmo tempo fazem
+  um degrau. A janela vai do primeiro ao último ponto, e os campos Início, Fim e os demais não são usados.
+  Com a série, qualquer perfil pode ser imposto.
+
+## Simulação
+
+### Cenário
+
+| Campo | O que é |
+|---|---|
+| **Nome** | O nome que aparece na lista. Numa cópia, renomear é o que a torna sua: enquanto o nome é o do cenário público, a lista a mostra como *cópia de* |
+| **Descrição** | Um texto livre: o que o cenário simula e o que você mudou |
+| **Semente** | O número inteiro que inicia os sorteios. A mesma semente dá sempre o mesmo resultado; outra dá outra realização do mesmo experimento |
+
+### Duração e passo
+
+| Campo | O que é | Limites |
+|---|---|---|
+| **Passo de tempo [ms]** | O passo de integração de todos os modelos e o intervalo em que os sinais são guardados. Menor é mais preciso e mais lento. O padrão é 0,05 ms | 0,0001 ms ou mais |
+| **Duração [ms]** | Quanto tempo é simulado (e não quanto a execução demora) | Maior que 0; a duração dividida pelo passo não passa de 2.000.000 de passos (100.000 ms com o passo padrão) |
+
+Um estímulo de nervo ativo cujo *Fim* fica depois do fim da simulação estende a duração, e a mensagem ao
+salvar avisa.
+
+## Estimulação
+
+### Corrente injetada
+
+Corrente aplicada direto nas células de um núcleo, sem passar por sinapses, como um eletrodo intracelular
+em todas as células de um tipo. Uma linha por tipo de neurônio do núcleo escolhido (S, FR, FF, ou os tipos
+de interneurônio).
+
+| Campo | O que é |
+|---|---|
+| **Ativo** | Liga a corrente para aquele tipo |
+| **Compartimento do neurônio** | Soma ou dendrito (nos motoneurônios; o interneurônio tem um só) |
+| **Amplitude [nA]** | Uma corrente constante durante toda a simulação, no máximo 1000 nA |
+| **Sinal modulante** e os campos dele | Um sinal somado à amplitude: nenhum, constante, rampa, aleatório, senoide, quadrada, trapézio ou triângulo, com Início, Fim, Pico [nA], Frequência, Atraso e Largura |
+
+O seletor de núcleo marca com um ponto os núcleos que têm corrente ativa.
+
+### Estimulação do nervo
+
+Pulsos elétricos nos dois nervos do modelo. É como se produzem as ondas M e os reflexos H.
+
+| Nervo | O que inerva |
+|---|---|
+| **PTN**, nervo tibial posterior | Sóleo e gastrocnêmios |
+| **CPN**, nervo fibular comum | Tibial anterior |
+
+| Campo | O que é |
+|---|---|
+| **Ativo** | Liga o estímulo naquele nervo |
+| **Início [ms]**, **Fim [ms]** | A janela em que há pulsos. O primeiro pulso sai no Início |
+| **Intensidade [mA]** | A amplitude de cada pulso |
+| **Frequência [Hz]** | A taxa de repetição dos pulsos. Para um pulso só, use uma janela mais curta que o período |
+| **Modulação** e **Largura** | Como a intensidade varia de um pulso para o outro: nenhum, constante, rampa, senoide, aleatório, trapézio, triângulo ou estocástico. Esta *Largura* é a da rampa, e não a do pulso |
+| **Distância até a entrada na medula [m]** | Do eletrodo até a medula: com a velocidade de condução, decide a latência do reflexo H |
+| **Distância até a placa motora [m]** | Do eletrodo até o músculo: decide a latência da onda M |
+| **Ordem de recrutamento das unidades motoras** | Como o limiar dos axônios se ordena |
+
+O bloco **Pulso e limiar do axônio** (novo no ReMoto 4) decide como cada axônio responde ao pulso:
+
+| Campo | O que é |
+|---|---|
+| **Largura do pulso [ms]** | A duração de cada pulso; 1 ms no original |
+| **Limiar do axônio** | *Por corrente (original)*: o axônio dispara quando a intensidade passa do limiar dele, qualquer que seja a largura. *Por carga, com vazamento*: o axônio integra o estímulo com uma constante de tempo e dispara quando a carga passa do limiar, o que dá a curva intensidade-duração; pulsos longos favorecem os axônios sensoriais. *Nó de Ranvier*: cada axônio tem um nó com os canais do modelo de axônio humano, de onde saem a curva intensidade-duração, a refratariedade, a supernormalidade e a acomodação |
+| **Constante de tempo, axônios motores / sensoriais [ms]** | Só no limiar por carga. A cronaxia é a constante de tempo × ln 2 |
+| **Coeficiente de variação do limiar do axônio** e **da velocidade do axônio** | A dispersão entre os axônios, motores e sensoriais, em torno dos valores das telas *Motoneurônios* e *Fibras sensoriais* |
+
+## Estrutura
+
+### Comandos descendentes
+
+Os tratos que descem do cérebro e movem os núcleos. Cada trato é um conjunto de axônios independentes; cada
+axônio dispara segundo um processo aleatório cuja taxa média o cenário comanda.
+
+| Trato | Quem ele alcança |
+|---|---|
+| **CM_ext**, **CM_flex** | Corticomotor direto: os motoneurônios dos extensores (SOL, MG, LG) e do flexor (TA) |
+| **ExcINs_ext**, **ExcINs_flex** | Indireto, por interneurônios excitatórios |
+| **InhINs_ext**, **InhINs_flex** | Indireto, por interneurônios inibitórios |
+| **Ruído sináptico** excitatório e inibitório | Uma entrada de fundo independente, excitatória ou inibitória, nos motoneurônios |
+
+| Campo | O que é |
+|---|---|
+| **Ativo** | Liga o trato |
+| **Axônios** | Quantos axônios o trato tem |
+| **Distribuição** | Dos intervalos entre disparos de cada axônio: *Poisson* (irregular, CV 1), *Gama* (mais regular quanto maior a ordem) ou *Gaussiano* |
+| **Média do ISI [ms]** | O intervalo médio entre disparos de cada axônio. A taxa em disparos/s é 1000 dividido por ele: 10 ms são 100 disparos/s |
+| **Desvio padrão** | Na gaussiana, o desvio-padrão do intervalo, em ms. Na **gama, a ordem do processo** (o CV dos intervalos é 1/√ordem). A de Poisson não o usa |
+| **Modulação** | Como o comando varia no tempo: qualquer um dos sinais descritos acima, incluindo AM e série |
+| **Alvo** | O que o sinal modula: *ISI* (o Pico é somado à média do ISI, em ms) ou *taxa* (o Pico é somado à taxa, em disparos/s) |
+| **Início, Fim, Pico, Frequência, Atraso, Largura, Frequência da modulante, Fator de modulação** | Os campos do sinal |
+| **Modulação por série** (novo no ReMoto 4) | Os pontos, tempo [ms] e valor. Com o alvo *taxa* e a média do ISI em 0, o valor é a própria taxa: qualquer perfil de taxa |
+
+Atenção ao sentido: com o alvo *ISI*, um Pico **negativo** diminui o intervalo e, portanto, **aumenta** a
+taxa. Para comandar em disparos/s, use o alvo *taxa*.
+
+O que cada trato faz chegar a cada célula (a força da sinapse, quantas células ele alcança) se decide em
+*Sinapses - conexões*.
+
+### Elementos neurais
+
+Quais células existem, e quantas. Marque um tipo para que ele exista; o número é quantas células ele tem,
+de 0 a 1000.
+
+| Bloco | Tipos |
+|---|---|
+| **Motoneurônios**, por músculo (SOL, MG, LG, TA) | S (lento, resistente à fadiga), FR (rápido, resistente à fadiga), FF (rápido, fatigável) |
+| **Aferentes sensoriais**, por músculo | Ia (do fuso: comprimento e velocidade), II (do fuso: comprimento), Ib (do órgão tendinoso: força) |
+| **Interneurônios dos extensores** e **do flexor** | IaIn (inibição recíproca), IbIn (inibição Ib), RC (célula de Renshaw, inibição recorrente), gII (interneurônio do grupo II) |
+| **Posição anatômica dos neurônios espinhais** | Onde cada núcleo começa e termina ao longo da medula, em mm |
+
+Um tipo desmarcado, ou com quantidade zero, **não é construído**: não custa tempo nem memória, não produz
+resultado, e tudo o que dependia dele perde essa entrada. Desmarcar é a forma de tirar uma via do circuito
+(por exemplo, as células de Renshaw) para comparar com e sem ela.
+
+Não há liga e desliga para os receptores: existe um fuso e um órgão tendinoso por músculo, e o que eles
+alcançam são as fibras Ia, II e Ib daquele músculo. Sem nenhuma delas ativa, o receptor não aciona nada.
+
+A posição anatômica só muda um resultado onde a distância conta: o *Decaimento com a distância* das
+sinapses e os fatores de decaimento da alça de Renshaw.
+
+### Sinapses - conexões
+
+Todas as conexões do circuito. Escolha o **Núcleo alvo**; as sinapses que chegam a ele aparecem em cartões
+pela célula de origem (tratos descendentes, aferentes sensoriais, interneurônios, ruído de fundo), uma
+linha por tipo de sinapse, como *CM_ext → MN S (excitatória)* ou *IN RC → MN FF (inibitória)*. Um gráfico
+no alto da tela mostra as conexões ativas.
+
+| Campo | O que é |
+|---|---|
+| **Ativo** | Liga aquela via |
+| **Compartimento** | Onde a sinapse chega no motoneurônio: dendrito ou soma |
+| **Condutância máxima [nS]** | A força de cada sinapse |
+| **Conectividade [%]** | A probabilidade de cada célula de origem se ligar a cada célula alvo: 30 % quer dizer que cada motoneurônio recebe, em média, 30 % dos axônios |
+| **Atraso de transmissão [ms]** | O tempo entre o disparo pré-sináptico e o efeito na célula alvo |
+| **Decaimento com a distância [mm²]** (novo no ReMoto 4) | Cada sinapse recebe o peso dec / (dec + d²), com d a distância entre as duas células ao longo da medula. 0 é sem decaimento |
+| **Fator de decaimento da sinapse RC-MN** e **MN-RC** | O decaimento com a distância da alça de Renshaw, quando o campo acima é 0. Vale para todos os núcleos |
+
+Os filtros **Célula de origem** e **Célula alvo** (ativas ou todas) reduzem a lista ao que existe no
+cenário, ou mostram todas as vias que o modelo tem.
+
+As vias que o modelo oferece são estas:
+
+| Núcleo alvo | Origem | Efeito |
+|---|---|---|
+| **Motoneurônios** de um músculo | Tratos CM e ExcINs do mesmo lado | Excitatório |
+| | Trato InhINs do mesmo lado | Inibitório |
+| | Aferentes Ia do próprio músculo e dos sinergistas (SOL, MG e LG entre si) | Excitatório: o reflexo monossináptico |
+| | Interneurônios do grupo II (gII) | Excitatório |
+| | Interneurônios IaIn | Inibitório: a inibição recíproca |
+| | Interneurônios IbIn | Inibitório: a inibição pelo órgão tendinoso |
+| | Células de Renshaw (RC) | Inibitório: a inibição recorrente |
+| | Ruído excitatório e inibitório | Entrada de fundo |
+| **Interneurônios** de um lado | Tratos CM, ExcINs e InhINs do mesmo lado | Sobre os quatro tipos |
+| | Aferentes Ia do músculo **antagonista** → IaIn | Excitatório: é por aqui que o estímulo no nervo do antagonista inibe o músculo |
+| | IaIn do lado oposto → IaIn | Inibitório: a inibição mútua entre os dois lados |
+| | Aferentes Ib → IbIn | Excitatório |
+| | Aferentes II e Ia → gII | Excitatório |
+| | Motoneurônios (S, FR, FF) → RC | Excitatório: a entrada da alça de Renshaw |
+| | Ruído excitatório e inibitório → RC | Entrada de fundo |
+
+## Parâmetros
+
+### Articulação
+
+| Campo | O que é |
+|---|---|
+| **Modelo de articulação** | *Isométrica*: o tornozelo não se move. *Pêndulo invertido*: o corpo em pé, equilibrado sobre o tornozelo. *Tarefa de posição*: o pé livre, contra uma carga. *Ângulo imposto (perturbação)*: o tornozelo segue um sinal que você define |
+| **Ângulo inicial do tornozelo [deg]** | De onde o tornozelo parte. 0° é o pé a 90° da perna; positivo é dorsiflexão, negativo é flexão plantar |
+| **Ângulo do joelho [deg]** | Fixa a geometria dos gastrocnêmios, que cruzam o joelho. 0° é o joelho estendido. A geometria do MG e do LG só está definida para o joelho a 0° (e a 90°, na tarefa de posição e no pêndulo invertido): com outro valor, o comprimento e o torque deles ficam zerados |
+| **Carga da tarefa de posição** | A fração do torque voluntário máximo (79 N·m) que o pedal opõe ao pé, de 0 a 1: 0,15 é 15 %. Só na tarefa de posição |
+| **Ângulo imposto do tornozelo** | Com o ângulo imposto: o sinal, em graus, somado ao ângulo inicial (um estiramento em trapézio, uma senoide, uma série de pontos) |
+
+Os fusos só veem o movimento com o modelo de músculo de Hill, que calcula o comprimento do fascículo; veja
+*Músculos e EMG*.
+
+### Condutâncias
+
+Os canais dependentes de voltagem de cada tipo de neurônio, um núcleo e um tipo de cada vez: sódio (gNaM,
+ativação, e gNaH, inativação), potássio rápido (gKN) e lento (gKQ), e a corrente de cálcio do dendrito
+(gCaP). Para cada um: a **condutância máxima [mS/cm²]**, o **potencial de equilíbrio [mV]** (em relação ao
+repouso), o **tempo até o pico [ms]** e os **valores de pico de alfa e de beta [1/ms]**, as taxas das
+comportas.
+
+O potássio lento é o que dá a pós-hiperpolarização e, com ela, a relação entre corrente e taxa de disparo.
+A condutância de cálcio do dendrito é a da corrente persistente de entrada.
+
+### Fibras sensoriais
+
+Para cada músculo e cada tipo de fibra (Ia, Ib, II), com "de" e "até":
+
+| Campo | O que é |
+|---|---|
+| **Limiar do axônio [mA]** | A intensidade de estímulo no nervo acima da qual a fibra dispara |
+| **Velocidade de condução do axônio [m/s]** | Decide quando o disparo chega à medula |
+| **Ordem gama** | A regularidade do disparo que o receptor comanda: o CV dos intervalos é 1/√ordem. 0 mantém as ordens do original (Ia 25, Ib 30, II 400) |
+| **Período refratário absoluto do axônio sensorial [ms]** | Um valor para todos os núcleos, de no mínimo 1 ms |
+
+### Interneurônios
+
+Para cada lado (extensores ou flexor) e cada tipo (IaIn, IbIn, RC, gII):
+
+| Campo | O que é |
+|---|---|
+| **Limiar [mV]** ("de" e "até") | O limiar de disparo, da primeira à última célula do tipo |
+| **Capacitância específica da membrana [μF/cm²]**, **Resistência específica [Ωcm²]**, **Área total [μm²]** | O interneurônio tem um compartimento só; estes três decidem como ele carrega |
+| **Índice dos INs com sinais guardados** | Quais interneurônios têm potencial, condutâncias e corrente gravados para os gráficos. Por padrão, o primeiro de cada tipo |
+| **Período refratário absoluto** de cada tipo [ms] | Um valor para todos os núcleos |
+| **Taxa de disparo espontâneo das RCs**: média [Hz] e coeficiente de variação | O disparo de fundo das células de Renshaw |
+
+### Motoneurônios
+
+Para cada núcleo, tipo a tipo (S, FR, FF), com "de" e "até":
+
+| Bloco | Campos |
+|---|---|
+| **Membrana** (novo no ReMoto 4) | **Modelo de membrana**: *Canais de pulso (original)*, o padrão, ou *Cinética contínua (Na persistente e Ca)*, que dá a corrente persistente de entrada, a biestabilidade e o disparo autossustentado |
+| **Parâmetros eletrotônicos gerais** | Resistência específica do dendrito e do soma [Ωcm²], limiar do soma [mV], limiar do canal de Ca⁺⁺ do dendrito [mV], limiar do axônio [mA], velocidade de condução do axônio [m/s], capacitância específica da membrana [µF/cm²], resistividade do citoplasma [Ωcm] |
+| **Parâmetros geométricos** | Diâmetro e comprimento do soma e do dendrito [µm] |
+| **Configuração adicional** | **Índice dos MNs com sinais guardados** (1) e (2): quais motoneurônios de cada tipo têm potencial, condutâncias e corrente gravados. Por padrão, o primeiro e o do meio |
+| **Bloqueio de condução** (novo no ReMoto 4) | **Fração bloqueada do núcleo**, de 0 a 1: a fração dos axônios motores, a partir do mais lento, cujo disparo não chega ao músculo. É o bloqueio de condução das doenças desmielinizantes |
+| **Todos os núcleos** | Período refratário absoluto do soma e do axônio motor [ms]; coeficiente de variação do limiar do motoneurônio e do limiar do canal de cálcio; **Nível de neuromodulação**, de 0 a 1, que na cinética contínua é o ganho da corrente de cálcio do dendrito |
+
+O limiar do axônio (em mA) é o que decide quais unidades um pulso no nervo excita direto; a velocidade de
+condução decide a latência da onda M e é o parâmetro que a desmielinização altera.
+
+### Músculos e EMG
+
+O que cada disparo de motoneurônio produz no músculo. Um músculo de cada vez.
+
+| Campo | O que é |
+|---|---|
+| **Modelo de músculo** | *Sistema de segunda ordem criticamente amortecido* (o padrão: cada disparo soma um abalo), *Modelo de Raikova-Aladjov* (abalo com subida e descida independentes), *Modelo do tipo Hill* (com comprimento, velocidade, tendão e penação) ou *Modelo de momentos distribuídos* (calcula a ativação, mas não a força) |
+| **Modelo de MUAP** | A forma do potencial de ação da unidade motora: Hermite-Rodriguez |
+| **Distribuição das unidades motoras numa secção do músculo** | Onde cada unidade fica: predefinida, aleatória ou linear. Decide a atenuação de cada potencial no EMG |
+| **Pico do abalo [N]**, **Tempo até o pico do abalo [ms]** | A força e a rapidez do abalo isolado de cada tipo, "de" e "até" |
+| **Razão tetania/abalo**, **Fator de saturação** | Quantas vezes a contração fundida excede o abalo, e a curva de saturação entre os dois |
+| **Fator de escala do MUAP [mV]**, **Fator de duração do MUAP [ms]** | A amplitude e a largura do potencial de cada tipo de unidade |
+| **Espessura média** de cada músculo e **da camada de pele [mm]** | A geometria do volume condutor |
+| **Constante da atenuação da amplitude** e **do alargamento da duração do MUAP [1/mm]** | Quanto o potencial cai e se alarga com a profundidade da unidade |
+| **Relação ruído/EMG** | O ruído branco somado ao EMG, como fração do sinal |
+
+**A escolha do modelo de músculo decide o que os proprioceptores veem.** Só o modelo do tipo Hill calcula
+o comprimento do fascículo, e por isso só com ele o fuso vê o movimento do tornozelo. Com os modelos de
+abalo, o fuso não vê estiramento; e, se além disso o tornozelo é isométrico ou tem o ângulo imposto, o fuso
+nem é integrado, e as aferentes Ia e II ficam no cenário sem disparar. Para estudar reflexo de estiramento
+e realimentação pelo fuso, use o **modelo do tipo Hill**.
+
+### Músculos e tendões
+
+Os parâmetros do modelo de músculo que estiver em uso; os dos outros modelos aparecem esmaecidos.
+
+| Modelo | Campos |
+|---|---|
+| Segunda ordem | Pico [N] e tempo até o pico [ms] do abalo, por tipo |
+| Raikova-Aladjov | Os mesmos, mais o tempo de meia relaxação [ms] |
+| Tipo Hill | Comprimento ótimo [m], força máxima do músculo [N], massa [kg], coeficiente de viscosidade, coeficiente elástico do elemento paralelo, ângulo de penação [deg], comprimento frouxo do tendão [m], rigidez do tendão, curvatura da região de pé do tendão, comprimento no início da região linear |
+
+### Proprioceptores
+
+| Bloco | Campos |
+|---|---|
+| **Fuso muscular** | **Modelo**: Mileusnic ou Prochazka. **Gama dinâmico** e **Gama estático [spikes/s]**: o comando fusimotor, que decide a sensibilidade do fuso à velocidade e ao comprimento. Os ganhos da atividade aferente primária (bag1; bag2 e chain) e da secundária |
+| **Comando fusimotor ao longo do tempo** | Um sinal somado ao gama dinâmico e outro ao estático (só no fuso de Mileusnic) |
+| **Órgão tendinoso de Golgi** | Modelo de Crago: a força do músculo move o disparo das fibras Ib |
+
+O fuso é integrado com o modelo de músculo de Hill, ou com qualquer modelo de músculo quando a articulação
+é o pêndulo invertido ou a tarefa de posição.
+
+### Sinapses - cinética
+
+A cinética das sinapses que chegam a cada núcleo, uma linha por tipo de célula alvo e por sinal
+(excitatória ou inibitória):
+
+| Campo | O que é |
+|---|---|
+| **Transmissor [mM]** | A concentração de transmissor que um disparo libera |
+| **Tempo até o pico [ms]** | Quanto dura o pulso de transmissor |
+| **Taxa direta [1/ms]**, **Taxa inversa [1/ms]** | Com que rapidez os receptores ligam e soltam o transmissor: a subida e a queda da condutância |
+| **Potencial de reversão [mV]** | Em relação ao repouso: positivo despolariza (excitatória), negativo hiperpolariza (inibitória) |
+
+### Sinapses - dinâmica
+
+A plasticidade de curto prazo de cada via, como *SOL → SOL (AF Ia-MN S)*:
+
+| Campo | O que é |
+|---|---|
+| **Tipo** | *nenhum* (todo disparo tem a mesma condutância), *Depressora* ou *Facilitadora* |
+| **Variação [%]** | Quanto a condutância cai (depressora) ou sobe (facilitadora) a cada disparo pré-sináptico |
+| **Constante de tempo [ms]** | Com que rapidez ela volta ao valor de repouso |
+
+É com uma sinapse Ia-motoneurônio depressora que se estuda a queda do reflexo H quando o estímulo se
+repete (a depressão pós-ativação).
