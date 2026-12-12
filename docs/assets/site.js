@@ -231,6 +231,27 @@
       item.appendChild(link);
       others.appendChild(item);
     }
+    // after GitHub, the user manual and the Gemini Notebook of ReMoto (asked by the user,
+    // 11/12/2026), each in a new tab; their address and name come from the footer of the page,
+    // which has the manual of its language at the right path
+    var extras = ['footer a[href*="ReMoto-manual-"]', 'footer a[href*="notebook.google.com"]'];
+    for (var x = 0; x < extras.length; x++) {
+      var source = document.querySelector(extras[x]);
+      if (!source) {
+        continue;
+      }
+      var extra = document.createElement('a');
+      extra.href = source.getAttribute('href');
+      extra.textContent = source.textContent;
+      if (source.title) {
+        extra.title = source.title;
+      }
+      extra.target = '_blank';
+      extra.rel = 'noopener';
+      var extraItem = document.createElement('li');
+      extraItem.appendChild(extra);
+      others.appendChild(extraItem);
+    }
     menu.appendChild(others);
 
     // the button of the drawer, at the start of the top bar; shown only where the menu is a drawer
