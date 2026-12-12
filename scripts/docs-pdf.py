@@ -42,6 +42,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOCS = os.path.join(ROOT, 'docs')
 SRC = os.path.join(ROOT, 'scripts', 'docs-pdf')
 SITE = 'https://remoto.psigama.com/'
+# the address on the cover: it redirects to where the simulator is, so the PDF outlives a move
+ADDRESS = 'https://remoto-simulator.github.io/remoto/'
 GITHUB = 'https://github.com/remoto-simulator/remoto/blob/master/'
 
 OUT = {'pt': 'ReMoto-manual-pt.pdf', 'en': 'ReMoto-manual-en.pdf'}
@@ -101,7 +103,7 @@ T = {
         'sub': 'Como rodar qualquer simulação e analisar os resultados: no navegador, na linha de comando e em '
                'Python',
         'made': 'ReMoto {version} · gerado em {date}',
-        'online': 'O simulador está em {site}simulator/ e o código em https://github.com/remoto-simulator/remoto.',
+        'online': 'O simulador está em {site} e o código em https://github.com/remoto-simulator/remoto.',
         'toc': 'Índice',
         'chapter': r'cap[ií]tulos?',
         'date': '%d/%m/%Y',
@@ -111,7 +113,7 @@ T = {
         'sub': 'How to run any simulation and analyze its results: in the browser, on the command line and in '
                'Python',
         'made': 'ReMoto {version} · generated on {date}',
-        'online': 'The simulator is at {site}simulator/ and the code at https://github.com/remoto-simulator/remoto.',
+        'online': 'The simulator is at {site} and the code at https://github.com/remoto-simulator/remoto.',
         'toc': 'Contents',
         'chapter': r'chapters?',
         'date': '%Y-%m-%d',
@@ -376,7 +378,7 @@ class Book:
         cover = ('<section class="cover"><h1>%s</h1><p class="sub">%s</p><p class="made">%s</p>'
                  '<p class="online">%s</p></section>'
                  % (t['title'], t['sub'], t['made'].format(version=version(), date=date),
-                    t['online'].format(site=SITE)))
+                    t['online'].format(site=ADDRESS)))
         toc = '<nav class="toc"><h1>%s</h1><ol>%s</ol></nav>' % (t['toc'], ''.join(items))
         return ('<!DOCTYPE html><html lang="%s"><head><meta charset="utf-8"><title>%s</title><style>%s</style>'
                 '</head><body>%s%s%s</body></html>'
