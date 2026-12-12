@@ -20,6 +20,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 
+Archived on Zenodo: [10.5281/zenodo.25136385](https://doi.org/10.5281/zenodo.25136385).
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1`.
 
 ### Results changed
