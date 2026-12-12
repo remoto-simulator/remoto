@@ -18,6 +18,39 @@ identifiers below are those of `master`.
 To be released as 4.4.0. Software version on `master`: `4.4.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
 
+### Added
+
+- **A user manual in PDF, in Portuguese and in English** (`docs/downloads/ReMoto-manual-pt.pdf` and
+  `ReMoto-manual-en.pdf`, about 145 pages each). It is written for someone who wants to run any
+  simulation ReMoto offers and analyze it, in the browser or on the command line: the screens, the
+  editor, how to set up each kind of simulation, repetitions with several seeds, the public
+  scenarios, the command line and pyremoto step by step, the REST API, the result files, analysis
+  recipes in Python, reproducibility, the models, a teaching guide, the scenario file, common
+  problems and a glossary. The Python recipes were run and print the numbers quoted. The site links
+  the manual of its language from the footer of every page, from the side menu and from the top of
+  the quick guide. It is built by `scripts/docs-pdf.py` (see `RELEASING.md`).
+- **A link to the Gemini Notebook of ReMoto**, in the footer of every page, in the side menu and at
+  the top of the quick guide. It opens on Google and asks for a Google account.
+
+### Fixed
+
+- **The Import of My simulations takes the folder of `remoto run` zipped as it is.** That folder
+  keeps each result as `results/*.csv.gz`, and the import only counted `results/*.csv`, the form
+  the Export writes, so the folder was refused with "the simulation has no results", which did not
+  say why. A result now comes in either form; a compressed one counts against the 2 GB limit by
+  what it unpacks to. The run may be at the top of the .zip or inside folders, which is what zipping
+  a folder gives, with either path separator (Compress-Archive of Windows PowerShell writes
+  backslashes), and the entries macOS adds are skipped. A .zip with more than one run in it, such as
+  the export of a whole area, is refused with a message of its own instead of importing the first.
+  No result changes.
+
+### Changed
+
+- **The side menu of the site ends the documentation with the manual and the notebook**, above the
+  line, and below it keeps only the places of the top bar (Simulator, API, GitHub).
+- **The footer of the home page no longer links the parent repository.** The text of the page still
+  does, where it tells where the models of version 4 came from.
+
 ## 4.3.1 (2026-12-11, 4:39 PM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.

@@ -196,9 +196,17 @@ def git(*args):
     return subprocess.run(['git', '-C', ROOT] + list(args), capture_output=True, text=True)
 
 
+# set by --version X.Y.Z: the release about to be cut, when it is not the one the SNAPSHOT heads for
+# (a patch release from master at 4.4.0-SNAPSHOT is 4.3.2)
+VERSION = None
+
+
 def version():
-    """The version the manual describes: the one in the pom or, when nothing a user runs changed since
-    the last release, that release (the pom is already at the next one, which does not exist yet)."""
+    """The version the manual describes: the one given with --version; else the one in the pom or,
+    when nothing a user runs changed since the last release, that release (the pom is already at the
+    next one, which does not exist yet)."""
+    if VERSION:
+        return VERSION
     pom = open(os.path.join(ROOT, 'pom.xml'), encoding='utf-8').read()
     current = re.search(r'<artifactId>remoto-parent</artifactId>\s*<version>([^<]+)</version>', pom)
     if not current:
@@ -446,6 +454,12 @@ def make(lang):
 
 if __name__ == '__main__':
     asked = sys.argv[1:]
+    if '--version' in asked:
+        at = asked.index('--version')
+        if at + 1 >= len(asked) or not re.fullmatch(r'\d+\.\d+\.\d+', asked[at + 1]):
+            sys.exit('--version takes the release, as X.Y.Z')
+        VERSION = asked[at + 1]
+        del asked[at:at + 2]
     for lang in (asked or list(PARTS)):
         if not has_chapters(lang):
             if asked:

@@ -93,7 +93,7 @@ the last release, regenerate the user manual, which the site links to, and commi
 `python scripts/docs-pdf.py` (it writes `docs/downloads/ReMoto-manual-pt.pdf` and `ReMoto-manual-en.pdf`; the chapters are in
 `scripts/docs-pdf/pt/` and `en/`, one file per chapter with the same content in each language, and
 `node scripts/manual-screenshots.mjs` remakes the screenshots that are only in it). The manual
-served is then the one of the version online, and its cover names that version.
+served is then the one of the version online, and its cover names that version. For a release that is not the one the SNAPSHOT heads for (a patch with `-patch`), give the number: `python scripts/docs-pdf.py --version X.Y.Z`.
 
 1. **Check that every change of results has its engine suffix.** Every commit that regenerated a
    reference changed a result:
