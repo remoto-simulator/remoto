@@ -1,9 +1,9 @@
 # The command line and Python, step by step
 
-This chapter exists only in the PDF. It takes someone who has never run ReMoto outside the browser
-from nothing to a script that runs simulations and reads their results, explaining each step. The
-chapter *Outside the browser* of the guide (Part III) goes deeper into each command; here are the way
-in and the complete reference.
+This chapter takes someone who has never run ReMoto outside the browser from nothing to a script that
+runs simulations and reads their results, explaining each step, and it has the reference of every option
+of the command line. The next chapter, *Outside the browser*, goes deeper into the use of each command;
+*Analysis recipes in Python* shows how to take measures and figures out of the results.
 
 ## Why leave the browser
 

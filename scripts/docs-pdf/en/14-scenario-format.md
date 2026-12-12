@@ -1,0 +1,139 @@
+# The scenario file
+
+A scenario is a JSON file, a text that any editor opens. It is the same file everywhere: the one the
+editor in the browser saves, the one *Export* downloads, the one `remoto run` runs and the one
+`Scenario.load` reads. Normally you do not need to open it: the editor in the browser changes everything.
+This chapter is for whoever is going to change scenarios by program (sweeps, optimization, generating many
+scenarios) and needs to know where each thing is.
+
+## The structure
+
+```json
+{
+  "name": "Soleus contraction",
+  "description": "...",
+  "schemaVersion": 1,
+  "seed": 17,
+  "durationMs": 5000,
+  "stepMs": 0.05,
+  "engine": "legacy",
+  "legacy": {
+    "format": "remoto-legacy-db/1",
+    "idConfiguration": 17,
+    "tables": { "NEURON_TYPE": { "columns": [...], "rows": [[...], [...]] }, "...": {} },
+    "settings": { "cdMuscleModel": "hill" }
+  }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `name`, `description` | The name and the description, as they appear in the list |
+| `schemaVersion` | The version of the format: 1 |
+| `seed` | The seed of the random draws, a whole number |
+| `durationMs` | The simulated duration, in ms |
+| `stepMs` | The integration step, in ms |
+| `engine` | The engine: `"legacy"`, the published models of ReMoto |
+| `legacy.tables` | The configuration of the model, in tables: the same ones as the database of the original ReMoto |
+| `legacy.settings` | The options added in ReMoto 4 (muscle and joint models, pulse width, series...). Missing or empty: everything as in the original |
+
+Each table has `columns`, the list of the column names, and `rows`, a list of rows, each row a list of
+values in the order of the columns.
+
+## The tables and the screens of the editor
+
+| Table | What it holds | Screen of the editor |
+|---|---|---|
+| `NEURON_TYPE` | One row per neuron type of each pool: motoneurons (S, FR, FF), afferents (Ia, II, Ib), interneurons (RC, IaIn, IbIn, gII) and tracts (pool `DT`). Quantity, active, thresholds, axon, geometry; in the tracts, the distribution and the mean interval | Neural Elements; Motoneurons; Sensory Fibers; Interneurons; Descending Commands |
+| `DESCENDING_COMMANDS` | The signal that modulates each tract | Descending Commands |
+| `CONDUCTANCE_TYPE` | One row per synaptic pathway: maximum conductance, connectivity, delay, compartment, active | Synapses - connections |
+| `MARKOV_TYPE` | The kinetics of the synapses of each cell type and the voltage-dependent channels (`gNaM-S`, `gKQ-FF`...) | Synapses - kinetics; Conductances |
+| `SYNAPTIC_DYNAMICS` | Depression and facilitation of each pathway | Synapses - dynamics |
+| `INJECTED_CURRENT` | The current injected into each neuron type | Injected Current |
+| `NERVE` | The stimulus of each nerve (PTN, CPN) | Nerve Stimulation |
+| `MOTORUNIT_TYPE` | The twitch and the MUAP of each type of motor unit | Muscles and EMG; Muscles and Tendons |
+| `HILL_TYPE_MUSCULOTENDON_PARAMETERS` | The parameters of the Hill muscle, by muscle | Muscles and Tendons |
+| `MU_POSITION` | The position of each motor unit in the section of the muscle | Muscles and EMG |
+| `MISCELLANEOUS` | General properties, one per row (`PROPERTY`, `VALUE`): refractory periods, spreads, thicknesses, positions of the pools, noise of the EMG | The "all pools" sections of several screens |
+| `CONFIGURATION`, `NUCLEUS`, `CATEGORY`, `JOINTS`, `INTERFACE_PARAMETERS`, `SCENARIO_MODELS`, `NOTHING` | Support tables of the original database. They do not need to be changed | — |
+
+### The columns that are changed most
+
+| Table | How to find the row | Columns |
+|---|---|---|
+| `NEURON_TYPE` | `CD_NUCLEUS` (`SOL`, `MG`, `LG`, `TA`, `IN_ext`, `IN_flex`, `DT`) and `CD_NEURON_TYPE` (`S`, `FR`, `FF`, `Ia`, `II`, `Ib`, `RC`, `IaIn`, `IbIn`, `gII`, `CM_ext`...) | `QUANTITY`, `ACTIVE` (1 or 0); `THRESHOLD1` and `THRESHOLD2` (the threshold, "from" and "to", in mV); `AXON_VELOCITY1/2` (m/s); `AXON_THRESHOLD1/2` (mA). In the tracts: `DISTRIBUTION`, `MEAN` (the ISI mean, in ms), `STD` |
+| `NERVE` | `CD_NERVE` (`PTN` or `CPN`) | `ACTIVE`, `START`, `STOP` (ms), `PEAK` (mA), `FREQUENCY` (Hz), `STIMULUS_SPINAL_ENTRY`, `STIMULUS_END_PLATE` (m) |
+| `CONDUCTANCE_TYPE` | `CD_NUCLEUS` (the target), `CD_NUCLEUS_PRE` (the origin) and `CD_CONDUCTANCE_TYPE` (`AF Ia-MN S`, `TR CM_ext-MN FF`, `IN RC-MN S`, `MN S-IN RC`...) | `GMAX` (nS), `CONNECTIVITY` (%), `DELAY` (ms), `COMPARTMENT` (`S` soma, `D` dendrite), `ACTIVE` |
+| `INJECTED_CURRENT` | `CD_NUCLEUS` and `CD_NEURON_TYPE` | `ACTIVE`, `IMAX` (nA), `COMPARTMENT`, `CD_SIGNAL`, `TINI`, `TFIN`, `AMP`, `FREQ`, `WIDTH`, `DELAY` |
+| `DESCENDING_COMMANDS` | `CD_NEURON_TYPE` (the tract) | `CD_SIGNAL` (the shape), `MOD_TYPE` (`ISI` or rate), `TINI`, `TFIN`, `AMP`, `FREQ`, `WIDTH`, `DELAY` |
+| `MISCELLANEOUS` | `PROPERTY` | `VALUE` |
+
+In the files, the indirect tracts have their internal names: `RBE_ext` and `RBE_flex` (on the screen,
+ExcINs) and `RBI_ext` and `RBI_flex` (InhINs).
+
+The safest way to find out where a field is: change it in the editor in the browser, export the scenario
+before and after, and compare the two files.
+
+### The options of ReMoto 4 (`settings`)
+
+| Key | What it is |
+|---|---|
+| `cdJointModel` | The joint model (isometric, inverted pendulum, position task, imposed angle) |
+| `cdMuscleModel` | The muscle model (for example `"hill"`) |
+| `cdSpindleModel`, `cdGtoModel`, `cdEMGModel`, `cdMotoneuronModel` | The models of the spindle, of the tendon organ, of the MUAP and of the membrane of the motoneuron |
+| `jointAngle`, `kneeAngle`, `percentageOfMVC` | The initial angle of the ankle, the knee angle and the load of the position task |
+| `gammaDynamic`, `gammaStatic` and the gains of the spindle | The fusimotor drive |
+| `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal` | Signals over time: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` and, in the series, `points` |
+| `nerveStimulus` | Per nerve: `pulseWidth` (ms), `thresholdModel` and the time constants `tauMotor` and `tauSensory` |
+| `tractSeries` | The points of the series modulation of each tract |
+| `storedNeurons` | Which neurons store signals |
+| `axonConductionBlock` | The blocked fraction of each pool |
+| `afferentGammaOrder`, `synapseDistanceDecay`, `muDistribution` | The gamma order of the afferents, the decay of the synapses with distance and the distribution of the motor units |
+
+A missing key takes the default, which is always the behavior of the original ReMoto.
+
+## Changing by program
+
+In Python, `Scenario` opens the file and `table` gives access to each table:
+
+```python
+from pyremoto import Scenario
+
+s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+print(s.name, s.seed, s.duration_ms, s.step_ms)
+print(s.tables)                                        # the names of the tables
+
+print(s.table("NERVE").rows(CD_NERVE="PTN"))           # the rows that match the filter
+s.table("NERVE").set({"PEAK": 20}, CD_NERVE="PTN")     # the intensity of the pulse, 20 mA
+s.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")
+
+s.seed = 3
+s.duration_ms = 100
+s.name = "H reflex, 20 mA"
+s.save("reflexo-h-20mA.json")
+```
+
+`rows(...)` returns the rows as dictionaries; `set(values, filter)` changes the given columns in every row
+that matches the filter and returns how many it changed. Check that it changed the ones you expected.
+`s.settings` is the dictionary of the options of ReMoto 4, and can be changed directly:
+`s.settings["cdMuscleModel"] = "hill"`.
+
+On the command line, `remoto sweep --param` points to a cell with the same logic,
+`TABLE:KEY=VALUE:COLUMN`, or to an option, `settings.path`:
+
+```
+remoto sweep scenario.json --param NERVE:CD_NERVE=PTN:PEAK --range 9:25:1 --measure "p2p(emg-SOL,25,50)"
+remoto sweep scenario.json --param settings.nerveStimulus.PTN.pulseWidth --values 0.2,0.5,1 --measure "p2p(emg-SOL,25,50)"
+```
+
+## Checking a file
+
+A scenario changed by hand can end up inconsistent. Before running a campaign:
+
+```
+remoto validate my-scenario.json
+```
+
+The command reads the file as the engine would read it and says what is wrong (a missing table, a signal
+whose window does not fit the shape, a duration that exceeds the limit of steps). The *Import…* of the
+browser does the same check.

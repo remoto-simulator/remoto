@@ -90,8 +90,8 @@ previous release tag, or the commit that stands for it (see *Releases so far* fo
 
 Before it, if a screen, an option of the command line, the API, pyremoto or the guide changed since
 the last release, regenerate the user manual, which the site links to, and commit it:
-`python scripts/docs-pdf.py` (it writes `docs/downloads/ReMoto-manual-pt.pdf`, and
-`ReMoto-manual-en.pdf` once the English chapters exist; its chapters are in `scripts/docs-pdf/`, and
+`python scripts/docs-pdf.py` (it writes `docs/downloads/ReMoto-manual-pt.pdf` and `ReMoto-manual-en.pdf`; the chapters are in
+`scripts/docs-pdf/pt/` and `en/`, one file per chapter with the same content in each language, and
 `node scripts/manual-screenshots.mjs` remakes the screenshots that are only in it). The manual
 served is then the one of the version online, and its cover names that version.
 

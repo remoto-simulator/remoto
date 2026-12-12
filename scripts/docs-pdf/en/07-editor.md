@@ -1,0 +1,383 @@
+# The scenario editor
+
+The editor is where a scenario is built or changed: which cells exist, what stimulates them, how they
+connect and with which parameters. This chapter describes how the editor works and goes through its 17
+screens, field by field. The next chapter uses these screens in recipes, one for each kind of experiment.
+
+## How the editor works
+
+**Opening it.** The *Edit* button of a scenario, on the home screen, or *Edit a copy*, on the results
+screen. A public scenario is read-only: the editor always works on a copy of your own, which is kept in
+*My scenarios*.
+
+<figure>
+<img src="../../../docs/assets/guia/editor-en.jpg" alt="The scenario editor on the Nerve Stimulation screen">
+<figcaption><b>Figure 4.</b> The editor, on the <i>Nerve Stimulation</i> screen: on the left the menu of
+the screens, at the top the name of the scenario and the <i>Run this scenario</i> button.</figcaption>
+</figure>
+
+**The menu.** On the left, the screens in four groups:
+
+| Group | Screens | What it decides |
+|---|---|---|
+| **Simulation** | Scenario; Duration and Time Step | The name, the seed, how long to simulate and with which step |
+| **Stimulation** | Injected Current; Nerve Stimulation | What the experimenter applies from outside |
+| **Structure** | Descending Commands; Neural Elements; Synapses - connections | Which cells exist, what comes down from the brain and who connects to whom |
+| **Parameters** | Joint; Conductances; Sensory Fibers; Interneurons; Motoneurons; Muscles and EMG; Muscles and Tendons; Proprioceptors; Synapses - kinetics; Synapses - dynamics | The values of each model |
+
+The *Scenario* screen also shows a diagram of the structure of the model, in which each part leads to the
+screen that configures it; what is not in the scenario appears faded.
+
+**Saving.** Each screen has its own **Save** button, and only it records what was changed on that screen.
+Leaving a screen with unsaved changes asks for confirmation, and *Run this scenario* warns that the
+simulation uses the saved scenario, without the pending changes.
+
+**Values outside the limits.** Beside the field, the editor says the valid range (*valid: 0 or more*). A
+value outside it is adjusted to the limit when you save, and the message shows what was typed and what was
+saved (*Saved, but not exactly as typed*).
+
+**Dimmed fields.** A field that has no effect with the current choices appears dimmed, with a note that
+says which choice it depends on (for example, the parameters of the Hill muscle when the muscle model is
+another one). The value stays saved, and counts again when the choice changes.
+
+**Screens by pool.** Several screens show one pool at a time (Soleus, Medial gastrocnemius, Lateral
+gastrocnemius, Tibialis anterior, Interneurons of the extensors, Interneurons of the flexor). The **Pool**
+selector, at the top, switches from one to another with **Change**, and marks the ones that have active
+cells in the scenario.
+
+**"from" and "to".** Many parameters of motoneurons, fibers and motor units have two columns: the value of
+the first cell of the type and that of the last. The cells in between get values between the two, in the
+order of the index. This is what orders recruitment: the first S motoneuron has the lowest threshold, the
+last FF has the highest.
+
+**"new in ReMoto 4".** It marks the features added in this version. The default value of each one is always
+the behavior of the original ReMoto, so that a scenario that does not touch them gives the published
+results.
+
+**Learn more.** Each screen has a help text of its own, with what the model does and where it comes from.
+
+**Running.** *Run this scenario*, at the top, runs the saved scenario and goes back to the simulator with
+the simulation open. The **Repetitions** field, beside it, runs several seeds at once (previous chapter).
+
+## Signals over time
+
+Injected current, nerve stimulation, descending commands, imposed angle and fusimotor drive use the same
+block of fields to say how a quantity varies in time. The signal is zero outside the window between
+**Start** and **Stop**.
+
+| Modulation | Shape of the signal | Fields used |
+|---|---|---|
+| **none** | No signal: the quantity stays at its base value | — |
+| **constant** | The value of the **Peak** from Start to Stop: a step | Start, Stop, Peak |
+| **ramp** | Rises in a straight line from 0 to the Peak during the **Width** and stays at the Peak until Stop | Start, Stop, Peak, Width |
+| **sine** | Peak × sin(2π × **Frequency** × (t − **Delay**)) | Start, Stop, Peak, Frequency, Delay |
+| **square** | Pulses of height Peak and duration Width, repeated at the Frequency | Start, Stop, Peak, Frequency, Width |
+| **triangle** | Rises to the Peak during the Width and falls during another Width | Start, Stop, Peak, Width |
+| **trapezoid** | Rises during the Width, stays at the Peak during another Width and falls during the third | Start, Stop, Peak, Width |
+| **random** | At each step, a value drawn between 0 and the Peak | Start, Stop, Peak |
+| **AM** | An amplitude-modulated sine: Peak × sin(2π × Frequency × (t − Delay)) × (1 + **Modulating factor** × sin(2π × **Modulating frequency** × t)) | Start, Stop, Peak, Frequency, Delay, Modulating frequency, Modulating factor |
+| **series** | Follows the **points** you write, with linear interpolation between them | Series points |
+
+Two things to watch:
+
+- **Triangle and trapezoid must fit in the window.** The interval between Start and Stop has to be at most
+  2 × Width (triangle) or 3 × Width (trapezoid). A longer window is refused, with the message saying which
+  Stop or which Width to use.
+- **The series** is written as pairs of time (ms) and value separated by a space, with the points separated
+  by semicolons and a decimal point: `0 20; 1000 40; 1000 10; 3000 10`. Two points at the same time make a
+  step. The window goes from the first to the last point, and the fields Start, Stop and the others are not
+  used. With the series, any profile can be imposed.
+
+## Simulation
+
+### Scenario
+
+| Field | What it is |
+|---|---|
+| **Name** | The name that appears in the list. In a copy, renaming is what makes it yours: while the name is that of the public scenario, the list shows it as *copy of* |
+| **Description** | Free text: what the scenario simulates and what you changed |
+| **Seed** | The whole number that starts the random draws. The same seed always gives the same result; another one gives another realization of the same experiment |
+
+### Duration and Time Step
+
+| Field | What it is | Limits |
+|---|---|---|
+| **Time step [ms]** | The integration step of every model and the interval at which the signals are stored. Smaller is more precise and slower. The default is 0.05 ms | 0.0001 ms or more |
+| **Duration [ms]** | How much time is simulated (and not how long the run takes) | Greater than 0; the duration divided by the step does not exceed 2,000,000 steps (100,000 ms with the default step) |
+
+An active nerve stimulus whose *Stop* is after the end of the simulation extends the duration, and the
+message on saving says so.
+
+## Stimulation
+
+### Injected Current
+
+Current applied directly to the cells of a pool, without going through synapses, like an intracellular
+electrode in every cell of a type. One line per neuron type of the chosen pool (S, FR, FF, or the
+interneuron types).
+
+| Field | What it is |
+|---|---|
+| **Active** | Turns the current on for that type |
+| **Neuron compartment** | Soma or dendrite (in the motoneurons; the interneuron has only one) |
+| **Amplitude [nA]** | A constant current during the whole simulation, at most 1000 nA |
+| **Modulating signal** and its fields | A signal added to the amplitude: none, constant, ramp, random, sine, square, trapezoid or triangle, with Start, Stop, Peak [nA], Frequency, Delay and Width |
+
+The pool selector marks with a dot the pools that have a current on.
+
+### Nerve Stimulation
+
+Electrical pulses on the two nerves of the model. This is how M waves and H reflexes are produced.
+
+| Nerve | What it supplies |
+|---|---|
+| **PTN**, posterior tibial nerve | Soleus and gastrocnemii |
+| **CPN**, common peroneal nerve | Tibialis anterior |
+
+| Field | What it is |
+|---|---|
+| **Active** | Turns the stimulus on in that nerve |
+| **Start [ms]**, **Stop [ms]** | The window in which there are pulses. The first pulse goes out at Start |
+| **Intensity [mA]** | The amplitude of each pulse |
+| **Frequency [Hz]** | The repetition rate of the pulses. For a single pulse, use a window shorter than the period |
+| **Modulation** and **Width** | How the intensity varies from one pulse to the next: none, constant, ramp, sine, random, trapezoid, triangle or stochastic. This *Width* is that of the ramp, not that of the pulse |
+| **Distance to the spinal entry [m]** | From the electrode to the spinal cord: with the conduction velocity, it decides the latency of the H reflex |
+| **Distance to the end plate [m]** | From the electrode to the muscle: it decides the latency of the M wave |
+| **Motor-unit recruitment order** | How the threshold of the axons is ordered |
+
+The **Pulse and axon threshold** block (new in ReMoto 4) decides how each axon responds to the pulse:
+
+| Field | What it is |
+|---|---|
+| **Pulse width [ms]** | The duration of each pulse; 1 ms in the original |
+| **Axon threshold** | *By current (original)*: the axon fires when the intensity exceeds its threshold, whatever the width. *By charge, with leak*: the axon integrates the stimulus with a time constant and fires when the charge exceeds the threshold, which gives the strength-duration curve; long pulses favor the sensory axons. *Node of Ranvier*: each axon has a node with the channels of the human axon model, from which come the strength-duration curve, refractoriness, supernormality and accommodation |
+| **Time constant, motor axons / sensory axons [ms]** | Only with the threshold by charge. The chronaxie is the time constant × ln 2 |
+| **Axon threshold coefficient of variation** and **Axon velocity coefficient of variation** | The spread among the axons, motor and sensory, around the values of the *Motoneurons* and *Sensory Fibers* screens |
+
+## Structure
+
+### Descending Commands
+
+The tracts that come down from the brain and drive the pools. Each tract is a set of independent axons;
+each axon fires according to a random process whose mean rate the scenario commands.
+
+| Tract | Who it reaches |
+|---|---|
+| **CM_ext**, **CM_flex** | Direct corticomotor: the motoneurons of the extensors (SOL, MG, LG) and of the flexor (TA) |
+| **ExcINs_ext**, **ExcINs_flex** | Indirect, through excitatory interneurons |
+| **InhINs_ext**, **InhINs_flex** | Indirect, through inhibitory interneurons |
+| Excitatory and inhibitory **Synaptic noise** | An independent background input, excitatory or inhibitory, on the motoneurons |
+
+| Field | What it is |
+|---|---|
+| **Active** | Turns the tract on |
+| **Axons** | How many axons the tract has |
+| **Distribution** | Of the intervals between spikes of each axon: *Poisson* (irregular, CV 1), *Gamma* (more regular the higher the order) or *Gaussian* |
+| **ISI mean [ms]** | The mean interval between spikes of each axon. The rate in spikes/s is 1000 divided by it: 10 ms is 100 spikes/s |
+| **Std** | In the Gaussian, the standard deviation of the interval, in ms. In the **gamma, the order of the process** (the CV of the intervals is 1/√order). The Poisson does not use it |
+| **Modulation** | How the command varies in time: any of the signals described above, including AM and series |
+| **Target** | What the signal modulates: *ISI* (the Peak is added to the ISI mean, in ms) or *rate* (the Peak is added to the rate, in spikes/s) |
+| **Start, Stop, Peak, Frequency, Delay, Width, Modulating frequency, Modulating factor** | The fields of the signal |
+| **Series modulation** (new in ReMoto 4) | The points, time [ms] and value. With the target *rate* and the ISI mean at 0, the value is the rate itself: any rate profile |
+
+Mind the direction: with the target *ISI*, a **negative** Peak shortens the interval and therefore
+**raises** the rate. To command in spikes/s, use the target *rate*.
+
+What each tract delivers to each cell (the strength of the synapse, how many cells it reaches) is decided
+in *Synapses - connections*.
+
+### Neural Elements
+
+Which cells exist, and how many. Tick a type for it to exist; the number is how many cells it has, from 0
+to 1000.
+
+| Block | Types |
+|---|---|
+| **Motoneurons**, by muscle (SOL, MG, LG, TA) | S (slow, fatigue-resistant), FR (fast, fatigue-resistant), FF (fast, fatigable) |
+| **Sensory afferents**, by muscle | Ia (from the muscle spindle: length and velocity), II (from the muscle spindle: length), Ib (from the Golgi tendon organ: force) |
+| **Interneurons of the extensors** and **of the flexor** | IaIn (reciprocal Ia inhibition), IbIn (Ib inhibition), RC (Renshaw cell, recurrent inhibition), gII (group II interneuron) |
+| **Anatomical position of spinal neurons** | Where each pool starts and ends along the spinal cord, in mm |
+
+A type that is not ticked, or has a quantity of zero, **is not built**: it costs neither time nor memory,
+produces no result, and everything that depended on it loses that input. Unticking is the way to take a
+pathway out of the circuit (for example, the Renshaw cells) to compare with and without it.
+
+There is no on and off for the receptors: there is one spindle and one tendon organ per muscle, and what
+they reach are the Ia, II and Ib fibers of that muscle. With none of them active, the receptor drives
+nothing.
+
+The anatomical position only changes a result where distance counts: the *Distance decay* of the synapses
+and the declining factors of the Renshaw loop.
+
+### Synapses - connections
+
+Every connection of the circuit. Choose the **Target pool**; the synapses that reach it appear in cards by
+the cell of origin (descending tracts, sensory afferents, interneurons, background noise), one line per
+kind of synapse, such as *CM_ext → MN S (excitatory)* or *IN RC → MN FF (inhibitory)*. A chart at the top
+of the screen shows the active connections.
+
+| Field | What it is |
+|---|---|
+| **Active** | Turns that pathway on |
+| **Compartment** | Where the synapse arrives on the motoneuron: dendrite or soma |
+| **Maximum conductance [nS]** | The strength of each synapse |
+| **Connectivity [%]** | The probability that each cell of origin connects to each target cell: 30% means that each motoneuron receives, on average, 30% of the axons |
+| **Transmission delay [ms]** | The time between the presynaptic spike and the effect on the target cell |
+| **Distance decay [mm²]** (new in ReMoto 4) | Each synapse gets the weight dec / (dec + d²), with d the distance between the two cells along the spinal cord. 0 is no decay |
+| **Declining factor of RC-MN synapse** and **of MN-RC synapse** | The decay with distance of the Renshaw loop, when the field above is 0. It holds for all pools |
+
+The **Incoming cell** and **Target cell** filters (active or all) reduce the list to what exists in the
+scenario, or show every pathway the model has.
+
+The pathways the model offers are these:
+
+| Target pool | Origin | Effect |
+|---|---|---|
+| **Motoneurons** of a muscle | CM and ExcINs tracts of the same side | Excitatory |
+| | InhINs tract of the same side | Inhibitory |
+| | Ia afferents of the muscle itself and of the synergists (SOL, MG and LG among themselves) | Excitatory: the monosynaptic reflex |
+| | Group II interneurons (gII) | Excitatory |
+| | IaIn interneurons | Inhibitory: reciprocal inhibition |
+| | IbIn interneurons | Inhibitory: the inhibition by the tendon organ |
+| | Renshaw cells (RC) | Inhibitory: recurrent inhibition |
+| | Excitatory and inhibitory noise | Background input |
+| **Interneurons** of one side | CM, ExcINs and InhINs tracts of the same side | On the four types |
+| | Ia afferents of the **antagonist** muscle → IaIn | Excitatory: this is how the stimulus on the nerve of the antagonist inhibits the muscle |
+| | IaIn of the opposite side → IaIn | Inhibitory: the mutual inhibition between the two sides |
+| | Ib afferents → IbIn | Excitatory |
+| | II and Ia afferents → gII | Excitatory |
+| | Motoneurons (S, FR, FF) → RC | Excitatory: the input of the Renshaw loop |
+| | Excitatory and inhibitory noise → RC | Background input |
+
+## Parameters
+
+### Joint
+
+| Field | What it is |
+|---|---|
+| **Joint model** | *Isometric*: the ankle does not move. *Inverted Pendulum*: the body standing, balanced over the ankle. *Position Task*: the foot free, against a load. *Imposed angle (perturbation)*: the ankle follows a signal that you define |
+| **Ankle initial angle [deg]** | Where the ankle starts from. 0° is the foot at 90° to the leg; positive is dorsiflexion, negative is plantar flexion |
+| **Knee angle [deg]** | It sets the geometry of the gastrocnemii, which cross the knee. 0° is the knee extended. The geometry of the MG and the LG is defined only for the knee at 0° (and at 90°, in the position task and the inverted pendulum): with another value, their length and torque are zero |
+| **Load of the position task** | The fraction of the maximum voluntary torque (79 N·m) that the pedal opposes to the foot, from 0 to 1: 0.15 is 15%. Only in the position task |
+| **Imposed ankle angle** | With the imposed angle: the signal, in degrees, added to the initial angle (a trapezoid stretch, a sine, a series of points) |
+
+The spindles only see the movement with the Hill muscle model, which computes the fascicle length; see
+*Muscles and EMG*.
+
+### Conductances
+
+The voltage-dependent channels of each neuron type, one pool and one type at a time: sodium (gNaM,
+activation, and gNaH, inactivation), fast potassium (gKN) and slow potassium (gKQ), and the calcium current
+of the dendrite (gCaP). For each one: the **maximum conductance [mS/cm²]**, the **equilibrium potential
+[mV]** (with respect to resting potential), the **time-to-peak [ms]** and the **peak values of alpha and of
+beta [1/ms]**, the rates of the gates.
+
+The slow potassium is what gives the afterhyperpolarization and, with it, the relation between current and
+firing rate. The calcium conductance of the dendrite is that of the persistent inward current.
+
+### Sensory Fibers
+
+For each muscle and each fiber type (Ia, Ib, II), with "from" and "to":
+
+| Field | What it is |
+|---|---|
+| **Axon threshold [mA]** | The stimulus intensity on the nerve above which the fiber fires |
+| **Axon conduction velocity [m/s]** | It decides when the spike reaches the spinal cord |
+| **Gamma order** | The regularity of the firing that the receptor commands: the CV of the intervals is 1/√order. 0 keeps the orders of the original (Ia 25, Ib 30, II 400) |
+| **Sensory axon absolute refractory period [ms]** | One value for all pools, of at least 1 ms |
+
+### Interneurons
+
+For each side (extensors or flexor) and each type (IaIn, IbIn, RC, gII):
+
+| Field | What it is |
+|---|---|
+| **Threshold [mV]** ("from" and "to") | The firing threshold, from the first to the last cell of the type |
+| **Membrane specific capacitance [μF/cm²]**, **Specific resistance [Ωcm²]**, **Total area [μm²]** | The interneuron has a single compartment; these three decide how it charges |
+| **Index of INs that will have signals stored** | Which interneurons have potential, conductances and current recorded for the charts. By default, the first of each type |
+| **Absolute refractory period** of each type [ms] | One value for all pools |
+| **Spontaneous firing rate of RCs**: mean [Hz] and coefficient of variation | The background firing of the Renshaw cells |
+
+### Motoneurons
+
+For each pool, type by type (S, FR, FF), with "from" and "to":
+
+| Block | Fields |
+|---|---|
+| **Membrane** (new in ReMoto 4) | **Membrane model**: *Pulse channels (original)*, the default, or *Continuous kinetics (persistent Na and Ca)*, which gives the persistent inward current, bistability and self-sustained firing |
+| **General electrotonic parameters** | Dendrite and soma specific resistance [Ωcm²], soma threshold [mV], dendrite Ca⁺⁺ channel threshold [mV], axon threshold [mA], axon conduction velocity [m/s], membrane specific capacitance [µF/cm²], cytoplasm resistivity [Ωcm] |
+| **Geometric parameters** | Diameter and length of the soma and of the dendrite [µm] |
+| **Additional configuration** | **Index of MNs that will have signals stored** (1) and (2): which motoneurons of each type have potential, conductances and current recorded. By default, the first and the middle one |
+| **Conduction block** (new in ReMoto 4) | **Blocked fraction of the pool**, from 0 to 1: the fraction of the motor axons, starting from the slowest, whose spike does not reach the muscle. It is the conduction block of the demyelinating diseases |
+| **All pools** | Absolute refractory period of the motoneuron soma and of the motor axon [ms]; coefficient of variation of the motoneuron threshold and of the calcium channel threshold; **Neuromodulation level**, from 0 to 1, which in the continuous kinetics is the gain of the calcium current of the dendrite |
+
+The axon threshold (in mA) is what decides which units a pulse on the nerve excites directly; the
+conduction velocity decides the latency of the M wave and is the parameter that demyelination changes.
+
+### Muscles and EMG
+
+What each motoneuron spike produces in the muscle. One muscle at a time.
+
+| Field | What it is |
+|---|---|
+| **Muscle model** | *Second-order critically-damped system* (the default: each spike adds a twitch), *Raikova-Aladjov Model* (a twitch with independent rise and fall), *Hill-type Model* (with length, velocity, tendon and pennation) or *Distributed-Moments Model* (it computes the activation, but not the force) |
+| **MUAP model** | The shape of the motor unit action potential: Hermite-Rodriguez |
+| **Motor unit distribution in a muscle section** | Where each unit lies: preset, random or linear. It decides the attenuation of each potential in the EMG |
+| **Twitch peak [N]**, **Twitch time-to-peak [ms]** | The force and the speed of the isolated twitch of each type, "from" and "to" |
+| **Tetanus-to-twitch ratio**, **Saturation factor** | How many times the fused contraction exceeds the twitch, and the saturation curve between the two |
+| **MUAP scale factor [mV]**, **MUAP duration factor [ms]** | The amplitude and the width of the potential of each type of unit |
+| **Mean thickness** of each muscle and **Thickness of the skin layer [mm]** | The geometry of the volume conductor |
+| **Constant of the MUAP amplitude attenuation** and **of the MUAP duration widening [1/mm]** | How much the potential falls and widens with the depth of the unit |
+| **Noise/EMG relation** | The white noise added to the EMG, as a fraction of the signal |
+
+**The choice of the muscle model decides what the proprioceptors see.** Only the Hill-type model computes
+the fascicle length, and so only with it does the spindle see the movement of the ankle. With the twitch
+models, the spindle sees no stretch; and if, besides that, the ankle is isometric or has the imposed
+angle, the spindle is not even integrated, and the Ia and II afferents stay in the scenario without
+firing. To study the stretch reflex and the feedback from the spindle, use the **Hill-type Model**.
+
+### Muscles and Tendons
+
+The parameters of the muscle model that is in use; those of the other models appear dimmed.
+
+| Model | Fields |
+|---|---|
+| Second-order | Twitch peak [N] and twitch time-to-peak [ms], by type |
+| Raikova-Aladjov | The same, plus the half relaxation time [ms] |
+| Hill-type | Optimal length [m], maximum muscle force [N], mass [kg], viscosity coefficient, elastic coefficient of the parallel element, pennation angle [deg], slack tendon length [m], tendon stiffness, toe curvature, length at linear region onset |
+
+### Proprioceptors
+
+| Block | Fields |
+|---|---|
+| **Muscle spindle** | **Model**: Mileusnic or Prochazka. **Gamma dynamic** and **Gamma static [spikes/s]**: the fusimotor drive, which decides the sensitivity of the spindle to velocity and to length. The gains of the primary afferent activity (bag1; bag2 and chain) and of the secondary one |
+| **Fusimotor drive over time** | One signal added to the gamma dynamic and another to the gamma static (only in the Mileusnic spindle) |
+| **Golgi tendon organ** | Crago's model: the force of the muscle drives the firing of the Ib fibers |
+
+The spindle is integrated with the Hill muscle model, or with any muscle model when the joint is the
+inverted pendulum or the position task.
+
+### Synapses - kinetics
+
+The kinetics of the synapses that reach each pool, one line per type of target cell and per sign
+(excitatory or inhibitory):
+
+| Field | What it is |
+|---|---|
+| **Transmitter [mM]** | The concentration of transmitter that a spike releases |
+| **Time-to-peak [ms]** | How long the transmitter pulse lasts |
+| **Forward rate [1/ms]**, **Backward rate [1/ms]** | How fast the receptors bind and release the transmitter: the rise and the fall of the conductance |
+| **Reversal potential [mV]** | With respect to rest: positive depolarizes (excitatory), negative hyperpolarizes (inhibitory) |
+
+### Synapses - dynamics
+
+The short-term plasticity of each pathway, such as *SOL → SOL (AF Ia-MN S)*:
+
+| Field | What it is |
+|---|---|
+| **Type** | *none* (every spike has the same conductance), *Depressing* or *Facilitating* |
+| **Variation [%]** | How much the conductance falls (depressing) or rises (facilitating) at each presynaptic spike |
+| **Time constant [ms]** | How fast it goes back to the resting value |
+
+It is with a depressing Ia-motoneuron synapse that one studies the fall of the H reflex when the stimulus
+is repeated (post-activation depression).

@@ -2,7 +2,7 @@
 """The user manual of ReMoto in one PDF, with a table of contents, in each language that has its chapters.
 
 The manual stands on its own: everything a student or a researcher needs to run any simulation ReMoto
-offers and to analyse its results, in the browser, on the command line and in Python. It is not the
+offers and to analyze its results, in the browser, on the command line and in Python. It is not the
 documentation of the project or of the repository (README.md and docs/current-version.md are that).
 
 Its chapters come from two places, in the order of PARTS:
@@ -84,7 +84,7 @@ PARTS = {
             ('guide/scenarios/index.html', 'The public scenarios')]),
         ('Part IV — Outside the browser', [
             'cli-python', ('guide/scripting/index.html', 'Outside the browser'), '10-api']),
-        ('Part V — Analysing the results', [
+        ('Part V — Analyzing the results', [
             '11-result-files', '12-analysis-in-python', '13-reproducibility']),
         ('Part VI — Understanding the model', [
             ('guide/simulation/index.html', 'Inside a simulation'),
@@ -108,7 +108,7 @@ T = {
     },
     'en': {
         'title': 'ReMoto: user manual',
-        'sub': 'How to run any simulation and analyse its results: in the browser, on the command line and in '
+        'sub': 'How to run any simulation and analyze its results: in the browser, on the command line and in '
                'Python',
         'made': 'ReMoto {version} · generated on {date}',
         'online': 'The simulator is at {site}simulator/ and the code at https://github.com/remoto-simulator/remoto.',
