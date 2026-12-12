@@ -471,6 +471,8 @@ html.com-lateral { scroll-padding-top: 4.6rem; }
 .guia-lateral .grupo { margin: 0 0 .5rem; padding: 0 .6rem; font: 500 .66rem/1.4 var(--mono);
   letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
 .guia-lateral ul.lugares { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+/* one line each, also the longest, "ReMoto Gemini Notebook", where the menu is narrowest */
+.guia-lateral ul.lugares a { white-space: nowrap; }
 /* the two menus it is built from leave the page (their display would win over hidden) */
 .secoes[hidden], .indice[hidden] { display: none !important; }
 .guia-botao { display: none; }
