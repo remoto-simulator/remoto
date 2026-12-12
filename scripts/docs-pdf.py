@@ -44,6 +44,8 @@ SRC = os.path.join(ROOT, 'scripts', 'docs-pdf')
 SITE = 'https://remoto.psigama.com/'
 # the address on the cover: it redirects to where the simulator is, so the PDF outlives a move
 ADDRESS = 'https://remoto-simulator.github.io/remoto/'
+# the concept DOI on Zenodo (CITATION.cff), which resolves to the latest archived version
+DOI = 'https://doi.org/10.5281/zenodo.24488862'
 GITHUB = 'https://github.com/remoto-simulator/remoto/blob/master/'
 
 OUT = {'pt': 'ReMoto-manual-pt.pdf', 'en': 'ReMoto-manual-en.pdf'}
@@ -102,7 +104,8 @@ T = {
         'title': 'ReMoto: manual de uso',
         'sub': 'Como rodar qualquer simulação e analisar os resultados: no navegador, na linha de comando e em '
                'Python',
-        'made': 'ReMoto {version} · gerado em {date}',
+        'made': 'Este manual descreve o <b>ReMoto {version}</b>. Gerado em {date}.',
+        'doi': 'DOI do ReMoto, que leva sempre à versão mais recente: {doi}',
         'online': 'O simulador está em {site} e o código em https://github.com/remoto-simulator/remoto.',
         'toc': 'Índice',
         'chapter': r'cap[ií]tulos?',
@@ -112,7 +115,8 @@ T = {
         'title': 'ReMoto: user manual',
         'sub': 'How to run any simulation and analyze its results: in the browser, on the command line and in '
                'Python',
-        'made': 'ReMoto {version} · generated on {date}',
+        'made': 'This manual describes <b>ReMoto {version}</b>. Generated on {date}.',
+        'doi': 'DOI of ReMoto, which always resolves to the latest version: {doi}',
         'online': 'The simulator is at {site} and the code at https://github.com/remoto-simulator/remoto.',
         'toc': 'Contents',
         'chapter': r'chapters?',
@@ -158,7 +162,7 @@ blockquote { margin: 3mm 0; padding: 1mm 4mm; border-left: 3px solid #1f5f99; co
 .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
 .cover h1 { font-size: 32pt; border: 0; margin-bottom: 5mm; }
 .cover .sub { font-size: 14pt; color: #333; max-width: 140mm; }
-.cover .made { margin-top: 24mm; font-size: 10.5pt; color: #333; }
+.cover .made { margin-top: 24mm; font-size: 12pt; color: #222; }
 .cover .online { font-size: 9.5pt; color: #555; }
 .toc { break-before: page; }
 .toc ol { list-style: none; margin: 0; padding: 0; }
@@ -384,8 +388,9 @@ class Book:
                          '<span class="p">%s</span></a></li>' % (level, hid, html.escape(text), p))
         date = datetime.date.today().strftime(t['date'])
         cover = ('<section class="cover"><h1>%s</h1><p class="sub">%s</p><p class="made">%s</p>'
-                 '<p class="online">%s</p></section>'
+                 '<p class="online">%s</p><p class="online">%s</p></section>'
                  % (t['title'], t['sub'], t['made'].format(version=version(), date=date),
+                    t['doi'].format(doi='<a href="%s">%s</a>' % (DOI, DOI)),
                     t['online'].format(site=ADDRESS)))
         toc = '<nav class="toc"><h1>%s</h1><ol>%s</ol></nav>' % (t['toc'], ''.join(items))
         return ('<!DOCTYPE html><html lang="%s"><head><meta charset="utf-8"><title>%s</title><style>%s</style>'

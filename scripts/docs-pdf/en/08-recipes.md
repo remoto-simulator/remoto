@@ -95,7 +95,7 @@ the motor axons toward the spinal cord collide with those of the reflex, which c
 | 20 mA | 7.67 mV | 0.13 mV | 899 | 1 |
 
 *Scenario B1 as it is, mean of three seeds (1 to 3), windows from 2 to 20 ms (M) and from 20 to 50 ms (H)
-after the pulse; engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1. The soleus has 900
+after the pulse; engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1. The soleus has 900
 motoneurons.*
 
 **Look at** the EMG of the soleus. The latency of each response depends on the distances from the electrode

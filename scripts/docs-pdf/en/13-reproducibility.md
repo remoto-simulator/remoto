@@ -18,7 +18,7 @@ Windows, Linux or macOS; on x86-64 or arm64 processors.
 
 ## The engine version
 
-The engine version is a name like `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`. Each
+The engine version is a name like `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1`. Each
 suffix marks a change in what the engine computes (a fix, a new model). It is not the version of the
 program (4.3.1, for example): several versions of the program can have the same engine, and it is the
 engine that decides the numbers.

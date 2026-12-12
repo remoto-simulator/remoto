@@ -73,6 +73,13 @@ public final class LegacyEngine implements SimulationEngine {
      *   that threshold by a plateau reported 200 spikes per second with no action potential: 45%
      *   of the spikes of {@code bistability-spasticity}, the only public scenario with that
      *   membrane and the only reference that changed. The pulse membrane is untouched.</li>
+     *   <li>{@code trc1}: a synapse from a descending tract to the Renshaw cells is built when its
+     *   line in the table of synapses is on (issue #78). The original built none, whatever the line
+     *   said. The six lines are off in every public scenario, and the new loop draws a random number
+     *   only for a line that is on, so no reference changed; a scenario that turns one on now gets
+     *   that pathway. Its values (gmax 600 nS, E +70 mV for CM and RBE, 500 nS and −16 mV for RBI,
+     *   75% connectivity) are those of the table, provisional until the authors of the model check
+     *   them.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -81,7 +88,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

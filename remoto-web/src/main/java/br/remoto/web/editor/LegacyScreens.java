@@ -436,7 +436,14 @@ public final class LegacyScreens {
                         + " cells and motoneurons, 0 keeps the declining factors below.",
                         "Declining factors of the Renshaw loop: the distance decay that the synapses from"
                         + " Renshaw cells to motoneurons and from motoneurons to Renshaw cells take when their"
-                        + " Distance decay above is 0. They are the same for every pool."));
+                        + " Distance decay above is 0. They are the same for every pool."),
+                        // issue #78: built by the engine since 4.4 (trc1), off in every public scenario
+                        "Descending tracts to Renshaw cells (new in ReMoto 4.4): the six lines TR CM-IN RC, TR"
+                        + " RBE-IN RC and TR RBI-IN RC, of the extensors and of the flexors, are off in every public"
+                        + " scenario. Turned on, they now make the synapses they describe; up to ReMoto 4.3 the"
+                        + " engine ignored them. Their values (maximum conductance, equilibrium potential,"
+                        + " connectivity and delay) are those of the original table and are provisional: they have"
+                        + " not been validated yet."));
     }
 
     /**

@@ -15,7 +15,7 @@ pip install "./python[analysis]" matplotlib pandas
 
 Os números mostrados são os de simulações reais: a contração do sóleo (cenário A1) com 2 s simulados e a
 semente do cenário, e o reflexo H (cenário B1), com a versão do motor
-`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`. Com outra versão do motor ou outra semente,
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1`. Com outra versão do motor ou outra semente,
 os seus serão outros.
 
 ## Abrir uma simulação e ver o que ela tem

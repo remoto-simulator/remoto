@@ -164,7 +164,7 @@
 <span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># builds remoto-cli/target/remoto-cli.jar</span>
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
 ReMoto 4.3.0-SNAPSHOT                               <span class="c"># the version of the code you built</span>
-Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</pre>
+Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1</pre>
         <div class="prose">
           <p class="mt-11">The first line of <code>--version</code> is the version of the code you built (a
             <code>-SNAPSHOT</code> between two releases); the second is the <b>engine version</b>, which decides
@@ -533,7 +533,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             in closed loop.</p>
           <p><b>How many seeds.</b> In the stretch-reflex scenario (<code>remoto-24-isb-2013-stretch-reflex</code>, its
             first 5&nbsp;s, step 0.05&nbsp;ms, ten seeds, engine
-            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</code>), the standard deviation of the
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1</code>), the standard deviation of the
             mean force of the soleus between seeds is 4.8&nbsp;% of the mean. The standard error of the mean of 1, 5, 10,
             20 and 30 seeds is then 4.8, 2.2, 1.5, 1.1 and 0.9&nbsp;%, and telling apart two conditions 5&nbsp;% apart
             (two-sided t test at 5&nbsp;%, power of 80&nbsp;%) takes 16 seeds per condition. Another measure or scenario
@@ -776,7 +776,7 @@ for seed in (1, 2, 3):
 run_id: 01M95PTYT27A3RY61785ZCF5W4
 scenario_name: Soleus contraction
 seed: 1
-engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1
+engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1
 ...
 disparos (5): disparos-SOL, disparos-soma-SOL, disparos-SOL-Ia, disparos-estimulo-SOL-Ia, disparos-DT-CM_ext
 serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...

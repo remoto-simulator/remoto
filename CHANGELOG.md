@@ -16,7 +16,22 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.4.0. Software version on `master`: `4.4.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1`.
+
+### Results changed
+
+- **The synapses from the descending tracts to the Renshaw cells are built when they are on**
+  (engine `trc1`, issue #78). Every scenario has six lines of them in the table of synapses
+  (`TR CM-IN RC`, `TR RBE-IN RC` and `TR RBI-IN RC`, of the extensors and of the flexors), and the
+  engine never read them: `SynapsesFactory` gave the Renshaw cells only the motoneurons of their pool
+  and their own noise, so turning a line on changed nothing, and nothing said so. A line that is on
+  is now built like the tracts over the other interneurons. **No public scenario changes:** the six
+  lines are off in all of them, and the new loop draws a random number only for a line that is on
+  and connects at least 1% of the cells, so a scenario with them off draws the same numbers as
+  before; no golden master was regenerated. Only a scenario that turns one on gets another result.
+  The values of the lines (gmax 600 nS and E +70 mV for CM and RBE, 500 nS and −16 mV for RBI, 75%
+  connectivity) are those of the original table and are **provisional**, not yet validated; the
+  screen *Synapses - connections* says so, and the figure of pathways now draws the six lines.
 
 ### Added
 

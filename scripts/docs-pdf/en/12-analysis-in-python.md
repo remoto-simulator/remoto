@@ -15,7 +15,7 @@ pip install "./python[analysis]" matplotlib pandas
 
 The numbers shown are those of real simulations: the soleus contraction (scenario A1) with 2 s simulated
 and the seed of the scenario, and the H reflex (scenario B1), with the engine version
-`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1`. With another engine version or another
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1`. With another engine version or another
 seed, yours will be different.
 
 ## Opening a simulation and seeing what it has

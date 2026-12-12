@@ -234,6 +234,37 @@ public class SynapsesFactory
 			}
 
 			// ---------------------------------
+			// 2b) DTs over RC (issue #78)
+			// ---------------------------------
+			// The original builds no synapse from a descending tract to a Renshaw cell, although every
+			// scenario has a line for each (TR CM-IN RC, TR RBE-IN RC, TR RBI-IN RC, all off). A line
+			// that is on is now built as the tracts over the other interneurons below. A line that is
+			// off, or connects under 1% of the cells, draws no random number: the draw comes after the
+			// check, unlike the loop below, so a scenario with the six lines off draws the same numbers
+			// as before and gives the same result. A line on draws one number per pair of tract cell and
+			// Renshaw cell, which moves every draw after it.
+
+			for(int r = 0; r < rcNucleus.size(); r++)
+			{
+				Neuron rcNeu = (Neuron)rcNucleus.get(r);
+
+				for(int d = 0; d < nt.size(); d++)
+				{
+					Neuron dtNeu = (Neuron)nt.get(d);
+
+					ConductanceVO g = conf.getSynapseType(dtNeu, rcNeu);
+
+					// nothing is drawn for a line that connects no cell either (on, but below 1%)
+					double connectivity = g == null || !g.isActive() ? 0 : conf.getSynapticConnectivity(g);
+
+					if( connectivity < 0.01 || connectivity < Rng.random() )
+						continue;
+
+					createSynapticConductance(conf, g, dtNeu, rcNeu, 1.0);
+				}
+			}
+
+			// ---------------------------------
 			// 3) Other Ins synapses
 			// ---------------------------------
 

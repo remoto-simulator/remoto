@@ -92,7 +92,7 @@ pelos axônios motores em direção à medula colidem com os do reflexo, que des
 | 20 mA | 7,67 mV | 0,13 mV | 899 | 1 |
 
 *Cenário B1 como está, média de três sementes (1 a 3), janelas de 2 a 20 ms (M) e de 20 a 50 ms (H) depois
-do pulso; motor remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1. O sóleo tem 900
+do pulso; motor remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1. O sóleo tem 900
 motoneurônios.*
 
 **Olhe** o EMG do sóleo. A latência de cada resposta depende das distâncias do eletrodo à medula e à placa

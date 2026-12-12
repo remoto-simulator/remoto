@@ -52,8 +52,9 @@ class SynapsePathwaysTest {
 
     /**
      * The complete model: the Renshaw loop goes both ways (motoneurons excite, Renshaw cells
-     * inhibit), the rows of a tract onto Renshaw cells, which the factory never reads, are not
-     * drawn, and a row off between groups that exist is an arrow off.
+     * inhibit), the rows of a tract onto Renshaw cells, which the engine builds since 4.4 when they
+     * are on (issue #78), are arrows off, as they are off in the scenario, and a row off between
+     * groups that exist is an arrow off.
      */
     @Test
     void theCompleteModelDrawsWhatTheEngineReads() throws Exception {
@@ -62,7 +63,8 @@ class SynapsePathwaysTest {
                 .singleElement().satisfies(e -> assertThat(e.excitatory()).isTrue());
         assertThat(f.edges()).filteredOn(e -> e.pre().equals("IN RC IN_ext") && e.post().equals("MN SOL"))
                 .singleElement().satisfies(e -> assertThat(e.excitatory()).isFalse());
-        assertThat(f.edges()).noneMatch(e -> e.pre().startsWith("TR ") && e.post().startsWith("IN RC"));
+        assertThat(f.edges()).filteredOn(e -> e.pre().startsWith("TR ") && e.post().startsWith("IN RC"))
+                .hasSize(6).noneMatch(SynapsePathways.Edge::on);
         assertThat(f.edges()).filteredOn(e -> e.pre().equals("TR RBE_ext") && e.post().equals("MN SOL"))
                 .singleElement().satisfies(e -> assertThat(e.on()).as("RBE_ext onto the MNs is inactive").isFalse());
         assertThat(f.edges()).noneMatch(e -> e.pre().startsWith("Noise") || e.post().startsWith("Noise"));

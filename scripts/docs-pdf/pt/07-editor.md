@@ -237,7 +237,7 @@ As vias que o modelo oferece são estas:
 | | Interneurônios IbIn | Inibitório: a inibição pelo órgão tendinoso |
 | | Células de Renshaw (RC) | Inibitório: a inibição recorrente |
 | | Ruído excitatório e inibitório | Entrada de fundo |
-| **Interneurônios** de um lado | Tratos CM, ExcINs e InhINs do mesmo lado | Sobre os quatro tipos |
+| **Interneurônios** de um lado | Tratos CM, ExcINs e InhINs do mesmo lado | Sobre os quatro tipos. As linhas para as células de Renshaw (desde a 4.4) vêm desligadas em todos os cenários públicos, e os valores delas são provisórios, ainda não validados |
 | | Aferentes Ia do músculo **antagonista** → IaIn | Excitatório: é por aqui que o estímulo no nervo do antagonista inibe o músculo |
 | | IaIn do lado oposto → IaIn | Inibitório: a inibição mútua entre os dois lados |
 | | Aferentes Ib → IbIn | Excitatório |

@@ -24,8 +24,8 @@ import java.util.TreeSet;
  * SynapsesFactory: the row is ACTIVE with a GMAX other than zero, both groups exist, and the
  * connectivity passes the bar of the pair (above zero for the afferents, at least 1% for the tracts
  * and the interneurons, above 1% between Renshaw cells and motoneurons). Only the pairs the factory
- * goes through count; a row of any other pair (a tract onto the Renshaw cells) is never read, and
- * the noise sources have no place in the figure. A row between two groups that exist that the
+ * goes through count (a tract onto the Renshaw cells since 4.4, issue #78), and the noise sources
+ * have no place in the figure. A row between two groups that exist that the
  * engine leaves out (inactive, or below the bar) is an arrow off, which the figure draws light.
  * The three kinds of motoneuron (S, FR, FF) of a pool are one box.
  */
@@ -104,7 +104,8 @@ public final class SynapsePathways {
                     case "Ib" -> toMn || post.equals("IN IbIn");
                     default -> false;
                 };
-                case "TR" -> toMn || toIn;
+                // onto the Renshaw cells too since 4.4 (engine trc1, issue #78)
+                case "TR" -> toMn || toIn || post.equals("IN RC");
                 case "IN" -> toMn || toIn;
                 case "MN" -> post.equals("IN RC");
                 default -> false;

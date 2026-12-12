@@ -163,7 +163,7 @@
 <span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># gera remoto-cli/target/remoto-cli.jar</span>
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
 ReMoto 4.3.0-SNAPSHOT                               <span class="c"># a versão do código que você compilou</span>
-Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</pre>
+Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1</pre>
         <div class="prose">
           <p class="mt-11">A primeira linha do <code>--version</code> é a versão do código que você compilou (um
             <code>-SNAPSHOT</code> entre dois lançamentos); a segunda é a <b>versão do motor</b>, que decide se dois
@@ -528,7 +528,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             disparos dos aferentes, que sorteiam em malha fechada.</p>
           <p><b>Quantas sementes.</b> No cenário de reflexo de estiramento
             (<code>remoto-24-isb-2013-stretch-reflex</code>, nos seus primeiros 5&nbsp;s, passo de 0,05&nbsp;ms, dez
-            sementes, motor <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1</code>), o desvio-padrão
+            sementes, motor <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1</code>), o desvio-padrão
             da força média do sóleo entre sementes é de 4,8&nbsp;% da média. O erro-padrão da média de 1, 5, 10, 20 e 30
             sementes é então de 4,8, 2,2, 1,5, 1,1 e 0,9&nbsp;%, e distinguir duas condições que diferem em 5&nbsp;%
             (teste t bilateral a 5&nbsp;%, poder de 80&nbsp;%) pede 16 sementes por condição. Outra medida ou outro
@@ -767,7 +767,7 @@ for seed in (1, 2, 3):
 run_id: 01M95PTYT27A3RY61785ZCF5W4
 scenario_name: Soleus contraction
 seed: 1
-engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1
+engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1
 ...
 disparos (5): disparos-SOL, disparos-soma-SOL, disparos-SOL-Ia, disparos-estimulo-SOL-Ia, disparos-DT-CM_ext
 serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...

@@ -241,7 +241,7 @@ The pathways the model offers are these:
 | | IbIn interneurons | Inhibitory: the inhibition by the tendon organ |
 | | Renshaw cells (RC) | Inhibitory: recurrent inhibition |
 | | Excitatory and inhibitory noise | Background input |
-| **Interneurons** of one side | CM, ExcINs and InhINs tracts of the same side | On the four types |
+| **Interneurons** of one side | CM, ExcINs and InhINs tracts of the same side | On the four types. The lines to the Renshaw cells (since 4.4) are off in every public scenario, and their values are provisional, not yet validated |
 | | Ia afferents of the **antagonist** muscle → IaIn | Excitatory: this is how the stimulus on the nerve of the antagonist inhibits the muscle |
 | | IaIn of the opposite side → IaIn | Inhibitory: the mutual inhibition between the two sides |
 | | Ib afferents → IbIn | Excitatory |
