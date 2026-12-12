@@ -88,6 +88,7 @@ antes e depois, e comparar os dois arquivos.
 | `tractSeries` | Os pontos da modulação por série de cada trato |
 | `storedNeurons` | Quais neurônios guardam sinais |
 | `axonConductionBlock` | A fração bloqueada de cada núcleo |
+| `persistentSodium` | Por tipo de motoneurônio (`"SOL:S"`): `from` e `to`, a condutância do sódio persistente da membrana de cinética contínua no primeiro e no último motoneurônio do tipo, em mS/cm² |
 | `afferentGammaOrder`, `synapseDistanceDecay`, `muDistribution` | A ordem gama das aferentes, o decaimento das sinapses com a distância e a distribuição das unidades motoras |
 
 Uma chave ausente vale o padrão, que é sempre o comportamento do ReMoto original.

@@ -73,6 +73,7 @@ class SettingsKeysTest {
                 case ReMoto.MN -> {
                     neuron.setBlockedAxons(0.1);
                     neuron.setIndexStoreVm1(1);
+                    neuron.setPersistentSodium2(0.7);
                 }
                 default -> {
                 }
@@ -88,6 +89,8 @@ class SettingsKeysTest {
         assertThat(stored.settings().keySet()).containsExactlyInAnyOrderElementsOf(LegacySettings.KEYS);
         assertThat(map(map(stored.settings().get(LegacySettings.NERVE_STIMULUS)).get(nerve.getCdNerve())))
                 .as("every field of a nerve stimulus is written").hasSize(4);
+        assertThat(map(map(stored.settings().get(LegacySettings.PERSISTENT_SODIUM)).values().iterator().next()))
+                .as("both ends of the persistent sodium of a type are written").hasSize(2);
         assertThat(map(stored.settings().get("jointAngleSignal")))
                 .as("shape, the eight parameters and the points").hasSize(10);
         assertThat(LegacyJson.problems(legacy)).isEmpty();

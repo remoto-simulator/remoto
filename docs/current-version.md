@@ -1152,6 +1152,19 @@ original:
   tibialis anterior — and by a different factor in each, from 1.26 to 3.65. Changing the muscle
   model on the *Muscles and EMG* screen rescales the force axis by that factor, silently.
   Which of the two scales is the intended one is an open question for the authors.
+- **Persistent sodium of the motoneurons** (the *Soma persistent sodium conductance* field of the
+  *Motoneurons* screen, shown only with the continuous-kinetics membrane, `persistentSodium`:
+  "nucleus:type" → `from` and `to`, in mS/cm², from the first to the last motoneuron of the type).
+  It is the maximal conductance of the somatic persistent sodium current, the one the pulse
+  membrane does not have, interpolated linearly over the type like the other per-unit parameters.
+  The engine had it fixed in the code at 0.00043 to 0.00067 S/cm², the range of the published
+  parameter set the membrane transcribes; without the key that is the value, 0.43 to 0.67 mS/cm² in
+  every type, so a scenario without it gives the same result as before, bit for bit. **That
+  default starts over at each type** (issue #79): each type runs over the whole range, so in
+  `bistability-spasticity` (800 S, 50 FR, 50 FF) the largest S motoneuron has 0.67 mS/cm² and the
+  smallest FR, with the same soma, 0.43. Ranges that meet at the boundaries of the types (for
+  example S 0.43→0.55, FR 0.55→0.61, FF 0.61→0.67) make it run along the pool. The key is written
+  only for a type whose values were changed.
 
 **Still left out:** the choice of joint (the converted scenarios only have ankle data), the muscle
 boxes of the old *Biomechanical Elements* screen (the original Action did not save them; use *Neural Elements*),

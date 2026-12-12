@@ -27,6 +27,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   stands for the closest ones. The search runs in the browser, on an index of each language that
   the release builds (`scripts/search-index.mjs`, from `SearchSourcesExportTest` and the sections
   of the manual), so it describes the version online. `/` or Ctrl+K puts the cursor in the box.
+- **The persistent sodium of the continuous-kinetics membrane, per type of motoneuron** (issue #79):
+  the field *Soma persistent sodium conductance* (mS/cm², "from" and "to") on the *Motoneurons*
+  screen, shown only with that membrane, and the `persistentSodium` key of the scenario settings
+  ("nucleus:type" → `from`, `to`), which `--param` reaches as
+  `settings.persistentSodium.SOL:S.from`. The engine had the range fixed in the code. The default
+  is that range, 0.43 to 0.67 mS/cm², in every type, so a scenario without the key gives the same
+  result as before, bit for bit. That default starts over at the first motoneuron of each type
+  instead of running along the pool: in `bistability-spasticity`, the largest S motoneuron has
+  0.67 and the smallest FR 0.43. Whether to make it run along the pool, which would change that
+  scenario's results, is the second part of the issue.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 

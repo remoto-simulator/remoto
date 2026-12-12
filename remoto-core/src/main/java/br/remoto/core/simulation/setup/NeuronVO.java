@@ -38,6 +38,21 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// slowest one (in the scenario settings, "axonConductionBlock"); 0 = none, as in the original
 	protected double blockedAxons;
 
+	/**
+	 * Motoneurons, continuous-kinetics membrane: the default maximal conductance of the somatic
+	 * persistent sodium at the first and at the last motoneuron of a type (mS/cm²). It is the range
+	 * of the published parameter set the membrane transcribes, 0.00043 to 0.00067 S/cm², which the
+	 * engine had fixed in the code. Each type runs over the whole range, so the default starts over
+	 * at the first motoneuron of each type instead of running along the pool (issue #79).
+	 */
+	public static final double PERSISTENT_SODIUM_FROM = 0.43;
+	public static final double PERSISTENT_SODIUM_TO = 0.67;
+
+	// Motoneurons, continuous-kinetics membrane: the persistent sodium from the first to the last of
+	// the type (mS/cm²; in the scenario settings, "persistentSodium"); the pulse membrane has none
+	protected double persistentSodium1 = PERSISTENT_SODIUM_FROM;
+	protected double persistentSodium2 = PERSISTENT_SODIUM_TO;
+
 	// Pool properties
 	protected int quantity;
 
@@ -384,6 +399,27 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( blockedAxons < 0 || blockedAxons > 1 )
 			throw new IllegalArgumentException(Texts.text("neuron.blockedAxons", "a fração bloqueada vai de 0 (nenhum) a 1 (a piscina inteira)"));
 		this.blockedAxons = blockedAxons;
+	}
+	public double getPersistentSodium1() {
+		return persistentSodium1;
+	}
+	public void setPersistentSodium1(double persistentSodium1) {
+		this.persistentSodium1 = persistentSodium(persistentSodium1);
+	}
+	public double getPersistentSodium2() {
+		return persistentSodium2;
+	}
+	public void setPersistentSodium2(double persistentSodium2) {
+		this.persistentSodium2 = persistentSodium(persistentSodium2);
+	}
+	/** Whether the persistent sodium of this type is the default one, which the settings do not store. */
+	public boolean hasDefaultPersistentSodium() {
+		return persistentSodium1 == PERSISTENT_SODIUM_FROM && persistentSodium2 == PERSISTENT_SODIUM_TO;
+	}
+	private static double persistentSodium(double value) {
+		if( !(value >= 0) || Double.isInfinite(value) )
+			throw new IllegalArgumentException(Texts.text("neuron.persistentSodium", "a condutância do sódio persistente é um número igual ou maior que zero"));
+		return value;
 	}
 	public void setStd(double std) {
 		this.std = std;

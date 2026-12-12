@@ -30,6 +30,8 @@ class SettingsPathParameterTest {
                 .hasMessageStartingWith("campo desconhecido no settings: pulseWidht");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.jointAngleSignal.ampl"))
                 .hasMessageStartingWith("campo desconhecido no settings: ampl");
+        assertThatThrownBy(() -> ScenarioParameter.parse("settings.persistentSodium.SOL:S.too"))
+                .hasMessageStartingWith("campo desconhecido no settings: too");
     }
 
     /** The entry is data, so it is checked against the scenario when the parameter is applied. */
@@ -45,12 +47,17 @@ class SettingsPathParameterTest {
                 .hasMessageStartingWith("PTM não existe neste cenário");
         ScenarioParameter tract = ScenarioParameter.parse("settings.tractStd.DT:CM_ext");
         assertThat(String.valueOf(tract.read(tract.apply(scenario, 2)))).isEqualTo("2.0");
+        ScenarioParameter sodium = ScenarioParameter.parse("settings.persistentSodium.SOL:FR.to");
+        assertThat(String.valueOf(sodium.read(sodium.apply(scenario, 0.8)))).isEqualTo("0.8");
+        assertThatThrownBy(() -> ScenarioParameter.parse("settings.persistentSodium.SOL:Ia.to").apply(scenario, 2))
+                .hasMessageStartingWith("SOL:Ia não existe neste cenário");
     }
 
     @Test
     void theNamesTheEngineReadsAreAccepted() {
         for (String spec : new String[] {"settings.gammaDynamic", "settings.nerveStimulus.PTN.pulseWidth",
-                "settings.jointAngleSignal.amp", "settings.tractStd.DT:CM_ext", "settings.percentageOfMVC"}) {
+                "settings.jointAngleSignal.amp", "settings.tractStd.DT:CM_ext", "settings.percentageOfMVC",
+                "settings.persistentSodium.SOL:FR.from"}) {
             assertThat(ScenarioParameter.parse(spec).spec()).isEqualTo(spec);
         }
     }

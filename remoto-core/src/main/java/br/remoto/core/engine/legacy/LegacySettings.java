@@ -141,6 +141,16 @@ public final class LegacySettings {
      */
     public static final String MOTOR_UNIT_RAIKOVA = "motorUnitRaikova";
 
+    /**
+     * The somatic persistent sodium of the continuous-kinetics membrane of the motoneurons, which
+     * the engine had fixed in the code: "nucleus:type" → {@code from} and {@code to}, the maximal
+     * conductance at the first and at the last motoneuron of the type (mS/cm²). Either may be left
+     * out. Without a value, the code's: 0.43 to 0.67 in every type, which starts over at the first
+     * motoneuron of each type (issue #79), so a scenario without the key gives the same result as
+     * before, bit for bit. The pulse membrane has no persistent sodium and does not read it.
+     */
+    public static final String PERSISTENT_SODIUM = "persistentSodium";
+
     /** The load of the position task in the original, set by the {@code ConfigurationAssembler}. */
     private static final double ORIGINAL_PERCENTAGE_OF_MVC = 0.15;
 
@@ -155,13 +165,16 @@ public final class LegacySettings {
     private static final Set<String> NERVE_STIMULUS_FIELDS =
             Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory");
 
+    /** The fields of the persistent sodium of one type of motoneuron in {@link #PERSISTENT_SODIUM}. */
+    private static final Set<String> PERSISTENT_SODIUM_FIELDS = Set.of("from", "to");
+
     /**
      * The keys whose value maps a nerve, a nucleus or a type to its value. {@link #apply} reads
      * them only when the value is an object, and skips anything else without a word.
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTOR_UNIT_FORCE,
-            MOTOR_UNIT_RAIKOVA);
+            MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -178,7 +191,8 @@ public final class LegacySettings {
      * The names {@link #apply} reads inside the object at {@code path} of the settings, where the
      * empty path is the settings itself; null where the names are data rather than fields (the
      * nerves of {@link #NERVE_STIMULUS}, the "nucleus:type" of the maps) or where there is no
-     * object to read.
+     * object to read. The objects with fields are a signal, the stimulus of a nerve and the
+     * persistent sodium of a type of motoneuron.
      *
      * @param path the keys from the top of the settings, for example {@code ["nerveStimulus", "PTN"]}
      */
@@ -192,12 +206,16 @@ public final class LegacySettings {
         if (path.size() == 2 && NERVE_STIMULUS.equals(path.get(0))) {
             return NERVE_STIMULUS_FIELDS;
         }
+        if (path.size() == 2 && PERSISTENT_SODIUM.equals(path.get(0))) {
+            return PERSISTENT_SODIUM_FIELDS;
+        }
         return null;
     }
 
     /**
      * Whether {@link #apply} reads the value at {@code path} only when it is an object: the signals,
-     * the maps and the stimulus of each nerve. Any other value there is skipped without a word.
+     * the maps, the stimulus of each nerve and the persistent sodium of each type of motoneuron. Any
+     * other value there is skipped without a word.
      */
     public static boolean objectAt(List<String> path) {
         return fieldsAt(path) != null || (path.size() == 1 && MAP_KEYS.contains(path.get(0)));
@@ -276,6 +294,19 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(PERSISTENT_SODIUM) instanceof Map<?, ?> sodium) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
+                        && sodium.get(neu.getCdNucleus() + ":" + neu.getType()) instanceof Map<?, ?> values) {
+                    if (values.get("from") != null) {
+                        neu.setPersistentSodium1(((Number) number(values.get("from"))).doubleValue());
+                    }
+                    if (values.get("to") != null) {
+                        neu.setPersistentSodium2(((Number) number(values.get("to"))).doubleValue());
+                    }
+                }
+            }
+        }
         if (settings.get(MOTOR_UNIT_FORCE) instanceof Map<?, ?> forces && conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
                 if (!(o instanceof MotorUnitVO mu)) {
@@ -345,7 +376,8 @@ public final class LegacySettings {
      * The entries each map of the settings can name in this configuration, matched as
      * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
      * descending tract for {@link #TRACT_STD} and {@link #TRACT_SERIES}, of an afferent for
-     * {@link #AFFERENT_GAMMA_ORDER}, of a motor unit type for {@link #MOTOR_UNIT_FORCE}; the
+     * {@link #AFFERENT_GAMMA_ORDER}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
+     * type for {@link #MOTOR_UNIT_FORCE}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; the code of a nerve for {@link #NERVE_STIMULUS}.
      *
@@ -371,6 +403,7 @@ public final class LegacySettings {
                 entries.get(AFFERENT_GAMMA_ORDER).add(key);
             } else if (ReMoto.MN.equals(neu.getCategory())) {
                 entries.get(AXON_CONDUCTION_BLOCK).add(neu.getCdNucleus());
+                entries.get(PERSISTENT_SODIUM).add(key);
             }
         }
         if (conf.getMotorunitsTypes() != null) {
@@ -514,6 +547,20 @@ public final class LegacySettings {
         }
         if (!blocks.isEmpty()) {
             settings.put(AXON_CONDUCTION_BLOCK, blocks);
+        }
+        // only a type that departs from the code's default: a scenario that never touched it keeps
+        // saving what it used to
+        Map<String, Object> sodium = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && !neu.hasDefaultPersistentSodium()) {
+                Map<String, Object> values = new LinkedHashMap<>();
+                values.put("from", neu.getPersistentSodium1());
+                values.put("to", neu.getPersistentSodium2());
+                sodium.put(neu.getCdNucleus() + ":" + neu.getType(), values);
+            }
+        }
+        if (!sodium.isEmpty()) {
+            settings.put(PERSISTENT_SODIUM, sodium);
         }
         Map<String, Object> decays = new java.util.TreeMap<>();
         if (conf.getSynapseTypes() != null) {

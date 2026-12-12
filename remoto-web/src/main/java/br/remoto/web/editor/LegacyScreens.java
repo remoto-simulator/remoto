@@ -538,6 +538,11 @@ public final class LegacyScreens {
                         Field.number("Soma threshold", "mV", "threshold1", "threshold2")
                                 .onlyWith(byMotoneuron(), ReMoto.mnModelPulse).because("editor.why.mn.threshold"),
                         Field.number("Soma specific resistance", "Ωcm²", "rmSoma1", "rmSoma2"),
+                        // only the continuous kinetics have a persistent sodium current (issue #79)
+                        Field.number("Soma persistent sodium conductance (new in ReMoto 4)", "mS/cm²",
+                                        "persistentSodium1", "persistentSodium2")
+                                .onlyWith(byMotoneuron(), ReMoto.mnModelContinuous)
+                                .because("editor.why.mn.persistentSodium"),
                         Field.number("Axon threshold", "mA", "axonThreshold1", "axonThreshold2"),
                         Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2"),
                         Field.number("Membrane specific capacitance", "µF/cm²", "cm"),
@@ -610,6 +615,11 @@ public final class LegacyScreens {
                                 + " asterisk are coefficients of variation, not standard deviations: the dispersion"
                                 + " applied is the parameter value times the coefficient.",
                         "Columns \"from\"/\"to\": values for the first and the last motoneuron of each type.",
+                        "Soma persistent sodium conductance: only the continuous kinetics have this current. The"
+                                + " default, " + NeuronVO.PERSISTENT_SODIUM_FROM + " to " + NeuronVO.PERSISTENT_SODIUM_TO
+                                + " mS/cm², is the range of the published parameter set of that membrane, and each"
+                                + " type runs over the whole range, so it starts over at the first motoneuron of"
+                                + " each type instead of running along the pool (issue #79).",
                         "Signals stored (membrane potentials, conductances, injected current) appear in the results;"
                                 + " by default, the first and the middle motoneuron of each type.",
                         "Blocked fraction of the pool: a fraction from 0 (none, as in the original) to 1 of the"
