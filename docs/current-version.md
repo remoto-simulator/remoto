@@ -433,7 +433,11 @@ The page has two columns, each with its own scrolling, so that the results are a
 Every finished simulation has **Export** (the .zip with the manifest, the configuration and the
 results as CSV), and the **Import…** of *My simulations* brings that .zip back, with a new id: the
 manifest and the configuration are checked (against the hash recorded in the manifest), the names
-of the results are validated, and the .zip may have up to 5,000 files and 2 GB uncompressed. On
+of the results are validated, and the .zip may have up to 5,000 files and 2 GB uncompressed. The
+same **Import…** takes the folder of `remoto run` zipped as it is: the results may come as
+`results/*.csv.gz` (counted against the limit by what they unpack to), and the run may be at the
+top of the .zip or inside folders, which is what zipping a folder gives. A .zip with more than one
+run in it (a whole area, the runs of a sweep) is refused, not imported in part. On
 narrow screens, the two columns sit one below the other.
 
 ## REST API
@@ -462,7 +466,7 @@ Every path below is relative to the application's base path, which is `/simulato
 | GET | `/api/runs/{id}/config` | the exact configuration used |
 | GET | `/api/runs/{id}/export.zip` | the whole run: manifest, configuration and results as CSV |
 | GET | `/api/runs/{id}/export.nwb` | the finished run as a Neurodata Without Borders file, made by `pyremoto` on servers with Python (`REMOTO_PYTHON_COMMAND`); 404 elsewhere, 409 before the run is done |
-| POST | `/api/runs/import` | imports an exported .zip (`file`, multipart) as a new run of the area |
+| POST | `/api/runs/import` | imports the .zip of a run (`file`, multipart), the one of `export.zip` or the folder of `remoto run` zipped, as a new run of the area |
 | GET | `/api/runs/{id}/results/{name}.csv` | result as CSV |
 | GET | `/api/runs/{id}/results/{name}.png` | figure as PNG |
 | GET | `/api/runs/{id}/menu` | menus of the results screen for the run (original engine) |

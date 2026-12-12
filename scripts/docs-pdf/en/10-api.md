@@ -60,7 +60,7 @@ each server, at `/simulator/swagger-ui.html` (the OpenAPI description, at `/simu
 | GET | `/api/runs/{id}/config` | The scenario the simulation was submitted with |
 | PUT | `/api/runs/{id}/pinned` | Keeps or releases the simulation (the pin): the body is `true` or `false`, in JSON |
 | DELETE | `/api/runs/{id}` | Cancels the simulation that is running, or deletes the one that has finished |
-| POST | `/api/runs/import` | Imports an exported simulation (field `file`, `multipart/form-data`) |
+| POST | `/api/runs/import` | Imports a simulation from a `.zip`, the one of `export.zip` or the folder of `remoto run` zipped (field `file`, `multipart/form-data`) |
 
 The states of a simulation are `QUEUED`, `RUNNING`, `DONE`, `FAILED` and `CANCELLED`.
 

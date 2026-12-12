@@ -33,8 +33,8 @@ Tudo o que o ReMoto guarda cabe em três tipos de arquivo:
 Exporte no primeiro e importe no segundo. O *Importar…* de *Meus cenários* aceita `.json` e `.zip` com
 vários cenários (até 100 por vez, 5 MB cada); cada cenário é conferido como o editor o conferiria, e os
 recusados são listados com o motivo. O *Importar…* de *Minhas simulações* aceita o `.zip` de uma simulação
-terminada (até 5.000 arquivos e 2 GB descompactados); ela entra com um código novo e fica marcada como
-importada.
+terminada (até 5.000 arquivos e 2 GB descompactados), seja o que o *Exportar* grava, seja a pasta do
+`remoto run` compactada; ela entra com um código novo e fica marcada como importada.
 
 ### Do navegador para a linha de comando
 
@@ -49,24 +49,23 @@ idênticos, bit a bit.
 
 ### Da linha de comando para o navegador
 
-A pasta que o `remoto run` grava guarda os resultados comprimidos (`results/*.csv.gz`); o `.zip` que o
-navegador importa os quer sem compressão (`results/*.csv`). Este pequeno programa em Python faz a
-conversão:
+Compacte a pasta que o `remoto run` gravou, como ela está, e importe o `.zip` em *Minhas simulações*. Não é
+preciso descomprimir os resultados (`results/*.csv.gz`), e o `.zip` pode guardar a pasta ou só o conteúdo
+dela:
 
-```python
-import gzip, os, zipfile
+```
+# Windows (PowerShell)
+Compress-Archive -Path resultados\meu-cenario -DestinationPath meu-cenario.zip
 
-pasta = "resultados/meu-cenario"          # a pasta do remoto run
-with zipfile.ZipFile("meu-cenario.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    z.write(f"{pasta}/manifest.json", "manifest.json")
-    z.write(f"{pasta}/config.json", "config.json")
-    for nome in os.listdir(f"{pasta}/results"):
-        dados = gzip.open(f"{pasta}/results/{nome}").read()
-        z.writestr("results/" + nome.removesuffix(".gz"), dados)
+# Linux e macOS
+zip -r meu-cenario.zip resultados/meu-cenario
 ```
 
-Importe `meu-cenario.zip` em *Minhas simulações* e a simulação abre na tela de resultados, com todos os
-gráficos e as ferramentas de análise. É um bom modo de olhar uma simulação longa feita num cluster.
+O comando de compactar do gerenciador de arquivos faz o mesmo. A simulação abre na tela de resultados, com
+todos os gráficos e as ferramentas de análise: é um bom modo de olhar uma simulação longa feita num cluster.
+
+Um `.zip` com mais de uma simulação é recusado: importe uma pasta de cada vez. As pastas `run-1`, `run-2`…
+de uma varredura (`remoto sweep --keep-runs`) não têm `manifest.json` e não podem ser importadas.
 
 ## Rodar o simulador na sua máquina
 

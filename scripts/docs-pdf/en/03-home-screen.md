@@ -120,7 +120,7 @@ created and how long it took to run. A click on a row opens the results on the r
 | **Keep** (pin) | Protects the simulation from the automatic cleanup (see below) |
 | **Export** | Downloads the simulation in a `.zip`: the configuration used and every result in CSV |
 | **×** | Cancels the simulation that is running, or deletes the one that has ended |
-| **Import…** | Brings back a simulation exported before (`.zip`), to look at the results again. It comes in as a new simulation of your area |
+| **Import…** | Brings back a simulation exported before (`.zip`), or the folder of `remoto run` zipped, to look at the results again. It comes in as a new simulation of your area |
 
 The **batches of repetitions** (chapter *Repetitions with several seeds*) have an entry of their own at the
 top of the list, *Batch of N repetitions*, which opens the page of the batch. When the list is opened from

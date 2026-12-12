@@ -42,6 +42,8 @@ public final class FileRunRepository implements RunRepository {
     /** Limites da importação: arquivos dentro do .zip e bytes descompactados no total. */
     static final int MAX_IMPORT_ENTRIES = 5_000;
     static final long MAX_IMPORT_BYTES = 2L * 1024 * 1024 * 1024;
+    /** The limit of unpacked bytes of one import; a field only so that a test can lower it. */
+    long maxImportBytes = MAX_IMPORT_BYTES;
     private static final int MAX_JSON_BYTES = 16 * 1024 * 1024;
 
     private final DataLayout layout;
@@ -213,11 +215,15 @@ public final class FileRunRepository implements RunRepository {
         Path dir = layout.runDir(owner, runId);
         byte[] manifestBytes = null;
         byte[] config = null;
-        int results = 0;
+        java.util.Set<String> results = new java.util.HashSet<>();
         try {
             Files.createDirectories(dir.resolve(RESULTS));
             long total = 0;
             int entries = 0;
+            // the folder the run is in, inside the .zip: none in an exported run, the folder itself
+            // (or the path to it) when someone zipped the folder of remoto run; known at the first
+            // entry that belongs to a run
+            String root = null;
             try (ZipInputStream in = new ZipInputStream(zip)) {
                 for (ZipEntry entry; (entry = in.getNextEntry()) != null; ) {
                     if (entry.isDirectory()) {
@@ -226,31 +232,51 @@ public final class FileRunRepository implements RunRepository {
                     if (++entries > MAX_IMPORT_ENTRIES) {
                         throw new IllegalArgumentException(Texts.text("import.zip.tooManyEntries", "arquivos demais no .zip (máximo {0})", Integer.toString(MAX_IMPORT_ENTRIES)));
                     }
-                    String name = entry.getName();
+                    // some tools on Windows write the separator of the system
+                    String path = entry.getName().replace('\\', '/');
+                    if (isClutter(path)) {
+                        continue;
+                    }
+                    String entryRoot = rootOf(path);
+                    if (entryRoot == null) {
+                        continue;
+                    }
+                    if (root == null) {
+                        root = entryRoot;
+                    } else if (!root.equals(entryRoot)) {
+                        // a folder with several runs in it (a sweep, a whole area): bringing in the
+                        // first one and saying "imported" would hide that the others were left out
+                        throw new IllegalArgumentException(Texts.text("import.zip.severalRuns", "o .zip tem mais de uma simulação: importe uma de cada vez"));
+                    }
+                    String name = path.substring(root.length());
                     if (name.equals(MANIFEST)) {
                         manifestBytes = readLimited(in, MAX_JSON_BYTES);
                         total += manifestBytes.length;
                     } else if (name.equals(CONFIG)) {
                         config = readLimited(in, MAX_JSON_BYTES);
                         total += config.length;
-                    } else if (name.startsWith(RESULTS + "/") && name.endsWith(".csv")) {
-                        String result = name.substring(RESULTS.length() + 1, name.length() - ".csv".length());
-                        if (!RESULT_NAME.matcher(result).matches() || result.contains("..")) {
-                            throw new IllegalArgumentException(Texts.text("import.zip.badResultName", "nome de resultado inválido: {0}", name));
+                    } else if (name.startsWith(RESULTS + "/") && (name.endsWith(".csv") || name.endsWith(RESULT_SUFFIX))) {
+                        String result = resultOf(name);
+                        if (!isResultName(result)) {
+                            throw new IllegalArgumentException(Texts.text("import.zip.badResultName", "nome de resultado inválido: {0}", path));
                         }
-                        try (OutputStream out = new GZIPOutputStream(
-                                Files.newOutputStream(dir.resolve(RESULTS).resolve(result + RESULT_SUFFIX)))) {
-                            total += copyLimited(in, out, MAX_IMPORT_BYTES - total);
+                        // a result comes as the export writes it (.csv) or as remoto run does (.csv.gz);
+                        // either way what counts against the limit is what it unpacks to, and what is
+                        // stored is compressed here, so a .gz that is not one is refused
+                        try (InputStream content = name.endsWith(RESULT_SUFFIX) ? new GZIPInputStream(keepOpen(in)) : keepOpen(in);
+                             OutputStream out = new GZIPOutputStream(
+                                     Files.newOutputStream(dir.resolve(RESULTS).resolve(result + RESULT_SUFFIX)))) {
+                            total += copyLimited(content, out, maxImportBytes - total);
                         }
-                        results++;
+                        results.add(result);
                     }
-                    if (total > MAX_IMPORT_BYTES) {
+                    if (total > maxImportBytes) {
                         throw new IllegalArgumentException(Texts.text("import.zip.tooLarge", "o .zip descompactado passa de 2 GB"));
                     }
                 }
             }
             if (manifestBytes == null || config == null) {
-                throw new IllegalArgumentException(Texts.text("import.zip.notRun", "não é uma simulação exportada: faltam manifest.json ou config.json"));
+                throw new IllegalArgumentException(Texts.text("import.zip.notRun", "não é uma simulação: faltam manifest.json ou config.json"));
             }
             RunManifest original;
             try {
@@ -265,7 +291,7 @@ public final class FileRunRepository implements RunRepository {
             if (!Hashing.sha256Hex(config).equals(original.scenarioSha256())) {
                 throw new IllegalArgumentException(Texts.text("import.zip.configMismatch", "config.json não confere com o manifesto"));
             }
-            if (results == 0 && original.status() == RunStatus.DONE) {
+            if (results.isEmpty() && original.status() == RunStatus.DONE) {
                 throw new IllegalArgumentException(Texts.text("import.zip.noResults", "a simulação não tem resultados"));
             }
             RunManifest imported = new RunManifest(runId, owner.value(), original.scenarioId(),
@@ -291,6 +317,65 @@ public final class FileRunRepository implements RunRepository {
             StorageFiles.deleteRecursively(dir);
             throw e;
         }
+    }
+
+    /**
+     * The folder a run is in inside a .zip, from one entry of it: empty for {@code manifest.json},
+     * {@code config.json} or {@code results/<name>.csv[.gz]} at the top of the .zip (an exported run),
+     * the path before them when they are inside folders (the folder of {@code remoto run} zipped as
+     * it is, from wherever it was zipped), null for an entry that is not of a run.
+     */
+    static String rootOf(String path) {
+        for (String file : List.of(MANIFEST, CONFIG)) {
+            if (path.equals(file) || path.endsWith("/" + file)) {
+                return path.substring(0, path.length() - file.length());
+            }
+        }
+        int file = path.lastIndexOf('/');
+        if (file > 0) {
+            int folder = path.lastIndexOf('/', file - 1) + 1;
+            if (resultOf(path.substring(folder)) != null) {
+                return path.substring(0, folder);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * What macOS adds to a .zip beside the files of a folder: the {@code __MACOSX} tree, with a
+     * {@code ._name} for each file, and hidden files such as {@code .DS_Store}. They are not of the
+     * run, and taking {@code __MACOSX/folder/} for a second run would refuse every .zip made there.
+     */
+    private static boolean isClutter(String path) {
+        return path.startsWith("__MACOSX/") || path.substring(path.lastIndexOf('/') + 1).startsWith(".");
+    }
+
+    /** The name of the result in {@code results/<name>.csv} or {@code results/<name>.csv.gz}, or null. */
+    private static String resultOf(String name) {
+        if (!name.startsWith(RESULTS + "/")) {
+            return null;
+        }
+        String file = name.substring(RESULTS.length() + 1);
+        for (String suffix : List.of(RESULT_SUFFIX, ".csv")) {
+            if (file.endsWith(suffix)) {
+                return file.substring(0, file.length() - suffix.length());
+            }
+        }
+        return null;
+    }
+
+    private static boolean isResultName(String result) {
+        return result != null && RESULT_NAME.matcher(result).matches() && !result.contains("..");
+    }
+
+    /** The entry of the .zip as a stream of its own: closing it leaves the .zip open for the next entry. */
+    private static InputStream keepOpen(InputStream in) {
+        return new java.io.FilterInputStream(in) {
+            @Override
+            public void close() {
+                // the ZipInputStream is closed by importZip
+            }
+        };
     }
 
     private static byte[] readLimited(InputStream in, int max) throws IOException {

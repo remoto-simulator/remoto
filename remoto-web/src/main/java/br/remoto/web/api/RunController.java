@@ -193,8 +193,11 @@ class RunController {
     }
 
     /** Traz de volta uma execução exportada (.zip), com um id novo, para ver os resultados de novo. */
-    @Operation(summary = "Import a run exported as .zip",
-            description = "The run comes back with a new id, so importing it twice gives two runs.")
+    @Operation(summary = "Import a run from a .zip",
+            description = "Takes the .zip of export.zip (results as results/*.csv) and the folder of remoto run "
+                    + "zipped as it is (results as results/*.csv.gz), at the top of the .zip or inside folders; "
+                    + "a .zip with more than one run is refused. The run comes back with a new id, so importing "
+                    + "it twice gives two runs.")
     @PostMapping(path = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<RunManifest> importZip(Caller caller, @RequestParam("file") MultipartFile file) throws IOException {
         try (var in = file.getInputStream()) {

@@ -195,6 +195,20 @@ class ApiIntegrationTest {
                 .andExpect(content().string(original));
         mvc.perform(get("/api/runs/" + importedId + "/menu").session(session("bruno")))
                 .andExpect(jsonPath("$.complete").value(true));
+        // the folder remoto run writes, zipped as it is (each result a .csv.gz, the folder itself in
+        // the .zip), comes in too; it was refused with "the simulation has no results"
+        String fromFolder = mvc.perform(multipart("/api/runs/import")
+                        .file(new MockMultipartFile("file", "pasta.zip", "application/zip", asCommandLineFolder(zip, "rapido/")))
+                        .session(session("bruno")).with(csrf()))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status").value("DONE"))
+                .andReturn().getResponse().getContentAsString();
+        String fromFolderId = JsonPath.read(fromFolder, "$.runId");
+        mvc.perform(get("/api/runs/" + fromFolderId + "/results/forca-SOL.csv").session(session("bruno")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(original));
+        mvc.perform(get("/api/runs/" + fromFolderId + "/menu").session(session("bruno")))
+                .andExpect(jsonPath("$.complete").value(true));
         // an imported run says so, and its scenario, of another area, is not called deleted (issue
         // #72, S37); a run made here writes no such field
         mvc.perform(get("/api/runs/" + importedId).session(session("bruno")))
@@ -364,6 +378,27 @@ class ApiIntegrationTest {
                 .andExpect(status().isNoContent())
                 .andExpect(header().stringValues(HttpHeaders.SET_COOKIE, hasItem(containsString("Max-Age=0"))));
         assertThat(session("ana").isInvalid()).isTrue();
+    }
+
+    /** An exported run as the folder of remoto run zipped: each result a .csv.gz, all inside {@code folder}. */
+    private static byte[] asCommandLineFolder(byte[] exported, String folder) throws Exception {
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        try (var in = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(exported));
+             var out = new java.util.zip.ZipOutputStream(bytes)) {
+            for (java.util.zip.ZipEntry e; (e = in.getNextEntry()) != null; ) {
+                boolean result = e.getName().endsWith(".csv");
+                out.putNextEntry(new java.util.zip.ZipEntry(folder + e.getName() + (result ? ".gz" : "")));
+                if (result) {
+                    var gz = new java.util.zip.GZIPOutputStream(out);
+                    in.transferTo(gz);
+                    gz.finish();
+                } else {
+                    in.transferTo(out);
+                }
+                out.closeEntry();
+            }
+        }
+        return bytes.toByteArray();
     }
 
     private static java.util.List<String> zipEntries(byte[] zip) throws Exception {

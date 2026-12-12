@@ -8,15 +8,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import static br.remoto.storage.StorageTestSupport.scenario;
 import static br.remoto.storage.StorageTestSupport.user;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class FileRunRepositoryTest {
 
@@ -131,5 +140,189 @@ class FileRunRepositoryTest {
 
         assertThat(readerError.get()).isNull();
         assertThat(runs.find(ana, m.runId())).hasValueSatisfying(r -> assertThat(r.pinned()).isFalse());
+    }
+
+    /**
+     * The folder {@code remoto run} writes keeps each result as {@code .csv.gz}, and the import only
+     * counted {@code results/*.csv}: the folder zipped as it is was refused with "the simulation has
+     * no results". It comes in now, with the same results as the .zip the export writes.
+     */
+    @Test
+    void importsTheFolderOfRemotoRunZippedAsItIs() throws Exception {
+        RunManifest original = finishedRun();
+        ByteArrayOutputStream exported = new ByteArrayOutputStream();
+        runs.exportZip(ana, original.runId(), exported);
+
+        RunManifest fromExport = runs.importZip(user("bruno"), new ByteArrayInputStream(exported.toByteArray()));
+        RunManifest fromFolder = runs.importZip(user("bruno"), new ByteArrayInputStream(zipOfFolder(original, "", '/', false)));
+
+        assertThat(fromFolder.runId()).isNotEqualTo(original.runId()).isNotEqualTo(fromExport.runId());
+        assertThat(fromFolder.status()).isEqualTo(RunStatus.DONE);
+        assertThat(fromFolder.imported()).isTrue();
+        assertThat(fromFolder.scenarioSha256()).isEqualTo(original.scenarioSha256());
+        assertThat(runs.resultNames(user("bruno"), fromFolder.runId()))
+                .containsExactlyInAnyOrder("forca-SOL", "emg-SOL")
+                .containsExactlyInAnyOrderElementsOf(runs.resultNames(user("bruno"), fromExport.runId()));
+        for (String name : List.of("forca-SOL", "emg-SOL")) {
+            assertThat(csv(user("bruno"), fromFolder, name))
+                    .isEqualTo(csv(ana, original, name))
+                    .isEqualTo(csv(user("bruno"), fromExport, name));
+        }
+    }
+
+    /**
+     * Zipping a folder puts the folder itself in the .zip, and the path to it when it is zipped from
+     * above. The run is found wherever it is, whatever the folder is called (even {@code results},
+     * with a result before the manifest), with the separator Compress-Archive of Windows PowerShell
+     * writes, and beside entries that are not of the run.
+     */
+    @Test
+    void importsARunInsideFoldersOfTheZip() throws Exception {
+        RunManifest original = finishedRun();
+        String expected = csv(ana, original, "forca-SOL");
+
+        for (byte[] zip : List.of(
+                zipOfFolder(original, "minha-simulacao/", '/', false),
+                zipOfFolder(original, "results/", '/', true),
+                zipOfFolder(original, "resultados/minha-simulacao/", '/', false),
+                zipOfFolder(original, "soleus/", '\\', false))) {
+            RunManifest imported = runs.importZip(user("bruno"), new ByteArrayInputStream(zip));
+
+            assertThat(runs.resultNames(user("bruno"), imported.runId())).containsExactlyInAnyOrder("forca-SOL", "emg-SOL");
+            assertThat(csv(user("bruno"), imported, "forca-SOL")).isEqualTo(expected);
+        }
+        assertThat(FileRunRepository.rootOf("manifest.json")).isEmpty();
+        assertThat(FileRunRepository.rootOf("results/forca-SOL.csv")).isEmpty();
+        assertThat(FileRunRepository.rootOf("results/manifest.json")).isEqualTo("results/");
+        assertThat(FileRunRepository.rootOf("results/results/forca-SOL.csv.gz")).isEqualTo("results/");
+        assertThat(FileRunRepository.rootOf("a/b/results/forca-SOL.csv")).isEqualTo("a/b/");
+        assertThat(FileRunRepository.rootOf("a/b/config.json")).isEqualTo("a/b/");
+        assertThat(FileRunRepository.rootOf("a/results/b/forca-SOL.csv")).isNull();
+        assertThat(FileRunRepository.rootOf("__MACOSX/soleus/._manifest.json")).isNull();
+        assertThat(FileRunRepository.rootOf("notes.txt")).isNull();
+    }
+
+    /**
+     * The limit of the import is on what the .zip unpacks to. A result that comes compressed counts
+     * by what it expands to, not by the few bytes it has in the .zip, and a refused import leaves
+     * nothing behind.
+     */
+    @Test
+    void refusesACompressedResultThatUnpacksBeyondTheLimit() throws Exception {
+        RunManifest original = finishedRun();
+        double[] t = new double[20_000];
+        new CsvGzResultSink(runs.resultsDir(ana, original.runId())).series("angulo", "graus", t, t);
+        byte[] zip = zipOfFolder(original, "", '/', false);
+        assertThat(zip.length).isLessThan(8_192);
+
+        runs.maxImportBytes = 8_192;
+        assertThatThrownBy(() -> runs.importZip(user("bruno"), new ByteArrayInputStream(zip)))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(".zip");
+        assertThat(runs.list(user("bruno"))).isEmpty();
+
+        runs.maxImportBytes = FileRunRepository.MAX_IMPORT_BYTES;
+        RunManifest imported = runs.importZip(user("bruno"), new ByteArrayInputStream(zip));
+        assertThat(csv(user("bruno"), imported, "angulo")).isEqualTo(csv(ana, original, "angulo"));
+    }
+
+    /**
+     * A folder with several runs in it (the runs of a sweep, a whole area) is refused: importing
+     * the first and answering "imported" would hide that the others stayed out.
+     */
+    @Test
+    void refusesAZipWithMoreThanOneRun() throws Exception {
+        RunManifest first = finishedRun();
+        RunManifest second = finishedRun();
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            for (RunManifest m : List.of(first, second)) {
+                try (var in = new java.util.zip.ZipInputStream(
+                        new ByteArrayInputStream(zipOfFolder(m, "runs/" + m.runId() + "/", '/', false)))) {
+                    for (ZipEntry e; (e = in.getNextEntry()) != null; ) {
+                        if (e.getName().startsWith("runs/")) {
+                            zip.putNextEntry(new ZipEntry(e.getName()));
+                            in.transferTo(zip);
+                            zip.closeEntry();
+                        }
+                    }
+                }
+            }
+        }
+
+        assertThatThrownBy(() -> runs.importZip(user("bruno"), new ByteArrayInputStream(bytes.toByteArray())))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("mais de uma simulação");
+        assertThat(runs.list(user("bruno"))).isEmpty();
+    }
+
+    /** A result with a name the engine would not write is refused, in either format, not left out. */
+    @Test
+    void refusesAResultWithAnInvalidName() throws Exception {
+        RunManifest original = finishedRun();
+        Path results = runs.resultsDir(ana, original.runId());
+        Files.copy(results.resolve("forca-SOL.csv.gz"), results.resolve("forca SOL.csv.gz"));
+
+        assertThatThrownBy(() -> runs.importZip(user("bruno"),
+                new ByteArrayInputStream(zipOfFolder(original, "soleus/", '/', false))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("nome de resultado inválido: soleus/results/forca SOL.csv.gz");
+        assertThat(runs.list(user("bruno"))).isEmpty();
+    }
+
+    @Test
+    void refusesAResultNamedGzThatIsNotCompressed() throws Exception {
+        RunManifest original = finishedRun();
+        Files.write(runs.resultsDir(ana, original.runId()).resolve("falso.csv.gz"),
+                "t_ms,valor[N]\n0.0,1.0\n".getBytes(StandardCharsets.UTF_8));
+
+        assertThatThrownBy(() -> runs.importZip(user("bruno"),
+                new ByteArrayInputStream(zipOfFolder(original, "", '/', false))))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining(".zip");
+        assertThat(runs.list(user("bruno"))).isEmpty();
+    }
+
+    /** A finished run of ana with two results. */
+    private RunManifest finishedRun() throws Exception {
+        RunManifest m = runs.create(ana, scenario("x"), "motor-1");
+        CsvGzResultSink sink = new CsvGzResultSink(runs.resultsDir(ana, m.runId()));
+        sink.series("forca-SOL", "N", new double[]{0, 1, 2}, new double[]{0.5, 1.5, 2.5});
+        sink.series("emg-SOL", "mV", new double[]{0, 1, 2}, new double[]{0.1, -0.2, 0.3});
+        RunManifest done = m.running(Instant.now()).finished(RunStatus.DONE, Instant.now(), null);
+        runs.save(ana, done);
+        return done;
+    }
+
+    /**
+     * The folder of the run zipped as it is on disk, which is how {@code remoto run} leaves it, with
+     * the results as {@code .csv.gz}: under {@code root} inside the .zip, with the given separator,
+     * the results before the manifest if asked, and with entries that are not of the run, among
+     * them the ones macOS adds.
+     */
+    private byte[] zipOfFolder(RunManifest m, String root, char separator, boolean resultsFirst) throws Exception {
+        Path dir = runs.resultsDir(ana, m.runId()).getParent();
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes); Stream<Path> walk = Files.walk(dir)) {
+            for (String clutter : List.of("__MACOSX/soleus/._manifest.json", "__MACOSX/soleus/results/._forca-SOL.csv.gz",
+                    "__MACOSX/soleus/manifest.json", root + ".DS_Store", root + "results/._emg-SOL.csv.gz", "notes.txt")) {
+                zip.putNextEntry(new ZipEntry(clutter));
+                zip.closeEntry();
+            }
+            Comparator<Path> order = Comparator.naturalOrder();
+            for (Path file : walk.filter(Files::isRegularFile).sorted(resultsFirst ? order.reversed() : order).toList()) {
+                String name = root + dir.relativize(file).toString().replace('\\', '/');
+                zip.putNextEntry(new ZipEntry(name.replace('/', separator)));
+                Files.copy(file, zip);
+                zip.closeEntry();
+            }
+        }
+        return bytes.toByteArray();
+    }
+
+    private String csv(UserId owner, RunManifest m, String name) throws Exception {
+        try (InputStream in = ResultFiles.openCsv(runs.resultsDir(owner, m.runId()), name)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
     }
 }

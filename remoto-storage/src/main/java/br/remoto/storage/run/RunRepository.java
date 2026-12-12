@@ -50,11 +50,14 @@ public interface RunRepository {
     void exportZip(UserId owner, String runId, OutputStream out);
 
     /**
-     * Traz de volta uma execução exportada por {@link #exportZip}: confere o manifesto, a
-     * configuração (pelo hash gravado no manifesto) e os nomes dos resultados, e a grava na área
-     * de {@code owner} com um id novo.
+     * Brings a run back from a .zip: one written by {@link #exportZip}, with the results as
+     * {@code results/<name>.csv}, or the folder of {@code remoto run} zipped as it is, with them as
+     * {@code results/<name>.csv.gz}, at the top of the .zip or inside folders. A .zip with more than
+     * one run in it is refused. Checks the manifest,
+     * the configuration (by the hash written in the manifest) and the names of the results, and
+     * writes the run in the area of {@code owner} with a new id.
      *
-     * @throws IllegalArgumentException se o arquivo não é uma execução exportada válida
+     * @throws IllegalArgumentException if the file is not a valid run
      */
     RunManifest importZip(UserId owner, InputStream zip);
 }

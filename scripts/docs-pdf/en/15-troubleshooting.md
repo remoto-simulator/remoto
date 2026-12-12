@@ -36,7 +36,7 @@ simulation; the second, with the simulator in the browser; the third, with the c
 | **My simulations and my scenarios are gone** | The area is tied to the browser by a cookie. Another browser, private mode, clearing the cookies or 30 days without use give an empty area. Finished simulations without a pin are deleted after 30 days. So as not to lose them: the pin, *Export* and *My data → Export all* |
 | **Error 404 when opening a saved address** | The address of a simulation or of a batch is valid only in the area where it was made. To show it to someone else, export the `.zip` |
 | **The chart shows fewer points than the simulation has** | It is the preview, which preserves the peaks. *Download CSV* has every point |
-| **The import refused a file** | The list of refused files gives the reason for each one. A scenario goes through the same check as in the editor; a simulation has to be a `.zip` exported by ReMoto, of a finished simulation. To import a folder of the command line, see *Keeping, moving and running on your machine* |
+| **The import refused a file** | The list of refused files gives the reason for each one. A scenario goes through the same check as in the editor; a simulation has to be the `.zip` of a finished simulation, be it the one *Export* writes or the folder of `remoto run` zipped, with one simulation only. On the folder of the command line, see *Keeping, moving and running on your machine* |
 | **There is no Export (NWB) button** | That server does not have the converter installed. *Use in Python* shows the commands to make the file on your computer |
 | **The FFT does not appear in Analysis** | It exists only for series sampled at a constant step (force, EMG, potential, angle), and not for spikes, rates and intervals |
 

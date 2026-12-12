@@ -117,7 +117,7 @@ quanto tempo levou para rodar. Um clique numa linha abre os resultados à direit
 | **Guardar** (alfinete) | Protege a simulação da limpeza automática (veja abaixo) |
 | **Exportar** | Baixa a simulação num `.zip`: a configuração usada e todos os resultados em CSV |
 | **×** | Cancela a simulação que está rodando, ou apaga a que já terminou |
-| **Importar…** | Traz de volta uma simulação exportada antes (`.zip`), para ver os resultados de novo. Ela entra como uma simulação nova da sua área |
+| **Importar…** | Traz de volta uma simulação exportada antes (`.zip`), ou a pasta do `remoto run` compactada, para ver os resultados de novo. Ela entra como uma simulação nova da sua área |
 
 Os **lotes de repetições** (capítulo *Repetições com várias sementes*) têm uma entrada própria no alto da
 lista, *Lote de N repetições*, que abre a página do lote. Quando a lista é aberta a partir de um cenário

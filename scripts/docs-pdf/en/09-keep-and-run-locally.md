@@ -33,8 +33,8 @@ Everything ReMoto keeps fits in three kinds of file:
 Export in the first and import in the second. The *Import…* of *My scenarios* takes `.json` and `.zip` with
 several scenarios (up to 100 at a time, 5 MB each); each scenario is checked as the editor would check it,
 and the refused ones are listed with the reason. The *Import…* of *My simulations* takes the `.zip` of a
-finished simulation (up to 5,000 files and 2 GB uncompressed); it comes in with a new code and is marked as
-imported.
+finished simulation (up to 5,000 files and 2 GB uncompressed), be it the one *Export* writes or the folder
+of `remoto run` zipped; it comes in with a new code and is marked as imported.
 
 ### From the browser to the command line
 
@@ -49,23 +49,22 @@ give identical results, bit for bit.
 
 ### From the command line to the browser
 
-The folder `remoto run` writes keeps the results compressed (`results/*.csv.gz`); the `.zip` the browser
-imports wants them uncompressed (`results/*.csv`). This small Python program does the conversion:
+Zip the folder `remoto run` wrote, as it is, and import the `.zip` in *My simulations*. The results do not
+need to be uncompressed (`results/*.csv.gz`), and the `.zip` may hold the folder or only what is in it:
 
-```python
-import gzip, os, zipfile
+```
+# Windows (PowerShell)
+Compress-Archive -Path results\my-scenario -DestinationPath my-scenario.zip
 
-folder = "results/my-scenario"            # the folder of remoto run
-with zipfile.ZipFile("my-scenario.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    z.write(f"{folder}/manifest.json", "manifest.json")
-    z.write(f"{folder}/config.json", "config.json")
-    for name in os.listdir(f"{folder}/results"):
-        data = gzip.open(f"{folder}/results/{name}").read()
-        z.writestr("results/" + name.removesuffix(".gz"), data)
+# Linux and macOS
+zip -r my-scenario.zip results/my-scenario
 ```
 
-Import `my-scenario.zip` in *My simulations* and the simulation opens on the results screen, with all the
-charts and the analysis tools. It is a good way to look at a long simulation made on a cluster.
+The compress command of the file manager does the same. The simulation opens on the results screen, with
+all the charts and the analysis tools: it is a good way to look at a long simulation made on a cluster.
+
+A `.zip` with more than one simulation is refused: import one folder at a time. The folders `run-1`,
+`run-2`… of a sweep (`remoto sweep --keep-runs`) have no `manifest.json` and cannot be imported.
 
 ## Running the simulator on your machine
 

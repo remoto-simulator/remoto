@@ -36,7 +36,7 @@ simulação; a segunda, do simulador no navegador; a terceira, da linha de coman
 | **Minhas simulações e meus cenários sumiram** | A área é ligada ao navegador por um cookie. Outro navegador, o modo anônimo, a limpeza dos cookies ou 30 dias sem uso dão uma área vazia. Simulações terminadas e sem alfinete são apagadas depois de 30 dias. Para não perder: alfinete, *Exportar* e *Meus dados → Exportar tudo* |
 | **Erro 404 ao abrir um endereço guardado** | O endereço de uma simulação ou de um lote só vale na área em que ela foi feita. Para mostrar a outra pessoa, exporte o `.zip` |
 | **O gráfico mostra menos pontos do que a simulação tem** | É a prévia, que preserva os picos. O *Baixar CSV* tem todos os pontos |
-| **A importação recusou um arquivo** | A lista de recusados diz o motivo de cada um. Um cenário passa pela mesma conferência do editor; uma simulação precisa ser um `.zip` exportado pelo ReMoto, de uma simulação terminada. Para importar uma pasta da linha de comando, veja *Guardar, levar e rodar na sua máquina* |
+| **A importação recusou um arquivo** | A lista de recusados diz o motivo de cada um. Um cenário passa pela mesma conferência do editor; uma simulação precisa ser o `.zip` de uma simulação terminada, seja o que o *Exportar* grava, seja a pasta do `remoto run` compactada, com uma simulação só. Sobre a pasta da linha de comando, veja *Guardar, levar e rodar na sua máquina* |
 | **Não há botão Exportar (NWB)** | Aquele servidor não tem o conversor instalado. *Usar em Python* mostra os comandos para gerar o arquivo no seu computador |
 | **A FFT não aparece em Análise** | Ela só existe para séries amostradas a passo constante (força, EMG, potencial, ângulo), e não para disparos, taxas e intervalos |
 
