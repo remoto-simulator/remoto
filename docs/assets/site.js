@@ -242,7 +242,8 @@
       }
       var extra = document.createElement('a');
       extra.href = source.getAttribute('href');
-      extra.textContent = source.textContent;
+      // one name in both languages, short enough for one line of the menu (asked by the user)
+      extra.textContent = /notebook\.google\.com/.test(extra.href) ? 'ReMoto Gemini Notebook' : source.textContent;
       if (source.title) {
         extra.title = source.title;
       }
