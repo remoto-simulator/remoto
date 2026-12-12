@@ -348,6 +348,10 @@
          th:text="#{nav.repository}">GitHub</a>
     </nav>
     <div class="conta idiomas"><th:block th:replace="~{fragments :: idioma}"></th:block></div>
+    <!-- the unified search of the site, the manual, the simulator and the API: the script and its
+         index are the site's (docs/assets), at the root of the same domain; with the simulator
+         alone, without the site, the script is not there and nothing appears -->
+    <script src="/assets/search.js" defer></script>
   </div>
 </th:block>
 

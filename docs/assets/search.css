@@ -1,0 +1,48 @@
+/* ReMoto — the unified search (search.js), in the top bar of the site and in the bar of the simulator.
+   The colors are those of both (site.css, app.css), written here so the file serves either. */
+.busca { position: relative; display: flex; align-items: center; }
+.busca-campo {
+  width: 9.5rem; min-height: 32px; padding: 0 .6rem 0 1.9rem;
+  font: 400 .85rem/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #17212b;
+  background: #fcfaf5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6874' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") no-repeat .55rem 50% / .95rem;
+  border: 1px solid #c9c3b2; border-radius: 4px;
+  transition: width .15s ease;
+}
+.busca-campo::placeholder { color: #5d6874; }
+.busca-campo:focus { outline: 2px solid #1f5f99; outline-offset: 1px; width: 15rem; background-color: #fff; }
+.busca-painel {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 60;
+  width: min(38rem, calc(100vw - 1.5rem)); max-height: min(72vh, 40rem); overflow-y: auto;
+  padding: .35rem 0 .5rem; background: #fff; color: #17212b;
+  border: 1px solid #c9c3b2; border-radius: 6px; box-shadow: 0 10px 30px rgba(23, 33, 43, .18);
+  font: 400 .9rem/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-transform: none; letter-spacing: normal; text-align: left;
+}
+.busca-painel[hidden] { display: none; }
+.busca-aviso { margin: .5rem .9rem; color: #5d6874; }
+.busca-grupo + .busca-grupo { border-top: 1px solid #e7e2d4; margin-top: .3rem; padding-top: .2rem; }
+.busca-fonte {
+  margin: .45rem .9rem .2rem; color: #5d6874;
+  font: 600 .68rem/1 ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: .09em; text-transform: uppercase;
+}
+.busca-item {
+  display: block; padding: .4rem .9rem; color: inherit; text-decoration: none;
+  border-left: 3px solid transparent;
+}
+.busca-item:hover, .busca-item.ativa { background: #e8f0f8; border-left-color: #1f5f99; }
+.busca-titulo { display: block; font-weight: 600; color: #153f67; }
+.busca-onde { display: block; font-size: .78rem; color: #5d6874; margin-top: .1rem; }
+.busca-trecho { display: block; font-size: .82rem; color: #3b4652; margin-top: .15rem; }
+.busca-painel mark { background: #ffe9a8; color: inherit; padding: 0 1px; border-radius: 2px; }
+.busca-mais {
+  margin: .15rem .9rem .2rem; padding: .2rem 0; background: none; border: 0; cursor: pointer;
+  color: #1f5f99; font: 600 .8rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.busca-mais:hover { text-decoration: underline; }
+/* On a phone the box takes a line of its own under the places, in the site and in the simulator. */
+@media (max-width: 640px) {
+  .top .busca, .topo .busca { order: 4; flex: 1 0 100%; margin: .25rem 0 .35rem; }
+  .busca-campo, .busca-campo:focus { width: 100%; }
+  .busca-painel { left: 0; right: auto; width: 100%; }
+}

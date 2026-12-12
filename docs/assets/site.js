@@ -17,6 +17,8 @@
   'use strict';
 
   var BOX = 'remoto';
+  // this file, to load the search beside it (search.js)
+  var SELF = typeof document !== 'undefined' && document.currentScript;
   // Domínios de segundo nível (com.br, co.uk, gov.br...): nesses, o domínio do site tem 3 rótulos.
   var SECOND_LEVEL = /^(com|org|net|gov|edu|ac|co|mil|int)$/;
 
@@ -367,8 +369,20 @@
     mark();
   }
 
+  /** The unified search of the site, the manual, the simulator and the API (search.js). */
+  function search() {
+    if (!SELF || !SELF.src || !document.createElement || document.querySelector('script[src$="assets/search.js"]')) {
+      return;
+    }
+    var s = document.createElement('script');
+    s.src = new URL('search.js', SELF.src).href;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   function start() {
     guideMenu();
+    search();
     // o deduzido primeiro, para a página não ficar esperando a rede; o configurado corrige depois
     fill(null);
     configured(function (info) {

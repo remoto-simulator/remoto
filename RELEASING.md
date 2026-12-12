@@ -94,6 +94,19 @@ the last release, regenerate the user manual, which the site links to, and commi
 `scripts/docs-pdf/pt/` and `en/`, one file per chapter with the same content in each language, and
 `node scripts/manual-screenshots.mjs` remakes the screenshots that are only in it). The manual
 served is then the one of the version online, and its cover names that version. For a release that is not the one the SNAPSHOT heads for (a patch with `-patch`), give the number: `python scripts/docs-pdf.py --version X.Y.Z`.
+It also writes `scripts/docs-pdf/sections-pt.json` and `sections-en.json`, the text and page of
+each section, which the search index reads; commit them with the PDFs.
+
+The release script builds the index of the unified search of the site by itself, and puts it in
+the release commit (`docs/assets/search/en.json` and `pt.json`): `SearchSourcesExportTest` exports
+the screens of the editor, the public scenarios and the operations of the API, and
+`node scripts/search-index.mjs` joins them to the pages of the site and the sections of the manual.
+To build it by hand, for a look before the release:
+
+```
+./mvnw -pl remoto-web -am test -Dtest=SearchSourcesExportTest -Dsurefire.failIfNoSpecifiedTests=false -Dremoto.search.out=target/search-sources
+node scripts/search-index.mjs
+```
 
 1. **Check that every change of results has its engine suffix.** Every commit that regenerated a
    reference changed a result:

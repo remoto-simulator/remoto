@@ -381,10 +381,23 @@ if $DRY_RUN; then
   exit 0
 fi
 
+# 0. The index of the unified search of the site (docs/assets/search), for this release: the
+#    simulator and the API exported by SearchSourcesExportTest, the site and the manual read from
+#    docs/ and scripts/docs-pdf/sections-*.json. It goes in the release commit. Before anything
+#    else changes, so a failure here leaves the checkout as it was.
+SEARCH_SOURCES="$(pwd)/target/search-sources"
+mkdir -p target
+if ! ./mvnw -B -q -pl remoto-web -am test -Dtest=SearchSourcesExportTest -Dsurefire.failIfNoSpecifiedTests=false \
+       -Dremoto.search.out="$SEARCH_SOURCES" > target/search-sources.log 2>&1 \
+   || ! node scripts/search-index.mjs --sources "$SEARCH_SOURCES" --version "$RELEASE"; then
+  git checkout -q -- docs/assets/search 2>/dev/null || true
+  die "the search index could not be built (target/search-sources.log); nothing was changed"
+fi
+
 # 1. The release commit.
 ./mvnw -B -q versions:set -DnewVersion="$RELEASE" -DprocessAllModules=true -DgenerateBackupPoms=false
 js release "$RELEASE" "$RELEASED_AT"
-git add pom.xml '*/pom.xml' CHANGELOG.md
+git add pom.xml '*/pom.xml' CHANGELOG.md docs/assets/search
 git commit -q -F - <<EOF
 Release $RELEASE
 

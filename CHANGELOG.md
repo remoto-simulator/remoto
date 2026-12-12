@@ -18,6 +18,16 @@ identifiers below are those of `master`.
 To be released as 4.5.0. Software version on `master`: `4.5.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1`.
 
+### Added
+
+- **A unified search** in the top bar of the site and of the simulator: one box that searches the
+  pages of the site, the user manual (each result opens the PDF at its page), the screens and
+  fields of the editor, the public scenarios and the operations of the API (each opens in the
+  Swagger UI). It matches the start of words, without accents or case, and a word typed with a slip
+  stands for the closest ones. The search runs in the browser, on an index of each language that
+  the release builds (`scripts/search-index.mjs`, from `SearchSourcesExportTest` and the sections
+  of the manual), so it describes the version online. `/` or Ctrl+K puts the cursor in the box.
+
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25136385](https://doi.org/10.5281/zenodo.25136385).

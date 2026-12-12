@@ -18,6 +18,8 @@ page of each entry of the table of contents, read from those bookmarks.
 
     python scripts/docs-pdf.py            # every language that has its chapters
     python scripts/docs-pdf.py pt         # one of them
+    python scripts/docs-pdf.py --sections-only   # only scripts/docs-pdf/sections-<lang>.json, from the PDFs
+                                                 # already built, for the search index
 
 Writes docs/downloads/ReMoto-manual-pt.pdf and ReMoto-manual-en.pdf, linked from the site. Run it again
 when a screen, an option of the command line, the API, pyremoto or the guide changes, and before a
@@ -26,6 +28,7 @@ release, so that the manual served is the one of the version online.
 Needs Python 3 with beautifulsoup4, markdown and pypdf, and Chrome or Edge.
 """
 import datetime
+import json
 import html
 import os
 import re
@@ -437,6 +440,50 @@ def outline_pages(pdf, toc):
     return pages, len(reader.pages)
 
 
+def write_sections(lang, book, pages):
+    """The text and page of each entry of the contents, for the unified search of the site.
+
+    scripts/search-index.mjs reads scripts/docs-pdf/sections-<lang>.json and links each section to
+    its page of the PDF (#page=N). The text of a section is what comes after its heading up to the
+    next entry of the contents.
+    """
+    soup = BeautifulSoup(book.build(pages), 'html.parser')
+    for gone in soup.select('style, .cover, nav.toc'):
+        gone.decompose()
+    ids = {hid: (level, text) for level, hid, text in book.toc}
+    order, texts, current = [], {}, None
+    for node in soup.body.descendants:
+        if getattr(node, 'name', None) in ('h1', 'h2', 'h3', 'h4') and node.get('id') in ids:
+            current = node['id']
+            order.append(current)
+            texts[current] = []
+        elif isinstance(node, str) and current and not node.find_parent(['h1', 'h2', 'h3', 'h4']):
+            texts[current].append(node)
+    chapter, out = '', []
+    for hid in order:
+        level, title = ids[hid]
+        if level <= 2:
+            chapter = title
+        out.append({'title': title, 'chapter': chapter if level > 2 else '', 'level': level,
+                    'page': pages.get(hid), 'text': re.sub(r'\s+', ' ', ''.join(texts[hid])).strip()})
+    target = os.path.join(SRC, 'sections-%s.json' % lang)
+    with open(target, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(out, f, ensure_ascii=False, indent=0)
+        f.write('\n')
+    print('%s: %d sections' % (os.path.relpath(target, ROOT), len(out)))
+
+
+def sections_only(lang):
+    """The sections of the PDF that is already there, without printing it again."""
+    book = Book(lang)
+    book.build()  # fills the contents, which the pages are matched against
+    pages, _ = outline_pages(os.path.join(DOCS, 'downloads', OUT[lang]), book.toc)
+    missing = [text for level, hid, text in book.toc if hid not in pages]
+    if missing:
+        sys.exit('entries of the contents without a page in the PDF of %s: %s' % (lang, '; '.join(missing[:8])))
+    write_sections(lang, book, pages)
+
+
 def has_chapters(lang):
     return all(os.path.exists(os.path.join(SRC, lang, c + '.md'))
                for _, chapters in PARTS[lang] for c in chapters if not isinstance(c, tuple))
@@ -455,6 +502,7 @@ def make(lang):
     if missing:
         sys.exit('entries of the contents without a page in %s: %s' % (out, '; '.join(missing[:8])))
     print('%s: %d pages, %d entries in the contents' % (os.path.relpath(out, ROOT), total, len(book.toc)))
+    write_sections(lang, book, pages)
 
 
 if __name__ == '__main__':
@@ -465,10 +513,13 @@ if __name__ == '__main__':
             sys.exit('--version takes the release, as X.Y.Z')
         VERSION = asked[at + 1]
         del asked[at:at + 2]
+    only = '--sections-only' in asked
+    if only:
+        asked.remove('--sections-only')
     for lang in (asked or list(PARTS)):
         if not has_chapters(lang):
             if asked:
                 sys.exit('scripts/docs-pdf/%s/ does not have every chapter of PARTS' % lang)
             print('%s: skipped, scripts/docs-pdf/%s/ does not have every chapter yet' % (lang, lang))
             continue
-        make(lang)
+        sections_only(lang) if only else make(lang)

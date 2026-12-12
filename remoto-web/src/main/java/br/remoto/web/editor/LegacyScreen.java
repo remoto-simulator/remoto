@@ -192,6 +192,11 @@ public final class LegacyScreen {
         return parts;
     }
 
+    /** The notes of the screen, in English, for the export of the search index. */
+    List<String> notes() {
+        return notes;
+    }
+
     /** Seleção efetiva: o que veio do pedido, se for uma opção válida, ou o padrão do Action original. */
     public Map<String, String> selection(Configuration conf, Map<String, String> requested) {
         Map<String, String> selection = new LinkedHashMap<>();
