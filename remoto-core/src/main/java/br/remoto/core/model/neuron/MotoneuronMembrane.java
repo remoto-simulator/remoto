@@ -24,6 +24,8 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
     private double gCoupling;
     private double thresholdCa;
     private double tDendritePIC;
+    /** Scales the gain γ of the calcium current (issue #108); 1 leaves it as it is. */
+    private double persistentModulation = 1.0;
     private PulseChannel ca;
     private DoubleUnaryOperator somaInjection;
     private DoubleUnaryOperator dendriteInjection;
@@ -79,7 +81,7 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
 
     /** Depois do soma: com γCa > 0, o soma acima do limiar do cálcio inicia a PIC no dendrito. */
     public void checkPersistentInwardCurrent(double t) {
-        if (settings.gammaCa() > 0) {
+        if (settings.gammaCa() * persistentModulation > 0) {
             if (vs > thresholdCa && t - tDendritePIC > PIC_INTERVAL) {
                 startPersistentInwardCurrent(t);
             }
@@ -95,8 +97,10 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
         double iIonic = 0;
         double iSynaptic = 0;
 
-        if (settings.gammaCa() > 0) {
-            iIonic += ca.current(t, v) * settings.gammaCa();
+        // with the modulation at 1, gamma is the very double of γCa
+        double gamma = settings.gammaCa() * persistentModulation;
+        if (gamma > 0) {
+            iIonic += ca.current(t, v) * gamma;
         }
 
         iSynaptic += dendExcit.current(t, v);
@@ -189,6 +193,16 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
     @Override
     public double calciumConductance() {
         return ca == null ? 0 : ca.lastValue();
+    }
+
+    @Override
+    public double persistentModulation() {
+        return persistentModulation;
+    }
+
+    @Override
+    public void setPersistentModulation(double factor) {
+        this.persistentModulation = factor;
     }
 
     public PulseChannel ca() {

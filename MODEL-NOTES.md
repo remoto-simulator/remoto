@@ -569,3 +569,75 @@ is why every row of the table names where the engine branches.
 number of those screens under each model choice, one choice away from the complete model at a time,
 and writes which outputs moved. It is how the pulse width (unread by the threshold by current) and
 the Raikova-Aladjov fields that were not stored were found.
+
+## 10. The modulation of the persistent currents
+
+**One factor per pool scales the persistent currents together, and ΔF grows with it.** The factor
+(`persistentModulation`, the *Modulation of the persistent currents* part of the *Motoneurons*
+screen, issue #108) multiplies the gain of the calcium current of the dendrite, which is already
+multiplied by `gammaCa`, and, in the continuous kinetics, the maximal conductance of the persistent
+sodium of the soma. It stands for the serotonin and the noradrenaline of the brainstem, which act on
+both currents (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). At 1 every product is the
+same double as without the factor, and `PublicScenariosTest` holds the 47 public scenarios bit for
+bit; with the pulse membrane the factor scales only the calcium, so with `gammaCa` at 0, as in the
+scenarios of the original database, it does nothing.
+
+**On isolated motoneurons.** Units 1 and 600 of the soleus of `bistability-spasticity` (the smallest
+S and an S two thirds of the way up the pool), built by the factory of the engine with the seed of
+the scenario, `gammaCa` 0.3 and step 0.05 ms, under the same triangular ramp of current in the soma,
+0 to 30 nA and back in 10 s. ΔF is the paired-unit estimate of Gorassini et al. (2002,
+doi:10.1152/jn.00024.2001): the rate of the control unit, unit 1, when unit 600 is recruited minus
+its rate when unit 600 is derecruited, each rate the mean over the 500 ms around the instant. Engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`;
+`PersistentModulationTest` checks the direction, not the values:
+
+| factor | ΔF (spikes/s) | current at recruitment (nA) | current at derecruitment (nA) |
+|---|---|---|---|
+| 0 | −0.21 | 8.98 | 9.16 |
+| 0.25 | 0.40 | 7.21 | 7.26 |
+| 0.5 | 0.44 | 5.59 | 5.65 |
+| 0.75 | 6.89 | 4.57 | 3.58 |
+| 1 | 12.74 | 3.95 | 1.80 |
+
+- **Up to 0.5 there is no hysteresis**: the unit leaves at the current that brought it in, and ΔF is
+  within half a spike per second of zero. The persistent currents still lower the current that
+  recruits it, from 8.98 to 5.59 nA: they add to the input before they hold the unit on.
+- **From 0.75 on, the unit leaves at a lower current than the one that recruited it**, and ΔF grows,
+  to 12.7 spikes/s at 1. Above 1 there is no derecruitment to measure on this ramp: in an earlier
+  pass over units 100, 300 and 500 with peaks of 10 and 20 nA, at 1.5 and at 2 the test units fired
+  into the last 20 ms of the ramp, with less than 0.1 nA left.
+- The control unit is recruited 0.61 s before the test unit at 0 and 0.27 s before at 1, and it has
+  the same factor. The analyses in people ask for a longer gap, so that the current of the control
+  unit is already fully on when the test unit comes in; here part of what ΔF measures may be the
+  current of unit 1 still growing. Since both units get the same current, the rate of unit 1 stands
+  for the input as the method assumes.
+
+**On the scenario.** `bistability-spasticity` as stored (seed 17, 8 s at 0.05 ms, `gammaCa` 0.3, the
+cyclic ramp of the descending command and its withdrawal at 4 s), with `"persistentModulation":
+{"SOL": f}` added and nothing else, run by `remoto run` with the jar built from this change (the
+same engine version), Java 25.0.2, 5 threads. Counted on the spikes of the soma of the 900
+motoneurons of the soleus (`disparos-soma-SOL`); the rate is the mean of the units with two spikes
+or more in the window, and the force is the mean of `forca-SOL` over the last second:
+
+| factor | firing at the first peak, 0.9 to 1.1 s | at the trough, 1.9 to 2.1 s | in the last second, 7 to 8 s | force, 7 to 8 s | last spike |
+|---|---|---|---|---|---|
+| 0.5 | 585, at 25.7 spikes/s | 0 | 0 | 0 N | 3.69 s |
+| 0.75 | 763, at 30.7 spikes/s | 1 | 0 | 0 N | 3.90 s |
+| 1 (as stored) | 811, at 38.0 spikes/s | 373, at 16.6 spikes/s | 307, at 15.4 spikes/s | 346.5 N | 8 s |
+| 1.5 | 825, at 52.0 spikes/s | 806, at 32.6 spikes/s | 804, at 31.6 spikes/s | 2842 N | 8 s |
+
+- **The self-sustained discharge appears between 0.75 and 1**, at this `gammaCa`. At 0.75 the pool
+  recruits 763 units at the peak, keeps one at the trough and none after the second cycle; at 1 it
+  keeps 307 firing after the command is withdrawn, which is what the description of the scenario
+  reports; at 1.5 it keeps almost all of them, at twice the rate, and the force of the soleus stays
+  near 2.8 kN with the command withdrawn.
+- **The isolated units already have hysteresis at 0.75** (ΔF 6.9 spikes/s above), and the pool still
+  derecruits: hysteresis on a slow ramp is not yet firing at zero input. In the pool the input is
+  not a current in the soma but the 100 Poisson axons of the command, through synapses.
+- **ΔF measured in the pool is not a good reading here.** On the first cycle, with unit 1 as the
+  control and every unit recruited at least 250 ms after it and derecruited at least 250 ms before
+  it and before 1.95 s as a test unit, the median ΔF is −0.41 spikes/s at 0.5 (149 pairs), −0.20 at
+  0.75 (212), 1.66 at 1 (193) and 0.93 at 1.5 (11). The ramp rises and falls in 1 s each, where the
+  studies in people use ramps of several seconds, and the Poisson command makes the rate of the
+  control unit noisy. At 1.5 only 11 units derecruit before the trough; that these are the ones with
+  the least persistent current, and that this is why the median falls, is a hypothesis not tested.

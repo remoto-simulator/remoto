@@ -155,6 +155,20 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `projectfr-h-reflex-m-wave` (seed 1, raw soleus EMG, pulse at 5 ms) the M wave has a latency of
   4.47 ms and a first phase of 2.22 ms, and the H reflex 28.91 ms and 2.70 ms. Measures only: no
   result changes.
+- **The modulation of the persistent currents of a pool** (issue #108): the part *Modulation of the
+  persistent currents* of the *Motoneurons* screen and the `persistentModulation` key of the scenario
+  settings ("nucleus" → a factor, 0 or more), which `--param` reaches as
+  `settings.persistentModulation.SOL`. One factor scales together the persistent currents of every
+  motoneuron of the pool, as the serotonin and the noradrenaline of the brainstem do: the gain of
+  the calcium current of the dendrite (with the neuromodulation level of all the pools) and, in the
+  continuous kinetics, the persistent sodium of the soma. With the pulse membrane and a
+  neuromodulation level of 0, as in the scenarios of the original database, it changes nothing. On
+  two motoneurons of `bistability-spasticity` in isolation (units 1 and 600, a triangular ramp of
+  current from 0 to 30 nA and back in 10 s), the paired-unit ΔF of Gorassini et al. (2002) is
+  −0.2 spikes/s with the factor at 0, 0.4 at 0.5, 6.9 at 0.75 and 12.7 at 1; in the scenario itself
+  the firing that outlasts the command appears between 0.75 and 1 (section 10 of `MODEL-NOTES.md`).
+  Without the key the factor is 1 and the results are the same, bit for bit; the engine version does
+  not change.
 - **Conduction velocities drawn from a truncated Gaussian** (issue #86): the
   `axonVelocityDistribution` key of the scenario settings, "nucleus" (a motoneuron pool) or
   "nucleus:type" (an afferent) → `mean`, `sd`, `min` and `max` (m/s), which `--param` reaches as

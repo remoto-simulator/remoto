@@ -140,6 +140,22 @@
             acrescentada no soma e uma corrente de cálcio tipo L sem inativação no dendrito. A diferença prática: na
             primeira, a corrente persistente de entrada é um evento; na segunda é um estado da membrana, que é o que
             produz platôs de despolarização e disparo autossustentado.</p>
+          <p id="pic-modulation">As correntes persistentes não são fixas: a serotonina e a noradrenalina que o tronco
+            encefálico libera sobre os motoneurônios as escalam, e essa neuromodulação pesa mais na excitabilidade de
+            um motoneurônio do que a entrada sináptica (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). O
+            modelo não tem monoaminas; tem um <b>fator das correntes persistentes</b> para cada núcleo (a tela
+            <i>Motoneurônios</i>, <code>persistentModulation</code>), que escala juntos o ganho da corrente de cálcio
+            do dendrito e, na cinética contínua, o sódio persistente do soma. 1, o padrão, não muda nada; com a
+            membrana de pulsos e &gamma; em 0, como nos cenários do banco original, nenhum valor muda nada. Em pessoas
+            essas correntes são estimadas pelo &Delta;F (Gorassini et al., 2002, doi:10.1152/jn.00024.2001): de duas
+            unidades motoras que dividem a entrada, a frequência da primeira quando a segunda é recrutada menos a
+            frequência dela quando a segunda é desrecrutada. Nas unidades 1 e 600 de <code>bistability-spasticity</code>
+            isoladas, sob a mesma rampa de corrente no soma (de 0 a 30&nbsp;nA e de volta em 10&nbsp;s), o &Delta;F é
+            &minus;0,2&nbsp;disparos/s com o fator em 0, 0,4 em 0,5, 6,9 em 0,75 e 12,7 em 1, e a corrente que recruta a
+            unidade 600 cai de 9,0 para 4,0&nbsp;nA. No próprio cenário, cuja entrada é o comando descendente, o disparo
+            que sobrevive ao comando aparece entre 0,75 e 1: em 0,75 nenhuma unidade dispara depois que o comando é
+            retirado; em 1, como está gravado, 307, a 15,4&nbsp;disparos/s; em 1,5, 804, a 31,6&nbsp;disparos/s
+            (semente 17, o último segundo dos 8&nbsp;s).</p>
           <p>Um núcleo não é uniforme. Dentro dele todo parâmetro é <b>graduado do primeiro neurônio ao último</b>, e
             o núcleo se divide em tipos &mdash; S, FR e FF &mdash;, cada um com sua faixa. As células pequenas, de
             alta resistência e limiar baixo, entram primeiro, e as grandes por último: é o princípio do tamanho, que

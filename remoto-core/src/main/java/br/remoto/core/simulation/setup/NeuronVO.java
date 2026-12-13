@@ -52,6 +52,11 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// (in the scenario settings, "reinnervation"); 0 = none, as in the original
 	protected double reinnervation;
 
+	// Motoneurons: the factor that scales the persistent currents of the pool together, the
+	// modulation by the monoamines of the brainstem (in the scenario settings,
+	// "persistentModulation"); 1 = none, as in the original
+	protected double persistentModulation = 1.0;
+
 	// Motoneuron pools and afferents: the truncated Gaussian of the conduction velocities of the
 	// axons, {mean, sd, min, max} in m/s, drawn as in the Fortran ReMoto for demyelinating diseases
 	// (in the scenario settings, "axonVelocityDistribution", issue #86); null = the velocities of
@@ -530,6 +535,14 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(reinnervation >= 0 && reinnervation <= 1) )
 			throw new IllegalArgumentException(Texts.text("neuron.reinnervation", "a fração reinervada vai de 0 (nenhuma) a 1 (todas as fibras dos perdidos)"));
 		this.reinnervation = reinnervation;
+	}
+	public double getPersistentModulation() {
+		return persistentModulation;
+	}
+	public void setPersistentModulation(double persistentModulation) {
+		if( !(persistentModulation >= 0 && Double.isFinite(persistentModulation)) )
+			throw new IllegalArgumentException(Texts.text("neuron.persistentModulation", "o fator das correntes persistentes vai de 0 (nenhuma) para cima; 1 as deixa como estão"));
+		this.persistentModulation = persistentModulation;
 	}
 	/** {mean, sd, min, max} of the truncated Gaussian of the axon velocities (m/s), or null. */
 	public double[] getVelocityDistribution() {

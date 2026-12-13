@@ -119,6 +119,11 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private double thresholdCa;
     private double tDendritePIC;
     private double gCaLBar;
+    /**
+     * Scales the persistent sodium and the calcium current together (issue #108); 1 leaves them as
+     * they are, and multiplying by it then gives the very same doubles.
+     */
+    private double persistentModulation = 1.0;
     private double eCaL = 140.0;
     private double vTraubDend = 35.0;
     private double lTau = 60.0;
@@ -252,7 +257,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     }
 
     private double dVdDt(double t, double v) {
-        double iIonic = gCaLBar * caL * settings.gammaCa() * (eCaL - v);
+        double iIonic = gCaLBar * caL * settings.gammaCa() * persistentModulation * (eCaL - v);
 
         double iSynaptic = 0;
         if (dendExcit != null) {
@@ -271,7 +276,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     private double dVsDt(double t, double v) {
         double gNa = gNaBar * m * m * m * h;
-        double gNap = gNapBar * p * p * p;
+        double gNap = gNapBar * persistentModulation * p * p * p;
         double gKf = gKfBar * n * n * n * n;
         double gKs = gKsBar * r * r;
 
@@ -394,7 +399,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     /** Condutância do sódio persistente no último passo (µS). */
     public double gNap() {
-        return gNapBar * p * p * p;
+        return gNapBar * persistentModulation * p * p * p;
     }
 
     /** Condutância do potássio rápido no último passo (µS). */
@@ -409,7 +414,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     /** Condutância do cálcio tipo L já escalada por γ (µS). */
     public double gCaL() {
-        return gCaLBar * caL * settings.gammaCa();
+        return gCaLBar * caL * settings.gammaCa() * persistentModulation;
     }
 
     @Override
@@ -584,7 +589,17 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         this.gNaBar = g;
     }
 
-    /** Condutância máxima do sódio persistente (µS). */
+    @Override
+    public double persistentModulation() {
+        return persistentModulation;
+    }
+
+    @Override
+    public void setPersistentModulation(double factor) {
+        this.persistentModulation = factor;
+    }
+
+    /** Condutância máxima do sódio persistente (µS), sem a modulação. */
     public double gNapBar() {
         return gNapBar;
     }

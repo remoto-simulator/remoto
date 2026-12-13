@@ -74,4 +74,14 @@ public sealed interface MotoneuronMembraneModel extends Membrane
      * cinética contínua lê a comporta.
      */
     double calciumConductance();
+
+    /**
+     * The factor that scales the persistent currents of this motoneuron together, the modulation by
+     * the monoamines of the brainstem (scenario settings "persistentModulation", issue #108): the gain
+     * of the calcium current of the dendrite and, in the continuous kinetics, the persistent sodium of
+     * the soma. 1, the default, leaves them as they are.
+     */
+    double persistentModulation();
+
+    void setPersistentModulation(double factor);
 }

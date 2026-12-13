@@ -211,6 +211,9 @@ public class NeuronFactory
 				// maximal conductances and reversal potentials directly
 				if( ((Motoneuron)neu).membrane() instanceof ContinuousMotoneuronMembrane c )
 					continuousConductances( c, pattern, reference, indexCategory - 1 - index, poolSize, bias, areaSoma );
+
+				// the modulation of the persistent currents of the pool (issue #108), 1 by default
+				((Motoneuron)neu).membrane().setPersistentModulation( reference.getPersistentModulation() );
 			}
 			else
 			{
