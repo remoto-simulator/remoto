@@ -431,7 +431,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `run_local(scenario, folder, duration_ms=, seed=, threads=, jar=, java=)` | runs with the command line and returns a `Run`; without a folder, uses a temporary one |
 | `Run(folder or zip)` | a result: `.provenance()`, `.outputs(kind)` (with what the catalog says of each output), `.series(name)`, `.spikes(name)`, `.signals(name)`, `.table(name)`, `.neurons` |
 | `Series` | `times_ms`, `values` (numpy arrays) and `unit` |
-| `SpikeOutput` | `trains` (an array of times, in ms, per neuron), `neurons` (nucleus, type and name of each) and `count()` |
+| `SpikeOutput` | `trains` (an array of times, in ms, per neuron), `neurons` (nucleus, type and name of each) and `count`, the total number of spikes |
 | `Signals` | the signals of a recorded neuron: `columns["Vs"]`, with the units in `units` |
 | `sweep_local(scenario, parameter, values, measures, folder, seeds=, ...)` | `remoto sweep` called from Python; returns one line (a dict) per simulation, and `.summary` with `seeds` |
 | `Client(address)` | a ReMoto server: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |

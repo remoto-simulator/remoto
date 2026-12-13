@@ -425,7 +425,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `run_local(cenário, pasta, duration_ms=, seed=, threads=, jar=, java=)` | roda com a linha de comando e devolve um `Run`; sem pasta, usa uma temporária |
 | `Run(pasta ou zip)` | um resultado: `.provenance()`, `.outputs(tipo)` (com o que o catálogo diz de cada saída), `.series(nome)`, `.spikes(nome)`, `.signals(nome)`, `.table(nome)`, `.neurons` |
 | `Series` | `times_ms`, `values` (arrays do numpy) e `unit` |
-| `SpikeOutput` | `trains` (um array de instantes, em ms, por neurônio), `neurons` (núcleo, tipo e nome de cada um) e `count()` |
+| `SpikeOutput` | `trains` (um array de instantes, em ms, por neurônio), `neurons` (núcleo, tipo e nome de cada um) e `count`, o total de disparos |
 | `Signals` | os sinais de um neurônio guardado: `columns["Vs"]`, com as unidades em `units` |
 | `sweep_local(cenário, parâmetro, valores, medidas, pasta, seeds=, ...)` | o `remoto sweep` chamado do Python; devolve uma linha (um dict) por simulação, e `.summary` com `--seeds` |
 | `Client(endereço)` | um servidor do ReMoto: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
