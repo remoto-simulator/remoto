@@ -20,6 +20,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Results changed
 
+- **S2 of the position task gets the command of the article** (`aidp-position-task-s2`, issue
+  #85). After the rest its descending command goes to 131.6 spikes/s, an interval of 7.6 ms, the
+  command the article of 2022 reports for S2, instead of the 13.8 ms that `PositionTask.f90` gives
+  the three subjects and that the entry on the six scenarios below kept. With 13.8 ms every unit
+  the command recruits is among the 65% blocked: at seed 1, 232 somas of the soleus fire, the
+  highest index 343 of the 585 blocked, no spike reaches a muscle, the angle stays at 0.740° and
+  the EMG is zero, so the scenario could give neither Table 4 nor figure 11 of the article. With
+  7.6 ms, at seed 1, 646 somas of the soleus fire and 67 reach the muscle; the mean angle is
+  −0.087° and its SD 0.111°, against 0.066° in S0 (window 4 to 10 s, low-pass of 20 Hz, the engine
+  of `c90c30f`). Only the command after 2000 ms changes, so the reference of `PublicScenariosTest`,
+  which simulates 40 ms, stays. The name stays, and the other 45 public scenarios are untouched.
 - **A descending tract whose rate goes negative no longer fires at 2 kHz** (engine `rate1`, issue
   #101). With `MOD_TYPE` "rate", the rate of a tract is `1000 / MEAN` (the plateau, in Hz) plus its
   signal, and the interval is the reciprocal. As in the original, the reciprocal was also taken when

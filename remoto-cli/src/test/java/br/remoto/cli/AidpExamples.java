@@ -23,9 +23,12 @@ import java.util.Map;
  * Gaussian (#86), the MUAP of the Fortran (#87), the twitch of Raikova as the activation of the
  * Hill muscle (#88) and the order of the command changing after the rest (#89). Where the authors'
  * answers are missing, the program and not the article decides: the force task is the maximum
- * voluntary contraction of {@code ForceTask.f90} and the position task has the command of 13.8 ms
- * in the three subjects, as {@code PositionTask.f90} has it. What the code here does differently,
- * and no scenario can change, is listed in the comparison of issue #85.
+ * voluntary contraction of {@code ForceTask.f90}, and the position task has the command of 13.8 ms
+ * that {@code PositionTask.f90} gives the three subjects. S2 of the position task is the one
+ * exception: with 13.8 ms every unit the command recruits is among the blocked ones, no spike
+ * reaches a muscle and the foot rests on its passive stiffness, so S2 has the 7.6 ms the article
+ * reports. What the code here does differently, and no scenario can change, is listed in the
+ * comparison of issue #85.
  *
  * <p>Os arquivos ficam em scenarios/aidp-*.json; {@code AidpExamplesTest} confere que eles são o
  * que este gerador produz, e os grava com {@code -Dremoto.gerar.cenarios=<pasta>}.
@@ -200,8 +203,8 @@ final class AidpExamples {
     }
 
     /**
-     * A tarefa de posição: o pé contra o pedal livre, com o comando descendente subindo de 40 para
-     * 72,5 disparos/s em 2 s (PositionTask.f90).
+     * The position task: the foot against the free pedal, with the descending command going from 40
+     * to 72.5 spikes/s at 2 s ({@code PositionTask.f90}), or to 131.6 spikes/s in S2.
      */
     private static ScenarioEdit.Example positionTask(Scenario base, Subject s) {
         ScenarioEdit c = new ScenarioEdit(base);
@@ -209,8 +212,13 @@ final class AidpExamples {
         active.addAll(List.of("TA:S=250", "TA:FR=50", "TA:FF=50", "TA:Ia=280", "DT:CM_ext=400"));
         c.active(active.toArray(String[]::new));
         velocities(c, s, "SOL", "MG", "LG", "TA");
-        c.seriesTract("CM_ext", 7, new double[] {0, 40, 2000, 40, 2000, 1000 / 13.8, DURATION_MS, 1000 / 13.8},
-                DURATION_MS);
+        // PositionTask.f90 gives the three subjects an interval of 13.8 ms. In S2 every unit that
+        // command recruits is among the 65% blocked (232 somas of the soleus fire, the highest index
+        // 343 of the 585 blocked, seed 1), so the muscles get no spike and the angle stays put; the
+        // article of 2022 gives S2 7.6 ms, and S2 has it here (issue #85)
+        boolean blocked = s.blocked() > 0;
+        double rate = 1000 / (blocked ? 7.6 : 13.8);
+        c.seriesTract("CM_ext", 7, new double[] {0, 40, 2000, 40, 2000, rate, DURATION_MS, rate}, DURATION_MS);
         c.settings.put("cdMuscleModel", "hill");
         c.settings.put("cdJointModel", "position");
         c.settings.put("jointAngle", 5.0);
@@ -233,8 +241,13 @@ final class AidpExamples {
                         + " gastrocnemii and the tibialis anterior, with Hill muscles and the Ia afferents of all"
                         + " four; the Ia of the triceps reach its motoneurons with a gain of 0.3 µS, and those of the"
                         + " tibialis anterior none, as in the program. The 400 descending axons have 40 spikes/s in a"
-                        + " gamma process of order 10 in the first 2 s and 72.5 spikes/s (an interval of 13.8 ms) in"
-                        + " one of order 7 afterwards, and the dynamic fusimotor drive stays at 50 and the static one"
+                        + " gamma process of order 10 in the first 2 s and "
+                        + (blocked
+                                ? "131.6 spikes/s (an interval of 7.6 ms, the command of the article for S2; with the 13.8"
+                                        + " ms of the program every unit the command recruits is blocked, and no spike"
+                                        + " reaches a muscle)"
+                                : "72.5 spikes/s (an interval of 13.8 ms)")
+                        + " in one of order 7 afterwards, and the dynamic fusimotor drive stays at 50 and the static one"
                         + " at 48 spikes/s. The ankle angle and its variability are what the example measures. "
                         + s.text());
     }

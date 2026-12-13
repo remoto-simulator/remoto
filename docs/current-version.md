@@ -855,7 +855,7 @@ record per run and a report with the table and the figures.
 | `aidp-force-task-s2` | *ForceTask*, S2: Velocities from 5 to 40 m/s drawn around 13, and the conduction block of 65% of each motor nucleus | 12 s |
 | `aidp-position-task-s0` | *PositionTask*, S0: The foot free to rotate from 5° on, against 1.2 N·m (10% of the 12 N·m of the program), with the four muscles and the Ia afferents | 12 s |
 | `aidp-position-task-s1` | *PositionTask*, S1: The same task with the demyelinated velocities | 12 s |
-| `aidp-position-task-s2` | *PositionTask*, S2: The velocities of S2 and the 65% block, with the command of the program (13.8 ms) | 12 s |
+| `aidp-position-task-s2` | *PositionTask*, S2: The velocities of S2 and the 65% block, with the command of the article (7.6 ms; the program has 13.8 ms) | 12 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -923,7 +923,7 @@ blocks 65% of each nucleus, counting from the slowest. In the force task, the tr
 isometric and the 400 descending axons go from 40 to 250 spikes/s in 2 s, the maximum voluntary
 contraction of the program; in the position one, the foot rotates freely from 5° on against
 1.2 N·m, the 10% of the maximum voluntary torque of 12 N·m of the program, the tibialis anterior
-comes in, and the command goes from 40 to 72.5 spikes/s.
+comes in, and the command goes from 40 to 72.5 spikes/s (131.6 in S2).
 
 Since issue #85 the six take the parameters of the program wherever a scenario has a place for
 them, on top of configuration 24: the Ia→MN gain (0.1 µS in the force task, 0.3 µS in the
@@ -935,9 +935,10 @@ velocities drawn from the Gaussian (`axonVelocityDistribution`, issue #86), the 
 and `motorUnitRaikova`, #88) and the order of the command, 10 in the rest and 1 (force) or 7
 (position) afterwards (`tractOrderSeries`, #89). The maximum voluntary torque of the position task
 is that of ReMoto in Java, 79 N·m, so the load is written as the fraction 1.2/79. Where the article
-of 2022 and the program differ and the authors have not answered, the program decides: the force
-task stays the maximum voluntary contraction, and S2 of the position task keeps the command of
-13.8 ms where the article reports 7.6 ms. What the code does differently and no scenario can
+of 2022 and the program differ and the authors have not answered, the program decides, and the
+force task stays the maximum voluntary contraction. S2 of the position task is the exception:
+with the 13.8 ms of the program every unit the command recruits is blocked and no spike reaches a
+muscle, so it has the 7.6 ms the article reports. What the code does differently and no scenario can
 change is listed in issue #85. The files come from a generator (`AidpExamples`, in the tests of
 `remoto-cli`), with the same `AidpExamplesTest` and the same `-Dremoto.gerar.cenarios=<folder>`
 option. ReMoto_AIDP is GPL-3 and comes from the same research group: the design of the experiments,
