@@ -42,6 +42,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   fire in this scenario (11 FR at the peaks, no FF). Writing the old ends in the settings
   (`persistentSodium`, 0.43 to 0.67 for each of `SOL:S`, `SOL:FR` and `SOL:FF`) gives the results
   of before, bit for bit.
+- **The six scenarios of ReMoto_AIDP take the parameters and the mechanisms of the program**
+  (`aidp-force-task-s0` to `-s2` and `aidp-position-task-s0` to `-s2`, issue #85). They had the
+  design of the experiments, the velocity ranges and the block of the program, and the rest from
+  configuration 24. They now have what the six `.rmto` files of ReMoto_AIDP give and a scenario
+  can hold. The Ia→MN gain is 0.1 µS in the force task and 0.3 µS in the position one, against
+  0.6. The tibialis anterior gets no Ia of its own, as in the program. The connectivities of the Ia
+  of the two gastrocnemii to the FR units of the medial one were swapped in configuration 24 and
+  are now 80% and 15%. The twitches, the MUAP factors of Table 6 of the dissertation of Cardoso de
+  Oliveira (2021) in the four muscles, the mass and the tendon of the Hill muscles, and a
+  thickness of 18.4 mm in the four muscles also come from the program. The velocities are drawn
+  from the truncated Gaussian of each subject. The activation is that of Raikova, with the
+  saturation of the program, and the MUAP is that of the Fortran. The order of the command is 10
+  in the rest and 1 or 7 afterwards. The load of the position task is 1.2 N·m, the 10% of the
+  12 N·m of the program, against 7.9 N·m. Where the article and the program differ and the authors
+  have not answered, the program decides: the force task stays the maximum voluntary contraction,
+  and the position task keeps a command of 13.8 ms in S2. The names stay, and the other 40 public
+  scenarios give the same outputs, bit for bit. What the code does differently and no scenario
+  can change is in issue #85: the equation of the acceleration of the muscle, the gravity of the
+  foot (about 0.66 N·m at 5° in the program, none here) and the initial length of the muscle.
 
 ### Added
 

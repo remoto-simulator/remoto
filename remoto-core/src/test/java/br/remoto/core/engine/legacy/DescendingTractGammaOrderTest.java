@@ -109,6 +109,9 @@ class DescendingTractGammaOrderTest {
                 .as("the scenario sets the order of its tract in legacy.settings.tractStd")
                 .containsKey(TRACT);
         tractStd.put(TRACT, order);
+        // Since issue #85 the scenario switches the order of its command after the rest, as
+        // ReMoto_AIDP does; this test measures what tractStd alone sets
+        settings.remove("tractOrderSeries");
 
         Configuration conf = LegacyConfigurations.load(LegacyJson.toConfig(scenario.legacy()));
         double step = scenario.stepMs();

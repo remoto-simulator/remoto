@@ -831,12 +831,12 @@ record per run and a report with the table and the figures.
 | `projectfr-neural-tract-unit` | *NeuralTractUnitExample*: One descending axon with intervals of 4 ms and their statistics | 10 s |
 | `projectfr-postural-control` | *PosturalControl*: Upright stance with the four muscles, Ia, II and Ib afferents and interneurons; the body falls in about 1.3 s | 12 s |
 | `projectfr-reciprocal-inhibition` | *reciprocalInhibition*: Reciprocal inhibition of the soleus by a pulse on the common peroneal nerve | 1.1 s |
-| `aidp-force-task-s0` | *ForceTask*, S0: Isometric triceps surae, with the descending command rising from 40 to 250 spikes/s in 2 s and the motor axons from 44 to 53 m/s | 12 s |
-| `aidp-force-task-s1` | *ForceTask*, S1: The same task with the demyelinated velocities (from 5 to 51 m/s in the S units, from 52 to 40 m/s in the FF ones) | 12 s |
-| `aidp-force-task-s2` | *ForceTask*, S2: The velocities of S1 and the conduction block of 65% of each motor nucleus | 12 s |
-| `aidp-position-task-s0` | *PositionTask*, S0: The foot free to rotate from 5° on, against 10% of the maximum voluntary torque, with the four muscles and the Ia afferents | 12 s |
+| `aidp-force-task-s0` | *ForceTask*, S0: Isometric triceps surae, with the descending command rising from 40 to 250 spikes/s in 2 s and the motor axons from 44 to 53 m/s, drawn around 48.5 | 12 s |
+| `aidp-force-task-s1` | *ForceTask*, S1: The same task with the demyelinated velocities (from 5 to 40 m/s, drawn around 18) | 12 s |
+| `aidp-force-task-s2` | *ForceTask*, S2: Velocities from 5 to 40 m/s drawn around 13, and the conduction block of 65% of each motor nucleus | 12 s |
+| `aidp-position-task-s0` | *PositionTask*, S0: The foot free to rotate from 5° on, against 1.2 N·m (10% of the 12 N·m of the program), with the four muscles and the Ia afferents | 12 s |
 | `aidp-position-task-s1` | *PositionTask*, S1: The same task with the demyelinated velocities | 12 s |
-| `aidp-position-task-s2` | *PositionTask*, S2: The velocities of S1 and the 65% block | 12 s |
+| `aidp-position-task-s2` | *PositionTask*, S2: The velocities of S2 and the 65% block, with the command of the program (13.8 ms) | 12 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -896,30 +896,30 @@ The 6 `aidp-*` convert the force and position tasks of
 demyelinating diseases (M. C. de Oliveira, R. N. Watanabe and A. F. Kohn, 2022; the last commit is
 from September 2022, and projectFR stopped in December 2019). Each task has the three subjects from
 there, which in the files `confForceTask_S*.rmto` and `confPositionTask_S*.rmto` differ only in the
-conduction velocity ranges of the motor axons and, in S2, in the block: the healthy S0 conducts
-from 44 to 53 m/s (the S units from 44 to 51, the FR ones from 51 to 52, the FF ones from 52 to
-53); in S1 and S2 the range of the S units drops to 5 to 51 m/s and that of the FF ones falls from
-52 to 40, so that within the FF units the velocity falls with size (the slowest axons are still
-the smallest S ones, at 5 m/s); and S2 blocks 65% of each nucleus,
-counting from the slowest. In the force task, the triceps surae stays isometric and the 400
-descending axons go from 40 to 250 spikes/s in 2 s; in the position one, the foot rotates freely
-from 5° on against 10% of the maximum voluntary torque, the tibialis anterior comes in, and the
-command goes from 40 to 72.5 spikes/s. In the first 2.5 s, the soleus force at the end of the
-simulation falls from 3221 N (S0) to 1853 N (S1) and 1176 N (S2), and the ankle angle of the
-position task goes from −1.7° (S0) to +0.9° (S2): the foot no longer holds the plantar flexion.
+conduction velocities of the motor axons and, in S2, in the block. The velocities are drawn from a
+Gaussian truncated to the range from the S units to the FF ones, and given in order of size, the
+slowest to the smallest unit: mean 48.5 m/s and SD 3.3 between 44 and 53 m/s in the healthy S0,
+18 and 7.4 between 5 and 40 m/s in S1, and 13 and 7.6 (7.5 in the position task) in S2, which also
+blocks 65% of each nucleus, counting from the slowest. In the force task, the triceps surae stays
+isometric and the 400 descending axons go from 40 to 250 spikes/s in 2 s, the maximum voluntary
+contraction of the program; in the position one, the foot rotates freely from 5° on against
+1.2 N·m, the 10% of the maximum voluntary torque of 12 N·m of the program, the tibialis anterior
+comes in, and the command goes from 40 to 72.5 spikes/s.
 
-What has no equivalent is in the description of each scenario. ReMoto_AIDP draws the velocity of
-each axon from a Gaussian truncated to the range, with a mean and a deviation of its own
-(`meanvel`, `stdvel`); in the six scenarios the velocity follows the original's ramp from one end of
-the range to the other. The same draw is now an option (`axonVelocityDistribution`, issue #86), which
-the six do not use yet: issue #85 gathers what brings them closer to the published study. The
-order of the gamma process of the command, which there is 10 in the first couple of seconds and 1
-(force) or 7 (position) afterwards, stays in the six at that of the stretch the experiment measures;
-an order that changes over time is an option (`tractOrderSeries`, issue #89). The MUAP and the
-activation of the Hill muscle are those of the original, where the Fortran has its own, which are
-options too (`muapModel` and `hillActivation`, issues #87 and #88). The maximum voluntary torque of
-the position task is that of ReMoto in Java, 79 N·m, and not the 12 N·m from there; the fraction,
-10%, is that of the experiment. The files come from a generator (`AidpExamples`, in the tests of
+Since issue #85 the six take the parameters of the program wherever a scenario has a place for
+them, on top of configuration 24: the Ia→MN gain (0.1 µS in the force task, 0.3 µS in the
+position one, none from the Ia of the tibialis anterior to its own motoneurons), the twitches, the
+MUAP factors of Table 6 of the dissertation of Cardoso de Oliveira (2021), the mass and the tendon
+of the Hill muscles, and the four mechanisms of the program that ReMoto 4 has as options: the
+velocities drawn from the Gaussian (`axonVelocityDistribution`, issue #86), the MUAP of the Fortran
+(`muapModel`, #87), the activation of Raikova with the saturation of the program (`hillActivation`
+and `motorUnitRaikova`, #88) and the order of the command, 10 in the rest and 1 (force) or 7
+(position) afterwards (`tractOrderSeries`, #89). The maximum voluntary torque of the position task
+is that of ReMoto in Java, 79 N·m, so the load is written as the fraction 1.2/79. Where the article
+of 2022 and the program differ and the authors have not answered, the program decides: the force
+task stays the maximum voluntary contraction, and S2 of the position task keeps the command of
+13.8 ms where the article reports 7.6 ms. What the code does differently and no scenario can
+change is listed in issue #85. The files come from a generator (`AidpExamples`, in the tests of
 `remoto-cli`), with the same `AidpExamplesTest` and the same `-Dremoto.gerar.cenarios=<folder>`
 option. ReMoto_AIDP is GPL-3 and comes from the same research group: the design of the experiments,
 the velocity ranges and the formulas of the options of issue #85 come from its sources.

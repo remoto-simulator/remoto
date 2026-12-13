@@ -163,6 +163,11 @@ final class ScenarioEdit {
      * escolha outros índices ("Index of MNs that will have signals stored", no settings
      * {@code storedNeurons}); não há como guardar nenhum de um tipo ativo.
      */
+    /** One column of the rows of a table that have the given values in the key columns. */
+    void table(String table, Map<String, Object> keys, String column, Object value) {
+        set(table, keys, column, value);
+    }
+
     void storeSignals() {
         set("CONFIGURATION", Map.of(), "STORE_SIGNALS", 1);
     }

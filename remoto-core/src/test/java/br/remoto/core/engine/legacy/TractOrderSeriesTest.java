@@ -61,7 +61,12 @@ class TractOrderSeriesTest {
 
     @Test
     void theSeriesStaysInTheSettingsAndComesBack() throws Exception {
-        LegacyConfig original = LegacyJson.toConfig(scenario().legacy());
+        LegacyConfig loaded = LegacyJson.toConfig(scenario().legacy());
+        // Since issue #85 the scenario has the series of ReMoto_AIDP; without it, it is the
+        // scenario of before
+        Map<String, Object> without = new LinkedHashMap<>(loaded.settings());
+        without.remove("tractOrderSeries");
+        LegacyConfig original = new LegacyConfig(loaded.format(), loaded.idConfiguration(), loaded.tables(), without);
         Map<String, Object> settings = new LinkedHashMap<>(original.settings());
         List<List<Double>> series = List.of(List.of(0.0, 10.0), List.of(2000.0, 1.0));
         settings.put("tractOrderSeries", Map.of(TRACT, series));

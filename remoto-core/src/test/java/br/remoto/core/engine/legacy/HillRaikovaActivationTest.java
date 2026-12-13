@@ -96,7 +96,7 @@ class HillRaikovaActivationTest {
 
     @Test
     void theActivationStaysInTheSettingsAndComesBack() throws Exception {
-        LegacyConfig original = LegacyJson.toConfig(scenario().legacy());
+        LegacyConfig original = withoutActivation(LegacyJson.toConfig(scenario().legacy()));
         Map<String, Object> settings = new LinkedHashMap<>(original.settings());
         settings.put("hillActivation", Map.of("SOL", "raikova"));
         LegacyConfig with = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(), settings);
@@ -152,9 +152,19 @@ class HillRaikovaActivationTest {
                 Scenario.class);
     }
 
+    /**
+     * The scenario without the key: since issue #85 it has the activation of Raikova in its three
+     * muscles, as ReMoto_AIDP, and these tests set the key themselves.
+     */
+    private static LegacyConfig withoutActivation(LegacyConfig config) {
+        Map<String, Object> settings = new LinkedHashMap<>(config.settings());
+        settings.remove("hillActivation");
+        return new LegacyConfig(config.format(), config.idConfiguration(), config.tables(), settings);
+    }
+
     private static HillMuscle hill(Map<String, Object> added) throws Exception {
         Scenario scenario = scenario();
-        LegacyConfig original = LegacyJson.toConfig(scenario.legacy());
+        LegacyConfig original = withoutActivation(LegacyJson.toConfig(scenario.legacy()));
         Map<String, Object> settings = new LinkedHashMap<>(original.settings());
         settings.putAll(added);
         Configuration conf = LegacyConfigurations.load(

@@ -633,26 +633,26 @@
             <b>G1 &middot; Force task (S0, healthy)</b>
             <i>12 s &middot; aidp-force-task-s0 &middot; <a href="../../simulator/en/?scenario=aidp-force-task-s0">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s0.json" target="_blank" rel="noopener">JSON</a></i>
             <p>The soleus and the gastrocnemii, with Hill muscles and the ankle isometric, driven by 400 descending
-              axons at 40 spikes/s for 2 s and 250 spikes/s afterwards, with the Ia afferents responding to the spindle.
-              The motor axons conduct from 44 to 53 m/s, from the S units to the FF ones.</p>
+              axons at 40 spikes/s for 2 s and 250 spikes/s afterwards (the maximum voluntary contraction of the
+              program), with the Ia afferents responding to the spindle with the gain of 0.1 µS of the program, the
+              activation of Raikova and the MUAP of the Fortran. The velocities of the motor axons are drawn from a
+              Gaussian of mean 48.5 m/s and SD 3.3 m/s, between 44 and 53 m/s, the slowest to the smallest unit.</p>
             <p><b>Look at</b> the force of the triceps surae and the ankle torque over the 10 s of contraction: this is
               the reference the other two are compared against.</p>
           </li>
           <li id="aidp-force-task-s1">
             <b>G2 &middot; Force task (S1, demyelinated)</b>
             <i>12 s &middot; aidp-force-task-s1 &middot; <a href="../../simulator/en/?scenario=aidp-force-task-s1">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s1.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The same task with moderate demyelination: the motor axons of the S units now conduct from 5 to 51 m/s
-              and those of the FF ones fall from 52 to 40 m/s: within the FF units the velocity falls with size, and the thickest axons of the pool
-              conduct at 40 m/s, slower than the FR ones. The slowest are still the smallest S axons, at 5 m/s. The
-              sensory axons are untouched.</p>
+            <p>The same task with moderate demyelination: the velocities of the motor axons are now drawn from a
+              Gaussian of mean 18 m/s and SD 7.4 m/s, between 5 and 40 m/s. The sensory axons are untouched.</p>
             <p><b>Compare</b> the force with S0: the command is the same, and what changed is only when each spike
               arrives at the end-plate.</p>
           </li>
           <li id="aidp-force-task-s2">
             <b>G3 &middot; Force task (S2, demyelinated with conduction block)</b>
             <i>12 s &middot; aidp-force-task-s2 &middot; <a href="../../simulator/en/?scenario=aidp-force-task-s2">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s2.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Severe demyelination: the velocities of S1 and, on top of them, 65% of the axons of each nucleus,
-              counting from the slowest, with their conduction blocked &mdash; the motoneuron still fires at the soma,
+            <p>Severe demyelination: velocities drawn around 13 m/s, with SD 7.6 m/s, between 5 and 40 m/s, and,
+              on top of them, 65% of the axons of each nucleus, counting from the slowest, with their conduction blocked &mdash; the motoneuron still fires at the soma,
               and no spike reaches the muscle.</p>
             <p><b>Look at</b> the force against the spikes of the motoneurons: the dissociation between what the spinal
               cord does and what the muscle gets is the signature of the block.</p>
@@ -660,8 +660,10 @@
           <li id="aidp-position-task-s0">
             <b>G4 &middot; Position task (S0, healthy)</b>
             <i>12 s &middot; aidp-position-task-s0 &middot; <a href="../../simulator/en/?scenario=aidp-position-task-s0">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The foot free to rotate from 5&deg; on, loaded with 10% of the maximum voluntary torque, held by the four
-              muscles with their Ia afferents, with the command at 72.5 spikes/s in a gamma process of order 7.</p>
+            <p>The foot free to rotate from 5&deg; on, loaded with 1.2 N&middot;m (10% of the maximum voluntary torque of
+              12 N&middot;m of the program), held by the four muscles. The Ia afferents of the triceps reach its
+              motoneurons with 0.3 µS, and those of the tibialis anterior none, as in the program. The command stays at
+              72.5 spikes/s (an interval of 13.8 ms) in a gamma process of order 7.</p>
             <p><b>Look at</b> the ankle angle and its variability: unlike the force task, here the feedback loop is
               closed through the mechanics.</p>
           </li>
@@ -675,7 +677,8 @@
           <li id="aidp-position-task-s2">
             <b>G6 &middot; Position task (S2, demyelinated with conduction block)</b>
             <i>12 s &middot; aidp-position-task-s2 &middot; <a href="../../simulator/en/?scenario=aidp-position-task-s2">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s2.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>The position task with the velocities of S1 and the conduction block of 65% of each motor nucleus.</p>
+            <p>The position task with the velocities of S2 and the conduction block of 65% of each motor nucleus. The
+              command is that of the program, 13.8 ms; the article of 2022 reports 7.6 ms in S2 (issue #85).</p>
             <p><b>Look at</b> whether the position is held at all: it is the condition in which the model predicts the
               functional loss the paper describes.</p>
           </li>

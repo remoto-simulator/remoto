@@ -35,16 +35,18 @@ import static org.assertj.core.api.Assertions.within;
  * <p><b>What is not pinned yet, on purpose.</b> The article's claims about torque: maximal
  * voluntary contraction with S1 close to S0 and S2 below it, and the coefficient of variation of
  * the torque at 10% of it (S0 1.67%, S1 about the same, S2 about twice). They take 12 s runs,
- * several seeds and the protocol of the dissertation (Ia to motoneuron at 100 nS, where the public
- * force scenarios have 600 nS: {@code ACHADOS-PARA-OS-AUTORES.md}, section 2.17). The campaign was
- * still measuring them when this test was written, and a number is not frozen before it is
- * validated (CONSTITUTION).
+ * several seeds and the protocol of the dissertation; since issue #85 the scenarios have its Ia to
+ * motoneuron gain of 100 nS, but the campaign has not validated those numbers on them, and a
+ * number is not frozen before it is validated (CONSTITUTION).
  *
- * <p><b>What this test measured.</b> With the scenario seeds and 400 ms simulated: in S2, 585 of
- * the 900 soleus axons are blocked, 390 of the 600 of the medial gastrocnemius and 169 of the 260
- * of the lateral one, each {@code (int)(0.65 x pool)}, and soleus units 1 to 585 fire at the soma
- * and never at the terminal; in S1, no unit is mute, and the slowest axon takes 160.03 ms from soma
- * to terminal against 18.24 ms in S0, a ratio of 8.77 where the tables give 44 / 5 = 8.8.
+ * <p><b>What this test measured.</b> With the scenario seeds, 400 ms simulated and the command of
+ * the maximum voluntary contraction from the start: in S2, 585 of the 900 soleus axons are
+ * blocked, 390 of the 600 of the medial gastrocnemius and 169 of the 260 of the lateral one, each
+ * {@code (int)(0.65 x pool)}, and soleus units 1 to 585 fire at the soma and never at the
+ * terminal; in S1, no unit is mute, and the slowest axon takes 159.62 ms from soma to terminal
+ * against 18.22 ms in S0, a ratio of 8.76 where the velocities drawn give 44.01 / 5.01 = 8.78.
+ * Before issue #85 the velocities ran linearly along the ranges of the tables, and the ratio was
+ * 8.77 for 44 / 5 = 8.8.
  *
  * <p>Two mutations were run against it: blocking one unit fewer ({@code <} for {@code <=} in
  * {@code NeuronFactory}) fails the two block tests at unit 585; a latency that ignores the axon
@@ -170,8 +172,8 @@ class ConductionBlockScenariosTest {
 
     @Test
     void demyelinationSlowsTheSlowestAxonByTheDeclaredFactor() {
-        double v0 = slowestVelocity(s0, "SOL");
-        double v1 = slowestVelocity(s1, "SOL");
+        double v0 = slowestVelocity(r0, "SOL");
+        double v1 = slowestVelocity(r1, "SOL");
         double l0 = slowestConduction(r0);
         double l1 = slowestConduction(r1);
 
@@ -180,7 +182,7 @@ class ConductionBlockScenariosTest {
                 .isLessThan(v0);
         assertThat(l1 / l0)
                 .as("the slowest soma-to-terminal time grows from %.2f ms (S0) to %.2f ms (S1), a ratio "
-                        + "of %.3f. The axon tables give a slowest velocity of %.1f and %.1f m/s, so the "
+                        + "of %.3f. The runs give a slowest velocity of %.2f and %.2f m/s, so the "
                         + "same distance must take %.3f times as long; a different ratio means the "
                         + "declared velocities do not reach the axons", l0, l1, l1 / l0, v0, v1, v0 / v1)
                 .isCloseTo(v0 / v1, within(0.02 * v0 / v1));
@@ -188,10 +190,18 @@ class ConductionBlockScenariosTest {
 
     // ------------------------------------------------------------------ support
 
+    /**
+     * The scenario with the command of the maximum voluntary contraction from the start. Since
+     * issue #85 the scenarios have the Ia gain of the program, 0.1 µS, and no soleus unit fires in
+     * the first 400 ms of the rest at 40 spikes/s; at 250 spikes/s they do. The lesion under test
+     * is in the axons, not in the command.
+     */
     private static Scenario load(String which) throws Exception {
-        return new JsonCodec().fromBytes(
+        Scenario s = new JsonCodec().fromBytes(
                 Files.readAllBytes(Path.of("..", "scenarios", "aidp-force-task-" + which + ".json")),
                 Scenario.class);
+        settings(s).put("tractSeries", Map.of("DT:CM_ext", List.of(List.of(0.0, 250.0), List.of(DURATION_MS, 250.0))));
+        return s;
     }
 
     private static Recorder run(Scenario s) {
@@ -255,17 +265,13 @@ class ConductionBlockScenariosTest {
         return rows.stream().mapToInt(r -> ((Number) r.get(quantity)).intValue()).sum();
     }
 
-    /** The lowest axon velocity the motoneuron table declares for the pool, in m/s. */
-    @SuppressWarnings("unchecked")
-    private static double slowestVelocity(Scenario s, String muscle) {
-        List<String>[] columns = new List[1];
-        List<List<Object>> rows = motoneuronRows(s, muscle, columns);
-        int v1 = columns[0].indexOf("AXON_VELOCITY1");
-        int v2 = columns[0].indexOf("AXON_VELOCITY2");
-        return rows.stream()
-                .mapToDouble(r -> Math.min(((Number) r.get(v1)).doubleValue(), ((Number) r.get(v2)).doubleValue()))
-                .min()
-                .orElseThrow();
+    /**
+     * The lowest axon velocity of the pool, from the table the run exports, in m/s. Since issue
+     * #85 the velocities are drawn from a truncated Gaussian, and the slowest one drawn is not the
+     * lower bound of the range in the scenario.
+     */
+    private static double slowestVelocity(Recorder r, String muscle) {
+        return axonVelocities(r, muscle).values().stream().mapToDouble(Double::doubleValue).min().orElseThrow();
     }
 
     /** The longest time from the first soma spike to the first terminal spike, over the soleus units. */

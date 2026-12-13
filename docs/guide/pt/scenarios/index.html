@@ -622,26 +622,27 @@
             <b>G1 &middot; Tarefa de força (S0, saudável)</b>
             <i>12 s &middot; aidp-force-task-s0 &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s0">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s0.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo e os gastrocnêmios, com músculos de Hill e o tornozelo isométrico, movidos por 400 axônios
-              descendentes a 40 disparos/s nos primeiros 2 s e 250 disparos/s depois, com as aferentes Ia respondendo ao
-              fuso. Os axônios motores conduzem de 44 a 53 m/s, das unidades S às FF.</p>
+              descendentes a 40 disparos/s nos primeiros 2 s e 250 disparos/s depois (a contração voluntária máxima do
+              programa), com as aferentes Ia respondendo ao fuso com o ganho de 0,1 µS do programa, a ativação de Raikova
+              e o MUAP do Fortran. As velocidades dos axônios motores são sorteadas de uma gaussiana de média 48,5 m/s e
+              desvio 3,3 m/s, entre 44 e 53 m/s, a mais lenta para a menor unidade.</p>
             <p><b>Olhe</b> a força do tríceps sural e o torque do tornozelo nos 10 s de contração: é a referência com
               que os outros dois são comparados.</p>
           </li>
           <li id="aidp-force-task-s1">
             <b>G2 &middot; Tarefa de força (S1, desmielinizado)</b>
             <i>12 s &middot; aidp-force-task-s1 &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s1">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s1.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A mesma tarefa com desmielinização moderada: os axônios motores das unidades S passam a conduzir de 5 a
-              51 m/s e os das FF caem de 52 para 40 m/s: nas FF, a velocidade cai com o tamanho, e os axônios mais grossos do núcleo conduzem
-              a 40 m/s, mais devagar que os FR. Os mais lentos continuam sendo os S menores, a 5 m/s.
-              Os axônios sensoriais ficam como em S0.</p>
+            <p>A mesma tarefa com desmielinização moderada: as velocidades dos axônios motores passam a ser sorteadas
+              de uma gaussiana de média 18 m/s e desvio 7,4 m/s, entre 5 e 40 m/s. Os axônios sensoriais ficam como em
+              S0.</p>
             <p><b>Compare</b> a força com a de S0: o comando é o mesmo, e o que mudou foi só quando cada disparo chega à
               placa motora.</p>
           </li>
           <li id="aidp-force-task-s2">
             <b>G3 &middot; Tarefa de força (S2, desmielinizado com bloqueio de condução)</b>
             <i>12 s &middot; aidp-force-task-s2 &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s2">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s2.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Desmielinização grave: as velocidades de S1 e, além delas, 65% dos axônios de cada núcleo, contados do
-              mais lento, com a condução bloqueada &mdash; o motoneurônio continua disparando no soma, e nenhum disparo
+            <p>Desmielinização grave: velocidades sorteadas em torno de 13 m/s, com desvio de 7,6 m/s, entre 5 e
+              40 m/s, e, além delas, 65% dos axônios de cada núcleo, contados do mais lento, com a condução bloqueada &mdash; o motoneurônio continua disparando no soma, e nenhum disparo
               chega ao músculo.</p>
             <p><b>Olhe</b> a força contra os disparos dos motoneurônios: a dissociação entre o que a medula faz e o que
               o músculo recebe é a assinatura do bloqueio.</p>
@@ -649,9 +650,10 @@
           <li id="aidp-position-task-s0">
             <b>G4 &middot; Tarefa de posição (S0, saudável)</b>
             <i>12 s &middot; aidp-position-task-s0 &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O pé livre para girar a partir de 5&deg;, com uma carga de 10% do torque voluntário máximo, sustentado
-              pelos quatro músculos com as aferentes Ia deles, com o comando a 72,5 disparos/s num processo gama de
-              ordem 7.</p>
+            <p>O pé livre para girar a partir de 5&deg;, com uma carga de 1,2 N&middot;m (10% do torque voluntário
+              máximo de 12 N&middot;m do programa), sustentado pelos quatro músculos. As aferentes Ia do tríceps chegam
+              aos motoneurônios com 0,3 µS, e as do tibial anterior a nenhum, como no programa. O comando fica a
+              72,5 disparos/s (intervalo de 13,8 ms) num processo gama de ordem 7.</p>
             <p><b>Olhe</b> o ângulo do tornozelo e a variabilidade dele: ao contrário da tarefa de força, aqui a alça de
               realimentação se fecha pela mecânica.</p>
           </li>
@@ -665,7 +667,8 @@
           <li id="aidp-position-task-s2">
             <b>G6 &middot; Tarefa de posição (S2, desmielinizado com bloqueio de condução)</b>
             <i>12 s &middot; aidp-position-task-s2 &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s2">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s2.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A tarefa de posição com as velocidades de S1 e o bloqueio de condução de 65% de cada núcleo motor.</p>
+            <p>A tarefa de posição com as velocidades de S2 e o bloqueio de condução de 65% de cada núcleo motor. O
+              comando é o do programa, 13,8 ms; o artigo de 2022 relata 7,6 ms em S2 (issue #85).</p>
             <p><b>Olhe</b> se a posição é mantida: é a condição em que o modelo prevê a perda funcional que o artigo
               descreve.</p>
           </li>
