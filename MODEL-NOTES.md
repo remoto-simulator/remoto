@@ -179,6 +179,59 @@ seeds at 0.05 ms. The mean force of the soleus:
 The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical claims on the 8 s of
 the scenario at the default step.
 
+**The two membranes in the ankle tasks: the continuous one needs a lower command** (issue #81). The
+six `aidp-*` scenarios have the pulse membrane and the descending command of ReMoto_AIDP. With
+`legacy.settings.cdMotoneuronModel` set to `mnModelContinuous` and nothing else changed, the same
+command gives more force. At seed 1, 12 s, the mean over 4 to 10 s:
+
+- in `aidp-force-task-s0`, a torque of −93.65 N·m against −83.11 with pulses;
+- in `aidp-position-task-s0`, a mean angle of −0.929° against −0.115°.
+
+The plateau of the command after the first 2 s (`legacy.settings.tractSeries`, `DT:CM_ext`) that
+gives the continuous membrane the mean of the pulse one was found by a search on one seed:
+**180.5 spikes/s in the force task instead of 250, and 61.4 in the position task instead of
+72.46**. At seed 1, they give −83.44 N·m (0.4% from the pulse membrane) and −0.139°. The search
+used engine `gnp1`; `rate1` changes only negative rates of the tract, which these runs do not have.
+
+- **In the force task the same torque comes from higher rates.** The median rate of the soleus,
+  the medial and the lateral gastrocnemius is 50.5, 47.5 and 45.6 spikes/s with the continuous
+  membrane and 31.5, 29.9 and 29.7 with pulses, with almost the same units active (828, 378 and 165
+  against 831, 384 and 168). One seed.
+- **In the position task, with the same mean angle, the continuous membrane fires more irregularly
+  and the angle varies more.** Seeds 1 to 5, the window of 4 to 10 s; mean ± standard deviation
+  between seeds, and the difference paired by seed with the 95% interval of Student's t with 4
+  degrees of freedom:
+
+  | | pulse, 72.46/s | continuous, 61.4/s | continuous − pulse |
+  |---|---|---|---|
+  | mean angle | −0.100 ± 0.039° | −0.106 ± 0.055° | −0.007° (−0.036 to +0.023) |
+  | standard deviation of the angle | 0.068 ± 0.007° | 0.121 ± 0.014° | +0.052° (+0.035 to +0.070) |
+  | CV of the interspike interval, SOL / MG / LG | 0.19 / 0.14 / 0.11 | 0.54 / 0.38 / 0.33 | |
+  | median rate of the soleus | 9.9 ± 0.3 spikes/s | 7.5 ± 0.5 spikes/s | −2.4 (−2.8 to −2.0) |
+
+  The standard deviation of the angle is larger with the continuous membrane at every one of the
+  five seeds, by 1.53 to 2.13 times, and that of the muscle torque by the same ratio. With the
+  command of the program, 72.46 spikes/s, the two membranes fire with the same CV (0.16 and 0.18 in
+  the soleus at seed 1): the irregularity comes with the lower command. A hypothesis, not tested:
+  near its recruitment threshold the continuous membrane follows the synaptic noise more.
+- **The difference is not an effect of the step.** Seeds 1 to 3 at 0.025 ms: the pulse membrane
+  moves its standard deviation of the angle by 0.5% (0.0681 to 0.0677°, the mean of the three
+  seeds), and the continuous one by −6% (0.125 to 0.117°), which three seeds per step cannot tell
+  from the spread between seeds (Welch's t, p = 0.18). Paired by seed at 0.025 ms, the ratio of
+  the standard deviations is 1.73 (1.63 to 1.83) against 1.86 (1.53 to 2.13) at 0.05 ms, the CV of
+  the soleus 2.82 times against 2.76, and the mean angles stay equal. The steps are compared by
+  their means, not paired: a change of step changes the draws of a seed (section 2.2).
+- **The two membranes cost the same.** `aidp-position-task-s0` at seed 1, one run at a time with
+  8 threads on an otherwise idle machine (Intel Core i5-10210U, Java 25.0.2, `-Xmx8g`), twice each:
+  471 and 499 s with pulses, 488 and 475 s with the continuous membrane, about 40 times real time.
+  The repeated runs gave byte-identical results; their manifests differ only in the id and the
+  times of the run.
+
+A comparison between two conditions of these tasks, two subjects or two commands, has to use the
+same membrane in both. Changing the membrane alone, at the same mean angle, multiplies the standard
+deviation of the angle by about 1.8. The six public scenarios keep the pulse membrane and the
+command of the program.
+
 ### 2.2 One run is a sample: the spread between seeds
 
 **In a scenario with a random input, the seed moves a result far more than the step does.** The
