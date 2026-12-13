@@ -69,10 +69,14 @@ class SettingsKeysTest {
                     neuron.setStd(2);
                     neuron.setRateSeriesPoints(new double[] {0, 0, 10, 5});
                 }
-                case ReMoto.AF -> neuron.setGammaOrder(10);
+                case ReMoto.AF -> {
+                    neuron.setGammaOrder(10);
+                    neuron.setVelocityDistribution(64.5, 3.3, 62, 67);
+                }
                 case ReMoto.MN -> {
                     neuron.setBlockedAxons(0.1);
                     neuron.setMotoneuronLoss(0.1);
+                    neuron.setVelocityDistribution(18, 7.4, 5, 40);
                     neuron.setIndexStoreVm1(1);
                     neuron.setPersistentSodium2(0.7);
                 }
@@ -92,6 +96,8 @@ class SettingsKeysTest {
                 .as("every field of a nerve stimulus is written").hasSize(4);
         assertThat(map(map(stored.settings().get(LegacySettings.PERSISTENT_SODIUM)).values().iterator().next()))
                 .as("both ends of the persistent sodium of a type are written").hasSize(2);
+        assertThat(map(map(stored.settings().get(LegacySettings.AXON_VELOCITY_DISTRIBUTION)).values().iterator().next()))
+                .as("mean, sd, min and max of a velocity distribution are written").hasSize(4);
         assertThat(map(stored.settings().get("jointAngleSignal")))
                 .as("shape, the eight parameters and the points").hasSize(10);
         assertThat(LegacyJson.problems(legacy)).isEmpty();

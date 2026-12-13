@@ -69,6 +69,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   answer the stimulus of the nerve. It is not the conduction block, which counts from the slowest
   axon and keeps the soma firing. Without the key nothing is lost, and the 46 public scenarios give
   the same outputs, bit for bit.
+- **Conduction velocities drawn from a truncated Gaussian** (issue #86): the
+  `axonVelocityDistribution` key of the scenario settings, "nucleus" (a motoneuron pool) or
+  "nucleus:type" (an afferent) → `mean`, `sd`, `min` and `max` (m/s), which `--param` reaches as
+  `settings.axonVelocityDistribution.SOL.mean`. It is the draw of ReMoto_AIDP, the Fortran version
+  for demyelinating diseases: each value is the mean plus the deviation times the sum of twelve
+  uniforms minus six, values outside (`min`, `max`) are drawn again, and the sorted values go by the
+  index, the slowest to the first S unit, so the conduction block still counts from the slowest
+  axon. The generator has a seed of its own, as there: the velocities do not change with the seed
+  of the scenario, and drawing them changes no other number. Without the key, the velocities of
+  the original, linear along each type, and the 46 public scenarios give the same outputs, bit for
+  bit. Part of issue #85, which brings the `aidp-*` scenarios closer to the published study.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 

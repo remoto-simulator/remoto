@@ -188,11 +188,13 @@ class ScenarioValidatorTest {
         settings.put("nerveStimulus", Map.of("PTM", Map.of("pulseWidth", 0.5)));
         settings.put("persistentSodium", Map.of("SOL:SS", Map.of("to", 0.5)));
         settings.put("motoneuronLoss", Map.of("SOLL", 0.1));
+        settings.put("axonVelocityDistribution", Map.of("SOL:S", Map.of("mean", 18, "sd", 7.4, "min", 5, "max", 40)));
         legacy.put("settings", settings);
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
                 "legacy.settings.persistentSodium.SOL:SS: não existe neste cenário (quis dizer SOL:S?)",
                 "legacy.settings.motoneuronLoss.SOLL: não existe neste cenário (quis dizer SOL?)",
+                "legacy.settings.axonVelocityDistribution.SOL:S: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.tractStd.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
                 "legacy.settings.tractSeries.MG:S: não existe neste cenário",
                 "legacy.settings.axonConductionBlock.SOLL: não existe neste cenário (quis dizer SOL?)",

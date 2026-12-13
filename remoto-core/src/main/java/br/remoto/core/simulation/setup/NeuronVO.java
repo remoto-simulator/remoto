@@ -43,6 +43,12 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// (in the scenario settings, "motoneuronLoss"); 0 = none, as in the original
 	protected double motoneuronLoss;
 
+	// Motoneuron pools and afferents: the truncated Gaussian of the conduction velocities of the
+	// axons, {mean, sd, min, max} in m/s, drawn as in the Fortran ReMoto for demyelinating diseases
+	// (in the scenario settings, "axonVelocityDistribution", issue #86); null = the velocities of
+	// the original, linear along each type
+	protected double[] velocityDistribution;
+
 	/**
 	 * Motoneurons, continuous-kinetics membrane: the maximal conductance of the somatic persistent
 	 * sodium at the first and at the last motoneuron of the pool (mS/cm²). It is the range of the
@@ -458,6 +464,21 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(motoneuronLoss >= 0 && motoneuronLoss <= 1) )
 			throw new IllegalArgumentException(Texts.text("neuron.motoneuronLoss", "a fração perdida vai de 0 (nenhuma) a 1 (o núcleo inteiro)"));
 		this.motoneuronLoss = motoneuronLoss;
+	}
+	/** {mean, sd, min, max} of the truncated Gaussian of the axon velocities (m/s), or null. */
+	public double[] getVelocityDistribution() {
+		return velocityDistribution == null ? null : velocityDistribution.clone();
+	}
+	public void setVelocityDistribution(double mean, double sd, double min, double max) {
+		try {
+			br.remoto.core.model.random.TruncatedGaussian.check(mean, sd, min, max);
+		} catch (IllegalArgumentException e) {
+			throw new IllegalArgumentException(Texts.text("neuron.velocityDistribution", "a gaussiana truncada das velocidades pede desvio-padrão positivo, mínimo menor que o máximo e o intervalo a menos de seis desvios da média"), e);
+		}
+		this.velocityDistribution = new double[] {mean, sd, min, max};
+	}
+	public void clearVelocityDistribution() {
+		this.velocityDistribution = null;
 	}
 	public void setStd(double std) {
 		this.std = std;

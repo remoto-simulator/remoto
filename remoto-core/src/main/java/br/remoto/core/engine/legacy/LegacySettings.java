@@ -109,6 +109,18 @@ public final class LegacySettings {
     public static final String MOTONEURON_LOSS = "motoneuronLoss";
 
     /**
+     * The conduction velocities of the axons drawn from a truncated Gaussian, which the original
+     * did not have: for a motoneuron pool, "nucleus" → {@code mean}, {@code sd}, {@code min} and
+     * {@code max} (m/s); for an afferent, "nucleus:type" → the same. The values are drawn as in the
+     * Fortran ReMoto for demyelinating diseases (issue #86, {@code TruncatedGaussian}), sorted and
+     * given by the index, the slowest to the first unit, with a seed of their own, so they do not
+     * change with the seed of the scenario nor change any other draw. The conduction block counts
+     * from the slowest axon as before. Without a value, the velocities of the original, linear along
+     * each type.
+     */
+    public static final String AXON_VELOCITY_DISTRIBUTION = "axonVelocityDistribution";
+
+    /**
      * The load of the position task (the fraction of the maximum voluntary torque that the pedal
      * opposes to the foot), which the old site did not let one change. It is saved only when it
      * departs from the original's value, 0.15.
@@ -179,13 +191,16 @@ public final class LegacySettings {
     /** The fields of the persistent sodium of one type of motoneuron in {@link #PERSISTENT_SODIUM}. */
     private static final Set<String> PERSISTENT_SODIUM_FIELDS = Set.of("from", "to");
 
+    /** The fields of the distribution of the velocities of one pool in {@link #AXON_VELOCITY_DISTRIBUTION}. */
+    private static final Set<String> VELOCITY_DISTRIBUTION_FIELDS = Set.of("mean", "sd", "min", "max");
+
     /**
      * The keys whose value maps a nerve, a nucleus or a type to its value. {@link #apply} reads
      * them only when the value is an object, and skips anything else without a word.
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS,
-            MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
+            AXON_VELOCITY_DISTRIBUTION, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -202,8 +217,8 @@ public final class LegacySettings {
      * The names {@link #apply} reads inside the object at {@code path} of the settings, where the
      * empty path is the settings itself; null where the names are data rather than fields (the
      * nerves of {@link #NERVE_STIMULUS}, the "nucleus:type" of the maps) or where there is no
-     * object to read. The objects with fields are a signal, the stimulus of a nerve and the
-     * persistent sodium of a type of motoneuron.
+     * object to read. The objects with fields are a signal, the stimulus of a nerve, the velocity
+     * distribution of a pool and the persistent sodium of a type of motoneuron.
      *
      * @param path the keys from the top of the settings, for example {@code ["nerveStimulus", "PTN"]}
      */
@@ -220,13 +235,16 @@ public final class LegacySettings {
         if (path.size() == 2 && PERSISTENT_SODIUM.equals(path.get(0))) {
             return PERSISTENT_SODIUM_FIELDS;
         }
+        if (path.size() == 2 && AXON_VELOCITY_DISTRIBUTION.equals(path.get(0))) {
+            return VELOCITY_DISTRIBUTION_FIELDS;
+        }
         return null;
     }
 
     /**
      * Whether {@link #apply} reads the value at {@code path} only when it is an object: the signals,
-     * the maps, the stimulus of each nerve and the persistent sodium of each type of motoneuron. Any
-     * other value there is skipped without a word.
+     * the maps, the stimulus of each nerve, the velocity distribution of each pool and the persistent
+     * sodium of each type of motoneuron. Any other value there is skipped without a word.
      */
     public static boolean objectAt(List<String> path) {
         return fieldsAt(path) != null || (path.size() == 1 && MAP_KEYS.contains(path.get(0)));
@@ -310,6 +328,27 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
                         && losses.get(neu.getCdNucleus()) != null) {
                     neu.setMotoneuronLoss(((Number) number(losses.get(neu.getCdNucleus()))).doubleValue());
+                }
+            }
+        }
+        if (settings.get(AXON_VELOCITY_DISTRIBUTION) instanceof Map<?, ?> velocities) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (!(o instanceof NeuronVO neu)) {
+                    continue;
+                }
+                String entry = ReMoto.MN.equals(neu.getCategory()) ? neu.getCdNucleus()
+                        : ReMoto.AF.equals(neu.getCategory()) ? neu.getCdNucleus() + ":" + neu.getType() : null;
+                if (entry != null && velocities.get(entry) instanceof Map<?, ?> values) {
+                    for (String field : List.of("mean", "sd", "min", "max")) {
+                        if (values.get(field) == null) {
+                            throw new IllegalArgumentException(AXON_VELOCITY_DISTRIBUTION + "." + entry
+                                    + ": mean, sd, min and max are all needed; " + field + " is missing");
+                        }
+                    }
+                    neu.setVelocityDistribution(((Number) number(values.get("mean"))).doubleValue(),
+                            ((Number) number(values.get("sd"))).doubleValue(),
+                            ((Number) number(values.get("min"))).doubleValue(),
+                            ((Number) number(values.get("max"))).doubleValue());
                 }
             }
         }
@@ -397,7 +436,8 @@ public final class LegacySettings {
      * descending tract for {@link #TRACT_STD} and {@link #TRACT_SERIES}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE}; the
-     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK} and {@link #MOTONEURON_LOSS}; "pre>nucleus:type" of a
+     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK} and {@link #MOTONEURON_LOSS}; the nucleus
+     * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; the code of a nerve for {@link #NERVE_STIMULUS}.
      *
      * <p>An entry outside its set matches nothing, so {@link #apply} skips it without a word; the
@@ -420,9 +460,11 @@ public final class LegacySettings {
                 entries.get(TRACT_SERIES).add(key);
             } else if (ReMoto.AF.equals(neu.getCategory())) {
                 entries.get(AFFERENT_GAMMA_ORDER).add(key);
+                entries.get(AXON_VELOCITY_DISTRIBUTION).add(key);
             } else if (ReMoto.MN.equals(neu.getCategory())) {
                 entries.get(AXON_CONDUCTION_BLOCK).add(neu.getCdNucleus());
                 entries.get(MOTONEURON_LOSS).add(neu.getCdNucleus());
+                entries.get(AXON_VELOCITY_DISTRIBUTION).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_SODIUM).add(key);
             }
         }
@@ -630,6 +672,23 @@ public final class LegacySettings {
         }
         if (!losses.isEmpty()) {
             settings.put(MOTONEURON_LOSS, losses);
+        }
+        Map<String, Object> velocities = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && neu.getVelocityDistribution() != null
+                    && (ReMoto.MN.equals(neu.getCategory()) || ReMoto.AF.equals(neu.getCategory()))) {
+                double[] d = neu.getVelocityDistribution();
+                Map<String, Object> values = new LinkedHashMap<>();
+                values.put("mean", d[0]);
+                values.put("sd", d[1]);
+                values.put("min", d[2]);
+                values.put("max", d[3]);
+                velocities.put(ReMoto.MN.equals(neu.getCategory()) ? neu.getCdNucleus()
+                        : neu.getCdNucleus() + ":" + neu.getType(), values);
+            }
+        }
+        if (!velocities.isEmpty()) {
+            settings.put(AXON_VELOCITY_DISTRIBUTION, velocities);
         }
         Map<String, Object> decays = new java.util.TreeMap<>();
         if (conf.getSynapseTypes() != null) {

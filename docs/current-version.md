@@ -628,6 +628,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | projectFR examples | The 16 `projectfr-*.json` are what the generator produces, and each one validates and runs (`ProjectFrExamplesTest`) |
 | ReMoto_AIDP tasks | The 6 `aidp-*.json` are what the generator produces, and each one validates and runs (`AidpExamplesTest`) |
 | Conduction block | With 10% of the nucleus blocked, the 90 slowest motoneurons fire at the soma but carry no spike to the terminal, and the fastest ones do; with the whole nucleus blocked, the soleus produces no force; the fraction is kept in `settings` and comes back on reopening, and outside [0, 1] it is refused (`AxonConductionBlockTest`) |
+| Velocities from a truncated Gaussian | With the soleus of S1 of ReMoto_AIDP (mean 18 m/s, deviation 7.4 m/s, from 5 to 40 m/s), the 900 axons of `projectfr-h-reflex-m-wave` stay inside the window, grow with the index, and have the mean and the deviation of the cut Gaussian (18.62 and 6.86 m/s, by integration); they are the same with another seed, and the other columns of the tables of motoneurons and afferents are those of the run without the key; an afferent takes its own ("SOL:Ia"); the key is kept in `settings`, and a window that cannot be drawn is refused (`AxonVelocityDistributionTest`, `TruncatedGaussianTest`) |
 | Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `projectfr-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `projectfr-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
 | Rate series | The "series" shape interpolates the points, makes steps and is 0 outside the window; the 100 axons of CM_ext follow 0 Hz, a step to 200 Hz and a ramp back (around 2000 spikes on the plateau and 1000 on the ramp); the series is kept in `settings` (`ModulationTest`, `TractSeriesTest`) |
 | Batch protocols | The parameter changes a table cell, the `settings`, the seed or the duration; the measures; in the H/M curve of configuration 17, with no current no motoneuron fires in the window of the M wave and, with 40 mA, all of them do; in force variability, the longer interval gives less force; in the conditioning of the H reflex, the conditioning pulse of each simulation falls at the interval asked for and the reciprocal inhibition reduces the reflex (`SweepTest`); `remoto sweep` writes one row per simulation (`RemotoCliTest`) |
@@ -903,10 +904,9 @@ position task goes from −1.7° (S0) to +0.9° (S2): the foot no longer holds t
 
 What has no equivalent is in the description of each scenario. ReMoto_AIDP draws the velocity of
 each axon from a Gaussian truncated to the range, with a mean and a deviation of its own
-(`meanvel`, `stdvel`); here the velocity follows the original's ramp from one end of the range to
-the other, because the coefficient of variation of ReMoto in Java (`axonVelocitySTD`, from the
-*Nerve Stimulation* screen) is the same for the motor and the sensory axons, and ReMoto_AIDP does not
-demyelinate the sensory ones. The order of the gamma process of the command, which there is 10 in
+(`meanvel`, `stdvel`); in the six scenarios the velocity follows the original's ramp from one end of
+the range to the other. The same draw is now an option (`axonVelocityDistribution`, issue #86), which
+the six do not use yet: issue #85 gathers what brings them closer to the published study. The order of the gamma process of the command, which there is 10 in
 the first couple of seconds and 1 (force) or 7 (position) afterwards, stays at that of the stretch
 the experiment measures. Raikova's twitch as the activation of the Hill muscle does not exist here
 (Raikova's is another muscle model, without Hill's mechanics), and the maximum voluntary torque of
@@ -1118,6 +1118,17 @@ original:
   counts from the slowest axon and keeps the soma firing, with its recurrent inhibition, and the
   loss counts from the largest unit and silences the whole motoneuron. Reinnervation, the units that
   stay taking over the fibers of the lost ones, is not modeled.
+- **Conduction velocities from a truncated Gaussian** (`axonVelocityDistribution`: "nucleus" for
+  a motoneuron pool, "nucleus:type" for an afferent → `mean`, `sd`, `min`, `max` in m/s, issue #86):
+  the draw of ReMoto_AIDP (`Configuration.f90`, `parameterGauss`). Each value is
+  `mean + sd·(u1 + … + u12 − 6)`; one outside the open interval (`min`, `max`) is drawn again; the
+  values are sorted and go by the index, the slowest to the first S unit, so the conduction block
+  still counts from the slowest axon. The generator has a fixed seed of its own, as there, where the
+  seed 0, 1, …, n−1 is put before the draw and the main sequence is given back after it: the ten
+  trials of a study have the same axons, and drawing them changes no other random number. The
+  values are not those of gfortran, whose generator is another, but the distribution is the same.
+  A window beyond six deviations of the mean, which the sum of twelve uniforms never reaches, is
+  refused. In the afferents the draws of the original are still taken, and their values replaced.
 - **Load of the position task** (the *Load of the position task* field of the *Joint* screen,
   `percentageOfMVC`): the fraction of the maximum voluntary torque (79 N·m) that the pedal opposes
   to the foot, in the *Position Task* joint model. The original `ConfigurationAssembler` fixed it
@@ -1372,7 +1383,8 @@ is still pending is written down with what holds until it comes.
     multiplication of the numerator by the velocity and its unit — and adds two things that were
     not here: the conduction velocity of each axon drawn from a truncated Gaussian (here the
     distribution along the nucleus is the original's ramp, with an optional coefficient of
-    variation) and the conduction block of a fraction of the motor nucleus. The force and position
+    variation; the draw from there became an option, `axonVelocityDistribution`, issue #86) and the
+    conduction block of a fraction of the motor nucleus. The force and position
     tasks from there, with the three subjects, are the `aidp-*` scenarios. What was missing here:
     - [x] **Imposed ankle angle**: the angle follows a given trajectory (a perturbation), and the
       length of the muscles and the spindles follow it (the *ImpedanceAnkle* example from there).
@@ -1443,10 +1455,6 @@ Not done, and nobody's decision but the maintainers'. None of these was started:
   disturbances) from what does not: the next gain in [Performance](#performance).
 - **An integrate-and-fire motoneuron** (without ion channels), for fast simulations, as projectFR
   has.
-- **Conduction velocity drawn from a truncated Gaussian** per type of unit, as in ReMoto_AIDP. The
-  `axonVelocitySTD` of the *Nerve Stimulation* screen already puts Gaussian noise on the ramp, but
-  it is a single coefficient of variation for the motor and the sensory axons, and ReMoto_AIDP uses
-  a mean and a deviation of its own for each nucleus and does not demyelinate the sensory ones.
 - **Requiring pull requests on `master`**, which is what lets the project receive outside
   contributors. Issue #5 closed on 2026-12-07 with a lighter protection: repository rules forbid
   force pushes to `master` and its deletion, and moving or deleting a `v*` tag. Work still goes

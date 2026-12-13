@@ -17,12 +17,22 @@ import br.remoto.core.simulation.neuron.Motoneuron;
 import br.remoto.core.simulation.neuron.SensoryFiber;
 import br.remoto.core.simulation.neuron.SpinalNeuron;
 import br.remoto.core.simulation.neuron.Miscellaneous;
+import br.remoto.core.model.random.TruncatedGaussian;
 import br.remoto.core.simulation.setup.ConductanceVO;
 import br.remoto.core.simulation.setup.NeuronVO;
 import br.remoto.core.simulation.util.ElectroCalculation;
 
 public class NeuronFactory
 {
+	// The velocities of each pool, drawn once for all its neurons
+	private final java.util.Map<String, double[]> velocities = new java.util.HashMap<>();
+
+	private double[] velocities(String pool, int size, double[] d)
+	{
+		String key = pool + "|" + size + "|" + java.util.Arrays.toString(d);
+		return velocities.computeIfAbsent( key, k -> TruncatedGaussian.sorted( size, d[0], d[1], d[2], d[3] ) );
+	}
+
 	public Neuron create(List listNucleus, Configuration conf, Miscellaneous misc, NeuronVO reference, NeuronVO referenceS, NeuronVO referenceFR, NeuronVO referenceFF, int index)
 	{
 		// Bias is used for properties that have two values
@@ -71,6 +81,12 @@ public class NeuronFactory
 				sf.setAxonThreshold( Gradient.linear(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias ) );
 				axonVelocity = Gradient.linear(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias );
 			}
+
+			// The truncated Gaussian of the velocities (scenario settings "axonVelocityDistribution",
+			// issue #86) replaces the value only after the draws above, so the random sequence of the
+			// scenario stays the same
+			if( reference.getVelocityDistribution() != null )
+				axonVelocity = velocities( reference.getCdNucleus() + ":" + reference.getType(), reference.getQuantity(), reference.getVelocityDistribution() )[index];
 
 			sf.setAxonConductionVelocity(axonVelocity);
 			sf.setLatency( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance  );
@@ -158,6 +174,11 @@ public class NeuronFactory
 				// velocity 0 becomes the minimum of 0.01 m/s, a latency of tens of seconds, so the spike
 				// of the soma never reaches the terminal and the motor unit makes no force.
 				int poolSize = referenceS.getQuantity() + referenceFR.getQuantity() + referenceFF.getQuantity();
+
+				// The truncated Gaussian of the velocities of the pool (scenario settings
+				// "axonVelocityDistribution", issue #86): sorted, the slowest to the first S unit
+				if( reference.getVelocityDistribution() != null )
+					axonVelocity = velocities( reference.getCdNucleus(), poolSize, reference.getVelocityDistribution() )[indexCategory - 1];
 
 				if( indexCategory <= (int)( poolSize * reference.getBlockedAxons() ) )
 					axonVelocity = 0;
