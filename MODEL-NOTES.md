@@ -578,7 +578,7 @@ screen, issue #108) multiplies the gain of the calcium current of the dendrite, 
 multiplied by `gammaCa`, and, in the continuous kinetics, the maximal conductance of the persistent
 sodium of the soma. It stands for the serotonin and the noradrenaline of the brainstem, which act on
 both currents (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). At 1 every product is the
-same double as without the factor, and `PublicScenariosTest` holds the 47 public scenarios bit for
+same double as without the factor, and `PublicScenariosTest` holds the 46 public scenarios bit for
 bit; with the pulse membrane the factor scales only the calcium, so with `gammaCa` at 0, as in the
 scenarios of the original database, it does nothing.
 
