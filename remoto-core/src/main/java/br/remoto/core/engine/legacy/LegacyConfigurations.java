@@ -29,6 +29,7 @@ public final class LegacyConfigurations {
     public static Configuration load(LegacyConfig config) {
         Configuration conf = ConfigurationAssembler.assemble(modelConfig(config));
         LegacySettings.apply(conf, config.settings());
+        LegacySettings.persistentSodiumAlongThePool(conf);
         return conf;
     }
 

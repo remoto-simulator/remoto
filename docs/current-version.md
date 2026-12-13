@@ -1157,14 +1157,16 @@ original:
   "nucleus:type" → `from` and `to`, in mS/cm², from the first to the last motoneuron of the type).
   It is the maximal conductance of the somatic persistent sodium current, the one the pulse
   membrane does not have, interpolated linearly over the type like the other per-unit parameters.
-  The engine had it fixed in the code at 0.00043 to 0.00067 S/cm², the range of the published
-  parameter set the membrane transcribes; without the key that is the value, 0.43 to 0.67 mS/cm² in
-  every type, so a scenario without it gives the same result as before, bit for bit. **That
-  default starts over at each type** (issue #79): each type runs over the whole range, so in
-  `bistability-spasticity` (800 S, 50 FR, 50 FF) the largest S motoneuron has 0.67 mS/cm² and the
-  smallest FR, with the same soma, 0.43. Ranges that meet at the boundaries of the types (for
-  example S 0.43→0.55, FR 0.55→0.61, FF 0.61→0.67) make it run along the pool. The key is written
-  only for a type whose values were changed.
+  The range is that of the published parameter set the membrane transcribes, 0.00043 to
+  0.00067 S/cm², which grades it along the whole pool, and the engine had it fixed in the code.
+  **Without the key it runs along the pool**, from 0.43 mS/cm² at the first motoneuron to 0.67 at
+  the last, linear in the position (the S, then the FR, then the FF), and the screen shows the
+  values of each type, those of where it starts and ends in the pool: in `bistability-spasticity`
+  (800 S, 50 FR, 50 FF), S 0.43 to 0.643, FR 0.644 to 0.657, FF 0.657 to 0.67. Up to 4.4 it ran
+  over the whole range in each type, so the largest S had 0.67 and the smallest FR, with the same
+  soma, 0.43 (engine `gnp1`, issue #79); 0.43 to 0.67 written for each type gives the results of
+  before, bit for bit. The key is written only for a type whose values were changed, so a pool that
+  changes size keeps the default along the new pool.
 
 **Still left out:** the choice of joint (the converted scenarios only have ankle data), the muscle
 boxes of the old *Biomechanical Elements* screen (the original Action did not save them; use *Neural Elements*),

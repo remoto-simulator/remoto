@@ -29,7 +29,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>The 40 ms of {@link PublicScenariosTest} hold the configuration and none of this: in that
  * window the ramp has not recruited anybody. The claims here are categorical, so they have no
  * tolerance and do not move when an engine correction changes the counts (811, 326 and 310 units
- * with engine {@code ap1}, seed 17); the counts themselves are held by the hash of
+ * with engine {@code ap1}, seed 17; 811, 325 and 310 with {@code gnp1}); the counts themselves are
+ * held by the hash of
  * {@link FullDurationScenariosTest}, as a regression reference and not as a statement that they
  * are right. Each condition is 8 simulated seconds, minutes of machine time, so the test runs only
  * with {@code -Dremoto.full=true}, in the scheduled workflow {@code full-duration.yml}.

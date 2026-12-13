@@ -615,11 +615,12 @@ public final class LegacyScreens {
                                 + " asterisk are coefficients of variation, not standard deviations: the dispersion"
                                 + " applied is the parameter value times the coefficient.",
                         "Columns \"from\"/\"to\": values for the first and the last motoneuron of each type.",
-                        "Soma persistent sodium conductance: only the continuous kinetics have this current. The"
-                                + " default, " + NeuronVO.PERSISTENT_SODIUM_FROM + " to " + NeuronVO.PERSISTENT_SODIUM_TO
-                                + " mS/cm², is the range of the published parameter set of that membrane, and each"
-                                + " type runs over the whole range, so it starts over at the first motoneuron of"
-                                + " each type instead of running along the pool (issue #79).",
+                        "Soma persistent sodium conductance: only the continuous kinetics have this current. By default"
+                                + " it runs along the pool, from " + NeuronVO.PERSISTENT_SODIUM_FIRST + " mS/cm² at its first"
+                                + " motoneuron to " + NeuronVO.PERSISTENT_SODIUM_LAST + " at its last, as in the published"
+                                + " parameter set of that membrane, so the values of each type are those of where it starts"
+                                + " and ends in the pool. Up to ReMoto 4.4 they were " + NeuronVO.PERSISTENT_SODIUM_FIRST
+                                + " to " + NeuronVO.PERSISTENT_SODIUM_LAST + " in each type (issue #79).",
                         "Signals stored (membrane potentials, conductances, injected current) appear in the results;"
                                 + " by default, the first and the middle motoneuron of each type.",
                         "Blocked fraction of the pool: a fraction from 0 (none, as in the original) to 1 of the"

@@ -80,6 +80,15 @@ public final class LegacyEngine implements SimulationEngine {
      *   that pathway. Its values (gmax 600 nS, E +70 mV for CM and RBE, 500 nS and −16 mV for RBI,
      *   75% connectivity) are those of the table, provisional until the authors of the model check
      *   them.</li>
+     *   <li>{@code gnp1}: the persistent sodium of the continuous-kinetics membrane runs along the
+     *   pool by default, from 0.43 mS/cm² at its first motoneuron to 0.67 at its last, as in the
+     *   published parameter set the membrane transcribes (issue #79). It ran over that whole range
+     *   in each type, from the first to the last of the S, then again in the FR and in the FF, so
+     *   the largest S had 0.67 and the smallest FR, with the same soma, 0.43. Only the
+     *   continuous membrane reads it; of the public scenarios, only {@code bistability-spasticity}
+     *   has it, and its references changed (one unit fewer firing at the trough, 325 instead of
+     *   326). The ends of the old default, written in the settings ("persistentSodium", 0.43 to
+     *   0.67 in each type), give the results of before, bit for bit.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -88,7 +97,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

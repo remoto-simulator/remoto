@@ -184,7 +184,7 @@ public class NeuronFactory
 				// The continuous-kinetics membrane has no pulse channels: it takes the same
 				// maximal conductances and reversal potentials directly
 				if( ((Motoneuron)neu).membrane() instanceof ContinuousMotoneuronMembrane c )
-					continuousConductances( c, pattern, reference, bias, areaSoma );
+					continuousConductances( c, pattern, reference, indexCategory - 1 - index, poolSize, bias, areaSoma );
 			}
 			else
 			{
@@ -270,25 +270,35 @@ public class NeuronFactory
 	 * sodium. The source grades it along a curve; here the interpolation is linear, like every other
 	 * per-unit parameter of the ReMoto, until the comparison of the f-I curve says whether the curve
 	 * shape matters. Its two ends are those of the type, in mS/cm² ({@link NeuronVO#getPersistentSodium1},
-	 * scenario settings "persistentSodium"); divided by 1000 they are S/cm², and the default ends
-	 * give the very doubles the engine had in the code, 0.00043 and 0.00067, so a scenario without
-	 * the setting gives the same result, bit for bit. From S/cm² the conductance in uS is
-	 * {@code value * area / 100}. (The configuration's gmax is S/cm² times 1e-5, which is what makes
-	 * {@code gmax * 1e6 * area} come out in nS.)
+	 * scenario settings "persistentSodium"); divided by 1000 they are S/cm². An end the type does not
+	 * have (a configuration that did not go through the loader) is the default, that of the position
+	 * where the type starts or ends in the pool, so the default runs along the pool (engine
+	 * {@code gnp1}, issue #79). Before it, the ends were 0.00043 and 0.00067 S/cm² in every type,
+	 * fixed here: 0.43 and 0.67 in the settings, divided by 1000, are those very doubles. From S/cm²
+	 * the conductance in uS is {@code value * area / 100}. (The configuration's gmax is S/cm² times
+	 * 1e-5, which is what makes {@code gmax * 1e6 * area} come out in nS.)
 	 *
 	 * @param type     the type of the motoneuron (S, FR or FF), with the two ends of its persistent sodium
+	 * @param first    the position of the first motoneuron of the type in the pool, counted from 0
+	 * @param poolSize the motoneurons of the pool, S, FR and FF
 	 * @param bias     where this neuron sits in its type, 0 at the first and 1 at the last
 	 * @param areaSoma the soma area in µm², the same one the other conductances were scaled by
 	 */
 	private static void continuousConductances(ContinuousMotoneuronMembrane c, NeuronVO pattern,
-			NeuronVO type, double bias, double areaSoma)
+			NeuronVO type, int first, int poolSize, double bias, double areaSoma)
 	{
 		c.setGNaBar( pattern.getGNaMVO().getGmax() / 1000 );
 		c.setGKfBar( pattern.getGKNVO().getGmax() / 1000 );
 		c.setGKsBar( pattern.getGKQVO().getGmax() / 1000 );
 		c.setGCaLBar( pattern.getGCaPVO().getGmax() / 1000 );
 
-		double gNap = Gradient.linear( type.getPersistentSodium1() / 1000, type.getPersistentSodium2() / 1000, bias );
+		double from = type.getPersistentSodium1();
+		double to = type.getPersistentSodium2();
+		if( Double.isNaN( from ) )
+			from = NeuronVO.persistentSodiumAlongThePool( first, poolSize );
+		if( Double.isNaN( to ) )
+			to = NeuronVO.persistentSodiumAlongThePool( first + Math.max( type.getQuantity() - 1, 0 ), poolSize );
+		double gNap = Gradient.linear( from / 1000, to / 1000, bias );
 		c.setGNapBar( gNap * areaSoma / 100 );
 
 		c.setENa( pattern.getGNaMVO().getE() );

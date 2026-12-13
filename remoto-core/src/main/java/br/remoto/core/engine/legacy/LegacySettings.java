@@ -142,12 +142,14 @@ public final class LegacySettings {
     public static final String MOTOR_UNIT_RAIKOVA = "motorUnitRaikova";
 
     /**
-     * The somatic persistent sodium of the continuous-kinetics membrane of the motoneurons, which
-     * the engine had fixed in the code: "nucleus:type" → {@code from} and {@code to}, the maximal
-     * conductance at the first and at the last motoneuron of the type (mS/cm²). Either may be left
-     * out. Without a value, the code's: 0.43 to 0.67 in every type, which starts over at the first
-     * motoneuron of each type (issue #79), so a scenario without the key gives the same result as
-     * before, bit for bit. The pulse membrane has no persistent sodium and does not read it.
+     * The somatic persistent sodium of the continuous-kinetics membrane of the motoneurons:
+     * "nucleus:type" → {@code from} and {@code to}, the maximal conductance at the first and at the
+     * last motoneuron of the type (mS/cm²). Either may be left out. Without a value, the default runs
+     * along the pool, from 0.43 at its first motoneuron to 0.67 at its last
+     * ({@link #persistentSodiumAlongThePool}). Until engine {@code gnp1} the engine had 0.43 to 0.67 in
+     * every type, fixed in the code, which started over at the first motoneuron of each type
+     * (issue #79); writing those ends for the three types gives the results of before, bit for bit.
+     * The pulse membrane has no persistent sodium and does not read it.
      */
     public static final String PERSISTENT_SODIUM = "persistentSodium";
 
@@ -468,7 +470,61 @@ public final class LegacySettings {
         if (!twitches.isEmpty()) {
             settings.put(MOTOR_UNIT_RAIKOVA, twitches);
         }
+        // The same for the persistent sodium: a type nobody changed and nobody had stored is not
+        // written, and its default goes on running along the pool, even if the pool changed size
+        Map<String, Object> sodium = new LinkedHashMap<>();
+        Map<?, ?> storedSodium = original != null && original.get(PERSISTENT_SODIUM) instanceof Map<?, ?> m ? m : Map.of();
+        for (Object o : conf.getNeuronTypes()) {
+            if (!(o instanceof NeuronVO neu) || !ReMoto.MN.equals(neu.getCategory())) {
+                continue;
+            }
+            String key = neu.getCdNucleus() + ":" + neu.getType();
+            boolean changed = true;
+            for (Object b : before.getNeuronTypes()) {
+                if (b instanceof NeuronVO was && ReMoto.MN.equals(was.getCategory())
+                        && key.equals(was.getCdNucleus() + ":" + was.getType())) {
+                    changed = Double.compare(was.getPersistentSodium1(), neu.getPersistentSodium1()) != 0
+                            || Double.compare(was.getPersistentSodium2(), neu.getPersistentSodium2()) != 0;
+                }
+            }
+            if (changed || storedSodium.containsKey(key)) {
+                Map<String, Object> values = new LinkedHashMap<>();
+                values.put("from", neu.getPersistentSodium1());
+                values.put("to", neu.getPersistentSodium2());
+                sodium.put(key, values);
+            }
+        }
+        if (!sodium.isEmpty()) {
+            settings.put(PERSISTENT_SODIUM, sodium);
+        }
         return settings;
+    }
+
+    /**
+     * Puts the default persistent sodium in every end of a type of motoneuron that the settings did
+     * not set: the value of {@link NeuronVO#persistentSodiumAlongThePool} where the type starts and
+     * ends in its pool, so that the default runs along the pool. The loader calls it after
+     * {@link #apply}, which may have set some ends; the editor shows the values and a type whose
+     * values were not changed is not saved ({@link #capture(Configuration, Configuration, Map)}).
+     */
+    static void persistentSodiumAlongThePool(Configuration conf) {
+        if (conf.getNeuronTypes() == null) {
+            return;
+        }
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())) {
+                int s = quantity(conf, neu.getCdNucleus(), ReMoto.S);
+                int fr = quantity(conf, neu.getCdNucleus(), ReMoto.FR);
+                int ff = quantity(conf, neu.getCdNucleus(), ReMoto.FF);
+                int first = ReMoto.FR.equals(neu.getType()) ? s : ReMoto.FF.equals(neu.getType()) ? s + fr : 0;
+                neu.fillPersistentSodium(first, s + fr + ff);
+            }
+        }
+    }
+
+    private static int quantity(Configuration conf, String nucleus, String type) {
+        NeuronVO neu = conf.getNeuronType(nucleus, type);
+        return neu == null ? 0 : neu.getQuantity();
     }
 
     private static List<Double> raikova(MotorUnitVO mu) {
@@ -547,20 +603,6 @@ public final class LegacySettings {
         }
         if (!blocks.isEmpty()) {
             settings.put(AXON_CONDUCTION_BLOCK, blocks);
-        }
-        // only a type that departs from the code's default: a scenario that never touched it keeps
-        // saving what it used to
-        Map<String, Object> sodium = new LinkedHashMap<>();
-        for (Object o : conf.getNeuronTypes()) {
-            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && !neu.hasDefaultPersistentSodium()) {
-                Map<String, Object> values = new LinkedHashMap<>();
-                values.put("from", neu.getPersistentSodium1());
-                values.put("to", neu.getPersistentSodium2());
-                sodium.put(neu.getCdNucleus() + ":" + neu.getType(), values);
-            }
-        }
-        if (!sodium.isEmpty()) {
-            settings.put(PERSISTENT_SODIUM, sodium);
         }
         Map<String, Object> decays = new java.util.TreeMap<>();
         if (conf.getSynapseTypes() != null) {

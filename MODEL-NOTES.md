@@ -169,6 +169,13 @@ seeds at 0.05 ms. The mean force of the soleus:
   units recruited at the peak with the low levels changes by about 5% with the step, which the
   spread between seeds of that condition covers.
 
+  **Engine `gnp1` moved these numbers a little** (issue #79). The persistent sodium ran from 0.43
+  to 0.67 mS/cm² in each type of motoneuron and now runs along the pool, so unit 825 of the
+  isolated motoneurons above went from 0.548 to 0.650 mS/cm², and units 1 and 900 kept theirs; the
+  numbers of unit 825 in this section are those of the old default. On the network, at 0.05 ms,
+  seed 17: 811, 325, 310 and 346.5 N with 0.3, and 274, 0, 0 with the last spike at 3.42 s with
+  0.05. The other steps and levels were not run again.
+
 The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical claims on the 8 s of
 the scenario at the default step.
 

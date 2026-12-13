@@ -1,5 +1,6 @@
 package br.remoto.core.simulation.setup;
 
+import br.remoto.core.model.random.Gradient;
 import br.remoto.core.text.Texts;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.neuron.NeuronProperties;
@@ -39,19 +40,21 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	protected double blockedAxons;
 
 	/**
-	 * Motoneurons, continuous-kinetics membrane: the default maximal conductance of the somatic
-	 * persistent sodium at the first and at the last motoneuron of a type (mS/cm²). It is the range
-	 * of the published parameter set the membrane transcribes, 0.00043 to 0.00067 S/cm², which the
-	 * engine had fixed in the code. Each type runs over the whole range, so the default starts over
-	 * at the first motoneuron of each type instead of running along the pool (issue #79).
+	 * Motoneurons, continuous-kinetics membrane: the maximal conductance of the somatic persistent
+	 * sodium at the first and at the last motoneuron of the pool (mS/cm²). It is the range of the
+	 * published parameter set the membrane transcribes, 0.00043 to 0.00067 S/cm², which grades it
+	 * along the whole pool; by default it runs along the pool here too
+	 * ({@link #persistentSodiumAlongThePool}). Until engine {@code gnp1} each type ran over the whole
+	 * range, so it started over at the first motoneuron of each type (issue #79).
 	 */
-	public static final double PERSISTENT_SODIUM_FROM = 0.43;
-	public static final double PERSISTENT_SODIUM_TO = 0.67;
+	public static final double PERSISTENT_SODIUM_FIRST = 0.43;
+	public static final double PERSISTENT_SODIUM_LAST = 0.67;
 
 	// Motoneurons, continuous-kinetics membrane: the persistent sodium from the first to the last of
-	// the type (mS/cm²; in the scenario settings, "persistentSodium"); the pulse membrane has none
-	protected double persistentSodium1 = PERSISTENT_SODIUM_FROM;
-	protected double persistentSodium2 = PERSISTENT_SODIUM_TO;
+	// the type (mS/cm²; in the scenario settings, "persistentSodium"); the pulse membrane has none.
+	// Not a number until the loader puts the default there, where the type starts and ends in the pool
+	protected double persistentSodium1 = Double.NaN;
+	protected double persistentSodium2 = Double.NaN;
 
 	// Pool properties
 	protected int quantity;
@@ -412,9 +415,32 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	public void setPersistentSodium2(double persistentSodium2) {
 		this.persistentSodium2 = persistentSodium(persistentSodium2);
 	}
-	/** Whether the persistent sodium of this type is the default one, which the settings do not store. */
-	public boolean hasDefaultPersistentSodium() {
-		return persistentSodium1 == PERSISTENT_SODIUM_FROM && persistentSodium2 == PERSISTENT_SODIUM_TO;
+	/**
+	 * The default persistent sodium of the motoneuron at {@code position} in its pool, counted from 0,
+	 * in mS/cm²: from {@link #PERSISTENT_SODIUM_FIRST} at the first to {@link #PERSISTENT_SODIUM_LAST}
+	 * at the last, linear in the position. The pool is the S, the FR and the FF of a nucleus, in this
+	 * order, which is the order of the index of the motoneurons in it. The source grades it along a
+	 * curve; the interpolation is linear, like every other per-unit parameter of the ReMoto, until the
+	 * comparison of the f-I curve says whether the shape matters.
+	 */
+	public static double persistentSodiumAlongThePool(int position, int poolSize) {
+		if( poolSize < 2 )
+			return PERSISTENT_SODIUM_FIRST;
+		return Gradient.linear(PERSISTENT_SODIUM_FIRST, PERSISTENT_SODIUM_LAST, (double) position / (poolSize - 1));
+	}
+
+	/**
+	 * Puts the default persistent sodium in the ends this type has not set: those of the positions
+	 * where the type starts and ends in its pool. A type that sets both ends keeps them.
+	 *
+	 * @param first    the position of the first motoneuron of the type in the pool, counted from 0
+	 * @param poolSize the motoneurons of the pool, S, FR and FF
+	 */
+	public void fillPersistentSodium(int first, int poolSize) {
+		if( Double.isNaN(persistentSodium1) )
+			persistentSodium1 = persistentSodiumAlongThePool(first, poolSize);
+		if( Double.isNaN(persistentSodium2) )
+			persistentSodium2 = persistentSodiumAlongThePool(first + Math.max(quantity - 1, 0), poolSize);
 	}
 	private static double persistentSodium(double value) {
 		if( !(value >= 0) || Double.isInfinite(value) )

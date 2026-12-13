@@ -305,7 +305,7 @@ For each pool, type by type (S, FR, FF), with "from" and "to":
 | Block | Fields |
 |---|---|
 | **Membrane** (new in ReMoto 4) | **Membrane model**: *Pulse channels (original)*, the default, or *Continuous kinetics (persistent Na and Ca)*, which gives the persistent inward current, bistability and self-sustained firing |
-| **General electrotonic parameters** | Dendrite and soma specific resistance [Ωcm²], soma threshold [mV], dendrite Ca⁺⁺ channel threshold [mV], axon threshold [mA], axon conduction velocity [m/s], membrane specific capacitance [µF/cm²], cytoplasm resistivity [Ωcm]; with the continuous kinetics, the **soma persistent sodium conductance** [mS/cm²] (new in ReMoto 4), by default 0.43 to 0.67 in each type |
+| **General electrotonic parameters** | Dendrite and soma specific resistance [Ωcm²], soma threshold [mV], dendrite Ca⁺⁺ channel threshold [mV], axon threshold [mA], axon conduction velocity [m/s], membrane specific capacitance [µF/cm²], cytoplasm resistivity [Ωcm]; with the continuous kinetics, the **soma persistent sodium conductance** [mS/cm²] (new in ReMoto 4), which by default runs along the pool, from 0.43 at the first motoneuron to 0.67 at the last |
 | **Geometric parameters** | Diameter and length of the soma and of the dendrite [µm] |
 | **Additional configuration** | **Index of MNs that will have signals stored** (1) and (2): which motoneurons of each type have potential, conductances and current recorded. By default, the first and the middle one |
 | **Conduction block** (new in ReMoto 4) | **Blocked fraction of the pool**, from 0 to 1: the fraction of the motor axons, starting from the slowest, whose spike does not reach the muscle. It is the conduction block of the demyelinating diseases |

@@ -16,7 +16,32 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.5.0. Software version on `master`: `4.5.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1`.
+
+### Results changed
+
+- **The persistent sodium of the continuous-kinetics membrane runs along the pool** (engine `gnp1`,
+  issue #79). Its maximal conductance went from 0.43 to 0.67 mS/cm² in each type of motoneuron:
+  from the first to the last S, then again in the FR and in the FF, so the largest S had 0.67 and
+  the smallest FR, with the same soma, 0.43. The source the membrane transcribes grades it along
+  the whole pool, and so does the default now: 0.43 at the first motoneuron of the pool and 0.67 at
+  the last, linear in the position. In the soleus of 800 S, 50 FR and 50 FF, the S go from 0.43 to
+  0.643, the FR from 0.644 to 0.657 and the FF from 0.657 to 0.67. Only the continuous membrane
+  reads it, and of the public scenarios only `bistability-spasticity` has it. At 8 s, seed 17,
+  step 0.05 ms:
+
+  | `gammaCa` | units at the first peak | at the trough | after the command | force in the last second |
+  |---|---|---|---|---|
+  | 0.3 (as stored), before | 811 | 326 | 310 | 346.5 N |
+  | 0.3 (as stored), `gnp1` | 811 | 325 | 310 | 346.5 N |
+  | 0.05, before and `gnp1` | 274 | 0 | 0 | 0 |
+
+  With 0.05 the last spike moved from 3419.6 to 3419.8 ms. The effect is small here, and why is a
+  hypothesis not tested: the units that sustain the discharge are the smallest S, where the
+  conductance changed by about 2%, and the FR and the FF, which gained about 18% on average, hardly
+  fire in this scenario (11 FR at the peaks, no FF). Writing the old ends in the settings
+  (`persistentSodium`, 0.43 to 0.67 for each of `SOL:S`, `SOL:FR` and `SOL:FF`) gives the results
+  of before, bit for bit.
 
 ### Added
 
@@ -31,12 +56,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   the field *Soma persistent sodium conductance* (mS/cm², "from" and "to") on the *Motoneurons*
   screen, shown only with that membrane, and the `persistentSodium` key of the scenario settings
   ("nucleus:type" → `from`, `to`), which `--param` reaches as
-  `settings.persistentSodium.SOL:S.from`. The engine had the range fixed in the code. The default
-  is that range, 0.43 to 0.67 mS/cm², in every type, so a scenario without the key gives the same
-  result as before, bit for bit. That default starts over at the first motoneuron of each type
-  instead of running along the pool: in `bistability-spasticity`, the largest S motoneuron has
-  0.67 and the smallest FR 0.43. Whether to make it run along the pool, which would change that
-  scenario's results, is the second part of the issue.
+  `settings.persistentSodium.SOL:S.from`. The engine had the range fixed in the code. Without the
+  key, the default runs along the pool (see *Results changed*), and the screen shows the values of
+  each type, those of where it starts and ends in the pool; the key is written only for a type
+  whose values were changed, so a pool that changes size keeps the default along the new pool.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 
