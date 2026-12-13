@@ -192,6 +192,9 @@ gives the continuous membrane the mean of the pulse one was found by a search on
 **180.5 spikes/s in the force task instead of 250, and 61.4 in the position task instead of
 72.46**. At seed 1, they give −83.44 N·m (0.4% from the pulse membrane) and −0.139°. The search
 used engine `gnp1`; `rate1` changes only negative rates of the tract, which these runs do not have.
+The runs of this section predate the random positions of the motor units in the six scenarios
+(`muDistribution` 2, issue #85). Those positions take draws from the random sequence, so each seed
+is now another realization and the numbers here do not repeat bit for bit.
 
 - **In the force task the same torque comes from higher rates.** The median rate of the soleus,
   the medial and the lateral gastrocnemius is 50.5, 47.5 and 45.6 spikes/s with the continuous
