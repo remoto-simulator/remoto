@@ -807,12 +807,17 @@ public final class LegacyScreens {
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.AF),
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.integer("Gamma order", null, "gammaOrder")));
+        // the loss of the largest fibers of each type, as in a neuropathy (issue #107)
+        Part loss = new Part("Loss of fibers (new in ReMoto 4)", Layout.MATRIX,
+                (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.AF),
+                item -> ((NeuronVO) item).getType(),
+                List.of(Field.number("Lost fraction of the fibers", null, "afferentLoss").between(0.0, 1.0)));
         Part constants = miscPart("Refractory period of the axons (all pools)", ReMoto.afAxonRefractoryPeriod);
         return new LegacyScreen("sensory", "Parameters of the sensory fibers",
                 "The Ia, II and Ib afferent fibers of a muscle: the axon that carries their spikes to the"
                         + " cord, and how regular the firing driven by the receptors is.",
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.AF), "editor.mark.af")),
-                List.of(part, order, constants),
+                List.of(part, order, loss, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     conf.setListNeuronTypes(items.get(0));
@@ -828,6 +833,12 @@ public final class LegacyScreens {
                         + " (coefficient of variation 1/\u221Aorder at a constant rate). 0 keeps the orders of the"
                         + " original, fixed in its code: Ia 25, Ib 30 and II 400 (the II uses 25 after its first"
                         + " spike).",
+                        "Lost fraction of the fibers: a fraction from 0 (none, as in the original) to 1 of the"
+                        + " fibers of the type, counted from the largest down: the last of the type, which in the"
+                        + " gradients of the original is the fastest and the one with the lowest threshold to the"
+                        + " stimulus of the nerve. A lost fiber neither excites the cord nor answers the stimulus;"
+                        + " the fibers that stay are the same as without the loss. To make the fibers slower,"
+                        + " lower their axon conduction velocity, at the top of this screen.",
                         "Refractory period of the axons: one value for every pool and every type of fiber, at"
                         + " least " + ReMoto.minRefractoryPeriod + " ms. The spread of the axon thresholds and"
                         + " conduction velocities is on the Nerve Stimulation screen."));

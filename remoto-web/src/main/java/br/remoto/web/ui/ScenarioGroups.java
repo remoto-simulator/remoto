@@ -100,7 +100,8 @@ final class ScenarioGroups {
                 "estiramento-tornozelo",
                 "projectfr-reciprocal-inhibition",
                 "ia880-h-reflex-conditioning",
-                "projectfr-node-axons");
+                "projectfr-node-axons",
+                "h-reflex-afferent-loss");
 
         // motoneurônios e células de Renshaw
         group("recurrent",

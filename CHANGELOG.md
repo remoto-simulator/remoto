@@ -169,6 +169,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   the firing that outlasts the command appears between 0.75 and 1 (section 10 of `MODEL-NOTES.md`).
   Without the key the factor is 1 and the results are the same, bit for bit; the engine version does
   not change.
+- **The loss of afferent fibers** (issue #107): the part *Loss of fibers* of the *Sensory Fibers*
+  screen and the `afferentLoss` key of the scenario settings ("nucleus:type" of an afferent → the
+  lost fraction, from 0 to 1), which `--param` reaches as `settings.afferentLoss.SOL:Ia`. The
+  fraction is counted from the largest fiber of the type down, the fastest and the one of lowest
+  threshold in the gradients of the original, the first a pulse on the nerve fires. A lost fiber is
+  built and updated like the others, so the fibers that stay draw the same random numbers, and its
+  spikes reach neither the synapses nor the results: it fires neither from its receptor nor from the
+  stimulus. A slower conduction was already there, in the axon conduction velocity of the same
+  screen. Without the key nothing is lost and the results are the same, bit for bit; the engine
+  version does not change.
+- **The public scenario `h-reflex-afferent-loss`** (B9, issue #107): the H reflex of
+  `projectfr-h-reflex-m-wave` at 14 mA instead of 12, with 20% of the 400 Ia afferents of the soleus
+  lost. With the loss going 0, 0.1, 0.2, 0.3 and 0.4 (`remoto sweep` with `--param
+  settings.afferentLoss.SOL:Ia`), the H reflex is 3.31, 2.72, 1.11, 0.08 and 0 mV peak to peak
+  (EMG of the soleus from 28 to 50 ms) and the M wave 5.47 mV in all five (from 5 to 28 ms). The
+  public scenarios are now 47.
 - **Conduction velocities drawn from a truncated Gaussian** (issue #86): the
   `axonVelocityDistribution` key of the scenario settings, "nucleus" (a motoneuron pool) or
   "nucleus:type" (an afferent) → `mean`, `sd`, `min` and `max` (m/s), which `--param` reaches as

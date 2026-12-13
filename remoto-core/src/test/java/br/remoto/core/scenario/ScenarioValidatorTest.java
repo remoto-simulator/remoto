@@ -190,6 +190,7 @@ class ScenarioValidatorTest {
         settings.put("motoneuronLoss", Map.of("SOLL", 0.1));
         settings.put("reinnervation", Map.of("SOLL", 0.5));
         settings.put("persistentModulation", Map.of("SOLL", 1.5));
+        settings.put("afferentLoss", Map.of("SOL:Iaa", 0.3));
         settings.put("presynapticInhibition", Map.of("Ia>SOLL", Map.of("source", "TA:Ia", "gain", 0.5, "latency", 1, "tau", 100)));
         settings.put("axonVelocityDistribution", Map.of("SOL:S", Map.of("mean", 18, "sd", 7.4, "min", 5, "max", 40)));
         settings.put("tractOrderSeries", Map.of("DT:CM_ex", List.of(List.of(0, 10))));
@@ -202,6 +203,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.motoneuronLoss.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.reinnervation.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.persistentModulation.SOLL: não existe neste cenário (quis dizer SOL?)",
+                "legacy.settings.afferentLoss.SOL:Iaa: não existe neste cenário (quis dizer SOL:Ia?)",
                 "legacy.settings.presynapticInhibition.Ia>SOLL: não existe neste cenário (quis dizer Ia>SOL?)",
                 "legacy.settings.axonVelocityDistribution.SOL:S: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.tractOrderSeries.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",

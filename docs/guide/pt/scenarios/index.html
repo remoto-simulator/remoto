@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 46 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 47 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 46 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 47 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 46 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 47 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 46 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 47 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 46 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 47 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,8 +130,9 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>5 cenários</b> montados para esta versão. Quatro sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
-              (para tarefas de ensino ausentes do banco antigo). E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o único que usa o motoneurônio de cinética contínua.</dd>
+            <dd><b>6 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+              (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i>, para um
+              mecanismo que o original não tem. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o único que usa o motoneurônio de cinética contínua.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -366,6 +367,23 @@
               os três seguem todos os pulsos, cada um com a mesma latência; a diferença é do modelo do nó, que tem
               refratariedade, supernormalidade e acomodação. <b>Mude</b> a largura do pulso para levantar a curva
               intensidade&ndash;duração.</p>
+          </li>
+          <li id="h-reflex-afferent-loss">
+            <b>B9 &middot; Reflexo H com perda de aferentes Ia</b>
+            <i>50 ms &middot; h-reflex-afferent-loss &middot; <a href="../../../simulator/pt/?scenario=h-reflex-afferent-loss">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-afferent-loss.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O experimento do reflexo H do <a href="#projectfr-h-reflex-m-wave">B1</a> com um quinto das aferentes Ia
+              do sóleo perdidas: das 400, as 80 maiores, que são as mais rápidas e as de limiar mais baixo, as primeiras
+              que um pulso no nervo dispara. O pulso, de 1 ms no nervo tibial posterior em 5 ms, é de 14 mA em vez de 12,
+              onde o reflexo H é maior. Com todas as aferentes ele dispara 224 aferentes Ia do sóleo e o reflexo H tem
+              3,31 mV pico a pico (EMG do SOL de 28 a 50 ms); com 80 perdidas, dispara 144 e o reflexo H tem 1,11 mV. A
+              onda M, que não passa pelas aferentes, tem 5,47 mV nos dois casos (de 5 a 28 ms).</p>
+            <p><b>Olhe</b> o EMG do SOL, e depois ponha a fração perdida em 0 (Parâmetros &rarr; Fibras sensoriais,
+              <i>Fração perdida das fibras</i>) para ver o reflexo inteiro: a onda M fica igual, amostra por amostra.
+              <b>Mude</b> a fração de 0 a 0,4 e o reflexo H cai e some; na linha de comando o lote é um comando:
+              <code>remoto sweep scenarios/h-reflex-afferent-loss.json --param settings.afferentLoss.SOL:Ia --values 0,0.1,0.2,0.3,0.4</code>,
+              que dá 3,31, 2,72, 1,11, 0,08 e 0 mV, com 552, 484, 300, 50 e 0 motoneurônios disparando no reflexo, e o
+              começo dele mais tarde à medida que as fibras se vão, de 27,7 a 29,8 ms depois do pulso em 0,3. As aferentes
+              Ia do gastrocnêmio lateral ficam; na mesma tela elas também podem ser perdidas.</p>
           </li>
         </ol>
       </div>

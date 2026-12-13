@@ -297,6 +297,7 @@ For each muscle and each fiber type (Ia, Ib, II), with "from" and "to":
 | **Axon threshold [mA]** | The stimulus intensity on the nerve above which the fiber fires |
 | **Axon conduction velocity [m/s]** | It decides when the spike reaches the spinal cord |
 | **Gamma order** | The regularity of the firing that the receptor commands: the CV of the intervals is 1/√order. 0 keeps the orders of the original (Ia 25, Ib 30, II 400) |
+| **Lost fraction of the fibers** (new in ReMoto 4) | One value per type, from 0 (none, as in the original) to 1: the fraction of the fibers counted from the largest down, the fastest and the ones of lowest threshold, the first a pulse on the nerve fires. A lost fiber fires neither from its receptor nor from the stimulus; the fibers that stay are the same as without the loss. To make the fibers slower without losing them, lower their axon conduction velocity |
 | **Sensory axon absolute refractory period [ms]** | One value for all pools, of at least 1 ms |
 
 ### Interneurons

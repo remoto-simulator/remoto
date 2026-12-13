@@ -93,6 +93,7 @@ antes e depois, e comparar os dois arquivos.
 | `hillActivation` | A ativação de cada músculo de Hill: `"raikova"` (`"SOL": "raikova"`) para a do ReMoto_AIDP, com o abalo de Raikova de cada unidade no lugar do de segunda ordem |
 | `muapModel` | O MUAP de cada músculo: `"fortran"` (`"SOL": "fortran"`) para o do ReMoto em Fortran, com curvas de pico 0,51 e 0,69 do fator de amplitude e dispersão de 5% por unidade |
 | `motoneuronLoss` | A fração perdida de cada núcleo (`"SOL": 0.3`), contada do maior motoneurônio para baixo; os perdidos nunca disparam |
+| `afferentLoss` | A fração perdida de cada tipo de aferente (`"SOL:Ia": 0.2`), contada da maior fibra para baixo; as perdidas não disparam nem pelo receptor nem por um estímulo |
 | `presynapticInhibition` | Por tipo de aferente e núcleo de motoneurônios (`"Ia>SOL"`, os terminais Ia sobre os motoneurônios do sóleo): `source` (`"TA:Ia"`), `gain` (0 a 1), `latency` e `tau` (ms), os quatro obrigatórios; os disparos da origem reduzem a liberação desses terminais |
 | `reinnervation` | A fração das fibras dos motoneurônios perdidos de cada núcleo que os que ficam adotam (`"SOL": 1`); o abalo e o MUAP de cada unidade que fica crescem pelo mesmo fator, e com 1 o núcleo recupera a força máxima do núcleo inteiro |
 | `persistentModulation` | O fator das correntes persistentes de cada núcleo (`"SOL": 1.5`), 0 ou mais: escala juntos o ganho da corrente de cálcio do dendrito e, na cinética contínua, o sódio persistente do soma; 1 as deixa como estão |

@@ -247,10 +247,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 46 public scenarios and the old database configurations
+## 3. The 47 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 46 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 47 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -284,7 +284,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 46 public scenarios escape it because the conversions
+state of the database configurations. The 47 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -334,7 +334,7 @@ Two notes on what the code does with that, both faithful to the original:
   with mean 5 Hz and standard deviation 0.5 Hz. The measured effect on irregularity is small next to
   the variability of the gamma threshold, but the term is per step and not per fibre.
 
-None of the 46 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
+None of the 47 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
 is empty in all of them.
 
 **The order does what the theory says.** With a stable muscle (engine `hill1`, section 7) and a
@@ -343,6 +343,19 @@ intervals between 500 and 2000 ms is **0.20 for order 25** (theory ~0.2) and **0
 (theory ~0.75). An earlier measurement, without fusimotor drive and on an oscillating muscle, gave
 0.62 and 0.70 and suggested the order hardly mattered; the oscillation was modulating the rate, not
 the generator. `NerveAndAfferentOptionsTest` pins both values.
+
+**The loss of fibres (`afferentLoss`, issue #107).** A fraction of the fibres of a type can be lost,
+counted from the largest down: the highest index, which in the gradients of the original is the
+fastest fibre and the one with the lowest threshold to the stimulus (in the soleus Ia of
+configuration 24, 62 to 67 m/s and 18 to 9 mA). The lost fibre is built and updated like the others,
+so the draws of the fibres that stay are those of the whole type, and its spikes are dropped before
+they reach a synapse or the results. On `projectfr-h-reflex-m-wave` with the pulse at 14 mA instead
+of 12 (seed 1, 50 ms at 0.05 ms), losing 0, 10, 20, 30 and 40% of the 400 soleus Ia leaves the pulse
+firing 224, 184, 144, 104 and 64 of them, and the H reflex (peak to peak of the soleus EMG from 28
+to 50 ms) is 3.31, 2.72, 1.11, 0.08 and 0 mV, while the M wave (from 5 to 28 ms) is 5.47 mV in all
+five, the same samples. At the 12 mA of the scenario the reflex goes sooner: with 10% of the Ia of
+both the soleus and the lateral gastrocnemius lost, the pulse fires 96 soleus Ia instead of 136 and
+the H reflex falls from 0.61 to 0.001 mV. The 14 mA, which fire 224, leave room for a gradual fall.
 
 ## 6. The muscle spindle
 
@@ -578,7 +591,7 @@ screen, issue #108) multiplies the gain of the calcium current of the dendrite, 
 multiplied by `gammaCa`, and, in the continuous kinetics, the maximal conductance of the persistent
 sodium of the soma. It stands for the serotonin and the noradrenaline of the brainstem, which act on
 both currents (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). At 1 every product is the
-same double as without the factor, and `PublicScenariosTest` holds the 46 public scenarios bit for
+same double as without the factor, and `PublicScenariosTest` holds the 47 public scenarios bit for
 bit; with the pulse membrane the factor scales only the calcium, so with `gammaCa` at 0, as in the
 scenarios of the original database, it does nothing.
 

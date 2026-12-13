@@ -52,6 +52,10 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// (in the scenario settings, "reinnervation"); 0 = none, as in the original
 	protected double reinnervation;
 
+	// Afferents: the fraction of the fibers of the type that was lost, counted from the largest
+	// fiber down (in the scenario settings, "afferentLoss"); 0 = none, as in the original
+	protected double afferentLoss;
+
 	// Motoneurons: the factor that scales the persistent currents of the pool together, the
 	// modulation by the monoamines of the brainstem (in the scenario settings,
 	// "persistentModulation"); 1 = none, as in the original
@@ -535,6 +539,14 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(reinnervation >= 0 && reinnervation <= 1) )
 			throw new IllegalArgumentException(Texts.text("neuron.reinnervation", "a fração reinervada vai de 0 (nenhuma) a 1 (todas as fibras dos perdidos)"));
 		this.reinnervation = reinnervation;
+	}
+	public double getAfferentLoss() {
+		return afferentLoss;
+	}
+	public void setAfferentLoss(double afferentLoss) {
+		if( !(afferentLoss >= 0 && afferentLoss <= 1) )
+			throw new IllegalArgumentException(Texts.text("neuron.afferentLoss", "a fração perdida vai de 0 (nenhuma) a 1 (todas as fibras do tipo)"));
+		this.afferentLoss = afferentLoss;
 	}
 	public double getPersistentModulation() {
 		return persistentModulation;

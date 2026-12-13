@@ -93,6 +93,7 @@ before and after, and compare the two files.
 | `hillActivation` | The activation of each Hill muscle: `"raikova"` (`"SOL": "raikova"`) for that of ReMoto_AIDP, with the twitch of Raikova of each unit in place of that of second order |
 | `muapModel` | The MUAP of each muscle: `"fortran"` (`"SOL": "fortran"`) for that of the Fortran ReMoto, with curves of peak 0.51 and 0.69 of the amplitude factor and 5% of dispersion per unit |
 | `motoneuronLoss` | The lost fraction of each pool (`"SOL": 0.3`), counted from the largest motoneuron down; the lost ones never fire |
+| `afferentLoss` | The lost fraction of each type of afferent (`"SOL:Ia": 0.2`), counted from the largest fiber down; the lost ones fire neither from their receptor nor from a stimulus |
 | `presynapticInhibition` | Per type of afferent and motoneuron pool (`"Ia>SOL"`, the Ia terminals on the soleus motoneurons): `source` (`"TA:Ia"`), `gain` (0 to 1), `latency` and `tau` (ms), all four needed; the spikes of the source scale down the release of those terminals |
 | `reinnervation` | The fraction of the fibers of the lost motoneurons of each pool that the ones that stay adopt (`"SOL": 1`); the twitch and the MUAP of each unit that stays grow by the same factor, and with 1 the pool recovers the maximum force of the whole pool |
 | `persistentModulation` | The factor of the persistent currents of each pool (`"SOL": 1.5`), 0 or more: it scales together the gain of the calcium current of the dendrite and, in the continuous kinetics, the persistent sodium of the soma; 1 leaves them as they are |

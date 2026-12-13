@@ -161,6 +161,15 @@ public final class LegacySettings {
     public static final String PERSISTENT_MODULATION = "persistentModulation";
 
     /**
+     * Loss of afferent fibers, which the original did not have: "nucleus:type" of an afferent
+     * ("SOL:Ia") → the fraction of the fibers of that type that was lost (from 0 to 1, issue #107),
+     * counted from the last fiber of the type down, which in the gradients of the original is the
+     * fastest and the one with the lowest threshold to the stimulus of the nerve: the largest. The
+     * lost fiber neither excites the cord nor answers the stimulus. Without a value, none is lost.
+     */
+    public static final String AFFERENT_LOSS = "afferentLoss";
+
+    /**
      * Presynaptic inhibition, which the original did not have: "type>pool" ("Ia>SOL", the Ia
      * terminals on the motoneurons of the soleus) → {@code source}, the "nucleus:type" of the neurons
      * whose spikes inhibit the terminals, {@code gain}, the fraction of the release that one spike of
@@ -279,7 +288,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
-            PERSISTENT_MODULATION, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, HILL_ACTIVATION, MOTOR_UNIT_FORCE,
+            PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, HILL_ACTIVATION, MOTOR_UNIT_FORCE,
             MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
@@ -427,6 +436,15 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
                         && reinnervations.get(neu.getCdNucleus()) != null) {
                     neu.setReinnervation(((Number) number(reinnervations.get(neu.getCdNucleus()))).doubleValue());
+                }
+            }
+        }
+        if (settings.get(AFFERENT_LOSS) instanceof Map<?, ?> afferentLosses) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.AF.equals(neu.getCategory())
+                        && afferentLosses.get(neu.getCdNucleus() + ":" + neu.getType()) != null) {
+                    neu.setAfferentLoss(((Number) number(afferentLosses.get(neu.getCdNucleus() + ":" + neu.getType())))
+                            .doubleValue());
                 }
             }
         }
@@ -601,7 +619,7 @@ public final class LegacySettings {
      * The entries each map of the settings can name in this configuration, matched as
      * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
      * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES} and {@link #TRACT_ORDER_SERIES}, of an afferent for
-     * {@link #AFFERENT_GAMMA_ORDER}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
+     * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL} and {@link #HILL_ACTIVATION}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION} and
      * {@link #PERSISTENT_MODULATION}; the nucleus
@@ -630,6 +648,7 @@ public final class LegacySettings {
                 entries.get(TRACT_ORDER_SERIES).add(key);
             } else if (ReMoto.AF.equals(neu.getCategory())) {
                 entries.get(AFFERENT_GAMMA_ORDER).add(key);
+                entries.get(AFFERENT_LOSS).add(key);
                 entries.get(AXON_VELOCITY_DISTRIBUTION).add(key);
             } else if (ReMoto.MN.equals(neu.getCategory())) {
                 entries.get(AXON_CONDUCTION_BLOCK).add(neu.getCdNucleus());
@@ -931,6 +950,15 @@ public final class LegacySettings {
         }
         if (!reinnervations.isEmpty()) {
             settings.put(REINNERVATION, reinnervations);
+        }
+        Map<String, Object> afferentLosses = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.AF.equals(neu.getCategory()) && neu.getAfferentLoss() > 0) {
+                afferentLosses.put(neu.getCdNucleus() + ":" + neu.getType(), neu.getAfferentLoss());
+            }
+        }
+        if (!afferentLosses.isEmpty()) {
+            settings.put(AFFERENT_LOSS, afferentLosses);
         }
         Map<String, Object> modulations = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

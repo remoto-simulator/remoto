@@ -293,6 +293,7 @@ Para cada músculo e cada tipo de fibra (Ia, Ib, II), com "de" e "até":
 | **Limiar do axônio [mA]** | A intensidade de estímulo no nervo acima da qual a fibra dispara |
 | **Velocidade de condução do axônio [m/s]** | Decide quando o disparo chega à medula |
 | **Ordem gama** | A regularidade do disparo que o receptor comanda: o CV dos intervalos é 1/√ordem. 0 mantém as ordens do original (Ia 25, Ib 30, II 400) |
+| **Fração perdida das fibras** (novo no ReMoto 4) | Um valor por tipo, de 0 (nenhuma, como no original) a 1: a fração das fibras contada da maior para baixo, as mais rápidas e as de limiar mais baixo, as primeiras que um pulso no nervo dispara. Uma fibra perdida não dispara nem pelo receptor nem pelo estímulo; as fibras que ficam são as mesmas que sem a perda. Para deixar as fibras mais lentas sem perdê-las, baixe a velocidade de condução do axônio delas |
 | **Período refratário absoluto do axônio sensorial [ms]** | Um valor para todos os núcleos, de no mínimo 1 ms |
 
 ### Interneurônios

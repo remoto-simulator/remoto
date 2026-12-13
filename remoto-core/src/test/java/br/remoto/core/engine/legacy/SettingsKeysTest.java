@@ -74,6 +74,7 @@ class SettingsKeysTest {
                 }
                 case ReMoto.AF -> {
                     neuron.setGammaOrder(10);
+                    neuron.setAfferentLoss(0.2);
                     neuron.setVelocityDistribution(64.5, 3.3, 62, 67);
                 }
                 case ReMoto.MN -> {

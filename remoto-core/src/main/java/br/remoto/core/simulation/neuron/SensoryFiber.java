@@ -22,11 +22,21 @@ public class SensoryFiber extends Neuron
 
 	private final AfferentFiber fiber;
 
+	/**
+	 * Whether this fiber was lost from its type (scenario settings "afferentLoss", issue #107). A
+	 * lost fiber is built and updated like the others, so it takes the same random draws and the
+	 * fibers that stay are those of the type without the loss, but its spikes go nowhere: they
+	 * reach no synapse and are not recorded.
+	 */
+	private boolean lost;
+
 	public SensoryFiber(NeuronVO neu, int index, Miscellaneous misc)
 	{
 		super(neu, index, misc);
 
 		this.fiber = new AfferentFiber(AfferentFiber.Kind.of( getType() ), misc, t -> {
+			if( lost )
+				return;
 			propagateSpike(t);
 			terminalSpikeTrain.add( Double.valueOf(t) );
 		}, Math.max(0, neu.getGammaOrder()));
@@ -74,10 +84,18 @@ public class SensoryFiber extends Neuron
 		}
 	}
 
-	/** Spikes at the stimulus point of the axon (ms): stimulus-evoked and receptor-driven. */
+	/** Spikes at the stimulus point of the axon (ms): stimulus-evoked and receptor-driven; none if lost. */
 	public double[] getAxonSpikeTimes()
 	{
-		return fiber.axonSpikeTimes();
+		return lost ? new double[0] : fiber.axonSpikeTimes();
+	}
+
+	public boolean isLost() {
+		return lost;
+	}
+
+	public void setLost(boolean lost) {
+		this.lost = lost;
 	}
 
 	public void setLatency(double axonVelocity, double stimulusSpinalDistance, double stimulusEndPlateDistance)

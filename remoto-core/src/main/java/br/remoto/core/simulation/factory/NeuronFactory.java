@@ -91,6 +91,12 @@ public class NeuronFactory
 			sf.setAxonConductionVelocity(axonVelocity);
 			sf.setLatency( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance  );
 
+			// Loss of afferents, counted from the largest fiber down, the last of the type, the fastest
+			// and the one with the lowest threshold in the original's gradients (scenario settings
+			// "afferentLoss", issue #107): the fiber is built and updated with every draw of the
+			// others, so the fibers that stay are the same, and its spikes go nowhere (SensoryFiber.isLost)
+			sf.setLost( index >= reference.getQuantity() - (int)( reference.getQuantity() * reference.getAfferentLoss() ) );
+
 			return sf;
 		}
 		else if( reference.getCategory().equals( ReMoto.MN ) || reference.getCategory().equals( ReMoto.IN ) )

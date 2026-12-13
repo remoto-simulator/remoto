@@ -447,6 +447,35 @@ class LegacyEditorTest {
     }
 
     /**
+     * A perda de fibras aferentes (tela das fibras sensoriais, issue #107), que o site antigo não
+     * tinha: fica no settings só para o tipo que perdeu fibras e volta ao reabrir; uma fração fora de
+     * 0 a 1 vira erro do campo e não muda nada.
+     */
+    @Test
+    void perdaDeAferentesFicaGravada() {
+        LegacyEditor editor = LegacyEditor.open(config17, 5000, 0.05);
+        ScreenView sensory = editor.view("sensory", Map.of("pool", "SOL"));
+        ScreenView.Section losses = sensory.sections().get(2);
+        String iaLoss = row(sensory, 2, "Lost fraction of the fibers").cells().get(losses.headers().indexOf("Ia")).name();
+        assertThat(editor.apply("sensory", Map.of("pool", "SOL"), Map.of(iaLoss, "0.25"))).isEmpty();
+        LegacyConfig saved = editor.save().config();
+
+        assertThat(saved.settings().get("afferentLoss")).isEqualTo(Map.of("SOL:Ia", 0.25));
+
+        LegacyEditor reopened = LegacyEditor.open(saved, 5000, 0.05);
+        ScreenView sensory2 = reopened.view("sensory", Map.of("pool", "SOL"));
+        assertThat(row(sensory2, 2, "Lost fraction of the fibers").cells().get(losses.headers().indexOf("Ia")).value())
+                .isEqualTo("0.25");
+        assertThat(row(sensory2, 2, "Lost fraction of the fibers").cells().get(losses.headers().indexOf("II")).value())
+                .isEqualTo("0");
+
+        List<String> errors = reopened.apply("sensory", Map.of("pool", "SOL"), Map.of(iaLoss, "1.5"));
+        assertThat(errors).singleElement().asString().contains("Lost fraction of the fibers");
+        assertThat(row(reopened.view("sensory", Map.of("pool", "SOL")), 2, "Lost fraction of the fibers").cells()
+                .get(losses.headers().indexOf("Ia")).value()).isEqualTo("0.25");
+    }
+
+    /**
      * O decaimento com a distância de um tipo de sinapse (tela Synaptic Parameters) e o nó de
      * Ranvier no estímulo do nervo, que o site antigo não tinha: ficam no settings e voltam ao reabrir.
      */

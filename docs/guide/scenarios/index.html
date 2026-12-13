@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 46 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 47 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 46 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 47 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 46 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 47 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 46 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 47 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 46 scenarios come from is part of what they are:</p>
+          <p>Where the 47 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,9 +130,10 @@
           </div>
           <div>
             <dt>The others</dt>
-            <dd><b>5 scenarios</b> built for this version. Four on top of configuration 24: <i>Ankle stretch
+            <dd><b>6 scenarios</b> built for this version. Five on top of configuration 24: <i>Ankle stretch
               reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and <i>Conditioned H
-              reflex</i> (for teaching tasks not covered in the old database). And one on top of configuration 17,
+              reflex</i> (for teaching tasks not covered in the old database), and <i>H reflex with loss of Ia
+              afferents</i>, for a mechanism the original does not have. And one on top of configuration 17,
               <i>Bistability and self-sustained firing</i>, the only one that uses the motoneuron with continuous
               kinetics.</dd>
           </div>
@@ -375,6 +376,25 @@
               threshold, the three follow every pulse, each with the same latency; the difference is the node model,
               which has refractoriness, supernormality and accommodation. <b>Change</b> the pulse width to get the
               strength&ndash;duration curve.</p>
+          </li>
+          <li id="h-reflex-afferent-loss">
+            <b>B9 &middot; H reflex with loss of Ia afferents</b>
+            <i>50 ms &middot; h-reflex-afferent-loss &middot; <a href="../../simulator/en/?scenario=h-reflex-afferent-loss">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-afferent-loss.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The H-reflex experiment of <a href="#projectfr-h-reflex-m-wave">B1</a> with a fifth of the Ia afferents
+              of the soleus lost: of its 400, the 80 largest, which are the fastest and the ones of lowest threshold, the
+              first a pulse on the nerve fires. The pulse, 1 ms on the posterior tibial nerve at 5 ms, is of 14 mA instead
+              of 12, where the H reflex is larger. With all the afferents it fires 224 Ia afferents of the soleus and the
+              H reflex is 3.31 mV peak to peak (EMG of the SOL from 28 to 50 ms); with 80 lost, it fires 144 and the H
+              reflex is 1.11 mV. The M wave, which does not go through the afferents, is 5.47 mV in both (from 5 to
+              28 ms).</p>
+            <p><b>Look at</b> the EMG of the SOL, then set the lost fraction to 0 (Parameters &rarr; Sensory Fibers,
+              <i>Lost fraction of the fibers</i>) to see the whole reflex: the M wave stays the same, sample by sample.
+              <b>Change</b> the fraction from 0 to 0.4 and the H reflex falls and disappears; on the command line the
+              batch is one command:
+              <code>remoto sweep scenarios/h-reflex-afferent-loss.json --param settings.afferentLoss.SOL:Ia --values 0,0.1,0.2,0.3,0.4</code>,
+              which gives 3.31, 2.72, 1.11, 0.08 and 0 mV, with 552, 484, 300, 50 and 0 motoneurons firing in the
+              reflex, and its onset later as the fibers go, from 27.7 to 29.8 ms after the pulse at 0.3. The Ia afferents
+              of the lateral gastrocnemius stay; on the same screen they can be lost too.</p>
           </li>
         </ol>
       </div>
