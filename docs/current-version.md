@@ -628,6 +628,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | projectFR examples | The 16 `projectfr-*.json` are what the generator produces, and each one validates and runs (`ProjectFrExamplesTest`) |
 | ReMoto_AIDP tasks | The 6 `aidp-*.json` are what the generator produces, and each one validates and runs (`AidpExamplesTest`) |
 | Conduction block | With 10% of the nucleus blocked, the 90 slowest motoneurons fire at the soma but carry no spike to the terminal, and the fastest ones do; with the whole nucleus blocked, the soleus produces no force; the fraction is kept in `settings` and comes back on reopening, and outside [0, 1] it is refused (`AxonConductionBlockTest`) |
+| Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `projectfr-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `projectfr-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
 | Rate series | The "series" shape interpolates the points, makes steps and is 0 outside the window; the 100 axons of CM_ext follow 0 Hz, a step to 200 Hz and a ramp back (around 2000 spikes on the plateau and 1000 on the ramp); the series is kept in `settings` (`ModulationTest`, `TractSeriesTest`) |
 | Batch protocols | The parameter changes a table cell, the `settings`, the seed or the duration; the measures; in the H/M curve of configuration 17, with no current no motoneuron fires in the window of the M wave and, with 40 mA, all of them do; in force variability, the longer interval gives less force; in the conditioning of the H reflex, the conditioning pulse of each simulation falls at the interval asked for and the reciprocal inhibition reduces the reflex (`SweepTest`); `remoto sweep` writes one row per simulation (`RemotoCliTest`) |
 | Decay with distance | With decay in the synapses of the CM_ext tract on the soleus, the share of the tract in the conductance of each motoneuron falls and is larger in the middle of the nucleus than at the ends; the value is kept in `settings` and comes back on reopening (`SynapseDistanceDecayTest`) |
@@ -1105,6 +1106,18 @@ original:
   block of [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP) (Oliveira, Watanabe and
   Kohn, 2022), which there sets the velocity of the blocked ones to zero. It holds for the motor
   nuclei only, and the order is that of the index in the nucleus, in which the S units come first.
+- **Loss of motoneurons** (the *Loss of motoneurons* part of the motoneuron screen,
+  `motoneuronLoss`: "nucleus" → the lost fraction, from 0 to 1, issue #80): the fraction of the
+  nucleus, counted from the largest motoneuron down (the highest index, the last FF first), that
+  was lost. The lost motoneuron is built like the others, with the same random draws, so the units
+  that stay are those of the pool without the loss, and it is not updated: it never fires, at the
+  soma or at the axon, so it makes no twitch and no MUAP, excites no Renshaw cell, does not answer
+  the stimulus of the nerve and drops out of the M wave; the signals it stores stay at rest, and the
+  spikes that reach its synapses are discarded. It stays in the tables of properties, which describe
+  the pool as built. It differs from the conduction block in the two things that matter: the block
+  counts from the slowest axon and keeps the soma firing, with its recurrent inhibition, and the
+  loss counts from the largest unit and silences the whole motoneuron. Reinnervation, the units that
+  stay taking over the fibers of the lost ones, is not modeled.
 - **Load of the position task** (the *Load of the position task* field of the *Joint* screen,
   `percentageOfMVC`): the fraction of the maximum voluntary torque (79 N·m) that the pedal opposes
   to the foot, in the *Position Task* joint model. The original `ConfigurationAssembler` fixed it

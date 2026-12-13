@@ -39,6 +39,10 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// slowest one (in the scenario settings, "axonConductionBlock"); 0 = none, as in the original
 	protected double blockedAxons;
 
+	// Motoneurons: the fraction of the pool that was lost, counted from the largest motoneuron down
+	// (in the scenario settings, "motoneuronLoss"); 0 = none, as in the original
+	protected double motoneuronLoss;
+
 	/**
 	 * Motoneurons, continuous-kinetics membrane: the maximal conductance of the somatic persistent
 	 * sodium at the first and at the last motoneuron of the pool (mS/cm²). It is the range of the
@@ -446,6 +450,14 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(value >= 0) || Double.isInfinite(value) )
 			throw new IllegalArgumentException(Texts.text("neuron.persistentSodium", "a condutância do sódio persistente é um número igual ou maior que zero"));
 		return value;
+	}
+	public double getMotoneuronLoss() {
+		return motoneuronLoss;
+	}
+	public void setMotoneuronLoss(double motoneuronLoss) {
+		if( !(motoneuronLoss >= 0 && motoneuronLoss <= 1) )
+			throw new IllegalArgumentException(Texts.text("neuron.motoneuronLoss", "a fração perdida vai de 0 (nenhuma) a 1 (o núcleo inteiro)"));
+		this.motoneuronLoss = motoneuronLoss;
 	}
 	public void setStd(double std) {
 		this.std = std;

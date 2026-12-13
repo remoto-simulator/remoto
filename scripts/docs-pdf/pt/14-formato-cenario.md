@@ -88,6 +88,7 @@ antes e depois, e comparar os dois arquivos.
 | `tractSeries` | Os pontos da modulação por série de cada trato |
 | `storedNeurons` | Quais neurônios guardam sinais |
 | `axonConductionBlock` | A fração bloqueada de cada núcleo |
+| `motoneuronLoss` | A fração perdida de cada núcleo (`"SOL": 0.3`), contada do maior motoneurônio para baixo; os perdidos nunca disparam |
 | `persistentSodium` | Por tipo de motoneurônio (`"SOL:S"`): `from` e `to`, a condutância do sódio persistente da membrana de cinética contínua no primeiro e no último motoneurônio do tipo, em mS/cm². Sem ela, a condutância corre ao longo do núcleo, de 0,43 a 0,67 |
 | `afferentGammaOrder`, `synapseDistanceDecay`, `muDistribution` | A ordem gama das aferentes, o decaimento das sinapses com a distância e a distribuição das unidades motoras |
 

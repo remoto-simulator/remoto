@@ -80,6 +80,7 @@ final class EditEverything {
                                         || cell.name().endsWith(".blockedAxons")
                                         || cell.name().endsWith(".persistentSodium1")
                                         || cell.name().endsWith(".persistentSodium2")
+                                        || cell.name().endsWith(".motoneuronLoss")
                                         || cell.name().endsWith(".percentageOfMVC")
                                         || cell.name().endsWith(".cdMotoneuronModel")) {
                                     continue; // campo novo, que o DAO original não gravava: a referência é anterior a ele

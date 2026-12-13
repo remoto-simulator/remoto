@@ -162,6 +162,11 @@ public class NeuronFactory
 				if( indexCategory <= (int)( poolSize * reference.getBlockedAxons() ) )
 					axonVelocity = 0;
 
+				// Loss of motoneurons, counted from the largest one down (scenario settings
+				// "motoneuronLoss", issue #80): the motoneuron is built with every draw of the others,
+				// so the units that stay are the same, and is not updated (Motoneuron.isLost)
+				((Motoneuron)neu).setLost( indexCategory > poolSize - (int)( poolSize * reference.getMotoneuronLoss() ) );
+
 				((Motoneuron)neu).setAxonConductionVelocity( axonVelocity );
 				((Motoneuron)neu).setLatencies( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance );
 

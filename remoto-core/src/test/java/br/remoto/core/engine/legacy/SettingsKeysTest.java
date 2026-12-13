@@ -72,6 +72,7 @@ class SettingsKeysTest {
                 case ReMoto.AF -> neuron.setGammaOrder(10);
                 case ReMoto.MN -> {
                     neuron.setBlockedAxons(0.1);
+                    neuron.setMotoneuronLoss(0.1);
                     neuron.setIndexStoreVm1(1);
                     neuron.setPersistentSodium2(0.7);
                 }

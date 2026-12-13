@@ -175,6 +175,15 @@ public final class SynapseGroup {
         return spikesReceived;
     }
 
+    /**
+     * Drops the spikes received that have not started yet. A neuron that is not updated (a lost
+     * motoneuron, issue #80) never asks for its conductance, which is what consumes them, so without
+     * this they would pile up for the whole run.
+     */
+    public void discardReceived() {
+        received.clear();
+    }
+
     public void reset() {
         non = 0;
         sumOn = 0.0;

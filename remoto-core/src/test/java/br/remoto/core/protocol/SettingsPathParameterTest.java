@@ -51,13 +51,17 @@ class SettingsPathParameterTest {
         assertThat(String.valueOf(sodium.read(sodium.apply(scenario, 0.8)))).isEqualTo("0.8");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.persistentSodium.SOL:Ia.to").apply(scenario, 2))
                 .hasMessageStartingWith("SOL:Ia não existe neste cenário");
+        ScenarioParameter loss = ScenarioParameter.parse("settings.motoneuronLoss.SOL");
+        assertThat(String.valueOf(loss.read(loss.apply(scenario, 0.2)))).isEqualTo("0.2");
+        assertThatThrownBy(() -> ScenarioParameter.parse("settings.motoneuronLoss.SOLL").apply(scenario, 0.2))
+                .hasMessageStartingWith("SOLL não existe neste cenário");
     }
 
     @Test
     void theNamesTheEngineReadsAreAccepted() {
         for (String spec : new String[] {"settings.gammaDynamic", "settings.nerveStimulus.PTN.pulseWidth",
                 "settings.jointAngleSignal.amp", "settings.tractStd.DT:CM_ext", "settings.percentageOfMVC",
-                "settings.persistentSodium.SOL:FR.from"}) {
+                "settings.persistentSodium.SOL:FR.from", "settings.motoneuronLoss.SOL"}) {
             assertThat(ScenarioParameter.parse(spec).spec()).isEqualTo(spec);
         }
     }

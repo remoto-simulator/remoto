@@ -7,6 +7,7 @@ import br.remoto.core.model.neuron.ContinuousMotoneuronMembrane;
 import br.remoto.core.model.neuron.MotoneuronMembrane;
 import br.remoto.core.model.neuron.MotoneuronMembraneModel;
 import br.remoto.core.model.neuron.AxonNode;
+import br.remoto.core.model.synapse.SynapseGroup;
 import br.remoto.core.simulation.Nerve;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.NeuronVO;
@@ -42,6 +43,15 @@ public class Motoneuron extends SpinalNeuron
 
 	/** The membrane, of the family the scenario chose; the pulse one is the default. */
 	private final MotoneuronMembraneModel membrane;
+
+	/**
+	 * Lost from the pool (scenario settings "motoneuronLoss", issue #80): the motoneuron is built
+	 * like the others, with the same draws, so that the units that stay are the same with and
+	 * without the loss, but it is not updated. It never fires, at the soma or at the axon, so it
+	 * makes no twitch and no MUAP, excites no Renshaw cell and does not answer the stimulus of the
+	 * nerve; the signals it stores stay at rest.
+	 */
+	private boolean lost;
 
 	public Motoneuron(NeuronVO neu, int index, int indexCategory, Miscellaneous misc)
 	{
@@ -101,6 +111,17 @@ public class Motoneuron extends SpinalNeuron
 
 	public void atualize(double t)
 	{
+		if( lost )
+		{
+			super.atualize(t);
+			if( storedSignals )
+				signalStore.add( ReMoto.gCa, membrane.calciumConductance(), t );
+			for( SynapseGroup g : new SynapseGroup[] { membrane.dendExcit(), membrane.dendInhib(), membrane.somaExcit(), membrane.somaInhib() } )
+				if( g != null )
+					g.discardReceived();
+			return;
+		}
+
 		try
 		{
 			super.atualize(t);
@@ -300,6 +321,14 @@ public class Motoneuron extends SpinalNeuron
 
 	public void setNerve(Nerve nerve) {
 		this.nerve = nerve;
+	}
+
+	public boolean isLost() {
+		return lost;
+	}
+
+	public void setLost(boolean lost) {
+		this.lost = lost;
 	}
 
 	/** The calcium pulse channel, when the membrane is the pulse one; null otherwise. */

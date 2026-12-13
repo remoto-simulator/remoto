@@ -674,6 +674,12 @@
             motoneurons fire at the soma and appear in the raster, but nothing reaches the end plate: it is the
             conduction block of demyelinating disease, adapted from the Fortran version, and the one place where the
             spikes you see and the force you measure deliberately disagree.</p>
+          <p>A pool may instead <b>lose</b> a fraction of its motoneurons, counted from the largest. A lost
+            motoneuron never fires, at the soma or at the axon: it is absent from the raster, makes no force and no
+            EMG, excites no Renshaw cell and does not answer the stimulus of the nerve. The block keeps the soma and
+            its recurrent inhibition and starts from the slowest axon; the loss starts from the largest unit and
+            silences all of it. The motoneurons that stay are the same as in the whole pool, and none of them takes
+            over the fibers of the lost ones.</p>
         </div>
       </div>
     </section>
@@ -843,7 +849,7 @@
               href="https://github.com/oliveiramarina/ReMoto_AIDP" target="_blank" rel="noopener">ReMoto_AIDP</a> came
             motor-axon conduction block. The Hill muscle, the Raikova twitch, the Prochazka spindle and the
             distributions of the units in the cross-section are choices too: they were already in the Java ReMoto,
-            whose database could not record them. The continuous motoneuron membrane is new in this version (see <a
+            whose database could not record them. The continuous motoneuron membrane and the loss of motoneurons are new in this version (see <a
               href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behavior, which keeps the 46 public
             scenarios reproducible as the model grows.</p>
           <p>Where the parameters live, screen by screen, is in the <a href="../">quick guide</a>; what each public

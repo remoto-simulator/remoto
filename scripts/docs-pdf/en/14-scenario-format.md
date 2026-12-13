@@ -88,6 +88,7 @@ before and after, and compare the two files.
 | `tractSeries` | The points of the series modulation of each tract |
 | `storedNeurons` | Which neurons store signals |
 | `axonConductionBlock` | The blocked fraction of each pool |
+| `motoneuronLoss` | The lost fraction of each pool (`"SOL": 0.3`), counted from the largest motoneuron down; the lost ones never fire |
 | `persistentSodium` | Per type of motoneuron (`"SOL:S"`): `from` and `to`, the persistent sodium conductance of the continuous-kinetics membrane at the first and the last motoneuron of the type, in mS/cm². Without it, the conductance runs along the pool, from 0.43 to 0.67 |
 | `afferentGammaOrder`, `synapseDistanceDecay`, `muDistribution` | The gamma order of the afferents, the decay of the synapses with distance and the distribution of the motor units |
 

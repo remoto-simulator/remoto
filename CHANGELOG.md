@@ -60,6 +60,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   key, the default runs along the pool (see *Results changed*), and the screen shows the values of
   each type, those of where it starts and ends in the pool; the key is written only for a type
   whose values were changed, so a pool that changes size keeps the default along the new pool.
+- **The loss of motoneurons** (issue #80): the *Loss of motoneurons* part of the *Motoneurons*
+  screen and the `motoneuronLoss` key of the scenario settings ("nucleus" → the lost fraction, from
+  0 to 1), which `--param` reaches as `settings.motoneuronLoss.SOL`. The fraction is counted from
+  the largest motoneuron down, the last FF first. A lost motoneuron is built like the others, with
+  the same random draws, so the units that stay are the same, and it is not updated: it never fires,
+  at the soma or at the axon, so it makes no force and no EMG, excites no Renshaw cell and does not
+  answer the stimulus of the nerve. It is not the conduction block, which counts from the slowest
+  axon and keeps the soma firing. Without the key nothing is lost, and the 46 public scenarios give
+  the same outputs, bit for bit.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 

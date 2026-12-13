@@ -309,6 +309,7 @@ For each pool, type by type (S, FR, FF), with "from" and "to":
 | **Geometric parameters** | Diameter and length of the soma and of the dendrite [µm] |
 | **Additional configuration** | **Index of MNs that will have signals stored** (1) and (2): which motoneurons of each type have potential, conductances and current recorded. By default, the first and the middle one |
 | **Conduction block** (new in ReMoto 4) | **Blocked fraction of the pool**, from 0 to 1: the fraction of the motor axons, starting from the slowest, whose spike does not reach the muscle. It is the conduction block of the demyelinating diseases |
+| **Loss of motoneurons** (new in ReMoto 4) | **Lost fraction of the pool**, from 0 to 1: the fraction of the motoneurons, starting from the largest, that never fire, at the soma or at the axon. They make no force and no EMG and excite no Renshaw cell; the ones that stay are the same as without the loss |
 | **All pools** | Absolute refractory period of the motoneuron soma and of the motor axon [ms]; coefficient of variation of the motoneuron threshold and of the calcium channel threshold; **Neuromodulation level**, from 0 to 1, which in the continuous kinetics is the gain of the calcium current of the dendrite |
 
 The axon threshold (in mA) is what decides which units a pulse on the nerve excites directly; the

@@ -305,6 +305,7 @@ Para cada núcleo, tipo a tipo (S, FR, FF), com "de" e "até":
 | **Parâmetros geométricos** | Diâmetro e comprimento do soma e do dendrito [µm] |
 | **Configuração adicional** | **Índice dos MNs com sinais guardados** (1) e (2): quais motoneurônios de cada tipo têm potencial, condutâncias e corrente gravados. Por padrão, o primeiro e o do meio |
 | **Bloqueio de condução** (novo no ReMoto 4) | **Fração bloqueada do núcleo**, de 0 a 1: a fração dos axônios motores, a partir do mais lento, cujo disparo não chega ao músculo. É o bloqueio de condução das doenças desmielinizantes |
+| **Perda de motoneurônios** (novo no ReMoto 4) | **Fração perdida do núcleo**, de 0 a 1: a fração dos motoneurônios, a partir do maior, que nunca disparam, nem no soma nem no axônio. Eles não fazem força nem EMG e não excitam células de Renshaw; os que ficam são os mesmos de sem a perda |
 | **Todos os núcleos** | Período refratário absoluto do soma e do axônio motor [ms]; coeficiente de variação do limiar do motoneurônio e do limiar do canal de cálcio; **Nível de neuromodulação**, de 0 a 1, que na cinética contínua é o ganho da corrente de cálcio do dendrito |
 
 O limiar do axônio (em mA) é o que decide quais unidades um pulso no nervo excita direto; a velocidade de

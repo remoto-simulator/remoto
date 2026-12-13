@@ -569,6 +569,14 @@ public final class LegacyScreens {
                 },
                 item -> EditorTexts.t("Value"),
                 List.of(Field.number("Blocked fraction of the pool", null, "blockedAxons").between(0.0, 1.0)));
+        // one value for the pool too, read from the first type and copied to the others on saving
+        Part loss = new Part("Loss of motoneurons (new in ReMoto 4)", Layout.MATRIX,
+                (conf, sel) -> {
+                    List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
+                    return types.isEmpty() ? types : List.of(types.get(0));
+                },
+                item -> EditorTexts.t("Value"),
+                List.of(Field.number("Lost fraction of the pool", null, "motoneuronLoss").between(0.0, 1.0)));
         // the spread of the two thresholds draws each motoneuron's own, which only the pulse membrane reads
         Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
                 Field.number("Value", null, "value")
@@ -584,13 +592,19 @@ public final class LegacyScreens {
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
-                List.of(membrane, electrotonic, geometry, stored, block, constants),
+                List.of(membrane, electrotonic, geometry, stored, block, loss, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     if (!items.get(4).isEmpty()) {
                         double blocked = ((NeuronVO) items.get(4).get(0)).getBlockedAxons();
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
                             ((NeuronVO) o).setBlockedAxons(blocked);
+                        }
+                    }
+                    if (!items.get(5).isEmpty()) {
+                        double lost = ((NeuronVO) items.get(5).get(0)).getMotoneuronLoss();
+                        for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
+                            ((NeuronVO) o).setMotoneuronLoss(lost);
                         }
                     }
                     conf.setListNeuronTypes(items.get(1));
@@ -628,7 +642,13 @@ public final class LegacyScreens {
                                 + " blocked: the spike of the soma never reaches the end-plate and the motor unit"
                                 + " makes no force. It is one value for the whole pool, typed once, since it is a"
                                 + " fraction of the whole pool. It is the conduction block of the Fortran version"
-                                + " for demyelinating diseases (de Oliveira, Watanabe and Kohn, 2022)."));
+                                + " for demyelinating diseases (de Oliveira, Watanabe and Kohn, 2022).",
+                        "Lost fraction of the pool: a fraction from 0 (none, as in the original) to 1 of the"
+                                + " motoneurons of the pool, counted from the largest one down, that were lost: they"
+                                + " never fire, at the soma or at the axon, so they make no force and no EMG, excite"
+                                + " no Renshaw cell and do not answer the stimulus of the nerve. The ones that stay"
+                                + " are the same as without the loss. It is not the conduction block, which counts"
+                                + " from the slowest axon and keeps the soma firing. One value for the whole pool."));
     }
 
     /** interneuron.jsp / NeuronAction (task=IN). */

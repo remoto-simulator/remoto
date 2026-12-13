@@ -100,6 +100,15 @@ public final class LegacySettings {
     public static final String AXON_CONDUCTION_BLOCK = "axonConductionBlock";
 
     /**
+     * The loss of motoneurons, which the original did not have: "nucleus" → the lost fraction of the
+     * nucleus (from 0 to 1), counted from the largest motoneuron down (issue #80). A lost motoneuron
+     * is built with the draws of the others and never fires: no twitch, no MUAP, no excitation of
+     * the Renshaw cells and no answer to the stimulus of the nerve. It is not the conduction block,
+     * which counts from the slowest axon and keeps the soma firing. Without a value, none is lost.
+     */
+    public static final String MOTONEURON_LOSS = "motoneuronLoss";
+
+    /**
      * The load of the position task (the fraction of the maximum voluntary torque that the pedal
      * opposes to the foot), which the old site did not let one change. It is saved only when it
      * departs from the original's value, 0.15.
@@ -175,8 +184,8 @@ public final class LegacySettings {
      * them only when the value is an object, and skips anything else without a word.
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
-            AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTOR_UNIT_FORCE,
-            MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
+            AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS,
+            MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -296,6 +305,14 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(MOTONEURON_LOSS) instanceof Map<?, ?> losses) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
+                        && losses.get(neu.getCdNucleus()) != null) {
+                    neu.setMotoneuronLoss(((Number) number(losses.get(neu.getCdNucleus()))).doubleValue());
+                }
+            }
+        }
         if (settings.get(PERSISTENT_SODIUM) instanceof Map<?, ?> sodium) {
             for (Object o : conf.getNeuronTypes()) {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
@@ -380,7 +397,7 @@ public final class LegacySettings {
      * descending tract for {@link #TRACT_STD} and {@link #TRACT_SERIES}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE}; the
-     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}; "pre>nucleus:type" of a
+     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK} and {@link #MOTONEURON_LOSS}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; the code of a nerve for {@link #NERVE_STIMULUS}.
      *
      * <p>An entry outside its set matches nothing, so {@link #apply} skips it without a word; the
@@ -405,6 +422,7 @@ public final class LegacySettings {
                 entries.get(AFFERENT_GAMMA_ORDER).add(key);
             } else if (ReMoto.MN.equals(neu.getCategory())) {
                 entries.get(AXON_CONDUCTION_BLOCK).add(neu.getCdNucleus());
+                entries.get(MOTONEURON_LOSS).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_SODIUM).add(key);
             }
         }
@@ -603,6 +621,15 @@ public final class LegacySettings {
         }
         if (!blocks.isEmpty()) {
             settings.put(AXON_CONDUCTION_BLOCK, blocks);
+        }
+        Map<String, Object> losses = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && neu.getMotoneuronLoss() > 0) {
+                losses.put(neu.getCdNucleus(), neu.getMotoneuronLoss());
+            }
+        }
+        if (!losses.isEmpty()) {
+            settings.put(MOTONEURON_LOSS, losses);
         }
         Map<String, Object> decays = new java.util.TreeMap<>();
         if (conf.getSynapseTypes() != null) {
