@@ -113,6 +113,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   without a loss, and without the key the results are the same, bit for bit; the engine version
   does not change. It does not represent the grouping of fiber types, the change of type of the
   adopted fibers, nor a share that depends on the size of the unit.
+- **Presynaptic inhibition of the afferent terminals** (issue #92): the part *Presynaptic inhibition
+  of the afferent terminals* of the *Synapses - connections* screen and the `presynapticInhibition`
+  key of the scenario settings ("type>pool", such as `"Ia>SOL"` → `source`, `gain`, `latency`,
+  `tau`), which `--param` reaches as `settings.presynapticInhibition.Ia>SOL.gain`. The spikes of the
+  source group (`"TA:Ia"`, `"DT:CM_flex"`, `"IN_flex:IaIn"`) scale down the transmitter that the
+  terminals of that type of afferent release on the motoneurons of that pool: each spike arrives
+  after the latency and adds gain / n (n neurons in the source) to an inhibition that decays with
+  the time constant, and each pulse of transmitter is multiplied by max(0, 1 − inhibition) at its
+  start. It is a gain on the release, without the depolarization of the afferent; the synaptic
+  depression, when on, counts the whole release, so the two act side by side. Without the key, or
+  with a gain of 0, the results are the same, bit for bit; the engine version does not change.
 - **Conduction velocities drawn from a truncated Gaussian** (issue #86): the
   `axonVelocityDistribution` key of the scenario settings, "nucleus" (a motoneuron pool) or
   "nucleus:type" (an afferent) → `mean`, `sd`, `min` and `max` (m/s), which `--param` reaches as

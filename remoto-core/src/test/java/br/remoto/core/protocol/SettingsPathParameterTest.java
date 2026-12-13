@@ -70,7 +70,7 @@ class SettingsPathParameterTest {
         for (String spec : new String[] {"settings.gammaDynamic", "settings.nerveStimulus.PTN.pulseWidth",
                 "settings.jointAngleSignal.amp", "settings.tractStd.DT:CM_ext", "settings.percentageOfMVC",
                 "settings.persistentSodium.SOL:FR.from", "settings.slowPotassiumActivation.SOL:S.to",
-                "settings.motoneuronLoss.SOL", "settings.reinnervation.SOL",
+                "settings.motoneuronLoss.SOL", "settings.reinnervation.SOL", "settings.presynapticInhibition.Ia>SOL.gain",
                 "settings.axonVelocityDistribution.SOL.sd", "settings.axonVelocityDistribution.SOL:Ia.max"}) {
             assertThat(ScenarioParameter.parse(spec).spec()).isEqualTo(spec);
         }

@@ -7,6 +7,7 @@ import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.setup.NerveVO;
 import br.remoto.core.simulation.setup.MotorUnitVO;
 import br.remoto.core.simulation.setup.NeuronVO;
+import br.remoto.core.simulation.setup.PresynapticInhibitionVO;
 
 import java.beans.IntrospectionException;
 import java.beans.Introspector;
@@ -150,6 +151,16 @@ public final class LegacySettings {
     public static final String REINNERVATION = "reinnervation";
 
     /**
+     * Presynaptic inhibition, which the original did not have: "type>pool" ("Ia>SOL", the Ia
+     * terminals on the motoneurons of the soleus) → {@code source}, the "nucleus:type" of the neurons
+     * whose spikes inhibit the terminals, {@code gain}, the fraction of the release that one spike of
+     * every source neuron removes (0 to 1), {@code latency} (ms) and {@code tau}, the time constant of
+     * its decay (ms); all four are needed (issue #92). Without a value, the terminals release as in
+     * the original.
+     */
+    public static final String PRESYNAPTIC_INHIBITION = "presynapticInhibition";
+
+    /**
      * The conduction velocities of the axons drawn from a truncated Gaussian, which the original
      * did not have: for a motoneuron pool, "nucleus" → {@code mean}, {@code sd}, {@code min} and
      * {@code max} (m/s); for an afferent, "nucleus:type" → the same. The values are drawn as in the
@@ -249,6 +260,9 @@ public final class LegacySettings {
     /** The fields of the distribution of the velocities of one pool in {@link #AXON_VELOCITY_DISTRIBUTION}. */
     private static final Set<String> VELOCITY_DISTRIBUTION_FIELDS = Set.of("mean", "sd", "min", "max");
 
+    /** The fields of one presynaptic inhibition in {@link #PRESYNAPTIC_INHIBITION}. */
+    private static final Set<String> PRESYNAPTIC_INHIBITION_FIELDS = Set.of("source", "gain", "latency", "tau");
+
     /**
      * The keys whose value maps a nerve, a nucleus or a type to its value. {@link #apply} reads
      * them only when the value is an object, and skips anything else without a word.
@@ -256,7 +270,7 @@ public final class LegacySettings {
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
             AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, HILL_ACTIVATION, MOTOR_UNIT_FORCE,
-            MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION);
+            MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -293,6 +307,9 @@ public final class LegacySettings {
         }
         if (path.size() == 2 && AXON_VELOCITY_DISTRIBUTION.equals(path.get(0))) {
             return VELOCITY_DISTRIBUTION_FIELDS;
+        }
+        if (path.size() == 2 && PRESYNAPTIC_INHIBITION.equals(path.get(0))) {
+            return PRESYNAPTIC_INHIBITION_FIELDS;
         }
         return null;
     }
@@ -424,6 +441,31 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(PRESYNAPTIC_INHIBITION) instanceof Map<?, ?> inhibitions) {
+            Map<String, Set<String>> valid = entries(conf);
+            for (String target : valid.get(PRESYNAPTIC_INHIBITION)) {
+                if (!(inhibitions.get(target) instanceof Map<?, ?> values)) {
+                    continue;
+                }
+                for (String field : List.of("source", "gain", "latency", "tau")) {
+                    if (values.get(field) == null) {
+                        throw new IllegalArgumentException(PRESYNAPTIC_INHIBITION + "." + target
+                                + ": source, gain, latency and tau are all needed; " + field + " is missing");
+                    }
+                }
+                String source = values.get("source").toString().trim();
+                if (!valid.get(STORED_NEURONS).contains(source)) {
+                    throw new IllegalArgumentException(PRESYNAPTIC_INHIBITION + "." + target + ": the source "
+                            + source + " is not a \"nucleus:type\" of this scenario");
+                }
+                String[] parts = target.split(">", 2);
+                PresynapticInhibitionVO vo = conf.getPresynapticInhibition(parts[0], parts[1]);
+                vo.setSource(source);
+                vo.setGain(((Number) number(values.get("gain"))).doubleValue());
+                vo.setLatency(((Number) number(values.get("latency"))).doubleValue());
+                vo.setTau(((Number) number(values.get("tau"))).doubleValue());
+            }
+        }
         if (settings.get(SLOW_POTASSIUM_ACTIVATION) instanceof Map<?, ?> activation) {
             for (Object o : conf.getNeuronTypes()) {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
@@ -545,7 +587,8 @@ public final class LegacySettings {
      * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL} and {@link #HILL_ACTIVATION}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS} and {@link #REINNERVATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
-     * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; the code of a nerve for {@link #NERVE_STIMULUS}.
+     * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; "type>pool" of an afferent type and a motoneuron pool for
+     * {@link #PRESYNAPTIC_INHIBITION}; the code of a nerve for {@link #NERVE_STIMULUS}.
      *
      * <p>An entry outside its set matches nothing, so {@link #apply} skips it without a word; the
      * scenario validator refuses it. The filters here must stay those of {@link #apply}, right
@@ -598,6 +641,21 @@ public final class LegacySettings {
         for (Object o : nerves(conf)) {
             if (o instanceof NerveVO nerve) {
                 entries.get(NERVE_STIMULUS).add(nerve.getCdNerve());
+            }
+        }
+        // the terminals of every type of afferent on every motoneuron pool
+        Set<String> afferentTypes = new java.util.TreeSet<>();
+        Set<String> pools = new java.util.TreeSet<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.AF.equals(neu.getCategory())) {
+                afferentTypes.add(neu.getType());
+            } else if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())) {
+                pools.add(neu.getCdNucleus());
+            }
+        }
+        for (String type : afferentTypes) {
+            for (String pool : pools) {
+                entries.get(PRESYNAPTIC_INHIBITION).add(type + ">" + pool);
             }
         }
         return entries;
@@ -853,6 +911,20 @@ public final class LegacySettings {
         }
         if (!reinnervations.isEmpty()) {
             settings.put(REINNERVATION, reinnervations);
+        }
+        Map<String, Object> inhibitions = new LinkedHashMap<>();
+        for (PresynapticInhibitionVO vo : conf.getPresynapticInhibitions()) {
+            if (vo.isActive()) {
+                Map<String, Object> values = new LinkedHashMap<>();
+                values.put("source", vo.getSource());
+                values.put("gain", vo.getGain());
+                values.put("latency", vo.getLatency());
+                values.put("tau", vo.getTau());
+                inhibitions.put(vo.settingsKey(), values);
+            }
+        }
+        if (!inhibitions.isEmpty()) {
+            settings.put(PRESYNAPTIC_INHIBITION, inhibitions);
         }
         Map<String, Object> velocities = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

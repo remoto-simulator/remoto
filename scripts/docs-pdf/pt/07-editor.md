@@ -222,6 +222,19 @@ no alto da tela mostra as conexões ativas.
 | **Decaimento com a distância [mm²]** (novo no ReMoto 4) | Cada sinapse recebe o peso dec / (dec + d²), com d a distância entre as duas células ao longo da medula. 0 é sem decaimento |
 | **Fator de decaimento da sinapse RC-MN** e **MN-RC** | O decaimento com a distância da alça de Renshaw, quando o campo acima é 0. Vale para todos os núcleos |
 
+A parte **Inibição pré-sináptica dos terminais das aferentes** (novo no ReMoto 4) tem uma linha por tipo de
+aferente (Ia, II, Ib) cujos terminais chegam aos motoneurônios do núcleo alvo:
+
+| Campo | O que é |
+|---|---|
+| **Origem** | O grupo de neurônios cujos disparos inibem esses terminais: as aferentes de um músculo (*TA:Ia*), um trato descendente (*DT:CM_flex*) ou um grupo de interneurônios (*IN_flex:IaIn*). Com *nenhum*, o padrão, não há inibição |
+| **Ganho** | De 0 a 1: a fração da liberação que um disparo de cada neurônio da origem tira; as inibições se somam até, no máximo, a liberação inteira |
+| **Latência [ms]** | O tempo entre um disparo da origem e o efeito nos terminais |
+| **Constante de tempo [ms]** | A rapidez com que a inibição decai |
+
+Age só nos terminais sobre motoneurônios. A latência (5 ms) e a constante de tempo (100 ms) que a tela mostra
+por padrão são valores de partida, não calibrados.
+
 Os filtros **Célula de origem** e **Célula alvo** (ativas ou todas) reduzem a lista ao que existe no
 cenário, ou mostram todas as vias que o modelo tem.
 

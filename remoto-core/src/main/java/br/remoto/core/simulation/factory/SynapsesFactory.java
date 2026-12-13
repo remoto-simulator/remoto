@@ -14,17 +14,25 @@ import br.remoto.core.simulation.neuron.Motoneuron;
 import br.remoto.core.simulation.setup.ConductanceVO;
 import br.remoto.core.simulation.setup.DynamicVO;
 
+import br.remoto.core.model.synapse.PresynapticInhibition;
+import br.remoto.core.model.synapse.Synapse;
 import br.remoto.core.model.synapse.SynapseGroup;
+import br.remoto.core.simulation.setup.PresynapticInhibitionVO;
 import br.remoto.core.model.synapse.SynapticDynamics;
 import br.remoto.core.simulation.setup.DynamicVO;
 
 public class SynapsesFactory
 {
+	// the presynaptic inhibition of the terminals of the afferents on the motoneurons, by "type>pool" (issue #92)
+	private java.util.Map<String, PresynapticInhibition> presynaptic = java.util.Map.of();
+
 	// ??? teste para saber o numero de sinapses de uma simulacao de larga escala
 
 	public void createSynapses(Configuration conf, Neuron neurons[][])
 	{
 		placeAfferentsAndTracts(neurons);
+
+		presynaptic = presynapticInhibitions(conf, neurons);
 
 		List nt = new ArrayList();
 		List in = new ArrayList();
@@ -552,17 +560,19 @@ public class SynapsesFactory
 		// this keeps a scenario that says "S" there working instead of silently losing the synapse.
 		boolean soma = ReMoto.somaCompartment.equals( gType.getCompartment() ) && neuronPos instanceof Motoneuron;
 
+		Synapse synapse;
+
 		// Verify synapse polarity and location (which compartment the synapse is located)
 		if( gType.getE() > 0 )
 		{
 			if( soma )
 			{
-				addSynapse( ((SpinalNeuron)neuronPos).getSomaExcitSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaExcitSynapses(), gType, weight, cd );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getSomaExcitSynapses() );
 			}
 			else
 			{
-				addSynapse( ((SpinalNeuron)neuronPos).getDendExcitSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendExcitSynapses(), gType, weight, cd );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getDendExcitSynapses() );
 			}
 		}
@@ -570,15 +580,54 @@ public class SynapsesFactory
 		{
 			if( soma )
 			{
-				addSynapse( ((SpinalNeuron)neuronPos).getSomaInhibSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaInhibSynapses(), gType, weight, cd );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getSomaInhibSynapses() );
 			}
 			else
 			{
-				addSynapse( ((SpinalNeuron)neuronPos).getDendInhibSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendInhibSynapses(), gType, weight, cd );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getDendInhibSynapses() );
 			}
 		}
+
+		// The terminal of an afferent on a motoneuron may be inhibited presynaptically (issue #92)
+		if( neuronPos instanceof Motoneuron && ReMoto.AF.equals( neuronPre.getCategory() ) )
+		{
+			PresynapticInhibition inhibition = presynaptic.get( neuronPre.getType() + ">" + neuronPos.getCdNucleus() );
+			if( inhibition != null )
+				synapse.setPresynapticInhibition( inhibition );
+		}
+	}
+
+	/**
+	 * The presynaptic inhibitions with a source (issue #92), each driven by the spikes of every neuron of
+	 * its source. A source without neurons in this simulation (turned off, or none of the type) inhibits
+	 * nothing. Nothing is drawn here, so the other draws stay the same.
+	 */
+	private static java.util.Map<String, PresynapticInhibition> presynapticInhibitions(Configuration conf, Neuron neurons[][])
+	{
+		java.util.Map<String, PresynapticInhibition> map = new java.util.HashMap<>();
+		for( PresynapticInhibitionVO vo : conf.getPresynapticInhibitions() )
+		{
+			if( !vo.isActive() )
+				continue;
+
+			List<Neuron> sources = new ArrayList<>();
+			for( Neuron nucleus[] : neurons )
+				if( nucleus != null )
+					for( Neuron neu : nucleus )
+						if( neu != null && vo.getSource().equals( neu.getCdNucleus() + ":" + neu.getType() ) )
+							sources.add( neu );
+
+			if( sources.isEmpty() )
+				continue;
+
+			PresynapticInhibition inhibition = new PresynapticInhibition( vo.getGain(), sources.size(), vo.getLatency(), vo.getTau() );
+			for( Neuron neu : sources )
+				neu.getPresynapticTargets().add( inhibition );
+			map.put( vo.settingsKey(), inhibition );
+		}
+		return map;
 	}
 
 	// The declining factor of a Renshaw-motoneuron synapse: the one of the synapse type, when set,
@@ -662,9 +711,9 @@ public class SynapsesFactory
 	}
 
 	// One synapse of br.remoto.core.model.synapse: gmax goes from nS to uS, scaled by the weight
-	private static void addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd)
+	private static Synapse addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd)
 	{
-		group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay(), dynamics(g.getDynamics()));
+		return group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay(), dynamics(g.getDynamics()));
 	}
 
 	// Same reading as the original DynamicProperties: no VO means no dynamics, an unknown type too

@@ -60,7 +60,9 @@ class EditorTextsTest {
         List<String> faltando = new ArrayList<>();
         emIngles.forEach((onde, texto) -> {
             String pt = emPortugues.get(onde);
-            if (pt != null && pt.equals(texto) && !SAME.contains(texto.trim()) && temLetras(texto)) {
+            // "nucleus:type" (TA:Ia, DT:CM_ext) é código de grupo de neurônios, dado e não texto
+            if (pt != null && pt.equals(texto) && !SAME.contains(texto.trim()) && temLetras(texto)
+                    && !texto.matches("[A-Za-z]+_?[A-Za-z]*:[A-Za-z_]+")) {
                 faltando.add(onde + ": " + texto);
             }
         });

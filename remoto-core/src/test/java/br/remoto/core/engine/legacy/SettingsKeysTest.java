@@ -62,6 +62,8 @@ class SettingsKeysTest {
         NerveVO nerve = (NerveVO) conf.getAllNerves().get(0);
         nerve.setPulseWidth(0.5);
         nerve.setThresholdModel("charge");
+        conf.getPresynapticInhibition(ReMoto.Ia, ReMoto.SOL).setSource("TA:Ia");
+        conf.getPresynapticInhibition(ReMoto.Ia, ReMoto.SOL).setGain(0.5);
         for (Object o : conf.getNeuronTypes()) {
             NeuronVO neuron = (NeuronVO) o;
             switch (neuron.getCategory()) {

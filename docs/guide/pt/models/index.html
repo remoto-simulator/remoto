@@ -626,6 +626,27 @@
               distância</b> entre as duas células ao longo do núcleo, o que mantém local a inibição recorrente; no
             original isso existia só entre células de Renshaw e motoneurônios, e aqui pode ser ajustado para
             qualquer via.</p>
+          <p>Os terminais das aferentes sobre os motoneurônios também podem sofrer <b>inibição pré-sináptica</b>. Os
+            disparos de um grupo de origem &mdash; as aferentes Ia do antagonista, um trato descendente ou um grupo de
+            interneurônios &mdash; reduzem o transmissor que os terminais de um tipo de aferente (Ia, II ou Ib)
+            liberam sobre os motoneurônios de um núcleo. Cada disparo da origem chega depois de uma latência e soma
+            numa inibição que decai exponencialmente; um disparo de cada neurônio da origem tira o ganho, uma fração
+            da liberação, e as inibições se somam até, no máximo, a liberação inteira. O fator é lido no começo de
+            cada pulso de transmissor, então muda o quanto o pulso soma à condutância, não o momento dele, e age
+            sozinho: a depressão da sinapse conta cada disparo como se a liberação tivesse sido inteira, de modo que
+            ligar a depressão no mesmo cenário põe os dois mecanismos lado a lado. Sem origem, o padrão, os terminais
+            liberam como no original.</p>
+          <p>É a mais simples das formas em uso, um ganho na liberação, como nos modelos de núcleo motor e de reflexo
+            de estiramento. Ela deixa de fora o que os trabalhos recentes separam: a despolarização da aferente
+            (PAD) por receptores GABA<sub>A</sub>, que age perto dos nós de Ranvier e facilita a condução nos pontos
+            de ramificação do axônio Ia, enquanto a inibição da liberação no terminal vem de receptores
+            GABA<sub>B</sub> (Hari et al., 2022, doi:10.1038/s41593-022-01162-x); e, em humanos, boa parte da
+            supressão do reflexo H do sóleo pelo condicionamento dos flexores vem da depressão pós-ativação e da
+            inibição pós-sináptica (Metz et al., 2023, doi:10.1113/jp283706). A origem representa a via inteira,
+            interneurônios incluídos, e a latência dela, o atraso deles; não há interneurônio de PAD. Os terminais
+            sobre interneurônios não são inibidos, todo terminal do tipo sobre o núcleo tem o mesmo fator, e a
+            inibição sobe de uma vez no fim da latência. A latência (5 ms) e a constante de tempo (100 ms) padrão são
+            valores de partida, não calibrados.</p>
         </div>
       </div>
     </section>

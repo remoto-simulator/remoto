@@ -628,6 +628,27 @@
             deliver the same thing throughout. And the weight of a connection may <b>fall with the distance</b>
             between the two cells along the nucleus, which keeps recurrent inhibition local; in the original this
             existed only between Renshaw cells and motoneurons, and here it can be set for any pathway.</p>
+          <p>The terminals of the afferents on the motoneurons may also be <b>inhibited presynaptically</b>. The
+            spikes of a source group &mdash; the Ia afferents of the antagonist, a descending tract or a group of
+            interneurons &mdash; scale down the transmitter that the terminals of one type of afferent (Ia, II or Ib)
+            release on the motoneurons of one pool. Each spike of the source arrives after a latency and adds to an
+            inhibition that decays exponentially; one spike of every neuron of the source removes the gain, a
+            fraction of the release, and the inhibitions add up to the whole release at most. The factor is read at
+            the start of each pulse of transmitter, so it changes how much the pulse adds to the conductance, not its
+            timing, and it acts on its own: the depression of the synapse counts every spike as if the release had
+            been whole, so turning on depression in the same scenario gives the two mechanisms side by side. With no
+            source, the default, the terminals release as in the original.</p>
+          <p>This is the simplest of the forms in use, a gain on the release, as in models of the motor pool and of
+            the stretch reflex. It leaves out what the recent work separates: the depolarization of the afferent
+            (PAD) through GABA<sub>A</sub> receptors, which acts near the nodes of Ranvier and facilitates conduction
+            at the branch points of the Ia axon, while the inhibition of the release at the terminal comes through
+            GABA<sub>B</sub> receptors (Hari et al., 2022, doi:10.1038/s41593-022-01162-x); and in humans much of the
+            suppression of the soleus H reflex by conditioning the flexors comes from post-activation depression and
+            postsynaptic inhibition (Metz et al., 2023, doi:10.1113/jp283706). The source stands for the whole
+            pathway, interneurons included, and its latency for their delay; there is no interneuron of PAD. The
+            terminals on interneurons are not inhibited, every terminal of the type on the pool has the same factor,
+            and the inhibition rises at once at the end of the latency. The default latency (5 ms) and time constant
+            (100 ms) are starting values, not calibrated.</p>
         </div>
       </div>
     </section>

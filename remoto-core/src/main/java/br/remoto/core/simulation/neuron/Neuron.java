@@ -3,6 +3,7 @@ package br.remoto.core.simulation.neuron;
 import java.util.ArrayList;
 import java.util.List;
 
+import br.remoto.core.model.synapse.PresynapticInhibition;
 import br.remoto.core.model.synapse.Synapse;
 import br.remoto.core.model.synapse.SynapseGroup;
 import br.remoto.core.simulation.setup.NeuronVO;
@@ -17,6 +18,9 @@ public abstract class Neuron extends NeuronProperties
 
 	// Synapses made by this neuron
 	protected List transmittingSynapses = new ArrayList();
+
+	// Terminals whose release the spikes of this neuron inhibit (presynaptic inhibition, issue #92)
+	protected List<PresynapticInhibition> presynapticTargets = new ArrayList<>();
 
 	// For some neurons, store internal signals
 	protected boolean storedSignals;
@@ -105,6 +109,9 @@ public abstract class Neuron extends NeuronProperties
 		{
 			((SynapseGroup)transmittingSynapses.get(k)).receiveSpike(t, resolvedConductances[k]);
 		}
+
+		for(int k = 0; k < presynapticTargets.size(); k++)
+			presynapticTargets.get(k).receiveSpike(t);
 	}
 
 	/** Holds the spikes of this neuron until {@link #flushSpikes()} (or delivers them at once). */
@@ -146,6 +153,11 @@ public abstract class Neuron extends NeuronProperties
 
 	public void setCd(String cd) {
 		this.cd = cd;
+	}
+
+	/** The terminals whose release the spikes of this neuron inhibit (issue #92). */
+	public List<PresynapticInhibition> getPresynapticTargets() {
+		return presynapticTargets;
 	}
 
 	public List getTransmittingSynapses() {

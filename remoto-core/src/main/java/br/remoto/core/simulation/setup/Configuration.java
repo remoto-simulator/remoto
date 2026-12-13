@@ -50,6 +50,9 @@ public class Configuration implements Serializable
 	private List biomechanicalInputs;
 
 	private Hashtable synapseTypes;
+
+	// presynaptic inhibition of the terminals of the afferents, by "type>pool" (issue #92)
+	private java.util.LinkedHashMap<String, PresynapticInhibitionVO> presynapticInhibitions = new java.util.LinkedHashMap<>();
 	private Hashtable marcovTypes;
 	private Hashtable muPresetPosition;
 
@@ -1138,6 +1141,22 @@ public class Configuration implements Serializable
 	public void setDynamicTypes(List dynamicTypes)
 	{
 		this.dynamicTypes = dynamicTypes;
+	}
+
+	/**
+	 * The presynaptic inhibition of the terminals of the afferents of a type on the motoneurons of a
+	 * pool (issue #92); one without a source, which does nothing, when there was none.
+	 */
+	public PresynapticInhibitionVO getPresynapticInhibition(String afferentType, String cdNucleus) {
+		if( presynapticInhibitions == null )
+			presynapticInhibitions = new java.util.LinkedHashMap<>();
+		return presynapticInhibitions.computeIfAbsent(afferentType + ">" + cdNucleus,
+				k -> new PresynapticInhibitionVO(afferentType, cdNucleus));
+	}
+
+	/** Every presynaptic inhibition asked for so far, with or without a source (issue #92). */
+	public List<PresynapticInhibitionVO> getPresynapticInhibitions() {
+		return presynapticInhibitions == null ? List.of() : new ArrayList<>(presynapticInhibitions.values());
 	}
 
 	public Hashtable getSynapseTypes() {

@@ -99,6 +99,9 @@ final class EditEverything {
                                     // fusimotor), ordem gama dos aferentes, pulso e limiar do estímulo do nervo
                                     continue;
                                 }
+                                if (item.id().equals("synapse") && cell.name().startsWith("p2.")) {
+                                    continue; // inibição pré-sináptica (issue #92), posterior à referência
+                                }
                                 if (cell.name().endsWith(".value")) {
                                     // as constantes de MISCELLANEOUS, agora espalhadas pelas telas do que elas
                                     // regulam: são editadas abaixo, onde a tela "Miscellaneous" ficava

@@ -232,6 +232,11 @@ public final class SynapseGroup {
 
         // a spike during the pulse only extends the pulse
         if (!g.on) {
+            // presynaptic inhibition (issue #92): the release of the whole pulse, read at its start
+            if (g.presynaptic != null) {
+                g.pulseFactor = g.presynaptic.factor(t);
+                synContrib *= g.pulseFactor;
+            }
             double ri = g.ri * StrictMath.exp(-(t - g.t - pulseDuration) / tauOff);
 
             g.ri = ri;
@@ -263,6 +268,10 @@ public final class SynapseGroup {
                 gMax = g.lastGmax;
             }
             synContrib = gMax / gMaxTot;
+        }
+
+        if (g.presynaptic != null) {
+            synContrib *= g.pulseFactor;
         }
 
         double ri = rInf + (g.ri - rInf) * expFinish;

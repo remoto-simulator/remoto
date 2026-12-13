@@ -17,6 +17,7 @@ import br.remoto.core.simulation.setup.MuscleVO;
 import br.remoto.core.simulation.setup.NerveVO;
 import br.remoto.core.simulation.setup.NeuronVO;
 import br.remoto.core.simulation.setup.Nucleus;
+import br.remoto.core.simulation.setup.PresynapticInhibitionVO;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -382,6 +383,31 @@ public final class LegacyScreens {
      * turned off were out of sight); the default stays "active", what an edit with no selection
      * changes, as the golden masters of the editor save it.
      */
+    /**
+     * The groups of neurons that may command a presynaptic inhibition (issue #92): the afferents of
+     * each muscle, the descending tracts and the interneurons, as "nucleus:type", after "none".
+     */
+    private static String[] presynapticSources() {
+        List<String> options = new ArrayList<>(List.of("", "none"));
+        for (String muscle : List.of(ReMoto.SOL, ReMoto.MG, ReMoto.LG, ReMoto.TA)) {
+            for (String type : List.of(ReMoto.Ia, ReMoto.II, ReMoto.Ib)) {
+                options.add(muscle + ":" + type);
+                options.add(muscle + ":" + type);
+            }
+        }
+        for (String tract : List.of("CM_ext", "CM_flex", "RBE_ext", "RBE_flex", "RBI_ext", "RBI_flex")) {
+            options.add(ReMoto.DT + ":" + tract);
+            options.add(ReMoto.DT + ":" + tract);
+        }
+        for (String nucleus : List.of(ReMoto.IN_ext, ReMoto.IN_flex)) {
+            for (String type : List.of(ReMoto.IaIn, ReMoto.IbIn, ReMoto.RC, ReMoto.gII)) {
+                options.add(nucleus + ":" + type);
+                options.add(nucleus + ":" + type);
+            }
+        }
+        return options.toArray(new String[0]);
+    }
+
     private static LegacyScreen synapses() {
         List<SelectorDef> selectors = List.of(
                 // "Target pool" (request of 06/12/2026): the synapses listed are those that arrive at it
@@ -413,10 +439,35 @@ public final class LegacyScreens {
                 List.of("Compartment"));
         Part declining = miscPart("Renshaw loop: declining factors (all pools)",
                 ReMoto.decliningRCtoMN, ReMoto.decliningMNtoRC);
+        // issue #92: the terminals of each type of afferent on the motoneurons of the target pool,
+        // edited in place in the configuration; without a source nothing is saved
+        Part presynaptic = new Part("Presynaptic inhibition of the afferent terminals (new in ReMoto 4)", Layout.LIST,
+                (conf, sel) -> {
+                    String pool = sel.get("pool");
+                    if (conf.getNeuronTypes(pool, ReMoto.MN).isEmpty()) {
+                        return List.of();
+                    }
+                    List<PresynapticInhibitionVO> list = new ArrayList<>();
+                    for (String type : List.of(ReMoto.Ia, ReMoto.II, ReMoto.Ib)) {
+                        if (((List<?>) conf.getNeuronTypes()).stream().anyMatch(o -> o instanceof NeuronVO n
+                                && ReMoto.AF.equals(n.getCategory()) && type.equals(n.getType()))) {
+                            list.add(conf.getPresynapticInhibition(type, pool));
+                        }
+                    }
+                    return list;
+                },
+                item -> {
+                    PresynapticInhibitionVO vo = (PresynapticInhibitionVO) item;
+                    return vo.getAfferentType() + " \u2192 MN " + vo.getCdNucleus();
+                },
+                List.of(Field.choice("Source", "source", presynapticSources()),
+                        Field.number("Gain", null, "gain").between(0.0, 1.0),
+                        Field.number("Latency", "ms", "latency").above(0.0),
+                        Field.number("Time constant", "ms", "tau").above(0.0)));
         return new LegacyScreen("synapse", "Synapses - connections",
                 "Every connection of the circuit, one line per kind of synapse: how strong it is, where"
                         + " it lands on the target cell, how many of the target cells it reaches and how long it"
-                        + " takes to arrive.", selectors, List.of(part, declining),
+                        + " takes to arrive.", selectors, List.of(part, declining, presynaptic),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     conf.setSynapseTypes(new ArrayList<>(items.get(0)));
@@ -434,6 +485,14 @@ public final class LegacyScreens {
                         + " and final positions of each pool); the afferents of a muscle spread over its"
                         + " motoneuron pool, and the descending axons over the whole column. Between Renshaw"
                         + " cells and motoneurons, 0 keeps the declining factors below.",
+                        "Presynaptic inhibition of the afferent terminals (new in ReMoto 4): the spikes of the source"
+                        + " reduce the transmitter that the terminals of the afferents of a type release on the"
+                        + " motoneurons of the target pool. Each spike arrives after the latency and the inhibition"
+                        + " decays with the time constant; one spike of every neuron of the source removes the gain,"
+                        + " a fraction of the release, and the inhibitions add up to the whole release at most. It"
+                        + " acts on the terminals on motoneurons only, not on those on interneurons. With the source"
+                        + " \"none\", the default, the terminals release as in the original. The latency (5 ms) and"
+                        + " the time constant (100 ms) shown by default are starting values, not calibrated.",
                         "Declining factors of the Renshaw loop: the distance decay that the synapses from"
                         + " Renshaw cells to motoneurons and from motoneurons to Renshaw cells take when their"
                         + " Distance decay above is 0. They are the same for every pool.",

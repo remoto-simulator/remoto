@@ -148,6 +148,11 @@ final class NeuronUpdater implements AutoCloseable
 				return false;
 		}
 
+		// the presynaptic inhibition too (issue #92): its spikes must not act within the step they are fired
+		for( br.remoto.core.model.synapse.PresynapticInhibition target : neu.getPresynapticTargets() )
+			if( target.latency() < step + ReMoto.T_TOLERANCE )
+				return false;
+
 		return true;
 	}
 

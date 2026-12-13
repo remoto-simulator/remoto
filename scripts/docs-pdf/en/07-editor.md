@@ -226,6 +226,19 @@ of the screen shows the active connections.
 | **Distance decay [mm²]** (new in ReMoto 4) | Each synapse gets the weight dec / (dec + d²), with d the distance between the two cells along the spinal cord. 0 is no decay |
 | **Declining factor of RC-MN synapse** and **of MN-RC synapse** | The decay with distance of the Renshaw loop, when the field above is 0. It holds for all pools |
 
+The part **Presynaptic inhibition of the afferent terminals** (new in ReMoto 4) has one line per type of
+afferent (Ia, II, Ib) whose terminals reach the motoneurons of the target pool:
+
+| Field | What it is |
+|---|---|
+| **Source** | The group of neurons whose spikes inhibit those terminals: the afferents of a muscle (*TA:Ia*), a descending tract (*DT:CM_flex*) or a group of interneurons (*IN_flex:IaIn*). With *none*, the default, there is no inhibition |
+| **Gain** | From 0 to 1: the fraction of the release that one spike of every neuron of the source removes; the inhibitions add up to the whole release at most |
+| **Latency [ms]** | The time from a spike of the source to its effect on the terminals |
+| **Time constant [ms]** | How fast the inhibition decays |
+
+It acts on the terminals on motoneurons only. The latency (5 ms) and the time constant (100 ms) shown by
+default are starting values, not calibrated.
+
 The **Incoming cell** and **Target cell** filters (active or all) reduce the list to what exists in the
 scenario, or show every pathway the model has.
 

@@ -435,6 +435,8 @@ public class Simulation implements Serializable, Runnable
 					{
 						((SynapseGroup)neu.getTransmittingSynapses().get(i)).reset();
 					}
+					for( br.remoto.core.model.synapse.PresynapticInhibition target : neu.getPresynapticTargets() )
+						target.reset();
 				}
 			}
 		}

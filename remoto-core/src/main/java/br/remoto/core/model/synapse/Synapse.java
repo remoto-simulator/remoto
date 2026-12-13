@@ -17,6 +17,11 @@ public final class Synapse {
     double lastSpike;
     double lastGmax;
 
+    // presynaptic inhibition of the terminal (issue #92): null without it; the factor read when the
+    // current pulse started, which its end removes with it
+    PresynapticInhibition presynaptic;
+    double pulseFactor;
+
     Synapse(double gmax, double delay, SynapticDynamics dynamics) {
         this.gmax = gmax;
         this.delay = delay;
@@ -31,6 +36,7 @@ public final class Synapse {
         lastSpike = Double.NEGATIVE_INFINITY;
         lastGmax = gmax;
         on = false;
+        pulseFactor = 1;
     }
 
     /** Condutância máxima (µS). */
@@ -41,5 +47,17 @@ public final class Synapse {
     /** Atraso sináptico (ms). */
     public double delay() {
         return delay;
+    }
+
+    /**
+     * The presynaptic inhibition of this terminal (issue #92): each pulse of transmitter is
+     * multiplied by its factor at the start of the pulse. Null, the default, leaves the synapse as it was.
+     */
+    public void setPresynapticInhibition(PresynapticInhibition presynaptic) {
+        this.presynaptic = presynaptic;
+    }
+
+    public PresynapticInhibition presynapticInhibition() {
+        return presynaptic;
     }
 }
