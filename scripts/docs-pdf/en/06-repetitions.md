@@ -86,6 +86,8 @@ The functions depend on the kind of output:
 | `cv` | series | The coefficient of variation: standard deviation divided by the mean |
 | `max`, `min` | series | The largest and the smallest value |
 | `p2p` | series | Peak to peak: the largest minus the smallest |
+| `latency` | series | From the stimulus to the start of an evoked response (M wave, H reflex), in ms |
+| `duration` | series | From the start of the response to the end of its first phase, in ms |
 | `count` | spikes | The number of spikes in the window, adding up all the units |
 | `units` | spikes | How many units fired at least once |
 | `rate` | spikes | The mean discharge rate, in Hz, unit by unit; the value is the **median** across the units |
@@ -97,6 +99,15 @@ The functions depend on the kind of output:
 argument, the longest interval that counts, in ms (above it, it is a pause): `cv2(disparos-SOL, 2000, 5000,
 300)`. In a reflex scenario, where each motoneuron fires only once, these three have nothing to measure
 (n = 0); use `count` or `units`.
+
+`latency` and `duration` are the measures of the CMAP in the study of the `aidp-*` scenarios (Cardoso de
+Oliveira et al., 2022): the response begins when it leaves the baseline, the mean of the series before the
+stimulus, by 5 % of its largest excursion in the window, and its first phase ends at the first crossing of
+the baseline after that. They need the window of the response, and take a fourth argument, the instant of
+the stimulus in ms (without it, the start of the window): with the pulse at 5 ms,
+`latency(emg-bruto-SOL, 28, 50, 5)` is the latency of the H reflex. Use `emg-bruto-SOL`, without noise: the
+noise of `emg-SOL` can cross the 5 % before the response. A response that began before the window, or a
+first phase that does not come back inside it, gives an empty cell.
 
 The page proposes initial measures according to the scenario: the mean force of the muscles, the torque,
 and the rate or the count of spikes.

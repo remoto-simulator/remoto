@@ -69,7 +69,7 @@ class BatchPageController {
     }
 
     /** The functions of a measure on a series, and on a spike train (Measure.Function). */
-    private static final String SERIES_FUNCTIONS = "mean, sd, cv, max, min, p2p";
+    private static final String SERIES_FUNCTIONS = "mean, sd, cv, max, min, p2p, latency, duration";
     private static final String SPIKE_FUNCTIONS = "count, units, rate, isicv, cv2";
 
     /** One run of the batch, with the value of each measure. */

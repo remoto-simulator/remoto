@@ -10,12 +10,13 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pyremoto import (Scenario, calibrate, discharge_statistics, run_local, set_descending_command,
-                      sweep_local, to_neo, write_nwb)
+from pyremoto import (Scenario, calibrate, discharge_statistics, evoked_response, run_local,
+                      set_descending_command, sweep_local, to_neo, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
 SOLEUS = REPO / "scenarios" / "remoto-17-default-soleus-contraction.json"
+H_REFLEX = REPO / "scenarios" / "projectfr-h-reflex-m-wave.json"
 
 
 def _engine():
@@ -140,6 +141,20 @@ def test_the_statistics_in_python_are_the_ones_of_the_runner(engine, tmp_path):
         assert summary[name + "_median"] == pytest.approx(row[quantity], rel=1e-5)
         assert summary[name + "_mean"] == pytest.approx(row[quantity + "_mean"], rel=1e-5)
         assert summary[name + "_sd"] == pytest.approx(row[quantity + "_sd"], rel=1e-5)
+
+
+def test_the_evoked_response_in_python_is_the_one_of_the_runner(engine, tmp_path):
+    """The M wave and the H reflex of a pulse at 5 ms: latency and duration agree in the two languages."""
+    jar, java = engine
+    windows = {"M": (5, 28), "H": (28, 50)}
+    measures = {f"{wave}_{what}": f"{what}(emg-bruto-SOL,{a},{b},5)"
+                for wave, (a, b) in windows.items() for what in ("latency", "duration")}
+    row = sweep_local(H_REFLEX, "seed", [1], measures, jar=jar, java=java)[0]
+    run = run_local(H_REFLEX, tmp_path / "run", seed=1, jar=jar, java=java)
+    for wave, (a, b) in windows.items():
+        found = evoked_response(run.series("emg-bruto-SOL"), a, b, stimulus_ms=5)
+        assert 0 < found.latency_ms == pytest.approx(row[f"{wave}_latency"], rel=1e-5)
+        assert 0 < found.duration_ms == pytest.approx(row[f"{wave}_duration"], rel=1e-5)
 
 
 def test_a_gamma_order_between_whole_numbers_fires_at_the_declared_rate(engine):

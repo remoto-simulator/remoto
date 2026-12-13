@@ -7,7 +7,8 @@ import math
 import numpy as np
 import pytest
 
-from pyremoto import Spectrum, discharge_statistics, emg_spectrum, population_synchrony, power_law, steady
+from pyremoto import (Spectrum, discharge_statistics, emg_spectrum, evoked_response, population_synchrony,
+                      power_law, steady)
 from pyremoto.analysis import detrend, envelope, lowpass
 
 STEP_MS = 0.05  # the step of the engine: 20 kHz
@@ -310,3 +311,39 @@ def test_points_that_have_no_logarithm_are_left_out():
     assert fit.points == 3 and fit.slope == pytest.approx(1.0)
     with pytest.raises(ValueError, match="three positive points"):
         power_law([1, 2, -3], [1, 2, 3])
+
+
+# ---------------------------------------------------------------------------- evoked responses
+
+
+def _evoked():
+    """The response of ResponseMeasureTest of the runner: baseline 0.5, latency 2.1 ms, first phase 3.9 ms."""
+    times = np.round(np.arange(301) * 0.1, 10)
+    response = np.where(times <= 12, 0.0,
+                        np.where(times <= 14, -(times - 12),
+                                 np.where(times <= 18, -2 + (times - 14),
+                                          np.where(times < 20, 2 - (times - 18), 0.0))))
+    return times, 0.5 + response
+
+
+def test_the_latency_and_the_duration_are_those_of_the_runner():
+    found = evoked_response(_evoked(), 11, 30, stimulus_ms=10)
+    assert found.baseline == pytest.approx(0.5) and found.threshold == pytest.approx(0.1)
+    assert found.onset_ms == pytest.approx(12.1) and found.end_ms == pytest.approx(16.0)
+    assert found.latency_ms == pytest.approx(2.1) and found.duration_ms == pytest.approx(3.9)
+    assert evoked_response(_evoked(), 10, 30).latency_ms == pytest.approx(2.1)   # stimulus at the window start
+    assert evoked_response(_evoked(), 0, 30).onset_ms == pytest.approx(12.1)     # no point before it
+    assert evoked_response(_evoked(), 11, 30, stimulus_ms=10, fraction=0.5).onset_ms == pytest.approx(13.0)
+
+
+def test_a_response_not_whole_in_the_window_has_no_number():
+    assert math.isnan(evoked_response(_evoked(), 13, 30, stimulus_ms=10).latency_ms)   # began before it
+    cut = evoked_response(_evoked(), 11, 15.5, stimulus_ms=10)
+    assert cut.latency_ms == pytest.approx(2.1) and math.isnan(cut.duration_ms)        # no way back in it
+    assert math.isnan(evoked_response(_evoked(), 21, 30, stimulus_ms=10).onset_ms)     # no response
+    with pytest.raises(ValueError, match="stimulus"):
+        evoked_response(_evoked(), 11, 30, stimulus_ms=12)
+    with pytest.raises(ValueError, match="no sample"):
+        evoked_response(_evoked(), 40, 50)
+    with pytest.raises(ValueError, match="fraction"):
+        evoked_response(_evoked(), 11, 30, fraction=0)

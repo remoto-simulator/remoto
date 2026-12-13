@@ -427,6 +427,12 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                 <td>the mean, the standard deviation and the standard deviation over the mean</td>
               </tr>
               <tr>
+                <th scope="row"><code>latency</code>, <code>duration</code></th>
+                <td>a series, an evoked response</td>
+                <td>from the stimulus to the start of the response, and from the start to the end of its first phase
+                  (ms)</td>
+              </tr>
+              <tr>
                 <th scope="row"><code>count</code></th>
                 <td>spikes</td>
                 <td>how many spikes there were in the window</td>
@@ -461,7 +467,17 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
           </table>
         </div>
         <div class="prose">
-          <p class="mt-14">The unit-by-unit functions take a fourth argument, the longest interval that counts, in ms:
+          <p class="mt-14"><code>latency</code> and <code>duration</code> measure an M wave or an H reflex as Cardoso de
+            Oliveira et al. (2022) measure the CMAP: the latency runs from the stimulus to the moment the response
+            leaves the baseline, the duration from that moment to the first crossing of the baseline after the first
+            peak. They need the window of the response, and take a fourth argument, the instant of the stimulus in ms;
+            without it, the stimulus is the start of the window. The H reflex of a pulse at 5 ms is
+            <code>latency(emg-bruto-SOL,28,50,5)</code>. The baseline is the mean of the series before the stimulus,
+            and the response begins where it first moves 5&nbsp;% of its largest excursion in the window away from it.
+            A window that begins inside a response, or a first phase that does not come back to the baseline inside
+            the window, gives an empty cell. Measure <code>emg-bruto-&lt;M&gt;</code>: the noise of
+            <code>emg-&lt;M&gt;</code> can cross the 5&nbsp;% before the response does.</p>
+          <p>The unit-by-unit functions take a fourth argument, the longest interval that counts, in ms:
             above it is a pause, not an interval (<code>cv2(disparos-SOL,2000,5000,300)</code>). Only units with three
             intervals or more count. The <b>coverage</b> functions compare the distribution of a quantity across the
             simulated units with that of recorded units, and take that distribution from
@@ -884,7 +900,10 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             regression. <code>emg_spectrum</code> is the spectrum of the EMG of Cardoso de Oliveira et al. (2022),
             a <code>Spectrum</code> with its mean and median frequencies, and <code>population_synchrony</code> the
             population synchrony index of Yao et al. (2000), a <code>Synchrony</code> with the index and its
-            parts.</p>
+            parts. <code>evoked_response</code> is the latency and the duration of the sweep, an
+            <code>EvokedResponse</code> with the baseline, the threshold and the two instants, and its
+            <code>fraction</code> changes the 5&nbsp;%: <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50,
+            stimulus_ms=5).latency_ms</code>.</p>
           <p class="mt-11">The script <code>python/examples/force_variability.py</code> uses the three on the
             scenario <code>projectfr-force-variability</code>: the maximal contraction of the model, eight levels
             with the gamma commands of that study, ten seeds each, and a report with the table per level and the

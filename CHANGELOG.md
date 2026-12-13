@@ -133,6 +133,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   start. It is a gain on the release, without the depolarization of the afferent; the synaptic
   depression, when on, counts the whole release, so the two act side by side. Without the key, or
   with a gain of 0, the results are the same, bit for bit; the engine version does not change.
+- **The latency and the duration of an evoked response** (issue #104): the functions `latency` and
+  `duration` of `--measure` (`remoto sweep`, `sweep_local` and the batches of the site) and
+  `evoked_response` in `pyremoto`, with the definitions of the CMAP in Cardoso de Oliveira et al.
+  (2022): the latency from the stimulus to the moment the response leaves the baseline, the
+  duration from that moment to the first crossing of the baseline after the first peak. The
+  baseline is the mean of the series before the stimulus, a fourth argument of the measure
+  (`latency(emg-bruto-SOL,28,50,5)`; without it, the start of the window), and the response
+  begins at 5 % of its largest excursion in the window, which `fraction` changes in Python. In
+  `projectfr-h-reflex-m-wave` (seed 1, raw soleus EMG, pulse at 5 ms) the M wave has a latency of
+  4.47 ms and a first phase of 2.22 ms, and the H reflex 28.91 ms and 2.70 ms. Measures only: no
+  result changes.
 - **Conduction velocities drawn from a truncated Gaussian** (issue #86): the
   `axonVelocityDistribution` key of the scenario settings, "nucleus" (a motoneuron pool) or
   "nucleus:type" (an afferent) → `mean`, `sd`, `min` and `max` (m/s), which `--param` reaches as

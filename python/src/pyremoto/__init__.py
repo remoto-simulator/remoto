@@ -20,8 +20,9 @@ from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
                         set_descending_command)
-from .analysis import (PowerLaw, Spectrum, Steady, Synchrony, UnitStatistics,  # noqa: E402
-                       discharge_statistics, emg_spectrum, population_synchrony, power_law, steady)
+from .analysis import (EvokedResponse, PowerLaw, Spectrum, Steady, Synchrony, UnitStatistics,  # noqa: E402
+                       discharge_statistics, emg_spectrum, evoked_response, population_synchrony, power_law,
+                       steady)
 from .neo_export import to_neo  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
 
@@ -30,7 +31,8 @@ __all__ = [
     "Scenario", "Table", "run_local", "Client", "RunFailed",
     "sweep_local", "calibrate", "Calibration", "Trial", "rate_targets", "relative_error",
     "set_descending_command",
-    "steady", "Steady", "emg_spectrum", "Spectrum", "discharge_statistics", "UnitStatistics",
+    "steady", "Steady", "emg_spectrum", "Spectrum", "evoked_response", "EvokedResponse",
+    "discharge_statistics", "UnitStatistics",
     "population_synchrony", "Synchrony", "power_law", "PowerLaw",
     "to_neo", "to_nwb", "write_nwb", "__version__",
 ]

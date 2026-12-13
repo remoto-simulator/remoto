@@ -224,6 +224,7 @@ column.
 |---|---|---|
 | `mean`, `sd`, `cv` | series | the mean, standard deviation and coefficient of variation in the window |
 | `max`, `min`, `p2p` | series | the maximum, the minimum and the peak-to-peak |
+| `latency`, `duration` | series | from the stimulus to the start of an evoked response, and from there to the end of its first phase (ms); the fourth argument is the instant of the stimulus |
 | `count` | spikes | how many spikes there were in the window |
 | `units` | spikes | how many neurons fired at least once |
 | `rate` | spikes | the firing rate of each unit (Hz); the number is the median across units |
@@ -436,7 +437,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `sweep_local(scenario, parameter, values, measures, folder, seeds=, ...)` | `remoto sweep` called from Python; returns one line (a dict) per simulation, and `.summary` with `seeds` |
 | `Client(address)` | a ReMoto server: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(scenario, targets, ...)`, `rate_targets(...)`, `set_descending_command(...)` | searching for or setting the descending command (extra `calibrate`) |
-| `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)` | measuring a contraction as an experiment does (extra `analysis`) |
+| `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)`, `evoked_response(...)` | measuring a contraction as an experiment does (extra `analysis`) |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, file)` | export (extras `neo` and `nwb`) |
 
 Every function has its documentation, which Python shows with `help(name)`, for instance

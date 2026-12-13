@@ -818,6 +818,23 @@
             0:3</code>, que escreve os valores para a tela e para a API. A banda padrão da tela, de 50 a
             1000&nbsp;Hz, remove a deriva: só o EMG sem filtro a mostra. As camadas seguem o modelo de ruído do
             simulador <a href="#ref-simpetru-2026">MyoGen</a>, e o ruído é o mesmo, bit a bit, para a mesma semente.</p>
+          <p id="emg-response">A <b>latência e a duração</b> de uma onda M ou de um reflexo H são medidas do lote
+            (<code>latency</code>, <code>duration</code>) e do <code>pyremoto</code> (<code>evoked_response</code>),
+            com as definições do CMAP em Cardoso de Oliveira et al. (2022, doi:10.1088/1741-2552/ac91f8): a latência
+            vai do estímulo ao momento em que a resposta sai da linha de base, e a duração vai desse momento ao
+            primeiro cruzamento da linha de base depois do primeiro pico. A linha de base é a média da série antes do
+            estímulo. Nem esse estudo nem a definição clínica, a primeira deflexão da resposta, dão um número para a
+            saída da linha de base; aqui a resposta começa onde se afasta dela pela primeira vez 5&nbsp;% da maior
+            excursão na janela, interpolado entre as amostras. O limiar muda o resultado: no
+            <code>projectfr-h-reflex-m-wave</code> (semente 1, passo de 0,05&nbsp;ms, EMG bruto do sóleo, pulso em
+            5&nbsp;ms), a onda M tem latência de 4,47&nbsp;ms e primeira fase de 2,22&nbsp;ms, e o reflexo H,
+            28,91&nbsp;ms e 2,70&nbsp;ms; de 1 a 10&nbsp;% da excursão, as latências vão de 4,13 a 4,64&nbsp;ms e de
+            28,46 a 29,14&nbsp;ms, e as durações de 2,56 a 2,05&nbsp;ms e de 3,15 a 2,48&nbsp;ms. A duração é a da
+            primeira fase: os critérios de desmielinização medem o CMAP do início do primeiro pico negativo ao retorno
+            à linha de base do último (EFNS/PNS, 2010, doi:10.1111/j.1468-1331.2009.02930.x), o que numa resposta
+            dispersa e polifásica é mais longo, e a duração total, até o último retorno à linha de base, também não é
+            calculada. No EMG com ruído, o ruído pode passar do limiar antes da resposta, por isso as medidas são para
+            o EMG bruto.</p>
         </div>
       </div>
     </section>

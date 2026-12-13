@@ -421,6 +421,11 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                 <td>a média, o desvio-padrão e o desvio-padrão sobre a média</td>
               </tr>
               <tr>
+                <th scope="row"><code>latency</code>, <code>duration</code></th>
+                <td>uma série, uma resposta evocada</td>
+                <td>do estímulo ao início da resposta, e do início ao fim da primeira fase dela (ms)</td>
+              </tr>
+              <tr>
                 <th scope="row"><code>count</code></th>
                 <td>disparos</td>
                 <td>quantos disparos houve na janela</td>
@@ -455,7 +460,17 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
           </table>
         </div>
         <div class="prose">
-          <p class="mt-14">As funções unidade por unidade aceitam um quarto argumento, o maior intervalo que conta, em
+          <p class="mt-14"><code>latency</code> e <code>duration</code> medem uma onda M ou um reflexo H como Cardoso de
+            Oliveira et al. (2022) medem o CMAP: a latência vai do estímulo ao momento em que a resposta sai da linha
+            de base, e a duração vai desse momento ao primeiro cruzamento da linha de base depois do primeiro pico.
+            Elas precisam da janela da resposta e aceitam um quarto argumento, o instante do estímulo em ms; sem ele,
+            o estímulo é o começo da janela. O reflexo H de um pulso em 5 ms é
+            <code>latency(emg-bruto-SOL,28,50,5)</code>. A linha de base é a média da série antes do estímulo, e a
+            resposta começa onde se afasta dela pela primeira vez 5&nbsp;% da maior excursão na janela. Uma janela que
+            começa dentro de uma resposta, ou uma primeira fase que não volta à linha de base dentro da janela, dá
+            célula vazia. Meça o <code>emg-bruto-&lt;M&gt;</code>: o ruído do <code>emg-&lt;M&gt;</code> pode passar
+            dos 5&nbsp;% antes da resposta.</p>
+          <p>As funções unidade por unidade aceitam um quarto argumento, o maior intervalo que conta, em
             ms: acima dele é pausa, não intervalo (<code>cv2(disparos-SOL,2000,5000,300)</code>). Só entra a unidade
             com três intervalos ou mais. As de <b>cobertura</b> comparam a distribuição de uma grandeza entre as
             unidades simuladas com a de unidades registradas, e pedem essa distribuição com
@@ -876,7 +891,9 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             <code>emg_spectrum</code> é o espectro do EMG de Cardoso de Oliveira et al. (2022), um
             <code>Spectrum</code> com as frequências média e mediana, e o <code>population_synchrony</code>, o índice
             de sincronia da população de Yao et al. (2000), um <code>Synchrony</code> com o índice e as partes
-            dele.</p>
+            dele. O <code>evoked_response</code> é a latência e a duração do lote, um <code>EvokedResponse</code>
+            com a linha de base, o limiar e os dois instantes, e o <code>fraction</code> dele muda os 5&nbsp;%:
+            <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5).latency_ms</code>.</p>
           <p class="mt-11">O script <code>python/examples/force_variability.py</code> usa os três no cenário
             <code>projectfr-force-variability</code>: a contração máxima do modelo, oito níveis com os comandos
             gama daquele estudo, dez sementes cada, e um relatório com a tabela por nível e a inclinação do

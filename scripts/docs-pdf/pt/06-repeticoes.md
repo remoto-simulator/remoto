@@ -85,6 +85,8 @@ As funções dependem do tipo da saída:
 | `cv` | séries | O coeficiente de variação: desvio-padrão dividido pela média |
 | `max`, `min` | séries | O maior e o menor valor |
 | `p2p` | séries | Pico a pico: o maior menos o menor |
+| `latency` | séries | Do estímulo ao início de uma resposta evocada (onda M, reflexo H), em ms |
+| `duration` | séries | Do início da resposta ao fim da primeira fase dela, em ms |
 | `count` | disparos | O número de disparos na janela, somando todas as unidades |
 | `units` | disparos | Quantas unidades dispararam ao menos uma vez |
 | `rate` | disparos | A taxa média de disparo, em Hz, unidade por unidade; o valor é a **mediana** entre as unidades |
@@ -96,6 +98,14 @@ As funções dependem do tipo da saída:
 argumento, o maior intervalo que conta, em ms (acima dele é uma pausa): `cv2(disparos-SOL, 2000, 5000,
 300)`. Num cenário de reflexo, em que cada motoneurônio dispara uma vez só, essas três não têm o que medir
 (n = 0); use `count` ou `units`.
+
+`latency` e `duration` são as medidas do CMAP no estudo dos cenários `aidp-*` (Cardoso de Oliveira et al.,
+2022): a resposta começa quando sai da linha de base, a média da série antes do estímulo, por 5 % da maior
+excursão dela na janela, e a primeira fase termina no primeiro cruzamento da linha de base depois disso.
+Elas precisam da janela da resposta e aceitam um quarto argumento, o instante do estímulo em ms (sem ele, o
+começo da janela): com o pulso em 5 ms, `latency(emg-bruto-SOL, 28, 50, 5)` é a latência do reflexo H. Use
+o `emg-bruto-SOL`, sem ruído: o ruído do `emg-SOL` pode passar dos 5 % antes da resposta. Uma resposta que
+começou antes da janela, ou uma primeira fase que não volta dentro dela, dá célula vazia.
 
 A página propõe medidas iniciais conforme o cenário: a força média dos músculos, o torque, e a taxa ou a
 contagem de disparos.

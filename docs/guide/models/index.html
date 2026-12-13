@@ -818,6 +818,24 @@
             0:3</code>, which writes the values for the screen and for the API. The default band of the screen,
             50 to 1000&nbsp;Hz, removes the drift: it takes the unfiltered EMG to see it. The layers follow the noise
             model of the <a href="#ref-simpetru-2026">MyoGen</a> simulator, and the noise is the same, bit for bit, for the same seed.</p>
+          <p id="emg-response">The <b>latency and the duration</b> of an M wave or an H reflex are measures of the
+            sweep (<code>latency</code>, <code>duration</code>) and of <code>pyremoto</code>
+            (<code>evoked_response</code>), with the definitions of the CMAP in Cardoso de Oliveira et al. (2022,
+            doi:10.1088/1741-2552/ac91f8): the latency runs from the stimulus to the moment the response leaves the
+            baseline, and the duration from that moment to the first crossing of the baseline after the first peak.
+            The baseline is the mean of the series before the stimulus. Neither that study nor the clinical
+            definition, the first deflection of the response, gives a number for leaving the baseline; here the
+            response begins where it first moves 5&nbsp;% of its largest excursion in the window away from it,
+            interpolated between samples. The threshold moves the result: in <code>projectfr-h-reflex-m-wave</code>
+            (seed 1, step 0.05&nbsp;ms, raw soleus EMG, pulse at 5&nbsp;ms), the M wave has a latency of
+            4.47&nbsp;ms and a first phase of 2.22&nbsp;ms, and the H reflex 28.91&nbsp;ms and 2.70&nbsp;ms; from 1 to
+            10&nbsp;% of the excursion the latencies go from 4.13 to 4.64&nbsp;ms and from 28.46 to 29.14&nbsp;ms, and
+            the durations from 2.56 to 2.05&nbsp;ms and from 3.15 to 2.48&nbsp;ms. The duration is that of the first
+            phase: the criteria of demyelination measure the CMAP from the onset of the first negative peak to the
+            return to the baseline of the last one (EFNS/PNS, 2010, doi:10.1111/j.1468-1331.2009.02930.x), which on a
+            dispersed, polyphasic response is longer, and the total duration, to the last return to the baseline, is
+            not computed either. On the EMG with noise the noise can cross the threshold before the response does, so
+            the measures are for the raw EMG.</p>
         </div>
       </div>
     </section>

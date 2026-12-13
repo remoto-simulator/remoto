@@ -70,7 +70,9 @@ final class SweepCommand implements Callable<Integer> {
     String param;
 
     @Option(names = "--measure", description = "uma medida de cada simulação: [nome=]função(saída[,de,até]),"
-            + " com a janela em ms; funções p2p, max, min, mean, sd, cv (séries), count, units (disparos) e,"
+            + " com a janela em ms; funções p2p, max, min, mean, sd, cv (séries), latency e duration (latência"
+            + " e duração de uma resposta evocada na janela, em ms; o quarto argumento é o instante do estímulo,"
+            + " e sem ele o estímulo é o começo da janela), count, units (disparos) e,"
             + " unidade por unidade, rate (taxa média de disparo, Hz), isicv (CV dos intervalos entre disparos)"
             + " e cv2 (CV2 dos intervalos): o nome sozinho é a mediana entre as unidades; com _mean e _sd, a"
             + " média e o desvio-padrão entre elas; com _coverage, a cobertura geométrica (%%) de uma"
