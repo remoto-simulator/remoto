@@ -36,7 +36,7 @@ class MiscellaneousPlacementTest {
     private static final Path CENARIO =
             Path.of("..", "scenarios", "remoto-24-isb-2013-stretch-reflex.json");
 
-    /** Onde cada constante está agora: a tela e, nela, a parte das constantes (a última). */
+    /** Where each constant is now: the screen and, in it, the part of the constants, which holds for all. */
     private static final Map<String, List<String>> TELAS = new LinkedHashMap<>();
 
     static {
@@ -65,8 +65,22 @@ class MiscellaneousPlacementTest {
         return LegacyScreens.find(id).orElseThrow();
     }
 
-    private static int ultimaParte(LegacyScreen tela) {
-        return tela.view(configuracao(), Map.of()).sections().size() - 1;
+    /**
+     * The part of the constants in a screen: the one whose title says that it holds for all pools,
+     * muscles or nerves. It used to be taken as the last part, until the synapse screen got the part
+     * of the presynaptic inhibition after it (issue #92). A failure names the screen that has no such
+     * part, or more than one.
+     */
+    private static int constantsPart(LegacyScreen screen) {
+        List<ScreenView.Section> sections = screen.view(configuracao(), Map.of()).sections();
+        List<Integer> forAll = new ArrayList<>();
+        for (int i = 0; i < sections.size(); i++) {
+            if (sections.get(i).title() != null && sections.get(i).title().contains("(all ")) {
+                forAll.add(i);
+            }
+        }
+        assertThat(forAll).as("the parts of %s that say they hold for all", screen.id()).hasSize(1);
+        return forAll.get(0);
     }
 
     /**
@@ -112,11 +126,10 @@ class MiscellaneousPlacementTest {
         Configuration conf = configuracao();
         TELAS.forEach((id, props) -> {
             LegacyScreen tela = tela(id);
-            ScreenView.Section secao = tela.view(conf, Map.of()).sections().get(ultimaParte(tela));
-            assertThat(secao.title()).as("a parte de %s diz que vale para todos", id).contains("(all ");
+            ScreenView.Section secao = tela.view(conf, Map.of()).sections().get(constantsPart(tela));
             assertThat(secao.rows()).as("uma linha por constante em %s", id).hasSize(props.size());
             for (int i = 0; i < props.size(); i++) {
-                String chave = chave(ultimaParte(tela), i);
+                String chave = chave(constantsPart(tela), i);
                 assertThat(secao.rows().get(i).cells()).as("%s em %s", props.get(i), id)
                         .anySatisfy(c -> assertThat(c.name()).isEqualTo(chave));
             }
@@ -138,7 +151,7 @@ class MiscellaneousPlacementTest {
                 LegacyScreen tela = tela(id);
 
                 List<String> erros = tela.apply(conf, Map.of(),
-                        Map.of(chave(ultimaParte(tela), i), String.valueOf(novo)));
+                        Map.of(chave(constantsPart(tela), i), String.valueOf(novo)));
 
                 assertThat(erros).as("%s em %s: o formulário tem de ser aceito", propriedade, id).isEmpty();
                 assertThat(conf.getMiscellaneous(propriedade)).as("%s chega à configuração", propriedade)
@@ -161,17 +174,17 @@ class MiscellaneousPlacementTest {
     void osLimitesDaTelaAntigaContinuam() {
         Configuration conf = configuracao();
         LegacyScreen inter = tela("interneuron");
-        inter.apply(conf, Map.of(), Map.of(chave(ultimaParte(inter), 0), "0"));
+        inter.apply(conf, Map.of(), Map.of(chave(constantsPart(inter), 0), "0"));
         assertThat(conf.getMiscellaneous("inRcSomaRefractoryPeriod")).isEqualTo(ReMoto.minRefractoryPeriod);
 
         LegacyScreen moto = tela("motoneuron");
-        moto.apply(conf, Map.of(), Map.of(chave(ultimaParte(moto), 4), "3"));
+        moto.apply(conf, Map.of(), Map.of(chave(constantsPart(moto), 4), "3"));
         assertThat(conf.getMiscellaneous("gammaCa")).isEqualTo(1.0);
-        moto.apply(conf, Map.of(), Map.of(chave(ultimaParte(moto), 0), "0"));
+        moto.apply(conf, Map.of(), Map.of(chave(constantsPart(moto), 0), "0"));
         assertThat(conf.getMiscellaneous("mnSomaRefractoryPeriod")).isEqualTo(ReMoto.minRefractoryPeriod);
 
         LegacyScreen sens = tela("sensory");
-        sens.apply(conf, Map.of(), Map.of(chave(ultimaParte(sens), 0), "0"));
+        sens.apply(conf, Map.of(), Map.of(chave(constantsPart(sens), 0), "0"));
         assertThat(conf.getMiscellaneous("afAxonRefractoryPeriod")).isEqualTo(ReMoto.minRefractoryPeriod);
     }
 
