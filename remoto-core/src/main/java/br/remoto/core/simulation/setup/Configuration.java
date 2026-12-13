@@ -486,6 +486,7 @@ public class Configuration implements Serializable
 					mu.setLambdaEMG1(muThis.getLambdaEMG1());
 					mu.setLambdaEMG2(muThis.getLambdaEMG2());
 					mu.setMuapModel(muThis.getMuapModel());
+					mu.setHillActivation(muThis.getHillActivation());
 
 					this.motorunitsTypes.set(j, mu);
 					break;

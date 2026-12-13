@@ -41,6 +41,10 @@ public class MotorUnitVO implements Serializable
 	// "fortran" for that of the Fortran ReMoto; null = that of the original
 	protected String muapModel;
 
+	// The activation of the Hill muscle (in the scenario settings, "hillActivation", issue #88):
+	// "raikova" for that of ReMoto_AIDP, with the twitch of Raikova; null = that of the original
+	protected String hillActivation;
+
 	public String getMuapModel() {
 		return muapModel;
 	}
@@ -49,6 +53,20 @@ public class MotorUnitVO implements Serializable
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapModel", "o modelo do MUAP é \"remoto\" (o do original) ou \"fortran\""));
 		this.muapModel = MUAP_REMOTO.equals(muapModel) ? null : muapModel;
 	}
+
+	public String getHillActivation() {
+		return hillActivation;
+	}
+	public void setHillActivation(String hillActivation) {
+		if( hillActivation != null && !HILL_RAIKOVA.equals(hillActivation) && !HILL_SOCDS.equals(hillActivation) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillActivation", "a ativação do músculo de Hill é \"socds\" (a do original) ou \"raikova\""));
+		this.hillActivation = HILL_SOCDS.equals(hillActivation) ? null : hillActivation;
+	}
+
+	/** The activation of the Hill muscle of ReMoto_AIDP, with the twitch of Raikova. */
+	public static final String HILL_RAIKOVA = "raikova";
+	/** The activation of the Hill muscle of the original, with the twitch of second order. */
+	public static final String HILL_SOCDS = "socds";
 
 	/** The MUAP of the Fortran ReMoto, with its normalization and its draws per unit. */
 	public static final String MUAP_FORTRAN = "fortran";

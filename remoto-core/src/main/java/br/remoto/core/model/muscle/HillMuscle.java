@@ -82,6 +82,14 @@ public final class HillMuscle {
     private double activationNormFType;
     private double activationNorm;
 
+    // The activation of ReMoto_AIDP (scenario settings "hillActivation", issue #88): the twitch of
+    // Raikova and Aladjov of each unit, by its index; null for the twitch of the original
+    private double[] raikovaK;
+    private double[] raikovaLogP;
+    private double[] raikovaM;
+    private int[] raikovaFirst;
+    private int[] raikovaNext;
+
     private double length;
     private double lengthNorm;
     private double pennationAngle;
@@ -131,6 +139,45 @@ public final class HillMuscle {
             }
         }
         return null;
+    }
+
+    /**
+     * Takes the activation of the Hill muscle of ReMoto_AIDP ({@code activationModel Raikova} in
+     * {@code MuscularActivation.f90} and {@code MuscleHill.f90}), in place of the twitch of second
+     * order of the original. Each spike of a unit adds {@code p·d^m·e^(−k·d)}, d being the time since
+     * the spike, while d is under 10 half relaxations of the unit, with k, p and m taken from its
+     * contraction time Tc and its half relaxation time Thr so that the twitch peaks at 1 at Tc:
+     * {@code k = ln 2/(−Tc·ln(Thr/Tc) + Thr − Tc)}, {@code m = k·Tc},
+     * {@code p = exp(−k·Tc·(ln Tc − 1))}. The sum goes through the saturation
+     * {@code 2/(1 + e^(−b·sum)) − 1} with the b of Raikova, and the activation of each type is
+     * {@code Σ saturation·gpeak·twTet / Σ gpeak·twTet} with the peak and the twitch–tetanus ratio
+     * of Raikova; in the Fortran the peak is that of the twitch of second order, the default of the
+     * peak of Raikova here. To be called before the first step.
+     */
+    public void setRaikovaActivation(boolean raikova) {
+        if (!raikova) {
+            raikovaK = raikovaLogP = raikovaM = null;
+            raikovaFirst = raikovaNext = null;
+            return;
+        }
+        raikovaK = new double[units.length];
+        raikovaLogP = new double[units.length];
+        raikovaM = new double[units.length];
+        raikovaFirst = new int[units.length];
+        raikovaNext = new int[units.length];
+        for (MotorUnit unit : units) {
+            double tc = unit.tpeakRaikova();
+            double thr = unit.tHalfRaikova();
+            int i = unit.index() - 1;
+            raikovaK[i] = StrictMath.log(2) / (-tc * StrictMath.log(thr / tc) + thr - tc);
+            raikovaM[i] = raikovaK[i] * tc;
+            raikovaLogP[i] = -raikovaK[i] * tc * (StrictMath.log(tc) - 1);
+        }
+    }
+
+    /** Whether the activation is that of ReMoto_AIDP, with the twitch of Raikova. */
+    public boolean raikovaActivation() {
+        return raikovaK != null;
     }
 
     /** O comprimento no instante inicial, fixo por músculo. */
@@ -202,10 +249,65 @@ public final class HillMuscle {
         return 0;
     }
 
+    /**
+     * The saturated activation of a unit with the twitch of Raikova, times its peak and its
+     * twitch–tetanus ratio, as {@code MuscularActivation.f90}. The spikes of the end plate come in
+     * the order of time, so the window of 10 half relaxations is kept by two indices that only go
+     * forward: the first spike still in it and the first that has not happened yet.
+     */
+    private double raikovaUnitActivation(MotorUnit mu, double t) {
+        if (mu == null) {
+            return 0;
+        }
+        int i = mu.index() - 1;
+        MotorUnit.EndPlate plate = mu.endPlate();
+        int count = plate.size();
+        int next = raikovaNext[i];
+        while (next < count && plate.spike(next) <= t) {
+            next++;
+        }
+        raikovaNext[i] = next;
+        double window = 10.0 * mu.tHalfRaikova();
+        int first = raikovaFirst[i];
+        while (first < next && t - plate.spike(first) >= window) {
+            first++;
+        }
+        raikovaFirst[i] = first;
+
+        double sum = 0;
+        for (int s = first; s < next; s++) {
+            double d = t - plate.spike(s);
+            if (d > 0) {
+                sum += StrictMath.exp(raikovaLogP[i] + raikovaM[i] * StrictMath.log(d) - raikovaK[i] * d);
+            }
+        }
+        String type = mu.type();
+        if ("S".equals(type) || "FR".equals(type) || "FF".equals(type)) {
+            return (2 / (1 + StrictMath.exp(-mu.bRaikova() * sum)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova();
+        }
+        return 0;
+    }
+
     private void calculateActivation(double t) {
         double outputI = 0;
         double outputII = 0;
         double maximumForce = 0;
+
+        if (raikovaK != null) {
+            for (int n = 0; n < units.length; n++) {
+                maximumForce += units[n].gpeakRaikova() * units[n].twTetRaikova();
+
+                if (units[n].type().equals("S")) {
+                    outputI += raikovaUnitActivation(picked[n], t);
+                } else {
+                    outputII += raikovaUnitActivation(picked[n], t);
+                }
+            }
+            activationNormSType = outputI / maximumForce;
+            activationNormFType = outputII / maximumForce;
+            activationNorm = activationNormSType + activationNormFType;
+            return;
+        }
 
         for (int n = 0; n < units.length; n++) {
             maximumForce += units[n].gpeak() * units[n].twTet();

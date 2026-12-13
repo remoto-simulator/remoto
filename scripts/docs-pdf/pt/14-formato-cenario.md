@@ -90,6 +90,7 @@ antes e depois, e comparar os dois arquivos.
 | `storedNeurons` | Quais neurônios guardam sinais |
 | `axonConductionBlock` | A fração bloqueada de cada núcleo |
 | `axonVelocityDistribution` | As velocidades de condução sorteadas de uma gaussiana truncada, como no ReMoto_AIDP: por núcleo (`"SOL"`) ou aferente (`"SOL:Ia"`), `mean`, `sd`, `min` e `max` em m/s; ordenadas, a mais lenta na primeira unidade S |
+| `hillActivation` | A ativação de cada músculo de Hill: `"raikova"` (`"SOL": "raikova"`) para a do ReMoto_AIDP, com o abalo de Raikova de cada unidade no lugar do de segunda ordem |
 | `muapModel` | O MUAP de cada músculo: `"fortran"` (`"SOL": "fortran"`) para o do ReMoto em Fortran, com curvas de pico 0,51 e 0,69 do fator de amplitude e dispersão de 5% por unidade |
 | `motoneuronLoss` | A fração perdida de cada núcleo (`"SOL": 0.3`), contada do maior motoneurônio para baixo; os perdidos nunca disparam |
 | `persistentSodium` | Por tipo de motoneurônio (`"SOL:S"`): `from` e `to`, a condutância do sódio persistente da membrana de cinética contínua no primeiro e no último motoneurônio do tipo, em mS/cm². Sem ela, a condutância corre ao longo do núcleo, de 0,43 a 0,67 |

@@ -630,6 +630,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | Conduction block | With 10% of the nucleus blocked, the 90 slowest motoneurons fire at the soma but carry no spike to the terminal, and the fastest ones do; with the whole nucleus blocked, the soleus produces no force; the fraction is kept in `settings` and comes back on reopening, and outside [0, 1] it is refused (`AxonConductionBlockTest`) |
 | Velocities from a truncated Gaussian | With the soleus of S1 of ReMoto_AIDP (mean 18 m/s, deviation 7.4 m/s, from 5 to 40 m/s), the 900 axons of `projectfr-h-reflex-m-wave` stay inside the window, grow with the index, and have the mean and the deviation of the cut Gaussian (18.62 and 6.86 m/s, by integration); they are the same with another seed, and the other columns of the tables of motoneurons and afferents are those of the run without the key; an afferent takes its own ("SOL:Ia"); the key is kept in `settings`, and a window that cannot be drawn is refused (`AxonVelocityDistributionTest`, `TruncatedGaussianTest`) |
 | Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `projectfr-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `projectfr-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
+| Twitch of Raikova as the activation of the Hill muscle | One spike gives at each instant the saturation of the twitch of Raikova, 1 at the contraction time; two spikes add before the saturation, and a spike stops counting at 10 half relaxations; the S unit goes to the first type, the FR to the second, both over the sum of every unit; the key reaches the Hill muscle of its nucleus in the network of `aidp-force-task-s0`, is kept in `settings`, and an unknown activation is refused (`HillRaikovaActivationTest`) |
 | MUAP of the Fortran ReMoto | With one spike, A = 1 mV and λ = 1 ms, the two curves peak at 0.5104 and 0.69 mV, and those of the original at 1 mV; on `projectfr-h-reflex-m-wave` with the soleus in `"fortran"`, every output but the EMG is that of the run without the key, the amplitude of the 900 units is the original's times a factor of mean 1 and deviation 0.05, and it changes with the seed; the key is kept in `settings`, and an unknown model is refused (`FortranMuapTest`) |
 | Order series of the tracts | With the order 10 until 2000 ms and 1 afterwards, the 400 fibres of the command of `aidp-force-task-s0` have intervals with the coefficient of variation of each order, 0.316 at 40 Hz and 1 at 250 Hz (median fibre by fibre, within 5%); before the first point the order of `tractStd` holds; the series is kept in `settings`, and one with an order that is not positive, times that go back or no point is refused (`TractOrderSeriesTest`) |
 | Rate series | The "series" shape interpolates the points, makes steps and is 0 outside the window; the 100 axons of CM_ext follow 0 Hz, a step to 200 Hz and a ramp back (around 2000 spikes on the plateau and 1000 on the ramp); the series is kept in `settings` (`ModulationTest`, `TractSeriesTest`) |
@@ -911,8 +912,9 @@ the range to the other. The same draw is now an option (`axonVelocityDistributio
 the six do not use yet: issue #85 gathers what brings them closer to the published study. The
 order of the gamma process of the command, which there is 10 in the first couple of seconds and 1
 (force) or 7 (position) afterwards, stays in the six at that of the stretch the experiment measures;
-an order that changes over time is now an option too (`tractOrderSeries`, issue #89). Raikova's twitch as the activation of the Hill muscle does not exist here
-(Raikova's is another muscle model, without Hill's mechanics), and the maximum voluntary torque of
+an order that changes over time is an option (`tractOrderSeries`, issue #89). The MUAP and the
+activation of the Hill muscle are those of the original, where the Fortran has its own, which are
+options too (`muapModel` and `hillActivation`, issues #87 and #88). The maximum voluntary torque of
 the position task is that of ReMoto in Java, 79 N·m, and not the 12 N·m from there; the fraction,
 10%, is that of the experiment. The files come from a generator (`AidpExamples`, in the tests of
 `remoto-cli`), with the same `AidpExamplesTest` and the same `-Dremoto.gerar.cenarios=<folder>`
@@ -1094,6 +1096,20 @@ original:
   shape, with the points in `points` (pairs of [time in ms, value]) and, in the editor, in the
   *Series points* field; `projectfr-ankle-impedance` uses a sum of 200 sinusoids sampled every
   0.5 ms.
+- **Twitch of Raikova as the activation of the Hill muscle** (`hillActivation`: "nucleus" →
+  `"raikova"`, issue #88): the activation of `MuscularActivation.f90` and `MuscleHill.f90` of
+  ReMoto_AIDP with `activationModel Raikova`, that of the six scenarios of the study. Each spike adds
+  `p·d^m·e^(−k·d)`, d being the time since the spike, while d is under 10 half relaxations of the
+  unit, with `k = ln 2/(−Tc·ln(Thr/Tc) + Thr − Tc)`, `m = k·Tc` and `p = exp(−k·Tc·(ln Tc − 1))`, so
+  that the twitch peaks at 1 at the contraction time Tc. The sum goes through
+  `2/(1 + e^(−b·sum)) − 1` with the b of Raikova, and the activation of each type, S on one side and
+  FR and FF on the other, is the sum of the saturations times the peak and the twitch–tetanus ratio
+  of Raikova, over the same sum of every unit; the force–length and force–velocity relations and the
+  tendon stay those of the Hill muscle. In the Fortran the peak is that of the twitch of second
+  order, which is also the default of the peak of Raikova here. The Raikova muscle of the original
+  (`cdMuscleModel` `raikova`) has the same twitch, but its window is counted from the last spike
+  read and its length stays at 1. The cost grows with the spikes inside the window: in a run of
+  1500 ms of `aidp-force-task-s0` on one machine it took 154 s, against 140 s without it.
 - **MUAP of the Fortran ReMoto** (`muapModel`: "nucleus" → `"fortran"`, issue #87): the MUAP of
   `MotorUnit.f90` of ReMoto_AIDP. The original normalizes both curves of Hermite-Rodriguez to the
   amplitude factor A; the Fortran multiplies them by 1.19 and 0.69, so the first,

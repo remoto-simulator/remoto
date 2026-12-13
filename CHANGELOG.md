@@ -87,6 +87,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   has order 10 in the first 2 s and 1 (force) or 7 (position) afterwards. Outside the gamma process
   it has no effect. Without the key, the order of `tractStd` for the whole run, and the 46 public
   scenarios give the same outputs, bit for bit. Part of issue #85.
+- **The twitch of Raikova as the activation of the Hill muscle** (issue #88): the `hillActivation`
+  key of the scenario settings, "nucleus" → `"raikova"`, the activation of ReMoto_AIDP, whose six
+  scenarios of the study use it. Each spike adds the twitch of Raikova and Aladjov of the unit,
+  `p·d^m·e^(−k·d)`, which peaks at 1 at the contraction time, while it is under 10 half
+  relaxations; the sum goes through the saturation with the b of Raikova, and the activation of
+  each type is the sum of the saturations times peak times twitch–tetanus ratio of Raikova, over
+  the same sum of every unit. Outside the Hill muscle it has no effect. In a run of 1500 ms of
+  `aidp-force-task-s0` on one machine it took 154 s, against 140 s without it. Without the key, or
+  with `"socds"`, the activation of the original, and the 46 public scenarios give the same
+  outputs, bit for bit. Part of issue #85.
 - **The MUAP of the Fortran ReMoto** (issue #87): the `muapModel` key of the scenario settings,
   "nucleus" → `"fortran"`. Its curves of Hermite-Rodriguez are not normalized to the peak
   (`1.19·A·t·exp(−(t/λ)²)/λ` and `0.69·A·(1 − 2(t/λ)²)·exp(−(t/λ)²)`, peaks of 0.51·A and 0.69·A,
