@@ -190,6 +190,7 @@ class ScenarioValidatorTest {
         settings.put("motoneuronLoss", Map.of("SOLL", 0.1));
         settings.put("axonVelocityDistribution", Map.of("SOL:S", Map.of("mean", 18, "sd", 7.4, "min", 5, "max", 40)));
         settings.put("tractOrderSeries", Map.of("DT:CM_ex", List.of(List.of(0, 10))));
+        settings.put("muapModel", Map.of("SOLL", "fortran"));
         legacy.put("settings", settings);
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
@@ -197,6 +198,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.motoneuronLoss.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.axonVelocityDistribution.SOL:S: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.tractOrderSeries.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
+                "legacy.settings.muapModel.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.tractStd.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
                 "legacy.settings.tractSeries.MG:S: não existe neste cenário",
                 "legacy.settings.axonConductionBlock.SOLL: não existe neste cenário (quis dizer SOL?)",

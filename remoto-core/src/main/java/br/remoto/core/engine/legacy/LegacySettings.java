@@ -102,6 +102,17 @@ public final class LegacySettings {
     public static final String TRACT_ORDER_SERIES = "tractOrderSeries";
 
     /**
+     * The model of the MUAP of a muscle, which the original did not let one choose: "nucleus" →
+     * {@code "fortran"} for that of the Fortran ReMoto (issue #87), whose curves of Hermite-Rodriguez
+     * are not normalized to the peak (about 0.51 and 0.69 of the amplitude factor, against 1 here),
+     * whose curve is drawn for each unit and whose amplitude and duration get 5% of Gaussian
+     * dispersion. The draws come from a generator of their own, derived from the seed of the
+     * scenario, so they change the EMG and no spike or force. Without a value, or with
+     * {@code "remoto"}, the MUAP of the original.
+     */
+    public static final String MUAP_MODEL = "muapModel";
+
+    /**
      * The conduction block of the motor axons, which the original did not have: "nucleus" → the
      * blocked fraction of the nucleus (from 0 to 1), counted from the slowest axon to the fastest.
      * It is the block of the Fortran version for demyelinating diseases (M. C. de Oliveira, R. N.
@@ -210,7 +221,8 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS,
-            AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
+            AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA,
+            PERSISTENT_SODIUM);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -409,6 +421,13 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(MUAP_MODEL) instanceof Map<?, ?> muaps && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && muaps.get(mu.getCdNucleus()) != null) {
+                    mu.setMuapModel(muaps.get(mu.getCdNucleus()).toString());
+                }
+            }
+        }
         if (settings.get(SYNAPSE_DISTANCE_DECAY) instanceof Map<?, ?> decays && conf.getSynapseTypes() != null) {
             for (Object o : conf.getSynapseTypes().values()) {
                 if (o instanceof ConductanceVO g && decays.get(g.settingsKey()) != null) {
@@ -453,7 +472,7 @@ public final class LegacySettings {
      * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
      * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES} and {@link #TRACT_ORDER_SERIES}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
-     * type for {@link #MOTOR_UNIT_FORCE}; the
+     * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK} and {@link #MOTONEURON_LOSS}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; the code of a nerve for {@link #NERVE_STIMULUS}.
@@ -492,6 +511,7 @@ public final class LegacySettings {
                 if (o instanceof MotorUnitVO mu) {
                     entries.get(MOTOR_UNIT_FORCE).add(mu.getCdNucleus() + ":" + mu.getType());
                     entries.get(MOTOR_UNIT_RAIKOVA).add(mu.getCdNucleus() + ":" + mu.getType());
+                    entries.get(MUAP_MODEL).add(mu.getCdNucleus());
                 }
             }
         }
@@ -682,6 +702,17 @@ public final class LegacySettings {
         }
         if (!forces.isEmpty()) {
             settings.put(MOTOR_UNIT_FORCE, forces);
+        }
+        Map<String, Object> muaps = new LinkedHashMap<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && mu.getMuapModel() != null) {
+                    muaps.put(mu.getCdNucleus(), mu.getMuapModel());
+                }
+            }
+        }
+        if (!muaps.isEmpty()) {
+            settings.put(MUAP_MODEL, muaps);
         }
         Map<String, Object> blocks = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

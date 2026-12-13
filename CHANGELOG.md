@@ -87,6 +87,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   has order 10 in the first 2 s and 1 (force) or 7 (position) afterwards. Outside the gamma process
   it has no effect. Without the key, the order of `tractStd` for the whole run, and the 46 public
   scenarios give the same outputs, bit for bit. Part of issue #85.
+- **The MUAP of the Fortran ReMoto** (issue #87): the `muapModel` key of the scenario settings,
+  "nucleus" → `"fortran"`. Its curves of Hermite-Rodriguez are not normalized to the peak
+  (`1.19·A·t·exp(−(t/λ)²)/λ` and `0.69·A·(1 − 2(t/λ)²)·exp(−(t/λ)²)`, peaks of 0.51·A and 0.69·A,
+  against A in the original), the curve of each unit is drawn, and the amplitude and the duration
+  of each unit get 5% of Gaussian dispersion, as in `MotorUnit.f90` of ReMoto_AIDP. The MUAP factors
+  calibrated in the dissertation of Cardoso de Oliveira (2021) are for this MUAP. The draws come
+  from a generator of their own, derived from the seed of the scenario, so they change the EMG and
+  no spike or force. Without the key, or with `"remoto"`, the MUAP of the original, and the 46
+  public scenarios give the same outputs, bit for bit. Part of issue #85.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 

@@ -90,6 +90,7 @@ before and after, and compare the two files.
 | `storedNeurons` | Which neurons store signals |
 | `axonConductionBlock` | The blocked fraction of each pool |
 | `axonVelocityDistribution` | The conduction velocities drawn from a truncated Gaussian, as in ReMoto_AIDP: per pool (`"SOL"`) or afferent (`"SOL:Ia"`), `mean`, `sd`, `min` and `max` in m/s; sorted, the slowest to the first S unit |
+| `muapModel` | The MUAP of each muscle: `"fortran"` (`"SOL": "fortran"`) for that of the Fortran ReMoto, with curves of peak 0.51 and 0.69 of the amplitude factor and 5% of dispersion per unit |
 | `motoneuronLoss` | The lost fraction of each pool (`"SOL": 0.3`), counted from the largest motoneuron down; the lost ones never fire |
 | `persistentSodium` | Per type of motoneuron (`"SOL:S"`): `from` and `to`, the persistent sodium conductance of the continuous-kinetics membrane at the first and the last motoneuron of the type, in mS/cm². Without it, the conductance runs along the pool, from 0.43 to 0.67 |
 | `afferentGammaOrder`, `synapseDistanceDecay`, `muDistribution` | The gamma order of the afferents, the decay of the synapses with distance and the distribution of the motor units |

@@ -37,6 +37,24 @@ public class MotorUnitVO implements Serializable
 	protected double twTetRaikova1;
 	protected double twTetRaikova2;
 
+	// The model of the MUAP of the muscle (in the scenario settings, "muapModel", issue #87):
+	// "fortran" for that of the Fortran ReMoto; null = that of the original
+	protected String muapModel;
+
+	public String getMuapModel() {
+		return muapModel;
+	}
+	public void setMuapModel(String muapModel) {
+		if( muapModel != null && !MUAP_FORTRAN.equals(muapModel) && !MUAP_REMOTO.equals(muapModel) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapModel", "o modelo do MUAP é \"remoto\" (o do original) ou \"fortran\""));
+		this.muapModel = MUAP_REMOTO.equals(muapModel) ? null : muapModel;
+	}
+
+	/** The MUAP of the Fortran ReMoto, with its normalization and its draws per unit. */
+	public static final String MUAP_FORTRAN = "fortran";
+	/** The MUAP of the original, the default. */
+	public static final String MUAP_REMOTO = "remoto";
+
 	public MotorUnitVO()
 	{
 	}

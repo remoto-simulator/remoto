@@ -14,6 +14,9 @@ public final class Rng {
 
     private static final ThreadLocal<Random> CURRENT = ThreadLocal.withInitial(Random::new);
 
+    /** The seed of the simulation of this thread, for {@link #independent(String)}; null without one. */
+    private static final ThreadLocal<Long> SEED = new ThreadLocal<>();
+
     /** Para threads que não podem sortear. */
     private static final Random FORBIDDEN = new Random(0) {
         private static final long serialVersionUID = 1L;
@@ -42,11 +45,25 @@ public final class Rng {
     /** Torna reprodutível a sequência da thread atual. */
     public static void seed(long seed) {
         CURRENT.set(new Random(seed));
+        SEED.set(seed);
     }
 
     /** Volta a um gerador sem semente. */
     public static void reset() {
         CURRENT.remove();
+        SEED.remove();
+    }
+
+    /**
+     * A generator of its own for one purpose, derived from the seed of the simulation and not from
+     * its sequence: what is drawn from it changes no other random number of the simulation, and it
+     * still changes with the seed. Without a seed, an unseeded generator.
+     *
+     * @param purpose names the use, so that two uses do not share their numbers
+     */
+    public static Random independent(String purpose) {
+        Long seed = SEED.get();
+        return seed == null ? new Random() : new Random(seed * 0x9E3779B97F4A7C15L + purpose.hashCode());
     }
 
     /** Faz qualquer sorteio na thread atual falhar ({@link ForbiddenDraw}). */

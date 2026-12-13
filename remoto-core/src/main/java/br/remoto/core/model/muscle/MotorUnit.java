@@ -29,7 +29,14 @@ public final class MotorUnit {
     private final String type;
     private final String cd;
     private final EndPlate endPlate;
-    private final int hrType;
+    private int hrType;
+
+    /**
+     * The MUAP of the Fortran ReMoto (scenario settings "muapModel", issue #87): the curves of
+     * Hermite-Rodriguez without the normalization of the peak, {@code 1.19·A·t·exp(−(t/λ)²)/λ} and
+     * {@code 0.69·A·(1 − 2(t/λ)²)·exp(−(t/λ)²)}, whose peaks are about 0.51·A and 0.69·A.
+     */
+    private boolean fortranMuap;
 
     private boolean storedSignals;
 
@@ -134,7 +141,11 @@ public final class MotorUnit {
 
             double term = StrictMath.pow(tA / timeCte, 2);
 
-            if (hrType == 1) {
+            if (fortranMuap) {
+                value = hrType == 1
+                        ? 1.19 * tA * StrictMath.exp(-term) / timeCte
+                        : 0.69 * (1 - 2 * term) * StrictMath.exp(-term);
+            } else if (hrType == 1) {
                 double tp = timeCte / Math.sqrt(2);
                 double aux = tp * StrictMath.exp(-StrictMath.pow(tp / timeCte, 2));
                 value = (1 / aux) * tA * StrictMath.exp(-term);
@@ -210,6 +221,26 @@ public final class MotorUnit {
 
     public int index() {
         return index;
+    }
+
+    /** The curve of Hermite-Rodriguez of the MUAP, 1 or 2; by default, by the parity of the index. */
+    public int hrType() {
+        return hrType;
+    }
+
+    public void setHrType(int hrType) {
+        if (hrType != 1 && hrType != 2) {
+            throw new IllegalArgumentException("the curve of the MUAP is 1 or 2");
+        }
+        this.hrType = hrType;
+    }
+
+    public boolean fortranMuap() {
+        return fortranMuap;
+    }
+
+    public void setFortranMuap(boolean fortranMuap) {
+        this.fortranMuap = fortranMuap;
     }
 
     public String type() {

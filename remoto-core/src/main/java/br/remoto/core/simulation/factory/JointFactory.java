@@ -175,6 +175,11 @@ public class JointFactory
 		NeuronVO referenceFF = conf.getCompleteNeuronType(cdNucleus, ReMoto.FF);
 		MotorUnitVO muType;
 
+		// The MUAP of the Fortran ReMoto (scenario settings "muapModel", issue #87): its draws come
+		// from a generator of their own, so they change the EMG and nothing else
+		java.util.Random muapDraws = muS != null && MotorUnitVO.MUAP_FORTRAN.equals( muS.getMuapModel() )
+				? br.remoto.core.model.random.Rng.independent( "muap " + cdNucleus ) : null;
+
 		for(int n = 0; n < motorunits.length; n++)
 		{
 			String type = motorunits[n].getType();
@@ -362,6 +367,16 @@ public class JointFactory
 			{
 				// Place motor-unit center in a random position inside the muscle
 				motorunits[n].randomSpatialDistribution( thickness, skinLayer, tauAttenuation, cteEnlargement );
+			}
+
+			// As MotorUnit.f90 of ReMoto_AIDP, in its order: the curve of Hermite-Rodriguez,
+			// int(u + 1.5), and 5% of Gaussian dispersion on the amplitude and on the duration
+			if( muapDraws != null )
+			{
+				motorunits[n].unit().setFortranMuap( true );
+				motorunits[n].unit().setHrType( muapDraws.nextDouble() < 0.5 ? 1 : 2 );
+				motorunits[n].setAmpEMG( motorunits[n].getAmpEMG() * ( 1 + 0.05 * muapDraws.nextGaussian() ) );
+				motorunits[n].setLambdaEMG( motorunits[n].getLambdaEMG() * ( 1 + 0.05 * muapDraws.nextGaussian() ) );
 			}
 		}
 	}

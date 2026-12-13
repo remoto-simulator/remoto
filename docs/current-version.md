@@ -630,6 +630,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | Conduction block | With 10% of the nucleus blocked, the 90 slowest motoneurons fire at the soma but carry no spike to the terminal, and the fastest ones do; with the whole nucleus blocked, the soleus produces no force; the fraction is kept in `settings` and comes back on reopening, and outside [0, 1] it is refused (`AxonConductionBlockTest`) |
 | Velocities from a truncated Gaussian | With the soleus of S1 of ReMoto_AIDP (mean 18 m/s, deviation 7.4 m/s, from 5 to 40 m/s), the 900 axons of `projectfr-h-reflex-m-wave` stay inside the window, grow with the index, and have the mean and the deviation of the cut Gaussian (18.62 and 6.86 m/s, by integration); they are the same with another seed, and the other columns of the tables of motoneurons and afferents are those of the run without the key; an afferent takes its own ("SOL:Ia"); the key is kept in `settings`, and a window that cannot be drawn is refused (`AxonVelocityDistributionTest`, `TruncatedGaussianTest`) |
 | Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `projectfr-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `projectfr-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
+| MUAP of the Fortran ReMoto | With one spike, A = 1 mV and λ = 1 ms, the two curves peak at 0.5104 and 0.69 mV, and those of the original at 1 mV; on `projectfr-h-reflex-m-wave` with the soleus in `"fortran"`, every output but the EMG is that of the run without the key, the amplitude of the 900 units is the original's times a factor of mean 1 and deviation 0.05, and it changes with the seed; the key is kept in `settings`, and an unknown model is refused (`FortranMuapTest`) |
 | Order series of the tracts | With the order 10 until 2000 ms and 1 afterwards, the 400 fibres of the command of `aidp-force-task-s0` have intervals with the coefficient of variation of each order, 0.316 at 40 Hz and 1 at 250 Hz (median fibre by fibre, within 5%); before the first point the order of `tractStd` holds; the series is kept in `settings`, and one with an order that is not positive, times that go back or no point is refused (`TractOrderSeriesTest`) |
 | Rate series | The "series" shape interpolates the points, makes steps and is 0 outside the window; the 100 axons of CM_ext follow 0 Hz, a step to 200 Hz and a ramp back (around 2000 spikes on the plateau and 1000 on the ramp); the series is kept in `settings` (`ModulationTest`, `TractSeriesTest`) |
 | Batch protocols | The parameter changes a table cell, the `settings`, the seed or the duration; the measures; in the H/M curve of configuration 17, with no current no motoneuron fires in the window of the M wave and, with 40 mA, all of them do; in force variability, the longer interval gives less force; in the conditioning of the H reflex, the conditioning pulse of each simulation falls at the interval asked for and the reciprocal inhibition reduces the reflex (`SweepTest`); `remoto sweep` writes one row per simulation (`RemotoCliTest`) |
@@ -1093,6 +1094,18 @@ original:
   shape, with the points in `points` (pairs of [time in ms, value]) and, in the editor, in the
   *Series points* field; `projectfr-ankle-impedance` uses a sum of 200 sinusoids sampled every
   0.5 ms.
+- **MUAP of the Fortran ReMoto** (`muapModel`: "nucleus" → `"fortran"`, issue #87): the MUAP of
+  `MotorUnit.f90` of ReMoto_AIDP. The original normalizes both curves of Hermite-Rodriguez to the
+  amplitude factor A; the Fortran multiplies them by 1.19 and 0.69, so the first,
+  `1.19·A·t·exp(−(t/λ)²)/λ`, peaks at 0.51·A and the second, `0.69·A·(1 − 2(t/λ)²)·exp(−(t/λ)²)`, at
+  0.69·A: with the same factors the original's MUAP is 1.96 and 1.45 times larger, and no factor per
+  type corrects both curves at once. The curve of each unit is drawn (`int(u + 1.5)`), where the
+  original takes it from the parity of the index, and the amplitude and the duration of each unit
+  are multiplied by 1 + 0.05·N(0, 1), before the attenuation and the widening, in that order. The
+  draws come from a generator derived from the seed of the scenario and not from its sequence, so
+  the spikes and the forces stay those of the run without the key. The attenuation, the widening
+  and the place of the unit in the section of the muscle are those of the original, which are the
+  same there.
 - **Order series of the tracts** (`tractOrderSeries`: "DT:type" → a list of pairs of [time in ms,
   order], issue #89): the order of the gamma process over time, as the command of ReMoto_AIDP,
   whose `ForceTask.f90` and `PositionTask.f90` pass the tract order 10 for the first 2 s and 1 or 7

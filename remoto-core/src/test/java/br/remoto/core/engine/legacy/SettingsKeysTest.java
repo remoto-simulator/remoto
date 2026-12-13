@@ -88,6 +88,7 @@ class SettingsKeysTest {
         ((ConductanceVO) conf.getSynapseTypes().values().iterator().next()).setDistanceDecay(1);
         // written only for a type of unit whose Raikova-Aladjov twitch was changed
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHalfRelaxationTimeRaikova1(123);
+        ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setMuapModel(MotorUnitVO.MUAP_FORTRAN);
 
         LegacyConfig stored = LegacyConfigurations.store(conf, original);
         Map<String, Object> legacy = LegacyJson.toMap(stored);
