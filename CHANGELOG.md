@@ -106,6 +106,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   from a generator of their own, derived from the seed of the scenario, so they change the EMG and
   no spike or force. Without the key, or with `"remoto"`, the MUAP of the original, and the 46
   public scenarios give the same outputs, bit for bit. Part of issue #85.
+- **The saturation of Raikova in the stored twitch**: the `motorUnitRaikova` key takes, after the
+  six numbers of the twitch, four more, the b of the saturation and the twitch–tetanus ratio of
+  Raikova from the first to the last unit of the type. They had no place in the scenario and came
+  from constants of the code by muscle and type. ReMoto_AIDP gives the gastrocnemii those of the
+  tibialis anterior (in the FF units, b 0.25 and ratio 8.04, against 1.1 to 1.0 and 2.0 to 2.2
+  here), and its scenarios need to carry them. The four are written only for a type whose
+  saturation was changed, or that had them stored; a key with six numbers reads as before, and the
+  46 public scenarios give the same outputs, bit for bit. Part of issue #85.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 

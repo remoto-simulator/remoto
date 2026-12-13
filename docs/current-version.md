@@ -1186,7 +1186,10 @@ original:
   be saved, and a value typed there was lost. The key is written only for a type whose parameters
   were changed in the editor; without it the loader fills them as the original did (peak and
   time-to-peak from the second-order twitch, the rest from constants by muscle and type), so a
-  scenario without the key gives the same result as before.
+  scenario without the key gives the same result as before. Four more numbers may follow the six:
+  [b1, b2, twitchTetanus1, twitchTetanus2], the factor of the saturation and the twitch–tetanus
+  ratio of the same model, which otherwise come from constants of the code; they are written only
+  for a type whose saturation was changed or had been stored.
 - **Tetanus-to-twitch ratio and saturation factor of the motor units** (`motorUnitForce`:
   "nucleus:type" → [twTet1, twTet2, b1, b2], from the first to the last unit of the type). These
   are the parameters that set the force scale of a nucleus: both `CriticallyDampedMuscle` and

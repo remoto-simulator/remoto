@@ -75,6 +75,73 @@ class RaikovaTwitchStoreTest {
                 .isEqualTo(stored.settings().get(LegacySettings.MOTOR_UNIT_RAIKOVA));
     }
 
+    private static MotorUnitVO unit(Configuration conf, String nucleus, String type) {
+        for (Object o : conf.getMotorunitsTypes()) {
+            MotorUnitVO mu = (MotorUnitVO) o;
+            if (nucleus.equals(mu.getCdNucleus()) && type.equals(mu.getType())) {
+                return mu;
+            }
+        }
+        throw new IllegalStateException("no " + nucleus + ":" + type);
+    }
+
+    /**
+     * ReMoto_AIDP gives the gastrocnemii the saturation of Raikova of the tibialis anterior, and
+     * the code here has constants of its own for them; the six scenarios of issue #85 carry those
+     * of the Fortran in four numbers after the six of the twitch.
+     */
+    @Test
+    void theSaturationAfterTheTwitchSetsTheConstantsOfTheType() {
+        LegacyConfig original = db.export(24);
+        Map<String, Object> settings = new java.util.LinkedHashMap<>(
+                original.settings() == null ? Map.of() : original.settings());
+        settings.put(LegacySettings.MOTOR_UNIT_RAIKOVA, Map.of(
+                "MG:FF", List.of(1.7, 1.7, 55.0, 25.0, 115.0, 65.0, 0.25, 0.25, 8.0386, 8.0386)));
+        LegacyConfig withSaturation = new LegacyConfig(original.format(), original.idConfiguration(),
+                original.tables(), settings);
+
+        Configuration plain = LegacyConfigurations.load(original);
+        Configuration conf = LegacyConfigurations.load(withSaturation);
+
+        MotorUnitVO fast = unit(conf, "MG", "FF");
+        assertThat(List.of(fast.getbRaikova1(), fast.getbRaikova2(), fast.gettwTetRaikova1(), fast.gettwTetRaikova2()))
+                .as("the four numbers after the twitch are the b and the twitch-tetanus ratio of Raikova of the"
+                        + " type: if they are the constants of the code, the key was read only in part")
+                .containsExactly(0.25, 0.25, 8.0386, 8.0386);
+        MotorUnitVO slow = unit(conf, "MG", "S");
+        MotorUnitVO slowPlain = unit(plain, "MG", "S");
+        assertThat(List.of(slow.getbRaikova1(), slow.gettwTetRaikova1()))
+                .as("a type the key does not name keeps the constants of the code")
+                .containsExactly(slowPlain.getbRaikova1(), slowPlain.gettwTetRaikova1());
+
+        LegacyConfig stored = LegacyConfigurations.store(conf, withSaturation);
+        @SuppressWarnings("unchecked")
+        Map<String, Object> twitches = (Map<String, Object>) stored.settings().get(LegacySettings.MOTOR_UNIT_RAIKOVA);
+        assertThat(twitches.get("MG:FF"))
+                .as("a stored saturation stays stored when the scenario is saved again without editing")
+                .isEqualTo(List.of(1.7, 1.7, 55.0, 25.0, 115.0, 65.0, 0.25, 0.25, 8.0386, 8.0386));
+    }
+
+    @Test
+    void aChangedSaturationIsStoredAfterTheTwitchAndAnUnchangedOneIsNot() {
+        LegacyConfig original = db.export(17);
+        Configuration conf = LegacyConfigurations.load(original);
+        slowSoleus(conf).setbRaikova1(0.5);
+        MotorUnitVO fast = unit(conf, "SOL", "FR");
+        fast.setHalfRelaxationTimeRaikova1(fast.getHalfRelaxationTimeRaikova1() + 1);
+
+        LegacyConfig stored = LegacyConfigurations.store(conf, original);
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> twitches = (Map<String, Object>) stored.settings().get(LegacySettings.MOTOR_UNIT_RAIKOVA);
+        assertThat((List<?>) twitches.get("SOL:S")).as("a changed b of Raikova is written after the six numbers"
+                + " of the twitch").hasSize(10).element(6).isEqualTo(0.5);
+        assertThat((List<?>) twitches.get("SOL:FR")).as("a type whose saturation nobody changed keeps the six"
+                + " numbers it had before the saturation had a place").hasSize(6);
+        assertThat(slowSoleus(LegacyConfigurations.load(stored)).getbRaikova1())
+                .as("the b typed for the slow units of the soleus, after saving and reopening").isEqualTo(0.5);
+    }
+
     @Test
     void thePeakFollowsTheSecondOrderTwitchUntilItIsSet() {
         LegacyConfig original = db.export(17);

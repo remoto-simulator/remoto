@@ -12,6 +12,7 @@ import java.beans.IntrospectionException;
 import java.beans.Introspector;
 import java.beans.PropertyDescriptor;
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -181,7 +182,11 @@ public final class LegacySettings {
     /**
      * The twitch of Raikova and Aladjov of each type of motor unit, when someone set it:
      * "nucleus:type" → [peak1, peak2, timeToPeak1, timeToPeak2, halfRelaxation1, halfRelaxation2],
-     * from the first to the last unit of the type (N, ms, ms).
+     * from the first to the last unit of the type (N, ms, ms), optionally followed by [b1, b2,
+     * twitchTetanus1, twitchTetanus2], the factor of the saturation sigmoid and the twitch–tetanus
+     * ratio of the same model. Without these four, the constants of the code by muscle and type
+     * hold; ReMoto_AIDP gives the gastrocnemii those of the tibialis anterior, and its scenarios
+     * carry them here (issue #85).
      *
      * <p>The tables have no column for them. Without a value, the {@code ConfigurationAssembler}
      * fills the peak and the time-to-peak from those of the second-order twitch
@@ -421,13 +426,21 @@ public final class LegacySettings {
         if (settings.get(MOTOR_UNIT_RAIKOVA) instanceof Map<?, ?> twitches && conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
                 if (o instanceof MotorUnitVO mu
-                        && twitches.get(mu.getCdNucleus() + ":" + mu.getType()) instanceof List<?> v && v.size() == 6) {
+                        && twitches.get(mu.getCdNucleus() + ":" + mu.getType()) instanceof List<?> v
+                        && (v.size() == 6 || v.size() == 10)) {
                     mu.setTwitchTension1Raikova(((Number) number(v.get(0))).doubleValue());
                     mu.setTwitchTension2Raikova(((Number) number(v.get(1))).doubleValue());
                     mu.setContractionTime1Raikova(((Number) number(v.get(2))).doubleValue());
                     mu.setContractionTime2Raikova(((Number) number(v.get(3))).doubleValue());
                     mu.setHalfRelaxationTimeRaikova1(((Number) number(v.get(4))).doubleValue());
                     mu.setHalfRelaxationTimeRaikova2(((Number) number(v.get(5))).doubleValue());
+                    if (v.size() == 6) {
+                        continue;
+                    }
+                    mu.setbRaikova1(((Number) number(v.get(6))).doubleValue());
+                    mu.setbRaikova2(((Number) number(v.get(7))).doubleValue());
+                    mu.settwTetRaikova1(((Number) number(v.get(8))).doubleValue());
+                    mu.settwTetRaikova2(((Number) number(v.get(9))).doubleValue());
                 }
             }
         }
@@ -571,16 +584,26 @@ public final class LegacySettings {
                 }
                 String key = mu.getCdNucleus() + ":" + mu.getType();
                 List<Double> now = raikova(mu);
+                List<Double> saturation = raikovaSaturation(mu);
                 // A type nobody changed and nobody had stored is not written: its peak and its
                 // time-to-peak go on following those of the second-order twitch
                 boolean changed = true;
+                // The saturation is written only when it was changed or had been stored, so that
+                // the twitches stored before it had a place keep their six numbers
+                boolean saturationChanged = false;
                 for (Object b : before.getMotorunitsTypes()) {
                     if (b instanceof MotorUnitVO was && key.equals(was.getCdNucleus() + ":" + was.getType())) {
                         changed = !raikova(was).equals(now);
+                        saturationChanged = !raikovaSaturation(was).equals(saturation);
                     }
                 }
-                if (changed || stored.containsKey(key)) {
-                    twitches.put(key, now);
+                boolean saturationStored = stored.get(key) instanceof List<?> l && l.size() == 10;
+                if (changed || saturationChanged || stored.containsKey(key)) {
+                    List<Double> value = new ArrayList<>(now);
+                    if (saturationChanged || saturationStored) {
+                        value.addAll(saturation);
+                    }
+                    twitches.put(key, value);
                 }
             }
         }
@@ -647,6 +670,11 @@ public final class LegacySettings {
     private static List<Double> raikova(MotorUnitVO mu) {
         return List.of(mu.getTwitchTension1Raikova(), mu.getTwitchTension2Raikova(), mu.getContractionTime1Raikova(),
                 mu.getContractionTime2Raikova(), mu.getHalfRelaxationTimeRaikova1(), mu.getHalfRelaxationTimeRaikova2());
+    }
+
+    /** The saturation of the Raikova-Aladjov model: [b1, b2, twitchTetanus1, twitchTetanus2]. */
+    private static List<Double> raikovaSaturation(MotorUnitVO mu) {
+        return List.of(mu.getbRaikova1(), mu.getbRaikova2(), mu.gettwTetRaikova1(), mu.gettwTetRaikova2());
     }
 
     static Map<String, Object> capture(Configuration conf) {
