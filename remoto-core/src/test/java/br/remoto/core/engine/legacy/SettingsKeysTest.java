@@ -77,6 +77,7 @@ class SettingsKeysTest {
                 case ReMoto.MN -> {
                     neuron.setBlockedAxons(0.1);
                     neuron.setMotoneuronLoss(0.1);
+                    neuron.setReinnervation(0.5);
                     neuron.setVelocityDistribution(18, 7.4, 5, 40);
                     neuron.setIndexStoreVm1(1);
                     neuron.setPersistentSodium2(0.7);

@@ -26,6 +26,9 @@ public class MotorUnit implements Serializable
 
 	private final br.remoto.core.model.muscle.MotorUnit unit;
 
+	/** Whether the motoneuron of this unit was lost from its pool (scenario settings "motoneuronLoss", issue #80). */
+	private final boolean lost;
+
 	public static final int EMG = 1;
 	public static final int TWITCH = 2;
 
@@ -36,6 +39,7 @@ public class MotorUnit implements Serializable
 		this.cdNucleus = mn.getCdNucleus();
 		this.miscellaneous = mn.getMiscellaneous();
 		this.cdMuscleModel = muscle_model;
+		this.lost = mn.isLost();
 
 		// The spike train of the motoneuron, as it was when the unit was created
 		ArrayList train = endPlateSpikeTrain;
@@ -98,6 +102,19 @@ public class MotorUnit implements Serializable
 		return indexString;
 	}
 
+	public boolean isLost() {
+		return lost;
+	}
+	public String getCdMuscleModel() {
+		return cdMuscleModel;
+	}
+	/** The factor of reinnervation, which multiplies the force and the MUAP of the unit (issue #91). */
+	public double getReinnervation() {
+		return unit.reinnervation();
+	}
+	public void setReinnervation(double reinnervation) {
+		unit.setReinnervation(reinnervation);
+	}
 	public String getType() {
 		return unit.type();
 	}

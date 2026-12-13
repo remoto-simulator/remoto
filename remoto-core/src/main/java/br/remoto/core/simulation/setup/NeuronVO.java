@@ -48,6 +48,10 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// (in the scenario settings, "motoneuronLoss"); 0 = none, as in the original
 	protected double motoneuronLoss;
 
+	// Motoneurons: the fraction of the fibers of the lost motoneurons that the ones that stay adopt
+	// (in the scenario settings, "reinnervation"); 0 = none, as in the original
+	protected double reinnervation;
+
 	// Motoneuron pools and afferents: the truncated Gaussian of the conduction velocities of the
 	// axons, {mean, sd, min, max} in m/s, drawn as in the Fortran ReMoto for demyelinating diseases
 	// (in the scenario settings, "axonVelocityDistribution", issue #86); null = the velocities of
@@ -518,6 +522,14 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(motoneuronLoss >= 0 && motoneuronLoss <= 1) )
 			throw new IllegalArgumentException(Texts.text("neuron.motoneuronLoss", "a fração perdida vai de 0 (nenhuma) a 1 (o núcleo inteiro)"));
 		this.motoneuronLoss = motoneuronLoss;
+	}
+	public double getReinnervation() {
+		return reinnervation;
+	}
+	public void setReinnervation(double reinnervation) {
+		if( !(reinnervation >= 0 && reinnervation <= 1) )
+			throw new IllegalArgumentException(Texts.text("neuron.reinnervation", "a fração reinervada vai de 0 (nenhuma) a 1 (todas as fibras dos perdidos)"));
+		this.reinnervation = reinnervation;
 	}
 	/** {mean, sd, min, max} of the truncated Gaussian of the axon velocities (m/s), or null. */
 	public double[] getVelocityDistribution() {

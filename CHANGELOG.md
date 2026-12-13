@@ -98,6 +98,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   answer the stimulus of the nerve. It is not the conduction block, which counts from the slowest
   axon and keeps the soma firing. Without the key nothing is lost, and the 46 public scenarios give
   the same outputs, bit for bit.
+- **Reinnervation after the loss of motoneurons** (issue #91): the field *Reinnervated fraction of
+  the fibers of the lost motoneurons* in the *Loss of motoneurons* part of the *Motoneurons* screen
+  and the `reinnervation` key of the scenario settings ("nucleus" → the fraction, from 0 to 1),
+  which `--param` reaches as `settings.reinnervation.SOL`. The units that stay adopt that fraction
+  of the fibers of the lost ones, all in the same proportion: the twitch and the MUAP of every unit
+  that stays are multiplied by the same factor, 1 + fraction × (maximum force of the lost units) /
+  (maximum force of the units that stay), so with 1 the pool recovers the maximum force of the whole
+  pool. The maximum force of a unit is the one its muscle model sums: the peak of the twitch times
+  the twitch–tetanus ratio, those of Raikova in the Raikova muscle and in the Hill muscle with the
+  activation of Raikova. The contraction time, the half-relaxation time and the duration of the
+  MUAP do not change, and the maximum by which the muscles normalize stays that of the whole muscle.
+  The table of the motor units shows the twitch and the MUAP with the factor. It does nothing
+  without a loss, and without the key the results are the same, bit for bit; the engine version
+  does not change. It does not represent the grouping of fiber types, the change of type of the
+  adopted fibers, nor a share that depends on the size of the unit.
 - **Conduction velocities drawn from a truncated Gaussian** (issue #86): the
   `axonVelocityDistribution` key of the scenario settings, "nucleus" (a motoneuron pool) or
   "nucleus:type" (an afferent) → `mean`, `sd`, `min` and `max` (m/s), which `--param` reaches as

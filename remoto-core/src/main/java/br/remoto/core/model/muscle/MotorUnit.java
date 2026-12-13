@@ -40,6 +40,13 @@ public final class MotorUnit {
 
     private boolean storedSignals;
 
+    /**
+     * The factor by which reinnervation multiplies the force and the MUAP of this unit (scenario
+     * settings "reinnervation", issue #91): above 1 when the unit adopted orphan fibers of the
+     * motoneurons lost from its pool, 1 otherwise, the default.
+     */
+    private double reinnervation = 1.0;
+
     // abalo
     private double gpeak;
     private double gmax;
@@ -153,7 +160,7 @@ public final class MotorUnit {
                 value = (1 - 2 * term) * StrictMath.exp(-term);
             }
 
-            out += ampEMG * value;
+            out += ampEMG * reinnervation * value;
         }
 
         if (emgAttenuation) {
@@ -261,6 +268,15 @@ public final class MotorUnit {
 
     public void setStoredSignals(boolean storedSignals) {
         this.storedSignals = storedSignals;
+    }
+
+    /** The factor of reinnervation, which multiplies the force and the MUAP of the unit (issue #91). */
+    public double reinnervation() {
+        return reinnervation;
+    }
+
+    public void setReinnervation(double reinnervation) {
+        this.reinnervation = reinnervation;
     }
 
     public double gpeak() {

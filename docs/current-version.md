@@ -630,6 +630,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | Conduction block | With 10% of the nucleus blocked, the 90 slowest motoneurons fire at the soma but carry no spike to the terminal, and the fastest ones do; with the whole nucleus blocked, the soleus produces no force; the fraction is kept in `settings` and comes back on reopening, and outside [0, 1] it is refused (`AxonConductionBlockTest`) |
 | Velocities from a truncated Gaussian | With the soleus of S1 of ReMoto_AIDP (mean 18 m/s, deviation 7.4 m/s, from 5 to 40 m/s), the 900 axons of `projectfr-h-reflex-m-wave` stay inside the window, grow with the index, and have the mean and the deviation of the cut Gaussian (18.62 and 6.86 m/s, by integration); they are the same with another seed, and the other columns of the tables of motoneurons and afferents are those of the run without the key; an afferent takes its own ("SOL:Ia"); the key is kept in `settings`, and a window that cannot be drawn is refused (`AxonVelocityDistributionTest`, `TruncatedGaussianTest`) |
 | Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `projectfr-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `projectfr-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
+| Reinnervation | With 10% of the soleus lost, every unit that stays has the same factor, and its maximum force, summed, is that of the units that stay plus the given fraction of that of the lost ones: with 1 that of the whole pool, in the critically damped, Hill, Raikova and Hill–Raikova muscles; with a pulse of 60 mA on the tibial nerve of `projectfr-h-reflex-m-wave`, the 810 units that stay fire at the same instants, and the M wave and the force before the H reflex are those without reinnervation times the factor, which the table of the motor units shows in the twitch and the MUAP; without a loss the outputs are the same, bit for bit; the fraction is kept in `settings`, and outside [0, 1] it is refused (`ReinnervationTest`) |
 | Twitch of Raikova as the activation of the Hill muscle | One spike gives at each instant the saturation of the twitch of Raikova, 1 at the contraction time; two spikes add before the saturation, and a spike stops counting at 10 half relaxations; the S unit goes to the first type, the FR to the second, both over the sum of every unit; the key reaches the Hill muscle of its nucleus in the network of `aidp-force-task-s0`, is kept in `settings`, and an unknown activation is refused (`HillRaikovaActivationTest`) |
 | MUAP of the Fortran ReMoto | With one spike, A = 1 mV and λ = 1 ms, the two curves peak at 0.5104 and 0.69 mV, and those of the original at 1 mV; on `projectfr-h-reflex-m-wave` with the soleus in `"fortran"`, every output but the EMG is that of the run without the key, the amplitude of the 900 units is the original's times a factor of mean 1 and deviation 0.05, and it changes with the seed; the key is kept in `settings`, and an unknown model is refused (`FortranMuapTest`) |
 | Order series of the tracts | With the order 10 until 2000 ms and 1 afterwards, the 400 fibres of the command of `aidp-force-task-s0` have intervals with the coefficient of variation of each order, 0.316 at 40 Hz and 1 at 250 Hz (median fibre by fibre, within 5%); before the first point the order of `tractStd` holds; the series is kept in `settings`, and one with an order that is not positive, times that go back or no point is refused (`TractOrderSeriesTest`) |
@@ -1158,8 +1159,21 @@ original:
   spikes that reach its synapses are discarded. It stays in the tables of properties, which describe
   the pool as built. It differs from the conduction block in the two things that matter: the block
   counts from the slowest axon and keeps the soma firing, with its recurrent inhibition, and the
-  loss counts from the largest unit and silences the whole motoneuron. Reinnervation, the units that
-  stay taking over the fibers of the lost ones, is not modeled.
+  loss counts from the largest unit and silences the whole motoneuron.
+- **Reinnervation after a loss** (the *Reinnervated fraction of the fibers of the lost motoneurons*
+  field, in the same part, `reinnervation`: "nucleus" → the fraction, from 0 to 1, issue #91): the
+  units that stay adopt that fraction of the fibers of the lost ones, every unit in the same
+  proportion. The twitch and the MUAP of every unit that stays are multiplied by
+  1 + fraction × (maximum force of the lost units) / (maximum force of the units that stay), where
+  the maximum force of a unit is the one its muscle model sums: the peak of the twitch times the
+  twitch–tetanus ratio, those of Raikova in the Raikova muscle and in the Hill muscle with that
+  activation, and 1 for each unit in the muscle of distribution moments. With 1 the pool recovers
+  the maximum force of the whole pool, and the M wave grows by the same factor. The contraction
+  time, the half-relaxation time and the duration of the MUAP do not change, and the maximum by
+  which the muscles normalize stays that of the whole muscle, whose fibers are the same. The table
+  of the motor units shows the twitch and the MUAP with the factor. Without a loss it does nothing.
+  It does not represent the grouping of fiber types, the change of type of the adopted fibers, a
+  share that depends on the size of the unit, nor the time the sprouting takes.
 - **Conduction velocities from a truncated Gaussian** (`axonVelocityDistribution`: "nucleus" for
   a motoneuron pool, "nucleus:type" for an afferent → `mean`, `sd`, `min`, `max` in m/s, issue #86):
   the draw of ReMoto_AIDP (`Configuration.f90`, `parameterGauss`). Each value is

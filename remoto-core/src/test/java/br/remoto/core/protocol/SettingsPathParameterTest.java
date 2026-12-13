@@ -59,6 +59,8 @@ class SettingsPathParameterTest {
         assertThat(String.valueOf(loss.read(loss.apply(scenario, 0.2)))).isEqualTo("0.2");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.motoneuronLoss.SOLL").apply(scenario, 0.2))
                 .hasMessageStartingWith("SOLL não existe neste cenário");
+        ScenarioParameter reinnervation = ScenarioParameter.parse("settings.reinnervation.SOL");
+        assertThat(String.valueOf(reinnervation.read(reinnervation.apply(scenario, 0.5)))).isEqualTo("0.5");
         ScenarioParameter velocity = ScenarioParameter.parse("settings.axonVelocityDistribution.SOL.mean");
         assertThat(String.valueOf(velocity.read(velocity.apply(scenario, 20)))).isEqualTo("20.0");
     }
@@ -68,7 +70,7 @@ class SettingsPathParameterTest {
         for (String spec : new String[] {"settings.gammaDynamic", "settings.nerveStimulus.PTN.pulseWidth",
                 "settings.jointAngleSignal.amp", "settings.tractStd.DT:CM_ext", "settings.percentageOfMVC",
                 "settings.persistentSodium.SOL:FR.from", "settings.slowPotassiumActivation.SOL:S.to",
-                "settings.motoneuronLoss.SOL",
+                "settings.motoneuronLoss.SOL", "settings.reinnervation.SOL",
                 "settings.axonVelocityDistribution.SOL.sd", "settings.axonVelocityDistribution.SOL:Ia.max"}) {
             assertThat(ScenarioParameter.parse(spec).spec()).isEqualTo(spec);
         }

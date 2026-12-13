@@ -244,7 +244,7 @@ public final class HillMuscle {
 
         String type = mu.type();
         if ("S".equals(type) || "FR".equals(type) || "FF".equals(type)) {
-            return (2 / (1 + StrictMath.exp(-mu.b() * f)) - 1) * mu.twTet() * mu.gpeak();
+            return (2 / (1 + StrictMath.exp(-mu.b() * f)) - 1) * mu.twTet() * mu.gpeak() * mu.reinnervation();
         }
         return 0;
     }
@@ -283,7 +283,8 @@ public final class HillMuscle {
         }
         String type = mu.type();
         if ("S".equals(type) || "FR".equals(type) || "FF".equals(type)) {
-            return (2 / (1 + StrictMath.exp(-mu.bRaikova() * sum)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova();
+            return (2 / (1 + StrictMath.exp(-mu.bRaikova() * sum)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova()
+                    * mu.reinnervation();
         }
         return 0;
     }

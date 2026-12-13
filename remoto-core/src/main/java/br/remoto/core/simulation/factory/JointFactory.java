@@ -379,6 +379,53 @@ public class JointFactory
 				motorunits[n].setLambdaEMG( motorunits[n].getLambdaEMG() * ( 1 + 0.05 * muapDraws.nextGaussian() ) );
 			}
 		}
+
+		reinnervate( conf, cdNucleus, referenceS, motorunits );
+	}
+
+	/**
+	 * Reinnervation (scenario settings "reinnervation", issue #91): the units that stay after a loss of
+	 * motoneurons adopt the given fraction of the fibers of the lost ones. Every unit that stays takes
+	 * the same share, so its force and its MUAP are multiplied by the same factor,
+	 * {@code 1 + fraction · (maximum of the lost units) / (maximum of the units that stay)}. The maximum
+	 * of a unit is what the muscle in use sums as the maximum of the pool: the peak of the twitch times
+	 * its twitch–tetanus ratio, those of Raikova when the muscle uses that twitch, and 1 for each unit
+	 * in the muscle of distribution moments, whose activation has no amplitude. With the whole fraction,
+	 * the units that stay reach the maximum of the whole pool.
+	 *
+	 * <p>The sums the muscles normalize by are not changed: they stand for the capacity of the whole
+	 * muscle, whose fibers are the same. Nothing is drawn, so every other unit and draw is the same.
+	 * Without a loss, or without the setting, every factor stays 1 and nothing changes.
+	 */
+	private static void reinnervate( Configuration conf, String cdNucleus, NeuronVO reference, MotorUnit[] motorunits )
+	{
+		double fraction = reference == null ? 0 : reference.getReinnervation();
+		if( fraction <= 0 || motorunits.length == 0 )
+			return;
+
+		String model = motorunits[0].getCdMuscleModel();
+		MotorUnitVO typeS = conf.getMotorUnitType( cdNucleus, ReMoto.S );
+		boolean raikova = ReMoto.Raikova.equals( model ) || ( ReMoto.Hill.equals( model ) && typeS != null
+				&& MotorUnitVO.HILL_RAIKOVA.equals( typeS.getHillActivation() ) );
+
+		double lost = 0;
+		double kept = 0;
+		for( MotorUnit mu : motorunits )
+		{
+			double maximum = ReMoto.DistributionMoments.equals( model ) ? 1
+					: raikova ? mu.getGpeakRaikova() * mu.getTwTetRaikova() : mu.getGpeak() * mu.getTwTet();
+			if( mu.isLost() )
+				lost += maximum;
+			else
+				kept += maximum;
+		}
+		if( lost == 0 || kept == 0 )
+			return;
+
+		double factor = 1 + fraction * lost / kept;
+		for( MotorUnit mu : motorunits )
+			if( !mu.isLost() )
+				mu.setReinnervation( factor );
 	}
 
 	public void createJoint(Configuration conf, Neuron[][] neurons,

@@ -83,6 +83,7 @@ final class EditEverything {
                                         || cell.name().endsWith(".slowPotassiumActivation1")
                                         || cell.name().endsWith(".slowPotassiumActivation2")
                                         || cell.name().endsWith(".motoneuronLoss")
+                                        || cell.name().endsWith(".reinnervation")
                                         || cell.name().endsWith(".percentageOfMVC")
                                         || cell.name().endsWith(".cdMotoneuronModel")) {
                                     continue; // campo novo, que o DAO original não gravava: a referência é anterior a ele

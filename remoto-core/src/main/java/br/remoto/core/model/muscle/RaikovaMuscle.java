@@ -137,7 +137,8 @@ public final class RaikovaMuscle {
                 f += raikova(t - spike, mu.index());
 
                 if (motoneuron) {
-                    output = (2 / (1 + StrictMath.exp(-mu.bRaikova() * f)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova();
+                    output = (2 / (1 + StrictMath.exp(-mu.bRaikova() * f)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova()
+                            * mu.reinnervation();
                 }
             }
         }

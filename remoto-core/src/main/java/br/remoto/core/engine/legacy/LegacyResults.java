@@ -238,10 +238,11 @@ final class LegacyResults {
             index[i] = mu.getIndex();
             type[i] = mu.getType();
             cd[i] = mu.getCd();
-            twitch[i] = mu.getGpeak();
+            // with the factor of reinnervation, which is 1 in a unit that adopted no fiber (issue #91)
+            twitch[i] = mu.getGpeak() * mu.getReinnervation();
             contraction[i] = mu.getTpeak();
             halfRelaxation[i] = mu.getTHalfRaikova();
-            muap[i] = mu.getAmpEMG();
+            muap[i] = mu.getAmpEMG() * mu.getReinnervation();
             y[i] = mu.getPosY();
             z[i] = mu.getPosZ();
             attenuation[i] = (1 - mu.getAttenuationToSkin()) * 100;

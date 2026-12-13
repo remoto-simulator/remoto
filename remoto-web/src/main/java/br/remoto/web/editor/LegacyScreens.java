@@ -581,7 +581,10 @@ public final class LegacyScreens {
                     return types.isEmpty() ? types : List.of(types.get(0));
                 },
                 item -> EditorTexts.t("Value"),
-                List.of(Field.number("Lost fraction of the pool", null, "motoneuronLoss").between(0.0, 1.0)));
+                List.of(Field.number("Lost fraction of the pool", null, "motoneuronLoss").between(0.0, 1.0),
+                        // the fibers of the lost ones that the units that stay adopt (issue #91)
+                        Field.number("Reinnervated fraction of the fibers of the lost motoneurons", null, "reinnervation")
+                                .between(0.0, 1.0)));
         // the spread of the two thresholds draws each motoneuron's own, which only the pulse membrane reads
         Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
                 Field.number("Value", null, "value")
@@ -608,8 +611,10 @@ public final class LegacyScreens {
                     }
                     if (!items.get(5).isEmpty()) {
                         double lost = ((NeuronVO) items.get(5).get(0)).getMotoneuronLoss();
+                        double reinnervated = ((NeuronVO) items.get(5).get(0)).getReinnervation();
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
                             ((NeuronVO) o).setMotoneuronLoss(lost);
+                            ((NeuronVO) o).setReinnervation(reinnervated);
                         }
                     }
                     conf.setListNeuronTypes(items.get(1));
@@ -659,7 +664,13 @@ public final class LegacyScreens {
                                 + " never fire, at the soma or at the axon, so they make no force and no EMG, excite"
                                 + " no Renshaw cell and do not answer the stimulus of the nerve. The ones that stay"
                                 + " are the same as without the loss. It is not the conduction block, which counts"
-                                + " from the slowest axon and keeps the soma firing. One value for the whole pool."));
+                                + " from the slowest axon and keeps the soma firing. One value for the whole pool.",
+                        "Reinnervated fraction of the fibers of the lost motoneurons: a fraction from 0 (none, as in"
+                                + " the original) to 1 of the muscle fibers of the lost motoneurons that the motoneurons"
+                                + " that stay adopt. Every unit that stays takes the same share, so its force and its"
+                                + " MUAP grow by the same factor; with 1, the units that stay reach the maximum force of"
+                                + " the whole pool. The contraction time and the duration of the MUAP do not change. It"
+                                + " does nothing without a loss. One value for the whole pool."));
     }
 
     /** interneuron.jsp / NeuronAction (task=IN). */

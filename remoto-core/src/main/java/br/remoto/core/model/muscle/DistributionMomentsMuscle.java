@@ -111,7 +111,7 @@ public final class DistributionMomentsMuscle {
 
         mu.setIteration(iteration + 1);
 
-        return activation;
+        return activation * mu.reinnervation();
     }
 
     public double activationNorm() {
