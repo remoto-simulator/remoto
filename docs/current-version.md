@@ -918,8 +918,8 @@ options too (`muapModel` and `hillActivation`, issues #87 and #88). The maximum 
 the position task is that of ReMoto in Java, 79 N·m, and not the 12 N·m from there; the fraction,
 10%, is that of the experiment. The files come from a generator (`AidpExamples`, in the tests of
 `remoto-cli`), with the same `AidpExamplesTest` and the same `-Dremoto.gerar.cenarios=<folder>`
-option. ReMoto_AIDP is GPL-3: from the tasks come the design of the experiments and the velocity
-ranges, not code.
+option. ReMoto_AIDP is GPL-3 and comes from the same research group: the design of the experiments,
+the velocity ranges and the formulas of the options of issue #85 come from its sources.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`
@@ -1464,9 +1464,9 @@ is still pending is written down with what holds until it comes.
     in the Editor), and without them the simulations are the same as before. Two things those
     versions have were not brought: see *What stays open*, below.
 
-    projectFR and ReMoto_AIDP are GPL-3 and this version is MIT: the items must be implemented from
-    the papers and the equations, without copying the code, or with the license agreed with the
-    authors.
+    projectFR and ReMoto_AIDP are GPL-3 and this version is MIT. Both come from the same research
+    group as this version, and on 2026-12-12 Rogerio decided that their code may be brought here
+    when needed; the formulas of the options of issue #85 come from the sources of ReMoto_AIDP.
 13. **The scientific additions of ReMoto 4**, each one an option that the published scenarios do
     not turn on, so that none of them changed:
     - the motoneuron with continuous channel kinetics, and the neuromodulation level that scales
