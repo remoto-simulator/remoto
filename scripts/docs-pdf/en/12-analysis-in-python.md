@@ -231,7 +231,7 @@ in the force task from 4 to 10 s: the mean (MNF) and the median (MDF) frequencie
 EMG, and the population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000). `emg_spectrum` and
 `population_synchrony` compute them with the definitions of those papers. The simulation is the scenario
 `aidp-force-task-s0` with its 12 s and its seed (`remoto run scenarios/aidp-force-task-s0.json -o
-results/force-task`; about 11 minutes on a machine with 8 logical cores).
+results/force-task`).
 
 ```python
 from pyremoto import Run, emg_spectrum, population_synchrony
@@ -247,8 +247,8 @@ print(f"PSI {sync.psi:.3f}: {sync.units} active units, {sync.spikes} spikes in {
 ```
 
 ```
-MNF 184.6 Hz, MDF 164.5 Hz (11 segments of 1 s)
-PSI 0.093: 830 active units, 152332 spikes in 6000 bins of 1 ms
+MNF 133.6 Hz, MDF 120.1 Hz (11 segments of 1 s)
+PSI 0.099: 831 active units, 151978 spikes in 6000 bins of 1 ms
 ```
 
 The defaults of `emg_spectrum` are the processing of the study: the whole series through a zero-phase
@@ -261,7 +261,7 @@ The PSI counts the spikes of all the active units in bins of 1 ms and compares t
 fall in the same bin with those expected of units that fire independently: about zero for independent
 units, slightly below, and higher the more the units fire together. `disparos-SOL` are the spikes at the
 terminals, where the study took them; `disparos-soma-SOL` gives the index at the soma, before the
-dispersion of the conduction (0.169 in this simulation). The values of the study are in its Table 3 and
+dispersion of the conduction (0.166 in this simulation). The values of the study are in its Table 3 and
 its Figure 10.
 
 ## H reflex and M wave in one simulation

@@ -228,8 +228,7 @@ Cardoso de Oliveira, Watanabe e Kohn (2022), o estudo dos cenários `aidp-*`, me
 força de 4 a 10 s: as frequências média (MNF) e mediana (MDF) do espectro do EMG e o índice de sincronia
 da população (PSI) de Yao, Fuglevand e Enoka (2000). `emg_spectrum` e `population_synchrony` fazem essas
 contas com as definições desses artigos. A simulação é a do cenário `aidp-force-task-s0`, com os 12 s e a
-semente dele (`remoto run scenarios/aidp-force-task-s0.json -o resultados/tarefa-forca`; cerca de 11
-minutos numa máquina de 8 núcleos lógicos).
+semente dele (`remoto run scenarios/aidp-force-task-s0.json -o resultados/tarefa-forca`).
 
 ```python
 from pyremoto import Run, emg_spectrum, population_synchrony
@@ -245,8 +244,8 @@ print(f"PSI {sinc.psi:.3f}: {sinc.units} unidades ativas, {sinc.spikes} disparos
 ```
 
 ```
-MNF 184.6 Hz, MDF 164.5 Hz (11 segmentos de 1 s)
-PSI 0.093: 830 unidades ativas, 152332 disparos em 6000 intervalos de 1 ms
+MNF 133.6 Hz, MDF 120.1 Hz (11 segmentos de 1 s)
+PSI 0.099: 831 unidades ativas, 151978 disparos em 6000 intervalos de 1 ms
 ```
 
 Os padrões do `emg_spectrum` são o processamento do estudo: a série inteira passa por um filtro
@@ -260,7 +259,7 @@ O PSI conta os disparos de todas as unidades ativas em intervalos de 1 ms e comp
 que caem no mesmo intervalo com os esperados de unidades que disparam de forma independente: perto de
 zero para unidades independentes, um pouco abaixo, e maior quanto mais as unidades disparam juntas.
 `disparos-SOL` são os disparos nos terminais, onde o estudo os tomou; `disparos-soma-SOL` dá o índice no
-soma, antes da dispersão da condução (0,169 nesta simulação). Os valores do estudo estão na Tabela 3 e na
+soma, antes da dispersão da condução (0,166 nesta simulação). Os valores do estudo estão na Tabela 3 e na
 Figura 10 dele.
 
 ## Reflexo H e onda M numa simulação
