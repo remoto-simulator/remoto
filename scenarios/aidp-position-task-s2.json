@@ -173,6 +173,7 @@
         "LG" : "fortran",
         "TA" : "fortran"
       },
+      "muDistribution" : 2,
       "tractOrderSeries" : {
         "DT:CM_ext" : [ [ 0.0, 10.0 ], [ 2000.0, 7.0 ] ]
       },

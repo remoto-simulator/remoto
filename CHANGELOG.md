@@ -20,6 +20,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Results changed
 
+- **The six ReMoto_AIDP scenarios place their motor units at random** (`aidp-*`, issue #85). They
+  set `muDistribution` to 2, the uniform draw over the cross-section of each muscle that
+  `MUSpatialDistribution` "random" gives in the six `.rmto` files, instead of the default, the
+  positions of the database (`MU_POSITION`). Those positions ignore the thickness of the muscle, so
+  the 18.4 mm that the entry on the six scenarios below gave the four muscles did not reach the EMG
+  until now. The positions are drawn from the main random sequence when the run is built, so every
+  draw after them moves and each output of the six is another realization: the force task and the
+  angle of the position task move only by that. Ten seeds of the position task, before and after
+  (window 4 to 10 s, the engine of `c90c30f`; S2 with the command of the article, as in the next
+  entry): the mean frequency of the EMG of the soleus goes from 132.5 to 126.9 Hz in S0, 154.5 to
+  148.0 in S1 and 165.2 to 154.2 in S2, against 122.6, 146.6 and 145.3 in Table 4 of the article;
+  the median from 119.4 to 115.5, 147.0 to 140.9 and 157.5 to 146.5, against 112.8, 141.4 and
+  138.1; the RMS from 28.3 to 27.0 µV, 23.6 to 22.4 and 42.6 to 45.0. The SD of the angle stays
+  within the spread of the seeds: 0.066° to 0.060°, 0.095° to 0.094° and 0.121° to 0.124°. The
+  code does not change, so the engine version stays. The references of `PublicScenariosTest` of the
+  six are regenerated; the other 41 public scenarios are untouched.
 - **S2 of the position task gets the command of the article** (`aidp-position-task-s2`, issue
   #85). After the rest its descending command goes to 131.6 spikes/s, an interval of 7.6 ms, the
   command the article of 2022 reports for S2, instead of the 13.8 ms that `PositionTask.f90` gives

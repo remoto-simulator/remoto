@@ -936,8 +936,11 @@ of the Hill muscles, and the four mechanisms of the program that ReMoto 4 has as
 velocities drawn from the Gaussian (`axonVelocityDistribution`, issue #86), the MUAP of the Fortran
 (`muapModel`, #87), the activation of Raikova with the saturation of the program (`hillActivation`
 and `motorUnitRaikova`, #88) and the order of the command, 10 in the rest and 1 (force) or 7
-(position) afterwards (`tractOrderSeries`, #89). The maximum voluntary torque of the position task
-is that of ReMoto in Java, 79 N·m, so the load is written as the fraction 1.2/79. Where the article
+(position) afterwards (`tractOrderSeries`, #89). The motor units sit at random positions in the
+cross-section of each muscle (`muDistribution` 2), as in the program, so that the thickness of
+18.4 mm counts in the EMG: at the positions of the database, the default, it does not. The
+maximum voluntary torque of the position task is that of ReMoto in Java, 79 N·m, so the load is
+written as the fraction 1.2/79. Where the article
 of 2022 and the program differ and the authors have not answered, the program decides, and the
 force task stays the maximum voluntary contraction. S2 of the position task is the exception:
 with the 13.8 ms of the program every unit the command recruits is blocked and no spike reaches a

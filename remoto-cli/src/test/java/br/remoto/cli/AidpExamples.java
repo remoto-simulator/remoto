@@ -344,6 +344,10 @@ final class AidpExamples {
         c.settings.put("motorUnitRaikova", raikova);
         c.settings.put("hillActivation", activation);
         c.settings.put("muapModel", muap);
+        // The units at random positions in the cross-section of each muscle, as MUSpatialDistribution
+        // "random" of the .rmto files does. The default places them at the positions of the database
+        // (MU_POSITION), which ignore the thickness of the muscle given above.
+        c.settings.put("muDistribution", 2);
         c.settings.put("tractOrderSeries", Map.of("DT:CM_ext", List.of(List.of(0.0, 10.0), List.of(2000.0,
                 (double) order))));
     }
