@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from pyremoto import discharge_statistics, power_law, steady
+from pyremoto import Spectrum, discharge_statistics, emg_spectrum, population_synchrony, power_law, steady
 from pyremoto.analysis import detrend, envelope, lowpass
 
 STEP_MS = 0.05  # the step of the engine: 20 kHz
@@ -111,6 +111,87 @@ def test_a_window_outside_the_series_is_refused():
 # ---------------------------------------------------------------------------- the discharge
 
 
+# ---------------------------------------------------------------------------- the spectrum
+
+
+def _tones(powers, duration_ms=12000, seed=1):
+    """A sum of sines, each with the power given and a random phase."""
+    t = _times(duration_ms)
+    rng = np.random.default_rng(seed)
+    v = np.zeros_like(t)
+    for f, power in powers.items():
+        v += np.sqrt(2 * power) * np.sin(2 * np.pi * f * t / 1000 + rng.uniform(0, 2 * np.pi))
+    return t, v
+
+
+def test_the_definitions_of_the_mean_and_the_median_frequency():
+    # density 3 at each hertz from 50 to 99 and 1 from 100 to 300: 150 and 201 of power
+    f = np.arange(0.0, 501.0)
+    p = np.where((f >= 50) & (f < 100), 3.0, np.where((f >= 100) & (f <= 300), 1.0, 0.0))
+    sp = Spectrum(f, p, 1.0, 1)
+    assert sp.mean_frequency() == pytest.approx(float(f @ p / p.sum()))
+    # half of the power, 175.5, is the 150 up to 99 Hz and 25.5 more: each hertz holds its power
+    # from the one before it, so the half falls at 99 + 25.5
+    assert sp.median_frequency() == pytest.approx(124.5)
+    # within a band, only that band counts
+    assert sp.mean_frequency((100, 300)) == pytest.approx(200)
+    # 201 hertz of power 1, from 100 to 300: the half, 100.5, falls at 99 + 100.5
+    assert sp.median_frequency((100, 300)) == pytest.approx(199.5)
+
+
+def test_the_mean_and_the_median_frequency_of_a_signal_of_known_spectrum():
+    # 3.5 of power at 60 Hz and 1 at each of 100, 140, 180, 220 and 260 Hz: 8.5 in all, so the
+    # half, 4.25, falls inside the tone of 100 Hz, and the mean is (60·3.5 + 900) / 8.5
+    powers = {60: 3.5, 100: 1.0, 140: 1.0, 180: 1.0, 220: 1.0, 260: 1.0}
+    t, v = _tones(powers)
+    sp = emg_spectrum((t, v), 4000, 10000, bandpass_hz=None)
+    assert sp.mean_frequency() == pytest.approx((60 * 3.5 + 900) / 8.5, abs=0.1)
+    assert sp.median_frequency() == pytest.approx(100, abs=1)
+    assert float(sp.power.sum()) * sp.resolution_hz == pytest.approx(8.5, rel=0.02)
+
+
+def test_the_mean_frequency_weighs_each_tone_by_its_power():
+    t = _times(10000)
+    v = np.sin(2 * np.pi * 50 * t / 1000) + 2 * np.sin(2 * np.pi * 150 * t / 1000)
+    sp = emg_spectrum((t, v), 4000, 10000, bandpass_hz=None)
+    # powers 1/2 and 2: (50·0.5 + 150·2) / 2.5
+    assert sp.mean_frequency() == pytest.approx(130, abs=0.5)
+    # the integral of the density is the power of the series
+    assert float(sp.power.sum()) * sp.resolution_hz == pytest.approx(2.5, rel=0.02)
+
+
+def test_the_estimate_of_the_study_one_hertz_and_segments_of_one_second_half_shared():
+    t = _times(12000)
+    v = np.sin(2 * np.pi * 120 * t / 1000)
+    sp = emg_spectrum((t, v), 4000, 10000)
+    assert sp.resolution_hz == pytest.approx(1.0)
+    assert np.diff(sp.frequency_hz) == pytest.approx(np.ones(sp.frequency_hz.size - 1))
+    # 6 s in segments of 1 s that start every 0.5 s
+    assert sp.segments == 11
+    assert sp.frequency_hz[np.argmax(sp.power)] == pytest.approx(120)
+
+
+def test_the_band_pass_takes_out_what_is_slow_before_the_spectrum():
+    t = _times(12000)
+    v = np.sin(2 * np.pi * 100 * t / 1000) + 3 * np.sin(2 * np.pi * 2 * t / 1000)
+    filtered = emg_spectrum((t, v), 4000, 10000).mean_frequency()
+    raw = emg_spectrum((t, v), 4000, 10000, bandpass_hz=None).mean_frequency()
+    assert filtered == pytest.approx(100, abs=3)
+    assert raw < 50
+
+
+def test_a_window_shorter_than_a_segment_or_a_bad_band_is_refused():
+    t = _times(3000)
+    v = np.sin(2 * np.pi * 100 * t / 1000)
+    with pytest.raises(ValueError, match="fewer than"):
+        emg_spectrum((t, v), 1000, 1500)
+    with pytest.raises(ValueError, match="band-pass"):
+        emg_spectrum((t, v), 0, 3000, bandpass_hz=(10, 20000))
+    sp = emg_spectrum((t, v), 0, 3000)
+    with pytest.raises(ValueError, match="no frequency"):
+        sp.mean_frequency((20000, 30000))
+
+
 def test_the_statistics_of_each_unit():
     regular = np.arange(100.0, 1100.0, 100.0)                  # 10 Hz, no variation
     alternating = np.cumsum([100, 50, 150, 50, 150, 50, 150])  # intervals 50 and 150
@@ -145,6 +226,64 @@ def test_the_window_and_the_pause():
 
 
 # ---------------------------------------------------------------------------- across levels
+
+
+# ---------------------------------------------------------------------------- synchrony
+
+
+def _trains(seed, units=50, duration_ms=60000, rate_hz=10, cv=0.15, common_hz=0.0, share=0.0):
+    """Independent, nearly regular trains; with ``common_hz``, each unit also takes each spike of a
+    common Poisson train with the probability ``share``, at the same instant for all that take it."""
+    rng = np.random.default_rng(seed)
+    common = np.cumsum(rng.exponential(1000 / common_hz, int(duration_ms * common_hz / 500) + 10)) if common_hz else np.array([])
+    common = common[common < duration_ms]
+    trains = []
+    for _ in range(units):
+        mean_isi = 1000 / rate_hz
+        isi = np.clip(rng.normal(mean_isi, cv * mean_isi, int(duration_ms / mean_isi * 2) + 10), 5, None)
+        t = rng.uniform(0, mean_isi) + np.cumsum(isi)
+        t = t[t < duration_ms]
+        trains.append(np.sort(np.concatenate([t, common[rng.random(common.size) < share]])))
+    return trains
+
+
+def test_the_population_synchrony_index_counts_as_yao_et_al():
+    # bins of 1 ms from 0 to 10: three spikes in the first, one in the third and one in the sixth
+    s = population_synchrony([[0.5, 2.5], [0.6, 5.5], [0.7]], 0, 10)
+    assert (s.units, s.spikes, s.bins) == (3, 5, 10)
+    assert list(s.occurrences) == [7, 2, 0, 1]
+    # NCI: one bin of three spikes, three pairs; by chance, Poisson of mean 0.5 up to x = 3
+    m = 0.5
+    by_chance = 10 * sum(math.exp(-m) * m ** x / math.factorial(x) * x * (x - 1) / 2 for x in (2, 3))
+    assert s.coincident == 3
+    assert s.coincident_by_chance == pytest.approx(by_chance)
+    assert s.psi == pytest.approx((3 - by_chance) / by_chance)
+
+
+def test_independent_units_are_at_the_level_of_chance():
+    values = [population_synchrony(_trains(seed), 0, 60000).psi for seed in range(1, 6)]
+    # a unit does not fire twice in a bin: about −1/50 below zero, with the spread of the sample
+    assert all(-0.05 < v < 0.03 for v in values), values
+    assert np.mean(values) < 0
+
+
+def test_common_spikes_raise_the_index_and_more_of_them_raise_it_more():
+    values = [population_synchrony(_trains(1, common_hz=5, share=share), 0, 60000).psi
+              for share in (0.0, 0.1, 0.2, 0.4)]
+    assert values[1] > 0.2
+    assert values == sorted(values)
+    assert values[3] > 2 * values[2] > 2 * values[1]
+
+
+def test_the_window_holds_whole_bins_and_a_bad_window_is_refused():
+    s = population_synchrony([[0.2, 9.9, 10.4]], 0, 10.5)
+    # ten whole bins: the spike at 10.4 is past them
+    assert (s.bins, s.spikes) == (10, 2)
+    assert math.isnan(population_synchrony([[]], 0, 10).psi)
+    with pytest.raises(ValueError):
+        population_synchrony([[1.0]], 0, math.inf)
+    with pytest.raises(ValueError):
+        population_synchrony([[1.0]], 0, 0.5)
 
 
 def test_the_slope_of_a_power_law_and_its_interval():

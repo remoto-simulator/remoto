@@ -177,8 +177,8 @@ measures it after a filter and after removing its drift, and `pyremoto.analysis`
 run, so that a simulated number and a published one are the same measure:
 
 ```python
-from pyremoto import (Scenario, discharge_statistics, power_law, run_local, set_descending_command,
-                      steady)
+from pyremoto import (Scenario, discharge_statistics, emg_spectrum, population_synchrony, power_law,
+                      run_local, set_descending_command, steady)
 
 scenario = Scenario.load("scenarios/projectfr-force-variability.json")
 run = run_local(scenario, "results/contraction", duration_ms=5000)   # or Run(...) of a run you have
@@ -189,6 +189,10 @@ emg = steady(run.series("emg-SOL"), 2000, 5000, cutoff_hz=5, rectify=True, remov
 units = discharge_statistics(run.spikes("disparos-SOL"), 2000, 5000)
 units.rate_hz, units.isi_cv, units.cv2                   # one value per motoneuron, nan when not measured
 units.summary()                                          # active and measured units, median, mean and SD
+
+spectrum = emg_spectrum(run.series("emg-bruto-SOL"), 2000, 5000)   # Welch, 1 Hz, band-pass of 10 to 500 Hz
+spectrum.mean_frequency(), spectrum.median_frequency()  # the MNF and the MDF, in Hz
+population_synchrony(run.spikes("disparos-SOL"), 2000, 5000).psi  # about 0 for independent units
 
 torques = []                                             # one run per level of the descending command
 for rate in (50, 100, 150):
@@ -211,6 +215,19 @@ law.slope, law.low, law.high                             # the slope in log-log,
 - **`power_law`** fits `y = a·xᵇ` as a line in log-log and gives the slope with the confidence
   interval of a simple regression, a `PowerLaw`. It is how the scaling of the standard deviation of
   a force with its mean is reported: 1 is a constant coefficient of variation.
+- **`emg_spectrum`** estimates the power spectrum of an EMG in a window by Welch's method and
+  returns a `Spectrum`, with `mean_frequency()` (the MNF, Σ f·P ÷ Σ P) and `median_frequency()` (the
+  MDF, where the power summed from below reaches half), each with an optional band. The defaults are
+  the processing of Cardoso de Oliveira et al. (2022), the study of the `aidp-*` scenarios: the whole
+  series through a zero-phase 1st-order Butterworth band-pass of 10 to 500 Hz, a Hamming window and
+  segments of 1 s (1 Hz of resolution) shared by half. The series to process like this is
+  `emg-bruto-<M>`, the EMG without the noise and the filter of the amplifier.
+- **`population_synchrony`** is the population synchrony index (PSI) of Yao, Fuglevand and Enoka
+  (2000): the spikes of all the active units counted in bins of 1 ms, the coincident impulses (the
+  pairs within each bin) against those of independent units (the Poisson distribution of the same
+  mean), `PSI = (NCI − NCI_indep) ÷ NCI_indep`. It takes the spikes as `discharge_statistics` does and
+  returns a `Synchrony`, with the index and its parts. For independent units it is about zero,
+  slightly below, since a unit does not fire twice in one bin.
 
 `pyremoto.analysis` also has the pieces: `lowpass`, `detrend` and `envelope`.
 

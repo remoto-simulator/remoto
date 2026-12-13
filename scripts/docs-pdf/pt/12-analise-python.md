@@ -14,7 +14,8 @@ pip install "./python[analysis]" matplotlib pandas
 ```
 
 Os números mostrados são os de simulações reais: a contração do sóleo (cenário A1) com 2 s simulados e a
-semente do cenário, e o reflexo H (cenário B1), com a versão do motor
+semente do cenário, o reflexo H (cenário B1) e a tarefa de força do `aidp-force-task-s0`, com a versão do
+motor
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1`. Com outra versão do motor ou outra semente,
 os seus serão outros.
 
@@ -220,6 +221,47 @@ plt.savefig("espectro-forca.png", dpi=150)
 
 A resolução em frequência é o inverso da duração da janela: 1 s dá 1 Hz. Para ver um tremor de 8 a 12 Hz
 ou a modulação de um comando oscilatório (cenários C1, C4), use janelas de vários segundos.
+
+## A tarefa de força: frequências média e mediana do EMG, e sincronia
+
+Cardoso de Oliveira, Watanabe e Kohn (2022), o estudo dos cenários `aidp-*`, mediram o sóleo na tarefa de
+força de 4 a 10 s: as frequências média (MNF) e mediana (MDF) do espectro do EMG e o índice de sincronia
+da população (PSI) de Yao, Fuglevand e Enoka (2000). `emg_spectrum` e `population_synchrony` fazem essas
+contas com as definições desses artigos. A simulação é a do cenário `aidp-force-task-s0`, com os 12 s e a
+semente dele (`remoto run scenarios/aidp-force-task-s0.json -o resultados/tarefa-forca`; cerca de 11
+minutos numa máquina de 8 núcleos lógicos).
+
+```python
+from pyremoto import Run, emg_spectrum, population_synchrony
+
+tarefa = Run("resultados/tarefa-forca")
+
+esp = emg_spectrum(tarefa.series("emg-bruto-SOL"), 4000, 10000)
+print(f"MNF {esp.mean_frequency():.1f} Hz, MDF {esp.median_frequency():.1f} Hz "
+      f"({esp.segments} segmentos de 1 s)")
+
+sinc = population_synchrony(tarefa.spikes("disparos-SOL"), 4000, 10000)
+print(f"PSI {sinc.psi:.3f}: {sinc.units} unidades ativas, {sinc.spikes} disparos em {sinc.bins} intervalos de 1 ms")
+```
+
+```
+MNF 184.6 Hz, MDF 164.5 Hz (11 segmentos de 1 s)
+PSI 0.093: 830 unidades ativas, 152332 disparos em 6000 intervalos de 1 ms
+```
+
+Os padrões do `emg_spectrum` são o processamento do estudo: a série inteira passa por um filtro
+passa-faixa Butterworth de 1ª ordem em fase zero, de 10 a 500 Hz, e depois pelo método de Welch, com
+janela de Hamming e segmentos de 1 s (resolução de 1 Hz) que se sobrepõem pela metade. Parta de
+`emg-bruto-SOL`, o EMG sem o ruído e o filtro do amplificador. `esp.frequency_hz` e `esp.power` são o
+próprio espectro, para uma figura, e uma faixa limita as duas frequências a ela:
+`esp.median_frequency((20, 500))`.
+
+O PSI conta os disparos de todas as unidades ativas em intervalos de 1 ms e compara os pares de disparos
+que caem no mesmo intervalo com os esperados de unidades que disparam de forma independente: perto de
+zero para unidades independentes, um pouco abaixo, e maior quanto mais as unidades disparam juntas.
+`disparos-SOL` são os disparos nos terminais, onde o estudo os tomou; `disparos-soma-SOL` dá o índice no
+soma, antes da dispersão da condução (0,169 nesta simulação). Os valores do estudo estão na Tabela 3 e na
+Figura 10 dele.
 
 ## Reflexo H e onda M numa simulação
 

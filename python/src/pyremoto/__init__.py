@@ -2,7 +2,8 @@
 
 Run scenarios of the ReMoto simulator, locally or on a server, read their results, export them
 to Neo and to Neurodata Without Borders, sweep a parameter, calibrate a descending command and
-measure a steady contraction as an experiment does.
+measure a steady contraction as an experiment does: its force, the spectrum of its EMG and the
+synchrony of its units.
 
 >>> from pyremoto import Scenario, run_local, to_neo, write_nwb
 >>> scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
@@ -11,7 +12,7 @@ measure a steady contraction as an experiment does.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
@@ -19,8 +20,8 @@ from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
                         set_descending_command)
-from .analysis import (PowerLaw, Steady, UnitStatistics, discharge_statistics, power_law,  # noqa: E402
-                       steady)
+from .analysis import (PowerLaw, Spectrum, Steady, Synchrony, UnitStatistics,  # noqa: E402
+                       discharge_statistics, emg_spectrum, population_synchrony, power_law, steady)
 from .neo_export import to_neo  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
 
@@ -29,6 +30,7 @@ __all__ = [
     "Scenario", "Table", "run_local", "Client", "RunFailed",
     "sweep_local", "calibrate", "Calibration", "Trial", "rate_targets", "relative_error",
     "set_descending_command",
-    "steady", "Steady", "discharge_statistics", "UnitStatistics", "power_law", "PowerLaw",
+    "steady", "Steady", "emg_spectrum", "Spectrum", "discharge_statistics", "UnitStatistics",
+    "population_synchrony", "Synchrony", "power_law", "PowerLaw",
     "to_neo", "to_nwb", "write_nwb", "__version__",
 ]

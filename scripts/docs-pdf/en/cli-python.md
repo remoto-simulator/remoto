@@ -363,7 +363,7 @@ scenarios, runs simulations and talks to a server (it needs only numpy and reque
 | `neo` | neo, quantities | `to_neo`: the result as a `neo.Block`, for Elephant and SpikeInterface |
 | `nwb` | pynwb | `to_nwb`, `write_nwb`: the Neurodata Without Borders file |
 | `calibrate` | optuna | `calibrate`: finding the descending command that gives a rate or a force |
-| `analysis` | scipy | `steady`: the filters to measure a contraction as an experiment does |
+| `analysis` | scipy | `steady` and `emg_spectrum`: the filters and the spectrum to measure a contraction as an experiment does |
 
 To install without cloning the repository:
 `pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"`.
@@ -436,7 +436,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `sweep_local(scenario, parameter, values, measures, folder, seeds=, ...)` | `remoto sweep` called from Python; returns one line (a dict) per simulation, and `.summary` with `seeds` |
 | `Client(address)` | a ReMoto server: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(scenario, targets, ...)`, `rate_targets(...)`, `set_descending_command(...)` | searching for or setting the descending command (extra `calibrate`) |
-| `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)` | measuring a contraction as an experiment does (extra `analysis`) |
+| `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)` | measuring a contraction as an experiment does (extra `analysis`) |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, file)` | export (extras `neo` and `nwb`) |
 
 Every function has its documentation, which Python shows with `help(name)`, for instance

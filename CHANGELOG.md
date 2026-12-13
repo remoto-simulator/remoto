@@ -114,6 +114,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   here), and its scenarios need to carry them. The four are written only for a type whose
   saturation was changed, or that had them stored; a key with six numbers reads as before, and the
   46 public scenarios give the same outputs, bit for bit. Part of issue #85.
+- **The spectrum of the EMG and the synchrony of the units in pyremoto** (issues #83 and #84), the
+  measures of the force task of Cardoso de Oliveira et al. (2022), the study of the `aidp-*`
+  scenarios. `emg_spectrum` estimates the power spectrum of an EMG in a window by Welch's method and
+  returns a `Spectrum`, whose `mean_frequency()` (MNF, Σ f·P ÷ Σ P) and `median_frequency()` (MDF,
+  where the power summed from below reaches half) take an optional band; its defaults are the
+  processing of that study (a zero-phase 1st-order Butterworth band-pass of 10 to 500 Hz on the
+  whole series, a Hamming window, segments of 1 s shared by half). `population_synchrony` is the
+  population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000), as that article defines it:
+  the spikes of all the active units counted in bins of 1 ms, and the pairs of spikes in the same
+  bin against those of independent units, from the Poisson distribution of the same mean. It takes
+  the spikes as `discharge_statistics` does and returns a `Synchrony`, with the index and its
+  parts. The chapter on analysis in Python has the recipe, on a run of `aidp-force-task-s0`.
+  pyremoto is now 0.4.0.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 

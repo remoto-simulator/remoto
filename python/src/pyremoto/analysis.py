@@ -1,5 +1,6 @@
 """Measures of a run computed in Python: steady force and EMG as in an isometric experiment, the
-discharge of each unit, and the power law between two measures across contraction levels.
+spectrum of the EMG with its mean and median frequencies, the discharge of each unit, and the power
+law between two measures across contraction levels.
 
 The steady measures are the processing of the experiments on force variability (Watanabe et al.,
 2013): the torque low-pass filtered by a zero-phase Butterworth filter, its mean in a window and
@@ -7,6 +8,14 @@ its standard deviation there after the regression line is subtracted; the EMG en
 absolute value of the EMG through the same kind of filter with a lower cutoff. ``remoto sweep``
 measures the series as the engine wrote them, without filter or detrending, so a number of this
 module and a ``sd(...)`` of the sweep are different measures of the same series.
+
+The spectrum of the EMG is the processing of Cardoso de Oliveira, Watanabe and Kohn (2022), the
+study of the ``aidp-*`` scenarios: a band-pass filter, Welch's method with a Hamming window and a
+resolution of 1 Hz, and the mean (MNF) and median (MDF) frequencies of the estimate.
+
+The population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000) measures how much the
+units fire together beyond chance, from the spikes of all of them at once; that study used it in
+place of cross-correlation histograms of every pair.
 
 The discharge statistics are those of the runner (``rate``, ``isicv`` and ``cv2`` of ``remoto
 sweep``), unit by unit, so that a figure with one point per unit comes from the same definitions
@@ -24,8 +33,9 @@ from typing import Any, Sequence
 
 import numpy as np
 
-__all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "discharge_statistics",
-           "UnitStatistics", "power_law", "PowerLaw", "MIN_INTERVALS"]
+__all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "emg_spectrum", "Spectrum",
+           "discharge_statistics", "UnitStatistics", "population_synchrony", "Synchrony", "power_law",
+           "PowerLaw", "MIN_INTERVALS"]
 
 #: The fewest intervals for a unit to be measured, as in the runner.
 MIN_INTERVALS = 3
@@ -132,6 +142,121 @@ def steady(series: Any, from_ms: float, to_ms: float, *, cutoff_hz: float | None
     return Steady(mean, sd, sd / abs(mean) if mean != 0 else math.nan, 1000.0 * slope_per_ms, int(x.size))
 
 
+# ---------------------------------------------------------------------------- spectrum
+
+
+@dataclass(frozen=True)
+class Spectrum:
+    """The power spectral density of a series in a window, estimated by Welch's method.
+
+    ``frequency_hz`` holds the frequencies of the estimate, from 0 to half the sampling rate, one
+    every ``resolution_hz``; ``power`` the density at each one, in the unit of the series squared
+    per hertz (mV²/Hz for an EMG); ``segments`` how many segments were averaged.
+    """
+
+    frequency_hz: np.ndarray
+    power: np.ndarray
+    resolution_hz: float
+    segments: int
+
+    def mean_frequency(self, band_hz: tuple[float, float] | None = None) -> float:
+        """The mean frequency (MNF): ``Σ f·P(f) / Σ P(f)`` over the frequencies of the estimate.
+
+        ``band_hz``, a pair ``(low, high)``, keeps only the frequencies from ``low`` to ``high``,
+        both included; without it, all of them count.
+        """
+        f, p = self._band(band_hz)
+        total = float(p.sum())
+        return float(f @ p) / total if total > 0 else math.nan
+
+    def median_frequency(self, band_hz: tuple[float, float] | None = None) -> float:
+        """The median frequency (MDF): the frequency that divides the power in two halves.
+
+        The power is summed from the lowest frequency up, and the MDF is where the sum reaches half
+        of the total, interpolated linearly between the two frequencies of the estimate on either
+        side, as if the power of each one were spread evenly down to the one before it. With a
+        resolution of 1 Hz, the interpolation moves the result by less than 1 Hz. ``band_hz`` is that
+        of :meth:`mean_frequency`.
+        """
+        f, p = self._band(band_hz)
+        cumulative = np.cumsum(p)
+        if cumulative.size == 0 or not cumulative[-1] > 0:
+            return math.nan
+        half = cumulative[-1] / 2
+        k = int(np.searchsorted(cumulative, half))
+        if k == 0:
+            return float(f[0])
+        return float(f[k - 1] + (half - cumulative[k - 1]) / p[k] * (f[k] - f[k - 1]))
+
+    def _band(self, band_hz: tuple[float, float] | None) -> tuple[np.ndarray, np.ndarray]:
+        if band_hz is None:
+            return self.frequency_hz, self.power
+        low, high = band_hz
+        if not high > low:
+            raise ValueError(f"the band is empty or backwards: {low} to {high} Hz")
+        inside = (self.frequency_hz >= low) & (self.frequency_hz <= high)
+        if not inside.any():
+            raise ValueError(f"no frequency of the estimate falls from {low} to {high} Hz")
+        return self.frequency_hz[inside], self.power[inside]
+
+
+def emg_spectrum(series: Any, from_ms: float, to_ms: float, *, resolution_hz: float = 1.0,
+                 bandpass_hz: tuple[float, float] | None = (10.0, 500.0), order: int = 1,
+                 overlap: float = 0.5) -> Spectrum:
+    """The power spectrum of an EMG in a window, as Cardoso de Oliveira et al. (2022) estimate it.
+
+    ``series`` is a :class:`~pyremoto.Series` (``run.series("emg-bruto-SOL")``) or a pair
+    ``(times_ms, values)``. The defaults are the processing of that study (J Neural Eng
+    19:056022), which measured the mean and the median frequencies of the soleus EMG from 4 to 10 s
+    of the force task:
+
+    - the whole series goes first through a zero-phase Butterworth band-pass filter, from 10 to
+      500 Hz and of 1st order (``bandpass_hz`` and ``order``, read as in :func:`lowpass`; ``None``
+      leaves the series as it is), so that the start of the window is not an edge of the filter;
+    - the window ``from_ms <= t <= to_ms`` is cut and its spectral density estimated by Welch's
+      method, with a Hamming window, segments of ``1 / resolution_hz`` seconds (1 Hz, segments of
+      1 s) and the mean of each segment removed.
+
+    ``overlap`` is the fraction of a segment shared with the next. The study gives it as one half
+    for the torque and does not give it for the EMG; one half is also the default of SciPy.
+
+    ``emg-bruto-<M>`` is the EMG without noise or filter, the one to process like this; ``emg-<M>``
+    has been through the 50 to 1000 Hz filter of the amplifier already. The MNF and the MDF are
+    :meth:`Spectrum.mean_frequency` and :meth:`Spectrum.median_frequency`.
+    """
+    signal = _scipy_signal()
+    times, values = _series(series)
+    if not to_ms > from_ms:
+        raise ValueError(f"the window is empty or backwards: {from_ms} to {to_ms}")
+    if not resolution_hz > 0 or not 0 <= overlap < 1:
+        raise ValueError(f"the resolution must be positive and the overlap from 0 to 1: {resolution_hz}, {overlap}")
+    if times.size < 2:
+        raise ValueError("the series has fewer than two samples")
+    step_ms = float(np.median(np.diff(times)))
+    rate_hz = 1000.0 / step_ms
+    x = values
+    if bandpass_hz is not None:
+        low, high = bandpass_hz
+        if not 0 < low < high < rate_hz / 2:
+            raise ValueError(f"the band-pass must go from above 0 to below half the sampling rate "
+                             f"of {rate_hz:g} Hz: {low} to {high}")
+        if order < 1:
+            raise ValueError(f"the order must be positive: {order}")
+        sos = signal.butter(order, [low, high], btype="band", fs=rate_hz, output="sos")
+        x = signal.sosfiltfilt(sos, x)
+    inside = (times >= from_ms) & (times <= to_ms)
+    x = x[inside]
+    per_segment = int(round(rate_hz / resolution_hz))
+    if x.size < per_segment:
+        raise ValueError(f"the window has {x.size} samples, fewer than the {per_segment} of one segment "
+                         f"at {resolution_hz:g} Hz of resolution")
+    shared = int(round(overlap * per_segment))
+    frequency, power = signal.welch(x, fs=rate_hz, window="hamming", nperseg=per_segment, noverlap=shared,
+                                    detrend="constant", scaling="density")
+    segments = 1 + (x.size - per_segment) // (per_segment - shared)
+    return Spectrum(np.asarray(frequency), np.asarray(power), rate_hz / per_segment, int(segments))
+
+
 # ---------------------------------------------------------------------------- spikes
 
 
@@ -210,6 +335,87 @@ def discharge_statistics(trains: Any, from_ms: float = -math.inf, to_ms: float =
             a, b = isi[:-1][pair], isi[1:][pair]
             cv2[i] = float(np.mean(2.0 * np.abs(b - a) / (b + a)))
     return UnitStatistics(spikes, intervals, rate, cv, cv2)
+
+
+@dataclass(frozen=True)
+class Synchrony:
+    """The population synchrony index of a set of spike trains in a window, and what it is made of.
+
+    ``psi`` is the index; ``coincident`` the number of coincident impulses counted (NCI) and
+    ``coincident_by_chance`` the number expected if the units fired independently (NCI_indep);
+    ``units`` the active units (Nu), those with a spike in the window; ``spikes`` their spikes in it;
+    ``bins`` how many bins the window holds (NB); ``occurrences[x]`` in how many bins there were
+    exactly ``x`` spikes.
+    """
+
+    psi: float
+    coincident: float
+    coincident_by_chance: float
+    units: int
+    spikes: int
+    bins: int
+    occurrences: np.ndarray
+
+
+def population_synchrony(trains: Any, from_ms: float, to_ms: float, *, bin_ms: float = 1.0) -> Synchrony:
+    """The population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000).
+
+    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("disparos-SOL")``) or a sequence
+    of arrays of spike times (ms), one per unit. The definition is that of J Neurophysiol 83:441-452:
+
+    - the window is divided into bins of ``bin_ms`` (1 ms in the study), and the spikes of all the
+      active units are counted in each bin; ``n_x`` is the number of bins with ``x`` spikes;
+    - the coincident impulses are ``NCI = Σ n_x · c_x``, for ``x`` from 2 to the number of active
+      units ``Nu``, with ``c_x = x·(x − 1)/2``, the pairs among ``x`` spikes;
+    - by chance, the bins would follow the Poisson distribution of the mean ``m`` (the spikes over
+      the number of bins ``NB``): ``n(x) = NB · m^x / x! · e^(−m)``, and ``NCI_indep`` is the same sum
+      over ``n(x)``;
+    - ``PSI = (NCI − NCI_indep) / NCI_indep``.
+
+    The bins start at ``from_ms``, and the window holds the whole bins that fit in it: a spike
+    counts when ``from_ms <= t < from_ms + NB·bin_ms``. Cardoso de Oliveira et al. (2022) measured
+    it on all the units of the soleus that fired from 4 to 10 s of the force task, and read its
+    changes as changes in the timing at the neuromuscular junctions, which in ReMoto are the spikes
+    at the terminal (``disparos-<M>``); ``disparos-soma-<M>`` gives the index at the soma.
+
+    For units that fire independently the PSI is close to zero, and slightly below it: a unit does
+    not fire twice in one bin, which the Poisson distribution allows, and for ``Nu`` units at the same
+    rate the expected value is about ``−1/Nu``. An index of 0.94 was the moderate synchrony of the
+    study, and about twice that the high one.
+    """
+    if not (math.isfinite(from_ms) and math.isfinite(to_ms)) or not to_ms > from_ms:
+        raise ValueError(f"the window must be finite and go forwards: {from_ms} to {to_ms}")
+    if not bin_ms > 0:
+        raise ValueError(f"the bin must be positive: {bin_ms}")
+    bins = int(math.floor((to_ms - from_ms) / bin_ms + 1e-9))
+    if bins < 1:
+        raise ValueError(f"the window of {to_ms - from_ms} ms holds no bin of {bin_ms} ms")
+    end = from_ms + bins * bin_ms
+    trains = getattr(trains, "trains", trains)
+    inside = []
+    for train in trains:
+        t = np.asarray(train, dtype=float)
+        t = t[(t >= from_ms) & (t < end)]
+        if t.size:
+            inside.append(t)
+    units = len(inside)
+    spikes = int(sum(t.size for t in inside))
+    counts = np.bincount(((np.concatenate(inside) - from_ms) // bin_ms).astype(int), minlength=bins) \
+        if inside else np.zeros(bins, dtype=int)
+    occurrences = np.bincount(counts)
+    x = np.arange(occurrences.size)
+    pairs = x * (x - 1) / 2.0
+    upto = min(units, occurrences.size - 1)
+    coincident = float(occurrences[2:upto + 1] @ pairs[2:upto + 1]) if upto >= 2 else 0.0
+    m = spikes / bins
+    by_chance = 0.0
+    probability = math.exp(-m)          # x = 0
+    for k in range(1, units + 1):
+        probability *= m / k
+        if k >= 2:
+            by_chance += bins * probability * k * (k - 1) / 2.0
+    psi = (coincident - by_chance) / by_chance if by_chance > 0 else math.nan
+    return Synchrony(psi, coincident, by_chance, units, spikes, bins, occurrences)
 
 
 # ---------------------------------------------------------------------------- across levels

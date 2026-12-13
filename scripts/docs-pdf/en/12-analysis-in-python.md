@@ -14,7 +14,8 @@ pip install "./python[analysis]" matplotlib pandas
 ```
 
 The numbers shown are those of real simulations: the soleus contraction (scenario A1) with 2 s simulated
-and the seed of the scenario, and the H reflex (scenario B1), with the engine version
+and the seed of the scenario, the H reflex (scenario B1) and the force task of `aidp-force-task-s0`, with
+the engine version
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1`. With another engine version or another
 seed, yours will be different.
 
@@ -222,6 +223,46 @@ plt.savefig("force-spectrum.png", dpi=150)
 The resolution in frequency is the inverse of the duration of the window: 1 s gives 1 Hz. To see a
 tremor of 8 to 12 Hz or the modulation of an oscillatory command (scenarios C1, C4), use windows of
 several seconds.
+
+## The force task: mean and median frequencies of the EMG, and synchrony
+
+Cardoso de Oliveira, Watanabe and Kohn (2022), the study of the `aidp-*` scenarios, measured the soleus
+in the force task from 4 to 10 s: the mean (MNF) and the median (MDF) frequencies of the spectrum of the
+EMG, and the population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000). `emg_spectrum` and
+`population_synchrony` compute them with the definitions of those papers. The simulation is the scenario
+`aidp-force-task-s0` with its 12 s and its seed (`remoto run scenarios/aidp-force-task-s0.json -o
+results/force-task`; about 11 minutes on a machine with 8 logical cores).
+
+```python
+from pyremoto import Run, emg_spectrum, population_synchrony
+
+task = Run("results/force-task")
+
+sp = emg_spectrum(task.series("emg-bruto-SOL"), 4000, 10000)
+print(f"MNF {sp.mean_frequency():.1f} Hz, MDF {sp.median_frequency():.1f} Hz "
+      f"({sp.segments} segments of 1 s)")
+
+sync = population_synchrony(task.spikes("disparos-SOL"), 4000, 10000)
+print(f"PSI {sync.psi:.3f}: {sync.units} active units, {sync.spikes} spikes in {sync.bins} bins of 1 ms")
+```
+
+```
+MNF 184.6 Hz, MDF 164.5 Hz (11 segments of 1 s)
+PSI 0.093: 830 active units, 152332 spikes in 6000 bins of 1 ms
+```
+
+The defaults of `emg_spectrum` are the processing of the study: the whole series through a zero-phase
+1st-order Butterworth band-pass of 10 to 500 Hz, then Welch's method with a Hamming window and segments of
+1 s (1 Hz of resolution) shared by half. Start from `emg-bruto-SOL`, the EMG without the noise and the
+filter of the amplifier. `sp.frequency_hz` and `sp.power` are the spectrum itself, for a figure, and a band
+limits the two frequencies to it: `sp.median_frequency((20, 500))`.
+
+The PSI counts the spikes of all the active units in bins of 1 ms and compares the pairs of spikes that
+fall in the same bin with those expected of units that fire independently: about zero for independent
+units, slightly below, and higher the more the units fire together. `disparos-SOL` are the spikes at the
+terminals, where the study took them; `disparos-soma-SOL` gives the index at the soma, before the
+dispersion of the conduction (0.169 in this simulation). The values of the study are in its Table 3 and
+its Figure 10.
 
 ## H reflex and M wave in one simulation
 

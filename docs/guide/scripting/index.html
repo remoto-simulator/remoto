@@ -881,7 +881,9 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             uses the definitions of <code>rate</code>, <code>isicv</code> and <code>cv2</code> of the sweep, unit
             by unit, with <code>nan</code> for a unit that is not measured. <code>power_law</code> is the slope of
             one measure against another across contraction levels, with the 95 % interval of a simple
-            regression.</p>
+            regression. <code>emg_spectrum</code> is the spectrum of the EMG of Cardoso de Oliveira et al. (2022),
+            with its mean and median frequencies, and <code>population_synchrony</code> the population synchrony
+            index of Yao et al. (2000).</p>
           <p class="mt-11">The script <code>python/examples/force_variability.py</code> uses the three on the
             scenario <code>projectfr-force-variability</code>: the maximal contraction of the model, eight levels
             with the gamma commands of that study, ten seeds each, and a report with the table per level and the
