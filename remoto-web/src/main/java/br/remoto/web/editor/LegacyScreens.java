@@ -543,6 +543,11 @@ public final class LegacyScreens {
                                         "persistentSodium1", "persistentSodium2")
                                 .onlyWith(byMotoneuron(), ReMoto.mnModelContinuous)
                                 .because("editor.why.mn.persistentSodium"),
+                        // only the continuous kinetics read the activation of the slow potassium (issue #90)
+                        Field.number("Slow potassium activation potential (new in ReMoto 4)", "mV",
+                                        "slowPotassiumActivation1", "slowPotassiumActivation2")
+                                .onlyWith(byMotoneuron(), ReMoto.mnModelContinuous)
+                                .because("editor.why.mn.slowPotassiumActivation"),
                         Field.number("Axon threshold", "mA", "axonThreshold1", "axonThreshold2"),
                         Field.number("Axon conduction velocity", "m/s", "axonVelocity1", "axonVelocity2"),
                         Field.number("Membrane specific capacitance", "µF/cm²", "cm"),
@@ -635,6 +640,12 @@ public final class LegacyScreens {
                                 + " parameter set of that membrane, so the values of each type are those of where it starts"
                                 + " and ends in the pool. Up to ReMoto 4.4 they were " + NeuronVO.PERSISTENT_SODIUM_FIRST
                                 + " to " + NeuronVO.PERSISTENT_SODIUM_LAST + " in each type (issue #79).",
+                        "Slow potassium activation potential: only the continuous kinetics read it. It is the potential,"
+                                + " measured from rest, at which the opening rate of the slow potassium gate, the"
+                                + " conductance behind the afterhyperpolarization, is half its maximum. The default, "
+                                + NeuronVO.SLOW_POTASSIUM_ACTIVATION + " mV in every type, is the value of the published"
+                                + " parameter set of that membrane; a lower value makes the conductance open at lower"
+                                + " potentials (issue #90).",
                         "Signals stored (membrane potentials, conductances, injected current) appear in the results;"
                                 + " by default, the first and the middle motoneuron of each type.",
                         "Blocked fraction of the pool: a fraction from 0 (none, as in the original) to 1 of the"

@@ -1236,6 +1236,16 @@ original:
   soma, 0.43 (engine `gnp1`, issue #79); 0.43 to 0.67 written for each type gives the results of
   before, bit for bit. The key is written only for a type whose values were changed, so a pool that
   changes size keeps the default along the new pool.
+- **Activation potential of the slow potassium of the motoneurons** (the *Slow potassium activation
+  potential* field of the *Motoneurons* screen, shown only with the continuous-kinetics membrane,
+  `slowPotassiumActivation`: "nucleus:type" → `from` and `to`, in mV, from the first to the last
+  motoneuron of the type). The slow potassium gate of that membrane opens at the rate
+  3.5 / (exp((V½ − v) / 4) + 1), with v measured from rest, and this is V½: the potential at which
+  the opening rate is half its maximum. The engine had it fixed in the code at 55 mV, the value of
+  the parameter set the membrane transcribes, and that is the default in every type, so a scenario
+  without the key gives the same result, bit for bit. A lower value makes the conductance behind
+  the afterhyperpolarization open at lower potentials. The slope and the closing rate are not
+  editable. The key is written only for a type whose values are not the default (issue #90).
 
 **Still left out:** the choice of joint (the converted scenarios only have ankle data), the muscle
 boxes of the old *Biomechanical Elements* screen (the original Action did not save them; use *Neural Elements*),

@@ -94,6 +94,7 @@ antes e depois, e comparar os dois arquivos.
 | `muapModel` | O MUAP de cada músculo: `"fortran"` (`"SOL": "fortran"`) para o do ReMoto em Fortran, com curvas de pico 0,51 e 0,69 do fator de amplitude e dispersão de 5% por unidade |
 | `motoneuronLoss` | A fração perdida de cada núcleo (`"SOL": 0.3`), contada do maior motoneurônio para baixo; os perdidos nunca disparam |
 | `persistentSodium` | Por tipo de motoneurônio (`"SOL:S"`): `from` e `to`, a condutância do sódio persistente da membrana de cinética contínua no primeiro e no último motoneurônio do tipo, em mS/cm². Sem ela, a condutância corre ao longo do núcleo, de 0,43 a 0,67 |
+| `slowPotassiumActivation` | Por tipo de motoneurônio (`"SOL:S"`): `from` e `to`, o potencial em que o potássio lento da membrana de cinética contínua se ativa (a meia-ativação da taxa de abertura da comporta) no primeiro e no último motoneurônio do tipo, em mV a partir do repouso. Sem ela, 55 em todos os tipos |
 | `afferentGammaOrder`, `synapseDistanceDecay`, `muDistribution` | A ordem gama das aferentes, o decaimento das sinapses com a distância e a distribuição das unidades motoras |
 
 Uma chave ausente vale o padrão, que é sempre o comportamento do ReMoto original.

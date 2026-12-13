@@ -210,6 +210,16 @@ public final class LegacySettings {
      */
     public static final String PERSISTENT_SODIUM = "persistentSodium";
 
+    /**
+     * The potential at which the slow potassium of the continuous-kinetics membrane of the
+     * motoneurons activates, which the engine had fixed in the code: "nucleus:type" → {@code from}
+     * and {@code to}, the half-activation of the opening rate of the gate at the first and at the
+     * last motoneuron of the type (mV above the reference of the gates). Either may be left out.
+     * Without a value, the code's: 55 in every type, so a scenario without the key gives the same
+     * result as before, bit for bit (issue #90). The pulse membrane does not read it.
+     */
+    public static final String SLOW_POTASSIUM_ACTIVATION = "slowPotassiumActivation";
+
     /** The load of the position task in the original, set by the {@code ConfigurationAssembler}. */
     private static final double ORIGINAL_PERCENTAGE_OF_MVC = 0.15;
 
@@ -237,7 +247,7 @@ public final class LegacySettings {
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS,
             AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, HILL_ACTIVATION, MOTOR_UNIT_FORCE,
-            MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
+            MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -269,7 +279,7 @@ public final class LegacySettings {
         if (path.size() == 2 && NERVE_STIMULUS.equals(path.get(0))) {
             return NERVE_STIMULUS_FIELDS;
         }
-        if (path.size() == 2 && PERSISTENT_SODIUM.equals(path.get(0))) {
+        if (path.size() == 2 && (PERSISTENT_SODIUM.equals(path.get(0)) || SLOW_POTASSIUM_ACTIVATION.equals(path.get(0)))) {
             return PERSISTENT_SODIUM_FIELDS;
         }
         if (path.size() == 2 && AXON_VELOCITY_DISTRIBUTION.equals(path.get(0))) {
@@ -394,6 +404,19 @@ public final class LegacySettings {
                             ((Number) number(values.get("sd"))).doubleValue(),
                             ((Number) number(values.get("min"))).doubleValue(),
                             ((Number) number(values.get("max"))).doubleValue());
+                }
+            }
+        }
+        if (settings.get(SLOW_POTASSIUM_ACTIVATION) instanceof Map<?, ?> activation) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
+                        && activation.get(neu.getCdNucleus() + ":" + neu.getType()) instanceof Map<?, ?> values) {
+                    if (values.get("from") != null) {
+                        neu.setSlowPotassiumActivation1(((Number) number(values.get("from"))).doubleValue());
+                    }
+                    if (values.get("to") != null) {
+                        neu.setSlowPotassiumActivation2(((Number) number(values.get("to"))).doubleValue());
+                    }
                 }
             }
         }
@@ -534,6 +557,7 @@ public final class LegacySettings {
                 entries.get(MOTONEURON_LOSS).add(neu.getCdNucleus());
                 entries.get(AXON_VELOCITY_DISTRIBUTION).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_SODIUM).add(key);
+                entries.get(SLOW_POTASSIUM_ACTIVATION).add(key);
             }
         }
         if (conf.getMotorunitsTypes() != null) {
@@ -636,6 +660,20 @@ public final class LegacySettings {
         }
         if (!sodium.isEmpty()) {
             settings.put(PERSISTENT_SODIUM, sodium);
+        }
+        // only a type that departs from the code's default: a scenario that never touched it keeps
+        // saving what it used to
+        Map<String, Object> activation = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && !neu.hasDefaultSlowPotassiumActivation()) {
+                Map<String, Object> values = new LinkedHashMap<>();
+                values.put("from", neu.getSlowPotassiumActivation1());
+                values.put("to", neu.getSlowPotassiumActivation2());
+                activation.put(neu.getCdNucleus() + ":" + neu.getType(), values);
+            }
+        }
+        if (!activation.isEmpty()) {
+            settings.put(SLOW_POTASSIUM_ACTIVATION, activation);
         }
         return settings;
     }

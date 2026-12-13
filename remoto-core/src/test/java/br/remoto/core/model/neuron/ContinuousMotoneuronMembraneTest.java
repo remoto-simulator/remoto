@@ -138,9 +138,39 @@ class ContinuousMotoneuronMembraneTest {
         assertThat(mn.gateL()).isEqualTo(antes);
     }
 
+    /**
+     * The activation potential of the slow potassium (issue #90): the default is the 55 mV the code
+     * had, bit for bit, and a lower one opens the conductance behind the afterhyperpolarization at
+     * lower potentials, so the same current gives fewer spikes.
+     */
+    @Test
+    void aLowerActivationOfTheSlowPotassiumSlowsTheFiring() {
+        assertThat(new ContinuousMotoneuronMembrane(settings(0)).slowPotassiumActivation())
+                .isEqualTo(ContinuousMotoneuronMembrane.R_ALPHA_V).isEqualTo(55.0);
+
+        java.util.List<double[]> asBuilt = spikesUnder(2.5);
+        java.util.List<double[]> written = spikesUnder(2.5, 55.0);
+        java.util.List<double[]> lower = spikesUnder(2.5, 35.0);
+
+        assertThat(asBuilt.size()).isGreaterThan(3);
+        assertThat(written.stream().map(x -> x[0]).toList()).isEqualTo(asBuilt.stream().map(x -> x[0]).toList());
+        assertThat(lower.size()).isLessThan(asBuilt.size());
+    }
+
     /** The spikes of a current step: the instants reported, and the lowest potential between two of them. */
     private static java.util.List<double[]> spikesUnder(double currentNa) {
+        return spikesUnder(currentNa, Double.NaN);
+    }
+
+    /**
+     * The same, with the activation potential of the slow potassium set to {@code activation} (mV);
+     * not a number leaves the membrane as it is built.
+     */
+    private static java.util.List<double[]> spikesUnder(double currentNa, double activation) {
         ContinuousMotoneuronMembrane mn = excitavel();
+        if (!Double.isNaN(activation)) {
+            mn.setSlowPotassiumActivation(activation);
+        }
         mn.setInjection(t -> currentNa, null);
         mn.reset();
         java.util.List<double[]> spikes = new java.util.ArrayList<>();

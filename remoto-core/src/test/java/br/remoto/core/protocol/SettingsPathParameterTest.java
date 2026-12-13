@@ -51,6 +51,10 @@ class SettingsPathParameterTest {
         assertThat(String.valueOf(sodium.read(sodium.apply(scenario, 0.8)))).isEqualTo("0.8");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.persistentSodium.SOL:Ia.to").apply(scenario, 2))
                 .hasMessageStartingWith("SOL:Ia não existe neste cenário");
+        ScenarioParameter activation = ScenarioParameter.parse("settings.slowPotassiumActivation.SOL:FF.from");
+        assertThat(String.valueOf(activation.read(activation.apply(scenario, 40)))).isEqualTo("40.0");
+        assertThatThrownBy(() -> ScenarioParameter.parse("settings.slowPotassiumActivation.SOL:FF.too"))
+                .isInstanceOf(IllegalArgumentException.class);
         ScenarioParameter loss = ScenarioParameter.parse("settings.motoneuronLoss.SOL");
         assertThat(String.valueOf(loss.read(loss.apply(scenario, 0.2)))).isEqualTo("0.2");
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.motoneuronLoss.SOLL").apply(scenario, 0.2))
@@ -63,7 +67,8 @@ class SettingsPathParameterTest {
     void theNamesTheEngineReadsAreAccepted() {
         for (String spec : new String[] {"settings.gammaDynamic", "settings.nerveStimulus.PTN.pulseWidth",
                 "settings.jointAngleSignal.amp", "settings.tractStd.DT:CM_ext", "settings.percentageOfMVC",
-                "settings.persistentSodium.SOL:FR.from", "settings.motoneuronLoss.SOL",
+                "settings.persistentSodium.SOL:FR.from", "settings.slowPotassiumActivation.SOL:S.to",
+                "settings.motoneuronLoss.SOL",
                 "settings.axonVelocityDistribution.SOL.sd", "settings.axonVelocityDistribution.SOL:Ia.max"}) {
             assertThat(ScenarioParameter.parse(spec).spec()).isEqualTo(spec);
         }

@@ -71,6 +71,19 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	protected double persistentSodium1 = Double.NaN;
 	protected double persistentSodium2 = Double.NaN;
 
+	/**
+	 * Motoneurons, continuous-kinetics membrane: the default potential at which the opening rate of
+	 * the slow potassium gate is half its maximum (mV above the reference of the gates), the value
+	 * of the parameter set the membrane transcribes, which the engine had fixed in the code (issue #90).
+	 */
+	public static final double SLOW_POTASSIUM_ACTIVATION = 55.0;
+
+	// Motoneurons, continuous-kinetics membrane: the half-activation of the slow potassium from the
+	// first to the last of the type (mV; in the scenario settings, "slowPotassiumActivation"); the
+	// pulse membrane does not read it
+	protected double slowPotassiumActivation1 = SLOW_POTASSIUM_ACTIVATION;
+	protected double slowPotassiumActivation2 = SLOW_POTASSIUM_ACTIVATION;
+
 	// Pool properties
 	protected int quantity;
 
@@ -475,6 +488,27 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	private static double persistentSodium(double value) {
 		if( !(value >= 0) || Double.isInfinite(value) )
 			throw new IllegalArgumentException(Texts.text("neuron.persistentSodium", "a condutância do sódio persistente é um número igual ou maior que zero"));
+		return value;
+	}
+	public double getSlowPotassiumActivation1() {
+		return slowPotassiumActivation1;
+	}
+	public void setSlowPotassiumActivation1(double slowPotassiumActivation1) {
+		this.slowPotassiumActivation1 = slowPotassiumActivation(slowPotassiumActivation1);
+	}
+	public double getSlowPotassiumActivation2() {
+		return slowPotassiumActivation2;
+	}
+	public void setSlowPotassiumActivation2(double slowPotassiumActivation2) {
+		this.slowPotassiumActivation2 = slowPotassiumActivation(slowPotassiumActivation2);
+	}
+	/** Whether the half-activation of the slow potassium of this type is the default one, which the settings do not store. */
+	public boolean hasDefaultSlowPotassiumActivation() {
+		return slowPotassiumActivation1 == SLOW_POTASSIUM_ACTIVATION && slowPotassiumActivation2 == SLOW_POTASSIUM_ACTIVATION;
+	}
+	private static double slowPotassiumActivation(double value) {
+		if( Double.isNaN(value) || Double.isInfinite(value) )
+			throw new IllegalArgumentException(Texts.text("neuron.slowPotassiumActivation", "o potencial de ativação do potássio lento é um número"));
 		return value;
 	}
 	public double getMotoneuronLoss() {

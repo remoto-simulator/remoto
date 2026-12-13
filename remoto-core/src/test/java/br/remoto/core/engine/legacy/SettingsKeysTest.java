@@ -80,6 +80,7 @@ class SettingsKeysTest {
                     neuron.setVelocityDistribution(18, 7.4, 5, 40);
                     neuron.setIndexStoreVm1(1);
                     neuron.setPersistentSodium2(0.7);
+                    neuron.setSlowPotassiumActivation1(40);
                 }
                 default -> {
                 }

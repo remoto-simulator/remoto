@@ -79,6 +79,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   key, the default runs along the pool (see *Results changed*), and the screen shows the values of
   each type, those of where it starts and ends in the pool; the key is written only for a type
   whose values were changed, so a pool that changes size keeps the default along the new pool.
+- **The activation potential of the slow potassium of the continuous-kinetics membrane, per type of
+  motoneuron** (issue #90): the field *Slow potassium activation potential* (mV, "from" and "to")
+  on the *Motoneurons* screen, shown only with that membrane, and the `slowPotassiumActivation` key
+  of the scenario settings ("nucleus:type" → `from`, `to`), which `--param` reaches as
+  `settings.slowPotassiumActivation.SOL:FF.from`. It is the potential, measured from rest, at which
+  the opening rate of the gate of the slow potassium, the conductance behind the
+  afterhyperpolarization, is half its maximum; the engine had it fixed in the code at 55 mV.
+  Without the key it is 55 in every type and the results are the same, bit for bit; the engine
+  version does not change. Only the potential is editable: the slope of the rate (4 mV) and the
+  closing rate stay as they were.
 - **The loss of motoneurons** (issue #80): the *Loss of motoneurons* part of the *Motoneurons*
   screen and the `motoneuronLoss` key of the scenario settings ("nucleus" → the lost fraction, from
   0 to 1), which `--param` reaches as `settings.motoneuronLoss.SOL`. The fraction is counted from

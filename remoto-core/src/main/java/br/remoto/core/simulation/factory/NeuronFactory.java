@@ -327,10 +327,20 @@ public class NeuronFactory
 		double gNap = Gradient.linear( from / 1000, to / 1000, bias );
 		c.setGNapBar( gNap * areaSoma / 100 );
 
+		// The half-activation of the slow potassium, from the first to the last of the type (issue #90).
+		// With the two ends equal, the default, the interpolation returns that very value
+		c.setSlowPotassiumActivation( interpolate( type.getSlowPotassiumActivation1(), type.getSlowPotassiumActivation2(), bias ) );
+
 		c.setENa( pattern.getGNaMVO().getE() );
 		c.setEK( pattern.getGKNVO().getE() );
 		c.setECaL( pattern.getGCaPVO().getE() );
 		c.reset();
+	}
+
+	/** From {@code first} at bias 0 to {@code last} at bias 1; unlike {@link Gradient#linear}, a negative value stays negative. */
+	private static double interpolate(double first, double last, double bias)
+	{
+		return first == last ? first : first + (last - first) * bias;
 	}
 
 	private static GatedChannel calcium(ConductanceVO g)

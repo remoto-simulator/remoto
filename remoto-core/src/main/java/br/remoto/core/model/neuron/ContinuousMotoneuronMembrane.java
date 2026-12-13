@@ -77,7 +77,9 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private static final double P_BETA_A = 0.56, P_BETA_V = 30.0, P_BETA_K = 5.0;
     private static final double N_ALPHA_A = 0.08, N_ALPHA_V = 15.0, N_ALPHA_K = 7.0;
     private static final double N_BETA_A = 2.0, N_BETA_V = 10.0, N_BETA_TAU = 40.0;
-    private static final double R_ALPHA_A = 3.5, R_ALPHA_V = 55.0, R_ALPHA_K = 4.0;
+    private static final double R_ALPHA_A = 3.5, R_ALPHA_K = 4.0;
+    /** Default half-activation of the opening rate of the slow potassium gate (mV). */
+    public static final double R_ALPHA_V = 55.0;
     /** Meia-ativação da comporta L, relativa a {@link #vTraubDend} (mV). */
     private static final double L_HALF = -30.0;
 
@@ -97,6 +99,8 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private double gNapBar;
     private double gKfBar;
     private double gKsBar;
+    /** Half-activation of the opening rate of the slow potassium gate, above {@link #vTraubSoma} (mV). */
+    private double rAlphaV = R_ALPHA_V;
     private double eNa = 120.0;
     private double eK = -10.0;
     private double vTraubSoma = 0.0;
@@ -323,7 +327,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     }
 
     private double alphaR(double v) {
-        return R_ALPHA_A / (StrictMath.exp((R_ALPHA_V - (v - vTraubSoma)) / R_ALPHA_K) + 1);
+        return R_ALPHA_A / (StrictMath.exp((rAlphaV - (v - vTraubSoma)) / R_ALPHA_K) + 1);
     }
 
     private double lInf(double v) {
@@ -605,6 +609,20 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     public void setGKsBar(double g) {
         this.gKsBar = g;
+    }
+
+    /**
+     * The potential, above the reference of the gates, at which the opening rate of the slow
+     * potassium gate is half its maximum (mV); {@value #R_ALPHA_V} in the parameter set this membrane
+     * transcribes. A lower value makes the conductance behind the afterhyperpolarization open at
+     * lower potentials (issue #90).
+     */
+    public double slowPotassiumActivation() {
+        return rAlphaV;
+    }
+
+    public void setSlowPotassiumActivation(double mV) {
+        this.rAlphaV = mV;
     }
 
     /** Condutância máxima do cálcio tipo L no dendrito (µS). */
