@@ -298,6 +298,18 @@ exactly what it drew before. Nobody would choose the old arithmetic, and the ord
 work are whole numbers, so this is a correction and not a modelling decision; the order to give
 each force level still is one (below).
 
+**A rate that goes negative gets the interval of a rate of zero since engine `rate1`.** With
+`MOD_TYPE = 'rate'`, the rate of the tract is `1000 / MEAN` (the plateau, in Hz) plus the value of
+the signal, and the interval is its reciprocal, held between 0.5 and 2000 ms. A plateau with an
+oscillation on it is therefore a `MEAN` and a `sine` or `AM` signal, as in `remoto-34`, `-36`, `-41`
+and `-42`; a tract has one signal, so the plateau holds from the start of the run. The original took
+the reciprocal also when the sum went below zero, a negative interval that the 0.5 ms floor turned
+into 2 kHz: one fibre, a plateau of 20 Hz and a sine of 20 Hz with an amplitude of 40 Hz fired 681
+times in 1 s, against 25 with an amplitude of 10 Hz. A rate within one step of zero already got
+2000 ms, and a negative one now gets the same, so the correction makes no new choice. Whether a rate
+of zero should silence the tract, instead of leaving each fibre at 0.5 Hz, is a question for the
+authors. No public scenario reaches a negative rate.
+
 **The order is not a constant of the model: it is a function of the force level.** In the group's
 literature it runs from 7 at 10% of maximum voluntary contraction down to 2 at 80%, with 5 at 20%
 and 4 between 30 and 50%; the MVC itself uses order 1, which is the exponential case, equivalent to

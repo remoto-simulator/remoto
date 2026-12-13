@@ -89,6 +89,12 @@ public final class LegacyEngine implements SimulationEngine {
      *   has it, and its references changed (one unit fewer firing at the trough, 325 instead of
      *   326). The ends of the old default, written in the settings ("persistentSodium", 0.43 to
      *   0.67 in each type), give the results of before, bit for bit.</li>
+     *   <li>{@code rate1}: when the signal of a descending tract adds to its rate ({@code MOD_TYPE}
+     *   "rate"), a rate that goes negative gets the interval of a rate of zero, 2000 ms. The
+     *   original took the reciprocal of the negative rate, a negative interval that the 0.5 ms floor
+     *   turned into 2 kHz: a sine of 40 Hz on a plateau of 20 Hz made one fibre fire 681 times in
+     *   1 s, against about 25 now. No public scenario reaches a negative rate (their sines stay
+     *   above 36 Hz), so no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -97,7 +103,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

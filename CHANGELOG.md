@@ -16,10 +16,19 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.5.0. Software version on `master`: `4.5.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`.
 
 ### Results changed
 
+- **A descending tract whose rate goes negative no longer fires at 2 kHz** (engine `rate1`, issue
+  #101). With `MOD_TYPE` "rate", the rate of a tract is `1000 / MEAN` (the plateau, in Hz) plus its
+  signal, and the interval is the reciprocal. As in the original, the reciprocal was also taken when
+  the sum went below zero, a negative interval that the 0.5 ms floor turned into 2 kHz. A negative
+  rate now gets the interval of a rate of zero, 2000 ms, which the original already gave to a rate
+  within one step of zero. One fibre, a plateau of 20 Hz, a sine of 20 Hz, 1 s at 0.05 ms, one seed:
+  681 spikes before with an amplitude of 40 Hz, about 25 now; with 10 Hz, whose sum never goes
+  negative, 25 before and after. No public scenario reaches a negative rate (the sines of
+  `remoto-34`, `-36`, `-41` and `-42` stay above 36 Hz), so no reference changed.
 - **The persistent sodium of the continuous-kinetics membrane runs along the pool** (engine `gnp1`,
   issue #79). Its maximal conductance went from 0.43 to 0.67 mS/cm² in each type of motoneuron:
   from the first to the last S, then again in the FR and in the FF, so the largest S had 0.67 and

@@ -115,6 +115,43 @@ class TractSpikeGeneratorTest {
     }
 
     /**
+     * A rate that goes negative gets the interval of a rate of zero, 2000 ms, and not the 2 kHz
+     * ceiling.
+     *
+     * <p>With the signal on the rate, the rate of the tract is {@code 1000 / MEAN} (Hz, the plateau)
+     * plus the signal, and the interval is its reciprocal, held between 0.5 and 2000 ms. Until engine
+     * {@code rate1} the reciprocal was taken below {@code −step} as well, as in the original
+     * ({@code NeuralTract.meanValue}): a negative interval, which the 0.5 ms floor turned into 2 kHz.
+     * Measured before the correction, one fibre, a plateau of 20 Hz and a sine of 20 Hz for 1 s at
+     * 0.05 ms: 681 spikes with an amplitude of 40 Hz, which takes the sum below zero for a third of
+     * each cycle, and 25 with an amplitude of 10 Hz, which never does. A rate within one step of zero
+     * got 2000 ms in the original already; a negative one now gets the same, so the correction makes
+     * no new choice. Whether a rate of zero should silence the tract, rather than leave each fibre at
+     * 0.5 Hz, is a question for the authors. No public scenario reaches a negative rate: their sines
+     * stay above 36 Hz.
+     *
+     * <p>With a 40 Hz sine on a 20 Hz plateau, the positive part of the rate averages
+     * {@code (80π/3 + 40√3) / 2π} = 24.4 Hz, and the negative third adds 0.5 Hz × 1/3.
+     */
+    @Test
+    void aNegativeRateGetsTheIntervalOfARateOfZero() {
+        Modulation down = new Modulation(Shape.CONSTANT, 0, 1000, -50, 0, 0, 0, 0, 0);
+        assertThat(new TractSpikeGenerator(Distribution.POISSON, 50, 0, down, true, STEP, output).meanValue(500))
+                .as("a plateau of 20 Hz and a signal of −50 Hz: a rate of −30 Hz, the interval of a rate of zero."
+                        + " Before rate1, 1000 / −30 = −33 ms, raised to the 0.5 ms floor")
+                .isEqualTo(2000);
+        assertThat(new TractSpikeGenerator(Distribution.POISSON, 0, 0, down, true, STEP, output).meanValue(500))
+                .as("without a plateau, a signal of −50 Hz alone")
+                .isEqualTo(2000);
+
+        Modulation sine = new Modulation(Shape.SINE, 0, 1000, 40, 20, 0, 0, 0, 0);
+        run(new TractSpikeGenerator(Distribution.POISSON, 50, 0, sine, true, STEP, output), 1_000);
+        assertThat(fired.size())
+                .as("a sine of 40 Hz on a plateau of 20 Hz, 1 s: about 24.5 spikes expected; 681 before rate1")
+                .isBetween(10, 45);
+    }
+
+    /**
      * <b>Defeito do modelo original, caracterizado:</b> um trato gama com ordem 0 não dispara
      * nunca, e o ReMoto 4 reproduz isso fielmente.
      *

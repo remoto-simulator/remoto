@@ -8,7 +8,8 @@ import br.remoto.core.model.signal.Modulation;
  * The spikes of a descending tract or of a noise source: a Poisson process, a gamma process of any
  * positive order (it integrates the rate up to a drawn threshold; a fractional order has been a gamma
  * process of that order since engine {@code gam1}) or Gaussian intervals, with the mean modulated by
- * a signal.
+ * a signal. When the signal adds to the rate, a sum that goes negative gets the interval of a rate of
+ * zero, 2000 ms, since engine {@code rate1}; before, it gave 0.5 ms, the 2 kHz ceiling.
  *
  * <p>Faithful to the original ReMoto, including where it surprises:
  * <ul>
@@ -276,7 +277,10 @@ public final class TractSpikeGenerator {
                 modulationValue += 1000 / mean; // [Hz]
             }
 
-            if (modulationValue > integrationStep || modulationValue < -integrationStep) {
+            // A negative rate gets the interval of a rate of zero (engine rate1). The original took
+            // 1000 / rate below -step as well: a negative interval, which the floor below turned
+            // into 0.5 ms, so the tract fired at 2 kHz while its rate was negative.
+            if (modulationValue > integrationStep) {
                 ret = 1000 / modulationValue;
                 if (ret > MAX_MEAN) {
                     ret = MAX_MEAN;
