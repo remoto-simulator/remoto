@@ -92,6 +92,16 @@ public final class LegacySettings {
     public static final String TRACT_SERIES = "tractSeries";
 
     /**
+     * The order of the gamma process of a descending tract over time, which the original did not
+     * have: "DT:type" → list of pairs [time (ms), order]. Each order holds from its time until the
+     * next one, and the {@link #TRACT_STD} holds before the first; the threshold of each spike is
+     * drawn with the order of the instant the tract fires, as in ReMoto_AIDP, whose command has
+     * order 10 in the first 2 s and 1 or 7 afterwards (issue #89). Outside the gamma process it has
+     * no effect. Without a value, the order of the Std for the whole run.
+     */
+    public static final String TRACT_ORDER_SERIES = "tractOrderSeries";
+
+    /**
      * The conduction block of the motor axons, which the original did not have: "nucleus" → the
      * blocked fraction of the nucleus (from 0 to 1), counted from the slowest axon to the fastest.
      * It is the block of the Fortran version for demyelinating diseases (M. C. de Oliveira, R. N.
@@ -200,7 +210,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS,
-            AXON_VELOCITY_DISTRIBUTION, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
+            AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -309,6 +319,14 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory())
                         && series.get(neu.getCdNucleus() + ":" + neu.getType()) != null) {
                     neu.setRateSeriesPoints(points(series.get(neu.getCdNucleus() + ":" + neu.getType()), TRACT_SERIES));
+                }
+            }
+        }
+        if (settings.get(TRACT_ORDER_SERIES) instanceof Map<?, ?> orderSeries) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory())
+                        && orderSeries.get(neu.getCdNucleus() + ":" + neu.getType()) != null) {
+                    neu.setOrderSeriesPoints(orderPoints(orderSeries.get(neu.getCdNucleus() + ":" + neu.getType())));
                 }
             }
         }
@@ -433,7 +451,7 @@ public final class LegacySettings {
     /**
      * The entries each map of the settings can name in this configuration, matched as
      * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
-     * descending tract for {@link #TRACT_STD} and {@link #TRACT_SERIES}, of an afferent for
+     * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES} and {@link #TRACT_ORDER_SERIES}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK} and {@link #MOTONEURON_LOSS}; the nucleus
@@ -458,6 +476,7 @@ public final class LegacySettings {
             if (ReMoto.TR.equals(neu.getCategory())) {
                 entries.get(TRACT_STD).add(key);
                 entries.get(TRACT_SERIES).add(key);
+                entries.get(TRACT_ORDER_SERIES).add(key);
             } else if (ReMoto.AF.equals(neu.getCategory())) {
                 entries.get(AFFERENT_GAMMA_ORDER).add(key);
                 entries.get(AXON_VELOCITY_DISTRIBUTION).add(key);
@@ -640,6 +659,15 @@ public final class LegacySettings {
         if (!series.isEmpty()) {
             settings.put(TRACT_SERIES, series);
         }
+        Map<String, Object> orderSeries = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory()) && neu.getOrderSeriesPoints() != null) {
+                orderSeries.put(neu.getCdNucleus() + ":" + neu.getType(), pairs(neu.getOrderSeriesPoints()));
+            }
+        }
+        if (!orderSeries.isEmpty()) {
+            settings.put(TRACT_ORDER_SERIES, orderSeries);
+        }
         if (conf.getpercentageOfMVC() != ORIGINAL_PERCENTAGE_OF_MVC) {
             settings.put(MVC_FRACTION, conf.getpercentageOfMVC());
         }
@@ -746,6 +774,22 @@ public final class LegacySettings {
             flat[2 * i + 1] = ((Number) number(pair.get(1))).doubleValue();
         }
         br.remoto.core.model.signal.Modulation.checkSeries(flat);
+        return flat;
+    }
+
+    /** The pairs [time, order] of {@link #TRACT_ORDER_SERIES}, one or more; the NeuronVO checks them. */
+    private static double[] orderPoints(Object raw) {
+        if (!(raw instanceof List<?> points) || points.isEmpty()) {
+            throw new IllegalArgumentException(TRACT_ORDER_SERIES + ": os pontos são uma lista de pares [tempo, ordem]");
+        }
+        double[] flat = new double[points.size() * 2];
+        for (int i = 0; i < points.size(); i++) {
+            if (!(points.get(i) instanceof List<?> pair) || pair.size() != 2) {
+                throw new IllegalArgumentException(TRACT_ORDER_SERIES + ": cada ponto é [tempo, ordem]");
+            }
+            flat[2 * i] = ((Number) number(pair.get(0))).doubleValue();
+            flat[2 * i + 1] = ((Number) number(pair.get(1))).doubleValue();
+        }
         return flat;
     }
 

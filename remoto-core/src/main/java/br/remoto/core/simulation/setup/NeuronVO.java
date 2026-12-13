@@ -35,6 +35,11 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// stored by the original DAO (in the scenario settings, "tractSeries")
 	protected double[] rateSeries;
 
+	// Descending tracts: the order of the gamma process over time (time [ms] and order alternated),
+	// which the original did not have (in the scenario settings, "tractOrderSeries", issue #89);
+	// null = the order of the Std for the whole run
+	protected double[] orderSeries;
+
 	// Motoneurons: the fraction of the axons of the pool whose conduction is blocked, counted from the
 	// slowest one (in the scenario settings, "axonConductionBlock"); 0 = none, as in the original
 	protected double blockedAxons;
@@ -396,6 +401,21 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( points != null )
 			br.remoto.core.model.signal.Modulation.checkSeries(points);
 		this.rateSeries = points;
+	}
+	public double[] getOrderSeriesPoints() {
+		return orderSeries == null ? null : orderSeries.clone();
+	}
+	public void setOrderSeriesPoints(double[] points) {
+		if( points != null )
+		{
+			boolean valid = points.length >= 2 && points.length % 2 == 0;
+			for( int i = 0; valid && i < points.length; i += 2 )
+				valid = Double.isFinite(points[i]) && points[i + 1] > 0 && Double.isFinite(points[i + 1])
+						&& (i == 0 || points[i] >= points[i - 2]);
+			if( !valid )
+				throw new IllegalArgumentException(Texts.text("neuron.orderSeries", "a série de ordens é uma lista de pares [tempo, ordem], com tempos que não voltam e ordens positivas"));
+		}
+		this.orderSeries = points == null ? null : points.clone();
 	}
 	public int getGammaOrder() {
 		return gammaOrder;

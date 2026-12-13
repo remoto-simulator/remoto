@@ -89,6 +89,8 @@ public final class TractSpikeGenerator {
     private final boolean modulatesRate;
     private final double integrationStep;
     private final Output output;
+    /** The order of the gamma process over time ({@code t0, order0, t1, order1...}), or null. */
+    private final double[] orderSeries;
 
     private double tTerminalSpike;
     private boolean lastSpike;
@@ -105,6 +107,24 @@ public final class TractSpikeGenerator {
      */
     public TractSpikeGenerator(Distribution distribution, double mean, double std, Modulation signal,
             boolean modulatesRate, double step, Output output) {
+        this(distribution, mean, std, signal, modulatesRate, step, output, null);
+    }
+
+    /**
+     * A generator whose gamma order changes over time, as the descending command of ReMoto_AIDP
+     * (scenario settings "tractOrderSeries", issue #89): there {@code ForceTask.f90} and
+     * {@code PositionTask.f90} pass the tract order 10 for the first 2 s and 1 or 7 afterwards, and
+     * {@code PointProcessGenerator.f90} draws the threshold of the next spike with the order of the
+     * step in which the tract fires. Here too: each order holds from its time until the next one,
+     * {@code std} holds before the first, and a threshold drawn before a change keeps the order it
+     * was drawn with. The threshold of the reset takes the order at time 0 (the Fortran draws its
+     * first one with order 1, which changes one interval per fibre). Outside the gamma process the
+     * series has no effect.
+     *
+     * @param orderSeries the pairs {@code t (ms), order}, with times that do not go back, or null
+     */
+    public TractSpikeGenerator(Distribution distribution, double mean, double std, Modulation signal,
+            boolean modulatesRate, double step, Output output, double[] orderSeries) {
         if (distribution == null || signal == null || output == null) {
             throw new IllegalArgumentException("distribuição, sinal e saída são obrigatórios");
         }
@@ -115,6 +135,18 @@ public final class TractSpikeGenerator {
         this.modulatesRate = modulatesRate;
         this.integrationStep = step;
         this.output = output;
+        this.orderSeries = orderSeries == null ? null : orderSeries.clone();
+    }
+
+    /** The order of the gamma process at {@code t}: that of the last time not after it, or {@code std}. */
+    double orderAt(double t) {
+        double order = std;
+        if (orderSeries != null) {
+            for (int i = 0; i < orderSeries.length && orderSeries[i] <= t; i += 2) {
+                order = orderSeries[i + 1];
+            }
+        }
+        return order;
     }
 
     /** Goes back to the start of the simulation: draws the threshold and the first spike. */
@@ -125,8 +157,9 @@ public final class TractSpikeGenerator {
         // of the interval, a fractional number in the noise of the Renshaw cells), so the draw stays
         // the one of before engine gam1, the whole part alone. The references of the public
         // scenarios with Renshaw noise fail without this.
+        double order = orderAt(0);
         thres = distribution == Distribution.GAMMA
-                ? Draws.gamma(1 / std, std)
+                ? Draws.gamma(1 / order, order)
                 : Draws.gamma(1 / std, StrictMath.floor(std));
 
         tTerminalSpike = T_MAX;
@@ -190,7 +223,8 @@ public final class TractSpikeGenerator {
                 tTerminalSpike = t;
                 output.fire(t);
                 yInt = 0;
-                thres = Draws.gamma(1 / std, std);
+                double order = orderAt(t);
+                thres = Draws.gamma(1 / order, order);
                 output.record(tTerminalSpike);
             }
         }

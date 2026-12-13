@@ -86,6 +86,7 @@ before and after, and compare the two files.
 | `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal` | Signals over time: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` and, in the series, `points` |
 | `nerveStimulus` | Per nerve: `pulseWidth` (ms), `thresholdModel` and the time constants `tauMotor` and `tauSensory` |
 | `tractSeries` | The points of the series modulation of each tract |
+| `tractOrderSeries` | The order of the gamma process of each tract over time, as pairs `[time (ms), order]`; each order holds until the next, and `tractStd` before the first |
 | `storedNeurons` | Which neurons store signals |
 | `axonConductionBlock` | The blocked fraction of each pool |
 | `axonVelocityDistribution` | The conduction velocities drawn from a truncated Gaussian, as in ReMoto_AIDP: per pool (`"SOL"`) or afferent (`"SOL:Ia"`), `mean`, `sd`, `min` and `max` in m/s; sorted, the slowest to the first S unit |

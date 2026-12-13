@@ -630,6 +630,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | Conduction block | With 10% of the nucleus blocked, the 90 slowest motoneurons fire at the soma but carry no spike to the terminal, and the fastest ones do; with the whole nucleus blocked, the soleus produces no force; the fraction is kept in `settings` and comes back on reopening, and outside [0, 1] it is refused (`AxonConductionBlockTest`) |
 | Velocities from a truncated Gaussian | With the soleus of S1 of ReMoto_AIDP (mean 18 m/s, deviation 7.4 m/s, from 5 to 40 m/s), the 900 axons of `projectfr-h-reflex-m-wave` stay inside the window, grow with the index, and have the mean and the deviation of the cut Gaussian (18.62 and 6.86 m/s, by integration); they are the same with another seed, and the other columns of the tables of motoneurons and afferents are those of the run without the key; an afferent takes its own ("SOL:Ia"); the key is kept in `settings`, and a window that cannot be drawn is refused (`AxonVelocityDistributionTest`, `TruncatedGaussianTest`) |
 | Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `projectfr-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `projectfr-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
+| Order series of the tracts | With the order 10 until 2000 ms and 1 afterwards, the 400 fibres of the command of `aidp-force-task-s0` have intervals with the coefficient of variation of each order, 0.316 at 40 Hz and 1 at 250 Hz (median fibre by fibre, within 5%); before the first point the order of `tractStd` holds; the series is kept in `settings`, and one with an order that is not positive, times that go back or no point is refused (`TractOrderSeriesTest`) |
 | Rate series | The "series" shape interpolates the points, makes steps and is 0 outside the window; the 100 axons of CM_ext follow 0 Hz, a step to 200 Hz and a ramp back (around 2000 spikes on the plateau and 1000 on the ramp); the series is kept in `settings` (`ModulationTest`, `TractSeriesTest`) |
 | Batch protocols | The parameter changes a table cell, the `settings`, the seed or the duration; the measures; in the H/M curve of configuration 17, with no current no motoneuron fires in the window of the M wave and, with 40 mA, all of them do; in force variability, the longer interval gives less force; in the conditioning of the H reflex, the conditioning pulse of each simulation falls at the interval asked for and the reciprocal inhibition reduces the reflex (`SweepTest`); `remoto sweep` writes one row per simulation (`RemotoCliTest`) |
 | Decay with distance | With decay in the synapses of the CM_ext tract on the soleus, the share of the tract in the conductance of each motoneuron falls and is larger in the middle of the nucleus than at the ends; the value is kept in `settings` and comes back on reopening (`SynapseDistanceDecayTest`) |
@@ -906,9 +907,10 @@ What has no equivalent is in the description of each scenario. ReMoto_AIDP draws
 each axon from a Gaussian truncated to the range, with a mean and a deviation of its own
 (`meanvel`, `stdvel`); in the six scenarios the velocity follows the original's ramp from one end of
 the range to the other. The same draw is now an option (`axonVelocityDistribution`, issue #86), which
-the six do not use yet: issue #85 gathers what brings them closer to the published study. The order of the gamma process of the command, which there is 10 in
-the first couple of seconds and 1 (force) or 7 (position) afterwards, stays at that of the stretch
-the experiment measures. Raikova's twitch as the activation of the Hill muscle does not exist here
+the six do not use yet: issue #85 gathers what brings them closer to the published study. The
+order of the gamma process of the command, which there is 10 in the first couple of seconds and 1
+(force) or 7 (position) afterwards, stays in the six at that of the stretch the experiment measures;
+an order that changes over time is now an option too (`tractOrderSeries`, issue #89). Raikova's twitch as the activation of the Hill muscle does not exist here
 (Raikova's is another muscle model, without Hill's mechanics), and the maximum voluntary torque of
 the position task is that of ReMoto in Java, 79 N·m, and not the 12 N·m from there; the fraction,
 10%, is that of the experiment. The files come from a generator (`AidpExamples`, in the tests of
@@ -1091,6 +1093,14 @@ original:
   shape, with the points in `points` (pairs of [time in ms, value]) and, in the editor, in the
   *Series points* field; `projectfr-ankle-impedance` uses a sum of 200 sinusoids sampled every
   0.5 ms.
+- **Order series of the tracts** (`tractOrderSeries`: "DT:type" → a list of pairs of [time in ms,
+  order], issue #89): the order of the gamma process over time, as the command of ReMoto_AIDP,
+  whose `ForceTask.f90` and `PositionTask.f90` pass the tract order 10 for the first 2 s and 1 or 7
+  afterwards. Each order holds from its time until the next, and the order of `tractStd` before the
+  first. As in `PointProcessGenerator.f90`, the threshold of each spike is drawn with the order of
+  the instant the fibre fires, so a threshold drawn before a change keeps its order; the threshold
+  of the reset takes the order at time 0, where the Fortran draws its first one with order 1, which
+  changes one interval per fibre. Outside the gamma process the series has no effect.
 - **Rate series of the tracts** (the *series* modulation and the new part of the *Descending
   Commands* screen, `tractSeries`: "DT:type" → a list of pairs of [time in ms, value]): the signal
   follows the points, interpolated, from the first to the last (two points at the same time make a

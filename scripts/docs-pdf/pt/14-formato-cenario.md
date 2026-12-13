@@ -86,6 +86,7 @@ antes e depois, e comparar os dois arquivos.
 | `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal` | Sinais ao longo do tempo: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` e, na série, `points` |
 | `nerveStimulus` | Por nervo: `pulseWidth` (ms), `thresholdModel` e as constantes de tempo `tauMotor` e `tauSensory` |
 | `tractSeries` | Os pontos da modulação por série de cada trato |
+| `tractOrderSeries` | A ordem do processo gama de cada trato ao longo do tempo, em pares `[tempo (ms), ordem]`; cada ordem vale até a seguinte, e `tractStd` antes da primeira |
 | `storedNeurons` | Quais neurônios guardam sinais |
 | `axonConductionBlock` | A fração bloqueada de cada núcleo |
 | `axonVelocityDistribution` | As velocidades de condução sorteadas de uma gaussiana truncada, como no ReMoto_AIDP: por núcleo (`"SOL"`) ou aferente (`"SOL:Ia"`), `mean`, `sd`, `min` e `max` em m/s; ordenadas, a mais lenta na primeira unidade S |

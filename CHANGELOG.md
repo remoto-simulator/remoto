@@ -80,6 +80,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of the scenario, and drawing them changes no other number. Without the key, the velocities of
   the original, linear along each type, and the 46 public scenarios give the same outputs, bit for
   bit. Part of issue #85, which brings the `aidp-*` scenarios closer to the published study.
+- **The order of the gamma process of a tract over time** (issue #89): the `tractOrderSeries` key
+  of the scenario settings, "DT:type" → a list of pairs [time (ms), order]. Each order holds from
+  its time until the next, and the order of `tractStd` before the first; the threshold of each
+  spike is drawn with the order of the instant the fibre fires, as in ReMoto_AIDP, whose command
+  has order 10 in the first 2 s and 1 (force) or 7 (position) afterwards. Outside the gamma process
+  it has no effect. Without the key, the order of `tractStd` for the whole run, and the 46 public
+  scenarios give the same outputs, bit for bit. Part of issue #85.
 
 ## 4.4.0 (2026-12-12, 5:26 PM UTC-03:00)
 

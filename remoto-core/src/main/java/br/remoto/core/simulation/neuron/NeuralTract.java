@@ -76,7 +76,8 @@ public class NeuralTract extends Neuron
 						if( recordsMean )
 							recordMean(t, mean);
 					}
-				});
+				},
+				createSignal ? neu.getOrderSeriesPoints() : null);
 
 		reset();
 	}

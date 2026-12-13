@@ -68,6 +68,7 @@ class SettingsKeysTest {
                 case ReMoto.TR -> {
                     neuron.setStd(2);
                     neuron.setRateSeriesPoints(new double[] {0, 0, 10, 5});
+                    neuron.setOrderSeriesPoints(new double[] {0, 10, 1000, 1});
                 }
                 case ReMoto.AF -> {
                     neuron.setGammaOrder(10);
