@@ -240,6 +240,109 @@ motor units at random like the six. With them, at seed 1, the mean angle is −0
 the mean stays calibrated and the variability stays larger. Without the random positions the
 scenario repeats, byte for byte, the run of this section at seed 1.
 
+**S1 and S2 with the continuous membrane** (issue #119). The position tasks of S1 and S2
+(`aidp-position-task-s1` and `-s2`) were run with `cdMotoneuronModel` set to `mnModelContinuous`,
+the units at random as in the six, and only the plateau of the command changed:
+
+- **S1** takes the command of `aidp-position-task-s0-continuous`, 61.391 spikes/s, as its pulse
+  version takes that of S0, 72.46.
+- **S2** had two candidates:
+  - **the ratio** of the commands of the article carried to the continuous membrane:
+    131.6/72.46 × 61.391 = 111.47 spikes/s;
+  - **a search**, as for S0, for the plateau that gives the continuous membrane the mean angle of S2
+    with pulses at seed 1 (12 s, window 4 to 10 s): 96.66 spikes/s, −0.166° against −0.162°.
+
+  The angle is far from linear in the command. At seed 1 it was +0.018° at 93 spikes/s, −0.120° at
+  96, −0.180° at 97, −0.360° at 100, −1.03° at 111.47 and −2.22° at 122. The search used one seed,
+  like that of S0.
+
+Seeds 1 to 5, 0.05 ms, window 4 to 10 s, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`. Mean ± standard
+deviation between seeds; the CV and the rate are the medians over the units of the soleus whose
+spikes reach the muscle:
+
+| condition | command (spikes/s) | mean angle | SD of the angle | CV of the ISI, SOL | rate, SOL (spikes/s) | SOL units reaching the muscle |
+|---|---|---|---|---|---|---|
+| S0, pulse | 72.46 | −0.095 ± 0.057° | 0.064 ± 0.007° | 0.178 | 10.0 ± 0.3 | 259 ± 13 |
+| S0, continuous | 61.391 | −0.103 ± 0.059° | 0.119 ± 0.016° | 0.542 | 7.6 ± 0.7 | 272 ± 13 |
+| S1, pulse | 72.46 | −0.150 ± 0.063° | 0.093 ± 0.016° | 0.215 | 9.9 ± 0.4 | 268 ± 13 |
+| S1, continuous | 61.391 | −0.185 ± 0.067° | 0.189 ± 0.024° | 0.654 | 7.9 ± 0.4 | 284 ± 10 |
+| S2, pulse | 131.58 | −0.043 ± 0.113° | 0.131 ± 0.023° | 0.442 | 4.4 ± 0.7 | 73 ± 9 |
+| S2, continuous, search | 96.66 | −0.069 ± 0.097° | 0.235 ± 0.035° | 0.617 | 4.1 ± 0.7 | 83 ± 9 |
+| S2, continuous, ratio | 111.47 | −1.213 ± 0.130° | 0.181 ± 0.055° | 0.408 | 8.9 ± 3.3 | 120 ± 15 |
+
+The ratio of the standard deviation of the angle to that of S0 within each membrane, paired by
+seed, with the 95% interval of Student's t (4 degrees of freedom), and the ratio of the two ratios:
+
+| | pulse | continuous | continuous / pulse |
+|---|---|---|---|
+| S1 / S0 | 1.45 (1.27 to 1.63) | 1.59 (1.44 to 1.74) | 1.11 (0.88 to 1.34) |
+| S2 / S0, search | 2.05 (1.65 to 2.45) | 1.98 (1.71 to 2.25) | 0.98 (0.89 to 1.06) |
+| S2 / S0, ratio | 2.05 (1.65 to 2.45) | 1.58 (0.80 to 2.35) | 0.80 (0.38 to 1.21) |
+
+- **With the search, the continuous membrane keeps the effect of each condition.** S1 and S2 raise
+  the standard deviation of the angle over S0 in the same proportion as with pulses, and the
+  interval of the ratio of the ratios contains 1. The membrane, at the same condition and mean
+  angle, multiplies the standard deviation by about 2: 1.87 in S0, 2.04 in S1 and 1.82 in S2.
+  With the standard deviation of the article (20 Hz low-pass, detrended) the ratios of the ratios
+  are 1.02 (0.89 to 1.14) and 0.90 (0.71 to 1.08), and contain 1 too.
+- **The ratio misses the target.** At 111.47 spikes/s the foot of S2 is at −1.21° against −0.04°
+  with pulses, a paired difference of −1.17° (−1.39 to −0.95). More units reach the muscle (120
+  against 73) and they fire faster (8.9 against 4.4 spikes/s), so its standard deviation and CV
+  are those of another operating point. Which rule S2 takes is a choice of model for the authors:
+  the search gives the continuous membrane the mean angle of S2 with pulses, as the command of S0
+  does; the ratio keeps the proportion of the commands of the article and not the angle.
+- **In S2 the blocked units fire faster at the soma with the continuous membrane.** With both
+  membranes, 581 to 585 units of the soleus fire at the soma and never reach the terminal: the 585
+  slowest of the axon conduction block of 0.65. With pulses they fire at 19.4 spikes/s (CV 0.06);
+  with the continuous membrane at 26.0 with the search and 30.1 with the ratio (CV 0.14 and 0.06).
+  None of that reaches the muscle; the CV and the rate of the table are those of the terminal.
+- **No depolarisation block.** In the six motoneurons of the soleus that store their signals
+  (units 1, 400, 801, 825, 851 and 875), the soma stays between 25 and 50 mV above rest:
+  - for at most 1.3% of the window, in unit 1, and 0.3 to 0.9% in unit 400 in S2;
+  - for at most 0.2 ms at a time, which is the passage of an action potential.
+
+  The highest potentials are 69 to 83 mV, the peaks, in units 1 and 400. Units 801 to 875 do not
+  fire and reach at most 15 mV. The block of the isolated motoneurons above holds 36 to 41 mV for
+  good.
+
+  A few more units stop with the continuous membrane in S0 and S1: they fire between 2.5 and 4 s
+  and not between 10 and 12 s.
+  - Per run, 6 ± 4 in S0 and 8 ± 2 in S1, against 0 ± 1 and 4 ± 5 with pulses.
+  - In S2 with the search, one unit stops in the five runs.
+  - They are units 115 to 361, near the top of the recruited range, as are those that stop with
+    pulses (140 to 312 in S1).
+  - Whether they stop by block or by falling below their threshold was not measured: none of the
+    six that store signals is among them.
+- **The step does not change these results.** Seeds 1 to 3 were run again at 0.025 ms. The two
+  steps are compared by their means, with Welch's t, not paired: a change of step changes the draws
+  of a seed (section 2.2).
+  - The standard deviation of the angle moves by −6% to +11% in the seven conditions, none with
+    p under 0.05, the lowest 0.08 (S0, continuous, 0.125 to 0.117°).
+  - The CV and the rate of the soleus move by under 6%, none with p under 0.1.
+  - The mean angle moves in one of the seven conditions: S1, continuous, from −0.194 to −0.210°
+    (p = 0.03). That is one of 28 comparisons, as many as chance gives at the 5% level.
+  - Paired by seed at 0.025 ms, the ratio of the ratios of the standard deviation of the angle is
+    1.31 (0.77 to 1.84) for S1 and 1.10 (0.96 to 1.25) for S2 with the search. With the same three
+    seeds at 0.05 ms they are 1.00 (0.73 to 1.27) and 0.99 (0.77 to 1.20).
+  - The membrane, at the same condition, multiplies the standard deviation by 2.18 and 1.86
+    against 1.99 and 1.97.
+  - The soma of the six motoneurons stays between 25 and 50 mV for at most 1.27% of the window
+    and 0.2 ms at a time, and 580 to 585 units stay blocked in the axon in S2.
+  - Only the count of the units that stop moves with the draws: S1, continuous, gives 23, 2 and 9
+    at 0.025 ms against 8, 7 and 7 at 0.05 ms.
+
+**What this leaves for the scenarios.**
+- **S1 at 61.391 spikes/s and S2 at 96.66 spikes/s meet what issue #119 asked of them.** They run
+  to the end at both steps, and the mean angle stays with that of the pulse membrane. There is no
+  depolarisation block. The effect of each condition on the variability of the angle is that of
+  the pulse membrane.
+- **They are not public scenarios yet.** As G8 and G9, they would come with their references, their
+  texts and the catalogue, and the count of public scenarios would change with them. That waits
+  until issue #106 is in `master`.
+- **G9 also waits for the rule of S2.** With the ratio, 111.47 spikes/s, S2 does not reach the
+  target of the angle.
+
 ### 2.2 One run is a sample: the spread between seeds
 
 **In a scenario with a random input, the seed moves a result far more than the step does.** The
