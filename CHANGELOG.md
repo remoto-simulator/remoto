@@ -57,6 +57,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   synchrony index of the soleus is 10.1 against 1.7 in A5, at the same median rate of its units
   (8.1 and 8.2 spikes/s). The public scenarios are now 49; the references of the other 48 are
   untouched.
+- **A seed of the subject** (issue #123): the `subjectSeed` key of the scenario settings, a whole
+  number, moves the draws that build the subject to a generator of their own: the thresholds and
+  the velocities of the axons, the thresholds of the motoneurons and interneurons, the random
+  positions of the motor units, the connections of the synapses, the MUAP of the Fortran and the
+  velocities of the truncated Gaussian. The `seed` of the scenario keeps the descending command, the
+  afferents, the disturbance of the joint and every draw during the run, so one subject with two
+  seeds gives two trials of the same person, with the same tables of neurons and motor units and
+  other spikes; a lesion is taken after the draws and keeps them. A protocol can go through subjects
+  with `settings.subjectSeed`, and the manifest of a run, its exported provenance and
+  `Run.subject_seed` of pyremoto name the seed of the subject (absent without one). Without the key
+  nothing changes, bit for bit, and the engine version is the same. The inventory of the draws, which are of the subject and which of the trial, is in
+  `MODEL-NOTES.md`, section 12.
 - **Public scenario G8, `aidp-position-task-s1-continuous`** (issue #119): the position task of
   S1 with the continuous-kinetics motoneurons (`cdMotoneuronModel` = `mnModelContinuous`) and the
   command of `aidp-position-task-s0-continuous`, 61.391 spikes/s after the rest, since in the

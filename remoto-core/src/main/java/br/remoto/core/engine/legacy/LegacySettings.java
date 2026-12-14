@@ -224,6 +224,20 @@ public final class LegacySettings {
     public static final String MVC_FRACTION = "percentageOfMVC";
 
     /**
+     * The seed of the subject, which the original did not have (issue #123): an integer from which
+     * come the draws that build the subject, apart from the seed of the run. They are the thresholds
+     * and the velocities of the axons, the thresholds of the motoneurons and interneurons, the
+     * random positions of the motor units, the connections of the synapses, the MUAP of the Fortran
+     * and the truncated Gaussian of the velocities. The seed of the run keeps the rest: the
+     * descending command, the afferents, the noise of the spindles and of the joint, and every
+     * other draw. With the same seed of the subject and two seeds of the run, the subject is the
+     * same and the trials differ. Without a value, those draws stay in the sequence of the run, and
+     * the velocities of the Gaussian keep their fixed seed: the result is the same as before, bit for
+     * bit.
+     */
+    public static final String SUBJECT_SEED = "subjectSeed";
+
+    /**
      * The tetanus/twitch ratio and the saturation factor of each type of motor unit, which in the
      * original were fixed in the code of the {@code ConfigurationAssembler} and appeared on no
      * screen: "nucleus:type" → [twTet1, twTet2, b1, b2], from the first to the last of the type.
@@ -317,7 +331,7 @@ public final class LegacySettings {
      * the maps. A key outside this set is ignored by {@link #apply}, so the scenario validator
      * refuses it: a misspelled name would otherwise run with the default and report success.
      */
-    public static final Set<String> KEYS = Stream.of(PROPERTIES, SIGNALS, List.of(MVC_FRACTION), List.copyOf(MAP_KEYS))
+    public static final Set<String> KEYS = Stream.of(PROPERTIES, SIGNALS, List.of(MVC_FRACTION, SUBJECT_SEED), List.copyOf(MAP_KEYS))
             .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
 
     private LegacySettings() {
@@ -448,6 +462,9 @@ public final class LegacySettings {
         }
         if (settings.get(MVC_FRACTION) != null) {
             conf.setpercentageOfMVC(((Number) number(settings.get(MVC_FRACTION))).doubleValue());
+        }
+        if (settings.get(SUBJECT_SEED) != null) {
+            conf.setSubjectSeed(subjectSeed(settings.get(SUBJECT_SEED)));
         }
         if (settings.get(AXON_CONDUCTION_BLOCK) instanceof Map<?, ?> blocks) {
             for (Object o : conf.getNeuronTypes()) {
@@ -948,6 +965,9 @@ public final class LegacySettings {
         if (conf.getpercentageOfMVC() != ORIGINAL_PERCENTAGE_OF_MVC) {
             settings.put(MVC_FRACTION, conf.getpercentageOfMVC());
         }
+        if (conf.getSubjectSeed() != null) {
+            settings.put(SUBJECT_SEED, conf.getSubjectSeed());
+        }
         Map<String, Object> forces = new LinkedHashMap<>();
         if (conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
@@ -1210,6 +1230,33 @@ public final class LegacySettings {
 
     private static Object number(Object raw) {
         return raw instanceof Number n ? n : Double.valueOf(raw.toString());
+    }
+
+    /**
+     * The seed of the subject of a scenario, for the record of its run (issue #123); null without
+     * one, for a scenario of another engine, and for a value the run will refuse, so that writing
+     * the record never fails before the engine says what is wrong.
+     */
+    public static Long subjectSeedOf(br.remoto.core.scenario.Scenario scenario) {
+        if (scenario == null || scenario.legacy() == null
+                || !(scenario.legacy().get("settings") instanceof Map<?, ?> settings)
+                || settings.get(SUBJECT_SEED) == null) {
+            return null;
+        }
+        try {
+            return subjectSeed(settings.get(SUBJECT_SEED));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** The seed of the subject: a whole number, which a JSON reader may give as a double. */
+    private static long subjectSeed(Object raw) {
+        double value = ((Number) number(raw)).doubleValue();
+        if (value != Math.rint(value) || Math.abs(value) > 1L << 53) {
+            throw new IllegalArgumentException(SUBJECT_SEED + " must be a whole number up to 2^53: " + raw);
+        }
+        return raw instanceof Long l ? l : raw instanceof Integer i ? i : (long) value;
     }
 
     private static PropertyDescriptor descriptor(String property) {

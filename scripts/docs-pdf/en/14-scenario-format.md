@@ -91,6 +91,7 @@ before and after, and compare the two files.
 | `storedNeurons` | Which neurons store signals |
 | `axonConductionBlock` | The blocked fraction of each pool |
 | `axonVelocityDistribution` | The conduction velocities drawn from a truncated Gaussian, as in ReMoto_AIDP: per pool (`"SOL"`) or afferent (`"SOL:Ia"`), `mean`, `sd`, `min` and `max` in m/s; sorted, the slowest to the first S unit |
+| `subjectSeed` | The seed of the subject, a whole number: the draws that build the subject (the thresholds and velocities of the axons, the thresholds of the neurons, the random positions of the motor units, the connections, the MUAP of the Fortran and the velocities of the truncated Gaussian) follow it, and the `seed` of the scenario keeps the rest. One subject with two seeds gives two trials of the same person |
 | `hillActivation` | The activation of each Hill muscle: `"raikova"` (`"SOL": "raikova"`) for that of ReMoto_AIDP, with the twitch of Raikova of each unit in place of that of second order |
 | `hillAcceleration` | The acceleration of each Hill muscle: `"fortran"` (`"SOL": "fortran"`) for that of ReMoto_AIDP, (F_T − F·cos α)/(m·cos α), in place of (F_T·cos α − F·cos² α)/m; the equilibrium is the same, the effective inertia is m·cos α instead of m/cos α |
 | `muapModel` | The MUAP of each muscle: `"fortran"` (`"SOL": "fortran"`) for that of the Fortran ReMoto, with curves of peak 0.51 and 0.69 of the amplitude factor and 5% of dispersion per unit |

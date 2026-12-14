@@ -69,7 +69,8 @@ public final class FileRunRepository implements RunRepository {
         byte[] config = json.toBytes(scenario);
         RunManifest manifest = new RunManifest(runId, owner.value(), scenario.id(), scenario.name(),
                 Hashing.sha256Hex(config), scenario.seed(), engineVersion, RunStatus.QUEUED,
-                Instant.now(), null, null, null, false, null, batchId);
+                Instant.now(), null, null, null, false, null, batchId,
+                br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario));
         return locks.withLock(owner, () -> {
             Path dir = layout.runDir(owner, runId);
             try {
@@ -297,7 +298,7 @@ public final class FileRunRepository implements RunRepository {
             RunManifest imported = new RunManifest(runId, owner.value(), original.scenarioId(),
                     original.scenarioName(), original.scenarioSha256(), original.seed(), original.engineVersion(),
                     original.status(), original.createdAt(), original.startedAt(), original.finishedAt(),
-                    original.error(), false, true);
+                    original.error(), false, true, null, original.subjectSeed());
             byte[] configBytes = config;
             return locks.withLock(owner, () -> {
                 // the results were written outside the lock (a large .zip takes long); if the area

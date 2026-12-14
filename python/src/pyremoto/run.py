@@ -140,6 +140,12 @@ class Run:
         return int(self.manifest["seed"])
 
     @property
+    def subject_seed(self) -> int | None:
+        """The seed of the subject (scenario settings "subjectSeed"), or None for a run without one."""
+        value = self.manifest.get("subjectSeed")
+        return None if value is None else int(value)
+
+    @property
     def engine_version(self) -> str:
         return self.manifest.get("engineVersion", "")
 
@@ -162,6 +168,7 @@ class Run:
             "scenario_name": self.scenario_name,
             "scenario_sha256": self.scenario_sha256,
             "seed": self.seed,
+            "subject_seed": self.subject_seed,
             "engine_version": self.engine_version,
             "step_ms": self.step_ms,
             "duration_ms": self.duration_ms,

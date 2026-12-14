@@ -991,3 +991,66 @@ fluctuates 1.8 times as in the experiment, the coherence of the soleus is above 
 and that of the gastrocnemii below. The regularity of the units (ISI CV 0.05 at 2%, against 0.14 to
 0.21) and their rate (20 against 8 to 10 spikes/s) remain hypotheses, not tested. One run per
 condition, one seed; a fraction shared by the three muscles was not tested.
+
+## 12. The subject and the trial: the seed of the subject
+
+**Without `subjectSeed`, one seed draws the person and the trial together.** Every draw of a run
+comes from one sequence, seeded by the `seed` of the scenario, apart from two generators of their
+own. So a second seed is a second subject, with other thresholds, positions and connections, and not
+a second trial of the same one. The setting `subjectSeed` (issue #123) moves the draws that build
+the subject to a generator of their own, derived from it; the `seed` keeps the rest. Without the
+key nothing below changes, bit for bit: the reference hashes of the public scenarios and of the
+configurations of the original database are the same, and so is the engine version.
+
+The inventory, taken from the code on 2026-12-14. "Sequence" is the sequence of the `seed` of the
+scenario, in the order of the draws; "derived from `seed`" is a generator of its own, made from the
+`seed` and a name; "subject" is a generator made from `subjectSeed` and a name.
+
+| Draw | Where in the code | When | Generator without `subjectSeed` | Generator with it |
+|---|---|---|---|---|
+| Axon threshold and velocity of each afferent | `NeuronFactory.create` | build | sequence | subject |
+| Axon threshold and velocity of each motoneuron | `ElectroCalculation.getPattern`, `getPatternMerged` | build | sequence | subject |
+| Threshold and calcium threshold of each motoneuron and interneuron (`thresholdCv`, `thresholdCaCv`) | `NeuronFactory.create` | build | sequence | subject |
+| Velocities of the truncated Gaussian (`axonVelocityDistribution`, #86) | `NeuronFactory.velocities`, `TruncatedGaussian.sorted` | build | fixed seed (0) | subject |
+| Random position of each motor unit (`muDistribution` 2, or a preset unit without a point) | `MotorUnit.randomSpatialDistribution` | build | sequence | subject |
+| MUAP of the Fortran: curve, amplitude and duration of each unit (`muapModel`, #87) | `JointFactory.configureMotorUnits` | build | derived from `seed` ("muap" and the pool) | subject ("muap" and the pool) |
+| Connections of the synapses: tracts, interneurons, Renshaw cells and afferents | `SynapsesFactory.createSynapses` | build | sequence | subject |
+| Initial threshold of the gamma process of each afferent | `AfferentFiber.reset` | build | sequence | sequence |
+| Initial threshold and first spike of each tract axon | `TractSpikeGenerator.reset` | build | sequence | sequence |
+| A draw the original takes and discards (isometric ankle) | `IsometricAnkle` constructor | build | sequence | sequence |
+| Spikes of the afferents and of the tracts; the `random` and stochastic gamma signals | `AfferentFiber`, `TractSpikeGenerator`, `Modulation` | run | sequence | sequence |
+| Disturbance of the joint (inverted pendulum, position task) and of the spindle (its deviation is 0) | `InvertedPendulumAnkle`, `PositionTaskAnkle`, `MileusnicSpindle` | run, every step | sequence | sequence |
+| A draw the original takes and discards at every step of the Hill muscle | `HillMuscle.calculateVelocityAndLength` | run | sequence | sequence |
+
+**The velocities of the truncated Gaussian stay fixed without the option, on purpose.** They are
+drawn as in the Fortran ReMoto_AIDP, from a fixed seed, so a scenario with `axonVelocityDistribution`
+gives the same velocities whatever its `seed`, as it always did. With `subjectSeed` they follow the
+subject, like every other draw of the build, still sorted, the slowest to the first S unit.
+
+**Three draws of the build stay with the run.** The initial thresholds of the gamma processes of the
+afferents and of the tracts, and the first spike of each tract axon, are the state the point
+processes start from: they are part of the trial, not of the person. The draw of the isometric
+ankle is discarded, and stays where the original takes it.
+
+**A lesion keeps the subject.** The loss of motoneurons (#80) and of afferents (#107) builds the lost
+cells with the draws of the others, and the conduction block (#85) replaces the velocity after it is
+drawn. So, with one `subjectSeed`, a lesion keeps the thresholds, positions, MUAPs and connections
+of the units, as one patient keeps them from one visit to the next.
+
+**Two subjects with the same `seed` do not share the whole trial.** By reading of the code, not
+measured: the draws of the trial taken at the build are the same in number for every subject, but
+the afferents draw at their spikes, which depend on the subject, so the two sequences part at the
+first afferent spike that differs.
+
+**The record of the run names the subject.** With the key, the manifest of the run carries
+`subjectSeed` next to `seed` (and the exported provenance a line `subject seed`), so two runs of
+different subjects are told apart without opening the scenario; without it, the manifest is written
+as before.
+
+**How it is checked.** `SubjectSeedTest` builds the model as the engine does, without running it,
+and compares what the build produced, neuron by neuron and unit by unit: thresholds, input
+resistance, axon thresholds and velocities, positions, the total conductance each neuron receives
+and the number of synapses it makes, and the curve, amplitude and duration of each MUAP. Same
+`subjectSeed` and seeds 1 and 2: the same build, and other spikes in a run. Another `subjectSeed`:
+another build. `RngSubjectTest` checks that, without a seed of the subject, every new call returns
+exactly the draw the old one did.

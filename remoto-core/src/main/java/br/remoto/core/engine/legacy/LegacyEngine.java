@@ -207,6 +207,9 @@ public final class LegacyEngine implements SimulationEngine {
         });
 
         Rng.seed(seed);
+        if (conf.getSubjectSeed() != null) {
+            Rng.subjectSeed(conf.getSubjectSeed());
+        }
         try {
             sim.run();
         } finally {
