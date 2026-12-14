@@ -536,9 +536,10 @@ final class SweepCommand implements Callable<Integer> {
         byte[] config = json.toBytes(scenario);
         StorageFiles.writeAtomically(dir.resolve("config.json"), config);
         Instant now = Instant.now();
+        // with the seed of the subject, as remoto run writes it (issue #123): a design may go through subjects
         RunManifest manifest = new RunManifest(Ids.newId(), "cli", scenario.id(), scenario.name(),
                 Hashing.sha256Hex(config), scenario.seed(), engine.version(), RunStatus.RUNNING, now, now, null,
-                null, false);
+                null, false, null, null, br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario));
         return new Kept(dir, manifest, new CsvGzResultSink(dir.resolve("results")));
     }
 

@@ -172,6 +172,22 @@ class SweepDesignTest {
         }
     }
 
+    /** A design may go through subjects (issue #123): each kept row names its seed of the subject. */
+    @Test
+    void aKeptRowNamesTheSeedOfItsSubject() throws Exception {
+        Path plan = file("subjects.csv", "settings.subjectSeed,durationMs\n7,20\n8,20\n");
+        Path out = tmp.resolve("subjects");
+
+        assertThat(execute(new String[] {"sweep", SCENARIO.toString(), "--design", plan.toString(), "--keep-runs",
+                "-o", out.toString()}, "--measure", "n=count(disparos-SOL)")).isZero();
+
+        JsonCodec json = new JsonCodec();
+        for (int k = 0; k < 2; k++) {
+            RunManifest manifest = json.read(out.resolve("run-" + (k + 1)).resolve("manifest.json"), RunManifest.class);
+            assertThat(manifest.subjectSeed()).as("row %d", k + 1).isEqualTo(7L + k);
+        }
+    }
+
     /** Without a column seed, every row runs with the seed of the scenario, or that of --seed. */
     @Test
     void withoutAColumnSeedEveryRowHasTheSeedOfTheScenario() throws Exception {
