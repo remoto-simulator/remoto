@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 51 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 53 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 51 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 53 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 51 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 53 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 51 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 53 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 51 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 53 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -269,6 +269,36 @@
               persistente, recrutamento e desrecrutamento a cada ciclo, perda do desrecrutamento, e disparo que
               sobrevive ao comando; os números aqui são os do ReMoto, e só o comportamento é comparado. O curso no
               tempo e a origem das correntes estão em <a href="../models/#membrane">Os modelos</a>.</p>
+          </li>
+          <li id="recruitment-ta-trapezoid">
+            <b>A11 &middot; Contração em trapézio do tibial anterior</b>
+            <i>20 s &middot; recruitment-ta-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A contração com que as decomposições do EMG de alta densidade medem o limiar de recrutamento de cada
+              unidade motora, uma rampa de subida, um platô e uma rampa de descida da força, aqui nos 350
+              motoneurônios do tibial anterior. Os 400 axônios do trato descendente começam a 62,5 disparos/s, taxa
+              em que o núcleo fica em silêncio; a taxa deles sobe até 159,8 disparos/s em 6 s depois de 1 s de
+              repouso, fica lá por 6 s e volta em 6 s. Com um comando constante, essa taxa dá 30% do torque máximo do
+              modelo (18,97 N&middot;m), e as rampas levam os 5% do torque máximo por segundo dos registros. Na
+              semente 1, como está gravado, 145 motoneurônios disparam, o platô tem em média 28,5% do torque máximo e
+              os limiares de recrutamento têm mediana de 5,9% dele (quartis de 1,8% e 13,5%); 17 unidades começam no
+              platô, onde a taxa mediana é de 16,5 disparos/s, e as unidades recrutadas mais tarde disparam mais
+              devagar ali, 0,47 disparo/s a menos por % de limiar.</p>
+            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque, que não sobe em linha reta: a taxa do
+              comando e o torque não são proporcionais. <b>Mude</b> o nível com o remoto sweep e um design, cujas
+              colunas estão na descrição do cenário, e meça cada unidade com a função recruitment do pyremoto
+              (<a href="../scripting/">Fora do navegador</a>). A comparação com os registros está na issue #94.</p>
+          </li>
+          <li id="recruitment-triceps-trapezoid">
+            <b>A12 &middot; Contração em trapézio do tríceps sural</b>
+            <i>17 s &middot; recruitment-triceps-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A contração do A11 no tríceps sural, com as rampas de 5 s dos registros do sóleo e dos gastrocnêmios.
+              Os 400 axônios do trato começam a 40 disparos/s, taxa em que os três núcleos ficam em silêncio; a taxa
+              deles sobe até 117,9 disparos/s em 5 s depois de 1 s de repouso, fica lá por 5 s e volta em 5 s. Com um
+              comando constante, essa taxa dá 30% do torque máximo do modelo (180,7 N&middot;m). Na semente 1, como
+              está gravado, disparam 536 motoneurônios do sóleo, 205 do gastrocnêmio medial e 87 do lateral, o platô
+              tem em média 29,7% do torque máximo e o limiar de recrutamento mediano é de 5,6%, 5,6% e 5,1% dele; a
+              taxa mediana no platô é de 17,6, 17,5 e 17,4 disparos/s.</p>
+            <p><b>Olhe</b> os disparos dos três músculos ao lado do torque. <b>Mude</b> o nível como no A11.</p>
           </li>
         </ol>
       </div>

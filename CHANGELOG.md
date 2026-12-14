@@ -131,6 +131,24 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `projectfr-h-reflex-m-wave` (seed 1) the M wave has 1.03 mV from the baseline to its peak and
   1.21 mV·ms of area. A test checks that the runner and pyremoto give the same on that run, others
   the two on a triangle and a half sine of known area.
+- **The recruitment of each unit in a trapezoidal contraction, in pyremoto** (issue #94), the
+  measure that the decompositions of high-density EMG report. `trapezoid_phases` reads the rise,
+  the plateau and the fall from a target or a force, and `recruitment` gives, for each unit, the
+  force at its first spike on the rise (its recruitment threshold) and at its last on the fall,
+  the rate of its first three intervals, its rate on the plateau and the slope of its rate against
+  the force on the rise; a unit whose first spike falls on the plateau has no threshold and is
+  counted apart. `Recruitment.summary()` adds the quartiles and the line of the rate on the
+  plateau against the threshold.
+- **Public scenarios A11 and A12, `recruitment-ta-trapezoid` and `recruitment-triceps-trapezoid`**
+  (issue #94): the trapezoidal contraction of those recordings, in the tibialis anterior and in the
+  triceps surae. The rate of the 400 axons of the tract starts at a base at which the pool is
+  silent (62.5 and 40 spikes/s) and rises to the rate that gives 30% of the maximal torque of the
+  model with a constant command (159.8 and 117.9 spikes/s), with ramps of 6 s (5% of the maximal
+  torque per second, as in the recordings of the tibialis anterior) and of 5 s (as in those of the
+  triceps surae), a plateau of the same length and a second of rest at each end. At seed 1 the
+  median recruitment threshold is 5.9% of the maximal torque in the tibialis anterior and 5.1 to
+  5.6% in the three muscles of the triceps surae. The level is a column of a design of
+  `remoto sweep`. The public scenarios are now 53; the references of the other 51 are untouched.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 

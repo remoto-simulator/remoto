@@ -415,10 +415,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 51 public scenarios and the old database configurations
+## 3. The 53 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 51 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 53 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -452,7 +452,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 51 public scenarios escape it because the conversions
+state of the database configurations. The 53 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -502,7 +502,7 @@ Two notes on what the code does with that, both faithful to the original:
   with mean 5 Hz and standard deviation 0.5 Hz. The measured effect on irregularity is small next to
   the variability of the gamma threshold, but the term is per step and not per fibre.
 
-None of the 51 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
+None of the 53 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
 is empty in all of them.
 
 **The order does what the theory says.** With a stable muscle (engine `hill1`, section 7) and a
@@ -1330,12 +1330,12 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 51 public scenarios:
-- the 36 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 53 public scenarios:
+- the 38 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the 51 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
+- every Ia→motoneuron row of the 53 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
   is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -1401,3 +1401,132 @@ of configuration 24 discussed above and on the seed.
 The defaults of the scenario and of configuration 24 are unchanged. The 5000 ms and 2.1% are a
 measure, fitted at one intensity to a curve rebuilt from the summary of an article; which set of
 people the depression should follow is not settled here.
+
+## 15. Recruitment thresholds and rate coding in a trapezoidal contraction
+
+**What is compared (issue #94), the first step of the calibration from the bottom up of issue
+#103.** In a contraction whose force rises, holds and falls, a decomposition of high-density EMG
+gives, for each unit it finds, the force at its first spike on the rise (its recruitment threshold),
+its rate over its first three intervals (the rate at recruitment), its mean rate on the plateau and
+the slope of its rate against the force on the rise. ReMoto gives the same for every unit that
+fires, measured with the same functions (`trapezoid_phases` and `recruitment` of pyremoto; a unit
+whose first spike falls on the plateau has no threshold and is counted apart).
+
+- **The people**, three public datasets: Caillet et al. (2023, `datasets/caillet2023.md`), the
+  tibialis anterior at 30% (6 subjects) and 50% MVC (4); Avrillon et al. (2024,
+  `datasets/avrillon2024.md`), the tibialis anterior of one subject from 10 to 80% MVC; Hug et al.
+  (2021, `datasets/hug2021jap.md`, the raw files), the soleus and the medial and lateral
+  gastrocnemius of 6 subjects at 10, 30 and 50% MVC, three contractions each. Ramps of 5% MVC/s in
+  the tibialis anterior and of 5 s in the triceps surae; plateaus of 15 to 20 s.
+- **ReMoto**, the public scenarios A11 and A12 (`recruitment-ta-trapezoid` and
+  `recruitment-triceps-trapezoid`) at 10, 30 and 50% of the maximal torque of the model (the tract
+  in a Poisson process at 250 spikes/s: 18.97 N·m in the tibialis anterior, 180.7 N·m in the triceps
+  surae), seeds 1 to 5, step 0.05 ms, engine
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, 30 runs. The rate
+  of the tract rises from a base at which the pool is silent (62.5 and 40 spikes/s) to the rate that
+  gives the level with a constant command, with the ramps of the recordings and a plateau as long as
+  the ramp (2, 6 and 10 s in the tibialis anterior, 5 s in the triceps surae). The thresholds are read
+  from the torque of each run, in % of the maximal torque of the model; at 30% the plateau reached
+  27.9 to 32.4% of it in the tibialis anterior and 29.0 to 30.0% in the triceps surae.
+- **The spread.** A seed of ReMoto draws another subject and another trial (section 12), so the
+  spread between seeds stands for that between subjects. Each value below is the median of one
+  subject (in Hug et al., its contractions at the level together) or of one seed; the tables give the
+  median of those and, in brackets, their range. A subject counts when 5 or more of its units have a
+  threshold.
+
+The tibialis anterior, every unit with a threshold:
+
+| level | side | subjects | threshold / level | plateau rate (Hz) | rate at recruitment (Hz) | rate–force slope (Hz per % MVC) | plateau rate against threshold (Hz per % MVC) |
+|---|---|---:|---|---|---|---|---|
+| 10% | people | 1 | 0.69 | 12.9 | 10.0 | 0.68 | −0.07 |
+| 10% | ReMoto | 5 | 0.19 [0.16–0.25] | 12.3 [12.0–12.8] | 8.6 [8.5–8.8] | 1.07 [0.91–1.16] | −1.29 [−1.39 to −1.03] |
+| 30% | people | 7 | 0.51 [0.47–0.73] | 14.0 [12.6–17.2] | 10.0 [8.1–11.8] | 0.46 [0.28–0.66] | −0.13 [−0.17 to −0.07] |
+| 30% | ReMoto | 5 | 0.21 [0.19–0.26] | 16.2 [15.2–16.5] | 7.4 [7.2–7.4] | 0.39 [0.33–0.45] | −0.46 [−0.47 to −0.41] |
+| 50% | people | 5 | 0.66 [0.55–0.82] | 18.6 [15.4–21.3] | 13.2 [9.7–15.4] | 0.38 [0.17–0.49] | −0.25 [−0.49 to −0.04] |
+| 50% | ReMoto | 5 | 0.23 [0.21–0.24] | 18.9 [18.6–19.4] | 6.8 [6.7–7.1] | 0.29 [0.29–0.31] | −0.31 [−0.32 to −0.29] |
+
+The triceps surae at 30% (the medial and the lateral gastrocnemius of ReMoto against GM and GL):
+
+| muscle | side | subjects | threshold / level | plateau rate (Hz) | rate at recruitment (Hz) | rate–force slope (Hz per % MVC) | plateau rate against threshold (Hz per % MVC) |
+|---|---|---:|---|---|---|---|---|
+| SOL | people | 5 | 0.56 [0.32–0.65] | 7.5 [6.6–9.4] | 6.4 [5.6–7.9] | 0.22 [0.20–0.42] | −0.03 [−0.11 to 0.03] |
+| SOL | ReMoto | 5 | 0.19 [0.17–0.20] | 17.6 [17.6–17.6] | 8.1 [8.1–8.2] | 0.44 [0.44–0.46] | −0.50 [−0.51 to −0.49] |
+| GM | people | 6 | 0.59 [0.33–0.72] | 10.7 [8.5–11.6] | 7.6 [5.7–8.6] | 0.30 [0.22–0.44] | −0.08 [−0.12 to −0.03] |
+| GM | ReMoto | 5 | 0.19 [0.17–0.23] | 17.5 [16.8–17.7] | 8.2 [7.9–8.4] | 0.44 [0.43–0.47] | −0.50 [−0.52 to −0.48] |
+| GL | people | 4 | 0.84 [0.60–0.85] | 9.9 [9.2–11.7] | 7.3 [6.9–7.7] | 0.37 [0.25–0.59] | −0.07 [−0.17 to 0.03] |
+| GL | ReMoto | 5 | 0.21 [0.17–0.23] | 17.4 [17.2–17.8] | 8.1 [7.8–8.1] | 0.44 [0.43–0.47] | −0.50 [−0.52 to −0.49] |
+
+**The thresholds of ReMoto are a fifth of the level; those of the people, a half or more.** In
+every muscle and level, the median threshold of the units of ReMoto is 0.19 to 0.23 of the level
+(0.16 to 0.28 between seeds), against medians of 0.34 to 0.86 in the people. Most of the units
+that fire in ReMoto start early in the ramp, and the plateau rate falls steeply with the threshold:
+−1.25 to −1.32 Hz per % MVC at 10%, −0.46 to −0.50 at 30% and −0.31 to −0.34 at 50% in the four
+muscles, against −0.01 to −0.25 in the people.
+
+**That comparison depends on which units the decomposition finds, which is not known.** ReMoto
+reports every unit that fires: in the tibialis anterior, 145 of 350 at 30% (138 to 149 between
+seeds); a decomposition finds a few tens per contraction (62 per record in the tibialis anterior at
+30%, 2 to 16 in the triceps surae), and the usual reading is that it favours the larger units, whose
+action potentials stand out, and so the later recruited. Taking, in each seed, only the K largest
+units that fire (the last in the order of the pool), with K the median number of units per record of
+the people, the median threshold of ReMoto becomes 0.31, 0.58 and 0.67 of the level in the
+tibialis anterior at 10, 30 and 50% (against 0.69, 0.51 and 0.66 in the people) and 0.66 to 0.89 in
+the triceps surae (against 0.34 to 0.86). Apart from the tibialis anterior at 10% (one subject) and the lateral
+gastrocnemius (0.84 and 0.86 against 0.80 and 0.82), the people lie between all the units of ReMoto
+and its K largest: the sample alone could account for most of the gap. Which units a decomposition finds was not modelled here.
+
+**At the same thresholds, the rates of the people differ between muscles, and those of ReMoto do
+not.** To compare the rate coding without depending on the sample, the table takes, on each side,
+only the units whose threshold lies between the first and the third quartile of the people in that
+group:
+
+| muscle, level | thresholds (% MVC) | side | subjects | plateau rate (Hz) | rate at recruitment (Hz) | rate–force slope (Hz per % MVC) |
+|---|---|---|---:|---|---|---|
+| TA 30% | 9.2–22.6 | people | 7 | 14.2 [12.8–17.4] | 9.9 [8.3–13.2] | 0.53 [0.27–0.68] |
+| TA 30% | 9.2–22.6 | ReMoto | 5 | 13.4 [12.9–13.6] | 7.3 [7.1–7.6] | 0.56 [0.44–0.62] |
+| TA 50% | 22.8–40.8 | people | 5 | 18.4 [15.9–21.7] | 14.3 [9.8–15.4] | 0.41 [0.17–0.50] |
+| TA 50% | 22.8–40.8 | ReMoto | 5 | 14.4 [13.4–14.9] | 6.9 [6.6–7.6] | 0.44 [0.39–0.54] |
+| SOL 10% | 1.2–6.7 | people | 4 | 6.9 [5.4–8.6] | 6.0 [5.1–6.0] | 0.46 [−0.14–0.68] |
+| SOL 10% | 1.2–6.7 | ReMoto | 5 | 11.8 [11.6–12.2] | 6.8 [6.7–7.2] | 1.09 [1.06–1.20] |
+| SOL 30% | 10.1–23.2 | people | 3 | 7.6 [7.2–9.6] | 7.2 [6.7–7.9] | 0.28 [0.19–0.38] |
+| SOL 30% | 10.1–23.2 | ReMoto | 5 | 13.6 [13.4–13.8] | 8.0 [7.9–8.2] | 0.61 [0.57–0.67] |
+| SOL 50% | 22.9–42.4 | people | 3 | 9.9 [7.9–10.0] | 8.3 [5.0–8.6] | 0.21 [0.15–0.45] |
+| SOL 50% | 22.9–42.4 | ReMoto | 5 | 14.5 [14.2–14.8] | 9.0 [8.7–9.2] | 0.46 [0.45–0.49] |
+| GM 10% | 1.4–6.7 | people | 5 | 8.6 [8.0–9.2] | 6.0 [5.7–7.5] | 0.59 [0.45–0.88] |
+| GM 10% | 1.4–6.7 | ReMoto | 5 | 11.5 [11.2–11.5] | 7.0 [6.8–7.1] | 1.09 [1.01–1.27] |
+| GM 30% | 8.7–22.9 | people | 6 | 10.5 [9.7–11.9] | 7.7 [6.4–9.0] | 0.35 [0.26–0.45] |
+| GM 30% | 8.7–22.9 | ReMoto | 5 | 13.9 [13.9–14.5] | 8.4 [7.6–8.6] | 0.59 [0.55–0.64] |
+| GM 50% | 19.0–36.4 | people | 5 | 13.5 [11.1–14.6] | 9.3 [7.0–10.0] | 0.33 [0.22–0.34] |
+| GM 50% | 19.0–36.4 | ReMoto | 5 | 15.9 [15.8–16.2] | 9.1 [8.8–9.3] | 0.43 [0.40–0.46] |
+
+- **The soleus and the medial gastrocnemius.** ReMoto starts the units at about the rate of the
+  people (within 1 Hz), but raises the rate with the force about twice as steeply in the soleus and
+  1.3 to 1.9 times in the medial gastrocnemius, and so fires 4.6 to 6.0 Hz faster on the plateau in
+  the soleus and 2.4 to 3.4 Hz faster in the medial gastrocnemius, above every subject. (The lateral
+  gastrocnemius has 1 or 2 subjects in these windows.)
+- **The tibialis anterior.** The slope is within the range of the people, but ReMoto starts the
+  units at 6.9 to 7.3 Hz, against 9.9 and 14.3 Hz, and at 50% stays 4 Hz below on the plateau.
+- **The same motoneurons.** In configuration 24 the rows of `NEURON_TYPE` and `MARKOV_TYPE` of the
+  TA, the SOL, the MG and the LG are equal; only the twitch of the soleus differs (`MOTORUNIT_TYPE`).
+  With the same command, the four pools give the same rates: on the plateau at 30%, 16.2 Hz in the
+  tibialis anterior and 17.4 to 17.6 Hz in the triceps surae, against 14.0 and 7.5 to 10.7 Hz in the
+  people.
+
+**Hypotheses, not tested.** (a) The rates near recruitment and their rise with the drive are set by
+the slow potassium conductance of the motoneurons, the afterhyperpolarisation (`gKQ` in
+`MARKOV_TYPE`, by pool and type: for the S units, `GMAX` 17 and a closing rate `BETA` of 0.025
+ms⁻¹), the same in the four pools. Values of its own for each pool are the candidates for the next
+step of issue #103: a larger conductance in the soleus and the gastrocnemii, for half the slope with
+the same rate at recruitment, and a faster closing in the tibialis anterior, for units that start at
+10 to 14 Hz. (b) Within the S units, all of one type, the afterhyperpolarisation does not change with
+the size of the motoneuron, so nothing makes a later unit start faster, as it does in the tibialis
+anterior of the people. (c) If the decomposition does not favour the larger units, the gap in the
+thresholds points instead to the spread of excitability of the S units (`THRESHOLD1` to
+`THRESHOLD2`, 12.35 to 16.45 mV, and their sizes).
+
+**What this does not show.** The plateau of ReMoto is shorter than that of the people (2 to 10 s
+against 15 to 20 s). The afferents are off in both scenarios: there is no reflex, which the people
+have. The rate of the tract and the torque are not proportional, so a ramp of the command is not a
+ramp of the torque. The forces of Caillet et al. and of Hug et al. are not calibrated: there the
+plateau is taken as the nominal level. The levels of 70 and 80% of the tibialis anterior (one subject
+in the data) were not run. The numbers come from scripts outside this repository.

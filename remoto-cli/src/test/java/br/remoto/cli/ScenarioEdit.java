@@ -92,6 +92,26 @@ final class ScenarioEdit {
         tractSeries.put("DT:" + type, pairs);
     }
 
+    /**
+     * The tract in a gamma process of the given order, the rate of each axon (spikes/s) following a
+     * shape of the modulating signal ("trapezoid", "triangle", "ramp") above a base rate: the mean
+     * interval {@code meanMs} (a base of 1000/meanMs spikes/s; 0 for none) and the signal with the
+     * target "rate", from {@code tiniMs} to {@code tfinMs}, with the amplitude {@code rateHz} above
+     * the base and the width {@code widthMs} of each ramp and of the plateau. Every number of the
+     * signal is a cell of {@code DESCENDING_COMMANDS}, so a design of {@code remoto sweep} can change it.
+     */
+    void shapedTract(String type, int order, int meanMs, String shape, double rateHz, double tiniMs,
+            double widthMs, double tfinMs) {
+        gammaTract(type, meanMs, order);
+        Map<String, Object> key = Map.of("CD_NUCLEUS", "DT", "CD_NEURON_TYPE", type);
+        set("DESCENDING_COMMANDS", key, "CD_SIGNAL", shape);
+        set("DESCENDING_COMMANDS", key, "MOD_TYPE", "rate");
+        set("DESCENDING_COMMANDS", key, "TINI", tiniMs);
+        set("DESCENDING_COMMANDS", key, "TFIN", tfinMs);
+        set("DESCENDING_COMMANDS", key, "AMP", rateHz);
+        set("DESCENDING_COMMANDS", key, "WIDTH", widthMs);
+    }
+
     /** A velocidade de condução do axônio (m/s) do primeiro e do último neurônio do tipo. */
     void axonVelocity(String nucleus, String type, double from, double to) {
         Map<String, Object> key = Map.of("CD_NUCLEUS", nucleus, "CD_NEURON_TYPE", type);

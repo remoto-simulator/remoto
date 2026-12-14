@@ -7,8 +7,8 @@ import math
 import numpy as np
 import pytest
 
-from pyremoto import (Spectrum, cumulative_coherence, discharge_statistics, emg_spectrum, evoked_response, population_synchrony,
-                      power_law, steady)
+from pyremoto import (Spectrum, Trapezoid, cumulative_coherence, discharge_statistics, emg_spectrum, evoked_response,
+                      population_synchrony, power_law, recruitment, steady, trapezoid_phases)
 from pyremoto.analysis import detrend, envelope, lowpass
 
 STEP_MS = 0.05  # the step of the engine: 20 kHz
@@ -224,6 +224,101 @@ def test_the_window_and_the_pause():
     assert discharge_statistics([train], 100, 400).spikes[0] == 3
     with pytest.raises(ValueError):
         discharge_statistics([train], max_isi_ms=0)
+
+
+# ---------------------------------------------------------------------------- recruitment
+
+# a trapezoid of 30 (% of the maximal force): rest to 1 s, a ramp of 10 %/s to 4 s, a plateau to
+# 14 s, a ramp down to 17 s and rest to 20 s, one sample per millisecond
+_KNOTS = ([0, 1000, 4000, 14000, 17000, 20000], [0, 0, 30, 30, 0, 0])
+_FORCE_T = np.arange(0.0, 20001.0)
+_FORCE = (_FORCE_T, np.interp(_FORCE_T, *_KNOTS))
+_PHASES = Trapezoid((1000, 4000), (4000, 14000), (14000, 17000), 30.0)
+
+
+def _proportional_ramp(first_ms, a, b):
+    """Spikes on the ramp up from ``first_ms`` whose instantaneous rate is exactly ``a + b·F`` at the
+    middle of each interval, F the force of the ramp (0.01 per ms from 1 s): each interval solves
+    ``1000/Δ = a + b·c·(u + Δ/2)`` with ``u`` the time from the start of the ramp."""
+    c = 0.01
+    t = [float(first_ms)]
+    while True:
+        k = a + b * c * (t[-1] - 1000)
+        step = (-k + math.sqrt(k * k + 2000 * b * c)) / (b * c)
+        if t[-1] + step > 4000:
+            return np.array(t)
+        t.append(t[-1] + step)
+
+
+def test_the_phases_of_a_trapezoid():
+    phases = trapezoid_phases(_FORCE)
+    # 98 % of 30 is reached 60 ms before the end of the ramp up, and 2 % 60 ms after its start
+    assert phases.rise == pytest.approx((1060, 3940), abs=1)
+    assert phases.plateau == pytest.approx((3940, 14060), abs=1)
+    assert phases.fall == pytest.approx((14060, 16940), abs=1)
+    assert phases.level == pytest.approx(30, abs=0.01)
+    exact = trapezoid_phases(_FORCE, low=0, high=1)
+    assert (exact.rise, exact.plateau, exact.fall, exact.level) == ((1000, 4000), (4000, 14000), (14000, 17000), 30)
+
+
+def test_the_recruitment_of_each_unit():
+    ramp = _proportional_ramp(1600, 5, 0.5)                    # recruited at 6 %, at 5 + 0.5·F spikes/s
+    proportional = np.concatenate([ramp, np.arange(16600, 4000, -50)[::-1]])   # then 20/s, until 4 % down
+    on_the_plateau = np.arange(5000.0, 15001.0, 100)           # first fires on the plateau, 10/s, to 20 % down
+    paused = np.array([2000.0, 2100, 2200, 2700, 2800, 2900])  # from 10 %, a pause of 500 ms, quiet from 2.9 s
+    found = recruitment([proportional, on_the_plateau, [], paused], _FORCE, _PHASES, max_isi_ms=300)
+
+    assert found.recruitment[0] == pytest.approx(6.0) and found.derecruitment[0] == pytest.approx(4.0)
+    assert found.rate_slope[0] == pytest.approx(0.5, rel=1e-6)
+    assert found.recruitment_rate_hz[0] == pytest.approx(1000 / np.mean(np.diff(ramp[:4])))
+    assert found.plateau_rate_hz[0] == pytest.approx(20.0)
+    # recruited on the plateau: no threshold on the way up, one on the way down
+    assert found.on_plateau.tolist() == [False, True, False, False]
+    assert math.isnan(found.recruitment[1]) and found.derecruitment[1] == pytest.approx(20.0)
+    assert found.plateau_rate_hz[1] == pytest.approx(10.0)
+    assert math.isnan(found.recruitment_rate_hz[1]) and math.isnan(found.rate_slope[1])
+    # a silent unit is not measured: nan, never zero
+    for quantity in ("recruitment", "derecruitment", "recruitment_rate_hz", "plateau_rate_hz", "rate_slope"):
+        assert math.isnan(getattr(found, quantity)[2]), quantity
+    # the pause is not a rate: no rate at recruitment, and the four intervals of 100 ms make a flat slope
+    assert found.recruitment[3] == pytest.approx(10.0)
+    assert math.isnan(found.recruitment_rate_hz[3]) and found.rate_slope[3] == pytest.approx(0.0)
+    assert math.isnan(found.derecruitment[3]) and math.isnan(found.plateau_rate_hz[3])
+    assert found.recruited.tolist() == [True, False, False, True]
+    # with no longest interval, the pause counts
+    assert recruitment([paused], _FORCE, _PHASES).recruitment_rate_hz[0] == pytest.approx(1000 / (700 / 3))
+
+
+def test_the_plateau_rate_against_the_threshold_and_the_summary():
+    thresholds = [2.0, 6.0, 10.0, 14.0, 18.0]
+    trains = []
+    for th in thresholds:
+        isi = 1000 / (30 - 0.5 * th)                              # the later the unit, the slower on the plateau
+        trains.append(np.concatenate([np.arange(1000 + 100 * th, 4000, 100), np.arange(4000 + isi, 14000, isi)]))
+    summary = recruitment(trains, _FORCE, _PHASES).summary()
+    assert (summary["units"], summary["recruited"], summary["recruited_on_plateau"]) == (5, 5, 0)
+    assert [summary["recruitment_" + q] for q in ("min", "q1", "median", "q3", "max")] == pytest.approx(thresholds)
+    assert summary["recruitment_mean"] == pytest.approx(10.0)
+    assert summary["recruitment_sd"] == pytest.approx(np.std(thresholds, ddof=1))
+    assert summary["recruitment_rate_hz_median"] == pytest.approx(10.0)
+    assert summary["plateau_rate_slope"] == pytest.approx(-0.5)
+    assert summary["plateau_rate_intercept"] == pytest.approx(30.0)
+    assert summary["plateau_rate_r"] == pytest.approx(-1.0) and summary["plateau_rate_units"] == 5
+    assert summary["rate_slope_median"] == pytest.approx(0.0, abs=1e-9)   # 10/s all the way up
+    assert math.isnan(summary["derecruitment_median"])                    # all stop before the ramp down
+
+
+def test_what_recruitment_cannot_measure_is_refused():
+    with pytest.raises(ValueError, match="follow one another"):
+        Trapezoid((1000, 4000), (3000, 14000), (14000, 17000), 30.0)
+    with pytest.raises(ValueError, match="one interval"):
+        recruitment([[]], _FORCE, _PHASES, intervals=0)
+    with pytest.raises(ValueError, match="cover the trapezoid"):
+        recruitment([[]], (_FORCE_T[:10000], _FORCE[1][:10000]), _PHASES)
+    with pytest.raises(ValueError, match="start and end near zero"):
+        trapezoid_phases((_FORCE_T[:15000], _FORCE[1][:15000]))    # it does not come back down
+    with pytest.raises(ValueError, match="no positive value"):
+        trapezoid_phases((_FORCE_T, np.zeros_like(_FORCE_T)))
 
 
 # ---------------------------------------------------------------------------- across levels

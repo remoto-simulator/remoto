@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 51 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 53 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 51 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 53 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 51 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 53 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 51 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 53 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 51 scenarios come from is part of what they are:</p>
+          <p>Where the 53 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -274,6 +274,37 @@
               derecruitment, and firing that outlasts the command; the numbers here are those of ReMoto, and only the
               behavior is compared. The time course and the origin of the currents are in
               <a href="../models/#membrane">The models</a>.</p>
+          </li>
+          <li id="recruitment-ta-trapezoid">
+            <b>A11 &middot; Trapezoidal contraction of the tibialis anterior</b>
+            <i>20 s &middot; recruitment-ta-trapezoid &middot; <a href="../../simulator/en/?scenario=recruitment-ta-trapezoid">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The contraction with which the decompositions of high-density EMG measure the recruitment threshold of
+              each motor unit, a ramp up, a plateau and a ramp down of the force, here in the 350 motoneurons of the
+              tibialis anterior. The 400 axons of the descending tract start at 62.5 spikes/s, at which the pool is
+              silent; their rate rises to 159.8 spikes/s in 6 s after 1 s of rest, stays there for 6 s and comes back
+              down in 6 s. With a constant command, that rate gives 30% of the maximal torque of the model (18.97
+              N&middot;m), and the ramps take the 5% of the maximal torque per second of the recordings. At seed 1, as
+              stored, 145 motoneurons fire, the plateau averages 28.5% of the maximal torque, and the recruitment
+              thresholds have a median of 5.9% of it (quartiles 1.8% and 13.5%); 17 units start on the plateau, where
+              the median rate is 16.5 spikes/s, and the units recruited later fire slower there, by 0.47 spikes/s for
+              each % of threshold.</p>
+            <p><b>Look at</b> the raster of the tibialis anterior beside the torque, which does not rise in a straight
+              line: the rate of the command and the torque are not proportional. <b>Change</b> the level with remoto
+              sweep and a design, whose columns are in the description of the scenario, and measure each unit with the
+              function recruitment of pyremoto (<a href="../scripting/">Outside the browser</a>). The comparison with the
+              recordings is in issue #94.</p>
+          </li>
+          <li id="recruitment-triceps-trapezoid">
+            <b>A12 &middot; Trapezoidal contraction of the triceps surae</b>
+            <i>17 s &middot; recruitment-triceps-trapezoid &middot; <a href="../../simulator/en/?scenario=recruitment-triceps-trapezoid">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The contraction of A11 in the triceps surae, with the ramps of 5 s of the recordings of the soleus and
+              the gastrocnemii. The 400 axons of the tract start at 40 spikes/s, at which the three pools are silent;
+              their rate rises to 117.9 spikes/s in 5 s after 1 s of rest, stays there for 5 s and comes back down in
+              5 s. With a constant command, that rate gives 30% of the maximal torque of the model (180.7 N&middot;m).
+              At seed 1, as stored, 536 motoneurons of the soleus fire, 205 of the medial gastrocnemius and 87 of the
+              lateral one, the plateau averages 29.7% of the maximal torque, and the median recruitment threshold is
+              5.6%, 5.6% and 5.1% of it; the median rate on the plateau is 17.6, 17.5 and 17.4 spikes/s.</p>
+            <p><b>Look at</b> the rasters of the three muscles beside the torque. <b>Change</b> the level as in A11.</p>
           </li>
         </ol>
       </div>

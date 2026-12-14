@@ -1041,6 +1041,17 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             <code>amplitude</code> and <code>area</code>, and its
             <code>fraction</code> changes the 5&nbsp;%: <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50,
             stimulus_ms=5).latency_ms</code>.</p>
+          <p class="mt-11"><code>recruitment</code> is the recruitment of each unit in a trapezoidal contraction,
+            what the decompositions of the tibialis anterior and of the triceps surae report: a
+            <code>Recruitment</code> with the force at the first discharge of the ramp up (the recruitment threshold)
+            and at the last one of the ramp down, the rate at recruitment (the first three intervals), the rate on
+            the plateau and the slope of the rate against the force on the ramp up, one value per unit, and its
+            <code>summary()</code> the distribution of the thresholds and the line of the plateau rate against the
+            threshold. It takes the phases of the trapezoid, a <code>Trapezoid</code> of the protocol or the one that
+            <code>trapezoid_phases</code> reads from the target or from the force. The force goes in the unit wanted
+            for the thresholds, normalised first for a percentage of the maximal one, and the trains of a published
+            decomposition go in as a list of arrays in ms, so that the people and the model are the same measure:
+            <code>recruitment(run.spikes("disparos-TA"), (t, 100 * torque / mvc), trapezoid_phases((t, target)))</code>.</p>
           <p class="mt-11">The script <code>python/examples/force_variability.py</code> uses the three on the
             scenario <code>projectfr-force-variability</code>: the maximal contraction of the model, eight levels
             with the gamma commands of that study, ten seeds each, and a report with the table per level and the
