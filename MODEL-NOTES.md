@@ -942,7 +942,52 @@ recording (15 to 73 windows). In ReMoto the coherence between two muscles equals
 muscle at every depth, 0 to 10%, as one tract drives the three pools.
 
 So the slow input of the people is largely specific to each muscle, which agrees with the title of
-Hug et al. (2021), and a modulation common to the whole tract cannot reproduce it at any depth. A
-hypothesis, not tested: a slow input of its own for each muscle (one tract per muscle, or a shared
-fraction) would give the coherence within each muscle without that between them, and would change
-the fluctuation of the torque, which sums the three; by how much was not measured.
+Hug et al. (2021), and a modulation common to the whole tract cannot reproduce it at any depth.
+
+**One tract per muscle, each with a slow input of its own: chance between muscles, as in people,
+and a fifth to a quarter less fluctuation of the torque.** In a copy of the scenario, `DT:CM_ext`
+keeps only the soleus, and the two extensor tracts the scenario leaves inactive become copies of it
+that reach one gastrocnemius each: in `NEURON_TYPE`, `RBE_ext` and `RBI_ext` take the values of
+`CM_ext` (`Gm`, 400 axons, active) and `tractStd` 4; in `DESCENDING_COMMANDS`, its command (rate,
+140 spikes/s, 0 to 16 s); in `CONDUCTANCE_TYPE`, the rows `TR <tract>-MN S/FR/FF` take the GMAX,
+E, connectivity, delay and compartment of `TR CM_ext-MN` for the one muscle of the tract (soleus
+for `CM_ext`, MG for `RBE_ext`, LG for `RBI_ext`) and are switched off for the other two, and every
+`TR <tract>-IN` row of the three tracts is off. Each motoneuron receives the same input as before,
+and no axon reaches two muscles; the names are only labels. Each tract was then given the rate
+series of the sense test, `140·(1 + d·s_m(t))`, with `s_m` drawn as above with seed 95 (soleus),
+96 (MG) and 97 (LG); over 6 to 16 s their correlations are −0.04 to 0.08. A control gave the three
+tracts the same `s` (seed 95). Seed 1, 16 s, the engine above, the same measures (people's group
+sizes; between muscles, the matched size):
+
+| command | depth | torque mean / SD (% MVC) | within SOL / GM / GL | between GM–SOL / GM–GL / GL–SOL (mean within the two) |
+|---|---|---|---|---|
+| one tract | 0 | 46.8 / 0.33 | 0.13 / 0.15 / 0.13 | 0.12 (0.12) / 0.12 (0.13) / 0.11 (0.12) |
+| one tract, common signal | 2% | 47.2 / 1.04 | 0.34 / 0.51 / 0.39 | 0.27 (0.28) / 0.39 (0.40) / 0.27 (0.27) |
+| one tract, common signal | 5% | 48.2 / 2.65 | 0.66 / 0.79 / 0.67 | 0.58 (0.58) / 0.68 (0.68) / 0.57 (0.57) |
+| one per muscle | 0 | 47.6 / 0.34 | 0.11 / 0.12 / 0.11 | 0.10 (0.11) / 0.10 (0.11) / 0.09 (0.11) |
+| one per muscle, own signal | 2% | 47.8 / 0.83 | 0.35 / 0.51 / 0.37 | 0.13 (0.30) / 0.09 (0.39) / 0.12 (0.28) |
+| one per muscle, own signal | 5% | 48.7 / 1.92 | 0.65 / 0.76 / 0.72 | 0.13 (0.57) / 0.06 (0.69) / 0.12 (0.60) |
+| one per muscle, same signal | 5% | 48.8 / 2.61 | 0.64 / 0.77 / 0.70 | 0.51 (0.57) / 0.67 (0.70) / 0.54 (0.59) |
+
+- The split alone removes the broadband coherence between muscles: with all the units of the
+  smaller muscle it was 0.72 to 0.85 with one tract and is 0.07 to 0.12, so it came from the axons
+  the three pools shared. The torque does not change. The coherence within each muscle with all its
+  units is a little lower (0.82, 0.56 and 0.46 against 0.88, 0.68 and 0.51); a hypothesis, not
+  tested: another realization of the random connections and trains, with one seed.
+- With a signal of its own, the coherence within each muscle is as with the common signal at the
+  same depth, and that between muscles stays near chance (0.06 to 0.13), below that within both
+  muscles in all six cases: the pattern of the people.
+- The torque fluctuates less, by a fifth at 2% and a quarter at 5%, but still 1.8 and 4.2 times the
+  0.46% of the experiment. If the three muscles added to the torque in proportion to their maximum
+  forces in the scenario (3586, 1306 and 606 N) and their fluctuations added as independent ones,
+  the SD would fall to 0.70 of that with the common signal; the measured ratios are 0.80 and 0.72.
+  This is an order-of-magnitude reckoning, not a measure of the moment arms.
+- With the same signal in the three tracts the result is that of one tract (SD 2.61% against
+  2.65%; between equal to within), so the smaller fluctuation comes from the independence of the
+  signals, not from the split.
+
+No depth matches the coherence and the torque together in this form either: at 2% the torque
+fluctuates 1.8 times as in the experiment, the coherence of the soleus is above the people's median
+and that of the gastrocnemii below. The regularity of the units (ISI CV 0.05 at 2%, against 0.14 to
+0.21) and their rate (20 against 8 to 10 spikes/s) remain hypotheses, not tested. One run per
+condition, one seed; a fraction shared by the three muscles was not tested.
