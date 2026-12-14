@@ -9,6 +9,57 @@ This does not replace the published work, which is listed under
 [How to cite](README.md#how-to-cite). Where the model surprises you, the note says whether it is
 fidelity to the original ReMoto or a consequence of the modernisation.
 
+## The validity matrix
+
+What ReMoto reproduces and what it does not, one row per measure: the data it was checked against,
+the result, the condition of the measure and where the comparison is recorded, with its numbers and
+its engine. This table decides which measures can be the target of an inference (issue #112). A
+measure that does not reproduce, or was not checked, is not one. Every new comparison adds or
+updates a row ([CONTRIBUTING.md](CONTRIBUTING.md)).
+
+The status is what the comparison found, in its condition only:
+- **reproduces**: inside the spread of the people, or of the published values;
+- **does not reproduce**: outside it;
+- **open**: the comparison was made, but what it shows depends on something the model does not
+  represent;
+- **absent**: the model has no mechanism for the measure;
+- **not checked**: open data exist and an issue names them, but no comparison has been made.
+
+"As published" is the public scenario unchanged; a row of a variant names what was changed.
+
+| Measure | Scenario | Reference (licence) | Result: ReMoto against the reference | Condition | Status | Record |
+|---|---|---|---|---|---|---|
+| Membrane time constant of the S, FR and FF motoneurons, slow component | configuration 17, soleus | Zengel et al. (1985); Cisi and Kohn (2008), Table 5 (published values) | 10.6–11.5, 8.1–9.5 and 6.1–6.5 ms, against 10.4, 8.0 and 5.9 ms | a subthreshold step of current; `ln(V∞ − V)` fitted from 20 to 80 ms after it | reproduces | `CHANGELOG.md`, the time constant of the motoneuron characterization |
+| Recruitment threshold in a trapezoidal contraction (TA at 10 to 80% MVC; SOL, GM and GL at 10, 30 and 50%) | A11 and A12 as published | Caillet et al. (2023), Avrillon et al. (2024), Hug et al. (2021, JAP) (CC BY 4.0) | median 0.19 to 0.23 of the level, against 0.34 to 0.86; 0.31 to 0.89 with only the K largest units that fire, K the number the people's decompositions found | seeds 1 to 5, step 0.05 ms | open: which units a decomposition finds | section 15 |
+| Rate at recruitment, SOL and GM, at the people's thresholds | A12 as published | Hug et al. (2021, JAP) (CC BY 4.0) | within 1 Hz of the people: 6.8 to 9.1 Hz, against 6.0 to 9.3 Hz | seeds 1 to 5, step 0.05 ms | reproduces | section 15 |
+| Rate–force slope and plateau rate, SOL and GM, at the people's thresholds | A12 as published | Hug et al. (2021, JAP) (CC BY 4.0) | slope about twice that of the people in the SOL and 1.3 to 1.9 times in the GM; plateau 4.6 to 6.0 Hz (SOL) and 2.4 to 3.4 Hz (GM) above every subject | seeds 1 to 5, step 0.05 ms | does not reproduce | section 15 |
+| Rate–force slope, TA, at the people's thresholds | A11 as published | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | 0.56, 0.44 and 0.32 Hz per % MVC at 30, 50 and 70%, against 0.53, 0.41 and 0.32; 0.30 at 80%, against 0.48 (70 and 80%: one subject) | seeds 1 to 5, step 0.05 ms | reproduces (30 to 70%) | section 15 |
+| Rate at recruitment and plateau rate, TA, at the people's thresholds | A11 as published | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz, and from 50 to 80% fire 4 to 10 Hz below the people on the plateau (70 and 80%: one subject) | seeds 1 to 5, step 0.05 ms | does not reproduce | section 15 |
+| ISI CV and discharge rate of the units in a sustained plantarflexion | `projectfr-force-variability` as published (46.8% MVC) | Hug et al. (2021, JAP), the standing heel raise (CC BY 4.0) | ISI CV 0.04, against 0.14 to 0.21; about 20 spikes/s, against 8 to 10 | seed 1, 6 to 16 s; the tasks differ | does not reproduce | section 11 |
+| ΔF of the persistent inward currents | two motoneurons of `bistability-spasticity`, in isolation | open data named in issue #96 | −0.2 to 12.7 spikes/s as the modulation factor goes from 0 to 1 | a triangular ramp of current, 0 to 30 nA and back in 10 s | not checked | section 10; issue #96 |
+| Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | 0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups | does not reproduce | section 11 |
+| Coherence between two muscles, below that within each | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
+| Torque SD in a sustained plantarflexion near 47% MVC | `projectfr-force-variability` as published | Watanabe et al. (2013), Table 3 (published values) | 0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects) | seeds 1 to 4, 6 to 16 s | reproduces | section 11 |
+| Slope of the torque SD against the mean torque, log-log, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | 0.38 (95% CI 0.26 to 0.50), against 0.80 (0.63 to 0.97); 0.62 (0.51 to 0.72) with the rate of each level calibrated on its torque | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
+| Torque SD and CV across the levels, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | the SD rises up to 60% and falls at 70 and 80%, and the CV falls from 1.0 to 0.26%; in the people the SD rises to the end and the CV stays near 1.3% | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
+| Force of the muscle while it lengthens (force–velocity above 1) | the Hill muscle | the range of the literature, 1.4 to 1.8 times the isometric force | 1.58 in the slow fibres and 1.45 in the fast ones | the equations, not a run | reproduces | section 7 |
+| Mean and median frequency of the EMG of the soleus in the position task, subjects S0, S1 and S2 | `aidp-position-task-s0` to `-s2` as published | Cardoso de Oliveira et al. (2022), Table 4 (published values) | mean 126.9, 148.0 and 154.2 Hz, against 122.6, 146.6 and 145.3 Hz; median 115.5, 140.9 and 146.5 Hz, against 112.8, 141.4 and 138.1 Hz | ten seeds, 4 to 10 s | reproduces (S2 6% above) | `CHANGELOG.md`, the ReMoto_AIDP scenarios place their units at random (issue #85) |
+| Supramaximal CMAP of the TA and the SOL, baseline to the negative peak, with the default MUAP | `projectfr-h-reflex-m-wave` with the TA, GM and GL pools switched on | Simon et al. (2015), 22 controls (published values) | 2.28 and 5.13 mV, against 4.8 ± 0.3 and 11.3 ± 0.7 mV (mean ± SE): about 0.46 of both | 25 mA on the CPN or the PTN, seed 1, `emg-bruto`, 2 to 20 ms after the pulse | does not reproduce | issue #82 |
+| Supramaximal CMAP of the TA and the SOL, with the MUAPs of the `aidp-*` scenarios | as above, with the MUAP keys of the `aidp-*` scenarios | Simon et al. (2015), 22 controls (published values) | 4.89 and 11.60 mV | 20 to 40 mA, seed 1, `emg-bruto`, 2 to 20 ms after the pulse | reproduces | issue #82 |
+| Ratio of the CMAP of the TA to that of the SOL | the two rows above | Simon et al. (2015), 22 controls (published values) | 0.44 with the default MUAP and 0.42 with that of the `aidp-*` scenarios, against 0.43 | the two rows above | reproduces | issue #82 |
+| Maximal M wave of the soleus, peak to peak | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge" | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 7.7 mV at 50 µs and 6.8 to 6.9 mV at 2000 µs, against medians of 10.3 to 12.6 mV and no effect of the width | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
+| Chronaxie of the M wave | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 509 µs, against 545 µs (95% CI 488 to 601); 386 µs with `thresholdModel` "node" | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | reproduces ("charge"); does not reproduce ("node") | section 14 |
+| Chronaxie of the H reflex | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 664 µs, against 874 µs (95% CI 759 to 990) | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
+| Threshold of the H reflex over that of the M wave, against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.97 to 1.27, or the reflex never reaches the criterion, against medians of 0.39 to 0.80: in people the reflex comes first | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
+| Hmax/Mmax against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.12 at 50 µs to 0.64 at 2000 µs, against 0.47 to 0.54 at every width | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
+| Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | `projectfr-h-reflex-m-wave` as published | Ceñal Cisneros et al. (2026) (CC BY; published values); Floeter and Kohn (1997), through the thesis that described the model | none at any rate, since the Ia→motoneuron synapses have no dynamics ("N"), against 24% at 1 Hz. With the depression stored in the rows (1500 ms, 11%) switched on: 48% at 1 Hz, against 24% and 74% | trains of 10 pulses at 12.65 mA, seed 1 | absent (as published); does not reproduce (stored depression) | section 14.1 |
+| F wave | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `FWaveAbsenceTest` | absent | `FWaveAbsenceTest`; issue #125 |
+| Median frequency of the EMG at 5 to 20% MVC, and the median frequency and the duration of the surface MUAPs, in the four muscles of the ankle | — | de Freitas and Kohn (2024) (published values) | — | — | not checked | issue #97 |
+| Response of the Ia afferent with no fusimotor drive to stretch | — | Blum et al. (2017, 2020) (CC0) | — | — | not checked | issue #99 |
+| Variability of the torque, EMG against torque, force–velocity and force–length at the ankle | — | the datasets of issue #100 (licences there) | — | — | not checked | issue #100 |
+| Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
+| Intrinsic stiffness and reflex gain against perturbations of the position of the ankle | — | van 't Veld et al. (2021) (licences in issue #102) | — | — | not checked | issue #102 |
+
 ## 1. Bit-for-bit reproducibility
 
 **The same scenario, with the same seed and the same engine version, gives byte-identical results
