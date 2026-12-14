@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 53 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 54 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 53 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 54 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 53 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 54 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 53 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 54 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 53 scenarios come from is part of what they are:</p>
+          <p>Where the 54 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -305,6 +305,23 @@
               lateral one, the plateau averages 29.7% of the maximal torque, and the median recruitment threshold is
               5.6%, 5.6% and 5.1% of it; the median rate on the plateau is 17.6, 17.5 and 17.4 spikes/s.</p>
             <p><b>Look at</b> the rasters of the three muscles beside the torque. <b>Change</b> the level as in A11.</p>
+          </li>
+          <li id="delta-f-ta-triangle">
+            <b>A13 &middot; Triangular contraction of the tibialis anterior</b>
+            <i>22 s &middot; delta-f-ta-triangle &middot; <a href="../../simulator/en/?scenario=delta-f-ta-triangle">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The contraction with which the persistent inward currents of motor units are estimated in people by
+              the paired-unit method (ΔF), here in the 350 motoneurons of the tibialis anterior with the tract of
+              A11: the torque rises to 20% of the maximal one in 10 s and comes back down in 10 s, after 1 s of rest
+              and before 1 s more. The rate of the tract and the torque are not proportional, so the rate of the 400
+              axons follows a series, from 62.5 spikes/s, at which the pool is silent, to 141.6 spikes/s at the peak:
+              each rate of the calibration of A11 is placed when a torque rising at 2% of the maximal one per second
+              reaches its level. At seed 1, as stored, the torque peaks at 3.73 N&middot;m (19.7% of the maximal
+              one) at 11.1 s and stays within 1.2 points of the triangle, above it on the way down; 111 motoneurons
+              fire, and the median ΔF of the 74 units that have one is −0.14 spikes/s, where the young adults of the
+              open dataset OSF 3maut have 4.2.</p>
+            <p><b>Look at</b> the raster of the tibialis anterior beside the torque. <b>Change</b> the seed and
+              measure each unit with the function delta_f of pyremoto (<a href="../scripting/">Outside the
+              browser</a>). The comparison with the recordings is in issue #96.</p>
           </li>
         </ol>
       </div>
