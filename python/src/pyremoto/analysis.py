@@ -21,6 +21,10 @@ The population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000) measures
 units fire together beyond chance, from the spikes of all of them at once; that study used it in
 place of cross-correlation histograms of every pair.
 
+The coherence between the cumulative spike trains of two groups of units measures the input they
+share, frequency by frequency: from 0 to 5 Hz the common drive that the force follows (Negro, Yavuz
+and Farina, 2016), from 15 to 30 Hz (beta) what is attributed to the cortex.
+
 The discharge statistics are those of the runner (``rate``, ``isicv`` and ``cv2`` of ``remoto
 sweep``), unit by unit, so that a figure with one point per unit comes from the same definitions
 as the summaries of the sweep.
@@ -38,7 +42,7 @@ from typing import Any, Sequence
 import numpy as np
 
 __all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "emg_spectrum", "Spectrum",
-           "evoked_response", "EvokedResponse", "ONSET_FRACTION", "discharge_statistics", "UnitStatistics", "population_synchrony", "Synchrony", "power_law",
+           "evoked_response", "EvokedResponse", "ONSET_FRACTION", "discharge_statistics", "UnitStatistics", "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law",
            "PowerLaw", "MIN_INTERVALS"]
 
 #: The fewest intervals for a unit to be measured, as in the runner.
@@ -512,6 +516,161 @@ def population_synchrony(trains: Any, from_ms: float, to_ms: float, *, bin_ms: f
             by_chance += bins * probability * k * (k - 1) / 2.0
     psi = (coincident - by_chance) / by_chance if by_chance > 0 else math.nan
     return Synchrony(psi, coincident, by_chance, units, spikes, bins, occurrences)
+
+
+@dataclass(frozen=True)
+class Coherence:
+    """The coherence between the cumulative spike trains of two groups of units, averaged over draws.
+
+    ``frequencies_hz`` are those of the estimate, in steps of 1000 / ``window_ms``; ``coherence`` the
+    magnitude-squared coherence at each one, the mean over the draws; ``z`` the mean of its Fisher
+    transform, ``atanh(√C)·√(2L)``, minus the bias if one was asked for. ``segments`` is L, the
+    windows of the estimate; ``units`` how many units each group had; ``draws`` how many pairs of
+    groups were drawn; ``active`` and ``active_other`` the units that fired in the window, from which
+    the groups were drawn (``active_other`` is 0 within one set). ``confidence_level`` is the
+    coherence that one estimate of L independent windows exceeds by chance with probability
+    1 − ``confidence``, ``1 − (1 − confidence)^(1/(L − 1))`` (Rosenberg et al., 1989): it holds for
+    one pair of groups, not for the mean over draws, which varies less.
+    """
+
+    frequencies_hz: np.ndarray
+    coherence: np.ndarray
+    z: np.ndarray
+    segments: int
+    units: int
+    draws: int
+    active: int
+    active_other: int
+    confidence: float
+    confidence_level: float
+
+    def _band(self, low_hz: float, high_hz: float) -> np.ndarray:
+        band = (self.frequencies_hz >= low_hz) & (self.frequencies_hz <= high_hz)
+        if not band.any():
+            raise ValueError(f"no frequency of the estimate between {low_hz} and {high_hz} Hz")
+        return band
+
+    def mean(self, low_hz: float, high_hz: float) -> float:
+        """The mean coherence over the frequencies from ``low_hz`` to ``high_hz``, both included."""
+        return float(np.nanmean(self.coherence[self._band(low_hz, high_hz)]))
+
+    def area(self, low_hz: float, high_hz: float) -> float:
+        """The area under ``z`` from ``low_hz`` to ``high_hz``: the sum of its values times the step."""
+        step = float(self.frequencies_hz[1] - self.frequencies_hz[0])
+        return float(np.nansum(self.z[self._band(low_hz, high_hz)]) * step)
+
+
+def cumulative_coherence(trains: Any, from_ms: float, to_ms: float, *, other: Any = None,
+                         units: int | None = None, draws: int = 100, seed: int = 1,
+                         window_ms: float = 1000.0, overlap: float = 0.0, sampling_hz: float = 1000.0,
+                         taper: str = "hann", confidence: float = 0.95,
+                         bias_hz: tuple[float, float] | None = None) -> Coherence:
+    """The coherence between the cumulative spike trains (CSTs) of two groups of motor units.
+
+    ``trains`` is a :class:`~pyremoto.SpikeOutput` (``run.spikes("disparos-SOL")``) or a sequence of
+    arrays of spike times (ms), one per unit. Within one set, each draw splits the active units at
+    random into two groups of ``units`` each, with no unit in both (by default, half of the active
+    units). With ``other``, a second set (another muscle), each draw takes ``units`` from each set
+    (by default as many as the smaller set has active). A unit is active when it fires in the window.
+
+    The CST of a group counts the spikes of its units in bins of 1 / ``sampling_hz``, from ``from_ms``;
+    the window holds the whole bins that fit in it. The coherence is Welch's estimate in windows of
+    ``window_ms`` that start every ``window_ms · (1 − overlap)``, each with its mean removed and
+    multiplied by the ``taper`` (``"hann"`` or ``"boxcar"``), and it is averaged over ``draws`` pairs
+    of groups drawn by NumPy's ``default_rng(seed)``. Equal groups, windows of 1 s without overlap
+    and the mean coherence over many random pairs of groups are the processing of Negro, Yavuz and
+    Farina (2016), who took the mean from 1 to 5 Hz (``.mean(1, 5)``); they do not name the taper.
+    With ``bias_hz``, the mean of ``z`` in that band, where the units are expected not to be
+    coherent, is subtracted from ``z`` before the mean over the draws. ``segments`` (L) counts the
+    windows; with overlap they are not independent, and ``z`` and the confidence level, which assume
+    they are, are approximations.
+
+    In the band of 0 to 5 Hz the coherence measures the common input that the force follows, and
+    from 15 to 30 Hz (beta) what is attributed to the cortex.
+    """
+    if not (math.isfinite(from_ms) and math.isfinite(to_ms)) or not to_ms > from_ms:
+        raise ValueError(f"the window must be finite and go forwards: {from_ms} to {to_ms}")
+    if not (sampling_hz > 0 and window_ms > 0):
+        raise ValueError("the sampling rate and the window must be positive")
+    if not 0 <= overlap < 1:
+        raise ValueError(f"the overlap is a fraction from 0 up to (not including) 1: {overlap}")
+    if not 0 < confidence < 1:
+        raise ValueError(f"the confidence is between 0 and 1: {confidence}")
+    if draws < 1:
+        raise ValueError(f"at least one draw: {draws}")
+    if taper not in ("hann", "boxcar"):
+        raise ValueError(f"the taper is 'hann' or 'boxcar': {taper!r}")
+    bins = int(math.floor((to_ms - from_ms) * sampling_hz / 1000.0 + 1e-9))
+    per_window = int(round(window_ms * sampling_hz / 1000.0))
+    hop = max(1, int(round(per_window * (1.0 - overlap))))
+    segments = (bins - per_window) // hop + 1 if bins >= per_window else 0
+    if segments < 2:
+        raise ValueError(f"the window of {to_ms - from_ms} ms holds {segments} window(s) of {window_ms} ms;"
+                         " the coherence needs at least 2")
+    frequencies = np.fft.rfftfreq(per_window, 1.0 / sampling_hz)
+    if bias_hz is not None:
+        bias_band = (frequencies >= bias_hz[0]) & (frequencies <= bias_hz[1])
+        if not bias_band.any():
+            raise ValueError(f"no frequency of the estimate in the bias band {bias_hz}")
+
+    def binned(spikes: Any) -> list[np.ndarray]:
+        """The bin of each spike of each active unit: a CST is the count of a group's bins."""
+        out = []
+        for train in getattr(spikes, "trains", spikes):
+            t = np.asarray(train, dtype=float)
+            k = np.floor((t - from_ms) * sampling_hz / 1000.0 + 1e-9).astype(np.int64)
+            k = k[(t >= from_ms) & (k >= 0) & (k < bins)]
+            if k.size:
+                out.append(k)
+        return out
+
+    first = binned(trains)
+    second = binned(other) if other is not None else None
+    if second is None:
+        most = len(first) // 2
+        if most < 1:
+            raise ValueError(f"{len(first)} active unit(s): two groups need at least 2")
+    else:
+        most = min(len(first), len(second))
+        if most < 1:
+            raise ValueError("each set needs an active unit")
+    units = most if units is None else int(units)
+    if not 1 <= units <= most:
+        raise ValueError(f"{units} units per group; there can be from 1 to {most}")
+
+    window = np.hanning(per_window) if taper == "hann" else np.ones(per_window)
+    starts = np.arange(segments) * hop
+    rows = starts[:, None] + np.arange(per_window)[None, :]
+
+    def spectrum(group: list[np.ndarray]) -> np.ndarray:
+        cst = np.bincount(np.concatenate(group), minlength=bins).astype(float)
+        x = cst[rows]
+        return np.fft.rfft((x - x.mean(1, keepdims=True)) * window, axis=1)
+
+    rng = np.random.default_rng(seed)
+    total_c = np.zeros(frequencies.size)
+    total_z = np.zeros(frequencies.size)
+    for _ in range(draws):
+        if second is None:
+            order = rng.permutation(len(first))
+            fa = spectrum([first[i] for i in order[:units]])
+            fb = spectrum([first[i] for i in order[units:2 * units]])
+        else:
+            fa = spectrum([first[i] for i in rng.choice(len(first), units, replace=False)])
+            fb = spectrum([second[i] for i in rng.choice(len(second), units, replace=False)])
+        saa = (np.abs(fa) ** 2).mean(0)
+        sbb = (np.abs(fb) ** 2).mean(0)
+        sab = (fa * np.conj(fb)).mean(0)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            c = np.clip(np.abs(sab) ** 2 / (saa * sbb), 0.0, 1.0)
+        z = np.arctanh(np.sqrt(np.minimum(c, 1 - 1e-12))) * math.sqrt(2 * segments)
+        if bias_hz is not None:
+            z = z - np.nanmean(z[bias_band])
+        total_c += c
+        total_z += z
+    level = 1.0 - (1.0 - confidence) ** (1.0 / (segments - 1))
+    return Coherence(frequencies, total_c / draws, total_z / draws, segments, units, draws,
+                     len(first), 0 if second is None else len(second), confidence, level)
 
 
 # ---------------------------------------------------------------------------- across levels

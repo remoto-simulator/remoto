@@ -264,6 +264,49 @@ terminals, where the study took them; `disparos-soma-SOL` gives the index at the
 dispersion of the conduction (0.166 in this simulation). The values of the study are in its Table 3 and
 its Figure 10.
 
+## Common input: the coherence between cumulative spike trains
+
+The cumulative spike train (CST) of a group of motor units is the count of their spikes in bins of
+1 ms. The coherence between the CSTs of two groups measures the input they share, frequency by
+frequency: from 0 to 5 Hz the common drive that the force follows, from 15 to 30 Hz what is attributed
+to the cortex. `cumulative_coherence` splits the active units of a muscle at random into two halves,
+or takes as many from each of two muscles with `other=`, and averages over 100 draws; the defaults are
+the processing of Negro, Yavuz and Farina (2016), windows of 1 s without overlap. The simulation is the
+scenario `projectfr-force-variability`, the triceps surae driven by 400 descending axons, with its 16 s
+and its seed (`remoto run scenarios/projectfr-force-variability.json -o results/force-variability`).
+
+```python
+from pyremoto import Run, cumulative_coherence
+
+run = Run("results/force-variability")
+
+sol = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000)
+print(f"SOL: {sol.units} units per group, {sol.segments} windows of 1 s, chance {sol.confidence_level:.2f}")
+for low, high in ((1, 5), (15, 30), (100, 250)):
+    print(f"  {low} to {high} Hz: {sol.mean(low, high):.2f}")
+few = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000, units=10)
+print(f"SOL, 10 units per group, 1 to 5 Hz: {few.mean(1, 5):.2f}")
+
+between = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000, other=run.spikes("disparos-MG"))
+print(f"SOL-MG: {between.units} units from each, 1 to 5 Hz: {between.mean(1, 5):.2f}")
+```
+
+```
+SOL: 328 units per group, 10 windows of 1 s, chance 0.28
+  1 to 5 Hz: 0.88
+  15 to 30 Hz: 0.49
+  100 to 250 Hz: 0.48
+SOL, 10 units per group, 1 to 5 Hz: 0.20
+SOL-MG: 249 units from each, 1 to 5 Hz: 0.85
+```
+
+The coherence grows with the number of units in each group, so a simulated value is compared with a
+measured one at the same number: an experiment decomposes tens of units, and `units=` fixes it. The
+chance level is that of one estimate of L windows, `1 − 0.05^(1/(L − 1))`; the mean over the draws
+varies less, and for independent groups it is about 1/L. `sol.frequencies_hz` and `sol.coherence` are
+the spectrum, for a figure, and `sol.z` its Fisher transform, whose area in a band (`sol.area(0, 5)`)
+is how several studies report it.
+
 ## H reflex and M wave in one simulation
 
 ```python

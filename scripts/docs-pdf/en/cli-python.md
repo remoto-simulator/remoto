@@ -437,7 +437,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `sweep_local(scenario, parameter, values, measures, folder, seeds=, ...)` | `remoto sweep` called from Python; returns one line (a dict) per simulation, and `.summary` with `seeds` |
 | `Client(address)` | a ReMoto server: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(scenario, targets, ...)`, `rate_targets(...)`, `set_descending_command(...)` | searching for or setting the descending command (extra `calibrate`) |
-| `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)`, `evoked_response(...)` | measuring a contraction as an experiment does (extra `analysis`) |
+| `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)` | measuring a contraction as an experiment does (extra `analysis`) |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, file)` | export (extras `neo` and `nwb`) |
 
 Every function has its documentation, which Python shows with `help(name)`, for instance

@@ -18,6 +18,19 @@ identifiers below are those of `master`.
 To be released as 4.6.0. Software version on `master`: `4.6.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`.
 
+### Added
+
+- **The coherence between cumulative spike trains in pyremoto** (issue #95), the measure of the
+  input that motor units share. `cumulative_coherence` counts the spikes of a group of units in
+  bins of 1 ms (its cumulative spike train) and estimates the coherence between two groups by
+  Welch's method: the active units of a muscle split at random into two equal halves, or, with
+  `other=`, as many units from each of two muscles, averaged over 100 draws. The defaults are the
+  processing of Negro, Yavuz and Farina (2016): windows of 1 s without overlap, and the mean of the
+  band (`.mean(1, 5)`); the taper (Hann), the window, the overlap and the subtraction of the bias
+  of the Fisher transform can be changed to those of another study. It returns a `Coherence`, with
+  the spectrum, its Fisher transform, the level one estimate exceeds by chance, and the mean and
+  the area of a band. pyremoto is now 0.5.0.
+
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25192849](https://doi.org/10.5281/zenodo.25192849).

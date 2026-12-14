@@ -262,6 +262,49 @@ zero para unidades independentes, um pouco abaixo, e maior quanto mais as unidad
 soma, antes da dispersão da condução (0,166 nesta simulação). Os valores do estudo estão na Tabela 3 e na
 Figura 10 dele.
 
+## Entrada comum: a coerência entre trens cumulativos
+
+O trem cumulativo (CST) de um grupo de unidades motoras é a contagem dos disparos delas em intervalos de
+1 ms. A coerência entre os trens cumulativos de dois grupos mede a entrada que eles compartilham,
+frequência por frequência: de 0 a 5 Hz, o drive comum que a força segue; de 15 a 30 Hz, o que se atribui
+ao córtex. `cumulative_coherence` divide as unidades ativas de um músculo ao acaso em duas metades, ou
+toma o mesmo número de cada um de dois músculos com `other=`, e tira a média de 100 sorteios; os padrões
+são o processamento de Negro, Yavuz e Farina (2016), janelas de 1 s sem sobreposição. A simulação é a do
+cenário `projectfr-force-variability`, o tríceps sural acionado por 400 axônios descendentes, com os 16 s
+e a semente dele (`remoto run scenarios/projectfr-force-variability.json -o resultados/variabilidade`).
+
+```python
+from pyremoto import Run, cumulative_coherence
+
+run = Run("resultados/variabilidade")
+
+sol = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000)
+print(f"SOL: {sol.units} unidades por grupo, {sol.segments} janelas de 1 s, acaso {sol.confidence_level:.2f}")
+for de, ate in ((1, 5), (15, 30), (100, 250)):
+    print(f"  {de} a {ate} Hz: {sol.mean(de, ate):.2f}")
+poucas = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000, units=10)
+print(f"SOL, 10 unidades por grupo, 1 a 5 Hz: {poucas.mean(1, 5):.2f}")
+
+entre = cumulative_coherence(run.spikes("disparos-SOL"), 6000, 16000, other=run.spikes("disparos-MG"))
+print(f"SOL-MG: {entre.units} unidades de cada, 1 a 5 Hz: {entre.mean(1, 5):.2f}")
+```
+
+```
+SOL: 328 unidades por grupo, 10 janelas de 1 s, acaso 0.28
+  1 a 5 Hz: 0.88
+  15 a 30 Hz: 0.49
+  100 a 250 Hz: 0.48
+SOL, 10 unidades por grupo, 1 a 5 Hz: 0.20
+SOL-MG: 249 unidades de cada, 1 a 5 Hz: 0.85
+```
+
+A coerência cresce com o número de unidades em cada grupo; por isso um valor simulado se compara a um
+medido com o mesmo número: um experimento decompõe dezenas de unidades, e `units=` fixa esse número. O
+nível do acaso é o de uma estimativa de L janelas, `1 − 0,05^(1/(L − 1))`; a média dos sorteios varia
+menos e, para grupos independentes, fica perto de 1/L. `sol.frequencies_hz` e `sol.coherence` são o
+espectro, para uma figura, e `sol.z` a transformada de Fisher dele, cuja área numa faixa
+(`sol.area(0, 5)`) é como vários estudos a relatam.
+
 ## Reflexo H e onda M numa simulação
 
 ```python

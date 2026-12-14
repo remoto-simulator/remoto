@@ -177,8 +177,8 @@ measures it after a filter and after removing its drift, and `pyremoto.analysis`
 run, so that a simulated number and a published one are the same measure:
 
 ```python
-from pyremoto import (Scenario, discharge_statistics, emg_spectrum, population_synchrony, power_law,
-                      run_local, set_descending_command, steady)
+from pyremoto import (Scenario, cumulative_coherence, discharge_statistics, emg_spectrum,
+                      population_synchrony, power_law, run_local, set_descending_command, steady)
 
 scenario = Scenario.load("scenarios/projectfr-force-variability.json")
 run = run_local(scenario, "results/contraction", duration_ms=5000)   # or Run(...) of a run you have
@@ -193,6 +193,9 @@ units.summary()                                          # active and measured u
 spectrum = emg_spectrum(run.series("emg-bruto-SOL"), 2000, 5000)   # Welch, 1 Hz, band-pass of 10 to 500 Hz
 spectrum.mean_frequency(), spectrum.median_frequency()  # the MNF and the MDF, in Hz
 population_synchrony(run.spikes("disparos-SOL"), 2000, 5000).psi  # about 0 for independent units
+coherence = cumulative_coherence(run.spikes("disparos-SOL"), 0, 5000)  # two halves, 100 draws, 5 windows of 1 s
+coherence.mean(1, 5), coherence.confidence_level         # the common drive, and the level of chance
+cumulative_coherence(run.spikes("disparos-SOL"), 0, 5000, other=run.spikes("disparos-MG")).mean(1, 5)
 
 torques = []                                             # one run per level of the descending command
 for rate in (50, 100, 150):
@@ -228,6 +231,17 @@ law.slope, law.low, law.high                             # the slope in log-log,
   mean), `PSI = (NCI − NCI_indep) ÷ NCI_indep`. It takes the spikes as `discharge_statistics` does and
   returns a `Synchrony`, with the index and its parts. For independent units it is about zero,
   slightly below, since a unit does not fire twice in one bin.
+- **`cumulative_coherence`** is the coherence between the cumulative spike trains (the spikes of a
+  group of units counted in bins of 1 ms) of two groups of units, the measure of the input they
+  share. Each draw splits the active units of a muscle at random into two equal groups, or, with
+  `other=`, takes as many from each of two muscles; the estimate is Welch's, in windows of 1 s that
+  do not overlap with a Hann taper, and it is averaged over 100 draws (`draws=`, `seed=`). Equal
+  groups, windows of 1 s and the mean over draws are the processing of Negro, Yavuz and Farina
+  (2016); `window_ms`, `overlap`, `taper` and `bias_hz` change it to that of another study. It
+  returns a `Coherence`, with the spectrum, its Fisher transform `z`, the level that one estimate
+  exceeds by chance (`confidence_level`), `mean(low, high)` and `area(low, high)` of a band: from 0
+  to 5 Hz the common drive that the force follows, from 15 to 30 Hz what is attributed to the
+  cortex. For independent groups the mean coherence is about 1/L, L being the number of windows.
 
 `pyremoto.analysis` also has the pieces: `lowpass`, `detrend` and `envelope`.
 

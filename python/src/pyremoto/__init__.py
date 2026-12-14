@@ -12,7 +12,7 @@ synchrony of its units.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
@@ -20,9 +20,9 @@ from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
                         set_descending_command)
-from .analysis import (EvokedResponse, PowerLaw, Spectrum, Steady, Synchrony, UnitStatistics,  # noqa: E402
-                       discharge_statistics, emg_spectrum, evoked_response, population_synchrony, power_law,
-                       steady)
+from .analysis import (Coherence, EvokedResponse, PowerLaw, Spectrum, Steady, Synchrony, UnitStatistics,  # noqa: E402
+                       cumulative_coherence, discharge_statistics, emg_spectrum, evoked_response,
+                       population_synchrony, power_law, steady)
 from .neo_export import to_neo  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
 
@@ -33,6 +33,6 @@ __all__ = [
     "set_descending_command",
     "steady", "Steady", "emg_spectrum", "Spectrum", "evoked_response", "EvokedResponse",
     "discharge_statistics", "UnitStatistics",
-    "population_synchrony", "Synchrony", "power_law", "PowerLaw",
+    "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law", "PowerLaw",
     "to_neo", "to_nwb", "write_nwb", "__version__",
 ]

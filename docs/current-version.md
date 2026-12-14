@@ -804,7 +804,9 @@ standard deviation, and with the absolute value and 5 Hz gives the envelope of a
 the runner; `power_law` gives the slope of one measure against another in log-log, with its
 interval; `emg_spectrum` gives the spectrum of an EMG by Welch's method and its mean and median
 frequencies, with the processing of Cardoso de Oliveira et al. (2022) by default; and
-`population_synchrony` gives the population synchrony index of Yao et al. (2000).
+`population_synchrony` gives the population synchrony index of Yao et al. (2000); and
+`cumulative_coherence` gives the coherence between the cumulative spike trains of two groups of
+units, the measure of their common input, with the processing of Negro et al. (2016).
 `python/examples/force_variability.py` is the study of Watanabe et al. (2013) on
 `projectfr-force-variability` with them: the MVC of the model, eight levels, ten seeds each, a
 record per run and a report with the table and the figures.

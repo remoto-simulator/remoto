@@ -900,7 +900,11 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             regression. <code>emg_spectrum</code> is the spectrum of the EMG of Cardoso de Oliveira et al. (2022),
             a <code>Spectrum</code> with its mean and median frequencies, and <code>population_synchrony</code> the
             population synchrony index of Yao et al. (2000), a <code>Synchrony</code> with the index and its
-            parts. <code>evoked_response</code> is the latency and the duration of the sweep, an
+            parts. <code>cumulative_coherence</code> is the coherence between the cumulative spike trains of
+            two groups of units, the halves of a muscle drawn at random or two muscles with
+            <code>other=</code>, the processing of Negro et al. (2016): a <code>Coherence</code> with the
+            spectrum, the level of chance and the mean of a band, <code>.mean(1, 5)</code> for the common
+            drive. <code>evoked_response</code> is the latency and the duration of the sweep, an
             <code>EvokedResponse</code> with the baseline, the threshold and the two instants, and its
             <code>fraction</code> changes the 5&nbsp;%: <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50,
             stimulus_ms=5).latency_ms</code>.</p>

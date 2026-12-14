@@ -7,7 +7,7 @@ import math
 import numpy as np
 import pytest
 
-from pyremoto import (Spectrum, discharge_statistics, emg_spectrum, evoked_response, population_synchrony,
+from pyremoto import (Spectrum, cumulative_coherence, discharge_statistics, emg_spectrum, evoked_response, population_synchrony,
                       power_law, steady)
 from pyremoto.analysis import detrend, envelope, lowpass
 
@@ -347,3 +347,81 @@ def test_a_response_not_whole_in_the_window_has_no_number():
         evoked_response(_evoked(), 40, 50)
     with pytest.raises(ValueError, match="fraction"):
         evoked_response(_evoked(), 11, 30, fraction=0)
+
+
+# ---------------------------------------------------------------------------- coherence
+
+
+def _modulated_pool(units, rate_hz, duration_ms, depth, *, signal_seed=0, unit_seed=0):
+    """Units firing as Poisson processes whose rate follows one slow signal (0.5-4 Hz), common to all."""
+    signal_rng = np.random.default_rng(signal_seed)
+    t = np.arange(int(duration_ms)) / 1000.0
+    freqs, phases = signal_rng.uniform(0.5, 4.0, 8), signal_rng.uniform(0, 2 * np.pi, 8)
+    s = np.sin(2 * np.pi * freqs[:, None] * t[None, :] + phases[:, None]).sum(0)
+    rate = np.clip(rate_hz * (1 + depth * s / s.std()), 0, None) / 1000.0
+    rng = np.random.default_rng(unit_seed)
+    return [np.nonzero(rng.random(t.size) < rate)[0] + 0.5 for _ in range(units)]
+
+
+def test_cumulative_coherence_of_independent_units_stays_at_chance():
+    c = cumulative_coherence(_modulated_pool(40, 10, 60000, 0.0), 0, 60000, draws=20)
+    assert (c.segments, c.units, c.active, c.draws) == (60, 20, 40, 20)
+    assert c.frequencies_hz[1] == pytest.approx(1.0)
+    assert c.confidence_level == pytest.approx(1 - 0.05 ** (1 / 59))
+    # the mean of the estimate for independent groups is about 1/L, below the 95 % level of one estimate
+    assert 0.5 / 60 < c.mean(1, 5) < c.confidence_level
+    assert c.mean(15, 30) < c.confidence_level
+
+
+def test_cumulative_coherence_grows_with_the_common_input_in_its_band():
+    low = [cumulative_coherence(_modulated_pool(40, 10, 60000, d), 0, 60000, draws=20) for d in (0.0, 0.1, 0.3)]
+    assert low[0].mean(1, 5) < low[1].mean(1, 5) < low[2].mean(1, 5)
+    assert low[2].mean(1, 5) > 5 * low[2].confidence_level
+    assert low[0].area(1, 5) < low[1].area(1, 5) < low[2].area(1, 5)
+    # the common signal is below 5 Hz: the beta band stays at chance
+    assert all(c.mean(15, 30) < c.confidence_level for c in low)
+
+
+def test_cumulative_coherence_between_two_sets():
+    a = _modulated_pool(20, 10, 60000, 0.3, signal_seed=1, unit_seed=1)
+    alone = _modulated_pool(20, 10, 60000, 0.3, signal_seed=2, unit_seed=2)
+    shared = _modulated_pool(20, 10, 60000, 0.3, signal_seed=1, unit_seed=3)
+    apart = cumulative_coherence(a, 0, 60000, other=alone, draws=10)
+    together = cumulative_coherence(a, 0, 60000, other=shared, draws=10)
+    assert (apart.units, apart.active, apart.active_other) == (20, 20, 20)
+    assert apart.mean(1, 5) < apart.confidence_level < together.mean(1, 5)
+
+
+def test_cumulative_coherence_bias_and_draws():
+    trains = _modulated_pool(30, 10, 30000, 0.0)
+    plain = cumulative_coherence(trains, 0, 30000, draws=10)
+    unbiased = cumulative_coherence(trains, 0, 30000, draws=10, bias_hz=(100, 400))
+    # the Fisher z of a coherence magnitude is not centred on zero for independent groups
+    assert np.mean(plain.z[1:6]) > 0.8
+    assert abs(np.mean(unbiased.z[1:6])) < 0.5
+    again = cumulative_coherence(trains, 0, 30000, draws=10)
+    assert np.array_equal(plain.coherence, again.coherence)
+    other_seed = cumulative_coherence(trains, 0, 30000, draws=10, seed=2)
+    assert not np.array_equal(plain.coherence, other_seed.coherence)
+    boxcar = cumulative_coherence(trains, 0, 30000, draws=10, taper="boxcar", units=5)
+    assert boxcar.units == 5 and boxcar.mean(1, 5) < boxcar.confidence_level
+    half = cumulative_coherence(trains, 0, 30000, draws=10, overlap=0.5)
+    assert half.segments == 59          # windows of 1 s every 0.5 s in 30 s
+
+
+def test_cumulative_coherence_refuses_what_it_cannot_measure():
+    trains = _modulated_pool(4, 10, 5000, 0.0)
+    with pytest.raises(ValueError):
+        cumulative_coherence(trains, 0, 1500)               # one window of 1 s
+    with pytest.raises(ValueError):
+        cumulative_coherence(trains[:1], 0, 5000)           # one active unit
+    with pytest.raises(ValueError):
+        cumulative_coherence(trains, 0, 5000, units=3)      # two groups of 3 from 4 units
+    with pytest.raises(ValueError):
+        cumulative_coherence(trains, 0, 5000, taper="hamming")
+    with pytest.raises(ValueError):
+        cumulative_coherence(trains, 5000, 0)
+    with pytest.raises(ValueError):
+        cumulative_coherence(trains, 0, 5000, overlap=1.0)
+    with pytest.raises(ValueError):
+        cumulative_coherence(trains, 0, 5000).mean(600, 700)
