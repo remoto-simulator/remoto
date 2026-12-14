@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 47 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 48 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 47 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 48 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 47 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 48 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 47 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 48 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 47 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 48 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,9 +130,11 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>6 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+            <dd><b>7 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
               (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i>, para um
-              mecanismo que o original não tem. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o único que usa o motoneurônio de cinética contínua.</dd>
+              mecanismo que o original não tem. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o primeiro a usar o motoneurônio de cinética contínua.
+              E um sobre a tarefa de posição de S0 do ReMoto_AIDP, <i>Tarefa de posição (S0) com a membrana
+              contínua</i>: a mesma tarefa com esse motoneurônio e o comando recalibrado para ele.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -633,7 +635,7 @@
         <div class="prose">
           <p class="lead">As duas tarefas do ReMoto_AIDP com os três sujeitos dele: o mesmo experimento com axônios
             sadios, com axônios desmielinizados e com bloqueio de condução. Foram feitos para serem lidos de três em
-            três.</p>
+            três. O último é a tarefa de posição do sujeito saudável com a outra membrana do motoneurônio.</p>
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
@@ -690,6 +692,22 @@
               recruta estão bloqueadas e nenhum disparo chega a músculo nenhum (issue #85).</p>
             <p><b>Olhe</b> a variabilidade do ângulo contra a de S0: o artigo relata que em S2 ela quase
               dobra.</p>
+          </li>
+          <li id="aidp-position-task-s0-continuous">
+            <b>G7 &middot; Tarefa de posição (S0) com a membrana contínua</b>
+            <i>12 s &middot; aidp-position-task-s0-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A tarefa de posição do <a href="#aidp-position-task-s0">G4</a> com os motoneurônios de cinética contínua
+              no lugar dos canais de pulso do programa (Parâmetros &rarr; Motoneurônios, <i>Modelo de membrana</i>).
+              Com o comando do G4 essa membrana dá mais força e o pé vai a &minus;0,93&deg; em vez de &minus;0,11&deg;;
+              por isso, aqui o comando depois do repouso é de 61,4 disparos/s em vez de 72,5, o valor que dá a ela o
+              ângulo médio do G4 (issue #81). Como está gravado, de 4 a 10 s, o ângulo médio é &minus;0,13&deg; e o
+              desvio padrão dele 0,13&deg;, contra &minus;0,12&deg; e 0,06&deg; no G4.</p>
+            <p><b>Compare</b> a variabilidade do ângulo com a do G4: com a mesma média, ela é cerca do dobro (2,2
+              vezes na semente gravada, 1,8 vez em cinco sementes antes de as unidades serem posicionadas ao acaso), e
+              os motoneurônios do sóleo disparam mais devagar e de forma muito mais irregular (CV mediano do intervalo
+              entre disparos de 0,57 contra 0,18). O artigo relata que em S2 a variabilidade quase dobra
+              (<a href="#aidp-position-task-s2">G6</a>); só trocar a membrana faz quase o mesmo, por isso dois
+              sujeitos se comparam com a mesma membrana.</p>
           </li>
         </ol>
       </div>

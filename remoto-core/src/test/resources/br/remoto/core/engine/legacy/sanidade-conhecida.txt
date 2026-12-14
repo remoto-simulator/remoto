@@ -6,13 +6,13 @@
 # fique vermelha e para que consertar um cenario obrigue a apagar a linha dele daqui. Cada tipo
 # esta explicado no javadoc do metodo sanidade().
 #
-# forca-negativa (11 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
+# forca-negativa (12 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
 #   viscoso e negativo em encurtamento rapido. Com ativacao quase nula no inicio da corrida, a
 #   soma fica negativa — da ordem de -0,5 N contra centenas de N de forca maxima. Musculo
 #   traciona, nao empurra, mas grampear em zero mudaria a dinamica da articulacao, porque essa
 #   forca realimenta a aceleracao. PERGUNTA: o grampeamento e aceitavel para o modelo?
 #
-# evento-fora-da-janela (21 cenarios): instante registrado alem da duracao simulada. Em parte e
+# evento-fora-da-janela (22 cenarios): instante registrado alem da duracao simulada. Em parte e
 #   esperado: o instante dos trens de chegada na placa motora inclui o atraso de conducao a
 #   partir de um disparo ocorrido dentro da janela. O que NAO esta explicado e a magnitude em
 #   alguns tratos descendentes — projectfr-antidromic-stimulation tem evento em 218,9 ms numa
@@ -26,6 +26,8 @@ aidp-force-task-s1 | forca-negativa
 aidp-force-task-s2 | forca-negativa
 aidp-position-task-s0 | evento-fora-da-janela
 aidp-position-task-s0 | forca-negativa
+aidp-position-task-s0-continuous | evento-fora-da-janela
+aidp-position-task-s0-continuous | forca-negativa
 aidp-position-task-s1 | evento-fora-da-janela
 aidp-position-task-s1 | forca-negativa
 aidp-position-task-s2 | evento-fora-da-janela

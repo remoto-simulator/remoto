@@ -209,7 +209,7 @@ is now another realization and the numbers here do not repeat bit for bit.
   |---|---|---|---|
   | mean angle | −0.100 ± 0.039° | −0.106 ± 0.055° | −0.007° (−0.036 to +0.023) |
   | standard deviation of the angle | 0.068 ± 0.007° | 0.121 ± 0.014° | +0.052° (+0.035 to +0.070) |
-  | CV of the interspike interval, SOL / MG / LG | 0.19 / 0.14 / 0.11 | 0.54 / 0.38 / 0.33 | |
+  | median CV of the interspike interval, SOL / MG / LG | 0.19 / 0.14 / 0.11 | 0.54 / 0.38 / 0.33 | |
   | median rate of the soleus | 9.9 ± 0.3 spikes/s | 7.5 ± 0.5 spikes/s | −2.4 (−2.8 to −2.0) |
 
   The standard deviation of the angle is larger with the continuous membrane at every one of the
@@ -232,8 +232,13 @@ is now another realization and the numbers here do not repeat bit for bit.
 
 A comparison between two conditions of these tasks, two subjects or two commands, has to use the
 same membrane in both. Changing the membrane alone, at the same mean angle, multiplies the standard
-deviation of the angle by about 1.8. The six public scenarios keep the pulse membrane and the
-command of the program.
+deviation of the angle by about 1.8. The six `aidp-*` scenarios of the program keep the pulse
+membrane and its command; `aidp-position-task-s0-continuous` is the position task of S0 with the
+continuous membrane and the plateau of 61.4 spikes/s (61.391 in the file), at seed 1, with the
+motor units at random like the six. With them, at seed 1, the mean angle is −0.126° against
+−0.120° in `aidp-position-task-s0`, and its standard deviation 0.131° against 0.058°, 2.2 times:
+the mean stays calibrated and the variability stays larger. Without the random positions the
+scenario repeats, byte for byte, the run of this section at seed 1.
 
 ### 2.2 One run is a sample: the spread between seeds
 
@@ -303,10 +308,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 47 public scenarios and the old database configurations
+## 3. The 48 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 47 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 48 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -340,7 +345,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 47 public scenarios escape it because the conversions
+state of the database configurations. The 48 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -390,7 +395,7 @@ Two notes on what the code does with that, both faithful to the original:
   with mean 5 Hz and standard deviation 0.5 Hz. The measured effect on irregularity is small next to
   the variability of the gamma threshold, but the term is per step and not per fibre.
 
-None of the 47 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
+None of the 48 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
 is empty in all of them.
 
 **The order does what the theory says.** With a stable muscle (engine `hill1`, section 7) and a

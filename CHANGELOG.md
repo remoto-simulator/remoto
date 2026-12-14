@@ -201,6 +201,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   settings.afferentLoss.SOL:Ia`), the H reflex is 3.31, 2.72, 1.11, 0.08 and 0 mV peak to peak
   (EMG of the soleus from 28 to 50 ms) and the M wave 5.47 mV in all five (from 5 to 28 ms). The
   public scenarios are now 47.
+- **The public scenario `aidp-position-task-s0-continuous`** (G7, issue #81): the position task of
+  S0 with the continuous-kinetics motoneurons (`cdMotoneuronModel` = `mnModelContinuous`) and the
+  descending command recalibrated for them. With the command of the program, 72.46 spikes/s after
+  the rest, that membrane gives more force and the mean angle goes to −0.93° instead of −0.11°; at
+  61.4 spikes/s, found by a search on one seed, it was −0.139° at seed 1. In five seeds, over 4 to
+  10 s and with the motor units in their preset positions, the mean angle was that of the pulse
+  membrane (a paired difference of −0.007°, 95% interval −0.036 to +0.023) and its standard
+  deviation 1.8 times as large (0.121° against 0.068°), which held at 0.025 ms (MODEL-NOTES.md,
+  section 2.1). The scenario places the units at random, as the six `aidp-*` do since `d526d4c`: at
+  seed 1 the mean angle is −0.126° against −0.120° in `aidp-position-task-s0` and its standard
+  deviation 0.131° against 0.058°. The other scenarios are untouched; the public scenarios are now
+  48.
 - **Conduction velocities drawn from a truncated Gaussian** (issue #86): the
   `axonVelocityDistribution` key of the scenario settings, "nucleus" (a motoneuron pool) or
   "nucleus:type" (an afferent) → `mean`, `sd`, `min` and `max` (m/s), which `--param` reaches as

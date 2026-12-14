@@ -143,7 +143,8 @@ final class ScenarioGroups {
                 "aidp-force-task-s2",
                 "aidp-position-task-s0",
                 "aidp-position-task-s1",
-                "aidp-position-task-s2");
+                "aidp-position-task-s2",
+                "aidp-position-task-s0-continuous");
 
         group("complete",
                 "modelo-completo");
