@@ -266,6 +266,9 @@ class ResultsController {
         linha(sb, "scenario name", m.scenarioName());
         linha(sb, "scenario sha256", m.scenarioSha256());
         linha(sb, "seed", String.valueOf(m.seed()));
+        if (m.subjectSeed() != null) {
+            linha(sb, "subject seed", String.valueOf(m.subjectSeed())); // issue #123
+        }
         linha(sb, "engine version", m.engineVersion());
         linha(sb, "finished at", m.finishedAt() == null ? null : m.finishedAt().toString());
         linha(sb, "view", fileName(o));

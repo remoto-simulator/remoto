@@ -278,8 +278,9 @@ function remoto {
           <p class="mt-11">O <code>manifest.json</code> tem o <code>seed</code>, a <code>engineVersion</code>, o
             <code>scenarioSha256</code> (o SHA-256 dos bytes do <code>config.json</code>; veja
             <a href="#reproduce">Reproduzir</a>), o <code>status</code>
-            (<code>DONE</code>, <code>CANCELED</code> ou <code>FAILED</code>), os instantes de início e fim e, numa
-            falha, o <code>error</code>. Cada saída é um CSV compactado com cabeçalho, de três formas:</p>
+            (<code>DONE</code>, <code>CANCELED</code> ou <code>FAILED</code>), os instantes de início e fim, numa
+            falha o <code>error</code> e, num cenário com semente do sujeito, a
+            <code>subjectSeed</code>. Cada saída é um CSV compactado com cabeçalho, de três formas:</p>
         </div>
         <pre class="term"><span class="p">$</span> cd resultados/soleus
 <span class="p">$</span> gzip -dc results/forca-SOL.csv.gz | head -3        <span class="c"># uma série: tempo e valor, a unidade no cabeçalho</span>

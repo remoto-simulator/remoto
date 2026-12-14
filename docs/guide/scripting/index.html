@@ -280,8 +280,9 @@ function remoto {
           <p class="mt-11"><code>manifest.json</code> holds the <code>seed</code>, the <code>engineVersion</code>, the
             <code>scenarioSha256</code> (the SHA-256 of the bytes of <code>config.json</code>; see
             <a href="#reproduce">Reproduce</a>), the <code>status</code>
-            (<code>DONE</code>, <code>CANCELED</code> or <code>FAILED</code>), the start and end times and, on a
-            failure, the <code>error</code>. Each output is a compressed CSV with a header, in three shapes:</p>
+            (<code>DONE</code>, <code>CANCELED</code> or <code>FAILED</code>), the start and end times, on a
+            failure the <code>error</code> and, for a scenario with a seed of the subject, the
+            <code>subjectSeed</code>. Each output is a compressed CSV with a header, in three shapes:</p>
         </div>
         <pre class="term"><span class="p">$</span> cd results/soleus
 <span class="p">$</span> gzip -dc results/forca-SOL.csv.gz | head -3        <span class="c"># a series: time and value, the unit in the header</span>

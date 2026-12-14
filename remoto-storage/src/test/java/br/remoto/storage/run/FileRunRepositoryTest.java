@@ -284,6 +284,37 @@ class FileRunRepositoryTest {
     }
 
     /** A finished run of ana with two results. */
+    /**
+     * The seed of the subject of the scenario (its settings "subjectSeed", issue #123) goes into the
+     * manifest and stays there through the run, a pin and an export; a scenario without one writes
+     * the manifest as before, without the key.
+     */
+    @Test
+    void theManifestNamesTheSeedOfTheSubject() throws Exception {
+        br.remoto.core.scenario.Scenario subject = new br.remoto.core.scenario.Scenario(null, "s", "teste",
+                br.remoto.core.scenario.Scenario.CURRENT_SCHEMA_VERSION, 42, 100, 0.05,
+                br.remoto.core.scenario.Scenario.ENGINE_LEGACY,
+                java.util.Map.of("format", "remoto-legacy-db/1", "settings", java.util.Map.of("subjectSeed", 7)));
+        RunManifest m = runs.create(ana, subject, "motor-1");
+        assertThat(m.subjectSeed()).isEqualTo(7L);
+        CsvGzResultSink sink = new CsvGzResultSink(runs.resultsDir(ana, m.runId()));
+        sink.series("forca-SOL", "N", new double[]{0, 1}, new double[]{0.5, 1.5});
+        runs.save(ana, m.running(Instant.now()).finished(RunStatus.DONE, Instant.now(), null).withPinned(true));
+        assertThat(runs.find(ana, m.runId())).hasValueSatisfying(r -> assertThat(r.subjectSeed()).isEqualTo(7L));
+        ByteArrayOutputStream exported = new ByteArrayOutputStream();
+        runs.exportZip(ana, m.runId(), exported);
+        assertThat(runs.importZip(user("bruno"), new ByteArrayInputStream(exported.toByteArray())).subjectSeed())
+                .isEqualTo(7L);
+
+        RunManifest plain = runs.create(ana, scenario("x"), "motor-1");
+        assertThat(plain.subjectSeed()).isNull();
+        try (Stream<Path> files = Files.walk(data)) {
+            Path manifest = files.filter(f -> f.endsWith("manifest.json") && f.getParent().endsWith(plain.runId()))
+                    .findFirst().orElseThrow();
+            assertThat(Files.readString(manifest)).doesNotContain("subjectSeed").contains("\"seed\"");
+        }
+    }
+
     private RunManifest finishedRun() throws Exception {
         RunManifest m = runs.create(ana, scenario("x"), "motor-1");
         CsvGzResultSink sink = new CsvGzResultSink(runs.resultsDir(ana, m.runId()));

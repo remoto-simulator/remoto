@@ -1232,6 +1232,24 @@ public final class LegacySettings {
         return raw instanceof Number n ? n : Double.valueOf(raw.toString());
     }
 
+    /**
+     * The seed of the subject of a scenario, for the record of its run (issue #123); null without
+     * one, for a scenario of another engine, and for a value the run will refuse, so that writing
+     * the record never fails before the engine says what is wrong.
+     */
+    public static Long subjectSeedOf(br.remoto.core.scenario.Scenario scenario) {
+        if (scenario == null || scenario.legacy() == null
+                || !(scenario.legacy().get("settings") instanceof Map<?, ?> settings)
+                || settings.get(SUBJECT_SEED) == null) {
+            return null;
+        }
+        try {
+            return subjectSeed(settings.get(SUBJECT_SEED));
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     /** The seed of the subject: a whole number, which a JSON reader may give as a double. */
     private static long subjectSeed(Object raw) {
         double value = ((Number) number(raw)).doubleValue();

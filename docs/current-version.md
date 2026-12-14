@@ -1267,8 +1267,11 @@ original:
   the joint and every draw during the run. With one seed of the subject and two seeds of the
   scenario, the tables of the neurons and of the motor units are the same and the spikes differ: two
   trials of one person. A lesion (`motoneuronLoss`, `afferentLoss`, `axonConductionBlock`) is taken
-  after the draws and keeps them. Without the key nothing changes, bit for bit, and the engine
-  version is the same. The inventory of the draws is in `MODEL-NOTES.md`, section 1.1.
+  after the draws and keeps them. The manifest of the run carries `subjectSeed` next to `seed`, and
+  the exported provenance a line `subject seed`, so two runs of different subjects are told apart.
+  A protocol can go through subjects with `settings.subjectSeed`. Without the key nothing changes,
+  bit for bit: the manifest is written as before and the engine version is the same. The inventory
+  of the draws is in `MODEL-NOTES.md`, section 12.
 - **Load of the position task** (the *Load of the position task* field of the *Joint* screen,
   `percentageOfMVC`): the fraction of the maximum voluntary torque (79 N·m) that the pedal opposes
   to the foot, in the *Position Task* joint model. The original `ConfigurationAssembler` fixed it

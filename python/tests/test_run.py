@@ -15,6 +15,17 @@ def test_provenance(run):
     assert p["seed"] == 17 and p["engine_version"] == "remoto-legacy-test"
     assert p["scenario_name"] == "Synthetic" and p["scenario_sha256"] == "ab" * 32
     assert run.step_ms == 0.05 and run.duration_ms == 10.0 and run.status == "DONE"
+    assert run.subject_seed is None and p["subject_seed"] is None
+
+
+def test_subject_seed(run_dir):
+    # a run of a scenario with a seed of the subject (issue #123) names it in the manifest
+    import json
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    manifest["subjectSeed"] = 7
+    (run_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    with Run(run_dir) as r:
+        assert r.subject_seed == 7 and r.provenance()["subject_seed"] == 7 and r.seed == 17
 
 
 def test_catalog_and_kinds(run):

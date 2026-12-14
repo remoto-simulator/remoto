@@ -54,6 +54,19 @@ class ProvenanceCsvTest {
                 .hasValue("Number of points,3");
     }
 
+    /** The seed of the subject (issue #123) is a line of its own, and only when the run has one. */
+    @Test
+    void theSeedOfTheSubjectIsALineOfItsOwn() {
+        RunManifest m = manifesto();
+        RunManifest subject = new RunManifest(m.runId(), m.ownerId(), m.scenarioId(), m.scenarioName(),
+                m.scenarioSha256(), m.seed(), m.engineVersion(), m.status(), m.createdAt(), m.startedAt(),
+                m.finishedAt(), m.error(), m.pinned(), null, null, 7L);
+        ResultViews.Options o = opcoes(null, null, null, null, null);
+
+        assertThat(ResultsController.proveniencia(subject, o)).contains("# subject seed: 7");
+        assertThat(ResultsController.proveniencia(m, o)).doesNotContain("subject seed");
+    }
+
     @Test
     void oArquivoPodeSerRastreadoAteOQueOProduziu() {
         String bloco = ResultsController.proveniencia(manifesto(), opcoes(null, null, null, null, null));

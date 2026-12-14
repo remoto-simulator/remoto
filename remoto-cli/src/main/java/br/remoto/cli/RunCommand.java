@@ -113,7 +113,8 @@ final class RunCommand implements Callable<Integer> {
         byte[] config = json.toBytes(scenario);
         StorageFiles.writeAtomically(dir.resolve("config.json"), config);
         RunManifest manifest = new RunManifest(runId, "cli", scenario.id(), scenario.name(), Hashing.sha256Hex(config),
-                scenario.seed(), engine.version(), RunStatus.RUNNING, Instant.now(), Instant.now(), null, null, false);
+                scenario.seed(), engine.version(), RunStatus.RUNNING, Instant.now(), Instant.now(), null, null, false,
+                null, null, br.remoto.core.engine.legacy.LegacySettings.subjectSeedOf(scenario));
 
         ResultSink sink = new CsvGzResultSink(results);
         int[] lastDecile = {-1};
