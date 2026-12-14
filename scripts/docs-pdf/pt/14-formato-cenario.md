@@ -87,6 +87,7 @@ antes e depois, e comparar os dois arquivos.
 | `nerveStimulus` | Por nervo: `pulseWidth` (ms), `thresholdModel` e as constantes de tempo `tauMotor` e `tauSensory` |
 | `tractSeries` | Os pontos da modulação por série de cada trato |
 | `tractOrderSeries` | A ordem do processo gama de cada trato ao longo do tempo, em pares `[tempo (ms), ordem]`; cada ordem vale até a seguinte, e `tractStd` antes da primeira |
+| `tractSpikeTrains` | Trens de disparo no lugar do processo gama de um trato (`"DT:CM_ext": [[12.5, 30.1], [], ...]`): uma lista de instantes (ms) por axônio, a partir de 0 e sempre avançando, tantas listas quanto a quantidade do trato. Cada disparo chega às sinapses no passo mais próximo do seu instante; o gerador continua sorteando, e o resto da simulação é a mesma realização da semente. Em Python, `Scenario.set_tract_trains` os lê de um arquivo CSV de linhas `axônio,instante_ms` |
 | `storedNeurons` | Quais neurônios guardam sinais |
 | `axonConductionBlock` | A fração bloqueada de cada núcleo |
 | `axonVelocityDistribution` | As velocidades de condução sorteadas de uma gaussiana truncada, como no ReMoto_AIDP: por núcleo (`"SOL"`) ou aferente (`"SOL:Ia"`), `mean`, `sd`, `min` e `max` em m/s; ordenadas, a mais lenta na primeira unidade S |

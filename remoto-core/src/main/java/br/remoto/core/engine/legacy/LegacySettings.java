@@ -104,6 +104,17 @@ public final class LegacySettings {
     public static final String TRACT_ORDER_SERIES = "tractOrderSeries";
 
     /**
+     * Spike trains given to a descending tract in place of those of its generator, which the
+     * original did not have: "DT:type" → a list with one train per axon of the tract, each a list of
+     * times (ms) from 0 that only go forward (issue #106). The number of trains must be the quantity
+     * of the tract. Each spike reaches the synapses at the step nearest its time (at exactly half a
+     * step, the earlier one). The generator still runs and takes its draws, so the rest of the run is
+     * the same realization of the seed as without the trains, and trains equal to the spikes the
+     * generator fires give the same run; its rate, order and series no longer reach the synapses.
+     */
+    public static final String TRACT_SPIKE_TRAINS = "tractSpikeTrains";
+
+    /**
      * The model of the MUAP of a muscle, which the original did not let one choose: "nucleus" →
      * {@code "fortran"} for that of the Fortran ReMoto (issue #87), whose curves of Hermite-Rodriguez
      * are not normalized to the peak (about 0.51 and 0.69 of the amplitude factor, against 1 here),
@@ -298,7 +309,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
-            PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, HILL_ACTIVATION,
+            PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
             HILL_ACCELERATION, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
@@ -419,6 +430,19 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory())
                         && orderSeries.get(neu.getCdNucleus() + ":" + neu.getType()) != null) {
                     neu.setOrderSeriesPoints(orderPoints(orderSeries.get(neu.getCdNucleus() + ":" + neu.getType())));
+                }
+            }
+        }
+        if (settings.get(TRACT_SPIKE_TRAINS) instanceof Map<?, ?> trains) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory())
+                        && trains.get(neu.getCdNucleus() + ":" + neu.getType()) != null) {
+                    String key = neu.getCdNucleus() + ":" + neu.getType();
+                    double[][] given = spikeTrains(trains.get(key));
+                    if (given.length != neu.getQuantity()) {
+                        throw new IllegalArgumentException(trainCountMessage(key, neu.getQuantity(), given.length));
+                    }
+                    neu.setSpikeTrains(given);
                 }
             }
         }
@@ -635,7 +659,8 @@ public final class LegacySettings {
     /**
      * The entries each map of the settings can name in this configuration, matched as
      * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
-     * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES} and {@link #TRACT_ORDER_SERIES}, of an afferent for
+     * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES}, {@link #TRACT_ORDER_SERIES} and
+     * {@link #TRACT_SPIKE_TRAINS}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION} and
      * {@link #HILL_ACCELERATION}; the
@@ -664,6 +689,7 @@ public final class LegacySettings {
                 entries.get(TRACT_STD).add(key);
                 entries.get(TRACT_SERIES).add(key);
                 entries.get(TRACT_ORDER_SERIES).add(key);
+                entries.get(TRACT_SPIKE_TRAINS).add(key);
             } else if (ReMoto.AF.equals(neu.getCategory())) {
                 entries.get(AFFERENT_GAMMA_ORDER).add(key);
                 entries.get(AFFERENT_LOSS).add(key);
@@ -906,6 +932,19 @@ public final class LegacySettings {
         if (!orderSeries.isEmpty()) {
             settings.put(TRACT_ORDER_SERIES, orderSeries);
         }
+        Map<String, Object> spikeTrains = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory()) && neu.hasSpikeTrains()) {
+                List<List<Double>> trains = new ArrayList<>();
+                for (double[] train : neu.getSpikeTrains()) {
+                    trains.add(java.util.Arrays.stream(train).boxed().toList());
+                }
+                spikeTrains.put(neu.getCdNucleus() + ":" + neu.getType(), trains);
+            }
+        }
+        if (!spikeTrains.isEmpty()) {
+            settings.put(TRACT_SPIKE_TRAINS, spikeTrains);
+        }
         if (conf.getpercentageOfMVC() != ORIGINAL_PERCENTAGE_OF_MVC) {
             settings.put(MVC_FRACTION, conf.getpercentageOfMVC());
         }
@@ -1104,6 +1143,35 @@ public final class LegacySettings {
             flat[2 * i + 1] = ((Number) number(pair.get(1))).doubleValue();
         }
         return flat;
+    }
+
+    /** The trains of {@link #TRACT_SPIKE_TRAINS}, one list of times per axon; the NeuronVO checks the times. */
+    private static double[][] spikeTrains(Object raw) {
+        String shape = TRACT_SPIKE_TRAINS + ": os trens são uma lista com uma lista de instantes (ms) por axônio";
+        if (!(raw instanceof List<?> trains)) {
+            throw new IllegalArgumentException(shape);
+        }
+        double[][] given = new double[trains.size()][];
+        for (int i = 0; i < trains.size(); i++) {
+            if (!(trains.get(i) instanceof List<?> times)) {
+                throw new IllegalArgumentException(shape);
+            }
+            given[i] = new double[times.size()];
+            for (int k = 0; k < times.size(); k++) {
+                given[i][k] = ((Number) number(times.get(k))).doubleValue();
+            }
+        }
+        return given;
+    }
+
+    /**
+     * The message for trains that do not match the axons of their tract, which the run also gives
+     * when the quantity of the tract changed after the trains were read.
+     */
+    public static String trainCountMessage(String tract, int axons, int trains) {
+        return br.remoto.core.text.Texts.text("settings.tractSpikeTrains.count",
+                "tractSpikeTrains: o trato {0} tem {1} axônios e recebeu {2} trens; dê um trem a cada axônio, ou mude a quantidade do trato",
+                tract, Integer.toString(axons), Integer.toString(trains));
     }
 
     private static List<List<Double>> pairs(double[] flat) {

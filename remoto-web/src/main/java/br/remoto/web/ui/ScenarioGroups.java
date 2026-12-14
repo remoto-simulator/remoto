@@ -128,7 +128,8 @@ final class ScenarioGroups {
                 "remoto-36-identification-sol-mg",
                 "remoto-35-identification-lg",
                 "remoto-38-identsol",
-                "remoto-41-ammodrenshaw");
+                "remoto-41-ammodrenshaw",
+                "descending-command-common-input");
 
         // o corpo e a articulação, com o músculo de Hill
         group("posture",

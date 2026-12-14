@@ -741,6 +741,7 @@ s.tables                                   <span class="c"># os nomes das tabela
 s.table("NEURON_TYPE").rows(CD_NUCLEUS="SOL")
 s.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")   <span class="c"># quantas linhas mudou</span>
 s.settings                                 <span class="c"># as escolhas fora das tabelas, um dict</span>
+s.set_tract_trains("DT:CM_ext", "trens.csv")    <span class="c"># trens de disparo no lugar do processo gama de um trato; linhas axônio,instante_ms</span>
 s.save("meu-cenario.json")</pre>
         <div class="prose">
           <p class="mt-11"><code>run_local</code> roda um cenário (um <code>Scenario</code> ou o caminho de um

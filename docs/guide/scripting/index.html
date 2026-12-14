@@ -750,6 +750,7 @@ s.tables                                   <span class="c"># the names of the ta
 s.table("NEURON_TYPE").rows(CD_NUCLEUS="SOL")
 s.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")   <span class="c"># how many rows changed</span>
 s.settings                                 <span class="c"># the choices outside the tables, a dict</span>
+s.set_tract_trains("DT:CM_ext", "trains.csv")   <span class="c"># spike trains in place of the gamma process of a tract; lines axon,time_ms</span>
 s.save("my-scenario.json")</pre>
         <div class="prose">
           <p class="mt-11"><code>run_local</code> runs a scenario (a <code>Scenario</code> or the path of a file) with

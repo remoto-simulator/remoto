@@ -7,7 +7,10 @@ import br.remoto.core.simulation.setup.NeuronVO;
 /**
  * A descending tract or a noise source of the original model: identity and spike train. The
  * spikes come from br.remoto.core.model.tract.TractSpikeGenerator, modulated by the signal of the
- * tract.
+ * tract, or, for a descending tract given spike trains (scenario settings "tractSpikeTrains", issue
+ * #106), from the train of its axon. The generator then still runs and takes its draws, so that the
+ * random sequence of the rest of the run does not move, but its spikes, the record of its reset and
+ * its mean interval are left out.
  *
  * @author RRCisi
  */
@@ -20,6 +23,11 @@ public class NeuralTract extends Neuron
 
 	private final TractSpikeGenerator generator;
 
+	// The spike times (ms) given to this axon, or null; the next one to deliver; half a step
+	private final double[] givenTrain;
+	private int nextGiven;
+	private final double halfStep;
+
 	// The first tract of each type keeps the mean interval it used at each step (ISI mean value
 	// of the results screen): with a random modulation, it cannot be recomputed afterwards
 	private final boolean recordsMean;
@@ -31,7 +39,18 @@ public class NeuralTract extends Neuron
 	{
 		super(neu, index, misc);
 
-		this.recordsMean = index == 0 && br.remoto.core.simulation.ReMoto.TR.equals( neu.getCategory() );
+		if( createSignal && neu.hasSpikeTrains() )
+		{
+			if( index >= neu.getSpikeTrainCount() )
+				throw new IllegalArgumentException( br.remoto.core.engine.legacy.LegacySettings.trainCountMessage(
+						neu.getCdNucleus() + ":" + neu.getType(), neu.getQuantity(), neu.getSpikeTrainCount() ) );
+			this.givenTrain = neu.getSpikeTrain( index );
+		}
+		else
+			this.givenTrain = null;
+		this.halfStep = misc.getStep() / 2;
+
+		this.recordsMean = givenTrain == null && index == 0 && br.remoto.core.simulation.ReMoto.TR.equals( neu.getCategory() );
 
 		if( createSignal == true )
 		{
@@ -58,17 +77,20 @@ public class NeuralTract extends Neuron
 				{
 					public void fire(double t)
 					{
-						propagateSpike(t);
+						if( givenTrain == null )
+							propagateSpike(t);
 					}
 
 					public void record(double t)
 					{
-						terminalSpikeTrain.add( Double.valueOf(t) );
+						if( givenTrain == null )
+							terminalSpikeTrain.add( Double.valueOf(t) );
 					}
 
 					public void unrecordFirst()
 					{
-						terminalSpikeTrain.remove(0);
+						if( givenTrain == null )
+							terminalSpikeTrain.remove(0);
 					}
 
 					public void mean(double t, double mean)
@@ -87,6 +109,7 @@ public class NeuralTract extends Neuron
 		super.reset();
 
 		meanCount = 0;
+		nextGiven = 0;
 
 		generator.reset();
 	}
@@ -124,11 +147,25 @@ public class NeuralTract extends Neuron
 		try
 		{
 			generator.step(t);
+
+			// the spikes given up to half a step ahead go out now, at the time of the step, as the
+			// generator would fire them
+			while( givenTrain != null && nextGiven < givenTrain.length && givenTrain[nextGiven] <= t + halfStep )
+			{
+				nextGiven++;
+				propagateSpike(t);
+				terminalSpikeTrain.add( Double.valueOf(t) );
+			}
 		}
 		catch (RuntimeException e)
 		{
 			throw new IllegalStateException("Error while atualizing TR: " + cd + ": " + e.getMessage(), e);
 		}
+	}
+
+	/** Whether this tract fires the spike trains it was given instead of those of its generator. */
+	public boolean firesGivenTrain() {
+		return givenTrain != null;
 	}
 
 	public double meanValue(double time)

@@ -10,7 +10,9 @@ on the site and in ``docs/current-version.md``.
 from __future__ import annotations
 
 import copy
+import csv
 import json
+import math
 from pathlib import Path
 from typing import Any, Iterator, Mapping
 
@@ -142,6 +144,44 @@ class Scenario:
             raise ValueError("this scenario has no settings of the original engine") from e
         return legacy.setdefault("settings", {})
 
+    def set_tract_trains(self, tract: str, trains: Any, axons: int | None = None) -> int:
+        """Gives a descending tract these spike trains in place of its gamma process (issue #106).
+
+        ``tract`` is ``"DT:type"``, as in the other settings of a tract (``"DT:CM_ext"``).
+        ``trains`` is one sequence of spike times (ms) per axon, or the path of a CSV file with one
+        spike per line, ``axon,time_ms``: axons counted from 0, any order, a header line allowed.
+        From a file, the tract gets as many axons as the highest axon plus one, or ``axons``.
+
+        The quantity of the tract in ``NEURON_TYPE`` becomes the number of trains, the times of each
+        axon are sorted, and the trains go to ``settings["tractSpikeTrains"]``. Returns the number of
+        spikes. In a run, each spike reaches the synapses at the step nearest its time; the generator
+        of the tract still takes its draws, so the rest of the run is the same realization of the
+        seed, and its rate and order no longer reach the synapses.
+
+        >>> s.set_tract_trains("DT:CM_ext", "trains.csv")
+        """
+        nucleus, _, kind = tract.partition(":")
+        if not nucleus or not kind:
+            raise ValueError(f"a tract is named 'DT:type', as 'DT:CM_ext'; got {tract!r}")
+        if isinstance(trains, (str, Path)):
+            given = _read_trains(Path(trains), axons)
+        else:
+            given = [list(t) for t in trains]
+            if axons is not None and axons != len(given):
+                raise ValueError(f"{len(given)} trains for {axons} axons")
+        clean = []
+        for axon, train in enumerate(given):
+            times = sorted(float(t) for t in train)
+            if any(not math.isfinite(t) or t < 0 for t in times):
+                raise ValueError(f"axon {axon}: the times are finite and from 0 ms")
+            if any(a == b for a, b in zip(times, times[1:])):
+                raise ValueError(f"axon {axon}: the same time twice")
+            clean.append(times)
+        if self.table("NEURON_TYPE").set({"QUANTITY": len(clean)}, CD_NUCLEUS=nucleus, CD_NEURON_TYPE=kind) == 0:
+            raise KeyError(f"no tract {tract!r} in the table NEURON_TYPE")
+        self.settings.setdefault("tractSpikeTrains", {})[tract] = clean
+        return sum(len(t) for t in clean)
+
     # ---------------------------------------------------------------- tables
 
     @property
@@ -162,6 +202,29 @@ class Scenario:
 
     def __repr__(self) -> str:
         return f"Scenario({self.name!r}, seed={self.data.get('seed')}, duration_ms={self.data.get('durationMs')})"
+
+
+def _read_trains(path: Path, axons: int | None) -> list[list[float]]:
+    """The spikes of a CSV file of lines ``axon,time_ms``, one list of times per axon."""
+    by_axon: dict[int, list[float]] = {}
+    with path.open(encoding="utf-8", newline="") as f:
+        for line, row in enumerate(csv.reader(f), start=1):
+            if not "".join(row).strip():
+                continue
+            try:
+                axon, time = int(row[0]), float(row[1])
+            except (ValueError, IndexError):
+                if line == 1:
+                    continue  # a header
+                raise ValueError(f"{path}, line {line}: expected axon,time_ms; got {row}") from None
+            if axon < 0:
+                raise ValueError(f"{path}, line {line}: the axons are counted from 0")
+            by_axon.setdefault(axon, []).append(time)
+    highest = max(by_axon, default=-1)
+    count = highest + 1 if axons is None else axons
+    if highest >= count:
+        raise ValueError(f"{path}: axon {highest}, but the tract has {count} axons")
+    return [by_axon.get(axon, []) for axon in range(count)]
 
 
 def _matches(row: Mapping[str, Any], where: Mapping[str, Any]) -> bool:

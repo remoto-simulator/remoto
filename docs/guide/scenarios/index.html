@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 48 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 49 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 48 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 49 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 48 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 49 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 48 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 49 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 48 scenarios come from is part of what they are:</p>
+          <p>Where the 49 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -474,6 +474,24 @@
             <p><b>Change</b> that: switch the Renshaw cells on (Structure &rarr; Neural Elements) and compare the FFT of
               the force with and without recurrent inhibition &mdash; which is what the name suggests the author was
               after.</p>
+          </li>
+          <li id="descending-command-common-input">
+            <b>C9 &middot; Descending command with common input (imported spike trains)</b>
+            <i>1 s &middot; descending-command-common-input &middot; <a href="../../simulator/en/?scenario=descending-command-common-input">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/descending-command-common-input.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The soleus of <a href="#projectfr-descending-command">A5</a> driven by the same 400 descending axons
+              at the same mean rate, about 60 spikes/s, but with spike trains made outside ReMoto and given to the
+              tract (<code>tractSpikeTrains</code>): each axon fires a gamma process of order 10 at 59 spikes/s of
+              its own and takes 5% of the spikes of a common Poisson source at 20 spikes/s, so about 20 axons fire
+              together at each spike of the source, which the generator of ReMoto, whose axons are independent, does
+              not do. At seed 1, from 300 to 1000 ms, the population synchrony index of the soleus is 10.1 against
+              1.7 in A5, and 78 units fire against 59, at the same median rate, 8.1 and 8.2 spikes/s; the force is
+              13.6 N against 12.2 N.</p>
+            <p><b>Look at</b> the spikes of the tract (CM_ext) next to those of A5: the columns of spikes at the same
+              instant are the common source. <b>Change</b> the trains with
+              <code>python/examples/tract_trains.py</code> (the share, the rate of the source, the seed), which
+              writes the scenario again, or give a tract trains of your own with
+              <code>Scenario.set_tract_trains</code> of pyremoto, from a CSV file of lines
+              <code>axon,time_ms</code>.</p>
           </li>
         </ol>
       </div>

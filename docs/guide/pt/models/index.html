@@ -684,6 +684,12 @@
             pontos. O cenário também pode aplicar uma <b>corrente injetada</b> direto no soma ou no dendrito de um núcleo
             escolhido (como num experimento com eletrodo), usando a mesma família de sinais das entradas descendentes e
             dos estímulos de nervo.</p>
+          <p>Um trato também pode receber <b>trens de disparo feitos fora do ReMoto</b>, um por axônio: medidos,
+            decompostos de um EMG ou feitos por outro modelo (<code>tractSpikeTrains</code>, ou
+            <code>Scenario.set_tract_trains</code> no Python). Eles chegam às sinapses no lugar do processo pontual,
+            que continua com seus sorteios, e o resto da corrida segue a mesma realização da semente. Com eles, um
+            comando pode levar o que axônios independentes não levam, como disparos compartilhados por parte dos
+            axônios (<a href="../scenarios/#descending-command-common-input">cenário C9</a>).</p>
         </div>
       </div>
     </section>
@@ -923,7 +929,7 @@
             Prochazka e as distribuições das unidades na secção transversal também são escolhas: já estavam no ReMoto
             em Java, cujo banco não conseguia registrá-las. A membrana contínua do motoneurônio e a perda de motoneurônios são novas nesta versão
             (ver <a href="../../../pt/#credits">projetos relacionados em Créditos</a>). Um cenário que não escolhe fica com o
-            comportamento original, que é a regra que mantém os 48 cenários públicos reproduzíveis enquanto o modelo
+            comportamento original, que é a regra que mantém os 49 cenários públicos reproduzíveis enquanto o modelo
             cresce.</p>
           <p>Onde ficam os parâmetros, tela por tela, está no <a href="../">guia rápido</a>; o que cada cenário
             público liga está em <a href="../scenarios/">a lista de cenários</a>; e a ordem em que tudo isso roda

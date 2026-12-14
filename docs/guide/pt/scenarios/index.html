@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 48 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 49 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 48 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 49 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 48 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 49 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 48 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 49 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 48 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 49 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -462,6 +462,23 @@
               Renshaw estão desligadas na configuração como ela foi gravada.</p>
             <p><b>Mude</b> isso: ligue as células de Renshaw (Estrutura &rarr; Elementos neurais) e compare a FFT da força
               com e sem inibição recorrente &mdash; que é o que o nome sugere que o autor queria.</p>
+          </li>
+          <li id="descending-command-common-input">
+            <b>C9 &middot; Comando descendente com entrada comum (trens importados)</b>
+            <i>1 s &middot; descending-command-common-input &middot; <a href="../../../simulator/pt/?scenario=descending-command-common-input">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/descending-command-common-input.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O sóleo do <a href="#projectfr-descending-command">A5</a> movido pelos mesmos 400 axônios
+              descendentes, na mesma taxa média, cerca de 60 disparos/s, mas com trens de disparo feitos fora do
+              ReMoto e dados ao trato (<code>tractSpikeTrains</code>): cada axônio dispara um processo gama de ordem
+              10 a 59 disparos/s, só dele, e recebe 5% dos disparos de uma fonte de Poisson comum a 20 disparos/s, de
+              modo que uns 20 axônios disparam juntos a cada disparo da fonte, o que o gerador do ReMoto, de axônios
+              independentes, não faz. Na semente 1, de 300 a 1000 ms, o índice de sincronia da população do sóleo é
+              10,1 contra 1,7 no A5, e disparam 78 unidades contra 59, na mesma taxa mediana, 8,1 e 8,2 disparos/s; a
+              força é 13,6 N contra 12,2 N.</p>
+            <p><b>Olhe</b> os disparos do trato (CM_ext) ao lado dos do A5: as colunas de disparos no mesmo instante
+              são a fonte comum. <b>Mude</b> os trens com <code>python/examples/tract_trains.py</code> (a fração
+              compartilhada, a taxa da fonte, a semente), que grava o cenário de novo, ou dê a um trato trens seus
+              com <code>Scenario.set_tract_trains</code> do pyremoto, a partir de um arquivo CSV de linhas
+              <code>axônio,instante_ms</code>.</p>
           </li>
         </ol>
       </div>

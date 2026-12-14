@@ -87,6 +87,7 @@ before and after, and compare the two files.
 | `nerveStimulus` | Per nerve: `pulseWidth` (ms), `thresholdModel` and the time constants `tauMotor` and `tauSensory` |
 | `tractSeries` | The points of the series modulation of each tract |
 | `tractOrderSeries` | The order of the gamma process of each tract over time, as pairs `[time (ms), order]`; each order holds until the next, and `tractStd` before the first |
+| `tractSpikeTrains` | Spike trains in place of the gamma process of a tract (`"DT:CM_ext": [[12.5, 30.1], [], ...]`): one list of times (ms) per axon, from 0 and only going forward, as many lists as the quantity of the tract. Each spike reaches the synapses at the step nearest its time; the generator still takes its draws, so the rest of the run is the same realization of the seed. In Python, `Scenario.set_tract_trains` reads them from a CSV file of lines `axon,time_ms` |
 | `storedNeurons` | Which neurons store signals |
 | `axonConductionBlock` | The blocked fraction of each pool |
 | `axonVelocityDistribution` | The conduction velocities drawn from a truncated Gaussian, as in ReMoto_AIDP: per pool (`"SOL"`) or afferent (`"SOL:Ia"`), `mean`, `sd`, `min` and `max` in m/s; sorted, the slowest to the first S unit |

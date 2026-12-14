@@ -37,3 +37,46 @@ def test_unknown_names_are_refused(scenario_dict):
         Scenario({"name": "x"}).tables
     with pytest.raises(ValueError):
         Scenario({"name": "x"}).settings
+
+
+def _with_tract():
+    return Scenario({"name": "t", "seed": 1, "durationMs": 10.0, "legacy": {"tables": {"NEURON_TYPE": {
+        "columns": ["CD_NUCLEUS", "CD_NEURON_TYPE", "CD_CATEGORY", "QUANTITY"],
+        "rows": [["DT", "CM_ext", "TR", 400], ["SOL", "S", "MN", 75]]}}}})
+
+
+def test_set_tract_trains_from_lists(tmp_path):
+    s = _with_tract()
+    assert s.set_tract_trains("DT:CM_ext", [[5.0, 1.5], [], [0, 2]]) == 4
+    assert s.table("NEURON_TYPE").rows(CD_NEURON_TYPE="CM_ext")[0]["QUANTITY"] == 3
+    assert s.settings["tractSpikeTrains"] == {"DT:CM_ext": [[1.5, 5.0], [], [0.0, 2.0]]}
+    again = Scenario.load(s.save(tmp_path / "s.json"))
+    assert again.data["legacy"]["settings"]["tractSpikeTrains"]["DT:CM_ext"][0] == [1.5, 5.0]
+
+
+def test_set_tract_trains_from_csv(tmp_path):
+    f = tmp_path / "trains.csv"
+    f.write_text("axon,time_ms\n2,7.5\n0,3\n2,1.25\n\n", encoding="utf-8")
+    s = _with_tract()
+    assert s.set_tract_trains("DT:CM_ext", f) == 3
+    assert s.settings["tractSpikeTrains"]["DT:CM_ext"] == [[3.0], [], [1.25, 7.5]]
+    assert s.set_tract_trains("DT:CM_ext", str(f), axons=5) == 3
+    assert s.table("NEURON_TYPE").rows(CD_NEURON_TYPE="CM_ext")[0]["QUANTITY"] == 5
+    with pytest.raises(ValueError):
+        s.set_tract_trains("DT:CM_ext", f, axons=2)
+
+
+def test_set_tract_trains_refuses_what_the_engine_would(tmp_path):
+    s = _with_tract()
+    for bad in ([[-1.0]], [[2.0, 2.0]], [[float("nan")]]):
+        with pytest.raises(ValueError):
+            s.set_tract_trains("DT:CM_ext", bad)
+    with pytest.raises(ValueError):
+        s.set_tract_trains("CM_ext", [[1.0]])
+    with pytest.raises(KeyError):
+        s.set_tract_trains("DT:NO_SUCH", [[1.0]])
+    f = tmp_path / "bad.csv"
+    f.write_text("0,1\nx,2\n", encoding="utf-8")
+    with pytest.raises(ValueError):
+        s.set_tract_trains("DT:CM_ext", f)
+    assert "tractSpikeTrains" not in s.settings

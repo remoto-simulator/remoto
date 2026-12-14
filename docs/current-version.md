@@ -639,6 +639,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | Acceleration of the Hill muscle of ReMoto_AIDP | In the same state of the soleus, the acceleration of the original is cos² α times that of the Fortran, both vanish where the tendon force is the contractile force times cos α, and the default is the original's (`HillAccelerationTest`); the key reaches the Hill muscle of its nucleus and no other in the network of `aidp-force-task-s0`, is kept in `settings`, and an unknown acceleration is refused (`HillFortranAccelerationTest`) |
 | MUAP of the Fortran ReMoto | With one spike, A = 1 mV and λ = 1 ms, the two curves peak at 0.5104 and 0.69 mV, and those of the original at 1 mV; on `projectfr-h-reflex-m-wave` with the soleus in `"fortran"`, every output but the EMG is that of the run without the key, the amplitude of the 900 units is the original's times a factor of mean 1 and deviation 0.05, and it changes with the seed; the key is kept in `settings`, and an unknown model is refused (`FortranMuapTest`) |
 | Order series of the tracts | With the order 10 until 2000 ms and 1 afterwards, the 400 fibres of the command of `aidp-force-task-s0` have intervals with the coefficient of variation of each order, 0.316 at 40 Hz and 1 at 250 Hz (median fibre by fibre, within 5%); before the first point the order of `tractStd` holds; the series is kept in `settings`, and one with an order that is not positive, times that go back or no point is refused (`TractOrderSeriesTest`) |
+| Spike trains given to a tract | The spikes that the generator of the 400 axons of `projectfr-descending-command` fires in 300 ms, given back as trains, give every output of the motoneurons, the muscles and the joint the same, character by character; only the outputs of the tract change, its spikes without the record of the reset and its mean interval gone; with the step of 0.05 ms, a spike at 100.02 ms goes out at 100.0 ms and one at 100.03 ms at 100.05 ms; a number of trains other than the quantity of the tract, times below 0 or that go back are refused, and the settings keep the trains (`TractSpikeTrainsTest`) |
 | Rate series | The "series" shape interpolates the points, makes steps and is 0 outside the window; the 100 axons of CM_ext follow 0 Hz, a step to 200 Hz and a ramp back (around 2000 spikes on the plateau and 1000 on the ramp); the series is kept in `settings` (`ModulationTest`, `TractSeriesTest`) |
 | Batch protocols | The parameter changes a table cell, the `settings`, the seed or the duration; the measures; in the H/M curve of configuration 17, with no current no motoneuron fires in the window of the M wave and, with 40 mA, all of them do; in force variability, the longer interval gives less force; in the conditioning of the H reflex, the conditioning pulse of each simulation falls at the interval asked for and the reciprocal inhibition reduces the reflex (`SweepTest`); `remoto sweep` writes one row per simulation (`RemotoCliTest`) |
 | Decay with distance | With decay in the synapses of the CM_ext tract on the soleus, the share of the tract in the conductance of each motoneuron falls and is larger in the middle of the nucleus than at the ends; the value is kept in `settings` and comes back on reopening (`SynapseDistanceDecayTest`) |
@@ -840,6 +841,7 @@ record per run and a report with the table and the figures.
 | `ia880-h-reflex-conditioning` | *Conditioned H reflex*: the H reflex of the soleus (13 mA on the tibial nerve) conditioned by a 15 mA pulse on the common peroneal nerve, through the reciprocal Ia pathway | 0.1 s |
 | `bistability-spasticity` | *Bistability and self-sustained firing*: the 900 motoneurons of the soleus with the continuous-kinetics membrane and a neuromodulated persistent calcium current, under a cyclic ramp of the descending command that is then withdrawn; some keep firing after it ends (#17) | 8 s |
 | `h-reflex-afferent-loss` | *H reflex with loss of Ia afferents*: the H reflex of `projectfr-h-reflex-m-wave` at 14 mA, with 20% of the Ia afferents of the soleus lost, the largest; the M wave does not change | 0.05 s |
+| `descending-command-common-input` | *Descending command with common input (imported spike trains)*: `projectfr-descending-command` with the 400 axons given trains made by `python/examples/tract_trains.py`, about 60 spikes/s each, 5% of them from a common source | 1 s |
 | `projectfr-antidromic-stimulation` | *AntidromicSimulationofMNandRC*: Antidromic stimulation of 5 soleus motoneurons connected to 2 Renshaw cells | 0.6 s |
 | `projectfr-force-variability` | *ForceVariability*: Isometric force of the triceps surae with 400 axons in a gamma process, at 140 spikes/s | 16 s |
 | `projectfr-h-reflex-m-wave` | *H-ReflexM-WaveCurve*: H reflex and M wave of the soleus with a 12 mA pulse; the curve comes from `remoto sweep` | 0.05 s |
@@ -1180,6 +1182,20 @@ original:
   the instant the fibre fires, so a threshold drawn before a change keeps its order; the threshold
   of the reset takes the order at time 0, where the Fortran draws its first one with order 1, which
   changes one interval per fibre. Outside the gamma process the series has no effect.
+- **Spike trains given to a tract** (`tractSpikeTrains`: "DT:type" → one list of spike times in ms
+  per axon, issue #106): trains made outside ReMoto (measured, decomposed from an EMG, or from
+  another model) drive the synapses of the tract in place of its gamma process. There must be one
+  train per axon, as many as the quantity of the tract, with times from 0 that only go forward.
+  Each spike reaches the synapses at the step nearest its time, at exactly half a step the earlier
+  one. The generator of the tract still runs and takes its draws, so the rest of the run is the
+  same realization of the seed as without the trains; its rate, order and series no longer reach
+  the synapses, and its mean interval is no longer an output. The output of the tract and its rows
+  in the summary table count the spikes given, without the record of the reset at 0 ms (or at the
+  start of the signal) that the trains of the generator carry. The spikes the generator fires,
+  given back as trains, give the same run: every output of the motoneurons, the muscles and the
+  joint is the same, character by character (`TractSpikeTrainsTest`). In Python,
+  `Scenario.set_tract_trains` reads the trains from a CSV file of lines `axon,time_ms` and sets the
+  quantity of the tract to their number.
 - **Rate series of the tracts** (the *series* modulation and the new part of the *Descending
   Commands* screen, `tractSeries`: "DT:type" → a list of pairs of [time in ms, value]): the signal
   follows the points, interpolated, from the first to the last (two points at the same time make a

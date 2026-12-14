@@ -684,6 +684,12 @@
             amplitude-modulated sine, square, ramp, triangle, trapezoid, random, or an arbitrary series of points.
             A scenario can also inject a <b>current</b> straight into the soma or the dendrite of a chosen pool (like an
             intracellular electrode) using the same family of signals, and nerve stimuli draw on those same shapes too.</p>
+          <p>A tract can also take <b>spike trains made outside ReMoto</b>, one per axon: measured, decomposed from
+            an EMG or made by another model (<code>tractSpikeTrains</code>, or <code>Scenario.set_tract_trains</code>
+            in Python). They reach the synapses in place of the point process, which still takes its draws, so the
+            rest of the run stays the same realization of the seed. With them a command can carry what independent
+            axons cannot, such as spikes shared by part of the axons
+            (<a href="../scenarios/#descending-command-common-input">scenario C9</a>).</p>
         </div>
       </div>
     </section>
@@ -922,7 +928,7 @@
             the activation of the Hill muscle. The Hill muscle, the Raikova twitch, the Prochazka spindle and the
             distributions of the units in the cross-section are choices too: they were already in the Java ReMoto,
             whose database could not record them. The continuous motoneuron membrane and the loss of motoneurons are new in this version (see <a
-              href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behavior, which keeps the 48 public
+              href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behavior, which keeps the 49 public
             scenarios reproducible as the model grows.</p>
           <p>Where the parameters live, screen by screen, is in the <a href="../">quick guide</a>; what each public
             scenario switches on is in <a href="../scenarios/">the scenario list</a>; and the order in which all of

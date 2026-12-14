@@ -40,6 +40,11 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// null = the order of the Std for the whole run
 	protected double[] orderSeries;
 
+	// Descending tracts: the spike trains given in place of those of the gamma process, one per axon,
+	// each with times (ms) from 0 that only go forward, which the original did not have (in the
+	// scenario settings, "tractSpikeTrains", issue #106); null = the generator fires, as in the original
+	protected double[][] spikeTrains;
+
 	// Motoneurons: the fraction of the axons of the pool whose conduction is blocked, counted from the
 	// slowest one (in the scenario settings, "axonConductionBlock"); 0 = none, as in the original
 	protected double blockedAxons;
@@ -442,6 +447,45 @@ public class NeuronVO extends NeuronProperties implements Comparable
 				throw new IllegalArgumentException(Texts.text("neuron.orderSeries", "a série de ordens é uma lista de pares [tempo, ordem], com tempos que não voltam e ordens positivas"));
 		}
 		this.orderSeries = points == null ? null : points.clone();
+	}
+	/** Whether spike trains were given to this tract in place of those of its generator. */
+	public boolean hasSpikeTrains() {
+		return spikeTrains != null;
+	}
+	/** The number of trains given, or 0 when there are none. */
+	public int getSpikeTrainCount() {
+		return spikeTrains == null ? 0 : spikeTrains.length;
+	}
+	/** The spike times (ms) given to one axon, a copy; the axon must be below {@link #getSpikeTrainCount()}. */
+	public double[] getSpikeTrain(int axon) {
+		return spikeTrains[axon].clone();
+	}
+	/** Every train given, a copy, or null. */
+	public double[][] getSpikeTrains() {
+		if( spikeTrains == null )
+			return null;
+		double[][] copy = new double[spikeTrains.length][];
+		for( int i = 0; i < spikeTrains.length; i++ )
+			copy[i] = spikeTrains[i].clone();
+		return copy;
+	}
+	public void setSpikeTrains(double[][] trains) {
+		double[][] copy = null;
+		if( trains != null )
+		{
+			copy = new double[trains.length][];
+			for( int i = 0; i < trains.length; i++ )
+			{
+				double[] train = trains[i];
+				boolean valid = train != null;
+				for( int k = 0; valid && k < train.length; k++ )
+					valid = Double.isFinite(train[k]) && train[k] >= 0 && (k == 0 || train[k] > train[k - 1]);
+				if( !valid )
+					throw new IllegalArgumentException(Texts.text("neuron.spikeTrains", "cada trem é uma lista de instantes (ms) a partir de 0, que só avançam"));
+				copy[i] = train.clone();
+			}
+		}
+		this.spikeTrains = copy;
 	}
 	public int getGammaOrder() {
 		return gammaOrder;

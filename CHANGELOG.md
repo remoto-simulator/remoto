@@ -30,6 +30,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of the Fisher transform can be changed to those of another study. It returns a `Coherence`, with
   the spectrum, its Fisher transform, the level one estimate exceeds by chance, and the mean and
   the area of a band. pyremoto is now 0.5.0.
+- **Spike trains made outside ReMoto as a descending command** (issue #106): the
+  `tractSpikeTrains` key of the scenario settings, "DT:type" → one list of spike times in ms per
+  axon, gives a descending tract trains that were measured, decomposed from an EMG or made by
+  another model. They reach the synapses in place of the point process of the tract, each spike at
+  the step nearest its time. The generator still runs and takes its draws, so the rest of the run
+  is the same realization of the seed, and the trains, inside the scenario, enter its hash. There
+  must be one train per axon, as many as the quantity of the tract; `Scenario.set_tract_trains` of
+  pyremoto reads them from lists or a CSV file of lines `axon,time_ms` and sets the quantity. The
+  spikes the generator fires, given back as trains, give every output of the motoneurons, the
+  muscles and the joint the same, character by character; only the outputs of the tract change:
+  its spikes lose the record of the reset at 0 ms, and its mean interval is no longer an output.
+  Off by default: without the key, the public scenarios give the same outputs, bit for bit.
+- **Public scenario C9, `descending-command-common-input`** (issue #106): A5
+  (`projectfr-descending-command`) with the 400 axons given trains made by
+  `python/examples/tract_trains.py`, a gamma process of order 10 of each axon plus 5% of the spikes
+  of a common Poisson source at 20 spikes/s. At seed 1, from 300 to 1000 ms, the population
+  synchrony index of the soleus is 10.1 against 1.7 in A5, at the same median rate of its units
+  (8.1 and 8.2 spikes/s). The public scenarios are now 49; the references of the other 48 are
+  untouched.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
