@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 49 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 50 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 49 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 50 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 49 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 50 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 49 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 50 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 49 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 50 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,11 +130,14 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>7 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+            <dd><b>9 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
               (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i>, para um
               mecanismo que o original não tem. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o primeiro a usar o motoneurônio de cinética contínua.
-              E um sobre a tarefa de posição de S0 do ReMoto_AIDP, <i>Tarefa de posição (S0) com a membrana
-              contínua</i>: a mesma tarefa com esse motoneurônio e o comando recalibrado para ele.</dd>
+              Um sobre o comando descendente do projectFR, <i>Comando descendente com entrada comum (trens
+              importados)</i>, cujo trato dispara trens feitos fora do ReMoto. E dois sobre as tarefas de posição
+              de S0 e de S1 do ReMoto_AIDP, <i>Tarefa de posição (S0) com a membrana contínua</i> e <i>Tarefa de
+              posição (S1) com a membrana contínua</i>: as mesmas tarefas com esse motoneurônio e o comando
+              recalibrado para ele.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -652,7 +655,8 @@
         <div class="prose">
           <p class="lead">As duas tarefas do ReMoto_AIDP com os três sujeitos dele: o mesmo experimento com axônios
             sadios, com axônios desmielinizados e com bloqueio de condução. Foram feitos para serem lidos de três em
-            três. O último é a tarefa de posição do sujeito saudável com a outra membrana do motoneurônio.</p>
+            três. Os dois últimos são as tarefas de posição do sujeito saudável e de S1 com a outra membrana do
+            motoneurônio.</p>
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
@@ -725,6 +729,21 @@
               entre disparos de 0,57 contra 0,18). O artigo relata que em S2 a variabilidade quase dobra
               (<a href="#aidp-position-task-s2">G6</a>); só trocar a membrana faz quase o mesmo, por isso dois
               sujeitos se comparam com a mesma membrana.</p>
+          </li>
+          <li id="aidp-position-task-s1-continuous">
+            <b>G8 &middot; Tarefa de posição (S1) com a membrana contínua</b>
+            <i>12 s &middot; aidp-position-task-s1-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s1-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s1-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A tarefa de posição do <a href="#aidp-position-task-s1">G5</a> com os motoneurônios de cinética
+              contínua no lugar dos canais de pulso do programa, e o comando do
+              <a href="#aidp-position-task-s0-continuous">G7</a>, 61,4 disparos/s depois do repouso em vez de
+              72,5: no programa, S1 tem o comando de S0 (issue #119). Como está gravado, de 4 a 10 s, o ângulo
+              médio é &minus;0,19&deg; e o desvio padrão dele 0,18&deg;, contra &minus;0,17&deg; e 0,09&deg; no
+              G5.</p>
+            <p><b>Compare</b> a variabilidade do ângulo com a do G7, como o G5 se compara com o G4: em cinco
+              sementes, a desmielinização de S1 a aumenta 1,6 vez com esta membrana e 1,5 vez com a de pulsos, o
+              mesmo dentro da dispersão das sementes, enquanto só trocar a membrana quase a dobra. Os
+              motoneurônios do sóleo disparam mais devagar e de forma muito mais irregular que no G5 (CV mediano
+              do intervalo entre disparos de 0,65 contra 0,21).</p>
           </li>
         </ol>
       </div>

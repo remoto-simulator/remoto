@@ -865,6 +865,7 @@ record per run and a report with the table and the figures.
 | `aidp-position-task-s1` | *PositionTask*, S1: The same task with the demyelinated velocities | 12 s |
 | `aidp-position-task-s2` | *PositionTask*, S2: The velocities of S2 and the 65% block, with the command of the article (7.6 ms; the program has 13.8 ms) | 12 s |
 | `aidp-position-task-s0-continuous` | *Position task (S0) with the continuous membrane*: S0 of the position task with the continuous-kinetics motoneurons and the command recalibrated for them, 61.4 spikes/s instead of 72.5, which gives the mean angle of the pulse membrane (issue #81) | 12 s |
+| `aidp-position-task-s1-continuous` | *Position task (S1) with the continuous membrane*: S1 of the position task with the continuous-kinetics motoneurons and the command of `aidp-position-task-s0-continuous`, 61.4 spikes/s, since S1 has the command of S0 (issue #119) | 12 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each

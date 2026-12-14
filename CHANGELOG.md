@@ -57,6 +57,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   synchrony index of the soleus is 10.1 against 1.7 in A5, at the same median rate of its units
   (8.1 and 8.2 spikes/s). The public scenarios are now 49; the references of the other 48 are
   untouched.
+- **Public scenario G8, `aidp-position-task-s1-continuous`** (issue #119): the position task of
+  S1 with the continuous-kinetics motoneurons (`cdMotoneuronModel` = `mnModelContinuous`) and the
+  command of `aidp-position-task-s0-continuous`, 61.391 spikes/s after the rest, since in the
+  program S1 has the command of S0. In five seeds, over 4 to 10 s, the mean angle was that of the
+  pulse membrane (a paired difference of −0.034°, 95% interval −0.075 to +0.007), and the
+  demyelination of S1 raised the standard deviation of the angle 1.59 times with this membrane
+  against 1.45 times with the pulse one (their ratio 1.11, 95% interval 0.88 to 1.34;
+  MODEL-NOTES.md, section 2.1). At seed 1 the mean angle is −0.188° against −0.165° in
+  `aidp-position-task-s1` and its standard deviation 0.184° against 0.092°. The public scenarios
+  are now 50; the references of the other 49 are untouched.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
