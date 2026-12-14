@@ -28,7 +28,9 @@ import java.util.Map;
  * exception: with 13.8 ms every unit the command recruits is among the blocked ones, no spike
  * reaches a muscle and the foot rests on its passive stiffness, so S2 has the 7.6 ms the article
  * reports. What the code here does differently, and no scenario can change, is listed in the
- * comparison of issue #85.
+ * comparison of issue #85. The acceleration of the Hill muscle of the Fortran became an option
+ * (#118) that these scenarios leave off: on ten seeds it moved neither the peak of the torque of
+ * the force task nor the ratios of the SD of the angle of the position task.
  *
  * <p>Os arquivos ficam em scenarios/aidp-*.json; {@code AidpExamplesTest} confere que eles são o
  * que este gerador produz, e os grava com {@code -Dremoto.gerar.cenarios=<pasta>}.

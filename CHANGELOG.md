@@ -95,8 +95,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   have not answered, the program decides: the force task stays the maximum voluntary contraction,
   and the position task keeps a command of 13.8 ms in S2. The names stay, and the other 40 public
   scenarios give the same outputs, bit for bit. What the code does differently and no scenario
-  can change is in issue #85: the equation of the acceleration of the muscle, the gravity of the
-  foot (about 0.66 N·m at 5° in the program, none here) and the initial length of the muscle.
+  can change is in issue #85: the gravity of the foot (about 0.66 N·m at 5° in the program, none
+  here) and the initial length of the muscle. The equation of the acceleration of the muscle is
+  now an option, which the six leave off (see "Added").
 
 ### Added
 
@@ -107,6 +108,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   the same; the effective inertia is `m·cos α` against `m/cos α`. It is the one difference with the
   Fortran left in the code after issue #85 that moves the dynamics of the muscle. Off by default:
   without the key, or with `"remoto"`, the public scenarios give the same outputs, bit for bit.
+  Measured on ten seeds, it moves neither the peak of the torque of the maximum voluntary
+  contraction nor the ratios of the SD of the angle of the position task beyond the noise of the
+  seeds, so the six ReMoto_AIDP scenarios leave it off.
 - **A unified search** in the top bar of the site and of the simulator: one box that searches the
   pages of the site, the user manual (each result opens the PDF at its page), the screens and
   fields of the editor, the public scenarios and the operations of the API (each opens in the

@@ -1150,7 +1150,14 @@ original:
   Fortran and `m/cos α` in the original, and with it the transients and the term M·L̈ that the
   spindle of Mileusnic receives. The Fortran gives it in m/ms²; here it stays in m/s², inside the
   same semi-implicit step of engine `hill1`. Outside the Hill muscle it has no effect, and without
-  the key, or with `"remoto"`, the acceleration is the original's.
+  the key, or with `"remoto"`, the acceleration is the original's. Measured on ten seeds of the
+  six ReMoto_AIDP scenarios, with the key in every Hill muscle (the soleus and the two
+  gastrocnemii, and the tibialis anterior in the position task) and without it, it moves none of
+  the measures it was meant to explain: the peak of the torque of the maximum voluntary
+  contraction stays 13% above the plateau (93.24 against 93.25 N·m in S0), and the ratios of the
+  SD of the angle in the position task, 1.64 against 1.58 for S1/S0 and 2.19 against 2.07 for
+  S2/S0 with the command of the article, move within the noise of the seeds (a ratio of 1.04,
+  95% CI 0.96 to 1.13, and 1.06, 0.99 to 1.14, paired by seed). Those scenarios leave it off.
 - **MUAP of the Fortran ReMoto** (`muapModel`: "nucleus" → `"fortran"`, issue #87): the MUAP of
   `MotorUnit.f90` of ReMoto_AIDP. The original normalizes both curves of Hermite-Rodriguez to the
   amplitude factor A; the Fortran multiplies them by 1.19 and 0.69, so the first,
