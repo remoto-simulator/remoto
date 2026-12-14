@@ -847,8 +847,8 @@ ReMoto); over the whole plateau, with 20 to 85 windows, the medians of the peopl
 in beta and 0.02 from 100 to 250 Hz.
 
 **The run and the people are not in the same condition.** The task differs (the heel raise against
-an isometric plantarflexion driven by one tract of 400 gamma axons at 140 spikes/s, whose fraction
-of the MVC was not measured), and so does the rate: about 20 spikes/s in the run, about 10 in the
+an isometric plantarflexion driven by one tract of 400 gamma axons at 140 spikes/s, 46.8% of the
+MVC of issue #25), and so does the rate: about 20 spikes/s in the run, about 10 in the
 gastrocnemii and 8 in the soleus of the people, at the assumed rate of sampling. The levels of force
 of that study (10, 30 and 50% MVC) are only in its raw files, 20 GB, not downloaded; the comparison
 by level is not done, nor that between muscles (its files, 6.4 MB, are not downloaded either).
@@ -868,3 +868,50 @@ hundreds show it everywhere; the drive of people has a strong common part below 
 command does not have. The test is item 3 of issue #95: give the tract a slow common modulation
 (its rate series, or the trains of `tractSpikeTrains`) and see whether the coherence of a few units
 reaches the measured values, and what it does to the variability of the force.
+
+**The test (14/12): a slow common modulation of the command brings the coherence of a few units to
+the values of people, but the torque then fluctuates two to six times as much as in the
+experiment.** The same scenario, seed and 16 s, with the rate of `CM_ext` made `140·(1 + d·s(t))`
+spikes/s: `s` is Gaussian noise low-pass filtered at 5 Hz (4th-order Butterworth, forward and
+backward), with unit SD, drawn once with seed 95 and given as the rate series of the tract, one point
+every 10 ms; `d` is the SD of the rate as a fraction of its mean. Nothing else changes. Measured from
+6 to 16 s as above, the torque low-pass filtered at 25 Hz with its trend removed, in % of the MVC of
+issue #25 (180.40 N·m); the coherence from 1 to 5 Hz with the median number of units per group of
+the people (3 in SOL, 7 in GM, 4 in GL).
+
+| d | mean torque (% MVC) | torque SD (% MVC) | SOL, 3 per group | GM, 7 | GL, 4 | between muscles, 4 from each | ISI CV (median) |
+|---|---|---|---|---|---|---|---|
+| 0 | 46.8 | 0.33 | 0.13 | 0.15 | 0.13 | 0.12–0.13 | 0.04 |
+| 1% | 47.0 | 0.57 | 0.18 | 0.28 | 0.21 | 0.21–0.22 | 0.04–0.05 |
+| 2% | 47.2 | 1.04 | 0.34 | 0.51 | 0.39 | 0.38–0.40 | 0.05 |
+| 5% | 48.2 | 2.65 | 0.66 | 0.79 | 0.67 | 0.68–0.69 | 0.07 |
+| 10% | 50.7 | 5.31 | 0.78 | 0.89 | 0.82 | 0.81–0.82 | 0.15 |
+| people | | 0.46 (SD 0.18) | 0.23 | 0.61 | 0.56 | | 0.14–0.21 |
+
+The people: the torque of Watanabe et al. (2013, Table 3) at the level whose mean torque is closest,
+46.6% of the MVC (mean and SD across 11 subjects); the coherence and the ISI CV of Hug et al. (2021)
+in the first 10 s of the heel raise (medians across subjects; the ISI CV is the median of the units
+of each subject, then the median by muscle). The ISI CV of the model is the median of the units of
+each muscle, 0.04 in all three without modulation.
+
+- The coherence of a few units rises with `d` and crosses the human median between 1 and 2% in the
+  soleus and between 2 and 5% in the gastrocnemii; the spectrum of the medial gastrocnemius gains a
+  peak below 5 Hz like the human one. With all the units it goes from 0.51–0.88 without modulation
+  to 0.87–0.98 at 2% and 0.96–0.99 at 5%.
+- The torque SD rises faster: at 1% it is inside the experimental range, where the coherence of the
+  gastrocnemii is less than half the human one; at 2 and 5%, where the coherence reaches the human
+  values, it is 2.3 and 5.8 times the experimental mean. No depth matches both.
+- Between muscles the coherence rises as much as within them, since the modulation reaches the three
+  through the one tract.
+
+So the test supports the hypothesis above in direction: the command lacks a slow common input, and
+giving it one makes a few units as coherent as in people. It does not match both measurements with
+one parameter, and the two references come from different tasks and subjects, each against one run,
+with one seed and one realisation of `s`. Not tested as causes of the excess of torque: the
+regularity of the units (ISI CV 0.04 against 0.14–0.21) and their rate (20 spikes/s against 8–10),
+which change how much of the force noise is independent; a common input that reaches every axon and
+every muscle alike, with no slow input of their own; the band and the shape of `s`. The form of the
+common drive is a modelling decision. Each scenario of the test is the published one with
+`CD_SIGNAL` set to `series` for `DT/CM_ext` and the points of `140·(1 + d·s(t))` in `tractSeries`;
+the files of Hug et al. with the coherence between muscles and the raw files with the levels of
+force were not downloaded.
