@@ -989,8 +989,48 @@ sizes; between muscles, the matched size):
 No depth matches the coherence and the torque together in this form either: at 2% the torque
 fluctuates 1.8 times as in the experiment, the coherence of the soleus is above the people's median
 and that of the gastrocnemii below. The regularity of the units (ISI CV 0.05 at 2%, against 0.14 to
-0.21) and their rate (20 against 8 to 10 spikes/s) remain hypotheses, not tested. One run per
-condition, one seed; a fraction shared by the three muscles was not tested.
+0.21) and their rate (20 against 8 to 10 spikes/s) remain hypotheses, not tested. The numbers above
+are seed 1; a fraction shared by the three muscles was not tested.
+
+**Four seeds of the five main conditions: the spread does not change the conclusions.** One tract at
+0, 2 and 5% and one tract per muscle with a signal of its own at 2 and 5% were run again with seeds
+2, 3 and 4. With seed k the slow signals were drawn with the seeds above plus 10(k−1) (95 + 10(k−1)
+for the common signal and the soleus, 96 + 10(k−1) for the MG, 97 + 10(k−1) for the LG), so each
+seed is another subject and trial (Section 12) and another realization of the signals; over 6 to
+16 s the correlations between the three independent signals are −0.17 to 0.20 across the four
+seeds. Same engine, duration and measures; mean across the four seeds, with the range of the torque
+SD:
+
+| command | depth | torque SD (% MVC) | within SOL / GM / GL | between GM–SOL / GM–GL / GL–SOL (mean within the two) |
+|---|---|---|---|---|
+| one tract | 0 | 0.35 (0.27–0.47) | 0.12 / 0.15 / 0.13 | 0.11 (0.11) / 0.12 (0.13) / 0.11 (0.11) |
+| one tract, common signal | 2% | 0.99 (0.92–1.04) | 0.34 / 0.52 / 0.38 | 0.28 (0.29) / 0.40 (0.40) / 0.27 (0.28) |
+| one tract, common signal | 5% | 2.44 (2.32–2.65) | 0.67 / 0.80 / 0.70 | 0.60 (0.60) / 0.71 (0.70) / 0.59 (0.60) |
+| one per muscle, own signal | 2% | 0.76 (0.61–0.83) | 0.36 / 0.54 / 0.41 | 0.10 (0.31) / 0.10 (0.43) / 0.10 (0.29) |
+| one per muscle, own signal | 5% | 1.79 (1.57–1.97) | 0.67 / 0.79 / 0.71 | 0.10 (0.60) / 0.09 (0.71) / 0.09 (0.61) |
+
+- Across the seeds, the SD of each coherence at the people's group sizes is at most 0.06, and that
+  of the torque SD at most 0.18% of the MVC; the mean torque of the 20 runs is 45.9 to 49.0% of the
+  MVC.
+- As published, the coherence at the people's sizes is 0.11 to 0.17 in every run, near chance. At
+  2% the soleus is above the people's median and the gastrocnemii below it, and at 5% all three are
+  above, in every seed and in both forms.
+- With a signal of its own, the coherence between muscles is 0.06 to 0.13 in every run and below
+  both within values in all 24 cases of a pair, a depth and a seed. With one tract it is below both
+  in 13 of 36 cases (people: 32 of 33).
+- The torque with a signal of its own is lower than with the common one in every seed, with no
+  overlap between the two forms: the ratio of the means is 0.77 at 2% and 0.73 at 5% (the reckoning
+  above gives 0.70). Its mean is 1.7 and 3.9 times the 0.46% of the experiment; at 2% the seed with
+  the lowest torque, 0.61%, falls within the spread of the subjects (SD 0.18).
+- With all the units, the coherence within each muscle as published is 0.81 to 0.88, 0.61 to 0.71
+  and 0.42 to 0.57 across the seeds, with 327 to 332, 119 to 124 and 52 or 53 units per group. The
+  split without modulation (one run) gave 0.82, 0.56 and 0.46: inside that range for the soleus and
+  the lateral gastrocnemius, below it for the medial one.
+- The units stay regular and fast in every run: median ISI CV 0.04 without modulation, 0.05 at 2%
+  and 0.07 at 5%, at 19 to 20 spikes/s.
+
+The conditions at 1 and 10%, the split without modulation and the control with the same signal are
+one run each (seed 1).
 
 ## 12. The subject and the trial: the seed of the subject
 
