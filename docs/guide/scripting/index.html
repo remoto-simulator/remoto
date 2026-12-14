@@ -1052,6 +1052,18 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             for the thresholds, normalised first for a percentage of the maximal one, and the trains of a published
             decomposition go in as a list of arrays in ms, so that the people and the model are the same measure:
             <code>recruitment(run.spikes("disparos-TA"), (t, 100 * torque / mvc), trapezoid_phases((t, target)))</code>.</p>
+          <p class="mt-11"><code>delta_f</code> estimates the persistent inward currents of each unit in a triangular
+            contraction by the paired-unit method (Gorassini et al., 2002): ΔF is the rate of a control unit,
+            recruited earlier, at the recruitment of a test unit minus its rate at the derecruitment of the test
+            unit. The rates are smoothed by a polynomial of degree 5 in time and the pairs are chosen by the
+            criteria of Orssatto et al. (2021): the test unit recruited 1&nbsp;s or more after the control unit and
+            derecruited no later, a correlation of 0.7 or more between the two rates, and a control unit that still
+            speeds up by more than 0.5 spikes/s after the test unit comes in. A <code>DeltaF</code> has the ΔF of
+            every pair, the mean of each test unit, the rates at recruitment, at derecruitment and at the peak,
+            and its <code>summary()</code> the distribution: <code>delta_f(run.spikes("disparos-soma-TA")).summary()["delta_f_median"]</code>.
+            <code>smoothing="hanning"</code> uses a Hanning window of 2&nbsp;s instead; every criterion is an
+            argument. On a control unit whose rate follows a triangle exactly, the polynomial overestimates ΔF by
+            about 0.35 spikes/s.</p>
           <p class="mt-11">The script <code>python/examples/force_variability.py</code> uses the three on the
             scenario <code>projectfr-force-variability</code>: the maximal contraction of the model, eight levels
             with the gamma commands of that study, ten seeds each, and a report with the table per level and the
