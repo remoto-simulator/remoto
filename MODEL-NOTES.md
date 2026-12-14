@@ -1254,3 +1254,110 @@ depends on the integration step was not measured here.
 
 The defaults of the scenario, of the threshold by charge and of configuration 24 are unchanged;
 the time constants and the factor above are measures and a test, one run each with one seed.
+
+### 14.1 The H reflex against the rate of the pulses
+
+**In `projectfr-h-reflex-m-wave` the H reflex does not fall with the rate of the pulses. With the
+depression of the Ia synapses on the motoneurons switched on, at the values stored in every row
+(1500 ms and 11%), it falls about twice as much at 1 Hz as in the people of Ceñal Cisneros et al.
+(2026), and less than in those of Floeter and Kohn (1997), with whose trains the thesis that
+described the model compared those values. A slower and smaller depression follows the first; no
+single pair follows both.**
+
+**Two sets of people.** Ceñal Cisneros et al. (2026) report 21 participants lying prone, from their
+Table 1 and their Results; the values at each frequency are only in a figure. They had pulses of 1
+ms on the tibial nerve in the popliteal fossa, at an intensity that gave about half of Hmax. At each
+of 0.1, 0.2, 0.3, 0.5, 1, 2 and 5 Hz there were trains of 10 pulses, three trains 30 s apart above
+0.1 Hz. The H reflex of pulses 2 to 10 is taken as a percentage of the first, and the median of
+those is kept; the depression is 100 minus that median. In the lower limbs:
+- the depression reaches 29.5% (right leg) and 29.7% (left leg), with 95% intervals of 18.5 to 40.5
+  and 12.1 to 47.4;
+- half of it is reached at 0.62 Hz, and 90% of it at 1.18 and 1.40 Hz;
+- 1, 2 and 5 Hz do not differ.
+
+The article does not give the form of the sigmoid it fits. The comparison below uses, for each leg,
+the Hill curve `D = Dmax f^n / (f^n + S50^n)` through those numbers, with `n = ln 9 / ln(f90 / S50)`
+(3.4 and 2.7), and takes the mean of the two legs. The thesis that described the model (Cisi, 2007,
+its Table 25) gives the trains of Floeter and Kohn (1997): 10 pulses at 1 Hz, with an H reflex of
+19% and of 50% of Mmax at the first pulse. At the plateau, reached after five or six pulses, it was
+5% and 22% of Mmax: a depression of 74% and 56%. The thesis simulated those trains with 1500 ms and
+11% and found 20.1 → 4.0% and 49.6 → 26.4% of Mmax. The two measures differ: the plateau against the
+first pulse, and the median of pulses 2 to 10 against the first. When the plateau comes by the fifth
+pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
+
+**The depression of a synapse in the engine.** In `SYNAPTIC_DYNAMICS` each synapse is "N" (none),
+"D" (depression) or "F" (facilitation) (`SynapseGroup`). With "D", each spike after the first starts
+its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
+recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
+of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 51 public scenarios:
+- the 36 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+- the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
+  3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
+  (`HReflexDepressionTest`);
+- every Ia→motoneuron row of the 51 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
+  is "N".
+
+**The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
+the public scenario, the first at 5 ms, at 12.65 mA. With seed 1, that intensity gives an H reflex
+of 1.57 mV: about half of the Hmax of the scenario (3.2 mV, between 13.6 and 13.9 mA), as in Ceñal
+Cisneros et al., and 20% of its Mmax (7.69 mV), as at the lower intensity of Floeter and Kohn. The M
+wave and the H reflex of each pulse are measured in the windows of the protocol `hm`. The 30
+Ia→motoneuron rows of the scenario are set in three ways:
+- "N", as in the scenario;
+- "D" with 1500 ms and 11%, the values of the rows;
+- "D" with 5000 ms and 2.1%, fitted below.
+
+| frequency (Hz) | Ceñal Cisneros et al. (Hill curve) | "N" | "D", 1500 ms, 11% | "D", 5000 ms, 2.1% |
+|---:|---:|---:|---:|---:|
+| 0.1 | 0.1 | 0.0 | 0.0 | −0.1 (−1.0 to 1.3) |
+| 0.2 | 1.0 | 0.0 | −0.9 | 1.7 (−2.2 to 4.6) |
+| 0.3 | 3.0 | −0.2 | −1.1 | 5.5 (1.3 to 9.2) |
+| 0.5 | 10.1 | 0.1 | 15.8 | 13.0 (3.1 to 18.3) |
+| 1 | 24.0 | 0.0 | 47.7 | 21.0 (11.1 to 25.3) |
+| 2 | 28.8 | 0.0 | 64.4 | 24.8 (11.7 to 34.2) |
+| 5 | 29.6 | 0.0 | 95.0 | 31.2 (16.8 to 42.1) |
+
+Depression in %, 100 minus the median of Hn/H1 with n from 2 to 10. "N" and 1500 ms are seed 1. 5000
+ms is the mean of seeds 1 to 3, as the article averages three trains, with the lowest and highest
+seed in brackets. At 0.2 and 0.3 Hz the depression with 1500 ms is slightly negative: the
+conductance is back to 98.7% or more, and the peak to peak of the EMG need not fall when a few
+motoneurons drop out. Near zero, the peak to peak of `emg-SOL` is a floor of noise, which in the
+legacy engine scales with the mean of |EMG| over the whole run (`LegacyOutputs`): 0.02 mV in these
+trains and 0.03 mV in a run of one pulse. The M wave of every pulse stays within 0.3% of that of the
+first.
+- **"N"** gives no depression at any rate: the ten reflexes of a train are within 0.012 mV of each
+  other.
+- **1500 ms and 11%** give none up to 0.3 Hz, where the conductance is back to 98.7% or more of its
+  full value after the 3.3 s or more between pulses. They give 16% at 0.5 Hz, and 48% at 1 Hz: twice
+  the 24% of the Hill curve, and below the 74% of Floeter and Kohn at the same H reflex of 20% of
+  Mmax. At 5 Hz the depression is 95%, and the reflex of the tenth pulse is 0.02 mV.
+- **5000 ms and 2.1%** come within 4.0 points of the Hill curve at every frequency (rms 2.5).
+  Between seeds, the depression at 5 Hz goes from 17 to 42%, about the width of the 95% intervals of
+  the article (12 to 47%).
+
+**The fit takes a short cut, checked against the runs.** Suppose the Ia afferents fire only with the
+pulse, once each. Then every Ia→motoneuron synapse that the pulse reaches has the same history, and
+the same fraction `s(k)` at pulse k. Without depression the reflex does not change along a train
+("N" above), so nothing else in the scenario carries over from one pulse to the next at these rates.
+The H reflex of pulse k is then that of a single pulse with every Ia→motoneuron conductance
+multiplied by `s(k)`. That curve was measured from 0.5 to 1 in steps of 0.01, for seeds 1 to 3. It
+falls steeply: the reflex halves when the conductance falls by 14, 18 and 16% (seeds 1, 2 and 3).
+With it, a pair of `TAU` and `VARIATION` gives the depression at every frequency without a run. A
+grid from 100 ms to 28 s and from 0.25 to 30% gives 5012 ms and 2.14%, rounded here to 5000 ms and
+2.1%, as the nearest to the Hill curve (rms 2.4 points over the seven frequencies). Pairs from 3500
+to 7100 ms and from 2.0 to 2.5% come within 1.5 times that error. The short cut agrees with the runs
+to within 1.6 points at every frequency, for 7000 ms and 1.6% (seeds 1 to 3; an earlier fit to seed
+1 alone) and for 5000 ms and 2.1%.
+
+The depression of Ceñal Cisneros et al. levels off from 1 Hz; with 5000 ms and 2.1% it still rises,
+from 21% at 1 Hz to 31% at 5 Hz. With `TAU` several times the period, little of what a pulse takes
+comes back before the next, and the median of pulses 2 to 10, which is that of the sixth pulse,
+depends more on the number of pulses than on the rate. A longer train would fall further at 5 Hz;
+the article does not say whether the depression of people does. The pair depends on how steeply the
+reflex falls with the conductance at the intensity of the test, and that depends on the thresholds
+of configuration 24 discussed above and on the seed.
+
+The defaults of the scenario and of configuration 24 are unchanged. The 5000 ms and 2.1% are a
+measure, fitted at one intensity to a curve rebuilt from the summary of an article; which set of
+people the depression should follow is not settled here.
