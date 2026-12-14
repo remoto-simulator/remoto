@@ -864,6 +864,17 @@
             dispersa e polifásica é mais longo, e a duração total, até o último retorno à linha de base, também não é
             calculada. No EMG com ruído, o ruído pode passar do limiar antes da resposta, por isso as medidas são para
             o EMG bruto.</p>
+          <p id="emg-response-size">A <b>amplitude e a área</b> da primeira fase também são medidas do lote
+            (<code>amp</code>, <code>area</code>) e do <code>evoked_response</code> (<code>amplitude</code>,
+            <code>area</code>), como os laudos e os critérios de bloqueio de condução medem a fase negativa de um CMAP:
+            a amplitude vai da linha de base ao pico da primeira fase, e a área é a que fica entre a primeira fase e a
+            linha de base, do início ao fim dela, por trapézios entre as amostras, em mV·ms. Elas usam a mesma linha
+            de base, o mesmo início e o mesmo fim da latência e da duração. Os eletrodos decidem o sinal da primeira
+            fase: no EMG do ReMoto, a primeira fase da onda M e do reflexo H desce, como a fase negativa da montagem
+            clínica, com o eletrodo ativo sobre o ponto motor. As duas medidas são tamanhos, qualquer que seja o
+            sinal, então um registro da outra polaridade dá os mesmos números. Na mesma corrida, a onda M tem
+            1,03&nbsp;mV da linha de base ao pico e área de 1,21&nbsp;mV·ms, e o reflexo H, 0,40&nbsp;mV e
+            0,58&nbsp;mV·ms; de pico a pico, o que pega as duas fases, a onda M tem 1,74&nbsp;mV.</p>
         </div>
       </div>
     </section>

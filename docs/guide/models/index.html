@@ -865,6 +865,18 @@
             dispersed, polyphasic response is longer, and the total duration, to the last return to the baseline, is
             not computed either. On the EMG with noise the noise can cross the threshold before the response does, so
             the measures are for the raw EMG.</p>
+          <p id="emg-response-size">The <b>amplitude and the area</b> of the first phase are measures of the sweep too
+            (<code>amp</code>, <code>area</code>) and of <code>evoked_response</code> (<code>amplitude</code>,
+            <code>area</code>), as the reports and the criteria of conduction block measure the negative phase of a
+            CMAP: the amplitude runs from the baseline to the peak of the first phase, and the area is that between the
+            first phase and the baseline from its start to its end, by trapezoids between the samples, in mV·ms. They
+            take the same baseline, start and end as the latency and the duration. The electrodes decide the sign of
+            the first phase: on the EMG of ReMoto the first phase of the M wave and of the H reflex goes down, as the
+            negative phase of the clinical montage with the active electrode over the motor point does. Both measures
+            are sizes, whatever the sign, so a recording of the other polarity gives the same numbers. In the same
+            run, the M wave has 1.03&nbsp;mV from the baseline to its peak and an area of 1.21&nbsp;mV·ms, and the
+            H reflex 0.40&nbsp;mV and 0.58&nbsp;mV·ms; peak to peak, which spans both phases, the M wave has
+            1.74&nbsp;mV.</p>
         </div>
       </div>
     </section>
