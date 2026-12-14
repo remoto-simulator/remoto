@@ -40,10 +40,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   pyremoto reads them from lists or a CSV file of lines `axon,time_ms` and sets the quantity. The
   spikes the generator fires, given back as trains, give every output of the motoneurons, the
   muscles and the joint the same, character by character; only the outputs of the tract change:
-  its spikes lose the record of the reset at 0 ms, and its mean interval is no longer an output.
+  its spikes lose the record of the reset at 0 ms (so its first interval in the summary table is
+  the first between two spikes given), and its mean interval is no longer an output. The rate,
+  order and modulation of a tract with trains no longer reach its synapses, but they still set how
+  many numbers its generator draws, so changing them gives another realization of the rest of the
+  run, as another seed would; two spikes of an axon nearer than a step reach the synapses in the
+  same step.
   On the *Descending Commands* screen, the section *Imported spike trains* lists each tract that
   has them and removes them, and the number of axons of such a tract is refused unless it is that
-  of its trains, since the engine refuses a scenario with another number. Off by default: without the key, the public scenarios give the same outputs, bit for bit.
+  of its trains, since the engine refuses a scenario with another number; saving such a
+  configuration is refused too. Off by default: without the key, the public scenarios give the same outputs, bit for bit.
 - **Public scenario C9, `descending-command-common-input`** (issue #106): A5
   (`projectfr-descending-command`) with the 400 axons given trains made by
   `python/examples/tract_trains.py`, a gamma process of order 10 of each axon plus 5% of the spikes

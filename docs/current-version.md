@@ -1187,11 +1187,16 @@ original:
   another model) drive the synapses of the tract in place of its gamma process. There must be one
   train per axon, as many as the quantity of the tract, with times from 0 that only go forward.
   Each spike reaches the synapses at the step nearest its time, at exactly half a step the earlier
-  one. The generator of the tract still runs and takes its draws, so the rest of the run is the
-  same realization of the seed as without the trains; its rate, order and series no longer reach
-  the synapses, and its mean interval is no longer an output. The output of the tract and its rows
+  one; two spikes of an axon nearer than a step reach them together, in the same step, which the
+  generator never does. The generator of the tract still runs and takes its draws, so the rest of
+  the run is the same realization of the seed as without the trains; its rate, order and series no
+  longer reach the synapses, and its mean interval is no longer an output. They still set how many
+  numbers the generator draws: with the trains of `descending-command-common-input`, the order of
+  CM_ext at 2 instead of 10 leaves the spikes of the tract as they are and changes those of the
+  soleus and its force in 300 ms, as another seed would. The output of the tract and its rows
   in the summary table count the spikes given, without the record of the reset at 0 ms (or at the
-  start of the signal) that the trains of the generator carry. The spikes the generator fires,
+  start of the signal) that the trains of the generator carry, so the first interval of the table
+  is the first between two spikes given, and not the one from the reset to the first spike. The spikes the generator fires,
   given back as trains, give the same run: every output of the motoneurons, the muscles and the
   joint is the same, character by character (`TractSpikeTrainsTest`). In Python,
   `Scenario.set_tract_trains` reads the trains from a CSV file of lines `axon,time_ms` and sets the

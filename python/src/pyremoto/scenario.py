@@ -154,9 +154,11 @@ class Scenario:
 
         The quantity of the tract in ``NEURON_TYPE`` becomes the number of trains, the times of each
         axon are sorted, and the trains go to ``settings["tractSpikeTrains"]``. Returns the number of
-        spikes. In a run, each spike reaches the synapses at the step nearest its time; the generator
-        of the tract still takes its draws, so the rest of the run is the same realization of the
-        seed, and its rate and order no longer reach the synapses.
+        spikes. In a run, each spike reaches the synapses at the step nearest its time, and two spikes
+        of an axon nearer than a step reach them in the same step. The generator of the tract still
+        takes its draws, so the rest of the run is the same realization of the seed; its rate and
+        order no longer reach the synapses, but they still set how many numbers it draws, so
+        changing them gives another realization.
 
         >>> s.set_tract_trains("DT:CM_ext", "trains.csv")
         """

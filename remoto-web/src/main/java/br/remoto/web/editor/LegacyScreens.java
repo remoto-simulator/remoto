@@ -397,10 +397,12 @@ public final class LegacyScreens {
                                 + " the other signal fields are not used.",
                         "Imported spike trains: a tract given trains made outside ReMoto (the tractSpikeTrains"
                                 + " of the settings, which Scenario.set_tract_trains of pyremoto writes) fires those"
-                                + " trains, one per axon. Its distribution, ISI mean, Std and modulation do not reach"
-                                + " the synapses, and its number of axons is the number of trains. Removing the"
-                                + " trains gives the tract back its point process, with the values above; after the"
-                                + " save, its axons can change."));
+                                + " trains, one per axon, and its number of axons is the number of trains. Its"
+                                + " distribution, ISI mean, Std and modulation do not reach the synapses, but they"
+                                + " still set the numbers its generator draws: changing them gives another"
+                                + " realization of the rest of the run, as another seed would. Removing the trains"
+                                + " gives the tract back its point process, with the values above; after the save,"
+                                + " its axons can change."));
     }
 
     /**

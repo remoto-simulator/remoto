@@ -3,9 +3,11 @@ package br.remoto.core.engine.legacy;
 import br.remoto.core.model.config.LegacyTablesReader;
 import br.remoto.core.model.config.ModelConfig;
 import br.remoto.core.model.config.TableData;
+import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.setup.ConfigurationAssembler;
 import br.remoto.core.simulation.setup.ConfigurationTables;
+import br.remoto.core.simulation.setup.NeuronVO;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -47,6 +49,16 @@ public final class LegacyConfigurations {
      */
     public static LegacyConfig store(Configuration conf, LegacyConfig original) {
         conf.setId(original.idConfiguration());
+        // a tract with spike trains has one axon per train, and load refuses another number: the
+        // configuration that breaks it is not written (issue #106)
+        for (Object o : conf.getNeuronTypes(ReMoto.DT, ReMoto.TR)) {
+            NeuronVO tract = (NeuronVO) o;
+            if (tract.hasSpikeTrains() && tract.getQuantity() != tract.getSpikeTrainCount()) {
+                throw new IllegalStateException("não foi possível gravar a configuração: "
+                        + LegacySettings.trainCountMessage(tract.getCdNucleus() + ":" + tract.getType(),
+                                tract.getQuantity(), tract.getSpikeTrainCount()));
+            }
+        }
         Map<String, TableData> written;
         try {
             written = ConfigurationTables.write(conf, owner(original), LocalDateTime.now(), tables(original));

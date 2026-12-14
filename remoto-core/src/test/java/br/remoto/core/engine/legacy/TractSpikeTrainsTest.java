@@ -101,13 +101,15 @@ class TractSpikeTrainsTest {
     void aSpikeGoesOutAtTheStepNearestItsTime() throws Exception {
         List<List<Double>> trains = new ArrayList<>();
         for (int axon = 0; axon < AXONS; axon++) {
-            trains.add(axon == 7 ? List.of(0.0, 100.02, 100.03, 250.0) : List.of());
+            // axon 9: two spikes nearer than the step of 0.05 ms go out together, in the same step
+            trains.add(axon == 7 ? List.of(0.0, 100.02, 100.03, 250.0)
+                    : axon == 9 ? List.of(200.01, 200.02) : List.of());
         }
         List<double[]> spikes = spikes(run(Map.of(TRACT, trains)), TRACT_SPIKES);
 
         assertThat(spikes).usingElementComparator((a, b) -> Math.abs(a[0] - b[0]) < 1e-9 && a[1] == b[1] ? 0 : 1)
                 .containsExactly(new double[] {0, 7}, new double[] {100.0, 7}, new double[] {100.05, 7},
-                        new double[] {250.0, 7});
+                        new double[] {200.0, 9}, new double[] {200.0, 9}, new double[] {250.0, 7});
     }
 
     @Test
@@ -171,6 +173,30 @@ class TractSpikeTrainsTest {
             NeuronVO neu = (NeuronVO) o;
             assertThat(neu.hasSpikeTrains()).as(neu.getType()).isEqualTo("CM_ext".equals(neu.getType()));
         }
+    }
+
+    /**
+     * Another quantity for a tract with trains is not written: load would refuse what store wrote,
+     * as it did when the editor saved 300 axons with the 400 trains of C9 (review of issue #106).
+     */
+    @Test
+    void theSettingsAreNotWrittenWithAnotherQuantityForTheTrains() throws Exception {
+        List<List<Double>> trains = new ArrayList<>();
+        for (int axon = 0; axon < AXONS; axon++) {
+            trains.add(List.of(1.0 + axon));
+        }
+        LegacyConfig with = config(Map.of(TRACT, trains));
+        Configuration conf = LegacyConfigurations.load(with);
+        for (Object o : conf.getNeuronTypes(ReMoto.DT, ReMoto.TR)) {
+            NeuronVO neu = (NeuronVO) o;
+            if (neu.hasSpikeTrains()) {
+                neu.setQuantity(300);
+            }
+        }
+
+        assertThatThrownBy(() -> LegacyConfigurations.store(conf, with))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining(TRACT).hasMessageContaining("300").hasMessageContaining("400");
     }
 
     private static int compare(double[] a, double[] b) {
