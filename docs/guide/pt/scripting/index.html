@@ -979,6 +979,17 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             média de uma faixa, <code>.mean(1, 5)</code> para o drive comum. O <code>evoked_response</code> é a latência e a duração do lote, um <code>EvokedResponse</code>
             com a linha de base, o limiar e os dois instantes, e o <code>fraction</code> dele muda os 5&nbsp;%:
             <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5).latency_ms</code>.</p>
+          <p class="mt-11">O <code>recruitment</code> é o recrutamento de cada unidade numa contração em trapézio, o
+            que as decomposições do tibial anterior e do tríceps sural publicam: um <code>Recruitment</code> com a
+            força no primeiro disparo da rampa de subida (o limiar de recrutamento) e no último da rampa de descida,
+            a taxa no recrutamento (os três primeiros intervalos), a taxa no platô e a inclinação da taxa contra a
+            força na subida, um valor por unidade, e o <code>summary()</code> dele traz a distribuição dos limiares e
+            a reta da taxa no platô contra o limiar. Ele recebe as fases do trapézio, um <code>Trapezoid</code> do
+            protocolo ou o que o <code>trapezoid_phases</code> lê do alvo ou da própria força. A força entra na
+            unidade em que se querem os limiares, normalizada antes para uma porcentagem da máxima, e os trens de
+            uma decomposição publicada entram como uma lista de vetores em ms, de modo que as pessoas e o modelo
+            sejam a mesma medida:
+            <code>recruitment(run.spikes("disparos-TA"), (t, 100 * torque / mvc), trapezoid_phases((t, alvo)))</code>.</p>
           <p class="mt-11">O script <code>python/examples/force_variability.py</code> usa os três no cenário
             <code>projectfr-force-variability</code>: a contração máxima do modelo, oito níveis com os comandos
             gama daquele estudo, dez sementes cada, e um relatório com a tabela por nível e a inclinação do

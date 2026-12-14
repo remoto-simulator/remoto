@@ -29,6 +29,14 @@ The discharge statistics are those of the runner (``rate``, ``isicv`` and ``cv2`
 sweep``), unit by unit, so that a figure with one point per unit comes from the same definitions
 as the summaries of the sweep.
 
+The recruitment of each unit in a trapezoidal contraction (a ramp up, a plateau and a ramp down)
+is what the decompositions of high-density EMG report for the tibialis anterior and the triceps
+surae: the force at the first discharge of the ramp up (the recruitment threshold) and at the last
+one of the ramp down (the derecruitment threshold), the rate at recruitment, the rate on the
+plateau, and the slope of the instantaneous rate against the force on the ramp up. The same
+function reads the trains of a run and those of a published decomposition, so that the two are
+the same measure.
+
 The filters and the confidence interval need SciPy, an extra of the package:
 ``pip install "./python[analysis]"``.
 """
@@ -43,10 +51,14 @@ import numpy as np
 
 __all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "emg_spectrum", "Spectrum",
            "evoked_response", "EvokedResponse", "ONSET_FRACTION", "discharge_statistics", "UnitStatistics", "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law",
-           "PowerLaw", "MIN_INTERVALS"]
+           "PowerLaw", "MIN_INTERVALS", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",
+           "RECRUITMENT_INTERVALS"]
 
 #: The fewest intervals for a unit to be measured, as in the runner.
 MIN_INTERVALS = 3
+
+#: How many intervals from the first discharge of the ramp up give the rate at recruitment.
+RECRUITMENT_INTERVALS = 3
 
 #: The fraction of the largest distance from the baseline in the window at which an evoked response
 #: begins, as in ``latency`` and ``duration`` of the runner.
@@ -435,6 +447,183 @@ def discharge_statistics(trains: Any, from_ms: float = -math.inf, to_ms: float =
             a, b = isi[:-1][pair], isi[1:][pair]
             cv2[i] = float(np.mean(2.0 * np.abs(b - a) / (b + a)))
     return UnitStatistics(spikes, intervals, rate, cv, cv2)
+
+
+# ---------------------------------------------------------------------------- recruitment
+
+
+@dataclass(frozen=True)
+class Trapezoid:
+    """The phases of one trapezoidal contraction, as windows ``(from_ms, to_ms)``: ``rise`` from the
+    start of the ramp up to the plateau, ``plateau`` the plateau, and ``fall`` from the end of the
+    plateau to the end of the ramp down. ``level`` is the mean of the target on the plateau, in its
+    own unit (a percentage of the maximal force, for instance). The phases follow one another; the
+    plateau may start where the rise ends, and the fall where the plateau ends.
+    """
+
+    rise: tuple[float, float]
+    plateau: tuple[float, float]
+    fall: tuple[float, float]
+    level: float
+
+    def __post_init__(self) -> None:
+        a, b = self.rise
+        c, d = self.plateau
+        e, f = self.fall
+        if not a < b <= c < d <= e < f:
+            raise ValueError(f"the phases must follow one another: rise {self.rise}, plateau {self.plateau}, "
+                             f"fall {self.fall}")
+
+
+def trapezoid_phases(target: Any, *, low: float = 0.02, high: float = 0.98) -> Trapezoid:
+    """The phases of the trapezoid of a target: the force shown to the subject, or the force itself.
+
+    ``target`` is a :class:`~pyremoto.Series` or a pair ``(times_ms, values)`` with one contraction
+    that rises from about zero to a positive plateau and comes back down; cut a series with several
+    first. With ``top`` its largest value, the plateau goes from the first to the last sample at or
+    above ``high·top``; the rise starts at the last sample before the plateau at or below
+    ``low·top``, and the fall ends at the first sample after the plateau at or below it. A target
+    that does not start and end below ``low·top`` is refused.
+    """
+    if not 0 <= low < high <= 1:
+        raise ValueError(f"the fractions must satisfy 0 <= low < high <= 1: {low} and {high}")
+    times, values = _series(target)
+    top = float(np.max(values)) if values.size else math.nan
+    if not top > 0:
+        raise ValueError("the target has no positive value")
+    above = np.flatnonzero(values >= high * top)
+    first, last = int(above[0]), int(above[-1])
+    before = np.flatnonzero(values[:first] <= low * top)
+    after = np.flatnonzero(values[last + 1:] <= low * top)
+    if before.size == 0 or after.size == 0:
+        raise ValueError("the target must start and end near zero, around one plateau")
+    start, end = int(before[-1]), last + 1 + int(after[0])
+    return Trapezoid((float(times[start]), float(times[first])), (float(times[first]), float(times[last])),
+                     (float(times[last]), float(times[end])), float(values[first:last + 1].mean()))
+
+
+@dataclass(frozen=True)
+class Recruitment:
+    """The recruitment of each unit in one trapezoidal contraction, one position per unit.
+
+    Every array is in the order of the trains given, and the forces are in the unit of the force
+    given. ``recruitment`` is the force at the first discharge of the ramp up (the recruitment
+    threshold) and ``derecruitment`` the force at the last discharge of the ramp down, the force
+    interpolated linearly between its samples. ``recruitment_rate_hz`` is 1000 over the mean of the
+    first :data:`RECRUITMENT_INTERVALS` intervals from the first discharge of the ramp up;
+    ``plateau_rate_hz`` the rate of :func:`discharge_statistics` on the plateau; ``rate_slope`` the
+    least-squares slope of the instantaneous rate (1000 over each interval) against the force at the
+    middle of the interval, over the intervals of the ramp up, in spikes/s per unit of force.
+
+    What cannot be measured is ``nan``, never zero: a unit that first fires on the plateau has no
+    recruitment threshold (``on_plateau`` says which), a unit that stops before the ramp down has no
+    derecruitment threshold, and the slope needs :data:`MIN_INTERVALS` intervals on the ramp up.
+    """
+
+    recruitment: np.ndarray
+    derecruitment: np.ndarray
+    recruitment_rate_hz: np.ndarray
+    plateau_rate_hz: np.ndarray
+    rate_slope: np.ndarray
+    on_plateau: np.ndarray
+
+    @property
+    def recruited(self) -> np.ndarray:
+        """Which units were recruited on the ramp up."""
+        return np.isfinite(self.recruitment)
+
+    def summary(self) -> dict[str, float]:
+        """Across the units: how many there are, how many were recruited on the ramp up and on the
+        plateau; the extremes, the quartiles, the mean and the SD of the recruitment thresholds; the
+        median of the other quantities; and the least-squares line of the plateau rate against the
+        recruitment threshold (``plateau_rate_slope``, ``plateau_rate_intercept``, Pearson's
+        ``plateau_rate_r`` and the ``plateau_rate_units`` it takes), ``nan`` with fewer than three."""
+        th = self.recruitment[np.isfinite(self.recruitment)]
+        out: dict[str, float] = {"units": float(len(self.recruitment)), "recruited": float(th.size),
+                                 "recruited_on_plateau": float(np.sum(self.on_plateau))}
+        for name, q in (("min", 0), ("q1", 25), ("median", 50), ("q3", 75), ("max", 100)):
+            out["recruitment_" + name] = float(np.percentile(th, q)) if th.size else math.nan
+        out["recruitment_mean"] = float(th.mean()) if th.size else math.nan
+        out["recruitment_sd"] = float(th.std(ddof=1)) if th.size > 1 else math.nan
+        for name in ("derecruitment", "recruitment_rate_hz", "plateau_rate_hz", "rate_slope"):
+            v = getattr(self, name)
+            v = v[np.isfinite(v)]
+            out[name + "_median"] = float(np.median(v)) if v.size else math.nan
+        slope, intercept, r, n = _line(self.recruitment, self.plateau_rate_hz)
+        out.update(plateau_rate_slope=slope, plateau_rate_intercept=intercept, plateau_rate_r=r,
+                   plateau_rate_units=float(n))
+        return out
+
+
+def recruitment(trains: Any, force: Any, trapezoid: Trapezoid, *, intervals: int = RECRUITMENT_INTERVALS,
+                max_isi_ms: float = math.inf) -> Recruitment:
+    """The recruitment of each unit in one trapezoidal contraction: see :class:`Recruitment`.
+
+    ``trains`` is a :class:`~pyremoto.SpikeOutput` or a sequence of arrays of spike times (ms), one
+    per unit, as in :func:`discharge_statistics`. ``force`` is a :class:`~pyremoto.Series` or a pair
+    ``(times_ms, values)`` in the unit the thresholds are wanted in: normalise it first (to the
+    maximal force, for a percentage). ``trapezoid`` is the phases, from :func:`trapezoid_phases` or
+    from the protocol. The spikes counted are those in ``(rise start, fall end]``: the first of them
+    is on the ramp up if it is not after the end of the rise, and the last on the ramp down if it is
+    after the start of the fall. ``intervals`` is how many intervals give the rate at recruitment.
+    An interval longer than ``max_isi_ms`` is a pause: it is not a rate, so it does not enter the
+    slope, the rate at recruitment is not measured if one of its intervals is a pause, and the
+    plateau rate leaves it out as :func:`discharge_statistics` does.
+    """
+    if intervals < 1:
+        raise ValueError(f"the rate at recruitment needs one interval at least: {intervals}")
+    if not max_isi_ms > 0:
+        raise ValueError(f"the longest interval must be positive: {max_isi_ms}")
+    times, values = _series(force)
+    (r0, r1), (p0, p1), (f0, f1) = trapezoid.rise, trapezoid.plateau, trapezoid.fall
+    if times.size < 2 or r0 < times[0] or f1 > times[-1]:
+        raise ValueError(f"the force must cover the trapezoid, from {r0} to {f1} ms")
+    trains = getattr(trains, "trains", trains)
+    n = len(trains)
+    threshold, release, initial, slope = (np.full(n, math.nan) for _ in range(4))
+    on_plateau = np.zeros(n, dtype=bool)
+    plateau = discharge_statistics(trains, p0, p1, max_isi_ms).rate_hz
+    for i, train in enumerate(trains):
+        t = np.sort(np.asarray(train, dtype=float))
+        t = t[(t > r0) & (t <= f1)]
+        if t.size == 0:
+            continue
+        if t[-1] > f0:
+            release[i] = float(np.interp(t[-1], times, values))
+        if t[0] > r1:
+            on_plateau[i] = t[0] <= p1
+            continue
+        threshold[i] = float(np.interp(t[0], times, values))
+        if t.size > intervals:
+            first = np.diff(t[:intervals + 1])
+            if np.all((first > 0) & (first <= max_isi_ms)):
+                initial[i] = 1000.0 / float(first.mean())
+        rise = t[t <= r1]
+        isi = np.diff(rise)
+        ok = (isi > 0) & (isi <= max_isi_ms)
+        if ok.sum() >= MIN_INTERVALS:
+            middle = (rise[:-1] + rise[1:])[ok] / 2
+            slope[i] = _line(np.interp(middle, times, values), 1000.0 / isi[ok])[0]
+    return Recruitment(threshold, release, initial, plateau, slope, on_plateau)
+
+
+def _line(x: Any, y: Any) -> tuple[float, float, float, int]:
+    """The least-squares line of ``y`` against ``x`` over the pairs where both are finite: the slope,
+    the intercept, Pearson's r and how many pairs. ``nan`` with fewer than three pairs or with all
+    the ``x`` equal; ``r`` is also ``nan`` with all the ``y`` equal."""
+    a = np.asarray(x, dtype=float)
+    b = np.asarray(y, dtype=float)
+    ok = np.isfinite(a) & np.isfinite(b)
+    n = int(ok.sum())
+    if n < 3:
+        return math.nan, math.nan, math.nan, n
+    da, db = a[ok] - a[ok].mean(), b[ok] - b[ok].mean()
+    sxx, syy, sxy = float(da @ da), float(db @ db), float(da @ db)
+    if sxx == 0:
+        return math.nan, math.nan, math.nan, n
+    slope = sxy / sxx
+    r = sxy / math.sqrt(sxx * syy) if syy > 0 else math.nan
+    return slope, float(b[ok].mean()) - slope * float(a[ok].mean()), r, n
 
 
 @dataclass(frozen=True)
