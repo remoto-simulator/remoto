@@ -23,7 +23,9 @@ the files that were read.
   10–145 mA at 2000 µs.
 - Force or torque: none.
 - Used for: issue #98, recruitment curves of the H and M waves and of the posterior roots by pulse
-  width.
+  width. The strength-duration curves of the M wave and the H reflex, against those of the
+  simulator, are in MODEL-NOTES, section 14 (only the responses to the stimulus of the tibial
+  nerve).
 - Problems: the EMG goes from −24,182 to 8,670 µV, probably with a stimulus artefact at the start;
   check the window before measuring amplitudes. The file does not say which response is M, H or
   posterior root: that comes from the latency.

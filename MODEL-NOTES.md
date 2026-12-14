@@ -1132,3 +1132,125 @@ Bostock (2001, *Brain* 124:816–825) measured, in the median nerve with the wri
 the direction and the order of magnitude compare. On `projectfr-h-reflex-m-wave` with the nodes of
 the tibial nerve at 30 °C the same stimulus recruits at least as many Ia as at 36 °C, and the run
 changes.
+
+## 14. The H reflex and the M wave against the width of the pulse
+
+**With the threshold by charge, the chronaxie of the motor axons is that of people and that of the
+sensory axons is shorter. And the H reflex of `projectfr-h-reflex-m-wave` reaches its criterion
+with the M wave, after it or never, where in people it comes well before.** The people are the raw
+traces of Krenn, Gordineer and Stokic (2026) (`datasets/krenn2026.md`; issue #98): the soleus EMG
+of 12 participants lying supine, for single pulses on the tibial nerve in the popliteal fossa every
+5 s, 60 intensities at each of eight widths from 50 to 2000 µs. They are processed as the article
+describes (its sections 2.3.1 to 2.3.3):
+- the peak to peak of the M wave and of the H reflex, each in a window per participant;
+- a criterion of half of the participant's maximal H reflex, averaged over the widths;
+- for each width, the intensity at which each response reaches the criterion;
+- the Weiss curve `S = Rh (1 + Cx / D)` fitted to those intensities by orthogonal distance, with
+  the rheobase `Rh` at least 0.8 times the intensity at 2000 µs.
+
+Two steps differ from the article, which chose the windows by eye and fitted logistic curves. Here
+the windows come from the mean waveform (where its envelope passes 10% of its peak), and the
+intensity at the criterion comes from the isotonic (non-decreasing) fit of the points.
+
+| | this processing | Krenn et al. (2026), their Table 2 |
+|---|---|---|
+| windows (ms after the pulse) | M from 6.3 to 16.5, H from 31.1 to 42.4 | M from 5.5 to 18.1, H from 30.3 to 42.6 |
+| criterion | 2.94 mV, 24.7% of Mmax | 3.0 mV, 25.5% of Mmax |
+| M wave: rheobase (mA), chronaxie (µs) | 12.1 [8.2, 15.9], 568 [492, 644] | 12.5 [8.9, 16.1], 545 [488, 601] |
+| H reflex: rheobase (mA), chronaxie (µs) | 5.6 [3.5, 7.7], 1180 [844, 1517] | 6.7 [4.3, 9.1], 874 [759, 990] |
+
+Means of the 12 participants and their 95% intervals. The M wave matches. The chronaxie of the H
+reflex depends on the floor of the rheobase. Without the floor, the best Weiss curve of 7 of the 12
+has a rheobase below half the intensity at 2000 µs, because their H threshold keeps falling almost
+as 1/D up to 2000 µs: in one of them, from 45.4 mA at 50 µs to 1.0 mA at 2000 µs.
+
+**The threshold by charge follows one exponential per kind of axon.** With `thresholdModel` =
+`charge` (section 9), every axon of a kind integrates the pulse with the same time constant. So its
+threshold, and the intensity at any criterion of a response that depends on one kind of axon, is
+`S = Rh / (1 − exp(−D / τ))`. Fitted to the people, that curve gives τ = 484 µs for the M wave
+and 1156 µs for the H reflex (medians of the 12; quartiles 416 to 554 and 792 to 1526; their ratio,
+2.4). The defaults are `tauMotor` = 0.45 ms and `tauSensory` = 0.65 ms. Put through the fit of the
+article, the curve with τ = 450 µs has a chronaxie of 519 µs, inside the interval of the article.
+With τ = 650 µs the chronaxie is 730 µs, below it; about 800 µs would give the 874 µs of the
+article.
+
+**The simulation.** The scenario is `projectfr-h-reflex-m-wave` with this in `settings`:
+
+```json
+"nerveStimulus": {"PTN": {"thresholdModel": "charge", "pulseWidth": 0.05, "tauMotor": 0.45, "tauSensory": 0.65}}
+```
+
+At each width, `remoto sweep <scenario> --protocol hm --range FROM:TO:STEP` covers 119 to 160
+intensities, from below the threshold of the H reflex to past the Mmax. It measures in the windows
+of the protocol: the M wave from 2 to 20 ms and the H reflex from 20 to 50 ms after the pulse (the
+run ends 45 ms after it). Seed 1, step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`. The curves of the
+model go through the same processing as those of the people. The intensities of the model are in
+the units of the thresholds of the configuration and do not compare with the milliamperes of an
+electrode on the skin; the ratios do. Three sets of parameters:
+- the defaults, τ = 0.45 and 0.65 ms;
+- the time constants of the people, τ = 0.484 and 1.156 ms;
+- the time constants of the people with the thresholds of the Ia afferents of the nerve halved.
+  This is a test of the explanation below, not a proposed value.
+
+| width (µs) | H threshold / M threshold: people | defaults | τ of people | τ of people, Ia halved | M wave at Hmax (% of Mmax): people | defaults | τ of people | τ of people, Ia halved |
+|---:|---|---:|---:|---:|---|---:|---:|---:|
+| 50 | 0.80 (0.68–0.97) | – | – | 0.81 | 22 (5–33) | 93 | 99 | 12 |
+| 100 | 0.74 (0.66–0.88) | – | – | 0.79 | 16 (4–30) | 92 | 99 | 9 |
+| 200 | 0.65 (0.62–0.81) | 1.27 | – | 0.75 | 12 (6–29) | 88 | 98 | 5 |
+| 300 | 0.60 (0.55–0.72) | 1.24 | – | 0.71 | 7 (4–34) | 84 | 96 | 3 |
+| 500 | 0.54 (0.51–0.66) | 1.17 | 1.28 | 0.63 | 7 (3–24) | 74 | 87 | 1 |
+| 700 | 0.49 (0.44–0.56) | 1.13 | 1.20 | 0.59 | 7 (5–18) | 66 | 76 | 10 |
+| 1000 | 0.47 (0.41–0.58) | 1.06 | 1.06 | 0.52 | 8 (6–10) | 57 | 58 | 2 |
+| 2000 | 0.39 (0.37–0.56) | 0.97 | 0.84 | 0.41 | 8 (3–21) | 41 | 20 | 0 |
+
+People: median and quartiles of the 12. "H threshold / M threshold" is the ratio of the
+intensities at which the H reflex and the M wave reach the criterion; below 1, the reflex comes
+first. A dash: the H reflex never reaches the criterion at that width.
+- **The defaults** give the M wave a chronaxie of 509 µs and the H reflex one of 664 µs, from the
+  six widths where it reaches the criterion. Hmax/Mmax goes from 0.12 at 50 µs to 0.64 at
+  2000 µs; in the people it is 0.47 to 0.54 at every width.
+- **The time constants of the people** give chronaxies of 550 and 846 µs, near the 545 and 874 µs
+  of the article. But the H reflex reaches the criterion only from 500 µs, and at 50 µs Hmax is
+  0.17 mV with the M wave at 99% of Mmax.
+- **With the Ia halved,** the ratio of the thresholds follows the people at all eight widths, and
+  the chronaxies are 541 and 1131 µs. But Hmax/Mmax is 0.70 to 0.87.
+- **In all three,** Mmax is 7.7 mV at 50 µs and 6.8 to 6.9 mV at 2000 µs. In the people, the
+  median is 10.3 to 12.6 mV, and the article finds no effect of the width on the maximal M wave.
+
+**The node of Ranvier fits worse.** `thresholdModel` = `node` gives each axon a node of Ranvier at
+the stimulus site (section 9, and the scenario `projectfr-node-axons`). With it, the same sweep
+(119 and 120 intensities per width) gives chronaxies of 386 µs for the M wave, below the interval
+of the article, and 470 µs for the H reflex (τ of the exponential: 325 and 399 µs). The H reflex
+reaches the criterion at every width, but after the M wave: the ratio of the thresholds goes from
+1.24 at 50 µs to 1.03 at 2000 µs, and at Hmax the M wave is at 79 to 47% of Mmax.
+
+**The cause is in the thresholds of configuration 24.** For a pulse of 1 ms:
+- the Ia afferents of the soleus and of the lateral gastrocnemius have thresholds from 18 to 9 mA;
+- the motor axons of the soleus have thresholds from 18 to 12 mA;
+- the 100 fast units (FF and FR), whose potentials are the largest, are all between 12.0 and
+  12.4 mA.
+
+Only the third of the Ia below 12 mA fires before the first motor axon. Past it the M wave rises
+steeply, and its antidromic volley collides with the reflex in the motor axons (`Motoneuron`). A
+pulse shorter than 1 ms raises the thresholds of the sensory axons more than those of the motor
+axons, because τ is longer in the sensory ones, so the overlap grows as the pulse shortens. With
+the Ia halved, every Ia fires before the first motor axon. The reflex then reaches its maximum
+with almost no M wave, and nothing limits it before the M wave: that limit would have to come from
+the strength of the Ia synapse, which this note did not test.
+
+**At 0.05 ms, three of the eight widths last one step more.** The pulse is on at every step whose
+time `t = i · step` is within `pulseWidth` of its start, both ends included, and the charge counts
+each of those steps whole. Whether the last step falls inside depends on the rounding of
+`i · step`:
+- at 0.05 ms, the pulses of 50, 100, 200, 300 and 700 µs last their width;
+- those of 500, 1000 and 2000 µs last 550, 1050 and 2050 µs;
+- at 0.005 ms, the excess is 10% at 50 µs and under 2% at the other widths.
+
+The runs show it: the M threshold at 500 µs, over that at 1000 µs, is 1.274; the exponential
+gives 1.280 with the durations that run and 1.329 with the nominal ones. On the fit of the whole
+curve the effect is under 1%, because it is the long pulses that gain a step. How the reflex
+depends on the integration step was not measured here.
+
+The defaults of the scenario, of the threshold by charge and of configuration 24 are unchanged;
+the time constants and the factor above are measures and a test, one run each with one seed.
