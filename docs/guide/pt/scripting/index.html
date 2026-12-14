@@ -569,10 +569,10 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
 [1/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
 [2/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 5, durationMs = 80, seed = 5
 [3/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
-"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed,f,n
-4,60,17,0.198802,29
-5,80,5,0.0583793,10
-4,60,17,0.198802,29
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed,engineVersion,f,n
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1,0.198802,29
+5,80,5,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1,0.0583793,10
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1,0.198802,29
 /home/voce/remoto/resultados/plano/sweep.csv</pre>
         <div class="prose">
           <p class="mt-11">O <b>cabeçalho</b> dá a cada coluna o endereço que o <code>--param</code> aceita: uma
@@ -583,16 +583,23 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             decimal é sempre o ponto (12.5, e não 12,5). Linhas que começam com <code>#</code> e linhas em branco são
             puladas.</p>
           <p>Cada linha roda como o cenário com os parâmetros e a semente dela rodaria sozinho: as saídas são as do
-            <code>remoto run</code> desse cenário, byte a byte, e nada passa de uma linha para a outra (a terceira
+            <code>remoto run</code> desse cenário, byte a byte (o SHA-256 de cada saída, descompactada, é o mesmo), e
+            nada passa de uma linha para a outra (a terceira
             linha acima é a primeira de novo, e dá os mesmos números). Os parâmetros são aplicados na ordem das
             colunas. O intervalo médio do trato é inteiro aqui porque o motor lê essa coluna como um número inteiro:
             3.5 rodaria como 3.</p>
           <p>O <code>sweep.csv</code> traz os parâmetros como o plano os escreve, sem cortá-los em seis algarismos,
-            depois a semente e as medidas, na ordem do plano; a <code>run-<i>k</i>/</code> do
-            <code>--keep-runs</code> é a linha <i>k</i>. Não há resumo: para repetir uma linha com outras sementes, ponha
-            no plano uma linha para cada semente. Toda linha é conferida antes de a primeira rodar, então uma coluna que
-            não é parâmetro, uma célula que não é número ou uma linha que o cenário recusa (uma duração abaixo de zero)
-            param o lote na hora, com o código de saída 2 e a linha do arquivo. O <code>--design</code> não combina com
+            depois a semente, o motor que rodou a linha (<code>engineVersion</code>) e as medidas, na ordem do plano.
+            Com <code>--keep-runs</code>, a <code>run-<i>k</i>/</code> é a linha <i>k</i> como o <code>remoto run</code>
+            grava uma simulação: <code>manifest.json</code>, <code>config.json</code> (cujo SHA-256 é o
+            <code>scenarioSha256</code> do manifesto) e <code>results/</code>. Não há resumo: para repetir uma linha com
+            outras sementes, ponha no plano uma linha para cada semente. Toda linha é montada, conferida e carregada
+            antes de a primeira rodar, então uma coluna que não é parâmetro, uma célula que não é número ou uma linha
+            que o cenário recusa (uma duração abaixo de zero, um número onde o <code>settings</code> pede uma série)
+            param o lote na hora, com o código de saída 2 e a linha do arquivo. Uma coluna traz um número: um texto
+            como o <code>CD_SIGNAL</code>, uma série de pontos como a <code>settings.tractSeries</code> ou uma linha
+            nova numa tabela não são colunas de um plano; escreva esses cenários com o <code>Scenario</code> do
+            pyremoto e rode cada um. O <code>--design</code> não combina com
             <code>--protocol</code>, <code>--param</code>, <code>--values</code>, <code>--range</code> nem
             <code>--seeds</code>; <code>--seed</code> e <code>--duration-ms</code> só valem num plano sem a coluna
             <code>seed</code> ou <code>durationMs</code>. Do Python, é o <code>design=</code> do
@@ -600,13 +607,18 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
           <p><b>Um Java para todas as linhas.</b> Uma simulação curta passa a maior parte do tempo partindo. No
             <code>projectfr-h-reflex-m-wave</code> (50&nbsp;ms, passo de 0,05&nbsp;ms, sementes de 1 a 20, as duas
             medidas do exemplo de lote acima), vinte processos do <code>remoto sweep</code>, um por semente, levaram
-            23,4 e 24,6&nbsp;s, cerca de 1,2&nbsp;s por simulação, e um plano com as mesmas vinte linhas, 9,7 e
-            7,9&nbsp;s. Um plano de uma linha levou 1,4 e 1,2&nbsp;s, então cada linha a mais custa de 0,35 a
-            0,44&nbsp;s: partir o Java, montar o cenário e aquecê-lo são cerca de 0,8&nbsp;s de cada simulação rodada
-            sozinha, dois terços dela. Os dois jeitos deram as mesmas medidas. Condições: duas rodadas, um AMD Ryzen 5
-            7500X3D (6 núcleos, 12 threads) com Windows 11, Java 25.0.5, as threads padrão, motor
-            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1</code>. As linhas continuam rodando uma depois da outra; rodá-las lado a lado é a issue
-            #77.</p>
+            23,1, 23,1 e 23,3&nbsp;s, e um plano com as mesmas vinte linhas, 7,8, 7,7 e 7,8&nbsp;s, três vezes menos,
+            com as mesmas medidas. Parte por parte, uma simulação rodada sozinha (1,16&nbsp;s) gasta 0,23&nbsp;s
+            partindo o Java (como o <code>remoto --version</code>), 0,57&nbsp;s lendo e montando o cenário pela
+            primeira vez no processo (um plano de uma linha de um passo, 0,05&nbsp;ms, leva 0,80&nbsp;s) e 0,37&nbsp;s
+            simulando. Num plano, cada linha a mais custa 0,35&nbsp;s, dos quais montar o cenário dela são 7&nbsp;ms:
+            o que processos separados pagam de novo a cada vez são os 0,8&nbsp;s da partida, 70&nbsp;% de cada
+            simulação. Conferir antes de rodar um plano de 2000 linhas do cenário 17, com um erro na última, levou de
+            6,2 a 6,3&nbsp;s, com a partida do Java. Condições: três rodadas, cada parte medida sem outro Java
+            rodando, um AMD Ryzen 5 7500X3D (6 núcleos, 12 processadores lógicos) com Windows 11, Java 25.0.5, 12
+            threads do motor (o padrão, uma por processador lógico), motor
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1</code>. As linhas
+            continuam rodando uma depois da outra; rodá-las lado a lado é a issue #77.</p>
         </div>
       </div>
     </section>
@@ -859,7 +871,8 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             (<code>nan</code> onde a estatística não existe). <code>design=</code> roda uma tabela, como o
             <a href="#sweep"><code>--design</code></a>: um CSV, ou uma lista de dicts do endereço de cada parâmetro
             para o seu valor, com <code>"seed"</code> para a semente da linha. Cada linha volta com os seus parâmetros, a
-            sua <code>"seed"</code> e as medidas, na ordem do plano, e não há resumo.</p>
+            sua <code>"seed"</code>, o seu <code>"engineVersion"</code> e as medidas, na ordem do plano, e não há
+            resumo.</p>
         </div>
         <pre class="term">from pyremoto import sweep_local
 
@@ -880,6 +893,7 @@ linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
                      measures={"forca": "mean(forca-SOL)", "disparos": "count(disparos-SOL)"},
                      design=[{trato: 4, "durationMs": 60, "seed": 17}, {trato: 5, "durationMs": 80, "seed": 5}])
 linhas[1]                                  <span class="c"># {trato: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
+                                           <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-rate1',</span>
                                            <span class="c">#  'forca': 0.0583793, 'disparos': 10.0}</span></pre>
         <h3 class="mt-14">Calibrar um comando descendente</h3>
         <div class="prose">

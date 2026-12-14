@@ -68,8 +68,10 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     sensitivity analysis need. It is the path of a CSV file, or the rows themselves: one mapping per
     simulation, from the address of each parameter (as ``param`` takes it) to its value, and
     ``"seed"`` to the seed of the row; every row has the same keys. Each row runs as its scenario
-    would run alone, and comes back in the order of the design with its parameters, its ``"seed"``
-    and the measures. ``param``, ``values`` and ``seeds`` are then left out; ``seed`` and
+    would run alone, and comes back in the order of the design with its parameters, its ``"seed"``,
+    its ``"engineVersion"`` (the engine that ran it) and the measures; with ``keep_runs``, the folder
+    of each row is that of a run, with its manifest. ``param``, ``values`` and ``seeds`` are then
+    left out; ``seed`` and
     ``duration_ms`` go only with a design without the column ``seed`` or ``durationMs``.
 
     A measure that does not exist in a simulation (no unit measured, an empty window) comes back
@@ -103,8 +105,9 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
             clash = [name for name in named if name in keys]
             if clash:
                 raise ValueError(f"a measure has the name of a column of the design: {clash}")
-        if "seed" in named:
-            raise ValueError("with a design, 'seed' is the column of the seed of each run, not a measure")
+        for column, what in (("seed", "seed"), ("engineVersion", "engine")):
+            if column in named:
+                raise ValueError(f"with a design, {column!r} is the column of the {what} of each run, not a measure")
     else:
         if param is None or values is None:
             raise ValueError("give the parameter and its values, or a design")
@@ -216,17 +219,18 @@ def _design_cells(rows: list[dict]) -> list[list[str]]:
 
 def _design_rows(header: list[str], body: list[list[str]], columns: dict[str, str],
                  count: int | None) -> SweepRows:
-    """The rows of ``sweep.csv`` of a design: the parameters, the seed and the measures."""
-    if "seed" not in header:
-        raise RunFailed(f"sweep.csv of a design has no column 'seed': {header}")
-    at = header.index("seed")
+    """The rows of ``sweep.csv`` of a design: the parameters, the seed, the engine and the measures."""
+    at = header.index("seed") if "seed" in header else -1
+    if at < 0 or header[at + 1:at + 2] != ["engineVersion"]:
+        raise RunFailed(f"sweep.csv of a design has no columns 'seed' and 'engineVersion': {header}")
     if count is not None and len(body) != count:
         raise RunFailed(f"sweep.csv has {len(body)} rows for a design of {count}")
     rows = SweepRows()
     for line in body:
         row: dict = {name: float(cell) for name, cell in zip(header[:at], line[:at])}
         row["seed"] = int(line[at])
-        for column, cell in zip(header[at + 1:], line[at + 1:]):
+        row["engineVersion"] = line[at + 1]
+        for column, cell in zip(header[at + 2:], line[at + 2:]):
             row[columns[column]] = _cell(cell)
         rows.append(row)
     return rows

@@ -143,6 +143,8 @@ def test_a_design_runs_each_row_as_its_scenario_alone(engine, tmp_path):
     assert [(row[TRACT], row["durationMs"], row["seed"]) for row in rows] == [
         (4.0, 60.0, 17), (5.0, 80.0, 5), (4.0, 60.0, 17)]
     assert rows[0] == rows[2] and rows[0] != rows[1] and rows.summary is None
+    assert rows[0]["engineVersion"].startswith("remoto-legacy-")
+    assert list(rows[0]) == [TRACT, "durationMs", "seed", "engineVersion", *measures]
     alone = sweep_local(SOLEUS, TRACT, [4], measures, duration_ms=60, seed=17, jar=jar, java=java)[0]
     assert {key: rows[0][key] for key in measures} == {key: alone[key] for key in measures}
     # the same design written as a file, as a spreadsheet would save it
@@ -162,6 +164,8 @@ def test_a_design_that_cannot_run_is_refused_before_running():
         sweep_local(SOLEUS, measures=measures)
     with pytest.raises(ValueError, match="name of a column of the design"):
         sweep_local(SOLEUS, measures={"durationMs": "mean(forca-SOL)"}, design=design)
+    with pytest.raises(ValueError, match="column of the engine of each run"):
+        sweep_local(SOLEUS, measures={"engineVersion": "mean(forca-SOL)"}, design=design)
     with pytest.raises(ValueError, match="has the columns"):
         sweep_local(SOLEUS, measures=measures, design=[{"durationMs": 60, "seed": 1}, {"durationMs": 70}])
     with pytest.raises(ValueError, match="not a whole number"):

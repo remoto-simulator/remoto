@@ -3,11 +3,15 @@ package br.remoto.cli;
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
+import br.remoto.storage.Hashing;
 import br.remoto.storage.JsonCodec;
+import br.remoto.storage.run.RunManifest;
+import br.remoto.storage.run.RunStatus;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import picocli.CommandLine;
 
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -15,7 +19,9 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Stream;
+import java.util.zip.GZIPInputStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -119,10 +125,10 @@ class SweepDesignTest {
 
         List<String> lines = Files.readAllLines(out.resolve("sweep.csv"));
         assertThat(lines).hasSize(4);
-        assertThat(lines.get(0)).as("the parameters, the seed, the measures")
-                .isEqualTo("\"" + TRACT + "\",durationMs,seed,f,n");
-        assertThat(lines.subList(1, 4)).as("the parameters as the file writes them, in its order")
-                .map(line -> line.substring(0, line.lastIndexOf(',', line.lastIndexOf(',') - 1)))
+        assertThat(lines.get(0)).as("the parameters, the seed, the engine, the measures")
+                .isEqualTo("\"" + TRACT + "\",durationMs,seed,engineVersion,f,n");
+        assertThat(lines.subList(1, 4)).as("the parameters as the file writes them, in its order, and the seed")
+                .map(line -> String.join(",", Arrays.asList(line.split(",")).subList(0, 3)))
                 .containsExactly("4,60,17", "5,80,5", "4,60,17");
         assertThat(lines.get(3)).as("the first row again").isEqualTo(lines.get(1));
         assertThat(lines.get(2)).isNotEqualTo(lines.get(1));
@@ -145,18 +151,24 @@ class SweepDesignTest {
             assertThat(execute(new String[] {"sweep", alone.toString(), "--param", "seed", "--values",
                     Long.toString((long) rows[k][2]), "-o", one.toString()}, measures)).isZero();
 
-            Path kept = out.resolve("run-" + (k + 1)).resolve("results");
-            assertThat(names(kept)).as("row %d keeps the outputs of the run alone", k + 1)
-                    .isEqualTo(names(run.resolve("results"))).isNotEmpty();
-            for (String name : names(kept)) {
-                assertThat(Files.readAllBytes(kept.resolve(name))).as("row %d, %s, byte for byte", k + 1, name)
-                        .isEqualTo(Files.readAllBytes(run.resolve("results").resolve(name)));
-            }
+            Path kept = out.resolve("run-" + (k + 1));
+            assertThat(outputs(kept)).as("row %d: the SHA-256 of each output, decompressed, is that of the run"
+                    + " alone", k + 1).isEqualTo(outputs(run)).isNotEmpty();
             String alone1 = Files.readAllLines(one.resolve("sweep.csv")).get(1);
             assertThat(measuresOf(lines.get(k + 1))).as("row %d measures what the sweep of its scenario measures", k + 1)
                     .isEqualTo(measuresOf(alone1));
-            assertThat(Files.readString(out.resolve("run-" + (k + 1)).resolve("config.json")))
-                    .containsPattern("\"seed\"\\s*:\\s*" + (long) rows[k][2] + "\\b");
+
+            // the kept row is a run like the one of remoto run: its manifest names its config.json
+            RunManifest manifest = json.read(kept.resolve("manifest.json"), RunManifest.class);
+            RunManifest single = json.read(run.resolve("manifest.json"), RunManifest.class);
+            assertThat(manifest.status()).isEqualTo(RunStatus.DONE);
+            assertThat(manifest.scenarioSha256()).as("row %d: the SHA-256 of its config.json", k + 1)
+                    .isEqualTo(Hashing.sha256Hex(Files.readAllBytes(kept.resolve("config.json"))))
+                    .as("row %d: the scenario of the run alone", k + 1).isEqualTo(single.scenarioSha256());
+            assertThat(manifest.seed()).isEqualTo((long) rows[k][2]);
+            assertThat(manifest.engineVersion()).isEqualTo(single.engineVersion());
+            assertThat(lines.get(k + 1).split(",")[3]).as("row %d: the engine in sweep.csv", k + 1)
+                    .isEqualTo(single.engineVersion());
         }
     }
 
@@ -170,8 +182,8 @@ class SweepDesignTest {
                 "--measure", "n=count(disparos-SOL)", "-o", out.toString()})).isZero();
 
         List<String> lines = Files.readAllLines(out.resolve("sweep.csv"));
-        assertThat(lines.get(0)).isEqualTo("durationMs,seed,n");
-        assertThat(lines.subList(1, 3)).map(line -> line.substring(0, line.lastIndexOf(',')))
+        assertThat(lines.get(0)).isEqualTo("durationMs,seed,engineVersion,n");
+        assertThat(lines.subList(1, 3)).map(line -> String.join(",", Arrays.asList(line.split(",")).subList(0, 2)))
                 .containsExactly("20,9", "30,9");
         assertThat(out.resolve(SweepSummary.FILE)).as("a design has no summary of repetitions").doesNotExist();
     }
@@ -182,6 +194,7 @@ class SweepDesignTest {
         Path plan = file("plan.csv", "durationMs,seed\n20,1\n");
         Path late = file("late.csv", "durationMs,seed\n20,1\n30,2\n-5,3\n");
         Path table = file("table.csv", "NERVE:CD_NERVE=XYZ:PEAK\n10\n");
+        Path series = file("series.csv", "durationMs,settings.tractSeries.DT:CM_ext\n20,1\n30,140\n");
         String[] design = {"sweep", SCENARIO.toString(), "--design", plan.toString(), "--measure",
                 "n=count(disparos-SOL)"};
         List<String[]> refused = List.of(
@@ -211,7 +224,19 @@ class SweepDesignTest {
         assertThat(execute(new String[] {"sweep", SCENARIO.toString(), "--design", table.toString(), "--measure",
                 "n=count(disparos-SOL)", "-o", tableOut.toString()})).as("a nerve the scenario does not have")
                 .isEqualTo(2);
-        assertThat(List.of(none, lateOut, tableOut)).as("nothing ran").allMatch(p -> !Files.exists(p));
+        Path seriesOut = tmp.resolve("series");
+        assertThat(execute(new String[] {"sweep", SCENARIO.toString(), "--design", series.toString(), "--measure",
+                "n=count(disparos-SOL)", "-o", seriesOut.toString()}))
+                .as("a number where the engine reads a series, found when the scenario loads").isEqualTo(2);
+        List<Path> outs = new ArrayList<>(List.of(none, lateOut, tableOut, seriesOut));
+        for (String name : List.of("seed", "engineVersion", "durationMs")) {
+            Path named = tmp.resolve("measure-" + name);
+            assertThat(execute(new String[] {"sweep", SCENARIO.toString(), "--design", plan.toString(), "--measure",
+                    name + "=count(disparos-SOL)", "-o", named.toString()}))
+                    .as("a measure with the name of a column of sweep.csv, %s", name).isEqualTo(2);
+            outs.add(named);
+        }
+        assertThat(outs).as("nothing ran").allMatch(p -> !Files.exists(p));
     }
 
     /**
@@ -241,6 +266,20 @@ class SweepDesignTest {
                 config.settings());
         return new Scenario(base.id(), base.name(), base.description(), base.schemaVersion(), seed, durationMs,
                 base.stepMs(), base.engine(), LegacyJson.toMap(changedConfig));
+    }
+
+    /**
+     * The SHA-256 of each output of a run, decompressed, by name: how a run redone is checked against
+     * the one recorded, since the .gz files themselves may differ between machines.
+     */
+    private static Map<String, String> outputs(Path run) throws Exception {
+        Map<String, String> hashes = new TreeMap<>();
+        for (String name : names(run.resolve("results"))) {
+            try (InputStream in = new GZIPInputStream(Files.newInputStream(run.resolve("results").resolve(name)))) {
+                hashes.put(name, Hashing.sha256Hex(in.readAllBytes()));
+            }
+        }
+        return hashes;
     }
 
     private static List<String> names(Path dir) throws Exception {

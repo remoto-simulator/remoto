@@ -83,14 +83,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   simulation and one column per parameter, with the address `--param` takes in the header, and an
   optional column `seed`, as simulation-based inference (issue #112) and a sensitivity analysis
   (issue #131) need. Each row runs as the scenario with its parameters and its seed would run
-  alone, byte for byte, and `sweep.csv` has the parameters as the file writes them, the seed and the
-  measures, in the order of the file. Every row is checked before the first one runs.
-  `sweep_local(design=...)` of pyremoto takes the file or a list of dicts. In
-  `projectfr-h-reflex-m-wave` (50 ms, seeds 1 to 20, two rounds, an AMD Ryzen 5 7500X3D, Java
-  25.0.5), twenty processes, one per seed, took 23.4 and 24.6 s, and a design of the same twenty
-  rows 9.7 and 7.9 s: starting Java, assembling the scenario and warming it up are about 0.8 s of
-  the 1.2 s of each simulation run on its own. Without `--design` the sweep is that of before, byte
-  for byte.
+  alone: the SHA-256 of each output, decompressed, is that of `remoto run`. `sweep.csv` has the
+  parameters as the file writes them, the seed, the engine (`engineVersion`) and the measures, in
+  the order of the file; with `--keep-runs`, `run-k/` is row k as `remoto run` writes a run, with
+  `manifest.json` and `config.json`. Every row is built, checked and loaded before the first one
+  runs. A column holds a number: a text, a series of points or a new row of a table is not a
+  column. `sweep_local(design=...)` of pyremoto takes the file or a list of dicts. In
+  `projectfr-h-reflex-m-wave` (50 ms, seeds 1 to 20, three rounds, an AMD Ryzen 5 7500X3D,
+  Windows 11, Java 25.0.5, 12 engine threads), twenty processes, one per seed, took 23.1 to
+  23.3 s, and a design of the same twenty rows 7.7 to 7.8 s: of the 1.16 s of a simulation run on
+  its own, 0.23 s are starting Java and 0.57 s loading and assembling the scenario for the first
+  time, and in a design each further row costs 0.35 s. Without `--design` the sweep is that of
+  before, byte for byte.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 

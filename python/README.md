@@ -93,14 +93,15 @@ exist in a simulation (no unit fired steadily, an empty window) is `nan`, never 
 each with its own parameters and its own seed, as simulation-based inference needs. It is a CSV
 file, or a list of dicts from the address of each parameter to its value, with `"seed"` for the
 seed of the row. Each row runs as its scenario would run alone and comes back in the order of the
-design.
+design, with its seed and the engine that ran it (`"engineVersion"`).
 
 ```python
 tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
 rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
                    measures={"force": "mean(forca-SOL)", "spikes": "count(disparos-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
-rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'force': 0.0583793, 'spikes': 10.0}
+rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-rate1',
+                      #  'force': 0.0583793, 'spikes': 10.0}
 ```
 
 ## Calibrate a descending command

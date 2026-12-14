@@ -3,15 +3,21 @@ package br.remoto.cli;
 import br.remoto.core.engine.SimulationCancelledException;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.SimulationEngine;
+import br.remoto.core.engine.legacy.LegacyConfigurations;
+import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.protocol.Measure;
 import br.remoto.core.protocol.Protocols;
 import br.remoto.core.protocol.ScenarioParameter;
 import br.remoto.core.protocol.Sweep;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
+import br.remoto.storage.Hashing;
+import br.remoto.storage.Ids;
 import br.remoto.storage.JsonCodec;
 import br.remoto.storage.StorageFiles;
 import br.remoto.storage.run.CsvGzResultSink;
+import br.remoto.storage.run.RunManifest;
+import br.remoto.storage.run.RunStatus;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
@@ -21,6 +27,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -44,7 +51,8 @@ import java.util.function.IntFunction;
  * <p>With {@code --design FILE.csv} the batch is a table with one row per simulation and one column
  * per parameter, and a column of seeds ({@link DesignFile}, issue #121): each row runs as the
  * scenario with those parameters and that seed would run alone, and sweep.csv has its parameters as
- * the file writes them, its seed and its measures.
+ * the file writes them, its seed, its engine and its measures. With {@code --keep-runs}, the folder
+ * of each row is that of {@code remoto run}, manifest included.
  */
 @Command(name = "sweep",
         description = {"Roda o cenário uma vez para cada valor de um parâmetro e grava as medidas de cada"
@@ -106,8 +114,10 @@ final class SweepCommand implements Callable<Integer> {
             description = "um plano: um CSV com uma linha por simulação e uma coluna por parâmetro, com o endereço"
                     + " de --param no cabeçalho (entre aspas quando tem vírgulas), e a coluna seed, opcional, com a"
                     + " semente de cada linha. Cada linha roda como o cenário com esses parâmetros e essa semente"
-                    + " rodaria sozinho; sweep.csv traz os parâmetros como o plano os escreve, a seed e as medidas,"
-                    + " na ordem do plano. O separador decimal é o ponto. Não combina com --protocol, --param,"
+                    + " rodaria sozinho; sweep.csv traz os parâmetros como o plano os escreve, a seed, o motor"
+                    + " (engineVersion) e as medidas, na ordem do plano, e com --keep-runs a run-k/ de cada linha tem"
+                    + " o manifest.json e o config.json, como a pasta do run. O separador decimal é o ponto. Não"
+                    + " combina com --protocol, --param,"
                     + " --values, --range nem --seeds; sem a coluna seed, toda linha usa a seed do cenário (ou a de"
                     + " --seed).")
     Path design;
@@ -342,6 +352,14 @@ final class SweepCommand implements Callable<Integer> {
                         + " coluna já dá a duração de cada linha");
             }
             list = measures();
+            for (Measure m : list) {
+                if (plan.names().contains(m.name()) || m.name().equals(DesignFile.SEED)
+                        || m.name().equals(DesignFile.ENGINE)) {
+                    throw new IllegalArgumentException("a medida " + m.name() + " tem o nome de uma coluna que o"
+                            + " sweep.csv do plano já tem (os parâmetros, " + DesignFile.SEED + " e "
+                            + DesignFile.ENGINE + "); dê a ela outro nome");
+                }
+            }
             for (DesignFile.Row row : plan.rows()) {
                 Scenario scenario;
                 try {
@@ -350,7 +368,16 @@ final class SweepCommand implements Callable<Integer> {
                     throw new IllegalArgumentException("plano " + design + ", linha " + row.line() + ": "
                             + e.getMessage());
                 }
-                List<String> wrong = ScenarioValidator.validate(scenario);
+                List<String> wrong = new ArrayList<>(ScenarioValidator.validate(scenario));
+                if (wrong.isEmpty() && Scenario.ENGINE_LEGACY.equals(scenario.engineOrDefault())) {
+                    // what the engine checks only when it loads the scenario, such as the points of
+                    // a series in the settings, is found here, before the first row runs
+                    try {
+                        LegacyConfigurations.load(LegacyJson.toConfig(scenario.legacy()));
+                    } catch (RuntimeException e) {
+                        wrong.add(e.getMessage() != null ? e.getMessage() : e.toString());
+                    }
+                }
                 if (!wrong.isEmpty()) {
                     throw new IllegalArgumentException("plano " + design + ", linha " + row.line() + ": "
                             + String.join("; ", wrong));
@@ -375,6 +402,8 @@ final class SweepCommand implements Callable<Integer> {
         MemoryLimit memory = MemoryLimit.ofJvm();
         List<double[]> results = new ArrayList<>();
         List<Long> rowSeeds = new ArrayList<>();
+        List<String> rowEngines = new ArrayList<>();
+        Kept kept = null;
         try {
             for (DesignFile.Row row : plan.rows()) {
                 int index = results.size();
@@ -385,7 +414,8 @@ final class SweepCommand implements Callable<Integer> {
                     line.append(plan.names().get(c)).append(" = ").append(row.cells().get(c)).append(", ");
                 }
                 System.err.printf("[%d/%d] %sseed = %d%n", index + 1, total, line, scenario.seed());
-                results.add(Sweep.measure(scenario, engine, list, keepRuns ? keep(json, index, scenario) : null, index,
+                kept = keepRuns ? keepRow(json, index, scenario, engine) : null;
+                results.add(Sweep.measure(scenario, engine, list, kept == null ? null : kept.sink(), index,
                         new Sweep.Listener() {
                             @Override
                             public void progress(int i, double fraction) {
@@ -397,16 +427,31 @@ final class SweepCommand implements Callable<Integer> {
                                 return cancellation.cancelled() || memory.exceeded();
                             }
                         }));
+                if (kept != null) {
+                    kept.finish(json, RunStatus.DONE, null);
+                    kept = null;
+                }
                 rowSeeds.add(scenario.seed());
+                rowEngines.add(engine.version());
             }
         } catch (SimulationCancelledException cancelled) {
+            // the row that stopped keeps the manifest that remoto run would write
             if (memory.exceeded()) {
+                if (kept != null) {
+                    kept.finish(json, RunStatus.FAILED, memory.manifestError());
+                }
                 System.err.println(memory.message());
                 return MemoryLimit.EXIT_CODE;
+            }
+            if (kept != null) {
+                kept.finish(json, RunStatus.CANCELED, "cancelada");
             }
             System.err.println("varredura cancelada");
             return 130;
         } catch (OutOfMemoryError e) {
+            if (kept != null) {
+                kept.finish(json, RunStatus.FAILED, "memory: ran out of memory");
+            }
             System.err.println(MemoryLimit.outOfMemoryMessage());
             return MemoryLimit.EXIT_CODE;
         } finally {
@@ -417,7 +462,7 @@ final class SweepCommand implements Callable<Integer> {
         for (String name : plan.names()) {
             csv.append(SweepSummary.csv(name)).append(',');
         }
-        csv.append(DesignFile.SEED);
+        csv.append(DesignFile.SEED).append(',').append(DesignFile.ENGINE);
         for (Measure m : list) {
             csv.append(',').append(SweepSummary.csv(m.name()));
         }
@@ -426,7 +471,7 @@ final class SweepCommand implements Callable<Integer> {
             for (String cell : plan.rows().get(r).cells()) {
                 csv.append(cell).append(',');
             }
-            csv.append(rowSeeds.get(r));
+            csv.append(rowSeeds.get(r)).append(',').append(SweepSummary.csv(rowEngines.get(r)));
             for (double v : results.get(r)) {
                 csv.append(',').append(SweepSummary.number(v));
             }
@@ -470,6 +515,31 @@ final class SweepCommand implements Callable<Integer> {
             throw new UncheckedIOException(e);
         }
         return new CsvGzResultSink(dir.resolve("results"));
+    }
+
+    /**
+     * Row {@code index} of a design kept with {@code --keep-runs}: the folder {@code run-k/} with what
+     * {@code remoto run} writes, the scenario of the row as {@code config.json}, its results and, when
+     * the row ends, its manifest, whose {@code scenarioSha256} is the SHA-256 of that {@code config.json}.
+     * Each kept row is thus a run like any other, which the index of a study can check.
+     */
+    private record Kept(Path dir, RunManifest manifest, ResultSink sink) {
+
+        void finish(JsonCodec json, RunStatus status, String error) {
+            json.writeAtomically(dir.resolve("manifest.json"), manifest.finished(status, Instant.now(), error));
+        }
+    }
+
+    private Kept keepRow(JsonCodec json, int index, Scenario scenario, SimulationEngine engine) throws IOException {
+        Path dir = out.resolve("run-" + (index + 1));
+        Files.createDirectories(dir.resolve("results"));
+        byte[] config = json.toBytes(scenario);
+        StorageFiles.writeAtomically(dir.resolve("config.json"), config);
+        Instant now = Instant.now();
+        RunManifest manifest = new RunManifest(Ids.newId(), "cli", scenario.id(), scenario.name(),
+                Hashing.sha256Hex(config), scenario.seed(), engine.version(), RunStatus.RUNNING, now, now, null,
+                null, false);
+        return new Kept(dir, manifest, new CsvGzResultSink(dir.resolve("results")));
     }
 
     /** The measures of the batch, each coverage with the reference given for it. */

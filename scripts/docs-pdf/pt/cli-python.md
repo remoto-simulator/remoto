@@ -239,7 +239,7 @@ Outras opções do `sweep`:
 |---|---|---|
 | `-o`, `--out` | a pasta onde ficam `sweep.csv` e o resto | `./varredura` |
 | `--seeds N` | roda cada valor com N sementes (a do cenário, mais 1, mais 2...) e grava também `sweep-summary.csv`, com n, média, desvio-padrão, erro-padrão e intervalo de confiança de 95 % de cada medida | sem repetição |
-| `--design ARQUIVO.csv` | um plano no lugar de um parâmetro: uma linha por simulação, uma coluna por parâmetro (o endereço de `--param` no cabeçalho, entre aspas quando tem vírgulas) e a coluna `seed`, opcional; cada linha roda como o cenário dela rodaria sozinho, e `sweep.csv` traz os parâmetros como o plano os escreve, a semente e as medidas. Não combina com `--protocol`, `--param`, `--values`, `--range` nem `--seeds` | — |
+| `--design ARQUIVO.csv` | um plano no lugar de um parâmetro: uma linha por simulação, uma coluna por parâmetro (o endereço de `--param` no cabeçalho, entre aspas quando tem vírgulas) e a coluna `seed`, opcional; cada linha roda como o cenário dela rodaria sozinho, e `sweep.csv` traz os parâmetros como o plano os escreve, a semente, o motor (`engineVersion`) e as medidas; com `--keep-runs`, a `run-k/` tem o `manifest.json` e o `config.json` de uma simulação. Uma coluna traz um número (não um texto, uma série ou uma linha nova). Não combina com `--protocol`, `--param`, `--values`, `--range` nem `--seeds` | — |
 | `--keep-runs` | guarda também a pasta completa de cada simulação (`run-1/`, `run-2/`...) | não guarda |
 | `--reference GRANDEZA=ARQUIVO[:COLUNA]` | a distribuição registrada das medidas `_coverage` | — |
 | `--seed`, `--duration-ms`, `--threads` | como no `run` | os do cenário |

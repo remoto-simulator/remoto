@@ -243,7 +243,7 @@ Other options of `sweep`:
 |---|---|---|
 | `-o`, `--out` | the folder for `sweep.csv` and the rest | `./varredura` |
 | `--seeds N` | runs each value with N seeds (the scenario's, plus 1, plus 2...) and also writes `sweep-summary.csv`, with n, mean, standard deviation, standard error and 95 % confidence interval of each measure | no repetition |
-| `--design FILE.csv` | a design instead of one parameter: one row per simulation, one column per parameter (the address of `--param` in the header, between double quotes when it has commas) and an optional column `seed`; each row runs as its scenario would run alone, and `sweep.csv` has the parameters as the file writes them, the seed and the measures. Not with `--protocol`, `--param`, `--values`, `--range` or `--seeds` | — |
+| `--design FILE.csv` | a design instead of one parameter: one row per simulation, one column per parameter (the address of `--param` in the header, between double quotes when it has commas) and an optional column `seed`; each row runs as its scenario would run alone, and `sweep.csv` has the parameters as the file writes them, the seed, the engine (`engineVersion`) and the measures; with `--keep-runs`, `run-k/` has the `manifest.json` and the `config.json` of a run. A column holds a number (not a text, a series or a new row). Not with `--protocol`, `--param`, `--values`, `--range` or `--seeds` | — |
 | `--keep-runs` | also keeps the full folder of each simulation (`run-1/`, `run-2/`...) | not kept |
 | `--reference QUANTITY=FILE[:COLUMN]` | the recorded distribution for the `_coverage` measures | — |
 | `--seed`, `--duration-ms`, `--threads` | as in `run` | the scenario's |

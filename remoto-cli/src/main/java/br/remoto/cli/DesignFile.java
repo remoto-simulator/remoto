@@ -44,6 +44,9 @@ record DesignFile(Path file, List<String> names, List<ScenarioParameter> paramet
     /** The column of the seeds. */
     static final String SEED = "seed";
 
+    /** The column of sweep.csv with the engine of each row, as its manifest names it. */
+    static final String ENGINE = "engineVersion";
+
     /**
      * A number as a person or a spreadsheet writes it, with the point: not the hexadecimal, the
      * {@code NaN}, the {@code Infinity} or the trailing {@code d} and {@code f} that
