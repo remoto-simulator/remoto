@@ -818,3 +818,53 @@ or more in the window, and the force is the mean of `forca-SOL` over the last se
   studies in people use ramps of several seconds, and the Poisson command makes the rate of the
   control unit noisy. At 1.5 only 11 units derecruit before the trough; that these are the ones with
   the least persistent current, and that this is why the median falls, is a hypothesis not tested.
+
+## 11. The common input to the motor units: coherence between cumulative spike trains
+
+**With as many units per group as an experiment decomposes, the coherence of ReMoto from 1 to 5 Hz
+is near chance, and that of people is not.** The cumulative spike train of a group of units is the
+count of their spikes in bins of 1 ms, and the coherence between those of two groups of one muscle
+measures the input the groups share (`cumulative_coherence` of pyremoto, issue #95). The people are
+the trains that Hug et al. (2021) published for their coherence within each muscle
+(`datasets/hug2021jap.md`): the standing heel raise, 2 to 16 units per group. ReMoto is one run of
+`projectfr-force-variability`, seed 1, step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, from 6 to 16 s, with
+the spikes at the muscle (`disparos-<M>`) and, for each subject, the same number of units per group
+as that subject. Both sides: two groups of half of the active units, 100 draws, windows of 1 s with a
+Hann taper and no overlap; the people at the assumed 2048 Hz, in their first 10 s (the same 10
+windows as the run) and over the whole plateau.
+
+| muscle | subjects | units per group, median (range) | people, 10 s: median (range) | people, whole plateau | ReMoto, 10 s: median (range) |
+|---|---:|---|---|---|---|
+| SOL | 10 | 3 (2–6) | 0.23 (0.09–0.42) | 0.22 | 0.13 (0.12–0.15) |
+| GM | 17 | 7 (2–16) | 0.61 (0.18–0.80) | 0.64 | 0.15 (0.12–0.22) |
+| GL | 11 | 4 (2–5) | 0.56 (0.29–0.74) | 0.58 | 0.13 (0.13–0.13) |
+
+The mean coherence from 1 to 5 Hz. With 10 windows, independent groups give about 0.10, and one
+estimate passes 0.28 by chance 5% of the time. In the beta band (15 to 30 Hz) and from 100 to
+250 Hz, both stay near chance in 10 s (medians of 0.09 to 0.15 for the people, 0.10 to 0.11 for
+ReMoto); over the whole plateau, with 20 to 85 windows, the medians of the people are 0.03 to 0.08
+in beta and 0.02 from 100 to 250 Hz.
+
+**The run and the people are not in the same condition.** The task differs (the heel raise against
+an isometric plantarflexion driven by one tract of 400 gamma axons at 140 spikes/s, whose fraction
+of the MVC was not measured), and so does the rate: about 20 spikes/s in the run, about 10 in the
+gastrocnemii and 8 in the soleus of the people, at the assumed rate of sampling. The levels of force
+of that study (10, 30 and 50% MVC) are only in its raw files, 20 GB, not downloaded; the comparison
+by level is not done, nor that between muscles (its files, 6.4 MB, are not downloaded either).
+
+**With all the units, ReMoto is coherent at every frequency.** Two halves of 328 units of the soleus
+in the same run give 0.88 from 1 to 5 Hz, but also more than 0.5 at 72% of the frequencies from 25
+to 200 Hz, with a dip at 20 Hz, the rate of the units, down to 0.14 at 400 Hz. The measure is not
+the cause: with one half shifted 3.3 s in time, the mean from 1 to 499 Hz is 0.10, the chance of 10
+windows. And the coherence between the soleus and the medial gastrocnemius, 249 units from each,
+is 0.85 from 1 to 5 Hz, almost that within the soleus, since one tract drives the three pools; the
+abstract of Hug et al. (2021) concludes the opposite for the human triceps surae.
+
+A hypothesis not tested: the only input the motoneurons of the run share is the spikes of the axons
+of the tract that reach several of them, each axon an independent renewal process at a constant
+rate. That input is weak for each unit and broad in frequency, so a few units barely show it and
+hundreds show it everywhere; the drive of people has a strong common part below 5 Hz that the
+command does not have. The test is item 3 of issue #95: give the tract a slow common modulation
+(its rate series, or the trains of `tractSpikeTrains`) and see whether the coherence of a few units
+reaches the measured values, and what it does to the variability of the force.
