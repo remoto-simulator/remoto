@@ -851,7 +851,7 @@ an isometric plantarflexion driven by one tract of 400 gamma axons at 140 spikes
 MVC of issue #25), and so does the rate: about 20 spikes/s in the run, about 10 in the
 gastrocnemii and 8 in the soleus of the people, at the assumed rate of sampling. The levels of force
 of that study (10, 30 and 50% MVC) are only in its raw files, 20 GB, not downloaded; the comparison
-by level is not done, nor that between muscles (its files, 6.4 MB, are not downloaded either).
+by level is not done. The comparison between muscles is below.
 
 **With all the units, ReMoto is coherent at every frequency.** Two halves of 328 units of the soleus
 in the same run give 0.88 from 1 to 5 Hz, but also more than 0.5 at 72% of the frequencies from 25
@@ -913,5 +913,32 @@ which change how much of the force noise is independent; a common input that rea
 every muscle alike, with no slow input of their own; the band and the shape of `s`. The form of the
 common drive is a modelling decision. Each scenario of the test is the published one with
 `CD_SIGNAL` set to `series` for `DT/CM_ext` and the points of `140·(1 + d·s(t))` in `tractSeries`;
-the files of Hug et al. with the coherence between muscles and the raw files with the levels of
-force were not downloaded.
+the raw files of Hug et al., with the levels of force, were not downloaded.
+
+**Between muscles, people are near chance where ReMoto equals its coherence within each muscle.**
+Hug et al. (2021) published, for the coherence between muscles, the discharges of two muscles of a
+subject over the same interval (`Inter_COH_*`, `datasets/hug2021jap.md`): the medial gastrocnemius
+with the soleus in 11 subjects, with the lateral gastrocnemius in 13, the lateral gastrocnemius with
+the soleus in 11. In each case every group had the same number of units, half those of the smaller
+muscle, between the two muscles and within each, so that the two compare at one size; the first
+10 s, 100 draws, 1 to 5 Hz, as above.
+
+| pair | cases | units per group, median | people, between | people, within (each muscle) | ReMoto 0%, between / within | ReMoto 2% | ReMoto 5% |
+|---|---:|---|---|---|---|---|---|
+| GM–SOL | 11 | 2 | 0.15 (0.08–0.18) | 0.38 / 0.28 | 0.12 / 0.12 | 0.27 / 0.27–0.29 | 0.58 / 0.57–0.59 |
+| GM–GL | 13 | 4 | 0.14 (0.07–0.46) | 0.45 / 0.53 | 0.12 / 0.13 | 0.39 / 0.39–0.41 | 0.68 / 0.67–0.69 |
+| GL–SOL | 9 | 2 | 0.13 (0.07–0.22) | 0.42 / 0.23 | 0.11 / 0.12–0.13 | 0.27 / 0.27 | 0.57 / 0.56–0.59 |
+
+The people: medians (range) across the cases; two subjects of GL–SOL have one unit of the lateral
+gastrocnemius and are left out. ReMoto: the runs above, at the median number of units of the
+people for the pair. In people the coherence between two muscles is below the coherence within both
+of them in 32 of 33 cases. With all the units of the smaller muscle on each side (medians of 5, 8
+and 3), the medians of the people are 0.13 to 0.15 in the first 10 s and 0.06 to 0.13 over the whole
+recording (15 to 73 windows). In ReMoto the coherence between two muscles equals that within each
+muscle at every depth, 0 to 10%, as one tract drives the three pools.
+
+So the slow input of the people is largely specific to each muscle, which agrees with the title of
+Hug et al. (2021), and a modulation common to the whole tract cannot reproduce it at any depth. A
+hypothesis, not tested: a slow input of its own for each muscle (one tract per muscle, or a shared
+fraction) would give the coherence within each muscle without that between them, and would change
+the fluctuation of the torque, which sums the three; by how much was not measured.
