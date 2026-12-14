@@ -2,6 +2,7 @@ package br.remoto.web.editor;
 
 import br.remoto.web.editor.ConfAdapters.PoolPosition;
 import br.remoto.web.editor.ConfAdapters.SimulationSettings;
+import br.remoto.web.editor.ConfAdapters.TractTrains;
 import br.remoto.web.editor.LegacyScreen.Part;
 import br.remoto.web.editor.LegacyScreen.SelectorDef;
 import br.remoto.web.editor.ScreenView.Layout;
@@ -292,7 +293,7 @@ public final class LegacyScreens {
                 },
                 LegacyScreens::tractLabel,
                 List.of(Field.bool("Active", "active"),
-                        Field.integer("Axons", null, "quantity"),
+                        tractAxons(),
                         Field.choice("Distribution", "distribution", "Gm", "Gamma", "P", "Poisson", "G", "Gaussian"),
                         Field.number("ISI mean", "ms", "mean"),
                         Field.number("Std", null, "std"),
@@ -318,9 +319,29 @@ public final class LegacyScreens {
                 },
                 LegacyScreens::tractLabel,
                 List.of(Field.text("Points: time [ms] and value", "rateSeries")));
+        // after the other parts, so that their fields keep the names they had (issue #106)
+        Part trains = new Part("Imported spike trains (new in ReMoto 4.6)", Layout.LIST,
+                (conf, sel) -> {
+                    List<NeuronVO> tracts = new ArrayList<>(conf.getNeuronTypes(ReMoto.DT, ReMoto.TR));
+                    Collections.sort(tracts);
+                    List<TractTrains> list = new ArrayList<>();
+                    for (NeuronVO tract : tracts) {
+                        if (tract.hasSpikeTrains()) {
+                            list.add(new TractTrains(tract));
+                        }
+                    }
+                    return list;
+                },
+                item -> {
+                    TractTrains t = (TractTrains) item;
+                    return tractLabel(t.tract()) + ": "
+                            + Messages.msg("editor.tractTrains.count", t.tract().getSpikeTrainCount(), t.spikes());
+                },
+                List.of(Field.choice("Trains", "trains", TractTrains.KEPT, "Kept", TractTrains.REMOVED, "Removed")));
         return new LegacyScreen("input", "Descending Commands",
                 "The descending tracts that drive the pools from above: how many axons each one has, how"
-                        + " regularly they fire, and how their mean rate changes over time.", List.of(), List.of(inputs, noises, series),
+                        + " regularly they fire, and how their mean rate changes over time.", List.of(),
+                List.of(inputs, noises, series, trains),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     List<Object> modulations = new ArrayList<>();
@@ -330,7 +351,8 @@ public final class LegacyScreens {
                             if (neu.getMean() < ReMoto.minISImean) {
                                 neu.setMean(ReMoto.minISImean);
                             }
-                            if (neu.getQuantity() > ReMoto.maxNeuronsPerType) {
+                            // a tract with trains has as many axons as trains, whatever their number
+                            if (neu.getQuantity() > ReMoto.maxNeuronsPerType && !neu.hasSpikeTrains()) {
                                 neu.setQuantity(ReMoto.maxNeuronsPerType);
                             }
                             ModulatingSignal signal = new ModulatingSignal();
@@ -372,7 +394,46 @@ public final class LegacyScreens {
                                 + " separated by \";\" (decimal point: 0 20; 1000 40; 1000 10; 3000 10). With the"
                                 + " target \"rate\", the value is added to the rate of the ISI mean, in spikes/s;"
                                 + " with the ISI mean 0, it is the rate itself (any rate profile). Start, Stop and"
-                                + " the other signal fields are not used."));
+                                + " the other signal fields are not used.",
+                        "Imported spike trains: a tract given trains made outside ReMoto (the tractSpikeTrains"
+                                + " of the settings, which Scenario.set_tract_trains of pyremoto writes) fires those"
+                                + " trains, one per axon. Its distribution, ISI mean, Std and modulation do not reach"
+                                + " the synapses, and its number of axons is the number of trains. Removing the"
+                                + " trains gives the tract back its point process, with the values above; after the"
+                                + " save, its axons can change."));
+    }
+
+    /**
+     * The number of axons of a tract. A tract given spike trains (issue #106) has one axon per
+     * train, and the engine refuses a scenario with another number, so the field refuses it too;
+     * otherwise the screen would save a scenario that no longer opens.
+     */
+    private static Field tractAxons() {
+        Field.Accessor quantity = new Field.Accessor() {
+            private final Field.Accessor bean = new Field.BeanAccessor("quantity");
+
+            @Override
+            public String name() {
+                return bean.name();
+            }
+
+            @Override
+            public Object get(Object item) {
+                return bean.get(item);
+            }
+
+            @Override
+            public void set(Object item, String raw, Field.Kind kind) {
+                NeuronVO tract = (NeuronVO) item;
+                int axons = (Integer) Field.convert(raw, int.class, kind);
+                if (tract.hasSpikeTrains() && axons != tract.getSpikeTrainCount()) {
+                    throw new IllegalArgumentException(
+                            Messages.msg("field.tractTrains.axons", tract.getSpikeTrainCount()));
+                }
+                bean.set(item, raw, kind);
+            }
+        };
+        return new Field("Axons", null, Field.Kind.INTEGER, List.of(), List.of(quantity), null);
     }
 
     // ------------------------------------------------------------------ Neural Parameters

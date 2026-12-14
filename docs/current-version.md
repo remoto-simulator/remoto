@@ -1195,7 +1195,10 @@ original:
   given back as trains, give the same run: every output of the motoneurons, the muscles and the
   joint is the same, character by character (`TractSpikeTrainsTest`). In Python,
   `Scenario.set_tract_trains` reads the trains from a CSV file of lines `axon,time_ms` and sets the
-  quantity of the tract to their number.
+  quantity of the tract to their number. On the *Descending Commands* screen, the section *Imported
+  spike trains* lists each tract that has them, with the number of trains and of spikes, and removes
+  them; the number of axons of such a tract is refused unless it is that of its trains, since the
+  engine would refuse the scenario (`TractSpikeTrainsEditorTest`).
 - **Rate series of the tracts** (the *series* modulation and the new part of the *Descending
   Commands* screen, `tractSeries`: "DT:type" → a list of pairs of [time in ms, value]): the signal
   follows the points, interpolated, from the first to the last (two points at the same time make a

@@ -2,6 +2,7 @@ package br.remoto.web.editor;
 
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.setup.MiscellaneousVO;
+import br.remoto.core.simulation.setup.NeuronVO;
 
 /**
  * Pequenos "beans" para campos que, no site antigo, eram propriedades do formulário ligadas
@@ -130,6 +131,45 @@ public final class ConfAdapters {
         @Override
         public String toString() {
             return label;
+        }
+    }
+
+    /**
+     * A descending tract given spike trains made outside ReMoto (issue #106), on the Descending
+     * Commands screen: whether its trains stay. Choosing {@link #REMOVED} gives the tract back its
+     * point process, with the distribution, interval and modulation it shows.
+     */
+    public static final class TractTrains {
+        public static final String KEPT = "kept";
+        public static final String REMOVED = "removed";
+
+        private final NeuronVO tract;
+
+        TractTrains(NeuronVO tract) {
+            this.tract = tract;
+        }
+
+        NeuronVO tract() {
+            return tract;
+        }
+
+        /** The number of spikes of all the trains. */
+        int spikes() {
+            int spikes = 0;
+            for (double[] train : tract.getSpikeTrains()) {
+                spikes += train.length;
+            }
+            return spikes;
+        }
+
+        public String getTrains() {
+            return tract.hasSpikeTrains() ? KEPT : REMOVED;
+        }
+
+        public void setTrains(String choice) {
+            if (REMOVED.equals(choice)) {
+                tract.setSpikeTrains(null);
+            }
         }
     }
 }

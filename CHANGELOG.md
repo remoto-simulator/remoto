@@ -41,7 +41,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   spikes the generator fires, given back as trains, give every output of the motoneurons, the
   muscles and the joint the same, character by character; only the outputs of the tract change:
   its spikes lose the record of the reset at 0 ms, and its mean interval is no longer an output.
-  Off by default: without the key, the public scenarios give the same outputs, bit for bit.
+  On the *Descending Commands* screen, the section *Imported spike trains* lists each tract that
+  has them and removes them, and the number of axons of such a tract is refused unless it is that
+  of its trains, since the engine refuses a scenario with another number. Off by default: without the key, the public scenarios give the same outputs, bit for bit.
 - **Public scenario C9, `descending-command-common-input`** (issue #106): A5
   (`projectfr-descending-command`) with the 400 axons given trains made by
   `python/examples/tract_trains.py`, a gamma process of order 10 of each axon plus 5% of the spikes

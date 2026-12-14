@@ -2,12 +2,16 @@ package br.remoto.web.editor;
 
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyDatabase;
+import br.remoto.core.engine.legacy.LegacyJson;
+import br.remoto.core.scenario.Scenario;
 import br.remoto.core.simulation.ReMoto;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import br.remoto.storage.JsonCodec;
 import org.springframework.context.i18n.LocaleContextHolder;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -39,11 +43,16 @@ class EditorTextsTest {
 
     private static LegacyDatabase db;
     private static LegacyConfig config;
+    /** Public scenario C9, whose tract has imported spike trains: their section has rows only there. */
+    private static LegacyConfig withTrains;
 
     @BeforeAll
-    static void open() {
+    static void open() throws Exception {
         db = LegacyDatabase.open(Path.of(System.getProperty("remoto.legacy.db")));
         config = db.export(24);
+        Scenario c9 = new JsonCodec().fromBytes(
+                Files.readAllBytes(Path.of("..", "scenarios", "descending-command-common-input.json")), Scenario.class);
+        withTrains = LegacyJson.toConfig(c9.legacy());
     }
 
     @AfterAll
@@ -178,6 +187,9 @@ class EditorTextsTest {
                 }
             }
         }
+        // the options of the section of imported spike trains (issue #106), which has a row only
+        // for a tract with trains
+        recolhe(todos, "input-trains", LegacyEditor.open(withTrains, 1000, 0.05).view("input", Map.of()));
         todos.values().removeIf(v -> v == null || v.isBlank());
         return todos;
     }

@@ -179,6 +179,7 @@ each axon fires according to a random process whose mean rate the scenario comma
 | **Target** | What the signal modulates: *ISI* (the Peak is added to the ISI mean, in ms) or *rate* (the Peak is added to the rate, in spikes/s) |
 | **Start, Stop, Peak, Frequency, Delay, Width, Modulating frequency, Modulating factor** | The fields of the signal |
 | **Series modulation** (new in ReMoto 4) | The points, time [ms] and value. With the target *rate* and the ISI mean at 0, the value is the rate itself: any rate profile |
+| **Imported spike trains** (new in ReMoto 4.6) | Each tract given trains made outside ReMoto (`tractSpikeTrains`, written by `Scenario.set_tract_trains` of pyremoto), with the number of trains and of spikes, and *Trains*: *Kept* or *Removed*. Such a tract fires its trains, one per axon: its distribution, ISI mean, Std and modulation do not reach the synapses, and its **Axons** must stay the number of trains; to change them, remove the trains and save first |
 
 Mind the direction: with the target *ISI*, a **negative** Peak shortens the interval and therefore
 **raises** the rate. To command in spikes/s, use the target *rate*.
