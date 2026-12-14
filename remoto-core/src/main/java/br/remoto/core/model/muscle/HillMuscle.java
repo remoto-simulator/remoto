@@ -95,6 +95,7 @@ public final class HillMuscle {
     private double pennationAngle;
     private double velocity = 0;
     private double acceleration = 0;
+    private boolean fortranAcceleration;
     private double stretchVelocity = 0;
     private double stretchAcceleration = 0;
     private double force;
@@ -396,13 +397,37 @@ public final class HillMuscle {
         return forceNorm * maximumMuscleForce;
     }
 
-    private double calculateAcceleration(double length, double velocity) {
+    /** The acceleration (m/s²) at this length and velocity; package-private for its tests. */
+    double calculateAcceleration(double length, double velocity) {
         force = calculateContractileElementForce(length / optimalLength, velocity / optimalLength);
 
-        acceleration = (tendonForce.getAsDouble() * StrictMath.cos(pennationAngle)
-                - force * StrictMath.pow(StrictMath.cos(pennationAngle), 2)) / mass;
+        if (fortranAcceleration) {
+            double cos = StrictMath.cos(pennationAngle);
+            acceleration = (tendonForce.getAsDouble() - force * cos) / (mass * cos);
+        } else {
+            acceleration = (tendonForce.getAsDouble() * StrictMath.cos(pennationAngle)
+                    - force * StrictMath.pow(StrictMath.cos(pennationAngle), 2)) / mass;
+        }
 
         return acceleration;
+    }
+
+    /**
+     * Takes the acceleration of the Hill muscle of ReMoto_AIDP ({@code computeAcceleration} in
+     * {@code MuscleHill.f90}, issue #118), {@code a = (F_T − F·cos α)/(m·cos α)}, in place of that of
+     * the original, {@code a = (F_T·cos α − F·cos² α)/m}, which is cos² α times it. Both vanish
+     * where {@code F_T = F·cos α}, so the static equilibrium is the same; the effective inertia is
+     * {@code m·cos α} in the Fortran and {@code m/cos α} here. The Fortran gives it in m/ms², with a
+     * division by 10⁶, and here it stays in m/s². It runs inside the same semi-implicit step, whose
+     * derivative ∂a/∂v by finite difference holds for either. To be called before the first step.
+     */
+    public void setFortranAcceleration(boolean fortran) {
+        this.fortranAcceleration = fortran;
+    }
+
+    /** Whether the acceleration is that of ReMoto_AIDP. */
+    public boolean fortranAcceleration() {
+        return fortranAcceleration;
     }
 
     /**

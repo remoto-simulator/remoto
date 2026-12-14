@@ -34,6 +34,19 @@ class SettingsPathParameterTest {
                 .hasMessageStartingWith("campo desconhecido no settings: too");
     }
 
+    /**
+     * The keys of a choice per muscle are known to the path, the acceleration of issue #118 among
+     * them; a batch varies numbers, so the choice itself is made in the scenario.
+     */
+    @Test
+    void theKeysOfAChoicePerMuscleAreKnown() {
+        for (String key : new String[] {"hillAcceleration", "hillActivation", "muapModel"}) {
+            assertThat(ScenarioParameter.parse("settings." + key + ".SOL").spec()).isEqualTo("settings." + key + ".SOL");
+        }
+        assertThatThrownBy(() -> ScenarioParameter.parse("settings.hillAceleration.SOL"))
+                .hasMessageStartingWith("campo desconhecido no settings: hillAceleration");
+    }
+
     /** The entry is data, so it is checked against the scenario when the parameter is applied. */
     @Test
     void anEntryThatMatchesNothingInTheScenarioIsRefusedWhenApplied() throws Exception {

@@ -91,6 +91,7 @@ antes e depois, e comparar os dois arquivos.
 | `axonConductionBlock` | A fração bloqueada de cada núcleo |
 | `axonVelocityDistribution` | As velocidades de condução sorteadas de uma gaussiana truncada, como no ReMoto_AIDP: por núcleo (`"SOL"`) ou aferente (`"SOL:Ia"`), `mean`, `sd`, `min` e `max` em m/s; ordenadas, a mais lenta na primeira unidade S |
 | `hillActivation` | A ativação de cada músculo de Hill: `"raikova"` (`"SOL": "raikova"`) para a do ReMoto_AIDP, com o abalo de Raikova de cada unidade no lugar do de segunda ordem |
+| `hillAcceleration` | A aceleração de cada músculo de Hill: `"fortran"` (`"SOL": "fortran"`) para a do ReMoto_AIDP, (F_T − F·cos α)/(m·cos α), no lugar de (F_T·cos α − F·cos² α)/m; o equilíbrio é o mesmo, e a inércia efetiva passa de m/cos α a m·cos α |
 | `muapModel` | O MUAP de cada músculo: `"fortran"` (`"SOL": "fortran"`) para o do ReMoto em Fortran, com curvas de pico 0,51 e 0,69 do fator de amplitude e dispersão de 5% por unidade |
 | `motoneuronLoss` | A fração perdida de cada núcleo (`"SOL": 0.3`), contada do maior motoneurônio para baixo; os perdidos nunca disparam |
 | `afferentLoss` | A fração perdida de cada tipo de aferente (`"SOL:Ia": 0.2`), contada da maior fibra para baixo; as perdidas não disparam nem pelo receptor nem por um estímulo |

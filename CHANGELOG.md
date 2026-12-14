@@ -100,6 +100,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The acceleration of the Hill muscle of ReMoto_AIDP, as an option** (issue #118): the
+  `hillAcceleration` key of the scenario settings, "nucleus" → `"fortran"`, gives the Hill muscle of
+  that nucleus the acceleration of `MuscleHill.f90`, `(F_T − F·cos α)/(m·cos α)`, in place of that
+  of the original, `(F_T·cos α − F·cos² α)/m`, which is cos² α times it. The static equilibrium is
+  the same; the effective inertia is `m·cos α` against `m/cos α`. It is the one difference with the
+  Fortran left in the code after issue #85 that moves the dynamics of the muscle. Off by default:
+  without the key, or with `"remoto"`, the public scenarios give the same outputs, bit for bit.
 - **A unified search** in the top bar of the site and of the simulator: one box that searches the
   pages of the site, the user manual (each result opens the PDF at its page), the screens and
   fields of the editor, the public scenarios and the operations of the API (each opens in the

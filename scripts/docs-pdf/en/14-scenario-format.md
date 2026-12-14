@@ -91,6 +91,7 @@ before and after, and compare the two files.
 | `axonConductionBlock` | The blocked fraction of each pool |
 | `axonVelocityDistribution` | The conduction velocities drawn from a truncated Gaussian, as in ReMoto_AIDP: per pool (`"SOL"`) or afferent (`"SOL:Ia"`), `mean`, `sd`, `min` and `max` in m/s; sorted, the slowest to the first S unit |
 | `hillActivation` | The activation of each Hill muscle: `"raikova"` (`"SOL": "raikova"`) for that of ReMoto_AIDP, with the twitch of Raikova of each unit in place of that of second order |
+| `hillAcceleration` | The acceleration of each Hill muscle: `"fortran"` (`"SOL": "fortran"`) for that of ReMoto_AIDP, (F_T − F·cos α)/(m·cos α), in place of (F_T·cos α − F·cos² α)/m; the equilibrium is the same, the effective inertia is m·cos α instead of m/cos α |
 | `muapModel` | The MUAP of each muscle: `"fortran"` (`"SOL": "fortran"`) for that of the Fortran ReMoto, with curves of peak 0.51 and 0.69 of the amplitude factor and 5% of dispersion per unit |
 | `motoneuronLoss` | The lost fraction of each pool (`"SOL": 0.3`), counted from the largest motoneuron down; the lost ones never fire |
 | `afferentLoss` | The lost fraction of each type of afferent (`"SOL:Ia": 0.2`), counted from the largest fiber down; the lost ones fire neither from their receptor nor from a stimulus |

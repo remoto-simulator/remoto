@@ -125,6 +125,16 @@ public final class LegacySettings {
     public static final String HILL_ACTIVATION = "hillActivation";
 
     /**
+     * The acceleration of a Hill muscle, which the original did not let one choose: "nucleus" →
+     * {@code "fortran"} for that of ReMoto_AIDP (issue #118), {@code (F_T − F·cos α)/(m·cos α)}
+     * from {@code computeAcceleration} of {@code MuscleHill.f90}, in place of that of the original,
+     * {@code (F_T·cos α − F·cos² α)/m}, which is cos² α times it. The static equilibrium is the same;
+     * the effective inertia is {@code m·cos α} against {@code m/cos α}. Outside the Hill muscle it has
+     * no effect. Without a value, or with {@code "remoto"}, the acceleration of the original.
+     */
+    public static final String HILL_ACCELERATION = "hillAcceleration";
+
+    /**
      * The conduction block of the motor axons, which the original did not have: "nucleus" → the
      * blocked fraction of the nucleus (from 0 to 1), counted from the slowest axon to the fastest.
      * It is the block of the Fortran version for demyelinating diseases (M. C. de Oliveira, R. N.
@@ -288,8 +298,8 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
-            PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, HILL_ACTIVATION, MOTOR_UNIT_FORCE,
-            MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
+            PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, MUAP_MODEL, HILL_ACTIVATION,
+            HILL_ACCELERATION, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -576,6 +586,13 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(HILL_ACCELERATION) instanceof Map<?, ?> accelerations && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && accelerations.get(mu.getCdNucleus()) != null) {
+                    mu.setHillAcceleration(accelerations.get(mu.getCdNucleus()).toString());
+                }
+            }
+        }
         if (settings.get(SYNAPSE_DISTANCE_DECAY) instanceof Map<?, ?> decays && conf.getSynapseTypes() != null) {
             for (Object o : conf.getSynapseTypes().values()) {
                 if (o instanceof ConductanceVO g && decays.get(g.settingsKey()) != null) {
@@ -620,7 +637,8 @@ public final class LegacySettings {
      * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
      * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES} and {@link #TRACT_ORDER_SERIES}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
-     * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL} and {@link #HILL_ACTIVATION}; the
+     * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION} and
+     * {@link #HILL_ACCELERATION}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION} and
      * {@link #PERSISTENT_MODULATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
@@ -667,6 +685,7 @@ public final class LegacySettings {
                     entries.get(MOTOR_UNIT_RAIKOVA).add(mu.getCdNucleus() + ":" + mu.getType());
                     entries.get(MUAP_MODEL).add(mu.getCdNucleus());
                     entries.get(HILL_ACTIVATION).add(mu.getCdNucleus());
+                    entries.get(HILL_ACCELERATION).add(mu.getCdNucleus());
                 }
             }
         }
@@ -923,6 +942,17 @@ public final class LegacySettings {
         }
         if (!activations.isEmpty()) {
             settings.put(HILL_ACTIVATION, activations);
+        }
+        Map<String, Object> accelerations = new LinkedHashMap<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && mu.getHillAcceleration() != null) {
+                    accelerations.put(mu.getCdNucleus(), mu.getHillAcceleration());
+                }
+            }
+        }
+        if (!accelerations.isEmpty()) {
+            settings.put(HILL_ACCELERATION, accelerations);
         }
         Map<String, Object> blocks = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

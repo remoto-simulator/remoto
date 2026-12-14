@@ -45,6 +45,10 @@ public class MotorUnitVO implements Serializable
 	// "raikova" for that of ReMoto_AIDP, with the twitch of Raikova; null = that of the original
 	protected String hillActivation;
 
+	// The acceleration of the Hill muscle (in the scenario settings, "hillAcceleration", issue #118):
+	// "fortran" for that of ReMoto_AIDP; null = that of the original
+	protected String hillAcceleration;
+
 	public String getMuapModel() {
 		return muapModel;
 	}
@@ -62,6 +66,20 @@ public class MotorUnitVO implements Serializable
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillActivation", "a ativação do músculo de Hill é \"socds\" (a do original) ou \"raikova\""));
 		this.hillActivation = HILL_SOCDS.equals(hillActivation) ? null : hillActivation;
 	}
+
+	public String getHillAcceleration() {
+		return hillAcceleration;
+	}
+	public void setHillAcceleration(String hillAcceleration) {
+		if( hillAcceleration != null && !HILL_ACCELERATION_FORTRAN.equals(hillAcceleration) && !HILL_ACCELERATION_REMOTO.equals(hillAcceleration) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillAcceleration", "a aceleração do músculo de Hill é \"remoto\" (a do original) ou \"fortran\""));
+		this.hillAcceleration = HILL_ACCELERATION_REMOTO.equals(hillAcceleration) ? null : hillAcceleration;
+	}
+
+	/** The acceleration of the Hill muscle of ReMoto_AIDP, (F_T − F·cos α)/(m·cos α). */
+	public static final String HILL_ACCELERATION_FORTRAN = "fortran";
+	/** The acceleration of the Hill muscle of the original, the default. */
+	public static final String HILL_ACCELERATION_REMOTO = "remoto";
 
 	/** The activation of the Hill muscle of ReMoto_AIDP, with the twitch of Raikova. */
 	public static final String HILL_RAIKOVA = "raikova";
