@@ -52,6 +52,7 @@ public class Nerve extends NerveVO
 		this.thresholdModel = vo.getThresholdModel();
 		this.tauMotor = vo.getTauMotor();
 		this.tauSensory = vo.getTauSensory();
+		this.nodeTemperature = vo.getNodeTemperature();
 
 		// The frequency of the paired train is not copied from the configuration: it is always
 		// the frequency of the nerve

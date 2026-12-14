@@ -184,6 +184,65 @@ class Scenario:
         self.settings.setdefault("tractSpikeTrains", {})[tract] = clean
         return sum(len(t) for t in clean)
 
+    def scale_nerves(self, factor: float | None = None, *, size: float | None = None,
+                     reference: float | None = None,
+                     measured: Mapping[str, Mapping[str, float]] | None = None) -> dict[str, dict[str, float]]:
+        """Scales the distances of the nerves to the size of a person (issue #124).
+
+        The table ``NERVE`` gives, per nerve, the distance from the point of the stimulus to the
+        spinal entry (``STIMULUS_SPINAL_ENTRY``) and to the end plate (``STIMULUS_END_PLATE``), in m.
+        With the conduction velocity of each axon they set the latencies: of the M wave (stimulus to
+        end plate), of the H reflex (stimulus to spinal entry along the afferent, then spinal entry
+        to end plate along the motor axon) and of every spike of a motoneuron on its way to the
+        muscle. They change nothing else in the model.
+
+        The rule: every distance is multiplied by ``factor``, the size of the person over that of
+        the subject the scenario describes, in the same measure (the height, or the length of the
+        leg): ``size / reference``. Most public scenarios keep the distances of the original
+        thesis, given there as values for the subject modeled, whose size it does not state (0.6
+        and 0.2 m for the tibial nerve stimulated at the popliteal fossa, 0.66 and 0.14 m for the
+        common fibular): ``reference`` is that size as you take it, and there is no default.
+
+        Distances measured in the exam take the place of the scaled ones, per nerve, in m:
+        ``measured={"PTN": {"end_plate": 0.22}}``, with the keys ``spinal_entry`` and ``end_plate``.
+        A nerve or distance not measured is scaled; without ``factor`` nor ``size``, it stays.
+        Returns, per nerve, the two distances now in the scenario (rounded to the micrometer).
+
+        >>> s.scale_nerves(size=1.87, reference=1.70)            # 10% larger
+        >>> s.scale_nerves(measured={"PTN": {"end_plate": 0.22}})  # as measured with the tape
+        """
+        if factor is not None and size is not None:
+            raise ValueError("give factor or size and reference, not both")
+        if size is not None:
+            if reference is None:
+                raise ValueError("size needs reference, the same measure of the subject the scenario "
+                                 "describes; the thesis of the public scenarios does not state it")
+            factor = _positive("size", size) / _positive("reference", reference)
+        elif reference is not None:
+            raise ValueError("reference goes with size")
+        factor = 1.0 if factor is None else _positive("factor", factor)
+        table = self.table("NERVE")
+        nerves = [r["CD_NERVE"] for r in table]
+        given = {} if measured is None else {str(k): dict(v) for k, v in measured.items()}
+        for nerve, values in given.items():
+            if nerve not in nerves:
+                raise KeyError(f"no nerve {nerve!r} in the table NERVE; nerves: {nerves}")
+            for key, value in values.items():
+                if key not in ("spinal_entry", "end_plate"):
+                    raise KeyError(f"{nerve}: the distances are 'spinal_entry' and 'end_plate'; got {key!r}")
+                if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+                    raise ValueError(f"{nerve}.{key}: a distance in m, from 0; got {value!r}")
+        result: dict[str, dict[str, float]] = {}
+        for row in table:
+            nerve = row["CD_NERVE"]
+            m = given.get(nerve, {})
+            spinal = float(m.get("spinal_entry", row["STIMULUS_SPINAL_ENTRY"] * factor))
+            end_plate = float(m.get("end_plate", row["STIMULUS_END_PLATE"] * factor))
+            spinal, end_plate = round(spinal, 6), round(end_plate, 6)
+            table.set({"STIMULUS_SPINAL_ENTRY": spinal, "STIMULUS_END_PLATE": end_plate}, CD_NERVE=nerve)
+            result[nerve] = {"spinal_entry": spinal, "end_plate": end_plate}
+        return result
+
     # ---------------------------------------------------------------- tables
 
     @property
@@ -204,6 +263,12 @@ class Scenario:
 
     def __repr__(self) -> str:
         return f"Scenario({self.name!r}, seed={self.data.get('seed')}, duration_ms={self.data.get('durationMs')})"
+
+
+def _positive(name: str, value: Any) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} is a number above 0; got {value!r}")
+    return float(value)
 
 
 def _read_trains(path: Path, axons: int | None) -> list[list[float]]:

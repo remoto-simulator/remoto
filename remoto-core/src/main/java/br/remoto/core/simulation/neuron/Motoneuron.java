@@ -230,7 +230,7 @@ public class Motoneuron extends SpinalNeuron
 		if( nerve.usesAxonNodes() )
 		{
 			if( axonNode == null )
-				axonNode = new AxonNode(AxonNode.Kind.MOTOR, miscellaneous.step(), Math.max(axonThreshold, 1e-9));
+				axonNode = new AxonNode(AxonNode.Kind.MOTOR, miscellaneous.step(), Math.max(axonThreshold, 1e-9), nerve.nodeCelsius());
 
 			if( axonNode.step(nerve.getIntensity()) )
 			{

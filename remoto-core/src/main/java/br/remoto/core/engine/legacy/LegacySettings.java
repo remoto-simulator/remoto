@@ -1,5 +1,6 @@
 package br.remoto.core.engine.legacy;
 
+import br.remoto.core.model.neuron.Temperature;
 import br.remoto.core.simulation.ModulatingSignal;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.ConductanceVO;
@@ -66,8 +67,10 @@ public final class LegacySettings {
 
     /**
      * The pulse and the threshold of the stimulus of each nerve, which the old site did not let one
-     * change: nerve → {@code pulseWidth} (ms), {@code thresholdModel} ("current", the original's, or
-     * "charge", by leaky charge) and the time constants {@code tauMotor} and {@code tauSensory} (ms).
+     * change: nerve → {@code pulseWidth} (ms), {@code thresholdModel} ("current", the original's,
+     * "charge", by leaky charge, or "node", a node of Ranvier per axon), the time constants
+     * {@code tauMotor} and {@code tauSensory} (ms) and, with "node", the {@code temperature} of the
+     * nodes (°C, issue #124; 36 without one, see {@link br.remoto.core.model.neuron.Temperature}).
      * Only a nerve that departs from the default (1 ms pulse, current threshold) is saved.
      */
     public static final String NERVE_STIMULUS = "nerveStimulus";
@@ -238,6 +241,16 @@ public final class LegacySettings {
     public static final String SUBJECT_SEED = "subjectSeed";
 
     /**
+     * The temperature of the skin of the limb (°C), which the original did not have (issue #124):
+     * the conduction velocity of every motor axon changes by 1.1 m/s and that of every afferent by
+     * 1.7 m/s per degree from 32 °C, the skin temperature at which the velocities of the tables are
+     * taken (see {@link br.remoto.core.model.neuron.Temperature}). The velocities change after
+     * every draw, so the subject is the same; the latencies follow them. Without a value, the
+     * velocities of the tables: the result is the same as before, bit for bit.
+     */
+    public static final String SKIN_TEMPERATURE = "skinTemperature";
+
+    /**
      * The tetanus/twitch ratio and the saturation factor of each type of motor unit, which in the
      * original were fixed in the code of the {@code ConfigurationAssembler} and appeared on no
      * screen: "nucleus:type" → [twTet1, twTet2, b1, b2], from the first to the last of the type.
@@ -306,7 +319,7 @@ public final class LegacySettings {
 
     /** The fields of the stimulus of one nerve in {@link #NERVE_STIMULUS}. */
     private static final Set<String> NERVE_STIMULUS_FIELDS =
-            Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory");
+            Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory", "temperature");
 
     /** The fields of the persistent sodium of one type of motoneuron in {@link #PERSISTENT_SODIUM}. */
     private static final Set<String> PERSISTENT_SODIUM_FIELDS = Set.of("from", "to");
@@ -331,7 +344,7 @@ public final class LegacySettings {
      * the maps. A key outside this set is ignored by {@link #apply}, so the scenario validator
      * refuses it: a misspelled name would otherwise run with the default and report success.
      */
-    public static final Set<String> KEYS = Stream.of(PROPERTIES, SIGNALS, List.of(MVC_FRACTION, SUBJECT_SEED), List.copyOf(MAP_KEYS))
+    public static final Set<String> KEYS = Stream.of(PROPERTIES, SIGNALS, List.of(MVC_FRACTION, SUBJECT_SEED, SKIN_TEMPERATURE), List.copyOf(MAP_KEYS))
             .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
 
     private LegacySettings() {
@@ -465,6 +478,10 @@ public final class LegacySettings {
         }
         if (settings.get(SUBJECT_SEED) != null) {
             conf.setSubjectSeed(subjectSeed(settings.get(SUBJECT_SEED)));
+        }
+        if (settings.get(SKIN_TEMPERATURE) != null) {
+            conf.setSkinTemperature(Temperature.check(SKIN_TEMPERATURE,
+                    ((Number) number(settings.get(SKIN_TEMPERATURE))).doubleValue()));
         }
         if (settings.get(AXON_CONDUCTION_BLOCK) instanceof Map<?, ?> blocks) {
             for (Object o : conf.getNeuronTypes()) {
@@ -655,6 +672,14 @@ public final class LegacySettings {
                     }
                     if (values.get("tauSensory") != null) {
                         nerve.setTauSensory(((Number) number(values.get("tauSensory"))).doubleValue());
+                    }
+                    if (values.get("temperature") != null) {
+                        // only the node of Ranvier has a temperature: elsewhere it would change nothing
+                        if (!NerveVO.NODE_THRESHOLD.equals(nerve.getThresholdModel())) {
+                            throw new IllegalArgumentException(NERVE_STIMULUS + "." + nerve.getCdNerve()
+                                    + ".temperature needs the thresholdModel \"" + NerveVO.NODE_THRESHOLD + "\"");
+                        }
+                        nerve.setNodeTemperature(((Number) number(values.get("temperature"))).doubleValue());
                     }
                 }
             }
@@ -968,6 +993,9 @@ public final class LegacySettings {
         if (conf.getSubjectSeed() != null) {
             settings.put(SUBJECT_SEED, conf.getSubjectSeed());
         }
+        if (conf.getSkinTemperature() != null) {
+            settings.put(SKIN_TEMPERATURE, conf.getSkinTemperature());
+        }
         Map<String, Object> forces = new LinkedHashMap<>();
         if (conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
@@ -1109,6 +1137,9 @@ public final class LegacySettings {
                 values.put("thresholdModel", nerve.getThresholdModel());
                 values.put("tauMotor", nerve.getTauMotor());
                 values.put("tauSensory", nerve.getTauSensory());
+                if (nerve.getNodeTemperature() != null) {
+                    values.put("temperature", nerve.getNodeTemperature());
+                }
                 nerves.put(nerve.getCdNerve(), values);
             }
         }

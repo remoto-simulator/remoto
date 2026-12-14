@@ -56,13 +56,15 @@ class SettingsKeysTest {
         conf.setCdMotoneuronModel(ReMoto.mnModelContinuous);
         conf.setpercentageOfMVC(0.2);
         conf.setSubjectSeed(7L);
+        conf.setSkinTemperature(30.0);
         conf.getJointAngleSignal().setCdSignal("series");
         conf.getJointAngleSignal().setSeries(new double[] {0, 0, 10, 1});
         conf.getGammaDynamicSignal().setCdSignal(ReMoto.sine);
         conf.getGammaStaticSignal().setCdSignal(ReMoto.sine);
         NerveVO nerve = (NerveVO) conf.getAllNerves().get(0);
         nerve.setPulseWidth(0.5);
-        nerve.setThresholdModel("charge");
+        nerve.setThresholdModel("node");
+        nerve.setNodeTemperature(33.0);
         conf.getPresynapticInhibition(ReMoto.Ia, ReMoto.SOL).setSource("TA:Ia");
         conf.getPresynapticInhibition(ReMoto.Ia, ReMoto.SOL).setGain(0.5);
         for (Object o : conf.getNeuronTypes()) {
@@ -107,7 +109,7 @@ class SettingsKeysTest {
 
         assertThat(stored.settings().keySet()).containsExactlyInAnyOrderElementsOf(LegacySettings.KEYS);
         assertThat(map(map(stored.settings().get(LegacySettings.NERVE_STIMULUS)).get(nerve.getCdNerve())))
-                .as("every field of a nerve stimulus is written").hasSize(4);
+                .as("every field of a nerve stimulus is written").hasSize(5);
         assertThat(map(map(stored.settings().get(LegacySettings.PERSISTENT_SODIUM)).values().iterator().next()))
                 .as("both ends of the persistent sodium of a type are written").hasSize(2);
         assertThat(map(map(stored.settings().get(LegacySettings.AXON_VELOCITY_DISTRIBUTION)).values().iterator().next()))

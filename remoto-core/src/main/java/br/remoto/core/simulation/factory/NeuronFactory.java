@@ -3,6 +3,7 @@ package br.remoto.core.simulation.factory;
 import br.remoto.core.model.random.Draws;
 import br.remoto.core.model.random.Gradient;
 import br.remoto.core.model.random.Rng;
+import br.remoto.core.model.neuron.Temperature;
 
 import java.util.List;
 
@@ -96,6 +97,11 @@ public class NeuronFactory
 			// scenario stays the same
 			if( reference.getVelocityDistribution() != null )
 				axonVelocity = velocities( reference.getCdNucleus() + ":" + reference.getType(), reference.getQuantity(), reference.getVelocityDistribution() )[index];
+
+			// The temperature of the skin (scenario settings "skinTemperature", issue #124), after
+			// every draw, so the sequence stays the same
+			if( conf.getSkinTemperature() != null )
+				axonVelocity = Temperature.velocity( axonVelocity, conf.getSkinTemperature(), false );
 
 			sf.setAxonConductionVelocity(axonVelocity);
 			sf.setLatency( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance  );
@@ -208,6 +214,11 @@ public class NeuronFactory
 				// "motoneuronLoss", issue #80): the motoneuron is built with every draw of the others,
 				// so the units that stay are the same, and is not updated (Motoneuron.isLost)
 				((Motoneuron)neu).setLost( indexCategory > poolSize - (int)( poolSize * reference.getMotoneuronLoss() ) );
+
+				// The temperature of the skin (scenario settings "skinTemperature", issue #124): a
+				// blocked axon stays blocked
+				if( conf.getSkinTemperature() != null )
+					axonVelocity = Temperature.velocity( axonVelocity, conf.getSkinTemperature(), true );
 
 				((Motoneuron)neu).setAxonConductionVelocity( axonVelocity );
 				((Motoneuron)neu).setLatencies( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance );

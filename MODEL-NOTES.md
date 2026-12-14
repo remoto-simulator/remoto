@@ -1054,3 +1054,81 @@ and the number of synapses it makes, and the curve, amplitude and duration of ea
 `subjectSeed` and seeds 1 and 2: the same build, and other spikes in a run. Another `subjectSeed`:
 another build. `RngSubjectTest` checks that, without a seed of the subject, every new call returns
 exactly the draw the old one did.
+
+## 13. The size of the person and the temperature of the limb
+
+**The latencies come from two distances per nerve and one velocity per axon.** The table `NERVE`
+gives, per nerve, the distance from the point of the stimulus to the spinal entry
+(`STIMULUS_SPINAL_ENTRY`) and to the end plate (`STIMULUS_END_PLATE`), in m. A motoneuron takes
+`d_spinal / v`, `d_end_plate / v` and `(d_spinal + d_end_plate) / v` as its three latencies
+(stimulus to spinal entry, stimulus to end plate, spinal entry to end plate), and an afferent the
+first two, each rounded to the step (`Motoneuron.setLatencies`, `AfferentFiber.setLatency`). Most
+public scenarios keep the distances of the thesis of the original model (Cisi, 2007, sections
+3.2.1 and 3.6.1): 0.6 m to the spinal entry and 0.2 m to the end plate for the tibial nerve
+stimulated at the popliteal fossa, and 0.66 and 0.14 m for the common fibular; a few set other
+values. The thesis calls them values *a priori*, to be set by the size of the subject modeled, and
+does not state that size.
+
+**Scaling to a person (`Scenario.scale_nerves`, issue #124).** Every distance is multiplied by
+`factor`, or by `size / reference`: the height, or the length of the leg, of the person over that
+of the subject of the scenario, in the same measure. Since the thesis does not give the size of
+its subject, `reference` has no default. Distances measured in the exam take the place of the
+scaled ones, per nerve. The rule is a proportion: a person 10% taller gets nerves 10% longer, which
+is what a uniform scaling of the limb gives, and not more than that. The test against the engine
+(`test_scaled_nerves_give_the_expected_latencies`, `projectfr-h-reflex-m-wave`, its seed and
+duration, step 0.05 ms, distances × 1.25) found, when it was written: 54 motor units in the M wave,
+each later by exactly `latency(1.25 d, v) − latency(d, v)` to the step (the largest difference
+1.3e-15 ms); 218 in the H reflex, later by 6.55 to 6.85 ms (median 6.70), of which the motor axon
+accounts for a median of 4.45 ms and the Ia volley for the rest, within the delays of the slowest
+and the fastest Ia (62 and 67 m/s) with two steps of margin.
+
+**Two temperatures, because the model has two places where temperature acts.** The velocity of an
+axon is a parameter of the tables, not a result of the node of Ranvier, so the two options do not
+follow each other: cooling a limb is setting both. Both are off by default, and without them
+nothing changes, bit for bit; the engine version is the same.
+
+*The skin (`skinTemperature`).* The conduction velocity of every motor axon changes by 1.1 m/s and
+that of every afferent by 1.7 m/s per °C from 32 °C (`Temperature.velocity`). These are the tibial
+motor and the sural sensory of Halar, DeLisa and Brozovich (1980, *Arch Phys Med Rehabil*
+61:199–203), who measured skin, subcutaneous and intramuscular temperatures in the leg and proposed
+correcting the lower limb to a skin of 32 °C; the numbers were taken from the abstract of the
+article, and its full text was not read. Three assumptions of this implementation: the velocities
+of the tables are those of a skin at 32 °C; the afferents (Ia, Ib, II) change as the sural sensory
+fibres, which are cutaneous; and the rule is linear, as the corrections of the laboratories are,
+while Todnem et al. (1989, *J Neurol Neurosurg Psychiatry* 52:497–501) found the relation in the
+median nerve non-linear, stronger at low skin temperatures. Far from 32 °C the rule is an
+approximation. The velocities change in `NeuronFactory` after every draw and after the conduction
+block, so the subject is the same: at 28 °C of skin, on `projectfr-h-reflex-m-wave`, every motor
+velocity is 4.4 m/s lower and every afferent one 6.8 m/s, and the thresholds, the positions and
+the central neurons are as they were (`TemperatureOptionTest`). A blocked axon stays blocked, and a
+velocity that would cross zero becomes a block. The temperature is one for the whole limb; the
+muscle fibres, the neuromuscular junction and the synapses do not change with it.
+
+*The nodes of Ranvier (`nerveStimulus.<nerve>.temperature`, with `thresholdModel` "node").* The
+parameters of `AxonNode` are those of Howells, Trevillion, Bostock and Burke (2012) at 36 °C.
+Howells, Czesnik, Trevillion and Burke (2013, *J Physiol* 591:3063–3080) modelled the same axon in
+hyperthermia by raising its temperature with a Q10 of 2.2 for the activation of the Na⁺ channels,
+2.9 for their inactivation, 3 for the fast and slow K⁺ channels and the HCN channels, and 1.4 for
+every maximal conductance (the voltage-gated ones, the leak and the Barrett-Barrett pathway), with
+the capacitances unchanged. Those are the factors here, `Q10^((T − 36)/10)` on the rates of each
+gate and on each conductance (the permeability of the Na⁺ channels included), and RT/F follows the
+temperature in the Goldman-Hodgkin-Katz current and in the reversal potentials. Three choices of
+this implementation: the persistent Na⁺ channels take the Q10 of the activation of the transient
+ones; the pumps are still the currents that hold the resting potentials of the article, so the
+node rests where it rested at 36 °C (Howells et al. 2013 also needed a hyperpolarization and a
+shift of the voltage dependence of I_h to fit their recordings; neither is here); and the scale of
+the stimulus is calibrated at 36 °C, so the thresholds of the tables are those of 36 °C and the
+same stimulus finds another threshold at another temperature. At 36 °C the node is the node without
+a temperature, bit for bit, through a train of spikes (`TemperatureTest`), and so is a whole run
+(`TemperatureOptionTest`).
+
+Measured in `TemperatureTest` (motor node, step 0.01 ms, threshold of 10 mA for 1 ms at 36 °C),
+at 30, 36 and 42 °C: the threshold of a 1 ms pulse is 8.69, 10.00 and 12.27 mA; the spike of a
+0.1 ms pulse at twice its threshold stays above −60 mV for 1.82, 0.93 and 0.51 ms; and the shortest
+interval at which a second such pulse fires again is 2.57, 1.40 and 0.84 ms. Kiernan, Cikurel and
+Bostock (2001, *Brain* 124:816–825) measured, in the median nerve with the wrist at 35, 32 and
+29 °C, a relative refractory period 7.8% longer per °C of cooling. The interval here grows by about
+11% per °C from 36 to 30 °C; it is not the same measure (theirs is by threshold tracking), so only
+the direction and the order of magnitude compare. On `projectfr-h-reflex-m-wave` with the nodes of
+the tibial nerve at 30 °C the same stimulus recruits at least as many Ia as at 36 °C, and the run
+changes.

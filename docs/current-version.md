@@ -812,6 +812,18 @@ units, the measure of their common input, with the processing of Negro et al. (2
 `projectfr-force-variability` with them: the MVC of the model, eight levels, ten seeds each, a
 record per run and a report with the table and the figures.
 
+`Scenario.scale_nerves` (issue #124) scales the two distances of each nerve in `NERVE`, from the
+stimulus to the spinal entry and to the end plate, to the size of a person: they are multiplied by
+`factor`, or by `size / reference`, the height or the length of the leg of the person over that of
+the subject of the scenario, and the distances measured in the exam (`measured=`, per nerve) take
+the place of the scaled ones. Most public scenarios keep the distances of the thesis of Cisi
+(2007), 0.6 and 0.2 m for the tibial nerve stimulated at the popliteal fossa and 0.66 and 0.14 m
+for the common fibular, values for the subject modeled whose size the thesis does not state, so
+`reference` has no default. It writes only to the scenario it receives. On
+`projectfr-h-reflex-m-wave` with the distances 25% longer, every motor unit of the M wave reaches
+the muscle later by its extra distance over its velocity, to the step of the run, and in the H
+reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
+
 ### Public scenarios
 
 | File | Scenario | Simulated |
@@ -1125,6 +1137,16 @@ original:
   the left: the voltages follow the circuit of figure 1, and the pumps are those that keep the
   resting potentials of table 1 (computed that way, they give −41 and −9.2 pA in the motor one,
   against −33 and −7.9 pA from the table; some detail of the original differs).
+- **Temperature of the nodes of Ranvier** (`nerveStimulus`: nerve → `temperature`, in °C, from 15
+  to 45, issue #124; only with `thresholdModel` = `"node"`, refused otherwise). The parameters of
+  the node are at 36 °C; at another temperature the rates of its gates and its maximal
+  conductances are multiplied by `Q10^((T − 36)/10)`, with the Q10 of Howells, Czesnik, Trevillion
+  and Burke (2013, *J Physiol* 591:3063–3080): 2.2 for the activation of the Na⁺ channels, 2.9 for
+  their inactivation, 3 for the K⁺ and HCN channels and 1.4 for every conductance; RT/F follows the
+  temperature and the capacitances do not change. The pumps still hold the resting potentials, and
+  the thresholds of the tables stay those of 36 °C, so the same stimulus finds another threshold.
+  The velocities do not follow the node: that is `skinTemperature`. At 36 °C the node is the one
+  without a temperature, bit for bit. Details in `MODEL-NOTES.md`, section 13.
 - **Gamma order of the afferents** (the sensory fibers screen, `afferentGammaOrder`: "muscle:type"
   → a whole order). Firing from the receptor is a gamma process; the original fixed the order in
   the code (Ia 25, Ib 30, II 400, and the II goes back to 25 after the first spike). A higher order
@@ -1272,6 +1294,14 @@ original:
   A protocol can go through subjects with `settings.subjectSeed`. Without the key nothing changes,
   bit for bit: the manifest is written as before and the engine version is the same. The inventory
   of the draws is in `MODEL-NOTES.md`, section 12.
+- **Skin temperature** (`skinTemperature`, in °C, from 15 to 45, issue #124): the conduction
+  velocity of every motor axon changes by 1.1 m/s and that of every afferent by 1.7 m/s per degree
+  from 32 °C, the tibial motor and the sural sensory of Halar, DeLisa and Brozovich (1980, *Arch
+  Phys Med Rehabil* 61:199–203), who proposed correcting the lower limb to a skin of 32 °C. The
+  velocities of the tables are taken as those of 32 °C. They change after every draw, so the
+  subject is the same, and the latencies follow them; a blocked axon stays blocked, and a velocity
+  that would cross zero becomes a block. Central neurons do not change. Without the key nothing
+  changes, bit for bit, and the engine version is the same. Details in `MODEL-NOTES.md`, section 13.
 - **Load of the position task** (the *Load of the position task* field of the *Joint* screen,
   `percentageOfMVC`): the fraction of the maximum voluntary torque (79 N·m) that the pedal opposes
   to the foot, in the *Position Task* joint model. The original `ConfigurationAssembler` fixed it

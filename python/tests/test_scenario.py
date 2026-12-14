@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from pyremoto import Scenario
@@ -80,3 +82,55 @@ def test_set_tract_trains_refuses_what_the_engine_would(tmp_path):
     with pytest.raises(ValueError):
         s.set_tract_trains("DT:CM_ext", f)
     assert "tractSpikeTrains" not in s.settings
+
+
+H_REFLEX = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave.json"
+
+
+def _nerves(s):
+    return {r["CD_NERVE"]: (r["STIMULUS_SPINAL_ENTRY"], r["STIMULUS_END_PLATE"]) for r in s.table("NERVE")}
+
+
+def test_scale_nerves_by_a_factor_or_by_size():
+    # issue #124: every distance of NERVE times the size of the person over that of the subject
+    base = Scenario.load(H_REFLEX)
+    assert _nerves(base) == {"CPN": (0.66, 0.14), "PTN": (0.6, 0.2)}
+    by_factor = base.copy()
+    assert by_factor.scale_nerves(1.1) == {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154},
+                                           "PTN": {"spinal_entry": 0.66, "end_plate": 0.22}}
+    by_size = base.copy()
+    by_size.scale_nerves(size=187, reference=170)
+    assert _nerves(by_size) == _nerves(by_factor) == {"CPN": (0.726, 0.154), "PTN": (0.66, 0.22)}
+    # nothing else of the scenario changes
+    by_factor.table("NERVE").set({"STIMULUS_SPINAL_ENTRY": 0.66, "STIMULUS_END_PLATE": 0.14}, CD_NERVE="CPN")
+    by_factor.table("NERVE").set({"STIMULUS_SPINAL_ENTRY": 0.6, "STIMULUS_END_PLATE": 0.2}, CD_NERVE="PTN")
+    assert by_factor.data == base.data
+
+
+def test_scale_nerves_takes_the_measured_distances():
+    s = Scenario.load(H_REFLEX)
+    got = s.scale_nerves(1.1, measured={"PTN": {"end_plate": 0.25}})
+    assert got["PTN"] == {"spinal_entry": 0.66, "end_plate": 0.25}
+    assert got["CPN"] == {"spinal_entry": 0.726, "end_plate": 0.154}
+    only = Scenario.load(H_REFLEX)
+    only.scale_nerves(measured={"CPN": {"spinal_entry": 0.7, "end_plate": 0.12}})
+    assert _nerves(only) == {"CPN": (0.7, 0.12), "PTN": (0.6, 0.2)}
+
+
+@pytest.mark.parametrize("call, error", [
+    (lambda s: s.scale_nerves(size=180), ValueError),
+    (lambda s: s.scale_nerves(reference=170), ValueError),
+    (lambda s: s.scale_nerves(1.1, size=180, reference=170), ValueError),
+    (lambda s: s.scale_nerves(0), ValueError),
+    (lambda s: s.scale_nerves(float("nan")), ValueError),
+    (lambda s: s.scale_nerves(True), ValueError),
+    (lambda s: s.scale_nerves(measured={"PTM": {"end_plate": 0.2}}), KeyError),
+    (lambda s: s.scale_nerves(measured={"PTN": {"endplate": 0.2}}), KeyError),
+    (lambda s: s.scale_nerves(measured={"PTN": {"end_plate": -0.1}}), ValueError),
+])
+def test_scale_nerves_refuses(call, error):
+    s = Scenario.load(H_REFLEX)
+    before = _nerves(s)
+    with pytest.raises(error):
+        call(s)
+    assert _nerves(s) == before, "a refused call changes nothing"

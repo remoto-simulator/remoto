@@ -880,6 +880,43 @@ engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc
 disparos (5): disparos-SOL, disparos-soma-SOL, disparos-SOL-Ia, disparos-estimulo-SOL-Ia, disparos-DT-CM_ext
 serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
 <span class="p">$</span> python -m pyremoto nwb results/s17-seed-1 soleus.nwb</pre>
+        <h3 class="mt-14">The size of the person and the temperature of the limb</h3>
+        <div class="prose">
+          <p>The latencies of the model come from two distances of each nerve in the table <code>NERVE</code>, from
+            the point of the stimulus to the spinal entry (<code>STIMULUS_SPINAL_ENTRY</code>) and to the end plate
+            (<code>STIMULUS_END_PLATE</code>), in m, and from the conduction velocity of each axon. Most public
+            scenarios keep the distances of the original thesis, 0.6 and 0.2 m for the tibial nerve stimulated at the
+            popliteal fossa and 0.66 and 0.14 m for the common fibular, given there for the subject modeled, whose size
+            the thesis does not state. <code>scale_nerves</code> multiplies them by the size of a person over that of
+            that subject, in the same measure (the height, or the length of the leg), and takes the distances measured
+            in the exam in place of the scaled ones. <code>reference</code> has no default: it is the size you take
+            the subject of the scenario to have.</p>
+        </div>
+        <pre class="term">s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+s.scale_nerves(size=1.87, reference=1.70)   <span class="c"># 10% larger: {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154}, "PTN": {...}}</span>
+<span class="c"># or a factor, with the end plate as measured with the tape:</span>
+<span class="c"># s.scale_nerves(1.1, measured={"PTN": {"end_plate": 0.25}})</span>
+s.settings["skinTemperature"] = 28          <span class="c"># the skin of the limb, °C</span>
+s.settings["nerveStimulus"] = {"PTN": {"thresholdModel": "node", "temperature": 33}}   <span class="c"># the nodes of Ranvier, °C</span></pre>
+        <div class="prose">
+          <p class="mt-11">With the distances 25% longer, each motor unit of the M wave reaches the muscle later by its
+            extra distance over its velocity, to the step of the run; the tests of the package check it unit by unit
+            against the engine. The temperature takes two settings, both off by default; without them the result is
+            the same as before, bit for bit:</p>
+          <ul>
+            <li><code>skinTemperature</code> (°C), the skin as the laboratories measure it: every motor axon changes
+              by 1.1 m/s and every afferent by 1.7 m/s per degree from 32 °C, the tibial motor and the sural sensory
+              of Halar, DeLisa and Brozovich (1980). The velocities change after every draw, so the subject is the
+              same.</li>
+            <li><code>nerveStimulus.&lt;nerve&gt;.temperature</code> (°C), with the threshold model
+              <code>"node"</code>: the node of Ranvier of each axon, whose parameters are at 36 °C, at that
+              temperature, its rates and conductances by the Q10 of Howells et al. (2013). The thresholds of the
+              scenario stay those of 36 °C, so the same stimulus finds another threshold: in the motor node, the
+              threshold of a 1 ms pulse falls by 13% at 30 °C, and the action potential lasts twice as long.</li>
+          </ul>
+          <p>In the model the velocity of an axon is a parameter, not a result of the node, so cooling a limb means
+            setting both. The rules, the references and the choices are in <code>MODEL-NOTES.md</code>, section 13.</p>
+        </div>
         <h3 class="mt-14">A sweep from Python</h3>
         <div class="prose">
           <p><code>sweep_local</code> is <code>remoto sweep</code> called from Python. The parameter and the measures
