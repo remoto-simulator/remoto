@@ -89,7 +89,9 @@ final class ScenarioGroups {
                 "projectfr-force-variability",
                 "remoto-32-variability-gamma",
                 "remoto-39-isometrictaskam",
-                "bistability-spasticity");
+                "bistability-spasticity",
+                "recruitment-ta-trapezoid",
+                "recruitment-triceps-trapezoid");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",
