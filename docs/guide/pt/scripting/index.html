@@ -552,6 +552,62 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <a href="https://github.com/remoto-simulator/remoto/blob/master/MODEL-NOTES.md#22-one-run-is-a-sample-the-spread-between-seeds" target="_blank" rel="noopener">MODEL-NOTES.md, seção 2.2</a>
             (em inglês).</p>
         </div>
+        <h3 class="mt-14">Uma tabela de simulações: <code>--design</code></h3>
+        <div class="prose">
+          <p>A inferência baseada em simulação e a análise de sensibilidade pedem milhares de simulações, cada uma com
+            os seus parâmetros e a sua semente, e o <code>--param</code> varia um parâmetro por lote.
+            <code>--design ARQUIVO.csv</code> roda uma tabela no lugar dele: uma linha por simulação, uma coluna por
+            parâmetro.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> cat plano.csv
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed
+4,60,17
+5,80,5
+4,60,17
+<span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json --design plano.csv \
+    --measure "f=mean(forca-SOL)" --measure "n=count(disparos-SOL)" -o resultados/plano
+[1/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
+[2/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 5, durationMs = 80, seed = 5
+[3/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed,f,n
+4,60,17,0.198802,29
+5,80,5,0.0583793,10
+4,60,17,0.198802,29
+/home/voce/remoto/resultados/plano/sweep.csv</pre>
+        <div class="prose">
+          <p class="mt-11">O <b>cabeçalho</b> dá a cada coluna o endereço que o <code>--param</code> aceita: uma
+            célula de tabela, um caminho do <code>settings</code> ou <code>durationMs</code>, entre aspas quando tem
+            vírgulas, como uma planilha o grava. A coluna <code>seed</code> é opcional e traz a semente de cada linha,
+            um número inteiro; sem ela, toda linha roda com a semente do cenário, ou com a do <code>--seed</code>. O
+            separador é a vírgula, ou o ponto e vírgula ou a tabulação quando o cabeçalho tem um deles, e o separador
+            decimal é sempre o ponto (12.5, e não 12,5). Linhas que começam com <code>#</code> e linhas em branco são
+            puladas.</p>
+          <p>Cada linha roda como o cenário com os parâmetros e a semente dela rodaria sozinho: as saídas são as do
+            <code>remoto run</code> desse cenário, byte a byte, e nada passa de uma linha para a outra (a terceira
+            linha acima é a primeira de novo, e dá os mesmos números). Os parâmetros são aplicados na ordem das
+            colunas. O intervalo médio do trato é inteiro aqui porque o motor lê essa coluna como um número inteiro:
+            3.5 rodaria como 3.</p>
+          <p>O <code>sweep.csv</code> traz os parâmetros como o plano os escreve, sem cortá-los em seis algarismos,
+            depois a semente e as medidas, na ordem do plano; a <code>run-<i>k</i>/</code> do
+            <code>--keep-runs</code> é a linha <i>k</i>. Não há resumo: para repetir uma linha com outras sementes, ponha
+            no plano uma linha para cada semente. Toda linha é conferida antes de a primeira rodar, então uma coluna que
+            não é parâmetro, uma célula que não é número ou uma linha que o cenário recusa (uma duração abaixo de zero)
+            param o lote na hora, com o código de saída 2 e a linha do arquivo. O <code>--design</code> não combina com
+            <code>--protocol</code>, <code>--param</code>, <code>--values</code>, <code>--range</code> nem
+            <code>--seeds</code>; <code>--seed</code> e <code>--duration-ms</code> só valem num plano sem a coluna
+            <code>seed</code> ou <code>durationMs</code>. Do Python, é o <code>design=</code> do
+            <a href="#python"><code>sweep_local</code></a>.</p>
+          <p><b>Um Java para todas as linhas.</b> Uma simulação curta passa a maior parte do tempo partindo. No
+            <code>projectfr-h-reflex-m-wave</code> (50&nbsp;ms, passo de 0,05&nbsp;ms, sementes de 1 a 20, as duas
+            medidas do exemplo de lote acima), vinte processos do <code>remoto sweep</code>, um por semente, levaram
+            23,4 e 24,6&nbsp;s, cerca de 1,2&nbsp;s por simulação, e um plano com as mesmas vinte linhas, 9,7 e
+            7,9&nbsp;s. Um plano de uma linha levou 1,4 e 1,2&nbsp;s, então cada linha a mais custa de 0,35 a
+            0,44&nbsp;s: partir o Java, montar o cenário e aquecê-lo são cerca de 0,8&nbsp;s de cada simulação rodada
+            sozinha, dois terços dela. Os dois jeitos deram as mesmas medidas. Condições: duas rodadas, um AMD Ryzen 5
+            7500X3D (6 núcleos, 12 threads) com Windows 11, Java 25.0.5, as threads padrão, motor
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1</code>. As linhas continuam rodando uma depois da outra; rodá-las lado a lado é a issue
+            #77.</p>
+        </div>
       </div>
     </section>
 
@@ -800,7 +856,10 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             simulação, com as sementes de cada valor juntas, cada uma com a sua <code>"seed"</code>, e
             <code>linhas.summary</code> tem uma linha por valor, com cada medida num dict de <code>n</code>,
             <code>mean</code>, <code>sd</code>, <code>se</code>, <code>ci95_low</code> e <code>ci95_high</code>
-            (<code>nan</code> onde a estatística não existe).</p>
+            (<code>nan</code> onde a estatística não existe). <code>design=</code> roda uma tabela, como o
+            <a href="#sweep"><code>--design</code></a>: um CSV, ou uma lista de dicts do endereço de cada parâmetro
+            para o seu valor, com <code>"seed"</code> para a semente da linha. Cada linha volta com os seus parâmetros, a
+            sua <code>"seed"</code> e as medidas, na ordem do plano, e não há resumo.</p>
         </div>
         <pre class="term">from pyremoto import sweep_local
 
@@ -814,7 +873,14 @@ linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
                      {"forca": "mean(forca-SOL,500,1000)"}, duration_ms=1000, seeds=5)
 linhas[0]["seed"], linhas[0]["forca"]      <span class="c"># (17, 338.344): dez linhas, cinco sementes de cada valor</span>
 linhas.summary[0]["forca"]                 <span class="c"># {'n': 5, 'mean': 340.098, 'sd': 9.9044, 'se': 4.42938,</span>
-                                           <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span></pre>
+                                           <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span>
+
+trato = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
+linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+                     measures={"forca": "mean(forca-SOL)", "disparos": "count(disparos-SOL)"},
+                     design=[{trato: 4, "durationMs": 60, "seed": 17}, {trato: 5, "durationMs": 80, "seed": 5}])
+linhas[1]                                  <span class="c"># {trato: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
+                                           <span class="c">#  'forca': 0.0583793, 'disparos': 10.0}</span></pre>
         <h3 class="mt-14">Calibrar um comando descendente</h3>
         <div class="prose">
           <p>Chegar a uma taxa de disparo ou a uma força à mão é varrer um parâmetro de cada vez.

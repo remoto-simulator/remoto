@@ -40,6 +40,11 @@ import java.util.function.IntFunction;
  * so that the first repetition is the run without the option; sweep.csv gets the seed of each run,
  * and {@link SweepSummary} writes the mean and the confidence interval of each measure (issue #50).
  * Without the option the files are those of before, byte for byte.
+ *
+ * <p>With {@code --design FILE.csv} the batch is a table with one row per simulation and one column
+ * per parameter, and a column of seeds ({@link DesignFile}, issue #121): each row runs as the
+ * scenario with those parameters and that seed would run alone, and sweep.csv has its parameters as
+ * the file writes them, its seed and its measures.
  */
 @Command(name = "sweep",
         description = {"Roda o cenário uma vez para cada valor de um parâmetro e grava as medidas de cada"
@@ -51,6 +56,8 @@ import java.util.function.IntFunction;
                         + " descendente; num trato declarado por um sinal constante, o intervalo substitui o"
                         + " sinal).",
                 "Ou um lote qualquer: --param e --measure (ver abaixo).",
+                "Ou um plano, com vários parâmetros por simulação: --design e --measure, uma linha do plano por"
+                        + " simulação.",
                 "Uma simulação é uma amostra: num cenário com entrada aleatória (tratos, aferentes, ruído),"
                         + " outra semente dá outro número. Com --seeds N cada valor roda com N sementes, e"
                         + " sweep-summary.csv traz a média, o desvio-padrão, o erro-padrão e o intervalo de"
@@ -94,6 +101,16 @@ final class SweepCommand implements Callable<Integer> {
 
     @Option(names = "--range", description = "os valores de DE a ATÉ de PASSO em PASSO: DE:ATÉ:PASSO (ex.: 5:40:1)")
     String range;
+
+    @Option(names = "--design", paramLabel = "ARQUIVO.csv",
+            description = "um plano: um CSV com uma linha por simulação e uma coluna por parâmetro, com o endereço"
+                    + " de --param no cabeçalho (entre aspas quando tem vírgulas), e a coluna seed, opcional, com a"
+                    + " semente de cada linha. Cada linha roda como o cenário com esses parâmetros e essa semente"
+                    + " rodaria sozinho; sweep.csv traz os parâmetros como o plano os escreve, a seed e as medidas,"
+                    + " na ordem do plano. O separador decimal é o ponto. Não combina com --protocol, --param,"
+                    + " --values, --range nem --seeds; sem a coluna seed, toda linha usa a seed do cenário (ou a de"
+                    + " --seed).")
+    Path design;
 
     @Option(names = "--nerve", defaultValue = "PTN",
             description = "hm e ct: o nervo estimulado, que em ct é o do pulso teste (padrão: ${DEFAULT-VALUE})")
@@ -169,6 +186,9 @@ final class SweepCommand implements Callable<Integer> {
         if (!errors.isEmpty()) {
             errors.forEach(e -> System.err.println("erro: " + e));
             return 2;
+        }
+        if (design != null) {
+            return runDesign(json, scenario, fileDurationMs);
         }
 
         Scenario base;
@@ -291,6 +311,130 @@ final class SweepCommand implements Callable<Integer> {
             StorageFiles.writeAtomically(file, summary.toString().getBytes(StandardCharsets.UTF_8));
             System.err.println(file.toAbsolutePath());
         }
+        return 0;
+    }
+
+    /**
+     * The batch of {@code --design}: each row of the file is one simulation, the scenario with the
+     * parameters and the seed of the row, run and measured as {@link Sweep#run} runs and measures
+     * each value. Every row is checked before the first one runs, so that a mistake in row 900 does
+     * not stop a batch hours after it started.
+     */
+    private int runDesign(JsonCodec json, Scenario base, double fileDurationMs) throws IOException {
+        DesignFile plan;
+        List<Measure> list;
+        try {
+            if (protocol != null || param != null || values != null || range != null || seeds != null) {
+                throw new IllegalArgumentException("--design já diz o que muda em cada simulação e não combina com"
+                        + " --protocol, --param, --values, --range nem --seeds. Para repetir uma linha com outras"
+                        + " sementes, ponha no plano uma linha para cada semente, com a coluna seed.");
+            }
+            if (measures.isEmpty()) {
+                throw new IllegalArgumentException("com --design, dê pelo menos uma --measure");
+            }
+            plan = DesignFile.read(design);
+            if (seed != null && plan.seeded()) {
+                throw new IllegalArgumentException("--seed e a coluna seed do plano não combinam: a coluna já dá a"
+                        + " semente de cada linha");
+            }
+            if (durationMs != null && plan.names().contains("durationMs")) {
+                throw new IllegalArgumentException("--duration-ms e a coluna durationMs do plano não combinam: a"
+                        + " coluna já dá a duração de cada linha");
+            }
+            list = measures();
+            for (DesignFile.Row row : plan.rows()) {
+                Scenario scenario;
+                try {
+                    scenario = plan.scenario(base, row);
+                } catch (IllegalArgumentException e) {
+                    throw new IllegalArgumentException("plano " + design + ", linha " + row.line() + ": "
+                            + e.getMessage());
+                }
+                List<String> wrong = ScenarioValidator.validate(scenario);
+                if (!wrong.isEmpty()) {
+                    throw new IllegalArgumentException("plano " + design + ", linha " + row.line() + ": "
+                            + String.join("; ", wrong));
+                }
+            }
+        } catch (IllegalArgumentException e) {
+            System.err.println("erro: " + e.getMessage());
+            return 2;
+        }
+
+        for (String name : plan.names()) {
+            inactiveNerve(name, base).ifPresent(System.err::println);
+        }
+        if (durationMs != null) {
+            DurationCheck.warn(base, fileDurationMs);
+        }
+
+        Files.createDirectories(out);
+        SimulationEngine engine = RemotoCli.engines(threads).forScenario(base);
+        int total = plan.rows().size();
+        Cancellation cancellation = Cancellation.onShutdown();
+        MemoryLimit memory = MemoryLimit.ofJvm();
+        List<double[]> results = new ArrayList<>();
+        List<Long> rowSeeds = new ArrayList<>();
+        try {
+            for (DesignFile.Row row : plan.rows()) {
+                int index = results.size();
+                Scenario scenario = plan.scenario(base, row);
+                memory.next();
+                StringBuilder line = new StringBuilder();
+                for (int c = 0; c < plan.names().size(); c++) {
+                    line.append(plan.names().get(c)).append(" = ").append(row.cells().get(c)).append(", ");
+                }
+                System.err.printf("[%d/%d] %sseed = %d%n", index + 1, total, line, scenario.seed());
+                results.add(Sweep.measure(scenario, engine, list, keepRuns ? keep(json, index, scenario) : null, index,
+                        new Sweep.Listener() {
+                            @Override
+                            public void progress(int i, double fraction) {
+                                memory.progress(fraction);
+                            }
+
+                            @Override
+                            public boolean cancelled() {
+                                return cancellation.cancelled() || memory.exceeded();
+                            }
+                        }));
+                rowSeeds.add(scenario.seed());
+            }
+        } catch (SimulationCancelledException cancelled) {
+            if (memory.exceeded()) {
+                System.err.println(memory.message());
+                return MemoryLimit.EXIT_CODE;
+            }
+            System.err.println("varredura cancelada");
+            return 130;
+        } catch (OutOfMemoryError e) {
+            System.err.println(MemoryLimit.outOfMemoryMessage());
+            return MemoryLimit.EXIT_CODE;
+        } finally {
+            cancellation.close();
+        }
+
+        StringBuilder csv = new StringBuilder();
+        for (String name : plan.names()) {
+            csv.append(SweepSummary.csv(name)).append(',');
+        }
+        csv.append(DesignFile.SEED);
+        for (Measure m : list) {
+            csv.append(',').append(SweepSummary.csv(m.name()));
+        }
+        csv.append('\n');
+        for (int r = 0; r < results.size(); r++) {
+            for (String cell : plan.rows().get(r).cells()) {
+                csv.append(cell).append(',');
+            }
+            csv.append(rowSeeds.get(r));
+            for (double v : results.get(r)) {
+                csv.append(',').append(SweepSummary.number(v));
+            }
+            csv.append('\n');
+        }
+        StorageFiles.writeAtomically(out.resolve("sweep.csv"), csv.toString().getBytes(StandardCharsets.UTF_8));
+        System.out.print(csv);
+        System.err.println(out.resolve("sweep.csv").toAbsolutePath());
         return 0;
     }
 

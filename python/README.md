@@ -89,6 +89,20 @@ Each row is a dict with the parameter and each measure under its name. A measure
 exist in a simulation (no unit fired steadily, an empty window) is `nan`, never zero.
 `references=` gives the reference distribution of a `_coverage` measure, `out=` keeps `sweep.csv`.
 
+`design=` runs a table instead of one parameter, as `remoto sweep --design`: one simulation per row,
+each with its own parameters and its own seed, as simulation-based inference needs. It is a CSV
+file, or a list of dicts from the address of each parameter to its value, with `"seed"` for the
+seed of the row. Each row runs as its scenario would run alone and comes back in the order of the
+design.
+
+```python
+tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
+rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+                   measures={"force": "mean(forca-SOL)", "spikes": "count(disparos-SOL)"},
+                   design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
+rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'force': 0.0583793, 'spikes': 10.0}
+```
+
 ## Calibrate a descending command
 
 `calibrate` searches the properties of a descending tract that bring the measures of a scenario to

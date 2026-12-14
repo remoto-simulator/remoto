@@ -99,29 +99,45 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
             double value = values.get(i);
             l.started(i, value);
             Scenario scenario = parameter.apply(base, value);
-            Collector collector = new Collector(extra == null ? null : extra.apply(i));
-            int index = i;
-            engine.run(scenario, new RunContext() {
-                @Override
-                public void progress(double fraction) {
-                    l.progress(index, fraction);
-                }
-
-                @Override
-                public boolean isCancelled() {
-                    return l.cancelled();
-                }
-
-                @Override
-                public ResultSink results() {
-                    return collector;
-                }
-            });
-            Row row = new Row(value, collector.measure());
+            Row row = new Row(value, measure(scenario, engine, measures, extra == null ? null : extra.apply(i), i, l));
             rows.add(row);
             l.finished(i, row);
         }
         return rows;
+    }
+
+    /**
+     * Runs one simulation and measures it: what {@link #run} does with each value, for a scenario
+     * built elsewhere, such as a row of the design of {@code remoto sweep --design} (issue #121).
+     * The listener gets the progress and is asked about cancellation, under {@code index}; it is not
+     * told that the run started or finished.
+     *
+     * @param extra a destination for all the results besides the measures (to keep them); null to
+     *     only measure
+     * @return the measures, in the order of {@code measures}
+     */
+    public static double[] measure(Scenario scenario, SimulationEngine engine, List<Measure> measures,
+                                   ResultSink extra, int index, Listener listener) {
+        Listener l = listener != null ? listener : new Listener() {
+        };
+        Collector collector = new Collector(measures, extra);
+        engine.run(scenario, new RunContext() {
+            @Override
+            public void progress(double fraction) {
+                l.progress(index, fraction);
+            }
+
+            @Override
+            public boolean isCancelled() {
+                return l.cancelled();
+            }
+
+            @Override
+            public ResultSink results() {
+                return collector;
+            }
+        });
+        return collector.measure();
     }
 
     /** As linhas em CSV: o parâmetro e as medidas. */
@@ -152,14 +168,16 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
     }
 
     /** Guarda as saídas que as medidas usam e repassa tudo ao destino extra, se houver. */
-    private final class Collector implements ResultSink {
+    private static final class Collector implements ResultSink {
 
+        private final List<Measure> measures;
         private final ResultSink extra;
         private final Set<String> wanted = new HashSet<>();
         private final Map<String, double[][]> series = new HashMap<>();
         private final Map<String, Object[]> spikes = new HashMap<>();
 
-        Collector(ResultSink extra) {
+        Collector(List<Measure> measures, ResultSink extra) {
+            this.measures = measures;
             this.extra = extra;
             measures.forEach(m -> wanted.add(m.output()));
         }

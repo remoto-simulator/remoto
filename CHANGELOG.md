@@ -79,6 +79,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   At seed 1 the standard deviation of the angle is 0.262° against 0.131° in
   `aidp-position-task-s2`. The public scenarios are now 51; the references of the other 50 are
   untouched.
+- **A design for `remoto sweep`** (issue #121): `--design FILE.csv` runs a table with one row per
+  simulation and one column per parameter, with the address `--param` takes in the header, and an
+  optional column `seed`, as simulation-based inference (issue #112) and a sensitivity analysis
+  (issue #131) need. Each row runs as the scenario with its parameters and its seed would run
+  alone, byte for byte, and `sweep.csv` has the parameters as the file writes them, the seed and the
+  measures, in the order of the file. Every row is checked before the first one runs.
+  `sweep_local(design=...)` of pyremoto takes the file or a list of dicts. In
+  `projectfr-h-reflex-m-wave` (50 ms, seeds 1 to 20, two rounds, an AMD Ryzen 5 7500X3D, Java
+  25.0.5), twenty processes, one per seed, took 23.4 and 24.6 s, and a design of the same twenty
+  rows 9.7 and 7.9 s: starting Java, assembling the scenario and warming it up are about 0.8 s of
+  the 1.2 s of each simulation run on its own. Without `--design` the sweep is that of before, byte
+  for byte.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 

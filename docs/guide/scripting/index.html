@@ -557,6 +557,60 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             earlier numbers, is in
             <a href="https://github.com/remoto-simulator/remoto/blob/master/MODEL-NOTES.md#22-one-run-is-a-sample-the-spread-between-seeds" target="_blank" rel="noopener">MODEL-NOTES.md, section 2.2</a>.</p>
         </div>
+        <h3 class="mt-14">A table of runs: <code>--design</code></h3>
+        <div class="prose">
+          <p>Simulation-based inference and a sensitivity analysis need thousands of simulations, each with its own
+            parameters and its own seed, and <code>--param</code> varies one parameter per batch.
+            <code>--design FILE.csv</code> runs a table instead: one row per simulation, one column per parameter.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> cat plan.csv
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed
+4,60,17
+5,80,5
+4,60,17
+<span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json --design plan.csv \
+    --measure "f=mean(forca-SOL)" --measure "n=count(disparos-SOL)" -o results/design
+[1/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
+[2/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 5, durationMs = 80, seed = 5
+[3/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed,f,n
+4,60,17,0.198802,29
+5,80,5,0.0583793,10
+4,60,17,0.198802,29
+/home/you/remoto/results/design/sweep.csv</pre>
+        <div class="prose">
+          <p class="mt-11">The <b>header</b> names each column with the address that <code>--param</code> takes: a
+            cell of a table, a path of the <code>settings</code> or <code>durationMs</code>, between double quotes
+            when it has commas, as a spreadsheet writes it. The column <code>seed</code> is optional and holds the
+            seed of each row, a whole number; without it, every row runs with the seed of the scenario, or that of
+            <code>--seed</code>. The separator is the comma, or the semicolon or the tab when the header has one, and
+            the decimal separator is always the point (12.5, not 12,5). Lines that start with <code>#</code> and blank
+            lines are skipped.</p>
+          <p>Each row runs as the scenario with its parameters and its seed would run alone: its outputs are those of
+            <code>remoto run</code> of that scenario, byte for byte, and nothing passes from one row to the next (the
+            third row above is the first again, and gives the same numbers). The parameters are set in the order of
+            the columns. The mean interval of the tract is whole here because the engine reads that column as a whole
+            number: 3.5 would run as 3.</p>
+          <p><code>sweep.csv</code> has the parameters as the file writes them, without cutting them to six digits,
+            then the seed and the measures, in the order of the file; <code>run-<i>k</i>/</code> of
+            <code>--keep-runs</code> is row <i>k</i>. There is no summary: to repeat a row with other seeds, give the
+            design one row per seed. Every row is checked before the first one runs, so a column that is not a
+            parameter, a cell that is not a number or a row the scenario refuses (a duration below zero) stops the
+            batch at once, with exit code 2 and the line of the file. <code>--design</code> does not go with
+            <code>--protocol</code>, <code>--param</code>, <code>--values</code>, <code>--range</code> or
+            <code>--seeds</code>; <code>--seed</code> and <code>--duration-ms</code> go only with a design without
+            the column <code>seed</code> or <code>durationMs</code>. From Python, it is the <code>design=</code> of
+            <a href="#python"><code>sweep_local</code></a>.</p>
+          <p><b>One Java for all the rows.</b> A short simulation spends most of its time starting. In
+            <code>projectfr-h-reflex-m-wave</code> (50&nbsp;ms, step 0.05&nbsp;ms, seeds 1 to 20, the two measures of
+            the batch example above), twenty processes of <code>remoto sweep</code>, one per seed, took 23.4 and
+            24.6&nbsp;s, about 1.2&nbsp;s per simulation, and a design of the same twenty rows 9.7 and 7.9&nbsp;s. A
+            design of one row took 1.4 and 1.2&nbsp;s, so each further row costs 0.35 to 0.44&nbsp;s: starting Java,
+            assembling the scenario and warming it up are about 0.8&nbsp;s of each simulation run on its own, two
+            thirds of it. Both ways gave the same measures. Conditions: two rounds, an AMD Ryzen 5 7500X3D (6 cores,
+            12 threads) under Windows 11, Java 25.0.5, the threads by default, engine
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1</code>. The rows still run one after another; running them side by side is issue #77.</p>
+        </div>
       </div>
     </section>
 
@@ -809,7 +863,11 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             <a href="#sweep"><code>--seeds</code></a> does: the rows are then one per run, the seeds of each value
             together, each with its <code>"seed"</code>, and <code>rows.summary</code> has one row per value, with each
             measure as a dict of <code>n</code>, <code>mean</code>, <code>sd</code>, <code>se</code>,
-            <code>ci95_low</code> and <code>ci95_high</code> (<code>nan</code> where a statistic does not exist).</p>
+            <code>ci95_low</code> and <code>ci95_high</code> (<code>nan</code> where a statistic does not exist).
+            <code>design=</code> runs a table, as <a href="#sweep"><code>--design</code></a> does: a CSV file, or a
+            list of dicts from the address of each parameter to its value, with <code>"seed"</code> for the seed of
+            the row. Each row comes back with its parameters, its <code>"seed"</code> and the measures, in the order
+            of the design, and there is no summary.</p>
         </div>
         <pre class="term">from pyremoto import sweep_local
 
@@ -823,7 +881,14 @@ rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
                    {"force": "mean(forca-SOL,500,1000)"}, duration_ms=1000, seeds=5)
 rows[0]["seed"], rows[0]["force"]          <span class="c"># (17, 338.344): ten rows, five seeds of each value</span>
 rows.summary[0]["force"]                   <span class="c"># {'n': 5, 'mean': 340.098, 'sd': 9.9044, 'se': 4.42938,</span>
-                                           <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span></pre>
+                                           <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span>
+
+tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
+rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+                   measures={"force": "mean(forca-SOL)", "spikes": "count(disparos-SOL)"},
+                   design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
+rows[1]                                    <span class="c"># {tract: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
+                                           <span class="c">#  'force': 0.0583793, 'spikes': 10.0}</span></pre>
         <h3 class="mt-14">Calibrating a descending command</h3>
         <div class="prose">
           <p>Reaching a discharge rate or a force by hand means sweeping one parameter at a time.

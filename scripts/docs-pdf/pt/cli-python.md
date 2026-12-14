@@ -239,6 +239,7 @@ Outras opções do `sweep`:
 |---|---|---|
 | `-o`, `--out` | a pasta onde ficam `sweep.csv` e o resto | `./varredura` |
 | `--seeds N` | roda cada valor com N sementes (a do cenário, mais 1, mais 2...) e grava também `sweep-summary.csv`, com n, média, desvio-padrão, erro-padrão e intervalo de confiança de 95 % de cada medida | sem repetição |
+| `--design ARQUIVO.csv` | um plano no lugar de um parâmetro: uma linha por simulação, uma coluna por parâmetro (o endereço de `--param` no cabeçalho, entre aspas quando tem vírgulas) e a coluna `seed`, opcional; cada linha roda como o cenário dela rodaria sozinho, e `sweep.csv` traz os parâmetros como o plano os escreve, a semente e as medidas. Não combina com `--protocol`, `--param`, `--values`, `--range` nem `--seeds` | — |
 | `--keep-runs` | guarda também a pasta completa de cada simulação (`run-1/`, `run-2/`...) | não guarda |
 | `--reference GRANDEZA=ARQUIVO[:COLUNA]` | a distribuição registrada das medidas `_coverage` | — |
 | `--seed`, `--duration-ms`, `--threads` | como no `run` | os do cenário |
@@ -428,7 +429,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `Series` | `times_ms`, `values` (arrays do numpy) e `unit` |
 | `SpikeOutput` | `trains` (um array de instantes, em ms, por neurônio), `neurons` (núcleo, tipo e nome de cada um) e `count`, o total de disparos |
 | `Signals` | os sinais de um neurônio guardado: `columns["Vs"]`, com as unidades em `units` |
-| `sweep_local(cenário, parâmetro, valores, medidas, pasta, seeds=, ...)` | o `remoto sweep` chamado do Python; devolve uma linha (um dict) por simulação, e `.summary` com `--seeds` |
+| `sweep_local(cenário, parâmetro, valores, medidas, pasta, seeds=, design=, ...)` | o `remoto sweep` chamado do Python; devolve uma linha (um dict) por simulação, e `.summary` com `--seeds`; com `design=` (um CSV ou uma lista de dicts), uma linha por linha do plano |
 | `Client(endereço)` | um servidor do ReMoto: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(cenário, alvos, ...)`, `rate_targets(...)`, `set_descending_command(...)` | procurar ou gravar o comando descendente (extra `calibrate`) |
 | `steady(série, de, até, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)` | medir uma contração como num experimento (extra `analysis`) |

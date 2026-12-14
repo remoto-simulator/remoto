@@ -243,6 +243,7 @@ Other options of `sweep`:
 |---|---|---|
 | `-o`, `--out` | the folder for `sweep.csv` and the rest | `./varredura` |
 | `--seeds N` | runs each value with N seeds (the scenario's, plus 1, plus 2...) and also writes `sweep-summary.csv`, with n, mean, standard deviation, standard error and 95 % confidence interval of each measure | no repetition |
+| `--design FILE.csv` | a design instead of one parameter: one row per simulation, one column per parameter (the address of `--param` in the header, between double quotes when it has commas) and an optional column `seed`; each row runs as its scenario would run alone, and `sweep.csv` has the parameters as the file writes them, the seed and the measures. Not with `--protocol`, `--param`, `--values`, `--range` or `--seeds` | — |
 | `--keep-runs` | also keeps the full folder of each simulation (`run-1/`, `run-2/`...) | not kept |
 | `--reference QUANTITY=FILE[:COLUMN]` | the recorded distribution for the `_coverage` measures | — |
 | `--seed`, `--duration-ms`, `--threads` | as in `run` | the scenario's |
@@ -434,7 +435,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `Series` | `times_ms`, `values` (numpy arrays) and `unit` |
 | `SpikeOutput` | `trains` (an array of times, in ms, per neuron), `neurons` (nucleus, type and name of each) and `count`, the total number of spikes |
 | `Signals` | the signals of a recorded neuron: `columns["Vs"]`, with the units in `units` |
-| `sweep_local(scenario, parameter, values, measures, folder, seeds=, ...)` | `remoto sweep` called from Python; returns one line (a dict) per simulation, and `.summary` with `seeds` |
+| `sweep_local(scenario, parameter, values, measures, folder, seeds=, design=, ...)` | `remoto sweep` called from Python; returns one line (a dict) per simulation, and `.summary` with `seeds`; with `design=` (a CSV file or a list of dicts), one line per row of the design |
 | `Client(address)` | a ReMoto server: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(scenario, targets, ...)`, `rate_targets(...)`, `set_descending_command(...)` | searching for or setting the descending command (extra `calibrate`) |
 | `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)` | measuring a contraction as an experiment does (extra `analysis`) |

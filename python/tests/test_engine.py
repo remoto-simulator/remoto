@@ -125,6 +125,51 @@ def test_seeds_that_cannot_run_are_refused_before_running():
         sweep_local(SOLEUS, "durationMs", [60], {"seed": "mean(forca-SOL)"}, seeds=2)
 
 
+TRACT = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
+
+
+def test_a_design_runs_each_row_as_its_scenario_alone(engine, tmp_path):
+    """A design (issue #121): one run per row, each with its parameters and its seed, in its order.
+
+    The intervals of the tract are whole, as the engine reads that column, and other than the 3 ms
+    of the file. The third row is the first again and gives the same; the first measures what a
+    sweep of that one value measures.
+    """
+    jar, java = engine
+    measures = {"force": "mean(forca-SOL)", "spikes": "count(disparos-SOL)"}
+    design = [{TRACT: 4, "durationMs": 60, "seed": 17}, {TRACT: 5, "durationMs": 80, "seed": 5},
+              {TRACT: 4, "durationMs": 60, "seed": 17}]
+    rows = sweep_local(SOLEUS, measures=measures, design=design, out=tmp_path / "design", jar=jar, java=java)
+    assert [(row[TRACT], row["durationMs"], row["seed"]) for row in rows] == [
+        (4.0, 60.0, 17), (5.0, 80.0, 5), (4.0, 60.0, 17)]
+    assert rows[0] == rows[2] and rows[0] != rows[1] and rows.summary is None
+    alone = sweep_local(SOLEUS, TRACT, [4], measures, duration_ms=60, seed=17, jar=jar, java=java)[0]
+    assert {key: rows[0][key] for key in measures} == {key: alone[key] for key in measures}
+    # the same design written as a file, as a spreadsheet would save it
+    plan = tmp_path / "plan.csv"
+    plan.write_text(f'"{TRACT}";durationMs;seed\n4;60;17\n5;80;5\n4;60;17\n', encoding="utf-8")
+    assert sweep_local(SOLEUS, measures=measures, design=plan, jar=jar, java=java) == rows
+
+
+def test_a_design_that_cannot_run_is_refused_before_running():
+    measures = ["mean(forca-SOL)"]
+    design = [{"durationMs": 60, "seed": 1}]
+    with pytest.raises(ValueError, match="does not go with"):
+        sweep_local(SOLEUS, "seed", [1], measures, design=design)
+    with pytest.raises(ValueError, match="does not go with"):
+        sweep_local(SOLEUS, measures=measures, design=design, seeds=2)
+    with pytest.raises(ValueError, match="parameter and its values, or a design"):
+        sweep_local(SOLEUS, measures=measures)
+    with pytest.raises(ValueError, match="name of a column of the design"):
+        sweep_local(SOLEUS, measures={"durationMs": "mean(forca-SOL)"}, design=design)
+    with pytest.raises(ValueError, match="has the columns"):
+        sweep_local(SOLEUS, measures=measures, design=[{"durationMs": 60, "seed": 1}, {"durationMs": 70}])
+    with pytest.raises(ValueError, match="not a whole number"):
+        sweep_local(SOLEUS, measures=measures, design=[{"durationMs": 60, "seed": 1.5}])
+    with pytest.raises(ValueError, match="at least one row"):
+        sweep_local(SOLEUS, measures=measures, design=[])
+
+
 def test_the_statistics_in_python_are_the_ones_of_the_runner(engine, tmp_path):
     """One definition in two languages: a figure with a point per unit and a summary of the sweep agree."""
     jar, java = engine
