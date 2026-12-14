@@ -225,6 +225,7 @@ column.
 | `mean`, `sd`, `cv` | series | the mean, standard deviation and coefficient of variation in the window |
 | `max`, `min`, `p2p` | series | the maximum, the minimum and the peak-to-peak |
 | `latency`, `duration` | series | from the stimulus to the start of an evoked response, and from there to the end of its first phase (ms); the fourth argument is the instant of the stimulus |
+| `amp`, `area` | series | from the baseline to the peak of the first phase of an evoked response, and the area of that phase (the unit of the series, and that unit times ms); the same fourth argument |
 | `count` | spikes | how many spikes there were in the window |
 | `units` | spikes | how many neurons fired at least once |
 | `rate` | spikes | the firing rate of each unit (Hz); the number is the median across units |

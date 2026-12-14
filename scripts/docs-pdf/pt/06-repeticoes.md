@@ -87,6 +87,8 @@ As funções dependem do tipo da saída:
 | `p2p` | séries | Pico a pico: o maior menos o menor |
 | `latency` | séries | Do estímulo ao início de uma resposta evocada (onda M, reflexo H), em ms |
 | `duration` | séries | Do início da resposta ao fim da primeira fase dela, em ms |
+| `amp` | séries | Da linha de base ao pico da primeira fase da resposta, na unidade da série |
+| `area` | séries | A área da primeira fase, do início ao fim dela, nessa unidade vezes ms |
 | `count` | disparos | O número de disparos na janela, somando todas as unidades |
 | `units` | disparos | Quantas unidades dispararam ao menos uma vez |
 | `rate` | disparos | A taxa média de disparo, em Hz, unidade por unidade; o valor é a **mediana** entre as unidades |
@@ -106,6 +108,11 @@ Elas precisam da janela da resposta e aceitam um quarto argumento, o instante do
 começo da janela): com o pulso em 5 ms, `latency(emg-bruto-SOL, 28, 50, 5)` é a latência do reflexo H. Use
 o `emg-bruto-SOL`, sem ruído: o ruído do `emg-SOL` pode passar dos 5 % antes da resposta. Uma resposta que
 começou antes da janela, ou uma primeira fase que não volta dentro dela, dá célula vazia.
+
+`amp` e `area` medem essa primeira fase como os laudos e os critérios de bloqueio de condução medem: a
+amplitude da linha de base ao pico dela, e a área entre ela e a linha de base, em mV·ms no EMG. As duas são
+tamanhos, qualquer que seja o sinal da fase, que os eletrodos decidem; no EMG do ReMoto a primeira fase da
+onda M e do reflexo H desce, a fase negativa da montagem clínica.
 
 A página propõe medidas iniciais conforme o cenário: a força média dos músculos, o torque, e a taxa ou a
 contagem de disparos.

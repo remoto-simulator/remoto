@@ -427,6 +427,12 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                 <td>do estímulo ao início da resposta, e do início ao fim da primeira fase dela (ms)</td>
               </tr>
               <tr>
+                <th scope="row"><code>amp</code>, <code>area</code></th>
+                <td>uma série, uma resposta evocada</td>
+                <td>da linha de base ao pico da primeira fase, e a área dessa fase (a unidade da série, e ela vezes
+                  ms)</td>
+              </tr>
+              <tr>
                 <th scope="row"><code>count</code></th>
                 <td>disparos</td>
                 <td>quantos disparos houve na janela</td>
@@ -471,6 +477,14 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             começa dentro de uma resposta, ou uma primeira fase que não volta à linha de base dentro da janela, dá
             célula vazia. Meça o <code>emg-bruto-&lt;M&gt;</code>: o ruído do <code>emg-&lt;M&gt;</code> pode passar
             dos 5&nbsp;% antes da resposta.</p>
+          <p><code>amp</code> e <code>area</code> medem a mesma primeira fase como os laudos e os critérios de bloqueio
+            de condução medem: a amplitude da linha de base ao pico dela, e a área entre ela e a linha de base do
+            início ao fim, em mV·ms no EMG. O pico a pico, <code>p2p</code>, pega as duas fases e é maior. As duas são
+            tamanhos, qualquer que seja o sinal da fase, que os eletrodos decidem: no EMG do ReMoto a primeira fase da
+            onda M e do reflexo H desce, a fase negativa da montagem clínica com o eletrodo ativo sobre o ponto motor,
+            e um registro da outra polaridade dá os mesmos números. No <code>projectfr-h-reflex-m-wave</code> (semente
+            1), <code>amp(emg-bruto-SOL,5,28,5)</code> é 1,03&nbsp;mV e <code>area(emg-bruto-SOL,5,28,5)</code>,
+            1,21&nbsp;mV·ms; o reflexo H, <code>amp(emg-bruto-SOL,28,50,5)</code>, é 0,40&nbsp;mV.</p>
           <p>As funções unidade por unidade aceitam um quarto argumento, o maior intervalo que conta, em
             ms: acima dele é pausa, não intervalo (<code>cv2(disparos-SOL,2000,5000,300)</code>). Só entra a unidade
             com três intervalos ou mais. As de <b>cobertura</b> comparam a distribuição de uma grandeza entre as
@@ -976,8 +990,9 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             dele. O <code>cumulative_coherence</code> é a coerência entre os trens cumulativos de dois grupos de
             unidades, as metades de um músculo sorteadas ou dois músculos com <code>other=</code>, o
             processamento de Negro et al. (2016): um <code>Coherence</code> com o espectro, o nível do acaso e a
-            média de uma faixa, <code>.mean(1, 5)</code> para o drive comum. O <code>evoked_response</code> é a latência e a duração do lote, um <code>EvokedResponse</code>
-            com a linha de base, o limiar e os dois instantes, e o <code>fraction</code> dele muda os 5&nbsp;%:
+            média de uma faixa, <code>.mean(1, 5)</code> para o drive comum. O <code>evoked_response</code> é a latência, a duração, a amplitude e a área do lote, um
+            <code>EvokedResponse</code> com a linha de base, o limiar, os dois instantes, <code>amplitude</code> e
+            <code>area</code>, e o <code>fraction</code> dele muda os 5&nbsp;%:
             <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5).latency_ms</code>.</p>
           <p class="mt-11">O script <code>python/examples/force_variability.py</code> usa os três no cenário
             <code>projectfr-force-variability</code>: a contração máxima do modelo, oito níveis com os comandos

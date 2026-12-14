@@ -336,10 +336,28 @@ def test_the_latency_and_the_duration_are_those_of_the_runner():
     assert evoked_response(_evoked(), 11, 30, stimulus_ms=10, fraction=0.5).onset_ms == pytest.approx(13.0)
 
 
+def test_the_amplitude_and_the_area_are_those_of_the_runner():
+    """From the baseline to the peak of the first phase, 2, and its area, 4 less the 0.005 below the threshold."""
+    found = evoked_response(_evoked(), 11, 30, stimulus_ms=10)
+    assert found.amplitude == pytest.approx(2.0) and found.area == pytest.approx(3.995)
+    times, values = _evoked()
+    upside_down = evoked_response((times, 1 - values), 11, 30, stimulus_ms=10)   # another montage
+    assert upside_down.amplitude == pytest.approx(2.0) and upside_down.area == pytest.approx(3.995)
+    # a smooth first phase, a half sine of 3 and 4 ms: the integral from where it reaches 5 % of 3
+    t = np.round(np.arange(601) * 0.05, 10)
+    sine = np.where((t > 10) & (t < 14), -3 * np.sin(np.pi * (t - 10) / 4), 0.0)
+    half = evoked_response((t, sine), 6, 30, stimulus_ms=5)
+    start = math.asin(0.05) * 4 / math.pi
+    assert half.amplitude == pytest.approx(3.0)
+    assert half.area == pytest.approx(12 / math.pi * (math.cos(math.pi * start / 4) + 1), abs=2e-3)
+
+
 def test_a_response_not_whole_in_the_window_has_no_number():
     assert math.isnan(evoked_response(_evoked(), 13, 30, stimulus_ms=10).latency_ms)   # began before it
     cut = evoked_response(_evoked(), 11, 15.5, stimulus_ms=10)
     assert cut.latency_ms == pytest.approx(2.1) and math.isnan(cut.duration_ms)        # no way back in it
+    assert math.isnan(cut.amplitude) and math.isnan(cut.area)
+    assert math.isnan(evoked_response(_evoked(), 21, 30, stimulus_ms=10).area)         # no response
     assert math.isnan(evoked_response(_evoked(), 21, 30, stimulus_ms=10).onset_ms)     # no response
     with pytest.raises(ValueError, match="stimulus"):
         evoked_response(_evoked(), 11, 30, stimulus_ms=12)

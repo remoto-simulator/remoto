@@ -107,6 +107,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   its own, 0.23 s are starting Java and 0.57 s loading and assembling the scenario for the first
   time, and in a design each further row costs 0.35 s. Without `--design` the sweep is that of
   before, byte for byte.
+- **The amplitude and the area of an evoked response, as the reports measure them** (issue #120):
+  the measures `amp`, from the baseline to the peak of the first phase of the response, and
+  `area`, the area of that phase from its start to its end, in `remoto sweep --measure`, in the
+  batch page of the simulator and in `evoked_response` of pyremoto (`amplitude`, `area`). They
+  take the baseline, the start and the end of the first phase of `latency` and `duration`, and are
+  sizes whatever the sign of the phase: on the EMG of ReMoto the first phase of the M wave and of
+  the H reflex goes down, the negative phase of the clinical montage. In
+  `projectfr-h-reflex-m-wave` (seed 1) the M wave has 1.03 mV from the baseline to its peak and
+  1.21 mV·ms of area. A test checks that the runner and pyremoto give the same on that run, others
+  the two on a triangle and a half sine of known area.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 

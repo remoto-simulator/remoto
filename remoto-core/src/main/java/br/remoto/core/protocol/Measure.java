@@ -21,9 +21,11 @@ import java.util.stream.Collectors;
  *   <li>on a series, an evoked response (an M wave, an H reflex) in the window: {@code latency}, from
  *   the stimulus to the instant the response leaves the baseline, and {@code duration}, from that
  *   instant to the first crossing of the baseline after the first peak, both in ms (see
- *   {@link #ONSET_FRACTION}). These need the window, and take a fourth argument, the instant of the
- *   stimulus in ms ({@code latency(emg-bruto-SOL,25,50,5)}); without it, the stimulus is the start
- *   of the window;</li>
+ *   {@link #ONSET_FRACTION}); {@code amp}, from the baseline to the peak of that first phase, in the
+ *   unit of the series, and {@code area}, the area of the first phase from its start to its end, in
+ *   that unit times ms (issue #120). These need the window, and take a fourth argument, the instant
+ *   of the stimulus in ms ({@code latency(emg-bruto-SOL,25,50,5)}); without it, the stimulus is the
+ *   start of the window;</li>
  *   <li>on a spike train: {@code count} (spikes) and {@code units} (units that fired);</li>
  *   <li>on a spike train, unit by unit ({@link DischargeStatistics}): {@code rate} (mean discharge
  *   rate, Hz), {@code isicv} (ISI CV) and {@code cv2} (ISI CV₂). Each unit gives one value and the
@@ -40,7 +42,8 @@ import java.util.stream.Collectors;
  *                   {@code Double.POSITIVE_INFINITY} for no limit
  * @param reference  for a coverage, the reference values of its quantity; null until
  *                   {@link #withReference} gives them
- * @param stimulusMs for {@code latency} and {@code duration}, the instant of the stimulus (ms);
+ * @param stimulusMs for {@code latency}, {@code duration}, {@code amp} and {@code area}, the instant of the
+ *                   stimulus (ms);
  *                   NaN when the stimulus is the start of the window
  */
 public record Measure(String name, Function function, String output, double from, double to, double maxIsiMs,
@@ -61,6 +64,7 @@ public record Measure(String name, Function function, String output, double from
     /** The functions, by their name in the text. */
     public enum Function {
         P2P(false), MAX(false), MIN(false), MEAN(false), SD(false), CV(false), LATENCY(false), DURATION(false),
+        AMP(false), AREA(false),
         COUNT(true), UNITS(true),
         RATE(Quantity.RATE, Summary.MEDIAN), RATE_MEAN(Quantity.RATE, Summary.MEAN),
         RATE_SD(Quantity.RATE, Summary.SD), RATE_COVERAGE(Quantity.RATE, Summary.COVERAGE),
@@ -105,9 +109,12 @@ public record Measure(String name, Function function, String output, double from
             return name().toLowerCase(Locale.ROOT);
         }
 
-        /** Whether the function measures an evoked response in the window: a time, in ms. */
+        /**
+         * Whether the function measures an evoked response in the window: a time in ms ({@code latency},
+         * {@code duration}) or the size of its first phase ({@code amp}, {@code area}).
+         */
         public boolean response() {
-            return this == LATENCY || this == DURATION;
+            return this == LATENCY || this == DURATION || this == AMP || this == AREA;
         }
     }
 
@@ -170,7 +177,8 @@ public record Measure(String name, Function function, String output, double from
         } else if (m.group(6) != null) {
             if (function.quantity() == null) {
                 throw new IllegalArgumentException("o quarto argumento só vale para rate, isicv e cv2 (o maior"
-                        + " intervalo entre disparos) e para latency e duration (o instante do estímulo): " + text);
+                        + " intervalo entre disparos) e para latency, duration, amp e area (o instante do estímulo): "
+                        + text);
             }
             try {
                 maxIsi = Double.parseDouble(m.group(6));
@@ -239,18 +247,25 @@ public record Measure(String name, Function function, String output, double from
     }
 
     /**
-     * The latency or the duration of an evoked response in the window, as Cardoso de Oliveira et al.
-     * (2022) measure the CMAP: the latency from the stimulus to the moment the response leaves the
-     * baseline, the duration from that moment to the first crossing of the baseline after the first
-     * peak. The baseline is the mean of the series before the stimulus (without a point there, the
-     * first point of the window); the response leaves it where its distance from the baseline first
-     * reaches {@link #ONSET_FRACTION} of the largest distance in the window, and both instants are
-     * interpolated linearly between the points on either side.
+     * The latency, the duration, the amplitude or the area of an evoked response in the window, as
+     * Cardoso de Oliveira et al. (2022) measure the CMAP: the latency from the stimulus to the moment
+     * the response leaves the baseline, the duration from that moment to the first crossing of the
+     * baseline after the first peak. The baseline is the mean of the series before the stimulus
+     * (without a point there, the first point of the window); the response leaves it where its
+     * distance from the baseline first reaches {@link #ONSET_FRACTION} of the largest distance in the
+     * window, and both instants are interpolated linearly between the points on either side.
+     *
+     * <p>The amplitude and the area are those of the reports and of the criteria of conduction block
+     * (issue #120): from the baseline to the peak of the first phase, and the area between the first
+     * phase and the baseline from its start to its end (trapezoids between the points, the two
+     * interpolated instants included). Both are sizes, whatever the sign of the phase: the electrodes
+     * decide whether the first phase of a CMAP goes up or down, and on the EMG of ReMoto it goes down,
+     * the negative phase of the clinical montage, with the active electrode over the motor point.
      *
      * <p>NaN when there is no response (the series does not leave the baseline in the window), when
      * the series is already away from the baseline at the start of the window (the response began
-     * before it), and, for the duration, when the first phase does not come back to the baseline
-     * inside the window.
+     * before it), and, for all but the latency, when the first phase does not come back to the
+     * baseline inside the window.
      */
     private double ofResponse(double[] timeMs, double[] values) {
         double stimulus = Double.isNaN(stimulusMs) ? from : stimulusMs;
@@ -293,12 +308,24 @@ public record Measure(String name, Function function, String output, double from
             return onset - stimulus;
         }
         double sign = Math.signum(values[up] - baseline);
+        // the distance at the onset is the threshold, as interpolated
+        double peak = above;
+        double area = (threshold + above) / 2 * (timeMs[up] - onset);
         for (int j = up + 1; j <= last; j++) {
             double now = sign * (values[j] - baseline);
+            double then = sign * (values[j - 1] - baseline);
             if (now <= 0) {
-                double then = sign * (values[j - 1] - baseline);
-                return timeMs[j - 1] + then / (then - now) * (timeMs[j] - timeMs[j - 1]) - onset;
+                double end = timeMs[j - 1] + then / (then - now) * (timeMs[j] - timeMs[j - 1]);
+                area += then / 2 * (end - timeMs[j - 1]);
+                return switch (function) {
+                    case DURATION -> end - onset;
+                    case AMP -> peak;
+                    case AREA -> area;
+                    default -> throw new IllegalStateException(function + " não é de uma resposta");
+                };
             }
+            peak = Math.max(peak, now);
+            area += (then + now) / 2 * (timeMs[j] - timeMs[j - 1]);
         }
         return Double.NaN;
     }

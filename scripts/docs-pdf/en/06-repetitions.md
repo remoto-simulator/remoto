@@ -88,6 +88,8 @@ The functions depend on the kind of output:
 | `p2p` | series | Peak to peak: the largest minus the smallest |
 | `latency` | series | From the stimulus to the start of an evoked response (M wave, H reflex), in ms |
 | `duration` | series | From the start of the response to the end of its first phase, in ms |
+| `amp` | series | From the baseline to the peak of the first phase of the response, in the unit of the series |
+| `area` | series | The area of the first phase, from its start to its end, in that unit times ms |
 | `count` | spikes | The number of spikes in the window, adding up all the units |
 | `units` | spikes | How many units fired at least once |
 | `rate` | spikes | The mean discharge rate, in Hz, unit by unit; the value is the **median** across the units |
@@ -108,6 +110,11 @@ the stimulus in ms (without it, the start of the window): with the pulse at 5 ms
 `latency(emg-bruto-SOL, 28, 50, 5)` is the latency of the H reflex. Use `emg-bruto-SOL`, without noise: the
 noise of `emg-SOL` can cross the 5 % before the response. A response that began before the window, or a
 first phase that does not come back inside it, gives an empty cell.
+
+`amp` and `area` measure that first phase as the reports and the criteria of conduction block do: the
+amplitude from the baseline to its peak, and the area between it and the baseline, in mV·ms on the EMG.
+Both are sizes whatever the sign of the phase, which the electrodes decide; on the EMG of ReMoto the first
+phase of the M wave and of the H reflex goes down, the negative phase of the clinical montage.
 
 The page proposes initial measures according to the scenario: the mean force of the muscles, the torque,
 and the rate or the count of spikes.

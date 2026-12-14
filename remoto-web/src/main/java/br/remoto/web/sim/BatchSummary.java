@@ -188,7 +188,8 @@ public class BatchSummary {
 
     /**
      * The unit of a measure: that of its output for a value of a series (mean, sd, max, min, p2p),
-     * none for a ratio (cv, isicv, cv2), ms for the latency and the duration of a response, Hz for a
+     * none for a ratio (cv, isicv, cv2), ms for the latency and the duration of a response, that of its
+     * output for its amplitude and that unit times ms for its area (issue #120), Hz for a
      * discharge rate, % for a coverage, and the thing
      * counted for count and units. The unit of an output is the one the run wrote in its catalog of
      * results, as the charts show it; null while no run finished, or when the catalog has no unit.
@@ -210,14 +211,15 @@ public class BatchSummary {
         if (f == Measure.Function.CV) {
             return "1";
         }
-        if (f.response()) {
+        if (f == Measure.Function.LATENCY || f == Measure.Function.DURATION) {
             return "ms";
         }
         if (catalog == null) {
             return null;
         }
-        return catalog.entry(m.output()).map(ResultCatalog.Entry::unit).filter(u -> !u.isBlank())
+        String unit = catalog.entry(m.output()).map(ResultCatalog.Entry::unit).filter(u -> !u.isBlank())
                 .map(u -> u.replaceAll("(?<=\\p{L})\\.(?=\\p{L})", "·")).orElse(null); // N.m is N·m
+        return f == Measure.Function.AREA && unit != null ? unit + "·ms" : unit;
     }
 
     private double[] measure(UserId owner, RunManifest run, List<Measure> measures) {

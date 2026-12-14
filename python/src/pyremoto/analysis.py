@@ -15,7 +15,8 @@ resolution of 1 Hz, and the mean (MNF) and median (MDF) frequencies of the estim
 
 The latency and the duration of an evoked response (an M wave, an H reflex) are those of
 ``latency`` and ``duration`` of ``remoto sweep``, the definitions of Cardoso de Oliveira et al.
-(2022) for the CMAP.
+(2022) for the CMAP, and its amplitude and area those of ``amp`` and ``area``: from the baseline to
+the peak of the first phase, and the area of that phase, as the reports measure them.
 
 The population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000) measures how much the
 units fire together beyond chance, from the spikes of all of them at once; that study used it in
@@ -274,13 +275,18 @@ def emg_spectrum(series: Any, from_ms: float, to_ms: float, *, resolution_hz: fl
 
 @dataclass(frozen=True)
 class EvokedResponse:
-    """The start and the end of the first phase of an evoked response in a window.
+    """The start, the end and the size of the first phase of an evoked response in a window.
 
     ``baseline`` is the level of the series before the stimulus and ``threshold`` the distance from
     it at which the response begins, both in the unit of the series. ``onset_ms`` is the instant the
     response leaves the baseline and ``end_ms`` the first crossing of the baseline after the first
     peak, both on the clock of the run; ``latency_ms`` and ``duration_ms`` are the measures of the
-    runner. An instant that is not in the window is ``nan``, and so is what depends on it.
+    runner. ``amplitude`` is the distance from the baseline to the peak of the first phase, in the
+    unit of the series, and ``area`` the area between that phase and the baseline from ``onset_ms``
+    to ``end_ms``, in that unit times ms: ``amp`` and ``area`` of the runner. Both are sizes, whatever
+    the sign of the phase, which the montage decides; on the EMG of ReMoto the first phase of the M
+    wave goes down, the negative phase of the clinical montage. An instant that is not in the window
+    is ``nan``, and so is what depends on it.
     """
 
     stimulus_ms: float
@@ -288,6 +294,8 @@ class EvokedResponse:
     threshold: float
     onset_ms: float
     end_ms: float
+    amplitude: float = math.nan
+    area: float = math.nan
 
     @property
     def latency_ms(self) -> float:
@@ -302,7 +310,7 @@ class EvokedResponse:
 
 def evoked_response(series: Any, from_ms: float, to_ms: float, *, stimulus_ms: float | None = None,
                     fraction: float = ONSET_FRACTION) -> EvokedResponse:
-    """The latency and the duration of an evoked response, as Cardoso de Oliveira et al. (2022) measure the CMAP.
+    """The latency, the duration, the amplitude and the area of an evoked response, as the CMAP is measured.
 
     ``series`` is a :class:`~pyremoto.Series` (``run.series("emg-bruto-SOL")``) or a pair
     ``(times_ms, values)``, and the window ``from_ms <= t <= to_ms`` holds the response and nothing
@@ -315,7 +323,10 @@ def evoked_response(series: Any, from_ms: float, to_ms: float, *, stimulus_ms: f
       largest distance in the window, and its first phase ends at the first crossing of the baseline
       after that, both instants interpolated linearly between the points on either side;
     - the latency runs from the stimulus to the start, and the duration from the start to the end of
-      the first phase, the definitions of that study (J Neural Eng 19:056022).
+      the first phase, the definitions of Cardoso de Oliveira et al. (2022, J Neural Eng 19:056022);
+    - the amplitude runs from the baseline to the peak of the first phase, and the area is that of
+      the first phase from its start to its end, by trapezoids between the points, as the reports and
+      the criteria of conduction block measure the negative phase of a CMAP.
 
     The start is ``nan`` when the series does not leave the baseline in the window, or is already
     away from it at the first point of the window (the response began before it); the end is
@@ -351,10 +362,16 @@ def evoked_response(series: Any, from_ms: float, to_ms: float, *, stimulus_ms: f
     back = np.flatnonzero(phase <= 0)
     if back.size == 0:
         return EvokedResponse(stimulus, baseline, threshold, onset, nan)
-    j = inside[up + int(back[0])]
-    then, now = sign * (values[j - 1] - baseline), sign * (values[j] - baseline)
+    k = int(back[0])                     # phase[:k] is above the baseline, phase[k] is not
+    j = inside[up + k]
+    then, now = float(phase[k - 1]), float(phase[k])
     end = float(times[j - 1] + then / (then - now) * (times[j] - times[j - 1]))
-    return EvokedResponse(stimulus, baseline, threshold, onset, end)
+    # the area as the runner adds it: from the onset (where the distance is the threshold) to the
+    # first point, the points of the phase, and from the last of them to the end (where it is zero)
+    above, span = phase[:k], times[i:j]
+    area = ((threshold + float(above[0])) / 2 * (float(times[i]) - onset)
+            + float(np.sum((above[1:] + above[:-1]) / 2 * np.diff(span))) + then / 2 * (end - float(times[j - 1])))
+    return EvokedResponse(stimulus, baseline, threshold, onset, end, float(above.max()), area)
 
 
 # ---------------------------------------------------------------------------- spikes

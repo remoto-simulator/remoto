@@ -221,6 +221,7 @@ Cada **medida** é `[nome=]função(saída[,de,até])`: a função, o nome da sa
 | `mean`, `sd`, `cv` | séries | a média, o desvio-padrão e o coeficiente de variação na janela |
 | `max`, `min`, `p2p` | séries | o máximo, o mínimo e o pico a pico |
 | `latency`, `duration` | séries | do estímulo ao início de uma resposta evocada, e daí ao fim da primeira fase dela (ms); o quarto argumento é o instante do estímulo |
+| `amp`, `area` | séries | da linha de base ao pico da primeira fase de uma resposta evocada, e a área dessa fase (a unidade da série, e ela vezes ms); o mesmo quarto argumento |
 | `count` | disparos | quantos disparos houve na janela |
 | `units` | disparos | quantos neurônios dispararam ao menos uma vez |
 | `rate` | disparos | a taxa de disparo de cada unidade (Hz); o número é a mediana entre as unidades |

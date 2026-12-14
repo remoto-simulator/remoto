@@ -193,17 +193,19 @@ def test_the_statistics_in_python_are_the_ones_of_the_runner(engine, tmp_path):
 
 
 def test_the_evoked_response_in_python_is_the_one_of_the_runner(engine, tmp_path):
-    """The M wave and the H reflex of a pulse at 5 ms: latency and duration agree in the two languages."""
+    """The M wave and the H reflex of a pulse at 5 ms: latency, duration, amplitude and area agree in the two languages."""
     jar, java = engine
     windows = {"M": (5, 28), "H": (28, 50)}
     measures = {f"{wave}_{what}": f"{what}(emg-bruto-SOL,{a},{b},5)"
-                for wave, (a, b) in windows.items() for what in ("latency", "duration")}
+                for wave, (a, b) in windows.items() for what in ("latency", "duration", "amp", "area")}
     row = sweep_local(H_REFLEX, "seed", [1], measures, jar=jar, java=java)[0]
     run = run_local(H_REFLEX, tmp_path / "run", seed=1, jar=jar, java=java)
     for wave, (a, b) in windows.items():
         found = evoked_response(run.series("emg-bruto-SOL"), a, b, stimulus_ms=5)
         assert 0 < found.latency_ms == pytest.approx(row[f"{wave}_latency"], rel=1e-5)
         assert 0 < found.duration_ms == pytest.approx(row[f"{wave}_duration"], rel=1e-5)
+        assert 0 < found.amplitude == pytest.approx(row[f"{wave}_amp"], rel=1e-5)
+        assert 0 < found.area == pytest.approx(row[f"{wave}_area"], rel=1e-5)
 
 
 def test_a_gamma_order_between_whole_numbers_fires_at_the_declared_rate(engine):

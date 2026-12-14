@@ -434,6 +434,12 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                   (ms)</td>
               </tr>
               <tr>
+                <th scope="row"><code>amp</code>, <code>area</code></th>
+                <td>a series, an evoked response</td>
+                <td>from the baseline to the peak of the first phase, and the area of that phase (the unit of the
+                  series, and that unit times ms)</td>
+              </tr>
+              <tr>
                 <th scope="row"><code>count</code></th>
                 <td>spikes</td>
                 <td>how many spikes there were in the window</td>
@@ -478,6 +484,15 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             A window that begins inside a response, or a first phase that does not come back to the baseline inside
             the window, gives an empty cell. Measure <code>emg-bruto-&lt;M&gt;</code>: the noise of
             <code>emg-&lt;M&gt;</code> can cross the 5&nbsp;% before the response does.</p>
+          <p><code>amp</code> and <code>area</code> measure the same first phase as the reports and the criteria of
+            conduction block do: the amplitude from the baseline to its peak, and the area between it and the
+            baseline from its start to its end, in mV·ms on the EMG. Peak to peak, <code>p2p</code>, spans both phases
+            and is larger. Both are sizes whatever the sign of the phase, which the electrodes decide: on the EMG of
+            ReMoto the first phase of the M wave and of the H reflex goes down, the negative phase of the clinical
+            montage with the active electrode over the motor point, and a recording of the other polarity gives the
+            same numbers. In <code>projectfr-h-reflex-m-wave</code> (seed 1), <code>amp(emg-bruto-SOL,5,28,5)</code>
+            is 1.03&nbsp;mV and <code>area(emg-bruto-SOL,5,28,5)</code> 1.21&nbsp;mV·ms; the H reflex,
+            <code>amp(emg-bruto-SOL,28,50,5)</code>, is 0.40&nbsp;mV.</p>
           <p>The unit-by-unit functions take a fourth argument, the longest interval that counts, in ms:
             above it is a pause, not an interval (<code>cv2(disparos-SOL,2000,5000,300)</code>). Only units with three
             intervals or more count. The <b>coverage</b> functions compare the distribution of a quantity across the
@@ -984,8 +999,9 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             two groups of units, the halves of a muscle drawn at random or two muscles with
             <code>other=</code>, the processing of Negro et al. (2016): a <code>Coherence</code> with the
             spectrum, the level of chance and the mean of a band, <code>.mean(1, 5)</code> for the common
-            drive. <code>evoked_response</code> is the latency and the duration of the sweep, an
-            <code>EvokedResponse</code> with the baseline, the threshold and the two instants, and its
+            drive. <code>evoked_response</code> is the latency, the duration, the amplitude and the area of the
+            sweep, an <code>EvokedResponse</code> with the baseline, the threshold, the two instants,
+            <code>amplitude</code> and <code>area</code>, and its
             <code>fraction</code> changes the 5&nbsp;%: <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50,
             stimulus_ms=5).latency_ms</code>.</p>
           <p class="mt-11">The script <code>python/examples/force_variability.py</code> uses the three on the
