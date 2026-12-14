@@ -113,11 +113,15 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
      *                 model choice that leaves it without effect and the one that makes it count
      *                 ({@link Field#onlyWith}); {@code null} for a field that counts. Display only:
      *                 the field is edited and saved as any other
-     * @param decides  a model choice that fields of this screen depend on: while it differs from
-     *                 the saved one, the page says that the marks still follow the saved choice
+     * @param decides  a model choice that fields of this screen depend on: when it changes, the page
+     *                 dims again the fields of the screen that depend on it ({@code live})
+     * @param live     the conditions of {@code idle} as the page evaluates them again when a choice
+     *                 of the screen changes (JSON, {@link LegacyScreen#live}): the field is dimmed or
+     *                 back to normal as the combo changes, before the save. {@code null} for a field
+     *                 that counts under any choice
      */
     public record Cell(String name, String value, String selected, Field.Kind kind, List<Field.Option> options,
-                       int span, String label, Field.Range range, String idle, boolean decides) {
+                       int span, String label, Field.Range range, String idle, boolean decides, String live) {
 
         /** How a screen reader announces the field: its label, and why it has no effect when it has none. */
         public String spoken() {

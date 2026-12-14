@@ -96,6 +96,32 @@ class IdleFieldsHtmlTest {
         assertThat(tag(pulse, "input", "p2.i0.tauMotor")).as("the time constant of the motor axons").contains("sem-efeito");
     }
 
+    /**
+     * What the page needs to dim the fields again when a combo changes, before the save (editor.js):
+     * each field with a condition carries it, with the name of the choice on the row when each nerve
+     * makes its own, and the form carries the messages of the notes with their slots open.
+     */
+    @Test
+    void theFieldsCarryTheirConditionsForThePageToDimThemAgainWhenTheComboChanges() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String html = screen(session, scenario(session), "stimulation", "en-US");
+
+        String width = tag(html, "input", "p2.i0.pulseWidth").replace("&quot;", "\"");
+        assertThat(width).as("the condition of the pulse width: the threshold model of its own nerve, the values"
+                        + " that make it count and their names, the saved one, and the label for the screen reader")
+                .contains("data-precisa=\"[{\"a\":[{\"k\":\"thresholdModel\",\"row\":\"p2.i0.\"")
+                .contains("\"v\":[\"charge\",\"node\"]").contains("\"w\":[\"By charge, with leak\",\"Node of Ranvier\"]")
+                .contains("\"s\":\"current\"").contains("data-rotulo=\"");
+        assertThat(tag(html, "select", "p2.i0.thresholdModel")).as("the choice itself counts under any choice")
+                .doesNotContain("data-precisa");
+        Matcher form = Pattern.compile("<form[^>]*id=\"form-tela\"[^>]*>").matcher(html);
+        assertThat(form.find()).isTrue();
+        assertThat(form.group().replace("&quot;", "\""))
+                .as("the messages of the notes, in the language of the page, with {0} and {1} still open")
+                .contains("data-idle-msgs=\"{\"idle\":\"no effect with {0}; in effect with {1}\"")
+                .contains("\"marked\":\"Dimmed fields marked {0}: {1}.\"");
+    }
+
     private static String tag(String html, String element, String name) {
         Matcher m = Pattern.compile("<" + element + "[^>]*name=\"" + Pattern.quote(name) + "\"[^>]*>").matcher(html);
         assertThat(m.find()).as("the field " + name).isTrue();

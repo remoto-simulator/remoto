@@ -256,6 +256,8 @@ class EditorController {
             screen = LegacyScreens.find(screen).orElseThrow().id();
         }
         model.addAttribute("scenario", scenario);
+        // the notes of the dimmed fields, for the page to write them again as a choice changes
+        model.addAttribute("idleMessages", br.remoto.web.editor.LegacyScreen.idleMessages());
         model.addAttribute("maxRepetitions", simulations.maxRepetitions());
         // the title of the page: a copy of a public scenario under the name the list gave it, in the
         // language of the page. The "Name" field of the General screen keeps the stored name.

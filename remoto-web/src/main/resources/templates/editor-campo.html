@@ -5,13 +5,15 @@
      table cell with no label of its own, and a screen reader in a form read only "edit text"
      (Phase 5); c.label is the row and the column, "S — Soma threshold [mV]". A field that the
      model choices of the saved scenario leave without effect is dimmed (class sem-efeito) and says
-     why to a screen reader (c.spoken); it is edited and posted as any other -->
+     why to a screen reader (c.spoken); it is edited and posted as any other. data-precisa: the
+     conditions of that mark, which editor.js evaluates again when a choice of the screen changes,
+     and data-rotulo the label, for what the screen reader says then -->
 <th:block th:fragment="campo(c, agrupa)">
-  <input th:if="${c.kind().name() == 'BOOLEAN'}" type="checkbox" th:name="${c.name()}" value="true" th:aria-label="${c.spoken()}"
+  <input th:if="${c.kind().name() == 'BOOLEAN'}" type="checkbox" th:name="${c.name()}" value="true" th:aria-label="${c.spoken()}" th:data-precisa="${c.live()}" th:data-rotulo="${c.live() != null} ? ${c.label()} : null"
          th:classappend="${c.idle() != null} ? 'sem-efeito'" th:checked="${c.checked()}">
   <!-- data-agrupa: é este campo que decide o grupo da linha, e data-salvo é o valor gravado;
        com os dois, a tela marca a linha que vai mudar de grupo quando for salva -->
-  <select th:if="${c.kind().name() == 'CHOICE'}" th:name="${c.name()}" th:aria-label="${c.spoken()}"
+  <select th:if="${c.kind().name() == 'CHOICE'}" th:name="${c.name()}" th:aria-label="${c.spoken()}" th:data-precisa="${c.live()}" th:data-rotulo="${c.live() != null} ? ${c.label()} : null"
           th:classappend="${c.idle() != null} ? 'sem-efeito'"
           th:attr="data-salvo=${c.selected()},data-agrupa=${agrupa} ? 'sim' : null,data-decide=${c.decides()} ? 'sim' : null,
                    data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null,
@@ -23,7 +25,7 @@
        save enforces (or, for a range the original handler clamps, reports). data-recusado: the save
        refused this value; the field stays marked until it is changed (editor.js) -->
   <input th:if="${c.kind().name() == 'NUMBER' or c.kind().name() == 'INTEGER'}" type="text" th:name="${c.name()}"
-         th:value="${c.value()}" th:aria-label="${c.spoken()}" size="8" inputmode="decimal" class="numero"
+         th:value="${c.value()}" th:aria-label="${c.spoken()}" th:data-precisa="${c.live()}" th:data-rotulo="${c.live() != null} ? ${c.label()} : null" size="8" inputmode="decimal" class="numero"
          th:classappend="${(c.idle() != null ? 'sem-efeito ' : '') + (recusados != null and recusados.contains(c.name()) ? 'fora-da-faixa' : '')}"
          th:attr="data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null,
                   aria-invalid=${recusados != null and recusados.contains(c.name())} ? 'true' : null,
@@ -32,7 +34,7 @@
                   data-min-exclusiva=${c.range() != null and c.range().minExclusive()} ? 'sim' : null,
                   title=${c.range() != null} ? ${c.range().text()} : null">
   <input th:if="${c.kind().name() == 'TEXT'}" type="text" th:name="${c.name()}" th:value="${c.value()}"
-         th:aria-label="${c.spoken()}"
+         th:aria-label="${c.spoken()}" th:data-precisa="${c.live()}" th:data-rotulo="${c.live() != null} ? ${c.label()} : null"
          class="texto" th:classappend="${(c.idle() != null ? 'sem-efeito ' : '') + (recusados != null and recusados.contains(c.name()) ? 'fora-da-faixa' : '')}"
          th:attr="data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null,
                   aria-invalid=${recusados != null and recusados.contains(c.name())} ? 'true' : null">

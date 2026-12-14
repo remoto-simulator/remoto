@@ -167,13 +167,137 @@
     });
   });
 
-  // A model choice that fields of this screen depend on: the fields without effect are dimmed by
-  // the saved scenario, so while the choice differs from the saved one the page says that the
-  // marks still follow the saved choice.
+  // A model choice that fields of this screen depend on. The server dims the fields without effect
+  // under the saved scenario; when the combo changes, the fields are dimmed again under the choice
+  // on the screen, and the notes of each section written again, as the server writes them
+  // (LegacyScreen.idle, from the conditions each field carries in data-precisa). While the choice
+  // differs from the saved one, a line under the combo says that the scenario changes on saving.
+  var mensagens = {};
+  try {
+    mensagens = JSON.parse(form.dataset.idleMsgs || '{}');
+  } catch (e) {
+    mensagens = {};
+  }
+  var MANTER = '__keep__';
+
+  function preencher(modelo) {
+    var args = arguments;
+    return String(modelo).replace(/\{(\d)\}/g, function (m, d) {
+      return args[+d + 1];
+    });
+  }
+
+  function aspas(t) {
+    return '“' + t + '”';
+  }
+
+  /** The combo of a choice on this screen: in the row, for a choice each item makes, or anywhere. */
+  function combo(a) {
+    if (a.row) {
+      return form.querySelector('select[name="' + a.row + a.k + '"]');
+    }
+    return form.querySelector('select[data-decide][name$=".' + a.k + '"]');
+  }
+
+  /** Why the field has no effect under the choices on the screen, or null: LegacyScreen.idle. */
+  function semEfeito(campo) {
+    var condicoes;
+    try {
+      condicoes = JSON.parse(campo.dataset.precisa);
+    } catch (e) {
+      return null;
+    }
+    var notas = [];
+    condicoes.forEach(function (n) {
+      if (n.n) {
+        notas.push(n.n);
+        return;
+      }
+      var escolhidos = [];
+      var queridos = [];
+      var vale = false;
+      n.a.forEach(function (a) {
+        var s = combo(a);
+        var atual = a.s;
+        var nome = a.sl;
+        if (s && s.value !== MANTER) {
+          atual = s.value;
+          nome = s.options[s.selectedIndex].text;
+        }
+        vale = vale || a.any || atual === null || a.v.indexOf(atual) >= 0;
+        var de = ' (' + a.l + ')';
+        escolhidos.push(aspas(nome) + de);
+        queridos.push(a.w.map(aspas).join(' ' + mensagens.or + ' ') + (n.a.length > 1 ? de : ''));
+      });
+      if (!vale) {
+        var nota = preencher(mensagens.idle, escolhidos.join(' ' + mensagens.and + ' '),
+          queridos.join(' ' + mensagens.or + ' '));
+        notas.push(n.r ? preencher(mensagens.because, nota, n.r) : nota);
+      }
+    });
+    return notas.length ? notas.join('; ') : null;
+  }
+
+  /** The dimmed fields and the notes of every section, under the choices on the screen. */
+  function redesenhar() {
+    form.querySelectorAll('section.secao-editor').forEach(function (secao) {
+      var tabela = secao.querySelector('.tabela-rolavel');
+      if (!tabela || !secao.querySelector('[data-precisa]')) {
+        return;
+      }
+      var campos = [];
+      tabela.querySelectorAll('select[name], input[name]:not([type="hidden"])').forEach(function (c) {
+        var porque = c.dataset.precisa ? semEfeito(c) : null;
+        if (c.dataset.precisa) {
+          c.classList.toggle('sem-efeito', porque !== null);
+          c.setAttribute('aria-label', porque ? c.dataset.rotulo + ' (' + porque + ')' : c.dataset.rotulo);
+        }
+        campos.push([c, porque]);
+      });
+      var distintas = [];
+      campos.forEach(function (x) {
+        if (x[1] !== null && distintas.indexOf(x[1]) < 0) {
+          distintas.push(x[1]);
+        }
+      });
+      var comum = campos.length && campos.every(function (x) {
+        return x[1] !== null && x[1] === campos[0][1];
+      }) ? campos[0][1] : null;
+      secao.querySelectorAll('p.nota-sem-efeito, sup.marca-sem-efeito').forEach(function (e) {
+        e.remove();
+      });
+      function nota(texto) {
+        var p = document.createElement('p');
+        p.className = 'nota-sem-efeito';
+        p.textContent = texto;
+        tabela.parentNode.insertBefore(p, tabela);
+      }
+      if (comum !== null) {
+        nota(preencher(mensagens.block, comum));
+        return;
+      }
+      distintas.forEach(function (d, k) {
+        nota(distintas.length === 1 ? preencher(mensagens.fields, d) : preencher(mensagens.marked, k + 1, d));
+      });
+      if (distintas.length > 1) {
+        campos.forEach(function (x) {
+          if (x[1] !== null) {
+            var marca = document.createElement('sup');
+            marca.className = 'marca-sem-efeito';
+            marca.textContent = String(distintas.indexOf(x[1]) + 1);
+            x[0].insertAdjacentElement('afterend', marca);
+          }
+        });
+      }
+    });
+  }
+
   var avisoEscolha = form.dataset.avisoEscolha || '';
-  form.querySelectorAll('select[data-decide]').forEach(function (s) {
+  var decidem = form.querySelectorAll('select[data-decide]');
+  decidem.forEach(function (s) {
     var aviso = null;
     s.addEventListener('change', function () {
+      redesenhar();
       var mudou = s.value !== s.dataset.salvo;
       if (mudou && !aviso) {
         aviso = document.createElement('small');
@@ -187,6 +311,12 @@
       }
     });
   });
+  // a save refused shows the values typed, and a choice among them may differ from the saved one
+  if (Array.prototype.some.call(decidem, function (s) {
+    return s.value !== s.dataset.salvo;
+  })) {
+    redesenhar();
+  }
 
   // sair da tela por um link (outra tela, a página inicial, o outro idioma) ou rodar o cenário
   document.addEventListener('click', function (e) {

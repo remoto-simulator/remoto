@@ -507,7 +507,76 @@ public final class LegacyScreen {
                         ? "editor.matrix.from" : "editor.matrix.to") + ")" : "";
         String label = part.labelOf(item) + " — " + field.labelWithUnit() + suffix;
         return new ScreenView.Cell(name, value, selected, field.kind(), translated(options), span, label,
-                field.range(), idle(conf, item, field), false);
+                field.range(), idle(conf, item, field), false, live(conf, p, i, item, field));
+    }
+
+    private static final tools.jackson.databind.json.JsonMapper JSON = tools.jackson.databind.json.JsonMapper.builder().build();
+
+    /**
+     * The conditions of {@link #idle} for the page to evaluate them again as a choice changes on the
+     * screen (editor.js), as JSON: a list with one object per condition. A condition on choices has
+     * {@code a}, its alternatives, each with the property of the choice ({@code k}), the row the
+     * choice is of when each item makes its own ({@code row}, the name prefix of its field), the
+     * values that make the field count ({@code v}) with their names ({@code w}), the name of the
+     * choice ({@code l}) and, for a choice the page does not show, the saved value ({@code s}) and
+     * its name ({@code sl}); and {@code r}, the reason, when there is one. A row the engine reads
+     * under no choice has only {@code n}, its note. {@code null} when the field has no condition.
+     */
+    static String live(Configuration conf, int p, int i, Object item, Field field) {
+        if (field.needs().isEmpty()) {
+            return null;
+        }
+        List<Map<String, Object>> needs = new ArrayList<>();
+        for (Field.Need need : field.needs()) {
+            Map<String, Object> n = new java.util.LinkedHashMap<>();
+            if (need.never() != null) {
+                if (need.never().test(item)) {
+                    n.put("n", Messages.msg("editor.idle.never", Messages.msg(need.reason())));
+                    needs.add(n);
+                }
+                continue;
+            }
+            List<Map<String, Object>> alternatives = new ArrayList<>();
+            for (Field.Among among : need.alternatives()) {
+                ModelChoice choice = among.choice();
+                Map<String, Object> a = new java.util.LinkedHashMap<>();
+                a.put("k", choice.field().accessors().get(0).name());
+                if (choice.ofItem()) {
+                    a.put("row", "p" + p + ".i" + i + ".");
+                }
+                a.put("v", among.values());
+                a.put("w", among.values().stream().map(choice::label).toList());
+                a.put("l", choice.label());
+                String current = choice.current(conf, item);
+                a.put("s", current);
+                a.put("sl", current == null ? null : choice.label(current));
+                // a choice that does not concern this item says nothing, whatever the combo shows
+                a.put("any", !choice.appliesTo().test(item));
+                alternatives.add(a);
+            }
+            n.put("a", alternatives);
+            if (need.reason() != null) {
+                n.put("r", Messages.msg(need.reason()));
+            }
+            needs.add(n);
+        }
+        return needs.isEmpty() ? null : JSON.writeValueAsString(needs);
+    }
+
+    /**
+     * The messages of the notes of {@link #idle} with their slots still open ({0}, {1}), for the page
+     * to write the notes again when a choice changes (editor.js), as JSON.
+     */
+    public static String idleMessages() {
+        Map<String, String> m = new java.util.LinkedHashMap<>();
+        m.put("idle", Messages.msg("editor.idle", "{0}", "{1}"));
+        m.put("and", Messages.msg("editor.idle.and"));
+        m.put("or", Messages.msg("editor.idle.or"));
+        m.put("because", Messages.msg("editor.idle.because", "{0}", "{1}"));
+        m.put("block", Messages.msg("editor.idle.block", "{0}"));
+        m.put("fields", Messages.msg("editor.idle.fields", "{0}"));
+        m.put("marked", Messages.msg("editor.idle.marked", "{0}", "{1}"));
+        return JSON.writeValueAsString(m);
     }
 
     /** The section, with the model choices that fields of this screen depend on marked as such. */
@@ -529,7 +598,7 @@ public final class LegacyScreen {
                 boolean decides = c.kind() == Field.Kind.CHOICE
                         && choices.contains(c.name().substring(c.name().lastIndexOf('.') + 1));
                 cells.add(decides ? new ScreenView.Cell(c.name(), c.value(), c.selected(), c.kind(), c.options(),
-                        c.span(), c.label(), c.range(), c.idle(), true) : c);
+                        c.span(), c.label(), c.range(), c.idle(), true, c.live()) : c);
             }
             rows.add(new ScreenView.Row(row.label(), row.header(), row.endsGroup(), cells));
         }
