@@ -21,6 +21,9 @@ import br.remoto.core.simulation.setup.PresynapticInhibitionVO;
 import br.remoto.core.model.synapse.SynapticDynamics;
 import br.remoto.core.simulation.setup.DynamicVO;
 
+// The draws of the connections are draws of the subject (Rng.subjectRandom): with a seed of the
+// subject (scenario settings "subjectSeed", issue #123) they follow it; without one, the sequence
+// of the simulation, as always
 public class SynapsesFactory
 {
 	// the presynaptic inhibition of the terminals of the afferents on the motoneurons, by "type>pool" (issue #92)
@@ -103,7 +106,7 @@ public class SynapsesFactory
 					// Place DTs equaly distributed in relation to MN pool
 					ConductanceVO g = conf.getSynapseType(dtNeu, mnNeu);
 					double connectivity = conf.getSynapticConnectivity(g);
-					double rand = Rng.random();
+					double rand = Rng.subjectRandom();
 
 					if( connectivity < rand || connectivity < 0.01 )
 						continue;
@@ -150,7 +153,7 @@ public class SynapsesFactory
 					// Place Ins equaly distributed in relation to MN pool
 					ConductanceVO g = conf.getSynapseType(neu, mnNeu);
 					double connectivity = conf.getSynapticConnectivity(g);
-					double rand = Rng.random();
+					double rand = Rng.subjectRandom();
 
 					if( connectivity < rand || connectivity < 0.01 )
 						continue;
@@ -170,7 +173,7 @@ public class SynapsesFactory
 					ConductanceVO g = conf.getSynapseType(rcNeu, mnNeu);
 					double connectivity = conf.getSynapticConnectivity(g);
 					double distance = Math.abs( rcNeu.getXPosition() - mnNeu.getXPosition() );
-					double rand = Rng.random();
+					double rand = Rng.subjectRandom();
 
 					if( connectivity > 0.01 && rand < connectivity)
 					{
@@ -188,7 +191,7 @@ public class SynapsesFactory
 
 					g = conf.getSynapseType(mnNeu, rcNeu);
 					connectivity = conf.getSynapticConnectivity(g);
-					rand = Rng.random();
+					rand = Rng.subjectRandom();
 
 					if( connectivity > 0.01 && rand < connectivity)
 					{
@@ -265,7 +268,7 @@ public class SynapsesFactory
 					// nothing is drawn for a line that connects no cell either (on, but below 1%)
 					double connectivity = g == null || !g.isActive() ? 0 : conf.getSynapticConnectivity(g);
 
-					if( connectivity < 0.01 || connectivity < Rng.random() )
+					if( connectivity < 0.01 || connectivity < Rng.subjectRandom() )
 						continue;
 
 					createSynapticConductance(conf, g, dtNeu, rcNeu, 1.0);
@@ -288,7 +291,7 @@ public class SynapsesFactory
 					// Place DTs equaly distributed in relation to In pool
 					ConductanceVO g = conf.getSynapseType(dtNeu, inNeu);
 					double connectivity = conf.getSynapticConnectivity(g);
-					double rand = Rng.random();
+					double rand = Rng.subjectRandom();
 
 					if( connectivity < rand || connectivity < 0.01 )
 						continue;
@@ -303,7 +306,7 @@ public class SynapsesFactory
 
 					ConductanceVO g = conf.getSynapseType(neu, inNeu);
 					double connectivity = conf.getSynapticConnectivity(g);
-					double rand = Rng.random();
+					double rand = Rng.subjectRandom();
 
 					if( connectivity < rand || connectivity < 0.01 )
 						continue;
@@ -388,7 +391,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(iafNeu, mnNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity <= rand )
 							continue;
@@ -404,7 +407,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(iafNeu, iaInNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity < rand )
 							continue;
@@ -420,7 +423,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(iafNeu, gIINeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity < rand )
 							continue;
@@ -441,7 +444,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(ibNeu, mnNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity <= rand )
 							continue;
@@ -457,7 +460,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(ibNeu, ibInNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity < rand )
 							continue;
@@ -478,7 +481,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(iiNeu, mnNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity <= rand )
 							continue;
@@ -494,7 +497,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(iiNeu, iaInNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity < rand )
 							continue;
@@ -510,7 +513,7 @@ public class SynapsesFactory
 
 						ConductanceVO g = conf.getSynapseType(iiNeu, gIINeu);
 						double connectivity = conf.getSynapticConnectivity(g);
-						double rand = Rng.random();
+						double rand = Rng.subjectRandom();
 
 						if( connectivity < rand )
 							continue;

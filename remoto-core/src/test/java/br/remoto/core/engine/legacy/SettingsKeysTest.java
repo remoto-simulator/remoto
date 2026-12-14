@@ -55,6 +55,7 @@ class SettingsKeysTest {
 
         conf.setCdMotoneuronModel(ReMoto.mnModelContinuous);
         conf.setpercentageOfMVC(0.2);
+        conf.setSubjectSeed(7L);
         conf.getJointAngleSignal().setCdSignal("series");
         conf.getJointAngleSignal().setSeries(new double[] {0, 0, 10, 1});
         conf.getGammaDynamicSignal().setCdSignal(ReMoto.sine);

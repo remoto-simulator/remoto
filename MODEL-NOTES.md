@@ -30,6 +30,40 @@ The practical consequence for anyone working on the engine: a red suite after a 
 **not** platform noise. Regenerating references is a deliberate change of bits and needs the reason
 written into the reference file, as it is there.
 
+### 1.1 The subject and the trial: what the seed of the subject takes
+
+**Without `subjectSeed`, one seed draws the person and the trial together.** Every draw of a run
+comes from one sequence, seeded by the `seed` of the scenario, apart from two generators of their
+own. So a second seed is a second subject, with other thresholds, positions and connections, and not
+a second trial of the same one. The setting `subjectSeed` (issue #123) moves the draws that build
+the subject to a generator of their own, derived from it; the `seed` keeps the rest. Without the
+key nothing below changes, bit for bit. Inventory taken from the code on 2026-12-14:
+
+| Draw | Where | When | Without `subjectSeed` | With it |
+|---|---|---|---|---|
+| Axon threshold and velocity of each afferent | `NeuronFactory` | build | sequence | subject |
+| Axon threshold and velocity of each motoneuron | `ElectroCalculation` | build | sequence | subject |
+| Threshold and calcium threshold of each motoneuron and interneuron (`thresholdCv`, `thresholdCaCv`) | `NeuronFactory` | build | sequence | subject |
+| Velocities of the truncated Gaussian (`axonVelocityDistribution`, #86) | `TruncatedGaussian` | build | fixed seed | subject |
+| Random position of each motor unit (`muDistribution` 2, or a preset unit without a point) | `MotorUnit` | build | sequence | subject |
+| MUAP of the Fortran: curve, amplitude and duration of each unit (`muapModel`, #87) | `JointFactory` | build | generator derived from `seed` | generator derived from the subject |
+| Connections of the synapses: tracts, interneurons, Renshaw cells and afferents | `SynapsesFactory` | build | sequence | subject |
+| Initial threshold of the gamma process of each afferent | `AfferentFiber.reset` | build | sequence | sequence |
+| Initial threshold and first spike of each tract axon | `TractSpikeGenerator.reset` | build | sequence | sequence |
+| A draw the original takes and discards (isometric ankle) | `IsometricAnkle` | build | sequence | sequence |
+| Spikes of the afferents and of the tracts; the `random` and stochastic gamma signals | `AfferentFiber`, `TractSpikeGenerator`, `Modulation` | run | sequence | sequence |
+| Disturbance of the joint (inverted pendulum, position task) and of the spindle (its deviation is 0) | `InvertedPendulumAnkle`, `PositionTaskAnkle`, `MileusnicSpindle` | run, every step | sequence | sequence |
+| A draw the original takes and discards at every step of the Hill muscle | `HillMuscle` | run | sequence | sequence |
+
+The lesions are applied after the draws: a lost motoneuron (#80) and a lost afferent (#107) are
+built with the draws of the others, and the conduction block (#85) replaces the velocity after it is
+drawn. So, with one `subjectSeed`, a lesion keeps the thresholds, positions and connections of the
+units, as one patient keeps them from one visit to the next (`SubjectSeedTest`). Two subjects run
+with the same `seed` do not share the whole trial: by reading of the code, not measured, the draws
+of the trial taken at the build are the same in number for every subject, but the afferents draw at
+their spikes, which depend on the subject, so the two sequences part at the first afferent spike
+that differs.
+
 ## 2. The integration step
 
 The default step is **0.05 ms**, with **fourth-order Runge-Kutta** on the membrane. That is the

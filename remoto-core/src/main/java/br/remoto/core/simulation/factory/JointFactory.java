@@ -176,9 +176,10 @@ public class JointFactory
 		MotorUnitVO muType;
 
 		// The MUAP of the Fortran ReMoto (scenario settings "muapModel", issue #87): its draws come
-		// from a generator of their own, so they change the EMG and nothing else
+		// from a generator of their own, so they change the EMG and nothing else; it is a property of
+		// the subject, and follows the seed of the subject when there is one (issue #123)
 		java.util.Random muapDraws = muS != null && MotorUnitVO.MUAP_FORTRAN.equals( muS.getMuapModel() )
-				? br.remoto.core.model.random.Rng.independent( "muap " + cdNucleus ) : null;
+				? br.remoto.core.model.random.Rng.subjectIndependent( "muap " + cdNucleus ) : null;
 
 		for(int n = 0; n < motorunits.length; n++)
 		{

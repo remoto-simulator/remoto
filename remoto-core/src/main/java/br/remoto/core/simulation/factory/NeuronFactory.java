@@ -2,6 +2,7 @@ package br.remoto.core.simulation.factory;
 
 import br.remoto.core.model.random.Draws;
 import br.remoto.core.model.random.Gradient;
+import br.remoto.core.model.random.Rng;
 
 import java.util.List;
 
@@ -30,7 +31,11 @@ public class NeuronFactory
 	private double[] velocities(String pool, int size, double[] d)
 	{
 		String key = pool + "|" + size + "|" + java.util.Arrays.toString(d);
-		return velocities.computeIfAbsent( key, k -> TruncatedGaussian.sorted( size, d[0], d[1], d[2], d[3] ) );
+		// With a seed of the subject (issue #123) the velocities follow it; without one, the fixed seed
+		java.util.Random subject = Rng.subjectGenerator( "velocity " + pool );
+		return velocities.computeIfAbsent( key, k -> subject == null
+				? TruncatedGaussian.sorted( size, d[0], d[1], d[2], d[3] )
+				: TruncatedGaussian.sorted( subject, size, d[0], d[1], d[2], d[3] ) );
 	}
 
 	public Neuron create(List listNucleus, Configuration conf, Miscellaneous misc, NeuronVO reference, NeuronVO referenceS, NeuronVO referenceFR, NeuronVO referenceFF, int index)
@@ -66,20 +71,24 @@ public class NeuronFactory
 
 			sf.setRecruitmentThreshold(recruitmentThreshold);
 
-			if( distribution.equals( ReMoto.uniform ) )
+			// Draws of the subject (scenario settings "subjectSeed", issue #123)
+			try( Rng.Scope subject = Rng.subject() )
 			{
-				sf.setAxonThreshold( Draws.uniform(reference.getAxonThreshold1(), reference.getAxonThreshold2() ) );
-				axonVelocity = Draws.uniform(reference.getAxonVelocity1(), reference.getAxonVelocity2() );
-			}
-			else if( distribution.equals( ReMoto.gradualGaussian ) )
-			{
-				sf.setAxonThreshold( Gradient.linearWithNoise(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias, conf.getMiscellaneous( ReMoto.axonThresholdCv ) ) );
-				axonVelocity = Gradient.linearWithNoise(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias, conf.getMiscellaneous( ReMoto.axonVelocityCv ) );
-			}
-			else
-			{
-				sf.setAxonThreshold( Gradient.linear(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias ) );
-				axonVelocity = Gradient.linear(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias );
+				if( distribution.equals( ReMoto.uniform ) )
+				{
+					sf.setAxonThreshold( Draws.uniform(reference.getAxonThreshold1(), reference.getAxonThreshold2() ) );
+					axonVelocity = Draws.uniform(reference.getAxonVelocity1(), reference.getAxonVelocity2() );
+				}
+				else if( distribution.equals( ReMoto.gradualGaussian ) )
+				{
+					sf.setAxonThreshold( Gradient.linearWithNoise(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias, conf.getMiscellaneous( ReMoto.axonThresholdCv ) ) );
+					axonVelocity = Gradient.linearWithNoise(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias, conf.getMiscellaneous( ReMoto.axonVelocityCv ) );
+				}
+				else
+				{
+					sf.setAxonThreshold( Gradient.linear(reference.getAxonThreshold1(), reference.getAxonThreshold2(), bias ) );
+					axonVelocity = Gradient.linear(reference.getAxonVelocity1(), reference.getAxonVelocity2(), bias );
+				}
 			}
 
 			// The truncated Gaussian of the velocities (scenario settings "axonVelocityDistribution",
@@ -147,8 +156,14 @@ public class NeuronFactory
 				double cd = calc.calcCapacitance(cm, areaDend);
 				double cs = calc.calcCapacitance(cm, areaSoma);
 
-				double threshold = Draws.gaussian(pattern.getThreshold1(), pattern.getThreshold1() * conf.getMiscellaneous( ReMoto.thresholdCv ));
-				double thresholdCa = Draws.gaussian(pattern.getThresholdCa1(), pattern.getThresholdCa1() * conf.getMiscellaneous( ReMoto.thresholdCaCv ) );
+				// Draws of the subject (scenario settings "subjectSeed", issue #123)
+				double threshold;
+				double thresholdCa;
+				try( Rng.Scope subject = Rng.subject() )
+				{
+					threshold = Draws.gaussian(pattern.getThreshold1(), pattern.getThreshold1() * conf.getMiscellaneous( ReMoto.thresholdCv ));
+					thresholdCa = Draws.gaussian(pattern.getThresholdCa1(), pattern.getThresholdCa1() * conf.getMiscellaneous( ReMoto.thresholdCaCv ) );
+				}
 
 				// Set capacitances - converted to nF
 				neu.setCapacitanceDend( cd );

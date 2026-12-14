@@ -116,6 +116,10 @@ public class Configuration implements Serializable
 
 	private double percentageOfMVC;
 
+	// The seed of the draws that build the subject (scenario settings "subjectSeed", issue #123):
+	// null without one, and then those draws stay in the sequence of the simulation
+	private Long subjectSeed;
+
 	public Configuration()
 	{
 		changedConfiguration = true;
@@ -1501,6 +1505,14 @@ public class Configuration implements Serializable
 
 	public void setpercentageOfMVC(double percentageOfMVC) {
 		this.percentageOfMVC = percentageOfMVC;
+	}
+
+	public Long getSubjectSeed() {
+		return subjectSeed;
+	}
+
+	public void setSubjectSeed(Long subjectSeed) {
+		this.subjectSeed = subjectSeed;
 	}
 
 	public double getJointVelocity() {

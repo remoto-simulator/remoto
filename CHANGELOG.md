@@ -20,6 +20,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **A seed of the subject** (issue #123): the `subjectSeed` key of the scenario settings, a whole
+  number, moves the draws that build the subject to a generator of their own: the thresholds and
+  the velocities of the axons, the thresholds of the motoneurons and interneurons, the random
+  positions of the motor units, the connections of the synapses, the MUAP of the Fortran and the
+  velocities of the truncated Gaussian. The `seed` of the scenario keeps the descending command, the
+  afferents, the disturbance of the joint and every draw during the run, so one subject with two
+  seeds gives two trials of the same person, with the same tables of neurons and motor units and
+  other spikes; a lesion is taken after the draws and keeps them. A protocol can go through subjects
+  with `settings.subjectSeed`. Without the key nothing changes, bit for bit, and the engine version
+  is the same. The inventory of the draws, which are of the subject and which of the trial, is in
+  `MODEL-NOTES.md`, section 1.1.
 - **The coherence between cumulative spike trains in pyremoto** (issue #95), the measure of the
   input that motor units share. `cumulative_coherence` counts the spikes of a group of units in
   bins of 1 ms (its cumulative spike train) and estimates the coherence between two groups by

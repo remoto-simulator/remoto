@@ -181,8 +181,9 @@ public final class MotorUnit {
         double z = 2;
 
         while (StrictMath.pow(y, 2) + StrictMath.pow(z, 2) >= 1) {
-            y = 2 * (0.5 - Rng.random());
-            z = 2 * (0.5 - Rng.random());
+            // the position is a draw of the subject (scenario settings "subjectSeed", issue #123)
+            y = 2 * (0.5 - Rng.subjectRandom());
+            z = 2 * (0.5 - Rng.subjectRandom());
 
             cont++;
 

@@ -1257,6 +1257,18 @@ original:
   values are not those of gfortran, whose generator is another, but the distribution is the same.
   A window beyond six deviations of the mean, which the sum of twelve uniforms never reaches, is
   refused. In the afferents the draws of the original are still taken, and their values replaced.
+- **Seed of the subject** (`subjectSeed`: a whole number, up to 2^53, issue #123): the draws that
+  build the subject leave the sequence of the run and follow this seed. They are the thresholds and
+  the velocities of the axons, the thresholds of the motoneurons and interneurons, the random
+  positions of the motor units (`muDistribution` 2), the connections of the synapses, the MUAP of
+  the Fortran (`muapModel`) and the velocities of the truncated Gaussian
+  (`axonVelocityDistribution`), which then follow the subject in place of their fixed seed. The
+  `seed` of the scenario keeps the rest: the descending command, the afferents, the disturbance of
+  the joint and every draw during the run. With one seed of the subject and two seeds of the
+  scenario, the tables of the neurons and of the motor units are the same and the spikes differ: two
+  trials of one person. A lesion (`motoneuronLoss`, `afferentLoss`, `axonConductionBlock`) is taken
+  after the draws and keeps them. Without the key nothing changes, bit for bit, and the engine
+  version is the same. The inventory of the draws is in `MODEL-NOTES.md`, section 1.1.
 - **Load of the position task** (the *Load of the position task* field of the *Joint* screen,
   `percentageOfMVC`): the fraction of the maximum voluntary torque (79 N·m) that the pedal opposes
   to the foot, in the *Position Task* joint model. The original `ConfigurationAssembler` fixed it

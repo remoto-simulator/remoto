@@ -46,8 +46,15 @@ public final class TruncatedGaussian {
      * @throws IllegalArgumentException if the window is empty or so improbable that the draw does not end
      */
     public static double[] sorted(int n, double mean, double sd, double min, double max) {
+        return sorted(new Random(SEED), n, mean, sd, min, max);
+    }
+
+    /**
+     * {@link #sorted(int, double, double, double, double)} with a generator given by the caller in
+     * place of the fixed seed: that of the subject (scenario settings "subjectSeed", issue #123).
+     */
+    public static double[] sorted(Random random, int n, double mean, double sd, double min, double max) {
         check(mean, sd, min, max);
-        Random random = new Random(SEED);
         double[] values = new double[Math.max(n, 0)];
         long limit = ATTEMPTS_PER_VALUE * Math.max(n, 1);
         long attempts = 0;
