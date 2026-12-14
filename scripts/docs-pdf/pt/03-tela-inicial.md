@@ -16,7 +16,7 @@ tem duas partes.
 únicos que podem ser editados. **Importar…**, no alto da lista, traz cenários exportados antes (um `.json`,
 ou vários num `.zip`); **Exportar todos**, no pé do grupo, baixa todos os seus num `.zip`.
 
-**Os 50 cenários públicos** vêm em seguida, reunidos por tema e identificados por uma letra e um número:
+**Os 51 cenários públicos** vêm em seguida, reunidos por tema e identificados por uma letra e um número:
 
 | Letra | Tema | O que reúne |
 |---|---|---|

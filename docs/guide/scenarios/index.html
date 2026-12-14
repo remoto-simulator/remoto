@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 50 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 51 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 50 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 51 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 50 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 51 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 50 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 51 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 50 scenarios come from is part of what they are:</p>
+          <p>Where the 51 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,16 +130,17 @@
           </div>
           <div>
             <dt>The others</dt>
-            <dd><b>9 scenarios</b> built for this version. Five on top of configuration 24: <i>Ankle stretch
+            <dd><b>10 scenarios</b> built for this version. Five on top of configuration 24: <i>Ankle stretch
               reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and <i>Conditioned H
               reflex</i> (for teaching tasks not covered in the old database), and <i>H reflex with loss of Ia
               afferents</i>, for a mechanism the original does not have. And one on top of configuration 17,
               <i>Bistability and self-sustained firing</i>, the first to use the motoneuron with continuous kinetics.
               One on top of the descending command of projectFR, <i>Descending command with common input
-              (imported spike trains)</i>, whose tract fires trains made outside ReMoto. And two on top of the
-              position tasks of S0 and S1 of ReMoto_AIDP, <i>Position task (S0) with the continuous membrane</i>
-              and <i>Position task (S1) with the continuous membrane</i>: the same tasks with that motoneuron and
-              the command recalibrated for it.</dd>
+              (imported spike trains)</i>, whose tract fires trains made outside ReMoto. And three on top of the
+              position tasks of the three subjects of ReMoto_AIDP, <i>Position task (S0) with the continuous
+              membrane</i>, <i>Position task (S1) with the continuous membrane</i> and <i>Position task (S2) with
+              the continuous membrane</i>: the same tasks with that motoneuron and the command recalibrated for
+              it.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -668,8 +669,8 @@
         <h2>Demyelinating diseases</h2>
         <div class="prose">
           <p class="lead">The two tasks of ReMoto_AIDP with its three subjects: the same experiment with healthy axons,
-            with demyelinated ones and with a conduction block. They are meant to be read in threes. The last two are
-            the position tasks of the healthy subject and of S1 with the other membrane of the motoneuron.</p>
+            with demyelinated ones and with a conduction block. They are meant to be read in threes. The last three are
+            the position task of each subject with the other membrane of the motoneuron.</p>
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
@@ -756,6 +757,20 @@
               same within the spread of the seeds, while changing the membrane alone nearly doubles it. The
               motoneurons of the soleus fire more slowly and far more irregularly than in G5 (a median CV of the
               interspike interval of 0.65 against 0.21).</p>
+          </li>
+          <li id="aidp-position-task-s2-continuous">
+            <b>G9 &middot; Position task (S2) with the continuous membrane</b>
+            <i>12 s &middot; aidp-position-task-s2-continuous &middot; <a href="../../simulator/en/?scenario=aidp-position-task-s2-continuous">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s2-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The position task of <a href="#aidp-position-task-s2">G6</a> with the motoneurons of continuous
+              kinetics instead of the pulse channels of the program. The command after the rest is 96.7 spikes/s
+              instead of 131.6, the value that gives this membrane the mean angle of G6, found by a search
+              (issue #119); scaling the command of <a href="#aidp-position-task-s0-continuous">G7</a> as the
+              article scales that of S0, to 111.5 spikes/s, takes the foot to &minus;1.2&deg;. As stored, from 4
+              to 10 s, the mean angle is &minus;0.17&deg; and its standard deviation 0.26&deg;, against
+              &minus;0.16&deg; and 0.13&deg; in G6.</p>
+            <p><b>Compare</b> the variability of the angle with G7, as G6 is compared with G4: in five seeds S2
+              doubles it with either membrane (1.98 and 2.05 times). As in G6, about 580 motoneurons of the
+              soleus fire at the soma and never reach the muscle: they are those of the conduction block.</p>
           </li>
         </ol>
       </div>

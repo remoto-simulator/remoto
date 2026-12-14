@@ -67,6 +67,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   MODEL-NOTES.md, section 2.1). At seed 1 the mean angle is −0.188° against −0.165° in
   `aidp-position-task-s1` and its standard deviation 0.184° against 0.092°. The public scenarios
   are now 50; the references of the other 49 are untouched.
+- **Public scenario G9, `aidp-position-task-s2-continuous`** (issue #119): the position task of
+  S2 with the continuous-kinetics motoneurons and a command found for them by a search, 96.66
+  spikes/s after the rest, the plateau that gives them the mean angle of `aidp-position-task-s2`
+  at seed 1 (−0.166° against −0.162°). Carrying the ratio of the commands of the article to this
+  membrane, 111.47 spikes/s, takes the foot to −1.21° in five seeds instead of −0.04°; which rule
+  S2 follows is still open in issue #119. In five seeds, over 4 to 10 s, the mean angle was that
+  of the pulse membrane (a paired difference of −0.026°, 95% interval −0.075 to +0.024), and S2
+  raised the standard deviation of the angle 1.98 times with this membrane against 2.05 times
+  with the pulse one (their ratio 0.98, 95% interval 0.89 to 1.06; MODEL-NOTES.md, section 2.1).
+  At seed 1 the standard deviation of the angle is 0.262° against 0.131° in
+  `aidp-position-task-s2`. The public scenarios are now 51; the references of the other 50 are
+  untouched.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
