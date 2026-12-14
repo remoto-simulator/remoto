@@ -83,6 +83,9 @@ class SettingsPathParameterTest {
         // a protocol may go through subjects (issue #123)
         ScenarioParameter subject = ScenarioParameter.parse("settings.subjectSeed");
         assertThat(String.valueOf(subject.read(subject.apply(scenario, 3)))).isEqualTo("3.0");
+        // and through temperatures (issue #124)
+        ScenarioParameter skin = ScenarioParameter.parse("settings.skinTemperature");
+        assertThat(String.valueOf(skin.read(skin.apply(scenario, 28)))).isEqualTo("28.0");
     }
 
     @Test
@@ -93,7 +96,7 @@ class SettingsPathParameterTest {
                 "settings.motoneuronLoss.SOL", "settings.reinnervation.SOL", "settings.presynapticInhibition.Ia>SOL.gain",
                 "settings.persistentModulation.SOL", "settings.afferentLoss.SOL:Ia",
                 "settings.axonVelocityDistribution.SOL.sd", "settings.axonVelocityDistribution.SOL:Ia.max",
-                "settings.subjectSeed"}) {
+                "settings.subjectSeed", "settings.skinTemperature", "settings.nerveStimulus.PTN.temperature"}) {
             assertThat(ScenarioParameter.parse(spec).spec()).isEqualTo(spec);
         }
     }

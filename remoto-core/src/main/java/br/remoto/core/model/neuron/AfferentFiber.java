@@ -253,7 +253,12 @@ public final class AfferentFiber {
      * continua sendo a intensidade de um pulso de 1 ms.
      */
     public void useAxonNode() {
-        axonNode = new AxonNode(AxonNode.Kind.SENSORY, settings.step(), Math.max(axonThreshold, 1e-9));
+        useAxonNode(Temperature.REFERENCE_NODE);
+    }
+
+    /** The node of Ranvier at {@code celsius} °C (issue #124; see {@link Temperature}). */
+    public void useAxonNode(double celsius) {
+        axonNode = new AxonNode(AxonNode.Kind.SENSORY, settings.step(), Math.max(axonThreshold, 1e-9), celsius);
     }
 
     /** O nó de Ranvier no ponto do estímulo, ou null. */

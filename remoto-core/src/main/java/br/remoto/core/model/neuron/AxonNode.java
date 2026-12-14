@@ -33,6 +33,17 @@ import java.util.concurrent.ConcurrentHashMap;
  * e o modelo dá o resto: a curva intensidade-duração (constante de tempo de cerca de 0,4 ms no
  * motor e 0,5 ms no sensitivo), a refratariedade, a supernormalidade e a acomodação.
  *
+ * <p>Temperature (issue #124): {@link #AxonNode(Kind, double, double, double)} puts the node at another
+ * temperature by the Q10 of {@link Temperature}: the rates of each gate and every maximal
+ * conductance are multiplied by {@code Q10^((T − 36)/10)}, and RT/F, in the Goldman-Hodgkin-Katz
+ * current and in the reversal potentials, follows the temperature; the capacitances do not change.
+ * Two choices of this implementation: the persistent Na⁺ channels take the Q10 of the activation of
+ * the transient ones, and the pumps are still the currents that hold the resting potentials of
+ * table 1, so the node rests where it rested at 36 °C (Howells et al. 2013 also needed a
+ * hyperpolarization and a shift of I_h to fit their recordings in hyperthermia; neither is here).
+ * The threshold of the configuration is that of 36 °C: the scale of the stimulus is calibrated at
+ * 36 °C, so at another temperature the same stimulus finds another threshold.
+ *
  * <p>A integração usa Euler exponencial nas comportas e Euler implícito linearizado nas tensões,
  * com subpassos de até {@value #FINE_STEP} ms enquanto o nó está ativo (estímulo, despolarização,
  * disparo) e um passo por passo da simulação quando ele só se recupera. Parado no repouso, o modelo
@@ -71,8 +82,8 @@ public final class AxonNode {
 
     private static final double SEL_NA = 0.9;
     private static final double SEL_H = 0.097;
-    private static final double E_K = reversal(0);
-    private static final double E_H = reversal(SEL_H);
+    private static final double E_K = reversal(RT_F, 0);
+    private static final double E_H = reversal(RT_F, SEL_H);
 
     // Kf e Ks: iguais no motor e no sensitivo (tabela 2)
     private static final double[] ALPHA_N = {0.0221, -90.8, 7.7};
@@ -86,7 +97,28 @@ public final class AxonNode {
     private record Params(double pNa, double napFraction, double gKsNode, double gKsInternode, double gKfNode,
             double gKfInternode, double gH, double gLeakNode, double gLeakInternode, double gBB, double restNode,
             double restInternode, double[] alphaM, double[] betaM, double[] alphaMp, double[] betaMp,
-            double[] alphaH, double[] betaH, double[] q) {
+            double[] alphaH, double[] betaH, double[] q, double[] alphaN, double[] betaN, double[] alphaS,
+            double[] betaS) {
+
+        /** These parameters at {@code celsius}: the rates and the conductances by their Q10 (issue #124). */
+        Params at(double celsius) {
+            double na = Temperature.factor(Temperature.Q10_NA_ACTIVATION, celsius);
+            double inact = Temperature.factor(Temperature.Q10_NA_INACTIVATION, celsius);
+            double k = Temperature.factor(Temperature.Q10_K_AND_HCN, celsius);
+            double g = Temperature.factor(Temperature.Q10_CONDUCTANCE, celsius);
+            return new Params(pNa * g, napFraction, gKsNode * g, gKsInternode * g, gKfNode * g, gKfInternode * g,
+                    gH * g, gLeakNode * g, gLeakInternode * g, gBB * g, restNode, restInternode,
+                    rate(alphaM, na), rate(betaM, na), rate(alphaMp, na), rate(betaMp, na),
+                    rate(alphaH, inact), rate(betaH, inact), rate(q, k),
+                    rate(alphaN, k), rate(betaN, k), rate(alphaS, k), rate(betaS, k));
+        }
+
+        /** The constants of a rate with its scale (the first one) multiplied by {@code factor}. */
+        private static double[] rate(double[] c, double factor) {
+            double[] scaled = c.clone();
+            scaled[0] *= factor;
+            return scaled;
+        }
     }
 
     private static final Params MOTOR = new Params(4.35e-9, 0.0107, 56.7, 0.57, 18.2, 207, 2.95, 1.97, 4, 35.9,
@@ -94,17 +126,22 @@ public final class AxonNode {
             new double[] {6.54, -18.5, 10.3}, new double[] {0.302, -22.8, 9.16},
             new double[] {3.27, -36.5, 10.3}, new double[] {0.151, -40.8, 9.16},
             new double[] {0.126, -115.1, 15.6}, new double[] {8.60, -32.9, 19.0},
-            new double[] {0.00522, -107.3, -12.2});
+            new double[] {0.00522, -107.3, -12.2}, ALPHA_N, BETA_N, ALPHA_S, BETA_S);
 
     private static final Params SENSORY = new Params(4.35e-9, 0.0107, 29.1, 1.74, 19.4, 205, 4.1, 1.69, 3.65, 40.3,
             -80.3, -81.3,
             new double[] {6.25, -18.3, 10.3}, new double[] {0.289, -22.6, 9.16},
             new double[] {3.13, -36.3, 10.3}, new double[] {0.145, -40.6, 9.16},
             new double[] {0.153, -113.8, 11.9}, new double[] {10.5, -31.6, 14.5},
-            new double[] {0.00522, -94.2, -12.2});
+            new double[] {0.00522, -94.2, -12.2}, ALPHA_N, BETA_N, ALPHA_S, BETA_S);
 
     private final Kind kind;
     private final Params p;
+    /** The temperature of the node (°C), and what follows it: RT/F (mV) and the reversal potentials. */
+    private final double celsius;
+    private final double rtF;
+    private final double eK;
+    private final double eH;
     private final double step;
     private final int substeps;
     /** pA injetados por mA de estímulo. */
@@ -128,13 +165,35 @@ public final class AxonNode {
      *     que o faz disparar; maior que zero
      */
     public AxonNode(Kind kind, double step, double threshold1ms) {
-        this(kind, step, gain(kind, step, threshold1ms), kind == Kind.MOTOR ? MOTOR : SENSORY);
+        this(kind, step, threshold1ms, Temperature.REFERENCE_NODE);
+    }
+
+    /**
+     * The node at another temperature (issue #124). At 36 °C it is exactly the node of
+     * {@link #AxonNode(Kind, double, double)}.
+     *
+     * @param celsius the temperature of the axon at the stimulus site (°C), from
+     *     {@link Temperature#MIN} to {@link Temperature#MAX}
+     */
+    public AxonNode(Kind kind, double step, double threshold1ms, double celsius) {
+        this(kind, step, gain(kind, step, threshold1ms), params(kind, Temperature.check("the temperature of the node", celsius)),
+                celsius);
     }
 
     /** @param gain pA injetados por unidade de estímulo */
-    private AxonNode(Kind kind, double step, double gain, Params params) {
+    private AxonNode(Kind kind, double step, double gain, Params params, double celsius) {
         this.kind = kind;
         this.p = params;
+        this.celsius = celsius;
+        if (celsius == Temperature.REFERENCE_NODE) {
+            rtF = RT_F;
+            eK = E_K;
+            eH = E_H;
+        } else {
+            rtF = GAS * (273.15 + celsius) / FARADAY * 1000;
+            eK = reversal(rtF, 0);
+            eH = reversal(rtF, SEL_H);
+        }
         this.step = step;
         this.substeps = Math.max(1, (int) Math.ceil(step / FINE_STEP - 1e-9));
         this.gain = gain;
@@ -200,6 +259,17 @@ public final class AxonNode {
         return kind;
     }
 
+    /** The temperature of the node (°C). */
+    public double temperature() {
+        return celsius;
+    }
+
+    /** The parameters of a kind of axon at a temperature: those of the article at 36 °C. */
+    private static Params params(Kind kind, double celsius) {
+        Params reference = kind == Kind.MOTOR ? MOTOR : SENSORY;
+        return celsius == Temperature.REFERENCE_NODE ? reference : reference.at(celsius);
+    }
+
     /**
      * A corrente (pA) de um pulso de 1 ms que faz o modelo disparar a partir do repouso, com o passo
      * dado: a referência da escala do estímulo. Calculada uma vez por tipo e passo.
@@ -225,7 +295,7 @@ public final class AxonNode {
 
     /** Se um pulso de {@code steps} passos com {@code current} pA faz o nó disparar em até 5 ms. */
     static boolean fires(Kind kind, double step, double current, int steps) {
-        AxonNode node = new AxonNode(kind, step, 1.0, kind == Kind.MOTOR ? MOTOR : SENSORY);
+        AxonNode node = new AxonNode(kind, step, 1.0, kind == Kind.MOTOR ? MOTOR : SENSORY, Temperature.REFERENCE_NODE);
         int total = steps + (int) Math.round(5 / step);
         for (int i = 0; i < total; i++) {
             if (node.step(i < steps ? current : 0)) {
@@ -261,10 +331,10 @@ public final class AxonNode {
         relax(0, alphaM(e), betaM(e), h);
         relax(1, f1(p.alphaMp(), e), f2(p.betaMp(), e), h);
         relax(2, f2(p.alphaH(), e), betaH(e), h);
-        relax(3, f1(ALPHA_N, e), f2(BETA_N, e), h);
-        relax(4, f1(ALPHA_S, e), f2(BETA_S, e), h);
-        relax(5, f1(ALPHA_N, eInternode), f2(BETA_N, eInternode), h);
-        relax(6, f1(ALPHA_S, eInternode), f2(BETA_S, eInternode), h);
+        relax(3, f1(p.alphaN(), e), f2(p.betaN(), e), h);
+        relax(4, f1(p.alphaS(), e), f2(p.betaS(), e), h);
+        relax(5, f1(p.alphaN(), eInternode), f2(p.betaN(), eInternode), h);
+        relax(6, f1(p.alphaS(), eInternode), f2(p.betaS(), eInternode), h);
         double x = StrictMath.exp((eInternode - p.q()[1]) / p.q()[2]);
         relax(7, p.q()[0] * x, p.q()[0] / x, h);
 
@@ -303,8 +373,8 @@ public final class AxonNode {
         double s = gates[4];
         double n2 = n * n;
         return (m * m * m * hh + p.napFraction() * mp * mp * mp) * ghk(v)
-                + p.gKfNode() * n2 * n2 * (v - E_K)
-                + p.gKsNode() * s * (v - E_K)
+                + p.gKfNode() * n2 * n2 * (v - eK)
+                + p.gKsNode() * s * (v - eK)
                 + p.gLeakNode() * (v - p.restNode());
     }
 
@@ -314,15 +384,15 @@ public final class AxonNode {
         double s = gates[6];
         double q = gates[7];
         double n2 = n * n;
-        return p.gKfInternode() * n2 * n2 * (v - E_K)
-                + p.gKsInternode() * s * (v - E_K)
-                + p.gH() * q * (v - E_H)
+        return p.gKfInternode() * n2 * n2 * (v - eK)
+                + p.gKsInternode() * s * (v - eK)
+                + p.gH() * q * (v - eH)
                 + p.gLeakInternode() * (v - p.restInternode());
     }
 
     /** Corrente de Goldman-Hodgkin-Katz pelos canais de Na⁺ totalmente abertos (pA). */
     private double ghk(double v) {
-        double u = v / RT_F;
+        double u = v / rtF;
         if (Math.abs(u) < 1e-9) {
             u = 1e-9;
         }
@@ -349,10 +419,10 @@ public final class AxonNode {
         out[0] = steady(alphaM(v), betaM(v));
         out[1] = steady(f1(p.alphaMp(), v), f2(p.betaMp(), v));
         out[2] = steady(f2(p.alphaH(), v), betaH(v));
-        out[3] = steady(f1(ALPHA_N, v), f2(BETA_N, v));
-        out[4] = steady(f1(ALPHA_S, v), f2(BETA_S, v));
-        out[5] = steady(f1(ALPHA_N, vInternode), f2(BETA_N, vInternode));
-        out[6] = steady(f1(ALPHA_S, vInternode), f2(BETA_S, vInternode));
+        out[3] = steady(f1(p.alphaN(), v), f2(p.betaN(), v));
+        out[4] = steady(f1(p.alphaS(), v), f2(p.betaS(), v));
+        out[5] = steady(f1(p.alphaN(), vInternode), f2(p.betaN(), vInternode));
+        out[6] = steady(f1(p.alphaS(), vInternode), f2(p.betaS(), vInternode));
         double x = StrictMath.exp((vInternode - p.q()[1]) / p.q()[2]);
         out[7] = steady(p.q()[0] * x, p.q()[0] / x);
     }
@@ -374,7 +444,7 @@ public final class AxonNode {
     }
 
     /** Potencial de reversão (mV) de um canal com seletividade {@code sel} para o Na⁺ (o resto, K⁺). */
-    private static double reversal(double sel) {
-        return RT_F * StrictMath.log((sel * NA_O + (1 - sel) * K_O) / (sel * NA_I + (1 - sel) * K_I));
+    private static double reversal(double rtF, double sel) {
+        return rtF * StrictMath.log((sel * NA_O + (1 - sel) * K_O) / (sel * NA_I + (1 - sel) * K_I));
     }
 }

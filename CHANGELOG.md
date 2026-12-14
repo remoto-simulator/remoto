@@ -69,6 +69,20 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `Run.subject_seed` of pyremoto name the seed of the subject (absent without one). Without the key
   nothing changes, bit for bit, and the engine version is the same. The inventory of the draws, which are of the subject and which of the trial, is in
   `MODEL-NOTES.md`, section 12.
+- **The size of the person and the temperature of the limb** (issue #124). `Scenario.scale_nerves`
+  of pyremoto multiplies the two distances of each nerve in `NERVE` (from the stimulus to the spinal
+  entry and to the end plate) by a factor, or by the height or the length of the leg of a person
+  over that of the subject of the scenario, and takes the distances measured in the exam in place
+  of the scaled ones; it writes only to the scenario it receives. Two settings of the scenario, off
+  by default, give the temperature: `skinTemperature` (°C) changes the velocity of every motor axon
+  by 1.1 m/s and that of every afferent by 1.7 m/s per degree from 32 °C (Halar et al. 1980, the
+  tibial motor and the sural sensory), after every draw, so the subject is the same; and
+  `nerveStimulus.<nerve>.temperature` (°C), with the threshold model "node", puts the nodes of
+  Ranvier of that nerve at that temperature, their rates and conductances by the Q10 of Howells et
+  al. (2013), with the thresholds of the tables still those of 36 °C. Both accept 15 to 45 °C. At
+  36 °C the node is the node without a temperature, bit for bit, and without the settings nothing
+  changes, bit for bit, and the engine version is the same. The rules, the references and the
+  choices are in `MODEL-NOTES.md`, section 13.
 - **Public scenario G8, `aidp-position-task-s1-continuous`** (issue #119): the position task of
   S1 with the continuous-kinetics motoneurons (`cdMotoneuronModel` = `mnModelContinuous`) and the
   command of `aidp-position-task-s0-continuous`, 61.391 spikes/s after the rest, since in the

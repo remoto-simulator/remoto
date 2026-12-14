@@ -120,6 +120,18 @@ public class Configuration implements Serializable
 	// null without one, and then those draws stay in the sequence of the simulation
 	private Long subjectSeed;
 
+	// The temperature of the skin of the limb (scenario settings "skinTemperature", issue #124):
+	// null without one, and then the velocities of the axons are those of the tables
+	private Double skinTemperature;
+
+	public Double getSkinTemperature() {
+		return skinTemperature;
+	}
+
+	public void setSkinTemperature(Double skinTemperature) {
+		this.skinTemperature = skinTemperature;
+	}
+
 	public Configuration()
 	{
 		changedConfiguration = true;

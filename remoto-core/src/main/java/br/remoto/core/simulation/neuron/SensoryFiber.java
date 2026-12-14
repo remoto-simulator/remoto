@@ -73,7 +73,7 @@ public class SensoryFiber extends Neuron
 
 			// A node of Ranvier at the stimulus site, when the nerve uses them
 			if( nerve.isActive() && nerve.usesAxonNodes() && fiber.axonNode() == null )
-				fiber.useAxonNode();
+				fiber.useAxonNode(nerve.nodeCelsius());
 
 			// Stimulation by the nerve and firing driven by the receptor
 			fiber.generate(t, nerve.getSensoryIntensity());

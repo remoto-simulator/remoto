@@ -52,6 +52,8 @@ public class NerveVO implements Serializable
 	protected String thresholdModel = CURRENT_THRESHOLD;
 	protected double tauMotor = DEFAULT_TAU_MOTOR;
 	protected double tauSensory = DEFAULT_TAU_SENSORY;
+	/** The temperature (°C) of the nodes of Ranvier at the stimulus site (issue #124); null: 36 °C. */
+	protected Double nodeTemperature;
     //----------------------------------
 
 	public NerveVO()
@@ -294,10 +296,27 @@ public class NerveVO implements Serializable
 		this.tauSensory = tauSensory;
 	}
 
+	public Double getNodeTemperature() {
+		return nodeTemperature;
+	}
+
+	/** The temperature of the nodes (°C, see {@link br.remoto.core.model.neuron.Temperature}); null: 36 °C. */
+	public void setNodeTemperature(Double nodeTemperature) {
+		if( nodeTemperature != null )
+			br.remoto.core.model.neuron.Temperature.check("the temperature of the node", nodeTemperature);
+		this.nodeTemperature = nodeTemperature;
+	}
+
+	/** The temperature at which the nodes of this nerve are built (°C): 36 without one. */
+	public double nodeCelsius() {
+		return nodeTemperature == null ? br.remoto.core.model.neuron.Temperature.REFERENCE_NODE : nodeTemperature;
+	}
+
 	/** Whether the pulse and the threshold are the original ones (nothing to store in the settings). */
 	public boolean hasOriginalStimulus() {
 		return pulseWidth == br.remoto.core.model.stimulus.NerveStimulation.PULSE_WIDTH
 				&& CURRENT_THRESHOLD.equals(thresholdModel)
-				&& tauMotor == DEFAULT_TAU_MOTOR && tauSensory == DEFAULT_TAU_SENSORY;
+				&& tauMotor == DEFAULT_TAU_MOTOR && tauSensory == DEFAULT_TAU_SENSORY
+				&& nodeTemperature == null;
 	}
 }

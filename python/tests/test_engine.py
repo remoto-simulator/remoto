@@ -229,3 +229,43 @@ def test_a_calibration_runs_on_the_engine(engine):
     again = sweep_local(found.scenario, "seed", [found.scenario.seed], [target], duration_ms=400,
                         jar=jar, java=java)[0]
     assert again[target] == found.measures[target]
+
+
+def test_scaled_nerves_give_the_expected_latencies(engine, tmp_path):
+    """Issue #124: with the distances of the nerves 25% longer, each motor unit of the M wave reaches
+    the muscle later by its extra distance over its velocity, to the step of the run; in the H
+    reflex, by that of its motor axon, from the spinal entry, plus that of the Ia volley."""
+    jar, java = engine
+    k = 1.25
+    base = Scenario.load(H_REFLEX)
+    scaled = base.copy()
+    scaled.scale_nerves(k)
+    runs = [run_local(s, tmp_path / name, jar=jar, java=java) for s, name in ((base, "base"), (scaled, "scaled"))]
+    step = base.step_ms
+    nerve = base.table("NERVE").rows(CD_NERVE="PTN")[0]
+    spinal, end_plate = nerve["STIMULUS_SPINAL_ENTRY"], nerve["STIMULUS_END_PLATE"]
+    velocity = {int(r["unidade"]): float(r["velocidade_axonio[m/s]"]) for r in runs[0].table("tabela-motoneuronios-SOL")}
+    ia = [float(r["velocidade_axonio[m/s]"]) for r in runs[0].table("tabela-aferentes-SOL")
+          if r.get("tipo", "Ia") == "Ia"]
+
+    def latency(distance, v):  # ms, to the step, as the engine sets it
+        return round(distance / v * 1000 / step) * step
+
+    trains = [{n.index: t for n, t in zip(r.spikes("disparos-SOL").neurons, r.spikes("disparos-SOL").trains)}
+              for r in runs]
+    m_units = h_units = 0
+    for unit, before in trains[0].items():
+        after = trains[1].get(unit, np.array([]))
+        m0, m1 = before[before < 20], after[after < 20]  # the stimulus is at 5 ms, the H after 20
+        assert len(m0) == len(m1), f"unit {unit}: the scale changed who answers in the M wave"
+        if len(m0):
+            v = velocity[unit]
+            assert m1[0] - m0[0] == pytest.approx(latency(k * end_plate, v) - latency(end_plate, v), abs=1e-9)
+            m_units += 1
+        h0, h1 = before[before >= 20], after[after >= 20]
+        if len(h0) and len(h1):
+            motor = (k - 1) * (spinal + end_plate) / velocity[unit] * 1000
+            afferent = [(k - 1) * spinal / v * 1000 for v in (max(ia), min(ia))]
+            assert afferent[0] - 2 * step <= h1[0] - h0[0] - motor <= afferent[1] + 2 * step, f"unit {unit}"
+            h_units += 1
+    assert m_units > 20 and h_units > 100
