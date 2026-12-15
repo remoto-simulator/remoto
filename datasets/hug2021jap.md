@@ -10,10 +10,10 @@ the files that were read.
   doi 10.1152/japplphysiol.00635.2020.
 - Downloaded: 2026-12-14: `IntraCoH.zip` and, later that day, the three `Inter_COH_*.zip` of the
   coherence between muscles (6.7 MB together); for issue #94, `Raw_S1_to_S6.zip`, one of the three
-  zips of the decompositions (7.3 GB). Not downloaded: `Raw_S7_to_S12.zip` and `Raw_S13_to_S18.zip`
-  (12.4 GB).
+  zips of the decompositions (7.3 GB); for issue #95, the other two, `Raw_S7_to_S12.zip` and
+  `Raw_S13_to_S18.zip` (12.4 GB), the md5 published by figshare matched for both.
 - Licence checked: CC BY 4.0 in DataCite.
-- Files: 4 zips, 12.9 MB; the md5 published by figshare matched for each; the sha256 are below.
+- Files: the 4 zips of the coherence, 12.9 MB, and the 3 raw zips, 21.1 GB; the md5 published by figshare matched for each; the sha256 are below.
   `IntraCoH.zip` holds 38 `.mat` files and their 38 `__MACOSX/._*` companions (not extracted); the
   `Inter_COH_<A>-<B>.zip` hold 22, 26 and 22 `.mat` files, two per subject, one per muscle, over
   the same interval. The same file name appears in more than one zip with different contents (the
@@ -27,7 +27,9 @@ the files that were read.
   raw files. At 2048 Hz, the rate of the high-density EMG systems of these studies, the median
   interval of the units (about 200 samples in the gastrocnemii and 250 in the soleus) is a rate of
   10 and 8 spikes/s; that rate is an assumption of the analysis, not a value read. In the raw files
-  it is read: `fsamp` is 2048 in each of the 49 files extracted for issue #94.
+  it is read: `fsamp` is 2048 in each of the 49 files extracted for issue #94, and in each of the 122
+  files of the three levels of the 17 subjects (issue #95). The assumption agrees with every raw file
+  read; the files of the coherence still do not carry the rate.
 - Subjects and units: the files of 17 of the 18 subjects (none of S2), 10 with the soleus (4 to 13
   units), 17 with the medial gastrocnemius (4 to 32) and 11 with the lateral one (4 to 11). The
   trains cover 41,671 to 175,885 samples, 20 to 86 s at 2048 Hz.
@@ -60,10 +62,25 @@ the files that were read.
   s at 50% MVC, the corners of a trapezoid fitted to the force by least squares.
 - Units of the raw files: 1 to 31 per file, 472 in all (77, 143, 55, 57, 63 and 77 in S1 to S6), 469
   with a PNR of 28 dB or more. A unit is not always tracked in the three contractions of its file.
+- The other two raw zips (read for issue #95): `Raw_S7_to_S12.zip`, 156 entries, 7.95 GB
+  uncompressed, and `Raw_S13_to_S18.zip`, 116 entries, 5.45 GB, with the names, the format and the
+  checks of the first one (no `..`, no absolute path, no link; `.DS_Store` files and `__MACOSX`
+  companions). Only the files of the three levels were extracted: 44 and 29, which with the 49 of
+  the first zip make 122 files of 17 subjects (S14 has none of the levels; the files of the standing
+  heel raise, `ToeNeutral` and `ToeIn`, stay in the zips). 1,182 units in all (472, 470 and 240 in
+  the three zips). Each file at 10, 30 and 50% MVC is present for 17, 17 and 16 subjects in the
+  medial gastrocnemius, 13, 14 and 14 in the soleus and 7, 14 and 10 in the lateral gastrocnemius.
+- Sampling rate of the raw files: `fsamp` is 2048 in each of the 122 files, the rate the analysis of
+  the coherence files assumed.
+- Muscles recorded together: in each subject and level, the force (`ref_signal`) is the same array,
+  sample for sample, in the files of the two or three muscles, so their discharges share one time
+  base and the coherence between muscles can be measured at each level. Each file holds three
+  contractions (four in the force of S6 at 30% MVC, as above).
 - Used for: issue #95, the coherence between the cumulative spike trains of two groups of units of
   one muscle and of two muscles, against ReMoto with the same number of units per group
   (MODEL-NOTES, section 11); issue #94, the recruitment thresholds and the rate coding of the
-  soleus and the gastrocnemii in trapezoidal contractions, from the raw files of S1 to S6.
+  soleus and the gastrocnemii in trapezoidal contractions, from the raw files of S1 to S6; issue
+  #95 again, the same coherence at 10, 30 and 50% MVC from the raw files of the 17 subjects.
 - Problems: the sampling rate is not in the files of the coherence; the levels of force are only
   in the raw files, and there only in the file name, with the force not calibrated; the subject code
   in the names of the raw files.
@@ -80,3 +97,5 @@ and the sha256 computed after the download.
 | `Inter_COH_GM-GL.zip` | 2,184,985 | `4535cfa883e28e321f62c1ff5ac24c7c` | `f5f6012fe6acbfdf565e39349785402a246192b01c07cad58d3dab7bdc5e4631` |
 | `Inter_COH_GM-SOL.zip` | 2,529,998 | `0ae15a85fcd03875fe4a6c0303fc8a00` | `d5ad3968156f95698cbdba012c9b975af5506e6e2fb3a6cf0d9e86fc613ca7ad` |
 | `Raw_S1_to_S6.zip` | 7,830,544,840 | `7371d27066a8136aa109ad3781f99ea4` | `307dd72db4e1eee7048841b1f6cf92eec8bd9b56509b1a43a344f967c1184ac9` |
+| `Raw_S7_to_S12.zip` | 7,886,619,754 | `c07b7282767b94b3a611b848fe6c1b30` | `ca96e05e1b15a12a4f403828157e8943f28aaa98dc0910ac391dac082c09e369` |
+| `Raw_S13_to_S18.zip` | 5,401,407,952 | `f122ab2af7f9860b5595995d72cc53ae` | `550f982a2757a8e6b70ef095c07b7118bb6a4a59ebe74643bcf241282352cc4c` |
