@@ -1547,3 +1547,130 @@ to 10 s against 15 to 20 s); at 70 and 80% it is longer (14 and 16 s against abo
 have. The rate of the tract and the torque are not proportional, so a ramp of the command is not a
 ramp of the torque. The forces of Caillet et al. and of Hug et al. are not calibrated: there the
 plateau is taken as the nominal level. At 70 and 80% the people are one subject. The numbers come from scripts outside this repository.
+
+## 16. ΔF in a triangular contraction of the tibialis anterior
+
+**What is compared (issue #96).** ΔF is the paired-unit estimate of the persistent inward currents
+(Gorassini et al., 2002, doi:10.1152/jn.00024.2001): in a contraction whose force rises and falls in
+a triangle, the smoothed rate of a low-threshold control unit when a higher-threshold test unit is
+recruited minus its rate when the test unit is derecruited. A unit whose currents hold it on leaves
+at a lower input than the one that brought it in, and ΔF is positive.
+
+- **The people**: the young adults of the open dataset OSF 3maut (`datasets/osf-3maut.md`), the
+  tibialis anterior in triangular dorsiflexions to 20% MVC: 29 participants, 663 units, 244 with a
+  ΔF. Their ΔF comes from the pipeline of the authors, whose criteria of pairing were not read (the
+  methods are in a preprint not read beyond its abstract).
+- **ReMoto**, the public scenario A13 (`delta-f-ta-triangle`): the 350 motoneurons of the tibialis
+  anterior and the tract of A11, its rate following a series through the calibration of A11 so that
+  the torque rises to 20% of the maximal torque of the model (18.97 N·m) in 10 s and comes back down
+  in 10 s, after 1 s of rest. Seeds 1 to 5, as stored otherwise (`remoto sweep --design` with a
+  column `seed`), step 0.05 ms, engine
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`. A seed draws
+  another subject and another trial (section 12).
+- **The measure**: `delta_f` of pyremoto with its defaults, the criteria of Orssatto et al. (2021,
+  doi:10.1007/s11357-021-00415-3): the rate of each unit with 10 spikes or more smoothed by a
+  polynomial of degree 5; a pair counts when the test unit is recruited 1 s or more after the control
+  and derecruited before it, the two smoothed rates correlate with r ≥ 0.7 and the control still
+  speeds up by more than 0.5 spikes/s after the test unit comes in; the ΔF of a test unit is the mean
+  over its pairs. The thresholds are the torque at the first and at the last spike of each unit, in %
+  of the maximal torque; the rates, those of the smoothed curve at its ends and at its peak.
+
+| seed | torque peak (% MVT) | units that fire | with ΔF | median ΔF (spikes/s) |
+|---|---|---:|---:|---|
+| 1 | 19.7 at 11.1 s | 111 | 74 | −0.13 |
+| 2 | 20.0 at 11.3 s | 122 | 78 | 0.02 |
+| 3 | 21.6 at 11.1 s | 120 | 75 | 0.04 |
+| 4 | 19.8 at 11.4 s | 114 | 76 | −0.10 |
+| 5 | 19.1 at 11.5 s | 109 | 79 | −0.24 |
+
+In means over 500 ms the torque stays within 2.4 points of the triangle on the way up and 1.9 on
+the way down, in the five seeds, and it peaks 0.1 to 0.5 s after the command does (at 11 s).
+
+The five seeds together against the young adults (the median, and in brackets the quartiles, over
+the units: 524 units with 10 spikes or more and 382 with a ΔF in ReMoto):
+
+| | ReMoto | young adults of OSF 3maut |
+|---|---|---|
+| ΔF (spikes/s) | −0.08 [−0.59, 0.43] | 4.23 [3.36, 4.98] |
+| ΔF, mean ± SD of the medians of each seed / participant | −0.08 ± 0.12 | 4.24 ± 1.21 |
+| recruitment threshold (% MVT) | 4.2 [1.3, 8.9] | 6.4 [2.1, 11.1] |
+| derecruitment threshold (% MVT) | 4.5 [2.5, 9.8] | 4.8 [2.9, 8.4] |
+| rate at recruitment (spikes/s) | 5.5 [3.2, 7.4] | 8.6 [7.4, 10.2] |
+| rate at derecruitment (spikes/s) | 5.1 [2.9, 6.9] | 6.1 [4.9, 7.2] |
+| peak rate (spikes/s) | 14.3 [11.8, 16.2] | 15.3 [13.8, 16.9] |
+| Pearson's r of ΔF against the recruitment threshold | 0.04 | 0.16 |
+
+- **The default model has no ΔF, and none was expected.** The scenario keeps `gammaCa` at 0, as the
+  configurations of the original database do, and with it the pulse membrane has no persistent
+  current (section 10). The units leave at the input that brought them in, and the estimate reads
+  that: the medians of the seeds stay within a quarter of a spike per second of zero. On two
+  synthetic trains without hysteresis the same function gives −0.12 (`python/tests/test_analysis.py`).
+- **The derecruitment comes later than the recruitment, in torque.** The median unit leaves at 4.5%
+  of the maximal torque and comes in at 4.2%, where in the people it leaves at 4.8% and comes in at
+  6.4%. In the model, with no hysteresis in the units, the torque lags the command: it peaks after
+  it, and a unit that leaves at the input that recruited it finds a higher torque on the way down. In
+  the people the median unit leaves 1.6 points below the force that recruited it; how much of that
+  is the persistent currents and how much the lag of the force was not separated.
+- **The rates.** The peak rate is within a spike per second of the people. The rate at recruitment
+  is 3 spikes/s lower: the units of the model start slower.
+- **The criteria of the people are not those of the model.** The young adults of OSF 3maut have
+  fewer units with a ΔF per person (8 on average) than a seed of ReMoto (76), because a
+  decomposition finds a part of the units and the model gives all of them. The comparison of the
+  medians does not depend on that; the spread between participants (1.21) and between seeds (0.12) is
+  not of the same thing.
+
+**The ageing variant: with the persistent current turned on, ΔF stays at zero, so less
+neuromodulation has nothing to take away.** In OSF 3maut the older adults have a lower ΔF and lower
+peak rates than the young: medians over the units of 2.51 [1.57, 3.49] spikes/s in 26 older and
+2.49 [1.65, 3.29] in 24 very old participants, against 4.23 [3.36, 4.98] in the 29 young; peak
+rates of 13.4 and 13.0 against 15.3 spikes/s. The hypothesis of issue #96 is that less
+neuromodulation, here less persistent current, gives that profile. The default model has none to
+reduce (`gammaCa` 0), so the test ran the other way: turn the current on and see whether ΔF reaches
+the values of the young. The scenario A13, seed 1, with the `gammaCa` row of `MISCELLANEOUS` raised;
+`persistentModulation` of the tibialis anterior stays at 1. More current gives more torque for the
+same command, so in the first table the rate of the tract was scaled about its base: every point of
+`tractSeries` for `DT:CM_flex` set to 62.5 + k·(rate − 62.5) spikes/s, rounded to 0.001, with k
+found by the secant method so that the torque peaks within 0.5 points of 20% of the maximal torque
+(at most six runs for each `gammaCa`). Measured as above; "outside the triangle" counts, among the
+units with 10 spikes or more, those that fire before 1 s and after 21 s, where the command is at its
+base.
+
+| `gammaCa` | k | torque peak (% MVT) | units with 10 spikes | outside the triangle: before / after | with ΔF | ΔF, median [Q1, Q3] | peak rate | rate at recruitment |
+|---|---|---|---:|---|---:|---|---|---|
+| 0 (A13) | 1 | 19.7 | 104 | 0 / 0 | 74 | −0.13 [−0.67, 0.46] | 14.3 | 5.4 |
+| 0.1 | 0.835 | 19.8 | 106 | 1 / 0 | 88 | −0.39 [−0.89, 0.29] | 13.9 | 6.4 |
+| 0.15 | 0.769 | 20.1 | 109 | 7 / 7 | 82 | 0.01 [−0.47, 0.43] | 13.9 | 6.5 |
+| 0.2 | 0.664 | 20.1 | 109 | 13 / 11 | 87 | −0.11 [−0.40, 0.28] | 13.7 | 6.4 |
+| 0.25 | 0.591 | 20.4 | 109 | 25 / 22 | 79 | −0.28 [−0.59, 0.33] | 13.7 | 6.4 |
+
+With the command of A13 unchanged (k = 1), the same seed:
+
+| `gammaCa` | torque peak (% MVT) | units with 10 spikes | outside the triangle: before / after | with ΔF | ΔF, median [Q1, Q3] | peak rate |
+|---|---|---:|---|---:|---|---|
+| 0.1 | 26.5 | 122 | 1 / 3 | 94 | 0.09 [−0.46, 0.48] | 15.4 |
+| 0.25 | 40.5 | 157 | 25 / 21 | 111 | −0.22 [−0.64, 0.08] | 16.7 |
+| 0.5 | 66.1 | 198 | 106 / 103 | 89 | −0.19 [−0.77, 0.13] | 18.5 |
+| 0.75 | 98.1 | 240 | 168 / 155 | 63 | −0.22 [−0.49, −0.01] | 20.4 |
+| 1 | 114.3 | 254 | 224 / 204 | 27 | −0.10 [−0.37, 0.14] | 23.0 |
+
+The rates in spikes/s, medians over the units.
+
+- **With the torque at 20%, ΔF stays within 0.4 spikes/s of zero at every `gammaCa` from 0 to
+  0.25**, as in the default, and below the older adults. The peak rate falls from 14.3 to 13.7–13.9
+  spikes/s; the rate at recruitment rises by about one spike per second, still two below the young.
+- **With the current on, the base of the command recruits units by itself.** At the base of 62.5
+  spikes/s, where the default pool is silent, units fire before the triangle starts and go on firing
+  after it ends: 1 at 0.1, 7 at 0.15, 13 at 0.2, 25 at 0.25, 106 of 198 at 0.5, 224 of 254 at 1. Scaling the command keeps its
+  base, so it does not change this: at 0.5 with k = 0.3 the torque peaks at 27.5%, 100 of 133 units
+  fire after the triangle, and 18 have a ΔF. The paired-unit estimate cannot use these units, since
+  a test unit has to be derecruited before its control.
+- **So the hypothesis is not confirmed, and in this form it cannot be tested**: at no `gammaCa`
+  where the triangle recruits and derecruits the pool does the model reach a ΔF like that of the
+  young, from which less neuromodulation could lead to that of the older adults. One seed per
+  condition. In section 10, isolated units of another scenario (`bistability-spasticity`, current
+  injected into the soma, `gammaCa` 0.3) show hysteresis once the factor reaches 0.75; the units of
+  this scenario were not tested in isolation, and why the pool driven by the tract shows no ΔF was
+  not tested either. A hypothesis: the control unit has the same current, so its rate on the way
+  down is raised for the same input, which takes away the difference that ΔF measures. Not tried:
+  the persistent sodium of the continuous kinetics, which `persistentModulation` also scales
+  (section 10), and a command with a lower base.
