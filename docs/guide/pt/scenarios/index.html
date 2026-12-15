@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 53 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 54 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 53 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 54 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 53 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 54 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 53 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 54 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 53 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 54 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -299,6 +299,23 @@
               tem em média 29,7% do torque máximo e o limiar de recrutamento mediano é de 5,6%, 5,6% e 5,1% dele; a
               taxa mediana no platô é de 17,6, 17,5 e 17,4 disparos/s.</p>
             <p><b>Olhe</b> os disparos dos três músculos ao lado do torque. <b>Mude</b> o nível como no A11.</p>
+          </li>
+          <li id="delta-f-ta-triangle">
+            <b>A13 &middot; Contração em triângulo do tibial anterior</b>
+            <i>22 s &middot; delta-f-ta-triangle &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A contração com que se estimam, nas pessoas, as correntes persistentes de entrada das unidades motoras
+              pelo método das unidades pareadas (ΔF), aqui nos 350 motoneurônios do tibial anterior com o trato do
+              A11: o torque sobe até 20% do máximo em 10 s e volta em 10 s, depois de 1 s de repouso e antes de mais
+              1 s. A taxa do trato e o torque não são proporcionais, então a taxa dos 400 axônios segue uma série, de
+              62,5 disparos/s, taxa em que o núcleo fica em silêncio, até 141,6 disparos/s no pico: cada taxa da
+              calibração do A11 entra no instante em que um torque subindo 2% do máximo por segundo chega ao nível
+              dela. Na semente 1, como está gravado, o torque chega a 3,73 N&middot;m (19,7% do máximo) em 11,1 s e
+              fica a até 1,2 ponto do triângulo, acima dele na descida; disparam 111 motoneurônios, e o ΔF mediano
+              das 74 unidades que têm um é de −0,14 disparo/s, quando os jovens do conjunto aberto OSF 3maut têm
+              4,2.</p>
+            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque. <b>Mude</b> a semente e meça cada unidade
+              com a função delta_f do pyremoto (<a href="../scripting/">Fora do navegador</a>). A comparação com os
+              registros está na issue #96.</p>
           </li>
         </ol>
       </div>

@@ -162,6 +162,24 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   velocity and the loss, the size of the responses the reinnervation first, the conduction block
   little (a total index of 0.10 at most) and the seed of the run almost nothing (0.05, in the
   duration of the H reflex).
+- **ΔF of each unit in a triangular contraction, in pyremoto** (issue #96), the paired-unit
+  estimate of the persistent inward currents (Gorassini et al., 2002). `delta_f` smooths the
+  instantaneous rate of each unit by a polynomial of degree 5 (or a Hanning window of 2 s) and
+  takes, for each test unit, the rate of each control unit at its recruitment minus the rate at its
+  derecruitment, over the pairs that meet the criteria of Orssatto et al. (2021): the test unit
+  recruited 1 s or more after the control, a correlation of 0.7 or more between the two rates, and
+  a control that still speeds up by more than 0.5 spikes/s. `DeltaF` keeps every pair, the mean of
+  each test unit and the rates at recruitment, at derecruitment and at the peak; every criterion is
+  an argument. On a control whose rate follows a triangle exactly, the polynomial overestimates ΔF
+  by 0.35 spikes/s.
+- **Public scenario A13, `delta-f-ta-triangle`** (issue #96): the triangular contraction with which
+  ΔF is measured in people, the torque rising to 20% of the maximal one in 10 s and coming back
+  down in 10 s, in the tibialis anterior of A11. The rate of the tract follows a series through
+  the calibration of A11, so that the torque, not the rate, is the triangle. At seed 1 the torque
+  peaks at 19.7% of the maximal one and stays within 1.2 points of the triangle, and the median ΔF
+  of the 74 units that have one is −0.14 spikes/s, where the young adults of the open dataset
+  OSF 3maut have 4.2. The public scenarios are now 54; the references of the other 53 are
+  untouched.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 

@@ -7,8 +7,8 @@ import math
 import numpy as np
 import pytest
 
-from pyremoto import (Spectrum, Trapezoid, cumulative_coherence, discharge_statistics, emg_spectrum, evoked_response,
-                      population_synchrony, power_law, recruitment, steady, trapezoid_phases)
+from pyremoto import (Spectrum, Trapezoid, cumulative_coherence, delta_f, discharge_statistics, emg_spectrum,
+                      evoked_response, population_synchrony, power_law, recruitment, steady, trapezoid_phases)
 from pyremoto.analysis import detrend, envelope, lowpass
 
 STEP_MS = 0.05  # the step of the engine: 20 kHz
@@ -319,6 +319,107 @@ def test_what_recruitment_cannot_measure_is_refused():
         trapezoid_phases((_FORCE_T[:15000], _FORCE[1][:15000]))    # it does not come back down
     with pytest.raises(ValueError, match="no positive value"):
         trapezoid_phases((_FORCE_T, np.zeros_like(_FORCE_T)))
+
+
+# ---------------------------------------------------------------------------- delta F
+
+
+def _oscillator(rate_hz, from_ms, to_ms, step_ms=0.5):
+    """The spikes (ms) of an integrate-and-fire oscillator whose rate is ``rate_hz(t)``: the phase
+    grows by the rate times the step and a spike resets it by one. With a step of 0.5 ms and a whole
+    start the instants are exact in floating point."""
+    phase, t, out = 0.0, float(from_ms), []
+    while t < to_ms:
+        phase += rate_hz(t) * step_ms / 1000.0
+        if phase >= 1.0:
+            out.append(t)
+            phase -= 1.0
+        t += step_ms
+    return np.array(out)
+
+
+def _drive(t_ms):
+    """A triangle: 0 to 1 in 10 s and back in 10 s."""
+    t = t_ms / 1000.0
+    return t / 10 if t <= 10 else max(0.0, (20 - t) / 10)
+
+
+def _control_rate(t_ms):
+    return 8 + 12 * _drive(t_ms)                       # 8 to 20 spikes/s with the drive
+
+
+def _test_rate(t_ms):
+    return 6 + 10 * max(0.0, _drive(t_ms) - 0.2)
+
+
+_CONTROL = _oscillator(_control_rate, 0, 19900)
+# recruited with the drive at 0.4 (4 s) and derecruited at 0.2 (18 s): ΔF = 12 × 0.2 = 2.4 spikes/s
+_HYSTERESIS = _oscillator(_test_rate, 4000, 18000)
+# recruited and derecruited at 0.4 (4 s and 16 s): ΔF = 0
+_NONE = _oscillator(_test_rate, 4000, 16000)
+
+
+@pytest.mark.parametrize("smoothing, hysteresis, none, initial, peak", [
+    # the numbers of an independent implementation of the same recipe in pure Python; the polynomial
+    # rounds the triangle of the control unit, 1.2 spikes/s above it at recruitment and 1.3 below it
+    # at the peak
+    ("polynomial", 2.747815556, -0.122826882, 9.158886637, 18.714804837),
+    ("hanning", 2.439817650, -0.091096948, 8.482516247, 19.644837928),
+])
+def test_delta_f_of_a_pair_of_known_hysteresis(smoothing, hysteresis, none, initial, peak):
+    found = delta_f([_CONTROL, _HYSTERESIS], smoothing=smoothing)
+    assert found.pairs.tolist() == [0, 1]
+    assert math.isnan(found.delta_f[0])                  # the control has no earlier unit
+    assert found.delta_f[1] == pytest.approx(hysteresis, abs=1e-6)
+    assert found.delta_f[1] == pytest.approx(2.4, abs=0.4)
+    assert found.pair_delta_f[1, 0] == found.delta_f[1] and found.pair_r[1, 0] > 0.98
+    assert found.recruitment_ms.tolist() == [_CONTROL[0], _HYSTERESIS[0]]
+    assert found.derecruitment_ms.tolist() == [_CONTROL[-1], _HYSTERESIS[-1]]
+    assert found.recruitment_rate_hz[0] == pytest.approx(initial, abs=1e-6)
+    assert found.peak_rate_hz[0] == pytest.approx(peak, abs=1e-6)
+    flat = delta_f([_CONTROL, _NONE], smoothing=smoothing)
+    assert flat.delta_f[1] == pytest.approx(none, abs=1e-6)
+    assert abs(flat.delta_f[1]) < 0.4
+
+
+def test_the_pairs_that_delta_f_does_not_take():
+    early = _oscillator(_test_rate, 500, 18000)        # recruited 0.5 s after the control
+    assert delta_f([_CONTROL, early]).pairs.tolist() == [0, 0]
+    assert delta_f([_CONTROL, early], min_lag_ms=400).pairs.tolist() == [0, 1]
+    saturated = _oscillator(lambda t: min(_control_rate(t), _control_rate(3000)), 0, 19900)
+    assert delta_f([saturated, _HYSTERESIS]).pairs.tolist() == [0, 0]
+    stops_first = _oscillator(_control_rate, 0, 17000)
+    assert delta_f([stops_first, _HYSTERESIS]).pairs.tolist() == [0, 0]
+    # a control whose rate does not follow the test unit
+    opposite = _oscillator(lambda t: 20 - 12 * _drive(t) if t >= 10000 else 8 + 12 * _drive(t), 0, 19900)
+    assert delta_f([opposite, _HYSTERESIS]).pairs.tolist() == [0, 0]
+    # too few spikes in the window: no smoothed rate, nan
+    short = delta_f([_CONTROL, _HYSTERESIS], 0, 4400)
+    assert math.isnan(short.recruitment_ms[1]) and short.pairs.tolist() == [0, 0]
+    # the order of the trains does not matter, and a repeated spike counts once
+    swapped = delta_f([_HYSTERESIS, np.concatenate([_CONTROL, _CONTROL[:5]]), []])
+    assert swapped.pairs.tolist() == [1, 0, 0]
+    assert swapped.delta_f[0] == pytest.approx(delta_f([_CONTROL, _HYSTERESIS]).delta_f[1], abs=1e-12)
+    assert math.isnan(swapped.recruitment_ms[2])
+
+
+def test_the_summary_of_delta_f():
+    summary = delta_f([_CONTROL, _HYSTERESIS, _NONE, []]).summary()
+    assert (summary["units"], summary["smoothed"], summary["tested"], summary["pairs"]) == (4, 3, 2, 2)
+    assert summary["delta_f_min"] == pytest.approx(-0.122826882, abs=1e-6)
+    assert summary["delta_f_max"] == pytest.approx(2.747815556, abs=1e-6)
+    assert summary["delta_f_median"] == pytest.approx((2.747815556 - 0.122826882) / 2, abs=1e-6)
+    empty = delta_f([[], [1.0, 2.0]]).summary()
+    assert empty["tested"] == 0 and math.isnan(empty["delta_f_median"]) and math.isnan(empty["peak_rate_hz_median"])
+
+
+def test_what_delta_f_cannot_measure_is_refused():
+    with pytest.raises(ValueError, match="smoothing"):
+        delta_f([_CONTROL], smoothing="svr")
+    with pytest.raises(ValueError, match="needs 7 spikes"):
+        delta_f([_CONTROL], min_spikes=6)
+    with pytest.raises(ValueError, match="positive"):
+        delta_f([_CONTROL], step_ms=0)
 
 
 # ---------------------------------------------------------------------------- across levels

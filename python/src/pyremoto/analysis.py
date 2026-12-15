@@ -38,6 +38,12 @@ plateau, and the slope of the instantaneous rate against the force on the ramp u
 function reads the trains of a run and those of a published decomposition, so that the two are
 the same measure.
 
+The persistent inward currents of a unit are estimated in a triangular contraction by the
+paired-unit method of Gorassini et al. (2002): ΔF is the rate of a control unit, recruited earlier,
+at the recruitment of a test unit minus its rate at the derecruitment of the test unit, the rates
+smoothed as in Orssatto et al. (2021) and the pairs chosen by their criteria. The same function
+reads a run and a published decomposition.
+
 The filters and the confidence interval need SciPy, an extra of the package:
 ``pip install "./python[analysis]"``.
 """
@@ -53,7 +59,7 @@ import numpy as np
 __all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "emg_spectrum", "Spectrum",
            "evoked_response", "EvokedResponse", "ONSET_FRACTION", "discharge_statistics", "UnitStatistics", "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law",
            "PowerLaw", "MIN_INTERVALS", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",
-           "RECRUITMENT_INTERVALS"]
+           "RECRUITMENT_INTERVALS", "delta_f", "DeltaF"]
 
 #: The fewest intervals for a unit to be measured, as in the runner.
 MIN_INTERVALS = 3
@@ -641,6 +647,180 @@ def _line(x: Any, y: Any) -> tuple[float, float, float, int]:
     slope = sxy / sxx
     r = sxy / math.sqrt(sxx * syy) if syy > 0 else math.nan
     return slope, float(b[ok].mean()) - slope * float(a[ok].mean()), r, n
+
+
+# ---------------------------------------------------------------------------- persistent inward currents
+
+
+@dataclass(frozen=True)
+class DeltaF:
+    """The paired-unit estimate of the persistent inward currents (ΔF) in one triangular contraction,
+    one position per unit.
+
+    Every array is in the order of the trains given, and the rates are in spikes/s. A unit with
+    enough spikes in the window has a smoothed rate from its first spike to its last:
+    ``recruitment_ms`` and ``derecruitment_ms`` are those two instants, ``recruitment_rate_hz`` and
+    ``derecruitment_rate_hz`` the smoothed rate there, and ``peak_rate_hz`` its largest value at the
+    points of :func:`delta_f`. ``pair_delta_f[i, j]`` is the ΔF of unit ``i`` as the test unit with
+    unit ``j`` as the control, and ``pair_r[i, j]`` the correlation of their smoothed rates, both
+    ``nan`` where the pair is not valid. What cannot be measured is ``nan``, never zero.
+    """
+
+    recruitment_ms: np.ndarray
+    derecruitment_ms: np.ndarray
+    recruitment_rate_hz: np.ndarray
+    derecruitment_rate_hz: np.ndarray
+    peak_rate_hz: np.ndarray
+    pair_delta_f: np.ndarray
+    pair_r: np.ndarray
+
+    @property
+    def pairs(self) -> np.ndarray:
+        """How many valid control units each unit has as a test unit."""
+        return np.sum(np.isfinite(self.pair_delta_f), axis=1)
+
+    @property
+    def delta_f(self) -> np.ndarray:
+        """The ΔF of each test unit: the mean over its valid pairs; ``nan`` without one."""
+        n = self.pairs
+        total = np.where(np.isfinite(self.pair_delta_f), self.pair_delta_f, 0.0).sum(axis=1)
+        out = np.full(n.size, math.nan)
+        out[n > 0] = total[n > 0] / n[n > 0]
+        return out
+
+    def summary(self) -> dict[str, float]:
+        """Across the units: how many there are, how many have a smoothed rate and how many a ΔF,
+        and the valid pairs; the extremes, the quartiles, the mean and the SD of ΔF; and the median
+        of the rates at recruitment, at derecruitment and at the peak."""
+        d = self.delta_f
+        d = d[np.isfinite(d)]
+        out: dict[str, float] = {"units": float(self.recruitment_ms.size),
+                                 "smoothed": float(np.sum(np.isfinite(self.recruitment_ms))),
+                                 "tested": float(d.size), "pairs": float(np.sum(self.pairs))}
+        for name, q in (("min", 0), ("q1", 25), ("median", 50), ("q3", 75), ("max", 100)):
+            out["delta_f_" + name] = float(np.percentile(d, q)) if d.size else math.nan
+        out["delta_f_mean"] = float(d.mean()) if d.size else math.nan
+        out["delta_f_sd"] = float(d.std(ddof=1)) if d.size > 1 else math.nan
+        for name in ("recruitment_rate_hz", "derecruitment_rate_hz", "peak_rate_hz"):
+            v = getattr(self, name)
+            v = v[np.isfinite(v)]
+            out[name + "_median"] = float(np.median(v)) if v.size else math.nan
+        return out
+
+
+def delta_f(trains: Any, from_ms: float = -math.inf, to_ms: float = math.inf, *, smoothing: str = "polynomial",
+            order: int = 5, window_ms: float = 2000.0, step_ms: float = 10.0, min_spikes: int = 10,
+            min_lag_ms: float = 1000.0, min_r: float = 0.7, min_modulation_hz: float = 0.5) -> DeltaF:
+    """ΔF of each unit in one triangular contraction, by the paired-unit method: see :class:`DeltaF`.
+
+    ``trains`` is a :class:`~pyremoto.SpikeOutput` or a sequence of arrays of spike times (ms), one
+    per unit, as in :func:`discharge_statistics`; the spikes counted are those in
+    ``(from_ms, to_ms]``, a repeated instant once. A unit with ``min_spikes`` spikes or more gets a
+    smoothed rate from the instantaneous rate (1000 over each interval, at the second spike of the
+    interval): with ``smoothing="polynomial"`` a least-squares polynomial of degree ``order`` in
+    time, from the first spike to the last (Orssatto et al., 2021); with ``"hanning"`` the mean of
+    the instantaneous rates weighted by a Hanning window of ``window_ms`` centred on each instant.
+
+    The points of a test unit are its first spike, the multiples of ``step_ms`` between its first
+    and last spikes, and its last spike. A pair is valid when the test unit is recruited at least
+    ``min_lag_ms`` after the control unit and derecruited no later than it; when the correlation of
+    the two smoothed rates over the points of the test unit is at least ``min_r``; and when the
+    control unit does not saturate, its largest rate there exceeding its rate at the recruitment of
+    the test unit by more than ``min_modulation_hz``. The ΔF of the pair is the smoothed rate of the
+    control unit at the first point minus its rate at the last. The defaults are the criteria of
+    Orssatto et al. (2021, doi:10.1007/s11357-021-00478-z), after Gorassini et al. (2002,
+    doi:10.1152/jn.00024.2001).
+
+    The polynomial rounds a sharp peak: on a control unit whose rate follows a triangle exactly, it
+    overestimates ΔF by about 0.35 spikes/s (the tests); the Hanning window, by less.
+    """
+    if smoothing not in ("polynomial", "hanning"):
+        raise ValueError(f"the smoothing is 'polynomial' or 'hanning': {smoothing!r}")
+    if order < 1 or min_spikes < order + 2:
+        raise ValueError(f"a polynomial of degree {order} needs {order + 2} spikes or more: min_spikes is {min_spikes}")
+    if not (window_ms > 0 and step_ms > 0 and min_lag_ms >= 0):
+        raise ValueError("the window and the step must be positive, and the lag not negative")
+    trains = getattr(trains, "trains", trains)
+    n = len(trains)
+    first, last, at_first, at_last, peak = (np.full(n, math.nan) for _ in range(5))
+    pair_df = np.full((n, n), math.nan)
+    pair_r = np.full((n, n), math.nan)
+    curves: list[Any] = [None] * n
+    for i, train in enumerate(trains):
+        t = np.unique(np.asarray(train, dtype=float))
+        t = t[(t > from_ms) & (t <= to_ms)]
+        if t.size < min_spikes:
+            continue
+        curves[i] = _smoothed_rate(t, smoothing, order, window_ms)
+        first[i], last[i] = t[0], t[-1]
+    smoothed = [i for i in range(n) if curves[i] is not None]
+    ends = np.concatenate([first[smoothed], last[smoothed]])
+    # each curve on the multiples of step_ms strictly inside its span, and at the ends of every unit
+    grid: dict[int, tuple[int, np.ndarray]] = {}
+    at_ends: dict[int, dict[float, float]] = {}
+    for i in smoothed:
+        k0, k1 = math.floor(first[i] / step_ms) + 1, math.ceil(last[i] / step_ms) - 1
+        grid[i] = (k0, curves[i](np.arange(k0, k1 + 1) * step_ms))
+        at_ends[i] = dict(zip(ends.tolist(), curves[i](ends).tolist()))
+        at_first[i], at_last[i] = at_ends[i][first[i]], at_ends[i][last[i]]
+        own = np.concatenate([[at_first[i]], grid[i][1], [at_last[i]]])
+        peak[i] = float(np.nanmax(own)) if np.any(np.isfinite(own)) else math.nan
+
+    def points(i: int, j: int) -> np.ndarray:
+        """The curve of unit j at the points of unit i, whose span is inside that of j."""
+        k0, values = grid[j]
+        ki0 = math.floor(first[i] / step_ms) + 1
+        ki1 = math.ceil(last[i] / step_ms) - 1
+        return np.concatenate([[at_ends[j][first[i]]], values[ki0 - k0:ki1 - k0 + 1], [at_ends[j][last[i]]]])
+
+    for i in smoothed:
+        test = points(i, i)
+        for j in smoothed:
+            if j == i or first[i] - first[j] < min_lag_ms or last[j] < last[i]:
+                continue
+            control = points(i, j)
+            r = _pearson(control, test)
+            if not r >= min_r:
+                continue
+            if not float(np.max(control)) - control[0] > min_modulation_hz:
+                continue
+            pair_df[i, j] = control[0] - control[-1]
+            pair_r[i, j] = r
+    return DeltaF(first, last, at_first, at_last, peak, pair_df, pair_r)
+
+
+def _smoothed_rate(t: np.ndarray, smoothing: str, order: int, window_ms: float) -> Any:
+    """The smoothed instantaneous rate of one train (sorted, without repeats), as a function of time."""
+    when = t[1:]
+    rate = 1000.0 / np.diff(t)
+    if smoothing == "polynomial":
+        # time scaled to [-1, 1], so that the least squares are well conditioned
+        centre, half = (t[0] + t[-1]) / 2, (t[-1] - t[0]) / 2
+        coef = np.polynomial.polynomial.polyfit((when - centre) / half, rate, order)
+        return lambda x: np.polynomial.polynomial.polyval((np.asarray(x, dtype=float) - centre) / half, coef)
+    half_window = window_ms / 2
+
+    def hanning(x: Any) -> np.ndarray:
+        x = np.asarray(x, dtype=float)
+        out = np.empty(x.size)
+        for start in range(0, x.size, 512):
+            d = when[None, :] - x[start:start + 512, None]
+            w = np.where(np.abs(d) < half_window, 0.5 * (1 + np.cos(np.pi * d / half_window)), 0.0)
+            total = w.sum(axis=1)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                out[start:start + 512] = np.where(total > 0, (w @ rate) / total, math.nan)
+        return out
+
+    return hanning
+
+
+def _pearson(a: np.ndarray, b: np.ndarray) -> float:
+    """Pearson's r; zero when either has no spread, so that the pair is not taken."""
+    da, db = a - a.mean(), b - b.mean()
+    saa, sbb = float(da @ da), float(db @ db)
+    if not (saa > 0 and sbb > 0):
+        return 0.0
+    return float(da @ db) / math.sqrt(saa * sbb)
 
 
 @dataclass(frozen=True)

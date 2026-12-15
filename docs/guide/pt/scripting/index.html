@@ -1066,6 +1066,19 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             uma decomposição publicada entram como uma lista de vetores em ms, de modo que as pessoas e o modelo
             sejam a mesma medida:
             <code>recruitment(run.spikes("disparos-TA"), (t, 100 * torque / mvc), trapezoid_phases((t, alvo)))</code>.</p>
+          <p class="mt-11">O <code>delta_f</code> estima as correntes persistentes de entrada de cada unidade numa
+            contração triangular pelo método das unidades pareadas (Gorassini et al., 2002): o ΔF é a taxa de uma
+            unidade de controle, recrutada antes, no recrutamento de uma unidade de teste menos a taxa dela no
+            desrecrutamento da unidade de teste. As taxas são suavizadas por um polinômio de grau 5 no tempo, e os
+            pares seguem os critérios de Orssatto et al. (2021): a unidade de teste recrutada 1&nbsp;s ou mais depois
+            da de controle e desrecrutada antes dela ou junto, correlação de 0,7 ou mais entre as duas taxas, e uma
+            unidade de controle que ainda acelera mais de 0,5 disparo/s depois que a de teste entra. Um
+            <code>DeltaF</code> traz o ΔF de cada par, a média de cada unidade de teste e as taxas no recrutamento,
+            no desrecrutamento e no pico, e o <code>summary()</code> dele, a distribuição:
+            <code>delta_f(run.spikes("disparos-soma-TA")).summary()["delta_f_median"]</code>. Com
+            <code>smoothing="hanning"</code>, a suavização é uma janela de Hanning de 2&nbsp;s; todo critério é um
+            argumento. Numa unidade de controle cuja taxa segue exatamente um triângulo, o polinômio superestima o
+            ΔF em cerca de 0,35 disparo/s.</p>
           <p class="mt-11">O script <code>python/examples/force_variability.py</code> usa os três no cenário
             <code>projectfr-force-variability</code>: a contração máxima do modelo, oito níveis com os comandos
             gama daquele estudo, dez sementes cada, e um relatório com a tabela por nível e a inclinação do
