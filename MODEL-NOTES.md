@@ -40,6 +40,10 @@ The status is what the comparison found, in its condition only:
 | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | 0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | Torque SD in a sustained plantarflexion near 47% MVC | `projectfr-force-variability` as published | Watanabe et al. (2013), Table 3 (published values) | 0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects) | seeds 1 to 4, 6 to 16 s | reproduces | section 11 |
+| Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence | `projectfr-force-variability` with the commands of the 2013 study for 10, 30 and 50% (no slow input) | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.16, 0.31 and 0.37% MVC (at 13.6, 35.3 and 59.3% MVC), against medians of 0.15 [0.13, 0.17], 0.37 [0.30, 0.43] and 0.62 [0.48, 0.70] | seeds 1 to 4, 6 to 16 s; people: 10 s of each plateau, the force not calibrated and taken as the level named | reproduces (10 and 30%); does not reproduce (50%) | section 11 |
+| Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) at the people's group sizes, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.10 to 0.16 at every level, against medians of 0.29 to 0.65 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws | does not reproduce | section 11 |
+| Coherence between two muscles, below that within each, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | at the people's sizes (1 to 3 units per group) at chance both between and within (0.10 to 0.12); the people are at 0.14 to 0.21 between (0.12 in the two pairs of one subject at 10%), below both within in 149 of 176 contractions | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
+| ISI CV and discharge rate of the units, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | ISI CV 0.06, 0.05 and 0.04, against 0.10 to 0.18; 14, 18 and 21 spikes/s, against 7 to 13 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | Slope of the torque SD against the mean torque, log-log, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | 0.38 (95% CI 0.26 to 0.50), against 0.80 (0.63 to 0.97); 0.62 (0.51 to 0.72) with the rate of each level calibrated on its torque | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
 | Torque SD and CV across the levels, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | the SD rises up to 60% and falls at 70 and 80%, and the CV falls from 1.0 to 0.26%; in the people the SD rises to the end and the CV stays near 1.3% | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
 | Force of the muscle while it lengthens (force–velocity above 1) | the Hill muscle | the range of the literature, 1.4 to 1.8 times the isometric force | 1.58 in the slow fibres and 1.45 in the fast ones | the equations, not a run | reproduces | section 7 |
@@ -905,8 +909,8 @@ in beta and 0.02 from 100 to 250 Hz.
 an isometric plantarflexion driven by one tract of 400 gamma axons at 140 spikes/s, 46.8% of the
 MVC of issue #25), and so does the rate: about 20 spikes/s in the run, about 10 in the
 gastrocnemii and 8 in the soleus of the people, at the assumed rate of sampling. The levels of force
-of that study (10, 30 and 50% MVC) are only in its raw files, 20 GB, not downloaded; the comparison
-by level is not done. The comparison between muscles is below.
+of that study (10, 30 and 50% MVC) are only in its raw files, 20 GB, not downloaded at first; the
+comparison by level is at the end of this section. The comparison between muscles is below.
 
 **With all the units, ReMoto is coherent at every frequency.** Two halves of 328 units of the soleus
 in the same run give 0.88 from 1 to 5 Hz, but also more than 0.5 at 72% of the frequencies from 25
@@ -968,7 +972,8 @@ which change how much of the force noise is independent; a common input that rea
 every muscle alike, with no slow input of their own; the band and the shape of `s`. The form of the
 common drive is a modelling decision. Each scenario of the test is the published one with
 `CD_SIGNAL` set to `series` for `DT/CM_ext` and the points of `140·(1 + d·s(t))` in `tractSeries`;
-the raw files of Hug et al., with the levels of force, were not downloaded.
+the raw files of Hug et al., with the levels of force, were not yet downloaded (see the end of this
+section).
 
 **Between muscles, people are near chance where ReMoto equals its coherence within each muscle.**
 Hug et al. (2021) published, for the coherence between muscles, the discharges of two muscles of a
@@ -1082,6 +1087,58 @@ SD:
 
 The conditions at 1 and 10%, the split without modulation and the control with the same signal are
 one run each (seed 1).
+
+**By level of isometric force: in the same people and task, the force of ReMoto without a slow input
+fluctuates as the people's at 10 and 30% MVC, and the coherence of a few units stays at chance where
+the people's does not.** The raw files of Hug et al. (2021) (`datasets/hug2021jap.md`) hold the
+discharges of the soleus and the two gastrocnemii in isometric plantar flexions at 10, 30 and 50% MVC,
+three contractions per file, 17 subjects, with the force of the three muscles in one signal, not
+calibrated. `fsamp` is 2048 Hz in every file, the rate assumed above. The people, per contraction:
+the 10 s centred on the plateau (the force low-passed at 1 Hz above rest plus half its height for
+10 s or more, rest being the median of the force and the height its 99th percentile minus rest); the
+units that discharge in each of those ten seconds, half in each group; the force low-passed at 25 Hz
+and detrended (`steady`), its SD in % MVC taking the mean of the window above rest as the level of
+the file; each subject the mean of its contractions, then the median over subjects. ReMoto:
+`projectfr-force-variability` without modulation and with the gamma command of Watanabe et al.
+(2013) for the level (`COMMANDS_2013` of `python/examples/force_variability.py`: 95 spikes/s of
+order 7 at 10%, 125 and 155 spikes/s of order 4 at 30 and 50%), seeds 1 to 4, from 6 to 16 s, with
+the median number of units per group of the people and with all the units; the mean of the four
+seeds. The coherence as above, from 1 to 5 Hz.
+
+| level | torque of ReMoto (% MVC) | force SD, people [Q1, Q3] / torque SD, ReMoto (range) | SOL: people (units per group) / ReMoto at that size / ReMoto, all units | GM | GL | rate (spikes/s): people SOL / GM / GL; ReMoto | ISI CV: people; ReMoto |
+|---|---|---|---|---|---|---|---|
+| 10% | 13.6 | 0.15 [0.13, 0.17] / 0.16 (0.14–0.19) | 0.38 (3) / 0.11 / 0.72 | 0.65 (8) / 0.15 / 0.53 | 0.46 (1), one subject / 0.10 / 0.32 | 7.0 / 8.4 / 7.7; 14.3 | 0.10–0.18; 0.06 |
+| 30% | 35.3 | 0.37 [0.30, 0.43] / 0.31 (0.25–0.43) | 0.31 (2) / 0.11 / 0.85 | 0.60 (7) / 0.16 / 0.68 | 0.29 (2) / 0.11 / 0.47 | 7.8 / 10.4 / 10.4; 18.2 | 0.11–0.16; 0.05 |
+| 50% | 59.3 | 0.62 [0.48, 0.70] / 0.37 (0.30–0.42) | 0.33 (2) / 0.11 / 0.86 | 0.55 (4) / 0.13 / 0.69 | 0.36 (1) / 0.10 / 0.46 | 8.0 / 13.0 / 11.6; 21.3 | 0.12–0.18; 0.04 |
+
+The SDs in % MVC. The people with a coherence: 12, 13 and 10 subjects in the soleus, 16, 17 and 16
+in the medial gastrocnemius, 1, 11 and 8 in the lateral one; with a force SD, 17, 17 and 16.
+
+- **The fluctuation of the force.** At 10 and 30% the torque SD of ReMoto, with no slow input, is
+  inside the spread of the people in the same task; at 50% it is 0.37 against 0.62, below three
+  quarters of the subjects, though the run is at 59% MVC. The command of 2013 gives more torque than
+  the level at all three (13.6, 35.3 and 59.3% MVC). The SD of the people rests on their plateau
+  being at the level named, since their force is not calibrated.
+- **The coherence of a few units.** In the people it is 0.29 to 0.65 at every level, well above the
+  0.10 of independent groups; in ReMoto, at the same group sizes, 0.10 to 0.16 at every level, and
+  each seed is within 0.04 of the mean. With all its units ReMoto is coherent (0.32 to 0.86), as at
+  40%.
+- **Between muscles**, with half the units of the smaller muscle in each group (medians of 1 to 3),
+  the people are at 0.14 to 0.21 (0.12 in the two pairs of one subject at
+  10%), and below the coherence within both muscles in 27 of 29
+  contractions at 10%, 64 of 79 at 30% and 58 of 68 at 50%. At those sizes ReMoto is at chance both
+  between and within (0.10 to 0.12).
+- **The units of ReMoto fire faster and more regularly** at every level: 14, 18 and 21 spikes/s with
+  a median ISI CV of 0.06 to 0.04, against 7 to 13 spikes/s and 0.10 to 0.18.
+
+So the paradox of the test above holds within one set of people and one task: at 10 and 30% the
+force of ReMoto already fluctuates as much as the people's without a slow input, and the people's
+coherence at small group sizes is 2.6 to 4.5 times that of ReMoto, while at 40% the depths of a
+common slow input that reached the people's coherence, 2 and 5%, made the torque SD 2.2 and 5.3
+times the 0.46% MVC of Watanabe et al. (2013) (means of four seeds). Not tested: a slow input at
+these levels (2 and 5%, a signal per muscle, six more runs per seed), and whether slower and less
+regular units, as in people, let a slow input raise the coherence of a few units without raising the
+fluctuation of the force.
 
 ## 12. The subject and the trial: the seed of the subject
 
