@@ -979,6 +979,35 @@ rows = sweep_local("scenarios/projectfr-h-reflex-m-wave.json", design=design.row
 indices = sobol(design, [row["M"] for row in rows])
 indices["settings.motoneuronLoss.SOL"].total     <span class="c"># and .first, .total_ci, .first_ci</span>
 indices["seed"].total                            <span class="c"># the share of the draws of the run</span></pre>
+        <h3 class="mt-14">Inferring the parameters from the measures of an exam</h3>
+        <div class="prose">
+          <p><code>pyremoto.inference</code> estimates the parameters of a scenario from the measures of one exam,
+            with their uncertainty, with numpy alone. <code>prior_design</code> draws the runs from a uniform prior over
+            the bounds of the parameters; <code>fit_surrogate</code> trains a small neural network on the logarithm of
+            their measures, which answers in microseconds and keeps its error on the runs it held out;
+            <code>Bank</code> holds draws of the prior with the measures of the surrogate at each, and
+            <code>Bank.posterior</code> reweights them by the measures of one person, each with the coefficient of
+            variation of its exam (from a study of test-retest), the error of the surrogate added to it. The
+            <code>Posterior</code> gives the mean, the standard deviation and the central <code>interval</code> of each
+            parameter, and <code>draw</code> gives rows of it to run again in ReMoto. <code>recovery</code> is the
+            recovery test: runs of known parameters that the surrogate did not see get the noise of the exam
+            (<code>add_noise</code>), and each parameter gets the coverage of its intervals against a 99% band and the
+            contraction of its posterior (0 when the measures say nothing of it). <code>python/examples/disease_inference.py</code>
+            is the study of five parameters of a neuropathy from the M waves and the H reflex of the ankle (section 17
+            of <code>MODEL-NOTES.md</code>).</p>
+        </div>
+        <pre class="term">from pyremoto import sweep_local
+from pyremoto.inference import Bank, fit_surrogate, prior_design
+
+bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
+noise = {"amp": 0.236, "lat": 0.095}            <span class="c"># coefficients of variation of the exam</span>
+design = prior_design(bounds, 1000, seed=1)
+rows = sweep_local("exam.json", design=design.rows,
+                   measures={"amp": "amp(emg-bruto-SOL,5,70,5)", "lat": "latency(emg-bruto-SOL,5,70,5)"})
+surrogate = fit_surrogate(design.rows, rows, bounds, list(noise), seed=1)
+posterior = Bank(surrogate, seed=1).posterior({"amp": 3.1, "lat": 6.2}, noise)
+posterior.interval(0.9)                         <span class="c"># {parameter: (low, high)}</span>
+posterior.draw(10, seed=1)                      <span class="c"># rows to run again in ReMoto</span></pre>
         <h3 class="mt-14">Calibrating a descending command</h3>
         <div class="prose">
           <p>Reaching a discharge rate or a force by hand means sweeping one parameter at a time.

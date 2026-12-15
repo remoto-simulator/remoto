@@ -971,6 +971,35 @@ linhas = sweep_local("scenarios/projectfr-h-reflex-m-wave.json", design=design.r
 indices = sobol(design, [row["M"] for row in linhas])
 indices["settings.motoneuronLoss.SOL"].total     <span class="c"># e .first, .total_ci, .first_ci</span>
 indices["seed"].total                            <span class="c"># a parte dos sorteios da corrida</span></pre>
+        <h3 class="mt-14">Inferir os parâmetros das medidas de um exame</h3>
+        <div class="prose">
+          <p>O <code>pyremoto.inference</code> estima os parâmetros de um cenário a partir das medidas de um exame,
+            com a incerteza deles, só com o numpy. O <code>prior_design</code> sorteia as corridas de um prior uniforme
+            nos limites dos parâmetros; o <code>fit_surrogate</code> treina uma rede neural pequena no logaritmo das
+            medidas delas, que responde em microssegundos e guarda o erro nas corridas que deixou de fora; o
+            <code>Bank</code> guarda sorteios do prior com as medidas do substituto em cada um, e o
+            <code>Bank.posterior</code> repesa esses sorteios pelas medidas de uma pessoa, cada uma com o coeficiente
+            de variação do exame dela (de um estudo de teste-reteste), somado ao erro do substituto. O
+            <code>Posterior</code> dá a média, o desvio-padrão e o <code>interval</code> central de cada parâmetro, e o
+            <code>draw</code> dá linhas dele para rodar de novo no ReMoto. O <code>recovery</code> é o teste de
+            recuperação: corridas de parâmetros conhecidos, que o substituto não viu, recebem o ruído do exame
+            (<code>add_noise</code>), e cada parâmetro recebe a cobertura dos intervalos, contra uma faixa de 99%, e a
+            contração do posterior (0 quando as medidas nada dizem dele). O <code>python/examples/disease_inference.py</code>
+            é o estudo de cinco parâmetros de uma neuropatia a partir das ondas M e do reflexo H do tornozelo (seção 17
+            do <code>MODEL-NOTES.md</code>).</p>
+        </div>
+        <pre class="term">from pyremoto import sweep_local
+from pyremoto.inference import Bank, fit_surrogate, prior_design
+
+bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
+ruido = {"amp": 0.236, "lat": 0.095}            <span class="c"># coeficientes de variação do exame</span>
+design = prior_design(bounds, 1000, seed=1)
+linhas = sweep_local("exame.json", design=design.rows,
+                     measures={"amp": "amp(emg-bruto-SOL,5,70,5)", "lat": "latency(emg-bruto-SOL,5,70,5)"})
+substituto = fit_surrogate(design.rows, linhas, bounds, list(ruido), seed=1)
+posterior = Bank(substituto, seed=1).posterior({"amp": 3.1, "lat": 6.2}, ruido)
+posterior.interval(0.9)                         <span class="c"># {parâmetro: (mínimo, máximo)}</span>
+posterior.draw(10, seed=1)                      <span class="c"># linhas para rodar de novo no ReMoto</span></pre>
         <h3 class="mt-14">Calibrar um comando descendente</h3>
         <div class="prose">
           <p>Chegar a uma taxa de disparo ou a uma força à mão é varrer um parâmetro de cada vez.
