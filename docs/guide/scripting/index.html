@@ -955,6 +955,30 @@ rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
 rows[1]                                    <span class="c"># {tract: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
                                            <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-rate1',</span>
                                            <span class="c">#  'force': 0.0583793, 'spikes': 10.0}</span></pre>
+        <h3 class="mt-14">Which parameter moves which measure</h3>
+        <div class="prose">
+          <p><code>pyremoto.sensitivity</code> makes the rows of a <code>design=</code> for a global sensitivity
+            analysis, and reads the indices from the measures of its runs, with numpy alone. The screening of Morris
+            (<code>morris_design</code> and <code>morris</code>) gives the mean absolute effect of each parameter over
+            its whole range, in the unit of the measure, and its spread; the indices of Sobol
+            (<code>sobol_design</code> and <code>sobol</code>) give the share of the variance of the measure that a
+            parameter explains alone (first order) and in any way (total), with bootstrap intervals. In the Sobol
+            design the seed of each run is one more factor, so its total index is the share of the variance that
+            comes from the draws of the run. A parameter whose total index is near zero for every measure is one the
+            measures cannot tell. <code>python/examples/disease_sensitivity.py</code> is the study of five parameters
+            of a neuropathy against the M waves and the H reflex of the ankle (section 16 of
+            <code>MODEL-NOTES.md</code>).</p>
+        </div>
+        <pre class="term">from pyremoto import sweep_local
+from pyremoto.sensitivity import sobol_design, sobol
+
+bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
+design = sobol_design(bounds, 256, seed=1)       <span class="c"># 256 × (2 parameters + seed + 2) runs</span>
+rows = sweep_local("scenarios/projectfr-h-reflex-m-wave.json", design=design.rows,
+                   measures={"M": "p2p(emg-bruto-SOL,5,28)"})
+indices = sobol(design, [row["M"] for row in rows])
+indices["settings.motoneuronLoss.SOL"].total     <span class="c"># and .first, .total_ci, .first_ci</span>
+indices["seed"].total                            <span class="c"># the share of the draws of the run</span></pre>
         <h3 class="mt-14">Calibrating a descending command</h3>
         <div class="prose">
           <p>Reaching a discharge rate or a force by hand means sweeping one parameter at a time.

@@ -948,6 +948,29 @@ linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
 linhas[1]                                  <span class="c"># {trato: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
                                            <span class="c">#  'engineVersion': 'remoto-legacy-2b5-...-rate1',</span>
                                            <span class="c">#  'forca': 0.0583793, 'disparos': 10.0}</span></pre>
+        <h3 class="mt-14">Que parâmetro mexe em que medida</h3>
+        <div class="prose">
+          <p>O <code>pyremoto.sensitivity</code> monta as linhas de um <code>design=</code> para uma análise de
+            sensibilidade global e lê os índices das medidas das corridas, só com o numpy. A triagem de Morris
+            (<code>morris_design</code> e <code>morris</code>) dá o efeito médio absoluto de cada parâmetro na faixa
+            inteira dele, na unidade da medida, e o espalhamento desse efeito; os índices de Sobol
+            (<code>sobol_design</code> e <code>sobol</code>) dão a parte da variância da medida que um parâmetro
+            explica sozinho (primeira ordem) e de qualquer modo (total), com intervalos por bootstrap. No design de
+            Sobol a semente de cada corrida é mais um fator, e o índice total dela é a parte da variância que vem dos
+            sorteios da corrida. Um parâmetro com índice total perto de zero em todas as medidas é um que as medidas
+            não distinguem. O <code>python/examples/disease_sensitivity.py</code> é o estudo de cinco parâmetros de
+            uma neuropatia contra as ondas M e o reflexo H do tornozelo (seção 16 do <code>MODEL-NOTES.md</code>).</p>
+        </div>
+        <pre class="term">from pyremoto import sweep_local
+from pyremoto.sensitivity import sobol_design, sobol
+
+bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
+design = sobol_design(bounds, 256, seed=1)       <span class="c"># 256 × (2 parâmetros + semente + 2) corridas</span>
+linhas = sweep_local("scenarios/projectfr-h-reflex-m-wave.json", design=design.rows,
+                     measures={"M": "p2p(emg-bruto-SOL,5,28)"})
+indices = sobol(design, [row["M"] for row in linhas])
+indices["settings.motoneuronLoss.SOL"].total     <span class="c"># e .first, .total_ci, .first_ci</span>
+indices["seed"].total                            <span class="c"># a parte dos sorteios da corrida</span></pre>
         <h3 class="mt-14">Calibrar um comando descendente</h3>
         <div class="prose">
           <p>Chegar a uma taxa de disparo ou a uma força à mão é varrer um parâmetro de cada vez.

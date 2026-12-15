@@ -104,6 +104,38 @@ rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersi
                       #  'force': 0.0583793, 'spikes': 10.0}
 ```
 
+## Sensitivity of the measures to the parameters
+
+`pyremoto.sensitivity` tells which parameter of a scenario moves which measure, over the whole
+range of every parameter at once (issue #131), with numpy alone. A design gives the rows of a
+`sweep_local` design, and the measures of its runs, in its order, give the indices:
+
+- `morris_design` and `morris`: the screening of Morris (1991), one parameter at a time along random
+  trajectories through a grid. `mu_star`, the mean absolute elementary effect (per the whole range,
+  in the unit of the measure), ranks the parameters; `sigma` says how much the effect depends on
+  where it was taken (a curve, an interaction).
+- `sobol_design` and `sobol`: the first-order and total Sobol indices (Saltelli et al., 2010; Jansen,
+  1999), the share of the variance of the measure that a parameter explains alone and in any way,
+  with bootstrap intervals. The seed of each run is a factor too, by default, so its total index is
+  the share of the variance that comes from the draws of the run.
+
+```python
+from pyremoto import sweep_local
+from pyremoto.sensitivity import sobol_design, sobol
+
+bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
+design = sobol_design(bounds, 256, seed=1)          # 256 × (2 parameters + seed + 2) runs
+rows = sweep_local("scenarios/projectfr-h-reflex-m-wave.json", design=design.rows,
+                   measures={"M": "p2p(emg-bruto-SOL,5,28)"})
+indices = sobol(design, [row["M"] for row in rows])
+indices["settings.motoneuronLoss.SOL"].total        # and .first, .total_ci, .first_ci
+indices["seed"].total                               # the share of the draws of the run
+```
+
+A measure that does not exist in a run (`nan`) leaves out what needs it, and `n` of each index
+counts what was used. `python/examples/disease_sensitivity.py` is the study of issue #131: the
+parameters of a neuropathy against the M waves and the H reflex of the ankle.
+
 ## Calibrate a descending command
 
 `calibrate` searches the properties of a descending tract that bring the measures of a scenario to

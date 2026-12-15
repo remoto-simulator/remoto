@@ -1598,3 +1598,119 @@ to 10 s against 15 to 20 s); at 70 and 80% it is longer (14 and 16 s against abo
 have. The rate of the tract and the torque are not proportional, so a ramp of the command is not a
 ramp of the torque. The forces of Caillet et al. and of Hug et al. are not calibrated: there the
 plateau is taken as the nominal level. At 70 and 80% the people are one subject. The numbers come from scripts outside this repository.
+
+## 16. Which parameter of a neuropathy each exam of the ankle sees
+
+**What is asked (issue #131), before parameters are inferred from exams (issue #112).** Which
+parameter of a disease moves which measure of the exams of the ankle, over the whole range of all of
+them at once, and which parameter no measure sees: a measure that does not move with a parameter
+cannot tell its value. The method is a global sensitivity analysis: the screening of Morris (1991)
+and the variance-based indices of Sobol, from `pyremoto.sensitivity` (numpy only), on runs of
+`remoto sweep --design` (issue #121). `python/examples/disease_sensitivity.py` regenerates every
+number below.
+
+- **The exams**, two scenarios built from `projectfr-h-reflex-m-wave`. `cmap`: a supramaximal pulse
+  (25 mA, 1 ms) at 5 ms on the posterior tibial and on the common peroneal nerve, with the
+  motoneurons of the tibialis anterior switched on, 70 ms: the M wave of the soleus and that of the
+  tibialis anterior. `h`: the H reflex of the soleus alone, 20 mA on the posterior tibial nerve,
+  above the threshold of every Ia afferent, with the thresholds of the motor axons of the soleus
+  raised to 1000 mA, 200 ms. In ReMoto the threshold of the reflex is not below that of the M wave
+  (section 14), and with slow axons the M wave would overlap the reflex; here no M wave comes with
+  it. Each response is measured from the pulse to the end of the run on `emg-bruto`: `latency`,
+  `duration`, `amp` and `area` of the first phase, and `p2p`.
+- **The parameters**, each the same in the soleus and in the tibialis anterior:
+
+| Parameter | Range | Source of the range |
+|---|---|---|
+| `loss`: the fraction of the motoneurons lost, from the largest one (`motoneuronLoss`, issue #80) | 0 to 0.9 | 0 to 100% in the model of loss and collateral reinnervation of Sleutjes et al. (2023, J Neural Eng, doi:10.1088/1741-2552/acfe9d), cut at 90% so that units remain |
+| `reinnervation`: the fraction of the fibres of the lost units that the others adopt (issue #91) | 0 to 1 | the same |
+| `velocity_mean` and `velocity_sd`: the truncated Gaussian of the velocities of the motor axons (issue #86), truncated at 5 and 53 m/s | 13 to 48.5 m/s; 3.3 to 7.5 m/s | from the healthy subject to the slowest of the three of the `aidp-*` scenarios (Cardoso de Oliveira, Watanabe and Kohn, 2022) |
+| `block`: the fraction of the axons that remain that is blocked, from the slowest one | 0 to 0.65 | the subject with the block (`aidp-*-s2`) of the same study |
+
+  The block is counted over the axons that remain, as an exam sees it, and the run gets
+  `axonConductionBlock` = `block` × (1 − `loss`). The block of the scenario counts over the whole pool
+  from the slowest axon, which is that of the smallest unit, and the loss takes the largest units, so
+  over the whole pool a loss and a block that together reach 1 leave no unit: with both over the
+  whole pool, 48 of the 120 runs of a first screening of Morris had no response.
+- **The seed** is a factor of the Sobol design, drawn from 1 to 1,000,000, so its total index is
+  the share of the variance that comes from the draws of the run.
+- **The runs.** Morris: 20 trajectories of 6 runs on a grid of 4 levels, seeds 1 to 20. Sobol:
+  n = 256 rows in each of the two matrices, 6 factors with the seed, 2,048 runs per exam, drawn
+  pseudo-randomly from the seed 131; intervals from 1,000 bootstrap resamples. Step 0.05 ms, engine
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, built from
+  `f59877e8`. Every run had a response. Across the runs the latency of the M wave of the soleus went
+  from 4.95 to 14.80 ms (5th to 95th percentile) and its amplitude from 0.88 to 6.54 mV; the latency
+  of the H reflex from 27.8 to 66.2 ms.
+
+**The total Sobol indices**: the share of the variance of the measure in which the parameter takes
+part, alone or with others, with the 95% interval.
+
+| Measure | loss | reinnervation | velocity mean | velocity sd | block | seed |
+|---|---|---|---|---|---|---|
+| M wave, soleus: latency | 0.23 [0.17, 0.30] | 0.00 [0.00, 0.00] | 0.88 [0.73, 1.04] | 0.01 [0.00, 0.01] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| M wave, soleus: duration | 0.32 [0.19, 0.50] | 0.00 [0.00, 0.00] | 0.78 [0.55, 1.09] | 0.05 [0.03, 0.08] | 0.06 [0.04, 0.09] | 0.00 [0.00, 0.00] |
+| M wave, soleus: amp | 0.17 [0.13, 0.22] | 0.65 [0.53, 0.79] | 0.32 [0.25, 0.39] | 0.03 [0.02, 0.04] | 0.06 [0.04, 0.08] | 0.00 [0.00, 0.00] |
+| M wave, soleus: area | 0.16 [0.13, 0.21] | 0.79 [0.66, 0.94] | 0.14 [0.11, 0.18] | 0.01 [0.01, 0.02] | 0.10 [0.08, 0.13] | 0.00 [0.00, 0.00] |
+| M wave, soleus: p2p | 0.17 [0.13, 0.21] | 0.68 [0.56, 0.81] | 0.28 [0.22, 0.35] | 0.02 [0.02, 0.03] | 0.07 [0.05, 0.09] | 0.00 [0.00, 0.00] |
+| M wave, tibialis anterior: latency | 0.22 [0.16, 0.29] | 0.00 [0.00, 0.00] | 0.89 [0.74, 1.05] | 0.01 [0.00, 0.01] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| M wave, tibialis anterior: duration | 0.49 [0.34, 0.67] | 0.00 [0.00, 0.00] | 0.68 [0.48, 0.89] | 0.06 [0.04, 0.10] | 0.06 [0.04, 0.08] | 0.00 [0.00, 0.00] |
+| M wave, tibialis anterior: amp | 0.24 [0.19, 0.30] | 0.76 [0.63, 0.90] | 0.23 [0.18, 0.28] | 0.02 [0.01, 0.02] | 0.07 [0.05, 0.09] | 0.00 [0.00, 0.00] |
+| M wave, tibialis anterior: area | 0.22 [0.17, 0.28] | 0.88 [0.74, 1.04] | 0.08 [0.06, 0.11] | 0.01 [0.00, 0.01] | 0.10 [0.08, 0.13] | 0.00 [0.00, 0.00] |
+| M wave, tibialis anterior: p2p | 0.23 [0.17, 0.31] | 0.82 [0.67, 0.98] | 0.19 [0.15, 0.24] | 0.01 [0.01, 0.02] | 0.07 [0.05, 0.09] | 0.00 [0.00, 0.00] |
+| H reflex, soleus: latency | 0.22 [0.15, 0.29] | 0.00 [0.00, 0.00] | 0.89 [0.74, 1.06] | 0.01 [0.00, 0.01] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] |
+| H reflex, soleus: duration | 0.70 [0.55, 0.87] | 0.00 [0.00, 0.00] | 0.86 [0.71, 1.05] | 0.31 [0.22, 0.44] | 0.06 [0.04, 0.09] | 0.05 [0.00, 0.12] |
+| H reflex, soleus: amp | 0.17 [0.13, 0.22] | 0.46 [0.35, 0.58] | 0.58 [0.47, 0.71] | 0.08 [0.06, 0.11] | 0.01 [0.00, 0.01] | 0.00 [0.00, 0.00] |
+| H reflex, soleus: area | 0.15 [0.11, 0.19] | 0.55 [0.43, 0.67] | 0.54 [0.43, 0.67] | 0.06 [0.04, 0.10] | 0.03 [0.02, 0.04] | 0.00 [0.00, 0.00] |
+| H reflex, soleus: p2p | 0.15 [0.12, 0.19] | 0.50 [0.38, 0.63] | 0.57 [0.46, 0.70] | 0.07 [0.05, 0.09] | 0.02 [0.01, 0.03] | 0.00 [0.00, 0.00] |
+
+**What each measure sees.** The screening of Morris ranks the parameters in the same order (the mean
+absolute elementary effect over the whole range: in the M wave of the soleus, 4.3 mV of amplitude
+for the reinnervation, 2.4 for the mean velocity, 2.2 for the loss, 0.9 for the block and 0.4 for the
+spread of the velocities).
+
+1. **The latencies** of the three responses see the mean velocity (0.88 and 0.89) and the loss (0.22
+   and 0.23), which takes the largest units, whose axons are the fastest. The sum above 1 is an
+   interaction: how much the loss delays the response depends on how slow the axons that remain are.
+   The reinnervation does not move them at all (its runs give the same latency to the last digit),
+   nor does the block (0.00: it takes the slowest axons, and the latency is that of the fastest; at
+   most 0.10 ms).
+2. **The size of the M waves** (amplitude, area, peak to peak) sees the reinnervation first (0.65 to
+   0.88), then the loss (0.16 to 0.24) and the mean velocity (0.08 to 0.32: slower and more
+   dispersed potentials cancel each other in part). The block weighs little (0.06 to 0.10), because
+   the axons it blocks first are those of the smallest units, whose potentials are the smallest.
+   **The size of the H reflex** sees the reinnervation and the mean velocity about equally (0.46 to
+   0.58), the loss less (0.15 to 0.17), and the block hardly (0.01 to 0.03).
+3. **The durations** see the mean velocity and the loss. The duration of the H reflex is the only
+   measure that sees the spread of the velocities (0.31 [0.22, 0.44]); elsewhere it stays at 0.08 or
+   below.
+
+**What no measure sees.**
+
+- **The seed.** The M waves are the same with any seed, bit for bit: swapping the seed changed none of
+  the 256 runs of the design. The H reflex changes with it a little: a total index of 0.00 in all
+  but its duration (0.05 [0.00, 0.12]). The noise of a run hides no parameter in these exams, and a
+  run per set of parameters is enough to measure them.
+- **None of the five parameters is unseen by every measure, but each exam is blind to some.** The
+  reinnervation is unseen by every latency and duration (exactly), the block by every latency, and
+  the spread of the velocities by everything but the duration of the H reflex. The block is the
+  weakest of the five: at most 0.10 in any measure, in the area of the M waves, where the
+  reinnervation weighs about eight times more. With these exams, an inference (issue
+  #112) can expect the mean velocity from the latencies and the reinnervation from the size of the
+  responses, but will have little to say about the block and the spread of the velocities.
+
+**What this does not show.**
+
+- **The first-order indices are not precise at n = 256.** For the latencies and the durations, the
+  interval of the first-order index of the mean velocity spans ±0.5 to ±1 and its estimate passes 1:
+  the estimator of Saltelli et al. (2010) against measures with a long tail (the latency of the H
+  reflex reaches 103 ms). `report.md` gives them with their intervals; the reading above rests on
+  the total indices (Jansen, 1999), whose intervals are within ±0.3.
+- **The block of ReMoto is along the whole axon**, not at a site, so a distal and a proximal pulse see
+  the same block, and the comparison that defines a conduction block in an exam (the amplitude lost
+  between the two) cannot be made. Here the block only appears as the loss of the smallest units.
+- The Ia afferents keep their velocities, as in the `aidp-*` scenarios; slower afferents would delay
+  the H reflex too. The reflex is that of the full Ia volley, without M wave or collision, and not
+  the largest reflex of a recruitment curve. The F wave does not exist in ReMoto (issue #125).
+- The ranges of the velocities and of the block come from three subjects, and those of the loss and
+  of the reinnervation from a model, not from patients. The sampling is pseudo-random, not a
+  quasi-random sequence, which would give the same precision with fewer runs.

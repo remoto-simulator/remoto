@@ -149,6 +149,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   median recruitment threshold is 5.9% of the maximal torque in the tibialis anterior and 5.1 to
   5.6% in the three muscles of the triceps surae. The level is a column of a design of
   `remoto sweep`. The public scenarios are now 53; the references of the other 51 are untouched.
+- **Global sensitivity analysis in pyremoto** (issue #131), with numpy alone. `pyremoto.sensitivity`
+  builds the designs and computes the indices of the screening of Morris (1991; `morris_design` and
+  `morris`: the mean, the mean of the absolute values and the standard deviation of the elementary
+  effects) and of Sobol (`sobol_design` and `sobol`: the first-order index of Saltelli et al., 2010,
+  and the total one of Jansen, 1999, with bootstrap intervals). The rows of a design go to
+  `sweep_local(design=...)`; in the Sobol design the seed of each run is one more factor, whose total
+  index is the share of the variance that comes from the draws of the run. Tests check the indices
+  against the Ishigami function. `python/examples/disease_sensitivity.py` is the study of the issue,
+  five parameters of a neuropathy against the M waves of the soleus and the tibialis anterior and the
+  H reflex of the soleus, and section 16 of `MODEL-NOTES.md` its result: the latencies see the mean
+  velocity and the loss, the size of the responses the reinnervation first, the conduction block
+  little (a total index of 0.10 at most) and the seed of the run almost nothing (0.05, in the
+  duration of the H reflex).
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
