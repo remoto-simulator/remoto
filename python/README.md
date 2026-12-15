@@ -180,7 +180,7 @@ test.parameters["settings.reinnervation.SOL"].coverage   # {0.5: ..., 0.8: ..., 
 Every measure must be positive (an absent response has no logarithm), and a parameter the measures do
 not see keeps the prior as its posterior. `python/examples/disease_inference.py` is the study of issue
 #112: the five parameters of the neuropathy of issue #131 from the M waves and the H reflex of the
-ankle, with the noise of an exam (section 17 of `MODEL-NOTES.md`).
+ankle, with the noise of an exam (section 18 of `MODEL-NOTES.md`).
 
 ## Calibrate a descending command
 

@@ -809,7 +809,7 @@ trained on runs drawn from a uniform prior stands in for ReMoto, and the posteri
 one person, each with the coefficient of variation of repeated exams, comes from importance sampling
 over draws of the prior, the error of the surrogate added to the noise of the exam. `recovery` is the
 recovery test on runs of known parameters: the coverage of the intervals and the contraction of the
-posterior. See `python/README.md` and section 17 of `MODEL-NOTES.md` (issue #112).
+posterior. See `python/README.md` and section 18 of `MODEL-NOTES.md` (issue #112).
 
 **The measures of an isometric experiment.** The measures of `remoto sweep` are taken on the series
 as the engine wrote them. `pyremoto.analysis` (Python) measures a run as an experiment on force
