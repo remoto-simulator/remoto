@@ -180,6 +180,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of the 74 units that have one is −0.14 spikes/s, where the young adults of the open dataset
   OSF 3maut have 4.2. The public scenarios are now 54; the references of the other 53 are
   untouched.
+- **Simulation-based inference in pyremoto** (issue #112), with numpy alone. `pyremoto.inference`
+  trains a surrogate of ReMoto (`fit_surrogate`: a multilayer perceptron on the logarithm of the
+  measures, trained by Adam, with its error measured on runs it did not train on) and gives the
+  posterior of the parameters for the measures of an exam (`Bank.posterior`: a bank of draws of a
+  uniform prior reweighted by a normal likelihood on the logarithm of each measure, whose variance
+  is that of the exam plus the error of the surrogate). `prior_design` draws the rows for
+  `sweep_local(design=...)`, `add_noise` gives a measure the noise of an exam, and `recovery` is the
+  recovery test: the coverage of the central intervals against a binomial band, the contraction and
+  the error of each parameter. `python/examples/disease_inference.py` is the study of the issue: the
+  five parameters of a neuropathy of issue #131, 2,000 runs to train and 400 to test in each exam
+  of the ankle, the latencies and amplitudes of the M waves and the latency of the H reflex with the
+  test-retest noise of Kong, Lesser and Gozani (2009). Section 18 of `MODEL-NOTES.md` is its
+  result: the intervals are right for all five parameters; the mean velocity is recovered
+  (contraction 0.88), the reinnervation in part (0.60) and the loss less (0.36); the spread of the
+  velocities and the block are not (0.04).
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 

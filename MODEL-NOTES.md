@@ -1900,3 +1900,157 @@ The rates in spikes/s, medians over the units.
   down is raised for the same input, which takes away the difference that ΔF measures. Not tried:
   the persistent sodium of the continuous kinetics, which `persistentModulation` also scales
   (section 10), and a command with a lower base.
+
+## 18. The parameters of a neuropathy from the exams of the ankle: inference and its recovery test
+
+**What is asked (issue #112).** From the measures of the exam of one person, the parameters of
+ReMoto that explain them, with their uncertainty. Before any real exam, the recovery test: on runs
+whose parameters are known, with the noise of an exam added, the inference has to give the
+parameters back, with intervals that hold the true value as often as they say. The library is
+`pyremoto.inference` (numpy only); `python/examples/disease_inference.py` regenerates every number
+below.
+
+- **The method**: Bayesian inference with a surrogate of ReMoto, not neural posterior estimation.
+  A neural network learns the logarithm of each measure as a function of the parameters, from runs
+  of ReMoto. The posterior of an exam is a bank of draws of the prior, reweighted by the likelihood of
+  its measures (importance sampling), with a uniform prior over the ranges. The likelihood is normal
+  on the logarithm of each measure, with the variance of the exam, log(1 + CV²), plus the square of
+  the error of the surrogate on runs it did not train on. Why this one: the surrogate answers in
+  milliseconds, its error is measured and enters the likelihood, a measure can enter or leave with
+  its noise without training again, and numpy is enough. The libraries of neural posterior
+  estimation (`sbi`) need PyTorch. The cost: importance sampling from the prior loses efficiency
+  when the posterior is narrow (the effective sample size, below), and it suits few parameters, here
+  five.
+- **The surrogate**: a multilayer perceptron with two hidden layers of 64 tanh units, the
+  parameters scaled to [0, 1] and the logarithms of the measures standardized. It is trained by Adam
+  (rate 0.003, weight decay 10⁻⁵) on the whole batch for 4,000 epochs, and keeps the weights of the
+  epoch with the least error on the last fifth of the runs, held out.
+- **The exams and the parameters** are those of section 16: the M waves of the soleus and of the
+  tibialis anterior (`cmap`) and the H reflex of the soleus alone (`h`), and `loss`,
+  `reinnervation`, `velocity_mean`, `velocity_sd` and `block` over the same ranges, the block
+  counted over the axons that remain.
+- **The measures and the noise of the exam.** A measure enters only with the coefficient of
+  variation of repeated exams of one person, from a study of test-retest: the between-session-test
+  coefficients of Kong, Lesser and Gozani (2009, *Biomed Eng Online* 8:33,
+  doi:10.1186/1475-925X-8-33, Table 4). That study had 29 people, 25 with symptoms, two sessions 3
+  to 7 days apart, each nerve tested twice in a session, the cursors set by the device, and the
+  outliers of categories I and II removed. The noise is multiplicative and log-normal: a measure y
+  becomes y·exp(σε), with σ² = log(1 + CV²) and ε standard normal.
+
+| Measure | CV | Source (Kong et al., 2009, Table 4) | Error of the surrogate, held out |
+|---|---|---|---|
+| M wave, soleus: latency | 0.095 | distal motor latency, tibial nerve | 0.008 |
+| M wave, soleus: amplitude | 0.236 | CMAP amplitude, tibial nerve | 0.069 |
+| M wave, tibialis anterior: latency | 0.081 | distal motor latency, deep peroneal nerve | 0.011 |
+| M wave, tibialis anterior: amplitude | 0.187 | CMAP amplitude, deep peroneal nerve | 0.078 |
+| H reflex, soleus: latency | 0.038 | mean F-wave latency, tibial nerve, as a stand-in | 0.006 |
+
+  The error of the surrogate is the root mean square of the error of the logarithm (0.01 is about
+  1% of the measure). The latency of the H reflex takes the coefficient of the F wave of the same
+  nerve, a late response along the nerve and the cord, because that study has no H reflex. The
+  amplitude of the H reflex, the durations and the areas have no coefficient from such a study and
+  stay out. The study recorded other muscles with another device, so these are the noise of an exam
+  of that kind, not of these responses.
+- **The runs.** 2,400 rows drawn from the uniform prior (seed 112), each with a seed of its own from
+  1 to 1,000,000, every row in both exams: 4,800 runs, every one with all five measures. The first
+  2,000 train the surrogate (1,600 trained on, 400 held out; the weights of the epoch 3,950); the
+  other 400 are the test, unseen by the surrogate. Step 0.05 ms, engine
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, built from
+  `34becbb5`; the healthy scenarios have the SHA-256 `e1f9538d6d8a…` (`cmap`) and `639369224085…`
+  (`h`) of `Scenario.to_json`, kept whole in `design.json`. The runs took 2 h 36 min, 8 sweeps at a
+  time on 8 logical processors, while another campaign ran on the same machine.
+- **The test.** Each of the 400 test runs gets the noise of the exam (seed 112), and its posterior
+  comes from a bank of 500,000 draws of the prior (seed 112). For each parameter: the coverage of
+  the central intervals of 50, 80, 90 and 95%, the share of the cases whose true value falls in
+  them, against the band in which 99% of the coverages of 400 cases fall if the posterior is right
+  (binomial, normal approximation); the contraction, 1 − the mean posterior variance over the prior
+  variance (Schad, Betancourt and Vasishth, 2021, doi:10.1037/met0000275); and the root mean square
+  error of the posterior mean, against that of the mean of the prior. The coverages are a form of
+  the simulation-based calibration of Talts et al. (2018, arXiv:1804.06788).
+
+| Parameter | Axis of the roadmap | Coverage 0.5 / 0.8 / 0.9 / 0.95 | Contraction | RMS error (prior) |
+|---|---|---|---|---|
+| `loss` | loss of motoneurons and reinnervation | 0.527 / 0.777 / 0.885 / 0.953 | 0.36 | 0.20 (0.26) |
+| `reinnervation` | loss of motoneurons and reinnervation | 0.495 / 0.800 / 0.897 / 0.945 | 0.60 | 0.18 (0.28) |
+| `velocity_mean` | demyelination and conduction block | 0.510 / 0.802 / 0.892 / 0.965 | 0.88 | 3.42 (10.1) m/s |
+| `velocity_sd` | demyelination and conduction block | 0.485 / 0.795 / 0.895 / 0.927 | 0.04 | 1.20 (1.21) m/s |
+| `block` | demyelination and conduction block | 0.530 / 0.830 / 0.912 / 0.958 | 0.04 | 0.18 (0.18) |
+
+The bands of 99%: 0.436 to 0.564 at 0.5, 0.748 to 0.852 at 0.8, 0.861 to 0.939 at 0.9, 0.922 to
+0.978 at 0.95.
+
+**What the test shows.**
+
+1. **The intervals are right for all five parameters**: every coverage is in its band, the closest
+   to the edge the 95% one of `velocity_sd` (0.927, against 0.922). With the noise of the exam and
+   the error of the surrogate in the likelihood, the posterior is neither too narrow nor too wide, in
+   the mean over the prior.
+2. **The mean velocity is recovered** (contraction 0.88; an error of 3.4 m/s, against 10.1 for the
+   mean of the prior), from the three latencies, whose noise is 4 to 10%.
+3. **The reinnervation in part (0.60), the loss less (0.36)**, from the amplitudes, whose noise is
+   19 to 24%, and for the loss also from the latencies, since it takes the fastest axons. Both are
+   better known when the loss is large: in the 118 cases with a loss of 0.6 or more the contraction
+   is 0.51 for the loss and 0.75 for the reinnervation; in the 140 below 0.3, 0.26 and 0.45. The
+   reinnervation acts on the fibres of the lost units, and with little loss there is little to
+   adopt. In the posterior the two are hardly correlated (a median correlation of −0.07 over the
+   400 cases, quartiles −0.24 and 0.08, from a bank of 200,000): the latencies see the loss apart
+   from the reinnervation (section 16), and with them the two do not trade off along a line as with
+   the amplitude alone (issue #112, comment of 13/12).
+4. **The spread of the velocities and the block are not recovered** (contraction 0.04, an error
+   equal to that of the prior). Section 16 expected it: the spread moves only the duration of the H
+   reflex, and the block at most a tenth of the variance of the area of the M waves, neither of them
+   among the measures, and the block weighs little in the amplitude next to its noise. The posterior
+   of these two is the prior, and the coverages show that it says so.
+5. **The effective sample size** of the posteriors is 15,155 in the median, of 500,000 draws; at
+   least 67, in a case with a loss of 0.89 and a reinnervation of 0.03, where the posterior is
+   narrow (a standard deviation of 0.03 for the loss) and few draws of the prior fall in it. Two of
+   the 400 cases have fewer than 300.
+
+**The check in ReMoto.** For the first 50 cases of the test, one row drawn from each posterior
+(seed 112 + the case) was run in ReMoto (seed 1 + the case):
+
+| Measure | surrogate − ReMoto | error held out | ReMoto − observed, in sd of the noise | within 1.645 sd |
+|---|---|---|---|---|
+| M wave, soleus: latency | 0.008 | 0.008 | 1.06 | 0.84 |
+| M wave, soleus: amplitude | 0.091 | 0.069 | 1.01 | 0.92 |
+| M wave, tibialis anterior: latency | 0.011 | 0.011 | 0.88 | 0.92 |
+| M wave, tibialis anterior: amplitude | 0.128 | 0.078 | 1.15 | 0.86 |
+| H reflex, soleus: latency | 0.006 | 0.006 | 1.12 | 0.84 |
+
+The first two columns are root mean squares of the difference of the logarithms; the third, of that
+difference over the standard deviation of the noise.
+
+- **The runs of the posterior fall where the noise puts the exam**: 0.88 to 1.15 standard deviations
+  of the noise, and 84 to 92% within 1.645 of them, where 90% is expected (with 50 cases, a standard
+  error of 4 points).
+- **The surrogate errs at these rows as on the held-out runs in the latencies, but more in the
+  amplitudes**, and its error depends on the loss. On the held-out runs it is 0.03 to 0.04 with a
+  loss below 0.3 and 0.10 to 0.12 with 0.6 or more; at the 50 rows drawn, 0.04 below 0.6 and 0.14
+  to 0.20 at 0.6 or more (20 rows), where the units left are few and the amplitudes small. The
+  likelihood takes one error per measure, too large with a small loss and too small with a large
+  one: with the error of those 20 rows, the standard deviation of the likelihood of the amplitude
+  of the tibialis anterior would be 0.27, not 0.20. The coverages do not show it: in the 72 cases
+  whose posterior mean of the loss is 0.6 or more, every coverage of the five parameters stays in
+  its band (bands of 99% for 72 cases). A surrogate whose error depends on where it is, or more runs
+  with a large loss, was not tried.
+- **Grouped by the true loss instead**, the intervals of the loss hold it less often when it is 0.6
+  or more (0.36 / 0.68 / 0.81 / 0.92 in 118 cases, below the band at 0.5, 0.8 and 0.9) and more
+  often below 0.6 (0.60 at 0.5, above its band). The coverage of a posterior is owed given the
+  measures, not given the true value, and the prior ends at 0.9, near which the posterior pulls
+  toward the middle. How much of it is that and how much the error of the surrogate was not
+  separated.
+
+**What this does not show.**
+
+- **It is not yet a person.** In simulated data the person and the model are the same. The
+  amplitudes of ReMoto are not calibrated against those of a person, so a real exam would enter as
+  ratios to a control (issue #112, comment of 13/12), and the data of #94 and #96 are the next step.
+- **The noise is borrowed**: that of another device in other muscles, and for the latency of the H
+  reflex that of the F wave.
+- **The coverages hold in the mean over the uniform prior**, not for each case; the prior of a
+  population of patients would be another one. One test of 400 cases: of 20 coverages against bands
+  of 99%, one falling out by chance alone has a probability of about 0.18.
+- **The point estimate with Optuna** of the comment of 13/12 was not made; the posterior mean and
+  its intervals stand in its place.
+- **With more measures** the spread and the block might be recovered (the duration of the H reflex
+  sees the spread), but those measures have no coefficient of variation from a study of test-retest.
