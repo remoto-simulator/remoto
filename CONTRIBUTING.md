@@ -57,6 +57,7 @@ Additional rules from [CONSTITUTION.md](CONSTITUTION.md):
 
 - **Language:** code identifiers, Javadoc, code comments, commit messages, documentation (`README.md`, `CONTRIBUTING.md`, `MODEL-NOTES.md`), issues and pull requests are written in **English** (issues #2 to #75 were written in Portuguese and are kept as they are). Existing Portuguese Javadoc in untouched legacy files is translated only in dedicated commits. The user interface and guide pages (`docs/`) are bilingual (English and Portuguese).
 - **Tests explain why:** characterization tests document the measured numbers and link to [MODEL-NOTES.md](MODEL-NOTES.md); assertion messages explain what a failure means.
+- **Every comparison with data has a row:** a change or a note that compares a measure of ReMoto with data from people or animals, or with published values, adds a row to [the validity matrix](MODEL-NOTES.md#the-validity-matrix) at the top of `MODEL-NOTES.md`, or updates the row of that measure: the scenario, the reference and its licence, the result, the condition of the measure, the status and where the comparison is recorded. A measure that has no row, or whose status is not *reproduces*, is not a target for an inference.
 - **Public repo hygiene:** never commit secrets, correspondence, manuscripts, course materials or internal review notes (see [CONSTITUTION.md](CONSTITUTION.md#7-what-belongs-in-this-repository)).
 
 ## 3. Commit conventions
