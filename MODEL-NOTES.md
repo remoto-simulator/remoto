@@ -1417,17 +1417,20 @@ whose first spike falls on the plateau has no threshold and is counted apart).
   `datasets/avrillon2024.md`), the tibialis anterior of one subject from 10 to 80% MVC; Hug et al.
   (2021, `datasets/hug2021jap.md`, the raw files), the soleus and the medial and lateral
   gastrocnemius of 6 subjects at 10, 30 and 50% MVC, three contractions each. Ramps of 5% MVC/s in
-  the tibialis anterior and of 5 s in the triceps surae; plateaus of 15 to 20 s.
+  the tibialis anterior and of 5 s in the triceps surae; plateaus of 15 to 20 s (about 10 s at 70 and
+  80%).
 - **ReMoto**, the public scenarios A11 and A12 (`recruitment-ta-trapezoid` and
-  `recruitment-triceps-trapezoid`) at 10, 30 and 50% of the maximal torque of the model (the tract
+  `recruitment-triceps-trapezoid`) at 10, 30 and 50% of the maximal torque of the model, and the
+  tibialis anterior also at 70 and 80% (the tract
   in a Poisson process at 250 spikes/s: 18.97 N·m in the tibialis anterior, 180.7 N·m in the triceps
   surae), seeds 1 to 5, step 0.05 ms, engine
-  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, 30 runs. The rate
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, 40 runs. The rate
   of the tract rises from a base at which the pool is silent (62.5 and 40 spikes/s) to the rate that
   gives the level with a constant command, with the ramps of the recordings and a plateau as long as
-  the ramp (2, 6 and 10 s in the tibialis anterior, 5 s in the triceps surae). The thresholds are read
-  from the torque of each run, in % of the maximal torque of the model; at 30% the plateau reached
-  27.9 to 32.4% of it in the tibialis anterior and 29.0 to 30.0% in the triceps surae.
+  the ramp (2, 6, 10, 14 and 16 s in the tibialis anterior, 5 s in the triceps surae). The thresholds
+  are read from the torque of each run, in % of the maximal torque of the model; at 30% the plateau
+  reached 27.9 to 32.4% of it in the tibialis anterior and 29.0 to 30.0% in the triceps surae, at 70
+  and 80% of the tibialis anterior 68.4 to 70.2% and 77.6 to 82.8%.
 - **The spread.** A seed of ReMoto draws another subject and another trial (section 12), so the
   spread between seeds stands for that between subjects. Each value below is the median of one
   subject (in Hug et al., its contractions at the level together) or of one seed; the tables give the
@@ -1444,6 +1447,10 @@ The tibialis anterior, every unit with a threshold:
 | 30% | ReMoto | 5 | 0.21 [0.19–0.26] | 16.2 [15.2–16.5] | 7.4 [7.2–7.4] | 0.39 [0.33–0.45] | −0.46 [−0.47 to −0.41] |
 | 50% | people | 5 | 0.66 [0.55–0.82] | 18.6 [15.4–21.3] | 13.2 [9.7–15.4] | 0.38 [0.17–0.49] | −0.25 [−0.49 to −0.04] |
 | 50% | ReMoto | 5 | 0.23 [0.21–0.24] | 18.9 [18.6–19.4] | 6.8 [6.7–7.1] | 0.29 [0.29–0.31] | −0.31 [−0.32 to −0.29] |
+| 70% | people | 1 | 0.64 | 21.9 | 13.4 | 0.30 | −0.29 |
+| 70% | ReMoto | 5 | 0.22 [0.22–0.23] | 21.1 [20.8–21.2] | 6.7 [6.7–6.8] | 0.24 [0.22–0.25] | −0.24 [−0.26 to −0.24] |
+| 80% | people | 1 | 0.60 | 27.0 | 15.3 | 0.47 | −0.29 |
+| 80% | ReMoto | 5 | 0.21 [0.21–0.24] | 21.8 [21.6–22.2] | 6.7 [6.5–6.9] | 0.21 [0.20–0.23] | −0.22 [−0.23 to −0.22] |
 
 The triceps surae at 30% (the medial and the lateral gastrocnemius of ReMoto against GM and GL):
 
@@ -1461,7 +1468,8 @@ every muscle and level, the median threshold of the units of ReMoto is 0.19 to 0
 (0.16 to 0.28 between seeds), against medians of 0.34 to 0.86 in the people. Most of the units
 that fire in ReMoto start early in the ramp, and the plateau rate falls steeply with the threshold:
 −1.25 to −1.32 Hz per % MVC at 10%, −0.46 to −0.50 at 30% and −0.31 to −0.34 at 50% in the four
-muscles, against −0.01 to −0.25 in the people.
+muscles, against −0.01 to −0.25 in the people; only at 70 and 80% in the tibialis anterior (−0.24
+and −0.22) does it come close to that of the people (−0.29, one subject).
 
 **That comparison depends on which units the decomposition finds, which is not known.** ReMoto
 reports every unit that fires: in the tibialis anterior, 145 of 350 at 30% (138 to 149 between
@@ -1469,11 +1477,12 @@ seeds); a decomposition finds a few tens per contraction (62 per record in the t
 30%, 2 to 16 in the triceps surae), and the usual reading is that it favours the larger units, whose
 action potentials stand out, and so the later recruited. Taking, in each seed, only the K largest
 units that fire (the last in the order of the pool), with K the median number of units per record of
-the people, the median threshold of ReMoto becomes 0.31, 0.58 and 0.67 of the level in the
-tibialis anterior at 10, 30 and 50% (against 0.69, 0.51 and 0.66 in the people) and 0.66 to 0.89 in
-the triceps surae (against 0.34 to 0.86). Apart from the tibialis anterior at 10% (one subject) and the lateral
-gastrocnemius (0.84 and 0.86 against 0.80 and 0.82), the people lie between all the units of ReMoto
-and its K largest: the sample alone could account for most of the gap. Which units a decomposition finds was not modelled here.
+the people, the median threshold of ReMoto becomes 0.31, 0.58, 0.67, 0.68 and 0.74 of the level in
+the tibialis anterior at 10, 30, 50, 70 and 80% (against 0.69, 0.51, 0.66, 0.64 and 0.60 in the
+people) and 0.66 to 0.89 in the triceps surae (against 0.34 to 0.86). Apart from the tibialis
+anterior at 10% (one subject) and the lateral gastrocnemius (0.84 and 0.86 against 0.80 and 0.82),
+the people lie between all the units of ReMoto and its K largest: the sample alone could account
+for most of the gap. Which units a decomposition finds was not modelled here.
 
 **At the same thresholds, the rates of the people differ between muscles, and those of ReMoto do
 not.** To compare the rate coding without depending on the sample, the table takes, on each side,
@@ -1486,6 +1495,10 @@ group:
 | TA 30% | 9.2–22.6 | ReMoto | 5 | 13.4 [12.9–13.6] | 7.3 [7.1–7.6] | 0.56 [0.44–0.62] |
 | TA 50% | 22.8–40.8 | people | 5 | 18.4 [15.9–21.7] | 14.3 [9.8–15.4] | 0.41 [0.17–0.50] |
 | TA 50% | 22.8–40.8 | ReMoto | 5 | 14.4 [13.4–14.9] | 6.9 [6.6–7.6] | 0.44 [0.39–0.54] |
+| TA 70% | 28.0–51.8 | people | 1 | 22.0 | 13.7 | 0.32 |
+| TA 70% | 28.0–51.8 | ReMoto | 5 | 16.7 [16.4–16.8] | 6.7 [6.2–7.0] | 0.32 [0.30–0.33] |
+| TA 80% | 36.0–53.1 | people | 1 | 27.0 | 16.8 | 0.48 |
+| TA 80% | 36.0–53.1 | ReMoto | 5 | 17.3 [17.1–17.6] | 7.2 [6.6–7.4] | 0.30 [0.28–0.32] |
 | SOL 10% | 1.2–6.7 | people | 4 | 6.9 [5.4–8.6] | 6.0 [5.1–6.0] | 0.46 [−0.14–0.68] |
 | SOL 10% | 1.2–6.7 | ReMoto | 5 | 11.8 [11.6–12.2] | 6.8 [6.7–7.2] | 1.09 [1.06–1.20] |
 | SOL 30% | 10.1–23.2 | people | 3 | 7.6 [7.2–9.6] | 7.2 [6.7–7.9] | 0.28 [0.19–0.38] |
@@ -1505,7 +1518,11 @@ group:
   the soleus and 2.4 to 3.4 Hz faster in the medial gastrocnemius, above every subject. (The lateral
   gastrocnemius has 1 or 2 subjects in these windows.)
 - **The tibialis anterior.** The slope is within the range of the people, but ReMoto starts the
-  units at 6.9 to 7.3 Hz, against 9.9 and 14.3 Hz, and at 50% stays 4 Hz below on the plateau.
+  units at 6.9 to 7.3 Hz, against 9.9 and 14.3 Hz, and at 50% stays 4 Hz below on the plateau. At
+  70 and 80% (one subject) the gap grows: the units start at 6.7 and 7.2 Hz, against 13.7 and
+  16.8 Hz, and fire 5 and 10 Hz below on the plateau (16.7 and 17.3 against 22.0 and 27.0 Hz). With
+  all the units, the plateau rate of ReMoto stays at 21 to 22 Hz from 70 to 80%, where that of the
+  subject goes from 21.9 to 27.0 Hz.
 - **The same motoneurons.** In configuration 24 the rows of `NEURON_TYPE` and `MARKOV_TYPE` of the
   TA, the SOL, the MG and the LG are equal; only the twitch of the soleus differs (`MOTORUNIT_TYPE`).
   With the same command, the four pools give the same rates: on the plateau at 30%, 16.2 Hz in the
@@ -1520,13 +1537,13 @@ step of issue #103: a larger conductance in the soleus and the gastrocnemii, for
 the same rate at recruitment, and a faster closing in the tibialis anterior, for units that start at
 10 to 14 Hz. (b) Within the S units, all of one type, the afterhyperpolarisation does not change with
 the size of the motoneuron, so nothing makes a later unit start faster, as it does in the tibialis
-anterior of the people. (c) If the decomposition does not favour the larger units, the gap in the
+anterior of the people: with all the units, their rate at recruitment goes from 10.0 Hz at 10 and
+30% to 13.2, 13.4 and 15.3 Hz at 50, 70 and 80%, and that of ReMoto from 8.6 to 6.7 Hz. (c) If the decomposition does not favour the larger units, the gap in the
 thresholds points instead to the spread of excitability of the S units (`THRESHOLD1` to
 `THRESHOLD2`, 12.35 to 16.45 mV, and their sizes).
 
-**What this does not show.** The plateau of ReMoto is shorter than that of the people (2 to 10 s
-against 15 to 20 s). The afferents are off in both scenarios: there is no reflex, which the people
+**What this does not show.** Up to 50% the plateau of ReMoto is shorter than that of the people (2
+to 10 s against 15 to 20 s); at 70 and 80% it is longer (14 and 16 s against about 10 s). The afferents are off in both scenarios: there is no reflex, which the people
 have. The rate of the tract and the torque are not proportional, so a ramp of the command is not a
 ramp of the torque. The forces of Caillet et al. and of Hug et al. are not calibrated: there the
-plateau is taken as the nominal level. The levels of 70 and 80% of the tibialis anterior (one subject
-in the data) were not run. The numbers come from scripts outside this repository.
+plateau is taken as the nominal level. At 70 and 80% the people are one subject. The numbers come from scripts outside this repository.
