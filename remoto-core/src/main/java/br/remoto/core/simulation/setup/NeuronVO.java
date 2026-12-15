@@ -9,6 +9,16 @@ import br.remoto.core.simulation.neuron.NeuronProperties;
 
 public class NeuronVO extends NeuronProperties implements Comparable
 {
+
+	/** Reinnervation: every unit that stays adopts the same share, the rule of issue #91 (the default). */
+	public static final String REINNERVATION_UNIFORM = "uniform";
+
+	/**
+	 * Reinnervation: the fibers of each lost unit go to eight units that stay, drawn at random and
+	 * ranked by size, as in the model of Sleutjes et al. (2023, J Neural Eng 20:056039), issue #122.
+	 */
+	public static final String REINNERVATION_NEIGHBORS = "neighbors";
+
 	private static final long serialVersionUID = 1L;
 
 	// Variable properties
@@ -56,6 +66,11 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// Motoneurons: the fraction of the fibers of the lost motoneurons that the ones that stay adopt
 	// (in the scenario settings, "reinnervation"); 0 = none, as in the original
 	protected double reinnervation;
+
+	// Motoneurons: how the fibers of the lost motoneurons are shared among the ones that stay (in the
+	// scenario settings, "reinnervationRule", issue #122); null = the same factor for every unit that
+	// stays (REINNERVATION_UNIFORM), as in issue #91
+	protected String reinnervationRule;
 
 	// Afferents: the fraction of the fibers of the type that was lost, counted from the largest
 	// fiber down (in the scenario settings, "afferentLoss"); 0 = none, as in the original
@@ -583,6 +598,16 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(reinnervation >= 0 && reinnervation <= 1) )
 			throw new IllegalArgumentException(Texts.text("neuron.reinnervation", "a fração reinervada vai de 0 (nenhuma) a 1 (todas as fibras dos perdidos)"));
 		this.reinnervation = reinnervation;
+	}
+	/** The rule of the reinnervation: null for {@link #REINNERVATION_UNIFORM}, or {@link #REINNERVATION_NEIGHBORS}. */
+	public String getReinnervationRule() {
+		return reinnervationRule;
+	}
+	public void setReinnervationRule(String reinnervationRule) {
+		if( reinnervationRule != null && !REINNERVATION_UNIFORM.equals(reinnervationRule)
+				&& !REINNERVATION_NEIGHBORS.equals(reinnervationRule) )
+			throw new IllegalArgumentException(Texts.text("neuron.reinnervationRule", "a regra da reinervação é \"uniform\" (o mesmo fator em todas) ou \"neighbors\""));
+		this.reinnervationRule = REINNERVATION_UNIFORM.equals(reinnervationRule) ? null : reinnervationRule;
 	}
 	public double getAfferentLoss() {
 		return afferentLoss;

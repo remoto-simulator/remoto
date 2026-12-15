@@ -730,6 +730,19 @@
             maiores, e a onda M cresce pelo mesmo fator. O tempo de contração e a duração do MUAP ficam como
             estavam. A regra não representa o agrupamento de tipos de fibra, a mudança de tipo da fibra adotada,
             uma parte maior para as unidades maiores, nem o tempo que o brotamento leva.</p>
+          <p id="unequal-reinnervation">As mesmas fibras podem, em vez disso, ser repartidas de modo <b>desigual</b>
+            (<i>Regra da reinervação</i>: <i>Oito vizinhas, ordenadas pelo tamanho</i>), como na doença do neurônio
+            motor, em que algumas unidades ficam muito grandes e outras mantêm o tamanho normal. É a regra do modelo
+            de <a href="#ref-sleutjes-2023">Sleutjes e colegas (2023)</a>: as fibras de cada unidade perdida vão para oito unidades que ficam,
+            sorteadas e ordenadas da maior para a menor, que recebem 0,35, 0,35, 0,1, 0,1, 0,03, 0,03, 0,02 e 0,02
+            delas. Cada unidade que fica passa a ter o próprio fator, 1 onde não adotou nada, e as maiores recebem as
+            partes maiores. As fibras adotadas no total, e com elas a força máxima do núcleo, são as da regra
+            uniforme. Os sorteios vêm de um gerador próprio, uma propriedade do sujeito (a semente dele, quando há
+            uma), então as unidades, as posições delas e todos os outros sorteios continuam os mesmos. Diferente
+            daquele modelo, toda unidade que fica conta como vizinha, porque as unidades do ReMoto não têm
+            território, e as unidades perdidas entregam as fibras de uma vez, e não uma depois da outra. A regra
+            uniforme continua o padrão: num músculo desnervado em parte de uma vez, todas as unidades crescem pelo
+            mesmo fator (<a href="#ref-rafuse-1992">Rafuse, Gordon e Orozco, 1992</a>).</p>
           <p id="afferent-loss">As fibras aferentes de um tipo também podem ser <b>perdidas</b>, uma fração contada da
             maior, que são as mais rápidas e as de limiar mais baixo, as primeiras que um pulso no nervo dispara. Uma
             fibra perdida nunca dispara, nem pelo receptor nem pelo estímulo, e por isso não chega a nenhum motoneurônio
@@ -1026,11 +1039,17 @@
           <li id="ref-prochazka-1999"><a class="t" href="https://doi.org/10.1016/S0079-6123(08)62850-2" target="_blank" rel="noopener">Quantifying proprioception</a>
             <span>Prochazka, A. <em>Progress in Brain Research</em>, 123, 133&ndash;142, 1999.</span>
           </li>
+          <li id="ref-rafuse-1992"><a class="t" href="https://doi.org/10.1152/jn.1992.68.4.1261" target="_blank" rel="noopener">Proportional enlargement of motor units after partial denervation of cat triceps surae muscles</a>
+            <span>Rafuse, V. F.; Gordon, T.; Orozco, R. <em>Journal of Neurophysiology</em>, 68(4), 1261&ndash;1276, 1992.</span>
+          </li>
           <li id="ref-raikova-2002"><a class="t" href="https://doi.org/10.1016/S0021-9290(02)00031-3" target="_blank" rel="noopener">Hierarchical genetic algorithm versus static optimization &mdash; investigation of elbow flexion and extension movements</a>
             <span>Raikova, R. T.; Aladjov, H. Ts. <em>Journal of Biomechanics</em>, 35(8), 1123&ndash;1135, 2002.</span>
           </li>
           <li id="ref-simpetru-2026"><a class="t" href="https://doi.org/10.1038/s41467-026-79273-3" target="_blank" rel="noopener">MyoGen: unified biophysical modeling of human neuromotor activity and resulting signals</a>
             <span>S&icirc;mpetru, R. C.; Molinari, R. G.; Rohlf, D. R.; Batichotti, R. L.; Watanabe, R. N.; Elias, L. A.; Del Vecchio, A. <em>Nature Communications</em>, 17, 11532, 2026.</span>
+          </li>
+          <li id="ref-sleutjes-2023"><a class="t" href="https://doi.org/10.1088/1741-2552/acfe9d" target="_blank" rel="noopener">Simulating progressive motor neuron degeneration and collateral reinnervation in motor neuron diseases using a dynamic muscle model based on human single motor unit recordings</a>
+            <span>Sleutjes, B. T. H. M.; Stikvoort Garc&iacute;a, D. J. L.; van Doorn, P. A.; Goedee, H. S.; van den Berg, L. H. <em>Journal of Neural Engineering</em>, 20(5), 056039, 2023.</span>
           </li>
         </ol>
       </div>

@@ -2054,3 +2054,126 @@ difference over the standard deviation of the noise.
   its intervals stand in its place.
 - **With more measures** the spread and the block might be recovered (the duration of the H reflex
   sees the spread), but those measures have no coefficient of variation from a study of test-retest.
+
+## 19. Unequal reinnervation: the sizes of the units that stay
+
+**What is asked (issue #122).** With the reinnervation of issue #91 every unit that stays adopts
+the same share of the fibers of the lost ones, so the units that stay keep the spread of sizes
+they had, scaled by one factor. In motor neuron disease the sprouting is unequal: with a marked
+loss the units range from units of normal size to units many times larger (Sleutjes et al., 2023,
+section 3.3, citing the studies of the number of motor units in ALS), and units of low voltage
+persist late in the disease (Carleton and Brown, 1979, J Neurol Neurosurg Psychiatry 42:42,
+doi:10.1136/jnnp.42.1.42, abstract read). Here a rule that gives that, and the sizes it gives.
+
+- **The rule** (`reinnervationRule` = `"neighbors"`) is that of the model of motor unit loss and
+  collateral reinnervation of Sleutjes, Stikvoort García, van Doorn, Goedee and van den Berg (2023,
+  J Neural Eng 20:056039, doi:10.1088/1741-2552/acfe9d, open access, section 2.4, read in full):
+  when a unit degenerates, its potential, times the efficacy of the reinnervation, is added to at
+  most eight neighbors drawn at random among the units whose territory overlaps its own by more than
+  a cut-off; the eight are ranked from the largest to the smallest and take the weights 0.35, 0.35,
+  0.1, 0.1, 0.03, 0.03, 0.02 and 0.02. Against the CMAP scans of 49 patients and 22 controls
+  (thenar muscles), the plausible values were a cut-off of 40% and an efficacy of 60 to 70%: with
+  80%, the largest unit reached 3.6 mV and 34% of the simulations had one above 2 mV, while units
+  above 1 mV, and rarely above 2 mV, are what is recorded. In ReMoto the efficacy is the
+  reinnervated fraction (`reinnervation`), each lost unit hands that fraction of its maximum to
+  eight units that stay, ranked by their maximum, and the draws come from a generator of the
+  subject of their own (`JointFactory.adoptedByNeighbors`).
+- **Three choices differ from that model.** Every unit that stays is a neighbor: the units of
+  ReMoto have a position but no territory, and in that model a cut-off of 50% or more had a
+  negligible effect and 40% restricted the reinnervation only once few units remained (its
+  figure 4(a)). The lost units hand out their own fibers at once, where that model loses one unit at
+  a time, at random, and a unit that had adopted fibers hands them on, with the efficacy again,
+  when it is lost; in ReMoto the loss is a fraction, from the largest unit down (issue #80). And no
+  fiber is left unadopted for want of a neighbor, so the fibers adopted in all are those of the
+  uniform rule.
+- **The uniform rule stays the default.** After a partial denervation of the triceps surae of the
+  cat, by section of a root, "all MUs increased in size by the same factor", preserving the shape of
+  the distribution of their forces (Rafuse, Gordon and Orozco, 1992, J Neurophysiol 68:1261,
+  doi:10.1152/jn.1992.68.4.1261, abstract read): the uniform rule is that of a loss at once; the
+  rule of the neighbors, that of a progressive disease.
+- **The runs.** The soleus of `projectfr-h-reflex-m-wave` (900 motoneurons, at the positions of its
+  table `MU_POSITION`, the same with every seed), a run of 1 ms for the table of its motor units,
+  with the seeds of the subject 1 to 5, which draw the neighbors. For each seed, the healthy pool
+  and the losses 0.1, 0.25, 0.5, 0.75 and 0.9 with the fractions 0.65 (the middle of the
+  plausible efficacy of Sleutjes et al.) and 1, with each rule. Engine
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, built from the
+  branch of the issue; `python/examples/reinnervation_sizes.py` regenerates the table.
+- **The measures**, over the units that stay: the factor of each unit (its twitch over that of the
+  same unit in the healthy pool); its size at the skin, the amplitude of its MUAP times its
+  attenuation to the skin, over the median size of the healthy pool; the largest unit over the sum
+  of the sizes of the units that stay, a stand-in for the largest step of a scan of the M wave over
+  its maximum (without the cancellation of phases nor the thresholds of the axons); and the mean size
+  over that of the healthy pool.
+
+The mean over the five seeds, the smallest and the largest in brackets where the seeds differ (the
+uniform rule draws nothing, and the positions are those of the scenario):
+
+| Loss | Units that stay | Fraction | Rule | Adopted nothing | Factor: smallest / median / largest | Size: median / largest | Smaller than the healthy median | Largest over the sum | Mean size |
+|---|---:|---|---|---|---|---|---|---|---|
+| 0.1 | 810 | 0.65 | uniform | 0 | 1.35 / 1.35 / 1.35 | 1.21 / 19.4 | 0.42 | 0.010 | 1.17 |
+| | | | neighbors | 0.42 [0.41, 0.43] | 1 / 1.14 / 5.2 [4.0, 6.2] | 1.09 / 28.2 [24.3, 34.3] | 0.46 | 0.015 | 1.17 |
+| | | 1 | uniform | 0 | 1.54 / 1.54 / 1.54 | 1.38 / 22.1 | 0.39 | 0.010 | 1.33 |
+| | | | neighbors | 0.42 [0.41, 0.43] | 1 / 1.22 / 7.4 [5.6, 9.0] | 1.19 / 37.8 [30.7, 47.2] | 0.44 | 0.018 | 1.33 |
+| 0.25 | 675 | 0.65 | uniform | 0 | 1.83 / 1.83 / 1.83 | 1.43 / 22.7 | 0.40 | 0.013 | 1.32 |
+| | | | neighbors | 0.07 [0.06, 0.09] | 1 / 1.57 / 8.1 [6.2, 10.8] | 1.21 / 34.0 [25.2, 52.2] | 0.44 | 0.019 | 1.31 |
+| | | 1 | uniform | 0 | 2.28 / 2.28 / 2.28 | 1.78 / 28.2 | 0.32 | 0.013 | 1.64 |
+| | | | neighbors | 0.07 [0.06, 0.09] | 1 / 1.88 / 11.9 [9.0, 16.0] | 1.41 / 47.4 [35.1, 74.8] | 0.40 | 0.022 | 1.63 |
+| 0.5 | 450 | 0.65 | uniform | 0 | 3.83 / 3.83 / 3.83 | 1.89 / 27.8 | 0.29 | 0.017 | 1.82 |
+| | | | neighbors | 0 | 1.13 / 3.19 / 13.9 [10.8, 18.1] | 1.63 / 39.5 [34.1, 43.8] | 0.36 | 0.025 | 1.78 |
+| | | 1 | uniform | 0 | 5.36 / 5.36 / 5.36 | 2.64 / 38.9 | 0.18 | 0.017 | 2.54 |
+| | | | neighbors | 0 | 1.19 / 4.37 / 20.9 [16.1, 27.3] | 2.22 / 57.5 [49.3, 64.6] | 0.28 | 0.026 | 2.49 |
+| 0.75 | 225 | 0.65 | uniform | 0 | 14.5 / 14.5 / 14.5 | 3.75 / 61.4 | 0.10 | 0.036 | 3.84 |
+| | | | neighbors | 0 | 3.6 / 11.2 / 32.0 [29.0, 36.1] | 3.15 / 89.3 [69.3, 100.4] | 0.19 | 0.055 | 3.63 |
+| | | 1 | uniform | 0 | 21.7 / 21.7 / 21.7 | 5.64 / 92.2 | 0.08 | 0.036 | 5.76 |
+| | | | neighbors | 0 | 5.0 / 16.8 / 48.6 [44.0, 54.9] | 4.70 / 135 [104, 152] | 0.13 | 0.056 | 5.44 |
+| 0.9 | 90 | 0.65 | uniform | 0 | 80.3 / 80.3 / 80.3 | 11.2 / 117 | 0.01 | 0.065 | 10.1 |
+| | | | neighbors | 0 | 24.1 / 53.7 / 161 [149, 179] | 9.58 / 189 [158, 249] | 0.07 | 0.103 | 10.3 |
+| | | 1 | uniform | 0 | 123 / 123 / 123 | 17.1 / 180 | 0 | 0.065 | 15.5 |
+| | | | neighbors | 0 | 36.6 / 82.1 / 248 [229, 275] | 14.6 / 290 [242, 382] | 0.02 | 0.103 | 15.8 |
+
+**What the measure shows.**
+
+1. **With a small loss, many units stay as they were and a few grow much.** With 10% lost, 42% of
+   the units that stay adopt nothing (factor 1), where every unit grows by 1.35 or 1.54 with the
+   uniform rule, and the largest factor is 4 to 9; with 25%, 7% adopt nothing. With half the pool
+   lost or more every unit adopts something: each lost unit picks eight, and 450 units lost pick
+   each unit that stays eight times on average.
+2. **With a large loss the factors spread over an order of magnitude**: from 3.6 to 32 (0.75,
+   fraction 0.65) and from 24 to 161 (0.9), around a median below the uniform factor, since the
+   largest units take the largest shares. In ReMoto the loss takes the largest units first, so the
+   units that stay are the small ones and every factor is large: 14.5 for every unit with the
+   uniform rule at 0.75.
+3. **Units of low voltage persist longer** (Carleton and Brown, 1979): the share of the units that
+   stay smaller at the skin than the median unit of the healthy pool is 0.19 against 0.10 at 0.75
+   and 0.07 against 0.01 at 0.9 (fraction 0.65).
+4. **The largest unit** is larger: 89 times the median unit of the healthy pool against 61 at 0.75,
+   189 against 117 at 0.9 (fraction 0.65), and a share of the sum of the sizes 1.5 times that of the
+   uniform rule (0.055 against 0.036, 0.103 against 0.065): larger steps in a scan of the M wave.
+   In the thenar muscles of the model of Sleutjes et al., where half the units are below 25 µV, the
+   largest simulated unit was 1.8 mV (efficacy 60%) and 2.9 mV (70%), at least 72 and 116 times
+   that median; the recorded enlarged units reach 1 mV and rarely 2 mV, 40 and 80 times. With the
+   fraction 0.65, ReMoto is in that range at 0.75 with the neighbors (89) and below it with the
+   uniform rule (61); at 0.9, at its upper end with the uniform rule (117) and beyond it with the
+   neighbors (189).
+5. **The mean size is that of the uniform rule** to within 6%, as the fibers adopted are the same
+   (in force; at the skin the share of each unit depends on its depth). With the fraction 0.65 and
+   75% lost it is 3.6 to 3.8 times the healthy mean; in the thenar muscles of 22 patients with ALS,
+   whose number of units was 25% of that of the controls on average (67.1 ± 90.6 against
+   263.3 ± 116.8), the mean surface potential was 3.75 times that of the controls
+   (352.9 ± 328.4 against 94.1 ± 30.3 µV·ms, an area; Wang and Delwaide, 1998, Electroencephalogr
+   Clin Neurophysiol 109:36, doi:10.1016/s0924-980x(97)00071-4, abstract read). That fits the
+   efficacy of 60 to 70% of Sleutjes et al., and is a property of the fraction, not of the rule.
+
+**What this does not show.**
+
+- **The distribution of the sizes is compared with a model and with means, not with the units of
+  patients.** The human studies that give the sizes unit by unit (Hansen and Ballantyne, 1978;
+  Carleton and Brown, 1979; the scans of MScanFit) were not read beyond their abstracts, and the
+  comparisons above cross muscles (thenar against soleus), measures (amplitude, area, the size at
+  the skin of ReMoto) and conditions (the model loses units at random, ReMoto from the largest).
+- **The size at the skin** is the amplitude of the MUAP times the attenuation of the unit, not the
+  peak to peak of the potential at an electrode, and ignores the shape of the MUAP.
+- **The shape of the reinnervated MUAP** (a longer duration, more phases) is another question,
+  left out here: the factor scales the amplitude of the MUAP and its twitch, not its shape.
+- **No time**: the sprouting is there at once, with no instability of the new end plates and no
+  sequence of losses.

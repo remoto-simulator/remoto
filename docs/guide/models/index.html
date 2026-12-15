@@ -731,6 +731,18 @@
             duration of the MUAP stay as they were. The rule does not represent the grouping of fiber types, the
             change of type of the adopted fibers, a larger share for the larger units, nor the time the sprouting
             takes.</p>
+          <p id="unequal-reinnervation">The same fibers can be shared <b>unequally</b> instead (<i>Rule of the
+            reinnervation</i>: <i>Eight neighbors, ranked by size</i>), as in motor neuron disease, where a few units
+            grow very large while others keep a normal size. This is the rule of the model of <a href="#ref-sleutjes-2023">Sleutjes and colleagues
+            (2023)</a>: the fibers of each lost unit go to eight units that stay, drawn at random and ranked from the
+            largest to the smallest, which take 0.35, 0.35, 0.1, 0.1, 0.03, 0.03, 0.02 and 0.02 of them. Each unit
+            that stays then has its own factor, 1 where it adopted nothing, and the larger units take the larger
+            shares. The fibers adopted in all, and so the maximum force of the pool, are those of the uniform rule.
+            The draws come from a generator of their own, a property of the subject (its seed, when it has one), so
+            the units, their positions and every other draw stay the same. Unlike that model, every unit that stays
+            counts as a neighbor, since the units of ReMoto have no territory, and the lost units hand out their
+            fibers at once rather than one after the other. The uniform rule stays the default: in a muscle partly
+            denervated at once, every unit grows by the same factor (<a href="#ref-rafuse-1992">Rafuse, Gordon and Orozco, 1992</a>).</p>
           <p id="afferent-loss">The afferent fibers of a type may also be <b>lost</b>, a fraction counted from the
             largest, which are the fastest and the ones of lowest threshold, the first a pulse on the nerve fires. A
             lost fiber never fires, from its receptor or from the stimulus, and so reaches no motoneuron and no
@@ -1026,11 +1038,17 @@
           <li id="ref-prochazka-1999"><a class="t" href="https://doi.org/10.1016/S0079-6123(08)62850-2" target="_blank" rel="noopener">Quantifying proprioception</a>
             <span>Prochazka, A. <em>Progress in Brain Research</em>, 123, 133&ndash;142, 1999.</span>
           </li>
+          <li id="ref-rafuse-1992"><a class="t" href="https://doi.org/10.1152/jn.1992.68.4.1261" target="_blank" rel="noopener">Proportional enlargement of motor units after partial denervation of cat triceps surae muscles</a>
+            <span>Rafuse, V. F.; Gordon, T.; Orozco, R. <em>Journal of Neurophysiology</em>, 68(4), 1261&ndash;1276, 1992.</span>
+          </li>
           <li id="ref-raikova-2002"><a class="t" href="https://doi.org/10.1016/S0021-9290(02)00031-3" target="_blank" rel="noopener">Hierarchical genetic algorithm versus static optimization &mdash; investigation of elbow flexion and extension movements</a>
             <span>Raikova, R. T.; Aladjov, H. Ts. <em>Journal of Biomechanics</em>, 35(8), 1123&ndash;1135, 2002.</span>
           </li>
           <li id="ref-simpetru-2026"><a class="t" href="https://doi.org/10.1038/s41467-026-79273-3" target="_blank" rel="noopener">MyoGen: unified biophysical modeling of human neuromotor activity and resulting signals</a>
             <span>S&icirc;mpetru, R. C.; Molinari, R. G.; Rohlf, D. R.; Batichotti, R. L.; Watanabe, R. N.; Elias, L. A.; Del Vecchio, A. <em>Nature Communications</em>, 17, 11532, 2026.</span>
+          </li>
+          <li id="ref-sleutjes-2023"><a class="t" href="https://doi.org/10.1088/1741-2552/acfe9d" target="_blank" rel="noopener">Simulating progressive motor neuron degeneration and collateral reinnervation in motor neuron diseases using a dynamic muscle model based on human single motor unit recordings</a>
+            <span>Sleutjes, B. T. H. M.; Stikvoort Garc&iacute;a, D. J. L.; van Doorn, P. A.; Goedee, H. S.; van den Berg, L. H. <em>Journal of Neural Engineering</em>, 20(5), 056039, 2023.</span>
           </li>
         </ol>
       </div>
