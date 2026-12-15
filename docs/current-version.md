@@ -796,6 +796,13 @@ times the number of seeds in simulations. The rate is written where the scenario
 the constant signal of the tract (`DESCENDING_COMMANDS.AMP`) when it has one, since the engine adds
 a signal to the mean interval. See `python/README.md`.
 
+**Global sensitivity of the measures.** `pyremoto.sensitivity` (Python, numpy alone) makes the
+designs of the screening of Morris and of the Sobol indices for a design of `remoto sweep`, and reads
+the indices from the measures of the runs: which parameter moves which measure over the whole range
+of all of them, and which parameter no measure sees. In the Sobol design the seed of each run is one
+more factor, so the noise of the run has an index of its own. See `python/README.md` and section 16
+of `MODEL-NOTES.md` (issue #131).
+
 **The measures of an isometric experiment.** The measures of `remoto sweep` are taken on the series
 as the engine wrote them. `pyremoto.analysis` (Python) measures a run as an experiment on force
 variability does: `steady` filters the whole series with a zero-phase Butterworth low-pass filter

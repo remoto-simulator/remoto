@@ -434,6 +434,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `Client(endereço)` | um servidor do ReMoto: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(cenário, alvos, ...)`, `rate_targets(...)`, `set_descending_command(...)` | procurar ou gravar o comando descendente (extra `calibrate`) |
 | `steady(série, de, até, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)` | medir uma contração como num experimento (extra `analysis`) |
+| `morris_design(...)`, `morris(...)`, `sobol_design(...)`, `sobol(...)`, em `pyremoto.sensitivity` | que parâmetro mexe em que medida: a triagem de Morris e os índices de Sobol, a partir das corridas de um design |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, arquivo)` | exportar (extras `neo` e `nwb`) |
 
 Cada função tem a sua documentação, em inglês, que o Python mostra com `help(nome)`, por exemplo
