@@ -195,6 +195,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   result: the intervals are right for all five parameters; the mean velocity is recovered
   (contraction 0.88), the reinnervation in part (0.60) and the loss less (0.36); the spread of the
   velocities and the block are not (0.04).
+- **Unequal reinnervation** (issue #122): `reinnervationRule`, per pool, is `"uniform"` (the
+  default, the rule of #91) or `"neighbors"`, the rule of the model of motor unit loss and
+  collateral reinnervation of Sleutjes et al. (2023): the fibers of each lost unit go to eight units
+  that stay, drawn at random and ranked from the largest to the smallest, which take 0.35, 0.35,
+  0.1, 0.1, 0.03, 0.03, 0.02 and 0.02 of them. The fibers adopted in all are those of the uniform
+  rule, also with fewer than eight units that stay, and the draws come from a generator of the
+  subject of their own, so no other draw changes; without the key, or with `"uniform"`, the public
+  scenarios are the same, bit for bit. The editor has the choice next to the reinnervated fraction.
+  `python/examples/reinnervation_sizes.py` measures the sizes of the units that stay, and section
+  19 of `MODEL-NOTES.md` gives them: in the soleus, with 10% lost, 42% of the units that stay adopt
+  nothing and the largest grows 4 to 9 times; with 75% lost the factors go from 3.6 to 32 (with the
+  fraction 0.65), where the uniform rule gives 14.5 to every unit, and the units smaller than the
+  median of the healthy pool are 19% of those that stay, against 10%.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 

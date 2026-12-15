@@ -19,9 +19,10 @@ the reinnervated fraction (``--fractions``) and the rule. 0.65 is the middle of 
 **The measures**, over the units that stay, from ``tabela-unidades-motoras-SOL``:
 
 - the factor of each unit, its twitch over that of the same unit in the healthy pool: the share of
-  the units that adopted nothing (factor 1), the median, the 90th percentile and the largest;
+  the units that adopted nothing (factor 1), the smallest, the median and the largest;
 - the size of each unit at the skin, the amplitude of its MUAP times the attenuation to the skin,
-  over the median size of the healthy pool: the median, the 90th percentile and the largest;
+  over the median size of the healthy pool: the median, the 90th percentile and the largest, and
+  the share of the units that stay smaller than that median, units of a normal or low voltage;
 - the largest unit as a share of the sum of the sizes of the units that stay, a stand-in for the
   largest step of a scan of the M wave over its maximum (it ignores the cancellation of phases and
   the thresholds of the axons);
@@ -85,10 +86,11 @@ def measure(healthy: list[dict], lost: list[dict], loss: float) -> dict:
     factor = np.array([b["twitch"] / a["twitch"] for a, b in zip(healthy[:kept], lost[:kept])])
     size = np.array([r["size"] for r in lost[:kept]]) / ref
     return {"kept": kept, "adopted_nothing": float(np.mean(factor == 1)),
-            "factor_median": float(np.median(factor)), "factor_p90": float(np.quantile(factor, 0.9)),
+            "factor_min": float(factor.min()), "factor_median": float(np.median(factor)),
             "factor_max": float(factor.max()),
             "size_median": float(np.median(size)), "size_p90": float(np.quantile(size, 0.9)),
-            "size_max": float(size.max()), "largest_share": float(size.max() / size.sum()),
+            "size_max": float(size.max()), "below_median": float(np.mean(size < 1)),
+            "largest_share": float(size.max() / size.sum()),
             "mean_ratio": float(size.mean() / (np.mean([r["size"] for r in healthy]) / ref))}
 
 
@@ -96,7 +98,7 @@ def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--out", required=True)
     p.add_argument("--subjects", type=int, nargs="+", default=[1, 2, 3, 4, 5])
-    p.add_argument("--losses", type=float, nargs="+", default=[0.5, 0.75, 0.9])
+    p.add_argument("--losses", type=float, nargs="+", default=[0.1, 0.25, 0.5, 0.75, 0.9])
     p.add_argument("--fractions", type=float, nargs="+", default=[0.65, 1.0])
     p.add_argument("--jobs", type=int, default=4)
     args = p.parse_args(argv)
@@ -122,9 +124,10 @@ def main(argv: list[str] | None = None) -> None:
              f"The soleus of `{BASE.stem}`, {len(tables[(args.subjects[0], 0.0, 0.0, 'uniform')])} motoneurons; "
              f"seeds of the subject {args.subjects}; the mean over the seeds, and in brackets the smallest "
              "and the largest. Sizes at the skin over the median size of the healthy pool.\n",
-             "| Loss | Fraction | Rule | Units that stay | Adopted nothing | Factor: median / p90 / largest "
-             "| Size: median / p90 / largest | Largest over the sum | Mean size over the healthy mean |",
-             "|---|---|---|---|---|---|---|---|---|"]
+             "| Loss | Fraction | Rule | Units that stay | Adopted nothing | Factor: smallest / median / largest "
+             "| Size: median / p90 / largest | Smaller than the healthy median | Largest over the sum "
+             "| Mean size over the healthy mean |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
 
     def cell(group: list[dict], key: str, digits: int = 2) -> str:
         v = [g[key] for g in group]
@@ -135,8 +138,9 @@ def main(argv: list[str] | None = None) -> None:
             for r in RULES:
                 g = [x for x in rows if x["loss"] == l and x["fraction"] == f and x["rule"] == r]
                 lines.append(f"| {l} | {f} | {r} | {g[0]['kept']} | {cell(g, 'adopted_nothing')} | "
-                             f"{cell(g, 'factor_median')} / {cell(g, 'factor_p90')} / {cell(g, 'factor_max')} | "
+                             f"{cell(g, 'factor_min')} / {cell(g, 'factor_median')} / {cell(g, 'factor_max')} | "
                              f"{cell(g, 'size_median')} / {cell(g, 'size_p90')} / {cell(g, 'size_max')} | "
+                             f"{cell(g, 'below_median')} | "
                              f"{cell(g, 'largest_share', 3)} | {cell(g, 'mean_ratio')} |")
     (folder / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
