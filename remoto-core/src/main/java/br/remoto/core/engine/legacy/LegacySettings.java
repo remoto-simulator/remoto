@@ -175,6 +175,18 @@ public final class LegacySettings {
     public static final String REINNERVATION = "reinnervation";
 
     /**
+     * How the fibers of the lost motoneurons are shared among the ones that stay, which the original
+     * did not have: "nucleus" → {@code "neighbors"} (issue #122) for the rule of the model of
+     * Sleutjes et al. (2023, J Neural Eng 20:056039): the fibers of each lost unit go to eight units
+     * that stay, drawn at random and ranked from the largest to the smallest, which adopt 0.35, 0.35,
+     * 0.1, 0.1, 0.03, 0.03, 0.02 and 0.02 of what that unit gives, so a few units grow much and some
+     * not at all. The draws come from a generator of their own, a property of the subject, so they
+     * change no other draw; the fibers adopted in all are those of {@link #REINNERVATION}. Without a
+     * value, or with {@code "uniform"}, every unit that stays takes the same share (issue #91).
+     */
+    public static final String REINNERVATION_RULE = "reinnervationRule";
+
+    /**
      * The modulation of the persistent currents of a motoneuron pool, which the original did not
      * have: "nucleus" → a factor, 0 or more, that scales the persistent currents of every motoneuron
      * of the pool together, the gain of the calcium current of the dendrite (with γCa, the
@@ -336,7 +348,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
-            PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
+            REINNERVATION_RULE, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
             HILL_ACCELERATION, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
@@ -504,6 +516,14 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
                         && reinnervations.get(neu.getCdNucleus()) != null) {
                     neu.setReinnervation(((Number) number(reinnervations.get(neu.getCdNucleus()))).doubleValue());
+                }
+            }
+        }
+        if (settings.get(REINNERVATION_RULE) instanceof Map<?, ?> rules) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
+                        && rules.get(neu.getCdNucleus()) != null) {
+                    neu.setReinnervationRule(rules.get(neu.getCdNucleus()).toString());
                 }
             }
         }
@@ -706,8 +726,8 @@ public final class LegacySettings {
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION} and
      * {@link #HILL_ACCELERATION}; the
-     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION} and
-     * {@link #PERSISTENT_MODULATION}; the nucleus
+     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
+     * {@link #REINNERVATION_RULE} and {@link #PERSISTENT_MODULATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; "type>pool" of an afferent type and a motoneuron pool for
      * {@link #PRESYNAPTIC_INHIBITION}; the code of a nerve for {@link #NERVE_STIMULUS}.
@@ -740,6 +760,7 @@ public final class LegacySettings {
                 entries.get(AXON_CONDUCTION_BLOCK).add(neu.getCdNucleus());
                 entries.get(MOTONEURON_LOSS).add(neu.getCdNucleus());
                 entries.get(REINNERVATION).add(neu.getCdNucleus());
+                entries.get(REINNERVATION_RULE).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_MODULATION).add(neu.getCdNucleus());
                 entries.get(AXON_VELOCITY_DISTRIBUTION).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_SODIUM).add(key);
@@ -1067,6 +1088,15 @@ public final class LegacySettings {
         }
         if (!reinnervations.isEmpty()) {
             settings.put(REINNERVATION, reinnervations);
+        }
+        Map<String, Object> rules = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && neu.getReinnervationRule() != null) {
+                rules.put(neu.getCdNucleus(), neu.getReinnervationRule());
+            }
+        }
+        if (!rules.isEmpty()) {
+            settings.put(REINNERVATION_RULE, rules);
         }
         Map<String, Object> afferentLosses = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

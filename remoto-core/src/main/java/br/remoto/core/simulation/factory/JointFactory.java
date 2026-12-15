@@ -397,6 +397,9 @@ public class JointFactory
 	 * <p>The sums the muscles normalize by are not changed: they stand for the capacity of the whole
 	 * muscle, whose fibers are the same. Nothing is drawn, so every other unit and draw is the same.
 	 * Without a loss, or without the setting, every factor stays 1 and nothing changes.
+	 *
+	 * <p>With the rule {@code "neighbors"} (scenario settings "reinnervationRule", issue #122) the same
+	 * fibers are adopted in all, but not in the same share: see {@link #adoptedByNeighbors}.
 	 */
 	private static void reinnervate( Configuration conf, String cdNucleus, NeuronVO reference, MotorUnit[] motorunits )
 	{
@@ -423,11 +426,96 @@ public class JointFactory
 		if( lost == 0 || kept == 0 )
 			return;
 
+		if( NeuronVO.REINNERVATION_NEIGHBORS.equals( reference.getReinnervationRule() ) )
+		{
+			double[] maxima = new double[motorunits.length];
+			boolean[] lostUnits = new boolean[motorunits.length];
+			for( int n = 0; n < motorunits.length; n++ )
+			{
+				MotorUnit mu = motorunits[n];
+				maxima[n] = ReMoto.DistributionMoments.equals( model ) ? 1
+						: raikova ? mu.getGpeakRaikova() * mu.getTwTetRaikova() : mu.getGpeak() * mu.getTwTet();
+				lostUnits[n] = mu.isLost();
+			}
+			// a property of the subject, from a generator of its own: no other draw changes
+			java.util.Random draws = br.remoto.core.model.random.Rng.subjectIndependent( "reinnervation " + cdNucleus );
+			double[] adopted = adoptedByNeighbors( maxima, lostUnits, fraction, draws );
+			for( int n = 0; n < motorunits.length; n++ )
+				if( !lostUnits[n] )
+					motorunits[n].setReinnervation( 1 + adopted[n] / maxima[n] );
+			return;
+		}
+
 		double factor = 1 + fraction * lost / kept;
 		for( MotorUnit mu : motorunits )
 			if( !mu.isLost() )
 				mu.setReinnervation( factor );
 	}
+
+	/**
+	 * The shares of the adopted fibers by the rule of the model of motor unit loss and collateral
+	 * reinnervation of Sleutjes et al. (2023, J Neural Eng 20:056039), issue #122. There, each unit
+	 * that degenerates hands its potential, times the efficacy of the reinnervation, to at most eight
+	 * neighbors drawn at random among the units whose territory overlaps its own; the eight are
+	 * ranked from the largest to the smallest and take the weights 0.35, 0.35, 0.1, 0.1, 0.03, 0.03,
+	 * 0.02 and 0.02. Here each lost unit, in the order of the pool, hands {@code fraction} times its
+	 * maximum to eight units that stay, drawn without replacement, ranked by their maximum (the lower
+	 * index first among equals), with those weights; with fewer than eight units that stay, all of
+	 * them, with the first weights scaled to sum to 1, so the fibers adopted in all are always
+	 * {@code fraction} times the maximum of the lost units, as with the uniform rule.
+	 *
+	 * <p>Three choices differ from that model. Every unit that stays is a neighbor: the units of
+	 * ReMoto have a position but no territory, and the cut-off of overlap of the model, 40%, barely
+	 * restricts the neighbors until few units remain. The lost units are handed out at once, from
+	 * their own fibers, where the model loses one unit at a time and a unit that had adopted fibers
+	 * hands them on when it is lost. And no fiber is left unadopted for want of a neighbor.
+	 *
+	 * @param maxima the maximum of each unit, the measure of its fibers
+	 * @param lost which units are lost
+	 * @param fraction the fraction of the fibers of the lost units that is adopted
+	 * @param draws the generator of the neighbors
+	 * @return the maximum each unit adopts, 0 for the lost units
+	 */
+	static double[] adoptedByNeighbors( double[] maxima, boolean[] lost, double fraction, java.util.Random draws )
+	{
+		int kept = 0;
+		for( boolean l : lost )
+			if( !l )
+				kept++;
+		int[] staying = new int[kept];
+		for( int n = 0, k = 0; n < lost.length; n++ )
+			if( !lost[n] )
+				staying[k++] = n;
+
+		int neighbors = Math.min( NEIGHBOR_WEIGHTS.length, kept );
+		double scale = 0;
+		for( int k = 0; k < neighbors; k++ )
+			scale += NEIGHBOR_WEIGHTS[k];
+
+		double[] adopted = new double[maxima.length];
+		Integer[] chosen = new Integer[neighbors];
+		for( int n = 0; n < maxima.length; n++ )
+		{
+			if( !lost[n] )
+				continue;
+			// a partial shuffle draws the neighbors without replacement, whatever the order it left
+			for( int k = 0; k < neighbors; k++ )
+			{
+				int r = k + draws.nextInt( kept - k );
+				int swap = staying[k];
+				staying[k] = staying[r];
+				staying[r] = swap;
+				chosen[k] = staying[k];
+			}
+			java.util.Arrays.sort( chosen, ( a, b ) -> maxima[a] != maxima[b] ? Double.compare( maxima[b], maxima[a] ) : Integer.compare( a, b ) );
+			for( int k = 0; k < neighbors; k++ )
+				adopted[chosen[k]] += fraction * maxima[n] * NEIGHBOR_WEIGHTS[k] / scale;
+		}
+		return adopted;
+	}
+
+	/** The weights of the eight neighbors, from the largest to the smallest (Sleutjes et al., 2023). */
+	private static final double[] NEIGHBOR_WEIGHTS = { 0.35, 0.35, 0.1, 0.1, 0.03, 0.03, 0.02, 0.02 };
 
 	public void createJoint(Configuration conf, Neuron[][] neurons,
 			MusculotendonSuperClass[] musculotendons, MuscleSpindle[] spindles,

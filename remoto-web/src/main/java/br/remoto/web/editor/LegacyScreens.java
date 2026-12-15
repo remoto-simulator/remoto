@@ -706,7 +706,12 @@ public final class LegacyScreens {
                 List.of(Field.number("Lost fraction of the pool", null, "motoneuronLoss").between(0.0, 1.0),
                         // the fibers of the lost ones that the units that stay adopt (issue #91)
                         Field.number("Reinnervated fraction of the fibers of the lost motoneurons", null, "reinnervation")
-                                .between(0.0, 1.0)));
+                                .between(0.0, 1.0),
+                        // how they are shared: the same factor, or eight neighbors ranked by size (issue #122)
+                        Field.choice("Rule of the reinnervation", "reinnervationRule",
+                                NeuronVO.REINNERVATION_UNIFORM, "The same factor in every unit",
+                                NeuronVO.REINNERVATION_NEIGHBORS, "Eight neighbors, ranked by size")
+                                .whenMissing(NeuronVO.REINNERVATION_UNIFORM)));
         // one value for the pool as well: the modulation of its persistent currents (issue #108)
         Part modulation = new Part("Modulation of the persistent currents (new in ReMoto 4)", Layout.MATRIX,
                 (conf, sel) -> {
@@ -743,9 +748,11 @@ public final class LegacyScreens {
                     if (!items.get(5).isEmpty()) {
                         double lost = ((NeuronVO) items.get(5).get(0)).getMotoneuronLoss();
                         double reinnervated = ((NeuronVO) items.get(5).get(0)).getReinnervation();
+                        String rule = ((NeuronVO) items.get(5).get(0)).getReinnervationRule();
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
                             ((NeuronVO) o).setMotoneuronLoss(lost);
                             ((NeuronVO) o).setReinnervation(reinnervated);
+                            ((NeuronVO) o).setReinnervationRule(rule);
                         }
                     }
                     if (!items.get(6).isEmpty()) {
@@ -808,6 +815,14 @@ public final class LegacyScreens {
                                 + " MUAP grow by the same factor; with 1, the units that stay reach the maximum force of"
                                 + " the whole pool. The contraction time and the duration of the MUAP do not change. It"
                                 + " does nothing without a loss. One value for the whole pool.",
+                        "Rule of the reinnervation: how the fibers of the lost motoneurons are shared. With the"
+                                + " same factor in every unit (the default), each unit that stays takes the same share. With"
+                                + " eight neighbors, ranked by size, as in the model of Sleutjes et al. (2023), the fibers"
+                                + " of each lost unit go to eight units that stay, drawn at random and ranked from the"
+                                + " largest to the smallest, which take 0.35, 0.35, 0.1, 0.1, 0.03, 0.03, 0.02 and 0.02 of"
+                                + " them: a few units grow much and some not at all, as reported in motor neuron disease."
+                                + " The fibers adopted in all are the same with both rules, and the draws come from a"
+                                + " generator of their own, so no other draw changes. One value for the whole pool.",
                         "Factor of the persistent currents: scales together the persistent currents of every"
                                 + " motoneuron of the pool, the gain of the calcium current of the dendrite (with the"
                                 + " neuromodulation level of all the pools) and, in the continuous kinetics, the"

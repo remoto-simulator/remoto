@@ -180,6 +180,135 @@ class ReinnervationTest {
         }
     }
 
+    /**
+     * The rule of eight neighbors (scenario settings "reinnervationRule", issue #122) adopts the same
+     * fibers in all as the uniform one, in each muscle model, but not in the same share: the factors
+     * differ, and with 90 units lost of 900 many units that stay adopt nothing.
+     */
+    @Test
+    void theNeighborRuleAdoptsTheSameFibersInUnequalShares() throws Exception {
+        record Case(String scenario, String model, boolean raikova) { }
+        for (Case c : List.of(new Case(M_WAVE, null, false), new Case(M_WAVE, ReMoto.Hill, false),
+                new Case(M_WAVE, ReMoto.Raikova, true), new Case(HILL_RAIKOVA, null, true),
+                new Case(M_WAVE, ReMoto.DistributionMoments, false))) {
+            for (double r : new double[] {0, 0.5, 1}) {
+                MotorUnit[] units = units(c.scenario(), Map.of("motoneuronLoss", Map.of("SOL", FRACTION),
+                        "reinnervation", Map.of("SOL", r), "reinnervationRule", Map.of("SOL", "neighbors")), c.model());
+                boolean moments = ReMoto.DistributionMoments.equals(c.model());
+                double whole = 0, lost = 0, kept = 0, recovered = 0;
+                TreeSet<Double> factors = new TreeSet<>();
+                int unchanged = 0;
+                for (MotorUnit mu : units) {
+                    double maximum = moments ? 1
+                            : c.raikova() ? mu.getGpeakRaikova() * mu.getTwTetRaikova() : mu.getGpeak() * mu.getTwTet();
+                    whole += maximum;
+                    if (mu.isLost()) {
+                        lost += maximum;
+                        assertThat(mu.getReinnervation()).as("a lost unit").isEqualTo(1.0);
+                    } else {
+                        kept += maximum;
+                        recovered += maximum * mu.getReinnervation();
+                        factors.add(mu.getReinnervation());
+                        unchanged += mu.getReinnervation() == 1 ? 1 : 0;
+                    }
+                }
+                String what = c + ", reinnervation " + r;
+                assertThat(recovered).as(what).isCloseTo(kept + r * lost, within(1e-9 * whole));
+                if (r == 0) {
+                    assertThat(factors).as(what).containsExactly(1.0);
+                } else {
+                    assertThat(factors.size()).as("the factors differ, " + what).isGreaterThan(5);
+                    assertThat(unchanged).as("units that adopt nothing, " + what).isBetween(200, 600);
+                }
+            }
+        }
+    }
+
+    /**
+     * The neighbors come from a generator of their own: the units fire at the same instants as with
+     * the uniform rule, and keep their positions; only their twitch and their MUAP differ, each by its
+     * own factor.
+     */
+    @Test
+    void theNeighborRuleChangesNoOtherDraw() throws Exception {
+        Recorder uniform = run(Map.of("motoneuronLoss", Map.of("SOL", FRACTION), "reinnervation", Map.of("SOL", 1.0)));
+        Recorder neighbors = run(Map.of("motoneuronLoss", Map.of("SOL", FRACTION), "reinnervation", Map.of("SOL", 1.0),
+                "reinnervationRule", Map.of("SOL", "neighbors")));
+        Recorder none = run(Map.of("motoneuronLoss", Map.of("SOL", FRACTION)));
+
+        assertThat(spikes(neighbors, "disparos-SOL", M_WAVE_END_MS)).isEqualTo(spikes(uniform, "disparos-SOL", M_WAVE_END_MS));
+        String table = "tabela-unidades-motoras-SOL";
+        List<String> header = List.of(uniform.outputs.get(table).lines().findFirst().orElseThrow().split(","));
+        int twitchAt = header.indexOf("pico_abalo[N]");
+        int muapAt = header.indexOf("amplitude_muap[mV]");
+        assertThat(twitchAt).isNotNegative();
+        assertThat(muapAt).isNotNegative();
+        List<String> rowsUniform = uniform.outputs.get(table).lines().toList();
+        List<String> rowsNeighbors = neighbors.outputs.get(table).lines().toList();
+        assertThat(rowsNeighbors).hasSameSizeAs(rowsUniform);
+        for (int i = 0; i < rowsUniform.size(); i++) {
+            String[] a = rowsUniform.get(i).split(",");
+            String[] b = rowsNeighbors.get(i).split(",");
+            a[twitchAt] = b[twitchAt] = a[muapAt] = b[muapAt] = "";
+            assertThat(b).as("row %s of the table, but the twitch and the MUAP", i).isEqualTo(a);
+        }
+        List<Double> unit = column(none, table, "unidade");
+        List<Double> twitchNone = column(none, table, "pico_abalo[N]");
+        List<Double> twitch = column(neighbors, table, "pico_abalo[N]");
+        List<Double> muapNone = column(none, table, "amplitude_muap[mV]");
+        List<Double> muap = column(neighbors, table, "amplitude_muap[mV]");
+        TreeSet<Double> factors = new TreeSet<>();
+        for (int i = 0; i < unit.size(); i++) {
+            double factor = twitch.get(i) / twitchNone.get(i);
+            assertThat(muap.get(i) / muapNone.get(i)).as("unit %s", unit.get(i)).isCloseTo(factor, within(1e-12));
+            if (unit.get(i) > LAST_KEPT) {
+                assertThat(factor).as("lost unit %s", unit.get(i)).isEqualTo(1.0);
+            } else {
+                factors.add(factor);
+            }
+        }
+        assertThat(factors.first()).isEqualTo(1.0);
+        assertThat(factors.last()).isGreaterThan(2);
+    }
+
+    /** "uniform" is the rule of issue #91, and without the key: the outputs are the same, bit for bit. */
+    @Test
+    void theUniformRuleIsTheDefault() throws Exception {
+        Map<String, Object> settings = Map.of("motoneuronLoss", Map.of("SOL", FRACTION), "reinnervation", Map.of("SOL", 1.0));
+        Map<String, Object> uniform = new LinkedHashMap<>(settings);
+        uniform.put("reinnervationRule", Map.of("SOL", "uniform"));
+        Recorder without = run(settings);
+        Recorder with = run(uniform);
+
+        assertThat(with.outputs.keySet()).isEqualTo(without.outputs.keySet());
+        for (String name : without.outputs.keySet()) {
+            assertThat(with.outputs.get(name)).as(name).isEqualTo(without.outputs.get(name));
+        }
+    }
+
+    @Test
+    void theRuleStaysInTheSettingsAndComesBack() throws Exception {
+        LegacyConfig original = config(M_WAVE);
+        Map<String, Object> settings = new LinkedHashMap<>(original.settings());
+        settings.put("reinnervationRule", Map.of("SOL", "neighbors"));
+        LegacyConfig with = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(), settings);
+
+        Configuration conf = LegacyConfigurations.load(with);
+        for (Object o : conf.getNeuronTypes(ReMoto.SOL, ReMoto.MN)) {
+            assertThat(((NeuronVO) o).getReinnervationRule()).as("every type of the pool").isEqualTo("neighbors");
+        }
+        assertThat(LegacyConfigurations.store(conf, with).settings().get("reinnervationRule")).isEqualTo(Map.of("SOL", "neighbors"));
+
+        settings.put("reinnervationRule", Map.of("SOL", "uniform"));
+        LegacyConfig uniform = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(), settings);
+        assertThat(LegacyConfigurations.store(LegacyConfigurations.load(uniform), uniform).settings())
+                .as("the uniform rule is the default, not stored").doesNotContainKey("reinnervationRule");
+
+        LegacyConfig wrong = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(),
+                Map.of("reinnervationRule", Map.of("SOL", "nearest")));
+        assertThatThrownBy(() -> LegacyConfigurations.load(wrong)).isInstanceOf(IllegalArgumentException.class);
+    }
+
     // ------------------------------------------------------------------ support
 
     private static Scenario scenario(String id) throws Exception {
