@@ -136,6 +136,52 @@ A measure that does not exist in a run (`nan`) leaves out what needs it, and `n`
 counts what was used. `python/examples/disease_sensitivity.py` is the study of issue #131: the
 parameters of a neuropathy against the M waves and the H reflex of the ankle.
 
+## Infer the parameters from the measures of an exam
+
+`pyremoto.inference` estimates the parameters of a scenario from the measures of one exam, with
+their uncertainty (issue #112), with numpy alone. The method is emulator-based Bayesian inference:
+
+1. `prior_design` draws runs from a uniform prior over the bounds of the parameters, each with a seed
+   of its own, for `sweep_local(design=...)`.
+2. `fit_surrogate` trains a small neural network on the logarithm of their measures. It answers in
+   microseconds, and its error on the runs it held out is kept (`error`).
+3. `Bank` holds draws of the prior with the surrogate's measures at each. `Bank.posterior` gives the
+   posterior of the measures of one person, each with the coefficient of variation of its exam
+   (the noise of repeated exams of one person, from a study of test-retest). The posterior is a
+   reweighting of the draws; the error of the surrogate is added to the noise of the exam.
+4. `Posterior` gives the mean, the standard deviation and the central `interval` of each parameter,
+   the effective sample size `ess`, and `draw`, rows of the posterior to run again in ReMoto: a
+   conclusion of the surrogate is checked in a run.
+
+`recovery` is the recovery test: runs of known parameters that the surrogate did not see get the
+noise of the exam (`add_noise`), and each parameter gets the coverage of its central intervals (how
+often the interval of a level holds the true value, against a 99% band) and the contraction of its
+posterior (0 when the measures say nothing of it, 1 when they fix it).
+
+```python
+from pyremoto import sweep_local
+from pyremoto.inference import Bank, add_noise, fit_surrogate, prior_design, recovery
+import numpy as np
+
+bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
+measures = {"amp": "amp(emg-bruto-SOL,5,70,5)", "lat": "latency(emg-bruto-SOL,5,70,5)"}
+noise = {"amp": 0.236, "lat": 0.095}                   # coefficients of variation of the exam
+design = prior_design(bounds, 1200, seed=1)
+rows = sweep_local("exam.json", measures=measures, design=design.rows)
+surrogate = fit_surrogate(design.rows[:1000], rows[:1000], bounds, list(noise), seed=1)
+bank = Bank(surrogate, seed=1)
+posterior = bank.posterior({"amp": 3.1, "lat": 6.2}, noise)
+posterior.interval(0.9)                                # {name: (low, high)}
+rng = np.random.default_rng(1)
+test = recovery(bank, design.rows[1000:], [add_noise(r, noise, rng) for r in rows[1000:]], noise)
+test.parameters["settings.reinnervation.SOL"].coverage   # {0.5: ..., 0.8: ..., 0.9: ..., 0.95: ...}
+```
+
+Every measure must be positive (an absent response has no logarithm), and a parameter the measures do
+not see keeps the prior as its posterior. `python/examples/disease_inference.py` is the study of issue
+#112: the five parameters of the neuropathy of issue #131 from the M waves and the H reflex of the
+ankle, with the noise of an exam (section 18 of `MODEL-NOTES.md`).
+
 ## Calibrate a descending command
 
 `calibrate` searches the properties of a descending tract that bring the measures of a scenario to

@@ -803,6 +803,14 @@ of all of them, and which parameter no measure sees. In the Sobol design the see
 more factor, so the noise of the run has an index of its own. See `python/README.md` and section 16
 of `MODEL-NOTES.md` (issue #131).
 
+**Inferring the parameters from an exam.** `pyremoto.inference` (Python, numpy alone) estimates the
+parameters of a scenario from the measures of one exam, with their uncertainty: a small neural network
+trained on runs drawn from a uniform prior stands in for ReMoto, and the posterior of the measures of
+one person, each with the coefficient of variation of repeated exams, comes from importance sampling
+over draws of the prior, the error of the surrogate added to the noise of the exam. `recovery` is the
+recovery test on runs of known parameters: the coverage of the intervals and the contraction of the
+posterior. See `python/README.md` and section 18 of `MODEL-NOTES.md` (issue #112).
+
 **The measures of an isometric experiment.** The measures of `remoto sweep` are taken on the series
 as the engine wrote them. `pyremoto.analysis` (Python) measures a run as an experiment on force
 variability does: `steady` filters the whole series with a zero-phase Butterworth low-pass filter
