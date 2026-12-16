@@ -135,8 +135,20 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
      * @param clamped      the handler of the screen brings a value outside the range to the limit,
      *                     as the original site did, and the save message reports it; otherwise a
      *                     value outside the range is refused
+     * @param real         the field takes a real number, so the limits are written with a decimal
+     *                     place ("0.0 to 1.0"), as its value is ({@link #formatReal}); the limits of
+     *                     a field that takes an integer are written without one
      */
-    public record Range(Double min, Double max, boolean minExclusive, boolean clamped) {
+    public record Range(Double min, Double max, boolean minExclusive, boolean clamped, boolean real) {
+
+        public Range(Double min, Double max, boolean minExclusive, boolean clamped) {
+            this(min, max, minExclusive, clamped, false);
+        }
+
+        /** This range, written for a field of real numbers or of integers. */
+        public Range forReal(boolean real) {
+            return real == this.real ? this : new Range(min, max, minExclusive, clamped, real);
+        }
 
         public boolean contains(double v) {
             return (min == null || (minExclusive ? v > min : v >= min)) && (max == null || v <= max);
@@ -145,12 +157,16 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
         /** The range as the screen shows it, in the language of the request. */
         public String text() {
             if (min != null && max != null) {
-                return Messages.msg("field.range.between", format(min), format(max));
+                return Messages.msg("field.range.between", limit(min), limit(max));
             }
             if (min != null) {
-                return Messages.msg(minExclusive ? "field.range.above" : "field.range.atLeast", format(min));
+                return Messages.msg(minExclusive ? "field.range.above" : "field.range.atLeast", limit(min));
             }
-            return Messages.msg("field.range.atMost", format(max));
+            return Messages.msg("field.range.atMost", limit(max));
+        }
+
+        private String limit(Double value) {
+            return real ? formatReal(value) : format(value);
         }
     }
 
@@ -192,6 +208,28 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
 
         /** @param raw texto vindo do formulário; {@code null} para checkbox desmarcado */
         void set(Object item, String raw, Kind kind);
+
+        /** The type of the value in that item, or {@code null} when the accessor does not know it. */
+        default Class<?> type(Object item) {
+            return null;
+        }
+    }
+
+    /**
+     * Whether this field, read by that accessor in that item, takes a real number: a
+     * {@link Kind#NUMBER} stored as a {@code double}. A number stored as an integer takes only
+     * integers, whatever the kind of the field says, since the form rounds what it gets.
+     */
+    public boolean real(Accessor accessor, Object item) {
+        if (kind != Kind.NUMBER) {
+            return false;
+        }
+        Class<?> type = accessor.type(item);
+        if (type != null) {
+            return type == double.class || type == Double.class || type == float.class || type == Float.class;
+        }
+        Object value = accessor.get(item);
+        return value == null || value instanceof Double || value instanceof Float;
     }
 
     public boolean paired() {
@@ -273,6 +311,11 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
             }
         }
 
+        @Override
+        public Class<?> type(Object item) {
+            return descriptor(item).getPropertyType();
+        }
+
         private PropertyDescriptor descriptor(Object item) {
             try {
                 for (PropertyDescriptor pd : Introspector.getBeanInfo(item.getClass()).getPropertyDescriptors()) {
@@ -321,6 +364,20 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
 
     /** A number as the editor shows it, for messages that quote a stored value. */
     public static String formatNumber(double value) {
+        return format(value);
+    }
+
+    /**
+     * The value of a field of real numbers as the form shows it: as {@link #format}, but a whole
+     * number keeps one decimal place ("0.0", "1.0"), so that the field says it takes a fraction.
+     */
+    static String formatReal(Object value) {
+        if (value instanceof Number n && (value instanceof Double || value instanceof Float)) {
+            double d = n.doubleValue();
+            if (d == Math.rint(d) && Math.abs(d) < 1e15) {
+                return (long) d + ".0";
+            }
+        }
         return format(value);
     }
 

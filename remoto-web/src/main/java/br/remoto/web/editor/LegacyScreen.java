@@ -322,7 +322,8 @@ public final class LegacyScreen {
                             continue;
                         }
                         try {
-                            Field.Range range = field.range();
+                            Field.Range range = field.range() == null ? null
+                                    : field.range().forReal(field.real(accessor, item));
                             if (range != null && !range.clamped() && raw != null && !raw.isBlank()) {
                                 double value = (Double) Field.convert(raw, double.class, field.kind());
                                 if (!range.contains(value)) {
@@ -482,7 +483,9 @@ public final class LegacyScreen {
     private static ScreenView.Cell cell(Configuration conf, int p, int i, Object item, Part part, Field field,
                                         Field.Accessor accessor, int span, Map<String, String> typed) {
         String name = name(p, i, accessor);
-        String value = Field.format(accessor.get(item));
+        // a field of real numbers shows a whole value with a decimal place, "0.0", and so do its limits
+        boolean real = field.real(accessor, item);
+        String value = real ? Field.formatReal(accessor.get(item)) : Field.format(accessor.get(item));
         if (typed != null) {
             if (field.kind() == Field.Kind.BOOLEAN) {
                 value = Boolean.toString(typed.containsKey(name));
@@ -507,7 +510,8 @@ public final class LegacyScreen {
                         ? "editor.matrix.from" : "editor.matrix.to") + ")" : "";
         String label = part.labelOf(item) + " — " + field.labelWithUnit() + suffix;
         return new ScreenView.Cell(name, value, selected, field.kind(), translated(options), span, label,
-                field.range(), idle(conf, item, field), false, live(conf, p, i, item, field));
+                field.range() == null ? null : field.range().forReal(real), idle(conf, item, field), false,
+                live(conf, p, i, item, field));
     }
 
     private static final tools.jackson.databind.json.JsonMapper JSON = tools.jackson.databind.json.JsonMapper.builder().build();
