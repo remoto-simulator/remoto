@@ -257,3 +257,22 @@ means one thing. The procedure is in [RELEASING.md](RELEASING.md).
 - **Tests read versions from the build, never as literals.** A test that expected "4.0" turned
   `master` red at the bump to 4.1.0-SNAPSHOT, for a reason unrelated to what it checked. If a test
   needs the version, it asks the build for it.
+
+## 11. Every change to the simulator starts from an issue
+
+Changes to the simulator are made only from a specification written in an issue. The issue says
+what is wrong or missing, what the change must do and how to know it is done (its "done when" list);
+the work implements that, and nothing beyond it. Work started from a conversation, a hunch or a
+finding in passing used to grow scope silently, and a reader of the history could not tell what a
+commit was meant to achieve, nor whether it achieved it.
+
+- **What counts as the simulator**: the code of every module (`remoto-core`, `remoto-storage`,
+  `remoto-web`, `remoto-cli`, the Python client), the public scenarios, the data the engine reads,
+  the scenario format, the REST API and the command line. A correction of wording in documentation
+  that changes no behaviour needs no issue.
+- **The issue comes first and is the specification.** It is written, and agreed on, before the
+  implementation starts. If the work shows that the specification is wrong or incomplete, the issue
+  is updated first, saying what changed and why, and the work follows the updated text.
+- **Findings outside the issue become issues of their own**, not extra changes in the same work.
+- **Every commit names its issue** (`(#123)` in the subject), and the issue is closed only when each
+  item of its "done when" list is met, with a comment that says where.
