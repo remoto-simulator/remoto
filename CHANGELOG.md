@@ -24,6 +24,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of `MODEL-NOTES.md`, the docstring of `emg_periodogram` and that of
   `python/examples/ankle_emg_spectrum.py` gave e0301263, an article by other authors, and 4.6.0
   went out with it. No result changes.
+- **The guide says where all 57 public scenarios come from.** Its page of the public scenarios, in
+  English and in Portuguese, counted 13 built for this version and left out A11 to A13 (issues #94
+  and #96), so its groups added up to 54. They are 16, three more on top of configuration 24. No
+  result changes.
 
 ## 4.6.0 (2026-12-16, 3:23 PM UTC-03:00)
 
