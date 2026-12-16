@@ -409,6 +409,124 @@ seed, with the 95% interval of Student's t (4 degrees of freedom), and the ratio
   the angle. Which of the two rules S2 should follow is still open in issue #119; if it is the
   ratio, G9 changes with it.
 
+**The force task of S0, S1 and S2 with the continuous membrane** (issue #137). The three force
+tasks have the same command, a plateau of 250 spikes/s after the first 2 s: the loss of torque of
+S1 and S2 under the same command is the effect itself. So the continuous membrane takes one plateau
+for the three subjects, and there is no rule of S2 to choose. The plateau of 180.5 spikes/s found
+above for S0 predates the random positions of the units. With them, at seed 1, 12 s, the mean
+torque over 4 to 10 s is:
+
+| plateau (spikes/s) | 176 | 180.5 | 185 | 250, pulse membrane |
+|---|---|---|---|---|
+| mean torque | −82.66 N·m | −83.27 N·m | −83.89 N·m | −83.04 N·m |
+
+At 180.5 the continuous membrane is 0.29% from the pulse one, inside the 0.4% accepted above, so
+the plateau stays. The copies of `aidp-force-task-s0`, `-s1` and `-s2` change
+`cdMotoneuronModel` and that plateau, and nothing else: the conduction velocities, the block of S2
+and the random positions of the units are those of the scenarios.
+
+Seeds 1 to 5, 0.05 ms, window 4 to 10 s, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`. Mean ± standard
+deviation between seeds. The standard deviation and the CV of the torque are those of the article
+(20 Hz low-pass, fourth-order Butterworth in zero phase, detrended). The rate and the CV of the
+interspike interval are the medians over the units whose spikes reach the muscle, with at least
+three intervals:
+
+| condition | torque (N·m) | SD of the torque (N·m) | CV of the torque | rate, SOL / MG / LG (spikes/s) | CV of the ISI, SOL | units reaching the muscle, SOL / MG / LG |
+|---|---|---|---|---|---|---|
+| S0, pulse | −82.84 ± 0.16 | 0.185 ± 0.029 | 0.224 ± 0.035% | 31.4 / 30.0 / 29.8 | 0.055 | 828 / 387 / 168 |
+| S0, continuous | −83.04 ± 0.20 | 0.180 ± 0.018 | 0.216 ± 0.023% | 50.1 / 47.1 / 46.6 | 0.074 | 826 / 376 / 163 |
+| S1, pulse | −82.84 ± 0.16 | 0.204 ± 0.033 | 0.246 ± 0.039% | 31.4 / 30.0 / 29.8 | 0.056 | 828 / 386 / 168 |
+| S1, continuous | −83.06 ± 0.19 | 0.192 ± 0.025 | 0.231 ± 0.030% | 50.2 / 47.2 / 46.8 | 0.074 | 825 / 376 / 164 |
+| S2, pulse | −40.07 ± 0.16 | 0.140 ± 0.026 | 0.350 ± 0.064% | 26.3 / – / – | 0.067 | 244 / 4 / 2 |
+| S2, continuous | −40.13 ± 0.20 | 0.121 ± 0.032 | 0.301 ± 0.080% | 38.1 / – / – | 0.094 | 240 / 1 / 1 |
+
+In S2 the few units of the gastrocnemii that reach the muscle seldom have three intervals, so they
+have no rate (–). The ratio of each subject to S0 within each membrane, paired by seed, with the
+95% interval of Student's t (4 degrees of freedom), and the ratio of the two ratios:
+
+| | pulse | continuous | continuous / pulse |
+|---|---|---|---|
+| mean torque, S1 / S0 | 1.000 (0.999 to 1.001) | 1.000 (1.000 to 1.001) | 1.000 (0.999 to 1.001) |
+| mean torque, S2 / S0 | 0.484 (0.482 to 0.485) | 0.483 (0.481 to 0.486) | 0.999 (0.996 to 1.002) |
+| SD of the torque, S1 / S0 | 1.10 (0.98 to 1.23) | 1.08 (0.88 to 1.27) | 0.98 (0.81 to 1.15) |
+| SD of the torque, S2 / S0 | 0.78 (0.51 to 1.05) | 0.68 (0.42 to 0.94) | 0.88 (0.75 to 1.01) |
+
+- **The continuous membrane keeps the effect of each subject on the mean torque**, to the
+  thousandth.
+- **In the force task the membrane does not change the variability of the torque.** In S0 the
+  ratio of the standard deviations, continuous over pulse, is 0.99 (0.73 to 1.26). In the position
+  task, at the same mean angle, the continuous membrane nearly doubles that of the angle (above).
+  There the command is near the recruitment threshold; here, at the maximum voluntary contraction
+  of the program, the units fire at 50 spikes/s with a CV of 0.07. That the distance to the
+  threshold is the reason is a hypothesis, not tested.
+- **The same torque comes from higher rates**, as the one seed above showed: 1.60 times in the
+  soleus, 1.57 in the medial and 1.56 in the lateral gastrocnemius, with the CV of the interspike
+  interval 1.34 to 1.37 times, and almost the same units active.
+- **Five seeds do not settle whether the continuous membrane lowers the standard deviation of S2
+  a little more than the pulse one.** The ratio of the ratios is 0.88 (0.75 to 1.01) with the
+  standard deviation of the article and 0.85 (0.73 to 0.97) with the raw one. The CV of the torque
+  of S2 over that of S0 is 1.60 (1.05 to 2.16) with pulses and 1.41 (0.88 to 1.94) with the
+  continuous membrane.
+- **In S2 the block silences almost all the gastrocnemii, with either membrane.** At the maximum
+  voluntary contraction of the program, S0 recruits up to unit ~424 of the 600 of the medial
+  gastrocnemius and ~173 of the 260 of the lateral (seed 1), just above the 65% that the block cuts
+  (units 1 to 390 and 1 to 169).
+  - In S2, 375 to 392 units of the medial gastrocnemius fire at the soma, and 2 to 6 reach the
+    muscle with pulses, 0 to 2 with the continuous membrane. In the lateral, 162 to 171 fire, and
+    0 to 4 and 0 to 2 reach it.
+  - The mean force of the medial gastrocnemius falls from 200 N to 5 N, that of the lateral from
+    85 N to 1.3 N, and that of the soleus from 2139 N to 1170 N. The torque of S2 is almost all of
+    the soleus.
+  - This holds for `aidp-force-task-s2` as published. The 5 N of the medial gastrocnemius are
+    constant over the window, with no unit reaching the muscle; that they are its passive force is
+    a hypothesis.
+- **The units of the soleus that pass the block fire as in S0.** In S2 the median rate at the
+  terminal falls more with the continuous membrane (0.76 times against 0.84) and the CV rises more,
+  but at the soma the rate of S2 is that of S0. In each of the ten runs, the rate and the CV at the
+  terminal in S2 are those of the soma of S0 restricted to the units above 585 (the rate within
+  1.2%). The units of high index fire more slowly than the median of the pool, and more so with the
+  continuous membrane: the difference is which units are counted.
+- **No depolarisation block**, with the high command of this task. In the six motoneurons of the
+  soleus that store their signals, the soma stays between 25 and 50 mV above rest for at most 2.35%
+  of the window (unit 1, continuous membrane) and for at most 0.3 ms at a time; the highest
+  potentials, 63 to 76 mV, are the peaks. 0 to 4 units per run stop (they fire between 2.5 and 4 s
+  and not between 10 and 12 s), with either membrane. In S2, 585 units of the soleus fire at the
+  soma and never reach the terminal, in all ten runs.
+- **The step does not change these results.** Seeds 1 to 3 were run again at 0.025 ms. As in the
+  position task, the two steps are compared by their means, with Welch's t, not paired: a change of
+  step changes the draws of a seed (section 2.2).
+  - With the continuous membrane the mean torque falls in magnitude by 0.15 to 0.19% (p 0.47 to
+    0.70), and its standard deviation moves by −1% to +20%, the lowest p 0.09 (S0, 0.182 to
+    0.217 N·m). The median rate and the CV of the interspike interval of the soleus move by under
+    2%. One of these 12 comparisons has p under 0.05, the rate of S1, from 50.26 to 50.11
+    spikes/s (p = 0.04): about what chance gives at the 5% level.
+  - With the pulse membrane the mean torque falls in magnitude by 0.43 to 0.48% (p 0.07 to 0.25),
+    and its standard deviation moves within the spread between seeds. But the soleus fires 1.1 to
+    1.2% slower at 0.025 ms (31.41 to 31.03 spikes/s in S0, p = 0.01), and the CV of its interval
+    falls by 4 to 5% (0.055 to 0.053 in S0), in the three subjects. That is the event pinned to
+    the grid at the start of this section, which moves the rates of this membrane with the step.
+    It concerns `aidp-force-task-s0` to `-s2` as published, not the copies.
+  - Paired by seed, the effects do not move. S2/S0 of the mean torque is 0.484 with either membrane
+    at either step. The membrane multiplies the rate of the soleus of S0 by 1.61 (1.60 to 1.63),
+    against 1.60 (1.58 to 1.61) at 0.05 ms with the same seeds, and the torque by 1.005 against
+    1.003. The ratio of the ratios of that rate in S2, continuous over pulse, is 0.90 at both
+    steps. That of the standard deviation of the torque of S2 is 1.07 (−0.29 to 2.43) at 0.025 ms
+    against 0.93 (0.74 to 1.12) at 0.05 ms: three seeds do not measure it at either step.
+  - In S2, 585 units of the soleus fire at the soma and never reach the terminal, in the six runs.
+    The soma of the six motoneurons stays between 25 and 50 mV for at most 2.25% of the window and
+    0.2 ms at a time, and 0 to 3 units per run stop.
+
+**What this leaves for the scenarios of the force task.**
+- **S0, S1 and S2 at 180.5 spikes/s meet what issue #137 asked of them.** They run to the end at
+  both steps, and the mean torque stays with that of the pulse membrane. There is no
+  depolarisation block. The effect of each subject on the torque is that of the pulse membrane.
+- **They are the public scenarios `aidp-force-task-s0-continuous`, `-s1-continuous` and
+  `-s2-continuous` (G10 to G12).** Each is the run of seed 1 above, with only its name and
+  description changed. Over 4 to 10 s the mean torque is −83.27, −83.30 and −40.40 N·m, against
+  −83.04, −83.07 and −40.35 N·m in `aidp-force-task-s0`, `-s1` and `-s2`. Its standard deviation
+  is 0.17, 0.16 and 0.17 N·m, against 0.15, 0.18 and 0.17 N·m.
+
 ### 2.2 One run is a sample: the spread between seeds
 
 **In a scenario with a random input, the seed moves a result far more than the step does.** The

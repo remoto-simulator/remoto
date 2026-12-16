@@ -6,7 +6,7 @@
 # fique vermelha e para que consertar um cenario obrigue a apagar a linha dele daqui. Cada tipo
 # esta explicado no javadoc do metodo sanidade().
 #
-# forca-negativa (14 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
+# forca-negativa (17 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
 #   viscoso e negativo em encurtamento rapido. Com ativacao quase nula no inicio da corrida, a
 #   soma fica negativa — da ordem de -0,5 N contra centenas de N de forca maxima. Musculo
 #   traciona, nao empurra, mas grampear em zero mudaria a dinamica da articulacao, porque essa
@@ -22,8 +22,11 @@
 # valor-nao-finito: nenhum cenario publico comete. E o que mais importa que continue assim.
 
 aidp-force-task-s0 | forca-negativa
+aidp-force-task-s0-continuous | forca-negativa
 aidp-force-task-s1 | forca-negativa
+aidp-force-task-s1-continuous | forca-negativa
 aidp-force-task-s2 | forca-negativa
+aidp-force-task-s2-continuous | forca-negativa
 aidp-position-task-s0 | evento-fora-da-janela
 aidp-position-task-s0 | forca-negativa
 aidp-position-task-s0-continuous | evento-fora-da-janela
