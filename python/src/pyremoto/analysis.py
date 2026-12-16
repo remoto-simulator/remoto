@@ -56,7 +56,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
-__all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "emg_spectrum", "Spectrum",
+__all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "emg_spectrum", "emg_periodogram", "DE_FREITAS_NOTCHES_HZ", "Spectrum",
            "evoked_response", "EvokedResponse", "ONSET_FRACTION", "discharge_statistics", "UnitStatistics", "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law",
            "PowerLaw", "MIN_INTERVALS", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",
            "RECRUITMENT_INTERVALS", "delta_f", "DeltaF"]
@@ -178,11 +178,12 @@ def steady(series: Any, from_ms: float, to_ms: float, *, cutoff_hz: float | None
 
 @dataclass(frozen=True)
 class Spectrum:
-    """The power spectral density of a series in a window, estimated by Welch's method.
+    """The power spectral density of a series in a window, estimated by Welch's method or by a periodogram.
 
     ``frequency_hz`` holds the frequencies of the estimate, from 0 to half the sampling rate, one
     every ``resolution_hz``; ``power`` the density at each one, in the unit of the series squared
-    per hertz (mV²/Hz for an EMG); ``segments`` how many segments were averaged.
+    per hertz (mV²/Hz for an EMG); ``segments`` how many segments were averaged (1 for a
+    periodogram).
     """
 
     frequency_hz: np.ndarray
@@ -200,7 +201,7 @@ class Spectrum:
         total = float(p.sum())
         return float(f @ p) / total if total > 0 else math.nan
 
-    def median_frequency(self, band_hz: tuple[float, float] | None = None) -> float:
+    def median_frequency(self, band_hz: tuple[float, float] | None = None, *, interpolate: bool = True) -> float:
         """The median frequency (MDF): the frequency that divides the power in two halves.
 
         The power is summed from the lowest frequency up, and the MDF is where the sum reaches half
@@ -208,6 +209,11 @@ class Spectrum:
         side, as if the power of each one were spread evenly down to the one before it. With a
         resolution of 1 Hz, the interpolation moves the result by less than 1 Hz. ``band_hz`` is that
         of :meth:`mean_frequency`.
+
+        ``interpolate=False`` gives instead the first frequency of the estimate at which the sum
+        reaches half of the total, the rule that reproduces the MDF of de Freitas and Kohn (2024)
+        (:func:`emg_periodogram`): the result is then a frequency of the estimate, on average half a
+        resolution above the interpolated one.
         """
         f, p = self._band(band_hz)
         cumulative = np.cumsum(p)
@@ -215,8 +221,8 @@ class Spectrum:
             return math.nan
         half = cumulative[-1] / 2
         k = int(np.searchsorted(cumulative, half))
-        if k == 0:
-            return float(f[0])
+        if k == 0 or not interpolate:
+            return float(f[k])
         return float(f[k - 1] + (half - cumulative[k - 1]) / p[k] * (f[k] - f[k - 1]))
 
     def _band(self, band_hz: tuple[float, float] | None) -> tuple[np.ndarray, np.ndarray]:
@@ -265,16 +271,7 @@ def emg_spectrum(series: Any, from_ms: float, to_ms: float, *, resolution_hz: fl
         raise ValueError("the series has fewer than two samples")
     step_ms = float(np.median(np.diff(times)))
     rate_hz = 1000.0 / step_ms
-    x = values
-    if bandpass_hz is not None:
-        low, high = bandpass_hz
-        if not 0 < low < high < rate_hz / 2:
-            raise ValueError(f"the band-pass must go from above 0 to below half the sampling rate "
-                             f"of {rate_hz:g} Hz: {low} to {high}")
-        if order < 1:
-            raise ValueError(f"the order must be positive: {order}")
-        sos = signal.butter(order, [low, high], btype="band", fs=rate_hz, output="sos")
-        x = signal.sosfiltfilt(sos, x)
+    x = _band_pass(signal, values, rate_hz, bandpass_hz, order)
     inside = (times >= from_ms) & (times <= to_ms)
     x = x[inside]
     per_segment = int(round(rate_hz / resolution_hz))
@@ -286,6 +283,77 @@ def emg_spectrum(series: Any, from_ms: float, to_ms: float, *, resolution_hz: fl
                                     detrend="constant", scaling="density")
     segments = 1 + (x.size - per_segment) // (per_segment - shared)
     return Spectrum(np.asarray(frequency), np.asarray(power), rate_hz / per_segment, int(segments))
+
+
+#: The notches of de Freitas and Kohn (2024): the mains, 60 Hz, and its odd harmonics up to 900 Hz.
+DE_FREITAS_NOTCHES_HZ = (60.0, 180.0, 300.0, 420.0, 540.0, 660.0, 780.0, 900.0)
+
+
+def emg_periodogram(series: Any, from_ms: float, to_ms: float, *,
+                    bandpass_hz: tuple[float, float] | None = (20.0, 1000.0), order: int = 4,
+                    notch_hz: Sequence[float] = (), notch_quality: float = 30.0,
+                    window: str = "hamming") -> Spectrum:
+    """The power spectrum of an EMG in a window by one periodogram, as de Freitas and Kohn (2024) estimate it.
+
+    ``series`` is that of :func:`emg_spectrum`. The study (PLOS ONE 19:e0301263; data on the OSF,
+    10.17605/OSF.IO/MXTQG) measured the median frequency of the surface EMG of the soleus, of the
+    two gastrocnemii and of the tibialis anterior at 5, 10 and 20 % of the maximal force, each over
+    one window of 30 s:
+
+    - the whole series goes first through a zero-phase Butterworth band-pass filter, from 20 to
+      1000 Hz (``bandpass_hz``; ``None`` leaves the series as it is). The study does not give the
+      order; ``order`` is read as in :func:`lowpass`;
+    - then through a zero-phase notch filter at each frequency of ``notch_hz``, none by default;
+      the study took out the mains and its odd harmonics, :data:`DE_FREITAS_NOTCHES_HZ`.
+      ``notch_quality`` is the quality factor of each notch, its frequency over its width at half
+      power, which the study does not give;
+    - the window ``from_ms <= t <= to_ms`` is cut, its mean removed, and its spectral density
+      estimated by one periodogram with a Hamming window (``window``: a window of SciPy;
+      ``"boxcar"`` is none). The resolution is the sampling rate over the samples of the window:
+      1/30 Hz for 30 s.
+
+    The MDF of the study is ``median_frequency((20, 1000), interpolate=False)``. On the EMG it
+    published, already through those filters, this rule gives its mean and its standard deviation
+    for each muscle and level to within 0.01 Hz. ``emg-bruto-<M>`` is the EMG of a run to process
+    like this (see :func:`emg_spectrum`).
+    """
+    signal = _scipy_signal()
+    times, values = _series(series)
+    if not to_ms > from_ms:
+        raise ValueError(f"the window is empty or backwards: {from_ms} to {to_ms}")
+    if times.size < 2:
+        raise ValueError("the series has fewer than two samples")
+    step_ms = float(np.median(np.diff(times)))
+    rate_hz = 1000.0 / step_ms
+    x = _band_pass(signal, values, rate_hz, bandpass_hz, order)
+    if len(notch_hz) and not notch_quality > 0:
+        raise ValueError(f"the quality factor of a notch must be positive: {notch_quality}")
+    for f0 in notch_hz:
+        if not 0 < f0 < rate_hz / 2:
+            raise ValueError(f"a notch must be above 0 and below half the sampling rate of {rate_hz:g} Hz: {f0}")
+        b, a = signal.iirnotch(f0, notch_quality, fs=rate_hz)
+        x = signal.filtfilt(b, a, x)
+    inside = (times >= from_ms) & (times <= to_ms)
+    x = x[inside]
+    if x.size < 2:
+        raise ValueError(f"the window has {x.size} samples, fewer than two")
+    frequency, power = signal.periodogram(x, fs=rate_hz, window=window, detrend="constant", scaling="density")
+    return Spectrum(np.asarray(frequency), np.asarray(power), rate_hz / x.size, 1)
+
+
+def _band_pass(signal: Any, values: np.ndarray, rate_hz: float, bandpass_hz: tuple[float, float] | None,
+               order: int) -> np.ndarray:
+    """The zero-phase Butterworth band-pass of :func:`emg_spectrum` and :func:`emg_periodogram`."""
+    if bandpass_hz is None:
+        return values
+    low, high = bandpass_hz
+    if not 0 < low < high < rate_hz / 2:
+        raise ValueError(f"the band-pass must go from above 0 to below half the sampling rate "
+                         f"of {rate_hz:g} Hz: {low} to {high}")
+    if order < 1:
+        raise ValueError(f"the order must be positive: {order}")
+    sos = signal.butter(order, [low, high], btype="band", fs=rate_hz, output="sos")
+    return signal.sosfiltfilt(sos, values)
 
 
 # ---------------------------------------------------------------------------- evoked responses

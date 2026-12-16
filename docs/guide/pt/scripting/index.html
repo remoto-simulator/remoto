@@ -1075,7 +1075,13 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             <code>nan</code> para a unidade que não é medida. O <code>power_law</code> é a inclinação de uma medida
             contra outra entre níveis de contração, com o intervalo de 95 % de uma regressão simples. O
             <code>emg_spectrum</code> é o espectro do EMG de Cardoso de Oliveira et al. (2022), um
-            <code>Spectrum</code> com as frequências média e mediana, e o <code>population_synchrony</code>, o índice
+            <code>Spectrum</code> com as frequências média e mediana. O <code>emg_periodogram</code> é o mesmo
+            espectro por um periodograma da janela inteira, o processamento de de Freitas e Kohn (2024), que
+            mediram os quatro músculos do tornozelo de 5 a 20&nbsp;% da força máxima: um passa-banda de 20 a
+            1000 Hz, os entalhes da rede elétrica em <code>notch_hz</code> (os deles são
+            <code>DE_FREITAS_NOTCHES_HZ</code>) e uma janela de Hamming; a frequência mediana deles é
+            <code>median_frequency((20, 1000), interpolate=False)</code>, que no EMG que publicaram dá os números
+            deles com diferença de até 0,01 Hz. O <code>population_synchrony</code> é o índice
             de sincronia da população de Yao et al. (2000), um <code>Synchrony</code> com o índice e as partes
             dele. O <code>cumulative_coherence</code> é a coerência entre os trens cumulativos de dois grupos de
             unidades, as metades de um músculo sorteadas ou dois músculos com <code>other=</code>, o
