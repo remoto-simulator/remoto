@@ -71,7 +71,15 @@ The status is what the comparison found, in its condition only:
 | Ia rate against the velocity of a ramp, 5 to 45 mm/s | eight ramps of 2.07 mm (0.067 L0) in the scenario of the row above | Blum et al. (2017), cat (CC0) | in the middle of the ramp v^0.18, against v^0.30 (0.17–0.46); the burst at its start over the middle rises from 0.67 to 1.65 with the velocity, against 0.70 at 5 to 8 mm/s and 0.50 above 38 mm/s; at the end of the fast ramps the rate falls with the length, which is already slowing down, where in the cat it does not | the same | reproduces (middle of the ramp); does not reproduce (start and end of the ramp) | section 22 |
 | Dependence of the Ia response on the history of stretch | `spindle-passive-stretch` as published (five triangles), and pairs of triangles 0, 1, 4 and 10 s apart | Blum et al. (2017), cat; Blum et al. (2020), rat (CC0) | the first triangle 1.005 times the other four, against 1.08 (1.05–1.57) in the cat and 1.49 (0.95–1.68) in the rat; the second of a pair 0.99 to 1.00 times the first at every interval, against 0.70, 0.85, 0.95 and 0.98 in the rat | the same | absent | section 22 |
 | Ia rates with no fusimotor drive, in spikes/s | `spindle-passive-stretch` as published | Blum et al. (2017), cat (CC0) | 34 at the end of the ramp and 16 on the plateau, against 179 (77–226) and 77 (62–136) | the same | open: the species and the scale of the length | section 22 |
-| Variability of the torque, EMG against torque, force–velocity and force–length at the ankle | — | the datasets of issue #100 (licences there) | — | — | not checked | issue #100 |
+| CV and SD of the torque on isometric plateaus of the TA at 10, 25 and 50% MVC | A11 with a constant command | Bradford et al. (2023), 6 people (CC0) | CV 2.87, 1.64 and 1.24%, against 2.84 [2.04–5.40], 1.70 [1.09–2.96] and 1.77 [0.91–3.29]; SD 0.27, 0.40 and 0.61% MVC, against 0.29, 0.42 and 0.87: inside the range at each level | seeds 1 to 5, step 0.05 ms, 2 to 12 s, `steady`; the people, the middle 10 s of a plateau of 20 s, tracking a target | reproduces | section 23 |
+| Spectrum of the torque on those plateaus | as above | as above | power below 1 Hz 0.65, 0.60 and 0.53, against 0.37, 0.51 and 0.66; median frequency 0.8, 1.0 and 1.2 Hz, against 1.9, 0.8 and 0.6 Hz: opposite trends with the level | as above; Welch, segments of 5 s | does not reproduce | section 23 |
+| RMS of the EMG of the TA against its torque, 10 to 50% MVC | as above, the surface EMG | Bradford et al. (2023), fine wires, 4 people (CC0) | exponent 0.88 [0.76–0.91], against 0.69 [0.39–1.12]; RMS at 10 and 25% over that at 50%, 0.26 and 0.56, against 0.34 and 0.62 | as above, band-pass of 20 to 2000 Hz | open: ReMoto has no intramuscular EMG | section 23 |
+| Delay of the torque on the envelope of the EMG of the TA, sinusoid of 0.2 Hz from 0 to 10, 25 and 50% MVC | A11 with the command following the target through the calibration | Bradford et al. (2023), fine wires, 4 people (CC0) | 95 to 128 ms, against 187 to 243 ms in three people and 0 to 44 ms in the fourth | seeds 1 to 3, 7 to 22 s | does not reproduce | section 23 |
+| Maximal isometric torque of dorsiflexion at 15° of plantar flexion | A11 with the tract in a Poisson process at 250 spikes/s, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0) | 8.86 N·m (Hill) and 17.34 N·m (SOCDS), against 30.5 to 52.5 N·m | seed 1, mean of 1.5 to 2.5 s | does not reproduce | section 23 |
+| Isokinetic dorsiflexion: the torque at 15° of plantar flexion over the maximal isometric there (force–velocity) | A11 with the Hill muscle and `cdJointModel` "imposed", Poisson 250 spikes/s | Bradford et al. (2023), 6 people (CC0) | 0.78 at 30 °/s, against 0.66 [0.52–0.75]; 0.55 at 90 °/s, against 0.50 [0.39–0.57]; 0.23 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give (it passes 127 °/s) | seed 1, 10° after the start of the movement | reproduces (90 °/s); does not reproduce (30 °/s); open (300 °/s) | section 23 |
+| Maximal torque against the angle of the ankle, −25 to 15° (force–length) | A11 and A12 with the Hill muscle, Poisson 250 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): its files hold the guided ramps at each angle, not the maximal contractions | TA: highest at −5°, 0.78 of it at −25° and 0.84 at 15°; triceps surae: highest at 5°, 0.60 of it at −25° and 0.91 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23 |
+| Force–length with the muscle of the scenarios | A11 and A12 as published (SOCDS) | — | the force does not depend on the angle; the torque follows the moment arms alone (TA 16.10 N·m at −25° to 19.39 N·m at 15°; triceps surae 188.5 N·m at −20° to 160.5 N·m at 15°) | as above | absent | section 23 |
+| RMS of the SOL, GM and GL in % of that of the maximal contraction, isometric plantar flexion at 10 to 70% MVC | A12 with a constant command | Crouzier et al., 20 people (CC0; summary values) | the order SOL > MG > LG from 10 to 50%, as in people; the LG at 10.1, 19.2, 28.4 and 34.8% from 10 to 40%, above every person (1.0–5.8, 1.8–12.5, 3.9–21.9 and 7.8–31.8), the MG above every person at 30 and 40%; from 50% the three inside the range | seeds 1 to 3, 2 to 5 s, band-pass of 20 to 1000 Hz | reproduces (the order, 10 to 50%; the level, 50 to 70%); does not reproduce (the level, 10 to 40%) | section 23 |
 | Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
 | Intrinsic stiffness and reflex gain against perturbations of the position of the ankle | — | van 't Veld et al. (2021) (licences in issue #102) | — | — | not checked | issue #102 |
 
@@ -2719,3 +2727,230 @@ fibres of the model through a term in `|v|^0.3` (section 6). **What does not.**
   triangle of 3 mm): in two of the three afferents the test triangle comes at two velocities, and no
   measure here separates them. The afferents of the rats treated with oxaliplatin and those with the
   axon stimulated, and the fits of the model of Blum et al. (`model_data.zip`, not downloaded).
+
+## 23. The torque of the ankle against open data: variability, EMG against torque, force–velocity, force–length and the share of the triceps surae
+
+**What is compared (issue #100).** Five measures of the torque of the ankle, each against open
+recordings of people: the variability of the torque of the tibialis anterior (TA) on isometric
+plateaus at 10, 25 and 50% MVC; its EMG against its torque on those plateaus, and the delay of the
+torque on the EMG when the torque follows a sinusoid; the torque in isokinetic dorsiflexion at 30,
+90 and 300 °/s (force–velocity); the maximal torque at each angle of the ankle (force–length); and
+the share of the activation among the soleus (SOL) and the two gastrocnemii (MG, LG) from 10 to 70%
+MVC. The first three are compared with Bradford, Tweedell and Leahy (2023, Sci Data 10:434; OSF
+9s3u6, CC0, `datasets/bradford2023.md`), the last with Crouzier et al. (Zenodo 5003879, CC0,
+`datasets/crouzier.md`). The fourth was to be compared with AnkleImage (Zhang et al., 2024;
+BioImage Archive S-BIAD1482, CC BY 4.0, `datasets/ankleimage2024.md`), whose files turned out not
+to hold it (23.4). No file of either dataset, nor anything derived from AnkleImage, is in this
+repository.
+
+**To replicate it:** `python/examples/ankle_torque.py run --out FOLDER`, then `people --out FOLDER
+--bradford DIR --crouzier DIR --ankleimage DIR`, then `report --out FOLDER`, runs the 87 runs below,
+measures the people with the same code and regenerates the tables (about 1 h 10 min one at a time
+on a desktop of 12 threads; `people`, about 7 min).
+
+- **The people of Bradford et al.** Six people (S01 to S05 and S07; the seventh has no file), the
+  dorsiflexion of the dominant leg on a Biodex, the hip at 85° and the knee 40° below full
+  extension, the ankle locked at 15° of plantar flexion for the maximal contractions and the
+  plateaus. Four fine wires in the TA, at 10 kHz; the torque in % MVC on the plateaus and the
+  sinusoids, in N·m in the maximal isometric (`DFMVC`) and isokinetic (`ISOK`) files, at 1 kHz. The
+  plateaus last 20 s (3 to 5 a level; two files of one person named 25% hold a target of 10% and
+  count at 10%, one file ends before its plateau and is left out); the sinusoid goes from 0 to the
+  level at 0.2 Hz for six periods; the isokinetic movement goes from about 25° of plantar flexion to
+  about 15° of dorsiflexion, five times a speed, with the foot relaxed on the way back. The people
+  track a target on a screen.
+- **The people of Crouzier et al.** Twenty people (10 women), isometric plantar flexion at 0°, the
+  RMS of the surface EMG of the GM, GL and SOL in % of that of the maximal contraction, every 10%
+  of a ramp from 10 to 70% MVC and on a plateau at 20%: summary values per person, processed by the
+  study.
+- **ReMoto.** The public scenarios A11 (`recruitment-ta-trapezoid`) and A12
+  (`recruitment-triceps-trapezoid`):
+  - *plateaus*: A11 as published, the rate of its tract held constant for 12 s at the value that
+    gives 10, 25 and 50% of the maximal torque of the model (18.97 N·m; the calibration of section
+    15, linear between its points: 121.894, 150.673 and 193.493 spikes/s); seeds 1 to 5;
+  - *sinusoid*: A11 with the rate of the tract following, point by point through the same
+    calibration, a target from 0 to 10, 25 and 50% at 0.2 Hz, after 2 s at the base; 22 s; seeds 1
+    to 3;
+  - *isokinetic*: A11 with the Hill muscle of `estiramento-tornozelo` (`cdMuscleModel` "hill") and
+    the tract in a Poisson process at 250 spikes/s, the maximal contraction of section 15; the ankle
+    held at −25° (plantar flexion) for 1 s and then taken at 30, 90 or 300 °/s to +15°
+    (`cdJointModel` "imposed"); seed 1;
+  - *angles*: the same maximal contraction at a fixed angle from −25 to +15° every 5°, of A11 and of
+    A12 (the knee extended), each with the Hill muscle and with the muscle of the scenarios (the
+    second-order system, SOCDS); 2.5 s, the mean of the last second; seed 1;
+  - *triceps*: A12 as published with the tract constant at 10 to 70% of its maximal torque (180.7
+    N·m; section 15) and at the maximal contraction; 5 s, from 2 to 5 s; seeds 1 to 3.
+
+  Step 0.05 ms, engine
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`, on an AMD
+  Ryzen 5 7500X3D with 12 threads, Windows 11 and Java 25.0.5.
+- **The measures, the same code for both** (`ankle_torque.py`): the torque through `steady`
+  (low-pass of 25 Hz, order 4, zero phase; the regression line removed), over the middle 10 s of the
+  plateau in people and from 2 to 12 s in ReMoto; its spectrum by Welch's method at 1 kHz, segments
+  of 5 s with half overlap (0.2 Hz), the share of the power below 1 Hz and the median frequency
+  from 0.2 to 15 Hz; the RMS of the EMG over the same window after a zero-phase band-pass of 20 to
+  2000 Hz of order 4. A value of the people is the median of the trials of a person; the tables give
+  the median of the people and, in brackets, their range; those of ReMoto, the median of the seeds
+  and their range.
+- **Few seeds.** The plateaus have five seeds, the sinusoids and the triceps three, the isokinetic
+  and the angle runs one. A seed draws the thresholds, the trial and the MUAPs again but not the
+  positions of the units in the muscle (section 21), so the spread of the seeds is not that of the
+  people.
+
+### 23.1 The variability of the torque on the plateaus
+
+| level | | mean (% MVC) | CV (%) | SD (% MVC) | power below 1 Hz | median frequency (Hz) |
+|---|---|---|---|---|---|---|
+| 10% | people (6) | 10.0 [9.8–10.2] | 2.84 [2.04–5.40] | 0.287 [0.204–0.536] | 0.37 [0.22–0.50] | 1.9 [1.0–4.7] |
+| 10% | ReMoto (5) | 9.4 [9.0–10.5] | 2.87 [2.38–3.09] | 0.270 [0.251–0.292] | 0.65 [0.59–0.68] | 0.8 [0.8–1.0] |
+| 25% | people (6) | 24.7 [24.6–25.5] | 1.70 [1.09–2.96] | 0.423 [0.268–0.754] | 0.51 [0.35–0.71] | 0.8 [0.6–1.2] |
+| 25% | ReMoto (5) | 25.0 [23.2–27.3] | 1.64 [1.53–1.76] | 0.401 [0.357–0.456] | 0.60 [0.47–0.69] | 1.0 [0.8–1.4] |
+| 50% | people (6) | 49.1 [48.2–49.9] | 1.77 [0.91–3.29] | 0.874 [0.453–1.582] | 0.66 [0.55–0.77] | 0.6 [0.4–0.8] |
+| 50% | ReMoto (5) | 49.0 [48.8–50.8] | 1.24 [0.87–1.40] | 0.605 [0.427–0.701] | 0.53 [0.47–0.65] | 1.2 [1.0–1.4] |
+
+**The size of the fluctuations reproduces.** The CV and the SD of ReMoto are inside the range of
+the six people at every level, at their median at 10 and 25% and in the lower half at 50% (CV 1.24
+against a median of 1.77). From 25 to 50% the CV of ReMoto keeps falling, 1.64 to 1.24%; that of
+the people stays, 1.70 to 1.77%. The mean torque is set by the calibration of section 15, made on
+the model, not on these people.
+
+**The spectrum does not.** In ReMoto the power below 1 Hz falls with the level (0.65, 0.60, 0.53)
+and the median frequency rises (0.8 to 1.2 Hz); in people the share rises (0.37, 0.51, 0.66) and the
+median frequency falls (1.9 to 0.6 Hz). At 10% ReMoto has more of its power below 1 Hz than any of
+the six (0.59 to 0.68, against 0.22 to 0.50); at 50% its median frequency is above every one of
+them (1.0 to 1.4 Hz, against 0.4 to 0.8 Hz). The people correct what they see on a screen and
+ReMoto's command is a constant rate; whether those corrections put the people's power above 1 Hz at
+10% is a hypothesis, not tested.
+
+### 23.2 EMG against torque, and the delay of the torque in the sinusoid
+
+| | n | exponent of the RMS against the torque | RMS at 10% / at 50% | RMS at 25% / at 50% |
+|---|---:|---|---|---|
+| people, fine wires | 4 | 0.69 [0.39–1.12] | 0.34 [0.17–0.52] | 0.62 [0.60–0.65] |
+| ReMoto, surface EMG (`emg-bruto-TA`) | 5 | 0.88 [0.76–0.91] | 0.26 [0.22–0.30] | 0.56 [0.52–0.67] |
+
+- **The exponent** is the slope of the line of the logarithms of the RMS and of the mean torque over
+  the plateaus. A wire counts if its RMS on the plateaus at 10% is at least twice its RMS at rest
+  (before the ramp) and it is not stuck at the end of its range (one channel of one person is a
+  square wave between −5 and 5); a person gives the median of its wires. Four of the six have such
+  a wire (1 to 4 wires each); in the other two no wire reaches, over their plateaus at 10%, twice
+  its rest.
+- **ReMoto is inside the range of the four**, but the two are not the same measure: a fine wire
+  records the few units near its tip, and the surface EMG of ReMoto sums the MUAPs of all the active
+  units of the muscle. ReMoto has no intramuscular EMG, so what the agreement shows is open.
+
+The delay of the torque on the envelope of the EMG (rectified after the band-pass, low-pass of 5
+Hz), the lag of the peak of their cross-correlation, from the end of the first period to the end of
+the target in people and from 7 to 22 s in ReMoto; a wire counts if that peak is at least 0.5. The
+last column is the delay of the torque of the people on their target, by the same cross-correlation:
+
+| level of the sinusoid | people (ms) | n | ReMoto (ms), seeds 1 to 3 | people: the torque on the target (ms), 6 people |
+|---|---|---:|---|---|
+| 10% | 214 [0–243] | 4 | 117 [116–128] | 16 [−78–57] |
+| 25% | 200 [44–236] | 4 | 113 [110–117] | 0 [−25–55] |
+| 50% | 208 [0–234] | 4 | 107 [95–112] | −6 [−62–20] |
+
+**The delay of ReMoto is about half that of three of the four people and above that of the fourth.**
+Three people give 187 to 243 ms at every level; in the fourth the torque follows the EMG of its two
+wires by 0 to 44 ms, at all three levels. In ReMoto it is 95 to 128 ms. The people's torque stays
+within 80 ms of the target, ahead of it or behind, so in those three their EMG leads the target by
+170 to 270 ms. Why the delay of ReMoto is shorter is a hypothesis, not tested: the twitch of its
+units may rise and fall faster than that of the people's TA, or the envelope of a fine wire may lead
+that of the whole muscle.
+
+### 23.3 Force–velocity: the isokinetic dorsiflexion
+
+The maximal isometric torque of the people, the best of their `DFMVC` file at 15° of plantar
+flexion: 43.5 [30.5–52.5] N·m. That of ReMoto at −15° (the same angle): 8.86 N·m with the Hill
+muscle, 17.34 N·m with the muscle of the scenario (18.97 N·m in the calibration of section 15, at
+0°). Both are below every person, the Hill muscle by 3.4 to 5.9 times: at its optimal length (at
+−5°) it develops 238 N, 0.35 of its maximal force (674 N), and why the maximal command gives it so
+little was not examined here. The ratios below are to each one's own maximal torque at that angle.
+
+| speed set (°/s) | people: speed at the peak (°/s) | people: peak / maximal | people: 10° after the start / maximal | ReMoto: at −15° / maximal at −15° | ReMoto: velocity of the muscle at −15° (m/s) | ReMoto: peak / maximal (angle of the peak) |
+|---|---|---|---|---|---|---|
+| 30 | 29 [29–29] | 0.67 [0.54–0.76] | 0.66 [0.52–0.75] | 0.78 | −0.021 | 0.86 (−3.9°) |
+| 90 | 85 [79–87] | 0.52 [0.39–0.58] | 0.50 [0.39–0.57] | 0.55 | −0.061 | 0.83 (−25°) |
+| 300 | 114 (the channel saturates) | 0.44 [0.34–0.50] | 0.40 [0.31–0.47] | 0.23 | −0.183 | 0.76 (−25°) |
+
+- **The torque at the same angle and speed** is the comparison: in people 10° after the footplate
+  starts to move, about 15° of plantar flexion; in ReMoto at −15°, 10° after the start, where the
+  imposed speed has held for 10°. The peak of ReMoto at 90 and 300 °/s is at the start of the
+  movement, before the muscle shortens through its tendon, so it is not the people's peak.
+- **It reproduces at 90 °/s** (0.55, inside 0.39 to 0.57) **and does not at 30 °/s**: ReMoto loses
+  22% of its torque, the people 34% (25 to 48%), and 0.78 is above every person. The muscle of
+  ReMoto shortens at 0.021 m/s there, 0.31 of its optimal length per second, where the
+  force–velocity curve of the Hill muscle gives 0.78 of the isometric force in the slow fibres and
+  0.84 in the fast ones: the loss of ReMoto is that curve. That the people lose more for a reason
+  other than the muscle, such as a lower voluntary drive in the shortening contraction, is a
+  hypothesis, not tested.
+- **At 300 °/s it is open:** the velocity channel of the dataset saturates at about 127 °/s (126 to
+  127 in the files), and the article sets that speed as "300° or maximal". The footplate of the
+  people passes 127 °/s and their peak comes at 114 °/s, while it is still speeding up; how fast it
+  then goes is not in the files. 0.23 at 300 °/s in ReMoto is below every person (0.31 to 0.47).
+
+### 23.4 Force–length: the maximal torque against the angle
+
+The maximal contraction (Poisson 250 spikes/s) at each angle, the mean of 1.5 to 2.5 s, seed 1;
+the torque of the triceps surae is a plantar flexion, given here without its sign:
+
+| angle (°) | TA, Hill (N·m; over the highest) | TA, SOCDS | triceps surae, Hill | triceps surae, SOCDS |
+|---|---|---|---|---|
+| −25 | 7.58; 0.78 | 16.10; 0.83 | 64.17; 0.60 | 187.14; 0.99 |
+| −20 | 8.19; 0.84 | 16.74; 0.86 | 73.33; 0.68 | 188.48; 1.00 |
+| −15 | 8.86; 0.91 | 17.34; 0.89 | 82.30; 0.77 | 188.37; 1.00 |
+| −10 | 9.46; 0.97 | 17.88; 0.92 | 90.77; 0.85 | 186.87; 0.99 |
+| −5 | 9.77; 1.00 | 18.36; 0.95 | 98.24; 0.92 | 184.03; 0.98 |
+| 0 | 9.62; 0.98 | 18.76; 0.97 | 104.06; 0.97 | 179.90; 0.96 |
+| 5 | 9.25; 0.95 | 19.08; 0.98 | 107.35; 1.00 | 174.57; 0.93 |
+| 10 | 8.76; 0.90 | 19.30; 1.00 | 105.53; 0.98 | 168.09; 0.89 |
+| 15 | 8.19; 0.84 | 19.39; 1.00 | 97.84; 0.91 | 160.54; 0.85 |
+
+- **With the Hill muscle** the torque of the TA is highest at −5° (the muscle at 0.99 of its
+  optimal length) and falls to 0.78 of that at −25° and 0.84 at 15°; that of the triceps surae is
+  highest at 5° (the soleus at 0.97 of its optimal length) and falls to 0.60 at −25° and 0.91 at
+  15°. The gastrocnemii of A12 have the moment arms of the knee extended only.
+- **With the muscle of the scenarios** the force of each muscle is the same at every angle (440.2 N
+  in the TA, 3014 N in the soleus) and the torque follows the moment arms alone: that of the TA
+  rises toward dorsiflexion, that of the triceps surae is highest at −20° and falls toward
+  dorsiflexion.
+  The force–length relation is absent from A11 and A12 as published.
+
+**The people's side is not in the open files.** The article of AnkleImage describes, at each of
+seven angles of the pedal (−15 to 15°), three trials to the maximal contraction held 2 s and three
+trials of two guided ramps; the files of tasks 1 (dorsiflexion) and 2 (plantar flexion) hold three
+trials per angle. In those that carry the target of the ramps (a second column of the load cell),
+it is the same at every angle of a subject (1.2 V in task 1; 1.4 to 1.6 V in task 2), and the peaks
+follow it; in those that do not, the peaks hardly change with the angle (task 1, subject A01: 1.9
+to 2.3 V at every angle). A maximal torque at each angle cannot be read from them, so the
+force–length relation of ReMoto is reported alone, as a measure of the model; comparing it needs a
+dataset with maximal contractions at several angles.
+
+### 23.5 The share of the heads of the triceps surae
+
+Twenty people of Crouzier et al. against A12 with a constant command, seeds 1 to 3, from 2 to 5 s:
+the RMS of each muscle in % of that of the maximal contraction (in ReMoto, Poisson 250 spikes/s in
+the same seed; after a band-pass of 20 to 1000 Hz of the surface EMG; the people's as the study
+processed it); median [range]:
+
+| level | people GM | people GL | people SOL | ReMoto MG | ReMoto LG | ReMoto SOL | ReMoto torque (% MVC) |
+|---|---|---|---|---|---|---|---|
+| 10% | 6.4 [2.6–13.7] | 3.8 [1.0–5.8] | 9.3 [3.6–16.2] | 13.1 [11.2–13.5] | 10.1 [9.4–11.2] | 14.4 [14.0–15.3] | 10.0 [9.3–10.0] |
+| 20% | 11.8 [5.7–22.7] | 6.2 [1.8–12.5] | 15.2 [6.5–26.7] | 22.6 [22.6–24.6] | 19.2 [17.7–21.3] | 25.8 [24.0–27.1] | 19.8 [19.7–20.4] |
+| 30% | 17.4 [10.2–28.8] | 9.8 [3.9–21.9] | 20.4 [8.1–38.6] | 31.5 [30.3–34.1] | 28.4 [26.9–28.6] | 36.8 [35.7–38.1] | 29.9 [29.7–30.2] |
+| 40% | 23.7 [16.6–37.5] | 15.3 [7.8–31.8] | 27.6 [12.4–49.8] | 39.6 [39.2–42.8] | 34.8 [34.1–35.6] | 47.2 [45.2–47.3] | 39.6 [39.4–40.3] |
+| 50% | 32.1 [22.6–46.3] | 23.7 [11.8–41.9] | 37.1 [18.5–61.0] | 45.8 [44.2–47.5] | 41.4 [41.0–41.6] | 56.9 [55.3–56.9] | 50.1 [49.1–51.0] |
+| 60% | 42.6 [28.4–61.1] | 32.6 [17.3–62.1] | 46.3 [24.1–65.5] | 51.5 [48.7–58.5] | 50.7 [46.0–50.8] | 64.7 [62.1–65.6] | 59.9 [59.3–60.6] |
+| 70% | 54.1 [40.0–73.9] | 49.8 [21.4–79.8] | 55.9 [39.2–89.9] | 58.9 [58.0–62.3] | 61.1 [55.2–61.1] | 73.2 [71.7–73.7] | 70.9 [70.6–71.2] |
+
+- **The order of the heads reproduces from 10 to 50%:** the soleus highest and the lateral
+  gastrocnemius lowest, as in the medians of the people. At 60 and 70% the two gastrocnemii of
+  ReMoto come level (LG over MG 0.98 and 1.04, against 0.77 and 0.92 in the medians of the people).
+- **The level of each does not, up to 40%:** the RMS of ReMoto rises nearly in proportion to its
+  torque (13 to 14% of its maximum at 10% in the MG and the soleus, 59 to 73% at 70%), that of the
+  people more slowly at first (6.4 and 9.3% at 10%). The LG of ReMoto is above every person from 10
+  to 40% (10.1 at 10%, against 1.0 to 5.8), its MG above every one at 30 and 40%; from 50% all three
+  are inside the range of the people, and the soleus is inside it at every level, in its upper part.
+  Why the EMG of ReMoto rises almost in proportion to its torque was not tested. The plateau at 20%
+  of the people gives nearly what their ramp gives at 20% (GM 11.0, GL 6.0, SOL 15.1).
+
+No default of the model was changed.

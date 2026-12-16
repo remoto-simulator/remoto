@@ -375,6 +375,33 @@ replicate: the tibialis anterior, the lowest of the four in people, comes out th
 its MUAP 1.4 times longer (`--muaps aidp-ta-1.4`), a duration taken from these same data, so a fit
 and not a validation.
 
+### The torque of the ankle against open data
+
+`python/examples/ankle_torque.py` compares five measures of the torque of the ankle in ReMoto with
+open recordings of people (issue #100): the variability of the torque of the tibialis anterior on
+plateaus at 10, 25 and 50% MVC and its spectrum, the RMS of its EMG against its torque and the delay
+of the torque on the EMG in a sinusoid of 0.2 Hz, the torque in isokinetic dorsiflexion at 30, 90
+and 300 °/s with the Hill muscle and an imposed angle, the maximal torque against the angle, and
+the share of the RMS among the soleus and the two gastrocnemii from 10 to 70% MVC. `run` runs the
+public scenarios A11 and A12; `people` measures the people, with the same code, in the folders of
+Bradford, Tweedell and Leahy (2023), Crouzier et al. and AnkleImage, downloaded as
+`datasets/bradford2023.md`, `datasets/crouzier.md` and `datasets/ankleimage2024.md` say (none of
+their files is in the repository); `report` regenerates the tables of section 23 of
+`MODEL-NOTES.md`.
+
+```bash
+python python/examples/ankle_torque.py run    --out results/ankle-torque
+python python/examples/ankle_torque.py people --out results/ankle-torque \
+    --bradford DIR --crouzier DIR --ankleimage DIR
+python python/examples/ankle_torque.py report --out results/ankle-torque
+```
+
+`run` keeps one small JSON record per run and deletes the run once measured (`--keep-runs` keeps
+it); it can be stopped and started again, and `--parts` and `--seeds` run a part. The 87 runs take
+about 1 h 10 min one at a time on a desktop of 12 threads, and `people` about 7 min. What it does not do:
+compare the force–length relation, since the open files of AnkleImage hold the guided ramps at each
+angle and not the maximal contractions; the torque against the angle of ReMoto is reported alone.
+
 ### The study of force variability
 
 `python/examples/force_variability.py` puts the pieces together for the isometric plantar flexion

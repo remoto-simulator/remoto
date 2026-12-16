@@ -55,6 +55,24 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   three to five times lower than those of the cat (16 against 77 spikes/s on the plateau), which
   depends on the species. Seed 1, step 0.05 ms. The public scenarios are now 58; the references of
   the other 57 are untouched.
+- **The torque of the ankle against open data** (issue #100). Section 23 of `MODEL-NOTES.md`
+  compares five measures of ReMoto with the people of Bradford, Tweedell and Leahy (2023; six
+  people, CC0) and of Crouzier et al. (twenty people, CC0), and
+  `python/examples/ankle_torque.py` replicates the comparison: it runs A11 and A12 (87 runs),
+  measures the people with the same code from the downloaded datasets and regenerates the tables.
+  The CV and the SD of the torque of the tibialis anterior on plateaus at 10, 25 and 50% MVC are
+  inside the range of the people; its spectrum is not, nor is the delay of the torque on the EMG
+  in a sinusoid, about half that of three of the four people with a usable wire. With the Hill
+  muscle and an imposed angle the isokinetic torque over the maximal is inside the people's range
+  at 90 °/s and above it at 30 °/s; the maximal torque of the model, 8.86 N·m with the Hill muscle
+  and 17.34 N·m with that of the scenario, is below every person (30.5 to 52.5 N·m). In the triceps surae the
+  order of the RMS of the three heads, in % of that of the maximal contraction, is that of the twenty
+  people from 10 to 50% MVC, but the RMS of ReMoto rises nearly in proportion to its torque, and that
+  of the lateral gastrocnemius is above every person from 10 to 40%.
+  The force–length relation could not be compared: the open files of AnkleImage (CC BY 4.0,
+  `datasets/ankleimage2024.md`) hold the guided ramps at each angle, not the maximal contractions,
+  so the torque against the angle of the model is reported alone. The validity matrix has a row
+  per measure in place of the one for issue #100. No result changes.
 
 ### Fixed
 
@@ -83,6 +101,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   scripting page of the guide but not in `python/README.md`. It has them now: two sections, an
   evoked response on `projectfr-h-reflex-m-wave` and the recruitment and ΔF on A11 and A13, and the
   choice of outputs of the export. Their examples were run as written. No code changes.
+- **`datasets/bradford2023.md` named the wrong muscle** (issue #100). It said that the fine wires
+  were in the soleus and that no file gave N·m; the article puts the four fine wires in the tibialis
+  anterior, just proximal to the grid (the HD-EMG files add two channels named for the soleus), and
+  the maximal and isokinetic files give the torque in N·m. The record now covers the fine-wire files of all six
+  people and lists the problems of the files that the comparison of section 23 met. No result
+  changes.
 
 ## 4.6.0 (2026-12-16, 3:23 PM UTC-03:00)
 
