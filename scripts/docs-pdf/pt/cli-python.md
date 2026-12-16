@@ -362,7 +362,7 @@ roda simulações e fala com um servidor (precisa só do numpy e do requests).
 | `neo` | neo, quantities | `to_neo`: o resultado como um `neo.Block`, para o Elephant e o SpikeInterface |
 | `nwb` | pynwb | `to_nwb`, `write_nwb`: o arquivo Neurodata Without Borders |
 | `calibrate` | optuna | `calibrate`: achar o comando descendente que dá uma taxa ou uma força |
-| `analysis` | scipy | `steady` e `emg_spectrum`: os filtros e o espectro para medir uma contração como num experimento |
+| `analysis` | scipy | `steady`, `emg_spectrum` e `emg_periodogram`: os filtros e o espectro para medir uma contração como num experimento |
 
 Para instalar sem clonar o repositório:
 `pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"`.
@@ -433,7 +433,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `sweep_local(cenário, parâmetro, valores, medidas, pasta, seeds=, design=, ...)` | o `remoto sweep` chamado do Python; devolve uma linha (um dict) por simulação, e `.summary` com `--seeds`; com `design=` (um CSV ou uma lista de dicts), uma linha por linha do plano |
 | `Client(endereço)` | um servidor do ReMoto: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(cenário, alvos, ...)`, `rate_targets(...)`, `set_descending_command(...)` | procurar ou gravar o comando descendente (extra `calibrate`) |
-| `steady(série, de, até, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)` | medir uma contração como num experimento (extra `analysis`) |
+| `steady(série, de, até, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `emg_periodogram(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)` | medir uma contração como num experimento (extra `analysis`) |
 | `morris_design(...)`, `morris(...)`, `sobol_design(...)`, `sobol(...)`, em `pyremoto.sensitivity` | que parâmetro mexe em que medida: a triagem de Morris e os índices de Sobol, a partir das corridas de um design |
 | `prior_design(...)`, `fit_surrogate(...)`, `Bank(...).posterior(...)`, `recovery(...)`, em `pyremoto.inference` | os parâmetros a partir das medidas de um exame, com a incerteza: um substituto do ReMoto, o posterior com o ruído do exame e o teste de recuperação |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, arquivo)` | exportar (extras `neo` e `nwb`) |

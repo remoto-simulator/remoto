@@ -20,6 +20,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The spectrum of an EMG by one periodogram in pyremoto** (issue #97), the processing of
+  de Freitas and Kohn (2024), who measured the median frequency of the EMG of the soleus, the two
+  gastrocnemii and the tibialis anterior at 5, 10 and 20% of the maximal force. `emg_periodogram`
+  passes the whole series through a zero-phase Butterworth band-pass of 20 to 1000 Hz (`order=4` by
+  default, which neither the study nor its code gives) and through optional zero-phase notches
+  (`notch_hz`; `DE_FREITAS_NOTCHES_HZ` holds theirs, 60 Hz and its odd harmonics up to 900 Hz), and
+  estimates the spectrum of the window by one periodogram with a symmetric Hamming window, as the
+  code the study published does. `Spectrum.median_frequency` takes `centred=True` for the rule of
+  `medfreq` of MATLAB, which spreads the power of each frequency over half a resolution on either
+  side of it; on the EMG the study published (OSF, CC BY 4.0) this gives its mean median frequency
+  of every muscle and level to within 0.0005 Hz and its SD to within 0.002 Hz (apart from one SD
+  the paper misprints), and the mean median frequency of the MUAPs of each muscle to within 0.003
+  Hz. `MODEL-NOTES.md`, section 21, compares ReMoto with the study. pyremoto is now 0.6.0.
 - **The coherence between cumulative spike trains in pyremoto** (issue #95), the measure of the
   input that motor units share. `cumulative_coherence` counts the spikes of a group of units in
   bins of 1 ms (its cumulative spike train) and estimates the coherence between two groups by

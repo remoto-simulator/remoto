@@ -244,8 +244,8 @@ print(f"PSI {sinc.psi:.3f}: {sinc.units} unidades ativas, {sinc.spikes} disparos
 ```
 
 ```
-MNF 133.6 Hz, MDF 120.1 Hz (11 segmentos de 1 s)
-PSI 0.099: 831 unidades ativas, 151978 disparos em 6000 intervalos de 1 ms
+MNF 131.8 Hz, MDF 119.5 Hz (11 segmentos de 1 s)
+PSI 0.095: 830 unidades ativas, 152092 disparos em 6000 intervalos de 1 ms
 ```
 
 Os padrões do `emg_spectrum` são o processamento do estudo: a série inteira passa por um filtro
@@ -255,11 +255,33 @@ janela de Hamming e segmentos de 1 s (resolução de 1 Hz) que se sobrepõem pel
 próprio espectro, para uma figura, e uma faixa limita as duas frequências a ela:
 `esp.median_frequency((20, 500))`.
 
+De Freitas e Kohn (2024) mediram o sóleo, os gastrocnêmios e o tibial anterior a 5, 10 e 20% da CVM
+com outro processamento: o EMG passa por um passa-faixa de 20 a 1000 Hz em fase zero e por entalhes em
+60 Hz e nos seus harmônicos ímpares até 900 Hz, depois por um periodograma da janela inteira com janela
+de Hamming, e a MDF é tomada entre 20 e 1000 Hz. `emg_periodogram` faz esse processamento:
+
+```python
+from pyremoto import DE_FREITAS_NOTCHES_HZ, emg_periodogram
+
+um = emg_periodogram(tarefa.series("emg-bruto-SOL"), 4000, 10000, notch_hz=DE_FREITAS_NOTCHES_HZ)
+print(f"MDF {um.median_frequency((20, 1000), centred=True):.1f} Hz "
+      f"({um.segments} periodograma, resolução de {um.resolution_hz:.3f} Hz)")
+```
+
+```
+MDF 122.5 Hz (1 periodograma, resolução de 0.167 Hz)
+```
+
+`centred=True` é a regra do `medfreq` do MATLAB, a do estudo: a potência de cada frequência se espalha
+por meia resolução para cada lado, e a mediana é lida entre as frequências. O estudo não dá a ordem do
+passa-faixa nem o fator de qualidade dos entalhes; `order` (4 por padrão) e `notch_quality` (30) os
+definem.
+
 O PSI conta os disparos de todas as unidades ativas em intervalos de 1 ms e compara os pares de disparos
 que caem no mesmo intervalo com os esperados de unidades que disparam de forma independente: perto de
 zero para unidades independentes, um pouco abaixo, e maior quanto mais as unidades disparam juntas.
 `disparos-SOL` são os disparos nos terminais, onde o estudo os tomou; `disparos-soma-SOL` dá o índice no
-soma, antes da dispersão da condução (0,166 nesta simulação). Os valores do estudo estão na Tabela 3 e na
+soma, antes da dispersão da condução (0,159 nesta simulação). Os valores do estudo estão na Tabela 3 e na
 Figura 10 dele.
 
 ## Entrada comum: a coerência entre trens cumulativos

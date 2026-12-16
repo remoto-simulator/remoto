@@ -7,8 +7,9 @@ import math
 import numpy as np
 import pytest
 
-from pyremoto import (Spectrum, Trapezoid, cumulative_coherence, delta_f, discharge_statistics, emg_spectrum,
-                      evoked_response, population_synchrony, power_law, recruitment, steady, trapezoid_phases)
+from pyremoto import (DE_FREITAS_NOTCHES_HZ, Spectrum, Trapezoid, cumulative_coherence, delta_f, discharge_statistics,
+                      emg_periodogram, emg_spectrum, evoked_response, population_synchrony, power_law, recruitment,
+                      steady, trapezoid_phases)
 from pyremoto.analysis import detrend, envelope, lowpass
 
 STEP_MS = 0.05  # the step of the engine: 20 kHz
@@ -138,6 +139,13 @@ def test_the_definitions_of_the_mean_and_the_median_frequency():
     assert sp.mean_frequency((100, 300)) == pytest.approx(200)
     # 201 hertz of power 1, from 100 to 300: the half, 100.5, falls at 99 + 100.5
     assert sp.median_frequency((100, 300)) == pytest.approx(199.5)
+    # centred, as medfreq of MATLAB: each hertz holds its power from half a hertz below it to half a
+    # hertz above, so the 150 reach 99.5 Hz and the 25.5 more fall at 99.5 + 25.5
+    assert sp.median_frequency(centred=True) == pytest.approx(125.0)
+    # and the band cuts half a hertz at each end: 200 of power from 100 to 300, the half at
+    # 100 + 100
+    assert sp.median_frequency((100, 300), centred=True) == pytest.approx(200.0)
+    assert sp.median_frequency((100.25, 300), centred=True) == pytest.approx(200.125)
 
 
 def test_the_mean_and_the_median_frequency_of_a_signal_of_known_spectrum():
@@ -179,6 +187,55 @@ def test_the_band_pass_takes_out_what_is_slow_before_the_spectrum():
     raw = emg_spectrum((t, v), 4000, 10000, bandpass_hz=None).mean_frequency()
     assert filtered == pytest.approx(100, abs=3)
     assert raw < 50
+
+
+def test_the_periodogram_is_one_segment_the_whole_window():
+    t = _times(12000)
+    v = np.sin(2 * np.pi * 120 * t / 1000)
+    sp = emg_periodogram((t, v), 2000, 12000)
+    # 10 s at 20 kHz, both ends included: 200001 samples
+    assert sp.segments == 1
+    assert sp.resolution_hz == pytest.approx(20000 / 200001)
+    assert sp.frequency_hz[np.argmax(sp.power)] == pytest.approx(120, abs=sp.resolution_hz)
+    # the integral of the density is the power of the series, 1/2, with the window or without it
+    assert float(sp.power.sum()) * sp.resolution_hz == pytest.approx(0.5, rel=0.01)
+    box = emg_periodogram((t, v), 2000, 12000, window="boxcar")
+    assert float(box.power.sum()) * box.resolution_hz == pytest.approx(0.5, rel=0.01)
+
+
+def test_the_periodogram_band_pass_takes_out_what_is_below_20_and_above_1000_hz():
+    t = _times(6000)
+    v = np.sin(2 * np.pi * 150 * t / 1000) + 3 * np.sin(2 * np.pi * 5 * t / 1000) + 3 * np.sin(2 * np.pi * 3000 * t / 1000)
+    filtered = emg_periodogram((t, v), 1000, 5000)
+    raw = emg_periodogram((t, v), 1000, 5000, bandpass_hz=None)
+    assert filtered.mean_frequency() == pytest.approx(150, abs=2)
+    assert raw.mean_frequency() > 1000
+    assert filtered.median_frequency((20, 1000), centred=True) == pytest.approx(150, abs=0.5)
+
+
+def test_the_notches_take_out_the_mains_and_its_harmonics():
+    t = _times(6000)
+    v = np.sin(2 * np.pi * 60 * t / 1000) + np.sin(2 * np.pi * 180 * t / 1000) + np.sin(2 * np.pi * 250 * t / 1000)
+    sp = emg_periodogram((t, v), 1000, 5000, notch_hz=DE_FREITAS_NOTCHES_HZ)
+    assert DE_FREITAS_NOTCHES_HZ == (60, 180, 300, 420, 540, 660, 780, 900)
+    # only the tone of 250 Hz stays, less the 2 or 3 % that the notches of 180 and 300 Hz take of it
+    assert sp.mean_frequency() == pytest.approx(250, abs=1)
+    assert float(sp.power.sum()) * sp.resolution_hz == pytest.approx(0.49, abs=0.01)
+    without = emg_periodogram((t, v), 1000, 5000)
+    assert float(without.power.sum()) * without.resolution_hz == pytest.approx(1.5, rel=0.02)
+
+
+def test_the_periodogram_refuses_a_bad_notch_or_an_empty_window():
+    t = _times(3000)
+    v = np.sin(2 * np.pi * 100 * t / 1000)
+    with pytest.raises(ValueError, match="notch"):
+        emg_periodogram((t, v), 0, 3000, notch_hz=(15000,))
+    with pytest.raises(ValueError, match="quality"):
+        emg_periodogram((t, v), 0, 3000, notch_hz=(60,), notch_quality=0)
+    with pytest.raises(ValueError, match="fewer than two"):
+        emg_periodogram((t, v), 1000.01, 1000.02)
+    with pytest.raises(ValueError, match="band-pass"):
+        emg_periodogram((t, v), 0, 3000, bandpass_hz=(20, 12000))
 
 
 def test_a_window_shorter_than_a_segment_or_a_bad_band_is_refused():
