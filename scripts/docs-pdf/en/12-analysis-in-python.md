@@ -247,8 +247,8 @@ print(f"PSI {sync.psi:.3f}: {sync.units} active units, {sync.spikes} spikes in {
 ```
 
 ```
-MNF 133.6 Hz, MDF 120.1 Hz (11 segments of 1 s)
-PSI 0.099: 831 active units, 151978 spikes in 6000 bins of 1 ms
+MNF 131.8 Hz, MDF 119.5 Hz (11 segments of 1 s)
+PSI 0.095: 830 active units, 152092 spikes in 6000 bins of 1 ms
 ```
 
 The defaults of `emg_spectrum` are the processing of the study: the whole series through a zero-phase
@@ -257,11 +257,33 @@ The defaults of `emg_spectrum` are the processing of the study: the whole series
 filter of the amplifier. `sp.frequency_hz` and `sp.power` are the spectrum itself, for a figure, and a band
 limits the two frequencies to it: `sp.median_frequency((20, 500))`.
 
+De Freitas and Kohn (2024) measured the soleus, the gastrocnemii and the tibialis anterior at 5, 10 and
+20% MVC with another processing: the EMG through a zero-phase band-pass of 20 to 1000 Hz and notches at
+60 Hz and its odd harmonics up to 900 Hz, then one periodogram of the whole window with a Hamming window,
+and the MDF between 20 and 1000 Hz. `emg_periodogram` does that processing:
+
+```python
+from pyremoto import DE_FREITAS_NOTCHES_HZ, emg_periodogram
+
+one = emg_periodogram(task.series("emg-bruto-SOL"), 4000, 10000, notch_hz=DE_FREITAS_NOTCHES_HZ)
+print(f"MDF {one.median_frequency((20, 1000), centred=True):.1f} Hz "
+      f"({one.segments} periodogram, {one.resolution_hz:.3f} Hz of resolution)")
+```
+
+```
+MDF 122.5 Hz (1 periodogram, 0.167 Hz of resolution)
+```
+
+`centred=True` is the rule of `medfreq` of MATLAB, the one of the study: the power of each frequency is
+spread over half the resolution on each side, and the median is read between the frequencies. The study
+does not give the order of its band-pass nor the quality of its notches; `order` (4 by default) and
+`notch_quality` (30) set them.
+
 The PSI counts the spikes of all the active units in bins of 1 ms and compares the pairs of spikes that
 fall in the same bin with those expected of units that fire independently: about zero for independent
 units, slightly below, and higher the more the units fire together. `disparos-SOL` are the spikes at the
 terminals, where the study took them; `disparos-soma-SOL` gives the index at the soma, before the
-dispersion of the conduction (0.166 in this simulation). The values of the study are in its Table 3 and
+dispersion of the conduction (0.159 in this simulation). The values of the study are in its Table 3 and
 its Figure 10.
 
 ## Common input: the coherence between cumulative spike trains
