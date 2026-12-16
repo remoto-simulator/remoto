@@ -28,6 +28,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   English and in Portuguese, counted 13 built for this version and left out A11 to A13 (issues #94
   and #96), so its groups added up to 54. They are 16, three more on top of configuration 24. No
   result changes.
+- **`MODEL-NOTES.md` counts the 57 public scenarios.** Section 3 and the note on the gamma order
+  still said 53, and section 14.1 counted the synaptic dynamics of the Ia→motoneuron rows over the
+  53. Counted again over the 57: the 42 of configurations 24 to 28 have "N" in all those rows, the
+  15 of the older configurations are unchanged, and every row still has `TAU` = 1500 ms and
+  `VARIATION` = 11%; the 25 scenarios with an active gamma tract all carry its order in
+  `tractStd`. No result changes.
 
 ## 4.6.0 (2026-12-16, 3:23 PM UTC-03:00)
 
