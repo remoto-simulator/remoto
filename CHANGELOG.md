@@ -241,8 +241,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   (in S0 a standard deviation of 0.180 against 0.185 N·m), while the soleus fires at 50 spikes/s
   instead of 31 (MODEL-NOTES.md, section 2.1). In S2, with either membrane and so also in
   `aidp-force-task-s2`, the conduction block leaves the gastrocnemii almost silent: at this command
-  their recruitment stops just above the 65% of the pool that the block cuts. STEP. The public
-  scenarios are now 57; the references of the other 54 are untouched.
+  their recruitment stops just above the 65% of the pool that the block cuts. At 0.025 ms, in
+  three seeds, the mean torque of the copies moves by under 0.2% and the rest within the spread
+  between seeds. The public scenarios are now 57; the references of the other 54 are untouched.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
