@@ -721,6 +721,15 @@ public final class LegacyScreens {
                 item -> EditorTexts.t("Value"),
                 List.of(Field.number("Factor of the persistent currents", null, "persistentModulation")
                         .between(0.0, null)));
+        // one value for the pool too: the recurrent discharge of the F wave (issue #125)
+        Part fWave = new Part("F wave (new in ReMoto 4.6)", Layout.MATRIX,
+                (conf, sel) -> {
+                    List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
+                    return types.isEmpty() ? types : List.of(types.get(0));
+                },
+                item -> EditorTexts.t("Value"),
+                List.of(Field.number("Probability of the recurrent discharge", null, "recurrentDischarge")
+                        .between(0.0, 1.0)));
         // the spread of the two thresholds draws each motoneuron's own, which only the pulse membrane reads
         Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
                 Field.number("Value", null, "value")
@@ -736,7 +745,7 @@ public final class LegacyScreens {
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
-                List.of(membrane, electrotonic, geometry, stored, block, loss, modulation, constants),
+                List.of(membrane, electrotonic, geometry, stored, block, loss, modulation, fWave, constants),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     if (!items.get(4).isEmpty()) {
@@ -759,6 +768,12 @@ public final class LegacyScreens {
                         double factor = ((NeuronVO) items.get(6).get(0)).getPersistentModulation();
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
                             ((NeuronVO) o).setPersistentModulation(factor);
+                        }
+                    }
+                    if (!items.get(7).isEmpty()) {
+                        double probability = ((NeuronVO) items.get(7).get(0)).getRecurrentDischarge();
+                        for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
+                            ((NeuronVO) o).setRecurrentDischarge(probability);
                         }
                     }
                     conf.setListNeuronTypes(items.get(1));
@@ -829,7 +844,15 @@ public final class LegacyScreens {
                                 + " persistent sodium of the soma. It stands for the modulation of these currents by the"
                                 + " serotonin and the noradrenaline of the brainstem, which grow after a spinal cord"
                                 + " injury and with arousal. 1, the default, leaves them as in the original; 0 turns them"
-                                + " off. One value for the whole pool."));
+                                + " off. One value for the whole pool.",
+                        "Probability of the recurrent discharge: the F wave. The stimulus of the nerve that fires a"
+                                + " motor axon also sends its spike up to the soma; with this probability that invasion"
+                                + " sends a discharge back down the axon, 1 ms later, which reaches the muscle a second time,"
+                                + " after twice the way to the spinal cord. 0, the default, is the original, where the"
+                                + " invasion stops at the soma. A soma that the reflex fired before the volley arrived is"
+                                + " not invaded, as its discharge collides with the volley in the axon, and gives no F wave."
+                                + " Each motoneuron draws from a generator of its own, so no other draw changes. One value"
+                                + " for the whole pool."));
     }
 
     /** interneuron.jsp / NeuronAction (task=IN). */

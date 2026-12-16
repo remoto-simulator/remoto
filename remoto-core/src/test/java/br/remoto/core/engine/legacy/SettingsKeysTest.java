@@ -88,6 +88,7 @@ class SettingsKeysTest {
                     neuron.setMotoneuronLoss(0.1);
                     neuron.setReinnervation(0.5);
                     neuron.setReinnervationRule(NeuronVO.REINNERVATION_NEIGHBORS);
+                    neuron.setRecurrentDischarge(0.02);
                     neuron.setPersistentModulation(1.5);
                     neuron.setVelocityDistribution(18, 7.4, 5, 40);
                     neuron.setIndexStoreVm1(1);

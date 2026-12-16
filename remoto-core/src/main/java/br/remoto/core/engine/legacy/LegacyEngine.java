@@ -95,6 +95,12 @@ public final class LegacyEngine implements SimulationEngine {
      *   turned into 2 kHz: a sine of 40 Hz on a plateau of 20 Hz made one fibre fire 681 times in
      *   1 s, against about 25 now. No public scenario reaches a negative rate (their sines stay
      *   above 36 Hz), so no reference changed.</li>
+     *   <li>{@code fw1}: the F wave, as an option (scenario settings "recurrentDischarge", issue
+     *   #125): an antidromic invasion of the soma sends, with the probability given for the pool, a
+     *   discharge back down the axon, 1 ms after the invasion, with the collisions of a spike of the
+     *   soma. Each motoneuron draws from a generator of its own, derived from the seed of the run
+     *   ({@code Rng.independent(String, int)}), so no other draw changes. Without the setting the
+     *   invasion stops at the soma, as in the original, and no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -103,7 +109,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

@@ -53,6 +53,25 @@ public class Motoneuron extends SpinalNeuron
 	 */
 	private boolean lost;
 
+	/**
+	 * The F wave (scenario settings "recurrentDischarge", issue #125): the probability that an
+	 * antidromic invasion of the soma sends a discharge back down the axon, and the generator of its
+	 * own that draws it, derived from the seed of the run, so that its draws change no other number
+	 * of the simulation. 0 and null: the invasion stops at the soma, as in the original.
+	 */
+	private double recurrentDischarge;
+	private java.util.Random backfiring;
+
+	/**
+	 * The time from the antidromic invasion of the soma to the departure of the recurrent discharge
+	 * down the axon, the turnaround of the F wave: the 1 ms that the conduction velocity of the F
+	 * wave subtracts, never measured directly in humans (Fisher, 2007, ScientificWorldJournal
+	 * 7:144), and close to the shortest interval, 1.05 to 1.35 ms, between the two impulses that a
+	 * re-excited motoneuron of the cat sends down its axon (Gogan, Gustafsson, Jankowska and
+	 * Tyc-Dumont, 1984, J Physiol 350:81).
+	 */
+	public static final double TURNAROUND_MS = 1.0;
+
 	public Motoneuron(NeuronVO neu, int index, int indexCategory, Miscellaneous misc)
 	{
 		super(neu, index, misc);
@@ -150,6 +169,12 @@ public class Motoneuron extends SpinalNeuron
 					if( t - membrane.tSomaSpike() >= miscellaneous.getMnSomaRefractoryPeriod() - ReMoto.T_TOLERANCE )
 					{
 						addSomaSpike(t);
+
+						// The recurrent discharge, the F wave (issue #125): it leaves the soma after the
+						// turnaround and goes down the axon as a spike of the soma does, with the same
+						// collisions; without the option nothing is drawn
+						if( backfiring != null && backfiring.nextDouble() < recurrentDischarge )
+							addOrthodromicSpike( t + TURNAROUND_MS );
 					}
 
 					indexAntidromicSpike++;
@@ -250,6 +275,20 @@ public class Motoneuron extends SpinalNeuron
 		}
 	}
 
+	/**
+	 * Puts a spike that leaves the soma at {@code tSpike} in the train that goes down the axon, in
+	 * the order of time, after the spikes already sent: the recurrent discharge leaves after the
+	 * turnaround, and a spike of the soma may come in between when the refractory period of the soma
+	 * is shorter than it.
+	 */
+	private void addOrthodromicSpike(double tSpike)
+	{
+		int i = orthodromicSpikeTrain.size();
+		while( i > indexOrthodromicSpike && ((Double)orthodromicSpikeTrain.get(i - 1)).doubleValue() > tSpike )
+			i--;
+		orthodromicSpikeTrain.add( i, Double.valueOf(tSpike) );
+	}
+
 	public void addDendritePIC(double t)
 	{
 		membrane.startPersistentInwardCurrent(t);
@@ -329,6 +368,19 @@ public class Motoneuron extends SpinalNeuron
 
 	public void setLost(boolean lost) {
 		this.lost = lost;
+	}
+
+	public double getRecurrentDischarge() {
+		return recurrentDischarge;
+	}
+
+	/**
+	 * The F wave of this motoneuron (issue #125): {@code probability} of a recurrent discharge at each
+	 * antidromic invasion of the soma, drawn from {@code draws}; 0 or a null generator turn it off.
+	 */
+	public void setRecurrentDischarge(double probability, java.util.Random draws) {
+		this.recurrentDischarge = probability;
+		this.backfiring = probability > 0 ? draws : null;
 	}
 
 	/** The calcium pulse channel, when the membrane is the pulse one; null otherwise. */

@@ -215,6 +215,13 @@ public class NeuronFactory
 				// so the units that stay are the same, and is not updated (Motoneuron.isLost)
 				((Motoneuron)neu).setLost( indexCategory > poolSize - (int)( poolSize * reference.getMotoneuronLoss() ) );
 
+				// The F wave (scenario settings "recurrentDischarge", issue #125): each motoneuron draws
+				// its recurrent discharges from a generator of its own, derived from the seed of the run
+				// and not from its sequence, so no other draw changes; none without the option
+				if( reference.getRecurrentDischarge() > 0 )
+					((Motoneuron)neu).setRecurrentDischarge( reference.getRecurrentDischarge(),
+							br.remoto.core.model.random.Rng.independent( "recurrent discharge " + reference.getCdNucleus(), indexCategory ) );
+
 				// The temperature of the skin (scenario settings "skinTemperature", issue #124): a
 				// blocked axon stays blocked
 				if( conf.getSkinTemperature() != null )

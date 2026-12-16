@@ -705,6 +705,17 @@
             stimulus in the middle of the axon goes both ways, towards the muscle, giving the <b>M wave</b>, and back
             towards the soma. Two spikes meeting on the same axon <b>annihilate</b> &mdash; that collision is why the
             <b>H reflex</b> shrinks as the stimulus grows, and it is modeled rather than drawn.</p>
+          <p id="f-wave">The spike that reaches the soma may also come back. With a <b>probability of the recurrent
+            discharge</b> above 0 (<i>F wave</i>, new in ReMoto 4.6), each antidromic invasion of a soma sends, with that
+            probability, a discharge back down the axon 1&nbsp;ms later, which reaches the muscle a second time after
+            twice the way to the spinal cord: the <b>F wave</b>. Each invasion draws on its own, with the same
+            probability in every motoneuron of the pool, as about 1% of the motoneurons activated antidromically
+            discharge again whatever their excitability or conduction (<a href="#ref-kimura-1984">Kimura and
+            colleagues, 1984</a>; <a href="#ref-schiller-1978">Schiller and St&aring;lberg, 1978</a>). A soma that the
+            reflex fired before the volley arrived is not invaded, because its discharge collides with the volley in
+            the axon, so with a supramaximal stimulus the F wave of the soleus comes from the units the reflex left out
+            (<a href="#ref-burke-2016">Burke, 2016</a>). The draws come from a generator of each motoneuron, so no
+            other draw changes. 0, the default, is the original, where the invasion stops at the soma.</p>
           <p>How a stimulus decides which axons it excites has <b>three models</b>. The original compares the stimulus
             intensity against a plain current threshold for each fiber. The second, <b>leaky charge</b>
             (<i>by charge, with leak</i>), integrates the intensity with a membrane time constant &tau; and fires when
@@ -1017,6 +1028,9 @@
           <p>The works by other groups that this page names, in the order of the first author.</p>
         </div>
         <ol class="refs">
+          <li id="ref-burke-2016"><a class="t" href="https://doi.org/10.1016/j.cnp.2016.02.003" target="_blank" rel="noopener">Clinical uses of H reflexes of upper and lower limb muscles</a>
+            <span>Burke, D. <em>Clinical Neurophysiology Practice</em>, 1, 9&ndash;17, 2016.</span>
+          </li>
           <li id="ref-destexhe-1994"><a class="t" href="https://doi.org/10.1162/neco.1994.6.1.14" target="_blank" rel="noopener">An efficient method for computing synaptic conductances based on a kinetic model of receptor binding</a>
             <span>Destexhe, A.; Mainen, Z. F.; Sejnowski, T. J. <em>Neural Computation</em>, 6(1), 14&ndash;18, 1994.</span>
           </li>
@@ -1025,6 +1039,9 @@
           </li>
           <li id="ref-howells-2012"><a class="t" href="https://doi.org/10.1113/jphysiol.2011.225573" target="_blank" rel="noopener">The voltage dependence of <i>I</i><sub>h</sub> in human myelinated axons</a>
             <span>Howells, J.; Trevillion, L.; Bostock, H.; Burke, D. <em>The Journal of Physiology</em>, 590(7), 1625&ndash;1640, 2012.</span>
+          </li>
+          <li id="ref-kimura-1984"><a class="t" href="https://doi.org/10.1002/mus.880070509" target="_blank" rel="noopener">Is the F wave elicited in a select group of motoneurons?</a>
+            <span>Kimura, J.; Yanagisawa, H.; Yamada, T.; Mitsudome, A.; Sasaki, H.; Kimura, A. <em>Muscle &amp; Nerve</em>, 7(5), 392&ndash;399, 1984.</span>
           </li>
           <li id="ref-lin-crago-2002"><a class="t" href="https://doi.org/10.1114/1.1432692" target="_blank" rel="noopener">Neural and mechanical contributions to the stretch reflex: a model synthesis</a>
             <span>Lin, C.-C. K.; Crago, P. E. <em>Annals of Biomedical Engineering</em>, 30(1), 54&ndash;67, 2002.</span>
@@ -1043,6 +1060,9 @@
           </li>
           <li id="ref-raikova-2002"><a class="t" href="https://doi.org/10.1016/S0021-9290(02)00031-3" target="_blank" rel="noopener">Hierarchical genetic algorithm versus static optimization &mdash; investigation of elbow flexion and extension movements</a>
             <span>Raikova, R. T.; Aladjov, H. Ts. <em>Journal of Biomechanics</em>, 35(8), 1123&ndash;1135, 2002.</span>
+          </li>
+          <li id="ref-schiller-1978"><a class="t" href="https://doi.org/10.1136/jnnp.41.1.45" target="_blank" rel="noopener">F responses studied with single fibre EMG in normal subjects and spastic patients</a>
+            <span>Schiller, H. H.; St&aring;lberg, E. <em>Journal of Neurology, Neurosurgery &amp; Psychiatry</em>, 41(1), 45&ndash;53, 1978.</span>
           </li>
           <li id="ref-simpetru-2026"><a class="t" href="https://doi.org/10.1038/s41467-026-79273-3" target="_blank" rel="noopener">MyoGen: unified biophysical modeling of human neuromotor activity and resulting signals</a>
             <span>S&icirc;mpetru, R. C.; Molinari, R. G.; Rohlf, D. R.; Batichotti, R. L.; Watanabe, R. N.; Elias, L. A.; Del Vecchio, A. <em>Nature Communications</em>, 17, 11532, 2026.</span>

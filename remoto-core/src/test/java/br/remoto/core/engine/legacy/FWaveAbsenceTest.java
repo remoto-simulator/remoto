@@ -36,10 +36,15 @@ import static org.assertj.core.api.Assertions.assertThat;
  * single-pulse variant, built here by changing only the STOP column of the PTN nerve, leaves the F
  * window clean (about 127 to 132 ms for these units) and shows it empty.
  *
+ * <p><b>The F wave as an option.</b> Since engine {@code fw1} the scenario settings
+ * "recurrentDischarge" (issue #125) send the invasion back down the axon with a probability given
+ * for the pool, and {@link FWaveTest} checks it. Without the setting, as in every public scenario,
+ * the invasion still stops at the soma, and this test pins exactly that: the default stays the
+ * original.
+ *
  * <p><b>If this test fails</b> because the terminal now has more spikes than the soma, or spikes in
- * the F window, someone restored {@code orthodromicSpikeTrain.add} in the antidromic branch. That is
- * the expected change if the authors decide the F wave belongs in the model: invert the assertions,
- * bump the engine version, and record it in {@code CHANGELOG.md}.
+ * the F window, without the setting, the recurrent discharge leaked into the default: it must stay
+ * behind the option (CONSTITUTION, section 3).
  */
 class FWaveAbsenceTest {
 

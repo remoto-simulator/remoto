@@ -187,6 +187,22 @@ public final class LegacySettings {
     public static final String REINNERVATION_RULE = "reinnervationRule";
 
     /**
+     * The F wave, which the original did not have: "nucleus" → the probability, from 0 to 1, that an
+     * antidromic invasion of the soma of a motoneuron of the pool sends a discharge back down its
+     * axon (issue #125). Each invasion draws on its own, with the same probability in every
+     * motoneuron of the pool: about 1% of the motoneurons activated antidromically discharge again,
+     * whatever their excitability or conduction (Kimura et al., 1984, Muscle Nerve 7:392), and a
+     * single motor unit of the hand does so after about 1% of the stimuli (Schiller and Stålberg,
+     * 1978, J Neurol Neurosurg Psychiatry 41:45). The discharge leaves the soma 1 ms after the
+     * invasion and goes down the axon with the collisions of a spike of the soma, so a soma that the
+     * reflex fired before the antidromic volley arrived is not invaded and gives no F wave. Each
+     * motoneuron draws from a generator of its own, derived from the seed of the run, so no other
+     * draw changes. Without a value, 0: the invasion stops at the soma, as in the original, and there
+     * is no F wave.
+     */
+    public static final String RECURRENT_DISCHARGE = "recurrentDischarge";
+
+    /**
      * The modulation of the persistent currents of a motoneuron pool, which the original did not
      * have: "nucleus" → a factor, 0 or more, that scales the persistent currents of every motoneuron
      * of the pool together, the gain of the calcium current of the dendrite (with γCa, the
@@ -348,7 +364,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
-            REINNERVATION_RULE, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
+            REINNERVATION_RULE, RECURRENT_DISCHARGE, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
             HILL_ACCELERATION, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
@@ -524,6 +540,14 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
                         && rules.get(neu.getCdNucleus()) != null) {
                     neu.setReinnervationRule(rules.get(neu.getCdNucleus()).toString());
+                }
+            }
+        }
+        if (settings.get(RECURRENT_DISCHARGE) instanceof Map<?, ?> discharges) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
+                        && discharges.get(neu.getCdNucleus()) != null) {
+                    neu.setRecurrentDischarge(((Number) number(discharges.get(neu.getCdNucleus()))).doubleValue());
                 }
             }
         }
@@ -727,7 +751,7 @@ public final class LegacySettings {
      * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION} and
      * {@link #HILL_ACCELERATION}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
-     * {@link #REINNERVATION_RULE} and {@link #PERSISTENT_MODULATION}; the nucleus
+     * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE} and {@link #PERSISTENT_MODULATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; "type>pool" of an afferent type and a motoneuron pool for
      * {@link #PRESYNAPTIC_INHIBITION}; the code of a nerve for {@link #NERVE_STIMULUS}.
@@ -761,6 +785,7 @@ public final class LegacySettings {
                 entries.get(MOTONEURON_LOSS).add(neu.getCdNucleus());
                 entries.get(REINNERVATION).add(neu.getCdNucleus());
                 entries.get(REINNERVATION_RULE).add(neu.getCdNucleus());
+                entries.get(RECURRENT_DISCHARGE).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_MODULATION).add(neu.getCdNucleus());
                 entries.get(AXON_VELOCITY_DISTRIBUTION).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_SODIUM).add(key);
@@ -1097,6 +1122,15 @@ public final class LegacySettings {
         }
         if (!rules.isEmpty()) {
             settings.put(REINNERVATION_RULE, rules);
+        }
+        Map<String, Object> discharges = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && neu.getRecurrentDischarge() > 0) {
+                discharges.put(neu.getCdNucleus(), neu.getRecurrentDischarge());
+            }
+        }
+        if (!discharges.isEmpty()) {
+            settings.put(RECURRENT_DISCHARGE, discharges);
         }
         Map<String, Object> afferentLosses = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {
