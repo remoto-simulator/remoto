@@ -18,7 +18,18 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
+  # The tests take about 20 min on one machine, most of them in remoto-core, where ten classes of
+  # long simulations make 70% of the time. So each system splits them in two jobs that run at the
+  # same time: "core" runs the tests of remoto-core in two JVMs at once (-DforkCount=2; the engine
+  # already uses every processor in the large runs, so this gains less than twice), and "resto" the
+  # tests of remoto-storage, remoto-web and remoto-cli, against remoto-core installed without its
+  # tests. Together they run exactly what ./mvnw -B verify runs.
   build:
+    name: build (${{ matrix.parte }})
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [core, resto]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -41,9 +52,10 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match the version in the pom ($version). See RELEASING.md, step 3."
             exit 1
           fi
-      - name: Compilar e testar (core, storage, web, cli)
-        run: ./mvnw -B verify
+      - name: Compilar e testar (${{ matrix.parte }})
+        run: sh scripts/ci-tests.sh ${{ matrix.parte }}
       - name: Conferir a regra do e-mail do site
+        if: matrix.parte == 'resto'
         run: node scripts/site-domain-test.mjs
 
   # The Python package (python/), against the runner built from this same commit: its tests read
@@ -76,8 +88,8 @@ jobs:
 
   # The same scenario with the same seed gives the same result, bit for bit, on any architecture
   # (CONSTITUTION.md, section 2): this job runs the whole suite, golden masters generated on Linux
-  # included, on Windows (x86-64). The deploy does not depend on it, so that a divergence stops
-  # nothing before someone decides what to do.
+  # included, on Windows (x86-64), split in the two parts of the build job. The deploy does not
+  # depend on it, so that a divergence stops nothing before someone decides what to do.
   #
   # macOS (arm64) runs in a workflow of its own, macos.yml, on release tags, once a week and on
   # demand. GitHub is often short of macOS machines, and a job that no machine picks up ends
@@ -85,11 +97,14 @@ jobs:
   # tag v4.2.0 and the scheduled run on d63f4b2 (run 47893840679) both ended in failure for that
   # reason alone. Apart, a missing macOS machine turns only the macOS run red; this run, which
   # deploys a release, and the release script, which refuses a commit whose CI is not green, no
-  # longer depend on it. The matrix keeps the job name "portabilidade (windows-latest)".
+  # longer depend on it. The jobs are named "portabilidade (windows-latest, core)" and
+  # "portabilidade (windows-latest, resto)".
   portabilidade:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest]
+        parte: [core, resto]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -101,8 +116,8 @@ jobs:
           distribution: temurin
           java-version: "25"
           cache: maven
-      - name: Compilar e testar, com os golden masters gerados no Linux
-        run: ./mvnw -B verify
+      - name: Compilar e testar (${{ matrix.parte }}), com os golden masters gerados no Linux
+        run: sh scripts/ci-tests.sh ${{ matrix.parte }}
 
   # Toda tag de lançamento (vX.Y.Z) que passa nos testes vai para produção: o site e o simulador.
   # Onde é "produção" não está no repositório — vem dos Secrets e Variables do GitHub (README,
