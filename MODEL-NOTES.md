@@ -63,7 +63,9 @@ The status is what the comparison found, in its condition only:
 | F wave: persistence and amplitude, SOL | the same | Fisher (1978), Table 1 (published values) | persistence 0.32, 0.65, 0.90 and 0.95 with 0.01, 0.02, 0.03 and 0.05, against 0.86 and 0.83; amplitude 121 to 161 µV, against 370 ± 169 and 350 ± 120 µV | the same; an F wave from 20 µV; the reflex leaves 65 to 69 of the 900 somas to invade | reproduces (persistence with 0.03); does not reproduce (persistence with 0.01; amplitude) | section 20 |
 | F wave: persistence and amplitude, TA | the same | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | persistence 0.20, 0.55 and 0.70 with 0.002, 0.005 and 0.01 from 20 µV, against 0.32 and 0.33; 0.20, 0.25 and 0.65 with 0.01, 0.02 and 0.03 from 0.1 mV, against 0.417 ± 0.033 (SE); amplitude 50 to 156 µV, against 143 ± 98 and 165 ± 60 µV; F/M from 0.1 mV 3.5 to 5.1%, against 4.16 ± 0.32% (SE) | the same; all 350 somas invaded; 20 stimuli | reproduces (amplitude; F/M); does not reproduce (persistence at the probabilities measured: Fisher's lies between 0.002 and 0.005, that of Liu et al. between 0.02 and 0.03) | section 20 |
 | F wave, without the option | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `recurrentDischarge` absent or 0, the default | absent (by default) | `FWaveAbsenceTest`; issue #125 |
-| Median frequency of the EMG at 5 to 20% MVC, and the median frequency and the duration of the surface MUAPs, in the four muscles of the ankle | — | de Freitas and Kohn (2024) (published values) | — | — | not checked | issue #97 |
+| Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | A11 and A12 with a constant command, the MUAP keys of the `aidp-*` scenarios in the four muscles | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG); does not reproduce (MG at 10%, TA, the order of the muscles) | section 21 |
+| Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP | A11 and A12 with a constant command | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | 170.2 to 220.8 Hz, against 96.5 to 141.1: 42 to 120 Hz above | as above | does not reproduce | section 21 |
+| Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 10 people (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.5 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
 | Response of the Ia afferent with no fusimotor drive to stretch | — | Blum et al. (2017, 2020) (CC0) | — | — | not checked | issue #99 |
 | Variability of the torque, EMG against torque, force–velocity and force–length at the ankle | — | the datasets of issue #100 (licences there) | — | — | not checked | issue #100 |
 | Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
@@ -2316,3 +2318,137 @@ in the soleus and, with 0.005 or more, 28.65 ms in the tibialis anterior, the la
   and Stålberg relate to the delay of the spike of the soma; the slow drift that makes the F
   responses of a unit rare and grouped in time; the second impulse in the recurrent collaterals to
   the Renshaw cells.
+
+## 21. The spectrum of the EMG and the surface MUAPs of the four muscles of the ankle
+
+**What is compared (issue #97).** De Freitas and Kohn (2024, PLOS ONE 19:e0301263; data and code
+OSF MXTQG, CC BY 4.0) recorded the surface EMG of the soleus (SO), the medial and the lateral
+gastrocnemius (MG, LG) and the tibialis anterior (TA) of 20 people in isometric contractions of
+30 s at 5, 10 and 20% MVC, and decomposed the surface MUAPs of 10 of them (SO 101, MG 75, LG 69,
+TA 49). They give the median frequency (MDF) of the EMG by muscle and level, and the MDF and the
+duration of the MUAPs. In people the TA has the lowest MDF of the four at every level, 96.5 to
+99.8 Hz against 120.3 to 141.1 Hz, and the longest MUAPs.
+
+- **The processing of the study, reproduced.** The code the authors published takes one
+  periodogram of the whole 30 s with a symmetric Hamming window, without removing the mean, and the
+  MDF by `medfreq` of MATLAB between 20 and 1000 Hz, on an EMG already filtered: a zero-phase
+  band-pass of 20 to 1000 Hz and zero-phase notches at 60, 180, ..., 900 Hz, whose order and
+  quality are given neither in the paper nor in the code. In pyremoto that is `emg_periodogram`
+  with `notch_hz=DE_FREITAS_NOTCHES_HZ`, then `median_frequency((20, 1000), centred=True)`. On the
+  published recordings it gives the 12 means of the MDF of the EMG to within 0.0005 Hz and the 12
+  standard deviations to within 0.002 Hz, apart from that of the MG at 10% (20.428 Hz, printed
+  20.248), and
+  the mean MDF of the MUAPs of each muscle to within 0.003 Hz. The standard deviations of the MDF
+  of the MUAPs printed for SO, MG and LG (4.5, 17.6 and 6.1 Hz) are not those of the data (45.6,
+  43.0 and 50.8 Hz); the 17.6 of the MG is that of the TA, which the data give. On the first 10 s
+  of each recording, the length of the windows of ReMoto below, the means move by −0.8 to +3.3 Hz.
+- **The duration of the MUAPs** was measured by hand in the study (14.4, 14.0, 14.8 and 17.0 ms).
+  Here it is measured by a threshold, the same in people and in ReMoto: from the first to the last
+  sample whose distance to the baseline (the median of the first and of the last 5 ms) reaches a
+  fraction of the peak. At 5% the data give 10.5, 10.4, 11.3 and 12.9 ms; at 1%, 12.5, 12.2, 13.1
+  and 15.0 ms, the threshold closest to the hand (1.85 ms RMS). By hand and at 5% alike, the MUAP
+  of the TA lasts 1.2 times the mean of the triceps surae.
+- **ReMoto**, the public scenarios A11 and A12 (`recruitment-ta-trapezoid` and
+  `recruitment-triceps-trapezoid`) with the rate of the tract held constant for 12 s at the value
+  that gives 5, 10 and 20% of the maximal torque of the model (the calibration of section 15:
+  107.568, 121.894 and 141.579 spikes/s in the TA, 74.863, 86.43 and 103.807 in the triceps surae).
+  The torque from 2 to 12 s reached 4.6, 9.7 and 19.7% of the maximal torque in the TA and 4.3,
+  9.6 and 19.8% in the triceps surae (mean of the seeds). Seeds 1 to 5, step 0.05 ms, engine
+  `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1` (`fw1`, which
+  came after, changes none of these runs), 90 runs, on an AMD Ryzen 5 7500X3D with 12 threads,
+  Windows 11 and Java 25.0.5. The EMG is `emg-bruto-<muscle>` from 2 to 12 s, without the noise and
+  the filter of the amplifier, through a zero-phase band-pass of 20 to 1000 Hz of order 4 and
+  notches of quality 30 at the frequencies of the study, then the processing of the study.
+- **The MUAPs of ReMoto** are those of the units the scenarios store, two per type; at these levels
+  only the S units fire, so two per muscle: the first and the middle of the S units (SOL 1 and 400,
+  MG 1 and 150, LG 1 and 65, TA 1 and 125). From the runs at 20%, the first MUAP of each that
+  overlaps no other is cut from 30 ms before to 45 ms after the discharge, the window of the
+  spike-triggered average of the study, in a background of zeros; its MDF is taken after the
+  band-pass and the notches, its duration without them (the band-pass alone lengthens the tails of
+  some, as the filter rings). Seven to ten MUAPs per muscle and MUAP.
+- **Four MUAPs.** The default (configuration 24: `DUR_EMG` from 0.8 to 0.5 ms, the same in the
+  four muscles); the MUAP keys of the `aidp-*` scenarios in the four muscles (issue #82: the
+  `AMP_EMG` and `DUR_EMG` of the soleus of `aidp-position-task-s0`, a thickness of 18.4 mm and
+  `muapModel` "fortran"); and these with the `DUR_EMG` of the TA alone multiplied by 1.2 and by 1.4.
+  The force does not depend on the MUAP: the torque of each seed is the same, to the last digit,
+  with the four.
+- **A seed is not another person here.** In these scenarios the position of each unit in the
+  section of the muscle is a preset of the configuration: the tables `tabela-unidades-motoras-*` of
+  the runs give the same positions in every seed (in the MG, 100 of the 600 units have no preset
+  point and are drawn again, but none of them fires at these levels). A seed draws again the amplitude and the duration
+  of each MUAP (5%), the thresholds and the trial, but not the geometry, which sets much of the shape
+  of the EMG; the spread between seeds is smaller than that between people (2.3 to 15.8 Hz in the
+  standard deviation of the MDF of the EMG, against 15.2 to 35.5 Hz).
+
+The MDF of the EMG (Hz), mean ± standard deviation; people, 20; ReMoto, 5 seeds:
+
+| muscle | level | people | default MUAP | `aidp-*` MUAP | `aidp-*`, TA × 1.2 | `aidp-*`, TA × 1.4 |
+|---|---|---|---|---|---|---|
+| SO | 5% | 121.4 ± 18.6 | 181.4 ± 8.1 | 126.9 ± 10.4 | | |
+| SO | 10% | 120.3 ± 21.2 | 170.2 ± 3.0 | 122.7 ± 2.3 | | |
+| SO | 20% | 130.3 ± 23.0 | 172.0 ± 8.9 | 121.8 ± 4.3 | | |
+| MG | 5% | 122.9 ± 20.9 | 207.5 ± 10.5 | 134.1 ± 6.5 | | |
+| MG | 10% | 124.9 ± 20.4 | 214.8 ± 7.9 | 150.2 ± 5.6 | | |
+| MG | 20% | 135.7 ± 28.0 | 213.2 ± 3.9 | 151.9 ± 8.8 | | |
+| LG | 5% | 133.5 ± 23.0 | 220.8 ± 11.9 | 149.5 ± 13.1 | | |
+| LG | 10% | 136.1 ± 25.9 | 206.3 ± 9.6 | 139.5 ± 9.6 | | |
+| LG | 20% | 141.1 ± 35.5 | 208.5 ± 3.4 | 140.1 ± 7.7 | | |
+| TA | 5% | 96.5 ± 15.2 | 206.7 ± 9.0 | 144.1 ± 15.8 | 122.1 ± 13.4 | 106.2 ± 11.1 |
+| TA | 10% | 97.6 ± 18.0 | 208.0 ± 10.4 | 140.2 ± 10.2 | 118.6 ± 9.1 | 103.4 ± 9.6 |
+| TA | 20% | 99.8 ± 19.6 | 220.0 ± 2.7 | 153.5 ± 8.9 | 130.8 ± 7.4 | 113.6 ± 4.9 |
+
+The MUAPs: the MDF (Hz) and the duration at 5% of the peak (ms), mean ± standard deviation:
+
+| muscle | people: MDF | people: duration (by hand) | default MUAP | `aidp-*` MUAP | `aidp-*`, TA × 1.2 | `aidp-*`, TA × 1.4 |
+|---|---|---|---|---|---|---|
+| SO | 147.6 ± 45.6 | 10.5 ± 3.0 (14.4) | 190.0 ± 32.5; 6.5 ± 0.3 | 124.5 ± 19.1; 10.1 ± 0.4 | | |
+| MG | 139.5 ± 43.0 | 10.4 ± 3.5 (14.0) | 165.4 ± 58.4; 8.2 ± 1.4 | 114.5 ± 29.4; 12.5 ± 2.3 | | |
+| LG | 140.9 ± 50.8 | 11.3 ± 4.4 (14.8) | 229.5 ± 10.4; 6.5 ± 0.4 | 146.4 ± 18.0; 9.7 ± 1.2 | | |
+| TA | 102.7 ± 17.6 | 12.9 ± 3.3 (17.0) | 204.2 ± 28.4; 7.4 ± 1.0 | 122.6 ± 13.7; 11.1 ± 1.7 | 104.8 ± 11.5; 13.3 ± 2.1 | 91.6 ± 10.2; 15.6 ± 2.4 |
+
+**With the default MUAP, the MDF of ReMoto is 42 to 120 Hz above that of the people**, in every
+muscle and level, and its MUAPs last 6.5 to 8.2 ms at 5% of the peak, against 10.4 to 12.9 ms.
+
+**With the MUAP keys of the `aidp-*` scenarios, the soleus and the lateral gastrocnemius come into
+the spread of the people.** The soleus is 8.5 Hz below to 5.6 Hz above the mean of the people (whose
+standard deviation is 19 to 23 Hz) and its MUAPs last 10.1 ms, against 10.5; the lateral
+gastrocnemius is 1.1 Hz below to 16.1 Hz above. The medial gastrocnemius is 11.2 to 25.3 Hz above,
+at 10% beyond one standard deviation of the people. This is the MUAP with which the soleus of the
+`aidp-*` scenarios reproduces the MDF of Cardoso de Oliveira et al. (2022, the validity matrix).
+
+**The order of the muscles does not reproduce: with the same MUAP in the four, the TA is not the
+lowest but among the highest**, 140.2 to 153.5 Hz, level with the gastrocnemii and 17 to 32 Hz above
+the soleus, against 96.5 to 99.8 Hz in people, where it is the lowest; with the default MUAP too it
+is with the gastrocnemii at the top. Its MUAPs are not the longest either: 11.1 ms, between the
+soleus (10.1) and the MG (12.5).
+
+**Lengthening the MUAP of the TA alone gives the order of the people (measured).** With its
+`DUR_EMG` × 1.2, the TA comes to 118.6 to 130.8 Hz, level with the soleus; with × 1.4, to 103.4 to
+113.6 Hz, the lowest of the four, 5.8 to 13.8 Hz above the people. Its MUAPs then last 13.3 and
+15.6 ms at 5% of the peak (people 12.9 ms) and have an MDF of 104.8 and 91.6 Hz (people 102.7 Hz).
+So the MUAP of the TA of the people, 1.2 times longer than that of the triceps surae, is matched by
+the factor 1.2 in the MUAP itself, but the EMG of the TA needs 1.4 to fall below the triceps surae,
+because with the same MUAP it starts 17 to 32 Hz above the soleus.
+
+**Why the TA starts above the soleus with the same MUAP is a hypothesis, not tested.** The four
+pools recruit to about the same depth of their S units at each level (the last unit that fires is
+at 0.37 to 0.45 of them at 5%, 0.62 to 0.69 at 20%, in seed 1), at the same mean rates (7.9 to 8.1 Hz at 5%, 13.0 to 13.8 Hz at 20%); the
+number of active units is what differs most: 456 in the soleus at 20%, 170 in the MG, 118 in the
+TA, 74 in the LG. The soleus, with 2.7 to 6.2 times more active units than the other three, has the
+lowest MDF with both MUAPs (7 to 32 Hz below the other three with that of the `aidp-*` scenarios,
+25 to 48 Hz with the default). The positions, fixed by the configuration and different in each
+muscle, may also differ in how close the active units lie to the electrode. Neither was tested.
+Nor was the conduction velocity of the muscle fibres: the MUAP of ReMoto is a Hermite–Rodriguez
+curve that does not propagate, so its duration stands for the velocity and the length of the
+fibres together, and a longer MUAP of the TA in people may come from either.
+
+**The MUAPs compare two different samples.** Those of the study are the units a decomposition
+found, which favours the large units near the electrode; those of ReMoto are the two stored units
+of each muscle, at their positions. In people the MDF of the MUAPs is above that of the EMG (147.6
+against 120.3 to 130.3 Hz in the soleus); in ReMoto, with the MUAP of the `aidp-*` scenarios, it is
+close to it in the soleus (124.5) and below it in the TA (122.6 against 140.2 to 153.5).
+
+**The processing moves the MDF of ReMoto less than the gaps above.** Without the notches it is 0.4
+to 12.3 Hz higher (they take out power at 60 Hz and its odd harmonics, in the data as in ReMoto);
+with a band-pass of order 2 instead of 4, 0.9 Hz lower to 1.0 Hz higher. No default of the model
+was changed.
