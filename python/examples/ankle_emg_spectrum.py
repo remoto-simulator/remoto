@@ -2,8 +2,8 @@
 5, 10 and 20% MVC, against de Freitas and Kohn (2024): the comparison of issue #97, with pyremoto.
 
 Running this file replicates, in ReMoto, the measures of de Freitas and Kohn (2024, PLOS ONE
-19:e0301263; data and code OSF MXTQG, CC BY 4.0, ``datasets/defreitas2024.md``) with the processing
-of the study, and regenerates the tables of section 21 of ``MODEL-NOTES.md``:
+19(4):e0302632; data and code OSF MXTQG, CC BY 4.0, ``datasets/defreitas2024.md``) with the
+processing of the study, and regenerates the tables of section 21 of ``MODEL-NOTES.md``:
 
     python python/examples/ankle_emg_spectrum.py run    --out results/ankle-emg-spectrum
     python python/examples/ankle_emg_spectrum.py report --out results/ankle-emg-spectrum

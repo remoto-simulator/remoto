@@ -18,6 +18,13 @@ identifiers below are those of `master`.
 To be released as 4.7.0. Software version on `master`: `4.7.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`.
 
+### Fixed
+
+- **The article of de Freitas and Kohn (2024) is PLOS ONE 19(4):e0302632** (issue #97). Section 21
+  of `MODEL-NOTES.md`, the docstring of `emg_periodogram` and that of
+  `python/examples/ankle_emg_spectrum.py` gave e0301263, an article by other authors, and 4.6.0
+  went out with it. No result changes.
+
 ## 4.6.0 (2026-12-16, 3:23 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25303094](https://doi.org/10.5281/zenodo.25303094).

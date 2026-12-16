@@ -316,7 +316,7 @@ def emg_periodogram(series: Any, from_ms: float, to_ms: float, *,
                     window: str = "hamming") -> Spectrum:
     """The power spectrum of an EMG in a window by one periodogram, as de Freitas and Kohn (2024) estimate it.
 
-    ``series`` is that of :func:`emg_spectrum`. The study (PLOS ONE 19:e0301263; data on the OSF,
+    ``series`` is that of :func:`emg_spectrum`. The study (PLOS ONE 19(4):e0302632; data on the OSF,
     10.17605/OSF.IO/MXTQG) measured the median frequency of the surface EMG of the soleus, of the
     two gastrocnemii and of the tibialis anterior at 5, 10 and 20 % of the maximal force, each over
     one window of 30 s:

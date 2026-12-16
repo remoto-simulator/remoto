@@ -2480,7 +2480,7 @@ in the soleus and, with 0.005 or more, 28.65 ms in the tibialis anterior, the la
 
 ## 21. The spectrum of the EMG and the surface MUAPs of the four muscles of the ankle
 
-**What is compared (issue #97).** De Freitas and Kohn (2024, PLOS ONE 19:e0301263; data and code
+**What is compared (issue #97).** De Freitas and Kohn (2024, PLOS ONE 19(4):e0302632; data and code
 OSF MXTQG, CC BY 4.0, `datasets/defreitas2024.md`) recorded the surface EMG of the soleus (SO), the
 medial and the lateral gastrocnemius (MG, LG) and the tibialis anterior (TA) of 20 people in
 isometric contractions of 30 s at 5, 10 and 20% MVC, and decomposed the surface MUAPs of 10 of
