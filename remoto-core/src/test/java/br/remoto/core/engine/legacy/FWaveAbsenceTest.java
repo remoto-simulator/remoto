@@ -11,8 +11,10 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Invariant 12 of Phase 3, the F wave, pinned as a <b>known absence</b>: a documented defect, not a
- * correction. This test passes because ReMoto has no F wave.
+ * Invariant 12 of Phase 3, the F wave, pinned as a <b>known absence</b> in the default: a documented
+ * defect, not a correction. This test passes because ReMoto has no F wave unless the setting
+ * "recurrentDischarge" turns it on (engine {@code fw1}, issue #125; see "The F wave as an option"
+ * below).
  *
  * <p><b>What the F wave is.</b> A stimulus on the nerve sends an action potential down the motor
  * axon to the muscle (the M wave) and up the same axon to the soma (antidromic invasion). If the
