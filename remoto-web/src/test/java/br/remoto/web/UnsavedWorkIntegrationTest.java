@@ -123,7 +123,7 @@ class UnsavedWorkIntegrationTest {
         String html = mvc.perform(get("/editor/" + id).param("screen", "start").session(session)
                         .header("Accept-Language", "en"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(html).as("the range written next to the duration").contains("valid: above 0");
+        assertThat(html).as("the range written next to the duration").contains("valid: above 0.0");
         assertThat(html).as("the range the browser checks as the person types")
                 .contains("data-min=\"0.0\"").contains("data-min-exclusiva=\"sim\"").contains("src=\"/js/editor.js\"");
         // the check is in /js/editor.js since the Content-Security-Policy refuses inline scripts

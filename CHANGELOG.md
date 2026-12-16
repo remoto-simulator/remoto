@@ -74,6 +74,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   so the torque against the angle of the model is reported alone. The validity matrix has a row
   per measure in place of the one for issue #100. No result changes.
 
+### Changed
+
+- **A field of real numbers shows a decimal place on the screens of the editor** (issue #141), in
+  its value and in its limits: "0.0" and "valid: 0.0 to 1.0" ("válido: de 0.0 a 1.0"), where it
+  showed "0" and "valid: 0 to 1" as a field of integers does. A field of integers keeps "400" and
+  "valid: 0 to 1000". A number is real when it is stored as a double; one stored as an integer
+  takes only integers. Nothing saved changes.
+
 ### Fixed
 
 - **`Scenario.set_tract_trains` reads a CSV file that starts with a mark of byte order** (issue

@@ -212,7 +212,7 @@ class EditorSaveTruthTest {
         LegacyEditor editor = open(on);
         ScreenView view = editor.view("input", Map.of());
         assertThat(cell(view, signal).selected()).as("modulating signal after off and on again").isEqualTo("sine");
-        assertThat(cell(view, peak).value()).as("peak after off and on again").isEqualTo("10");
+        assertThat(cell(view, peak).value()).as("peak after off and on again").isEqualTo("10.0");
     }
 
     // ------------------------------------------------------------------ support

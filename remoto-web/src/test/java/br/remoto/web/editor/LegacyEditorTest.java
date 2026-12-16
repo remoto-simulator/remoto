@@ -230,7 +230,7 @@ class LegacyEditorTest {
 
         assertThat(saved.settings()).containsEntry("gammaDynamic", 77.0).containsEntry("cdJointModel", "pendulum");
         LegacyEditor reopened = LegacyEditor.open(saved, 5000, 0.05);
-        assertThat(value(reopened.view("muscleSpindle", Map.of()), "Gamma dynamic [spikes/s]")).isEqualTo("77");
+        assertThat(value(reopened.view("muscleSpindle", Map.of()), "Gamma dynamic [spikes/s]")).isEqualTo("77.0");
         assertThat(value(reopened.view("joint", Map.of()), "Joint model")).isEqualTo("pendulum");
     }
 
@@ -331,7 +331,7 @@ class LegacyEditorTest {
         assertThat(((Map<?, ?>) saved.settings().get("tractStd")).get("DT:CM_ext")).isEqualTo(4.0);
         assertThat(column(saved, "NEURON_TYPE", "STD")).containsOnly(0.0);
         ScreenView reopened = LegacyEditor.open(saved, 5000, 0.05).view("input", Map.of());
-        assertThat(row(reopened, 0, "Direct corticomotor (CM_ext)").cells().get(column).value()).isEqualTo("4");
+        assertThat(row(reopened, 0, "Direct corticomotor (CM_ext)").cells().get(column).value()).isEqualTo("4.0");
 
         br.remoto.core.scenario.Scenario scenario = new br.remoto.core.scenario.Scenario(null, "gama", "", 1, 3,
                 40, 0.05, br.remoto.core.scenario.Scenario.ENGINE_LEGACY,
@@ -392,7 +392,7 @@ class LegacyEditorTest {
         LegacyEditor reopened = LegacyEditor.open(saved, 5000, 0.05);
         ScreenView joint2 = reopened.view("joint", Map.of());
         assertThat(signalValue(joint2, "Ankle angle [deg]", "Modulation")).isEqualTo("ramp");
-        assertThat(signalValue(joint2, "Ankle angle [deg]", "Peak")).isEqualTo("10");
+        assertThat(signalValue(joint2, "Ankle angle [deg]", "Peak")).isEqualTo("10.0");
         ScreenView spindle2 = reopened.view("muscleSpindle", Map.of());
         assertThat(signalValue(spindle2, "Gamma static [spikes/s]", "Modulation")).isEqualTo("constant");
         assertThat(signalValue(spindle2, "Gamma dynamic [spikes/s]", "Modulation")).isEqualTo("none");
@@ -467,7 +467,7 @@ class LegacyEditorTest {
         assertThat(row(sensory2, 2, "Lost fraction of the fibers").cells().get(losses.headers().indexOf("Ia")).value())
                 .isEqualTo("0.25");
         assertThat(row(sensory2, 2, "Lost fraction of the fibers").cells().get(losses.headers().indexOf("II")).value())
-                .isEqualTo("0");
+                .isEqualTo("0.0");
 
         List<String> errors = reopened.apply("sensory", Map.of("pool", "SOL"), Map.of(iaLoss, "1.5"));
         assertThat(errors).singleElement().asString().contains("Lost fraction of the fibers");
@@ -501,7 +501,7 @@ class LegacyEditorTest {
         assertThat(ptn.get("thresholdModel")).isEqualTo("node");
 
         LegacyEditor reopened = LegacyEditor.open(saved, 5000, 0.05);
-        assertThat(listCell(reopened.view("synapse", pool), 0, label, "Distance decay").value()).isEqualTo("3");
+        assertThat(listCell(reopened.view("synapse", pool), 0, label, "Distance decay").value()).isEqualTo("3.0");
         assertThat(listCell(reopened.view("stimulation", Map.of()), 2, "PTN", "Axon threshold").value())
                 .isEqualTo("node");
         List<String> errors = reopened.apply("synapse", pool,
