@@ -685,8 +685,10 @@
             escolhido (como num experimento com eletrodo), usando a mesma família de sinais das entradas descendentes e
             dos estímulos de nervo.</p>
           <p>Um trato também pode receber <b>trens de disparo feitos fora do ReMoto</b>, um por axônio: medidos,
-            decompostos de um EMG ou feitos por outro modelo (<code>tractSpikeTrains</code>, ou
-            <code>Scenario.set_tract_trains</code> no Python). Eles chegam às sinapses no lugar do processo pontual,
+            decompostos de um EMG ou feitos por outro modelo, de um arquivo CSV de linhas
+            <code>axônio,instante_ms</code>: importados no editor, na tela <i>Comandos descendentes</i>, ou com
+            <code>Scenario.set_tract_trains</code> no Python, que leem o arquivo pelas mesmas regras (os dois gravam
+            <code>tractSpikeTrains</code>). Eles chegam às sinapses no lugar do processo pontual,
             que continua com seus sorteios, e o resto da corrida segue a mesma realização da semente. Com eles, um
             comando pode levar o que axônios independentes não levam, como disparos compartilhados por parte dos
             axônios (<a href="../scenarios/#descending-command-common-input">cenário C9</a>).</p>

@@ -18,8 +18,35 @@ identifiers below are those of `master`.
 To be released as 4.7.0. Software version on `master`: `4.7.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`.
 
+### Added
+
+- **Spike trains of a tract imported in the editor from a CSV file, and downloaded as one**
+  (issue #138). Below the *Descending Commands* screen, *Spike trains from a CSV file* gives the
+  tract chosen the trains of a file of lines `axon,time_ms` and saves the scenario, by the rules of
+  `Scenario.set_tract_trains` of pyremoto (issue #106): the axons counted from 0, in any order, a
+  header line allowed, extra columns ignored, the times of each axon sorted, finite, from 0 ms and
+  never twice. The tract gets as many axons as the highest axon plus one, or the number given. A
+  file that breaks a rule is refused with the number of its line (and, for a file with semicolons,
+  that the separator is the comma), and the scenario stays as it was. Two limits apply here and
+  not in pyremoto: at most 1,000 axons, the limit of a type in the editor, and 1,000,000 spikes per
+  tract, since the trains go into the scenario; and a file with no spike is refused, where pyremoto
+  gives the tract zero axons. The page says when the axons of the tract changed, how many spikes
+  come after the end of the simulation, which do not reach the synapses, and when the tract is not
+  active. Each tract with trains can be downloaded as such a file, which imports back as the same
+  trains, to the last bit: the times are written with the fewest digits that read back as the same
+  number, which is what Python writes too (the file of the trains of C9 is the same byte for byte).
+  The files of `python/tests/data/tract_trains` and what each must give are read by the tests of
+  both, `TractTrainsCsvTest` and `test_tract_trains_csv_as_the_editor_reads_it`, and by
+  `TractTrainsImportIntegrationTest` through the browser, so the same file gives the same trains and
+  the same number of axons in both. No result changes.
+
 ### Fixed
 
+- **`Scenario.set_tract_trains` reads a CSV file that starts with a mark of byte order** (issue
+  #138). A spreadsheet that saves a CSV as UTF-8 writes one at the start; read as plain UTF-8, it
+  stayed in the first field, the first line failed to read as numbers and was taken for a header,
+  and the first spike of a file without a header was dropped in silence. It is read now as
+  `utf-8-sig`, as the editor does. No result changes.
 - **The article of de Freitas and Kohn (2024) is PLOS ONE 19(4):e0302632** (issue #97). Section 21
   of `MODEL-NOTES.md`, the docstring of `emg_periodogram` and that of
   `python/examples/ankle_emg_spectrum.py` gave e0301263, an article by other authors, and 4.6.0

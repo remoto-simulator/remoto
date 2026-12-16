@@ -950,6 +950,20 @@ kbd {
 .form-geral label { display: flex; flex-direction: column; gap: 4px; }
 .form-geral textarea { resize: vertical; }
 .form-geral button { align-self: flex-start; }
+/* Descending Commands: the spike trains of a tract from a CSV file, and the download (issue #138) */
+.form-trens { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; margin-bottom: 10px; }
+.form-trens label { display: flex; flex-direction: column; gap: 4px; }
+.form-trens select, .form-trens input {
+  font: inherit;
+  background: var(--cartao);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-controle);
+  padding: 2px 4px;
+}
+.form-trens input.numero { width: 7em; }
+.baixar-trens { margin: 0; padding-left: 20px; }
+.baixar-trens small { color: var(--suave); margin-left: 6px; }
 
 /* tela de resultados do motor original */
 .resultados { margin: 8px 0 12px; }

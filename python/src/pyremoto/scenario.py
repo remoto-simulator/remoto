@@ -150,7 +150,9 @@ class Scenario:
         ``tract`` is ``"DT:type"``, as in the other settings of a tract (``"DT:CM_ext"``).
         ``trains`` is one sequence of spike times (ms) per axon, or the path of a CSV file with one
         spike per line, ``axon,time_ms``: axons counted from 0, any order, a header line allowed.
-        From a file, the tract gets as many axons as the highest axon plus one, or ``axons``.
+        From a file, the tract gets as many axons as the highest axon plus one, or ``axons``. The
+        editor of the browser reads the same file by the same rules, on the Descending Commands
+        screen, and downloads the trains of a tract as such a file (issue #138).
 
         The quantity of the tract in ``NEURON_TYPE`` becomes the number of trains, the times of each
         axon are sorted, and the trains go to ``settings["tractSpikeTrains"]``. Returns the number of
@@ -274,7 +276,9 @@ def _positive(name: str, value: Any) -> float:
 def _read_trains(path: Path, axons: int | None) -> list[list[float]]:
     """The spikes of a CSV file of lines ``axon,time_ms``, one list of times per axon."""
     by_axon: dict[int, list[float]] = {}
-    with path.open(encoding="utf-8", newline="") as f:
+    # utf-8-sig: a CSV saved as UTF-8 by a spreadsheet starts with a mark of byte order, which
+    # otherwise stays in the first field and makes a first line of numbers pass for a header
+    with path.open(encoding="utf-8-sig", newline="") as f:
         for line, row in enumerate(csv.reader(f), start=1):
             if not "".join(row).strip():
                 continue

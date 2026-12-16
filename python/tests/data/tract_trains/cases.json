@@ -1,0 +1,143 @@
+{
+  "about": "CSV files of spike trains of a descending tract (issue #138), one spike per line axon,time_ms, and what reading each must give: the trains, one list of times (ms) per axon, or an error. Read by python/tests/test_scenario.py through Scenario.set_tract_trains and by TractTrainsCsvTest of remoto-core through TractTrainsCsv, which the editor of the browser uses: the same file gives the same trains, and the same number of axons, in both.",
+  "cases": [
+    {
+      "file": "header.csv",
+      "trains": [
+        [
+          3.0
+        ],
+        [],
+        [
+          1.25,
+          7.5
+        ]
+      ]
+    },
+    {
+      "file": "header.csv",
+      "axons": 5,
+      "trains": [
+        [
+          3.0
+        ],
+        [],
+        [
+          1.25,
+          7.5
+        ],
+        [],
+        []
+      ]
+    },
+    {
+      "file": "header.csv",
+      "axons": 2,
+      "error": "axon 2 with 2 axons"
+    },
+    {
+      "file": "no-header.csv",
+      "trains": [
+        [
+          0.0,
+          1.0
+        ],
+        [
+          0.5
+        ]
+      ]
+    },
+    {
+      "file": "bom.csv",
+      "trains": [
+        [
+          2.5,
+          10.0
+        ]
+      ]
+    },
+    {
+      "file": "quoted-extra-columns.csv",
+      "trains": [
+        [
+          4.0
+        ],
+        [
+          0.125
+        ]
+      ]
+    },
+    {
+      "file": "crlf.csv",
+      "trains": [
+        [
+          0.5,
+          1.5
+        ]
+      ]
+    },
+    {
+      "file": "blank-lines.csv",
+      "trains": [
+        [
+          1.0
+        ],
+        [
+          2.0
+        ]
+      ]
+    },
+    {
+      "file": "precision.csv",
+      "trains": [
+        [
+          0.001,
+          0.1,
+          0.30000000000000004,
+          200.0,
+          123456.78901234567
+        ],
+        [
+          0.5,
+          7.0
+        ]
+      ]
+    },
+    {
+      "file": "bad-line.csv",
+      "error": "line 2 is not axon,time_ms"
+    },
+    {
+      "file": "header-not-first.csv",
+      "error": "only line 1 may be a header"
+    },
+    {
+      "file": "negative-axon.csv",
+      "error": "axons are counted from 0"
+    },
+    {
+      "file": "negative-time.csv",
+      "error": "times are from 0 ms"
+    },
+    {
+      "file": "same-time-twice.csv",
+      "error": "the same time twice in an axon"
+    },
+    {
+      "file": "not-finite.csv",
+      "error": "times are finite"
+    },
+    {
+      "file": "infinite.csv",
+      "error": "times are finite"
+    },
+    {
+      "file": "semicolon.csv",
+      "error": "the separator is the comma"
+    },
+    {
+      "file": "one-column.csv",
+      "error": "line 2 has one column"
+    }
+  ]
+}

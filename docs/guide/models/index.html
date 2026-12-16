@@ -685,8 +685,9 @@
             A scenario can also inject a <b>current</b> straight into the soma or the dendrite of a chosen pool (like an
             intracellular electrode) using the same family of signals, and nerve stimuli draw on those same shapes too.</p>
           <p>A tract can also take <b>spike trains made outside ReMoto</b>, one per axon: measured, decomposed from
-            an EMG or made by another model (<code>tractSpikeTrains</code>, or <code>Scenario.set_tract_trains</code>
-            in Python). They reach the synapses in place of the point process, which still takes its draws, so the
+            an EMG or made by another model, from a CSV file of lines <code>axon,time_ms</code>: imported in the
+            editor, on the <i>Descending Commands</i> screen, or with <code>Scenario.set_tract_trains</code> in Python,
+            which read the file by the same rules (both write <code>tractSpikeTrains</code>). They reach the synapses in place of the point process, which still takes its draws, so the
             rest of the run stays the same realization of the seed. With them a command can carry what independent
             axons cannot, such as spikes shared by part of the axons
             (<a href="../scenarios/#descending-command-common-input">scenario C9</a>).</p>

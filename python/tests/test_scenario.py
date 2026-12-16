@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -82,6 +83,25 @@ def test_set_tract_trains_refuses_what_the_engine_would(tmp_path):
     with pytest.raises(ValueError):
         s.set_tract_trains("DT:CM_ext", f)
     assert "tractSpikeTrains" not in s.settings
+
+
+TRAINS = Path(__file__).resolve().parent / "data" / "tract_trains"
+TRAIN_CASES = json.loads((TRAINS / "cases.json").read_text(encoding="utf-8"))["cases"]
+
+
+@pytest.mark.parametrize("case", TRAIN_CASES, ids=lambda c: f"{c['file']}-{c.get('axons')}")
+def test_tract_trains_csv_as_the_editor_reads_it(case):
+    # issue #138: the files that TractTrainsCsvTest of remoto-core reads for the editor of the
+    # browser; the same file gives the same trains, and the same number of axons, in both
+    s = _with_tract()
+    if "error" in case:
+        with pytest.raises(ValueError):
+            s.set_tract_trains("DT:CM_ext", TRAINS / case["file"], axons=case.get("axons"))
+        assert "tractSpikeTrains" not in s.settings
+        return
+    s.set_tract_trains("DT:CM_ext", TRAINS / case["file"], axons=case.get("axons"))
+    assert s.settings["tractSpikeTrains"]["DT:CM_ext"] == case["trains"]
+    assert s.table("NEURON_TYPE").rows(CD_NEURON_TYPE="CM_ext")[0]["QUANTITY"] == len(case["trains"])
 
 
 H_REFLEX = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave.json"

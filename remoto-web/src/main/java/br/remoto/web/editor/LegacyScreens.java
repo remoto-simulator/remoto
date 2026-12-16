@@ -264,10 +264,17 @@ public final class LegacyScreens {
      * O nome do trato, traduzido. O nome vem do dado ({@code ReMoto.completeName_*}), em inglês, e
      * sem passar pelo dicionário ficava em inglês na tela em português.
      */
-    private static String tractLabel(Object item) {
+    static String tractLabel(Object item) {
         NeuronVO n = (NeuronVO) item;
         String name = n.getTractName() == null || n.getTractName().isBlank() ? n.getType() : n.getTractName();
         return EditorTexts.t(name);
+    }
+
+    /** The descending tracts of a configuration, in the order of the Descending Commands screen. */
+    static List<NeuronVO> tracts(Configuration conf) {
+        List<NeuronVO> tracts = new ArrayList<>(conf.getNeuronTypes(ReMoto.DT, ReMoto.TR));
+        Collections.sort(tracts);
+        return tracts;
     }
 
     /** O ruído sináptico pelo que ele é, e não pelo código do tipo ("excitatory_MN"). */
@@ -322,10 +329,8 @@ public final class LegacyScreens {
         // after the other parts, so that their fields keep the names they had (issue #106)
         Part trains = new Part("Imported spike trains (new in ReMoto 4.6)", Layout.LIST,
                 (conf, sel) -> {
-                    List<NeuronVO> tracts = new ArrayList<>(conf.getNeuronTypes(ReMoto.DT, ReMoto.TR));
-                    Collections.sort(tracts);
                     List<TractTrains> list = new ArrayList<>();
-                    for (NeuronVO tract : tracts) {
+                    for (NeuronVO tract : tracts(conf)) {
                         if (tract.hasSpikeTrains()) {
                             list.add(new TractTrains(tract));
                         }
@@ -395,9 +400,10 @@ public final class LegacyScreens {
                                 + " target \"rate\", the value is added to the rate of the ISI mean, in spikes/s;"
                                 + " with the ISI mean 0, it is the rate itself (any rate profile). Start, Stop and"
                                 + " the other signal fields are not used.",
-                        "Imported spike trains: a tract given trains made outside ReMoto (the tractSpikeTrains"
-                                + " of the settings, which Scenario.set_tract_trains of pyremoto writes) fires those"
-                                + " trains, one per axon, and its number of axons is the number of trains. Its"
+                        "Imported spike trains: a tract given trains made outside ReMoto (from a CSV file, under"
+                                + " Spike trains from a CSV file below, or by Scenario.set_tract_trains of pyremoto,"
+                                + " which both write the tractSpikeTrains of the settings) fires those trains, one per"
+                                + " axon, and its number of axons is the number of trains. Its"
                                 + " distribution, ISI mean, Std and modulation do not reach the synapses, but they"
                                 + " still set the numbers its generator draws: changing them gives another"
                                 + " realization of the rest of the run, as another seed would. Removing the trains"

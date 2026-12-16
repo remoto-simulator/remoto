@@ -1251,7 +1251,12 @@ original:
   quantity of the tract to their number. On the *Descending Commands* screen, the section *Imported
   spike trains* lists each tract that has them, with the number of trains and of spikes, and removes
   them; the number of axons of such a tract is refused unless it is that of its trains, since the
-  engine would refuse the scenario (`TractSpikeTrainsEditorTest`).
+  engine would refuse the scenario (`TractSpikeTrainsEditorTest`). Below that screen, *Spike trains
+  from a CSV file* reads the same file by the same rules (`TractTrainsCsv`, issue #138), gives the
+  trains to the tract chosen and saves the scenario, and downloads the trains of each tract as such
+  a file. The files of `python/tests/data/tract_trains`, read by the tests of both
+  (`TractTrainsCsvTest`, `test_tract_trains_csv_as_the_editor_reads_it`,
+  `TractTrainsImportIntegrationTest`), hold the editor and pyremoto to the same trains and axons.
 - **Rate series of the tracts** (the *series* modulation and the new part of the *Descending
   Commands* screen, `tractSeries`: "DT:type" → a list of pairs of [time in ms, value]): the signal
   follows the points, interpolated, from the first to the last (two points at the same time make a

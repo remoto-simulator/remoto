@@ -3,6 +3,8 @@ package br.remoto.web.editor;
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyConfigurations;
 import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.core.simulation.setup.NeuronVO;
+import br.remoto.web.i18n.Messages;
 
 import java.util.List;
 import java.util.Map;
@@ -99,6 +101,61 @@ public final class LegacyEditor {
     public List<String> apply(String screenId, Map<String, String> selection, Map<String, String> form,
                               java.util.Set<String> refused) {
         return screen(screenId).apply(conf, selection, form, refused);
+    }
+
+    /**
+     * A descending tract, as the import of spike trains offers it (issue #138).
+     *
+     * @param key    {@code DT:type}, as in the settings and in pyremoto
+     * @param label  the name the Descending Commands screen gives it
+     * @param active whether its axons reach the pools
+     * @param axons  its number of axons
+     * @param trains its number of imported trains, 0 when it fires its point process
+     * @param spikes the spikes of those trains
+     */
+    public record Tract(String key, String label, boolean active, int axons, int trains, int spikes) {
+    }
+
+    /** The descending tracts of the scenario, in the order of the Descending Commands screen. */
+    public List<Tract> tracts() {
+        return LegacyScreens.tracts(conf).stream()
+                .map(n -> new Tract(n.getCdNucleus() + ":" + n.getType(), LegacyScreens.tractLabel(n), n.isActive(),
+                        n.getQuantity(), n.getSpikeTrainCount(),
+                        n.hasSpikeTrains() ? new ConfAdapters.TractTrains(n).spikes() : 0))
+                .toList();
+    }
+
+    /**
+     * The spike trains of a tract, one array of times (ms) per axon, or {@code null} when it has none.
+     *
+     * @throws NoSuchElementException when the scenario has no such tract
+     */
+    public double[][] trains(String tract) {
+        return tract(tract).getSpikeTrains();
+    }
+
+    /**
+     * Gives a tract these spike trains, one per axon, as {@code Scenario.set_tract_trains} of
+     * pyremoto does: its number of axons becomes the number of trains (issue #138). The rest of the
+     * tract (its rate, its modulation, Active) stays as it was.
+     *
+     * @return the number of axons the tract had
+     * @throws NoSuchElementException when the scenario has no such tract
+     */
+    public int importTrains(String tract, double[][] trains) {
+        NeuronVO n = tract(tract);
+        int before = n.getQuantity();
+        n.setSpikeTrains(trains);
+        n.setQuantity(trains.length);
+        conf.setChangedConfiguration(true);
+        return before;
+    }
+
+    private NeuronVO tract(String key) {
+        return LegacyScreens.tracts(conf).stream()
+                .filter(n -> key != null && key.equals(n.getCdNucleus() + ":" + n.getType()))
+                .findFirst()
+                .orElseThrow(() -> new NoSuchElementException(Messages.msg("editor.tractTrains.noTract", key)));
     }
 
     public Saved save() {

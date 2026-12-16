@@ -4,6 +4,7 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
 import br.remoto.core.text.Texts;
 import br.remoto.core.engine.legacy.LegacyJson;
+import br.remoto.core.engine.legacy.TractTrainsCsv;
 import br.remoto.web.editor.Field;
 import br.remoto.web.editor.LegacyEditor;
 import br.remoto.web.editor.LegacyScreens;
@@ -17,6 +18,10 @@ import br.remoto.web.security.Caller;
 import br.remoto.web.sim.InvalidScenarioException;
 import br.remoto.web.sim.QuotaExceededException;
 import br.remoto.web.sim.SimulationService;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,8 +29,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,6 +52,8 @@ import java.util.NoSuchElementException;
 class EditorController {
 
     static final String GENERAL = "general";
+    /** The Descending Commands screen, where the spike trains of a tract are imported (issue #138). */
+    static final String INPUT = "input";
     private static final String SELECTION_PREFIX = "sel.";
     /** Parâmetros da URL que não são seletores de tela. */
     private static final java.util.Set<String> NOT_SELECTORS = java.util.Set.of(
@@ -218,6 +230,115 @@ class EditorController {
     }
 
     /**
+     * Gives a descending tract the spike trains of a CSV file, one spike per line {@code axon,time_ms}
+     * (issue #138), read by the rules of {@code Scenario.set_tract_trains} of pyremoto
+     * ({@link TractTrainsCsv}): the tract gets one axon per train, and the scenario is saved. A file
+     * that breaks a rule is refused with the line that broke it, and the scenario stays as it was.
+     * Both answers go back to the screen, at the card of the import, by a redirect: a page answered
+     * here would stay at this address, where its links (the other language) and a reload fail.
+     *
+     * @param axons the number of axons of the tract, blank for the highest axon of the file plus one
+     */
+    @PostMapping(path = "/trains", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    String importTrains(Caller caller, @PathVariable String id, @RequestParam(defaultValue = "") String tract,
+                        @RequestParam(required = false) MultipartFile file,
+                        @RequestParam(defaultValue = "") String axons, @RequestParam(required = false) String etag,
+                        RedirectAttributes redirect) throws IOException {
+        Scenario scenario = find(caller, id).value();
+        requireLegacy(scenario);
+        LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
+                scenario.stepMs());
+        LegacyEditor.Tract chosen = editor.tracts().stream().filter(t -> t.key().equals(tract)).findFirst()
+                .orElse(null);
+        String refused = null;
+        Integer count = null;
+        if (chosen == null) {
+            refused = Messages.msg("editor.tractTrains.noTract", tract);
+        } else if (file == null || file.isEmpty()) {
+            refused = Messages.msg("editor.tractTrains.noFile");
+        } else if (!axons.isBlank()) {
+            try {
+                count = Integer.valueOf(axons.strip());
+            } catch (NumberFormatException e) {
+                refused = Messages.msg("editor.tractTrains.axons", TractTrainsCsv.MAX_AXONS);
+            }
+        }
+        double[][] trains = null;
+        if (refused == null) {
+            try (Reader in = new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8)) {
+                trains = TractTrainsCsv.read(in, count);
+            } catch (IllegalArgumentException e) {
+                refused = Messages.msg("editor.tractTrains.refused", file.getOriginalFilename(), e.getMessage());
+            }
+        }
+        List<String> errors = new ArrayList<>();
+        Scenario updated = null;
+        int before = 0;
+        if (refused != null) {
+            errors.add(refused);
+        } else {
+            before = editor.importTrains(tract, trains);
+            LegacyEditor.Saved saved = editor.save();
+            updated = new Scenario(scenario.id(), scenario.name(), scenario.description(), scenario.schemaVersion(),
+                    scenario.seed(), saved.durationMs(), saved.stepMs(), scenario.engine(),
+                    LegacyJson.toMap(saved.config()));
+            errors.addAll(inEditorTerms(ScenarioValidator.validate(updated), scenario, updated, INPUT));
+        }
+        if (errors.isEmpty()) {
+            try {
+                scenarios.update(caller.id(), updated, etag);
+            } catch (StaleWriteException e) {
+                errors.add(Messages.msg("editor.tractTrains.conflict"));
+            } catch (QuotaExceededException e) {
+                errors.add(e.getMessage());
+            }
+        }
+        redirect.addAttribute("screen", INPUT);
+        redirect.addAttribute("lang", org.springframework.context.i18n.LocaleContextHolder.getLocale().getLanguage());
+        if (!errors.isEmpty()) {
+            redirect.addFlashAttribute("trainErrors", errors);
+            return "redirect:/editor/" + id + "#trens";
+        }
+        int spikes = TractTrainsCsv.spikes(trains);
+        List<String> notes = new ArrayList<>();
+        if (before != trains.length) {
+            notes.add(Messages.msg("editor.tractTrains.axonsChanged", chosen.label(), before, trains.length));
+        }
+        int after = TractTrainsCsv.after(trains, scenario.durationMs());
+        if (after > 0) {
+            notes.add(Messages.msg("editor.tractTrains.after", after, spikes, Field.formatNumber(scenario.durationMs())));
+        }
+        if (!chosen.active()) {
+            notes.add(Messages.msg("editor.tractTrains.inactive", chosen.label()));
+        }
+        redirect.addFlashAttribute("importedTrains", Messages.msg("editor.tractTrains.imported", chosen.label(),
+                trains.length, spikes, file.getOriginalFilename()));
+        redirect.addFlashAttribute("trainNotes", notes);
+        return "redirect:/editor/" + id + "#trens";
+    }
+
+    /**
+     * The spike trains of a tract as a CSV file that the import above, and pyremoto, read back as the
+     * same trains (issue #138).
+     */
+    @GetMapping("/trains.csv")
+    ResponseEntity<byte[]> downloadTrains(Caller caller, @PathVariable String id, @RequestParam String tract) {
+        Scenario scenario = find(caller, id).value();
+        requireLegacy(scenario);
+        double[][] trains = LegacyEditor.open(LegacyJson.toConfig(scenario.legacy()), scenario.durationMs(),
+                scenario.stepMs()).trains(tract);
+        if (trains == null) {
+            throw new NoSuchElementException(Messages.msg("editor.tractTrains.none", tract));
+        }
+        String type = tract.substring(tract.indexOf(':') + 1).replaceAll("[^A-Za-z0-9_-]", "_");
+        return ResponseEntity.ok()
+                .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename("spike-trains-" + type + ".csv").build().toString())
+                .body(TractTrainsCsv.write(trains).getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
      * @param repetitions how many runs, each with a seed (issue #76): one is a run on its own, and
      *                    more is a batch of repetitions, which opens on the page of the batch
      */
@@ -308,6 +429,12 @@ class EditorController {
                     .ifPresent(s -> model.addAttribute("tiposPresentes",
                             String.join(" ", editor.presentTypes(s.selected()))));
             model.addAttribute("view", view);
+            // Descending Commands: the tracts the spike trains of a CSV file can go to (issue #138)
+            if (INPUT.equals(screen)) {
+                model.addAttribute("tratos", editor.tracts());
+                model.addAttribute("maxEixos", TractTrainsCsv.MAX_AXONS);
+                model.addAttribute("maxDisparos", TractTrainsCsv.MAX_SPIKES);
+            }
             // Neural Elements as four cards (motoneurons, afferents, interneurons of each side),
             // over the same fields as the list
             if ("network".equals(screen) && !view.sections().isEmpty()) {

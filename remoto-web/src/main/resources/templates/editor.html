@@ -333,6 +333,48 @@
         </ul>
         <button type="submit" th:text="#{editor.save}">Salvar</button>
       </form>
+
+      <!-- Descending Commands: the spike trains of a CSV file given to a tract and saved at once,
+           and the trains of a tract downloaded as such a file (issue #138). A form of its own, since
+           the form of the screen does not carry a file; editor.js asks before it, as before any
+           other form, when the screen has values not saved -->
+      <section th:if="${screen == 'input' and tratos != null}" id="trens" class="cartao secao-cartao importar-trens">
+        <h3 th:text="#{editor.tractTrains.title}">Spike trains from a CSV file</h3>
+        <!-- the answer of an import, here where the page comes back to: what came in and what to know
+             about it (the axons changed, spikes after the end, the tract off), or why nothing came in -->
+        <p th:if="${importedTrains != null}" class="ok" role="status" th:text="${importedTrains}">Importados.</p>
+        <div th:if="${trainNotes != null and !#lists.isEmpty(trainNotes)}" class="aviso ajustes-salvos">
+          <ul><li th:each="n : ${trainNotes}" th:text="${n}">nota</li></ul>
+        </div>
+        <ul th:if="${trainErrors != null and !#lists.isEmpty(trainErrors)}" class="erro" role="alert">
+          <li th:each="e : ${trainErrors}" th:text="${e}">erro</li>
+        </ul>
+        <p class="intro-tela" th:text="#{editor.tractTrains.intro(${maxEixos}, ${maxDisparos})}">One spike per line.</p>
+        <form th:action="@{/editor/{id}/trains(id=${scenario.id})}" method="post" enctype="multipart/form-data"
+              class="form-trens">
+          <input type="hidden" name="etag" th:value="${etag}">
+          <label><span th:text="#{editor.tractTrains.tract}">Tract</span>
+            <select name="tract" required>
+              <option th:each="t : ${tratos}" th:value="${t.key}"
+                      th:text="${t.active} ? ${t.label} : #{editor.tractTrains.tract.inactive(${t.label})}">trato</option>
+            </select></label>
+          <label><span th:text="#{editor.tractTrains.file}">CSV file</span>
+            <input type="file" name="file" accept=".csv,text/csv" required></label>
+          <label><span th:text="#{editor.tractTrains.axonsField}">Axons</span>
+            <input type="number" name="axons" min="1" th:max="${maxEixos}" step="1" class="numero"
+                   th:placeholder="#{editor.tractTrains.axonsAuto}"
+                   th:title="#{editor.tractTrains.axonsHint(${maxEixos})}"></label>
+          <button type="submit" th:text="#{editor.tractTrains.import}">Importar</button>
+        </form>
+        <p th:if="${#lists.isEmpty(tratos.?[trains > 0])}" class="vazio" th:text="#{editor.tractTrains.noneYet}">
+          Nenhum trato com trens importados.</p>
+        <ul th:unless="${#lists.isEmpty(tratos.?[trains > 0])}" class="baixar-trens">
+          <li th:each="t : ${tratos.?[trains > 0]}">
+            <a th:href="@{/editor/{id}/trains.csv(id=${scenario.id},tract=${t.key})}" download
+               th:text="#{editor.tractTrains.download(${t.label})}">Baixar</a>
+            <small th:text="#{editor.tractTrains.count(${t.trains}, ${t.spikes})}">400 trens</small></li>
+        </ul>
+      </section>
     </th:block>
   </main>
 </div>
