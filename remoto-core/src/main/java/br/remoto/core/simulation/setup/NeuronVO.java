@@ -72,6 +72,11 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// stays (REINNERVATION_UNIFORM), as in issue #91
 	protected String reinnervationRule;
 
+	// Motoneurons: the probability that an antidromic invasion of the soma sends a discharge back
+	// down the axon, the F wave (in the scenario settings, "recurrentDischarge", issue #125); 0 =
+	// never, as in the original
+	protected double recurrentDischarge;
+
 	// Afferents: the fraction of the fibers of the type that was lost, counted from the largest
 	// fiber down (in the scenario settings, "afferentLoss"); 0 = none, as in the original
 	protected double afferentLoss;
@@ -608,6 +613,14 @@ public class NeuronVO extends NeuronProperties implements Comparable
 				&& !REINNERVATION_NEIGHBORS.equals(reinnervationRule) )
 			throw new IllegalArgumentException(Texts.text("neuron.reinnervationRule", "a regra da reinervação é \"uniform\" (o mesmo fator em todas) ou \"neighbors\""));
 		this.reinnervationRule = REINNERVATION_UNIFORM.equals(reinnervationRule) ? null : reinnervationRule;
+	}
+	public double getRecurrentDischarge() {
+		return recurrentDischarge;
+	}
+	public void setRecurrentDischarge(double recurrentDischarge) {
+		if( !(recurrentDischarge >= 0 && recurrentDischarge <= 1) )
+			throw new IllegalArgumentException(Texts.text("neuron.recurrentDischarge", "a probabilidade da descarga recorrente vai de 0 (nunca, sem onda F) a 1 (a cada invasão)"));
+		this.recurrentDischarge = recurrentDischarge;
 	}
 	public double getAfferentLoss() {
 		return afferentLoss;

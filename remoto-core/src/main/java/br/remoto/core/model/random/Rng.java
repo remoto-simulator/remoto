@@ -95,6 +95,31 @@ public final class Rng {
     }
 
     /**
+     * {@link #independent(String)} for one of many members of a purpose, each with a generator of
+     * its own (the motoneurons of a pool, whose parallel update then draws the same numbers in any
+     * order). The seed of each member is that of the purpose, mixed, plus the member times the golden
+     * ratio, mixed again (the steps of SplitMix64, Steele, Lea and Flood, 2014), for two reasons:
+     * {@code java.util.Random} gives nearly the same first numbers to seeds that differ by little, so
+     * with the members numbered into the purpose the first draw of 900 motoneurons covered less than
+     * a tenth of the unit interval; and without the first mix, member m + 1 of one seed of the run is
+     * member m of the next seed. Without a seed, an unseeded generator.
+     *
+     * @param purpose names the use, so that two uses do not share their numbers
+     * @param member  the member, from 0 or 1 on, as the caller numbers them
+     */
+    public static Random independent(String purpose, int member) {
+        Long seed = SEED.get();
+        return seed == null ? new Random() : new Random(mix(mix(derived(seed, purpose)) + member * 0x9E3779B97F4A7C15L));
+    }
+
+    /** The finalizer of SplitMix64: every bit of the input moves the output. */
+    private static long mix(long z) {
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
+    }
+
+    /**
      * {@link #independent(String)} for a property of the subject: derived from the seed of the
      * subject when there is one, and otherwise exactly {@link #independent(String)}.
      */
