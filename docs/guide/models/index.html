@@ -690,6 +690,27 @@
             rest of the run stays the same realization of the seed. With them a command can carry what independent
             axons cannot, such as spikes shared by part of the axons
             (<a href="../scenarios/#descending-command-common-input">scenario C9</a>).</p>
+          <p><b>How a tract reaches the motoneurons.</b> Each pathway from a tract to one type of motoneuron (S,
+            FR or FF) of one pool is a line of <i>Structure &rarr; Synapses - connections</i>, with its maximal
+            conductance, connectivity, delay and compartment. The connectivity is a probability: for each pair of
+            axon and motoneuron, a draw from the seed of the subject decides whether the synapse exists. Each
+            motoneuron thus receives its own share of the axons, and two motoneurons have in common the axons that
+            both drew. In <a href="../scenarios/#projectfr-descending-command">scenario A5</a> the tract CM_ext
+            reaches the soleus and the two gastrocnemii with a connectivity of 30%: each motoneuron receives about
+            120 of the 400 axons (from about 102 to 138 in 95% of them), and any two share about 9% of the axons,
+            which is the input common to the pool. Each spike of an axon reaches every motoneuron it contacts after
+            the same delay, 0.3&nbsp;ms there. A pool or a type with no active line receives nothing from the tract:
+            in A5 the tibialis anterior is driven by CM_flex, which does not fire.</p>
+          <p>A line gives every synapse the same maximal conductance, whatever the size of the cell: it is not
+            scaled by the area of the membrane. The same input therefore depolarizes a small motoneuron more than a
+            large one. Along the soleus pool of A5, the dendrite of the last unit has about four times the area of
+            the dendrite of the first, with a lower specific resistance, and the voltage threshold rises along the
+            pool as well. That is why a command shared by the whole pool recruits the units in order of size, with no
+            weight set per unit. A line can still give each type its own conductance, and some lines of the original
+            database do: the excitatory tract RBE_flex reaches the S, FR and FF motoneurons of the tibialis anterior
+            with conductances in the ratio 1&nbsp;:&nbsp;4&nbsp;:&nbsp;16. Spike trains made outside ReMoto replace
+            only the spikes of the axons: which motoneurons receive them, and with what weight, is still set by the
+            lines.</p>
         </div>
       </div>
     </section>

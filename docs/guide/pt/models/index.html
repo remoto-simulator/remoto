@@ -690,6 +690,27 @@
             que continua com seus sorteios, e o resto da corrida segue a mesma realização da semente. Com eles, um
             comando pode levar o que axônios independentes não levam, como disparos compartilhados por parte dos
             axônios (<a href="../scenarios/#descending-command-common-input">cenário C9</a>).</p>
+          <p><b>Como um trato chega aos motoneurônios.</b> Cada via de um trato para um tipo de motoneurônio (S,
+            FR ou FF) de um núcleo é uma linha de <i>Estrutura &rarr; Sinapses - conexões</i>, com a sua condutância
+            máxima, conectividade, atraso e compartimento. A conectividade é uma probabilidade: para cada par de
+            axônio e motoneurônio, um sorteio da semente do sujeito decide se a sinapse existe. Assim, cada
+            motoneurônio recebe a sua própria parte dos axônios, e dois motoneurônios têm em comum os axônios que os
+            dois sortearam. No <a href="../scenarios/#projectfr-descending-command">cenário A5</a>, o trato CM_ext
+            chega ao sóleo e aos dois gastrocnêmios com conectividade de 30%: cada motoneurônio recebe cerca de 120
+            dos 400 axônios (de cerca de 102 a 138 em 95% deles), e dois quaisquer compartilham cerca de 9% dos
+            axônios, que é a entrada comum ao núcleo. Cada disparo de um axônio chega a todos os motoneurônios que
+            ele alcança depois do mesmo atraso, ali de 0,3&nbsp;ms. Um núcleo ou um tipo sem linha ativa não recebe
+            nada do trato: no A5, o tibial anterior é comandado pelo CM_flex, que não dispara.</p>
+          <p>Uma linha dá a mesma condutância máxima a todas as sinapses, qualquer que seja o tamanho da célula: ela
+            não é escalada pela área da membrana. Por isso a mesma entrada despolariza mais um motoneurônio pequeno
+            do que um grande. Ao longo do núcleo do sóleo do A5, o dendrito da última unidade tem cerca de quatro
+            vezes a área do dendrito da primeira, com resistência específica menor, e o limiar de tensão também sobe
+            ao longo do núcleo. É por isso que um comando comum a todo o núcleo recruta as unidades em ordem de
+            tamanho, sem peso definido por unidade. Uma linha ainda pode dar a cada tipo a sua própria condutância,
+            e algumas linhas do banco original fazem isso: o trato excitatório RBE_flex chega aos motoneurônios S,
+            FR e FF do tibial anterior com condutâncias na razão 1&nbsp;:&nbsp;4&nbsp;:&nbsp;16. Os trens de disparo
+            feitos fora do ReMoto substituem só os disparos dos axônios: quais motoneurônios os recebem, e com que
+            peso, continua definido pelas linhas.</p>
         </div>
       </div>
     </section>
