@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 57 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 58 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 57 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 58 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 57 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 58 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 57 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 58 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 57 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 58 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,14 +130,16 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>16 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+            <dd><b>17 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
               (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i>, para um
               mecanismo que o original não tem. Mais três sobre a mesma configuração, <i>Contração em trapézio do
               tibial anterior</i>, <i>Contração em trapézio do tríceps sural</i> e <i>Contração em triângulo do
               tibial anterior</i>, as contrações com que se medem, nas pessoas, o limiar de recrutamento e o ΔF
               das unidades motoras. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o primeiro a usar o motoneurônio de cinética contínua.
               Um sobre o comando descendente do projectFR, <i>Comando descendente com entrada comum (trens
-              importados)</i>, cujo trato dispara trens feitos fora do ReMoto. E seis sobre as tarefas dos três
+              importados)</i>, cujo trato dispara trens feitos fora do ReMoto, e um sobre o fuso muscular
+              do projectFR, <i>Fuso muscular no estiramento passivo</i>, cujo tornozelo segue os estiramentos
+              registrados no gato por Blum et al. (2017). E seis sobre as tarefas dos três
               sujeitos do ReMoto_AIDP, <i>Tarefa de posição (S0) com a membrana contínua</i>, <i>Tarefa de
               posição (S1) com a membrana contínua</i>, <i>Tarefa de posição (S2) com a membrana contínua</i>,
               <i>Tarefa de força (S0) com a membrana contínua</i>, <i>Tarefa de força (S1) com a membrana
@@ -653,6 +655,18 @@
             <p>A mesma tarefa com as aferentes Ib do órgão de Golgi (300, 120 e 120), que inibem os motoneurônios do
               tríceps sural por meio de 350 interneurônios Ib: a via que informa força, e não comprimento.</p>
             <p><b>Olhe</b> a aferência Ib contra a força do tendão, e os disparos dos interneurônios Ib.</p>
+          </li>
+          <li id="spindle-passive-stretch">
+            <b>E7 &middot; Fuso muscular no estiramento passivo</b>
+            <i>6,5 s &middot; spindle-passive-stretch &middot; <a href="../../../simulator/pt/?scenario=spindle-passive-stretch">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/spindle-passive-stretch.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O fuso do sóleo sem comando fusimotor, estirado como o tríceps sural do gato nos registros de Blum
+              et al. (2017, CC0): uma rampa mantida por 1 s e desfeita, depois cinco triângulos da mesma
+              amplitude. O ângulo do tornozelo é imposto para que o fascículo siga o comprimento registrado, com os
+              seus 3,1 mm tomados como 0,10 do comprimento ótimo, e a malha está aberta: as aferentes Ia não chegam
+              aos motoneurônios.</p>
+            <p><b>Olhe</b> a taxa da aferência Ia ao lado do comprimento e da velocidade do fascículo: a resposta à
+              rampa, o platô, a pausa na volta, e os cinco triângulos, que aqui dão a mesma resposta e no gato dão
+              uma primeira maior, porque o fuso do modelo não depende da história do estiramento.</p>
           </li>
         </ol>
       </div>

@@ -67,7 +67,10 @@ The status is what the comparison found, in its condition only:
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | A11 and A12 with a constant command, the MUAP keys of the `aidp-*` scenarios in the four muscles | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG); does not reproduce (MG at 10%, TA, the order of the muscles) | section 21 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP | A11 and A12 with a constant command | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | 170.2 to 220.8 Hz, against 96.5 to 141.1: 42 to 120 Hz above | as above | does not reproduce | section 21 |
 | Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 10 people (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
-| Response of the Ia afferent with no fusimotor drive to stretch | — | Blum et al. (2017, 2020) (CC0) | — | — | not checked | issue #99 |
+| Shape of the Ia response with no fusimotor drive to a ramp, a plateau and the release | `spindle-passive-stretch` as published, and the ramp to 0.05 and 0.15 L0 and from 0.95 L0 | Blum et al. (2017), cat (CC0) | rises on the ramp, settles on the plateau and nearly stops on the release: the mean rate over the release is 0.16 of the end of the plateau, against 0.21 (0.05–0.29), and the end of the ramp 2.10 times the plateau, against 1.33 (1.22–2.32) | seed 1, step 0.05 ms; 3.1 mm of the cat taken as 0.10 L0 | reproduces | section 22 |
+| Ia rate against the velocity of a ramp, 5 to 45 mm/s | eight ramps of 2.07 mm (0.067 L0) in the scenario of the row above | Blum et al. (2017), cat (CC0) | in the middle of the ramp v^0.18, against v^0.30 (0.17–0.46); the burst at its start over the middle rises from 0.67 to 1.65 with the velocity, against 0.70 at 5 to 8 mm/s and 0.50 above 38 mm/s; at the end of the fast ramps the rate falls with the length, which is already slowing down, where in the cat it does not | the same | reproduces (middle of the ramp); does not reproduce (start and end of the ramp) | section 22 |
+| Dependence of the Ia response on the history of stretch | `spindle-passive-stretch` as published (five triangles), and pairs of triangles 0, 1, 4 and 10 s apart | Blum et al. (2017), cat; Blum et al. (2020), rat (CC0) | the first triangle 1.005 times the other four, against 1.08 (1.05–1.57) in the cat and 1.49 (0.95–1.68) in the rat; the second of a pair 0.99 to 1.00 times the first at every interval, against 0.70, 0.85, 0.95 and 0.98 in the rat | the same | absent | section 22 |
+| Ia rates with no fusimotor drive, in spikes/s | `spindle-passive-stretch` as published | Blum et al. (2017), cat (CC0) | 34 at the end of the ramp and 16 on the plateau, against 179 (77–226) and 77 (62–136) | the same | open: the species and the scale of the length | section 22 |
 | Variability of the torque, EMG against torque, force–velocity and force–length at the ankle | — | the datasets of issue #100 (licences there) | — | — | not checked | issue #100 |
 | Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
 | Intrinsic stiffness and reflex gain against perturbations of the position of the ankle | — | van 't Veld et al. (2021) (licences in issue #102) | — | — | not checked | issue #102 |
@@ -596,10 +599,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 57 public scenarios and the old database configurations
+## 3. The 58 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 57 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 58 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -633,7 +636,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 57 public scenarios escape it because the conversions
+state of the database configurations. The 58 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -760,6 +763,9 @@ shortening, the physiological range, and the dynamic response, which shows in th
 (1.15 times the plateau) but not in the afferent firing, with no fusimotor drive. Together they
 separate two questions that are easily confused: whether the spindle model is wrong, and whether
 what it is given is. On what has been measured, the second.
+
+Against recorded afferents, the cat and the rat stretched as here with no fusimotor drive, the shape
+of the response reproduces and its dependence on the history of the stretch is absent (section 22).
 
 ### 6.1 The chain fibre is integrated and contributes nothing
 
@@ -1604,12 +1610,12 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 57 public scenarios:
-- the 42 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 58 public scenarios:
+- the 43 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the 57 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
+- every Ia→motoneuron row of the 58 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
   is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -2616,3 +2622,100 @@ close to it in the soleus (124.5) and below it in the TA (122.6 against 140.2 to
 to 12.3 Hz higher (they take out power at 60 Hz and its odd harmonics, in the data as in ReMoto);
 with a band-pass of order 2 instead of 4, 0.9 Hz lower to 1.0 Hz higher. No default of the model
 was changed.
+
+## 22. The spindle with no fusimotor drive against Ia afferents of the cat and the rat
+**What is compared (issue #99).** Blum et al. (2017; Zenodo 4963103, CC0, `datasets/blum2017.md`)
+recorded Ia afferents of the triceps surae of the cat with the muscle at rest and its length imposed
+by a motor at the tendon: ramps held for 1 s and released (`trad_ramp`, 39 trials of 5 afferents;
+`accel_ramp`, 170 trials of 10), ramps at 5 to 45 mm/s (`trad_series`, 232 trials of 9) and series
+of five triangles (`triangle_series`, 120 trials of 8). Blum et al. (2020; Zenodo 4315453, CC0,
+`datasets/blum2020.md`) recorded those of the rat, with the protocols of the history of the stretch:
+series of triangles (52 trials of 7 afferents) and pairs of triangles of 3 mm 0, 1, 4 and 10 s apart
+(`timetri`, 3 afferents). Neither has group II afferents or fusimotor drive, so what is compared is
+the Ia output of the spindle of Mileusnic et al. (2006, section 6) with `gammaDynamic` and
+`gammaStatic` at 0, and only its shape: the species, the muscle and its size change the scale.
+**ReMoto.** The public scenario E7, `spindle-passive-stretch`: the spindle of the soleus, the Hill
+muscle, and the ankle angle imposed as a series of points every 5 ms (630 points) so that the
+fascicle of the soleus follows the length of the cat. The angle comes from the relation between the
+angle and the length of the fascicle of this muscle in ReMoto, measured with a slow ramp of the
+angle from −20° to 25° in 10 s with no fusimotor drive: 0.86 L0 at −20°, 1.07 at 0° and 1.30 at 25°,
+0.0105 L0 per degree at 0°. The 3.1 mm of the cat are taken as 0.10 L0, from 1.00 L0: that is an
+assumption of this comparison, not a measure, and the variants below move it. The scenario reaches
+1.001 to 1.101 L0. The 9 Ia→motoneuron synapses of the soleus are off and its motoneurons receive no
+command, so none of them fires and the loop is open. After 2 s at rest come a ramp of 3.1 mm in 0.17
+s held for 1 s (trial 0 of `aff06_mn0_19`) and, 1 s after its release, five triangles of 3.1 mm,
+0.33 s each (trial 0 of `aff04_mn0_10`). The variants, each a run of its own after the same 2 s at
+rest, take the ramp to 0.05 and 0.15 L0 or start it at 0.95 L0, take the eight ramps of
+`aff04_mn0_58` (trials 0 to 7, 2.07 mm, so 0.067 L0, at 5.4 to 44.7 mm/s), or take the pairs of
+triangles of the rat afferent `aff502`, one trial at each interval, with the recorded length
+averaged over 10 ms because it is sampled at 10 kHz with noise. Seed 1, step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`, on an AMD Ryzen
+5 7500X3D with Windows 11 and Java 25.0.5. **How it is measured.** In ReMoto, the rate of the
+spindle (`fuso-ia-SOL`), which is continuous; in the data, the rate of one afferent from its spikes,
+the count in a window over its length. For each measure, the median of each afferent, then the
+median and the range of the afferents. The windows are those of the record of the cat, the same for
+both: the background in the 40 ms before the ramp; the middle of the ramp, 40 to 80% of it; the end
+of the ramp, its last 20 ms; the plateau, 0.4 to 0.5 s after the ramp; the burst at the start of a
+ramp, the highest rate in its first 25 ms; on the release, the longest silence over its duration,
+and the mean rate over the release divided by that of the last 100 ms of the plateau.
+
+| measure | cat (median; range of the afferents) | ReMoto |
+|---|---|---|
+| end of the ramp, spikes/s | 179 (77–226), `trad_ramp` | 33.7 |
+| plateau, spikes/s | 77 (62–136) | 16.0 |
+| end of the ramp over the plateau | 1.33 (1.22–2.32); `accel_ramp` 1.49 (1.19–2.20) | 2.10 (2.09 to 2.45 in the variants) |
+| mean rate over the release, over the end of the plateau | 0.21 (0.05–0.29); `accel_ramp` 0.13 (0.00–0.40) | 0.16 (0.09 to 0.20 in the variants) |
+| longest silence over the release | 0.67 (0.46–0.99); `accel_ramp` 0.86 (0.27–1.00) | the spindle below 1 spike/s for 0.27; each Ia fibre silent for 1.00 (median of 113, from 0.53) |
+| middle of the ramp against velocity, exponent of v | 0.30 (0.17–0.46), 9 afferents | 0.18 |
+| burst at the start over the middle of the ramp | 0.70 (0.26–1.41) at 5 to 8 mm/s; 0.50 (0.13–2.25) above 38 mm/s | 0.67 at 5.4 mm/s to 1.65 at 44.7 mm/s |
+| first triangle over the other four, mean rate on the rise | 1.08 (1.05–1.57), 8 afferents; rat 1.49 (0.95–1.68), 7 afferents | 1.005 |
+| burst at the start, first triangle over the second | 1.67 (1.23–4.83) | 1.013 |
+| pair of triangles, second over first, at 0, 1, 4 and 10 s | rat 0.70, 0.85, 0.95 and 0.98, 3 afferents | 0.994, 0.996, 1.001 and 1.000 |
+**What reproduces.** The shape of a ramp, a plateau and the release: the rate rises on the ramp,
+settles on the plateau above the background, and nearly stops on the release, as Mileusnic et al.
+validated with a triangle (section 6). The rate over the release, relative to the plateau, is inside
+the range of the cats in the ramp of the scenario and in its three variants; the end of the ramp
+over the plateau is inside it too, near its top, apart from the run that starts at 0.95 L0 (2.45).
+The rate on the plateau grows with the length: 11.3, 16.0 and 19.5 spikes/s after ramps of 0.05,
+0.10 and 0.15 L0. In the middle of the ramp the rate grows with the velocity as v^0.18, at the
+bottom of the range of the cats, which give 0.30 at the median; the velocity enters the intrafusal
+fibres of the model through a term in `|v|^0.3` (section 6). **What does not.**
+- **The history of the stretch is absent.** The five triangles give the same rate, 28.0 to 28.2
+  spikes/s, where in the cat the first is 1.08 times the others and its burst 1.67 times that of the
+  second; and the second triangle of a pair gives the rate of the first at every interval, where in
+  the rat it gives 0.70 of it right after the first and recovers over about 10 s. Only the first 50
+  ms of the second triangle is lower in ReMoto, 0.79 of the first at 0 s and 0.91 at 1 s, and equal
+  from 4 s on. It is there in both species, so it is not one of the points below that depend on the
+  species; how large it is in the human soleus is not in these data. Why the spindle lacks it is a
+  hypothesis, not tested: the state of the intrafusal fibres of Mileusnic et al. is their tension
+  and its rate of change (and, with fusimotor drive, the activation of the drive), with no
+  cross-bridges for a stretch to leave attached, while Blum et al. attribute the burst and the
+  history to the cross-bridges of the intrafusal fibres.
+- **The burst at the start of the ramp grows with the velocity** in ReMoto, as v^0.62 in spikes/s,
+  and over the middle of the ramp from 0.67 to 1.65; in the cat it does not grow (0.70 against
+  0.50). That it comes from the `M·L̈` term of the fibres, since the faster ramps of the record also
+  start with a larger acceleration, is a hypothesis, not tested.
+- **At the end of the fast ramps the rate falls with the length.** In the record the length is
+  already slowing down in the last 20 ms of the ramp: its velocity there is 0.79 of that of the
+  middle at 5.4 mm/s and 0.08 at 44.7 mm/s. The spindle follows it: its rate there falls from 25.2
+  spikes/s at 5.4 mm/s to 13.6 at 44.7 mm/s; the afferents of the cat do not. In the ramp of the
+  scenario, at 21.9 mm/s, that end is 2.10 times the plateau, inside the range of the cats. **What
+  depends on the species, and does not carry over to the human soleus.**
+- **The rates.** In the cat they are three to five times those of ReMoto: 179 against 34 spikes/s at
+  the end of the ramp, 77 against 16 on the plateau, 100 against 32 in the middle of the ramp. The
+  gains of the spindle were set for the mean rates of people (section 6), so only the ratios are
+  compared.
+- **The scale of the length.** That 3.1 mm of the cat are 0.10 L0 of the soleus is the assumption
+  above. From 0.95 L0 the background is 0 instead of 4.5 spikes/s and the end of the ramp is 2.45
+  times the plateau; at 0.05 L0 the silence on the release grows from 0.27 to 0.54; the triangles
+  and the history do not change.
+- **The background at rest** (cat 0 (0–36) spikes/s in `trad_ramp`, 13 (0–43) in `accel_ramp`)
+  depends on where the stretch starts, which the conversion fixes.
+- **The rat**, 3 mm at 4 to 12 mm/s on another muscle, enters only by its ratios. **The series of
+  points.** Every 5 ms against every 1 ms, the rate of the spindle over the five triangles differs
+  by at most 0.76 spikes/s (0.13 on average); every 10 ms, 2.0 (0.30). The scenario has a point
+  every 5 ms, the angles rounded to 0.0001°, which changes none of the measures above by 0.001.
+  **Not compared.** In the rat, the protocol `amptri` (a triangle of 0 to 1 mm before a test
+  triangle of 3 mm): in two of the three afferents the test triangle comes at two velocities, and no
+  measure here separates them. The afferents of the rats treated with oxaliplatin and those with the
+  axon stimulated, and the fits of the model of Blum et al. (`model_data.zip`, not downloaded).

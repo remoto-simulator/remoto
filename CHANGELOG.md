@@ -39,6 +39,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   both, `TractTrainsCsvTest` and `test_tract_trains_csv_as_the_editor_reads_it`, and by
   `TractTrainsImportIntegrationTest` through the browser, so the same file gives the same trains and
   the same number of axons in both. No result changes.
+- **Public scenario E7, the muscle spindle on the passive stretches of the cat** (issue #99):
+  `spindle-passive-stretch` is the spindle of the soleus with no fusimotor drive, the ankle angle
+  imposed so that its fascicle follows two trials of the cat of Blum et al. (2017, CC0), a ramp held
+  for 1 s and five triangles, their 3.1 mm taken as 0.10 of the optimal length, and the
+  Ia→motoneuron synapses of the soleus off. Section 22 of `MODEL-NOTES.md` compares the spindle,
+  in that scenario and its variants, with the Ia afferents of the cat and of the rat (Blum et al.
+  2020, CC0; `datasets/blum2020.md`), in shape. The shape of a ramp, a plateau and the release
+  reproduces: the mean rate over the release is 0.16 of the end of the plateau, against 0.21 (0.05
+  to 0.29) in 5 afferents of the cat, and in the middle of a ramp the rate grows as v^0.18, against
+  v^0.30 (0.17 to 0.46) in 9. The dependence on the history of the stretch is absent: the first of
+  the five triangles gives 1.005 times the others, against 1.08 (1.05 to 1.57) in 8 afferents of the
+  cat and 1.49 (0.95 to 1.68) in 7 of the rat, and the second of a pair of triangles gives 0.99 to
+  1.00 times the first from 0 to 10 s apart, against 0.70 to 0.98 in 3 of the rat. The rates are
+  three to five times lower than those of the cat (16 against 77 spikes/s on the plateau), which
+  depends on the species. Seed 1, step 0.05 ms. The public scenarios are now 58; the references of
+  the other 57 are untouched.
 
 ### Fixed
 

@@ -12,7 +12,7 @@
 #   traciona, nao empurra, mas grampear em zero mudaria a dinamica da articulacao, porque essa
 #   forca realimenta a aceleracao. PERGUNTA: o grampeamento e aceitavel para o modelo?
 #
-# evento-fora-da-janela (24 cenarios): instante registrado alem da duracao simulada. Em parte e
+# evento-fora-da-janela (25 cenarios): instante registrado alem da duracao simulada. Em parte e
 #   esperado: o instante dos trens de chegada na placa motora inclui o atraso de conducao a
 #   partir de um disparo ocorrido dentro da janela. O que NAO esta explicado e a magnitude em
 #   alguns tratos descendentes — projectfr-antidromic-stimulation tem evento em 218,9 ms numa
@@ -62,3 +62,4 @@ remoto-26-position-task-iia | evento-fora-da-janela
 remoto-27-position-task-iia-no-ia | evento-fora-da-janela
 remoto-28-position-task-ib | evento-fora-da-janela
 remoto-44-identsolrenshaw | evento-fora-da-janela
+spindle-passive-stretch | evento-fora-da-janela
