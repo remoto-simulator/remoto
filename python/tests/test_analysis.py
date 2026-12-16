@@ -139,10 +139,13 @@ def test_the_definitions_of_the_mean_and_the_median_frequency():
     assert sp.mean_frequency((100, 300)) == pytest.approx(200)
     # 201 hertz of power 1, from 100 to 300: the half, 100.5, falls at 99 + 100.5
     assert sp.median_frequency((100, 300)) == pytest.approx(199.5)
-    # without interpolation, the first frequency at which the sum reaches the half: 150 up to 99 Hz,
-    # 151 at 100, ..., 175 at 124 and 176 at 125, the first past 175.5
-    assert sp.median_frequency(interpolate=False) == 125
-    assert sp.median_frequency((100, 300), interpolate=False) == 200
+    # centred, as medfreq of MATLAB: each hertz holds its power from half a hertz below it to half a
+    # hertz above, so the 150 reach 99.5 Hz and the 25.5 more fall at 99.5 + 25.5
+    assert sp.median_frequency(centred=True) == pytest.approx(125.0)
+    # and the band cuts half a hertz at each end: 200 of power from 100 to 300, the half at
+    # 100 + 100
+    assert sp.median_frequency((100, 300), centred=True) == pytest.approx(200.0)
+    assert sp.median_frequency((100.25, 300), centred=True) == pytest.approx(200.125)
 
 
 def test_the_mean_and_the_median_frequency_of_a_signal_of_known_spectrum():
@@ -207,7 +210,7 @@ def test_the_periodogram_band_pass_takes_out_what_is_below_20_and_above_1000_hz(
     raw = emg_periodogram((t, v), 1000, 5000, bandpass_hz=None)
     assert filtered.mean_frequency() == pytest.approx(150, abs=2)
     assert raw.mean_frequency() > 1000
-    assert filtered.median_frequency((20, 1000), interpolate=False) == pytest.approx(150, abs=0.5)
+    assert filtered.median_frequency((20, 1000), centred=True) == pytest.approx(150, abs=0.5)
 
 
 def test_the_notches_take_out_the_mains_and_its_harmonics():

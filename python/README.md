@@ -287,7 +287,7 @@ units.summary()                                          # active and measured u
 spectrum = emg_spectrum(run.series("emg-bruto-SOL"), 2000, 5000)   # Welch, 1 Hz, band-pass of 10 to 500 Hz
 spectrum.mean_frequency(), spectrum.median_frequency()  # the MNF and the MDF, in Hz
 one = emg_periodogram(run.series("emg-bruto-SOL"), 2000, 5000, notch_hz=DE_FREITAS_NOTCHES_HZ)
-one.median_frequency((20, 1000), interpolate=False)      # one periodogram, the MDF of de Freitas and Kohn
+one.median_frequency((20, 1000), centred=True)           # one periodogram, the MDF of de Freitas and Kohn
 population_synchrony(run.spikes("disparos-SOL"), 2000, 5000).psi  # about 0 for independent units
 coherence = cumulative_coherence(run.spikes("disparos-SOL"), 0, 5000)  # two halves, 100 draws, 5 windows of 1 s
 coherence.mean(1, 5), coherence.confidence_level         # the common drive, and the level of chance
@@ -324,11 +324,13 @@ law.slope, law.low, law.high                             # the slope in log-log,
 - **`emg_periodogram`** estimates the same spectrum by one periodogram of the whole window, the
   processing of de Freitas and Kohn (2024), who measured the four muscles of the ankle at 5, 10 and
   20% of the maximal force: a zero-phase Butterworth band-pass of 20 to 1000 Hz (`order=4` by
-  default; the study does not give it), optional zero-phase notches (`notch_hz`; theirs, the mains
-  and its odd harmonics, are `DE_FREITAS_NOTCHES_HZ`) and a Hamming window. The MDF of the study is
-  `median_frequency((20, 1000), interpolate=False)`, the first frequency at which the power summed
-  from below reaches half: on the EMG they published (OSF, CC BY 4.0) it gives their mean and SD
-  of every muscle and level to within 0.01 Hz.
+  default; neither the study nor its code gives it), optional zero-phase notches (`notch_hz`;
+  theirs, the mains and its odd harmonics, are `DE_FREITAS_NOTCHES_HZ`) and a symmetric Hamming
+  window, as in the code they published. The MDF of the study is
+  `median_frequency((20, 1000), centred=True)`, the rule of `medfreq` of MATLAB (the power of each
+  frequency spread over half a resolution on either side of it): on the EMG and the MUAPs they
+  published (OSF, CC BY 4.0) it gives their mean and SD of every muscle and level to within
+  0.003 Hz.
 - **`population_synchrony`** is the population synchrony index (PSI) of Yao, Fuglevand and Enoka
   (2000): the spikes of all the active units counted in bins of 1 ms, the coincident impulses (the
   pairs within each bin) against those of independent units (the Poisson distribution of the same

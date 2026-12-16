@@ -1088,8 +1088,8 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             measured the four muscles of the ankle at 5 to 20&nbsp;% of the maximal force: a band-pass of 20 to
             1000 Hz, the notches of the mains in <code>notch_hz</code> (theirs are
             <code>DE_FREITAS_NOTCHES_HZ</code>) and a Hamming window; their median frequency is
-            <code>median_frequency((20, 1000), interpolate=False)</code>, which on the EMG they published gives
-            their numbers to within 0.01 Hz. <code>population_synchrony</code> is the
+            <code>median_frequency((20, 1000), centred=True)</code>, the rule of <code>medfreq</code> of MATLAB,
+            which on the EMG and the MUAPs they published gives their numbers to within 0.003 Hz. <code>population_synchrony</code> is the
             population synchrony index of Yao et al. (2000), a <code>Synchrony</code> with the index and its
             parts. <code>cumulative_coherence</code> is the coherence between the cumulative spike trains of
             two groups of units, the halves of a muscle drawn at random or two muscles with

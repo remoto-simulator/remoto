@@ -201,7 +201,7 @@ class Spectrum:
         total = float(p.sum())
         return float(f @ p) / total if total > 0 else math.nan
 
-    def median_frequency(self, band_hz: tuple[float, float] | None = None, *, interpolate: bool = True) -> float:
+    def median_frequency(self, band_hz: tuple[float, float] | None = None, *, centred: bool = False) -> float:
         """The median frequency (MDF): the frequency that divides the power in two halves.
 
         The power is summed from the lowest frequency up, and the MDF is where the sum reaches half
@@ -210,20 +210,41 @@ class Spectrum:
         resolution of 1 Hz, the interpolation moves the result by less than 1 Hz. ``band_hz`` is that
         of :meth:`mean_frequency`.
 
-        ``interpolate=False`` gives instead the first frequency of the estimate at which the sum
-        reaches half of the total, the rule that reproduces the MDF of de Freitas and Kohn (2024)
-        (:func:`emg_periodogram`): the result is then a frequency of the estimate, on average half a
-        resolution above the interpolated one.
+        ``centred=True`` spreads the power of each frequency evenly over half a resolution on either
+        side of it instead, the borders halfway between two frequencies, and a band then cuts the
+        frequencies at its ends at the band itself: the rule of ``medfreq`` of MATLAB, which
+        de Freitas and Kohn (2024) used (:func:`emg_periodogram`). It moves the result half a
+        resolution up from the default.
         """
+        if centred:
+            return self._median_centred(band_hz)
         f, p = self._band(band_hz)
         cumulative = np.cumsum(p)
         if cumulative.size == 0 or not cumulative[-1] > 0:
             return math.nan
         half = cumulative[-1] / 2
         k = int(np.searchsorted(cumulative, half))
-        if k == 0 or not interpolate:
-            return float(f[k])
+        if k == 0:
+            return float(f[0])
         return float(f[k - 1] + (half - cumulative[k - 1]) / p[k] * (f[k] - f[k - 1]))
+
+    def _median_centred(self, band_hz: tuple[float, float] | None) -> float:
+        self._band(band_hz)  # the checks of the band
+        f, p = self.frequency_hz, self.power
+        if f.size < 2:
+            return math.nan
+        cumulative = np.r_[0.0, np.cumsum(p * np.gradient(f))]
+        borders = np.r_[f[0], (f[:-1] + f[1:]) / 2, f[-1]]
+        low, high = (0.0, float(cumulative[-1])) if band_hz is None else \
+            (float(np.interp(band_hz[0], borders, cumulative)), float(np.interp(band_hz[1], borders, cumulative)))
+        if not high > low:
+            return math.nan
+        half = (low + high) / 2
+        k = int(np.searchsorted(cumulative, half))
+        if k == 0:
+            return float(borders[0])
+        return float(borders[k - 1] + (half - cumulative[k - 1]) / (cumulative[k] - cumulative[k - 1])
+                     * (borders[k] - borders[k - 1]))
 
     def _band(self, band_hz: tuple[float, float] | None) -> tuple[np.ndarray, np.ndarray]:
         if band_hz is None:
@@ -307,15 +328,16 @@ def emg_periodogram(series: Any, from_ms: float, to_ms: float, *,
       the study took out the mains and its odd harmonics, :data:`DE_FREITAS_NOTCHES_HZ`.
       ``notch_quality`` is the quality factor of each notch, its frequency over its width at half
       power, which the study does not give;
-    - the window ``from_ms <= t <= to_ms`` is cut, its mean removed, and its spectral density
-      estimated by one periodogram with a Hamming window (``window``: a window of SciPy;
-      ``"boxcar"`` is none). The resolution is the sampling rate over the samples of the window:
-      1/30 Hz for 30 s.
+    - the window ``from_ms <= t <= to_ms`` is cut and its spectral density estimated by one
+      periodogram with a symmetric Hamming window as long as the window (``window``: a window of
+      SciPy; ``"boxcar"`` is none) and without removing its mean, as the code the study published
+      does (``periodogram`` of MATLAB); the band-pass takes the mean out. The resolution is the
+      sampling rate over the samples of the window: 1/30 Hz for 30 s.
 
-    The MDF of the study is ``median_frequency((20, 1000), interpolate=False)``. On the EMG it
-    published, already through those filters, this rule gives its mean and its standard deviation
-    for each muscle and level to within 0.01 Hz. ``emg-bruto-<M>`` is the EMG of a run to process
-    like this (see :func:`emg_spectrum`).
+    The MDF of the study is ``median_frequency((20, 1000), centred=True)``, the rule of ``medfreq``
+    of MATLAB. On the EMG and the MUAPs it published, already through those filters, this gives its
+    mean and its standard deviation for each muscle and level to within 0.003 Hz.
+    ``emg-bruto-<M>`` is the EMG of a run to process like this (see :func:`emg_spectrum`).
     """
     signal = _scipy_signal()
     times, values = _series(series)
@@ -337,7 +359,8 @@ def emg_periodogram(series: Any, from_ms: float, to_ms: float, *,
     x = x[inside]
     if x.size < 2:
         raise ValueError(f"the window has {x.size} samples, fewer than two")
-    frequency, power = signal.periodogram(x, fs=rate_hz, window=window, detrend="constant", scaling="density")
+    taper = signal.get_window(window, x.size, fftbins=False)
+    frequency, power = signal.periodogram(x, fs=rate_hz, window=taper, detrend=False, scaling="density")
     return Spectrum(np.asarray(frequency), np.asarray(power), rate_hz / x.size, 1)
 
 
