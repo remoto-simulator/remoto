@@ -5,7 +5,8 @@ repository: they are downloaded from the source below, and the table at the end 
 the files that were read.
 
 - Source: doi 10.17605/OSF.IO/MXTQG.
-- Downloaded: 2026-12-14: only `EMG_data.zip`; `Processing Codes.zip` was not downloaded.
+- Downloaded: 2026-12-14: `EMG_data.zip`; 2026-12-16, for issue #97: `Processing Codes.zip`, the
+  MATLAB code of the authors, read as text and never run.
 - Licence checked: CC BY 4.0 on OSF / CC BY 4.0 in DataCite → CC BY 4.0.
 - Files: 1 zip, 1.04 GB; the md5 published by OSF matched; its sha256 is below. The zip holds 534
   `.mat` files and a `README.txt`, also 1.04 GB uncompressed; no name in it contains `..` and no
@@ -30,9 +31,19 @@ the files that were read.
   `sFreq`, or `MUAPc` and `sFreq`.
 - Used for: issue #97, the spectrum and amplitude of the surface EMG of the triceps surae and the TA
   at 5, 10 and 20% MVC, and the shape of the surface MUAPs. The force is known only through the
-  nominal level.
+  nominal level. `python/examples/ankle_emg_spectrum.py` replicates the measures in ReMoto, and
+  section 21 of `MODEL-NOTES.md` compares them.
+- The processing of the paper, from the code of the authors (`MDF/calc_MDF.m`): one periodogram of
+  the whole recording with a symmetric Hamming window, without removing the mean, and the median
+  frequency by `medfreq` of MATLAB between 20 and 1000 Hz; the MUAPs are spike-triggered averages
+  from 30 ms before to 45 ms after each discharge, their mean over the first 100 samples removed.
+  In pyremoto: `emg_periodogram` and `median_frequency((20, 1000), centred=True)`. The order of the
+  band-pass and the quality of the notches are in neither the paper nor the code.
 - Problems: the force is not in the published data, as issue #97 suspected; the unit of `W` is not
-  declared; the README calls a section "Singla processing".
+  declared; the README calls a section "Singla processing". Four standard deviations of the paper are
+  not those of the data: the median frequency of the EMG of the MG at 10% (20.428 Hz in the data,
+  20.248 printed) and that of the MUAPs of the SO, the MG and the LG (45.6, 43.0 and 50.8 Hz in the
+  data; 4.534, 17.592 and 6.121 printed, the 17.592 being that of the TA).
 
 ## Files
 
@@ -42,3 +53,4 @@ sha256 computed after the download.
 | File | Bytes | md5 | sha256 |
 |---|---:|---|---|
 | `EMG_data.zip` | 1,112,830,590 | `cf6480e5b4491813255403ea9d3434a1` | `8bd6b96392fb9cabfaf3df5dc6b2f51ebbafffb07e7adce94aca2b4ed81acd4f` |
+| `Processing Codes.zip` | 21,841,967 | `d554994d0f20a86f7f89916f99b881a5` | `a48d0ebcaf64a1f376c1674c69c9f1585ee070cdb19d7c0c0cb027608d57ef7d` |

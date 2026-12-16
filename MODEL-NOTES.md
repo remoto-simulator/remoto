@@ -66,7 +66,7 @@ The status is what the comparison found, in its condition only:
 | F wave, without the option | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `recurrentDischarge` absent or 0, the default | absent (by default) | `FWaveAbsenceTest`; issue #125 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | A11 and A12 with a constant command, the MUAP keys of the `aidp-*` scenarios in the four muscles | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG); does not reproduce (MG at 10%, TA, the order of the muscles) | section 21 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP | A11 and A12 with a constant command | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | 170.2 to 220.8 Hz, against 96.5 to 141.1: 42 to 120 Hz above | as above | does not reproduce | section 21 |
-| Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 10 people (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.5 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
+| Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 10 people (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
 | Response of the Ia afferent with no fusimotor drive to stretch | — | Blum et al. (2017, 2020) (CC0) | — | — | not checked | issue #99 |
 | Variability of the torque, EMG against torque, force–velocity and force–length at the ankle | — | the datasets of issue #100 (licences there) | — | — | not checked | issue #100 |
 | Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
@@ -2481,12 +2481,17 @@ in the soleus and, with 0.005 or more, 28.65 ms in the tibialis anterior, the la
 ## 21. The spectrum of the EMG and the surface MUAPs of the four muscles of the ankle
 
 **What is compared (issue #97).** De Freitas and Kohn (2024, PLOS ONE 19:e0301263; data and code
-OSF MXTQG, CC BY 4.0) recorded the surface EMG of the soleus (SO), the medial and the lateral
-gastrocnemius (MG, LG) and the tibialis anterior (TA) of 20 people in isometric contractions of
-30 s at 5, 10 and 20% MVC, and decomposed the surface MUAPs of 10 of them (SO 101, MG 75, LG 69,
-TA 49). They give the median frequency (MDF) of the EMG by muscle and level, and the MDF and the
-duration of the MUAPs. In people the TA has the lowest MDF of the four at every level, 96.5 to
-99.8 Hz against 120.3 to 141.1 Hz, and the longest MUAPs.
+OSF MXTQG, CC BY 4.0, `datasets/defreitas2024.md`) recorded the surface EMG of the soleus (SO), the
+medial and the lateral gastrocnemius (MG, LG) and the tibialis anterior (TA) of 20 people in
+isometric contractions of 30 s at 5, 10 and 20% MVC, and decomposed the surface MUAPs of 10 of
+them (SO 101, MG 75, LG 69, TA 49). They give the median frequency (MDF) of the EMG by muscle and
+level, and the MDF and the duration of the MUAPs. In people the TA has the lowest MDF of the four at
+every level, 96.5 to 99.8 Hz against 120.3 to 141.1 Hz, and the longest MUAPs.
+
+**To replicate it:** `python/examples/ankle_emg_spectrum.py run --out FOLDER`, then `report --out
+FOLDER`, runs the 90 runs below with the processing of the study and regenerates both tables, the
+values of the people beside those of ReMoto (about 1 h 45 min one at a time on a desktop of 12
+threads).
 
 - **The processing of the study, reproduced.** The code the authors published takes one
   periodogram of the whole 30 s with a symmetric Hamming window, without removing the mean, and the
@@ -2561,7 +2566,7 @@ The MUAPs: the MDF (Hz) and the duration at 5% of the peak (ms), mean ± standar
 | muscle | people: MDF | people: duration (by hand) | default MUAP | `aidp-*` MUAP | `aidp-*`, TA × 1.2 | `aidp-*`, TA × 1.4 |
 |---|---|---|---|---|---|---|
 | SO | 147.6 ± 45.6 | 10.5 ± 3.0 (14.4) | 190.0 ± 32.5; 6.5 ± 0.3 | 124.5 ± 19.1; 10.1 ± 0.4 | | |
-| MG | 139.5 ± 43.0 | 10.4 ± 3.5 (14.0) | 165.4 ± 58.4; 8.2 ± 1.4 | 114.5 ± 29.4; 12.5 ± 2.3 | | |
+| MG | 139.5 ± 43.0 | 10.4 ± 3.5 (14.0) | 165.4 ± 58.4; 8.2 ± 1.4 | 114.5 ± 29.4; 12.4 ± 2.3 | | |
 | LG | 140.9 ± 50.8 | 11.3 ± 4.4 (14.8) | 229.5 ± 10.4; 6.5 ± 0.4 | 146.4 ± 18.0; 9.7 ± 1.2 | | |
 | TA | 102.7 ± 17.6 | 12.9 ± 3.3 (17.0) | 204.2 ± 28.4; 7.4 ± 1.0 | 122.6 ± 13.7; 11.1 ± 1.7 | 104.8 ± 11.5; 13.3 ± 2.1 | 91.6 ± 10.2; 15.6 ± 2.4 |
 
@@ -2579,7 +2584,7 @@ at 10% beyond one standard deviation of the people. This is the MUAP with which 
 lowest but among the highest**, 140.2 to 153.5 Hz, level with the gastrocnemii and 17 to 32 Hz above
 the soleus, against 96.5 to 99.8 Hz in people, where it is the lowest; with the default MUAP too it
 is with the gastrocnemii at the top. Its MUAPs are not the longest either: 11.1 ms, between the
-soleus (10.1) and the MG (12.5).
+soleus (10.1) and the MG (12.4).
 
 **Lengthening the MUAP of the TA alone gives the order of the people (measured).** With its
 `DUR_EMG` × 1.2, the TA comes to 118.6 to 130.8 Hz, level with the soleus; with × 1.4, to 103.4 to

@@ -32,7 +32,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   side of it; on the EMG the study published (OSF, CC BY 4.0) this gives its mean median frequency
   of every muscle and level to within 0.0005 Hz and its SD to within 0.002 Hz (apart from one SD
   the paper misprints), and the mean median frequency of the MUAPs of each muscle to within 0.003
-  Hz. `MODEL-NOTES.md`, section 21, compares ReMoto with the study. pyremoto is now 0.6.0.
+  Hz. `MODEL-NOTES.md`, section 21, compares ReMoto with the study, and
+  `python/examples/ankle_emg_spectrum.py` replicates the comparison: it runs A11 and A12 with a
+  constant command at 5, 10 and 20% MVC with three MUAPs and regenerates the tables of that section.
+  pyremoto is now 0.6.0.
 - **The coherence between cumulative spike trains in pyremoto** (issue #95), the measure of the
   input that motor units share. `cumulative_coherence` counts the spikes of a group of units in
   bins of 1 ms (its cumulative spike train) and estimates the coherence between two groups by

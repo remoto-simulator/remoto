@@ -351,6 +351,29 @@ law.slope, law.low, law.high                             # the slope in log-log,
 
 `pyremoto.analysis` also has the pieces: `lowpass`, `detrend` and `envelope`.
 
+### The spectrum of the EMG of the four muscles of the ankle
+
+`python/examples/ankle_emg_spectrum.py` replicates in ReMoto the measures of de Freitas and Kohn
+(2024; data and code OSF MXTQG, CC BY 4.0, `datasets/defreitas2024.md`): the median frequency of the
+surface EMG of the soleus, the two gastrocnemii and the tibialis anterior at 5, 10 and 20% MVC, and
+the median frequency and the duration of their surface MUAPs, with the processing of the study
+(`emg_periodogram`, `median_frequency((20, 1000), centred=True)`). It runs the public scenarios A11
+and A12 with a constant command at each level, seeds 1 to 5, with the default MUAP, the MUAP keys of
+the `aidp-*` scenarios and these with the MUAP of the tibialis anterior lengthened, and regenerates
+the tables of section 21 of `MODEL-NOTES.md`, the values of the people beside those of ReMoto.
+
+```bash
+python python/examples/ankle_emg_spectrum.py run    --out results/ankle-emg-spectrum
+python python/examples/ankle_emg_spectrum.py report --out results/ankle-emg-spectrum
+```
+
+`run` keeps one small JSON record per run and deletes the run once measured (`--keep-runs` keeps
+it); it can be stopped and started again. The 90 runs take about 1 h 45 min one at a time on a
+desktop of 12 threads; `--groups`, `--muaps`, `--levels` and `--seeds` run a part. What it does not
+replicate: the tibialis anterior, the lowest of the four in people, comes out the lowest only with
+its MUAP 1.4 times longer (`--muaps aidp-ta-1.4`), a duration taken from these same data, so a fit
+and not a validation.
+
 ### The study of force variability
 
 `python/examples/force_variability.py` puts the pieces together for the isometric plantar flexion
