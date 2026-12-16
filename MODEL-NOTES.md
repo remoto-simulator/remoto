@@ -59,7 +59,10 @@ The status is what the comparison found, in its condition only:
 | Threshold of the H reflex over that of the M wave, against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.97 to 1.27, or the reflex never reaches the criterion, against medians of 0.39 to 0.80: in people the reflex comes first | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
 | Hmax/Mmax against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.12 at 50 µs to 0.64 at 2000 µs, against 0.47 to 0.54 at every width | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
 | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | `projectfr-h-reflex-m-wave` as published | Ceñal Cisneros et al. (2026) (CC BY; published values); Floeter and Kohn (1997), through the thesis that described the model | none at any rate, since the Ia→motoneuron synapses have no dynamics ("N"), against 24% at 1 Hz. With the depression stored in the rows (1500 ms, 11%) switched on: 48% at 1 Hz, against 24% and 74% | trains of 10 pulses at 12.65 mA, seed 1 | absent (as published); does not reproduce (stored depression) | section 14.1 |
-| F wave | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `FWaveAbsenceTest` | absent | `FWaveAbsenceTest`; issue #125 |
+| F wave: the minimum latency, SOL and TA | `projectfr-h-reflex-m-wave`, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); `recurrentDischarge` 0.002 to 0.05 | Fisher (1978), Table 1 (published values) | 28.35 to 28.40 ms (SOL) and 29.35 to 30.70 ms (TA), against 30.2 ± 2.7 and 30.5 ± 2.3 ms, and 30.1 ± 3.0 and 29.8 ± 5.0 ms | 20 stimuli of 1 ms, one run each (SOL: three seeds of the subject); onset at 10 µV; the distances of the scenario | reproduces | section 20; `FWaveTest` |
+| F wave: persistence and amplitude, SOL | the same | Fisher (1978), Table 1 (published values) | persistence 0.32, 0.65, 0.90 and 0.95 with 0.01, 0.02, 0.03 and 0.05, against 0.86 and 0.83; amplitude 121 to 161 µV, against 370 ± 169 and 350 ± 120 µV | the same; an F wave from 20 µV; the reflex leaves 65 to 69 of the 900 somas to invade | reproduces (persistence with 0.03); does not reproduce (persistence with 0.01; amplitude) | section 20 |
+| F wave: persistence and amplitude, TA | the same | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | persistence 0.20, 0.55 and 0.70 with 0.002, 0.005 and 0.01 from 20 µV, against 0.32 and 0.33; 0.20, 0.25 and 0.65 with 0.01, 0.02 and 0.03 from 0.1 mV, against 0.417 ± 0.033 (SE); amplitude 50 to 156 µV, against 143 ± 98 and 165 ± 60 µV; F/M from 0.1 mV 3.5 to 5.1%, against 4.16 ± 0.32% (SE) | the same; all 350 somas invaded; 20 stimuli | reproduces (amplitude; F/M); does not reproduce (persistence at the probabilities measured: Fisher's lies between 0.002 and 0.005, that of Liu et al. between 0.02 and 0.03) | section 20 |
+| F wave, without the option | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `recurrentDischarge` absent or 0, the default | absent (by default) | `FWaveAbsenceTest`; issue #125 |
 | Median frequency of the EMG at 5 to 20% MVC, and the median frequency and the duration of the surface MUAPs, in the four muscles of the ankle | — | de Freitas and Kohn (2024) (published values) | — | — | not checked | issue #97 |
 | Response of the Ia afferent with no fusimotor drive to stretch | — | Blum et al. (2017, 2020) (CC0) | — | — | not checked | issue #99 |
 | Variability of the torque, EMG against torque, force–velocity and force–length at the ankle | — | the datasets of issue #100 (licences there) | — | — | not checked | issue #100 |
@@ -1769,7 +1772,8 @@ spread of the velocities).
   between the two) cannot be made. Here the block only appears as the loss of the smallest units.
 - The Ia afferents keep their velocities, as in the `aidp-*` scenarios; slower afferents would delay
   the H reflex too. The reflex is that of the full Ia volley, without M wave or collision, and not
-  the largest reflex of a recruitment curve. The F wave does not exist in ReMoto (issue #125).
+  the largest reflex of a recruitment curve. The F wave did not exist in ReMoto when this was run (it
+  is an option since issue #125, section 20).
 - The ranges of the velocities and of the block come from three subjects, and those of the loss and
   of the reinnervation from a model, not from patients. The sampling is pseudo-random, not a
   quasi-random sequence, which would give the same precision with fewer runs.
@@ -2177,3 +2181,138 @@ uniform rule draws nothing, and the positions are those of the scenario):
   left out here: the factor scales the amplitude of the MUAP and its twitch, not its shape.
 - **No time**: the sprouting is there at once, with no instability of the new end plates and no
   sequence of losses.
+
+## 20. The F wave: the recurrent discharge and the waves it gives
+
+**What is asked (issue #125).** In ReMoto the antidromic invasion of the soma stopped there: the
+spike was recorded at the soma and reached the Renshaw cells, but never went back down the axon,
+so there was no F wave (`FWaveAbsenceTest`). The F wave is a routine measure, and with the H reflex
+one of the first to change in the syndrome of Guillain–Barré. Here a rule that sends the discharge
+back, its sources, and the F waves it gives in the soleus and in the tibialis anterior.
+
+- **The mechanism.** The antidromic spike invades the initial segment and then the soma and the
+  dendrites; when the spike of the soma and dendrites comes late enough, the initial segment (or
+  the first node of Ranvier) has recovered and fires again, and that second impulse goes down the
+  axon. In motoneurons of the cat whose soma spike was delayed by 0.5 to 0.6 ms or more, the
+  re-excitation happened in practically every cell, and a small shortening of the delay abolished
+  it; the shortest interval between the two impulses in the axon was 1.05 to 1.35 ms (Gogan,
+  Gustafsson, Jankowska and Tyc-Dumont, 1984, J Physiol 350:81, doi:10.1113/jphysiol.1984.sp015189,
+  read in full). Whether a motoneuron back-fires is then a matter of timing, which a soma slightly
+  depolarized favours and one depolarized further prevents (Schiller and Stålberg, 1978, J Neurol
+  Neurosurg Psychiatry 41:45, doi:10.1136/jnnp.41.1.45, read in full), not of the excitability
+  alone.
+- **How often.** About 1% of the motoneurons activated antidromically discharge again, whatever
+  their excitability or conduction (Kimura, Yanagisawa, Yamada, Mitsudome, Sasaki and Kimura, 1984,
+  Muscle Nerve 7:392, doi:10.1002/mus.880070509, the median nerve, abstract read); single motor
+  units of the abductor digiti minimi gave one F response per 118 M responses in healthy subjects
+  (Schiller and Stålberg, 1978, 145 units, stimuli just above the threshold of each unit), and
+  single thenar axons stimulated alone, 7 of 44, after 1.7 ± 1.6% of the stimuli (Thomas,
+  Johansson and Bigland-Ritchie, 2002, Muscle Nerve 25:77, doi:10.1002/mus.10005, abstract read).
+  All of these are muscles of the hand, mostly with stimuli near the threshold.
+- **Which units.** With submaximal stimuli, units of every size back-fire alike (Kimura et al.,
+  1984; Thomas et al., 2002); some studies find a bias toward the large ones (Guiloff and
+  Modarres-Sadeghi, 1991, Brain 114:1771, abstract read; Fisher, 2007, ScientificWorldJournal
+  7:144, doi:10.1100/tsw.2007.49, read in full). With a supramaximal stimulus, the reflex discharge
+  of a motoneuron collides with the antidromic volley in its axon, so the F wave of the soleus comes
+  from the motoneurons that the reflex did not fire, those of higher threshold (Burke, 2016, Clin
+  Neurophysiol Pract 1:9, doi:10.1016/j.cnp.2016.02.003, read in full, the legend of
+  its figure 3;
+  Espiritu, Lin and Burke, 2003, Muscle
+  Nerve 27:720, doi:10.1002/mus.10388, abstract read).
+- **The rule** (`recurrentDischarge`, the probability, per pool). Each antidromic invasion of a soma
+  draws on its own, with the same probability in every motoneuron of the pool, and the discharge
+  leaves the soma 1 ms after the invasion, the turnaround that the conduction velocity of the F wave
+  subtracts (never measured in humans, Fisher, 2007), then goes down as a spike of the soma does,
+  with the same collisions: with the next volley of a train, and, for a soma fired by the reflex
+  before the volley arrived, with the volley itself, so that soma is never invaded. The bias toward
+  the units of higher threshold with a supramaximal stimulus is not in the rule: it comes from the
+  collision, which ReMoto had. Each motoneuron draws from a generator of its own, derived from the
+  seed of the run (`Rng.independent(String, int)`), so no other draw changes.
+
+**The measure** (`python/examples/f_waves.py`, with `--probabilities 0.005 0.01 0.02 0.05
+--subjects 1 2 3` and then 0.03 for the soleus and 0.002 and 0.03 for the tibialis anterior). A
+series of supramaximal stimuli, one pulse of 1 ms at 60 mA, on the posterior tibial nerve for the
+soleus (`projectfr-h-reflex-m-wave`) and on the common peroneal nerve for the tibialis anterior
+(the same scenario with the pool of the tibialis anterior on and the stimulus on that nerve
+instead), each stimulus a run of its own, with the seed of the run numbered by the stimulus (1 to
+20), so the stimuli are as far apart as stimuli that leave nothing of the one before; EMG without
+noise, step 0.05 ms. M wave: the first 15 ms; F wave: 20 to 60 ms after the stimulus; an F wave is
+present with a peak to peak of 20 µV or more (Fisher's criterion) or of 0.1 mV or more (that of
+Liu et al.); latencies from the stimulus to the onset of the response on the EMG, where its
+absolute value reaches 10 µV.
+
+| Muscle | Probability | Stimuli | Somas invaded | Persistence (20 µV) | Persistence (0.1 mV) | Units per F wave | F wave (µV) | F/M | Minimum latency (ms) |
+|---|---|---|---|---|---|---|---|---|---|
+| SOL | 0.005 | 60 | 65 to 69 | 0.27 | 0.20 | 1.0 | 132 | 1.2% | 28.40 |
+| SOL | 0.01 | 60 | 65 to 69 | 0.32 | 0.20 | 1.1 | 121 | 1.0% | 28.40 |
+| SOL | 0.02 | 60 | 65 to 69 | 0.65 | 0.35 | 1.8 | 126 | 1.4% | 28.40 |
+| SOL | 0.03 | 60 | 65 to 69 | 0.90 | 0.42 | 2.1 | 121 | 1.4% | 28.35 |
+| SOL | 0.05 | 60 | 65 to 69 | 0.95 | 0.55 | 3.1 | 161 | 1.9% | 28.35 |
+| TA | 0.002 | 20 | 350 | 0.20 | 0.00 | 1.5 | 50 | 0.9% | 30.70 |
+| TA | 0.005 | 20 | 350 | 0.55 | 0.10 | 2.1 | 61 | 1.3% | 30.15 |
+| TA | 0.01 | 20 | 350 | 0.70 | 0.20 | 3.6 | 76 | 1.7% | 29.90 |
+| TA | 0.02 | 20 | 350 | 0.90 | 0.25 | 6.9 | 100 | 2.6% | 29.65 |
+| TA | 0.03 | 20 | 350 | 1.00 | 0.65 | 10.7 | 126 | 3.6% | 29.40 |
+| TA | 0.05 | 20 | 350 | 1.00 | 0.80 | 17.4 | 156 | 4.5% | 29.35 |
+
+The units per F wave and the F/M are means over the stimuli with one unit or more in the window,
+the amplitude over those above 20 µV; the M wave is 8.02 mV in the soleus and 3.47 mV in the
+tibialis anterior. The first unit of the F wave reaches its terminal 27.60 ms after the stimulus
+in the soleus and, with 0.005 or more, 28.65 ms in the tibialis anterior, the latency of
+`FWaveTest`.
+
+- **The seeds of the subject.** The soleus has 20 stimuli for each of three seeds of the subject.
+  At 60 mA every axon fires whatever its threshold, so the three give the same M wave in both
+  muscles, and the same tibialis anterior, whose 350 somas are all invaded: its rows are those of
+  one seed. In the soleus they change the somas the reflex leaves (65, 67 and 69), but the draws
+  of the discharge come from the seed of the run, the variation from one stimulus to the next, so
+  the 60 stimuli of a row share 20 sets of draws.
+- **The persistence is that of the draws.** With N somas invaded, the share of the stimuli with one
+  unit or more is 1 − (1 − p)^N: in the soleus, with N = 67, 0.49 with 0.01 against 0.52 measured,
+  0.74 with 0.02 against 0.77, and 0.87 with 0.03 against 1.00 (each of the 20 sets of draws had a
+  unit, which happens with probability 0.06). A replica of the generators in Python gives the units
+  of the runs exactly, and over 3,000 seeds of the run their first draws behave as independent
+  draws.
+- **The reflex leaves few somas in the soleus.** Of the 900 motoneurons of the soleus, 831 to 835
+  fire by the reflex before the antidromic volley reaches them and are not invaded, so the F wave of
+  the soleus has one to three units. The tibialis anterior has no reflex in the scenario, and all
+  its somas are invaded. That the reflex leaves fewer somas than in people is a hypothesis, not
+  tested here: the people's reflex at a supramaximal stimulus is hidden by the same collision.
+- **Against the people.** Fisher (1978, J Neurol Neurosurg Psychiatry 41:624,
+  doi:10.1136/jnnp.41.7.624, Table 1, read in full; 18 subjects, a stimulus 25% above the
+  supramaximal one at 0.5 Hz, an F wave under 20 µV counted as absent; the two sides): in the
+  soleus a persistence of 0.86 and 0.83, an amplitude of 370 ± 169 and 350 ± 120 µV and a latency
+  of 30.2 ± 2.7 and 30.5 ± 2.3 ms; in the tibialis anterior 0.32 and 0.33, 143 ± 98 and 165 ± 60 µV,
+  30.1 ± 3.0 and 29.8 ± 5.0 ms. Liu et al. (2020, Front Neurol 11:544912,
+  doi:10.3389/fneur.2020.544912, methods and results read; the 25 healthy controls, age 49.8,
+  20 stimuli of 40 mA and 0.2 ms at 0.5 Hz, an F wave of 0.1 mV or more; mean ± standard error): in
+  the tibialis anterior a persistence of 0.417 ± 0.033 and an F/M of 4.16 ± 0.32% (a standard
+  deviation of about 1.6% across the 25).
+  - **The minimum latency reproduces**: 28.35 to 28.40 ms in the soleus and 29.35 to 30.70 ms in
+    the tibialis anterior, inside one standard deviation of Fisher's, with the distances of the
+    scenario (0.6 and 0.66 m from the stimulus to the spinal cord), which do not change with age or
+    height.
+  - **The persistence of the soleus reproduces with 0.03** (0.90, against 0.86 and 0.83; with 20
+    sets of draws its standard error is about 0.07), **not with 0.01** (0.32), the share of Kimura
+    et al., because the reflex leaves 67 somas.
+  - **The amplitude of the soleus does not reproduce**: 121 to 161 µV, more than one standard
+    deviation under 370 and 350 µV, at every probability; an F wave of one to three units does not
+    reach the people's.
+  - **The amplitude of the tibialis anterior reproduces**: 50 to 156 µV, inside one standard
+    deviation of 143 ± 98 µV; so does its F/M by the criterion of Liu et al., 3.5 to 5.1% of the M
+    wave over the F waves of 0.1 mV or more from 0.005 to 0.05, against 4.16%.
+  - **The persistence of the tibialis anterior is crossed, not measured, at the people's**: Fisher's
+    0.32 and 0.33 lie between 0.002 (0.20) and 0.005 (0.55), and the 0.417 of Liu et al., by their
+    criterion, between 0.02 (0.25) and 0.03 (0.65). With 0.01 it is 0.70 by Fisher's criterion and
+    0.20 by that of Liu et al. The two references ask for probabilities ten times apart.
+- **Which probability.** The rule takes the probability, and the model gives the persistence
+  1 − (1 − p)^N. With the share of Kimura et al. (0.01) and of Schiller and Stålberg (1/118, 0.0085)
+  the latency, the amplitude and the F/M of the tibialis anterior reproduce, and its persistence
+  lies between the two references of that muscle; the persistence of the soleus asks for 0.03,
+  because of the somas the reflex leaves, and its amplitude stays short at any probability. The
+  default stays 0, the original.
+- **What it does not represent.** The motoneurons that back-fire more often than the others (the
+  repeater F waves); a probability that changes with the excitability of the soma, which Schiller
+  and Stålberg relate to the delay of the spike of the soma; the slow drift that makes the F
+  responses of a unit rare and grouped in time; the second impulse in the recurrent collaterals to
+  the Renshaw cells.

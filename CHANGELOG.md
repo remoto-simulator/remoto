@@ -208,6 +208,27 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   nothing and the largest grows 4 to 9 times; with 75% lost the factors go from 3.6 to 32 (with the
   fraction 0.65), where the uniform rule gives 14.5 to every unit, and the units smaller than the
   median of the healthy pool are 19% of those that stay, against 10%.
+- **The F wave, as an option** (engine `fw1`, issue #125): `recurrentDischarge`, per pool, is the
+  probability that an antidromic invasion of a soma sends a discharge back down the axon. The
+  discharge leaves the soma 1 ms after the invasion and goes down as a spike of the soma does, with
+  the same collisions, so it reaches the muscle after twice the way to the spinal cord, collides
+  with the next volley of a train faster than the way back, and a soma that the reflex fired before
+  the volley arrived is not invaded and gives no F wave. Each invasion draws on its own, with the
+  same probability in every motoneuron of the pool, as about 1% of the motoneurons activated
+  antidromically discharge again whatever their excitability or conduction (Kimura et al., 1984);
+  each motoneuron draws from a generator of its own, so no other draw changes. Without the key, or
+  with 0, every output is the one of `rate1`, bit for bit (the 55 public scenarios and
+  `FWaveAbsenceTest`), so runs of the two versions without the key can be compared although the
+  string differs. The editor has the probability in a part of its own, *F wave*, on the screen of
+  the motoneurons. `python/examples/f_waves.py` measures the F waves of the soleus and of the
+  tibialis anterior, and section 20 of `MODEL-NOTES.md` gives them: in the
+  tibialis anterior, with 0.01, the share of the literature, the minimum latency (29.90 ms), the
+  amplitude (76 µV) and the F/M reproduce those of people, and the persistence is above that of
+  Fisher (1978; 0.70 against 0.32, from 20 µV) and below that of Liu et al. (2020; 0.20 against
+  0.417, from 0.1 mV). In the soleus the reflex fires 831 to 835 of the 900 somas before the
+  antidromic volley reaches them, so they are not invaded and the F wave has one to three units:
+  the persistence of people (0.86) asks for 0.03, and the amplitude stays at 121 to 161 µV at
+  every probability, against 370.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
