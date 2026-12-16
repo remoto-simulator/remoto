@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 54 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 57 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 54 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 57 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 54 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 57 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 54 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 57 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 54 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 57 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,14 +130,16 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>10 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+            <dd><b>13 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
               (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i>, para um
               mecanismo que o original não tem. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o primeiro a usar o motoneurônio de cinética contínua.
               Um sobre o comando descendente do projectFR, <i>Comando descendente com entrada comum (trens
-              importados)</i>, cujo trato dispara trens feitos fora do ReMoto. E três sobre as tarefas de posição
-              dos três sujeitos do ReMoto_AIDP, <i>Tarefa de posição (S0) com a membrana contínua</i>, <i>Tarefa
-              de posição (S1) com a membrana contínua</i> e <i>Tarefa de posição (S2) com a membrana
-              contínua</i>: as mesmas tarefas com esse motoneurônio e o comando recalibrado para ele.</dd>
+              importados)</i>, cujo trato dispara trens feitos fora do ReMoto. E seis sobre as tarefas dos três
+              sujeitos do ReMoto_AIDP, <i>Tarefa de posição (S0) com a membrana contínua</i>, <i>Tarefa de
+              posição (S1) com a membrana contínua</i>, <i>Tarefa de posição (S2) com a membrana contínua</i>,
+              <i>Tarefa de força (S0) com a membrana contínua</i>, <i>Tarefa de força (S1) com a membrana
+              contínua</i> e <i>Tarefa de força (S2) com a membrana contínua</i>: as mesmas tarefas com esse
+              motoneurônio e o comando recalibrado para ele.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -702,7 +704,8 @@
         <div class="prose">
           <p class="lead">As duas tarefas do ReMoto_AIDP com os três sujeitos dele: o mesmo experimento com axônios
             sadios, com axônios desmielinizados e com bloqueio de condução. Foram feitos para serem lidos de três em
-            três. Os três últimos são a tarefa de posição de cada sujeito com a outra membrana do motoneurônio.</p>
+            três. Os seis últimos são as duas tarefas de cada sujeito com a outra membrana do motoneurônio: a de
+            posição (G7 a G9) e a de força (G10 a G12).</p>
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
@@ -804,6 +807,47 @@
             <p><b>Compare</b> a variabilidade do ângulo com a do G7, como o G6 se compara com o G4: em cinco
               sementes, S2 a dobra com as duas membranas (1,98 e 2,05 vezes). Como no G6, cerca de 580
               motoneurônios do sóleo disparam no soma e nunca chegam ao músculo: são os do bloqueio de condução.</p>
+          </li>
+          <li id="aidp-force-task-s0-continuous">
+            <b>G10 &middot; Tarefa de força (S0) com a membrana contínua</b>
+            <i>12 s &middot; aidp-force-task-s0-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s0-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s0-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A tarefa de força do <a href="#aidp-force-task-s0">G1</a> com os motoneurônios de cinética contínua
+              no lugar dos canais de pulso do programa (Parâmetros &rarr; Motoneurônios, <i>Modelo de membrana</i>).
+              Com o comando do G1 essa membrana dá cerca de 13% mais torque; por isso, aqui o comando depois do
+              repouso é de 180,5 disparos/s em vez de 250, o valor que dá a ela o torque médio do G1 (issues #81 e
+              #137). Como está gravado, de 4 a 10 s, o torque médio é &minus;83,3 N&middot;m e o desvio padrão
+              dele 0,17 N&middot;m, contra &minus;83,0 N&middot;m e 0,15 N&middot;m no G1.</p>
+            <p><b>Compare</b> os motoneurônios com os do G1: o mesmo torque vem do sóleo disparando a 50 disparos/s em
+              vez de 31, e a variabilidade do torque fica a mesma (em cinco sementes, desvio padrão de 0,180
+              contra 0,185 N&middot;m). Na tarefa de posição, só trocar a membrana quase dobra a variabilidade
+              (<a href="#aidp-position-task-s0-continuous">G7</a>); na contração voluntária máxima, não.</p>
+          </li>
+          <li id="aidp-force-task-s1-continuous">
+            <b>G11 &middot; Tarefa de força (S1) com a membrana contínua</b>
+            <i>12 s &middot; aidp-force-task-s1-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s1-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s1-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A tarefa de força do <a href="#aidp-force-task-s1">G2</a> com os motoneurônios de cinética contínua
+              no lugar dos canais de pulso do programa, e o comando do
+              <a href="#aidp-force-task-s0-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250:
+              as três tarefas de força do programa têm o mesmo comando (issue #137). Como está gravado, de 4 a
+              10 s, o torque médio é &minus;83,3 N&middot;m e o desvio padrão dele 0,16 N&middot;m, contra
+              &minus;83,1 N&middot;m e 0,18 N&middot;m no G2.</p>
+            <p><b>Compare</b> o torque com o do G10, como o G2 se compara com o G1: em cinco sementes, S1 mantém o
+              torque de S0 com as duas membranas (1,000 vez), e o desvio padrão dentro da dispersão das sementes
+              (1,08 vez com essa membrana e 1,10 com a de pulsos).</p>
+          </li>
+          <li id="aidp-force-task-s2-continuous">
+            <b>G12 &middot; Tarefa de força (S2) com a membrana contínua</b>
+            <i>12 s &middot; aidp-force-task-s2-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s2-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s2-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A tarefa de força do <a href="#aidp-force-task-s2">G3</a> com os motoneurônios de cinética contínua
+              no lugar dos canais de pulso do programa, e o comando do
+              <a href="#aidp-force-task-s0-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250
+              (issue #137). Como está gravado, de 4 a 10 s, o torque médio é &minus;40,4 N&middot;m e o desvio
+              padrão dele 0,17 N&middot;m, contra &minus;40,3 N&middot;m e 0,17 N&middot;m no G3.</p>
+            <p><b>Compare</b> o torque com o do G10, como o G3 se compara com o G1: em cinco sementes, S2 fica com
+              0,483 do torque de S0 com essa membrana e 0,484 com a de pulsos. Como no G3, os 585 motoneurônios
+              mais lentos do sóleo disparam no soma e nunca chegam ao músculo, e o bloqueio deixa os
+              gastrocnêmios quase mudos: com esse comando, o recrutamento deles para logo acima dos 65% do núcleo
+              que o bloqueio corta, e o torque é quase todo do sóleo.</p>
           </li>
         </ol>
       </div>

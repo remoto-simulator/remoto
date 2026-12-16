@@ -229,6 +229,20 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   antidromic volley reaches them, so they are not invaded and the F wave has one to three units:
   the persistence of people (0.86) asks for 0.03, and the amplitude stays at 121 to 161 µV at
   every probability, against 370.
+- **Public scenarios G10 to G12, the force task of S0, S1 and S2 with the continuous membrane**
+  (issue #137): `aidp-force-task-s0-continuous`, `-s1-continuous` and `-s2-continuous` are the
+  three force tasks with the continuous-kinetics motoneurons and the plateau of the command found
+  for this membrane in issue #81, 180.5 spikes/s after the rest instead of 250. It is the same in
+  the three, as the three force tasks of the program have the same command. With the random
+  positions of the units it still gives the torque of `aidp-force-task-s0`: −83.27 N·m against
+  −83.04 at seed 1, and 1.002 times it in five seeds. In five seeds, over 4 to 10 s, the membrane
+  keeps the effect of each subject on the mean torque (S2/S0 is 0.483 against 0.484 with pulses,
+  their ratio 0.999, 95% interval 0.996 to 1.002) and does not change the variability of the torque
+  (in S0 a standard deviation of 0.180 against 0.185 N·m), while the soleus fires at 50 spikes/s
+  instead of 31 (MODEL-NOTES.md, section 2.1). In S2, with either membrane and so also in
+  `aidp-force-task-s2`, the conduction block leaves the gastrocnemii almost silent: at this command
+  their recruitment stops just above the 65% of the pool that the block cuts. STEP. The public
+  scenarios are now 57; the references of the other 54 are untouched.
 
 ## 4.5.0 (2026-12-14, 9:53 AM UTC-03:00)
 
