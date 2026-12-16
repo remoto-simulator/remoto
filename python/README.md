@@ -188,6 +188,7 @@ ankle, with the noise of an exam (section 18 of `MODEL-NOTES.md`).
 their targets: the number of axons, the probability of connection of an axon with each motoneuron,
 the mean rate of each axon and, when asked, the order of its gamma process. The search is the
 Tree-structured Parzen Estimator of [Optuna](https://optuna.org); the motoneurons are not touched.
+It returns a `Calibration`, and each candidate it tried is a `Trial`.
 
 ```python
 from pyremoto import Scenario, calibrate, rate_targets
@@ -201,7 +202,7 @@ found = calibrate(scenario, targets, duration_ms=1500, n_trials=25,
 found.params                               # the best command: axons, connectivity, rate_hz, order
 found.measures, found.cost                 # what it gave, and how far from the targets
 found.scenario.save("calibrated.json")     # the scenario with that command written in
-found.trials                               # every candidate: number, params, measures, cost
+found.trials                               # every candidate, a Trial: number, params, measures, cost
 ```
 
 **The targets** are measures of `remoto sweep` with the value each should have. `rate_targets`
@@ -395,14 +396,92 @@ the mean torque beside the published 0.80, the recruitment) and the figures, wit
 `run --groups calibrated` runs what it found. A run of 5 s of this scenario (1760 motoneurons)
 takes minutes: `--help` has the options to run less.
 
+## Measure an evoked response
+
+```python
+from pyremoto import Scenario, evoked_response, run_local
+
+run = run_local(Scenario.load("scenarios/projectfr-h-reflex-m-wave.json"), "results/h-reflex")
+m = evoked_response(run.series("emg-bruto-SOL"), 5, 28, stimulus_ms=5)    # the M wave of a pulse at 5 ms
+m.latency_ms, m.duration_ms, m.amplitude, m.area                         # ms, ms, mV and mV·ms
+h = evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5)   # the H reflex
+```
+
+`evoked_response` measures the first phase of a response in a window that holds it and nothing of
+another one before it, as a CMAP is measured, and returns an `EvokedResponse`. The baseline is the
+mean of the series before the stimulus; the response begins where its distance from the baseline
+first reaches 5% (`fraction=`) of the largest distance in the window, and its first phase ends at
+the next crossing of the baseline. The latency runs from the stimulus to the start and the duration
+from the start to the end of the first phase (Cardoso de Oliveira et al., 2022); the amplitude runs
+from the baseline to the peak of that phase and the area is that of the phase, both sizes whatever
+the sign the montage gives it. They are `latency`, `duration`, `amp` and `area` of `remoto sweep`,
+and the two agree. An instant not found in the window is `nan`, and so is what depends on it.
+Measure `emg-bruto-<M>`, the EMG without noise: on `emg-<M>` the noise and the filter move the
+baseline.
+
+## Measure the recruitment in a trapezoid and ΔF in a triangle
+
+```python
+from pyremoto import Scenario, delta_f, recruitment, run_local, trapezoid_phases
+
+run = run_local(Scenario.load("scenarios/recruitment-ta-trapezoid.json"), "results/trapezoid")
+torque = run.series("torque")
+percent = (torque.times_ms, 100 * torque.values / 18.97)     # in % of the maximal torque of the model
+phases = trapezoid_phases(percent)                           # a Trapezoid: rise, plateau, fall, level
+units = recruitment(run.spikes("disparos-TA"), percent, phases)
+units.recruitment, units.derecruitment                       # one threshold per unit, nan when not measured
+units.recruitment_rate_hz, units.plateau_rate_hz, units.rate_slope
+units.summary()                                              # quartiles of the thresholds, rate against threshold
+
+run = run_local(Scenario.load("scenarios/delta-f-ta-triangle.json"), "results/triangle")
+found = delta_f(run.spikes("disparos-TA"))                   # a DeltaF
+found.delta_f, found.pairs                                   # per test unit: the mean over its pairs, how many
+found.summary()["delta_f_median"]
+```
+
+The scenarios are A11 and A13; A12 (`recruitment-triceps-trapezoid`) is the trapezoid of the
+triceps surae. 18.97 N·m is the torque of the maximal contraction of the model in the tibialis
+anterior, which their descriptions give.
+
+- **`trapezoid_phases`** reads the phases of one contraction from the target shown to the subject or
+  from the force itself: with `top` its largest value, the plateau runs from the first to the last
+  sample at or above 98% of it (`high=`), the rise starts at the last sample before the plateau at or
+  below 2% (`low=`), and the fall ends at the first sample after it at or below 2%. It returns a
+  `Trapezoid`; one written from the protocol works as well.
+- **`recruitment`** gives, for each unit, the force at its first discharge of the ramp up (the
+  recruitment threshold) and at its last of the ramp down, the rate of its first three intervals,
+  its rate on the plateau and the slope of its rate against the force on the ramp up, in a
+  `Recruitment`. The force goes in the unit wanted for the thresholds. What cannot be measured is
+  `nan`, never zero: a unit that first fires on the plateau has no recruitment threshold
+  (`on_plateau` says which). `summary()` gives the distribution of the thresholds and the line of the
+  plateau rate against the threshold. The trains of a published decomposition go in as a list of
+  arrays of spike times in ms, so that the people and the model are the same measure; section 15 of
+  `MODEL-NOTES.md` compares them.
+- **`delta_f`** estimates the persistent inward currents of each unit by the paired-unit method
+  (Gorassini et al., 2002): ΔF is the rate of a control unit, recruited earlier, at the recruitment
+  of a test unit minus its rate at the derecruitment of the test unit. The rates are smoothed by a
+  polynomial of degree 5 in time, and a pair counts with the criteria of Orssatto et al. (2021): the
+  test unit recruited 1 s or more after the control and derecruited no later, a correlation of 0.7
+  or more between the two rates, and a control that still speeds up by more than 0.5 spikes/s after
+  the test unit comes in. A `DeltaF` keeps the ΔF of every pair, the mean of each test unit and the
+  rates at recruitment, at derecruitment and at the peak. `smoothing="hanning"` smooths by a Hanning
+  window of 2 s instead, and every criterion is an argument. On a control whose rate follows a
+  triangle exactly, the polynomial overestimates ΔF by about 0.35 spikes/s (the tests). Section 17
+  of `MODEL-NOTES.md` measures ΔF in A13 against the people.
+
 ## Export
 
 ```python
-from pyremoto import to_neo, write_nwb
+from pyremoto import to_neo, to_nwb, write_nwb
 
 block = to_neo(run)                        # a neo.Block, for Elephant, SpikeInterface, ...
+nwb = to_nwb(run)                          # a pynwb.NWBFile, in memory
 write_nwb(run, "soleus.nwb")               # an NWB file
+write_nwb(run, "soleus-only.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "emg-SOL"], signals=[])
 ```
+
+`spikes`, `series` and `signals` pick outputs by name, in `to_neo`, `to_nwb` and `write_nwb`;
+without them, every output of each kind goes in.
 
 Or from the shell: `python -m pyremoto nwb results/soleus-400 soleus.nwb`, and
 `python -m pyremoto info results/soleus-400` to see what a run holds.

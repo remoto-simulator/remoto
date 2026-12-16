@@ -34,6 +34,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   15 of the older configurations are unchanged, and every row still has `TAU` = 1500 ms and
   `VARIATION` = 11%; the 25 scenarios with an active gamma tract all carry its order in
   `tractStd`. No result changes.
+- **The README of pyremoto has every public function.** `evoked_response`, `trapezoid_phases`,
+  `recruitment`, `delta_f` and `to_nwb`, with the `EvokedResponse`, `Trapezoid`, `Recruitment` and
+  `DeltaF` they return and the `Calibration` and `Trial` of `calibrate`, were in `__all__` and on the
+  scripting page of the guide but not in `python/README.md`. It has them now: two sections, an
+  evoked response on `projectfr-h-reflex-m-wave` and the recruitment and ΔF on A11 and A13, and the
+  choice of outputs of the export. Their examples were run as written. No code changes.
 
 ## 4.6.0 (2026-12-16, 3:23 PM UTC-03:00)
 
