@@ -402,6 +402,47 @@ about 1 h 10 min one at a time on a desktop of 12 threads, and `people` about 7 
 compare the force–length relation, since the open files of AnkleImage hold the guided ramps at each
 angle and not the maximal contractions; the torque against the angle of ReMoto is reported alone.
 
+### The descending command against EEG and pyramidal tract neurons
+
+Two examples judge the descending command by open recordings (issue #101), since no descending
+spike train of a person is open. `python/examples/pyramidal_tract_isi.py` measures the intervals of
+the pyramidal tract neurons of the monkey motor cortex in DANDI:001636 (Turner, Pasquereau and
+DeLong, CC BY 4.0, `datasets/turner2026.md`) while the joint is held still in the centre target:
+the rate, the CV and the LV of the intervals, and the order of a gamma process with the same CV and
+with the same LV. It reads the NWB files through their LINDI indexes, with NumPy and the standard
+library, so it needs neither `pynwb` nor `h5py`.
+
+```bash
+python python/examples/pyramidal_tract_isi.py --dandi DIR --lindi DIR --out results/ptn
+```
+
+`python/examples/corticomuscular_coherence.py` measures three effects of the common input on the
+tibialis anterior, in people and in ReMoto: the coherence between the EEG and the cumulative spike
+train of the motor units in the beta band, the coherence between the cumulative spike trains of two
+groups of units (`cumulative_coherence`) and the CV of the force. `people` decomposes the HD-EMG of
+Zicher et al. (DKUM 96397, CC BY 4.0, `datasets/zicher2025.md`; the dataset has no decomposed
+units) and measures the three with the EEG; `run` runs the public scenario A11 with an oscillation
+of 15 to 30 Hz and a slow common modulation added to the rate of its tract, at three gamma orders
+(the grid at 20%, and the command as published at 15 to 30% with three seeds; `--command d,b,order`
+adds a command at those levels and seeds); `report` writes the tables of section 26 of
+`MODEL-NOTES.md`. The rate of the tract is all in a series (`MEAN` 0), since the engine reads
+`MEAN` as a whole number of ms.
+
+```bash
+python python/examples/corticomuscular_coherence.py people --out results/cmc --zicher DIR
+python python/examples/corticomuscular_coherence.py run    --out results/cmc
+python python/examples/corticomuscular_coherence.py run    --out results/cmc --command 0.01,0.025,4
+python python/examples/corticomuscular_coherence.py report --out results/cmc
+```
+
+Both keep one record per file or run and can be stopped and started again; `run --keep
+catalogo,disparos-TA,torque` keeps those outputs of each run, with the SHA-256 of all of them in
+`outputs.sha256`. None of the files of the two datasets is in the repository: they are downloaded
+as the two records say. What they do not do: the EEG of ReMoto is the oscillation itself, with no
+noise of measurement, so its coherence with the units is an upper bound of what an EEG would give;
+and the pyramidal tract neurons are those of the arm of a monkey holding still, not of the leg of a
+person in a steady contraction.
+
 ### The study of force variability
 
 `python/examples/force_variability.py` puts the pieces together for the isometric plantar flexion

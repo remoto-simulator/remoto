@@ -68,6 +68,18 @@ lista de valores na ordem das colunas.
 | `DESCENDING_COMMANDS` | `CD_NEURON_TYPE` (o trato) | `CD_SIGNAL` (a forma), `MOD_TYPE` (`ISI` ou taxa), `TINI`, `TFIN`, `AMP`, `FREQ`, `WIDTH`, `DELAY` |
 | `MISCELLANEOUS` | `PROPERTY` | `VALUE` |
 
+Com `MOD_TYPE` `rate`, a taxa de cada axônio de um trato é `1000/MEAN` (o `MEAN` da sua linha em
+`NEURON_TYPE`, em ms: o platô, em disparos/s) mais o valor do sinal de `DESCENDING_COMMANDS`; com
+`MEAN` 0, é só o sinal. O motor lê `MEAN` como um número inteiro de ms, como o banco original o
+guardava (7,06 roda como 7 ms, 142,9 disparos/s), e o platô de `MEAN` é então 1000/n disparos/s;
+qualquer outro platô vai no sinal, com `MEAN` 0. Um platô com uma oscilação é, portanto, um `MEAN`
+e um sinal `sine` ou `AM`,
+como em `remoto-34`, `-36`, `-41` e `-42`; uma soma abaixo de zero recebe o intervalo de uma taxa
+nula, 2000 ms (motor `rate1`). Um trato tem uma linha em `DESCENDING_COMMANDS`, portanto um sinal, e
+o platô vale desde o início da simulação: uma oscilação sobre uma rampa ou uma série (os cenários
+`aidp-*`) tem de ser escrita na série (`tractSeries`), com pontos densos o bastante para a sua
+frequência, já que a série é interpolada linearmente entre eles.
+
 Nos arquivos, os tratos indiretos têm os nomes internos: `RBE_ext` e `RBE_flex` (na tela, ExcINs) e
 `RBI_ext` e `RBI_flex` (InhINs).
 

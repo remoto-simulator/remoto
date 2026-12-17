@@ -684,6 +684,19 @@
             pontos. O cenário também pode aplicar uma <b>corrente injetada</b> direto no soma ou no dendrito de um núcleo
             escolhido (como num experimento com eletrodo), usando a mesma família de sinais das entradas descendentes e
             dos estímulos de nervo.</p>
+          <p><b>Um platô com uma oscilação somada.</b> Com o alvo <i>taxa</i> (<code>MOD_TYPE</code>
+            <code>rate</code>), a taxa de cada axônio é <code>1000/MEAN</code>, o platô do intervalo médio em
+            disparos/s, mais o valor do sinal. O motor lê <code>MEAN</code> como um número inteiro de ms, como o
+            banco original o guardava (7,06 roda como 7&nbsp;ms, 142,9 disparos/s), e o platô do intervalo médio é
+            então 1000/<i>n</i> disparos/s; qualquer outro platô vai no sinal, com <code>MEAN</code> 0. Um platô com
+            uma oscilação é, portanto, um intervalo médio e um sinal
+            <i>senoide</i> ou <i>AM</i>, como nos cenários <code>remoto-34</code>, <code>-36</code>, <code>-41</code>
+            e <code>-42</code> (platô de 58,8 ou 66,7 disparos/s e senoide de 20&nbsp;Hz). Uma soma abaixo de zero
+            recebe o intervalo de uma taxa nula, 2000&nbsp;ms (motor <code>rate1</code>). Um trato tem <b>um
+            sinal</b>, e o platô vale desde o início da simulação: para pôr uma oscilação sobre uma rampa ou uma
+            série, como nos cenários <code>aidp-*</code>, ela tem de ser escrita na própria série
+            (<code>tractSeries</code>), com pontos densos o bastante para a sua frequência, já que a série é
+            interpolada linearmente entre eles.</p>
           <p>Um trato também pode receber <b>trens de disparo feitos fora do ReMoto</b>, um por axônio: medidos,
             decompostos de um EMG ou feitos por outro modelo, de um arquivo CSV de linhas
             <code>axônio,instante_ms</code>: importados no editor, na tela <i>Comandos descendentes</i>, ou com

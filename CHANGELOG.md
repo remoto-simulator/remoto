@@ -143,6 +143,34 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   in the people. Seed 1, step 0.05 ms, engine before `fat1`, whose results are the same with no
   fatigue. The public scenarios are now 60; the references of the other 59 are untouched.
 
+- **The descending command against corticomuscular coherence and pyramidal tract neurons** (issue
+  #101). Section 26 of `MODEL-NOTES.md` treats the command as a latent input and compares it with
+  two open datasets, and two new examples replicate it.
+  - `python/examples/pyramidal_tract_isi.py` measures the intervals of the pyramidal tract neurons
+    of DANDI:001636 (Turner, Pasquereau and DeLong; two monkeys, the wrist and the elbow; CC BY 4.0,
+    `datasets/turner2026.md`) in the hold before each movement. Before MPTP, the order of a gamma
+    process with the same local variation of the intervals is 4.5 [3.3–7.6] across 97 neurons, that
+    of the tract of A11 is 4; with the same coefficient of variation it is 1.5 [0.9–2.3].
+  - `python/examples/corticomuscular_coherence.py` decomposes the HD-EMG of the tibialis anterior of
+    Zicher et al. (seven people, 15 to 30% MVC, with EEG; CC BY 4.0, `datasets/zicher2025.md`), which
+    has no decomposed units, and measures in the people and in A11, with the same code, the
+    coherence of the EEG (in ReMoto, of the oscillation itself) with the cumulative spike train of
+    the units, the coherence between two groups of units and the CV of the force. A11 runs with a
+    slow common modulation (d) and an oscillation from 15 to 30 Hz (b) added to the rate of its
+    tract, at three gamma orders. The command as published gives the force CV of the people and
+    coherences between groups below every one of them. An oscillation of 2.5% of the rate gives the
+    beta coherence of the people, but no slow modulation brings their coherence from 1 to 5 Hz to
+    their middle half without putting the force CV above every person, and the one command within
+    their range at 20% with seed 1 (d = 1%, b = 2.5%, order 4) is within it in 1 of 12 runs at 15 to
+    30% with seeds 1 to 3: no command of the grid reproduces the three measures together.
+  - The guide and the manual describe a plateau with an oscillation on it (`MEAN` and a signal on
+    the rate), the one signal of a tract, and that the engine reads `MEAN` as a whole number of ms,
+    as the original database stored it: 7.06 ms runs as 7, so a plateau of `MEAN` is 1000/n spikes/s
+    and any other goes into the signal, with `MEAN` 0.
+
+  The validity matrix has a row per measure in place of the one for issue #101. No default changes,
+  and no result changes.
+
 ### Changed
 
 - **A field of real numbers shows a decimal place on the screens of the editor** (issue #141), in

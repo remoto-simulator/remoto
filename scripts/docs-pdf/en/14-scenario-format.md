@@ -68,6 +68,18 @@ values in the order of the columns.
 | `DESCENDING_COMMANDS` | `CD_NEURON_TYPE` (the tract) | `CD_SIGNAL` (the shape), `MOD_TYPE` (`ISI` or rate), `TINI`, `TFIN`, `AMP`, `FREQ`, `WIDTH`, `DELAY` |
 | `MISCELLANEOUS` | `PROPERTY` | `VALUE` |
 
+With `MOD_TYPE` `rate`, the rate of each axon of a tract is `1000/MEAN` (the `MEAN` of its row of
+`NEURON_TYPE`, in ms: the plateau, in spikes/s) plus the value of the signal of `DESCENDING_COMMANDS`;
+with `MEAN` 0 it is the signal alone. The engine reads `MEAN` as a whole number of ms, as the
+original database stored it (7.06 runs as 7 ms, 142.9 spikes/s), so a plateau of `MEAN` is 1000/n
+spikes/s; any other plateau goes into the signal, with `MEAN` 0. A plateau with an oscillation on
+it is therefore a `MEAN` and a
+`sine` or `AM` signal, as in `remoto-34`, `-36`, `-41` and `-42`; a sum below zero gets the interval
+of a rate of zero, 2000 ms (engine `rate1`). A tract has one row in `DESCENDING_COMMANDS`, so one
+signal, and the plateau holds from the start of the run: an oscillation on a ramp or on a series
+(the `aidp-*` scenarios) has to be written into the series (`tractSeries`), with points dense enough
+for its frequency, since the series is interpolated linearly between them.
+
 In the files, the indirect tracts have their internal names: `RBE_ext` and `RBE_flex` (on the screen,
 ExcINs) and `RBI_ext` and `RBI_flex` (InhINs).
 

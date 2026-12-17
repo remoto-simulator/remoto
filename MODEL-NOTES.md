@@ -85,7 +85,11 @@ The status is what the comparison found, in its condition only:
 | Fatigue of S and FR units over minutes of that test | as above, the middle S and FR units, 60 and 6 min | Burke et al. (1973), Text-figs. 2 and 3 (published figures) | S 0.85 at 60 min, against no change; FR 0.69 at 6 min, against about 0.77 | as above; no recovery in the model | does not reproduce | section 24 |
 | Slowing of the relaxation of an FF unit with fatigue | as above, the middle FF unit | Burke et al. (1973), Text-fig. 1 (published figure) | from the peak of a train to half of it, 147 ms in the first and 218 ms in the 120th, against a marked slowing, mostly of the falling phase, with no number | as above | open: no number to compare, and the model slows the rise with the fall | section 24 |
 | Fatigue of the muscle, without the option | every public scenario but `fatigue-mg-stimulation` | — | a unit gives the same twitch at every spike | `muscleFatigue` absent or 0, the default | absent (by default) | `MuscleFatigueTest`; issue #105 |
-| Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
+| Gamma order of the intervals of pyramidal tract neurons, in a hold | the tract of A11 (gamma of order 4) | Turner, Pasquereau and DeLong (2026), DANDI:001636, 97 neurons of two monkeys (CC BY 4.0) | order from the LV 4.5 [3.3–7.6] (3.8 and 4.8 by monkey), against 4; from the CV 1.5 [0.9–2.3] | before MPTP; the hold before each movement of the wrist or the elbow, at least 100 intervals a neuron; the arm of a monkey, not the leg of a person | reproduces (by the LV) | section 26 |
+| Coherence between the cumulative spike trains of two groups of units of the TA, 1 to 5 and 15 to 30 Hz, isometric dorsiflexion at 15 to 30% MVC | A11 as published | Zicher et al. (2025), 7 people, decomposed here (CC BY 4.0) | 0.07 to 0.15 and 0.038 to 0.056, against medians of 0.61 to 0.66 and 0.28 to 0.32: below every person at every level | seeds 1 to 3, 2 to 32 s, as many units a group as the median of the people (10 to 13) | does not reproduce | section 26 |
+| CV of the force of the TA, isometric dorsiflexion at 15 to 30% MVC | A11 as published | Zicher et al. (2025), 7 people (CC BY 4.0) | medians of the seeds 1.16 to 2.09%, against medians of the people of 1.36 to 1.73% (range 0.88 to 4.58%); one seed of three at 20% above the range (2.78% against 2.57%) | seeds 1 to 3, 2 to 32 s; the people about 55 s of the hold | reproduces | section 26 |
+| Coherence of the EEG with the cumulative spike train of the TA, 15 to 30 Hz | A11 with an oscillation of 15 to 30 Hz added to the rate of its tract | Zicher et al. (2025), 7 people (CC BY 4.0) | that of the oscillation itself 0.39 to 0.45 at 2.5% of the rate, against medians of the EEG of 0.049 to 0.086 (27 of the 56 contractions above the chance level of 0.053) | grid at 20%, seed 1 | open: ReMoto has no EEG, and its oscillation bounds the coherence from above, the EEG of the people from below | section 26 |
+| Force CV and the two coherences between groups together, TA, 15 to 30% MVC | A11 with a slow common modulation (d) and a beta oscillation (b) added to the rate of its tract, gamma orders 1, 4 and 10 | Zicher et al. (2025), 7 people (CC BY 4.0) | none of the 24 puts the three in the middle half of the people at 20%; one (d = 1%, b = 2.5%, order 4) puts the force CV and both coherences in their range at 20% with seed 1, and does so in 1 of 12 runs at 15 to 30% with seeds 1 to 3 (the coherence from 1 to 5 Hz below every person at 15, 25 and 30%; the force CV above every person with two seeds at 20%) | grid of 24 commands at 20%, seed 1; the best one at 15 to 30%, seeds 1 to 3 | does not reproduce | section 26 |
 | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m) and with no command (rest) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 37.1 N·m/rad at −4.30 N·m (41.0 with a point every 1 ms) and 18.1 at rest, against medians of 90.9 (75.9–105.2) at −5 N·m and 51.6 (31.9–79.9) at 0 N·m; below the lowest period of every subject (45.7–90.3 and 20.1–55.6) | seed 1, step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both | does not reproduce | section 25 |
 | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m, 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25 |
 | Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.8 and M2 1.0 times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 |
@@ -3230,3 +3234,278 @@ time. The EMG of 2021a, whose clock the code of the group aligns with that of th
 synchronisation that was not ported. The tibialis anterior.
 
 No default of the model was changed.
+
+## 26. The descending command as a latent input: corticomuscular coherence and the intervals of pyramidal tract neurons
+
+**What is compared (issue #101).** No descending spike train of a person is open, so the command of
+ReMoto can be judged only by what it leaves in the motor units and by recordings of animals. Two
+open datasets: the intervals of the pyramidal tract neurons (PTNs) of the motor cortex of two
+monkeys (Turner, Pasquereau and DeLong, DANDI:001636, CC BY 4.0, `datasets/turner2026.md`), against
+the gamma order of the axons of a tract (26.1); and the EEG with the HD-EMG of the tibialis anterior
+(TA) of seven people at 15 to 30% MVC (Zicher et al., DKUM 96397, CC BY 4.0,
+`datasets/zicher2025.md`), from which three measures of the input that the motoneurons share come:
+the coherence between the EEG and the cumulative spike train (CST) of the decomposed units in the
+beta band, the coherence between the CSTs of two groups of units (section 11) and the CV of the
+force (26.2). ReMoto runs A11 with an oscillation in the beta band and a slow common modulation
+added to its command, at three gamma orders of the tract, against the same three measures (26.3). No
+file of either dataset is in this repository. On the way, the work found that the engine reads the
+mean interval of a tract (`MEAN`) as a whole number of ms (26.3); the guide of the scenario format
+now says so, with the sum of a plateau and an oscillation and the one signal of a tract.
+
+**To replicate it:** `python/examples/pyramidal_tract_isi.py --dandi DIR --lindi DIR --out FOLDER`
+(about a minute); `python/examples/corticomuscular_coherence.py people --out FOLDER --zicher DIR`
+(the decomposition of the 56 contractions, about 40 min), `run --out FOLDER` and `run --out FOLDER
+--command 0.01,0.025,4` (the 46 runs, about 3 min each, one at a time on a desktop of 12 threads)
+and `report --out FOLDER`. Engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`, step 0.05 ms, on
+an AMD Ryzen 5 7500X3D with Windows 11 and Java 25.0.5; the `fat1` that came after it leaves A11 the
+same, bit for bit, since A11 has no `muscleFatigue`.
+
+### 26.1 The intervals of the pyramidal tract neurons
+
+The units of DANDI:001636 whose `neuron_projection_type` starts with `pyramidal_tract` (164 in the
+439 files: 159 PTNs, 3 also corticostriatal, one also thalamic and one also subthalamic). In each
+trial, the window runs from 0.25 s after the last instant, between the appearance of the centre
+target and the go signal (the appearance of the lateral target), at which the joint moved faster
+than 10°/s (0.25 s after the appearance, if it did not move) to the go signal, and counts if it
+lasts at least 1 s; a trial with a torque perturbation in the window is left out. Only the intervals
+inside a window count. The rate is the number of spikes over the time of the windows; the CV is that
+of the intervals, the LV that of Shinomoto et al. (2003); the order of a gamma process with the same
+CV is 1/CV², with the same LV (3/LV − 1)/2. A PTN counts with at least 100 intervals: 160 of the
+164, with a median of 25.5 windows and 55 s of hold (14 to 185 s). Median [interquartile range;
+range] across the PTNs:
+
+| monkey (joint) | MPTP | PTNs measured / recorded | rate (spikes/s) | CV | order from the CV | LV | order from the LV |
+|---|---|---|---|---|---|---|---|
+| Leu (wrist) | before | 20 / 20 | 18.5 [14.7–22.5; 2.0–36.9] | 0.98 [0.76–1.13; 0.61–1.48] | 1.0 [0.8–1.8; 0.5–2.7] | 0.35 [0.20–0.46; 0.13–1.12] | 3.8 [2.8–7.2; 0.8–10.9] |
+| Venus (elbow) | before | 77 / 77 | 17.6 [13.2–23.5; 2.6–43.5] | 0.80 [0.65–1.04; 0.32–2.39] | 1.6 [0.9–2.4; 0.2–9.8] | 0.28 [0.18–0.39; 0.08–0.90] | 4.8 [3.4–7.8; 1.2–18.9] |
+| both | before | 97 / 97 | 18.0 [13.2–23.5; 2.0–43.5] | 0.83 [0.66–1.06; 0.32–2.39] | 1.5 [0.9–2.3; 0.2–9.8] | 0.30 [0.19–0.39; 0.08–1.12] | 4.5 [3.3–7.6; 0.8–18.9] |
+| Leu (wrist) | after | 9 / 10 | 11.9 [10.0–17.2; 2.1–25.8] | 0.98 [0.72–1.24; 0.68–2.06] | 1.0 [0.6–1.9; 0.2–2.2] | 0.41 [0.30–0.46; 0.17–0.67] | 3.2 [2.8–4.4; 1.7–8.5] |
+| Venus (elbow) | after | 54 / 57 | 12.6 [7.0–18.1; 1.4–44.4] | 0.99 [0.67–1.20; 0.33–1.92] | 1.0 [0.7–2.3; 0.3–9.1] | 0.36 [0.23–0.46; 0.09–0.76] | 3.7 [2.7–5.9; 1.5–15.9] |
+| both | after | 63 / 67 | 12.6 [7.1–18.0; 1.4–44.4] | 0.98 [0.69–1.21; 0.33–2.06] | 1.0 [0.7–2.1; 0.2–9.1] | 0.37 [0.24–0.46; 0.09–0.76] | 3.6 [2.8–5.8; 1.5–15.9] |
+
+- **The order of the tract is inside the range of the PTNs, by the LV.** Before MPTP, the order from
+  the LV is 4.5 [3.3–7.6] across 97 PTNs (3.8 in Leu, 4.8 in Venus); the tract `CM_flex` of A11 has
+  order 4. The order from the CV is lower, 1.5 [0.9–2.3]. In a train of constant rate the two give
+  the same order; the LV is insensitive to slow changes of rate and the CV is not (Shinomoto et al.,
+  2003), and the window joins holds of several trials. That the difference here comes from the rate
+  changing between and within the holds is that property read into these numbers, not tested. A
+  tract of ReMoto has a constant rate in each axon, the case in which both give it.
+- **The rate is not that of the tract.** The PTNs fire at 18 spikes/s during the hold (13 to 24 in
+  the middle half); an axon of the tract of A11 fires at 122 to 193 spikes/s for 10 to 50% MVC
+  (section 23). Matching the order does not match the rate, and how many neurons an axon of a tract
+  stands for is a choice of the model, not checked here.
+- **After MPTP** the rate falls to 12.6 spikes/s and the order from the LV to 3.6, in 63 PTNs.
+- **The condition.** Two monkeys, the arm (the wrist of Leu, the elbow of Venus), the hold before a
+  movement, with no load that the files give (the torque of Leu is NaN in every file before MPTP):
+  not the leg, not a person, not a steady contraction. The search of issue #101 found open pyramidal
+  tract neurons only of the arm or the face: that those of the leg fire with the same statistics is
+  a hypothesis that no open dataset decides. The issue asked for the periods of sustained torque;
+  the task has none, and the hold in the centre target is the steady part of a trial.
+
+### 26.2 The people: coherence with the EEG, between groups of units, and the force
+
+- **The people.** Seven men, the right TA, sitting with the knee at 75° and the foot at 30° of
+  plantar flexion, two series of trapezoids at 15, 20, 25 and 30% MVC (10 s up, 60 s held, 10 s
+  down), tracking the target on a screen: 56 contractions. Four grids of 64 electrodes (256 channels
+  at 2048 Hz) and 31 EEG channels at 1 kHz, joined by a common trigger.
+- **The plateau.** From the protocol: the force, low-pass filtered at 1 Hz, crosses half of the way
+  from rest (the median of the first 5 s) to its 95th percentile in the middle of each ramp of 10 s,
+  so the hold runs from 5 s after the first crossing to 5 s before the last; 2 s more are left out
+  at each end (about 55 s).
+- **The decomposition** (the dataset has none; after Negro et al., 2016). The channels whose SD is
+  below 0.3 or above 3 times the median are left out (1 to 13 of the 256 per contraction), the rest
+  band-passed from 20 to 500 Hz (order 2, zero phase), extended with delays to 1000 rows and
+  whitened (the eigenvalues above the mean of the lower half). Over the middle 20 s of the plateau,
+  from up to 200 starting points drawn among the samples of high activity: FastICA (the contrast
+  x³/3, kept orthogonal to every vector already found), then the mean of the whitened data at the
+  spikes, while the silhouette (SIL) rises. A spike is a peak of y·|y| at least 10 ms after the
+  last, in the upper of two k-means clusters of the peaks; a unit counts with a SIL (squared
+  distances) of at least 0.9, 4 to 35 spikes/s and a CoV of the intervals below 0.4. Each vector is
+  then applied to the whole plateau and the spikes found again there by the same rules; two units
+  with more than 30% of their spikes within 0.5 ms of each other, at some lag up to 10 ms, are one,
+  and the one of higher SIL stays. The decomposition was not checked against another decomposition
+  of these files (there is none open), nor against intramuscular recordings.
+- **The EEG.** The Laplacian of Cz (Cz less the mean of FC1, FC2, CP1 and CP2), put on the clock of
+  the EMG by a straight line through the triggers that the two systems share (13 to 18 pulses a
+  contraction in all but one, which has 6; the residual of the line is below 1.2 ms in every one).
+  In two pairs of files, S3 at 20% and S4 at 30%, the EEG of the two contractions is swapped between
+  the files: each EMG is paired with the EEG whose trigger matches (`datasets/zicher2025.md`). A
+  window of 1 s whose RMS is above 3 times the median would be left out; none was.
+- **The measures** (`corticomuscular_coherence.py`, the same code for ReMoto): the CV of the force
+  less the rest, through `steady` (25 Hz, detrended), over the plateau; the median rate of the units
+  and the median CoV of their intervals (those below 250 ms); the coherence between the CSTs of two
+  groups of half of the units (`cumulative_coherence`: 100 draws, windows of 1 s with a Hann taper
+  and no overlap), its mean from 1 to 5 Hz and from 15 to 30 Hz; and the coherence of the EEG with
+  the CST of all the units in the same windows, its mean from 15 to 30 Hz, against the level that
+  one estimate passes by chance 5% of the time, 1 − 0.05^(1/(L − 1)) for L windows (L is 54 to 57
+  here, the level 0.053). A value of a person is the mean of the two contractions at the level; the
+  table gives the median of the seven, the first and third quartiles and the range.
+- **A control of the decomposition.** The coherence between the CSTs of the two groups from 100 to
+  250 Hz, where motor units are not expected to be coherent and where duplicated or merged units
+  would raise it, against its mean for independent groups, 1/L.
+
+| level | units | units per group | rate (spikes/s) | CoV | force CV (%) | CST coh. 1–5 Hz | CST coh. 15–30 Hz | EEG–CST coh. 15–30 Hz | contractions above the chance level |
+|---|---|---|---|---|---|---|---|---|---|
+| 15% | 26 [12–38] | 13 [6–18] | 10.8 [10.0–13.4] | 0.17 [0.15–0.21] | 1.71 [1.54–1.87; 1.14–4.58] | 0.61 [0.45–0.70; 0.36–0.81] | 0.28 [0.17–0.30; 0.08–0.48] | 0.049 [0.037–0.109; 0.029–0.219] | 7 of 14 |
+| 20% | 26 [10–36] | 12 [5–18] | 11.2 [10.4–13.3] | 0.17 [0.13–0.22] | 1.36 [1.30–2.00; 1.16–2.57] | 0.62 [0.44–0.69; 0.15–0.76] | 0.32 [0.13–0.38; 0.06–0.55] | 0.086 [0.024–0.153; 0.022–0.253] | 8 of 14 |
+| 25% | 24 [13–40] | 12 [6–20] | 11.5 [10.9–13.8] | 0.19 [0.15–0.25] | 1.56 [1.47–2.03; 0.97–3.83] | 0.65 [0.54–0.71; 0.33–0.75] | 0.28 [0.12–0.32; 0.11–0.42] | 0.056 [0.031–0.069; 0.031–0.291] | 7 of 14 |
+| 30% | 20 [12–38] | 10 [6–18] | 11.8 [11.2–16.1] | 0.23 [0.16–0.31] | 1.73 [1.40–2.70; 0.88–4.02] | 0.66 [0.50–0.67; 0.33–0.74] | 0.29 [0.13–0.35; 0.07–0.38] | 0.063 [0.025–0.089; 0.022–0.372] | 5 of 14 |
+
+Seven people each; the first five measures, median [range], the next four median [first–third
+quartile; range]. The chance level of one contraction is 0.053 or 0.054.
+
+- **The decomposition gives 1327 units in the 56 contractions** (9 to 42 a contraction, fewer at 30%
+  than at 15% in four of the seven people), the medians of the people at 10.0 to 16.1 spikes/s and a
+  CoV of 0.13 to 0.31, all with a SIL of at least 0.9. The CST coherence from 100 to 250 Hz is 0.018
+  to 0.027 per person, against 0.018 for independent groups: the groups are nearly independent
+  there, which duplicated units would not give.
+- **The CSTs are coherent at low frequency and less in the beta band**: 0.61 to 0.66 from 1 to 5 Hz
+  (medians of the levels) and 0.28 to 0.32 from 15 to 30 Hz, with 10 to 13 units per group. Neither
+  changes much with the level; the range across the people is wide (0.06 to 0.55 in the beta band at
+  20%).
+- **The EEG is coherent with the CST in some people and not in others.** The median across the seven
+  is 0.049 to 0.086, about the chance level of a contraction (0.053); 27 of the 56 contractions pass
+  it. By person: all 8 contractions of one (0.21 to 0.42), 7 of 8 of two others, 4 of 8 of one, 1 of
+  8 of one and none of the last two. The EEG is a surface Laplacian of the scalp, with noise and
+  with the activity of the rest of the cortex: its coherence with the CST is a lower bound of that
+  of the descending drive.
+- **The force CV is 1.4 to 1.7% (medians of the levels).** It is the force of the pedal less the
+  rest, over about 55 s of each hold, with the target on a screen.
+
+### 26.3 ReMoto: a beta oscillation and a slow modulation added to the command
+
+- **The runs.** A11 (`recruitment-ta-trapezoid`; 350 units of the TA, its tract `CM_flex` of 400
+  axons, gamma of order 4), with the tract at a constant rate r, the one that gives the level by the
+  calibration of section 15 (141.6 spikes/s at 20%; 18.97 N·m is 100%), and a common modulation on
+  it, all of it a `series` signal on the rate (`MOD_TYPE` `rate`, `MEAN` 0) of points every 2 ms:
+  rate(t) = r · (1 + d · s(t) + b · β(t)), where s is Gaussian noise low-pass filtered at 5 Hz and β
+  Gaussian noise band-pass filtered from 15 to 30 Hz (4th-order Butterworth, zero phase), each with
+  unit SD over the run and drawn from the seed of the run (1 s longer at each end, and cut); all 400
+  axons follow the same rate. d is the depth of the slow common modulation of section 11 and b that
+  of the beta oscillation, in fractions of the plateau; `tractStd` sets the gamma order. 32 s,
+  measured from 2 to 32 s.
+- **The plateau is in the series, not in `MEAN`,** because the engine reads `MEAN` as a whole number
+  of ms, the fraction cut off, as the original database stored it: a `MEAN` of 1000/141.6 = 7.06 ms
+  runs as 7 ms, so every rate from 125 to 142.9 spikes/s runs at 142.9, and every rate above that up
+  to 166.7 at 166.7 (seed 1, 6 s: 141.6 and 143.3 spikes/s gave 20.1 and 33.5% MVC, and 143.3, 146
+  and 150 the same torque, sample for sample). A first grid made with the plateau in `MEAN` ran at
+  those rates and was discarded; the guide of the scenario format now says so.
+- **The level.** A modulation, or another order, moves the mean torque at a given rate, so the rate
+  of such a run comes from two short runs of 6 s (the torque from 2 to 6 s): one at the calibrated
+  rate, the rate moved by the difference between the calibrated rates of the level and of the torque
+  it gave, and, if a second one at that rate still misses the level by more than 1% MVC, moved once
+  more in the same way.
+- **The grid**, at 20% with seed 1: d of 0, 1, 2 and 5% by b of 0, 2.5, 5 and 10% at order 4, and
+  orders 1 and 10 at d of 0 and 2% and b of 0 and 5% (24 runs). The command as published (d = b = 0,
+  order 4) and the best command of the grid also ran at 15, 20, 25 and 30% with seeds 1 to 3 (at
+  20% with seed 1, the run of the grid): 46 runs.
+- **The units of ReMoto** are the ones a decomposition would keep: 4 to 35 spikes/s and a CoV below
+  0.4 over the window. The CST coherence of ReMoto is read at the median number of units per group
+  of the people at the level nearest its torque (from the coherence at 3, 5, 7, 10, 14 and 20 units
+  per group, interpolated), and so is the coherence of β with the CST of as many units as the people
+  have. β stands for the EEG: it is the oscillation itself, with no noise of measurement and nothing
+  else of the cortex, so its coherence with the CST is an upper bound of what an EEG of the model
+  would give, and that of the people a lower bound of that of their descending drive. The criterion
+  is that the force CV and the two CST coherences fall within the range of the seven people at the
+  level, and the coherence with β at least the median of the people with the EEG.
+
+The grid, at 20% with seed 1, against the people at 20% (force CV 1.36 [1.30–2.00; 1.16–2.57]%, CST
+coherence 0.62 [0.44–0.69; 0.15–0.76] from 1 to 5 Hz and 0.32 [0.13–0.38; 0.06–0.55] from 15 to 30
+Hz, EEG–CST coherence 0.086 [0.024–0.153; 0.022–0.253]; median [first–third quartile; range]). The
+CST coherence of ReMoto is at 12 units per group, the median of the people; *in the range* says
+whether the force CV, the CST coherence from 1 to 5 Hz and that from 15 to 30 Hz are each within the
+range of the seven, and whether the coherence of β is at least the median of the people with the
+EEG; *in the middle half*, whether the first three are within the first and third quartiles:
+
+| d | b | order | rate (spikes/s) | torque (% MVC) | force CV (%) | units | their rate (spikes/s) | CoV | CST coh. 1–5 Hz | CST coh. 15–30 Hz | β–CST coh. | in the range | in the middle half |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0% | 0% | 4 | 141.6 | 19.5 | 1.53 | 107 | 14.6 | 0.061 | 0.13 | 0.048 | 0.034 | y··· | y·· |
+| 0% | 2.5% | 4 | 141.7 | 19.9 | 1.53 | 109 | 14.6 | 0.065 | 0.12 | 0.166 | 0.419 | y·yy | y·y |
+| 0% | 5% | 4 | 140.8 | 20.2 | 2.09 | 109 | 14.5 | 0.080 | 0.15 | 0.423 | 0.695 | y·yy | ··· |
+| 0% | 10% | 4 | 136.0 | 20.5 | 4.80 | 110 | 13.8 | 0.114 | 0.30 | 0.702 | 0.855 | ·y·y | ··· |
+| 1% | 0% | 4 | 142.5 | 19.8 | 2.12 | 107 | 14.7 | 0.063 | 0.32 | 0.051 | 0.032 | yy·· | ··· |
+| 1% | 2.5% | 4 | 142.1 | 20.0 | 2.06 | 109 | 14.7 | 0.068 | 0.26 | 0.193 | 0.445 | yyyy | ··y |
+| 1% | 5% | 4 | 140.7 | 20.2 | 2.64 | 109 | 14.5 | 0.084 | 0.29 | 0.425 | 0.706 | ·yyy | ··· |
+| 1% | 10% | 4 | 136.5 | 20.7 | 5.04 | 110 | 13.9 | 0.115 | 0.39 | 0.707 | 0.849 | ·y·y | ··· |
+| 2% | 0% | 4 | 142.2 | 19.8 | 3.11 | 108 | 14.7 | 0.068 | 0.58 | 0.046 | 0.029 | ·y·· | ·y· |
+| 2% | 2.5% | 4 | 141.8 | 20.0 | 3.42 | 108 | 14.6 | 0.074 | 0.57 | 0.169 | 0.433 | ·yyy | ·yy |
+| 2% | 5% | 4 | 140.2 | 20.1 | 3.67 | 109 | 14.3 | 0.086 | 0.49 | 0.439 | 0.698 | ·yyy | ·y· |
+| 2% | 10% | 4 | 135.8 | 20.5 | 6.01 | 110 | 13.8 | 0.119 | 0.55 | 0.695 | 0.855 | ·y·y | ·y· |
+| 5% | 0% | 4 | 141.5 | 20.1 | 8.08 | 108 | 14.5 | 0.106 | 0.86 | 0.049 | 0.035 | ···· | ··· |
+| 5% | 2.5% | 4 | 141.1 | 20.2 | 7.77 | 109 | 14.4 | 0.110 | 0.85 | 0.154 | 0.389 | ··yy | ··y |
+| 5% | 5% | 4 | 139.5 | 20.4 | 8.46 | 109 | 14.1 | 0.123 | 0.84 | 0.409 | 0.685 | ··yy | ··· |
+| 5% | 10% | 4 | 134.8 | 20.6 | 10.27 | 109 | 13.6 | 0.149 | 0.80 | 0.689 | 0.831 | ···y | ··· |
+| 0% | 0% | 1 | 136.1 | 20.6 | 2.98 | 111 | 13.5 | 0.123 | 0.20 | 0.105 | 0.035 | ·yy· | ··· |
+| 0% | 5% | 1 | 134.0 | 20.4 | 3.49 | 111 | 13.2 | 0.133 | 0.20 | 0.388 | 0.555 | ·yyy | ··· |
+| 2% | 0% | 1 | 136.0 | 20.6 | 4.48 | 111 | 13.5 | 0.129 | 0.42 | 0.098 | 0.033 | ·yy· | ··· |
+| 2% | 5% | 1 | 134.0 | 20.5 | 5.17 | 111 | 13.2 | 0.139 | 0.45 | 0.379 | 0.564 | ·yyy | ·yy |
+| 0% | 0% | 10 | 144.6 | 19.4 | 0.91 | 105 | 15.4 | 0.042 | 0.08 | 0.037 | 0.034 | ···· | ··· |
+| 0% | 5% | 10 | 142.8 | 19.9 | 2.16 | 107 | 15.1 | 0.065 | 0.07 | 0.465 | 0.747 | y·yy | ··· |
+| 2% | 0% | 10 | 144.4 | 19.5 | 2.69 | 106 | 15.3 | 0.051 | 0.68 | 0.036 | 0.034 | ·y·· | ·y· |
+| 2% | 5% | 10 | 142.6 | 20.1 | 4.04 | 107 | 15.0 | 0.073 | 0.55 | 0.452 | 0.740 | ·yyy | ·y· |
+
+The command as published (order 4, no modulation) and the best one of the grid (d = 1%, b = 2.5%,
+order 4), three seeds a level, against the people of each level:
+
+| command | level | seeds | torque (% MVC) | force CV (%) | CST coh. 1–5 Hz | CST coh. 15–30 Hz | β–CST coh. | runs in the range on all four |
+|---|---|---|---|---|---|---|---|---|
+| d 0%, b 0%, order 4 | 15% | 3 | 14.4 [13.5–15.7] | 2.09 [1.92–2.93] | 0.11 [0.10–0.14] | 0.055 [0.054–0.056] | 0.031 [0.028–0.039] | 0 of 3 |
+| d 0%, b 0%, order 4 | 20% | 3 | 19.5 [19.2–21.3] | 2.09 [1.53–2.78] | 0.12 [0.10–0.13] | 0.048 [0.046–0.055] | 0.034 [0.033–0.037] | 0 of 3 |
+| d 0%, b 0%, order 4 | 25% | 3 | 25.1 [23.2–27.3] | 1.55 [1.47–1.68] | 0.11 [0.09–0.15] | 0.049 [0.044–0.050] | 0.033 [0.030–0.038] | 0 of 3 |
+| d 0%, b 0%, order 4 | 30% | 3 | 29.1 [28.6–32.4] | 1.16 [1.13–1.90] | 0.09 [0.07–0.10] | 0.040 [0.038–0.042] | 0.033 [0.031–0.036] | 0 of 3 |
+| d 1%, b 2.5%, order 4 | 15% | 3 | 15.1 [14.6–15.2] | 4.02 [3.29–4.44] | 0.27 [0.22–0.34] | 0.198 [0.197–0.206] | 0.440 [0.412–0.442] | 0 of 3 |
+| d 1%, b 2.5%, order 4 | 20% | 3 | 20.0 [19.2–20.3] | 4.07 [2.06–4.10] | 0.27 [0.26–0.31] | 0.183 [0.181–0.193] | 0.416 [0.382–0.445] | 1 of 3 |
+| d 1%, b 2.5%, order 4 | 25% | 3 | 25.1 [24.6–25.2] | 2.79 [2.28–2.85] | 0.28 [0.27–0.29] | 0.186 [0.176–0.187] | 0.421 [0.418–0.425] | 0 of 3 |
+| d 1%, b 2.5%, order 4 | 30% | 3 | 30.1 [30.1–30.3] | 2.13 [1.87–2.78] | 0.22 [0.21–0.23] | 0.132 [0.122–0.136] | 0.334 [0.332–0.381] | 0 of 3 |
+
+- **The command as published gives the force but not the common input.** Its force CV is inside the
+  range of the people at every level (medians of the seeds 1.16 to 2.09%; one seed of the three at
+  20%, 2.78%, is above it). Both CST coherences are below every person at every level: 0.07 to 0.15
+  from 1 to 5 Hz (the lowest person 0.15 to 0.36, the medians 0.61 to 0.66) and 0.038 to 0.056 from
+  15 to 30 Hz (the lowest person 0.06 to 0.11). In A11 the input that the motoneurons share is the
+  trains of the axons of the tract, each motoneuron receiving part of them (section 11).
+- **b sets the beta coherence, nearly alone.** The CST coherence from 15 to 30 Hz is 0.15 to 0.19 at
+  b = 2.5%, 0.38 to 0.47 at 5% and 0.69 to 0.71 at 10%, whatever d and the order: b = 2.5% puts it
+  in the middle half of the people, 5% above their third quartile and 10% above every person. The
+  coherence of β itself with the CST is 0.39 to 0.45 at b = 2.5%, against the 0.086 of the EEG of
+  the people: β has no noise of measurement and nothing else of the cortex, and the EEG of the
+  people is a Laplacian of the scalp, so the two bound the coherence of a descending drive from
+  either side and the criterion is one-sided. Up to 2.5% the oscillation adds nothing to the force
+  CV (1.53% with and without it, at d = 0); at 10% it triples it.
+- **d sets the low-frequency coherence, and with it the force CV.** From 1 to 5 Hz the CST coherence
+  is 0.26 to 0.32 at d = 1%, 0.49 to 0.58 at 2% and 0.80 to 0.86 at 5% (order 4, b up to 5%); the
+  force CV 2.1 to 2.6%, 3.1 to 3.7% and 7.8 to 8.5%. The two do not meet in the people: the d that
+  brings the coherence to their middle half, 2%, puts the force CV above every person (2.57% at
+  most), and the d that keeps the force CV inside their range with this seed, 1%, leaves the
+  coherence below their first quartile (0.44). Section 11 found the same in the triceps surae of other people, where the
+  slow input that gives their coherence makes the torque fluctuate more than measured; here it holds
+  in the tibialis anterior, with the force of the same people whose units give the coherence.
+- **The order changes both, and does not separate them.** At order 10 the force CV falls (0.91%
+  without modulation, below every person; 2.69% with d = 2%, just above the highest) and the CST
+  coherence from 1 to 5 Hz rises (0.68 at d = 2%); at order 1 the force CV rises (2.98% without
+  modulation) and so do both coherences (0.20 and 0.105 without modulation). No order tried puts the
+  force CV of d = 2% inside the range of the people.
+- **The units fire faster and more regularly than the people's** in every run: 13.2 to 16.7 spikes/s
+  with a CoV of 0.04 to 0.15, against medians of 10.8 to 11.8 spikes/s (10.0 to 16.1 across the
+  people) and a CoV of 0.13 to 0.31. Order 1 and b = 10% bring the CoV nearest. Sections 11 and 15
+  found the same, and a coherence between groups depends on it.
+- **The modulation raises the torque at a given rate**, more with b than with d: at order 4 the rate
+  that gives 20% falls from 141.6 to 136 spikes/s at b = 10%; with the two short runs the grid stays
+  within 19.4 and 20.7% MVC.
+- **The one command within the range at 20% does not hold across levels and seeds.** d = 1%, b =
+  2.5%, order 4, with three seeds at each level (the run of the grid is seed 1 at 20%), is within
+  the range on all four criteria in 1 of the 12 runs, that of the grid. At 15, 25 and 30% its CST
+  coherence from 1 to 5 Hz, 0.21 to 0.34, is below every person (the lowest 0.33 to 0.36; at 20% the
+  lowest is 0.15, one person); at 20% the force CV of seeds 2 and 3, 4.10 and 4.07%, is above every
+  person (2.57%), against 2.06% with seed 1. Its CST coherence from 15 to 30 Hz (0.12 to 0.21) and
+  the coherence of β (0.33 to 0.45) stay within the range, and above the median of the EEG, at every
+  level. The force CV of the command as published also varies with the seed at 20% (1.53, 2.09 and
+  2.78%), and seed 1 gives the lowest of both: the grid, on that seed, favoured a slow modulation.
+- **So no command of the grid reproduces the three measures together**: none puts them in the
+  middle half of the people at 20%, and the one that puts them in their range at 20% with seed 1
+  leaves it at the other levels and with the other seeds.
+
+No default of the model was changed. The grid is a search on one level and one seed, and the check
+of its best command at four levels and three seeds is against the same people: a fit, not a test on
+data held out of it.
