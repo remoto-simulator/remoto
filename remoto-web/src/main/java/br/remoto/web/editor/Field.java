@@ -339,6 +339,13 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
             return text;
         }
         if (text.isEmpty()) {
+            // A property of an object type may be absent, and empty is how the screen says so: the
+            // seed of the subject, the temperature of the skin and that of the nodes of a nerve,
+            // whose absence is the original behaviour (issues #123 and #124). Every other property
+            // the screens edit is a primitive, and an empty field is an error.
+            if (type == Double.class || type == Long.class || type == Integer.class) {
+                return null;
+            }
             throw new IllegalArgumentException(Messages.msg("field.required"));
         }
         String normalized = text.replace(',', '.');

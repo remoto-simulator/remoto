@@ -97,6 +97,7 @@ Two things to watch:
 | **Name** | The name that appears in the list. In a copy, renaming is what makes it yours: while the name is that of the public scenario, the list shows it as *copy of* |
 | **Description** | Free text: what the scenario simulates and what you changed |
 | **Seed** | The whole number that starts the random draws. The same seed always gives the same result; another one gives another realization of the same experiment |
+| **Seed of the subject** (new in ReMoto 4) | Optional, beside the seed: a whole number up to 2<sup>53</sup> from which the draws that build the person come (thresholds and velocities of the axons, thresholds of the neurons, positions of the units, connections, the MUAP of the Fortran and the velocities of the Gaussian). With it, two seeds give the same person with another noise; empty, the seed draws the person too |
 
 ### Duration and Time Step
 
@@ -153,6 +154,14 @@ The **Pulse and axon threshold** block (new in ReMoto 4) decides how each axon r
 | **Axon threshold** | *By current (original)*: the axon fires when the intensity exceeds its threshold, whatever the width. *By charge, with leak*: the axon integrates the stimulus with a time constant and fires when the charge exceeds the threshold, which gives the strength-duration curve; long pulses favor the sensory axons. *Node of Ranvier*: each axon has a node with the channels of the human axon model, from which come the strength-duration curve, refractoriness, supernormality and accommodation |
 | **Time constant, motor axons / sensory axons [ms]** | Only with the threshold by charge. The chronaxie is the time constant × ln 2 |
 | **Axon threshold coefficient of variation** and **Axon velocity coefficient of variation** | The spread among the axons, motor and sensory, around the values of the *Motoneurons* and *Sensory Fibers* screens |
+| **Temperature of the nodes [°C]** | Only with the threshold *Node of Ranvier*, from 15 to 45, per nerve; empty, 36 °C. The rates and the conductances of the node follow it with the Q10 of the human axon. Under another threshold it has no effect and is not kept |
+
+The **limb** block (new in ReMoto 4) holds what depends on the person:
+
+| Field | What it is |
+|---|---|
+| **Skin temperature [°C]** | From 15 to 45; empty, the velocities of the tables, taken as those of 32 °C. Every motor axon changes by 1.1 m/s and every afferent by 1.7 m/s per degree |
+| **Scale of the distances of the nerves** | A factor above 0 that multiplies the two distances of every nerve once, on saving, as `Scenario.scale_nerves` of pyremoto: 1.1 for a person 10% taller than the subject of the scenario. It is not kept, and the message after saving gives the new distances |
 
 ## Structure
 
@@ -179,6 +188,7 @@ each axon fires according to a random process whose mean rate the scenario comma
 | **Target** | What the signal modulates: *ISI* (the Peak is added to the ISI mean, in ms) or *rate* (the Peak is added to the rate, in spikes/s) |
 | **Start, Stop, Peak, Frequency, Delay, Width, Modulating frequency, Modulating factor** | The fields of the signal |
 | **Series modulation** (new in ReMoto 4) | The points, time [ms] and value. With the target *rate* and the ISI mean at 0, the value is the rate itself: any rate profile |
+| **Order of the gamma process over time** (new in ReMoto 4) | For a tract with the gamma process, pairs of a time [ms] and an order, as `0 10; 2000 1`: each order holds from its time to the next, and the Std before the first. It is the command of ReMoto_AIDP, with order 10 in the first 2 s. Empty, the order of the Std for the whole run |
 | **Imported spike trains** (new in ReMoto 4.6) | Each tract given trains made outside ReMoto (`tractSpikeTrains`, written by **Spike trains from a CSV file**, below, or by `Scenario.set_tract_trains` of pyremoto), with the number of trains and of spikes, and *Trains*: *Kept* or *Removed*. Such a tract fires its trains, one per axon: its distribution, ISI mean, Std and modulation do not reach the synapses, though they still set the numbers its generator draws (changing them gives another realization of the rest of the run, as another seed would), and its **Axons** must stay the number of trains; to change them, remove the trains and save first |
 | **Spike trains from a CSV file** (new in ReMoto 4.7), below the screen | Gives the chosen tract the trains of a CSV file and saves the scenario at once. One spike per line, `axon,time_ms`: the axons counted from 0, in any order, and a header line allowed, by the same rules as `Scenario.set_tract_trains`, so the same file gives the same trains in both. The tract gets as many axons as the highest axon plus one, or the number in *Axons*, which keeps the axons without spikes at the end. A file that breaks a rule is refused with the number of its line, and the scenario stays as it was; a tract takes at most 1,000 axons and 1,000,000 spikes. The page says when the axons of the tract changed, when spikes come after the end of the simulation (they do not reach the synapses) and when the tract is not active. *Download the trains of …* gives the trains of each tract as such a file, which imports back as the same trains |
 
@@ -300,6 +310,7 @@ For each muscle and each fiber type (Ia, Ib, II), with "from" and "to":
 | **Axon conduction velocity [m/s]** | It decides when the spike reaches the spinal cord |
 | **Gamma order** | The regularity of the firing that the receptor commands: the CV of the intervals is 1/√order. 0 keeps the orders of the original (Ia 25, Ib 30, II 400) |
 | **Lost fraction of the fibers** (new in ReMoto 4) | One value per type, from 0 (none, as in the original) to 1: the fraction of the fibers counted from the largest down, the fastest and the ones of lowest threshold, the first a pulse on the nerve fires. A lost fiber fires neither from its receptor nor from the stimulus; the fibers that stay are the same as without the loss. To make the fibers slower without losing them, lower their axon conduction velocity |
+| **Axon velocities from a truncated Gaussian** (new in ReMoto 4) | For each type, four numbers in m/s, the mean, the standard deviation, the minimum and the maximum (`62 3 55 70`): the velocities of the fibers are drawn from that distribution, as in the Fortran ReMoto, the slowest to the first fiber. Empty, the velocities from "from" to "to" |
 | **Sensory axon absolute refractory period [ms]** | One value for all pools, of at least 1 ms |
 
 ### Interneurons
@@ -328,6 +339,7 @@ For each pool, type by type (S, FR, FF), with "from" and "to":
 | **Loss of motoneurons** (new in ReMoto 4) | **Lost fraction of the pool**, from 0 to 1: the fraction of the motoneurons, starting from the largest, that never fire, at the soma or at the axon. They make no force and no EMG and excite no Renshaw cell; the ones that stay are the same as without the loss. **Reinnervated fraction of the fibers of the lost motoneurons**, from 0 to 1: the fraction of the fibers of the lost ones that the units that stay adopt, all in the same proportion; the twitch and the MUAP of each unit that stays grow by the same factor, and with 1 the pool recovers the maximum force of the whole pool |
 | **Modulation of the persistent currents** (new in ReMoto 4) | **Factor of the persistent currents**, 0 or more, one value for the pool: it scales together the gain of the calcium current of the dendrite (with the neuromodulation level of all the pools) and, in the continuous kinetics, the persistent sodium of the soma, as the serotonin and the noradrenaline of the brainstem do. 1, the default, leaves them as in the original; 0 turns them off. With the pulse membrane and a neuromodulation level of 0, as in the scenarios of the original database, it changes nothing |
 | **All pools** | Absolute refractory period of the motoneuron soma and of the motor axon [ms]; coefficient of variation of the motoneuron threshold and of the calcium channel threshold; **Neuromodulation level**, from 0 to 1, which in the continuous kinetics is the gain of the calcium current of the dendrite |
+| **Axon velocities from a truncated Gaussian** (new in ReMoto 4) | Four numbers in m/s for the pool, the mean, the standard deviation, the minimum and the maximum (`52 6 40 64`): the velocities of the motor axons are drawn from that distribution, as the Fortran ReMoto does for demyelinating diseases, the slowest to the first unit. Empty, the velocities from "from" to "to" of each type |
 
 The axon threshold (in mA) is what decides which units a pulse on the nerve excites directly; the
 conduction velocity decides the latency of the M wave and is the parameter that demyelination changes.
@@ -347,6 +359,7 @@ What each motoneuron spike produces in the muscle. One muscle at a time.
 | **Mean thickness** of each muscle and **Thickness of the skin layer [mm]** | The geometry of the volume conductor |
 | **Constant of the MUAP amplitude attenuation** and **of the MUAP duration widening [1/mm]** | How much the potential falls and widens with the depth of the unit |
 | **Noise/EMG relation** | The white noise added to the EMG, as a fraction of the signal |
+| **Curves of the MUAP** (new in ReMoto 4) | One choice for the muscle: those of the original or those of the Fortran ReMoto, whose two curves are not normalized to the peak (about 0.51 and 0.69 of the scale factor) and whose curve, amplitude and duration are drawn for each unit. It changes the EMG and no spike or force |
 
 **The choice of the muscle model decides what the proprioceptors see.** Only the Hill-type model computes
 the fascicle length, and so only with it does the spindle see the movement of the ankle. With the twitch
@@ -361,8 +374,9 @@ The parameters of the muscle model that is in use; those of the other models app
 | Model | Fields |
 |---|---|
 | Second-order | Twitch peak [N] and twitch time-to-peak [ms], by type |
-| Raikova-Aladjov | The same, plus the half relaxation time [ms] |
+| Raikova-Aladjov | The same, plus the half relaxation time [ms]. The Hill-type model reads them too when its activation is that of Raikova-Aladjov |
 | Hill-type | Optimal length [m], maximum muscle force [N], mass [kg], viscosity coefficient, elastic coefficient of the parallel element, pennation angle [deg], slack tendon length [m], tendon stiffness, toe curvature, length at linear region onset |
+| Hill-type: activation and acceleration (new in ReMoto 4) | One of each for the muscle. **Activation**: the second-order twitch of the original, or the Raikova-Aladjov twitch of ReMoto_AIDP, summed over the spikes and saturated. **Acceleration**: that of the original, or that of ReMoto_AIDP, which is the first divided by cos² of the pennation angle; the equilibrium is the same |
 
 ### Proprioceptors
 

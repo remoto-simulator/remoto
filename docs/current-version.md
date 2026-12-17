@@ -834,7 +834,9 @@ record per run and a report with the table and the figures.
 stimulus to the spinal entry and to the end plate, to the size of a person: they are multiplied by
 `factor`, or by `size / reference`, the height or the length of the leg of the person over that of
 the subject of the scenario, and the distances measured in the exam (`measured=`, per nerve) take
-the place of the scaled ones. Most public scenarios keep the distances of the thesis of Cisi
+the place of the scaled ones. On the site, the field *Scale of the distances of the nerves* of the
+*Nerve Stimulation* screen does the same with a factor, applied once on saving. Most public
+scenarios keep the distances of the thesis of Cisi
 (2007), 0.6 and 0.2 m for the tibial nerve stimulated at the popliteal fossa and 0.66 and 0.14 m
 for the common fibular, values for the subject modeled whose size the thesis does not state, so
 `reference` has no default. It writes only to the scenario it receives. On
@@ -1162,8 +1164,10 @@ original:
   the left: the voltages follow the circuit of figure 1, and the pumps are those that keep the
   resting potentials of table 1 (computed that way, they give −41 and −9.2 pA in the motor one,
   against −33 and −7.9 pA from the table; some detail of the original differs).
-- **Temperature of the nodes of Ranvier** (`nerveStimulus`: nerve → `temperature`, in °C, from 15
-  to 45, issue #124; only with `thresholdModel` = `"node"`, refused otherwise). The parameters of
+- **Temperature of the nodes of Ranvier** (the *Temperature of the nodes* column of the *Nerve
+  Stimulation* screen; `nerveStimulus`: nerve → `temperature`, in °C, from 15 to 45, issue #124;
+  only with `thresholdModel` = `"node"`, refused otherwise, and the screen does not keep it under
+  another threshold). The parameters of
   the node are at 36 °C; at another temperature the rates of its gates and its maximal
   conductances are multiplied by `Q10^((T − 36)/10)`, with the Q10 of Howells, Czesnik, Trevillion
   and Burke (2013, *J Physiol* 591:3063–3080): 2.2 for the activation of the Na⁺ channels, 2.9 for
@@ -1180,8 +1184,8 @@ original:
   shape, with the points in `points` (pairs of [time in ms, value]) and, in the editor, in the
   *Series points* field; `projectfr-ankle-impedance` uses a sum of 200 sinusoids sampled every
   0.5 ms.
-- **Twitch of Raikova as the activation of the Hill muscle** (`hillActivation`: "nucleus" →
-  `"raikova"`, issue #88): the activation of `MuscularActivation.f90` and `MuscleHill.f90` of
+- **Twitch of Raikova as the activation of the Hill muscle** (the *Activation* field of the
+  *Muscles and Tendons* screen; `hillActivation`: "nucleus" → `"raikova"`, issue #88): the activation of `MuscularActivation.f90` and `MuscleHill.f90` of
   ReMoto_AIDP with `activationModel Raikova`, that of the six scenarios of the study. Each spike adds
   `p·d^m·e^(−k·d)`, d being the time since the spike, while d is under 10 half relaxations of the
   unit, with `k = ln 2/(−Tc·ln(Thr/Tc) + Thr − Tc)`, `m = k·Tc` and `p = exp(−k·Tc·(ln Tc − 1))`, so
@@ -1194,8 +1198,8 @@ original:
   (`cdMuscleModel` `raikova`) has the same twitch, but its window is counted from the last spike
   read and its length stays at 1. The cost grows with the spikes inside the window: in a run of
   1500 ms of `aidp-force-task-s0` on one machine it took 154 s, against 140 s without it.
-- **Acceleration of the Hill muscle of ReMoto_AIDP** (`hillAcceleration`: "nucleus" → `"fortran"`,
-  issue #118): the acceleration of `computeAcceleration` in `MuscleHill.f90`,
+- **Acceleration of the Hill muscle of ReMoto_AIDP** (the *Acceleration* field of the *Muscles and
+  Tendons* screen; `hillAcceleration`: "nucleus" → `"fortran"`, issue #118): the acceleration of `computeAcceleration` in `MuscleHill.f90`,
   `(F_T − F·cos α)/(m·cos α)`, F_T being the force of the tendon, F that of the contractile element
   and α the pennation angle, in place of that of the original, `(F_T·cos α − F·cos² α)/m`, which is
   cos² α times it (about 0.82 in the soleus). Both vanish where `F_T = F·cos α`, so the plateau of
@@ -1211,7 +1215,8 @@ original:
   SD of the angle in the position task, 1.64 against 1.58 for S1/S0 and 2.19 against 2.07 for
   S2/S0 with the command of the article, move within the noise of the seeds (a ratio of 1.04,
   95% CI 0.96 to 1.13, and 1.06, 0.99 to 1.14, paired by seed). Those scenarios leave it off.
-- **MUAP of the Fortran ReMoto** (`muapModel`: "nucleus" → `"fortran"`, issue #87): the MUAP of
+- **MUAP of the Fortran ReMoto** (the *Curves of the MUAP* field of the *Muscles and EMG* screen;
+  `muapModel`: "nucleus" → `"fortran"`, issue #87): the MUAP of
   `MotorUnit.f90` of ReMoto_AIDP. The original normalizes both curves of Hermite-Rodriguez to the
   amplitude factor A; the Fortran multiplies them by 1.19 and 0.69, so the first,
   `1.19·A·t·exp(−(t/λ)²)/λ`, peaks at 0.51·A and the second, `0.69·A·(1 − 2(t/λ)²)·exp(−(t/λ)²)`, at
@@ -1223,8 +1228,9 @@ original:
   the spikes and the forces stay those of the run without the key. The attenuation, the widening
   and the place of the unit in the section of the muscle are those of the original, which are the
   same there.
-- **Order series of the tracts** (`tractOrderSeries`: "DT:type" → a list of pairs of [time in ms,
-  order], issue #89): the order of the gamma process over time, as the command of ReMoto_AIDP,
+- **Order series of the tracts** (the *Order of the gamma process over time* field of the
+  *Descending Commands* screen, written as "0 10; 2000 1"; `tractOrderSeries`: "DT:type" → a list
+  of pairs of [time in ms, order], issue #89): the order of the gamma process over time, as the command of ReMoto_AIDP,
   whose `ForceTask.f90` and `PositionTask.f90` pass the tract order 10 for the first 2 s and 1 or 7
   afterwards. Each order holds from its time until the next, and the order of `tractStd` before the
   first. As in `PointProcessGenerator.f90`, the threshold of each spike is drawn with the order of
@@ -1327,8 +1333,10 @@ original:
   probability with the excitability of the soma, nor the second impulse in the recurrent
   collaterals to the Renshaw cells. The F waves it gives in the soleus and in the tibialis anterior
   are in section 20 of `MODEL-NOTES.md`.
-- **Conduction velocities from a truncated Gaussian** (`axonVelocityDistribution`: "nucleus" for
-  a motoneuron pool, "nucleus:type" for an afferent → `mean`, `sd`, `min`, `max` in m/s, issue #86):
+- **Conduction velocities from a truncated Gaussian** (the *Axon velocities from a truncated
+  Gaussian* field of the *Motoneurons* and *Sensory Fibers* screens, the four numbers written as
+  "52 6 40 64"; `axonVelocityDistribution`: "nucleus" for a motoneuron pool, "nucleus:type" for an
+  afferent → `mean`, `sd`, `min`, `max` in m/s, issue #86):
   the draw of ReMoto_AIDP (`Configuration.f90`, `parameterGauss`). Each value is
   `mean + sd·(u1 + … + u12 − 6)`; one outside the open interval (`min`, `max`) is drawn again; the
   values are sorted and go by the index, the slowest to the first S unit, so the conduction block
@@ -1338,7 +1346,8 @@ original:
   values are not those of gfortran, whose generator is another, but the distribution is the same.
   A window beyond six deviations of the mean, which the sum of twelve uniforms never reaches, is
   refused. In the afferents the draws of the original are still taken, and their values replaced.
-- **Seed of the subject** (`subjectSeed`: a whole number, up to 2^53, issue #123): the draws that
+- **Seed of the subject** (the *Seed of the subject* field of the *Scenario* screen, beside the
+  seed; `subjectSeed`: a whole number, up to 2^53, issue #123): the draws that
   build the subject leave the sequence of the run and follow this seed. They are the thresholds and
   the velocities of the axons, the thresholds of the motoneurons and interneurons, the random
   positions of the motor units (`muDistribution` 2), the connections of the synapses, the MUAP of
@@ -1353,7 +1362,8 @@ original:
   A protocol can go through subjects with `settings.subjectSeed`. Without the key nothing changes,
   bit for bit: the manifest is written as before and the engine version is the same. The inventory
   of the draws is in `MODEL-NOTES.md`, section 12.
-- **Skin temperature** (`skinTemperature`, in °C, from 15 to 45, issue #124): the conduction
+- **Skin temperature** (the *Skin temperature* field of the *Nerve Stimulation* screen;
+  `skinTemperature`, in °C, from 15 to 45, issue #124): the conduction
   velocity of every motor axon changes by 1.1 m/s and that of every afferent by 1.7 m/s per degree
   from 32 °C, the tibial motor and the sural sensory of Halar, DeLisa and Brozovich (1980, *Arch
   Phys Med Rehabil* 61:199–203), who proposed correcting the lower limb to a skin of 32 °C. The

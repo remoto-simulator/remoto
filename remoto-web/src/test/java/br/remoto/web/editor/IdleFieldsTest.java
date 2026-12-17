@@ -270,7 +270,7 @@ class IdleFieldsTest {
                                 all.add(new Declared(item.id(), p, field, need, new Target(item.id(), selection,
                                         String.valueOf(view.sections().get(p).title()), cell.label(), name,
                                         choice ? cell.selected() : cell.value(),
-                                        choice ? field.options() : List.of())));
+                                        choice ? field.options() : List.of(), cell.range())));
                             }
                         }
                     }
@@ -374,23 +374,50 @@ class IdleFieldsTest {
 
     /**
      * Every way of meeting a condition by one alternative alone: each value it lists, with the other
-     * alternatives on a value they do not list.
+     * alternatives on a value they do not list, the first that keeps the other conditions of the field
+     * met; a way that breaks them is left out.
      */
     private static List<Choices> met(Declared declared, Field.Need need) {
         List<Choices> all = new ArrayList<>();
         for (Field.Among among : need.alternatives()) {
             for (String value : among.values()) {
-                Choices choices = Choices.inEffect(declared);
+                Choices choices = Choices.inEffect(declared).with(among.choice(), value);
                 for (Field.Among other : need.alternatives()) {
                     List<String> out = values(other.choice(), false, other.values());
                     if (other != among && !out.isEmpty()) {
-                        choices.with(other.choice(), out.get(0));
+                        // the first value it does not list that keeps the other conditions met
+                        String chosen = out.get(0);
+                        for (String candidate : out) {
+                            if (meetTheOthers(declared, need, choices.with(other.choice(), candidate))) {
+                                chosen = candidate;
+                                break;
+                            }
+                        }
+                        choices.with(other.choice(), chosen);
                     }
                 }
-                all.add(choices.with(among.choice(), value));
+                if (meetTheOthers(declared, need, choices)) {
+                    all.add(choices);
+                }
             }
         }
         return all;
+    }
+
+    /**
+     * Whether the choices meet every other condition of the field: a field may depend twice on the
+     * same choice (the Raikova parameters count under the Raikova muscle, and under the Hill one
+     * with the Raikova activation), and meeting one condition by one alternative can then break the
+     * other.
+     */
+    private static boolean meetTheOthers(Declared declared, Field.Need need, Choices choices) {
+        for (Field.Need other : declared.field().needs()) {
+            if (other != need && !other.alternatives().isEmpty() && other.alternatives().stream()
+                    .noneMatch(a -> a.values().contains(choices.values.get(a.choice())))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean dimmed(LegacyConfig config, Declared declared) {
@@ -458,9 +485,13 @@ class IdleFieldsTest {
 
     /** One number of a screen: where it is and what the form sends to change it. */
     private record Target(String screen, Map<String, String> selection, String section, String label, String name,
-                          String value, List<Field.Option> options) {
+                          String value, List<Field.Option> options, Field.Range range) {
 
-        /** A quarter more for a number (1 for a zero), the next option for a choice. */
+        /**
+         * A quarter more for a number (1 for a zero), the next option for a choice. An empty number,
+         * a value the scenario does not have (the temperature of the nodes), gets the middle of the
+         * values the field accepts, or 1.25 when it has no upper limit.
+         */
         String changed() {
             if (!options.isEmpty()) {
                 int current = 0;
@@ -468,6 +499,10 @@ class IdleFieldsTest {
                     current = options.get(i).value().equals(value) ? i : current;
                 }
                 return options.get((current + 1) % options.size()).value();
+            }
+            if (value == null || value.isBlank()) {
+                return range != null && range.min() != null && range.max() != null
+                        ? Field.formatNumber((range.min() + range.max()) / 2) : "1.25";
             }
             double v = Double.parseDouble(value);
             return Field.formatNumber(v == 0 ? 1 : v * 1.25);
@@ -492,7 +527,7 @@ class IdleFieldsTest {
                                 ? cell == row.cells().get(0) : seen.add(property);
                         if (number && first) {
                             targets.add(new Target(screen, selection, String.valueOf(section.title()), cell.label(),
-                                    cell.name(), cell.value(), List.of()));
+                                    cell.name(), cell.value(), List.of(), cell.range()));
                         }
                     }
                 }

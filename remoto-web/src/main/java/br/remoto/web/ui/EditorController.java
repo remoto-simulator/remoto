@@ -5,6 +5,7 @@ import br.remoto.core.scenario.ScenarioValidator;
 import br.remoto.core.text.Texts;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.engine.legacy.TractTrainsCsv;
+import br.remoto.core.engine.legacy.LegacySettings;
 import br.remoto.web.editor.Field;
 import br.remoto.web.editor.LegacyEditor;
 import br.remoto.web.editor.LegacyScreens;
@@ -57,8 +58,8 @@ class EditorController {
     private static final String SELECTION_PREFIX = "sel.";
     /** Parâmetros da URL que não são seletores de tela. */
     private static final java.util.Set<String> NOT_SELECTORS = java.util.Set.of(
-            "screen", "saved", "erro", "etag", "name", "description", "seed", "durationMs", "stepMs", "_csrf",
-            "lang");
+            "screen", "saved", "erro", "etag", "name", "description", "seed", "subjectSeed", "durationMs", "stepMs",
+            "_csrf", "lang");
 
     private final ScenarioRepository scenarios;
     private final SimulationService simulations;
@@ -204,6 +205,17 @@ class EditorController {
                         }
                         typed = typed.trim();
                         kept = cell.kind() == Field.Kind.CHOICE ? after.selected() : after.value();
+                        if (kept.isEmpty() && !typed.isEmpty()
+                                && (cell.kind() == Field.Kind.NUMBER || cell.kind() == Field.Kind.INTEGER)) {
+                            // a factor applied once on saving is not kept (the scale of the distances of
+                            // the nerves): the values it changed are reported, not the factor
+                            if (!cell.name().endsWith(".distanceScale")) {
+                                // a value the screen does not keep (the temperature of the nodes under
+                                // another axon threshold)
+                                out.add(Messages.msg("editor.adjusted.cleared", key, typed));
+                            }
+                            continue;
+                        }
                     }
                     if (!sameValue(cell.kind(), typed, kept)) {
                         out.add(Messages.msg("editor.adjusted.value", key, typed, kept));
@@ -415,6 +427,8 @@ class EditorController {
         model.addAttribute("copiedName", shownName != null && !shownName.equals(scenario.name()) ? shownName : null);
         model.addAttribute("generalSeed",
                 again && typed.containsKey("seed") ? typed.get("seed") : Long.toString(scenario.seed()));
+        model.addAttribute("generalSubjectSeed", again && typed.containsKey("subjectSeed")
+                ? typed.get("subjectSeed") : subjectSeedText(scenario.legacy()));
         // a form shown again was not saved: the page must still count it as unsaved work
         model.addAttribute("unsaved", again);
         if (!GENERAL.equals(screen)) {
@@ -501,8 +515,71 @@ class EditorController {
         } catch (NumberFormatException e) {
             errors.add(Messages.msg("editor.seed.invalid"));
         }
+        Map<String, Object> legacy = s.legacy();
+        if (form.containsKey("subjectSeed") && legacy != null) {
+            legacy = withSubjectSeed(legacy, form.get("subjectSeed").trim(), errors);
+        }
         return new Scenario(s.id(), name, description, s.schemaVersion(), seed, s.durationMs(), s.stepMs(),
-                s.engine(), s.legacy());
+                s.engine(), legacy);
+    }
+
+    /** The largest seed of the subject, in magnitude, that a JSON number holds exactly: 2^53. */
+    private static final long LARGEST_SUBJECT_SEED = 1L << 53;
+
+    /** The seed of the subject stored in the settings (issue #123), as a whole number when it is one. */
+    private static Object storedSubjectSeed(Map<String, Object> legacy) {
+        Object raw = legacy != null && legacy.get("settings") instanceof Map<?, ?> settings
+                ? settings.get(LegacySettings.SUBJECT_SEED) : null;
+        if (raw instanceof Number n && n.doubleValue() == Math.rint(n.doubleValue())) {
+            return n.longValue();
+        }
+        return raw;
+    }
+
+    /** The field Seed of the subject: the stored one, or empty without one. */
+    static String subjectSeedText(Map<String, Object> legacy) {
+        Object stored = storedSubjectSeed(legacy);
+        return stored == null ? "" : String.valueOf(stored);
+    }
+
+    /**
+     * The legacy part of a scenario with the seed of the subject typed on the Scenario screen (issue
+     * #123): a whole number from -2^53 to 2^53 goes to {@code settings.subjectSeed}, and empty takes it
+     * out, with the settings themselves when nothing else is left in them. A value equal to the stored
+     * one leaves the part as it was, so saving the screen unchanged writes the same file.
+     */
+    static Map<String, Object> withSubjectSeed(Map<String, Object> legacy, String typed, List<String> errors) {
+        Long value = null;
+        if (!typed.isEmpty()) {
+            try {
+                value = Long.parseLong(typed);
+            } catch (NumberFormatException e) {
+                value = null;
+            }
+            if (value == null || value < -LARGEST_SUBJECT_SEED || value > LARGEST_SUBJECT_SEED) {
+                errors.add(Messages.msg("editor.subjectSeed.invalid"));
+                return legacy;
+            }
+        }
+        if (java.util.Objects.equals(value, storedSubjectSeed(legacy))) {
+            return legacy;
+        }
+        Map<String, Object> settings = new LinkedHashMap<>();
+        if (legacy.get("settings") instanceof Map<?, ?> stored) {
+            stored.forEach((k, v) -> settings.put(String.valueOf(k), v));
+        }
+        Map<String, Object> out = new LinkedHashMap<>(legacy);
+        if (value == null) {
+            settings.remove(LegacySettings.SUBJECT_SEED);
+        } else {
+            settings.put(LegacySettings.SUBJECT_SEED, value);
+        }
+        if (settings.isEmpty()) {
+            out.remove("settings");
+        } else {
+            out.put("settings", settings);
+        }
+        return out;
     }
 
     private Versioned<Scenario> find(Caller caller, String id) {

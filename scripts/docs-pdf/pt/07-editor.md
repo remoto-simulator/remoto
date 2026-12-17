@@ -94,6 +94,7 @@ Dois cuidados:
 | **Nome** | O nome que aparece na lista. Numa cópia, renomear é o que a torna sua: enquanto o nome é o do cenário público, a lista a mostra como *cópia de* |
 | **Descrição** | Um texto livre: o que o cenário simula e o que você mudou |
 | **Semente** | O número inteiro que inicia os sorteios. A mesma semente dá sempre o mesmo resultado; outra dá outra realização do mesmo experimento |
+| **Semente do sujeito** (novo no ReMoto 4) | Opcional, ao lado da semente: um inteiro até 2<sup>53</sup> de onde saem os sorteios que montam a pessoa (limiares e velocidades dos axônios, limiares dos neurônios, posições das unidades, conexões, o MUAP do Fortran e as velocidades da gaussiana). Com ela, duas sementes dão a mesma pessoa com outro ruído; vazia, a semente sorteia também a pessoa |
 
 ### Duração e passo
 
@@ -150,6 +151,14 @@ O bloco **Pulso e limiar do axônio** (novo no ReMoto 4) decide como cada axôni
 | **Limiar do axônio** | *Por corrente (original)*: o axônio dispara quando a intensidade passa do limiar dele, qualquer que seja a largura. *Por carga, com vazamento*: o axônio integra o estímulo com uma constante de tempo e dispara quando a carga passa do limiar, o que dá a curva intensidade-duração; pulsos longos favorecem os axônios sensoriais. *Nó de Ranvier*: cada axônio tem um nó com os canais do modelo de axônio humano, de onde saem a curva intensidade-duração, a refratariedade, a supernormalidade e a acomodação |
 | **Constante de tempo, axônios motores / sensoriais [ms]** | Só no limiar por carga. A cronaxia é a constante de tempo × ln 2 |
 | **Coeficiente de variação do limiar do axônio** e **da velocidade do axônio** | A dispersão entre os axônios, motores e sensoriais, em torno dos valores das telas *Motoneurônios* e *Fibras sensoriais* |
+| **Temperatura dos nós [°C]** | Só com o limiar *Nó de Ranvier*, de 15 a 45, por nervo; vazia, 36 °C. As taxas e as condutâncias do nó a seguem com os Q10 do axônio humano. Com outro limiar não tem efeito e não é gravada |
+
+O bloco **O membro** (novo no ReMoto 4) reúne o que depende da pessoa:
+
+| Campo | O que é |
+|---|---|
+| **Temperatura da pele [°C]** | De 15 a 45; vazia, as velocidades das tabelas, tomadas como as de 32 °C. Cada axônio motor muda 1,1 m/s e cada aferente 1,7 m/s por grau |
+| **Escala das distâncias dos nervos** | Um fator acima de 0 que multiplica uma vez, ao salvar, as duas distâncias de cada nervo, como o `Scenario.scale_nerves` do pyremoto: 1,1 para uma pessoa 10% mais alta que o sujeito do cenário. Não é gravado, e a mensagem depois de salvar dá as distâncias novas |
 
 ## Estrutura
 
@@ -176,6 +185,7 @@ axônio dispara segundo um processo aleatório cuja taxa média o cenário coman
 | **Alvo** | O que o sinal modula: *ISI* (o Pico é somado à média do ISI, em ms) ou *taxa* (o Pico é somado à taxa, em disparos/s) |
 | **Início, Fim, Pico, Frequência, Atraso, Largura, Frequência da modulante, Fator de modulação** | Os campos do sinal |
 | **Modulação por série** (novo no ReMoto 4) | Os pontos, tempo [ms] e valor. Com o alvo *taxa* e a média do ISI em 0, o valor é a própria taxa: qualquer perfil de taxa |
+| **Ordem do processo gama no tempo** (novo no ReMoto 4) | Para um trato com processo gama, pares de um tempo [ms] e uma ordem, como `0 10; 2000 1`: cada ordem vale do seu tempo até o próximo, e o Std antes do primeiro. É o comando do ReMoto_AIDP, com ordem 10 nos primeiros 2 s. Vazio, a ordem do Std a simulação inteira |
 | **Trens de disparo importados** (novo no ReMoto 4.6) | Cada trato que recebeu trens feitos fora do ReMoto (`tractSpikeTrains`, gravado por **Trens de disparo de um arquivo CSV**, abaixo, ou pelo `Scenario.set_tract_trains` do pyremoto), com o número de trens e de disparos, e *Trens*: *Mantidos* ou *Retirados*. Esse trato dispara os seus trens, um por axônio: a distribuição, a média do ISI, o desvio padrão e a modulação dele não chegam às sinapses, mas ainda definem os números que o gerador sorteia (mudá-los dá outra realização do resto da corrida, como outra semente daria), e os **Axônios** têm de continuar sendo o número de trens; para mudá-los, retire os trens e salve antes |
 | **Trens de disparo de um arquivo CSV** (novo no ReMoto 4.7), abaixo da tela | Dá ao trato escolhido os trens de um arquivo CSV e salva o cenário na hora. Um disparo por linha, `axônio,instante_ms`: os axônios contados a partir de 0, em qualquer ordem, e uma linha de cabeçalho permitida, pelas mesmas regras do `Scenario.set_tract_trains`, de modo que o mesmo arquivo dá os mesmos trens nos dois. O trato fica com tantos axônios quanto o maior axônio mais um, ou o número em *Axônios*, que guarda os axônios sem disparos no fim. Um arquivo que quebra uma regra é recusado com o número da linha, e o cenário fica como estava; um trato recebe no máximo 1.000 axônios e 1.000.000 de disparos. A página avisa quando os axônios do trato mudaram, quando há disparos depois do fim da simulação (eles não chegam às sinapses) e quando o trato não está ativo. *Baixar os trens de …* dá os trens de cada trato num arquivo assim, que importado de novo dá os mesmos trens |
 
@@ -296,6 +306,7 @@ Para cada músculo e cada tipo de fibra (Ia, Ib, II), com "de" e "até":
 | **Velocidade de condução do axônio [m/s]** | Decide quando o disparo chega à medula |
 | **Ordem gama** | A regularidade do disparo que o receptor comanda: o CV dos intervalos é 1/√ordem. 0 mantém as ordens do original (Ia 25, Ib 30, II 400) |
 | **Fração perdida das fibras** (novo no ReMoto 4) | Um valor por tipo, de 0 (nenhuma, como no original) a 1: a fração das fibras contada da maior para baixo, as mais rápidas e as de limiar mais baixo, as primeiras que um pulso no nervo dispara. Uma fibra perdida não dispara nem pelo receptor nem pelo estímulo; as fibras que ficam são as mesmas que sem a perda. Para deixar as fibras mais lentas sem perdê-las, baixe a velocidade de condução do axônio delas |
+| **Velocidades dos axônios de uma gaussiana truncada** (novo no ReMoto 4) | Para cada tipo, quatro números em m/s, a média, o desvio-padrão, o mínimo e o máximo (`62 3 55 70`): as velocidades das fibras são sorteadas dessa distribuição, como no ReMoto em Fortran, a mais lenta para a primeira fibra. Vazio, as velocidades de "de" a "até" |
 | **Período refratário absoluto do axônio sensorial [ms]** | Um valor para todos os núcleos, de no mínimo 1 ms |
 
 ### Interneurônios
@@ -324,6 +335,7 @@ Para cada núcleo, tipo a tipo (S, FR, FF), com "de" e "até":
 | **Perda de motoneurônios** (novo no ReMoto 4) | **Fração perdida do núcleo**, de 0 a 1: a fração dos motoneurônios, a partir do maior, que nunca disparam, nem no soma nem no axônio. Eles não fazem força nem EMG e não excitam células de Renshaw; os que ficam são os mesmos de sem a perda. **Fração reinervada das fibras dos motoneurônios perdidos**, de 0 a 1: a fração das fibras dos perdidos que as unidades que ficam adotam, todas na mesma proporção; o abalo e o MUAP de cada unidade que fica crescem pelo mesmo fator, e com 1 o núcleo recupera a força máxima do núcleo inteiro |
 | **Modulação das correntes persistentes** (novo no ReMoto 4) | **Fator das correntes persistentes**, 0 ou mais, um valor para o núcleo: escala juntos o ganho da corrente de cálcio do dendrito (com o nível de neuromodulação de todos os núcleos) e, na cinética contínua, o sódio persistente do soma, como fazem a serotonina e a noradrenalina do tronco encefálico. 1, o padrão, as deixa como no original; 0 as desliga. Com a membrana de pulsos e o nível de neuromodulação em 0, como nos cenários do banco original, não muda nada |
 | **Todos os núcleos** | Período refratário absoluto do soma e do axônio motor [ms]; coeficiente de variação do limiar do motoneurônio e do limiar do canal de cálcio; **Nível de neuromodulação**, de 0 a 1, que na cinética contínua é o ganho da corrente de cálcio do dendrito |
+| **Velocidades dos axônios de uma gaussiana truncada** (novo no ReMoto 4) | Quatro números em m/s para o núcleo, a média, o desvio-padrão, o mínimo e o máximo (`52 6 40 64`): as velocidades dos axônios motores são sorteadas dessa distribuição, como o ReMoto em Fortran faz para as doenças desmielinizantes, a mais lenta para a primeira unidade. Vazio, as velocidades de "de" a "até" de cada tipo |
 
 O limiar do axônio (em mA) é o que decide quais unidades um pulso no nervo excita direto; a velocidade de
 condução decide a latência da onda M e é o parâmetro que a desmielinização altera.
@@ -343,6 +355,7 @@ O que cada disparo de motoneurônio produz no músculo. Um músculo de cada vez.
 | **Espessura média** de cada músculo e **da camada de pele [mm]** | A geometria do volume condutor |
 | **Constante da atenuação da amplitude** e **do alargamento da duração do MUAP [1/mm]** | Quanto o potencial cai e se alarga com a profundidade da unidade |
 | **Relação ruído/EMG** | O ruído branco somado ao EMG, como fração do sinal |
+| **Curvas do MUAP** (novo no ReMoto 4) | Uma escolha para o músculo: as do original ou as do ReMoto em Fortran, cujas duas curvas não são normalizadas pelo pico (cerca de 0,51 e 0,69 do fator de escala) e cuja curva, amplitude e duração são sorteadas para cada unidade. Muda o EMG e nenhum disparo ou força |
 
 **A escolha do modelo de músculo decide o que os proprioceptores veem.** Só o modelo do tipo Hill calcula
 o comprimento do fascículo, e por isso só com ele o fuso vê o movimento do tornozelo. Com os modelos de
@@ -357,8 +370,9 @@ Os parâmetros do modelo de músculo que estiver em uso; os dos outros modelos a
 | Modelo | Campos |
 |---|---|
 | Segunda ordem | Pico [N] e tempo até o pico [ms] do abalo, por tipo |
-| Raikova-Aladjov | Os mesmos, mais o tempo de meia relaxação [ms] |
+| Raikova-Aladjov | Os mesmos, mais o tempo de meia relaxação [ms]. O modelo do tipo Hill também os lê quando a ativação dele é a de Raikova-Aladjov |
 | Tipo Hill | Comprimento ótimo [m], força máxima do músculo [N], massa [kg], coeficiente de viscosidade, coeficiente elástico do elemento paralelo, ângulo de penação [deg], comprimento frouxo do tendão [m], rigidez do tendão, curvatura da região de pé do tendão, comprimento no início da região linear |
+| Tipo Hill: ativação e aceleração (novo no ReMoto 4) | Uma de cada para o músculo. **Ativação**: o abalo de segunda ordem do original, ou o abalo de Raikova-Aladjov do ReMoto_AIDP, somado sobre os disparos e saturado. **Aceleração**: a do original, ou a do ReMoto_AIDP, que é a primeira dividida pelo cos² do ângulo de penação; o equilíbrio é o mesmo |
 
 ### Proprioceptores
 

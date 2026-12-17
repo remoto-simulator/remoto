@@ -420,6 +420,58 @@ class EditorIntegrationTest {
                         .header().string("HX-Redirect", containsString("/editor/")));
     }
 
+    /**
+     * The seed of the subject sits beside the seed on the Scenario screen (issue #123): a whole number
+     * goes to {@code settings.subjectSeed}, an empty field takes it out, and a save that leaves the
+     * field empty writes the scenario as it was. Before, it was reachable only through the file.
+     */
+    @Test
+    void theSeedOfTheSubjectIsBesideTheSeed() throws Exception {
+        String id = copyAs("helena");
+        Scenario before = scenario("helena", id);
+        assertThat(before.legacy()).as("the public scenario has no settings").doesNotContainKey("settings");
+        String page = mvc.perform(get("/editor/" + id).session(session("helena")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+        assertThat(page).contains("class=\"par-campos\"").contains("Seed of the subject")
+                .contains("name=\"subjectSeed\" value=\"\"");
+
+        saveGeneral("helena", id, before, "");
+        assertThat(scenario("helena", id).legacy()).as("empty, the scenario as it was").isEqualTo(before.legacy());
+
+        saveGeneral("helena", id, before, "7");
+        Scenario seven = scenario("helena", id);
+        assertThat(((Number) ((java.util.Map<?, ?>) seven.legacy().get("settings")).get("subjectSeed")).longValue())
+                .isEqualTo(7);
+        assertThat(seven.seed()).as("the seed of the run is another").isEqualTo(before.seed());
+        assertThat(mvc.perform(get("/editor/" + id).session(session("helena")))
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8))
+                .contains("name=\"subjectSeed\" value=\"7\"");
+
+        saveGeneral("helena", id, before, "");
+        assertThat(scenario("helena", id).legacy()).as("taken out with the settings it made")
+                .isEqualTo(before.legacy());
+
+        for (String invalid : List.of("1.5", "abc", "9007199254740993", "-9007199254740993")) {
+            mvc.perform(post("/editor/" + id).session(session("helena")).with(csrf())
+                            .header("Accept-Language", "pt-BR")
+                            .param("screen", "general").param("etag", etag("helena", id))
+                            .param("name", before.name()).param("seed", Long.toString(before.seed()))
+                            .param("subjectSeed", invalid))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("Semente do sujeito: um número inteiro")))
+                    .andExpect(content().string(containsString("value=\"" + invalid + "\"")));
+        }
+        assertThat(scenario("helena", id).legacy()).as("nothing refused was saved").isEqualTo(before.legacy());
+    }
+
+    private void saveGeneral(String who, String id, Scenario before, String subjectSeed) throws Exception {
+        mvc.perform(post("/editor/" + id).session(session(who)).with(csrf())
+                        .param("screen", "general").param("etag", etag(who, id))
+                        .param("name", before.name()).param("seed", Long.toString(before.seed()))
+                        .param("subjectSeed", subjectSeed))
+                .andExpect(status().is3xxRedirection());
+    }
+
     private List<String> nomesDe(MockHttpSession quem) throws Exception {
         MvcResult r = mvc.perform(get("/api/scenarios").session(quem)).andExpect(status().isOk()).andReturn();
         return JsonPath.read(r.getResponse().getContentAsString(), "$[*].name");

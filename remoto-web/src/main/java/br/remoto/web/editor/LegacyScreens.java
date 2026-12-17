@@ -7,6 +7,7 @@ import br.remoto.web.editor.LegacyScreen.Part;
 import br.remoto.web.editor.LegacyScreen.SelectorDef;
 import br.remoto.web.editor.ScreenView.Layout;
 import br.remoto.web.i18n.Messages;
+import br.remoto.core.model.neuron.Temperature;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ModulatingSignal;
@@ -343,10 +344,23 @@ public final class LegacyScreens {
                             + Messages.msg("editor.tractTrains.count", t.tract().getSpikeTrainCount(), t.spikes());
                 },
                 List.of(Field.choice("Trains", "trains", TractTrains.KEPT, "Kept", TractTrains.REMOVED, "Removed")));
+        // the order of the gamma process over time (issue #89); last, so the fields before keep their names
+        Part orderSeries = new Part("Order of the gamma process over time (new in ReMoto 4)", Layout.LIST,
+                (conf, sel) -> {
+                    List<NeuronVO> tracts = new ArrayList<>(conf.getNeuronTypes(ReMoto.DT, ReMoto.TR));
+                    Collections.sort(tracts);
+                    List<ConfAdapters.TractOrder> list = new ArrayList<>();
+                    for (NeuronVO tract : tracts) {
+                        list.add(new ConfAdapters.TractOrder(tract));
+                    }
+                    return list;
+                },
+                item -> tractLabel(((ConfAdapters.TractOrder) item).tract()),
+                List.of(Field.text("Points: time [ms] and order", "orderSeries")));
         return new LegacyScreen("input", "Descending Commands",
                 "The descending tracts that drive the pools from above: how many axons each one has, how"
                         + " regularly they fire, and how their mean rate changes over time.", List.of(),
-                List.of(inputs, noises, series, trains),
+                List.of(inputs, noises, series, trains, orderSeries),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     List<Object> modulations = new ArrayList<>();
@@ -408,7 +422,13 @@ public final class LegacyScreens {
                                 + " still set the numbers its generator draws: changing them gives another"
                                 + " realization of the rest of the run, as another seed would. Removing the trains"
                                 + " gives the tract back its point process, with the values above; after the save,"
-                                + " its axons can change."));
+                                + " its axons can change.",
+                        "Order of the gamma process over time: pairs of a time (ms) and an order, as \"0 10; 2000"
+                                + " 1\". Each order holds from its time to the next, and the Std of the tract before the"
+                                + " first; each spike is drawn with the order of the instant the tract fires, as in"
+                                + " ReMoto_AIDP, whose command has order 10 in its first 2 s and 1 or 7 afterwards. It"
+                                + " has no effect outside"
+                                + " the gamma process. Empty: the order of the Std for the whole run."));
     }
 
     /**
@@ -743,6 +763,15 @@ public final class LegacyScreens {
                         .because("editor.why.mn.thresholdSpread"),
                 ReMoto.mnSomaRefractoryPeriod, ReMoto.mnAxonRefractoryPeriod,
                 ReMoto.thresholdCv, ReMoto.thresholdCaCv, ReMoto.gammaCa);
+        // one distribution for the pool (issue #86), read from its first type and copied to the others
+        // on saving; last, so the fields before keep their names
+        Part velocities = new Part("Axon velocities from a truncated Gaussian (new in ReMoto 4)", Layout.MATRIX,
+                (conf, sel) -> {
+                    List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
+                    return types.isEmpty() ? types : List.of(new ConfAdapters.VelocityGaussian((NeuronVO) types.get(0)));
+                },
+                item -> EditorTexts.t("Value"),
+                List.of(Field.text("Mean, SD, minimum and maximum [m/s]", "velocityGaussian")));
         return new LegacyScreen("motoneuron", "Parameters of the alpha motoneurons",
                 "The alpha motoneurons of a pool, type by type (S, FR and FF): the geometry and the"
                         + " passive electrical properties of the soma and of the dendrite, and the axon that carries"
@@ -751,9 +780,20 @@ public final class LegacyScreens {
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
-                List.of(membrane, electrotonic, geometry, stored, block, loss, modulation, fWave, constants),
+                List.of(membrane, electrotonic, geometry, stored, block, loss, modulation, fWave, constants,
+                        velocities),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
+                    if (!items.get(9).isEmpty()) {
+                        double[] d = ((ConfAdapters.VelocityGaussian) items.get(9).get(0)).neuron().getVelocityDistribution();
+                        for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
+                            if (d == null) {
+                                ((NeuronVO) o).clearVelocityDistribution();
+                            } else {
+                                ((NeuronVO) o).setVelocityDistribution(d[0], d[1], d[2], d[3]);
+                            }
+                        }
+                    }
                     if (!items.get(4).isEmpty()) {
                         double blocked = ((NeuronVO) items.get(4).get(0)).getBlockedAxons();
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
@@ -803,6 +843,13 @@ public final class LegacyScreens {
                                 + " ms, and the neuromodulation level stays in [0, 1]. The properties marked with an"
                                 + " asterisk are coefficients of variation, not standard deviations: the dispersion"
                                 + " applied is the parameter value times the coefficient.",
+                        "Axon velocities from a truncated Gaussian: four numbers in m/s, the mean, the standard"
+                                + " deviation, the minimum and the maximum, as \"52 6 40 64\". The velocities of the"
+                                + " pool are drawn from that distribution as the Fortran ReMoto does for demyelinating"
+                                + " diseases, sorted and given by the index, the slowest to the first unit, with a seed"
+                                + " of their own, so no other draw changes. Empty: the velocities of the original, linear"
+                                + " along each type, from the Axon conduction velocity above. One distribution for the"
+                                + " pool; the conduction block counts from the slowest axon, as before.",
                         "Columns \"from\"/\"to\": values for the first and the last motoneuron of each type.",
                         "Soma persistent sodium conductance: only the continuous kinetics have this current. By default"
                                 + " it runs along the pool, from " + NeuronVO.PERSISTENT_SODIUM_FIRST + " mS/cm² at its first"
@@ -920,11 +967,23 @@ public final class LegacyScreens {
                 item -> ((NeuronVO) item).getType(),
                 List.of(Field.number("Lost fraction of the fibers", null, "afferentLoss").between(0.0, 1.0)));
         Part constants = miscPart("Refractory period of the axons (all pools)", ReMoto.afAxonRefractoryPeriod);
+        // the velocities of each type drawn from a truncated Gaussian (issue #86); last, so the fields
+        // before keep their names
+        Part velocities = new Part("Axon velocities from a truncated Gaussian (new in ReMoto 4)", Layout.LIST,
+                (conf, sel) -> {
+                    List<ConfAdapters.VelocityGaussian> list = new ArrayList<>();
+                    for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.AF)) {
+                        list.add(new ConfAdapters.VelocityGaussian((NeuronVO) o));
+                    }
+                    return list;
+                },
+                item -> ((ConfAdapters.VelocityGaussian) item).neuron().getType(),
+                List.of(Field.text("Mean, SD, minimum and maximum [m/s]", "velocityGaussian")));
         return new LegacyScreen("sensory", "Parameters of the sensory fibers",
                 "The Ia, II and Ib afferent fibers of a muscle: the axon that carries their spikes to the"
                         + " cord, and how regular the firing driven by the receptors is.",
                 List.of(new SelectorDef("pool", "Pool", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.AF), "editor.mark.af")),
-                List.of(part, order, loss, constants),
+                List.of(part, order, loss, constants, velocities),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     conf.setListNeuronTypes(items.get(0));
@@ -946,6 +1005,9 @@ public final class LegacyScreens {
                         + " stimulus of the nerve. A lost fiber neither excites the cord nor answers the stimulus;"
                         + " the fibers that stay are the same as without the loss. To make the fibers slower,"
                         + " lower their axon conduction velocity, at the top of this screen.",
+                        "Axon velocities from a truncated Gaussian: four numbers in m/s for each type, the mean,"
+                                + " the standard deviation, the minimum and the maximum, as \"62 3 55 70\", drawn as on the"
+                                + " Motoneurons screen. Empty: the velocities of the original, linear along the type.",
                         "Refractory period of the axons: one value for every pool and every type of fiber, at"
                         + " least " + ReMoto.minRefractoryPeriod + " ms. The spread of the axon thresholds and"
                         + " conduction velocities is on the Nerve Stimulation screen."));
@@ -982,12 +1044,27 @@ public final class LegacyScreens {
                 ReMoto.thickness + ReMoto.SOL, ReMoto.thickness + ReMoto.MG, ReMoto.thickness + ReMoto.LG,
                 ReMoto.thickness + ReMoto.TA, ReMoto.skinLayer, ReMoto.tauAttenuation, ReMoto.cteEnlargement,
                 ReMoto.noiseEMG);
+        // one value for the muscle (issue #87): the field reads its first type and the save copies it
+        // to the others. Last, so the field names of the parts before it stay as they were
+        Part muapModel = new Part("Curves of the MUAP (new in ReMoto 4)", Layout.MATRIX,
+                (conf, sel) -> firstOf(conf.getMotorUnitTypes(sel.get("pool"))),
+                item -> EditorTexts.t("Value"),
+                List.of(Field.choice("Version of the curves", "muapModel",
+                                MotorUnitVO.MUAP_REMOTO, "Of the original",
+                                MotorUnitVO.MUAP_FORTRAN, "Of the Fortran ReMoto, drawn for each unit")
+                        .whenMissing(MotorUnitVO.MUAP_REMOTO)));
         return new LegacyScreen("motorunit", "Muscles and EMG",
                 "What a motoneuron spike produces in the muscle: a twitch, which sums into the force, and"
                         + " an action potential, which sums into the electromyogram.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
-                List.of(model, muscle, muap, volume),
+                List.of(model, muscle, muap, volume, muapModel),
                 (conf, sel, items) -> {
+                    if (!items.get(4).isEmpty()) {
+                        String chosen = ((MotorUnitVO) items.get(4).get(0)).getMuapModel();
+                        for (Object o : items.get(1)) {
+                            ((MotorUnitVO) o).setMuapModel(chosen);
+                        }
+                    }
                     conf.setListMotorUnitTypes(items.get(1));
                     conf.setEMGParameters(items.get(2));
                 },
@@ -1010,6 +1087,12 @@ public final class LegacyScreens {
                                 + " amplitude of a MUAP falls and its duration widens with the depth of its unit, and"
                                 + " the noise added to the signal, as a fraction of it. One value for every muscle,"
                                 + " whichever is chosen above.",
+                        "Curves of the MUAP: those of the original, or those of the Fortran ReMoto, whose"
+                                + " Hermite-Rodriguez curves are not normalized to the peak (about 0.51 and 0.69 of the"
+                                + " scale factor, against 1), are drawn for each unit and get 5% of dispersion in"
+                                + " amplitude and duration."
+                                + " Its draws come from a generator of their own, so it changes the EMG and no spike"
+                                + " or force. One value for the muscle.",
                         "Which muscles take part is set in Structure → Neural Elements.",
                         // it computes no force, which nothing said (issue #72, S23)
                         "Distributed-Moments Model: kept from the original, it computes the activation of the"
@@ -1043,6 +1126,19 @@ public final class LegacyScreens {
     // screens are registered before the static fields of this class are initialized.
 
     /** The muscle model: the twitch of each model, and the mechanics of the Hill muscle. */
+    /** The activation of the Hill muscle, kept in each type of the muscle (issue #88). */
+    static Field hillActivation() {
+        return Field.choice("Activation", "hillActivation",
+                        MotorUnitVO.HILL_SOCDS, "Second-order twitch (original)",
+                        MotorUnitVO.HILL_RAIKOVA, "Raikova-Aladjov twitch (ReMoto_AIDP)")
+                .whenMissing(MotorUnitVO.HILL_SOCDS);
+    }
+
+    /** The activation of the Hill muscle, read on the motor unit type of the row. */
+    static ModelChoice byHillActivation() {
+        return ModelChoice.ofItem(hillActivation());
+    }
+
     static ModelChoice byMuscle() {
         return ModelChoice.ofScenario(muscleModel());
     }
@@ -1087,6 +1183,11 @@ public final class LegacyScreens {
     /** What the Width of a signal is, on the screens whose signals have no stochastic shape (issue #72, S19). */
     private static final String WIDTH_NOTE = "Width: each pulse of the square signal, the rise of the ramp, and each"
             + " segment of the triangle and of the trapezoid, in ms.";
+
+    /** The first item of a list, alone, or nothing: the one value of a pool kept in each of its types. */
+    private static List<?> firstOf(List<?> types) {
+        return types == null || types.isEmpty() ? List.of() : List.of(types.get(0));
+    }
 
     /** Uma "linha" só: a própria Configuration, como os formulários que usavam conf.get/set direto. */
     private static Part confPart(String title, List<Field> fields) {
@@ -1214,16 +1315,40 @@ public final class LegacyScreens {
                         Field.number("Time constant, motor axons", "ms", "tauMotor")
                                 .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
                         Field.number("Time constant, sensory axons", "ms", "tauSensory")
-                                .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD)));
+                                .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
+                        // empty: the node at 36 °C, as before (issue #124)
+                        Field.number("Temperature of the nodes", "°C", "nodeTemperature")
+                                .between(Temperature.MIN, Temperature.MAX)
+                                .onlyWith(byAxonThreshold(), NerveVO.NODE_THRESHOLD)));
         Part spread = miscPart("Spread of the axons, motor and sensory (all nerves)",
                 ReMoto.axonThresholdCv, ReMoto.axonVelocityCv);
+        // The limb of the person (issue #124): the temperature of the skin, kept, and a factor for the
+        // distances above, applied once on saving. Last, so the field names of the parts before it
+        // stay as they were.
+        Part limb = new Part("The limb: skin temperature and size (new in ReMoto 4)", Layout.MATRIX,
+                (conf, sel) -> List.of(new ConfAdapters.Limb(conf)),
+                item -> EditorTexts.t("Value"),
+                List.of(Field.number("Skin temperature", "°C", "skinTemperature")
+                                .between(Temperature.MIN, Temperature.MAX),
+                        Field.number("Scale of the distances of the nerves", null, "distanceScale").above(0)));
         return new LegacyScreen("stimulation", "Nerve Stimulation",
                 "Electrical pulses on the tibial and the common peroneal nerves, which is how M waves and"
                         + " H reflexes are produced: where the stimulus sits along the nerve, how strong it is, and"
-                        + " how each axon decides to fire.", List.of(), List.of(order, part, pulse, spread),
+                        + " how each axon decides to fire.", List.of(), List.of(order, part, pulse, spread, limb),
                 (conf, sel, items) -> {
+                    Double scale = ((ConfAdapters.Limb) items.get(4).get(0)).getDistanceScale();
                     for (Object o : items.get(1)) {
                         NerveVO nerve = (NerveVO) o;
+                        if (scale != null) {
+                            nerve.setStimulusSpinalEntry(nerve.getStimulusSpinalEntry() * scale);
+                            nerve.setStimulusEndPlate(nerve.getStimulusEndPlate() * scale);
+                        }
+                        // only the node of Ranvier has a temperature, and the engine refuses one
+                        // under another threshold: it is not kept, and the save message says so
+                        if (nerve.getNodeTemperature() != null
+                                && !NerveVO.NODE_THRESHOLD.equals(nerve.getThresholdModel())) {
+                            nerve.setNodeTemperature(null);
+                        }
                         // an inactive nerve sends no pulse, and its stop time must not lengthen the run
                         if (nerve.isActive() && nerve.getTfin() > conf.getTFin()) {
                             conf.setTFin(nerve.getTfin());
@@ -1256,7 +1381,25 @@ public final class LegacyScreens {
                                 + " from the model; the time constants above are not used. The thresholds of the axons"
                                 + " keep their meaning (the current of a 1 ms pulse), and the conduction from the"
                                 + " stimulus site is still a delay. Spikes that come from the soma or the receptor"
-                                + " do not pass through the node model."));
+                                + " do not pass through the node model.",
+                        "Temperature of the nodes: the temperature of the axons at the stimulus site, which only"
+                                + " the node of Ranvier reads. Its channels are those of 36 \u00B0C, and another"
+                                + " temperature changes their rates and conductances by their Q10 (Howells et al., 2013),"
+                                + " so the same stimulus finds another threshold. Empty: 36 \u00B0C, as before. From 15"
+                                + " to 45 \u00B0C. Under another axon threshold it is not kept, and the message after"
+                                + " saving says so.",
+                        "Skin temperature: the conduction velocity of every motor axon changes by 1.1 m/s, and that"
+                                + " of every afferent by 1.7 m/s, per degree from 32 \u00B0C, the skin temperature at"
+                                + " which the velocities of the tables are taken (Halar et al., 1980); the latencies"
+                                + " follow, and the subject is the same. Empty: the velocities of the tables, as"
+                                + " before. From 15 to 45 \u00B0C. Cooling a limb is setting both temperatures: in the"
+                                + " model the velocity of an axon does not follow its node.",
+                        "Scale of the distances of the nerves: the size of the person against that of the subject"
+                                + " of the scenario, the height or the length of the leg of one over that of the other."
+                                + " On saving, both distances of every nerve are multiplied by it, and the message"
+                                + " after saving gives the new ones; the field comes back empty, and the distances"
+                                + " keep the result. A person 10% taller is 1.1. Distances measured in the exam can be"
+                                + " typed in the table instead."));
     }
 
     /** injectedCurrent.jsp / InjectedCurrentAction. */
@@ -1580,12 +1723,21 @@ public final class LegacyScreens {
         Part raikova = new Part("Twitch parameters (Raikova-Aladjov model)", Layout.MATRIX,
                 (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
                 item -> ((MotorUnitVO) item).getType(),
+                // the Hill muscle reads them too when its activation is that of ReMoto_AIDP (issue #88):
+                // the muscle is one of those listed first, and the activation is that of Raikova or
+                // the muscle is one that reads them whatever the activation
                 List.of(Field.number("Peak", "N", "twitchTension1Raikova", "twitchTension2Raikova")
-                                .onlyWith(byMuscle(), ReMoto.Raikova),
+                                .onlyWith(byMuscle(), ReMoto.Raikova, ReMoto.Hill)
+                                .onlyWith(byHillActivation(), MotorUnitVO.HILL_RAIKOVA)
+                                .or(byMuscle(), ReMoto.Raikova),
                         Field.number("Time-to-peak", "ms", "contractionTime1Raikova", "contractionTime2Raikova")
-                                .onlyWith(byMuscle(), ReMoto.Raikova),
+                                .onlyWith(byMuscle(), ReMoto.Raikova, ReMoto.Hill)
+                                .onlyWith(byHillActivation(), MotorUnitVO.HILL_RAIKOVA)
+                                .or(byMuscle(), ReMoto.Raikova),
                         Field.number("Half relaxation time", "ms", "halfRelaxationTimeRaikova1", "halfRelaxationTimeRaikova2")
-                                .onlyWith(byMuscle(), ReMoto.Raikova, ReMoto.DistributionMoments)));
+                                .onlyWith(byMuscle(), ReMoto.Raikova, ReMoto.DistributionMoments, ReMoto.Hill)
+                                .onlyWith(byHillActivation(), MotorUnitVO.HILL_RAIKOVA)
+                                .or(byMuscle(), ReMoto.Raikova, ReMoto.DistributionMoments)));
         Part hill = new Part("Mechanical parameters (Hill-type model)", Layout.MATRIX,
                 (conf, sel) -> {
                     MuscleVO vo = conf.getMuscle(sel.get("pool"), ReMoto.Hill);
@@ -1603,18 +1755,44 @@ public final class LegacyScreens {
                         Field.number("Toe curvature", "-", "c_T"),
                         Field.number("Length at linear region onset", "L0T", "LR_T")))
                 .onlyWith(byMuscle(), ReMoto.Hill);
+        // one value for the muscle (issues #88 and #118), read from its first type and copied to the
+        // others on saving; after the other parts, so their field names stay as they were
+        Part hillModels = new Part("Hill-type model: activation and acceleration (new in ReMoto 4)", Layout.MATRIX,
+                (conf, sel) -> firstOf(conf.getMotorUnitTypes(sel.get("pool"))),
+                item -> EditorTexts.t("Value"),
+                List.of(hillActivation(),
+                        Field.choice("Acceleration", "hillAcceleration",
+                                MotorUnitVO.HILL_ACCELERATION_REMOTO, "Of the original",
+                                MotorUnitVO.HILL_ACCELERATION_FORTRAN, "Of ReMoto_AIDP")
+                                .whenMissing(MotorUnitVO.HILL_ACCELERATION_REMOTO)))
+                .onlyWith(byMuscle(), ReMoto.Hill);
         return new LegacyScreen("musculotendon", "Muscles and Tendons",
                 "The mechanics of the muscle and of its tendon, in the parameters of whichever muscle"
                         + " model is in use.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
-                List.of(socds, raikova, hill),
+                List.of(socds, raikova, hill, hillModels),
                 (conf, sel, items) -> {
+                    if (!items.get(3).isEmpty()) {
+                        MotorUnitVO first = (MotorUnitVO) items.get(3).get(0);
+                        for (Object o : conf.getMotorUnitTypes(sel.get("pool"))) {
+                            ((MotorUnitVO) o).setHillActivation(first.getHillActivation());
+                            ((MotorUnitVO) o).setHillAcceleration(first.getHillAcceleration());
+                        }
+                    }
                     conf.setTwitchParameters(items.get(0));
                     if (!items.get(2).isEmpty()) {
                         conf.setMuscle(sel.get("pool"), ReMoto.Hill, (MuscleVO) items.get(2).get(0));
                     }
                 },
-                List.of("The parameters used depend on the muscle model chosen in Muscles and EMG."));
+                List.of("The parameters used depend on the muscle model chosen in Muscles and EMG.",
+                        "Activation of the Hill-type model: the twitch of second order of the original, or that of"
+                                + " ReMoto_AIDP, where each spike adds the Raikova-Aladjov twitch of its unit, inside 10"
+                                + " half relaxations, and the sum goes through the saturation of that model. With it, the"
+                                + " Hill-type muscle reads the Raikova-Aladjov parameters above. One value for the muscle.",
+                        "Acceleration of the Hill-type model: that of the original, (F_T\u00B7cos \u03B1 \u2212"
+                                + " F\u00B7cos\u00B2 \u03B1)/m, or that of ReMoto_AIDP, (F_T \u2212 F\u00B7cos \u03B1)/(m\u00B7cos"
+                                + " \u03B1), the first divided by cos\u00B2 \u03B1. The static equilibrium is the same; the"
+                                + " effective inertia is m\u00B7cos \u03B1 against m/cos \u03B1. One value for the muscle."));
     }
 
     // ------------------------------------------------------------------ apoio

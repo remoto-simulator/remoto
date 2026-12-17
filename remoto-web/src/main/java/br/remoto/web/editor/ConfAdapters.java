@@ -44,6 +44,44 @@ public final class ConfAdapters {
     }
 
     /**
+     * The limb of the person on the Nerve Stimulation screen (issue #124): the temperature of the
+     * skin, kept in the configuration (empty: the velocities of the tables, taken at 32 °C), and a
+     * factor for the distances of every nerve, the size of the person against that of the subject
+     * of the scenario. The factor is not kept: the screen applies it once, on saving, to the
+     * distances of the nerves, and shows the distances it gave.
+     */
+    public static final class Limb {
+        private final Configuration conf;
+        private Double distanceScale;
+
+        Limb(Configuration conf) {
+            this.conf = conf;
+        }
+
+        public Double getSkinTemperature() {
+            return conf.getSkinTemperature();
+        }
+
+        public void setSkinTemperature(Double skinTemperature) {
+            conf.setSkinTemperature(skinTemperature);
+        }
+
+        /** Empty on every screen: the factor is applied once and not kept. */
+        public Double getDistanceScale() {
+            return distanceScale;
+        }
+
+        public void setDistanceScale(Double distanceScale) {
+            this.distanceScale = distanceScale;
+        }
+
+        @Override
+        public String toString() {
+            return "Limb";
+        }
+    }
+
+    /**
      * Uma constante da tabela MISCELLANEOUS, na tela do que ela regula. No site antigo todas
      * ficavam juntas na tela "Miscellaneous", dentro de Parâmetros biomecânicos, onde um período
      * refratário ou o ruído do EMG não se procuram (01/12/2026). A tabela e os cenários não mudam:
@@ -139,6 +177,106 @@ public final class ConfAdapters {
      * Commands screen: whether its trains stay. Choosing {@link #REMOVED} gives the tract back its
      * point process, with the distribution, interval and modulation it shows.
      */
+    /**
+     * The order of the gamma process of a descending tract over time (issue #89), as text: pairs of a
+     * time (ms) and an order, "0 10; 2000 1". Each order holds from its time to the next, and the Std
+     * of the tract before the first. Empty: the order of the Std for the whole run.
+     */
+    public static final class TractOrder {
+        private final NeuronVO tract;
+
+        TractOrder(NeuronVO tract) {
+            this.tract = tract;
+        }
+
+        NeuronVO tract() {
+            return tract;
+        }
+
+        public String getOrderSeries() {
+            return br.remoto.core.model.signal.Modulation.formatSeries(tract.getOrderSeriesPoints());
+        }
+
+        public void setOrderSeries(String text) {
+            tract.setOrderSeriesPoints(pairs(text));
+        }
+
+        /** The pairs of the text, in the format of the series of the rate, one pair allowed; null when empty. */
+        static double[] pairs(String text) {
+            if (text == null || text.isBlank()) {
+                return null;
+            }
+            java.util.List<Double> values = new java.util.ArrayList<>();
+            for (String pair : text.trim().split("\\s*[;\\n]\\s*")) {
+                if (pair.isBlank()) {
+                    continue;
+                }
+                String[] f = pair.trim().split("\\s*:\\s*|\\s+");
+                if (f.length != 2) {
+                    throw new IllegalArgumentException(br.remoto.core.text.Texts.text("series.pointFormat",
+                            "cada ponto da série é um tempo (ms) e um valor: \"{0}\"", pair));
+                }
+                try {
+                    values.add(Double.parseDouble(f[0]));
+                    values.add(Double.parseDouble(f[1]));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException(br.remoto.core.text.Texts.text("series.badNumber",
+                            "número inválido na série (use ponto decimal): \"{0}\"", pair));
+                }
+            }
+            return values.stream().mapToDouble(Double::doubleValue).toArray();
+        }
+    }
+
+    /**
+     * The conduction velocities of the axons of a group drawn from a truncated Gaussian (issue #86), as
+     * text: the mean, the standard deviation, the minimum and the maximum, in m/s, "52 6 40 64". Empty:
+     * the velocities of the original, linear along each type.
+     */
+    public static final class VelocityGaussian {
+        private final NeuronVO neuron;
+
+        VelocityGaussian(NeuronVO neuron) {
+            this.neuron = neuron;
+        }
+
+        NeuronVO neuron() {
+            return neuron;
+        }
+
+        public String getVelocityGaussian() {
+            double[] d = neuron.getVelocityDistribution();
+            if (d == null) {
+                return "";
+            }
+            StringBuilder sb = new StringBuilder();
+            for (double v : d) {
+                sb.append(sb.isEmpty() ? "" : " ").append(Field.format(v));
+            }
+            return sb.toString();
+        }
+
+        public void setVelocityGaussian(String text) {
+            if (text == null || text.isBlank()) {
+                neuron.clearVelocityDistribution();
+                return;
+            }
+            String[] f = text.trim().split("\\s*;\\s*|\\s+");
+            double[] v = new double[4];
+            try {
+                if (f.length != 4) {
+                    throw new NumberFormatException();
+                }
+                for (int i = 0; i < 4; i++) {
+                    v[i] = Double.parseDouble(f[i].replace(',', '.'));
+                }
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException(br.remoto.web.i18n.Messages.msg("editor.velocityGaussian.format"));
+            }
+            neuron.setVelocityDistribution(v[0], v[1], v[2], v[3]);
+        }
+    }
+
     public static final class TractTrains {
         public static final String KEPT = "kept";
         public static final String REMOVED = "removed";

@@ -89,7 +89,15 @@ final class EditEverything {
                                         || cell.name().endsWith(".persistentModulation")
                                         || cell.name().endsWith(".afferentLoss")
                                         || cell.name().endsWith(".percentageOfMVC")
-                                        || cell.name().endsWith(".cdMotoneuronModel")) {
+                                        || cell.name().endsWith(".cdMotoneuronModel")
+                                        // the curves of the MUAP, the activation and the acceleration of the
+                                        // Hill muscle, the order of the tracts over time and the Gaussian of
+                                        // the velocities (issues #86 to #89 and #118)
+                                        || cell.name().endsWith(".muapModel")
+                                        || cell.name().endsWith(".hillActivation")
+                                        || cell.name().endsWith(".hillAcceleration")
+                                        || cell.name().endsWith(".orderSeries")
+                                        || cell.name().endsWith(".velocityGaussian")) {
                                     continue; // campo novo, que o DAO original não gravava: a referência é anterior a ele
                                 }
                                 if (item.id().equals("joint") && cell.name().endsWith(".cdJointModel")
@@ -98,9 +106,11 @@ final class EditEverything {
                                 }
                                 if ((item.id().equals("joint") || item.id().equals("proprioceptors")
                                         || item.id().equals("sensory")) && cell.name().startsWith("p1.")
-                                        || item.id().equals("stimulation") && cell.name().startsWith("p2.")) {
+                                        || item.id().equals("stimulation") && cell.name().startsWith("p2.")
+                                        || item.id().equals("stimulation") && cell.name().startsWith("p4.")) {
                                     // partes novas, posteriores à referência: sinais no tempo (ângulo imposto,
-                                    // fusimotor), ordem gama dos aferentes, pulso e limiar do estímulo do nervo
+                                    // fusimotor), ordem gama dos aferentes, pulso e limiar do estímulo do nervo,
+                                    // temperatura da pele e escala das distâncias (issue #124)
                                     continue;
                                 }
                                 if (item.id().equals("synapse") && cell.name().startsWith("p2.")) {

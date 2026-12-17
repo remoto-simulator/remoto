@@ -964,6 +964,9 @@ kbd {
 .form-trens input.numero { width: 7em; }
 .baixar-trens { margin: 0; padding-left: 20px; }
 .baixar-trens small { color: var(--suave); margin-left: 6px; }
+/* two short fields side by side while they fit (the two seeds), one under the other when not */
+.form-geral .par-campos { display: flex; flex-wrap: wrap; gap: 10px 16px; }
+.form-geral .par-campos label { flex: 1 1 220px; min-width: 0; }
 
 /* tela de resultados do motor original */
 .resultados { margin: 8px 0 12px; }

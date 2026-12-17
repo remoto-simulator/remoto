@@ -73,6 +73,34 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `datasets/ankleimage2024.md`) hold the guided ramps at each angle, not the maximal contractions,
   so the torque against the angle of the model is reported alone. The validity matrix has a row
   per measure in place of the one for issue #100. No result changes.
+- **The editor of the site has a field for each setting that only the file and pyremoto reached**
+  (issue #140).
+  - The *Scenario* screen has *Seed of the subject* beside *Seed* (issue #123). A whole number from
+    −2^53 to 2^53 goes to `settings.subjectSeed`; an empty field takes it out.
+  - The *Nerve Stimulation* screen has a new part, *The limb: skin temperature and size* (issue
+    #124). *Skin temperature* (°C, 15 to 45) is `skinTemperature`; empty, the velocities of the
+    tables. *Scale of the distances of the nerves* is a factor applied once on saving to both
+    distances of every nerve, as `Scenario.scale_nerves` does. The message after saving gives the
+    new distances, and the factor is not kept.
+  - The pulse part of that screen has a column *Temperature of the nodes*, which is
+    `nerveStimulus.<nerve>.temperature`. Only the axon threshold *Node of Ranvier* reads it. Under
+    another threshold the engine refuses the file, so the screen does not keep the value, and the
+    message after saving says so.
+  - *Muscles and EMG* has *Curves of the MUAP*, `muapModel` (issue #87): those of the original or
+    those of the Fortran ReMoto, one choice for the muscle.
+  - *Muscles and Tendons* has *Activation* and *Acceleration* of the Hill-type model,
+    `hillActivation` and `hillAcceleration` (issues #88 and #118), one of each for the muscle. With
+    the Raikova-Aladjov activation the Hill muscle reads the Raikova-Aladjov parameters of that
+    screen, which the screen dimmed under the Hill muscle; it now dims them only with the activation
+    of the original.
+  - *Descending Commands* has *Order of the gamma process over time*, `tractOrderSeries` (issue
+    #89): pairs of a time and an order for each tract, written as the series of the rate.
+  - *Motoneurons* and *Sensory Fibers* have *Axon velocities from a truncated Gaussian*,
+    `axonVelocityDistribution` (issue #86): the mean, the standard deviation, the minimum and the
+    maximum in m/s, one for the pool of motoneurons and one for each type of fiber.
+  - An empty field, or the option of the original, takes the key out of the settings, and a screen
+    saved without these fields writes the scenario as it was. The engine does not change, and no
+    result changes.
 
 ### Changed
 
