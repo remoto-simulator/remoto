@@ -171,6 +171,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   The validity matrix has a row per measure in place of the one for issue #101. No default changes,
   and no result changes.
 
+- **The thresholds of the Ia afferents, the sensory time constant and the Ia synapse against the
+  H/M curves of Krenn et al.** (issue #148). Section 14.2 of `MODEL-NOTES.md` searches 1078 sets
+  of the three, with the time constant of the motor axons, in `projectfr-h-reflex-m-wave` with the
+  keys of the clone of issue #139. A map of the H reflex and the M wave against the two intensities
+  equivalent to a pulse of 1 ms, one for the motor axons and one for the Ia, predicts the curves of
+  the eight widths of every set. Direct sweeps of the best set, seeds 1 to 3, confirm the
+  prediction. That set is the Ia thresholds of the PTN times 0.35, `tauSensory` 1.0 ms and the
+  conductance of the Ia synapses on the motoneurons times 0.55. With it, the H reflex comes before
+  the M wave at every width: the ratio of the thresholds goes from 0.69–0.72 at 50 µs to 0.37–0.38
+  at 2000 µs. Hmax/Mmax is 0.48 to 0.58 at every width, and the two chronaxies are 512–518 and
+  1023–1029 µs. All of these are inside the quartiles of the 12 people. The M wave at Hmax is
+  inside them at 13 of the 24 widths and seeds. Section 14 now says that configuration 24 spreads
+  every axon threshold by a noise of 5%. The validity matrix has five rows for the set. No default
+  changes, and no result changes; which set a scenario carries is for the authors to decide.
+
 ### Changed
 
 - **A field of real numbers shows a decimal place on the screens of the editor** (issue #141), in
