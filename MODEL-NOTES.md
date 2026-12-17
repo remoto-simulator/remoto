@@ -86,7 +86,10 @@ The status is what the comparison found, in its condition only:
 | Slowing of the relaxation of an FF unit with fatigue | as above, the middle FF unit | Burke et al. (1973), Text-fig. 1 (published figure) | from the peak of a train to half of it, 147 ms in the first and 218 ms in the 120th, against a marked slowing, mostly of the falling phase, with no number | as above | open: no number to compare, and the model slows the rise with the fall | section 24 |
 | Fatigue of the muscle, without the option | every public scenario but `fatigue-mg-stimulation` | — | a unit gives the same twitch at every spike | `muscleFatigue` absent or 0, the default | absent (by default) | `MuscleFatigueTest`; issue #105 |
 | Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
-| Intrinsic stiffness and reflex gain against perturbations of the position of the ankle | — | van 't Veld et al. (2021) (licences in issue #102) | — | — | not checked | issue #102 |
+| Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m) and with no command (rest) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 37.1 N·m/rad at −4.30 N·m (41.0 with a point every 1 ms) and 18.1 at rest, against medians of 90.9 (75.9–105.2) at −5 N·m and 51.6 (31.9–79.9) at 0 N·m; below the lowest period of every subject (45.7–90.3 and 20.1–55.6) | seed 1, step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both | does not reproduce | section 25 |
+| Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m, 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25 |
+| Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 32.8 and M2 1.0 times the background, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 |
+| Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.01 ± 0.05 and the velocity 0.57 ± 0.06, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); M2 against the velocity 0.64 ± 0.15 and the duration 0.26 ± 0.05, against 0.36 (0.12–0.78) and 0.26 (−0.01–0.55) | as above, one ramp per condition | does not reproduce (M1); reproduces (M2, velocity and duration) | section 25 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -612,10 +615,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 59 public scenarios and the old database configurations
+## 3. The 60 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 59 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 60 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -649,7 +652,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 59 public scenarios escape it because the conversions
+state of the database configurations. The 60 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -779,6 +782,9 @@ what it is given is. On what has been measured, the second.
 
 Against recorded afferents, the cat and the rat stretched as here with no fusimotor drive, the shape
 of the response reproduces and its dependence on the history of the stretch is absent (section 22).
+Against the stretch reflex of the soleus of people (ramps into dorsiflexion), the M1 that the
+spindle drives through the Ia afferents does not grow with the acceleration of the stretch, as it
+does in them, and grows more with its velocity (section 25).
 
 ### 6.1 The chain fibre is integrated and contributes nothing
 
@@ -1628,12 +1634,12 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 59 public scenarios:
-- the 44 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 60 public scenarios:
+- the 45 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the 59 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
+- every Ia→motoneuron row of the 60 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
   is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -3063,3 +3069,163 @@ the force of the muscle came out with one sample, which was not investigated.
 **What it does not do.** The units do not recover, the MUAP does not change with fatigue (the EMG of
 a tired unit is that of a rested one), the motoneuron does not tire (issue #93), and the fatigability
 is the same in every unit of a type.
+
+## 25. Intrinsic stiffness and reflex gain against perturbations of the position of the ankle, and the M1 and M2 reflexes
+
+**What is compared (issue #102).** Two studies of the group of van 't Veld, on the same device: the
+subject seated, the knee at 150°, the right foot on a plate that a motor turns about the ankle. In
+van 't Veld et al. (2021a; 4TU.ResearchData, collection 5281478, CC BY 4.0,
+`datasets/vantveld2021a.md`) 10 adults held a mean torque of 0 or −5 N·m (plantar flexion, from the
+torque at rest) for periods of 60 s, 100 periods at each, while the device moved the ankle with a
+pulse-step perturbation of 2° (0.035 rad; steps and short pulses at random, with edges of 40 ms). An
+online parallel cascade (Ludvig and Kearney, 2007) estimated the intrinsic stiffness K, with the
+damping B and the inertia I, from a regression of the torque on the position, the velocity and the
+acceleration, and the reflex gain G, the sum of the impulse response from the half-wave rectified
+velocity to the rest of the torque at lags of 44 to 400 ms. The subjects saw K or G on a screen and
+were free to change it, co-contracting or not, so a period is not a relaxed state. In van 't Veld et
+al. (2021b; 4TU 15281625, CC BY 4.0, `datasets/vantveld2021b.md`) 10 adults held −3 N·m (the mean of
+a trial is −3.29 to −4.00 N·m, median −3.63, over the 120 trials) while the device applied
+ramp-and-hold perturbations into dorsiflexion, 49 per trial and 12 trials per subject, crossing a
+maximal acceleration of 140 or 175 rad/s², a maximal velocity of 2 to 3 rad/s and a duration of 30
+to 75 ms; the surface EMG of the soleus and the gastrocnemii shows the M1 and M2 stretch reflexes.
+Of both datasets, only the position of the public scenario below is in this repository.
+
+**ReMoto.** The public scenario E8, `ankle-position-perturbations`: `projectfr-ankle-impedance`
+(configuration 24; the soleus, the two gastrocnemii and the tibialis anterior as Hill muscles, the
+angle imposed) with the Ia afferents of the four muscles on (400, 160, 160 and 280; off in that
+scenario) and no fusimotor drive (`gammaDynamic` and `gammaStatic` 0, as there), the CM_ext tract at
+a constant 53 spikes/s, and the ankle angle following, after 2 s at rest, 20 s of the position
+measured in subject 6 (`Trial4C1R1`, the last 20 s of its second period, at −4.8 N·m, with K on the
+screen), a point every 2 ms (10,001 points). Its mean torque is −4.30 N·m from the torque at rest,
+which in ReMoto is the passive torque at 0° with no command and no perturbation, −2.789 N·m: the
+device too takes the torque at rest at the start of a trial as its zero. The variants are runs of 22
+s with a point every 1 ms: the same scenario (−4.29 N·m); no command (rest, +0.37 N·m); the 30
+Ia→motoneuron conductances of the four muscles off, with the command at 53 spikes/s; and
+`gammaDynamic` 50 and `gammaStatic` 48, the values of the position task, with no command, where the
+reflex alone takes the torque to −5.05 N·m. For the reflexes, the 49 ramps of a trial of subject 1
+of 2021b (`Trial4C1R2`), the measured position every 1 ms, each from 0.8 s before its start to 1.1 s
+after (the ramp, the 0.45 s held and the return), one after the other after 2 s at rest, 95.3 s in
+all, imposed on the same scenario with CM_ext at 61 spikes/s; with the ankle still, 47, 56, 59 and
+70 spikes/s give −0.62, −2.15, −3.11 and −6.98 N·m from rest, and before the ramps (50 to 150 ms
+before each) the run is at −2.99 N·m. Seed 1, step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`, on an AMD Ryzen
+5 7500X3D with Windows 11 and Java 25.0.5.
+
+**How it is measured.** K and G: the same identification on the people and on ReMoto, a port to
+Python of the online algorithm in the code of the group (`Code.zip`, MIT; read as text, not run).
+From the signals stored in a trial of subject 6 the port gives the online estimates stored with them
+to 0.9% (K) and 1.8% (G) at the end of each of its five periods. It is used here in its batch form,
+with the same filters and lags and the means taken over the window instead of through the filters of
+0.033 Hz; over the 60 s of a period that form gives a median of 1.02 and 1.03 times the K of the
+device, at 0 and −5 N·m, and 0.98 and 1.12 times its G. In ReMoto the window is the last 18 s of the
+20 of perturbation, the first 2 s left to the filters, from the torque, the angle and its derivative
+at 2048 Hz (the imposed angle comes with no velocity); in the people, the same 18 s at the end of
+each period. For each subject, the median and the lowest of its 10 periods at each torque; then the
+median and the range of the 10 subjects. In the article's values (`Code/Processed`, the mean of the
+online estimates over each period of 60 s) K is 50.3 (29.2–79.9) and 87.2 (61.8–98.2) N·m/rad and G
+6.49 (3.66–17.16) and 7.94 (5.28–18.4) N·m·s/rad, at 0 and −5 N·m. The M1 and M2: the EMG of each
+perturbation from 100 ms before its start to 200 ms after, the start being the rise of the digital
+channel in the people and the start of the ramp of the reference in ReMoto, both on the reference of
+the device; detrended, high-passed at 5 Hz (Butterworth of order 2, causal) and rectified; in ReMoto
+`emg-bruto-SOL`, `-MG` and `-LG`, filtered at the step of the run and averaged over bins of 1/2048
+s. Each segment is divided by the background of the subject (or of the run), the mean of the 40 ms
+before the start over all its perturbations. The onset of M1 is the first instant after 30 ms at
+which the mean of the soleus of the subject stays above twice the background for 3 ms, and it serves
+the gastrocnemii of the same subject; M1 is the mean over the 20 ms from it, M2 over 20 to 45 ms
+after it, both minus 1. These windows are not those of the article, which was not read (its pages
+refused automated access): they are fixed by that rule on the EMG itself. For each subject, the mean
+of each of the 49 conditions, and a linear regression of it on the acceleration (175 against 140
+rad/s²), the velocity (per rad/s) and the duration (per 10 ms), each coefficient over the mean of
+the subject; in ReMoto, with one ramp per condition, the same regression with its standard error
+from the residuals.
+
+| measure | people, the same identification: median of the subjects (range); the lowest period of each subject | ReMoto |
+|---|---|---|
+| K at 0 N·m, N·m/rad | 51.6 (31.9–79.9); lowest 20.1–55.6 | 18.1 at rest; 18.3 with the Ia→motoneuron conductances off and CM_ext at 53 spikes/s (+0.23 N·m) |
+| G at 0 N·m, N·m·s/rad | 6.11 (3.81–16.67); lowest 0.47–11.00 | 1.87 at rest; 1.87 with the Ia→motoneuron conductances off |
+| K at −5 N·m, N·m/rad | 90.9 (75.9–105.2); lowest 45.7–90.3 | 37.1 at −4.30 N·m (41.0 with a point every 1 ms); 36.1 at −5.05 N·m with the fusimotor drive and no command |
+| G at −5 N·m, N·m·s/rad | 10.94 (8.15–19.60); lowest 2.36–15.21 | 25.5 (25.6); 39.4 with the fusimotor drive and no command |
+| B, N·m·s/rad (median of the periods) | 0.77 at 0 N·m, 0.93 at −5 | 0.40 at rest, 0.87 at −4.30 N·m |
+| I, kg·m² (median of the periods) | 0.020 and 0.019 | −0.001 and −0.003 |
+
+| measure, soleus | people: median (range of the 10) | ReMoto |
+|---|---|---|
+| onset of M1, ms | 45.7 (36.1–47.9) | 49.8 |
+| peak of M1, ms | 50.0 (41.0–55.2) | 62.5 |
+| M1 over the background, minus 1 | 6.5 (3.3–24.7) | 32.8 |
+| M2 over the background, minus 1 | 3.0 (1.3–6.2) | 1.0 |
+| M1 against the acceleration, per 175 against 140 rad/s² | 0.17 (−0.01–0.35), positive in 9 | 0.01 ± 0.05 |
+| M1 against the velocity, per rad/s | 0.09 (−0.05–0.34), positive in 9 | 0.57 ± 0.06 |
+| M1 against the duration, per 10 ms | −0.00 (−0.04–0.03), positive in 3 | −0.00 ± 0.02 |
+| M2 against the acceleration | −0.07 (−0.21–0.06), positive in 4 | 0.17 ± 0.12 |
+| M2 against the velocity | 0.36 (0.12–0.78), positive in 10 | 0.64 ± 0.15 |
+| M2 against the duration | 0.26 (−0.01–0.55), positive in 9 | 0.26 ± 0.05 |
+
+**What reproduces.** In ReMoto the identification separates the two paths cleanly. With the 30
+Ia→motoneuron conductances off, G falls to its value at rest, 1.87 N·m·s/rad, and K stays at that of
+rest (18.3 against 18.1): with no reflex the method gives a floor of 1.87, the same with the
+motoneurons silent, which comes from the muscle and is 7% of G at −4.30 N·m. K, B and G all grow
+with the torque, as in the people. M2 grows with the velocity and the duration of the ramp by as
+much as in the people (0.64 ± 0.15 and 0.26 ± 0.05 per unit, against 0.36 (0.12–0.78) and 0.26
+(−0.01–0.55)), and M1 does not grow with the duration, in either.
+
+**What does not.**
+- **The intrinsic stiffness is less than half that of the people:** 37.1 N·m/rad at −4.30 N·m,
+  against 90.9 (75.9–105.2) at −5 N·m, and below the lowest period of every subject (45.7–90.3); at
+  rest, 18.1, against a lowest period of 20.1–55.6 at 0 N·m. The people at 0 N·m are not at rest,
+  since they were changing K or G on purpose, so the rest of ReMoto is compared with the lowest of
+  their periods, and it is still below each subject. That it comes from the Hill muscle, whose
+  stiffness is that of its force–length relation and its tendon, with no short-range stiffness of
+  the cross-bridges, is a hypothesis, not tested. The damping is near that of the people (0.87
+  against 0.93 at −5 N·m); the inertia, about 0.02 kg·m² in the people (the foot and the plate), is
+  absent in ReMoto, whose torque is that of the muscles alone with the angle imposed, and the fit
+  gives −0.001 to −0.003.
+- **The reflex gain is 2.3 times that of the people:** 25.5 N·m·s/rad, against 10.94 (8.15–19.60) at
+  −5 N·m, above every subject; with the fusimotor drive of the position task and no command, 39.4 at
+  −5.05 N·m. At rest ReMoto has no reflex to give: its motoneurons are silent (4 spikes/s in the
+  whole soleus), where the people at 0 N·m give 6.11 (3.81–16.67). The command at 53 spikes/s alone
+  barely recruits the soleus (with the Ia→motoneuron conductances off, 115 spikes/s in the pool and
+  +0.23 N·m, against 1,208 and −4.30 N·m with them), so the torque of the scenario is carried by the
+  Ia afference that the perturbation adds: its activation is itself reflex. That this, rather than
+  the strength of the Ia→motoneuron synapses, makes G large is a hypothesis, not tested.
+- **The M1 of the soleus is late, large, and grows with the velocity instead of the acceleration.**
+  It starts at 49.8 ms and peaks at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2), and it is
+  32.8 times the background, against 6.5 (3.3–24.7), above every subject. In the people it grows
+  with the acceleration of the ramp (0.17 from 140 to 175 rad/s², positive in 9 of 10) and less with
+  the velocity (0.09 per rad/s); in ReMoto not with the acceleration (0.01 ± 0.05) and by 0.57 ±
+  0.06 with the velocity, above every subject. The spindle of Mileusnic et al. (2006) has a term in
+  the acceleration of its fibres (section 6) that does not show in the M1; why is not tested. The
+  gastrocnemii do the same: M1 18.8 and 14.6 times the background in the medial and the lateral,
+  against 4.4 (1.3–10.6) and 3.7 (2.4–17.0), and 0.45 ± 0.07 and 0.80 ± 0.15 per rad/s, against 0.16
+  (0.00–0.57) and 0.13 (−0.02–0.47). The abstract of the article reports that M1 depends on the
+  acceleration alone and M2 on all three; with the windows here, M1 depends on the acceleration and
+  less on the velocity, and M2 on the velocity and the duration but not the acceleration.
+- **M2 is small:** 1.0 times the background, against 3.0 (1.3–6.2). The group II afferents are off
+  in this scenario and ReMoto has no loop through the cortex; both are proposed for the M2 of
+  people, and that either would close the gap is a hypothesis. Its dependence on the acceleration,
+  0.17 ± 0.12 against −0.07 (−0.21–0.06), is not resolved by one ramp per condition.
+
+**What depends on the condition.**
+- **The series of points.** With a point every 1 ms instead of 2, K is 41.0 instead of 37.1 and G
+  25.6 instead of 25.5. Why K moves by 10% was not tested; neither value changes the comparison.
+- **The torque.** ReMoto is at −4.30 N·m from rest, the people at −4.91 (−5.47 to −4.18) N·m in the
+  windows compared. For the reflexes ReMoto is at −2.99 N·m before the ramps, the people at −3.29 to
+  −4.00 N·m in their trials.
+- **One period and one trial.** ReMoto follows the perturbation of one period of subject 6 and the
+  ramps of one trial of subject 1; the people are measured on their own perturbations, of the same
+  design.
+- **The length of the windows.** 18 s here, 60 s in the article. In the people, the last 18 s give a
+  median of 1.01 and 1.07 times the K of the 60 s, at 0 and −5 N·m, and 0.95 and 1.21 times its G,
+  the 5th and 95th percentiles of the ratio for G being 0.63 and 1.36 at 0 N·m and 0.81 and 1.67 at
+  −5: the people change K and G within a period.
+- **The windows of M1 and M2** are those of the rule above, the same for both; those of the article
+  may differ.
+
+**Not compared.** The quiet stance of Takahashi et al. (2024, `datasets/takahashi2024.md`), which
+the issue proposed only for comparison: its files hold variables derived from the recordings and
+declare no licence. The shape of the impulse response of the reflex: in ReMoto it alternates in sign
+from one lag to the next, and only its sum, G, is stable. The intrinsic and reflex torques over
+time. The EMG of 2021a, whose clock the code of the group aligns with that of the device by a
+synchronisation that was not ported. The tibialis anterior.
+
+No default of the model was changed.

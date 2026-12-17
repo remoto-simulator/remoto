@@ -122,7 +122,8 @@ final class ScenarioGroups {
                 "remoto-26-position-task-iia",
                 "remoto-27-position-task-iia-no-ia",
                 "remoto-28-position-task-ib",
-                "spindle-passive-stretch");
+                "spindle-passive-stretch",
+                "ankle-position-perturbations");
 
         // a estatística do comando e a resposta do núcleo a ele
         group("command",

@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 59 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 60 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 59 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 60 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 59 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 60 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 59 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 60 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 59 scenarios come from is part of what they are:</p>
+          <p>Where the 60 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,7 +130,7 @@
           </div>
           <div>
             <dt>The others</dt>
-            <dd><b>18 scenarios</b> built for this version. Six on top of configuration 24: <i>Ankle stretch
+            <dd><b>19 scenarios</b> built for this version. Six on top of configuration 24: <i>Ankle stretch
               reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and <i>Conditioned H
               reflex</i> (for teaching tasks not covered in the old database), and <i>H reflex with loss of Ia
               afferents</i> and <i>Fatigue of the medial gastrocnemius under stimulation</i>, for mechanisms the
@@ -141,9 +141,11 @@
               configuration 17,
               <i>Bistability and self-sustained firing</i>, the first to use the motoneuron with continuous kinetics.
               One on top of the descending command of projectFR, <i>Descending command with common input
-              (imported spike trains)</i>, whose tract fires trains made outside ReMoto, and one on top of
+              (imported spike trains)</i>, whose tract fires trains made outside ReMoto, one on top of
               its muscle spindle, <i>Muscle spindle on passive stretch</i>, whose ankle follows the stretches
-              recorded in the cat by Blum et al. (2017). And six on top of the
+              recorded in the cat by Blum et al. (2017), and one on top of its ankle impedance, <i>Ankle position
+              perturbations</i>, whose ankle follows the perturbations of position recorded in people by van 't
+              Veld et al. (2021). And six on top of the
               tasks of the three subjects of ReMoto_AIDP, <i>Position task (S0) with the continuous
               membrane</i>, <i>Position task (S1) with the continuous membrane</i>, <i>Position task (S2) with
               the continuous membrane</i>, <i>Force task (S0) with the continuous membrane</i>, <i>Force task
@@ -699,6 +701,19 @@
               response to the ramp, the plateau, the pause on release, and the five triangles, which give the same
               response here and a larger first one in the cat, because the spindle of the model does not depend on
               the history of the stretch.</p>
+          </li>
+          <li id="ankle-position-perturbations">
+            <b>E8 &middot; Ankle position perturbations</b>
+            <i>22 s &middot; ankle-position-perturbations &middot; <a href="../../simulator/en/?scenario=ankle-position-perturbations">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-position-perturbations.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The four muscles of the ankle holding a plantar flexion of 4.3 N&middot;m while the ankle follows
+              the pulse-step perturbations of 2&deg; with which van 't Veld et al. (2021, CC BY 4.0) measured the
+              intrinsic stiffness and the reflex gain of the ankle in people: 20 s of the position measured in one
+              of them, imposed as a series of points every 2 ms. The Ia afferents of the four muscles are on, with
+              no fusimotor drive, and the CM_ext tract fires at a constant rate.</p>
+            <p><b>Look at</b> the torque beside the angle: each step into dorsiflexion brings at once the response
+              of the muscles and, some tens of milliseconds later, a burst of the soleus from its Ia afferents. The
+              identification of the article separates the two: here the stiffness is 0.41 times the median of the
+              people at 5 N&middot;m of plantar flexion, and the reflex gain 2.3 times.</p>
           </li>
         </ol>
       </div>

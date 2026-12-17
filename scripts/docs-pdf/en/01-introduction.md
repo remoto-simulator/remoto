@@ -90,7 +90,7 @@ words for the same thing. The chapter *Glossary* has every term.
 - **Part II, the simulator in the browser:** each screen (the list of scenarios, the simulations, the
   results, the analyses, the batches of repetitions, the editor), recipes to set up each kind of experiment
   and how to keep your work.
-- **Part III, the public scenarios:** the 59 scenarios, one by one: what each one simulates, what to look
+- **Part III, the public scenarios:** the 60 scenarios, one by one: what each one simulates, what to look
   at and what to change.
 - **Part IV, outside the browser:** the command line and Python, from scratch, with the reference of every
   option; then, in depth; and the REST API.
