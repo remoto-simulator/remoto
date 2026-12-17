@@ -204,6 +204,8 @@ found.params                               # the best command: axons, connectivi
 found.measures, found.cost                 # what it gave, and how far from the targets
 found.scenario.save("calibrated.json")     # the scenario with that command written in
 found.trials                               # every candidate, a Trial: number, params, measures, cost
+found.convergence()                        # the trial of the best cost, and how many came after it
+found.ranges(within=0.05)                  # each property among the candidates close to the best
 ```
 
 **The targets** are measures of `remoto sweep` with the value each should have. `rate_targets`
@@ -221,7 +223,9 @@ unit in time; the optimization script MyoGen publishes
 across units of their mean rates, which is `rate_sd` here, and adds two penalties that are not in
 the article. This package follows the equation of the article with the standard deviation of the
 script, and no penalty. A candidate whose measure does not exist (a pool that does not fire) costs
-`undefined=1000`, far above any error.
+`undefined=1000`, far above any error. `weights={name: w}` multiplies the error of a target by w, a
+positive number (1 for a target left out): with targets of different kinds, a rate and a coherence
+say, the plain sum is already a choice of weights, and `weights` says which.
 
 **The space.** Without `space`, 100 to 1000 axons, a probability of 0 to 1 and 10 to 250 Hz, the
 ranges of that article, and the tract keeps the process the scenario gives it. `"order": (low,
@@ -236,11 +240,23 @@ sampler), and `simulate=` replaces the local runner by a function of your own, f
 scenario to its measures. `set_descending_command` writes a command into a scenario without
 searching.
 
-**Where the rate is written.** A scenario declares the rate of a tract as a mean interval or as a
-constant modulating signal, and the engine adds the two. `rate_hz` goes where the scenario has it:
-into the constant signal when the tract has one (`projectfr-force-variability`), into the mean
-interval otherwise. A tract whose rate follows a ramp or a series of points has no single rate, and
-`rate_hz` is refused for it.
+**How the search went.** `found.convergence()` is a `Convergence`: the trial of the best cost, how
+many trials came after it with no better one, and the lowest cost after each trial. A best found in
+the last few trials says that more trials may still lower the cost. `found.near(within)` gives the
+trials whose cost is at most `within` above the best, and `found.ranges(within)` the lowest and the
+highest value of each property among them: a wide range means that, with these targets, commands far
+apart in that property fit about as well. Both measure the fit, not how right the command is.
+
+**Where the rate is written.** A scenario declares the rate of a tract as a mean interval (`MEAN`, in
+ms) or as a constant modulating signal, and the engine adds the two. The engine reads `MEAN` as a
+whole number of ms, the fraction cut off (7.06 runs as 7 ms, 142.9 spikes/s). `rate_hz` goes into
+the constant signal when the tract has one (`projectfr-force-variability`). In a tract with no
+signal it goes into `MEAN` when 1000 / rate is a whole number, and otherwise turns the signal of the
+tract into a constant one on the rate, from 0 to the duration of the scenario, with `MEAN` at 0: the
+rate asked is the rate that runs (up to pyremoto 4.6, 80 spikes/s was written as 12.5 ms and ran at
+83.3). With `duration_ms`, `calibrate` gives each candidate that duration before writing its
+command, so the signal lasts the whole run. A tract whose rate follows a ramp or a series of points
+has no single rate, and `rate_hz` is refused for it.
 
 ## Read a run
 

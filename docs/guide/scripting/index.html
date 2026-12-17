@@ -1142,8 +1142,13 @@ for t in found.trials:                     <span class="c"># every candidate: a 
             same candidates (<code>sampler_seed</code>), and the scenario given is not changed.
             <code>set_descending_command</code> writes a command into a scenario without searching:
             <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>. The rate goes where the
-            scenario declares it: into the constant signal of the tract when it has one, into its mean interval
-            otherwise, since the engine adds the two.</p>
+            engine runs it: into the constant signal of the tract when it has one; in a tract with no signal, into
+            its mean interval when 1000 / rate is a whole number of ms, which is how the engine reads it, and
+            otherwise into a constant signal over the whole scenario, with the mean interval at zero.
+            <code>weights=</code> gives each target a weight in the cost. <code>found.convergence()</code>, a
+            <code>Convergence</code>, says in which trial the best cost came and how many came after it, and
+            <code>found.ranges(within)</code> gives the range of each property among the candidates whose cost is
+            within <code>within</code> of the best, which shows how well the targets pin the command down.</p>
         </div>
         <h3 class="mt-14">Measuring a contraction as an experiment does</h3>
         <div class="prose">

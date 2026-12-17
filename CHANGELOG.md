@@ -30,6 +30,34 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   first one (`"first"`) or `round(pulseWidth / step)` of them (`"width"`). Off by default
   (`"original"`): no default changes, and the references of the public scenarios are the same.
 
+### Changed
+
+- **`calibrate` of pyremoto takes weights and says how the search went** (issue #153).
+  `weights={target: w}` multiplies the relative error of a target by w (1 for a target left out),
+  since with targets of different kinds the plain sum is already a choice of weights; without it
+  the cost is the same as before. The result has `convergence()`, a `Convergence` with the trial of
+  the best cost, how many came after it and the lowest cost after each trial, and `near(within)`
+  and `ranges(within)`, the candidates whose cost is close to the best and the range of each
+  property among them, which shows how well the targets pin the command down. These are two of
+  the five things issue #153 lists for the calibration of the descending command in layer 4
+  of the recalibration (#152).
+
+### Fixed
+
+- **The rate that `set_descending_command` and `calibrate` of pyremoto write is the rate that runs**
+  (issue #153). In a tract with no signal they wrote `rate_hz` into `MEAN` as 1000 / rate, with the
+  fraction, and the engine reads `MEAN` as a whole number of ms: 80 spikes/s, 12.5 ms, ran at
+  1000/12 = 83.3, and every rate above 125 and up to 142.9 ran at 142.9, so a search over the rate
+  saw a staircase and could return a command that was not the one that ran. Now the rate goes into
+  `MEAN` only when 1000 / rate is a whole number, as before; any other rate turns the signal of the
+  tract into a constant one on the rate, from 0 to the duration of the scenario, with `MEAN` at 0,
+  as the chapter of the scenario format already advised. A tract with no row in
+  `DESCENDING_COMMANDS` refuses such a rate and says the rate it would run at. On the engine, 80
+  spikes/s now runs at 80.4 (seed 1, from 0.5 to 3 s; it ran at 83.7 before), and 125 spikes/s
+  gives the same spikes from `MEAN` and from the signal (`test_engine.py`). The tracts with a
+  constant signal, like that of `projectfr-force-variability`, were not affected. With
+  `duration_ms`, `calibrate` gives each candidate that duration before it writes the command.
+
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25450304](https://doi.org/10.5281/zenodo.25450304).

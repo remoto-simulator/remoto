@@ -8,11 +8,18 @@ The motoneurons themselves are not touched.
 
 The cost of a candidate is the sum of the relative errors of the measures against their targets,
 
-    cost = Σ |target − simulated| / |target|
+    cost = Σ w · |target − simulated| / |target|
 
-which, with the mean and the standard deviation of the discharge rates as targets, is the cost of
-the calibration published with MyoGen (Sîmpetru et al., 2026, eq. 1). Each measure is a measure of
-``remoto sweep``, written as on its command line and computed by the runner.
+which, with the mean and the standard deviation of the discharge rates as targets and every weight
+w at 1 (the default), is the cost of the calibration published with MyoGen (Sîmpetru et al., 2026,
+eq. 1). Each measure is a measure of ``remoto sweep``, written as on its command line and computed
+by the runner. With targets of different kinds (a rate in Hz, a CV, a coherence) the plain sum is
+already a choice of weights; ``weights`` makes it explicit.
+
+The result says how the search went as well as where it ended: :meth:`Calibration.convergence`
+gives the trial of the best cost and how many came after it with no better one, and
+:meth:`Calibration.near` and :meth:`Calibration.ranges` the candidates whose cost is close to the
+best and the range of each property among them, which shows how well the targets pin it down.
 
 >>> from pyremoto import Scenario, calibrate, rate_targets
 >>> scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
@@ -34,7 +41,7 @@ from typing import Any, Callable, Mapping, Sequence
 from .scenario import Scenario
 from .sweep import sweep_local
 
-__all__ = ["calibrate", "Calibration", "Trial", "relative_error", "rate_targets",
+__all__ = ["calibrate", "Calibration", "Convergence", "Trial", "relative_error", "rate_targets",
            "set_descending_command", "DEFAULT_SPACE"]
 
 #: The ranges searched when ``space`` is not given: axons, probability of connection and mean
@@ -58,6 +65,21 @@ class Trial:
     cost: float
 
 
+@dataclass(frozen=True)
+class Convergence:
+    """How a search went: when it found its best candidate, and the best cost after each trial.
+
+    ``best_trial`` is the number of the trial with the lowest cost (the first, if several tie);
+    ``trials_since`` how many trials came after it, none of them better; ``running_best`` the lowest
+    cost up to each trial, in the order they were tried. A best found in the last few trials says
+    that more trials may still lower the cost; it does not say how much.
+    """
+
+    best_trial: int
+    trials_since: int
+    running_best: list[float]
+
+
 @dataclass
 class Calibration:
     """The result of :func:`calibrate`: the best command found and every candidate tried."""
@@ -69,14 +91,53 @@ class Calibration:
     scenario: Scenario
     trials: list[Trial] = field(default_factory=list)
     study: Any = None
+    weights: dict[str, float] = field(default_factory=dict)
+
+    def convergence(self) -> Convergence:
+        """When the search found its best candidate, and the lowest cost after each trial."""
+        if not self.trials:
+            raise ValueError("no trial to look at")
+        running, lowest, best = [], math.inf, 0
+        for i, trial in enumerate(self.trials):
+            if trial.cost < lowest:
+                lowest, best = trial.cost, i
+            running.append(lowest)
+        return Convergence(self.trials[best].number, len(self.trials) - 1 - best, running)
+
+    def near(self, within: float) -> list[Trial]:
+        """The trials whose cost is at most ``within`` above the best one, from the lowest cost up.
+
+        ``within`` is in the unit of the cost, the sum of the relative errors: 0.05 takes the
+        candidates that miss the targets by at most five hundredths more than the best, in all.
+        """
+        if not (math.isfinite(within) and within >= 0):
+            raise ValueError(f"the margin is a number of zero or more: {within}")
+        if not self.trials:
+            return []
+        lowest = min(t.cost for t in self.trials)
+        return sorted((t for t in self.trials if t.cost <= lowest + within), key=lambda t: t.cost)
+
+    def ranges(self, within: float) -> dict[str, tuple[float, float]]:
+        """The lowest and the highest value of each property among the trials :meth:`near` the best.
+
+        A wide range for a property means that, with these targets and these trials, commands far
+        apart in it fit about as well: the targets do not pin it down. It is a measure of the fit,
+        not of how right the command is.
+        """
+        close = self.near(within)
+        return {name: (min(t.params[name] for t in close), max(t.params[name] for t in close))
+                for name in (close[0].params if close else {})}
 
     def __repr__(self) -> str:
         return f"Calibration(cost={self.cost:.4g}, params={self.params}, trials={len(self.trials)})"
 
 
 def relative_error(measures: Mapping[str, float], targets: Mapping[str, float], *,
-                   undefined: float = 1000.0) -> float:
-    """The cost of a candidate: the sum over the targets of ``|target − simulated| / |target|``.
+                   weights: Mapping[str, float] | None = None, undefined: float = 1000.0) -> float:
+    """The cost of a candidate: the sum over the targets of ``w · |target − simulated| / |target|``.
+
+    ``weights`` gives the weight w of a target by its name, a positive number; a target that is
+    not in it weighs 1, so that without it every target counts the same.
 
     A measure that does not exist in the simulation (``nan``: no unit fired steadily, say) makes
     the cost ``undefined``, a value far above any error, instead of an error of its own: a pool
@@ -84,6 +145,7 @@ def relative_error(measures: Mapping[str, float], targets: Mapping[str, float], 
     """
     if not targets:
         raise ValueError("a calibration needs at least one target")
+    weights = _weights(weights, targets)
     total = 0.0
     for name, target in targets.items():
         target = float(target)
@@ -92,8 +154,21 @@ def relative_error(measures: Mapping[str, float], targets: Mapping[str, float], 
         value = measures.get(name)
         if value is None or not math.isfinite(value):
             return float(undefined)
-        total += abs(target - value) / abs(target)
+        total += weights.get(name, 1.0) * abs(target - value) / abs(target)
     return total
+
+
+def _weights(weights: Mapping[str, float] | None, targets: Mapping[str, float]) -> dict[str, float]:
+    """The weights checked: each one names a target and is a positive number."""
+    out: dict[str, float] = {}
+    for name, weight in (weights or {}).items():
+        if name not in targets:
+            raise KeyError(f"a weight for {name!r}, which is not a target; the targets are {list(targets)}")
+        weight = float(weight)
+        if not (math.isfinite(weight) and weight > 0):
+            raise ValueError(f"the weight of {name} must be a positive number: {weight}")
+        out[str(name)] = weight
+    return out
 
 
 def rate_targets(output: str, mean_hz: float, sd_hz: float | None = None, *, from_ms: float | None = None,
@@ -134,12 +209,16 @@ def set_descending_command(scenario: Scenario, tract: str = "CM_ext", *, axons: 
     in the motoneurons of ``nuclei`` (every pool the tract reaches, without it). What is not given
     stays as it is.
 
-    The rate is written where the scenario declares it, because the engine adds the two places: the
-    mean interval of the tract (``MEAN`` of ``NEURON_TYPE``, 1000 / rate, in ms) when the tract has
-    no modulating signal, and the constant signal of the tract (``DESCENDING_COMMANDS``) when it has
-    one, with the mean interval at zero: the tract then fires at ``rate_hz`` inside the window of
-    that signal, as it did. A tract whose rate follows a signal of another shape (a ramp, a series
-    of points) has no single rate, and ``rate_hz`` is refused for it.
+    The rate is written where the engine runs it, because the engine adds two places: the mean
+    interval of the tract (``MEAN`` of ``NEURON_TYPE``, in ms) and its signal
+    (``DESCENDING_COMMANDS``). In a tract with a constant signal the rate goes into the signal, with
+    the mean interval at zero: the tract then fires at ``rate_hz`` inside the window of that signal,
+    as it did. In a tract with no signal the rate goes into ``MEAN`` as 1000 / rate when that is a
+    whole number of ms; the engine reads ``MEAN`` as a whole number, the fraction cut off (7.06 ms
+    runs as 7 ms, 142.9 spikes/s), so any other rate turns the signal of the tract into a constant
+    one on the rate, from 0 to the duration of the scenario, with ``MEAN`` at zero. A tract whose
+    rate follows a signal of another shape (a ramp, a series of points) has no single rate, and
+    ``rate_hz`` is refused for it.
     """
     types = scenario.table("NEURON_TYPE")
     rows = types.rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)
@@ -183,12 +262,23 @@ def set_descending_command(scenario: Scenario, tract: str = "CM_ext", *, axons: 
 
 
 def _set_rate(scenario: Scenario, tract: str, rate_hz: float) -> float:
-    """Writes the rate in the constant signal of the tract, if it has one; returns its ``MEAN``."""
+    """Writes the rate where the engine runs it (see :func:`set_descending_command`); returns ``MEAN``."""
     signals = scenario.table("DESCENDING_COMMANDS") if "DESCENDING_COMMANDS" in scenario.tables else None
     rows = signals.rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract) if signals is not None else []
     shape = rows[0].get("CD_SIGNAL") if rows else None
     if shape in (None, "none"):
-        return 1000.0 / rate_hz
+        interval = 1000.0 / rate_hz
+        whole = round(interval)
+        if whole >= 1 and abs(interval - whole) <= 1e-9 * interval:
+            return whole
+        if not rows:
+            runs = 1000.0 / max(1, math.floor(interval))
+            raise ValueError(f"the tract {tract} has no row in DESCENDING_COMMANDS to carry the rate, and the "
+                             f"engine reads MEAN as a whole number of ms: {rate_hz} spikes/s would run at "
+                             f"{runs:.4g}; give a rate of 1000/n spikes/s, or a signal to the tract")
+        signals.set({"CD_SIGNAL": "constant", "MOD_TYPE": "rate", "TINI": 0, "TFIN": scenario.duration_ms,
+                     "AMP": rate_hz}, CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)
+        return 0
     if shape != "constant":
         raise ValueError(f"the rate of the tract {tract} follows a signal over time ({shape!r}, in "
                          "DESCENDING_COMMANDS): it has no single mean rate to set")
@@ -199,6 +289,7 @@ def _set_rate(scenario: Scenario, tract: str, rate_hz: float) -> float:
 
 def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, tract: str = "CM_ext",
               nuclei: Sequence[str] | None = None, space: Mapping[str, tuple[float, float]] | None = None,
+              weights: Mapping[str, float] | None = None,
               n_trials: int = 25, seeds: Sequence[int] | None = None, duration_ms: float | None = None,
               sampler: Any = None, sampler_seed: int = 42, undefined: float = 1000.0,
               simulate: Callable[[Scenario], Mapping[str, float]] | None = None,
@@ -209,7 +300,8 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
     ``targets`` maps each measure, written as ``remoto sweep --measure`` takes it, to the value it
     should have: ``{"rate_mean(disparos-SOL,1000,3000)": 12.0, "rate_sd(disparos-SOL,1000,3000)":
     3.0}`` (:func:`rate_targets` writes these two), or a force, ``{"mean(forca-SOL,1000,3000)":
-    150.0}``. The cost of a candidate is :func:`relative_error`.
+    150.0}``. The cost of a candidate is :func:`relative_error`, with ``weights`` (each target 1
+    without them).
 
     ``space`` gives the range searched for each property of the tract, ``(lowest, highest)``:
     ``axons``, ``connectivity`` (0 to 1), ``rate_hz`` and ``order`` (the gamma order, a continuous
@@ -225,8 +317,13 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
     runner: a function from the candidate scenario to its measures (to run on a server, or to
     test). ``progress`` is called with each :class:`Trial` as it ends.
 
-    Returns the best command, its measures and cost, the scenario with it written in, and every
-    trial. The scenario given is not changed.
+    With ``duration_ms`` each candidate is run for that long: its scenario gets that duration
+    before the command is written, so that a rate moved into a constant signal lasts the whole run.
+
+    Returns the best command, its measures and cost, the scenario with it written in (with the
+    duration of the scenario given), and every trial, from which :meth:`Calibration.convergence`,
+    :meth:`Calibration.near` and :meth:`Calibration.ranges` tell how the search went. The scenario
+    given is not changed.
     """
     try:
         import optuna
@@ -236,7 +333,8 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
 
     base = scenario.copy() if isinstance(scenario, Scenario) else Scenario.load(scenario)
     targets = {str(k): float(v) for k, v in targets.items()}
-    relative_error({}, targets, undefined=undefined)  # refuses bad targets before the first simulation
+    weights = _weights(weights, targets)
+    relative_error({}, targets, weights=weights, undefined=undefined)  # refuses bad targets before any run
     ranges = _space(DEFAULT_SPACE if space is None else space)
     if n_trials < 1:
         raise ValueError(f"at least one trial: {n_trials}")
@@ -261,9 +359,12 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
                 params[name] = trial.suggest_int(name, int(low), int(high))
             else:
                 params[name] = trial.suggest_float(name, float(low), float(high))
-        candidate = set_descending_command(base.copy(), tract, nuclei=nuclei, **params)
+        candidate = base.copy()
+        if duration_ms is not None:
+            candidate.duration_ms = duration_ms
+        set_descending_command(candidate, tract, nuclei=nuclei, **params)
         measures = measure(candidate)
-        cost = relative_error(measures, targets, undefined=undefined)
+        cost = relative_error(measures, targets, weights=weights, undefined=undefined)
         done = Trial(trial.number, params, measures, cost)
         trials.append(done)
         if progress is not None:
@@ -277,7 +378,8 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
 
     best = min(trials, key=lambda t: t.cost)
     calibrated = set_descending_command(base.copy(), tract, nuclei=nuclei, **best.params)
-    return Calibration(dict(best.params), best.cost, dict(best.measures), targets, calibrated, trials, study)
+    return Calibration(dict(best.params), best.cost, dict(best.measures), targets, calibrated, trials, study,
+                       weights)
 
 
 def _space(space: Mapping[str, tuple[float, float]]) -> dict[str, tuple[float, float]]:

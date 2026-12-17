@@ -1135,8 +1135,13 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
             candidatos (<code>sampler_seed</code>), e o cenário dado não é alterado.
             <code>set_descending_command</code> grava um comando num cenário sem procurar:
             <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>. A taxa vai para onde o
-            cenário a declara: para o sinal constante do trato, quando ele tem um, ou para o intervalo médio, já
-            que o motor soma os dois.</p>
+            motor a roda: para o sinal constante do trato, quando ele tem um; num trato sem sinal, para o intervalo
+            médio quando 1000 / taxa é um número inteiro de ms, que é como o motor o lê, e senão para um sinal
+            constante ao longo de todo o cenário, com o intervalo médio em zero. <code>weights=</code> dá a cada
+            alvo um peso no custo. <code>achado.convergence()</code>, um <code>Convergence</code>, diz em que
+            tentativa veio o melhor custo e quantas vieram depois dela, e <code>achado.ranges(within)</code> dá a
+            faixa de cada propriedade entre os candidatos cujo custo fica a até <code>within</code> do melhor, o que
+            mostra quão bem os alvos determinam o comando.</p>
         </div>
         <h3 class="mt-14">Medir uma contração como num experimento</h3>
         <div class="prose">

@@ -219,6 +219,23 @@ def test_a_gamma_order_between_whole_numbers_fires_at_the_declared_rate(engine):
     assert row["cv"] == pytest.approx(1 / np.sqrt(2.5), rel=0.08)      # and not the 0.707 of order 2
 
 
+def test_a_rate_that_is_not_a_whole_interval_runs_at_that_rate(engine):
+    """Until #153, 80 spikes/s was written as a MEAN of 12.5 ms and ran at 1000/12 = 83.3."""
+    jar, java = engine
+    count = {"n": "count(disparos-DT-CM_ext,500,3000)"}
+
+    def spikes(scenario):
+        return sweep_local(scenario, "seed", [1], count, duration_ms=3000, jar=jar, java=java)[0]["n"]
+
+    scenario = set_descending_command(Scenario.load(SOLEUS), rate_hz=80)
+    axons = scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_ext")[0]["QUANTITY"]
+    assert spikes(scenario) / axons / 2.5 == pytest.approx(80, rel=0.015)
+    # the constant signal runs the tract as the mean interval does: 125 spikes/s either way
+    in_mean = set_descending_command(Scenario.load(SOLEUS), rate_hz=125)
+    in_signal = set_descending_command(set_descending_command(Scenario.load(SOLEUS), rate_hz=80), rate_hz=125)
+    assert spikes(in_mean) == spikes(in_signal)
+
+
 def test_a_calibration_runs_on_the_engine(engine):
     pytest.importorskip("optuna")
     jar, java = engine

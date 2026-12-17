@@ -18,7 +18,7 @@ from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
 from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
-from .calibrate import (Calibration, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
+from .calibrate import (Calibration, Convergence, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
                         set_descending_command)
 from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse, JointImpedance, PowerLaw,  # noqa: E402
                        Recruitment, Spectrum, Steady, Synchrony, Trapezoid, TwoPointConduction, UnitStatistics,
@@ -32,7 +32,7 @@ from .nwb_export import to_nwb, write_nwb  # noqa: E402
 __all__ = [
     "Run", "Output", "Neuron", "SpikeOutput", "Series", "Signals",
     "Scenario", "Table", "run_local", "Client", "RunFailed",
-    "sweep_local", "calibrate", "Calibration", "Trial", "rate_targets", "relative_error",
+    "sweep_local", "calibrate", "Calibration", "Convergence", "Trial", "rate_targets", "relative_error",
     "set_descending_command",
     "steady", "Steady", "emg_spectrum", "emg_periodogram", "DE_FREITAS_NOTCHES_HZ", "Spectrum", "evoked_response", "EvokedResponse",
     "two_point_conduction", "TwoPointConduction",
