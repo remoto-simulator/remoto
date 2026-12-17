@@ -143,6 +143,14 @@ public final class RaikovaMuscle {
             }
         }
 
+        // The fatigue of the unit (scenario settings "muscleFatigue", issue #105): the twitch of
+        // Raikova keeps its times, and only the capacity falls; none without the option
+        Fatigue fatigue = mu.fatigue();
+        if (fatigue != null && motoneuron) {
+            output *= fatigue.capacity();
+            fatigue.spend(2 / (1 + StrictMath.exp(-mu.bRaikova() * f)) - 1, step);
+        }
+
         notify(mu, t, output);
 
         return output;

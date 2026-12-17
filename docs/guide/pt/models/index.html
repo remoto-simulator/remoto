@@ -835,6 +835,15 @@
             superficial domina. A distribuição em si é escolha do cenário.</p>
           <p>As duas propriedades são graduadas ao longo do núcleo, como todo o resto, e as duas ficam disponíveis
             por unidade nos resultados, junto da posição que definiu a atenuação.</p>
+          <p id="fatigue">As unidades não <b>cansam</b>, a menos que o cenário peça (<i>Fadiga</i>, novo no ReMoto 4).
+            Com uma fadigabilidade para um tipo de unidade, cada unidade do tipo tem uma capacidade, a fração da sua
+            força que resta, que cai a cada passo a fadigabilidade vezes a ativação da unidade e multiplica a sua
+            força; o tempo até o pico do abalo cresce conforme a força cai, 0,379 vez a porcentagem perdida, e a
+            unidade não se recupera. É o modelo de <a href="#ref-potvin-2017">Potvin e Fuglevand (2017)</a>, com uma
+            fadigabilidade para cada tipo. O cenário <i>Fadiga do gastrocnêmio medial na estimulação</i> tem os
+            valores calibrados pelo teste de fadiga das unidades do gato de <a href="#ref-burke-1973">Burke et al.
+            (1973)</a>: toda unidade fica na classe do seu tipo, mas uma unidade FF cansa quase em linha reta, onde as
+            deles se mantiveram por cerca de 30 trens e depois caíram forte.</p>
         </div>
       </div>
     </section>
@@ -986,9 +995,9 @@
             truncada, a ordem gama do comando descendente que muda durante a corrida, o MUAP do ReMoto em Fortran e o
             abalo de Raikova como ativação do músculo de Hill. O músculo de Hill, o abalo de Raikova, o fuso de
             Prochazka e as distribuições das unidades na secção transversal também são escolhas: já estavam no ReMoto
-            em Java, cujo banco não conseguia registrá-las. A membrana contínua do motoneurônio e a perda de motoneurônios são novas nesta versão
+            em Java, cujo banco não conseguia registrá-las. A membrana contínua do motoneurônio, a perda de motoneurônios e a fadiga das unidades motoras são novas nesta versão
             (ver <a href="../../../pt/#credits">projetos relacionados em Créditos</a>). Um cenário que não escolhe fica com o
-            comportamento original, que é a regra que mantém os 58 cenários públicos reproduzíveis enquanto o modelo
+            comportamento original, que é a regra que mantém os 59 cenários públicos reproduzíveis enquanto o modelo
             cresce.</p>
           <p>Onde ficam os parâmetros, tela por tela, está no <a href="../">guia rápido</a>; o que cada cenário
             público liga está em <a href="../scenarios/">a lista de cenários</a>; e a ordem em que tudo isso roda
@@ -1053,6 +1062,9 @@
           <p>As obras de outros grupos que esta página cita, na ordem do primeiro autor.</p>
         </div>
         <ol class="refs">
+          <li id="ref-burke-1973"><a class="t" href="https://doi.org/10.1113/jphysiol.1973.sp010369" target="_blank" rel="noopener">Physiological types and histochemical profiles in motor units of the cat gastrocnemius</a>
+            <span>Burke, R. E., Levine, D. N., Tsairis, P. &amp; Zajac, F. E. <em>The Journal of Physiology</em>, 234, 723&ndash;748, 1973.</span>
+          </li>
           <li id="ref-burke-2016"><a class="t" href="https://doi.org/10.1016/j.cnp.2016.02.003" target="_blank" rel="noopener">Clinical uses of H reflexes of upper and lower limb muscles</a>
             <span>Burke, D. <em>Clinical Neurophysiology Practice</em>, 1, 9&ndash;17, 2016.</span>
           </li>
@@ -1076,6 +1088,9 @@
           </li>
           <li id="ref-mileusnic-2006"><a class="t" href="https://doi.org/10.1152/jn.00868.2005" target="_blank" rel="noopener">Mathematical models of proprioceptors. I. Control and transduction in the muscle spindle</a>
             <span>Mileusnic, M. P.; Brown, I. E.; Lan, N.; Loeb, G. E. <em>Journal of Neurophysiology</em>, 96(4), 1772&ndash;1788, 2006.</span>
+          </li>
+          <li id="ref-potvin-2017"><a class="t" href="https://doi.org/10.1371/journal.pcbi.1005581" target="_blank" rel="noopener">A motor unit-based model of muscle fatigue</a>
+            <span>Potvin, J. R. &amp; Fuglevand, A. J. <em>PLOS Computational Biology</em>, 13, e1005581, 2017.</span>
           </li>
           <li id="ref-prochazka-1999"><a class="t" href="https://doi.org/10.1016/S0079-6123(08)62850-2" target="_blank" rel="noopener">Quantifying proprioception</a>
             <span>Prochazka, A. <em>Progress in Brain Research</em>, 123, 133&ndash;142, 1999.</span>

@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 58 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 59 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 58 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 59 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 58 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 59 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 58 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 59 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 58 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 59 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,9 +130,9 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>17 cenários</b> montados para esta versão. Cinco sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
-              (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i>, para um
-              mecanismo que o original não tem. Mais três sobre a mesma configuração, <i>Contração em trapézio do
+            <dd><b>18 cenários</b> montados para esta versão. Seis sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+              (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i> e a
+              <i>Fadiga do gastrocnêmio medial na estimulação</i>, para mecanismos que o original não tem. Mais três sobre a mesma configuração, <i>Contração em trapézio do
               tibial anterior</i>, <i>Contração em trapézio do tríceps sural</i> e <i>Contração em triângulo do
               tibial anterior</i>, as contrações com que se medem, nas pessoas, o limiar de recrutamento e o ΔF
               das unidades motoras. E um sobre a configuração 17, <i>Biestabilidade e disparo autossustentado</i>, o primeiro a usar o motoneurônio de cinética contínua.
@@ -443,6 +443,21 @@
               que dá 3,31, 2,72, 1,11, 0,08 e 0 mV, com 552, 484, 300, 50 e 0 motoneurônios disparando no reflexo, e o
               começo dele mais tarde à medida que as fibras se vão, de 27,7 a 29,8 ms depois do pulso em 0,3. As aferentes
               Ia do gastrocnêmio lateral ficam; na mesma tela elas também podem ser perdidas.</p>
+          </li>
+          <li id="fatigue-mg-stimulation">
+            <b>B10 &middot; Fadiga do gastrocnêmio medial na estimulação</b>
+            <i>60 s &middot; fatigue-mg-stimulation &middot; <a href="../../../simulator/pt/?scenario=fatigue-mg-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/fatigue-mg-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O teste de fadiga de Burke et al. (1973) nas unidades motoras do gastrocnêmio medial, com a fadiga das
+              unidades ligada, que o original não tinha: trens de 13 pulsos a 40 Hz no nervo tibial posterior, de
+              330 ms cada, um por segundo, a 60 mA, que disparam todos os axônios motores do núcleo. O núcleo tem 20
+              unidades, 10 S, 5 FR e 5 FF, e nada mais está ativo. A fadigabilidade de cada tipo foi calibrada para que
+              a sua unidade do meio termine os 2 min do teste com o índice de fadiga de Burke, a força de pico do 120º
+              trem sobre a do primeiro: 0,995 (S), 0,90 (FR) e 0,10 (FF).</p>
+            <p><b>Olhe</b> a força do músculo, que cai um quinto no minuto, e a das unidades guardadas: as FF ficam
+              com 54 a 64% da sua força e relaxam mais devagar, as FR com 94 a 96%, as S com quase toda. Ponha a
+              fadigabilidade em 0 (Parâmetros &rarr; Músculos e EMG, <i>Fadiga</i>) e os trens se repetem iguais. Os
+              2 min do índice passam dos 2 milhões de passos que uma simulação pode ter; os testes do modelo os
+              rodam.</p>
           </li>
         </ol>
       </div>

@@ -183,6 +183,7 @@ class ScenarioValidatorTest {
         settings.put("afferentGammaOrder", Map.of("SOL:Ia", 10));
         settings.put("axonConductionBlock", Map.of("SOLL", 0.1));
         settings.put("motorUnitForce", Map.of("MG:SS", List.of(1, 1, 1, 1)));
+        settings.put("muscleFatigue", Map.of("MG:FFF", 0.0186));
         settings.put("synapseDistanceDecay", Map.of("nothing>MG:x", 1));
         settings.put("storedNeurons", Map.of("IN_ext:RC", List.of(1, 2)));
         settings.put("nerveStimulus", Map.of("PTM", Map.of("pulseWidth", 0.5)));
@@ -219,6 +220,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.tractSeries.MG:S: não existe neste cenário",
                 "legacy.settings.axonConductionBlock.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.motorUnitForce.MG:SS: não existe neste cenário (quis dizer MG:S?)",
+                "legacy.settings.muscleFatigue.MG:FFF: não existe neste cenário (quis dizer MG:FF?)",
                 "legacy.settings.synapseDistanceDecay.nothing>MG:x: não existe neste cenário",
                 "legacy.settings.nerveStimulus.PTM: não existe neste cenário (quis dizer PTN?)");
     }

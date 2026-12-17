@@ -295,6 +295,22 @@ public final class LegacySettings {
     public static final String MOTOR_UNIT_FORCE = "motorUnitForce";
 
     /**
+     * The fatigue of the motor units, which the original did not have: "nucleus:type" → the
+     * fatigability of the type, the fraction of the capacity of a unit lost in one second of full
+     * activation (1/s), the same in every unit of the type (issue #105). It is the model of Potvin and
+     * Fuglevand (2017, PLoS Comput Biol 13:e1005581), with the three types in place of a fatigability
+     * that grows along the pool: at each step the capacity of the unit, the fraction of its force that
+     * is left, falls by the fatigability times the activation of the unit, the saturated sum of its
+     * twitches; the force is multiplied by the capacity, and the time to peak of the twitch grows by
+     * 0.379 times the percentage lost. There is no recovery, as in the source. The contraction time
+     * grows in the muscles whose twitch is the alpha function, the SOCDS and the activation of the Hill
+     * muscle of the original; with the twitch of Raikova only the capacity falls, and the muscle of
+     * the distribution moments does not read it ({@link br.remoto.core.model.muscle.Fatigue}). Without
+     * a value, 0: the unit does not tire, as in the original.
+     */
+    public static final String MUSCLE_FATIGUE = "muscleFatigue";
+
+    /**
      * The twitch of Raikova and Aladjov of each type of motor unit, when someone set it:
      * "nucleus:type" → [peak1, peak2, timeToPeak1, timeToPeak2, halfRelaxation1, halfRelaxation2],
      * from the first to the last unit of the type (N, ms, ms), optionally followed by [b1, b2,
@@ -365,7 +381,7 @@ public final class LegacySettings {
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
             REINNERVATION_RULE, RECURRENT_DISCHARGE, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
-            HILL_ACCELERATION, MOTOR_UNIT_FORCE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
+            HILL_ACCELERATION, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -653,6 +669,13 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(MUSCLE_FATIGUE) instanceof Map<?, ?> fatigabilities && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && fatigabilities.get(mu.getCdNucleus() + ":" + mu.getType()) != null) {
+                    mu.setFatigability(((Number) number(fatigabilities.get(mu.getCdNucleus() + ":" + mu.getType()))).doubleValue());
+                }
+            }
+        }
         if (settings.get(MOTOR_UNIT_RAIKOVA) instanceof Map<?, ?> twitches && conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
                 if (o instanceof MotorUnitVO mu
@@ -748,7 +771,7 @@ public final class LegacySettings {
      * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES}, {@link #TRACT_ORDER_SERIES} and
      * {@link #TRACT_SPIKE_TRAINS}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
-     * type for {@link #MOTOR_UNIT_FORCE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION} and
+     * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION} and
      * {@link #HILL_ACCELERATION}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
      * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE} and {@link #PERSISTENT_MODULATION}; the nucleus
@@ -796,6 +819,7 @@ public final class LegacySettings {
             for (Object o : conf.getMotorunitsTypes()) {
                 if (o instanceof MotorUnitVO mu) {
                     entries.get(MOTOR_UNIT_FORCE).add(mu.getCdNucleus() + ":" + mu.getType());
+                    entries.get(MUSCLE_FATIGUE).add(mu.getCdNucleus() + ":" + mu.getType());
                     entries.get(MOTOR_UNIT_RAIKOVA).add(mu.getCdNucleus() + ":" + mu.getType());
                     entries.get(MUAP_MODEL).add(mu.getCdNucleus());
                     entries.get(HILL_ACTIVATION).add(mu.getCdNucleus());
@@ -1053,6 +1077,17 @@ public final class LegacySettings {
         }
         if (!forces.isEmpty()) {
             settings.put(MOTOR_UNIT_FORCE, forces);
+        }
+        Map<String, Object> fatigabilities = new LinkedHashMap<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && mu.getFatigability() > 0) {
+                    fatigabilities.put(mu.getCdNucleus() + ":" + mu.getType(), mu.getFatigability());
+                }
+            }
+        }
+        if (!fatigabilities.isEmpty()) {
+            settings.put(MUSCLE_FATIGUE, fatigabilities);
         }
         Map<String, Object> muaps = new LinkedHashMap<>();
         if (conf.getMotorunitsTypes() != null) {

@@ -40,6 +40,18 @@ public final class AlphaTwitch {
         }
     }
 
+    /**
+     * Computes the filter again for another time to peak, keeping what it holds, so the twitches
+     * already in course go on with the new time (the fatigue of the unit, issue #105).
+     *
+     * @param tpeak instante do pico depois do disparo (ms)
+     */
+    public void retime(double tpeak) {
+        a1 = 2 * StrictMath.exp(-step / tpeak);
+        a2 = -StrictMath.exp(-(2 * step) / tpeak);
+        b1 = step * (1 * step / tpeak) * StrictMath.exp(1 - (step / tpeak));
+    }
+
     /** Se já houve algum disparo desde o último {@link #reset}. */
     public boolean isStarted() {
         return started;

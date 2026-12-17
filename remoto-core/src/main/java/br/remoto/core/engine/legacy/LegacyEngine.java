@@ -101,6 +101,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   soma. Each motoneuron draws from a generator of its own, derived from the seed of the run
      *   ({@code Rng.independent(String, int)}), so no other draw changes. Without the setting the
      *   invasion stops at the soma, as in the original, and no reference changed.</li>
+     *   <li>{@code fat1}: the fatigue of the motor units, as an option (scenario settings
+     *   "muscleFatigue", issue #105): the model of Potvin and Fuglevand (2017) with a fatigability
+     *   per type of unit; the capacity of a unit falls with its activation, its force is multiplied
+     *   by the capacity, and its twitch slows by 0.379 times the percentage lost. Without the setting
+     *   no unit tires, as in the original, and no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -109,7 +114,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

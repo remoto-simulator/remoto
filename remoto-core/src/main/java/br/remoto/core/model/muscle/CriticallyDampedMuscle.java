@@ -141,7 +141,19 @@ public final class CriticallyDampedMuscle {
         double output = 0;
 
         if (isMotoneuronType(mu.type())) {
-            output = saturation(f, mu.b()) * mu.twTet() * mu.gpeak() * mu.reinnervation();
+            double activation = saturation(f, mu.b());
+            output = activation * mu.twTet() * mu.gpeak() * mu.reinnervation();
+
+            // The fatigue of the unit (scenario settings "muscleFatigue", issue #105): the force falls
+            // with the capacity left, and the twitch slows as it falls; none without the option
+            Fatigue fatigue = mu.fatigue();
+            if (fatigue != null) {
+                output *= fatigue.capacity();
+                fatigue.spend(activation, twitchStep);
+                if (fatigue.retime()) {
+                    tw.retime(mu.tpeak() * fatigue.timing());
+                }
+            }
         }
 
         notify(mu, t, output);

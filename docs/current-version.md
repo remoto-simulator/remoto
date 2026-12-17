@@ -909,6 +909,7 @@ reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
 | `recruitment-triceps-trapezoid` | *Trapezoidal contraction of the triceps surae*: the soleus and the gastrocnemii under a trapezoid of the rate of the 400 axons of the tract, from 40 to 117.9 spikes/s and back, 5 s per phase, the plateau at 30% of the maximal torque of the model (issue #94) | 17 s |
 | `delta-f-ta-triangle` | *Triangular contraction of the tibialis anterior*: the 350 motoneurons of the tibialis anterior and the tract of `recruitment-ta-trapezoid`, the rate following a series through its calibration so that the torque rises to 20% of the maximal one in 10 s and comes back down in 10 s: the protocol of the paired-unit estimate of the persistent inward currents (ΔF) (issue #96) | 22 s |
 | `spindle-passive-stretch` | *Muscle spindle on passive stretch*: the spindle of the soleus with no fusimotor drive, the ankle imposed so that its fascicle follows two stretches of the cat of Blum et al. (2017), a ramp held for 1 s and five triangles, with the loop open | 6.5 s |
+| `fatigue-mg-stimulation` | *Fatigue of the medial gastrocnemius under stimulation*: the fatigue test of Burke et al. (1973), trains of 13 pulses at 40 Hz on the posterior tibial nerve, one a second, on a pool of 20 units of the medial gastrocnemius with the fatigue of the motor units on (issue #105) | 60 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each

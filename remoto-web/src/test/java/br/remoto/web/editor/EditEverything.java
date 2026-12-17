@@ -98,6 +98,8 @@ final class EditEverything {
                                         || cell.name().endsWith(".hillAcceleration")
                                         || cell.name().endsWith(".orderSeries")
                                         || cell.name().endsWith(".velocityGaussian")
+                                        // the fatigability of the motor units (issue #105)
+                                        || cell.name().endsWith(".fatigability")
                                         // the temperatures and the size of the limb, which show their
                                         // default since issue #140 and before were left empty here
                                         || cell.name().endsWith(".skinTemperature")

@@ -80,6 +80,11 @@ The status is what the comparison found, in its condition only:
 | Maximal torque against the angle of the ankle, −25 to 15° (force–length) | A11 and A12 with the Hill muscle, Poisson 250 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): its files hold the guided ramps at each angle, not the maximal contractions | TA: highest at −5°, 0.78 of it at −25° and 0.84 at 15°; triceps surae: highest at 5°, 0.60 of it at −25° and 0.91 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23 |
 | Force–length with the muscle of the scenarios | A11 and A12 as published (SOCDS) | — | the force does not depend on the angle; the torque follows the moment arms alone (TA 16.10 N·m at −25° to 19.39 N·m at 15°; triceps surae 188.5 N·m at −20° to 160.5 N·m at 15°) | as above | absent | section 23 |
 | RMS of the SOL, GM and GL in % of that of the maximal contraction, isometric plantar flexion at 10 to 70% MVC | A12 with a constant command | Crouzier et al., 20 people (CC0; summary values) | the order SOL > MG > LG from 10 to 50%, as in people; the LG at 10.1, 19.2, 28.4 and 34.8% from 10 to 40%, above every person (1.0–5.8, 1.8–12.5, 3.9–21.9 and 7.8–31.8), the MG above every person at 30 and 40%; from 50% the three inside the range | seeds 1 to 3, 2 to 5 s, band-pass of 20 to 1000 Hz | reproduces (the order, 10 to 50%; the level, 50 to 70%); does not reproduce (the level, 10 to 40%) | section 23 |
+| Fatigue index of single S, FR and FF units, trains of 13 pulses at 40 Hz one a second for 2 min | the trains of `fatigue-mg-stimulation` on the first, the middle and the last unit of each type of its pool (`FatigueTest`) | Burke et al. (1973), Table 1 (published values) | 0.994 to 0.996 (S), 0.882 to 0.923 (FR) and 0.001 to 0.205 (FF), against above 0.75, above 0.75 and below 0.25; the middle units by calibration | `muscleFatigue` of the scenario, step 0.05 ms | reproduces | section 24 |
+| Time course of the force of an FF unit in that test | as above, the middle FF unit | Burke et al. (1973), Text-fig. 1 (published figure) | nearly a straight line, 0.81 at 30 s, 0.59 at 1 min and 0.10 at 2 min, against a decline that began about the 30th train and was profound at 1 min | as above | does not reproduce | section 24 |
+| Fatigue of S and FR units over minutes of that test | as above, the middle S and FR units, 60 and 6 min | Burke et al. (1973), Text-figs. 2 and 3 (published figures) | S 0.85 at 60 min, against no change; FR 0.69 at 6 min, against about 0.77 | as above; no recovery in the model | does not reproduce | section 24 |
+| Slowing of the relaxation of an FF unit with fatigue | as above, the middle FF unit | Burke et al. (1973), Text-fig. 1 (published figure) | from the peak of a train to half of it, 147 ms in the first and 218 ms in the 120th, against a marked slowing, mostly of the falling phase, with no number | as above | open: no number to compare, and the model slows the rise with the fall | section 24 |
+| Fatigue of the muscle, without the option | every public scenario but `fatigue-mg-stimulation` | — | a unit gives the same twitch at every spike | `muscleFatigue` absent or 0, the default | absent (by default) | `MuscleFatigueTest`; issue #105 |
 | Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
 | Intrinsic stiffness and reflex gain against perturbations of the position of the ankle | — | van 't Veld et al. (2021) (licences in issue #102) | — | — | not checked | issue #102 |
 
@@ -607,10 +612,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 58 public scenarios and the old database configurations
+## 3. The 59 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 58 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 59 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -644,7 +649,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 58 public scenarios escape it because the conversions
+state of the database configurations. The 59 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -856,6 +861,9 @@ whether 0.1 is deliberate is an open question.
 that an isolated twitch is worth exactly `gpeak` — and it holds for the published pairs with a
 maximum error of 0.183%. Without that calibration the force table lies: `twTet` stops being the
 tetanus-to-twitch ratio and becomes just a scale factor.
+
+**The units do not tire unless a scenario asks.** The fatigue of the motor units, an option since
+engine `fat1`, and how it compares with the units of the cat of Burke et al. (1973), are in section 24.
 
 ## 8. Coincident synaptic events
 
@@ -1620,12 +1628,12 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 58 public scenarios:
-- the 43 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 59 public scenarios:
+- the 44 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the 58 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
+- every Ia→motoneuron row of the 59 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
   is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -2956,3 +2964,102 @@ processed it); median [range]:
   of the people gives nearly what their ramp gives at 20% (GM 11.0, GL 6.0, SOL 15.1).
 
 No default of the model was changed.
+
+## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
+
+The original has no fatigue: a unit gives the same twitch at its thousandth spike as at its first.
+Since engine `fat1` (issue #105) the scenario settings `muscleFatigue` give each type of unit,
+`"MG:FF"`, a fatigability, and without them nothing changes: the 58 public scenarios that came
+before print the hashes they had (`PublicScenariosTest`), and the key at 0 gives the original bit
+for bit (`MuscleFatigueTest`).
+
+**The form** is the model of Potvin and Fuglevand (2017, PLoS Comput Biol 13:e1005581, CC BY 4.0),
+with the three types of ReMoto in place of a fatigability that grows along the pool:
+- each unit has a capacity c, the fraction of its force that is left, 1 at the start;
+- at each step c falls by φ·a·dt, where φ is the fatigability of the type (1/s) and a the activation
+  of the unit, the saturated sum of its twitches, from 0 to 1, which in the SOCDS muscle is the force
+  of the unit over its maximum (their Eq 10, the fatigability times the normalized force, and Eq 14,
+  the capacity less that loss in each interval); c never goes below 0;
+- the force of the unit is multiplied by c;
+- the time to peak of its twitch grows by 0.379 times the percentage lost (their Eq 11): with half
+  the capacity left, it is 1.19 times that of the rested unit;
+- there is no recovery, as in the source.
+
+Three reasons for it: it acts on what ReMoto already computes (the saturated activation of each
+unit), it slows the twitch as the force falls, which is what Burke et al. saw, and it is calibrated
+by the measure of fatigue of single units that Potvin and Fuglevand used, the fatigue index of Burke
+et al. The variant with the loss proportional to the capacity left, φ·a·c, was considered: it fronts
+the decline even more, away from the units of Burke (below). Models with recovery have parameters of
+the whole muscle, not of a type of unit, and were left out; a unit that rests keeps the capacity it
+had.
+
+**Where it acts.** In the SOCDS muscle, the force and the twitch; in the Hill muscle with the
+activation of the original, the activation and its twitch. The twitch is the second-order filter of
+the unit, computed again with the new time to peak whenever the factor moves by 0.001, keeping what
+it holds, so the twitches in course go on with the new time. With the twitch of Raikova (the Raikova
+muscle and the Hill muscle with `hillActivation` "raikova") only the force falls: its times are kept.
+The muscle of the distribution moments does not read it.
+
+### 24.1 The calibration
+
+Burke et al. (1973, J Physiol 234:723) stimulated single motor units of the gastrocnemius of the cat
+with trains of 13 pulses at 40 Hz, each lasting 330 ms, one a second, and took as the fatigue index
+the peak force of the 120th train, after 2 min, over that of the first. Of 117 units, the 51 FF had
+an index below 0.25, the 32 FR and the 31 S above 0.75, and 3 fell between (their Table 1). Potvin
+and Fuglevand read from their Fig. 5 an index of 0.995 for the weakest unit and 0.10 for the
+strongest. Those two are the targets of the S and the FF units here; for the FR, 0.90, inside the
+class and near the FR unit of their Text-fig. 2, nearly unchanged after 2 min.
+
+The protocol was run on one unit of each type of the medial gastrocnemius of the public scenarios,
+the middle unit of the type with the contraction time, the saturation and the twitch–tetanus ratio
+as `JointFactory` merges them at the borders of the types, and φ found by bisection so that its index
+is the target: **S 0.000065, FR 0.00169 and FF 0.0186 per second of full activation**, the values of
+the scenario `fatigue-mg-stimulation`. They are of the order of the rates of Potvin and Fuglevand
+for a continuous contraction, 0.000125 to 0.0225 per second, though theirs are per second of
+normalized force and include the factor of 3 of Looft for a continuous contraction.
+
+### 24.2 Against the units of Burke et al.
+
+`FatigueTest` runs the 120 trains on the first, the middle and the last unit of each type:
+
+| type | index after 2 min (first, middle, last unit) | Burke et al. |
+|---|---|---|
+| S | 0.994, 0.995, 0.996 | above 0.75; the S unit of their Text-fig. 3 did not change in 60 min |
+| FR | 0.882, 0.900, 0.923 | above 0.75; the unit of their Text-fig. 2 nearly unchanged after 2 min |
+| FF | 0.001, 0.099, 0.205 | below 0.25; the unit of their Text-fig. 1 below 10% after 2 min |
+
+- **Every unit stays in its class.** That the middle units hit the target is the calibration; that
+  the first and the last of each type stay in the class of Burke is not: the slower units of a type
+  sum their twitches more, so they spend more of their capacity in each train.
+- **The time course of the FF units does not reproduce.** The force of the middle FF unit falls
+  nearly in a straight line, 0.94 at 10 s, 0.81 at 30 s, 0.59 at 1 min and 0.36 at 90 s, since each
+  train costs about the same. In the FF unit of Burke et al. the decline began only about the 30th
+  train and was profound at 1 min: a delay, then a steep fall. The model has neither the delay nor
+  the potentiation that hides the first losses.
+- **Over minutes the S units tire and the FR units tire faster than in the cat.** With no recovery
+  the loss of the calibrated 2 min repeats: the middle S unit keeps 0.92 of its force at 30 min and
+  0.85 at 60 min, where the S unit of Burke et al. did not change in 60 min; the middle FR unit keeps
+  0.69 at 6 min, where theirs fell from about 30 to about 23 g, 0.77 as read from the figure.
+- **The relaxation slows.** The time from the peak of a train to half of it, in the middle FF unit,
+  goes from 147 ms in the first train to 218 ms in the 120th; Burke et al. saw a marked slowing,
+  particularly of the falling phase. They give no number, and the model slows the rise with the fall.
+
+### 24.3 The scenario
+
+`fatigue-mg-stimulation` (B10) is that test on a pool of 20 units of the medial gastrocnemius, 10 S,
+5 FR and 5 FF, with nothing else active: the posterior tibial nerve at 60 mA, which fires every motor
+axon of the pool, 13 pulses a train (the nerve at 40 Hz and a square signal of −40 Hz from 310 to
+1000 ms of each second, which gives exactly 13 pulses, 25 ms apart, from 5 ms). In its 60 s the
+middle FF unit keeps 0.59 of its force, the FF units 0.54 to 0.64, the FR 0.94 to 0.96, the S 0.997
+to 0.998, and the force of the muscle 0.80 of that of the first train: the same numbers as the units
+alone, since the engine runs the same model.
+
+It lasts 60 s, not the 2 min of the index: a run may have at most 2 million steps
+(`ScenarioValidator`), 100 s at 0.05 ms, and the engine keeps every output in memory, 1.4 GB of heap
+for the 60 s (113 s of wall time with the outputs written, `FullDurationScenariosTest`). The index is
+measured by the tests of the model. A step of 0.1 ms, which would fit the 2 min, was tried and left:
+the force of the muscle came out with one sample, which was not investigated.
+
+**What it does not do.** The units do not recover, the MUAP does not change with fatigue (the EMG of
+a tired unit is that of a rested one), the motoneuron does not tire (issue #93), and the fatigability
+is the same in every unit of a type.

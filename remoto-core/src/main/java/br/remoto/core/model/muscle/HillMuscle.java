@@ -245,7 +245,20 @@ public final class HillMuscle {
 
         String type = mu.type();
         if ("S".equals(type) || "FR".equals(type) || "FF".equals(type)) {
-            return (2 / (1 + StrictMath.exp(-mu.b() * f)) - 1) * mu.twTet() * mu.gpeak() * mu.reinnervation();
+            double activation = 2 / (1 + StrictMath.exp(-mu.b() * f)) - 1;
+            double output = activation * mu.twTet() * mu.gpeak() * mu.reinnervation();
+
+            // The fatigue of the unit (scenario settings "muscleFatigue", issue #105), as in the
+            // SOCDS muscle: the activation falls with the capacity left, and the twitch slows
+            Fatigue fatigue = mu.fatigue();
+            if (fatigue != null) {
+                output *= fatigue.capacity();
+                fatigue.spend(activation, twitchStep);
+                if (fatigue.retime()) {
+                    tw.retime(mu.tpeak() * fatigue.timing());
+                }
+            }
+            return output;
         }
         return 0;
     }
@@ -284,8 +297,17 @@ public final class HillMuscle {
         }
         String type = mu.type();
         if ("S".equals(type) || "FR".equals(type) || "FF".equals(type)) {
-            return (2 / (1 + StrictMath.exp(-mu.bRaikova() * sum)) - 1) * mu.twTetRaikova() * mu.gpeakRaikova()
-                    * mu.reinnervation();
+            double activation = 2 / (1 + StrictMath.exp(-mu.bRaikova() * sum)) - 1;
+            double output = activation * mu.twTetRaikova() * mu.gpeakRaikova() * mu.reinnervation();
+
+            // The fatigue of the unit (issue #105): the twitch of Raikova keeps its times, and only the
+            // capacity falls
+            Fatigue fatigue = mu.fatigue();
+            if (fatigue != null) {
+                output *= fatigue.capacity();
+                fatigue.spend(activation, twitchStep);
+            }
+            return output;
         }
         return 0;
     }

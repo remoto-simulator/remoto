@@ -105,6 +105,7 @@ class SettingsKeysTest {
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setMuapModel(MotorUnitVO.MUAP_FORTRAN);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillActivation(MotorUnitVO.HILL_RAIKOVA);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillAcceleration(MotorUnitVO.HILL_ACCELERATION_FORTRAN);
+        ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setFatigability(0.0186);
 
         LegacyConfig stored = LegacyConfigurations.store(conf, original);
         Map<String, Object> legacy = LegacyJson.toMap(stored);

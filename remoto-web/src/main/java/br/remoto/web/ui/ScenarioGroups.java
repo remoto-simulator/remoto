@@ -104,7 +104,8 @@ final class ScenarioGroups {
                 "projectfr-reciprocal-inhibition",
                 "ia880-h-reflex-conditioning",
                 "projectfr-node-axons",
-                "h-reflex-afferent-loss");
+                "h-reflex-afferent-loss",
+                "fatigue-mg-stimulation");
 
         // motoneurônios e células de Renshaw
         group("recurrent",

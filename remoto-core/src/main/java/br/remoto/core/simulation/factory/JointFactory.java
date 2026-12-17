@@ -344,6 +344,13 @@ public class JointFactory
 				motorunits[n].setLambdaEMG( Gradient.linear(muType.getLambdaEMG1(), muType.getLambdaEMG2(), bias ) );
 			}
 
+			// The fatigue of the unit (scenario settings "muscleFatigue", issue #105): the fatigability
+			// of its own type, the same in every unit of the type; a unit of a type without one does
+			// not tire, as in the original
+			MotorUnitVO own = type.equals( ReMoto.S ) ? muS : type.equals( ReMoto.FR ) ? muFR : muFF;
+			if( own != null && own.getFatigability() > 0 )
+				motorunits[n].unit().setFatigue( new br.remoto.core.model.muscle.Fatigue( own.getFatigability() ) );
+
 			if( conf.getMuDistribution() == ReMoto.muDistributionPreset )
 			{
 				Point point = (Point)muPresetPosition.get( cdNucleus + cd );

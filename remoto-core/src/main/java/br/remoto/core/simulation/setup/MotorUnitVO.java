@@ -49,6 +49,20 @@ public class MotorUnitVO implements Serializable
 	// "fortran" for that of ReMoto_AIDP; null = that of the original
 	protected String hillAcceleration;
 
+	// The fatigability of the type (in the scenario settings, "muscleFatigue", issue #105): the
+	// fraction of the capacity of a unit lost in one second of full activation (1/s); 0 = the unit
+	// does not tire, as in the original
+	protected double fatigability;
+
+	public double getFatigability() {
+		return fatigability;
+	}
+	public void setFatigability(double fatigability) {
+		if( !(fatigability >= 0) || Double.isInfinite(fatigability) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.fatigability", "a fadigabilidade é 0 (a unidade não cansa) ou mais, a fração da capacidade perdida por segundo de ativação plena"));
+		this.fatigability = fatigability;
+	}
+
 	public String getMuapModel() {
 		return muapModel;
 	}

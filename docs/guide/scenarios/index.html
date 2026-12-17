@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 58 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 59 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 58 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 59 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 58 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 59 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 58 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 59 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 58 scenarios come from is part of what they are:</p>
+          <p>Where the 59 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,10 +130,11 @@
           </div>
           <div>
             <dt>The others</dt>
-            <dd><b>17 scenarios</b> built for this version. Five on top of configuration 24: <i>Ankle stretch
+            <dd><b>18 scenarios</b> built for this version. Six on top of configuration 24: <i>Ankle stretch
               reflex</i>, <i>Full model</i>, <i>Ramp activation of Medial Gastrocnemius</i> and <i>Conditioned H
               reflex</i> (for teaching tasks not covered in the old database), and <i>H reflex with loss of Ia
-              afferents</i>, for a mechanism the original does not have. Three more on top of the same configuration,
+              afferents</i> and <i>Fatigue of the medial gastrocnemius under stimulation</i>, for mechanisms the
+              original does not have. Three more on top of the same configuration,
               <i>Trapezoidal contraction of the tibialis anterior</i>, <i>Trapezoidal contraction of the triceps
               surae</i> and <i>Triangular contraction of the tibialis anterior</i>, the contractions with which the
               recruitment threshold and the ΔF of motor units are measured in people. And one on top of
@@ -455,6 +456,21 @@
               which gives 3.31, 2.72, 1.11, 0.08 and 0 mV, with 552, 484, 300, 50 and 0 motoneurons firing in the
               reflex, and its onset later as the fibers go, from 27.7 to 29.8 ms after the pulse at 0.3. The Ia afferents
               of the lateral gastrocnemius stay; on the same screen they can be lost too.</p>
+          </li>
+          <li id="fatigue-mg-stimulation">
+            <b>B10 &middot; Fatigue of the medial gastrocnemius under stimulation</b>
+            <i>60 s &middot; fatigue-mg-stimulation &middot; <a href="../../simulator/en/?scenario=fatigue-mg-stimulation">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/fatigue-mg-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The fatigue test of Burke et al. (1973) on the motor units of the medial gastrocnemius, with the fatigue
+              of the units on, which the original did not have: trains of 13 pulses at 40 Hz on the posterior tibial
+              nerve, 330 ms each, one a second, at 60 mA, which fires every motor axon of the pool. The pool has 20
+              units, 10 S, 5 FR and 5 FF, and nothing else is active. The fatigability of each type was calibrated so
+              that its middle unit ends the 2 min of the test with the fatigue index of Burke, the peak force of the
+              120th train over that of the first: 0.995 (S), 0.90 (FR) and 0.10 (FF).</p>
+            <p><b>Look at</b> the force of the muscle, which falls by a fifth in the minute, and at that of the stored
+              units: the FF units keep 54 to 64% of their force and relax more slowly, the FR units 94 to 96%, the S
+              units nearly all. Set the fatigability to 0 (Parameters &rarr; Muscles and EMG, <i>Fatigue</i>) and the
+              trains repeat unchanged. The 2 min of the index exceed the 2 million steps a run may take; the tests of
+              the model run them.</p>
           </li>
         </ol>
       </div>

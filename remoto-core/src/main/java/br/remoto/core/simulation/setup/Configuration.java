@@ -507,6 +507,7 @@ public class Configuration implements Serializable
 					mu.setMuapModel(muThis.getMuapModel());
 					mu.setHillActivation(muThis.getHillActivation());
 					mu.setHillAcceleration(muThis.getHillAcceleration());
+					mu.setFatigability(muThis.getFatigability());
 
 					this.motorunitsTypes.set(j, mu);
 					break;

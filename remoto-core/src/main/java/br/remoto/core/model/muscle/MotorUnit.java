@@ -47,6 +47,9 @@ public final class MotorUnit {
      */
     private double reinnervation = 1.0;
 
+    /** The fatigue of this unit (scenario settings "muscleFatigue", issue #105); null = none, as in the original. */
+    private Fatigue fatigue;
+
     // abalo
     private double gpeak;
     private double gmax;
@@ -278,6 +281,15 @@ public final class MotorUnit {
 
     public void setReinnervation(double reinnervation) {
         this.reinnervation = reinnervation;
+    }
+
+    /** The fatigue of the unit (issue #105), or null when it does not tire, the default. */
+    public Fatigue fatigue() {
+        return fatigue;
+    }
+
+    public void setFatigue(Fatigue fatigue) {
+        this.fatigue = fatigue;
     }
 
     public double gpeak() {

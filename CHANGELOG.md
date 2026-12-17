@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.7.0. Software version on `master`: `4.7.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1`.
 
 ### Added
 
@@ -107,6 +107,24 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - An empty field, the default a field shows, or the option of the original takes the key out of
     the settings, and a screen saved without these fields writes the scenario as it was. The engine does not change, and no
     result changes.
+- **The fatigue of the motor units, as an option** (engine `fat1`, issue #105): `muscleFatigue`,
+  per type of unit (`"MG:FF": 0.0186`), is the fraction of its force a unit loses for each second
+  of full activation, the model of Potvin and Fuglevand (2017) with a fatigability per type. The
+  capacity of the unit falls with its saturated activation, its force is multiplied by the
+  capacity, and the time to peak of its twitch grows by 0.379 times the percentage lost; there is
+  no recovery. It acts on the force and the twitch of the SOCDS muscle and on the activation of the
+  Hill muscle; with the twitch of Raikova only the force falls, and the muscle of the distribution
+  moments does not read it. Without the key, or with 0, no unit tires, as in the original, and the
+  58 public scenarios that came before are the same, bit for bit. The editor has it under *Muscles
+  and EMG*, *Fatigue*. The new public scenario B10, `fatigue-mg-stimulation`, is the fatigue test
+  of Burke et al. (1973), trains of 13 pulses at 40 Hz on the posterior tibial nerve, one a second,
+  on 20 units of the medial gastrocnemius for 60 s, with the fatigabilities calibrated so that the
+  middle unit of each type ends the 2 min of the test with an index of 0.995 (S), 0.90 (FR) and
+  0.10 (FF); in the 60 s the muscle keeps 80% of its force. Section 24 of `MODEL-NOTES.md`
+  compares it with the units of Burke et al.: every unit stays in its class of fatigue index, but
+  the FF units decline in a nearly straight line, where theirs held for about 30 trains and then
+  fell steeply, and with no recovery the S and FR units tire more over minutes than in the cat.
+  `FatigueTest` and `MuscleFatigueTest` check it. The public scenarios are now 59.
 
 ### Changed
 

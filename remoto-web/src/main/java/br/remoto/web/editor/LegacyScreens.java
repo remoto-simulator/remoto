@@ -1053,16 +1053,31 @@ public final class LegacyScreens {
                                 MotorUnitVO.MUAP_REMOTO, "Of the original",
                                 MotorUnitVO.MUAP_FORTRAN, "Of the Fortran ReMoto, drawn for each unit")
                         .whenMissing(MotorUnitVO.MUAP_REMOTO)));
+        // one value for each type (issue #105): the fatigability of its units. Last, so the field
+        // names of the parts before it stay as they were
+        Part fatigue = new Part("Fatigue (new in ReMoto 4)", Layout.MATRIX,
+                (conf, sel) -> conf.getMotorUnitTypes(sel.get("pool")),
+                item -> ((MotorUnitVO) item).getType(),
+                List.of(Field.number("Fatigability", "1/s", "fatigability")
+                        .between(0.0, null)
+                        .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Raikova, ReMoto.Hill)));
         return new LegacyScreen("motorunit", "Muscles and EMG",
                 "What a motoneuron spike produces in the muscle: a twitch, which sums into the force, and"
                         + " an action potential, which sums into the electromyogram.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
-                List.of(model, muscle, muap, volume, muapModel),
+                List.of(model, muscle, muap, volume, muapModel, fatigue),
                 (conf, sel, items) -> {
                     if (!items.get(4).isEmpty()) {
                         String chosen = ((MotorUnitVO) items.get(4).get(0)).getMuapModel();
                         for (Object o : items.get(1)) {
                             ((MotorUnitVO) o).setMuapModel(chosen);
+                        }
+                    }
+                    for (Object f : items.get(5)) {
+                        for (Object o : items.get(1)) {
+                            if (((MotorUnitVO) o).getType().equals(((MotorUnitVO) f).getType())) {
+                                ((MotorUnitVO) o).setFatigability(((MotorUnitVO) f).getFatigability());
+                            }
                         }
                     }
                     conf.setListMotorUnitTypes(items.get(1));
@@ -1093,6 +1108,14 @@ public final class LegacyScreens {
                                 + " amplitude and duration."
                                 + " Its draws come from a generator of their own, so it changes the EMG and no spike"
                                 + " or force. One value for the muscle.",
+                        "Fatigability: the fatigue of the units of that type, which the original did not have. A"
+                                + " unit loses this fraction of its force for each second of full activation, its"
+                                + " twitch slowing as the force falls, and does not recover, as in the model of Potvin"
+                                + " and Fuglevand (2017). 0, the default, is the original, where the units never tire."
+                                + " The scenario Fatigue of the medial gastrocnemius under stimulation has the values"
+                                + " calibrated against the units of the cat measured by Burke et al. (1973): 0.000065"
+                                + " for S, 0.00169 for FR and 0.0186 for FF. With the Raikova-Aladjov model only the"
+                                + " force falls, and the Distributed-Moments Model does not read it.",
                         "Which muscles take part is set in Structure → Neural Elements.",
                         // it computes no force, which nothing said (issue #72, S23)
                         "Distributed-Moments Model: kept from the original, it computes the activation of the"
