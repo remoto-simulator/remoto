@@ -54,6 +54,21 @@ public class MotorUnitVO implements Serializable
 	// does not tire, as in the original
 	protected double fatigability;
 
+	// The short-range stiffness of the Hill muscle (in the scenario settings,
+	// "hillShortRangeStiffness", issue #144): gamma, the critical stretch and the time constant of
+	// the reference length (ms); null = none, as in the original
+	protected double[] hillShortRangeStiffness;
+
+	public double[] getHillShortRangeStiffness() {
+		return hillShortRangeStiffness == null ? null : hillShortRangeStiffness.clone();
+	}
+	public void setHillShortRangeStiffness(double[] values) {
+		if( values != null && (values.length != 3 || !(values[0] >= 0) || Double.isInfinite(values[0])
+				|| !(values[1] > 0) || Double.isInfinite(values[1]) || !(values[2] > 0) || Double.isInfinite(values[2])) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillShortRangeStiffness", "a rigidez de curto alcance do músculo de Hill são três números: gama (0 ou mais), o estiramento crítico (mais que 0) e a constante de tempo do comprimento de referência em ms (mais que 0)"));
+		this.hillShortRangeStiffness = values == null || values[0] == 0 ? null : values.clone();
+	}
+
 	public double getFatigability() {
 		return fatigability;
 	}

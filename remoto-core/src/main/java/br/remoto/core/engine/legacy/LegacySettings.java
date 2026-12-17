@@ -149,6 +149,19 @@ public final class LegacySettings {
     public static final String HILL_ACCELERATION = "hillAcceleration";
 
     /**
+     * The short-range stiffness of a Hill muscle, which the original did not have: "nucleus" →
+     * {@code [gamma, criticalStretch, relaxationMs]} (issue #144). A force in parallel with the active
+     * element, {@code γ·F_act·(l − l_ref)/l_opt}, with {@code F_act} the active force at this length
+     * with no force–velocity, after De Groote, Allen and Ting (2017, J Biomech 55:71, Eq. 3), whose γ is
+     * 280 and critical stretch 0.0057; no force in shortening, constant past the critical stretch, and
+     * the reference length (not in the source) follows the fiber with the time constant
+     * {@code relaxationMs}, never above it and never more than the critical stretch below it
+     * ({@link br.remoto.core.model.muscle.HillMuscle#setShortRangeStiffness}). Outside the Hill muscle
+     * it has no effect. Without a value, or with gamma 0, none, as in the original.
+     */
+    public static final String HILL_SHORT_RANGE_STIFFNESS = "hillShortRangeStiffness";
+
+    /**
      * The conduction block of the motor axons, which the original did not have: "nucleus" → the
      * blocked fraction of the nucleus (from 0 to 1), counted from the slowest axon to the fastest.
      * It is the block of the Fortran version for demyelinating diseases (M. C. de Oliveira, R. N.
@@ -381,7 +394,7 @@ public final class LegacySettings {
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
             REINNERVATION_RULE, RECURRENT_DISCHARGE, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
-            HILL_ACCELERATION, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
+            HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -718,6 +731,18 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(HILL_SHORT_RANGE_STIFFNESS) instanceof Map<?, ?> stiffnesses && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && stiffnesses.get(mu.getCdNucleus()) != null) {
+                    if (!(stiffnesses.get(mu.getCdNucleus()) instanceof List<?> v) || v.size() != 3) {
+                        mu.setHillShortRangeStiffness(new double[0]);
+                        continue;
+                    }
+                    mu.setHillShortRangeStiffness(new double[] {((Number) number(v.get(0))).doubleValue(),
+                            ((Number) number(v.get(1))).doubleValue(), ((Number) number(v.get(2))).doubleValue()});
+                }
+            }
+        }
         if (settings.get(SYNAPSE_DISTANCE_DECAY) instanceof Map<?, ?> decays && conf.getSynapseTypes() != null) {
             for (Object o : conf.getSynapseTypes().values()) {
                 if (o instanceof ConductanceVO g && decays.get(g.settingsKey()) != null) {
@@ -771,8 +796,8 @@ public final class LegacySettings {
      * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES}, {@link #TRACT_ORDER_SERIES} and
      * {@link #TRACT_SPIKE_TRAINS}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
-     * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION} and
-     * {@link #HILL_ACCELERATION}; the
+     * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION},
+     * {@link #HILL_ACCELERATION} and {@link #HILL_SHORT_RANGE_STIFFNESS}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
      * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE} and {@link #PERSISTENT_MODULATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
@@ -824,6 +849,7 @@ public final class LegacySettings {
                     entries.get(MUAP_MODEL).add(mu.getCdNucleus());
                     entries.get(HILL_ACTIVATION).add(mu.getCdNucleus());
                     entries.get(HILL_ACCELERATION).add(mu.getCdNucleus());
+                    entries.get(HILL_SHORT_RANGE_STIFFNESS).add(mu.getCdNucleus());
                 }
             }
         }
@@ -1121,6 +1147,18 @@ public final class LegacySettings {
         }
         if (!accelerations.isEmpty()) {
             settings.put(HILL_ACCELERATION, accelerations);
+        }
+        Map<String, Object> stiffnesses = new LinkedHashMap<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && mu.getHillShortRangeStiffness() != null) {
+                    double[] v = mu.getHillShortRangeStiffness();
+                    stiffnesses.put(mu.getCdNucleus(), List.of(v[0], v[1], v[2]));
+                }
+            }
+        }
+        if (!stiffnesses.isEmpty()) {
+            settings.put(HILL_SHORT_RANGE_STIFFNESS, stiffnesses);
         }
         Map<String, Object> blocks = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

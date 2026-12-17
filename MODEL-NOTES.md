@@ -97,6 +97,7 @@ The status is what the comparison found, in its condition only:
 | Force CV and the two coherences between groups together, TA, 15 to 30% MVC | A11 with a slow common modulation (d) and a beta oscillation (b) added to the rate of its tract, gamma orders 1, 4 and 10 | Zicher et al. (2025), 7 people (CC BY 4.0) | none of the 24 puts the three in the middle half of the people at 20%; one (d = 1%, b = 2.5%, order 4) puts the force CV and both coherences in their range at 20% with seed 1, and does so in 1 of 12 runs at 15 to 30% with seeds 1 to 3 (the coherence from 1 to 5 Hz below every person at 15, 25 and 30%; the force CV above every person with two seeds at 20%) | grid of 24 commands at 20%, seed 1; the best one at 15 to 30%, seeds 1 to 3 | does not reproduce | section 26 |
 | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m) and with no command (rest) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 37.1 N·m/rad at −4.30 N·m (41.0 with a point every 1 ms) and 18.1 at rest, against medians of 90.9 (75.9–105.2) at −5 N·m and 51.6 (31.9–79.9) at 0 N·m; below the lowest period of every subject (45.7–90.3 and 20.1–55.6) | seed 1, step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both | does not reproduce | section 25 |
 | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m, 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25 |
+| Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle | the variant of `ankle-position-perturbations` with a point every 1 ms, with `hillShortRangeStiffness` [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.29 N·m K 89.7, 116.5 and 128.4 N·m/rad, against 90.9 (75.9–105.2) at −5 N·m: in the range with 30 ms, above it with 100 and 300; G 3.60, 5.88 and 8.05 N·m·s/rad, against 10.94 (8.15–19.60): below every subject; at rest unchanged (18.0) | seed 1, step 0.05 ms, the same identification, linear between two runs on either side of −4.29 N·m; τ has no source | open: K in the range for one τ of three, G below the range for all three | section 25.1 |
 | Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.8 and M2 1.0 times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 |
 | Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.01 ± 0.05 and the velocity 0.57 ± 0.06, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); M2 against the velocity 0.64 ± 0.15 and the duration 0.26 ± 0.05, against 0.36 (0.12–0.78) and 0.26 (−0.01–0.55) | as above, one ramp per condition | does not reproduce (M1); reproduces (M2, velocity and duration) | section 25 |
 
@@ -3343,7 +3344,7 @@ much as in the people (0.64 ± 0.15 and 0.26 ± 0.05 per unit, against 0.36 (0.1
   since they were changing K or G on purpose, so the rest of ReMoto is compared with the lowest of
   their periods, and it is still below each subject. That it comes from the Hill muscle, whose
   stiffness is that of its force–length relation and its tendon, with no short-range stiffness of
-  the cross-bridges, is a hypothesis, not tested. The damping is near that of the people (0.87
+  the cross-bridges, was a hypothesis; section 25.1 tests it. The damping is near that of the people (0.87
   against 0.93 at −5 N·m); the inertia, about 0.02 kg·m² in the people (the foot and the plate), is
   absent in ReMoto, whose torque is that of the muscles alone with the angle imposed, and the fit
   gives −0.001 to −0.003.
@@ -3395,6 +3396,158 @@ declare no licence. The shape of the impulse response of the reflex: in ReMoto i
 from one lag to the next, and only its sum, G, is stable. The intrinsic and reflex torques over
 time. The EMG of 2021a, whose clock the code of the group aligns with that of the device by a
 synchronisation that was not ported. The tibialis anterior.
+
+### 25.1 The short-range stiffness of the cross-bridges
+
+**The hypothesis, tested (issue #144).** That the intrinsic stiffness of ReMoto is below that of the
+people because its Hill muscle has no short-range stiffness of the cross-bridges was, above, a
+hypothesis. Two measures on the Hill muscle as it is confirm it. They were made with engine `srs1`
+and the option off, whose outputs are those of the engine before it: the run of E8 with a point
+every 1 ms gives the same 198 outputs, bit for bit, and the same K of 41.0 N·m/rad.
+
+- **The stiffness of each element.** From the mean state of each muscle over the window of the
+  identification (4 to 22 s): the stiffness of the force–length relation and of the parallel
+  element, times cos² α, in series with that of the tendon, times the square of the moment arm, the
+  four muscles summed. At rest this gives 17.1 N·m/rad (the parallel elements 21.5, the tendons
+  86.2), against the 18.1 identified. At −4.29 N·m it gives 12.6 (the force–length relations −2.8,
+  the soleus being on the descending limb at 1.037 optimal lengths; the parallel elements 17.0; the
+  tendons 211.6), against the 41.0 identified. At rest the stiffness identified is that of the
+  parallel elements and the tendons; under a command the static elements give less than a third of
+  it, and the tendons alone would allow five times as much.
+- **A small fast stretch with no reflex.** `projectfr-ankle-impedance` (the Ia afferents off, as
+  there), CM_ext at a constant 70 spikes/s (−6.04 N·m, −3.25 from rest), the ankle at 0° and, from
+  2 s, a stretch of 2° into dorsiflexion in 40 ms and its return, a stretch of 2° in 1 s and its
+  return, a stretch of 0.5° in 10 ms and its return, each held 2.46 s (19 s in all), minus a run with
+  the ankle still and the same seed. The change of torque over the change of angle, resisting, at
+  the end of the ramp, 100 ms, 500 ms and 1 s after it, and at the end of the hold:
+
+| stretch | end of the ramp | 100 ms | 500 ms | 1 s | end of the hold |
+|---|---|---|---|---|---|
+| 2° in 40 ms | 82.1 | 13.8 | 13.2 | 13.0 | 12.8 |
+| 2° in 1 s | 16.4 | 13.0 | 13.2 | 13.6 | 12.9 |
+| 0.5° in 10 ms | 158.2 | 13.6 | 12.6 | 12.3 | 12.0 |
+
+In N·m/rad; the returns give 12.1 to 13.2 from 100 ms on. The response follows the velocity of the
+stretch, not its size: within 100 ms it is that of the static elements, which add up to 13.5 N·m/rad
+in the state of this run (the tendons 190). Nothing keeps a force in proportion to a small stretch
+beyond the force–length relation, the parallel element and the tendon. That the rest of the 41.0 of
+E8 comes from the force–velocity relation in series with the tendon agrees with this and was not
+tested further.
+
+**The option.** Since engine `srs1` the scenario settings `hillShortRangeStiffness` give each Hill
+muscle a short-range stiffness, off by default: "nucleus" → [γ, critical stretch, time constant in
+ms]. The force is Eq. 3 of De Groote, Allen and Ting (2017): a force in parallel with the active
+element, γ·F_max·(a_S·f_L,S + a_F·f_L,F)·Δl̃, the active force at the length of the fiber with no
+force–velocity times the stretch of the fiber over the optimal length; none for a negative stretch,
+and γ·δ times the active force past the critical stretch δ. Their γ = 280 and δ = 0.0057 come from
+the ramp stretches of Getz, Cooke and Lehman (1998), 0.208 per nm per half-sarcomere and 7.7 nm, with
+a sarcomere of 2.7 µm. The source simulates the initial response to a perturbation, compared at 50
+and 100 ms, and does not say from which length the stretch is counted, nor how the stiffness decays.
+Here the reference length starts at the length of the fiber and follows it with the time constant
+τ; it never goes above the fiber (in shortening the compressed cross-bridges give no force and
+others attach at the new length) and never more than δ below it (the cross-bridges stretched past it
+let go and others attach). These rules and τ have no source; τ is reported here at 30, 100 and 300
+ms. A first version that kept the force in shortening, down to taking all the active force, stalled
+the contraction: the soleus at 5% of activation took more than 1 s to reach the force it reaches in
+100 ms without it, its own shortening compressing the cross-bridges. The source has no force in
+shortening, and neither has the option.
+
+What the form brings with it:
+- **It adds to the force–velocity relation.** The eccentric branch of the Hill muscle already raises
+  the force in lengthening. In a stretch of the fiber faster than δ·l_opt/τ (2.8 mm/s in the soleus
+  at τ = 100 ms) the stretch stays at δ, and the force at 1.6 times the active force on top of it.
+- **It is never negative.** A perturbation adds a mean force, so the mean torque of a run moves with
+  no change of the command.
+- **It needs an active force.** At rest it gives nothing, where the people too are stiffer than
+  ReMoto.
+
+`HillShortRangeStiffnessTest` checks the force at each step against Eq. 3 and pins the soleus of
+configuration 24 with its tendon at 5% of activation (the fiber at 1.035 optimal lengths, an active
+force of 171 N): the tendon force held 100 ms after a stretch of the musculotendon of 0.1 mm in 5 ms
+rises by 5.6 N/mm without the option, 98.9 with γ = 280 and a reference that does not relax, and 87.6
+with τ = 100 ms. `HillShortRangeStiffnessOptionTest` checks that the key reaches its muscle and stays
+in the settings, and that γ = 0 gives E8 bit for bit. Without the key the 59 public scenarios print
+the 40 ms hashes they had.
+
+**The small stretch with the option.** The runs above, γ = 280 and δ = 0.0057 in the four muscles
+(the still runs at −6.15, −6.26 and −6.35 N·m with τ = 30, 100 and 300 ms):
+
+| stretch | τ, ms | end of the ramp | 100 ms | 500 ms | 1 s | end of the hold |
+|---|---|---|---|---|---|---|
+| 2° in 40 ms | 30 | 166.7 | 83.3 | 17.0 | 12.9 | 12.7 |
+| 2° in 40 ms | 100 | 177.0 | 133.4 | 61.1 | 29.7 | 12.7 |
+| 2° in 40 ms | 300 | 181.6 | 158.4 | 119.6 | 83.6 | 37.4 |
+| 2° in 1 s | 30 | 32.0 | 20.8 | 13.6 | 13.1 | 12.9 |
+| 2° in 1 s | 100 | 75.3 | 60.5 | 34.9 | 20.8 | 12.9 |
+| 2° in 1 s | 300 | 124.7 | 116.6 | 89.7 | 63.5 | 48.1 |
+| 0.5° in 10 ms | 30 | 164.2 | 90.5 | 20.4 | 12.0 | 12.0 |
+| 0.5° in 10 ms | 100 | 164.7 | 125.0 | 65.8 | 17.3 | 11.8 |
+| 0.5° in 10 ms | 300 | 168.1 | 145.2 | 113.4 | 74.2 | 19.9 |
+
+The stiffness 100 ms after a fast stretch is 6 to 12 times that without the option; with no
+relaxation the elements would give 153.2 N·m/rad in this state, the tendons limiting it. It decays
+more slowly than τ, since the fiber moves as the force falls, the tendon being in series. The return
+of 2° in 40 ms gives 71.5 at the end of the ramp with τ = 100 ms, against 71.2 without: there is no
+force in shortening. With τ = 300 ms the force has not decayed in the 2.46 s of the hold, and the
+returns that follow carry what is left of it.
+
+**E8 with the option.** The same identification on the same runs, γ = 280 and δ = 0.0057 in the four
+muscles:
+
+| run | τ, ms | K, N·m/rad | G, N·m·s/rad | B, N·m·s/rad | torque from rest, N·m | soleus, spikes/s |
+|---|---|---|---|---|---|---|
+| E8, a point every 1 ms, CM_ext 53 spikes/s | without | 41.0 | 25.6 | 0.82 | −4.29 | 1,204 |
+| the same | 30 | 49.7 | 4.56 | 0.64 | −1.94 | 903 |
+| the same | 100 | 63.5 | 6.24 | 0.59 | −2.13 | 833 |
+| the same | 300 | 69.9 | 8.68 | 0.59 | −2.53 | 787 |
+| the same with CM_ext at 59 spikes/s | 30 | 74.8 | 3.92 | 0.84 | −3.51 | 1,389 |
+| CM_ext 62 spikes/s | 30 | 93.3 | 3.52 | 0.94 | −4.48 | 1,679 |
+| CM_ext 57 spikes/s | 100 | 95.3 | 5.65 | 0.61 | −3.20 | 1,140 |
+| CM_ext 61 spikes/s | 100 | 121.1 | 5.93 | 0.68 | −4.53 | 1,509 |
+| CM_ext 56 spikes/s | 300 | 87.4 | 7.33 | 0.55 | −2.96 | 969 |
+| CM_ext 59 spikes/s | 300 | 110.9 | 7.53 | 0.49 | −3.69 | 1,188 |
+| CM_ext 62 spikes/s | 300 | 146.2 | 8.58 | 0.49 | −4.90 | 1,480 |
+| `ankle-position-perturbations` as published | without | 37.1 | 25.5 | 0.87 | −4.30 | 1,208 |
+| the same | 100 | 64.0 | 6.15 | 0.60 | −2.12 | 833 |
+| rest, no command | 100 | 18.0 | 1.86 | 0.40 | +0.37 | 1 |
+| the Ia→motoneuron conductances off, CM_ext 53 spikes/s | 100 | 20.4 | 1.79 | 0.44 | +0.19 | 109 |
+| `gammaDynamic` 50 and `gammaStatic` 48, no command | 100 | 33.9 | 24.0 | 0.82 | −4.29 | 644 |
+
+Without the option, at rest, with the conductances off and with the fusimotor drive, section 25
+gives 18.1, 18.3 and 36.1 N·m/rad, and 1.87, 1.87 and 39.4 N·m·s/rad, at +0.37, +0.23 and −5.05
+N·m.
+
+The rates of the command were found by runs of 4 s and then by the runs of 22 s themselves.
+
+**What the option changes.**
+- **K reaches that of the people, by an amount that depends on τ.** At the torque of E8, −4.29 N·m,
+  linear between the two runs on either side, K is 89.7, 116.5 and 128.4 N·m/rad with τ = 30, 100
+  and 300 ms, against 41.0 without the option and 90.9 (75.9–105.2) in the people at −5 N·m: in
+  their range with 30 ms, above it with 100 and 300 (146.2 at −4.90 N·m with 300). The stiffness that
+  was missing has the size of the short-range stiffness of the source. That ReMoto with the option
+  reproduces the people is not shown: τ has no source, and choosing it to match them would be a fit.
+- **The reflex gain falls below that of the people.** At −4.29 N·m G is 3.60, 5.88 and 8.05
+  N·m·s/rad, against 25.6 without the option and 10.94 (8.15–19.60) in the people: below every
+  subject. With a stiffer fiber the tendon takes more of the imposed stretch of the musculotendon and
+  the fiber, where the spindles are, less; that this is why G falls is a hypothesis, not tested. B is
+  0.92, 0.67 and 0.49 N·m·s/rad, against 0.82 without the option and 0.93 in the people.
+- **The torque of a command falls.** At the same 53 spikes/s the option takes the torque from −4.29
+  to −1.94, −2.13 and −2.53 N·m, with fewer spikes in the soleus: the activation of the scenario is
+  carried by the reflex (above), which falls with G. To reach −4.29 N·m the command rises to between
+  56 and 62 spikes/s.
+- **At rest it changes nothing:** 18.0 N·m/rad against 18.1, G 1.86 against 1.87. With no active
+  force there is no short-range stiffness, where the people at 0 N·m give 51.6 (31.9–79.9) and the
+  lowest period of each subject 20.1–55.6. With the Ia→motoneuron conductances off the soleus barely
+  contracts and K moves from 18.3 to 20.4. With the fusimotor drive and no command, where the reflex
+  alone makes the torque, K is 33.9 at −4.29 N·m, against 36.1 at −5.05 without the option: there
+  the option does not raise K, and why was not tested.
+- **The series of points matters less.** The public scenario, a point every 2 ms, gives 64.0 N·m/rad
+  with τ = 100 ms at 53 spikes/s, against 63.5 with a point every 1 ms; without the option, 37.1
+  against 41.0.
+
+All with seed 1 and step 0.05 ms, on one period of subject 6, with the same identification as above.
+The option is off in every public scenario: whether to turn it on in E8, and with which τ, is the
+decision of the authors.
 
 No default of the model was changed.
 

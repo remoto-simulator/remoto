@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.7.0. Software version on `master`: `4.7.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1`.
 
 ### Added
 
@@ -107,6 +107,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - An empty field, the default a field shows, or the option of the original takes the key out of
     the settings, and a screen saved without these fields writes the scenario as it was. The engine does not change, and no
     result changes.
+- **The short-range stiffness of the Hill muscle, as an option** (engine `srs1`, issue #144):
+  `hillShortRangeStiffness`, per muscle (`"SOL": [280, 0.0057, 100]`), adds to the Hill muscle a
+  force in parallel with the active element: γ times the active force at the length of the fiber,
+  with no force–velocity, times the stretch of the fiber over the optimal length, none in shortening
+  and constant past the critical stretch. It is Eq. 3 of De Groote, Allen and Ting (2017), whose
+  γ = 280 and critical stretch 0.0057 come from Getz, Cooke and Lehman (1998). The stretch is counted
+  from a reference length that the source does not define: it follows the fiber with the time
+  constant given, in ms, never above it and never more than the critical stretch below it. Without
+  the key, or with γ 0, the muscle is the original: the 59 public scenarios print the 40 ms hashes
+  they had, and the run of E8 of 22 s with a point every 1 ms gives the same outputs, bit for bit.
+  Section 25.1 of `MODEL-NOTES.md` tests the hypothesis of the issue: 100 ms after a fast stretch
+  with no reflex the Hill muscle keeps only its static stiffness, 13 N·m/rad at the ankle, that of its
+  force–length relations, parallel elements and tendons; with the option, 83 to 158. In E8 at the
+  same torque the option takes K from 41.0 to 89.7, 116.5 and 128.4 N·m/rad with time constants of
+  30, 100 and 300 ms, against 90.9 (75.9–105.2) in the people at −5 N·m, and the reflex gain from
+  25.6 to 3.6 to 8.1 N·m·s/rad, below the people (10.94, 8.15–19.60); at the same command the torque
+  falls by about half, and at rest nothing changes. The time constant has no source.
+  `HillShortRangeStiffnessTest` and `HillShortRangeStiffnessOptionTest` check it. It is set in the
+  scenario file; the editor does not have it.
 - **The fatigue of the motor units, as an option** (engine `fat1`, issue #105): `muscleFatigue`,
   per type of unit (`"MG:FF": 0.0186`), is the fraction of its force a unit loses for each second
   of full activation, the model of Potvin and Fuglevand (2017) with a fatigability per type. The

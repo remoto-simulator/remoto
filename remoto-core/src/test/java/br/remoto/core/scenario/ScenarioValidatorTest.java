@@ -200,6 +200,7 @@ class ScenarioValidatorTest {
         settings.put("muapModel", Map.of("SOLL", "fortran"));
         settings.put("hillActivation", Map.of("SOLL", "raikova"));
         settings.put("hillAcceleration", Map.of("SOLL", "fortran"));
+        settings.put("hillShortRangeStiffness", Map.of("SOLL", List.of(280, 0.0057, 100)));
         legacy.put("settings", settings);
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
@@ -216,6 +217,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.muapModel.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillActivation.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillAcceleration.SOLL: não existe neste cenário (quis dizer SOL?)",
+                "legacy.settings.hillShortRangeStiffness.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.tractStd.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
                 "legacy.settings.tractSeries.MG:S: não existe neste cenário",
                 "legacy.settings.axonConductionBlock.SOLL: não existe neste cenário (quis dizer SOL?)",

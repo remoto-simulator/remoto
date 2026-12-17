@@ -106,6 +106,12 @@ public final class LegacyEngine implements SimulationEngine {
      *   per type of unit; the capacity of a unit falls with its activation, its force is multiplied
      *   by the capacity, and its twitch slows by 0.379 times the percentage lost. Without the setting
      *   no unit tires, as in the original, and no reference changed.</li>
+     *   <li>{@code srs1}: the short-range stiffness of the Hill muscle, as an option (scenario settings
+     *   "hillShortRangeStiffness", issue #144): a force in parallel with the active element, gamma
+     *   times the active force times the stretch from a reference length, after De Groote, Allen and
+     *   Ting (2017), none in shortening and constant past a critical stretch, the reference following
+     *   the fiber with a time constant. Without the setting the Hill muscle has none, as in the original, and no reference
+     *   changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -114,7 +120,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

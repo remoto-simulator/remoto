@@ -881,6 +881,17 @@
               series with an elastic tendon. Force now depends on how long the muscle is and how fast it is
               changing. This is the model to use when the joint moves, and the one that gives the spindle and the
               tendon organ something to read.</p>
+            <p id="short-range-stiffness">Its stiffness is that of the force-length relation and the tendon: it has
+              no <b>short-range stiffness</b> of the cross-bridges unless the scenario asks (the key
+              <code>hillShortRangeStiffness</code>, new in ReMoto 4). With it, a force in parallel with the active
+              element grows with the stretch of the fiber, in proportion to the active force, up to a critical
+              stretch, and stays there past it; there is none in shortening. The form and its two constants are
+              those of <a href="#ref-degroote-2017">De Groote, Allen and Ting (2017)</a>, from the experiments of <a
+                href="#ref-getz-1998">Getz, Cooke and Lehman (1998)</a>. The source simulates the initial response
+              to a perturbation, compared at 50 and 100&nbsp;ms, and does not say from which length the stretch is
+              counted, so the
+              reference length here is a choice of ReMoto, with a time constant of its own; what it changes in the
+              stiffness of the ankle is in the model notes (section 25.1).</p>
           </li>
           <li>
             <b>Raikova</b>
@@ -1078,11 +1089,17 @@
           <li id="ref-burke-2016"><a class="t" href="https://doi.org/10.1016/j.cnp.2016.02.003" target="_blank" rel="noopener">Clinical uses of H reflexes of upper and lower limb muscles</a>
             <span>Burke, D. <em>Clinical Neurophysiology Practice</em>, 1, 9&ndash;17, 2016.</span>
           </li>
+          <li id="ref-degroote-2017"><a class="t" href="https://doi.org/10.1016/j.jbiomech.2017.02.008" target="_blank" rel="noopener">Contribution of muscle short-range stiffness to initial changes in joint kinetics and kinematics during perturbations to standing balance: a simulation study</a>
+            <span>De Groote, F., Allen, J. L. &amp; Ting, L. H. <em>Journal of Biomechanics</em>, 55, 71&ndash;77, 2017.</span>
+          </li>
           <li id="ref-destexhe-1994"><a class="t" href="https://doi.org/10.1162/neco.1994.6.1.14" target="_blank" rel="noopener">An efficient method for computing synaptic conductances based on a kinetic model of receptor binding</a>
             <span>Destexhe, A.; Mainen, Z. F.; Sejnowski, T. J. <em>Neural Computation</em>, 6(1), 14&ndash;18, 1994.</span>
           </li>
           <li id="ref-destexhe-1997"><a class="t" href="https://doi.org/10.1162/neco.1997.9.3.503" target="_blank" rel="noopener">Conductance-based integrate-and-fire models</a>
             <span>Destexhe, A. <em>Neural Computation</em>, 9(3), 503&ndash;514, 1997.</span>
+          </li>
+          <li id="ref-getz-1998"><a class="t" href="https://doi.org/10.1016/S0006-3495(98)77738-0" target="_blank" rel="noopener">Phase transition in force during ramp stretches of skeletal muscle</a>
+            <span>Getz, E. B., Cooke, R. &amp; Lehman, S. L. <em>Biophysical Journal</em>, 75, 2971&ndash;2983, 1998.</span>
           </li>
           <li id="ref-howells-2012"><a class="t" href="https://doi.org/10.1113/jphysiol.2011.225573" target="_blank" rel="noopener">The voltage dependence of <i>I</i><sub>h</sub> in human myelinated axons</a>
             <span>Howells, J.; Trevillion, L.; Bostock, H.; Burke, D. <em>The Journal of Physiology</em>, 590(7), 1625&ndash;1640, 2012.</span>

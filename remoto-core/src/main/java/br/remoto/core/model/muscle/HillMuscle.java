@@ -78,6 +78,14 @@ public final class HillMuscle {
     private double forceActiveSType;
     private double forceActiveFType;
 
+    // The short-range stiffness (scenario settings "hillShortRangeStiffness", issue #144): gamma = 0
+    // means none, as in the original
+    private double srsGamma;
+    private double srsCriticalStretch;
+    private double srsRelaxation;
+    private double srsReferenceLength = Double.NaN;
+    private double forceShortRange;
+
     private double activationNormSType;
     private double activationNormFType;
     private double activationNorm;
@@ -181,6 +189,37 @@ public final class HillMuscle {
         return raikovaK != null;
     }
 
+    /**
+     * Takes the short-range stiffness of the cross-bridges, which the original did not have (scenario
+     * settings "hillShortRangeStiffness", issue #144): a force in parallel with the active element,
+     * {@code γ·F_act·(l − l_ref)/l_opt}, with {@code F_act = (a_S·f_L,S + a_F·f_L,F)·F_max} the active
+     * force at this length with no force–velocity, after De Groote, Allen and Ting (2017, J Biomech
+     * 55:71, Eq. 3), whose γ = 280 and critical stretch 5.7×10⁻³ of the optimal length come from
+     * Getz, Cooke and Lehman (1998). As in the source, there is no force in shortening, and past the
+     * critical stretch the force stays at its limit. The source gives the force only for a stretch
+     * from the length before a perturbation; the reference length is this implementation's: it starts
+     * at the length of the fiber, follows it with the time constant {@code relaxationMs}, so that a
+     * held or slow change of length leaves no force, never goes above it (in shortening the
+     * compressed cross-bridges give no force and others attach at the new length), and never falls
+     * more than the critical stretch below it (the cross-bridges stretched past it let go and others
+     * attach). To be called before the first step; gamma 0 takes it off.
+     *
+     * @param gamma           the stiffness over the active force, per optimal length (dimensionless)
+     * @param criticalStretch the stretch, over the optimal length, past which the force stops growing
+     * @param relaxationMs    the time constant with which the reference length follows the fiber (ms)
+     */
+    public void setShortRangeStiffness(double gamma, double criticalStretch, double relaxationMs) {
+        this.srsGamma = gamma;
+        this.srsCriticalStretch = criticalStretch;
+        this.srsRelaxation = relaxationMs / 1000;
+        this.srsReferenceLength = Double.NaN;
+    }
+
+    /** The gamma of the short-range stiffness; 0 when there is none, as in the original. */
+    public double shortRangeGamma() {
+        return srsGamma;
+    }
+
     /** O comprimento no instante inicial, fixo por músculo. */
     public void setInitialLengthNorm() {
         if (cdMuscle.equals("SOL")) {
@@ -200,6 +239,10 @@ public final class HillMuscle {
     /** Avança o músculo um passo em {@code t} (ms). */
     public void step(double t) {
         calculateActivation(t);
+
+        if (srsGamma > 0 && Double.isNaN(srsReferenceLength)) {
+            srsReferenceLength = length;
+        }
 
         pennationAngle = StrictMath.asin(StrictMath.sin(pennationAngleAtOptimalLength) / lengthNorm);
 
@@ -415,8 +458,39 @@ public final class HillMuscle {
                 + calculateForceViscousElement(lengthNorm, stretchVelocity)
                 + calculateForceActiveSType(lengthNorm, stretchVelocity)
                 + calculateForceActiveFType(lengthNorm, stretchVelocity);
+        if (srsGamma > 0) {
+            forceNorm += calculateForceShortRange(lengthNorm);
+        }
 
         return forceNorm * maximumMuscleForce;
+    }
+
+    /**
+     * The force of the short-range stiffness over the maximal force (issue #144): γ times the active
+     * force at this length times the stretch from the reference length, 0 in shortening and constant
+     * past the critical stretch (De Groote, Allen and Ting, 2017, Eq. 3).
+     */
+    private double calculateForceShortRange(double lengthNorm) {
+        double stretch = lengthNorm - srsReferenceLength / optimalLength;
+        stretch = Math.max(0, Math.min(srsCriticalStretch, stretch));
+        double active = activationNormSType * forceLengthS(lengthNorm) + activationNormFType * forceLengthF(lengthNorm);
+        forceShortRange = srsGamma * active * stretch;
+        return forceShortRange;
+    }
+
+    /**
+     * Moves the reference length of the short-range stiffness after the length of the step (issue
+     * #144): toward the length with the time constant, then no higher than the length and no more
+     * than the critical stretch below it.
+     */
+    private void updateShortRangeReference() {
+        srsReferenceLength += (length - srsReferenceLength) * Math.min(1, step / srsRelaxation);
+        double limit = srsCriticalStretch * optimalLength;
+        if (srsReferenceLength > length) {
+            srsReferenceLength = length;
+        } else if (length - srsReferenceLength > limit) {
+            srsReferenceLength = length - limit;
+        }
     }
 
     /** The acceleration (m/s²) at this length and velocity; package-private for its tests. */
@@ -478,6 +552,9 @@ public final class HillMuscle {
         velocity = velocity + step * a0 / (1 - step * damping);
         length = length + step * velocity;
 
+        if (srsGamma > 0) {
+            updateShortRangeReference();
+        }
         calculateAcceleration(length, velocity);
 
         Rng.newRandom();
@@ -560,6 +637,29 @@ public final class HillMuscle {
 
     public double forceActiveFType() {
         return forceActiveFType;
+    }
+
+    /** The force of the short-range stiffness over the maximal force; 0 without it (issue #144). */
+    public double forceShortRange() {
+        return forceShortRange;
+    }
+
+    /**
+     * The reference length of the short-range stiffness (m), from which its stretch is counted; NaN
+     * without it, or before the first step (issue #144).
+     */
+    public double shortRangeReferenceLength() {
+        return srsReferenceLength;
+    }
+
+    /** The critical stretch of the short-range stiffness, over the optimal length (issue #144). */
+    public double shortRangeCriticalStretch() {
+        return srsCriticalStretch;
+    }
+
+    /** The time constant with which the reference length follows the fiber (ms) (issue #144). */
+    public double shortRangeRelaxationMs() {
+        return srsRelaxation * 1000;
     }
 
     public double activationNorm() {

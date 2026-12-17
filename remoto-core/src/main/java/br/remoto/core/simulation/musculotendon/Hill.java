@@ -50,6 +50,10 @@ public class Hill extends ExtrafusalMuscleSuperClass
 		// The acceleration of ReMoto_AIDP (scenario settings "hillAcceleration", issue #118)
 		if( typeS != null && br.remoto.core.simulation.setup.MotorUnitVO.HILL_ACCELERATION_FORTRAN.equals(typeS.getHillAcceleration()) )
 			muscle.setFortranAcceleration(true);
+		// The short-range stiffness (scenario settings "hillShortRangeStiffness", issue #144)
+		double[] srs = typeS == null ? null : typeS.getHillShortRangeStiffness();
+		if( srs != null )
+			muscle.setShortRangeStiffness(srs[0], srs[1], srs[2]);
 		optimalLength = vo.getOptimalLength();
 		slackTendonLength = vo.getSlackTendonLength();
 		viscosityCoeficient = vo.getViscosityCoeficient();
