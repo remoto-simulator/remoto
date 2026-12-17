@@ -137,11 +137,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   8.15 to 19.60); with the Ia→motoneuron conductances off the gain falls to 1.87, its value at rest.
   With the 49 ramp-and-hold perturbations of a trial of van 't Veld et al. (2021b, CC BY 4.0;
   `datasets/vantveld2021b.md`) imposed at −2.99 N·m, the M1 of the soleus starts at 49.8 ms, against
-  45.7 (36.1 to 47.9) in the ten people, is 32.8 times the background, against 6.5 (3.3 to 24.7),
-  and grows with the velocity of the ramp instead of its acceleration; M2 is 1.0 times the
-  background, against 3.0 (1.3 to 6.2), and grows with the velocity and the duration as in the
-  people. Seed 1, step 0.05 ms, engine before `fat1`, whose results are the same with no fatigue.
-  The public scenarios are now 60; the references of the other 59 are untouched.
+  45.7 (36.1 to 47.9) in the ten people, rises 32.8 times the background above it, against 6.5 (3.3
+  to 24.7), and grows with the velocity of the ramp instead of its acceleration; M2 rises 1.0 times
+  the background above it, against 3.0 (1.3 to 6.2), and grows with the velocity and the duration as
+  in the people. Seed 1, step 0.05 ms, engine before `fat1`, whose results are the same with no
+  fatigue. The public scenarios are now 60; the references of the other 59 are untouched.
 
 ### Changed
 

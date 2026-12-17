@@ -88,7 +88,7 @@ The status is what the comparison found, in its condition only:
 | Coherence between EEG and motor units | — | the datasets of issue #101 (licences there) | — | — | not checked | issue #101 |
 | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m) and with no command (rest) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 37.1 N·m/rad at −4.30 N·m (41.0 with a point every 1 ms) and 18.1 at rest, against medians of 90.9 (75.9–105.2) at −5 N·m and 51.6 (31.9–79.9) at 0 N·m; below the lowest period of every subject (45.7–90.3 and 20.1–55.6) | seed 1, step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both | does not reproduce | section 25 |
 | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m, 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25 |
-| Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 32.8 and M2 1.0 times the background, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 |
+| Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.8 and M2 1.0 times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 |
 | Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.01 ± 0.05 and the velocity 0.57 ± 0.06, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); M2 against the velocity 0.64 ± 0.15 and the duration 0.26 ± 0.05, against 0.36 (0.12–0.78) and 0.26 (−0.01–0.55) | as above, one ramp per condition | does not reproduce (M1); reproduces (M2, velocity and duration) | section 25 |
 
 ## 1. Bit-for-bit reproducibility
@@ -3189,21 +3189,22 @@ much as in the people (0.64 ± 0.15 and 0.26 ± 0.05 per unit, against 0.36 (0.1
   Ia afference that the perturbation adds: its activation is itself reflex. That this, rather than
   the strength of the Ia→motoneuron synapses, makes G large is a hypothesis, not tested.
 - **The M1 of the soleus is late, large, and grows with the velocity instead of the acceleration.**
-  It starts at 49.8 ms and peaks at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2), and it is
-  32.8 times the background, against 6.5 (3.3–24.7), above every subject. In the people it grows
-  with the acceleration of the ramp (0.17 from 140 to 175 rad/s², positive in 9 of 10) and less with
-  the velocity (0.09 per rad/s); in ReMoto not with the acceleration (0.01 ± 0.05) and by 0.57 ±
-  0.06 with the velocity, above every subject. The spindle of Mileusnic et al. (2006) has a term in
-  the acceleration of its fibres (section 6) that does not show in the M1; why is not tested. The
-  gastrocnemii do the same: M1 18.8 and 14.6 times the background in the medial and the lateral,
-  against 4.4 (1.3–10.6) and 3.7 (2.4–17.0), and 0.45 ± 0.07 and 0.80 ± 0.15 per rad/s, against 0.16
-  (0.00–0.57) and 0.13 (−0.02–0.47). The abstract of the article reports that M1 depends on the
-  acceleration alone and M2 on all three; with the windows here, M1 depends on the acceleration and
-  less on the velocity, and M2 on the velocity and the duration but not the acceleration.
-- **M2 is small:** 1.0 times the background, against 3.0 (1.3–6.2). The group II afferents are off
-  in this scenario and ReMoto has no loop through the cortex; both are proposed for the M2 of
-  people, and that either would close the gap is a hypothesis. Its dependence on the acceleration,
-  0.17 ± 0.12 against −0.07 (−0.21–0.06), is not resolved by one ramp per condition.
+  It starts at 49.8 ms and peaks at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2), and it
+  rises 32.8 times the background above it, against 6.5 (3.3–24.7), above every subject. In the
+  people it grows with the acceleration of the ramp (0.17 from 140 to 175 rad/s², positive in 9 of
+  10) and less with the velocity (0.09 per rad/s); in ReMoto not with the acceleration (0.01 ± 0.05)
+  and by 0.57 ± 0.06 with the velocity, above every subject. The spindle of Mileusnic et al. (2006)
+  has a term in the acceleration of its fibres (section 6) that does not show in the M1; why is not
+  tested. The gastrocnemii do the same: M1 rises 18.8 and 14.6 times the background above it in the
+  medial and the lateral, against 4.4 (1.3–10.6) and 3.7 (2.4–17.0), and 0.45 ± 0.07 and 0.80 ± 0.15
+  per rad/s, against 0.16 (0.00–0.57) and 0.13 (−0.02–0.47). The abstract of the article reports
+  that M1 depends on the acceleration alone and M2 on all three; with the windows here, M1 depends
+  on the acceleration and less on the velocity, and M2 on the velocity and the duration but not the
+  acceleration.
+- **M2 is small:** it rises 1.0 times the background above it, against 3.0 (1.3–6.2). The group II
+  afferents are off in this scenario and ReMoto has no loop through the cortex; both are proposed
+  for the M2 of people, and that either would close the gap is a hypothesis. Its dependence on the
+  acceleration, 0.17 ± 0.12 against −0.07 (−0.21–0.06), is not resolved by one ramp per condition.
 
 **What depends on the condition.**
 - **The series of points.** With a point every 1 ms instead of 2, K is 41.0 instead of 37.1 and G
