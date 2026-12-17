@@ -39,6 +39,9 @@ the files that were read.
   from 30 ms before to 45 ms after each discharge, their mean over the first 100 samples removed.
   In pyremoto: `emg_periodogram` and `median_frequency((20, 1000), centred=True)`. The order of the
   band-pass and the quality of the notches are in neither the paper nor the code.
+- Reader: `pyremoto.datasets.load_defreitas2024` (issue #142), which checks the files against the
+  table below; `python/examples/ankle_emg_spectrum.py people` measures the people of section 21 of
+  MODEL-NOTES with it.
 - Problems: the force is not in the published data, as issue #97 suspected; the unit of `W` is not
   declared; the README calls a section "Singla processing". Four standard deviations of the paper are
   not those of the data: the median frequency of the EMG of the MG at 10% (20.428 Hz in the data,

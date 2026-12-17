@@ -12,7 +12,7 @@ synchrony of its units.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402

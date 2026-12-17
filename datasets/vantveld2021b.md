@@ -39,6 +39,11 @@ the file that was read.
   those of section 25 are defined from the EMG itself, by a rule given there. No sample of the EMG was
   missing in the 120 trials (the sawtooth always rises by 2).
 
-| file | bytes | md5 | sha256 |
-|---|---|---|---|
+## Files
+
+The file that was read, with its size in bytes, the md5 published by 4TU.ResearchData, which
+matched, and the sha256 computed after the download.
+
+| File | Bytes | md5 | sha256 |
+|---|---:|---|---|
 | `Data.zip` | 2,066,987,098 | `b91d77b208aa438d3ef02706109f3f52` | `4784753128611d60740d4d03c0d9557f970fc94d70107a6c75104d0dc80a7e50` |

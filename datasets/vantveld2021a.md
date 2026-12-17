@@ -44,7 +44,12 @@ each file that was read.
   estimates over the 60 s of each period; the stiffness and the gain of a period also move with what
   the subject did, since the task was to change them.
 
-| file | bytes | md5 | sha256 |
-|---|---|---|---|
+## Files
+
+The files that were read, with their size in bytes, the md5 published by 4TU.ResearchData,
+which matched, and the sha256 computed after the download; the folder is the number of the item.
+
+| File | Bytes | md5 | sha256 |
+|---|---:|---|---|
 | `13642952/Data.zip` | 3,080,239,743 | `304cb29d21645b597938888db80abef4` | `e7bd27ce88a10168849222f0149d6e3318ade714e0dcd93fceb698ffa68a64bb` |
 | `13642937/Code.zip` | 77,755 | `d9e11c0b8f7576737db710964e319362` | `54146cae0e33f46caea2ee944447d7bfe04a6b1c55ed77b58e9fc120618fc453` |

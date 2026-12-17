@@ -1083,7 +1083,7 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             1000 Hz, os entalhes da rede elétrica em <code>notch_hz</code> (os deles são
             <code>DE_FREITAS_NOTCHES_HZ</code>) e uma janela de Hamming; a frequência mediana deles é
             <code>median_frequency((20, 1000), centred=True)</code>, a regra do <code>medfreq</code> do MATLAB,
-            que no EMG e nos MUAPs que publicaram dá os números deles com diferença de até 0,003 Hz. O <code>population_synchrony</code> é o índice
+            que no EMG e nos MUAPs que publicaram dá as médias deles com diferença de até 0,004 Hz. O <code>population_synchrony</code> é o índice
             de sincronia da população de Yao et al. (2000), um <code>Synchrony</code> com o índice e as partes
             dele. O <code>cumulative_coherence</code> é a coerência entre os trens cumulativos de dois grupos de
             unidades, as metades de um músculo sorteadas ou dois músculos com <code>other=</code>, o
@@ -1121,6 +1121,41 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             gama daquele estudo, dez sementes cada, e um relatório com a tabela por nível e a inclinação do
             desvio-padrão do torque contra o torque médio ao lado da publicada. O <code>--help</code> dele lista
             as etapas (<code>run</code>, <code>calibrate</code>, <code>report</code>).</p>
+        </div>
+        <h3 class="mt-14">Ler um conjunto público</h3>
+        <div class="prose">
+          <p>O <code>pyremoto.datasets</code> lê os conjuntos públicos com que a matriz de validade compara o ReMoto,
+            uma função por registro de <code>datasets/</code>. O leitor recebe a pasta onde o conjunto foi baixado,
+            arrumada como a fonte a arruma; confere os arquivos que lê contra o registro, o tamanho e o hash, e diz
+            qual falta ou mudou; e devolve as gravações nos objetos de uma execução, para que as medidas acima leiam
+            as pessoas e uma execução com o mesmo código. Nada é baixado e nada é extraído: os zips são lidos no
+            lugar. Precisa do extra <code>datasets</code>: <code>pip install "./python[datasets]"</code>.</p>
+        </div>
+        <pre class="term">from pyremoto import cumulative_coherence, datasets
+
+print(datasets.verify("hug2021jap", "dados/hug2021jap", ["IntraCoH.zip"]))   <span class="c"># o que falta ou mudou</span>
+for rec in datasets.load_hug2021("dados/hug2021jap", part="coherence", muscles=["SOL"]):
+    rec.subject, rec.rate_hz, rec.info["rate_assumed"]            <span class="c"># um Recording; 2048.0, True</span>
+    cumulative_coherence(rec.spikes.trains, 0, 10000).mean(1, 5)    <span class="c"># os trens em ms, como run.spikes()</span></pre>
+        <div class="prose">
+          <p class="mt-11">Um <code>Recording</code> tem <code>spikes</code> (um <code>SpikeOutput</code>, um trem em ms
+            por unidade), <code>series</code> (a força, o EMG ou o comprimento, como <code>Series</code>), a taxa, o
+            sujeito, o músculo e a condição, e <code>info</code>, que diz o que os arquivos não dizem: uma taxa
+            suposta, uma força não calibrada. Um conjunto de valores, e não de sinais, dá uma lista de linhas
+            próprias, com unidades. Há um leitor por conjunto da matriz:
+            <code>load_caillet2023</code>, <code>load_avrillon2024</code> e <code>load_hug2021</code> (as unidades motoras
+            do tibial anterior e do tríceps sural), <code>load_osf_3maut</code> (ΔF), <code>load_krenn2026</code>
+            (o reflexo H e a onda M), <code>load_defreitas2024</code> (o EMG e os MUAPs do tornozelo),
+            <code>load_blum2017</code> e <code>load_blum2020</code> (aferentes Ia), <code>load_bradford2023</code>,
+            <code>load_crouzier</code> e <code>load_ankleimage2024</code> (o torque e o EMG do tornozelo). Um arquivo já conferido não é lido de novo enquanto o
+            tamanho e a hora da mudança forem os mesmos, e um <code>.npy</code> de objetos do Python é recusado,
+            porque carregá-lo executa código.</p>
+          <p class="mt-11">Os exemplos das comparações medem com eles as pessoas da matriz, cada um numa etapa
+            <code>people</code> que grava <code>people.json</code>: <code>motor_unit_recruitment.py</code>,
+            <code>triceps_coherence.py</code>, <code>persistent_inward_currents.py</code>,
+            <code>h_reflex_pulse_width.py</code>, <code>ankle_emg_spectrum.py</code>, <code>spindle_stretch.py</code> e
+            <code>ankle_torque.py</code>, em <code>python/examples</code>. Nenhum dado está no repositório: cada registro
+            de <code>datasets/</code> diz onde baixá-lo.</p>
         </div>
       </div>
     </section>

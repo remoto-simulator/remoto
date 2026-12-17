@@ -27,23 +27,31 @@ the end gives the hashes of the files that were read.
     three trials of 7 s of two ramps up and down; it does not give the target of the ramps, nor
     which sign of the pedal is dorsiflexion (its torque is positive in dorsiflexion).
 - Channels: in each trial file `emg_1` and `emg_2` (V), `loadcell_left` and `loadcell_right` (V;
-  in the files of 110 s `loadcell_right` has two columns, the second the target) and `trig`, at 1
-  kHz; some files add processed cycles (`loadcell1`, `loadcell_nor1`, `PA_*`, `R*`). The files of
-  task 1 last 7 s (A01, A04), 8 to 10 s (A02) and 60 s (A03); A03 and A04 add
-  seven `angleX.mat` of 110 s (the trials at 1000 frames per second); those of task 2 last 110 s.
+  in the files of 110,001 samples `loadcell_right` has two columns, the second the target) and
+  `trig`; some files add processed cycles (`loadcell1`, `loadcell_nor1`, `PA_*`, `R*`). Only the
+  files that hold `time` give their rate: in task 1, 1 kHz for A01 and A04 (7 s) and 10 kHz for A03
+  (60,001 samples, 6 s). A02 of task 1 (8,001 to 10,001 samples) has no `time`; its `trig` pulses
+  every 50 samples, as in the files of 1 kHz. A03 and A04 add seven `angleX.mat` of 110,001 samples
+  (the trials at 1000 frames per second), and all those of task 2 have 110,001: they have no
+  `time`, and their `trig` pulses every 10 samples, which at 1000 frames per second is 10 kHz, so
+  11 s. That is an inference, not a rate the files give; until issue #142 this record took every
+  file at 1 kHz (those of A03 as 60 s, the others as 110 s).
   The names write three of the angles with an underscore (`angle_5`, `angle_10`, `angle_15`), read
   here as the negative ones; in A02 the angle 0 is also written `angle_0`.
 - Force or torque: the voltage of the load cell under the pedal (±10 V for ±300 lb; the torque is
   the force times 0.1 m, positive in dorsiflexion, by the article); no N·m in the files.
 - Used for: issue #100, the torque against the angle of the ankle: not possible with these files
   (below).
+- Reader: `pyremoto.datasets.load_ankleimage2024` (issue #142), which checks the files against the
+  table below; `python/examples/ankle_torque.py people` measures the people of section 23 of
+  MODEL-NOTES with it.
 - Problems:
   - the trials of each angle are three, of two ramps each, not the maximal ones: there are three
     files per angle and subject, of the length of the ramp trials, and their peaks change little
     from one angle to the next (task 1, A01: 1.9 to 2.3 V at every angle). In the files of 110 s,
     `loadcell_right` has a second column, a trace from 0 to a set value, the target of the ramps:
     the same at every angle of a subject (1.2 V in task 1, A03 and A04; 1.4 to 1.6 V in task 2).
-    The peaks of those files follow it, from 0.5 V below to 0.6 V above; furthest below are those
+    The peaks of those files follow it, from 0.5 V below to 0.7 V above; furthest below are those
     of A04 in task 2 at 10 and 15° (0.3 to 0.5 V) and of A01 at 15° (0.2 to 0.5 V). The maximal
     torque at each angle cannot be read, so the force–length relation cannot be compared with them;
   - the knee in task 2 and the sign of the pedal are not given;

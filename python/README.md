@@ -18,6 +18,7 @@ pip install "./python[neo]"       # + export to Neo
 pip install "./python[nwb]"       # + export to NWB
 pip install "./python[calibrate]" # + calibration of a descending command (Optuna)
 pip install "./python[analysis]"  # + filters and the measures of a steady contraction (SciPy)
+pip install "./python[datasets]"  # + the readers of the public datasets (SciPy, h5py)
 ```
 
 Python 3.10 or newer. Running locally also needs Java 25 and the runner, built once:
@@ -264,6 +265,68 @@ reads it. The neurons of a spike output come in the order of the summary table (
 not of size: in the run above, the 50 FF units first, then the 400 S and the 50 FR. `index` is the
 number of the neuron in the spike file.
 
+## Read a public dataset
+
+`pyremoto.datasets` reads the public datasets that the validity matrix of `MODEL-NOTES.md` compares
+ReMoto with, one function per record of `datasets/` (issue #142). A reader takes the folder where the
+dataset was downloaded, laid out as its source lays it out; checks the files it reads against the
+record, their size and hash, and says which is missing or changed; and returns the recordings in the
+objects of a run, so that the measures of pyremoto read people and a run with the same code. Nothing
+is downloaded and nothing is extracted: the zips are read in place, and a member whose name could
+land outside a folder is refused. The readers need the extra `datasets` (SciPy, and h5py for
+MAT v7.3): `pip install "./python[datasets]"`.
+
+```python
+from pyremoto import cumulative_coherence, datasets
+
+print(datasets.verify("hug2021jap", "data/hug2021jap", ["IntraCoH.zip"]))
+# hug2021jap in data/hug2021jap: 1 of 1 files as in the record
+for rec in datasets.load_hug2021("data/hug2021jap", part="coherence", muscles=["SOL"]):
+    rec.subject, rec.rate_hz, rec.info["rate_assumed"]          # 'S10', 2048.0, True
+    cumulative_coherence(rec.spikes.trains, 0, 10000).mean(1, 5)  # the trains in ms, as run.spikes()
+```
+
+A `Recording` has `spikes` (a `SpikeOutput`, one train in ms per unit), `series` (the force, the
+EMG or the length as `Series`, the time in ms from the first sample, or from the stimulus for an
+evoked response), `rate_hz`, the subject, the muscle and the condition, and `info`, which says what
+the files do not: a rate assumed, a force not calibrated, a unit not declared. A dataset of values
+rather than signals gives rows of its own, with units. Each reader's docstring says what its files
+hold and what they leave out.
+
+| record | reader | what it returns |
+|---|---|---|
+| `caillet2023` | `load_caillet2023` | the units of the tibialis anterior in trapezoids at 30 and 50% MVC, and the force, not calibrated |
+| `avrillon2024` | `load_avrillon2024` | the units of the tibialis anterior of one subject from 10 to 80% MVC, four grids merged without duplicates, and the force and its target in % MVC |
+| `hug2021jap` | `load_hug2021` | the units of the soleus and the gastrocnemii at 10, 30 and 50% MVC and in the heel raise, the force not calibrated (`part="raw"`); the trains of the coherence (`"coherence"`, `"pairs"`), 2048 Hz assumed |
+| `osf-3maut` | `load_osf_3maut` | one `MotorUnit3maut` per unit of the tibialis anterior in a triangle, young and older adults: thresholds, rates and ΔF as the authors computed them |
+| `krenn2026` | `load_krenn2026` | the EMG of the soleus after each pulse on the tibial nerve, eight widths, in mV |
+| `defreitas2024` | `load_defreitas2024` | the surface EMG of the soleus, the gastrocnemii and the tibialis anterior at 5 to 20% MVC (`part="emg"`), and the 294 surface MUAPs (`"muaps"`) |
+| `blum2017`, `blum2020` | `load_blum2017`, `load_blum2020` | one trial of an Ia afferent of the cat or the rat: its spikes, and the length, velocity and force of the muscle |
+| `bradford2023` | `load_bradford2023` | the torque and the fine wires of the tibialis anterior in ramps, sinusoids, isokinetic and maximal contractions |
+| `crouzier` | `load_crouzier` | one `CrouzierSubject` per person: the RMS of the triceps surae in % of the maximal, the maximal torque, the architecture |
+| `ankleimage2024` | `load_ankleimage2024` | the load cells, the target and the surface EMG of isometric dorsiflexion and plantar flexion at seven angles |
+
+`DatasetFolder` is what the readers use, to open any file of a record: `path(name)` finds it under
+the folder, `open(name)` opens it from the disk or from inside the zip that holds it, and `within=`
+chooses between files of the same name in two folders. The `.npy` files are read only as arrays of
+numbers: one of Python objects is refused, since loading it runs code. A file once checked is not
+hashed again while its size and time of change stay the same (the cache is
+`~/.cache/pyremoto/datasets-checked.json`, or the folder of `PYREMOTO_CACHE`); `check="size"`
+compares only the sizes and `check="none"` nothing.
+
+The people of the validity matrix are measured from these data by the examples of the comparisons,
+each with a stage `people` that writes `people.json`: `motor_unit_recruitment.py` (Caillet, Avrillon
+and Hug, section 15), `triceps_coherence.py` (Hug, section 11), `persistent_inward_currents.py`
+(OSF 3maut, section 17), `h_reflex_pulse_width.py` (Krenn, sections 14 and 14.2),
+`ankle_emg_spectrum.py` (de Freitas and Kohn, section 21), `spindle_stretch.py` (Blum, section 22)
+and `ankle_torque.py` (Bradford, Crouzier and AnkleImage, section 23), all in `python/examples`:
+
+```bash
+python python/examples/triceps_coherence.py people --hug DIR --out results/triceps-coherence
+```
+
+None of the data is in the repository.
+
 ## Measure a steady contraction
 
 `remoto sweep` measures a series as the engine wrote it. An experiment on force variability
@@ -330,8 +393,8 @@ law.slope, law.low, law.high                             # the slope in log-log,
   window, as in the code they published. The MDF of the study is
   `median_frequency((20, 1000), centred=True)`, the rule of `medfreq` of MATLAB (the power of each
   frequency spread over half a resolution on either side of it): on the EMG and the MUAPs they
-  published (OSF, CC BY 4.0) it gives their mean and SD of every muscle and level to within
-  0.003 Hz.
+  published (OSF, CC BY 4.0) it gives their means of every muscle and level to within 0.004 Hz,
+  and the SDs of the EMG to within 0.002 Hz apart from one the paper misprints.
 - **`population_synchrony`** is the population synchrony index (PSI) of Yao, Fuglevand and Enoka
   (2000): the spikes of all the active units counted in bins of 1 ms, the coincident impulses (the
   pairs within each bin) against those of independent units (the Poisson distribution of the same
@@ -366,7 +429,11 @@ the tables of section 21 of `MODEL-NOTES.md`, the values of the people beside th
 ```bash
 python python/examples/ankle_emg_spectrum.py run    --out results/ankle-emg-spectrum
 python python/examples/ankle_emg_spectrum.py report --out results/ankle-emg-spectrum
+python python/examples/ankle_emg_spectrum.py people --out results/ankle-emg-spectrum --defreitas DIR
 ```
+
+`people` measures the people from the published `EMG_data.zip` with `load_defreitas2024` and says
+whether each value of the tables matches (about a minute).
 
 `run` keeps one small JSON record per run and deletes the run once measured (`--keep-runs` keeps
 it); it can be stopped and started again. The 90 runs take about 1 h 45 min one at a time on a
@@ -398,7 +465,7 @@ python python/examples/ankle_torque.py report --out results/ankle-torque
 
 `run` keeps one small JSON record per run and deletes the run once measured (`--keep-runs` keeps
 it); it can be stopped and started again, and `--parts` and `--seeds` run a part. The 87 runs take
-about 1 h 10 min one at a time on a desktop of 12 threads, and `people` about 7 min. What it does not do:
+about 1 h 10 min one at a time on a desktop of 12 threads, and `people` about 1.5 min. What it does not do:
 compare the force–length relation, since the open files of AnkleImage hold the guided ramps at each
 angle and not the maximal contractions; the torque against the angle of ReMoto is reported alone.
 

@@ -336,7 +336,8 @@ def emg_periodogram(series: Any, from_ms: float, to_ms: float, *,
 
     The MDF of the study is ``median_frequency((20, 1000), centred=True)``, the rule of ``medfreq``
     of MATLAB. On the EMG and the MUAPs it published, already through those filters, this gives its
-    mean and its standard deviation for each muscle and level to within 0.003 Hz.
+    means for each muscle and level to within 0.004 Hz, and the standard deviations of the EMG to
+    within 0.002 Hz apart from one it misprints (section 21 of ``MODEL-NOTES.md``).
     ``emg-bruto-<M>`` is the EMG of a run to process like this (see :func:`emg_spectrum`).
     """
     signal = _scipy_signal()

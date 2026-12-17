@@ -35,7 +35,7 @@ from the source below, and the table at the end gives the hashes of the files th
   - Fine wire (`fwEMG/Sxx/*.csv`):
     - the columns are `Time` (s), `Torque`, `Angular Velocity` (°/s), `Position` (°), `Memory`
       (the target, in %MVC), `fwEMG 1` to `fwEMG 4` (mV, four fine wires in the tibialis anterior)
-      and `Synch`, at 10 kHz (the `DFMVC` and `ISOK` files at 1 kHz);
+      and `Synch`, at 10 kHz (the `DFMVC` and `ISOK` files at 1 kHz, `S07_DFMVC.csv` at 100 Hz);
     - the channels end before the end of the file (at 15 s in `ISOT_25_1` and at 38 s in `RAH_10_1`,
       in files of 85 s), and the remaining rows hold only `Memory`;
     - `fwEMG 4` goes from −6.08 to 6.08 in all 26 files of S01: there it is a square wave between
@@ -59,6 +59,9 @@ from the source below, and the table at the end gives the hashes of the files th
 - Used for: issue #100 (section 23 of `MODEL-NOTES.md`), the torque and the fine-wire EMG of the
   tibialis anterior on the plateaus and the sinusoids, and the maximal isometric and isokinetic
   torque.
+- Reader: `pyremoto.datasets.load_bradford2023` (issue #142), which checks the files against the
+  table below; `python/examples/ankle_torque.py people` measures the people of section 23 of
+  MODEL-NOTES with it.
 - Problems:
   - the record of 2026-12-14 said that the soleus was the muscle and that no file gave N·m: the
     article puts the four fine wires in the tibialis anterior, just proximal to the grid (the HD-EMG

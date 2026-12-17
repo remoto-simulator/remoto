@@ -23,6 +23,9 @@ the files that were read.
   3 MVCs at 0°; there is no torque signal.
 - Used for: issue #100, as a reference range for the division of activation among GM, GL and SOL and
   for the PCSA.
+- Reader: `pyremoto.datasets.load_crouzier` (issue #142), which checks the files against the table
+  below; `python/examples/ankle_torque.py people` measures the people of section 23 of MODEL-NOTES
+  with it.
 - Problems: the files are named `Dryad_*` and are on Zenodo. `Date of inclusion` comes as an Excel
   serial number (42644 = October 2016).
 

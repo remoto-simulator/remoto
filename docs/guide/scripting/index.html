@@ -1091,7 +1091,7 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             1000 Hz, the notches of the mains in <code>notch_hz</code> (theirs are
             <code>DE_FREITAS_NOTCHES_HZ</code>) and a Hamming window; their median frequency is
             <code>median_frequency((20, 1000), centred=True)</code>, the rule of <code>medfreq</code> of MATLAB,
-            which on the EMG and the MUAPs they published gives their numbers to within 0.003 Hz. <code>population_synchrony</code> is the
+            which on the EMG and the MUAPs they published gives their means to within 0.004 Hz. <code>population_synchrony</code> is the
             population synchrony index of Yao et al. (2000), a <code>Synchrony</code> with the index and its
             parts. <code>cumulative_coherence</code> is the coherence between the cumulative spike trains of
             two groups of units, the halves of a muscle drawn at random or two muscles with
@@ -1130,6 +1130,42 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             with the gamma commands of that study, ten seeds each, and a report with the table per level and the
             slope of the torque SD against the mean torque beside the published one. Its <code>--help</code> lists
             the stages (<code>run</code>, <code>calibrate</code>, <code>report</code>).</p>
+        </div>
+        <h3 class="mt-14">Reading a public dataset</h3>
+        <div class="prose">
+          <p><code>pyremoto.datasets</code> reads the public datasets that the validity matrix compares ReMoto with,
+            one function per record of <code>datasets/</code>. A reader takes the folder where the dataset was
+            downloaded, as its source lays it out; checks the files it reads against the record, their size and
+            their hash, and says which is missing or changed; and returns the recordings in the objects of a run,
+            so that the measures above read the people and a run with the same code. Nothing is downloaded and
+            nothing is extracted: the zips are read in place. It needs the extra <code>datasets</code>:
+            <code>pip install "./python[datasets]"</code>.</p>
+        </div>
+        <pre class="term">from pyremoto import cumulative_coherence, datasets
+
+print(datasets.verify("hug2021jap", "data/hug2021jap", ["IntraCoH.zip"]))   <span class="c"># what is missing or changed</span>
+for rec in datasets.load_hug2021("data/hug2021jap", part="coherence", muscles=["SOL"]):
+    rec.subject, rec.rate_hz, rec.info["rate_assumed"]            <span class="c"># a Recording; 2048.0, True</span>
+    cumulative_coherence(rec.spikes.trains, 0, 10000).mean(1, 5)    <span class="c"># the trains in ms, as run.spikes()</span></pre>
+        <div class="prose">
+          <p class="mt-11">A <code>Recording</code> has <code>spikes</code> (a <code>SpikeOutput</code>, one train in ms
+            per unit), <code>series</code> (the force, the EMG or the length, as <code>Series</code>), the rate, the
+            subject, the muscle and the condition, and <code>info</code>, which says what the files do not: a rate
+            assumed, a force not calibrated. A dataset of values rather than signals gives a list of rows of its
+            own, with units. There is one reader per dataset of the matrix:
+            <code>load_caillet2023</code>, <code>load_avrillon2024</code> and <code>load_hug2021</code> (the motor units
+            of the tibialis anterior and of the triceps surae), <code>load_osf_3maut</code> (ΔF), <code>load_krenn2026</code>
+            (the H reflex and the M wave), <code>load_defreitas2024</code> (the EMG and the MUAPs of the ankle),
+            <code>load_blum2017</code> and <code>load_blum2020</code> (Ia afferents), <code>load_bradford2023</code>,
+            <code>load_crouzier</code> and <code>load_ankleimage2024</code> (the torque and the EMG of the ankle). A file once checked is not hashed again while its size and time
+            of change stay the same, and a <code>.npy</code> of Python objects is refused, since loading it runs
+            code.</p>
+          <p class="mt-11">The examples of the comparisons measure the people of the matrix with them, each in a
+            stage <code>people</code> that writes <code>people.json</code>: <code>motor_unit_recruitment.py</code>,
+            <code>triceps_coherence.py</code>, <code>persistent_inward_currents.py</code>,
+            <code>h_reflex_pulse_width.py</code>, <code>ankle_emg_spectrum.py</code>, <code>spindle_stretch.py</code> and
+            <code>ankle_torque.py</code>, in <code>python/examples</code>. None of the data is in the repository: each
+            record of <code>datasets/</code> says where to download it.</p>
         </div>
       </div>
     </section>

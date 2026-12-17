@@ -23,6 +23,9 @@ the files that were read.
   58) and the thresholds in %MVT; there is no torque signal.
 - Used for: issue #96, ΔF and discharge rates of the TA by age group (694 units with `delta_f`, from
   73 participants).
+- Reader: `pyremoto.datasets.load_osf_3maut` (issue #142), which checks the files against the table
+  below; `python/examples/persistent_inward_currents.py people` measures the people of section 17 of
+  MODEL-NOTES with it.
 - Problems: the preprint reports 89 participants and the CSV has 79, the same number as the edited
   files. The 10 missing are not in `database.csv`. The muscle is the TA; the soleus does not appear.
 

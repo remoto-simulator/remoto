@@ -38,6 +38,9 @@ the files that were read.
   not values given by the authors.
 - Used for: issue #94, the recruitment thresholds and the rate coding of the tibialis anterior in a
   trapezoidal contraction, against ReMoto in the same contraction.
+- Reader: `pyremoto.datasets.load_caillet2023` (issue #142), which checks the files against the
+  table below; `python/examples/motor_unit_recruitment.py people` measures the people of section 15
+  of MODEL-NOTES with it.
 - Problems: the force is not calibrated and in one file its sign is inverted; the level is only in
   the file name.
 

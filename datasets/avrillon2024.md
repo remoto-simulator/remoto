@@ -35,6 +35,9 @@ the files that were read.
 - Used for: issue #94, the recruitment thresholds and the rate coding of the tibialis anterior in a
   trapezoidal contraction, against ReMoto in the same contraction (with `caillet2023`, from the same
   laboratory and protocol, at 30 and 50% MVC).
+- Reader: `pyremoto.datasets.load_avrillon2024` (issue #142), which checks the files against the
+  table below; `python/examples/motor_unit_recruitment.py people` measures the people of section 15
+  of MODEL-NOTES with it.
 - Problems: the units of one file are spread over four grids and have to be merged; one subject was
   read.
 

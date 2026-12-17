@@ -7,18 +7,24 @@ processing of the study, and regenerates the tables of section 21 of ``MODEL-NOT
 
     python python/examples/ankle_emg_spectrum.py run    --out results/ankle-emg-spectrum
     python python/examples/ankle_emg_spectrum.py report --out results/ankle-emg-spectrum
+    python python/examples/ankle_emg_spectrum.py people --out results/ankle-emg-spectrum --defreitas DATA
 
 ``run`` simulates what is missing and keeps one small JSON record per run (the measures, the seed,
 the torque and the engine version); it can be stopped and started again, and it deletes each run
 once measured unless ``--keep-runs`` (a run of the triceps surae takes about 0.25 GB). ``report``
 reads the records and writes ``emg.csv``, ``muaps.csv`` and ``report.md``, with the values of the
-people beside those of ReMoto.
+people beside those of ReMoto. ``people`` computes the values of the people from the published
+data, in the folder ``DATA`` where ``EMG_data.zip`` was downloaded (read in place by
+``pyremoto.datasets.defreitas2024.load_defreitas2024``, which checks it against the record first),
+writes them to ``people.json`` with their condition, and says whether each constant below matches
+them; it needs no Java and takes about a minute (more the first time, to hash the zip of 1.1 GB).
 
 **The people.** The surface EMG of the soleus, the medial and the lateral gastrocnemius and the
 tibialis anterior of 20 people in isometric contractions of 30 s at 5, 10 and 20% MVC, and 294
-surface MUAPs of 10 of them. The values below (``PEOPLE``) are computed from the published data with
-the processing of the study, and equal those of the paper apart from four standard deviations that
-the paper misprints (section 21).
+surface MUAPs of 10 people per muscle. The values below (``PEOPLE_EMG`` and ``PEOPLE_MUAP``) are
+those that ``people`` computes from the published data with the processing of the study, rounded;
+they equal those of the paper apart from four standard deviations that the paper misprints
+(section 21), and the durations measured by hand are those of the paper.
 
 **The runs.** The public scenarios A11 and A12 (``recruitment-ta-trapezoid`` and
 ``recruitment-triceps-trapezoid``) with the rate of the descending tract held constant for 12 s at
@@ -53,7 +59,11 @@ spread between seeds is smaller than that between people.
   that overlaps no other is cut from 30 ms before to 45 ms after the discharge, the window of the
   spike-triggered average of the study; its median frequency is taken after the band-pass and the
   notches, its duration without them: from the first to the last sample whose distance to the
-  baseline (the median of the first and of the last 5 ms) reaches 5% of the peak.
+  baseline (the median of the first and of the last 5 ms) reaches 5% of the peak;
+- the people (``people``), as the study measured them: the recordings and the MUAPs as published,
+  already through the filters of the study, each in one periodogram of the whole of it (30 s or
+  75 ms) without another filter, and the same median frequency and duration; the median frequency
+  of the EMG on its first 10 s too, the length of the windows of ReMoto.
 
 The defaults are 90 runs; on a desktop of 12 threads, one at a time, a run of the tibialis anterior
 takes about 50 s and one of the triceps surae about 110 s, about 1 h 45 min in all. It needs
@@ -66,9 +76,11 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import shutil
 import statistics
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -77,6 +89,7 @@ from scipy import signal
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pyremoto import DE_FREITAS_NOTCHES_HZ, Run, Scenario, emg_periodogram, run_local  # noqa: E402
+from pyremoto.datasets.defreitas2024 import load_defreitas2024  # noqa: E402
 
 SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 DURATION_MS = 12000.0
@@ -97,7 +110,8 @@ MUAPS = {"default": None, "aidp": 1.0, "aidp-ta-1.2": 1.2, "aidp-ta-1.4": 1.4}
 
 # de Freitas and Kohn (2024), from the published data: the median frequency of the EMG (Hz) at each
 # level, mean and SD of 20 people; of the MUAPs, the median frequency (Hz) and the duration at 5%
-# of the peak (ms), mean and SD, and in brackets the mean duration measured by hand in the paper.
+# of the peak (ms), mean and SD, the mean duration measured by hand in the paper and the number of
+# MUAPs. `people` computes them again from the data and says whether each matches (people.json).
 PEOPLE_EMG = {
     "SOL": {5: (121.4, 18.6), 10: (120.3, 21.2), 20: (130.3, 23.0)},
     "MG": {5: (122.9, 20.9), 10: (124.9, 20.4), 20: (135.7, 28.0)},
@@ -270,7 +284,7 @@ def report(args) -> None:
     seeds = sorted({r["seed"] for r in records})
     lines = ["# The spectrum of the EMG of the four muscles of the ankle against de Freitas and Kohn (2024)\n",
              f"ReMoto: A11 and A12 with a constant command, seeds {seeds}, engine {', '.join(engines)}; "
-             "people: 20 (the EMG) and 294 MUAPs of 10 (the MUAPs). Mean ± standard deviation.\n",
+             "people: 20 (the EMG), and 294 MUAPs of 20, 10 per muscle. Mean ± standard deviation.\n",
              "The median frequency of the EMG (Hz):\n",
              "| muscle | level | people | " + " | ".join(muaps) + " |",
              "|---|---|---|" + "---|" * len(muaps)]
@@ -301,10 +315,133 @@ def report(args) -> None:
     print("\n".join(lines))
 
 
+PEOPLE_NAMES = {"SO": "SOL", "MG": "MG", "LG": "LG", "TA": "TA"}  # the dataset names the soleus SO
+
+
+def summary(values: list[float]) -> dict:
+    return {"mean": statistics.mean(values), "sd": statistics.stdev(values) if len(values) > 1 else 0.0,
+            "n": len(values)}
+
+
+def people(args) -> None:
+    """The values of the people from the published data, in ``people.json``, against the constants."""
+    if not args.defreitas:
+        raise SystemExit("people needs --defreitas, the folder where EMG_data.zip was downloaded")
+    folder = Path(args.out)
+    folder.mkdir(parents=True, exist_ok=True)
+    start = time.perf_counter()
+    emg = []
+    for rec in load_defreitas2024(args.defreitas, part="emg"):
+        x = rec.series["emg"]
+        half_step = 500.0 / rec.rate_hz
+        whole = emg_periodogram(x, 0.0, float(x.times_ms[-1]), bandpass_hz=None)
+        first = emg_periodogram(x, 0.0, 10000.0 - half_step, bandpass_hz=None)
+        emg.append({"participant": int(rec.subject), "muscle": PEOPLE_NAMES[rec.muscle],
+                    "level_pct": rec.info["level_pct"], "samples": int(x.values.size),
+                    "mdf_hz": whole.median_frequency(BAND_HZ, centred=True),
+                    "mnf_hz": whole.mean_frequency(BAND_HZ),
+                    "mdf_first_10_s_hz": first.median_frequency(BAND_HZ, centred=True)})
+    muaps = []
+    for rec in load_defreitas2024(args.defreitas, part="muaps"):
+        x = rec.series["muap"]
+        if rec.rate_hz != FS_HZ:
+            raise SystemExit(f"{rec.source}: {rec.rate_hz} Hz, not the {FS_HZ:g} Hz of the durations here")
+        sp = emg_periodogram(x, 0.0, float(x.times_ms[-1]), bandpass_hz=None)
+        muaps.append({"participant": int(rec.subject), "muscle": PEOPLE_NAMES[rec.muscle], "muap": rec.info["muap"],
+                      "mdf_hz": sp.median_frequency(BAND_HZ, centred=True),
+                      "duration_5pct_ms": duration_ms(x.values, 0.05), "duration_1pct_ms": duration_ms(x.values, 0.01)})
+    seconds = time.perf_counter() - start
+
+    out_emg = {m: {str(lv): {k: summary([r[k] for r in emg if r["muscle"] == m and r["level_pct"] == lv])
+                             for k in ("mdf_hz", "mnf_hz", "mdf_first_10_s_hz")} for lv in (5, 10, 20)}
+               for m in PEOPLE_EMG}
+    out_muap = {}
+    for m, (_, _, hand, _) in PEOPLE_MUAP.items():
+        g = [r for r in muaps if r["muscle"] == m]
+        out_muap[m] = {"muaps": len(g), "participants": len({r["participant"] for r in g}),
+                       **{k: summary([r[k] for r in g]) for k in ("mdf_hz", "duration_5pct_ms", "duration_1pct_ms")},
+                       "duration_by_hand_ms_paper": hand}
+    mdf_means = {m: [out_emg[m][str(lv)]["mdf_hz"]["mean"] for lv in (5, 10, 20)] for m in out_emg}
+    shift_10_s = [out_emg[m][str(lv)]["mdf_first_10_s_hz"]["mean"] - out_emg[m][str(lv)]["mdf_hz"]["mean"]
+                  for m in out_emg for lv in (5, 10, 20)]
+    triceps = statistics.mean(out_muap[m]["duration_5pct_ms"]["mean"] for m in ("SOL", "MG", "LG"))
+    rms_to_hand = {k: math.sqrt(statistics.mean((out_muap[m][k]["mean"] - out_muap[m]["duration_by_hand_ms_paper"]) ** 2
+                                                for m in out_muap)) for k in ("duration_1pct_ms", "duration_5pct_ms")}
+    matrix = {
+        "emg_mdf_range_hz": {m: [min(v), max(v)] for m, v in mdf_means.items()},
+        "emg_mdf_range_all_hz": [min(min(v) for v in mdf_means.values()), max(max(v) for v in mdf_means.values())],
+        "muap_mdf_range_hz": [min(v["mdf_hz"]["mean"] for v in out_muap.values()),
+                              max(v["mdf_hz"]["mean"] for v in out_muap.values())],
+        "muap_duration_5pct_range_ms": [min(v["duration_5pct_ms"]["mean"] for v in out_muap.values()),
+                                        max(v["duration_5pct_ms"]["mean"] for v in out_muap.values())],
+        "muaps": len(muaps), "participants_with_muaps": len({r["participant"] for r in muaps}),
+        "participants_with_muaps_per_muscle": {m: v["participants"] for m, v in out_muap.items()},
+        "emg_participants": len({r["participant"] for r in emg}),
+        "emg_mdf_first_10_s_shift_hz": [min(shift_10_s), max(shift_10_s)],
+        "muap_duration_5pct_ta_over_triceps": out_muap["TA"]["duration_5pct_ms"]["mean"] / triceps,
+        "muap_duration_rms_to_hand_ms": rms_to_hand}
+
+    checks = []
+    for m, levels in PEOPLE_EMG.items():
+        for lv, (mean, sd) in levels.items():
+            got = out_emg[m][str(lv)]["mdf_hz"]
+            checks += [(f"PEOPLE_EMG {m} {lv}% MDF mean (Hz)", mean, got["mean"]),
+                       (f"PEOPLE_EMG {m} {lv}% MDF SD (Hz)", sd, got["sd"])]
+    for m, ((fm, fs), (dm, ds), _, n) in PEOPLE_MUAP.items():
+        got = out_muap[m]
+        checks += [(f"PEOPLE_MUAP {m} MDF mean (Hz)", fm, got["mdf_hz"]["mean"]),
+                   (f"PEOPLE_MUAP {m} MDF SD (Hz)", fs, got["mdf_hz"]["sd"]),
+                   (f"PEOPLE_MUAP {m} duration at 5% mean (ms)", dm, got["duration_5pct_ms"]["mean"]),
+                   (f"PEOPLE_MUAP {m} duration at 5% SD (ms)", ds, got["duration_5pct_ms"]["sd"]),
+                   (f"PEOPLE_MUAP {m} MUAPs", n, got["muaps"])]
+    constants = [{"constant": name, "value": c, "data": d, "matches": f"{c:.1f}" == f"{d:.1f}"}
+                 for name, c, d in checks]
+
+    result = {
+        "dataset": "defreitas2024",
+        "source": "de Freitas and Kohn (2024), PLOS ONE 19(4):e0302632; data OSF 10.17605/OSF.IO/MXTQG (CC BY 4.0), "
+                  "EMG_data.zip, checked against datasets/defreitas2024.md and read in place",
+        "condition": {
+            "emg": f"{len(emg)} recordings of the interference pattern, {matrix['emg_participants']} participants, "
+                   "SO (here SOL), MG, LG and TA at 5, 10 and 20% MVC, 30 s at 20 kHz as published (band-pass of "
+                   "20 to 1000 Hz and notches at 60 to 900 Hz by the authors); one periodogram of the whole "
+                   "recording with a symmetric Hamming window and no other filter (emg_periodogram with "
+                   "bandpass_hz=None); MDF = median_frequency((20, 1000), centred=True), the rule of medfreq of "
+                   "MATLAB; MNF in the same band; the first 10 s alike; mean and SD (n - 1) over the participants",
+            "muaps": f"{len(muaps)} surface MUAPs of 75 ms (1501 samples at 20 kHz), spike-triggered averages "
+                     "from 30 ms before to 45 ms after each discharge, as published; MDF as for the EMG, in one "
+                     "periodogram of the 75 ms; duration from the first to the last sample whose distance to the "
+                     "baseline (the median of the first and of the last 5 ms) reaches 5% (and 1%) of the peak; "
+                     "mean and SD (n - 1) over the MUAPs of each muscle; the duration by hand is that of the paper",
+        },
+        "emg": out_emg, "muaps": out_muap, "matrix": matrix, "constants": constants,
+        "per_recording": {"emg": emg, "muaps": muaps}, "seconds": round(seconds, 1)}
+    (folder / "people.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+
+    print(f"de Freitas and Kohn (2024): {len(emg)} recordings of the EMG and {len(muaps)} MUAPs read and "
+          f"measured in {seconds:.0f} s")
+    for c in constants:
+        print(f"  {c['constant']}: {c['value']:g}, the data {c['data']:.3f}: "
+              + ("matches" if c["matches"] else "DIFFERS"))
+    r = matrix
+    print("The validity matrix: the MDF of the EMG, " + "; ".join(
+        f"{m} {lo:.1f} to {hi:.1f}" for m, (lo, hi) in r["emg_mdf_range_hz"].items())
+        + f" Hz ({r['emg_mdf_range_all_hz'][0]:.1f} to {r['emg_mdf_range_all_hz'][1]:.1f}); the MUAPs, "
+        f"{r['muap_mdf_range_hz'][0]:.1f} to {r['muap_mdf_range_hz'][1]:.1f} Hz and "
+        f"{r['muap_duration_5pct_range_ms'][0]:.1f} to {r['muap_duration_5pct_range_ms'][1]:.1f} ms at 5% of the "
+        f"peak, {r['muaps']} MUAPs of {r['participants_with_muaps']} participants "
+        f"({', '.join(f'{m} {n}' for m, n in r['participants_with_muaps_per_muscle'].items())} per muscle).")
+    differ = sum(not c["matches"] for c in constants)
+    print(f"{len(constants) - differ} of {len(constants)} constants match the data; {folder / 'people.json'}")
+    if differ:
+        raise SystemExit(1)
+
+
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("command", choices=["run", "report"])
+    p.add_argument("command", choices=["run", "report", "people"])
     p.add_argument("--out", required=True)
+    p.add_argument("--defreitas", help="people: the folder where EMG_data.zip of de Freitas and Kohn was downloaded")
     p.add_argument("--groups", nargs="+", choices=list(GROUPS), default=list(GROUPS))
     p.add_argument("--muaps", nargs="+", choices=list(MUAPS), default=list(MUAPS))
     p.add_argument("--levels", type=int, nargs="+", choices=[5, 10, 20], default=[5, 10, 20])
@@ -313,7 +450,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--jar")
     p.add_argument("--java")
     args = p.parse_args(argv)
-    (run if args.command == "run" else report)(args)
+    {"run": run, "report": report, "people": people}[args.command](args)
 
 
 if __name__ == "__main__":

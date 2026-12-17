@@ -81,6 +81,9 @@ the files that were read.
   (MODEL-NOTES, section 11); issue #94, the recruitment thresholds and the rate coding of the
   soleus and the gastrocnemii in trapezoidal contractions, from the raw files of S1 to S6; issue
   #95 again, the same coherence at 10, 30 and 50% MVC from the raw files of the 17 subjects.
+- Reader: `pyremoto.datasets.load_hug2021` (issue #142), which checks the files against the table
+  below; `python/examples/triceps_coherence.py people` measures the people of section 11 of
+  MODEL-NOTES with it, and `motor_unit_recruitment.py people` those of section 15.
 - Problems: the sampling rate is not in the files of the coherence; the levels of force are only
   in the raw files, and there only in the file name, with the force not calibrated; the subject code
   in the names of the raw files.

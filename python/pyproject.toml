@@ -16,13 +16,18 @@ neo = ["neo>=0.13", "quantities>=0.15"]
 nwb = ["pynwb>=2.8"]
 calibrate = ["optuna>=3.2"]
 analysis = ["scipy>=1.9"]
-test = ["pytest>=7", "neo>=0.13", "quantities>=0.15", "pynwb>=2.8", "nwbinspector>=0.5", "optuna>=3.2", "scipy>=1.9"]
+datasets = ["scipy>=1.9", "h5py>=3.8"]
+test = ["pytest>=7", "neo>=0.13", "quantities>=0.15", "pynwb>=2.8", "nwbinspector>=0.5", "optuna>=3.2", "scipy>=1.9",
+        "h5py>=3.8"]
 
 [tool.setuptools.dynamic]
 version = { attr = "pyremoto.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"pyremoto.datasets" = ["registry.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

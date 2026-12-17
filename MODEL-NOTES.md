@@ -42,7 +42,7 @@ The status is what the comparison found, in its condition only:
 | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | 0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | Torque SD in a sustained plantarflexion near 47% MVC | `projectfr-force-variability` as published | Watanabe et al. (2013), Table 3 (published values) | 0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects) | seeds 1 to 4, 6 to 16 s | reproduces | section 11 |
-| Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence | `projectfr-force-variability-10-calibrated` and `projectfr-force-variability-30-calibrated`: `projectfr-force-variability` with the commands of the 2013 study for 10 and 30% (no slow input); 50% with that of 50%, no clone | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.16, 0.31 and 0.37% MVC (at 13.6, 35.3 and 59.3% MVC), against medians of 0.15 [0.13, 0.17], 0.37 [0.30, 0.43] and 0.62 [0.48, 0.70] | seeds 1 to 4, 6 to 16 s; people: 10 s of each plateau, the force not calibrated and taken as the level named | reproduces (10 and 30%); does not reproduce (50%) | section 11 |
+| Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence | `projectfr-force-variability-10-calibrated` and `projectfr-force-variability-30-calibrated`: `projectfr-force-variability` with the commands of the 2013 study for 10 and 30% (no slow input); 50% with that of 50%, no clone | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.16, 0.31 and 0.37% MVC (at 13.6, 35.3 and 59.3% MVC), against medians of 0.15 [0.14, 0.17], 0.37 [0.30, 0.42] and 0.62 [0.48, 0.69] | seeds 1 to 4, 6 to 16 s; people: 10 s of each plateau, the force not calibrated and taken as the level named | reproduces (10 and 30%); does not reproduce (50%) | section 11 |
 | Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) at the people's group sizes, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.10 to 0.16 at every level, against medians of 0.29 to 0.65 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | at the people's sizes (1 to 3 units per group) at chance both between and within (0.10 to 0.12); the people are at 0.14 to 0.21 between (0.12 in the two pairs of one subject at 10%), below both within in 149 of 176 contractions. With one tract per muscle and a slow input of each muscle's own of 2 or 5% (not the default), between at chance (0.09 to 0.11) and below both within in 72 of 72 seeds and pairs | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | ISI CV and discharge rate of the units, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | ISI CV 0.06, 0.05 and 0.04, against 0.10 to 0.18; 14, 18 and 21 spikes/s, against 7 to 13 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
@@ -73,10 +73,10 @@ The status is what the comparison found, in its condition only:
 | F wave, without the option | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `recurrentDischarge` absent or 0, the default | absent (by default) | `FWaveAbsenceTest`; issue #125 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | `recruitment-triceps-constant-5-calibrated`, `-10-calibrated` and `-20-calibrated`: A12 with a constant command and the MUAP keys of the `aidp-*` scenarios; the TA, A11 so, no clone | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG); does not reproduce (MG at 10%, TA, the order of the muscles) | section 21 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP | A11 and A12 with a constant command | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | 170.2 to 220.8 Hz, against 96.5 to 141.1: 42 to 120 Hz above | as above | does not reproduce | section 21 |
-| Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 10 people (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
+| Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 20 people, 10 per muscle (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
 | Shape of the Ia response with no fusimotor drive to a ramp, a plateau and the release | `spindle-passive-stretch` as published, and the ramp to 0.05 and 0.15 L0 and from 0.95 L0 | Blum et al. (2017), cat (CC0) | rises on the ramp, settles on the plateau and nearly stops on the release: the mean rate over the release is 0.16 of the end of the plateau, against 0.21 (0.05–0.29), and the end of the ramp 2.10 times the plateau, against 1.33 (1.22–2.32) | seed 1, step 0.05 ms; 3.1 mm of the cat taken as 0.10 L0 | reproduces | section 22 |
 | Ia rate against the velocity of a ramp, 5 to 45 mm/s | eight ramps of 2.07 mm (0.067 L0) in the scenario of the row above | Blum et al. (2017), cat (CC0) | in the middle of the ramp v^0.18, against v^0.30 (0.17–0.46); the burst at its start over the middle rises from 0.67 to 1.65 with the velocity, against 0.70 at 5 to 8 mm/s and 0.50 above 38 mm/s; at the end of the fast ramps the rate falls with the length, which is already slowing down, where in the cat it does not | the same | reproduces (middle of the ramp); does not reproduce (start and end of the ramp) | section 22 |
-| Dependence of the Ia response on the history of stretch | `spindle-passive-stretch` as published (five triangles), and pairs of triangles 0, 1, 4 and 10 s apart | Blum et al. (2017), cat; Blum et al. (2020), rat (CC0) | the first triangle 1.005 times the other four, against 1.08 (1.05–1.57) in the cat and 1.49 (0.95–1.68) in the rat; the second of a pair 0.99 to 1.00 times the first at every interval, against 0.70, 0.85, 0.95 and 0.98 in the rat | the same | absent | section 22 |
+| Dependence of the Ia response on the history of stretch | `spindle-passive-stretch` as published (five triangles), and pairs of triangles 0, 1, 4 and 10 s apart | Blum et al. (2017), cat; Blum et al. (2020), rat (CC0) | the first triangle 1.005 times the other four, against 1.08 (1.05–1.57) in the cat and 1.54 (1.04–2.01) in the rat; the second of a pair 0.99 to 1.00 times the first at every interval, against 0.70, 0.85, 0.95 and 0.98 in the rat | the same | absent | section 22 |
 | Ia rates with no fusimotor drive, in spikes/s | `spindle-passive-stretch` as published | Blum et al. (2017), cat (CC0) | 34 at the end of the ramp and 16 on the plateau, against 179 (77–226) and 77 (62–136) | the same | open: the species and the scale of the length | section 22 |
 | CV and SD of the torque on isometric plateaus of the TA at 10, 25 and 50% MVC | A11 with a constant command | Bradford et al. (2023), 6 people (CC0) | CV 2.87, 1.64 and 1.24%, against 2.84 [2.04–5.40], 1.70 [1.09–2.96] and 1.77 [0.91–3.29]; SD 0.27, 0.40 and 0.61% MVC, against 0.29, 0.42 and 0.87: inside the range at each level | seeds 1 to 5, step 0.05 ms, 2 to 12 s, `steady`; the people, the middle 10 s of a plateau of 20 s, tracking a target | reproduces | section 23 |
 | Spectrum of the torque on those plateaus | as above | as above | power below 1 Hz 0.65, 0.60 and 0.53, against 0.37, 0.51 and 0.66; median frequency 0.8, 1.0 and 1.2 Hz, against 1.9, 0.8 and 0.6 Hz: opposite trends with the level | as above; Welch, segments of 5 s | does not reproduce | section 23 |
@@ -1279,12 +1279,17 @@ seeds. The coherence as above, from 1 to 5 Hz.
 
 | level | torque of ReMoto (% MVC) | force SD, people [Q1, Q3] / torque SD, ReMoto (range) | SOL: people (units per group) / ReMoto at that size / ReMoto, all units | GM | GL | rate (spikes/s): people SOL / GM / GL; ReMoto | ISI CV: people; ReMoto |
 |---|---|---|---|---|---|---|---|
-| 10% | 13.6 | 0.15 [0.13, 0.17] / 0.16 (0.14–0.19) | 0.38 (3) / 0.11 / 0.72 | 0.65 (8) / 0.15 / 0.53 | 0.46 (1), one subject / 0.10 / 0.32 | 7.0 / 8.4 / 7.7; 14.3 | 0.10–0.18; 0.06 |
-| 30% | 35.3 | 0.37 [0.30, 0.43] / 0.31 (0.25–0.43) | 0.31 (2) / 0.11 / 0.85 | 0.60 (7) / 0.16 / 0.68 | 0.29 (2) / 0.11 / 0.47 | 7.8 / 10.4 / 10.4; 18.2 | 0.11–0.16; 0.05 |
-| 50% | 59.3 | 0.62 [0.48, 0.70] / 0.37 (0.30–0.42) | 0.33 (2) / 0.11 / 0.86 | 0.55 (4) / 0.13 / 0.69 | 0.36 (1) / 0.10 / 0.46 | 8.0 / 13.0 / 11.6; 21.3 | 0.12–0.18; 0.04 |
+| 10% | 13.6 | 0.15 [0.14, 0.17] / 0.16 (0.14–0.19) | 0.38 (3) / 0.11 / 0.72 | 0.65 (8) / 0.15 / 0.53 | 0.46 (1), one subject / 0.10 / 0.32 | 7.0 / 8.4 / 7.7; 14.3 | 0.10–0.18; 0.06 |
+| 30% | 35.3 | 0.37 [0.30, 0.42] / 0.31 (0.25–0.43) | 0.31 (2) / 0.11 / 0.85 | 0.60 (7) / 0.16 / 0.68 | 0.29 (2) / 0.11 / 0.47 | 7.8 / 10.4 / 10.4; 18.2 | 0.11–0.16; 0.05 |
+| 50% | 59.3 | 0.62 [0.48, 0.69] / 0.37 (0.30–0.42) | 0.33 (2) / 0.11 / 0.86 | 0.55 (4) / 0.13 / 0.69 | 0.36 (1) / 0.10 / 0.46 | 8.0 / 13.0 / 11.6; 21.3 | 0.12–0.18; 0.04 |
 
 The SDs in % MVC. The people with a coherence: 12, 13 and 10 subjects in the soleus, 16, 17 and 16
-in the medial gastrocnemius, 1, 11 and 8 in the lateral one; with a force SD, 17, 17 and 16.
+in the medial gastrocnemius, 1, 11 and 8 in the lateral one; with a force SD, 17, 17 and 16. The
+quartiles are those of NumPy (linear interpolation), as those of the coherence; until issue #142 the
+force SD had those of the rule (n + 1)p, [0.13, 0.17], [0.30, 0.43] and [0.48, 0.70], computed outside
+the script of the measures. The medians, and what the comparison finds, do not change. The people of
+this section are measured from the public files by `python/examples/triceps_coherence.py people`,
+with the reader of `pyremoto.datasets`.
 
 - **The fluctuation of the force.** At 10 and 30% the torque SD of ReMoto, with no slow input, is
   inside the spread of the people in the same task; at 50% it is 0.37 against 0.62, below three
@@ -1320,9 +1325,9 @@ The people as in the table above.
 
 | level | force SD, people [Q1, Q3] | torque SD, ReMoto: no slow input / own input, 2% / 5% | SOL: people / ReMoto, 2% / 5% | GM | GL | between muscles: people / ReMoto, 2% / 5% |
 |---|---|---|---|---|---|---|
-| 10% | 0.15 [0.13, 0.17] | 0.16 / 0.39 (0.32–0.50) / 0.92 (0.71–1.07) | 0.38 / 0.29 / 0.61 | 0.65 / 0.54 / 0.79 | 0.46, one subject / 0.19 / 0.44 | 0.12–0.21 / 0.10 / 0.09–0.11 |
-| 30% | 0.37 [0.30, 0.43] | 0.31 / 0.62 (0.59–0.66) / 1.49 (1.35–1.66) | 0.31 / 0.26 / 0.58 | 0.60 / 0.49 / 0.80 | 0.29 / 0.29 / 0.56 | 0.15–0.20 / 0.09–0.10 / 0.09 |
-| 50% | 0.62 [0.48, 0.70] | 0.37 / 0.86 (0.80–1.03) / 1.90 (1.72–2.16) | 0.33 / 0.32 / 0.65 | 0.55 / 0.45 / 0.76 | 0.36 / 0.24 / 0.56 | 0.14–0.21 / 0.09–0.10 / 0.09 |
+| 10% | 0.15 [0.14, 0.17] | 0.16 / 0.39 (0.32–0.50) / 0.92 (0.71–1.07) | 0.38 / 0.29 / 0.61 | 0.65 / 0.54 / 0.79 | 0.46, one subject / 0.19 / 0.44 | 0.12–0.21 / 0.10 / 0.09–0.11 |
+| 30% | 0.37 [0.30, 0.42] | 0.31 / 0.62 (0.59–0.66) / 1.49 (1.35–1.66) | 0.31 / 0.26 / 0.58 | 0.60 / 0.49 / 0.80 | 0.29 / 0.29 / 0.56 | 0.15–0.20 / 0.09–0.10 / 0.09 |
+| 50% | 0.62 [0.48, 0.69] | 0.37 / 0.86 (0.80–1.03) / 1.90 (1.72–2.16) | 0.33 / 0.32 / 0.65 | 0.55 / 0.45 / 0.76 | 0.36 / 0.24 / 0.56 | 0.14–0.21 / 0.09–0.10 / 0.09 |
 
 The SDs in % MVC; the coherence from 1 to 5 Hz at the people's group sizes; between muscles, the
 range over the three pairs (at 10%, two of them of one subject, 0.12).
@@ -1513,6 +1518,8 @@ describes (its sections 2.3.1 to 2.3.3):
 Two steps differ from the article, which chose the windows by eye and fitted logistic curves. Here
 the windows come from the mean waveform (where its envelope passes 10% of its peak), and the
 intensity at the criterion comes from the isotonic (non-decreasing) fit of the points.
+`python/examples/h_reflex_pulse_width.py people` measures the people of this section and of
+section 14.2 from the published file, with the reader of `pyremoto.datasets`.
 
 | | this processing | Krenn et al. (2026), their Table 2 |
 |---|---|---|
@@ -1852,7 +1859,8 @@ set is inside the quartiles; seed 3 at 2000 µs is at the edge (0.3670, the firs
 - **The time constants of the exponential** are 451 to 456 µs for the M wave and 998 to 1008 µs
   for the H reflex, against medians of 484 and 1156 µs.
 - **The rheobases** of the Weiss curve are 8.8 to 9.0 mA for the M wave and 3.3 to 3.4 mA for the H
-  reflex, a ratio of 0.37 to 0.38. With this processing the people give 12.1 and 5.6 mA (0.46),
+  reflex, a ratio of 0.37 to 0.38. With this processing the people give 12.1 and 5.6 mA (0.47, the
+  ratio of the means; 0.46 until issue #142, the ratio of the rounded values),
   and the article gives 12.5 and 6.7 mA.
 
 **The M wave at Hmax does not settle.** The H reflex reaches its maximum when every Ia has fired,
@@ -1945,9 +1953,9 @@ The triceps surae at 30% (the medial and the lateral gastrocnemius of ReMoto aga
 
 | muscle | side | subjects | threshold / level | plateau rate (Hz) | rate at recruitment (Hz) | rate–force slope (Hz per % MVC) | plateau rate against threshold (Hz per % MVC) |
 |---|---|---:|---|---|---|---|---|
-| SOL | people | 5 | 0.56 [0.32–0.65] | 7.5 [6.6–9.4] | 6.4 [5.6–7.9] | 0.22 [0.20–0.42] | −0.03 [−0.11 to 0.03] |
+| SOL | people | 5 | 0.56 [0.32–0.65] | 7.5 [6.6–9.4] | 6.4 [5.6–7.9] | 0.21 [0.20–0.42] | −0.03 [−0.11 to 0.03] |
 | SOL | ReMoto | 5 | 0.19 [0.17–0.20] | 17.6 [17.6–17.6] | 8.1 [8.1–8.2] | 0.44 [0.44–0.46] | −0.50 [−0.51 to −0.49] |
-| GM | people | 6 | 0.59 [0.33–0.72] | 10.7 [8.5–11.6] | 7.6 [5.7–8.6] | 0.30 [0.22–0.44] | −0.08 [−0.12 to −0.03] |
+| GM | people | 6 | 0.59 [0.33–0.72] | 10.7 [8.5–11.6] | 7.6 [5.7–8.6] | 0.30 [0.22–0.44] | −0.07 [−0.12 to −0.03] |
 | GM | ReMoto | 5 | 0.19 [0.17–0.23] | 17.5 [16.8–17.7] | 8.2 [7.9–8.4] | 0.44 [0.43–0.47] | −0.50 [−0.52 to −0.48] |
 | GL | people | 4 | 0.84 [0.60–0.85] | 9.9 [9.2–11.7] | 7.3 [6.9–7.7] | 0.37 [0.25–0.59] | −0.07 [−0.17 to 0.03] |
 | GL | ReMoto | 5 | 0.21 [0.17–0.23] | 17.4 [17.2–17.8] | 8.1 [7.8–8.1] | 0.44 [0.43–0.47] | −0.50 [−0.52 to −0.49] |
@@ -1988,7 +1996,7 @@ group:
 | TA 70% | 28.0–51.8 | ReMoto | 5 | 16.7 [16.4–16.8] | 6.7 [6.2–7.0] | 0.32 [0.30–0.33] |
 | TA 80% | 36.0–53.1 | people | 1 | 27.0 | 16.8 | 0.48 |
 | TA 80% | 36.0–53.1 | ReMoto | 5 | 17.3 [17.1–17.6] | 7.2 [6.6–7.4] | 0.30 [0.28–0.32] |
-| SOL 10% | 1.2–6.7 | people | 4 | 6.9 [5.4–8.6] | 6.0 [5.1–6.0] | 0.46 [−0.14–0.68] |
+| SOL 10% | 1.2–6.7 | people | 4 | 6.9 [5.6–8.6] | 6.0 [5.1–6.0] | 0.46 [0.13–0.68] |
 | SOL 10% | 1.2–6.7 | ReMoto | 5 | 11.8 [11.6–12.2] | 6.8 [6.7–7.2] | 1.09 [1.06–1.20] |
 | SOL 30% | 10.1–23.2 | people | 3 | 7.6 [7.2–9.6] | 7.2 [6.7–7.9] | 0.28 [0.19–0.38] |
 | SOL 30% | 10.1–23.2 | ReMoto | 5 | 13.6 [13.4–13.8] | 8.0 [7.9–8.2] | 0.61 [0.57–0.67] |
@@ -2035,7 +2043,14 @@ thresholds points instead to the spread of excitability of the S units (`THRESHO
 to 10 s against 15 to 20 s); at 70 and 80% it is longer (14 and 16 s against about 10 s). The afferents are off in both scenarios: there is no reflex, which the people
 have. The rate of the tract and the torque are not proportional, so a ramp of the command is not a
 ramp of the torque. The forces of Caillet et al. and of Hug et al. are not calibrated: there the
-plateau is taken as the nominal level. At 70 and 80% the people are one subject. The numbers come from scripts outside this repository.
+plateau is taken as the nominal level. At 70 and 80% the people are one subject. The numbers of the
+people come from `python/examples/motor_unit_recruitment.py people`, with the readers of
+`pyremoto.datasets`; those of ReMoto from scripts outside this repository. Measured again from the
+files (issue #142), three values of the people change: at 30%, the rate–force slope of the soleus
+(0.2146) and the plateau rate against the threshold of the medial gastrocnemius (−0.0747) had been
+rounded twice, to 0.22 and −0.08; and at the people's thresholds the soleus at 10% gains one unit
+(40 instead of 39), whose threshold is the first quartile and which the quartile rounded to 0.001%
+MVC had left out, so the range of its plateau rate and of its slope changes (5.4 and −0.14 before).
 
 ## 16. Which parameter of a neuropathy each exam of the ankle sees
 
@@ -2165,7 +2180,10 @@ at a lower input than the one that brought it in, and ΔF is positive.
 - **The people**: the young adults of the open dataset OSF 3maut (`datasets/osf-3maut.md`), the
   tibialis anterior in triangular dorsiflexions to 20% MVC: 29 participants, 663 units, 244 with a
   ΔF. Their ΔF comes from the pipeline of the authors, whose criteria of pairing were not read (the
-  methods are in a preprint not read beyond its abstract).
+  methods are in a preprint not read beyond its abstract): the dataset holds the values of each
+  unit, not its spikes, so `delta_f` cannot be run on it.
+  `python/examples/persistent_inward_currents.py people` summarises those values from the published
+  file, with the reader of `pyremoto.datasets`.
 - **ReMoto**, the public scenario A13 (`delta-f-ta-triangle`): the 350 motoneurons of the tibialis
   anterior and the tract of A11, its rate following a series through the calibration of A11 so that
   the torque rises to 20% of the maximal torque of the model (18.97 N·m) in 10 s and comes back down
@@ -2750,15 +2768,18 @@ in the soleus and, with 0.005 or more, 28.65 ms in the tibialis anterior, the la
 **What is compared (issue #97).** De Freitas and Kohn (2024, PLOS ONE 19(4):e0302632; data and code
 OSF MXTQG, CC BY 4.0, `datasets/defreitas2024.md`) recorded the surface EMG of the soleus (SO), the
 medial and the lateral gastrocnemius (MG, LG) and the tibialis anterior (TA) of 20 people in
-isometric contractions of 30 s at 5, 10 and 20% MVC, and decomposed the surface MUAPs of 10 of
-them (SO 101, MG 75, LG 69, TA 49). They give the median frequency (MDF) of the EMG by muscle and
-level, and the MDF and the duration of the MUAPs. In people the TA has the lowest MDF of the four at
-every level, 96.5 to 99.8 Hz against 120.3 to 141.1 Hz, and the longest MUAPs.
+isometric contractions of 30 s at 5, 10 and 20% MVC, and decomposed the surface MUAPs of two of the
+muscles of each, so 10 people per muscle (SO 101, MG 75, LG 69, TA 49). They give the median
+frequency (MDF) of the EMG by muscle and level, and the MDF and the duration of the MUAPs. In people
+the TA has the lowest MDF of the four at every level, 96.5 to 99.8 Hz against 120.3 to 141.1 Hz, and
+the longest MUAPs.
 
 **To replicate it:** `python/examples/ankle_emg_spectrum.py run --out FOLDER`, then `report --out
 FOLDER`, runs the 90 runs below with the processing of the study and regenerates both tables, the
 values of the people beside those of ReMoto (about 1 h 45 min one at a time on a desktop of 12
-threads).
+threads). `people --out FOLDER --defreitas DIR` measures the people from the published files, with
+`pyremoto.datasets.load_defreitas2024`, and checks each value of the people of the tables (about a
+minute).
 
 - **The processing of the study, reproduced.** The code the authors published takes one
   periodogram of the whole 30 s with a symmetric Hamming window, without removing the mean, and the
@@ -2769,10 +2790,12 @@ threads).
   published recordings it gives the 12 means of the MDF of the EMG to within 0.0005 Hz and the 12
   standard deviations to within 0.002 Hz, apart from that of the MG at 10% (20.428 Hz, printed
   20.248), and
-  the mean MDF of the MUAPs of each muscle to within 0.003 Hz. The standard deviations of the MDF
+  the mean MDF of the MUAPs of each muscle to within 0.004 Hz (0.0034 Hz in the TA; 0.003 until
+  issue #142, which measured them again from the files). The standard deviations of the MDF
   of the MUAPs printed for SO, MG and LG (4.5, 17.6 and 6.1 Hz) are not those of the data (45.6,
   43.0 and 50.8 Hz); the 17.6 of the MG is that of the TA, which the data give. On the first 10 s
-  of each recording, the length of the windows of ReMoto below, the means move by −0.8 to +3.3 Hz.
+  of each recording, the length of the windows of ReMoto below, the means move by −0.8 to +3.2 Hz
+  (+3.3 until issue #142; the data give +3.247).
 - **The duration of the MUAPs** was measured by hand in the study (14.4, 14.0, 14.8 and 17.0 ms).
   Here it is measured by a threshold, the same in people and in ReMoto: from the first to the last
   sample whose distance to the baseline (the median of the first and of the last 5 ms) reaches a
@@ -2891,7 +2914,7 @@ by a motor at the tendon: ramps held for 1 s and released (`trad_ramp`, 39 trial
 `accel_ramp`, 170 trials of 10), ramps at 5 to 45 mm/s (`trad_series`, 232 trials of 9) and series
 of five triangles (`triangle_series`, 120 trials of 8). Blum et al. (2020; Zenodo 4315453, CC0,
 `datasets/blum2020.md`) recorded those of the rat, with the protocols of the history of the stretch:
-series of triangles (52 trials of 7 afferents) and pairs of triangles of 3 mm 0, 1, 4 and 10 s apart
+series of triangles (161 trials of 7 afferents) and pairs of triangles of 3 mm 0, 1, 4 and 10 s apart
 (`timetri`, 3 afferents). Neither has group II afferents or fusimotor drive, so what is compared is
 the Ia output of the spindle of Mileusnic et al. (2006, section 6) with `gammaDynamic` and
 `gammaStatic` at 0, and only its shape: the species, the muscle and its size change the scale.
@@ -2912,9 +2935,12 @@ triangles of the rat afferent `aff502`, one trial at each interval, with the rec
 averaged over 10 ms because it is sampled at 10 kHz with noise. Seed 1, step 0.05 ms, engine
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1`, on an AMD Ryzen
 5 7500X3D with Windows 11 and Java 25.0.5. **How it is measured.** In ReMoto, the rate of the
-spindle (`fuso-ia-SOL`), which is continuous; in the data, the rate of one afferent from its spikes,
-the count in a window over its length. For each measure, the median of each afferent, then the
-median and the range of the afferents. The windows are those of the record of the cat, the same for
+spindle (`fuso-ia-SOL`), which is continuous; in the data, the rate of one afferent from its spikes:
+in the cat the mean of the instantaneous rates (1/interval) of the spikes in the window, and over the
+release and the last 100 ms of the plateau the count over the duration; in the rat the count over
+the rise. For each measure, the median of each afferent, then the median and the range of the
+afferents; `python/examples/spindle_stretch.py people` measures them from the published files, with
+the readers of `pyremoto.datasets`. The windows are those of the record of the cat, the same for
 both: the background in the 40 ms before the ramp; the middle of the ramp, 40 to 80% of it; the end
 of the ramp, its last 20 ms; the plateau, 0.4 to 0.5 s after the ramp; the burst at the start of a
 ramp, the highest rate in its first 25 ms; on the release, the longest silence over its duration,
@@ -2929,9 +2955,17 @@ and the mean rate over the release divided by that of the last 100 ms of the pla
 | longest silence over the release | 0.67 (0.46–0.99); `accel_ramp` 0.86 (0.27–1.00) | the spindle below 1 spike/s for 0.27; each Ia fibre silent for 1.00 (median of 113, from 0.53) |
 | middle of the ramp against velocity, exponent of v | 0.30 (0.17–0.46), 9 afferents | 0.18 |
 | burst at the start over the middle of the ramp | 0.70 (0.26–1.41) at 5 to 8 mm/s; 0.50 (0.13–2.25) above 38 mm/s | 0.67 at 5.4 mm/s to 1.65 at 44.7 mm/s |
-| first triangle over the other four, mean rate on the rise | 1.08 (1.05–1.57), 8 afferents; rat 1.49 (0.95–1.68), 7 afferents | 1.005 |
+| first triangle over the other four, mean rate on the rise | 1.08 (1.05–1.57), 8 afferents; rat 1.54 (1.04–2.01), 7 afferents | 1.005 |
 | burst at the start, first triangle over the second | 1.67 (1.23–4.83) | 1.013 |
 | pair of triangles, second over first, at 0, 1, 4 and 10 s | rat 0.70, 0.85, 0.95 and 0.98, 3 afferents | 0.994, 0.996, 1.001 and 1.000 |
+
+The series of triangles of the rat are those with three rises or more of the same amplitude (each
+within 10% of their median), 161 of 163: a trial of two rises and one of six rises of 0.14 to
+0.5 mm are left out. Until issue #142 the ratio was 1.49 (0.95–1.68), from the 52 trials in which
+the afferent fired in the first 50 ms of the second rise: that choice took out the trials whose
+second rise starts in silence, so it selected on the effect measured, and it kept the trial of six
+rises.
+
 **What reproduces.** The shape of a ramp, a plateau and the release: the rate rises on the ramp,
 settles on the plateau above the background, and nearly stops on the release, as Mileusnic et al.
 validated with a triangle (section 6). The rate over the release, relative to the plateau, is inside
@@ -2972,10 +3006,12 @@ fibres of the model through a term in `|v|^0.3` (section 6). **What does not.**
   and the history do not change.
 - **The background at rest** (cat 0 (0–36) spikes/s in `trad_ramp`, 13 (0–43) in `accel_ramp`)
   depends on where the stretch starts, which the conversion fixes.
-- **The rat**, 3 mm at 4 to 12 mm/s on another muscle, enters only by its ratios. **The series of
-  points.** Every 5 ms against every 1 ms, the rate of the spindle over the five triangles differs
-  by at most 0.76 spikes/s (0.13 on average); every 10 ms, 2.0 (0.30). The scenario has a point
-  every 5 ms, the angles rounded to 0.0001°, which changes none of the measures above by 0.001.
+- **The rat**, its triceps surae too but of another size, triangles of up to 3 mm at up to 15 mm/s
+  and pairs of 3 mm at 4 to 19 mm/s (4 to 12 until issue #142), enters only by its ratios. **The
+  series of points.** Every 5 ms against every 1 ms, the rate of the spindle over the five triangles
+  differs by at most 0.76 spikes/s (0.13 on average); every 10 ms, 2.0 (0.30). The scenario has a
+  point every 5 ms, the angles rounded to 0.0001°, which changes none of the measures above by
+  0.001.
   **Not compared.** In the rat, the protocol `amptri` (a triangle of 0 to 1 mm before a test
   triangle of 3 mm): in two of the three afferents the test triangle comes at two velocities, and no
   measure here separates them. The afferents of the rats treated with oxaliplatin and those with the
@@ -2999,7 +3035,7 @@ repository.
 **To replicate it:** `python/examples/ankle_torque.py run --out FOLDER`, then `people --out FOLDER
 --bradford DIR --crouzier DIR --ankleimage DIR`, then `report --out FOLDER`, runs the 87 runs below,
 measures the people with the same code and regenerates the tables (about 1 h 10 min one at a time
-on a desktop of 12 threads; `people`, about 7 min).
+on a desktop of 12 threads; `people`, about 1.5 min, with the readers of `pyremoto.datasets`).
 
 - **The people of Bradford et al.** Six people (S01 to S05 and S07; the seventh has no file), the
   dorsiflexion of the dominant leg on a Biodex, the hip at 85° and the knee 40° below full

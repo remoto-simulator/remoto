@@ -26,6 +26,9 @@ the files that were read.
   width. The strength-duration curves of the M wave and the H reflex, against those of the
   simulator, are in MODEL-NOTES, section 14 (only the responses to the stimulus of the tibial
   nerve).
+- Reader: `pyremoto.datasets.load_krenn2026` (issue #142), which checks the files against the table
+  below; `python/examples/h_reflex_pulse_width.py people` measures the people of sections 14 and
+  14.2 of MODEL-NOTES with it.
 - Problems: the EMG goes from −24,182 to 8,670 µV, probably with a stimulus artefact at the start;
   check the window before measuring amplitudes. The file does not say which response is M, H or
   posterior root: that comes from the latency.

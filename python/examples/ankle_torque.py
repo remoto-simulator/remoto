@@ -12,8 +12,10 @@ compares, and regenerates its tables:
 ``run`` simulates what is missing and keeps one small JSON record per run (the measures, the seed
 and the engine version); it can be stopped and started again, and it deletes each run once measured
 unless ``--keep-runs``. ``people`` measures the same things in the public data, read from the
-folders given (each as its repository lays it out), and writes ``people.json``. ``report`` reads
-both and writes ``report.md``.
+folders given (each as its repository lays it out) by the readers of ``pyremoto.datasets``
+(``load_bradford2023``, ``load_crouzier``, ``load_ankleimage2024``), which check each file against
+its record in ``datasets/`` before reading it, and writes ``people.json``. ``report`` reads both
+and writes ``report.md``.
 
 **The people.**
 
@@ -90,7 +92,6 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import shutil
 import statistics
 import sys
@@ -102,6 +103,9 @@ from scipy import signal
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pyremoto import Scenario, run_local, steady  # noqa: E402
+from pyremoto.datasets.ankleimage2024 import load_ankleimage2024  # noqa: E402
+from pyremoto.datasets.bradford2023 import SUBJECTS as BRADFORD_SUBJECTS, load_bradford2023  # noqa: E402
+from pyremoto.datasets.crouzier import load_crouzier  # noqa: E402
 
 SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 
@@ -327,54 +331,53 @@ PLATEAU_S = 10.0  # the middle 10 s of the plateau of the target (20 s, from 10 
 ISOK_SPEEDS = (30, 90, 300)
 
 
-def read_csv(path: Path) -> dict[str, np.ndarray]:
-    """A CSV of Bradford et al.: the columns by name, empty cells as NaN. One file of the plateaus
-    (``S05_RAH_10_1``) names its torque ``1 %MVC``: it is read as ``Torque``."""
-    with open(path, encoding="utf-8") as fh:
-        head = fh.readline().strip().split(",")
-    if "Torque" not in head and len(head) > 1 and head[1].endswith("%MVC"):
-        head[1] = "Torque"
-    a = np.genfromtxt(path, delimiter=",", skip_header=1, filling_values=np.nan, dtype=float, invalid_raise=False)
-    return {h: a[:, i] for i, h in enumerate(head)}
-
-
 def stuck(x: np.ndarray) -> bool:
     """A channel that is not EMG: more than half of its samples at the ends of its range."""
     top = float(np.max(np.abs(x)))
     return top > 0 and float(np.mean(np.abs(x) >= 0.99 * top)) > 0.5
 
 
-def channel(d: dict, name: str) -> tuple[np.ndarray, np.ndarray]:
-    ok = np.isfinite(d[name])
-    return d["Time"][ok], d[name][ok]
+def channel(rec, name: str) -> tuple[np.ndarray, np.ndarray]:
+    """A series of a recording of Bradford et al.: its times in s and its values. The files write
+    their times to the 0.1 ms, so rounding the ms of the series to it gives the seconds of the file."""
+    s = rec.series[name]
+    return np.round(s.times_ms / 1000.0, 4), s.values
 
 
-def target_times(d: dict) -> tuple[float, float, float, float]:
+def wires(rec) -> list[tuple[str, str]]:
+    """The fine wires of a recording that have values: (the column of the file, the series)."""
+    return [(rec.info["columns"][n], n) for n in rec.series if n.startswith("emg")]
+
+
+def file_name(rec) -> str:
+    return rec.source.rsplit("/", 1)[-1]
+
+
+def target_times(rec) -> tuple[float, float, float, float]:
     """From the target (``Memory``): when it leaves 0, reaches its level, leaves it and comes back (s)."""
-    t, m = channel(d, "Memory")
+    t, m = channel(rec, "target")
     top = float(m.max())
     on, hold = np.flatnonzero(m > 0.01 * top), np.flatnonzero(m >= 0.95 * top)
     return float(t[on[0]]), float(t[hold[0]]), float(t[hold[-1]]), float(t[on[-1]])
 
 
-def bradford_plateau(path: Path) -> dict:
+def bradford_plateau(rec) -> dict:
     """The torque and the EMG of the middle 10 s of the plateau; the rest before the ramp.
 
     A trial whose torque ends before that window (``S04_RAH_50_3``, 9.3 s) is skipped."""
-    d = read_csv(path)
-    start, hold0, hold1, _ = target_times(d)
-    target = float(np.nanmax(d["Memory"]))
+    start, hold0, hold1, _ = target_times(rec)
+    target = float(np.max(rec.series["target"].values))
     mid = (hold0 + hold1) / 2
     w = (mid - PLATEAU_S / 2, mid + PLATEAU_S / 2)
     rest = (0.5, start - 0.5)
-    t, tq = channel(d, "Torque")
+    t, tq = channel(rec, "torque")
     if t[-1] < w[1]:
-        return {"file": path.name, "target_pct": target,
+        return {"file": file_name(rec), "target_pct": target,
                 "skipped": f"the torque ends at {t[-1]:.1f} s, before {w[1]:.1f} s"}
-    out = {"file": path.name, "target_pct": target, "window_s": w,
+    out = {"file": file_name(rec), "target_pct": target, "window_s": w,
            "torque": torque_measures(1000.0 * t, tq, (1000.0 * w[0], 1000.0 * w[1]), math.nan), "emg": {}}
-    for c in [k for k in d if k.startswith("fwEMG")]:
-        te, x = channel(d, c)
+    for c, name in wires(rec):
+        te, x = channel(rec, name)
         if x.size == 0 or stuck(x) or te[-1] < w[1]:
             continue
         fs = 1.0 / float(np.median(np.diff(te)))
@@ -383,30 +386,28 @@ def bradford_plateau(path: Path) -> dict:
     return out
 
 
-def bradford_sine(path: Path) -> dict:
+def bradford_sine(rec) -> dict:
     """The delay of the torque on the EMG envelope, from the end of the first period to the end."""
-    d = read_csv(path)
-    start, _, _, end = target_times(d)
+    start, _, _, end = target_times(rec)
     w = (start + 1.0 / SINE_HZ, end)
-    t, tq = channel(d, "Torque")
-    tm, target = channel(d, "Memory")
+    t, tq = channel(rec, "torque")
+    tm, target = channel(rec, "target")
     fs = 1.0 / float(np.median(np.diff(t)))
     k = max(1, int(round(fs / 1000.0)))
     out = {"torque_on_target": peak_lag(1000.0 * t[::k], np.interp(t, tm, target)[::k],
                                         lowpass(tq, fs, 5.0)[::k], (1000.0 * w[0], 1000.0 * w[1]))}
-    for c in [k for k in d if k.startswith("fwEMG")]:
-        te, x = channel(d, c)
+    for c, name in wires(rec):
+        te, x = channel(rec, name)
         if x.size == 0 or stuck(x) or te[-1] < w[1] or t[-1] < w[1]:
             continue
         out[c] = envelope_lag(1000.0 * te, x, np.interp(te, t, tq), (1000.0 * w[0], 1000.0 * w[1]))
     return out
 
 
-def bradford_isokinetic(path: Path, speed: float, mvc_nm: float) -> dict:
-    d = read_csv(path)
-    t, tq = channel(d, "Torque")
-    v = np.interp(t, *channel(d, "Angular Velocity"))
-    pos = np.interp(t, *channel(d, "Position"))
+def bradford_isokinetic(rec, speed: float, mvc_nm: float) -> dict:
+    t, tq = channel(rec, "torque")
+    v = np.interp(t, *channel(rec, "velocity"))
+    pos = np.interp(t, *channel(rec, "position"))
     fs = 1.0 / float(np.median(np.diff(t)))
     tq = lowpass(tq, fs, 25.0)
     on = tq > 0.3 * tq.max()
@@ -421,7 +422,7 @@ def bradford_isokinetic(path: Path, speed: float, mvc_nm: float) -> dict:
         iso = (v[seg] >= 0.9 * min(speed, top))
         still = np.flatnonzero(v[: a + 1] <= 1.0)  # the footplate starts to move after the last of these
         start = int(still[-1]) if still.size else a
-        k =int(np.argmax(np.where(iso, tq[seg], -np.inf)))
+        k = int(np.argmax(np.where(iso, tq[seg], -np.inf)))
         peaks.append(float(tq[seg][k]))
         peak_v.append(float(v[seg][k]))
         # the torque 10° after the footplate starts to move, if the speed is reached there
@@ -433,108 +434,63 @@ def bradford_isokinetic(path: Path, speed: float, mvc_nm: float) -> dict:
 
 
 def bradford(folder: Path) -> dict:
+    """The six people of the record, each file read by ``load_bradford2023`` and checked against the
+    record before it is read."""
+    def first(**chosen):
+        return next(load_bradford2023(folder, **chosen), None)
+
     out = {}
-    for sub in sorted(p for p in (folder / "fwEMG").iterdir() if p.is_dir()):
-        s = sub.name
+    for s in BRADFORD_SUBJECTS:
         print("bradford", s, flush=True)
         rec = {"plateaus": {}, "sines": {}, "isokinetic": {}}
-        # The level of a plateau is that of its target: two files named 25 (S04_RAH_25_2 and _3) hold
-        # a target of 10% MVC.
-        trials = [bradford_plateau(p) for p in sorted(sub.glob(f"{s}_RAH_*.csv"))]
+        # The level of a plateau is that of its target: two files named 25 (S04_RAH_25_2 and _3) hold a
+        # target of 10% MVC.
+        trials = [bradford_plateau(r) for r in load_bradford2023(folder, subjects=[s], tasks=["RAH"])]
         rec["skipped"] = [x for x in trials if "skipped" in x]
         for lv in LEVELS:
             rec["plateaus"][lv] = [x for x in trials if "skipped" not in x and abs(x["target_pct"] - lv) < 0.1 * lv]
-            # one sinusoid a level, some named with a suffix (S03_SINE_10_1, S04_SINE_25_2)
-            sines = sorted(sub.glob(f"{s}_SINE_{lv}.csv")) + sorted(sub.glob(f"{s}_SINE_{lv}_*.csv"))
-            if sines:
-                rec["sines"][lv] = {"file": sines[0].name, **bradford_sine(sines[0])}
-        mvc = sub / f"{s}_DFMVC.csv"
-        if mvc.exists():
-            d = read_csv(mvc)
-            t, tq = channel(d, "Torque")
+            # one sinusoid a level, some named with a suffix (S03_SINE_10_1, S04_SINE_25_2): the first by name
+            sine = first(subjects=[s], tasks=["SINE"], levels=[lv])
+            if sine is not None:
+                rec["sines"][lv] = {"file": file_name(sine), **bradford_sine(sine)}
+        mvc = first(subjects=[s], tasks=["DFMVC"])
+        if mvc is not None:
+            t, tq = channel(mvc, "torque")
             rec["mvc_nm"] = float(lowpass(tq, 1.0 / float(np.median(np.diff(t))), 25.0).max())
             for v in ISOK_SPEEDS:
-                p = sub / f"{s}_ISOK_{v}.csv"
-                if p.exists():
-                    rec["isokinetic"][v] = bradford_isokinetic(p, v, rec["mvc_nm"])
+                iso = first(subjects=[s], tasks=["ISOK"], speeds=[v])
+                if iso is not None:
+                    rec["isokinetic"][v] = bradford_isokinetic(iso, v, rec["mvc_nm"])
         out[s] = rec
     return out
 
 
 def crouzier(folder: Path) -> dict:
     """The RMS of the GM, GL and SOL in % max, per subject: at the 20% hold and on the ramp."""
-    rows = read_xlsx(folder / "Dryad_Muscle_Activation.xlsx")
-    head = rows[0]
-    out = {}
-    for r in rows[1:]:
-        if not isinstance(r[0], float):
-            continue
-        rec = {}
-        for i, h in enumerate(head[2:], start=2):
-            muscle, level, kind = h.split("_")[0], int(h.split("_")[1].rstrip("%")), "hold" if "hold" in h else "ramp"
-            rec.setdefault(kind, {}).setdefault(level, {})[muscle] = float(r[i])
-        out[int(r[0])] = rec
-    return out
-
-
-def read_xlsx(path: Path) -> list[list]:
-    """The first sheet of an xlsx, with the standard library: a list of rows."""
-    import xml.etree.ElementTree as ET
-    import zipfile
-    ns = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-
-    def col(ref: str) -> int:
-        n = 0
-        for ch in re.match(r"[A-Z]+", ref).group(0):
-            n = n * 26 + ord(ch) - 64
-        return n - 1
-
-    with zipfile.ZipFile(path) as z:
-        shared = ["".join(t.text or "" for t in si.iter(f"{ns}t"))
-                  for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall(f"{ns}si")] \
-            if "xl/sharedStrings.xml" in z.namelist() else []
-        root = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
-    rows = []
-    for r in root.iter(f"{ns}row"):
-        cells = {}
-        for c in r.findall(f"{ns}c"):
-            v = c.find(f"{ns}v")
-            if v is None:
-                continue
-            cells[col(c.get("r"))] = shared[int(v.text)] if c.get("t") == "s" else \
-                (v.text if c.get("t") == "str" else float(v.text))
-        if cells:
-            row = [None] * (max(cells) + 1)
-            for k, x in cells.items():
-                row[k] = x
-            rows.append(row)
-    return rows
+    return {p.subject: {"hold": p.hold, "ramp": p.ramp} for p in load_crouzier(folder, parts=["activation"])}
 
 
 def ankleimage(folder: Path) -> dict:
     """The peak of each trial of tasks 1 and 2 (the right load cell, V, after a low-pass of 10 Hz and
-    without the mean of its first 0.5 s), by subject and angle: what the files allow to read."""
-    from scipy import io
+    without the mean of its first 0.5 s), by subject and angle: what the files allow to read. Each
+    file at the rate the reader gives it (``rec.rate_hz``; #100 took every file at 1 kHz)."""
     out = {}
-    for task in ("Task 1", "Task 2"):
-        for sub in sorted((folder / "ScientificData" / task).glob("Sub_A0*")):
-            for f in sorted(sub.glob("*.mat")):
-                m = io.loadmat(f, squeeze_me=True)
-                if "loadcell_right" not in m:
-                    continue
-                cell = np.asarray(m["loadcell_right"], float)
-                x = cell[:, 0] if cell.ndim == 2 else cell
-                if x.size < 1000:
-                    continue
-                y = lowpass(x, 1000.0, 10.0) - float(np.mean(x[:500]))
-                angle = re.search(r"angle(_?)(\d+)", f.name)
-                if not angle:  # Task 2/Sub_A03/nonisometric.mat
-                    continue
-                a = (-1 if angle.group(1) else 1) * int(angle.group(2))
-                trial = {"file": f.name, "samples": int(x.size), "peak_v": float(np.max(np.abs(y)))}
-                if cell.ndim == 2:  # a second column, the trace the load cell follows
-                    trial["second_column_peak_v"] = float(np.max(np.abs(cell[:, 1])))
-                out.setdefault(task, {}).setdefault(sub.name, {}).setdefault(a, []).append(trial)
+    for rec in load_ankleimage2024(folder):
+        if "loadcell_right" not in rec.series:
+            continue
+        x = rec.series["loadcell_right"].values
+        if x.size < 1000:
+            continue
+        y = lowpass(x, rec.rate_hz, 10.0) - float(np.mean(x[:int(0.5 * rec.rate_hz)]))
+        a = rec.info["angle_deg"]
+        if a is None:  # Task 2/Sub_A03/nonisometric.mat
+            continue
+        trial = {"file": rec.info["file"], "samples": int(x.size), "rate_hz": rec.rate_hz,
+                 "rate_assumed": rec.info["rate_assumed"], "peak_v": float(np.max(np.abs(y)))}
+        if "target" in rec.series:  # the second column of the load cell, the trace it follows
+            trial["second_column_peak_v"] = float(np.max(np.abs(rec.series["target"].values)))
+        out.setdefault(f"Task {rec.info['task']}", {}).setdefault(f"Sub_{rec.subject}", {}).setdefault(a, []) \
+            .append(trial)
     return out
 
 
