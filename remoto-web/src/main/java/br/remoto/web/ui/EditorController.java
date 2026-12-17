@@ -205,15 +205,18 @@ class EditorController {
                         }
                         typed = typed.trim();
                         kept = cell.kind() == Field.Kind.CHOICE ? after.selected() : after.value();
-                        if (kept.isEmpty() && !typed.isEmpty()
-                                && (cell.kind() == Field.Kind.NUMBER || cell.kind() == Field.Kind.INTEGER)) {
-                            // a factor applied once on saving is not kept (the scale of the distances of
-                            // the nerves): the values it changed are reported, not the factor
-                            if (!cell.name().endsWith(".distanceScale")) {
-                                // a value the screen does not keep (the temperature of the nodes under
-                                // another axon threshold)
-                                out.add(Messages.msg("editor.adjusted.cleared", key, typed));
-                            }
+                        boolean number = cell.kind() == Field.Kind.NUMBER || cell.kind() == Field.Kind.INTEGER;
+                        if (cell.name().endsWith(".distanceScale") || number && typed.isEmpty()) {
+                            // a factor applied once on saving and not kept (the size of the person): the
+                            // distances it changed are reported, not the factor; and a number left empty,
+                            // which the screen accepts only for a field with a default, is that default
+                            continue;
+                        }
+                        if (number && !sameValue(cell.kind(), typed, kept)
+                                && (kept.isEmpty() || cell.name().endsWith(".nodeTemperature"))) {
+                            // a value the screen does not keep: the temperature of the nodes under
+                            // another axon threshold, which the field shows at its default again
+                            out.add(Messages.msg("editor.adjusted.cleared", key, typed));
                             continue;
                         }
                     }

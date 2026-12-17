@@ -154,14 +154,16 @@ The **Pulse and axon threshold** block (new in ReMoto 4) decides how each axon r
 | **Axon threshold** | *By current (original)*: the axon fires when the intensity exceeds its threshold, whatever the width. *By charge, with leak*: the axon integrates the stimulus with a time constant and fires when the charge exceeds the threshold, which gives the strength-duration curve; long pulses favor the sensory axons. *Node of Ranvier*: each axon has a node with the channels of the human axon model, from which come the strength-duration curve, refractoriness, supernormality and accommodation |
 | **Time constant, motor axons / sensory axons [ms]** | Only with the threshold by charge. The chronaxie is the time constant × ln 2 |
 | **Axon threshold coefficient of variation** and **Axon velocity coefficient of variation** | The spread among the axons, motor and sensory, around the values of the *Motoneurons* and *Sensory Fibers* screens |
-| **Temperature of the nodes [°C]** | Only with the threshold *Node of Ranvier*, from 15 to 45, per nerve; empty, 36 °C. The rates and the conductances of the node follow it with the Q10 of the human axon. Under another threshold it has no effect and is not kept |
+| **Temperature of the nodes [°C]** | Only with the threshold *Node of Ranvier*, from 15 to 45, per nerve; it shows 36 °C, the value of the original, when the scenario has none. The rates and the conductances of the node follow it with the Q10 of the human axon. Under another threshold it has no effect and is not kept |
 
 The **limb** block (new in ReMoto 4) holds what depends on the person:
 
 | Field | What it is |
 |---|---|
-| **Skin temperature [°C]** | From 15 to 45; empty, the velocities of the tables, taken as those of 32 °C. Every motor axon changes by 1.1 m/s and every afferent by 1.7 m/s per degree |
-| **Scale of the distances of the nerves** | A factor above 0 that multiplies the two distances of every nerve once, on saving, as `Scenario.scale_nerves` of pyremoto: 1.1 for a person 10% taller than the subject of the scenario. It is not kept, and the message after saving gives the new distances |
+| **Skin temperature [°C]** | From 15 to 45. It shows 32 °C when the scenario has none: the velocities of the tables, taken as those of 32 °C. Every motor axon changes by 1.1 m/s and every afferent by 1.7 m/s per degree |
+| **Size of the person relative to the subject of the scenario (1.70 m)** | A factor above 0, which shows 1.0, that multiplies the two distances of every nerve once, on saving, as `Scenario.scale_nerves` of pyremoto: the height of the person over 1.70 m, 1.80/1.70 = 1.06 for a person of 1.80 m. It is not kept, and the message after saving gives the new distances |
+
+ReMoto declares the subject of the scenarios 1.70 m tall. It is a convention of ReMoto 4: the thesis that gives the distances of the nerves (Cisi, 2007) does not state the height of the subject modeled.
 
 ## Structure
 

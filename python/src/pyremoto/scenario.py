@@ -74,6 +74,11 @@ class Scenario:
     >>> s.save("my-scenario.json")
     """
 
+    #: The height, in m, that ReMoto declares for the subject of the scenarios (issue #140): the
+    #: reference of :meth:`scale_nerves` when none is given, and that of the field of the site. A
+    #: convention of ReMoto 4: the thesis that gives the distances of the nerves does not state it.
+    SUBJECT_HEIGHT_M = 1.70
+
     def __init__(self, data: dict):
         self.data = data
 
@@ -203,22 +208,30 @@ class Scenario:
         leg): ``size / reference``. Most public scenarios keep the distances of the original
         thesis, given there as values for the subject modeled, whose size it does not state (0.6
         and 0.2 m for the tibial nerve stimulated at the popliteal fossa, 0.66 and 0.14 m for the
-        common fibular): ``reference`` is that size as you take it, and there is no default.
+        common fibular). ReMoto declares that subject 1.70 m tall (``SUBJECT_HEIGHT_M``, issue
+        #140), a convention and not a value of the thesis: without ``reference``, ``size`` is a
+        height in m, from 0.5 to 2.5, and a size outside that (a height in cm, the length of a leg
+        in m) is refused, since it needs its own reference.
 
         Distances measured in the exam take the place of the scaled ones, per nerve, in m:
         ``measured={"PTN": {"end_plate": 0.22}}``, with the keys ``spinal_entry`` and ``end_plate``.
         A nerve or distance not measured is scaled; without ``factor`` nor ``size``, it stays.
         Returns, per nerve, the two distances now in the scenario (rounded to the micrometer).
 
-        >>> s.scale_nerves(size=1.87, reference=1.70)            # 10% larger
+        >>> s.scale_nerves(size=1.87)                            # 10% taller than 1.70 m
+        >>> s.scale_nerves(size=0.99, reference=0.90)            # the length of the leg
         >>> s.scale_nerves(measured={"PTN": {"end_plate": 0.22}})  # as measured with the tape
         """
         if factor is not None and size is not None:
             raise ValueError("give factor or size and reference, not both")
         if size is not None:
             if reference is None:
-                raise ValueError("size needs reference, the same measure of the subject the scenario "
-                                 "describes; the thesis of the public scenarios does not state it")
+                height = _positive("size", size)
+                if not 0.5 <= height <= 2.5:
+                    raise ValueError(f"size without reference is a height in m, from 0.5 to 2.5, against the "
+                                     f"{Scenario.SUBJECT_HEIGHT_M} m declared for the subject; got {size!r}. "
+                                     f"Another measure (cm, the length of the leg) needs reference")
+                reference = Scenario.SUBJECT_HEIGHT_M
             factor = _positive("size", size) / _positive("reference", reference)
         elif reference is not None:
             raise ValueError("reference goes with size")

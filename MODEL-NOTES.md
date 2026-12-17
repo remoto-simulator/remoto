@@ -1399,8 +1399,10 @@ does not state that size.
 
 **Scaling to a person (`Scenario.scale_nerves`, issue #124).** Every distance is multiplied by
 `factor`, or by `size / reference`: the height, or the length of the leg, of the person over that
-of the subject of the scenario, in the same measure. Since the thesis does not give the size of
-its subject, `reference` has no default. Distances measured in the exam take the place of the
+of the subject of the scenario, in the same measure. The thesis does not give the size of its
+subject; ReMoto declares it 1.70 m tall (`Scenario.SUBJECT_HEIGHT_M`, issue #140), a convention
+taken as `reference` when none is given, so that `size` alone is a height in m. Another measure,
+the length of the leg, needs its own reference. Distances measured in the exam take the place of the
 scaled ones, per nerve. The rule is a proportion: a person 10% taller gets nerves 10% longer, which
 is what a uniform scaling of the limb gives, and not more than that. The test against the engine
 (`test_scaled_nerves_give_the_expected_latencies`, `projectfr-h-reflex-m-wave`, its seed and

@@ -1316,9 +1316,10 @@ public final class LegacyScreens {
                                 .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
                         Field.number("Time constant, sensory axons", "ms", "tauSensory")
                                 .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
-                        // empty: the node at 36 °C, as before (issue #124)
+                        // no value: the node at 36 °C, as before (issue #124), which the field shows (#140)
                         Field.number("Temperature of the nodes", "°C", "nodeTemperature")
                                 .between(Temperature.MIN, Temperature.MAX)
+                                .byDefault(Temperature.REFERENCE_NODE)
                                 .onlyWith(byAxonThreshold(), NerveVO.NODE_THRESHOLD)));
         Part spread = miscPart("Spread of the axons, motor and sensory (all nerves)",
                 ReMoto.axonThresholdCv, ReMoto.axonVelocityCv);
@@ -1329,8 +1330,12 @@ public final class LegacyScreens {
                 (conf, sel) -> List.of(new ConfAdapters.Limb(conf)),
                 item -> EditorTexts.t("Value"),
                 List.of(Field.number("Skin temperature", "°C", "skinTemperature")
-                                .between(Temperature.MIN, Temperature.MAX),
-                        Field.number("Scale of the distances of the nerves", null, "distanceScale").above(0)));
+                                .between(Temperature.MIN, Temperature.MAX)
+                                .byDefault(Temperature.REFERENCE_SKIN),
+                        // the subject of the scenario is declared 1.70 m tall (issue #140), as the
+                        // reference of Scenario.scale_nerves of pyremoto
+                        Field.number("Size of the person relative to the subject of the scenario (1.70 m)", null,
+                                "distanceScale").above(0).byDefault(1.0)));
         return new LegacyScreen("stimulation", "Nerve Stimulation",
                 "Electrical pulses on the tibial and the common peroneal nerves, which is how M waves and"
                         + " H reflexes are produced: where the stimulus sits along the nerve, how strong it is, and"
@@ -1385,20 +1390,24 @@ public final class LegacyScreens {
                         "Temperature of the nodes: the temperature of the axons at the stimulus site, which only"
                                 + " the node of Ranvier reads. Its channels are those of 36 \u00B0C, and another"
                                 + " temperature changes their rates and conductances by their Q10 (Howells et al., 2013),"
-                                + " so the same stimulus finds another threshold. Empty: 36 \u00B0C, as before. From 15"
+                                + " so the same stimulus finds another threshold. 36 \u00B0C, the value shown when the"
+                                + " scenario has none, is that of the original, and saving it keeps no value. From 15"
                                 + " to 45 \u00B0C. Under another axon threshold it is not kept, and the message after"
                                 + " saving says so.",
                         "Skin temperature: the conduction velocity of every motor axon changes by 1.1 m/s, and that"
                                 + " of every afferent by 1.7 m/s, per degree from 32 \u00B0C, the skin temperature at"
                                 + " which the velocities of the tables are taken (Halar et al., 1980); the latencies"
-                                + " follow, and the subject is the same. Empty: the velocities of the tables, as"
-                                + " before. From 15 to 45 \u00B0C. Cooling a limb is setting both temperatures: in the"
+                                + " follow, and the subject is the same. 32 \u00B0C, the value shown when the scenario"
+                                + " has none, gives the velocities of the tables, as before, and saving it keeps no"
+                                + " value. From 15 to 45 \u00B0C. Cooling a limb is setting both temperatures: in the"
                                 + " model the velocity of an axon does not follow its node.",
-                        "Scale of the distances of the nerves: the size of the person against that of the subject"
-                                + " of the scenario, the height or the length of the leg of one over that of the other."
-                                + " On saving, both distances of every nerve are multiplied by it, and the message"
-                                + " after saving gives the new ones; the field comes back empty, and the distances"
-                                + " keep the result. A person 10% taller is 1.1. Distances measured in the exam can be"
+                        "Size of the person relative to the subject of the scenario: the height of the person over"
+                                + " that of the subject, which ReMoto declares 1.70 m tall. That height is a convention"
+                                + " of ReMoto 4: the thesis that gives the distances of the nerves (Cisi, 2007) does not"
+                                + " state it. For a person of 1.80 m, 1.80/1.70 = 1.06; the length of the leg of one over"
+                                + " that of the other also serves. On saving, both distances of every nerve are"
+                                + " multiplied by it, and the message after saving gives the new ones; the field shows"
+                                + " 1.0 again, and the distances keep the result. Distances measured in the exam can be"
                                 + " typed in the table instead."));
     }
 

@@ -889,11 +889,13 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             popliteal fossa and 0.66 and 0.14 m for the common fibular, given there for the subject modeled, whose size
             the thesis does not state. <code>scale_nerves</code> multiplies them by the size of a person over that of
             that subject, in the same measure (the height, or the length of the leg), and takes the distances measured
-            in the exam in place of the scaled ones. <code>reference</code> has no default: it is the size you take
-            the subject of the scenario to have.</p>
+            in the exam in place of the scaled ones. ReMoto declares that subject 1.70 m tall
+            (<code>Scenario.SUBJECT_HEIGHT_M</code>), a convention and not a value of the thesis: without
+            <code>reference</code>, <code>size</code> is a height in m against it, and another measure, the length
+            of the leg, needs its own <code>reference</code>.</p>
         </div>
         <pre class="term">s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
-s.scale_nerves(size=1.87, reference=1.70)   <span class="c"># 10% larger: {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154}, "PTN": {...}}</span>
+s.scale_nerves(size=1.87)                   <span class="c"># 10% taller than 1.70 m: {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154}, "PTN": {...}}</span>
 <span class="c"># or a factor, with the end plate as measured with the tape:</span>
 <span class="c"># s.scale_nerves(1.1, measured={"PTN": {"end_plate": 0.25}})</span>
 s.settings["skinTemperature"] = 28          <span class="c"># the skin of the limb, °C</span>

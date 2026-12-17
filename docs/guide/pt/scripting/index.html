@@ -880,11 +880,13 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             0,14 m para o fibular comum, dadas ali para o sujeito modelado, cujo tamanho a tese não informa.
             <code>scale_nerves</code> multiplica essas distâncias pelo tamanho de uma pessoa dividido pelo desse
             sujeito, na mesma medida (a altura ou o comprimento da perna), e usa as distâncias medidas no exame no lugar
-            das escaladas. <code>reference</code> não tem valor padrão: é o tamanho que você atribui ao sujeito do
-            cenário.</p>
+            das escaladas. O ReMoto declara esse sujeito com 1,70 m de altura
+            (<code>Scenario.SUBJECT_HEIGHT_M</code>), uma convenção e não um valor da tese: sem
+            <code>reference</code>, <code>size</code> é uma altura em m comparada a ela, e outra medida, o
+            comprimento da perna, pede a sua própria <code>reference</code>.</p>
         </div>
         <pre class="term">s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
-s.scale_nerves(size=1.87, reference=1.70)   <span class="c"># 10% maior: {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154}, "PTN": {...}}</span>
+s.scale_nerves(size=1.87)                   <span class="c"># 10% mais alto que 1,70 m: {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154}, "PTN": {...}}</span>
 <span class="c"># ou um fator, com a placa motora medida com a fita:</span>
 <span class="c"># s.scale_nerves(1.1, measured={"PTN": {"end_plate": 0.25}})</span>
 s.settings["skinTemperature"] = 28          <span class="c"># a pele do membro, °C</span>

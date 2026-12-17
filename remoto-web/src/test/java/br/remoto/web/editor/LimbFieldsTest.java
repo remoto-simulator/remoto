@@ -18,7 +18,9 @@ import static org.assertj.core.api.Assertions.within;
  * The temperature and the size of the limb on the Nerve Stimulation screen (issue #124): the
  * temperature of the skin and that of the nodes of each nerve, which the scenario keeps in its
  * settings, and a factor for the distances of the nerves, applied once on saving. Before, the three
- * were reachable only through the file or pyremoto ({@code Scenario.scale_nerves}).
+ * were reachable only through the file or pyremoto ({@code Scenario.scale_nerves}). Each shows the
+ * value the engine uses when the scenario has none, 32 °C, 36 °C and 1.0, and saving it writes
+ * nothing (issue #140).
  */
 class LimbFieldsTest {
 
@@ -87,14 +89,29 @@ class LimbFieldsTest {
     @Test
     void theSkinTemperatureIsKeptAndAnEmptyFieldTakesItOut() {
         String name = field(original(), "skinTemperature", null);
-        assertThat(value(original(), name)).as("the scenario has none").isEmpty();
+        assertThat(value(original(), name)).as("the scenario has none: the field shows 32 °C").isEqualTo("32.0");
 
         LegacyConfig warm = saved(original(), Map.of(name, "28"));
         assertThat(number(settings(warm).get("skinTemperature"))).isEqualTo(28.0);
-        assertThat(value(warm, name)).isEqualTo("28");
+        assertThat(value(warm, name)).isEqualTo("28.0");
 
         LegacyConfig back = saved(warm, Map.of(name, ""));
         assertThat(settings(back)).doesNotContainKey("skinTemperature");
+        assertThat(value(back, name)).isEqualTo("32.0");
+    }
+
+    /** The default shown, saved as it is, keeps no value: the scenario stays as a save without changes. */
+    @Test
+    void theDefaultTemperatureOfTheSkinIsNotWritten() {
+        String name = field(original(), "skinTemperature", null);
+        for (String typed : List.of("32", "32.0", "32,0")) {
+            assertThat(settings(saved(original(), Map.of(name, typed)))).as(typed)
+                    .isEqualTo(settings(saved(original(), Map.of())))
+                    .doesNotContainKey("skinTemperature");
+        }
+        LegacyConfig warm = saved(original(), Map.of(name, "28"));
+        assertThat(settings(saved(warm, Map.of(name, "32.0")))).as("back to the default")
+                .doesNotContainKey("skinTemperature");
     }
 
     @Test
@@ -121,6 +138,10 @@ class LimbFieldsTest {
 
         assertThat((Map<String, Object>) ((Map<String, Object>) settings(saved(cold, Map.of(name, "")))
                 .get("nerveStimulus")).get("PTN")).as("empty, 36 °C").doesNotContainKey("temperature");
+
+        assertThat(value(node, name)).as("none: the field shows 36 °C").isEqualTo("36.0");
+        assertThat((Map<String, Object>) ((Map<String, Object>) settings(saved(cold, Map.of(name, "36.0")))
+                .get("nerveStimulus")).get("PTN")).as("the default, not written").doesNotContainKey("temperature");
     }
 
     /** The engine refuses a temperature of the nodes under another threshold, so the screen does not keep it. */
@@ -144,12 +165,14 @@ class LimbFieldsTest {
             assertThat(after.get(nerve)[0]).as("%s to the spinal entry", nerve).isCloseTo(1.25 * d[0], within(1e-12));
             assertThat(after.get(nerve)[1]).as("%s to the end plate", nerve).isCloseTo(1.25 * d[1], within(1e-12));
         });
-        assertThat(value(taller, scale)).as("the factor is not kept").isEmpty();
+        assertThat(value(original(), scale)).as("the field shows 1.0").isEqualTo("1.0");
+        assertThat(value(taller, scale)).as("the factor is not kept: the field shows 1.0 again").isEqualTo("1.0");
         assertThat(settings(taller)).as("nor written anywhere: the settings of a save without changes")
                 .isEqualTo(settings(saved(original(), Map.of())));
 
-        // saved again with the field empty, the distances stay as the factor left them
+        // saved again with the field empty, or at 1.0 as it shows, the distances stay as the factor left them
         assertThat(distances(saved(taller, Map.of(scale, "")))).usingRecursiveComparison().isEqualTo(after);
+        assertThat(distances(saved(taller, Map.of(scale, "1.0")))).usingRecursiveComparison().isEqualTo(after);
     }
 
     @Test

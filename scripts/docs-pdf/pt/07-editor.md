@@ -151,14 +151,16 @@ O bloco **Pulso e limiar do axônio** (novo no ReMoto 4) decide como cada axôni
 | **Limiar do axônio** | *Por corrente (original)*: o axônio dispara quando a intensidade passa do limiar dele, qualquer que seja a largura. *Por carga, com vazamento*: o axônio integra o estímulo com uma constante de tempo e dispara quando a carga passa do limiar, o que dá a curva intensidade-duração; pulsos longos favorecem os axônios sensoriais. *Nó de Ranvier*: cada axônio tem um nó com os canais do modelo de axônio humano, de onde saem a curva intensidade-duração, a refratariedade, a supernormalidade e a acomodação |
 | **Constante de tempo, axônios motores / sensoriais [ms]** | Só no limiar por carga. A cronaxia é a constante de tempo × ln 2 |
 | **Coeficiente de variação do limiar do axônio** e **da velocidade do axônio** | A dispersão entre os axônios, motores e sensoriais, em torno dos valores das telas *Motoneurônios* e *Fibras sensoriais* |
-| **Temperatura dos nós [°C]** | Só com o limiar *Nó de Ranvier*, de 15 a 45, por nervo; vazia, 36 °C. As taxas e as condutâncias do nó a seguem com os Q10 do axônio humano. Com outro limiar não tem efeito e não é gravada |
+| **Temperatura dos nós [°C]** | Só com o limiar *Nó de Ranvier*, de 15 a 45, por nervo; mostra 36 °C, o valor do original, quando o cenário não tem nenhuma. As taxas e as condutâncias do nó a seguem com os Q10 do axônio humano. Com outro limiar não tem efeito e não é gravada |
 
 O bloco **O membro** (novo no ReMoto 4) reúne o que depende da pessoa:
 
 | Campo | O que é |
 |---|---|
-| **Temperatura da pele [°C]** | De 15 a 45; vazia, as velocidades das tabelas, tomadas como as de 32 °C. Cada axônio motor muda 1,1 m/s e cada aferente 1,7 m/s por grau |
-| **Escala das distâncias dos nervos** | Um fator acima de 0 que multiplica uma vez, ao salvar, as duas distâncias de cada nervo, como o `Scenario.scale_nerves` do pyremoto: 1,1 para uma pessoa 10% mais alta que o sujeito do cenário. Não é gravado, e a mensagem depois de salvar dá as distâncias novas |
+| **Temperatura da pele [°C]** | De 15 a 45. Mostra 32 °C quando o cenário não tem nenhuma: as velocidades das tabelas, tomadas como as de 32 °C. Cada axônio motor muda 1,1 m/s e cada aferente 1,7 m/s por grau |
+| **Tamanho da pessoa em relação ao sujeito do cenário (1,70 m)** | Um fator acima de 0, que mostra 1,0, e multiplica uma vez, ao salvar, as duas distâncias de cada nervo, como o `Scenario.scale_nerves` do pyremoto: a altura da pessoa dividida por 1,70 m, 1,80/1,70 = 1,06 para uma pessoa de 1,80 m. Não é gravado, e a mensagem depois de salvar dá as distâncias novas |
+
+O ReMoto declara o sujeito dos cenários com 1,70 m de altura. É uma convenção do ReMoto 4: a tese que dá as distâncias dos nervos (Cisi, 2007) não informa a altura do sujeito modelado.
 
 ## Estrutura
 

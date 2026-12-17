@@ -127,6 +127,20 @@ def test_scale_nerves_by_a_factor_or_by_size():
     assert by_factor.data == base.data
 
 
+def test_scale_nerves_takes_the_height_declared_for_the_subject():
+    # issue #140: without reference, the size is a height in m against the 1.70 m of the subject
+    base = Scenario.load(H_REFLEX)
+    assert Scenario.SUBJECT_HEIGHT_M == 1.70
+    by_height, given = base.copy(), base.copy()
+    assert by_height.scale_nerves(size=1.87) == given.scale_nerves(size=1.87, reference=1.70)
+    assert by_height.data == given.data
+    assert _nerves(by_height) == {"CPN": (0.726, 0.154), "PTN": (0.66, 0.22)}
+    for size in (187, 0.4, 3):  # cm, or not a height in m
+        with pytest.raises(ValueError, match="needs reference"):
+            base.copy().scale_nerves(size=size)
+    assert base.copy().scale_nerves(size=99, reference=90)["PTN"] == {"spinal_entry": 0.66, "end_plate": 0.22}
+
+
 def test_scale_nerves_takes_the_measured_distances():
     s = Scenario.load(H_REFLEX)
     got = s.scale_nerves(1.1, measured={"PTN": {"end_plate": 0.25}})
@@ -138,7 +152,7 @@ def test_scale_nerves_takes_the_measured_distances():
 
 
 @pytest.mark.parametrize("call, error", [
-    (lambda s: s.scale_nerves(size=180), ValueError),
+    (lambda s: s.scale_nerves(size=180), ValueError),  # a height in cm needs reference
     (lambda s: s.scale_nerves(reference=170), ValueError),
     (lambda s: s.scale_nerves(1.1, size=180, reference=170), ValueError),
     (lambda s: s.scale_nerves(0), ValueError),

@@ -78,14 +78,20 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - The *Scenario* screen has *Seed of the subject* beside *Seed* (issue #123). A whole number from
     −2^53 to 2^53 goes to `settings.subjectSeed`; an empty field takes it out.
   - The *Nerve Stimulation* screen has a new part, *The limb: skin temperature and size* (issue
-    #124). *Skin temperature* (°C, 15 to 45) is `skinTemperature`; empty, the velocities of the
-    tables. *Scale of the distances of the nerves* is a factor applied once on saving to both
+    #124). *Skin temperature* (°C, 15 to 45) is `skinTemperature`; it shows 32 °C, the temperature
+    of the velocities of the tables, when the scenario has none. *Size of the person relative to
+    the subject of the scenario* is a factor, 1.0 when shown, applied once on saving to both
     distances of every nerve, as `Scenario.scale_nerves` does. The message after saving gives the
     new distances, and the factor is not kept.
+  - **The subject of the scenarios is declared 1.70 m tall**, a convention of ReMoto 4: the
+    thesis that gives the distances of the nerves does not state the height. The field and its
+    note say so, and `Scenario.scale_nerves(size=...)` of pyremoto takes it as `reference` when
+    none is given (`Scenario.SUBJECT_HEIGHT_M`); a size outside 0.5 to 2.5 m then needs its own
+    reference. With `reference` given, the result is the same as before.
   - The pulse part of that screen has a column *Temperature of the nodes*, which is
-    `nerveStimulus.<nerve>.temperature`. Only the axon threshold *Node of Ranvier* reads it. Under
-    another threshold the engine refuses the file, so the screen does not keep the value, and the
-    message after saving says so.
+    `nerveStimulus.<nerve>.temperature`, and shows 36 °C when the scenario has none. Only the axon
+    threshold *Node of Ranvier* reads it. Under another threshold the engine refuses the file, so
+    the screen does not keep the value, and the message after saving says so.
   - *Muscles and EMG* has *Curves of the MUAP*, `muapModel` (issue #87): those of the original or
     those of the Fortran ReMoto, one choice for the muscle.
   - *Muscles and Tendons* has *Activation* and *Acceleration* of the Hill-type model,
@@ -98,8 +104,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - *Motoneurons* and *Sensory Fibers* have *Axon velocities from a truncated Gaussian*,
     `axonVelocityDistribution` (issue #86): the mean, the standard deviation, the minimum and the
     maximum in m/s, one for the pool of motoneurons and one for each type of fiber.
-  - An empty field, or the option of the original, takes the key out of the settings, and a screen
-    saved without these fields writes the scenario as it was. The engine does not change, and no
+  - An empty field, the default a field shows, or the option of the original takes the key out of
+    the settings, and a screen saved without these fields writes the scenario as it was. The engine does not change, and no
     result changes.
 
 ### Changed

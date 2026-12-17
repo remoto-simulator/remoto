@@ -834,12 +834,15 @@ record per run and a report with the table and the figures.
 stimulus to the spinal entry and to the end plate, to the size of a person: they are multiplied by
 `factor`, or by `size / reference`, the height or the length of the leg of the person over that of
 the subject of the scenario, and the distances measured in the exam (`measured=`, per nerve) take
-the place of the scaled ones. On the site, the field *Scale of the distances of the nerves* of the
-*Nerve Stimulation* screen does the same with a factor, applied once on saving. Most public
+the place of the scaled ones. On the site, the field *Size of the person relative to the subject of
+the scenario* of the *Nerve Stimulation* screen does the same with a factor, 1.0 when shown,
+applied once on saving. Most public
 scenarios keep the distances of the thesis of Cisi
 (2007), 0.6 and 0.2 m for the tibial nerve stimulated at the popliteal fossa and 0.66 and 0.14 m
-for the common fibular, values for the subject modeled whose size the thesis does not state, so
-`reference` has no default. It writes only to the scenario it receives. On
+for the common fibular, values for the subject modeled whose size the thesis does not state.
+ReMoto declares that subject 1.70 m tall (`Scenario.SUBJECT_HEIGHT_M`, issue #140), a convention
+and not a value of the thesis: without `reference`, `size` is a height in m against it, from 0.5
+to 2.5, and another measure needs its own reference. It writes only to the scenario it receives. On
 `projectfr-h-reflex-m-wave` with the distances 25% longer, every motor unit of the M wave reaches
 the muscle later by its extra distance over its velocity, to the step of the run, and in the H
 reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
@@ -1167,7 +1170,7 @@ original:
 - **Temperature of the nodes of Ranvier** (the *Temperature of the nodes* column of the *Nerve
   Stimulation* screen; `nerveStimulus`: nerve → `temperature`, in °C, from 15 to 45, issue #124;
   only with `thresholdModel` = `"node"`, refused otherwise, and the screen does not keep it under
-  another threshold). The parameters of
+  another threshold; the column shows 36 °C when there is none). The parameters of
   the node are at 36 °C; at another temperature the rates of its gates and its maximal
   conductances are multiplied by `Q10^((T − 36)/10)`, with the Q10 of Howells, Czesnik, Trevillion
   and Burke (2013, *J Physiol* 591:3063–3080): 2.2 for the activation of the Na⁺ channels, 2.9 for
@@ -1362,8 +1365,8 @@ original:
   A protocol can go through subjects with `settings.subjectSeed`. Without the key nothing changes,
   bit for bit: the manifest is written as before and the engine version is the same. The inventory
   of the draws is in `MODEL-NOTES.md`, section 12.
-- **Skin temperature** (the *Skin temperature* field of the *Nerve Stimulation* screen;
-  `skinTemperature`, in °C, from 15 to 45, issue #124): the conduction
+- **Skin temperature** (the *Skin temperature* field of the *Nerve Stimulation* screen, which shows
+  32 °C when there is none; `skinTemperature`, in °C, from 15 to 45, issue #124): the conduction
   velocity of every motor axon changes by 1.1 m/s and that of every afferent by 1.7 m/s per degree
   from 32 °C, the tibial motor and the sural sensory of Halar, DeLisa and Brozovich (1980, *Arch
   Phys Med Rehabil* 61:199–203), who proposed correcting the lower limb to a skin of 32 °C. The

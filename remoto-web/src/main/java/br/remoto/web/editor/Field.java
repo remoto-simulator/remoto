@@ -275,6 +275,24 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
         return new Field(label, unit, kind, options, accessors, option, range, needs);
     }
 
+    /**
+     * This number field, with the value the engine uses when the scenario has none (issue #140): a
+     * field with no value shows it, and saving it, or saving the field empty, writes no value, so
+     * the scenario keeps no key for the default. Kept in {@code missing}, as the option a choice
+     * shows for an absent value.
+     */
+    public Field byDefault(double value) {
+        if (kind != Kind.NUMBER) {
+            throw new IllegalStateException(label + ": byDefault() is for a number field");
+        }
+        return new Field(label, unit, kind, options, accessors, format(value), range, needs);
+    }
+
+    /** The value a number field shows when the scenario has none ({@link #byDefault}), or {@code null}. */
+    public Double defaultValue() {
+        return kind == Kind.NUMBER && missing != null ? Double.valueOf(missing) : null;
+    }
+
     private static List<Accessor> beans(String... properties) {
         return Arrays.stream(properties).map(p -> (Accessor) new BeanAccessor(p)).toList();
     }

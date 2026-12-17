@@ -331,6 +331,11 @@ public final class LegacyScreen {
                                             raw.trim(), range.text()));
                                 }
                             }
+                            Double byDefault = field.defaultValue();
+                            if (byDefault != null && raw != null && !raw.isBlank()
+                                    && (Double) Field.convert(raw, double.class, field.kind()) == byDefault.doubleValue()) {
+                                raw = ""; // the default, which the scenario keeps as no value (issue #140)
+                            }
                             accessor.set(item, raw, field.kind());
                         } catch (IllegalArgumentException e) {
                             refused.add(name);
@@ -485,7 +490,10 @@ public final class LegacyScreen {
         String name = name(p, i, accessor);
         // a field of real numbers shows a whole value with a decimal place, "0.0", and so do its limits
         boolean real = field.real(accessor, item);
-        String value = real ? Field.formatReal(accessor.get(item)) : Field.format(accessor.get(item));
+        // a number with no value in the scenario shows the value the engine uses then (issue #140)
+        Object stored = accessor.get(item);
+        Object shown = stored == null && field.defaultValue() != null ? field.defaultValue() : stored;
+        String value = real ? Field.formatReal(shown) : Field.format(shown);
         if (typed != null) {
             if (field.kind() == Field.Kind.BOOLEAN) {
                 value = Boolean.toString(typed.containsKey(name));

@@ -97,7 +97,12 @@ final class EditEverything {
                                         || cell.name().endsWith(".hillActivation")
                                         || cell.name().endsWith(".hillAcceleration")
                                         || cell.name().endsWith(".orderSeries")
-                                        || cell.name().endsWith(".velocityGaussian")) {
+                                        || cell.name().endsWith(".velocityGaussian")
+                                        // the temperatures and the size of the limb, which show their
+                                        // default since issue #140 and before were left empty here
+                                        || cell.name().endsWith(".skinTemperature")
+                                        || cell.name().endsWith(".nodeTemperature")
+                                        || cell.name().endsWith(".distanceScale")) {
                                     continue; // campo novo, que o DAO original não gravava: a referência é anterior a ele
                                 }
                                 if (item.id().equals("joint") && cell.name().endsWith(".cdJointModel")
