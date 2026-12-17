@@ -229,6 +229,20 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   every axon threshold by a noise of 5%. The validity matrix has five rows for the set. No default
   changes, and no result changes; which set a scenario carries is for the authors to decide.
 
+- **Why the maximal torque of the TA is low** (issue #150). Section 23.6 of `MODEL-NOTES.md`
+  decomposes it. The maximal contraction of sections 15 and 23, the tract in a Poisson process at
+  250 spikes/s, recruits only the S units of the TA: none of the 50 FF fire, and 2 to 5 of the 50
+  FR. The S units hold 0.402 of the force of the pool, so both muscle models develop 0.35 of their
+  maximum. The whole pool needs the tract at 800 to 1000 spikes/s, where the S units fire at 65 to
+  78 Hz, against 28 to 33 Hz in people at the MVC. With the whole pool the Hill muscle gives 26.0
+  to 26.3 N·m at 15° of plantar flexion (its 674 N are those of Arnold et al., 2010) and the SOCDS
+  49.3 to 50.0 N·m (the sum of `gpeak · twTet`, 1268 N). The people's 30.5 to 52.5 N·m hold the
+  other dorsiflexors, and the TA has 57% of their area (Ward et al., 2009). The triceps surae of
+  A12 is in the same state. With the fast fibres, the force–velocity at 90 °/s no longer
+  reproduces, and the torque of the TA is highest at −10° in place of −5°. The validity matrix has
+  four rows. No default changes and no result changes; which maximal contraction and which maximal
+  force the model takes is for the authors to decide.
+
 ### Changed
 
 - **A field of real numbers shows a decimal place on the screens of the editor** (issue #141), in

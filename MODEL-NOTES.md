@@ -83,8 +83,12 @@ The status is what the comparison found, in its condition only:
 | RMS of the EMG of the TA against its torque, 10 to 50% MVC | as above, the surface EMG | Bradford et al. (2023), fine wires, 4 people (CC0) | exponent 0.88 [0.76–0.91], against 0.69 [0.39–1.12]; RMS at 10 and 25% over that at 50%, 0.26 and 0.56, against 0.34 and 0.62 | as above, band-pass of 20 to 2000 Hz | open: ReMoto has no intramuscular EMG | section 23 |
 | Delay of the torque on the envelope of the EMG of the TA, sinusoid of 0.2 Hz from 0 to 10, 25 and 50% MVC | A11 with the command following the target through the calibration | Bradford et al. (2023), fine wires, 4 people (CC0) | 95 to 128 ms, against 187 to 243 ms in three people and 0 to 44 ms in the fourth | seeds 1 to 3, 7 to 22 s | does not reproduce | section 23 |
 | Maximal isometric torque of dorsiflexion at 15° of plantar flexion | A11 with the tract in a Poisson process at 250 spikes/s, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0) | 8.86 N·m (Hill) and 17.34 N·m (SOCDS), against 30.5 to 52.5 N·m | seed 1, mean of 1.5 to 2.5 s | does not reproduce | section 23 |
+| Maximal isometric torque of dorsiflexion at 15° of plantar flexion, with the whole pool of the TA recruited | A11 with the tract in a Poisson process at 1000 and 2000 spikes/s, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 26.0 to 26.3 N·m (Hill) and 49.3 to 50.0 N·m (SOCDS), against 30.5 to 52.5 N·m for all the dorsiflexors and an estimated 17.4 to 29.9 N·m for the TA (57% of it) | seeds 1 to 3, mean of 1.5 to 2.5 s | open: the people's torque holds the other dorsiflexors, which the model does not have | section 23.6 |
+| Discharge rate of the TA units in a contraction that recruits the whole pool | A11 with the tract in a Poisson process at 800 to 1000 spikes/s | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | median S unit 65 to 78 Hz and FF unit 42 to 65 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it; with 250 spikes/s the S units fire at 22 to 23 Hz and no FF unit fires | seed 1, 1.5 to 2.5 s | does not reproduce | section 23.6 |
 | Isokinetic dorsiflexion: the torque at 15° of plantar flexion over the maximal isometric there (force–velocity) | A11 with the Hill muscle and `cdJointModel` "imposed", Poisson 250 spikes/s | Bradford et al. (2023), 6 people (CC0) | 0.78 at 30 °/s, against 0.66 [0.52–0.75]; 0.55 at 90 °/s, against 0.50 [0.39–0.57]; 0.23 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give (it passes 127 °/s) | seed 1, 10° after the start of the movement | reproduces (90 °/s); does not reproduce (30 °/s); open (300 °/s) | section 23 |
+| Isokinetic dorsiflexion with the whole pool of the TA recruited (force–velocity) | A11 with the Hill muscle and `cdJointModel` "imposed", Poisson 1000 spikes/s | Bradford et al. (2023), 6 people (CC0) | 0.82 at 30 °/s and 0.61 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.40 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.6 |
 | Maximal torque against the angle of the ankle, −25 to 15° (force–length) | A11 and A12 with the Hill muscle, Poisson 250 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): its files hold the guided ramps at each angle, not the maximal contractions | TA: highest at −5°, 0.78 of it at −25° and 0.84 at 15°; triceps surae: highest at 5°, 0.60 of it at −25° and 0.91 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23 |
+| Maximal torque of the TA against the angle with the whole pool recruited (force–length) | A11 with the Hill muscle, Poisson 1000 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (26.6 N·m), 0.86 of it at −25° and 0.82 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.6 |
 | Force–length with the muscle of the scenarios | A11 and A12 as published (SOCDS) | — | the force does not depend on the angle; the torque follows the moment arms alone (TA 16.10 N·m at −25° to 19.39 N·m at 15°; triceps surae 188.5 N·m at −20° to 160.5 N·m at 15°) | as above | absent | section 23 |
 | RMS of the SOL, GM and GL in % of that of the maximal contraction, isometric plantar flexion at 10 to 70% MVC | A12 with a constant command | Crouzier et al., 20 people (CC0; summary values) | the order SOL > MG > LG from 10 to 50%, as in people; the LG at 10.1, 19.2, 28.4 and 34.8% from 10 to 40%, above every person (1.0–5.8, 1.8–12.5, 3.9–21.9 and 7.8–31.8), the MG above every person at 30 and 40%; from 50% the three inside the range | seeds 1 to 3, 2 to 5 s, band-pass of 20 to 1000 Hz | reproduces (the order, 10 to 50%; the level, 50 to 70%); does not reproduce (the level, 10 to 40%) | section 23 |
 | Fatigue index of single S, FR and FF units, trains of 13 pulses at 40 Hz one a second for 2 min | the trains of `fatigue-mg-stimulation` on the first, the middle and the last unit of each type of its pool (`FatigueTest`) | Burke et al. (1973), Table 1 (published values) | 0.994 to 0.996 (S), 0.882 to 0.923 (FR) and 0.001 to 0.205 (FF), against above 0.75, above 0.75 and below 0.25; the middle units by calibration | `muscleFatigue` of the scenario, step 0.05 ms | reproduces | section 24 |
@@ -3101,8 +3105,8 @@ The maximal isometric torque of the people, the best of their `DFMVC` file at 15
 flexion: 43.5 [30.5–52.5] N·m. That of ReMoto at −15° (the same angle): 8.86 N·m with the Hill
 muscle, 17.34 N·m with the muscle of the scenario (18.97 N·m in the calibration of section 15, at
 0°). Both are below every person, the Hill muscle by 3.4 to 5.9 times: at its optimal length (at
-−5°) it develops 238 N, 0.35 of its maximal force (674 N), and why the maximal command gives it so
-little was not examined here. The ratios below are to each one's own maximal torque at that angle.
+−5°) it develops 238 N, 0.35 of its maximal force (674 N), because the maximal command recruits
+only its slow units (section 23.6). The ratios below are to each one's own maximal torque at that angle.
 
 | speed set (°/s) | people: speed at the peak (°/s) | people: peak / maximal | people: 10° after the start / maximal | ReMoto: at −15° / maximal at −15° | ReMoto: velocity of the muscle at −15° (m/s) | ReMoto: peak / maximal (angle of the peak) |
 |---|---|---|---|---|---|---|
@@ -3190,6 +3194,136 @@ processed it); median [range]:
   are inside the range of the people, and the soleus is inside it at every level, in its upper part.
   Why the EMG of ReMoto rises almost in proportion to its torque was not tested. The plateau at 20%
   of the people gives nearly what their ramp gives at 20% (GM 11.0, GL 6.0, SOL 15.1).
+
+### 23.6 Why the maximal torque of the TA is low: the command recruits only the slow units
+
+**The maximal contraction of sections 15 and 23 recruits only the S units, and the Hill muscle
+then develops 0.35 of its force** (issue #150). With the tract in a Poisson process at 250
+spikes/s:
+- of the TA, 243 to 246 of the 250 S units fire (median 22 to 23 Hz), 2 to 5 of the 50 FR, and
+  none of the 50 FF (seeds 1 to 3);
+- the S units hold 0.402 of the maximal force of the pool, their share of the sum of
+  `gpeak · twTet`, and at those rates they give 0.85 of it;
+- so both muscle models develop 0.347 to 0.355 of their maximum. In the Hill muscle that is the
+  activation of 0.35 of section 23.3; in the SOCDS, 440 N of the 1268 N of the whole pool.
+
+The torque of the Hill muscle at −15° then decomposes as 674 N (its maximal force) × 0.347 (the
+activation) × 0.97 (the rest: force–length, pennation and the passive elements) × 3.89 cm (the moment arm, the
+torque over the force) = 8.86 N·m.
+
+**The measure.** A11 with the tract in a Poisson process at each rate, 2.5 s, the mean of 1.5 to
+2.5 s, the ankle at −15°, seed 1 (seeds 1 to 3 at 250, 1000 and 2000 spikes/s, the range in
+brackets). Step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1`.
+
+A unit counts as active with one spike in that second; its rate is the median of the active
+ones. The counts are those of the Hill runs; the SOCDS runs differ by at most 4 units, through the
+spindles.
+
+| tract (spikes/s) | S active (median Hz) | FR active | FF active | Hill: activation, S + F | Hill (N·m) | SOCDS (N) | SOCDS (N·m) |
+|---|---|---|---|---|---|---|---|
+| 250 | 243 (22) | 2 (9.5) | 0 | 0.343 + 0.004 | 8.86 [8.86–9.03] | 440 | 17.34 [17.34–17.71] |
+| 400 | 250 (34) | 36 (18.5) | 0 | 0.400 + 0.114 | 13.28 | 655 | 25.78 |
+| 600 | 250 (48) | 50 (39) | 27 (9) | 0.402 + 0.302 | 18.37 | 898 | 35.36 |
+| 700 | 250 (57) | 50 (50) | 46 (24) | 0.402 + 0.443 | 22.19 | 1078 | 42.45 |
+| 800 | 250 (65) | 50 (61) | 50 (42) | 0.402 + 0.540 | 24.81 | 1197 | 47.13 |
+| 1000 | 250 (78) | 50 (78) | 50 (64.5) | 0.402 + 0.589 | 26.10 [26.00–26.10] | 1258 | 49.53 [49.33–49.53] |
+| 2000 | 250 (90) | 50 (100.5) | 50 (92) | 0.402 + 0.597 | 26.33 [26.32–26.33] | 1268 | 49.95 [49.94–49.95] |
+
+**The whole pool needs four times the rate, with S units at two to three times human rates.**
+- The FF units start firing between 400 and 600 spikes/s and all fire from 800; the force reaches 0.99 of
+  its maximum at 1000.
+- At 800 to 1000 spikes/s the median S unit fires at 65 to 78 Hz and the median FF unit at 42 to
+  65 Hz.
+- In people the TA units fire at 28.1 ± 5.8 Hz at the MVC (Rubinstein and Kamen, 2005, J
+  Electromyogr Kinesiol 15:536, doi 10.1016/j.jelekin.2005.04.001, 11 young adults). They reach
+  at most 33.2 ± 14.7 Hz in a ramp to the MVC (Van Cutsem et al., 1997, Can J Appl Physiol 22:585,
+  doi 10.1139/h97-038). The last units are recruited near 90% MVC (De Luca and Hostage, 2010,
+  J Neurophysiol 104:1034, doi 10.1152/jn.01018.2009).
+
+So in ReMoto, the drive that recruits the FF units drives the S units at two to three times the
+rates of people: the pool cannot be recruited whole at human rates. At 250 spikes/s the S units
+fire at 22 to 23 Hz, near people at the MVC, but the fast units stay silent.
+
+**With the whole pool, the two muscles part.** At 1000 to 2000 spikes/s, at −15°:
+- **The SOCDS** gives 1253 to 1268 N and 49.3 to 50.0 N·m. That is inside the range of the six
+  people (30.5 to 52.5 N·m) and above their median (43.5).
+- **The Hill muscle** gives 669 to 678 N and 26.0 to 26.3 N·m, below every person.
+
+The two forces have different origins:
+- The maximal forces of the Hill table, 674 N in the TA, 3586 in the soleus, 1306 in the medial
+  and 606 in the lateral gastrocnemius, are those of Arnold et al. (2010, Ann Biomed Eng
+  38:269, doi 10.1007/s10439-009-9852-5) within 2 N. There they are the physiological
+  cross-sectional area times 61 N/cm²; that of the TA is 11.0 cm².
+- That of the SOCDS is the sum of `gpeak · twTet` over the units, which has no source
+  (`docs/current-version.md`: table 3 of Cisi and Kohn, 2008, no longer describes it). It comes
+  near the sum of the four dorsiflexors of Arnold et al. (1274 N).
+
+**The people's torque is that of all the dorsiflexors, ReMoto's that of the TA alone.** The
+extensor digitorum longus and hallucis longus, and the peroneus tertius, pull with the TA:
+- The TA has 57% of the cross-sectional area of the first three (10.9, 5.6 and 2.7 cm²; Ward et
+  al., 2009, Clin Orthop Relat Res 467:1074, doi 10.1007/s11999-008-0594-8, 21 cadaver limbs).
+- It has 51 to 58% of the maximal force of the dorsiflexors in Delp et al. (1990, IEEE Trans
+  Biomed Eng 37:757, doi 10.1109/10.102791), in Arnold et al. (2010) and in Rajagopal et al.
+  (2016, IEEE Trans Biomed Eng 63:2068, doi 10.1109/TBME.2016.2586891).
+- At 57%, the share of the TA in the people's maximal torque is 24.8 N·m (17.4 to 29.9 over the
+  six).
+
+The Hill muscle with the whole pool, 26.0 to 26.3 N·m, is inside that range; the SOCDS gives twice
+it. The share is an estimate: it takes the same moment arm and the same activation in the three
+muscles, which these people's files do not have. And the moment arm of ReMoto, 3.9 cm at −15°,
+does not change with the contraction. In people that of the TA is 0.9 to 1.5 cm longer at the MVC
+than at rest (Maganaris, Baltzopoulos and Sargeant, 1999, Clin Biomech 14:661, doi
+10.1016/S0268-0033(99)00018-2; Maganaris, 2000, J Biomech 33:375, doi
+10.1016/S0021-9290(99)00188-8).
+
+**The triceps surae is in the same state.** In A12 at 0° with 250 spikes/s, all the S units fire
+and none of the FF units, in the soleus and in both gastrocnemii (FR: 24 to 26 of 50, 81 to 84 of
+150 and 37 of 65). At 1000 spikes/s all fire:
+- the SOCDS goes from 179.9 to 365.5 N·m;
+- the Hill muscle goes from 104.1 to 180.3 N·m.
+
+The 180.7 N·m of section 15 is therefore not the maximum of the triceps surae either. No
+dataset of plantar flexion in N·m was compared.
+
+**Force–velocity and force–length with the whole pool.** The isokinetic dorsiflexion and the
+maximal torque at each angle of section 23.3 and 23.4, with the tract at 1000 spikes/s (the Hill
+muscle, seed 1):
+
+| speed set (°/s) | people: 10° after the start / maximal | ReMoto, 250 spikes/s | ReMoto, 1000 spikes/s | velocity of the muscle at −15° (m/s), 250 and 1000 |
+|---|---|---|---|---|
+| 30 | 0.66 [0.52–0.75] | 0.78 | 0.82 | −0.021 and −0.021 |
+| 90 | 0.50 [0.39–0.57] | 0.55 | 0.61 | −0.061 and −0.056 |
+| 300 | 0.40 [0.31–0.47] | 0.23 | 0.40 | −0.183 and −0.115 |
+
+- **The fast fibres change the force–velocity.** With them the loss at 30 and 90 °/s is smaller,
+  and both ratios are above every person. The agreement at 90 °/s of section 23.3 came from a
+  muscle of slow fibres. At 300 °/s the ratio is at the people's median, but the speed of the
+  people there is not in the files (section 23.3).
+- **The optimal angle moves.** The maximal torque is highest at −10° (26.60 N·m) and falls to 0.86
+  of it at −25° and 0.82 at 15°. With the slow units it was highest at −5°. The larger force
+  stretches the tendon, so the muscle is shorter at each angle: 1.01 of its optimal length at −15°,
+  against 1.10.
+
+**The % MVC of the model.** The maximal torque of sections 15 and 23 is 0.35 of what the whole
+pool gives: in the TA, 18.97 N·m. Their levels of 10 to 80% MVC are therefore 3.5 to 28% of the
+whole pool, while the levels of people are fractions of a contraction of the whole TA. This
+agrees with section 15, where at 70 and 80% the units of ReMoto fire 5 and 10 Hz below the
+subject's. What it changes in the comparisons in % MVC of sections 15, 17 and 23 was not
+measured.
+
+**What is not settled; the correction is for the authors** (section 3 of the CONSTITUTION, with the
+scientific review of section 7 of CONTRIBUTING):
+- **Which maximal contraction.** It can stay the command of 250 spikes/s, which leaves the fast
+  units silent, or become one that recruits the whole pool, at rates of the S units that people do
+  not reach. The second moves every level in % MVC of the earlier comparisons.
+- **Which maximal force of the TA.** It can be 674 N (the Hill muscle, Arnold et al., the TA
+  alone) or 1268 N (the SOCDS, without a source, near the force of all the dorsiflexors). Against
+  the people's torque, the first needs the share of the TA, the second stands for all the
+  dorsiflexors.
+- **Recruiting the whole pool at human rates** is a calibration of the pool: the thresholds, and
+  the input of the tract along it. That is the line of section 15 and of issue #103, not done
+  here.
 
 No default of the model was changed.
 
