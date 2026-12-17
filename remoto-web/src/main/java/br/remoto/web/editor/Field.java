@@ -21,15 +21,17 @@ import java.util.Locale;
  * @param needs   the model choices under which the engine reads this field; under any other the
  *                screen shows it as without effect ({@link #onlyWith}). Empty for a field that
  *                counts whatever the scenario chooses.
+ * @param radios  CHOICE: the screen shows the options as radio buttons, all in sight, instead of a
+ *                list that opens ({@link #asRadios})
  */
 public record Field(String label, String unit, Kind kind, List<Option> options, List<Accessor> accessors,
-                    String missing, Range range, List<Need> needs) {
+                    String missing, Range range, List<Need> needs, boolean radios) {
 
     public enum Kind { NUMBER, INTEGER, BOOLEAN, CHOICE, TEXT }
 
     public Field(String label, String unit, Kind kind, List<Option> options, List<Accessor> accessors,
                  String missing) {
-        this(label, unit, kind, options, accessors, missing, null, List.of());
+        this(label, unit, kind, options, accessors, missing, null, List.of(), false);
     }
 
     /**
@@ -73,7 +75,7 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
     public Field onlyWith(ModelChoice choice, String... values) {
         List<Need> all = new java.util.ArrayList<>(needs);
         all.add(new Need(List.of(new Among(choice, List.of(values)))));
-        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all), radios);
     }
 
     /**
@@ -89,7 +91,7 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
         List<Among> alternatives = new java.util.ArrayList<>(last.alternatives());
         alternatives.add(new Among(choice, List.of(values)));
         all.add(new Need(List.copyOf(alternatives), last.reason()));
-        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all), radios);
     }
 
     /**
@@ -103,7 +105,7 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
     public Field neverReadFor(java.util.function.Predicate<Object> items, String reasonKey) {
         List<Need> all = new java.util.ArrayList<>(needs);
         all.add(new Need(List.of(), reasonKey, items));
-        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all), radios);
     }
 
     /**
@@ -121,7 +123,7 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
             throw new IllegalStateException(label + ": because() comes after onlyWith()");
         }
         all.add(new Need(last.alternatives(), reasonKey));
-        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all));
+        return new Field(label, unit, kind, options, accessors, missing, range, List.copyOf(all), radios);
     }
 
     /**
@@ -172,17 +174,17 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
 
     /** This field, with the values it accepts; outside them the save is refused. */
     public Field between(Double min, Double max) {
-        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, false), needs);
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, false), needs, radios);
     }
 
     /** This field, accepting only values above {@code min}; the save refuses the others. */
     public Field above(double min) {
-        return new Field(label, unit, kind, options, accessors, missing, new Range(min, null, true, false), needs);
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, null, true, false), needs, radios);
     }
 
     /** This field, whose screen handler brings a value outside the range to its limit. */
     public Field clampedTo(Double min, Double max) {
-        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, true), needs);
+        return new Field(label, unit, kind, options, accessors, missing, new Range(min, max, false, true), needs, radios);
     }
 
     /**
@@ -272,7 +274,7 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
      * nenhum no campo, e a tela mostra esta opção em vez de "—".
      */
     public Field whenMissing(String option) {
-        return new Field(label, unit, kind, options, accessors, option, range, needs);
+        return new Field(label, unit, kind, options, accessors, option, range, needs, radios);
     }
 
     /**
@@ -285,7 +287,18 @@ public record Field(String label, String unit, Kind kind, List<Option> options, 
         if (kind != Kind.NUMBER) {
             throw new IllegalStateException(label + ": byDefault() is for a number field");
         }
-        return new Field(label, unit, kind, options, accessors, format(value), range, needs);
+        return new Field(label, unit, kind, options, accessors, format(value), range, needs, radios);
+    }
+
+    /**
+     * This choice, shown as radio buttons, for a few options that are better read side by side, as
+     * the references of the recurrent discharge (issue #139). It is posted and saved as any choice.
+     */
+    public Field asRadios() {
+        if (kind != Kind.CHOICE) {
+            throw new IllegalStateException(label + ": asRadios() is for a choice");
+        }
+        return new Field(label, unit, kind, options, accessors, missing, range, needs, true);
     }
 
     /** The value a number field shows when the scenario has none ({@link #byDefault}), or {@code null}. */

@@ -19,7 +19,16 @@ For each case: the minimum latency, the persistence (the share of the stimuli wi
 one unit or more, and with a peak to peak of ``--criterion-uv`` µV or more), the mean amplitude of
 the F waves over the criterion, the mean amplitude of the F waves over the M wave, and the mean
 number of units per F wave. Writes ``stimuli.csv`` and ``report.md`` under ``--out``; with
-``--summarize`` it only writes ``report.md`` again from the ``stimuli.csv`` already there.
+``--summarize`` it only writes ``report.md`` again from the ``stimuli.csv`` already there. With
+``--base`` the series starts from another scenario, such as ``projectfr-h-reflex-m-wave-calibrated``
+(issue #139); a probability of 0 then takes out the recurrent discharge that scenario has.
+
+With ``--subtract`` the F wave is measured on the EMG of each stimulus minus that of the same
+stimulus without the recurrent discharge (a run with the probability 0, the same seeds): the draws
+of the discharge change nothing else, so the difference is the F wave alone. It is needed where the
+M wave lasts into the window of the F wave, as with the MUAP keys of the ``aidp-*`` scenarios, whose
+M wave of the soleus passes 20 µV at the start of the window in every stimulus. With ``--reuse`` a
+run already under ``--out``/runs, finished, is read instead of run again.
 
     REMOTO_JAR=remoto-cli/target/remoto-cli.jar python python/examples/f_waves.py --out ../f-waves
 """
@@ -35,7 +44,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from pyremoto import Scenario, run_local  # noqa: E402
+from pyremoto import Run, Scenario, run_local  # noqa: E402
 
 BASE = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave.json"
 NERVE = {"SOL": "PTN", "TA": "CPN"}
@@ -45,14 +54,16 @@ AMPLITUDE_MA = 60.0
 DURATION_MS = 70.0
 
 
-def scenario(muscle: str, probability: float, subject: int, seed: int) -> Scenario:
-    s = Scenario.load(BASE)
+def scenario(muscle: str, probability: float, subject: int, seed: int, base: Path = BASE) -> Scenario:
+    s = Scenario.load(base)
     s.seed = seed
     s.duration_ms = DURATION_MS
     settings = s.settings
     settings["subjectSeed"] = subject
     if probability > 0:
         settings["recurrentDischarge"] = {muscle: probability}
+    else:
+        settings.pop("recurrentDischarge", None)
     nerves = s.table("NERVE")
     for code in NERVE.values():
         on = code == NERVE[muscle]
@@ -94,19 +105,49 @@ def invaded(run, muscle: str, step: float) -> int:
     return count
 
 
+def run_of(muscle: str, probability: float, subject: int, seed: int, folder: Path, args) -> Run:
+    """The run of one stimulus: read from ``folder`` with ``--reuse`` when it is there and finished."""
+    path = folder / f"{muscle}-p{probability}-s{subject}-k{seed}"
+    if args.reuse and (path / "manifest.json").exists():
+        run = Run(path)
+        if run.status == "DONE":
+            return run
+    return run_local(scenario(muscle, probability, subject, seed, Path(args.base)), path, duration_ms=DURATION_MS)
+
+
+def f_spike_times(run: Run, muscle: str, start: float, end: float) -> list[float]:
+    """The spikes at the terminals of the pool in the window, in order."""
+    spikes = run.spikes(f"disparos-{muscle}")
+    return sorted(float(x) for train in spikes.trains for x in train if start <= x < end)
+
+
 def stimulus(muscle: str, probability: float, subject: int, seed: int, folder: Path, args) -> dict:
-    name = f"{muscle}-p{probability}-s{subject}-k{seed}"
-    run = run_local(scenario(muscle, probability, subject, seed), folder / name, duration_ms=DURATION_MS)
+    run = run_of(muscle, probability, subject, seed, folder, args)
     emg = run.series(f"emg-bruto-{muscle}")
     t, v = emg.times_ms, emg.values
     m_end = STIMULUS_MS + args.m_window
     f_start, f_end = STIMULUS_MS + args.f_window[0], STIMULUS_MS + args.f_window[1]
     spikes = run.spikes(f"disparos-{muscle}")
     m_units = sum(1 for train in spikes.trains if np.any((train >= STIMULUS_MS) & (train < m_end)))
-    f_times = [float(x) for train in spikes.trains for x in train if f_start <= x < f_end]
+    f_times = f_spike_times(run, muscle, f_start, f_end)
+    if args.subtract:
+        # the same stimulus without the recurrent discharge: what is left is the F wave alone
+        without = args.without[(muscle, subject, seed)]
+        base = without.series(f"emg-bruto-{muscle}")
+        if not np.array_equal(base.times_ms, t):
+            raise RuntimeError(f"{muscle}, stimulus {seed}: the run without the discharge has other instants")
+        v = v - base.values
+        rest = list(f_spike_times(without, muscle, f_start, f_end))
+        kept = []
+        for x in f_times:  # the spikes of the window that the run without the discharge does not have
+            if x in rest:
+                rest.remove(x)
+            else:
+                kept.append(x)
+        f_times = kept
     return {"muscle": muscle, "probability": probability, "subject": subject, "stimulus": seed,
             "m_units": m_units, "invaded": invaded(run, muscle, args.step_ms),
-            "m_pp_mv": peak_to_peak(t, v, STIMULUS_MS, m_end),
+            "m_pp_mv": peak_to_peak(t, emg.values, STIMULUS_MS, m_end),
             "f_units": len(f_times),
             "f_pp_mv": peak_to_peak(t, v, f_start, f_end),
             "f_first_unit_ms": (min(f_times) - STIMULUS_MS) if f_times else float("nan"),
@@ -134,6 +175,7 @@ def summary(rows: list[dict], criterion_mv: float) -> dict:
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--out", required=True)
+    p.add_argument("--base", default=str(BASE), help="the scenario the series starts from")
     p.add_argument("--muscles", nargs="+", default=["SOL", "TA"], choices=sorted(NERVE))
     p.add_argument("--probabilities", type=float, nargs="+", default=[0.01, 0.02, 0.05])
     p.add_argument("--subjects", type=int, nargs="+", default=[1])
@@ -142,6 +184,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--f-window", type=float, nargs=2, default=[20.0, 60.0])
     p.add_argument("--criterion-uv", type=float, default=20.0)
     p.add_argument("--jobs", type=int, default=4)
+    p.add_argument("--subtract", action="store_true",
+                   help="measure the F wave on the EMG minus that of the same stimulus without the discharge")
+    p.add_argument("--reuse", action="store_true", help="read the runs already under --out/runs instead of running them")
     p.add_argument("--summarize", action="store_true",
                    help="only write report.md again, from the stimuli.csv already under --out")
     p.add_argument("--step-ms", type=float, default=0.05, help=argparse.SUPPRESS)
@@ -160,6 +205,10 @@ def main(argv: list[str] | None = None) -> None:
         cases = [(m, pr, s, k) for m in args.muscles for pr in args.probabilities for s in args.subjects
                  for k in range(1, args.stimuli + 1)]
         with ThreadPoolExecutor(args.jobs) as pool:
+            if args.subtract:  # the runs without the discharge first, each once
+                keys = [(m, s, k) for m in args.muscles for s in args.subjects for k in range(1, args.stimuli + 1)]
+                args.without = dict(zip(keys, pool.map(
+                    lambda c: run_of(c[0], 0.0, c[1], c[2], folder / "runs", args), keys)))
             rows = list(pool.map(lambda c: stimulus(*c, folder / "runs", args), cases))
         with (folder / "stimuli.csv").open("w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0]))
@@ -168,7 +217,9 @@ def main(argv: list[str] | None = None) -> None:
 
     criterion = args.criterion_uv / 1000
     lines = ["# The F wave with the recurrent discharge (issue #125)", "",
-             f"One pulse of 1 ms at {AMPLITUDE_MA:g} mA, {args.stimuli} stimuli per case, each a run of its own; "
+             f"Scenario: {Path(args.base).stem}. "
+             + ("The F wave on the EMG minus that of the same stimulus without the discharge. " if args.subtract else "")
+             + f"One pulse of 1 ms at {AMPLITUDE_MA:g} mA, {args.stimuli} stimuli per case, each a run of its own; "
              f"seeds of the subject {args.subjects}. EMG without noise. M wave: the first {args.m_window:g} ms; "
              f"F wave: {args.f_window[0]:g} to {args.f_window[1]:g} ms after the stimulus. Persistence: the share of "
              f"the stimuli with one unit or more in the window, and with a peak to peak of {args.criterion_uv:g} µV "

@@ -20,6 +20,30 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **Six calibrated public scenarios, clones with what the calibration already reproduces** (issue
+  #139). Each `*-calibrated` is a public scenario with the keys that a row of the validity matrix
+  reproduces with, and the original stays as it is: `projectfr-force-variability-10-calibrated` and
+  `-30-calibrated` (A14 and A15, the commands of 2013 at which the standard deviation of the torque
+  reproduces, section 11 of `MODEL-NOTES.md`), `recruitment-triceps-constant-5-calibrated`,
+  `-10-calibrated` and `-20-calibrated` (A16 to A18, a constant command and the MUAP keys of the
+  `aidp-*`, at which the median frequency of the EMG of the soleus and the lateral gastrocnemius
+  reproduces, section 21) and `projectfr-h-reflex-m-wave-calibrated` (B11, the pools of the TA and
+  the gastrocnemii on with the MUAP keys of the `aidp-*`, the threshold by charge on the posterior
+  tibial nerve and the recurrent discharge of the soleus at 0.023, at which the persistence of the F
+  wave from 20 µV is that of Fisher, 1978: the 0.03 of section 20 gives more with the larger MUAP).
+  Each clone is written by `scripts/calibrated-scenarios.py` from its original and
+  `scenarios/calibrated/<id>.diff.json`, which gives the source of each change, and
+  `python/tests/test_calibrated_scenarios.py` fails when a clone is not what they give. The public
+  scenarios are now 66; the references of the six are new, and those of the other 60 do not change.
+- **The reference of the recurrent discharge in the editor** (issue #139). Beside the *Probability
+  of the recurrent discharge* of the *Motoneurons* screen, the *Reference of the probability*, as
+  radio buttons: Fisher (1978), Liu et al. (2020) or another value. Choosing a reference writes the
+  value measured for the pool in `projectfr-h-reflex-m-wave-calibrated` (0.023 in the soleus and
+  0.002 in the tibialis anterior for Fisher, 0.0085 in the tibialis anterior for Liu et al.);
+  posting back the reference shown, or another value, keeps the number typed, and a reference with
+  no value for the pool is refused. The reference is not stored: the screen shows the one whose
+  value the probability has.
+
 - **Spike trains of a tract imported in the editor from a CSV file, and downloaded as one**
   (issue #138). Below the *Descending Commands* screen, *Spike trains from a CSV file* gives the
   tract chosen the trains of a file of lines `axon,time_ms` and saves the scenario, by the rules of

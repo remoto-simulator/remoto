@@ -13,7 +13,16 @@
          th:classappend="${c.idle() != null} ? 'sem-efeito'" th:checked="${c.checked()}">
   <!-- data-agrupa: é este campo que decide o grupo da linha, e data-salvo é o valor gravado;
        com os dois, a tela marca a linha que vai mudar de grupo quando for salva -->
-  <select th:if="${c.kind().name() == 'CHOICE'}" th:name="${c.name()}" th:aria-label="${c.spoken()}" th:data-precisa="${c.live()}" th:data-rotulo="${c.live() != null} ? ${c.label()} : null"
+  <!-- a few options read side by side (Field.asRadios): radio buttons with the same name, posted as
+       the list would post its option -->
+  <span th:if="${c.kind().name() == 'CHOICE' and c.radios()}" class="opcoes-campo" role="radiogroup"
+        th:aria-label="${c.spoken()}" th:classappend="${c.idle() != null} ? 'sem-efeito'"
+        th:attr="data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null">
+    <label th:each="o : ${c.options()}" class="opcao-campo">
+      <input type="radio" th:name="${c.name()}" th:value="${o.value()}" th:checked="${o.value() == c.selected()}">
+      <th:block th:text="${o.label()}">opção</th:block></label>
+  </span>
+  <select th:if="${c.kind().name() == 'CHOICE' and !c.radios()}" th:name="${c.name()}" th:aria-label="${c.spoken()}" th:data-precisa="${c.live()}" th:data-rotulo="${c.live() != null} ? ${c.label()} : null"
           th:classappend="${c.idle() != null} ? 'sem-efeito'"
           th:attr="data-salvo=${c.selected()},data-agrupa=${agrupa} ? 'sim' : null,data-decide=${c.decides()} ? 'sim' : null,
                    data-recusado=${recusados != null and recusados.contains(c.name())} ? 'sim' : null,

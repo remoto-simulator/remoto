@@ -632,7 +632,7 @@ public final class LegacyScreens {
                 }
             }
         };
-        return new Field(label, null, Field.Kind.INTEGER, List.of(), List.of(accessor), null, null, List.of());
+        return new Field(label, null, Field.Kind.INTEGER, List.of(), List.of(accessor), null, null, List.of(), false);
     }
 
     /**
@@ -747,15 +747,22 @@ public final class LegacyScreens {
                 item -> EditorTexts.t("Value"),
                 List.of(Field.number("Factor of the persistent currents", null, "persistentModulation")
                         .between(0.0, null)));
-        // one value for the pool too: the recurrent discharge of the F wave (issue #125)
+        // one value for the pool too: the recurrent discharge of the F wave (issue #125), and the
+        // reference of the F wave that its value reproduces (issue #139), after it: a reference
+        // just chosen writes its value over the number
         Part fWave = new Part("F wave (new in ReMoto 4.6)", Layout.MATRIX,
                 (conf, sel) -> {
                     List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
-                    return types.isEmpty() ? types : List.of(types.get(0));
+                    return types.isEmpty() ? types
+                            : List.of(new ConfAdapters.FWave((NeuronVO) types.get(0), sel.get("pool")));
                 },
                 item -> EditorTexts.t("Value"),
                 List.of(Field.number("Probability of the recurrent discharge", null, "recurrentDischarge")
-                        .between(0.0, 1.0)));
+                                .between(0.0, 1.0),
+                        Field.choice("Reference of the probability", "recurrentReference",
+                                ConfAdapters.FWave.FISHER, "Fisher (1978)",
+                                ConfAdapters.FWave.LIU, "Liu et al. (2020)",
+                                ConfAdapters.FWave.OTHER, "Another value").asRadios()));
         // the spread of the two thresholds draws each motoneuron's own, which only the pulse membrane reads
         Part constants = miscPart("Refractory periods, spread of the thresholds and neuromodulation (all pools)",
                 Field.number("Value", null, "value")
@@ -817,7 +824,7 @@ public final class LegacyScreens {
                         }
                     }
                     if (!items.get(7).isEmpty()) {
-                        double probability = ((NeuronVO) items.get(7).get(0)).getRecurrentDischarge();
+                        double probability = ((ConfAdapters.FWave) items.get(7).get(0)).neuron().getRecurrentDischarge();
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
                             ((NeuronVO) o).setRecurrentDischarge(probability);
                         }
@@ -905,7 +912,18 @@ public final class LegacyScreens {
                                 + " invasion stops at the soma. A soma that the reflex fired before the volley arrived is"
                                 + " not invaded, as its discharge collides with the volley in the axon, and gives no F wave."
                                 + " Each motoneuron draws from a generator of its own, so no other draw changes. One value"
-                                + " for the whole pool."));
+                                + " for the whole pool.",
+                        "Reference of the probability: Fisher (1978) or Liu et al. (2020) writes the probability at"
+                                + " which the persistence of the F wave, the share of supramaximal stimuli with an F wave, is"
+                                + " that of the reference, measured in the scenario projectfr-h-reflex-m-wave-calibrated: from"
+                                + " 20 µV in Fisher (1978), 0.86 and 0.83 in the soleus and 0.32 and 0.33 in the tibialis"
+                                + " anterior, and from 0.1 mV in Liu et al. (2020), 0.417 in the tibialis anterior. They are"
+                                + " 0.023 in the soleus and 0.002 in the tibialis anterior for Fisher (1978), and 0.0085 in the"
+                                + " tibialis anterior for Liu et al. (2020). The values hold for the MUAP of that scenario, that"
+                                + " of the ReMoto_AIDP scenarios, and for the somas the reflex leaves to be invaded: with the"
+                                + " default MUAP fewer F waves pass 20 µV, and the same probability gives a lower persistence."
+                                + " Another value keeps the number typed. The reference is not stored: the screen shows the one"
+                                + " whose value the probability has."));
     }
 
     /** interneuron.jsp / NeuronAction (task=IN). */

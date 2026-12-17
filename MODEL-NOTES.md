@@ -42,7 +42,7 @@ The status is what the comparison found, in its condition only:
 | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | 0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | Torque SD in a sustained plantarflexion near 47% MVC | `projectfr-force-variability` as published | Watanabe et al. (2013), Table 3 (published values) | 0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects) | seeds 1 to 4, 6 to 16 s | reproduces | section 11 |
-| Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence | `projectfr-force-variability` with the commands of the 2013 study for 10, 30 and 50% (no slow input) | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.16, 0.31 and 0.37% MVC (at 13.6, 35.3 and 59.3% MVC), against medians of 0.15 [0.13, 0.17], 0.37 [0.30, 0.43] and 0.62 [0.48, 0.70] | seeds 1 to 4, 6 to 16 s; people: 10 s of each plateau, the force not calibrated and taken as the level named | reproduces (10 and 30%); does not reproduce (50%) | section 11 |
+| Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence | `projectfr-force-variability-10-calibrated` and `projectfr-force-variability-30-calibrated`: `projectfr-force-variability` with the commands of the 2013 study for 10 and 30% (no slow input); 50% with that of 50%, no clone | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.16, 0.31 and 0.37% MVC (at 13.6, 35.3 and 59.3% MVC), against medians of 0.15 [0.13, 0.17], 0.37 [0.30, 0.43] and 0.62 [0.48, 0.70] | seeds 1 to 4, 6 to 16 s; people: 10 s of each plateau, the force not calibrated and taken as the level named | reproduces (10 and 30%); does not reproduce (50%) | section 11 |
 | Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) at the people's group sizes, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | 0.10 to 0.16 at every level, against medians of 0.29 to 0.65 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | at the people's sizes (1 to 3 units per group) at chance both between and within (0.10 to 0.12); the people are at 0.14 to 0.21 between (0.12 in the two pairs of one subject at 10%), below both within in 149 of 176 contractions. With one tract per muscle and a slow input of each muscle's own of 2 or 5% (not the default), between at chance (0.09 to 0.11) and below both within in 72 of 72 seeds and pairs | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | ISI CV and discharge rate of the units, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | ISI CV 0.06, 0.05 and 0.04, against 0.10 to 0.18; 14, 18 and 21 spikes/s, against 7 to 13 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
@@ -52,13 +52,13 @@ The status is what the comparison found, in its condition only:
 | Force of the muscle while it lengthens (force–velocity above 1) | the Hill muscle | the range of the literature, 1.4 to 1.8 times the isometric force | 1.58 in the slow fibres and 1.45 in the fast ones | the equations, not a run | reproduces | section 7 |
 | Mean and median frequency of the EMG of the soleus in the position task, subjects S0, S1 and S2 | `aidp-position-task-s0` to `-s2` as published | Cardoso de Oliveira et al. (2022), Table 4 (published values) | mean 126.9, 148.0 and 154.2 Hz, against 122.6, 146.6 and 145.3 Hz; median 115.5, 140.9 and 146.5 Hz, against 112.8, 141.4 and 138.1 Hz | ten seeds, 4 to 10 s | reproduces (S2 6% above) | `CHANGELOG.md`, the ReMoto_AIDP scenarios place their units at random (issue #85) |
 | Supramaximal CMAP of the TA and the SOL, baseline to the negative peak, with the default MUAP | `projectfr-h-reflex-m-wave` with the TA, GM and GL pools switched on | Simon et al. (2015), 22 controls (published values) | 2.28 and 5.13 mV, against 4.8 ± 0.3 and 11.3 ± 0.7 mV (mean ± SE): about 0.46 of both | 25 mA on the CPN or the PTN, seed 1, `emg-bruto`, 2 to 20 ms after the pulse | does not reproduce | issue #82 |
-| Supramaximal CMAP of the TA and the SOL, with the MUAPs of the `aidp-*` scenarios | as above, with the MUAP keys of the `aidp-*` scenarios | Simon et al. (2015), 22 controls (published values) | 4.89 and 11.60 mV | 20 to 40 mA, seed 1, `emg-bruto`, 2 to 20 ms after the pulse | reproduces | issue #82 |
-| Ratio of the CMAP of the TA to that of the SOL | the two rows above | Simon et al. (2015), 22 controls (published values) | 0.44 with the default MUAP and 0.42 with that of the `aidp-*` scenarios, against 0.43 | the two rows above | reproduces | issue #82 |
-| Maximal M wave of the soleus, peak to peak | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge" | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 7.7 mV at 50 µs and 6.8 to 6.9 mV at 2000 µs, against medians of 10.3 to 12.6 mV and no effect of the width | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
-| Chronaxie of the M wave | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 509 µs, against 545 µs (95% CI 488 to 601); 386 µs with `thresholdModel` "node" | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | reproduces ("charge"); does not reproduce ("node") | section 14 |
-| Chronaxie of the H reflex | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 664 µs, against 874 µs (95% CI 759 to 990) | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
-| Threshold of the H reflex over that of the M wave, against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.97 to 1.27, or the reflex never reaches the criterion, against medians of 0.39 to 0.80: in people the reflex comes first | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
-| Hmax/Mmax against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.12 at 50 µs to 0.64 at 2000 µs, against 0.47 to 0.54 at every width | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
+| Supramaximal CMAP of the TA and the SOL, with the MUAPs of the `aidp-*` scenarios | `projectfr-h-reflex-m-wave-calibrated`: as above, with the MUAP keys of the `aidp-*` scenarios, their velocities and the threshold by charge on the PTN | Simon et al. (2015), 22 controls (published values) | 4.89 and 11.30 to 11.52 mV (11.60 mV with the MUAP keys alone, issue #82), against 4.8 ± 0.3 and 11.3 ± 0.7 mV | 20 to 40 mA, seed 1, `emg-bruto`, 2 to 20 ms after the pulse | reproduces | issues #82 and #139 |
+| Ratio of the CMAP of the TA to that of the SOL | the two rows above | Simon et al. (2015), 22 controls (published values) | 0.44 with the default MUAP and 0.43 in `projectfr-h-reflex-m-wave-calibrated` (0.42 with the MUAP keys alone), against 0.43 | the two rows above, 25 mA | reproduces | issues #82 and #139 |
+| Maximal M wave of the soleus, peak to peak | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge"; `projectfr-h-reflex-m-wave-calibrated` (the MUAP keys of the `aidp-*` scenarios) | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 7.7 mV at 50 µs and 6.8 to 6.9 mV at 2000 µs, against medians of 10.3 to 12.6 mV and no effect of the width; in the clone 16.1 mV at 50 µs and 15.4 mV at 2000 µs, inside the quartiles of the people (7.6 to 16.9 mV) and above their medians | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce (`projectfr-h-reflex-m-wave`); reproduces (the clone) | sections 14 and 14.2; issue #139 |
+| Chronaxie of the M wave | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants; `projectfr-h-reflex-m-wave-calibrated` | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 509 µs, and 511 µs in the clone, against 545 µs (95% CI 488 to 601); 386 µs with `thresholdModel` "node" | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | reproduces ("charge", the clone); does not reproduce ("node") | section 14; issue #139 |
+| Chronaxie of the H reflex | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants; `projectfr-h-reflex-m-wave-calibrated` | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 664 µs, and 709 µs in the clone, against 874 µs (95% CI 759 to 990) | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
+| Threshold of the H reflex over that of the M wave, against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants; `projectfr-h-reflex-m-wave-calibrated` | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.97 to 1.27, or the reflex never reaches the criterion (0.97 to 1.32 in the clone, never at 50 µs), against medians of 0.39 to 0.80: in people the reflex comes first | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
+| Hmax/Mmax against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants; `projectfr-h-reflex-m-wave-calibrated` | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.12 at 50 µs to 0.64 at 2000 µs (0.11 to 0.50 in the clone), against 0.47 to 0.54 at every width | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
 | Threshold of the H reflex over that of the M wave, against the width of the pulse | the base of section 14.2 (the keys of the clone of issue #139) with the Ia thresholds of the PTN times 0.35, `tauSensory` 1.0 ms and the GMAX of the `AF Ia-MN *` rows times 0.55 | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.69 to 0.72 at 50 µs down to 0.37 to 0.38 at 2000 µs, inside the quartiles of the people at every width (medians 0.80 to 0.39) | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces | section 14.2 |
 | Chronaxies of the M wave and of the H reflex | the same | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 512 to 518 µs and 1023 to 1029 µs, against medians of 575 µs (quartiles 471 to 635) and 1116 µs (815 to 1274) with the processing of section 14; the article gives 545 µs (95% CI 488 to 601) and 874 µs (759 to 990) | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces; the H reflex is above the interval of the article | section 14.2 |
 | Hmax/Mmax against the width of the pulse | the same | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.48 to 0.58, within 0.03 across the widths in each seed, against medians of 0.47 to 0.54 at every width | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces | section 14.2 |
@@ -68,8 +68,10 @@ The status is what the comparison found, in its condition only:
 | F wave: the minimum latency, SOL and TA | `projectfr-h-reflex-m-wave`, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); `recurrentDischarge` 0.002 to 0.05 | Fisher (1978), Table 1 (published values) | 28.35 to 28.40 ms (SOL) and 29.35 to 30.70 ms (TA), against 30.2 ± 2.7 and 30.5 ± 2.3 ms, and 30.1 ± 3.0 and 29.8 ± 5.0 ms | 20 stimuli of 1 ms, one run each (SOL: three seeds of the subject); onset at 10 µV; the distances of the scenario | reproduces | section 20; `FWaveTest` |
 | F wave: persistence and amplitude, SOL | the same | Fisher (1978), Table 1 (published values) | persistence 0.32, 0.65, 0.90 and 0.95 with 0.01, 0.02, 0.03 and 0.05, against 0.86 and 0.83; amplitude 121 to 161 µV, against 370 ± 169 and 350 ± 120 µV | the same; an F wave from 20 µV; the reflex leaves 65 to 69 of the 900 somas to invade | reproduces (persistence with 0.03); does not reproduce (persistence with 0.01; amplitude) | section 20 |
 | F wave: persistence and amplitude, TA | the same | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | persistence 0.20, 0.55 and 0.70 with 0.002, 0.005 and 0.01 from 20 µV, against 0.32 and 0.33; 0.20, 0.25 and 0.65 with 0.01, 0.02 and 0.03 from 0.1 mV, against 0.417 ± 0.033 (SE); amplitude 50 to 156 µV, against 143 ± 98 and 165 ± 60 µV; F/M from 0.1 mV 3.5 to 5.1%, against 4.16 ± 0.32% (SE) | the same; all 350 somas invaded; 20 stimuli | reproduces (amplitude; F/M); does not reproduce (persistence at the probabilities measured: Fisher's lies between 0.002 and 0.005, that of Liu et al. between 0.02 and 0.03) | section 20 |
+| F wave: persistence, amplitude and latency, SOL, in the calibrated clone | `projectfr-h-reflex-m-wave-calibrated` (the MUAP keys of the `aidp-*` scenarios, the threshold by charge), 60 mA on the PTN; `recurrentDischarge` 0.02 to 0.03 | Fisher (1978), Table 1 (published values) | persistence 0.75, 0.81, 0.84, 0.87, 0.88, 0.94 and 0.94 with 0.02, 0.022, 0.023, 0.024, 0.025, 0.028 and 0.03, against 0.86 and 0.83; amplitude 209 to 250 µV, against 370 ± 169 and 350 ± 120 µV; minimum latency 28.35 to 28.40 ms, against 30.2 ± 2.7 and 30.5 ± 2.3 ms | 60 stimuli for each of three seeds of the subject; the F wave on the EMG minus that of the same stimulus without the discharge; an F wave from 20 µV, onset at 10 µV; 67 or 68 somas invaded | reproduces (persistence with 0.023, the value of the clone; latency); does not reproduce (amplitude) | section 20 |
+| F wave: persistence, TA, in the calibrated clone | the same, 60 mA on the CPN; `recurrentDischarge` 0.001 to 0.03 | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | from 20 µV, 0.25, 0.33 and 0.47 with 0.0015, 0.002 and 0.003, against 0.32 and 0.33; from 0.1 mV, 0.37, 0.43 and 0.48 with 0.008, 0.0085 and 0.009, against 0.417 ± 0.033 (SE) | 60 stimuli, one seed of the subject; the F wave as in the row above; all 350 somas invaded | reproduces (Fisher's with 0.002, that of Liu et al. with 0.0085: the values of the editor) | section 20 |
 | F wave, without the option | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `recurrentDischarge` absent or 0, the default | absent (by default) | `FWaveAbsenceTest`; issue #125 |
-| Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | A11 and A12 with a constant command, the MUAP keys of the `aidp-*` scenarios in the four muscles | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG); does not reproduce (MG at 10%, TA, the order of the muscles) | section 21 |
+| Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | `recruitment-triceps-constant-5-calibrated`, `-10-calibrated` and `-20-calibrated`: A12 with a constant command and the MUAP keys of the `aidp-*` scenarios; the TA, A11 so, no clone | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG); does not reproduce (MG at 10%, TA, the order of the muscles) | section 21 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP | A11 and A12 with a constant command | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | 170.2 to 220.8 Hz, against 96.5 to 141.1: 42 to 120 Hz above | as above | does not reproduce | section 21 |
 | Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 10 people (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
 | Shape of the Ia response with no fusimotor drive to a ramp, a plateau and the release | `spindle-passive-stretch` as published, and the ramp to 0.05 and 0.15 L0 and from 0.95 L0 | Blum et al. (2017), cat (CC0) | rises on the ramp, settles on the plateau and nearly stops on the release: the mean rate over the release is 0.16 of the end of the plateau, against 0.21 (0.05–0.29), and the end of the ramp 2.10 times the plateau, against 1.33 (1.22–2.32) | seed 1, step 0.05 ms; 3.1 mm of the cat taken as 0.10 L0 | reproduces | section 22 |
@@ -625,10 +627,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 60 public scenarios and the old database configurations
+## 3. The 66 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 60 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 66 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -662,7 +664,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 60 public scenarios escape it because the conversions
+state of the database configurations. The 66 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1645,12 +1647,12 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 60 public scenarios:
-- the 45 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 66 public scenarios:
+- the 51 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the 60 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
+- every Ia→motoneuron row of the 66 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
   is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -2675,6 +2677,58 @@ in the soleus and, with 0.005 or more, 28.65 ms in the tibialis anterior, the la
   and Stålberg relate to the delay of the spike of the soma; the slow drift that makes the F
   responses of a unit rare and grouped in time; the second impulse in the recurrent collaterals to
   the Renshaw cells.
+
+- **In the calibrated clone** (`projectfr-h-reflex-m-wave-calibrated`, issue #139). The clone puts
+  together the MUAP keys of the `aidp-*` scenarios, with the pools of the tibialis anterior and the
+  gastrocnemii on, the threshold by charge on the posterior tibial nerve and the recurrent discharge
+  of the soleus. Its M wave is 15.85 mV in the soleus and 7.49 mV in the tibialis anterior, peak to
+  peak in the first 15 ms, against 8.02 and 3.47 mV above, and its tail lasts into the window of the
+  F wave: by the criterion of 20 µV every stimulus had an F wave, at every probability. The F wave
+  is measured there on the EMG of each stimulus minus that of the same stimulus without the
+  discharge (`f_waves.py --subtract`, a run with the probability 0 and the same seeds): the draws
+  of the discharge change nothing else, so the difference is the F wave alone. The soleus has 60
+  stimuli, the seeds of the run 1 to 60, for each of the seeds of the subject 1 to 3; the tibialis
+  anterior 60 with the seed of the subject 1.
+
+| Muscle | Probability | Persistence (20 µV) | Persistence (0.1 mV) | Units per F wave | F wave over 20 µV (µV) |
+|---|---|---|---|---|---|
+| SOL | 0.02 | 0.75 | — | 1.8 | 209 |
+| SOL | 0.022 | 0.81 | — | 1.8 | 217 |
+| SOL | 0.023 | 0.84 | — | 1.9 | 224 |
+| SOL | 0.024 | 0.87 | — | 1.9 | 224 |
+| SOL | 0.025 | 0.88 | — | 2.0 | 223 |
+| SOL | 0.028 | 0.94 | — | 2.1 | 232 |
+| SOL | 0.03 | 0.94 | — | 2.2 | 250 |
+| TA | 0.001 | 0.23 | 0.05 | 1.4 | 81 |
+| TA | 0.0015 | 0.25 | 0.07 | 1.4 | 84 |
+| TA | 0.002 | 0.33 | 0.07 | 1.5 | 78 |
+| TA | 0.003 | 0.47 | 0.12 | 1.7 | 96 |
+| TA | 0.005 | 0.65 | 0.20 | 2.2 | 108 |
+| TA | 0.008 | — | 0.37 | 3.0 | — |
+| TA | 0.0085 | — | 0.43 | 3.3 | — |
+| TA | 0.009 | — | 0.48 | 3.4 | — |
+| TA | 0.01 | 0.93 | 0.53 | 3.6 | 143 |
+| TA | 0.02 | 0.98 | 0.83 | 7.1 | 238 |
+| TA | 0.03 | 1.00 | 0.97 | 10.6 | 310 |
+
+- **The somas invaded are those of the scenario above**: 67 or 68 in the soleus, all 350 in the
+  tibialis anterior. With the larger MUAP nearly every F wave of one unit passes 20 µV, so the
+  persistence by the criterion is near that of the units, which it was not above (0.90 by the
+  criterion with 0.03 in the soleus, 1.00 by the units).
+- **The persistence of the soleus reproduces Fisher's with 0.023**: 0.84 (0.82 to 0.87 over the
+  seeds of the subject), against 0.86 and 0.83. That is the probability of the clone; with the
+  0.03 of the scenario above it is 0.94.
+- **With 60 sets of draws the persistence is above 1 − (1 − p)^N.** With N = 68 and 0.03, 0.95
+  by the units against 0.87, while the mean number of units per stimulus is N·p (2.09 against
+  2.04): the count of units varies less from one stimulus to the next than independent draws
+  would make it. The cause was not tested.
+- **The latency reproduces and the amplitude of the soleus does not**: a minimum latency of 28.35
+  to 28.40 ms in the soleus and 29.50 to 31.25 ms in the tibialis anterior; an F wave of 209 to
+  250 µV in the soleus, more than one standard deviation under 370 and 350 µV.
+- **The tibialis anterior reproduces Fisher's persistence with 0.002** (0.33, against 0.32 and
+  0.33) **and that of Liu et al. with 0.0085** (0.43, against 0.417 ± 0.033): four times apart in
+  the clone, against ten above. They are the values of the *Reference of the probability* of the
+  editor, and the clone ships without a recurrent discharge in the tibialis anterior.
 
 ## 21. The spectrum of the EMG and the surface MUAPs of the four muscles of the ankle
 

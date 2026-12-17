@@ -119,9 +119,11 @@ public record ScreenView(String id, String title, String intro, List<Selector> s
      *                 of the screen changes (JSON, {@link LegacyScreen#live}): the field is dimmed or
      *                 back to normal as the combo changes, before the save. {@code null} for a field
      *                 that counts under any choice
+     * @param radios   CHOICE: the options as radio buttons instead of a list ({@link Field#asRadios})
      */
     public record Cell(String name, String value, String selected, Field.Kind kind, List<Field.Option> options,
-                       int span, String label, Field.Range range, String idle, boolean decides, String live) {
+                       int span, String label, Field.Range range, String idle, boolean decides, String live,
+                       boolean radios) {
 
         /** How a screen reader announces the field: its label, and why it has no effect when it has none. */
         public String spoken() {

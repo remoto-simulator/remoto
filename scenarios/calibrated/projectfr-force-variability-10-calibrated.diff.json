@@ -1,0 +1,27 @@
+{
+  "from": "projectfr-force-variability",
+  "name": "Force variability with the 10% MVC command of 2013 (calibrated)",
+  "description": "A calibrated clone of projectfr-force-variability (issue #139): the same triceps surae with the ankle isometric, with only the descending command changed to that of Watanabe et al. (2013) for 10% of the maximal voluntary contraction. The 400 axons of CM_ext fire at 95 spikes/s in a gamma process of order 7, instead of 140 spikes/s of order 4 (issue #95, MODEL-NOTES.md section 11). Over 6 to 16 s, in seeds 1 to 4, the torque is 13.6% of the maximal torque of the model, above the 10% the command is named after, and its standard deviation is 0.16% (0.14 to 0.19 over the seeds) of the maximal torque, against a median of 0.15% (quartiles 0.13 and 0.17) in the 17 people of Hug et al. (2021) at 10%. That row of the validity matrix reproduces. In the same runs the coherence of a few units within a muscle, the CV of their interspike intervals and their rates do not: about 0.1 against 0.3 to 0.65, 0.05 against 0.10 to 0.18, and higher rates than the people. Everything else is projectfr-force-variability.",
+  "tables": [
+    {
+      "table": "DESCENDING_COMMANDS",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "AMP": 95.0
+      },
+      "rows": 1,
+      "why": "the rate of the command of Watanabe et al. (2013) for 10% MVC (issue #95, MODEL-NOTES.md section 11)"
+    }
+  ],
+  "settings": {
+    "tractStd": {
+      "DT:CM_ext": 7
+    }
+  },
+  "why": {
+    "tractStd": "the gamma order of that command, 7 (issue #95)"
+  }
+}

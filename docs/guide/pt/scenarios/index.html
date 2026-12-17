@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 60 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 66 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 60 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 66 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 60 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 66 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 60 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 66 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 60 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 66 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -147,6 +147,16 @@
               <i>Tarefa de força (S0) com a membrana contínua</i>, <i>Tarefa de força (S1) com a membrana
               contínua</i> e <i>Tarefa de força (S2) com a membrana contínua</i>: as mesmas tarefas com esse
               motoneurônio e o comando recalibrado para ele.</dd>
+          </div>
+          <div>
+            <dt>Calibrados</dt>
+            <dd><b>6 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+              calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
+              <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
+              <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
+              batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), três em cima de <i>Contração em
+              trapézio do tríceps sural</i> (A16 a A18) e um em cima de <i>Curva do reflexo H e da onda M</i>
+              (B11).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -326,6 +336,93 @@
               com a função delta_f do pyremoto (<a href="../scripting/">Fora do navegador</a>). A comparação com os
               registros está na issue #96.</p>
           </li>
+          <li id="projectfr-force-variability-10-calibrated">
+            <b>A14 &middot; Variabilidade da força com o comando de 10% da CVM de 2013 (calibrada)</b>
+            <i>16 s &middot; projectfr-force-variability-10-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-10-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-10-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A7 com o comando descendente que Watanabe et al. (2013) deram para 10% da contração voluntária
+              máxima, e nada mais mudado: os 400 axônios do trato disparam a 95 disparos/s num processo gama de ordem
+              7, em vez de 140 disparos/s de ordem 4 (issue #95). De 6 a 16 s, nas sementes 1 a 4, o torque é 13,6% do
+              torque máximo do modelo, acima dos 10% que dão nome ao comando, e o desvio-padrão dele é 0,16% do torque
+              máximo (0,14 a 0,19 entre as sementes), contra a mediana de 0,15% (quartis 0,13 e 0,17) nas 17 pessoas
+              de Hug et al. (2021) a 10%. Nas mesmas corridas a coerência de poucas unidades dentro de um músculo, o CV
+              dos intervalos entre disparos e as taxas delas não reproduzem: cerca de 0,1 contra 0,3 a 0,65, 0,05
+              contra 0,10 a 0,18, e taxas acima das das pessoas.</p>
+            <p><b>Olhe</b> as estatísticas da força em <i>Análise</i>, de 6 s em diante. <b>Compare</b> com o A15, o
+              comando de 30%, e com o A7. O clone é escrito a partir do A7 e do arquivo
+              <code>scenarios/calibrated/projectfr-force-variability-10-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança (issue #139).</p>
+          </li>
+          <li id="projectfr-force-variability-30-calibrated">
+            <b>A15 &middot; Variabilidade da força com o comando de 30% da CVM de 2013 (calibrada)</b>
+            <i>16 s &middot; projectfr-force-variability-30-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-30-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-30-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A7 com o comando descendente que Watanabe et al. (2013) deram para 30% da contração voluntária
+              máxima, e nada mais mudado: os 400 axônios do trato disparam a 125 disparos/s num processo gama de ordem
+              4, em vez de 140 disparos/s da mesma ordem (issue #95). De 6 a 16 s, nas sementes 1 a 4, o torque é 35,3%
+              do torque máximo do modelo, acima dos 30% que dão nome ao comando, e o desvio-padrão dele é 0,31% do
+              torque máximo (0,25 a 0,43 entre as sementes), contra a mediana de 0,37% (quartis 0,30 e 0,43) nas 17
+              pessoas de Hug et al. (2021) a 30%. Nas mesmas corridas a coerência de poucas unidades dentro de um
+              músculo, o CV dos intervalos entre disparos e as taxas delas não reproduzem, como no A14.</p>
+            <p><b>Olhe</b> as estatísticas da força em <i>Análise</i>, de 6 s em diante. <b>Compare</b> com o A14 e
+              com o A7. O clone é escrito a partir do A7 e do arquivo
+              <code>scenarios/calibrated/projectfr-force-variability-30-calibrated.diff.json</code> (issue #139).</p>
+          </li>
+          <li id="recruitment-triceps-constant-5-calibrated">
+            <b>A16 &middot; Tríceps sural a 5% da CVM com comando constante (calibrado)</b>
+            <i>12 s &middot; recruitment-triceps-constant-5-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-5-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-5-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural do A12 com a taxa dos 400 axônios do trato constante por 12 s em 74,863
+              disparos/s, a taxa que dá 5% do torque máximo do modelo (a calibração da issue #94), em vez do
+              trapézio, e com o MUAP dos cenários do ReMoto_AIDP nos três músculos (issue #82): os fatores de amplitude
+              e de duração do sóleo deles, uma espessura de 18,4 mm e as curvas de MUAP do ReMoto em Fortran. De 2 a 12
+              s o torque é 4,3% do torque máximo (a média das sementes 1 a 5). A frequência mediana do EMG
+              sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram (issue #97), é 126,9 Hz
+              no sóleo, contra 121,4 ± 18,6 Hz nas 20 pessoas deles a 5%, 149,5 Hz no gastrocnêmio
+              lateral, contra 133,5 ± 23,0 Hz, e 134,1 Hz no gastrocnêmio medial, contra 122,9 ± 20,9 Hz:
+              os três a menos de um desvio-padrão das pessoas. Com o MUAP do A12 os três ficam 42 a 120 Hz acima das pessoas. Só a frequência mediana foi
+              comparada com pessoas neste clone: as taxas, o recrutamento e a variabilidade das unidades não
+              foram.</p>
+            <p><b>Olhe</b> o EMG dos três músculos ao lado do torque. <b>Compare</b> com o A17 e o
+              A18, o mesmo a 10% e a 20%. O clone é escrito a partir do A12 e do
+              arquivo <code>scenarios/calibrated/recruitment-triceps-constant-5-calibrated.diff.json</code>, que
+              dá a fonte de cada mudança (issue #139).</p>
+          </li>
+          <li id="recruitment-triceps-constant-10-calibrated">
+            <b>A17 &middot; Tríceps sural a 10% da CVM com comando constante (calibrado)</b>
+            <i>12 s &middot; recruitment-triceps-constant-10-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-10-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-10-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural do A12 com a taxa dos 400 axônios do trato constante por 12 s em 86,43
+              disparos/s, a taxa que dá 10% do torque máximo do modelo (a calibração da issue #94), em vez do
+              trapézio, e com o MUAP dos cenários do ReMoto_AIDP nos três músculos (issue #82): os fatores de amplitude
+              e de duração do sóleo deles, uma espessura de 18,4 mm e as curvas de MUAP do ReMoto em Fortran. De 2 a 12
+              s o torque é 9,6% do torque máximo (a média das sementes 1 a 5). A frequência mediana do EMG
+              sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram (issue #97), é 122,7 Hz
+              no sóleo, contra 120,3 ± 21,2 Hz nas 20 pessoas deles a 10%, 139,5 Hz no gastrocnêmio
+              lateral, contra 136,1 ± 25,9 Hz, e 150,2 Hz no gastrocnêmio medial, contra 124,9 ± 20,4 Hz:
+              além de um desvio-padrão das pessoas; o sóleo e o gastrocnêmio lateral ficam a menos de um. Com o MUAP do A12 os três ficam 42 a 120 Hz acima das pessoas. Só a frequência mediana foi
+              comparada com pessoas neste clone: as taxas, o recrutamento e a variabilidade das unidades não
+              foram.</p>
+            <p><b>Olhe</b> o EMG dos três músculos ao lado do torque. <b>Compare</b> com o A16 e o
+              A18, o mesmo a 5% e a 20%. O clone é escrito a partir do A12 e do
+              arquivo <code>scenarios/calibrated/recruitment-triceps-constant-10-calibrated.diff.json</code>, que
+              dá a fonte de cada mudança (issue #139).</p>
+          </li>
+          <li id="recruitment-triceps-constant-20-calibrated">
+            <b>A18 &middot; Tríceps sural a 20% da CVM com comando constante (calibrado)</b>
+            <i>12 s &middot; recruitment-triceps-constant-20-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-20-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-20-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural do A12 com a taxa dos 400 axônios do trato constante por 12 s em 103,807
+              disparos/s, a taxa que dá 20% do torque máximo do modelo (a calibração da issue #94), em vez do
+              trapézio, e com o MUAP dos cenários do ReMoto_AIDP nos três músculos (issue #82): os fatores de amplitude
+              e de duração do sóleo deles, uma espessura de 18,4 mm e as curvas de MUAP do ReMoto em Fortran. De 2 a 12
+              s o torque é 19,8% do torque máximo (a média das sementes 1 a 5). A frequência mediana do EMG
+              sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram (issue #97), é 121,8 Hz
+              no sóleo, contra 130,3 ± 23,0 Hz nas 20 pessoas deles a 20%, 140,1 Hz no gastrocnêmio
+              lateral, contra 141,1 ± 35,5 Hz, e 151,9 Hz no gastrocnêmio medial, contra 135,7 ± 28,0 Hz:
+              os três a menos de um desvio-padrão das pessoas. Com o MUAP do A12 os três ficam 42 a 120 Hz acima das pessoas. Só a frequência mediana foi
+              comparada com pessoas neste clone: as taxas, o recrutamento e a variabilidade das unidades não
+              foram.</p>
+            <p><b>Olhe</b> o EMG dos três músculos ao lado do torque. <b>Compare</b> com o A16 e o
+              A17, o mesmo a 5% e a 10%. O clone é escrito a partir do A12 e do
+              arquivo <code>scenarios/calibrated/recruitment-triceps-constant-20-calibrated.diff.json</code>, que
+              dá a fonte de cada mudança (issue #139).</p>
+          </li>
         </ol>
       </div>
     </section>
@@ -460,6 +557,36 @@
               fadigabilidade em 0 (Parâmetros &rarr; Músculos e EMG, <i>Fadiga</i>) e os trens se repetem iguais. Os
               2 min do índice passam dos 2 milhões de passos que uma simulação pode ter; os testes do modelo os
               rodam.</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-calibrated">
+            <b>B11 &middot; Curva do reflexo H e da onda M (calibrada)</b>
+            <i>50 ms &middot; projectfr-h-reflex-m-wave-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B1 com o que a calibração reproduziu nele, junto: os núcleos do tibial anterior e dos dois
+              gastrocnêmios ligados, o MUAP dos cenários do ReMoto_AIDP nos quatro músculos (os fatores de amplitude e
+              de duração do sóleo deles, uma espessura de 18,4 mm, as curvas de MUAP do ReMoto em Fortran e
+              velocidades de condução sorteadas de uma gaussiana, issue #82), o limiar por carga no nervo tibial
+              posterior (issue #98) e a descarga recorrente do sóleo com probabilidade 0,023 (issue #125).
+              Com um pulso de 1 ms o CMAP supramáximo, da linha de base ao pico negativo, é de 11,30 a 11,52 mV no
+              sóleo (20 a 40 mA no nervo tibial posterior) e 4,89 mV no tibial anterior (no nervo fibular comum),
+              contra 11,3 &plusmn; 0,7 e 4,8 &plusmn; 0,3 mV nos 22 controles de Simon et al. (2015), uma razão de
+              0,43 contra 0,43. A cronaxia da onda M em oito larguras de 50 a 2000 &micro;s é 511
+              &micro;s, contra 545 &micro;s (488 a 601) em Krenn et al. (2026), e a onda M máxima de pico a pico é de
+              15,4 a 16,1 mV, dentro dos quartis das pessoas deles (7,6 a 16,9 mV) e acima das medianas (10,3 a
+              12,6 mV). Em 180 estímulos supramáximos a 60 mA
+              a persistência da onda F do sóleo a partir de 20 &micro;V é 0,84, contra 0,86 e 0,83 em
+              Fisher (1978), e a latência mínima dela 28,40 ms, contra 30,2 &plusmn; 2,7 e 30,5 &plusmn;
+              2,3 ms.</p>
+            <p>O que ele não reproduz: a amplitude da onda F do sóleo, 224 &micro;V contra 370 &plusmn;
+              169 e 350 &plusmn; 120 &micro;V, e o reflexo H de Krenn et al., como o B1 com o limiar por carga: uma
+              cronaxia de 709 &micro;s contra 874 &micro;s (759 a 990), um limiar de 0,97 a 1,32 vez o da onda M
+              contra medianas de 0,39 a 0,80 (nas pessoas o reflexo vem primeiro) e um Hmax/Mmax de 0,11 em 50
+              &micro;s a 0,50 em 2000 &micro;s contra 0,47 a 0,54 em todas as larguras. O tibial anterior não tem descarga recorrente:
+              neste clone Fisher (1978) pede a probabilidade 0,002 e Liu et al. (2020), 0,0085, e o editor
+              oferece as duas (Parâmetros &rarr; Motoneurônios, <i>Referência da probabilidade</i>).</p>
+            <p><b>Olhe</b> a onda M e o reflexo H do sóleo nos 12 mA gravados, 3,31 e 1,37 mV de pico a pico, cerca do dobro
+              dos do B1. <b>Compare</b> com o B1. O clone é escrito a partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-calibrated.diff.json</code>, que dá a fonte de cada
+              mudança (issue #139).</p>
           </li>
         </ol>
       </div>

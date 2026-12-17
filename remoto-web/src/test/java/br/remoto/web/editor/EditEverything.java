@@ -86,6 +86,7 @@ final class EditEverything {
                                         || cell.name().endsWith(".reinnervation")
                                         || cell.name().endsWith(".reinnervationRule")
                                         || cell.name().endsWith(".recurrentDischarge")
+                                        || cell.name().endsWith(".recurrentReference")
                                         || cell.name().endsWith(".persistentModulation")
                                         || cell.name().endsWith(".afferentLoss")
                                         || cell.name().endsWith(".percentageOfMVC")

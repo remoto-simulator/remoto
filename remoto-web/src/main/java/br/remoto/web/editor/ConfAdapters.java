@@ -310,4 +310,77 @@ public final class ConfAdapters {
             }
         }
     }
+
+    /**
+     * The recurrent discharge of a pool, and the reference of the F wave its value reproduces (issue
+     * #139): Fisher (1978), the persistence from 20 µV in the soleus and in the tibialis anterior,
+     * Liu et al. (2020), the persistence from 0.1 mV in the tibialis anterior, or another value. The
+     * values were measured in {@code projectfr-h-reflex-m-wave-calibrated} (MODEL-NOTES.md, section
+     * 20), and hold for a pool with its MUAP and with the somas the reflex leaves there.
+     *
+     * <p>The reference is not stored: it is the one whose value the probability has. Choosing one
+     * writes its value on saving; posting back the reference shown, or another value, leaves the
+     * number typed beside it. A reference with no value for the pool is refused.
+     */
+    public static final class FWave {
+        public static final String FISHER = "fisher";
+        public static final String LIU = "liu";
+        public static final String OTHER = "other";
+
+        /** The value of each reference, by pool. */
+        public static final java.util.Map<String, java.util.Map<String, Double>> VALUES = java.util.Map.of(
+                FISHER, java.util.Map.of(br.remoto.core.simulation.ReMoto.SOL, 0.023,
+                        br.remoto.core.simulation.ReMoto.TA, 0.002),
+                LIU, java.util.Map.of(br.remoto.core.simulation.ReMoto.TA, 0.0085));
+
+        private final NeuronVO neuron;
+        private final String pool;
+        private final String shown;
+
+        FWave(NeuronVO neuron, String pool) {
+            this.neuron = neuron;
+            this.pool = pool;
+            this.shown = reference(pool, neuron.getRecurrentDischarge());
+        }
+
+        NeuronVO neuron() {
+            return neuron;
+        }
+
+        /** The reference whose value, for this pool, is {@code probability}, or {@link #OTHER}. */
+        static String reference(String pool, double probability) {
+            for (String r : java.util.List.of(FISHER, LIU)) {
+                Double value = VALUES.get(r).get(pool);
+                if (value != null && value == probability) {
+                    return r;
+                }
+            }
+            return OTHER;
+        }
+
+        public double getRecurrentDischarge() {
+            return neuron.getRecurrentDischarge();
+        }
+
+        public void setRecurrentDischarge(double probability) {
+            neuron.setRecurrentDischarge(probability);
+        }
+
+        public String getRecurrentReference() {
+            return reference(pool, neuron.getRecurrentDischarge());
+        }
+
+        /** Set after the probability, so that a reference just chosen wins over the number beside it. */
+        public void setRecurrentReference(String reference) {
+            if (reference == null || reference.equals(shown) || OTHER.equals(reference)) {
+                return; // untouched, or another value: the number typed decides
+            }
+            Double value = VALUES.getOrDefault(reference, java.util.Map.of()).get(pool);
+            if (value == null) {
+                throw new IllegalArgumentException(br.remoto.web.i18n.Messages.msg(
+                        FISHER.equals(reference) ? "editor.fwave.noFisher" : "editor.fwave.noLiu"));
+            }
+            neuron.setRecurrentDischarge(value);
+        }
+    }
 }

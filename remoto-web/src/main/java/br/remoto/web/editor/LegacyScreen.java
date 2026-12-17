@@ -519,7 +519,7 @@ public final class LegacyScreen {
         String label = part.labelOf(item) + " — " + field.labelWithUnit() + suffix;
         return new ScreenView.Cell(name, value, selected, field.kind(), translated(options), span, label,
                 field.range() == null ? null : field.range().forReal(real), idle(conf, item, field), false,
-                live(conf, p, i, item, field));
+                live(conf, p, i, item, field), field.radios());
     }
 
     private static final tools.jackson.databind.json.JsonMapper JSON = tools.jackson.databind.json.JsonMapper.builder().build();
@@ -610,7 +610,7 @@ public final class LegacyScreen {
                 boolean decides = c.kind() == Field.Kind.CHOICE
                         && choices.contains(c.name().substring(c.name().lastIndexOf('.') + 1));
                 cells.add(decides ? new ScreenView.Cell(c.name(), c.value(), c.selected(), c.kind(), c.options(),
-                        c.span(), c.label(), c.range(), c.idle(), true, c.live()) : c);
+                        c.span(), c.label(), c.range(), c.idle(), true, c.live(), c.radios()) : c);
             }
             rows.add(new ScreenView.Row(row.label(), row.header(), row.endsGroup(), cells));
         }

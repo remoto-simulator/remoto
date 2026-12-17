@@ -1,0 +1,128 @@
+{
+  "from": "recruitment-triceps-trapezoid",
+  "name": "Triceps surae at 10% MVC with a constant command (calibrated)",
+  "description": "A calibrated clone of recruitment-triceps-trapezoid (issue #139): the soleus and the two gastrocnemii with the ankle isometric, but with the rate of the 400 axons of CM_ext held constant for 12 s at 86.43 spikes/s, the value that gives 10% of the maximal torque of the model (the calibration of MODEL-NOTES.md section 15), instead of the trapezoid, and with the MUAP of the aidp-* scenarios in the three muscles (issue #82): the amplitude and duration factors of their soleus, a thickness of 18.4 mm and the MUAP curves of the Fortran ReMoto. Over 2 to 12 s the torque is 9.6% of the maximal torque (mean of seeds 1 to 5). The median frequency of the EMG without noise and filter, processed as de Freitas and Kohn (2024) did (issue #97, section 21), is 122.7 Hz in the soleus, against 120.3 ± 21.2 Hz in their 20 people at 10% MVC, and 139.5 Hz in the lateral gastrocnemius, against 136.1 ± 25.9 Hz: those rows of the validity matrix reproduce. The medial gastrocnemius gives 150.2 Hz, against 124.9 ± 20.4 Hz, beyond one standard deviation of the people. With the MUAP of recruitment-triceps-trapezoid the three are 42 to 120 Hz above the people. Only the median frequency was compared with people in this clone: the rates, the recruitment and the variability of its units were not. Everything else is recruitment-triceps-trapezoid.",
+  "durationMs": 12000.0,
+  "settings": {
+    "muapModel": {
+      "SOL": "fortran",
+      "MG": "fortran",
+      "LG": "fortran"
+    }
+  },
+  "why": {
+    "muapModel": "the MUAP curves of the Fortran ReMoto, as in the aidp-* scenarios (issue #82)"
+  },
+  "tables": [
+    {
+      "table": "CONFIGURATION",
+      "where": {},
+      "set": {
+        "TFIN": 12000.0
+      },
+      "rows": 1,
+      "why": "12 s, the duration of the runs of section 21"
+    },
+    {
+      "table": "DESCENDING_COMMANDS",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "CD_SIGNAL": "constant",
+        "MOD_TYPE": "rate",
+        "TINI": 0,
+        "TFIN": 12000.0,
+        "AMP": 86.43,
+        "WIDTH": 0
+      },
+      "rows": 1,
+      "why": "the rate that gives 10% of the maximal torque (MODEL-NOTES.md sections 15 and 21, issue #97)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "MEAN": 0
+      },
+      "rows": 1,
+      "why": "no base rate under the constant command"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "AMP_EMG1": 0.01,
+        "AMP_EMG2": 0.61,
+        "DUR_EMG1": 1.2,
+        "DUR_EMG2": 1.1
+      },
+      "rows": 3,
+      "why": "the MUAP of the aidp-* scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of aidp-position-task-s0, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "AMP_EMG1": 0.61,
+        "AMP_EMG2": 0.81,
+        "DUR_EMG1": 1.1,
+        "DUR_EMG2": 1.0
+      },
+      "rows": 3,
+      "why": "the MUAP of the aidp-* scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of aidp-position-task-s0, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "AMP_EMG1": 0.81,
+        "AMP_EMG2": 1.0,
+        "DUR_EMG1": 1.0,
+        "DUR_EMG2": 0.9
+      },
+      "rows": 3,
+      "why": "the MUAP of the aidp-* scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of aidp-position-task-s0, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MISCELLANEOUS",
+      "where": {
+        "PROPERTY": [
+          "thicknessSOL",
+          "thicknessMG",
+          "thicknessLG"
+        ]
+      },
+      "set": {
+        "VALUE": 18.4
+      },
+      "rows": 3,
+      "why": "the thickness of the subcutaneous tissue of the aidp-* scenarios, 18.4 mm (issue #82)"
+    }
+  ]
+}

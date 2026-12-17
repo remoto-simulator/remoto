@@ -12,7 +12,7 @@
 #   traciona, nao empurra, mas grampear em zero mudaria a dinamica da articulacao, porque essa
 #   forca realimenta a aceleracao. PERGUNTA: o grampeamento e aceitavel para o modelo?
 #
-# evento-fora-da-janela (26 cenarios): instante registrado alem da duracao simulada. Em parte e
+# evento-fora-da-janela (31 cenarios): instante registrado alem da duracao simulada. Em parte e
 #   esperado: o instante dos trens de chegada na placa motora inclui o atraso de conducao a
 #   partir de um disparo ocorrido dentro da janela. O que NAO esta explicado e a magnitude em
 #   alguns tratos descendentes — projectfr-antidromic-stimulation tem evento em 218,9 ms numa
@@ -48,6 +48,8 @@ modelo-completo | forca-negativa
 projectfr-ankle-impedance | forca-negativa
 projectfr-antidromic-stimulation | evento-fora-da-janela
 projectfr-force-variability | evento-fora-da-janela
+projectfr-force-variability-10-calibrated | evento-fora-da-janela
+projectfr-force-variability-30-calibrated | evento-fora-da-janela
 projectfr-hill-muscle | evento-fora-da-janela
 projectfr-mn-pool-renshaw | evento-fora-da-janela
 projectfr-motor-unit-pool-emg | evento-fora-da-janela
@@ -55,6 +57,9 @@ projectfr-muscle-spindle | forca-negativa
 projectfr-postural-control | evento-fora-da-janela
 projectfr-postural-control | forca-negativa
 projectfr-renshaw-injected-current | evento-fora-da-janela
+recruitment-triceps-constant-10-calibrated | evento-fora-da-janela
+recruitment-triceps-constant-20-calibrated | evento-fora-da-janela
+recruitment-triceps-constant-5-calibrated | evento-fora-da-janela
 remoto-14-isometric-contraction | evento-fora-da-janela
 remoto-17-default-soleus-contraction | evento-fora-da-janela
 remoto-19-biceps-brachii-stim-ia | evento-fora-da-janela

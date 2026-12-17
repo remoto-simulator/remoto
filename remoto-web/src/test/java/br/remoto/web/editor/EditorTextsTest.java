@@ -39,7 +39,9 @@ class EditorTextsTest {
             "IN_ext", "IN_flex", "RC", "IaIn", "IbIn", "gII", "Ia", "II", "Ib", "—", "EMG", "ReMoto",
             "ISI", "AM", "Poisson", "Mileusnic", "Prochazka", "Crago", "Hermite-Rodriguez",
             "soma", "linear", "Linear", "Final", "Final [mm]", "Amplitude",
-            "Amplitude [nA]", "Musculotendon");
+            "Amplitude [nA]", "Musculotendon",
+            // the references of the recurrent discharge, the authors and the year (issue #139)
+            "Fisher (1978)", "Liu et al. (2020)");
 
     private static LegacyDatabase db;
     private static LegacyConfig config;

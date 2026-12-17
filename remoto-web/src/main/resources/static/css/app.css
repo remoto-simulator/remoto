@@ -821,6 +821,11 @@ kbd {
 .opcao-seletor.marcada { border-color: var(--ok); }
 .opcao-seletor .marca-opcao { color: var(--ok); font-size: .78rem; font-weight: 600; }
 .opcao-seletor:has(input:checked) { background: var(--texto); border-color: var(--texto); color: var(--cartao); }
+/* the options of a field read side by side (Field.asRadios): plain radio buttons, one per line */
+.opcoes-campo { display: inline-flex; flex-direction: column; gap: 2px; text-align: left; }
+.opcao-campo { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-weight: normal; }
+.opcoes-campo.sem-efeito { opacity: .55; }
+.opcoes-campo[data-recusado] { outline: 2px solid var(--erro); outline-offset: 2px; }
 .opcao-seletor:has(input:checked) .marca-opcao { color: #b9e4c6; }
 .opcao-seletor:has(input:focus-visible) { outline: 2px solid var(--primaria); outline-offset: 2px; }
 .nota-seletor { flex-basis: 100%; margin: 2px 0 0; color: var(--suave); font-size: .85rem; }

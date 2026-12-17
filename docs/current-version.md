@@ -911,6 +911,12 @@ reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
 | `spindle-passive-stretch` | *Muscle spindle on passive stretch*: the spindle of the soleus with no fusimotor drive, the ankle imposed so that its fascicle follows two stretches of the cat of Blum et al. (2017), a ramp held for 1 s and five triangles, with the loop open | 6.5 s |
 | `fatigue-mg-stimulation` | *Fatigue of the medial gastrocnemius under stimulation*: the fatigue test of Burke et al. (1973), trains of 13 pulses at 40 Hz on the posterior tibial nerve, one a second, on a pool of 20 units of the medial gastrocnemius with the fatigue of the motor units on (issue #105) | 60 s |
 | `ankle-position-perturbations` | *Ankle position perturbations*: the four muscles of the ankle holding 4.3 N·m of plantar flexion beyond rest, with the Ia afferents on and no fusimotor drive, the ankle following 20 s of the pulse-step perturbations of 2° measured in a subject of van 't Veld et al. (2021), a point every 2 ms | 22 s |
+| `projectfr-force-variability-10-calibrated` | *Force variability with the 10% MVC command of 2013 (calibrated)*: `projectfr-force-variability` with the command of Watanabe et al. (2013) for 10% MVC, 95 spikes/s in a gamma process of order 7, at which the standard deviation of the torque reproduces (issues #95 and #139) | 16 s |
+| `projectfr-force-variability-30-calibrated` | *Force variability with the 30% MVC command of 2013 (calibrated)*: the same with the command for 30%, 125 spikes/s of order 4 | 16 s |
+| `recruitment-triceps-constant-5-calibrated` | *Triceps surae at 5% MVC with a constant command (calibrated)*: `recruitment-triceps-trapezoid` with the rate of the tract held at 74.863 spikes/s for 12 s and the MUAP of the `aidp-*`, at which the median frequency of the EMG reproduces (issues #97 and #139) | 12 s |
+| `recruitment-triceps-constant-10-calibrated` | *Triceps surae at 10% MVC with a constant command (calibrated)*: the same at 86.43 spikes/s | 12 s |
+| `recruitment-triceps-constant-20-calibrated` | *Triceps surae at 20% MVC with a constant command (calibrated)*: the same at 103.807 spikes/s | 12 s |
+| `projectfr-h-reflex-m-wave-calibrated` | *H-reflex and M-wave curve (calibrated)*: `projectfr-h-reflex-m-wave` with the pools of the TA and the gastrocnemii on, the MUAP keys of the `aidp-*`, the threshold by charge on the PTN and the recurrent discharge of the soleus at 0.023 | 50 ms |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -1001,6 +1007,26 @@ change is listed in issue #85. The files come from a generator (`AidpExamples`, 
 `remoto-cli`), with the same `AidpExamplesTest` and the same `-Dremoto.gerar.cenarios=<folder>`
 option. ReMoto_AIDP is GPL-3 and comes from the same research group: the design of the experiments,
 the velocity ranges and the formulas of the options of issue #85 come from its sources.
+
+The 6 `*-calibrated` (issue #139) are clones of public scenarios with what the calibration of this
+version already reproduces: a row of the validity matrix of `MODEL-NOTES.md` that reproduces only
+with keys its original does not turn on gets a scenario that turns them on, and the original stays
+as it is, with its references. Each clone is written by `scripts/calibrated-scenarios.py` from its
+original and a file of differences, `scenarios/calibrated/<id>.diff.json`, which names the original
+and the settings and the rows of the tables it changes, each change with its source;
+`python/tests/test_calibrated_scenarios.py` builds every clone again and fails when the file in
+`scenarios/` differs, so a clone is not edited by hand, and a correction of its original reaches it
+when the script runs again. The two of force variability take the commands of 2013 for 10 and 30%
+(section 11 of `MODEL-NOTES.md`), the three of the triceps surae the constant command of the
+calibration of issue #94 and the MUAP keys of the `aidp-*` (section 21); each is the scenario of the
+measure of its row, key for key. The clone of the H reflex, `projectfr-h-reflex-m-wave-calibrated`, puts
+together keys measured one by one: the pools of the tibialis anterior and of the gastrocnemii on,
+with the MUAP keys of the `aidp-*` (issue #82), the threshold by charge on the posterior tibial
+nerve (issue #98) and the recurrent discharge of the soleus (issue #125), so its rows were measured
+again in it. The persistence of the F wave of the soleus reproduces that of Fisher (1978) with a
+probability of 0.023, not with the 0.03 of the scenario of section 20: with the larger MUAP nearly
+every F wave of one unit passes the 20 µV of the criterion. The rows it reproduces and those it does
+not are in its description and in the matrix.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`
@@ -1337,7 +1363,12 @@ original:
   motoneurons that back-fire more often than the others (the repeater F waves), a change of the
   probability with the excitability of the soma, nor the second impulse in the recurrent
   collaterals to the Renshaw cells. The F waves it gives in the soleus and in the tibialis anterior
-  are in section 20 of `MODEL-NOTES.md`.
+  are in section 20 of `MODEL-NOTES.md`. Beside the field, the *Reference of the probability*
+  (issue #139) writes the probability at which the persistence of the F wave is that of Fisher
+  (1978), from 20 µV, or of Liu et al. (2020), from 0.1 mV, as measured in
+  `projectfr-h-reflex-m-wave-calibrated`: 0.023 in the soleus and 0.002 in the tibialis anterior for
+  Fisher, 0.0085 in the tibialis anterior for Liu et al. The reference is not stored: the screen
+  shows the one whose value the probability has.
 - **Conduction velocities from a truncated Gaussian** (the *Axon velocities from a truncated
   Gaussian* field of the *Motoneurons* and *Sensory Fibers* screens, the four numbers written as
   "52 6 40 64"; `axonVelocityDistribution`: "nucleus" for a motoneuron pool, "nucleus:type" for an

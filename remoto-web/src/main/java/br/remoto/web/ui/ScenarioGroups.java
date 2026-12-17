@@ -92,7 +92,13 @@ final class ScenarioGroups {
                 "bistability-spasticity",
                 "recruitment-ta-trapezoid",
                 "recruitment-triceps-trapezoid",
-                "delta-f-ta-triangle");
+                "delta-f-ta-triangle",
+                // the calibrated clones (issue #139) take the next codes: no scenario is renumbered
+                "projectfr-force-variability-10-calibrated",
+                "projectfr-force-variability-30-calibrated",
+                "recruitment-triceps-constant-5-calibrated",
+                "recruitment-triceps-constant-10-calibrated",
+                "recruitment-triceps-constant-20-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",
@@ -105,7 +111,8 @@ final class ScenarioGroups {
                 "ia880-h-reflex-conditioning",
                 "projectfr-node-axons",
                 "h-reflex-afferent-loss",
-                "fatigue-mg-stimulation");
+                "fatigue-mg-stimulation",
+                "projectfr-h-reflex-m-wave-calibrated");
 
         // motoneurônios e células de Renshaw
         group("recurrent",
