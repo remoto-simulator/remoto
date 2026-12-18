@@ -331,6 +331,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   in English and Portuguese, say how the cores are divided and what P runs ask of memory and of
   the temporary disk. Without the option the sweep is that of before.
 
+- **Why the EMG of the TA starts above that of the soleus with the same MUAP** (issue #149).
+  Section 21.1 of `MODEL-NOTES.md` tests the two causes section 21 left open, with the MUAP keys of
+  the `aidp-*` scenarios. The EMG of a run, rebuilt unit by unit with the draws of the engine, gives
+  its median frequency to within 0.002 Hz. Without the cross terms between the units the TA is 0.5
+  and 6.2 Hz above the soleus at 5 and 20% MVC, against 21.7 and 31.8 Hz in the runs (seeds 1 to 3):
+  the firing the units of a pool share takes 21.6 to 31.8 Hz from the soleus, with 238 to 456 units
+  active, and 0.1 to 13.5 Hz from the other three. The soleus with the 250 S units of the TA comes
+  level with the TA (145.5 and 150.1 Hz); the TA with the positions of the soleus, or with positions
+  drawn in each seed, stays 11 to 23 Hz above the soleus. With the positions drawn the medial
+  gastrocnemius is lower in all nine runs and inside the spread of the people at every level, so its
+  excess comes from its preset points. In people the MUAP of the TA lasts 1.20 times that of the
+  triceps surae and has 0.72 times its median frequency; × 1.2 on `DUR_EMG` reproduces the first
+  ratio and × 1.4 the second, and the first-order Hermite–Rodriguez curve, which the engine draws
+  for half the units, lowers the spectrum at nearly the same duration (× 1.2 with it alone: 99.5 and
+  107.0 Hz in the rebuilt EMG, people 96.5 and 99.8). The factor of the TA waits for the phases of
+  the MUAPs of the people to be measured; its clone goes into the batch of issue #152.
+  `python/examples/ankle_emg_spectrum.py --muaps aidp-drawn` runs the positions drawn. The validity
+  matrix has two rows more. No default changes and no result changes.
+
 ### Changed
 
 - **A field of real numbers shows a decimal place on the screens of the editor** (issue #141), in

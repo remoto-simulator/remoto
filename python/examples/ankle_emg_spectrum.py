@@ -38,14 +38,19 @@ of ``MODEL-NOTES.md``), seeds 1 to 5. Each level and seed is one run of ``remoto
   ``AMP_EMG`` and ``DUR_EMG`` of the soleus of ``aidp-position-task-s0``, a thickness of 18.4 mm and
   ``muapModel`` "fortran";
 - ``aidp-ta-1.2`` and ``aidp-ta-1.4``: these with the ``DUR_EMG`` of the tibialis anterior alone
-  multiplied by 1.2 and by 1.4 (run in the tibialis anterior only).
+  multiplied by 1.2 and by 1.4 (run in the tibialis anterior only);
+- ``aidp-drawn``: the keys of ``aidp`` with the positions of the units drawn again in each seed
+  (``muDistribution`` 2, as the ``aidp-*`` scenarios do), in place of the preset points of A11 and
+  A12 (issue #149; not in the defaults).
 
 **What it replicates, and what it does not.** With ``aidp`` the soleus and the lateral
 gastrocnemius fall inside the spread of the people. The order of the muscles of the people, the
 tibialis anterior the lowest, comes out only with ``aidp-ta-1.4``, a duration taken from these same
 data: a fit, not a validation. The ratio of the MUAPs of the people (1.2) is not enough. In A11 and
 A12 the positions of the units are a preset of the configuration and the same in every seed, so the
-spread between seeds is smaller than that between people.
+spread between seeds is smaller than that between people; ``aidp-drawn`` draws them again. Why the
+tibialis anterior starts above the soleus with the same MUAP, and why its factor is still open, is
+in section 21.1.
 
 **The measures**, with the processing of the study (``emg_periodogram``):
 
@@ -106,7 +111,9 @@ GROUPS = {
     "triceps": ("recruitment-triceps-trapezoid", "CM_ext", ("SOL", "MG", "LG"), 180.7,
                 {5: 74.863, 10: 86.43, 20: 103.807}),
 }
-MUAPS = {"default": None, "aidp": 1.0, "aidp-ta-1.2": 1.2, "aidp-ta-1.4": 1.4}
+MUAPS = {"default": None, "aidp": 1.0, "aidp-ta-1.2": 1.2, "aidp-ta-1.4": 1.4, "aidp-drawn": 1.0}
+DRAWN = {"aidp-drawn"}  # the positions of the units drawn in each seed (muDistribution 2)
+DEFAULT_MUAPS = ["default", "aidp", "aidp-ta-1.2", "aidp-ta-1.4"]
 
 # de Freitas and Kohn (2024), from the published data: the median frequency of the EMG (Hz) at each
 # level, mean and SD of 20 people; of the MUAPs, the median frequency (Hz) and the duration at 5%
@@ -139,6 +146,8 @@ def scenario(group: str, muap: str, level: int) -> Scenario:
     s.table("NEURON_TYPE").set({"MEAN": 0}, CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)
     if MUAPS[muap] is not None:
         aidp_keys(s, muscles, MUAPS[muap])
+    if muap in DRAWN:
+        s.settings["muDistribution"] = 2
     return s
 
 
@@ -443,7 +452,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--defreitas", help="people: the folder where EMG_data.zip of de Freitas and Kohn was downloaded")
     p.add_argument("--groups", nargs="+", choices=list(GROUPS), default=list(GROUPS))
-    p.add_argument("--muaps", nargs="+", choices=list(MUAPS), default=list(MUAPS))
+    p.add_argument("--muaps", nargs="+", choices=list(MUAPS), default=DEFAULT_MUAPS)
     p.add_argument("--levels", type=int, nargs="+", choices=[5, 10, 20], default=[5, 10, 20])
     p.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     p.add_argument("--keep-runs", action="store_true")
