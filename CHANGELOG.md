@@ -244,6 +244,24 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   inside them at 13 of the 24 widths and seeds. Section 14 now says that configuration 24 spreads
   every axon threshold by a noise of 5%. The validity matrix has five rows for the set. No default
   changes, and no result changes; which set a scenario carries is for the authors to decide.
+- **The reflex gain and the M1 of E8, stage by stage** (issue #145). Section 25.2 of
+  `MODEL-NOTES.md` tests the hypothesis of section 25, that G is large because the activation of E8
+  is itself reflex rather than because of the strength of the Ia→motoneuron synapses. It does not
+  hold. At the torque of E8, with the command raised to keep it, G follows the strength of those
+  synapses. At 0.55 and 0.5 of it, G is 12.1 and 9.6 N·m·s/rad, in the range of the people (10.94,
+  8.15 to 19.60), and at 0.25 it is 4.85. With the synapses as they are and 0.30 to 0.43 of the
+  torque from the command, G is 16.0 to 24.1. The run of the 49 ramps, followed from the fibre to
+  the EMG, shows where the M1 differs from the people:
+  - over its first 10 ms, M1 grows with the acceleration of the ramp as in the people (0.34 ± 0.08,
+    against 0.27, 0.16 to 0.43), and far more with the velocity (0.71 ± 0.10, against −0.02, −0.07
+    to 0.29);
+  - over 20 ms the velocity hides the acceleration, because the output of the spindle follows the
+    velocity of the fibre to its peak.
+
+  The delay of M1 is split into its parts: 13.0 ms until the fibre lengthens, 4.4 for the spindle
+  and its endings, 11.6 of Ia conduction, 2.5 at the synapse, 18.0 of motor conduction and 3.0 to
+  the surface EMG. The validity matrix has a new row and three updated ones. No default changes,
+  and no result changes.
 
 - **Why the maximal torque of the TA is low** (issue #150). Section 23.6 of `MODEL-NOTES.md`
   decomposes it. The maximal contraction of sections 15 and 23, the tract in a Poisson process at

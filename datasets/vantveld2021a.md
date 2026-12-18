@@ -35,7 +35,9 @@ each file that was read.
   The torque is taken from that at rest at the start of the trial (`initialTorque`).
 - Used for: issue #102, the intrinsic stiffness and the reflex gain at 0 and −5 N·m against those of
   ReMoto, the same algorithm on both (`MODEL-NOTES.md`, section 25); the measured position of one
-  hold period is the perturbation of the public scenario `ankle-position-perturbations`.
+  hold period is the perturbation of the public scenario `ankle-position-perturbations`. Issue #145,
+  the reflex gain of ReMoto with the Ia→motoneuron synapses scaled, against the same people
+  (`MODEL-NOTES.md`, section 25.2).
 - Problems: the EMG has its own clock, aligned to the actuator in the code of the group by a
   synchronisation that was not ported here, so the EMG of this dataset was not used. The per-period
   values of the article (`Code/Processed/data0Nm.mat` and `data5Nm.mat`) are the mean of the online

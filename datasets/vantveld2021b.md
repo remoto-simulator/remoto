@@ -33,7 +33,8 @@ the file that was read.
   49 times per trial, so it gives the start of each perturbation on the clock of the EMG.
 - Used for: issue #102, the latency of the M1 reflex and the dependence of the M1 and M2 reflexes of
   the soleus and the gastrocnemii on the acceleration, the velocity and the duration of the ramp,
-  against those of ReMoto, the same code on both (`MODEL-NOTES.md`, section 25).
+  against those of ReMoto, the same code on both (`MODEL-NOTES.md`, section 25). Issue #145, the
+  same dependence of M1 over its first 10 ms (`MODEL-NOTES.md`, section 25.2).
 - Problems: the windows of M1 and M2 of the article are not known here (the article was not read);
   those of section 25 are defined from the EMG itself, by a rule given there. No sample of the EMG was
   missing in the 120 trials (the sawtooth always rises by 2).

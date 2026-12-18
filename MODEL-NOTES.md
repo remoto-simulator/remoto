@@ -102,10 +102,11 @@ The status is what the comparison found, in its condition only:
 | Coherence of the EEG with the cumulative spike train of the TA, 15 to 30 Hz | A11 with an oscillation of 15 to 30 Hz added to the rate of its tract | Zicher et al. (2025), 7 people (CC BY 4.0) | that of the oscillation itself 0.39 to 0.45 at 2.5% of the rate, against medians of the EEG of 0.049 to 0.086 (27 of the 56 contractions above the chance level of 0.053) | grid at 20%, seed 1 | open: ReMoto has no EEG, and its oscillation bounds the coherence from above, the EEG of the people from below | section 26 |
 | Force CV and the two coherences between groups together, TA, 15 to 30% MVC | A11 with a slow common modulation (d) and a beta oscillation (b) added to the rate of its tract, gamma orders 1, 4 and 10 | Zicher et al. (2025), 7 people (CC BY 4.0) | none of the 24 puts the three in the middle half of the people at 20%; one (d = 1%, b = 2.5%, order 4) puts the force CV and both coherences in their range at 20% with seed 1, and does so in 1 of 12 runs at 15 to 30% with seeds 1 to 3 (the coherence from 1 to 5 Hz below every person at 15, 25 and 30%; the force CV above every person with two seeds at 20%) | grid of 24 commands at 20%, seed 1; the best one at 15 to 30%, seeds 1 to 3 | does not reproduce | section 26 |
 | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m) and with no command (rest) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 37.1 N·m/rad at −4.30 N·m (41.0 with a point every 1 ms) and 18.1 at rest, against medians of 90.9 (75.9–105.2) at −5 N·m and 51.6 (31.9–79.9) at 0 N·m; below the lowest period of every subject (45.7–90.3 and 20.1–55.6) | seed 1, step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both | does not reproduce | section 25 |
-| Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m, 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25 |
+| Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m, 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25; what sets it, section 25.2 |
 | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle | the variant of `ankle-position-perturbations` with a point every 1 ms, with `hillShortRangeStiffness` [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.29 N·m K 89.7, 116.5 and 128.4 N·m/rad, against 90.9 (75.9–105.2) at −5 N·m: in the range with 30 ms, above it with 100 and 300; G 3.60, 5.88 and 8.05 N·m·s/rad, against 10.94 (8.15–19.60): below every subject; at rest unchanged (18.0) | seed 1, step 0.05 ms, the same identification, linear between two runs on either side of −4.29 N·m; τ has no source | open: K in the range for one τ of three, G below the range for all three | section 25.1 |
-| Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.8 and M2 1.0 times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 |
-| Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.01 ± 0.05 and the velocity 0.57 ± 0.06, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); M2 against the velocity 0.64 ± 0.15 and the duration 0.26 ± 0.05, against 0.36 (0.12–0.78) and 0.26 (−0.01–0.55) | as above, one ramp per condition | does not reproduce (M1); reproduces (M2, velocity and duration) | section 25 |
+| Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, with the Ia→motoneuron conductances scaled | the variant of `ankle-position-perturbations` with a point every 1 ms, with the GMAX of the `AF Ia-MN *` rows of the four muscles times 0.55, 0.5 and 0.25, and the command raised to keep the torque (66.1 to 70.5 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.07 to −4.59 N·m G 12.1, 9.6 (10.1 and 9.1) and 4.85 N·m·s/rad, against 10.94 (8.15–19.60) at −5 N·m: in the range at 0.55 and 0.5, below it at 0.25; K 33.1 to 38.0 N·m/rad, against 90.9 (75.9–105.2) | seeds 1 and 2 at 0.5, seed 1 otherwise; step 0.05 ms; the same identification; the factor is a measure, not a calibration | reproduces (G at 0.55 and 0.5); does not reproduce (G at 0.25; K) | section 25.2 |
+| Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.8 and M2 1.0 times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25; the delay of M1, part by part, in section 25.2 |
+| Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.01 ± 0.05 and the velocity 0.57 ± 0.06, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); over the first 10 ms of M1, 0.34 ± 0.08 and 0.71 ± 0.10, against 0.27 (0.16–0.43) and −0.02 (−0.07–0.29); M2 against the velocity 0.64 ± 0.15 and the duration 0.26 ± 0.05, against 0.36 (0.12–0.78) and 0.26 (−0.01–0.55) | as above, one ramp per condition | does not reproduce (M1, except against the acceleration over its first 10 ms); reproduces (M2, velocity and duration) | sections 25 and 25.2 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -799,8 +800,9 @@ what it is given is. On what has been measured, the second.
 Against recorded afferents, the cat and the rat stretched as here with no fusimotor drive, the shape
 of the response reproduces and its dependence on the history of the stretch is absent (section 22).
 Against the stretch reflex of the soleus of people (ramps into dorsiflexion), the M1 that the
-spindle drives through the Ia afferents does not grow with the acceleration of the stretch, as it
-does in them, and grows more with its velocity (section 25).
+spindle drives through the Ia afferents grows with the acceleration of the stretch over its first
+10 ms, as it does in them. It grows far more than in them with the velocity, and it lasts as long as
+the velocity of the fibre rises, which the output of the spindle follows (sections 25 and 25.2).
 
 ### 6.1 The chain fibre is integrated and contributes nothing
 
@@ -3552,15 +3554,18 @@ much as in the people (0.64 ± 0.15 and 0.26 ± 0.05 per unit, against 0.36 (0.1
   barely recruits the soleus (with the Ia→motoneuron conductances off, 115 spikes/s in the pool and
   +0.23 N·m, against 1,208 and −4.30 N·m with them), so the torque of the scenario is carried by the
   Ia afference that the perturbation adds: its activation is itself reflex. That this, rather than
-  the strength of the Ia→motoneuron synapses, makes G large is a hypothesis, not tested.
+  the strength of the Ia→motoneuron synapses, makes G large was a hypothesis. Section 25.2 tests it,
+  and it does not hold: at the same torque, G follows the strength of the synapses.
 - **The M1 of the soleus is late, large, and grows with the velocity instead of the acceleration.**
   It starts at 49.8 ms and peaks at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2), and it
   rises 32.8 times the background above it, against 6.5 (3.3–24.7), above every subject. In the
   people it grows with the acceleration of the ramp (0.17 from 140 to 175 rad/s², positive in 9 of
   10) and less with the velocity (0.09 per rad/s); in ReMoto not with the acceleration (0.01 ± 0.05)
-  and by 0.57 ± 0.06 with the velocity, above every subject. The spindle of Mileusnic et al. (2006)
-  has a term in the acceleration of its fibres (section 6) that does not show in the M1; why is not
-  tested. The gastrocnemii do the same: M1 rises 18.8 and 14.6 times the background above it in the
+  and by 0.57 ± 0.06 with the velocity, above every subject. Section 25.2 follows the ramps through
+  every stage of the loop. Over the first 10 ms of M1, ReMoto grows with the acceleration as the
+  people do, and far more than they do with the velocity. Over 20 ms the velocity hides the
+  acceleration, because the M1 of ReMoto lasts as long as the velocity of the fibre rises. The
+  gastrocnemii do the same: M1 rises 18.8 and 14.6 times the background above it in the
   medial and the lateral, against 4.4 (1.3–10.6) and 3.7 (2.4–17.0), and 0.45 ± 0.07 and 0.80 ± 0.15
   per rad/s, against 0.16 (0.00–0.57) and 0.13 (−0.02–0.47). The abstract of the article reports
   that M1 depends on the acceleration alone and M2 on all three; with the windows here, M1 depends
@@ -3747,6 +3752,165 @@ The option is off in every public scenario: whether to turn it on in E8, and wit
 decision of the authors.
 
 No default of the model was changed.
+
+### 25.2 The reflex gain and the M1, stage by stage
+
+**The hypothesis of the gain, tested (issue #145).** The section above leaves a hypothesis open: G is
+large because the activation of E8 is itself reflex, rather than because of the strength of the
+Ia→motoneuron synapses. Issue #145 proposed to have the command carry the torque with the synapses
+off, and to measure G with them on, at the same torque. That cannot be done:
+
+- with the synapses off, 72 spikes/s give the torque that 53 give with them, −7.36 against −7.40 N·m
+  over 1 to 4 s of a run of 4 s;
+- with them on, the same 72 spikes/s give −13.34 N·m.
+
+So G was measured at the torque of E8 instead, with the command found for each run, along two paths
+that change how much of the torque the command carries:
+
+- **a.** the GMAX of the `AF Ia-MN *` rows of the four muscles times 0.55, 0.5 and 0.25, or the rows
+  off, with the perturbation as published;
+- **b.** the perturbation times 0.5 and 0.25 about its mean, with the synapses as published.
+
+**How the part of the command is measured.** Take the torque of the same command and perturbation
+with the rows off, over the torque with them, both from rest (−2.79 N·m), in runs of 4 s. The runs
+of G are those of the section above, with a point every 1 ms. Where two values are given, they are
+seeds 1 and 2.
+
+| Ia→motoneuron | perturbation | CM_ext, spikes/s | part of the command | torque from rest, N·m | K, N·m/rad | G, N·m·s/rad |
+|---|---|---|---|---|---|---|
+| 1 | 1 | 53 | 0 | −4.29, −4.25 | 41.0, 36.8 | 25.6, 26.2 |
+| 0.55 | 1 | 66.1 | 0.44 | −4.59 | 33.1 | 12.1 |
+| 0.5 | 1 | 66.6 | 0.48 | −4.42, −4.07 | 37.5, 38.0 | 10.1, 9.1 |
+| 0.25 | 1 | 70.5 | 0.78 | −4.42 | 35.1 | 4.85 |
+| off | 1 | 72 | 1 | −4.30 | 29.5 | 3.46 |
+| 1 | 0.5 | 63.4 | 0.30 | −4.08, −3.96 | 60.6, 50.9 | 14.7, 17.3 |
+| 1 | 0.25 | 64.8 | 0.38 | −4.01, −3.65 | 95.1, 98.0 | 22.8, 20.3 |
+| 1 | 1 | 72 | 0.43 | −10.05 | 58.5 | 24.1 |
+
+In the first row, 53 spikes/s with the rows off give +0.23 N·m from rest (the section above).
+
+- **The hypothesis does not hold: G follows the strength of the synapses more than the part of the
+  command.**
+  - With the synapses at 0.55 of their strength and 0.44 of the torque from the command, G is 12.1.
+  - At half strength and 0.48 of the torque from the command, G is 9.6 (10.1 and 9.1).
+  - Both are in the range of the people, 10.94 (8.15–19.60) at −5 N·m.
+  - With the synapses as published and 0.30 to 0.43 of the torque from the command, G is 16.0 to
+    24.1. That holds for the smaller perturbations, and for 72 spikes/s at −10.05 N·m.
+- **G falls faster than the strength of the synapses.** Above the 3.46 of the run with the rows off,
+  G keeps 27% of itself at half strength (two seeds) and 6% at a quarter (one seed).
+- **The size of the perturbation changes G by itself.**
+  - Half the perturbation takes G to 16.0, which is about what path a gives at the same part of
+    the command.
+  - A quarter takes it back to 21.5.
+  - K is 55.7 and 96.6 at half and a quarter, against 38.9 as published (means of the two seeds).
+  - The identification is linear and the model is not, so path b does not isolate the part of the
+    command. Why K rises as the perturbation shrinks, with no short-range stiffness, was not tested.
+- **The factor 0.55 is that of section 14.2.** It is the factor at which the H reflex of section 14.2
+  comes before the M wave at every width, and the clone `projectfr-h-reflex-m-wave-ia-calibrated`
+  carries it on the 27 `AF Ia-MN *` rows of the triceps surae. Here it scales the rows of the four
+  muscles, but the tibialis anterior fires no spike in any of these runs. Two comparisons now place
+  the strength of these synapses near half of that of configuration 24: the H reflex there, and
+  this gain here. That is an observation, not a calibration. The other two values of that set, the thresholds of the Ia axons to
+  the stimulus and `tauSensory`, were not applied here.
+- **G barely moves with the torque.** At 72 spikes/s with the synapses, −10.05 N·m, G is 24.1,
+  against 25.9 at −4.27 (one seed at −10.05). The people go from 6.11 at 0 N·m to 10.94 at −5.
+- **The floor of the method rises with the activation.** With the rows off, G is 1.87 at 53 spikes/s
+  (+0.23 N·m from rest) and 3.46 at 72 spikes/s (−4.30 N·m).
+- **K stays below the people on path a:** 33.1 to 38.0 N·m/rad, against 90.9 (75.9–105.2).
+- **The seeds move G by up to 2.7 and K by up to 9.7** (half the perturbation).
+
+**The M1, from the fibre to the EMG.** The run of the M1 and M2 above records every stage of the
+loop. That run is the 49 ramps of one trial of subject 1, with CM_ext at 61 spikes/s (−2.99 N·m),
+seed 1, step 0.05 ms and one ramp per condition. The stages are:
+
+- the velocity and the acceleration of the fibre of the soleus;
+- the Ia output of its spindle (`fuso-ia-SOL`);
+- the spikes of its 400 Ia afferents at the point of stimulation and at the cord
+  (`disparos-estimulo-SOL-Ia`, `disparos-SOL-Ia`);
+- the spikes of its 900 motoneurons at the soma and at the terminal (`disparos-soma-SOL`,
+  `disparos-SOL`);
+- the EMG, processed as above.
+
+**How each stage is measured.**
+
+- **Alignment.** Each stage is aligned to the start of the ramp of the reference, on a grid of
+  0.5 ms, and averaged over the 49 ramps.
+- **Onset.** The first instant at which the mean passes the background (−40 to 0 ms) plus 10% of its
+  rise to the peak (0 to 100 ms), and stays above it for 2 ms.
+- **The EMG on this grid.** The rule of the section above gives an onset of 50.0 ms, a peak of
+  62.5 ms and an M1 of 32.7 (49.8, 62.5 and 32.8 at 2048 Hz).
+- **Effects.** The regression above, on the mean of each ramp over 10 or 20 ms from the onset of the
+  stage, minus its background. Each effect is relative to the mean, ± the standard error of the
+  residuals.
+
+| stage | onset, ms | peak, ms | acceleration, 10 ms | velocity, 10 ms | acceleration, 20 ms | velocity, 20 ms |
+|---|---|---|---|---|---|---|
+| velocity of the fibre | 13.0 | 27.5 | 0.29 ± 0.02 | 0.18 ± 0.02 | 0.10 ± 0.02 | 0.36 ± 0.02 |
+| Ia output of the spindle | 14.5 | 27.5 | 0.27 ± 0.03 | 0.13 ± 0.03 | 0.05 ± 0.02 | 0.30 ± 0.02 |
+| Ia spikes at the point of stimulation | 20.5 | 29.5 | 0.26 ± 0.04 | 0.30 ± 0.05 | −0.00 ± 0.03 | 0.37 ± 0.03 |
+| Ia spikes at the cord | 29.0 | 39.0 | 0.30 ± 0.04 | 0.29 ± 0.05 | 0.01 ± 0.03 | 0.38 ± 0.03 |
+| motoneurons, soma | 31.5 | 38.0 | 0.14 ± 0.03 | 0.30 ± 0.04 | −0.03 ± 0.03 | 0.34 ± 0.03 |
+| motoneurons, terminal | 49.5 | 54.5 | 0.10 ± 0.03 | 0.34 ± 0.04 | −0.04 ± 0.03 | 0.34 ± 0.03 |
+| EMG | 52.5 | 62.5 | 0.32 ± 0.08 | 0.63 ± 0.10 | 0.00 ± 0.05 | 0.57 ± 0.07 |
+
+**The acceleration is not lost at any stage.**
+
+- **Over the first 10 ms of each stage**, the acceleration of the ramp raises the response:
+  - by 0.26 to 0.32 from the fibre to the Ia afferents at the cord;
+  - by 0.14 and 0.10 at the motoneurons;
+  - by 0.32 ± 0.08 in the EMG.
+- **Over 20 ms it falls** to 0.10 ± 0.02 at the velocity of the fibre and 0.05 ± 0.02 at the
+  spindle, and to between −0.04 and 0.01 from the Ia afferents on (0.00 ± 0.05 in the EMG). The
+  velocity of the fibre rises for 14.5 ms after its onset, and the output of the spindle follows it,
+  peaking at the same instant.
+- **The M1 of ReMoto lasts as long as that rise.** Its Ia volley at the cord rises from 29.0 to
+  39.0 ms, and the EMG from 50.0 to 62.5 ms. In the people the M1 takes 4.3 ms from onset to peak
+  (45.7 to 50.0, medians).
+- **Over 10 ms, ReMoto matches the people on the acceleration, not on the velocity.** The
+  comparison uses the rule and the processing of the section above, with the window of M1 cut to
+  its first 10 ms:
+
+  | over the first 10 ms of M1 | acceleration | velocity |
+  |---|---|---|
+  | people | 0.27 (0.16–0.43), positive in all ten | −0.02 (−0.07–0.29), positive in five |
+  | ReMoto | 0.34 ± 0.08 | 0.71 ± 0.10 |
+
+  So the M1 of ReMoto is not missing its dependence on the acceleration. It has too much dependence
+  on the velocity, and it lasts too long.
+- **The velocity reaches every stage from the fibre on:** 0.13 to 0.34 per rad/s over 10 ms.
+- **From the terminals to the EMG the effects double:** from 0.10 to 0.32 for the acceleration, and
+  from 0.34 to 0.63 for the velocity, over 10 ms. A hypothesis, not tested: the larger units,
+  recruited by the larger volleys, weigh more in the EMG than in the count of spikes.
+- **A second hypothesis, not tested:** the M1 of the people does not grow with the velocity because
+  their Ia volley is a short burst at the start of the stretch, while the spindle of the model
+  follows the velocity.
+
+**The delay of M1.** From the start of the ramp of the reference to the onset of the EMG, 52.5 ms by
+the rule of this section:
+
+| part | ms | from |
+|---|---|---|
+| the fibre starts to lengthen | 13.0 | the angle imposed is the one measured, with the lag of the device; the acceleration of the fibre rises from 7.0 ms |
+| the output of the spindle | 1.5 | |
+| the first spikes of the Ia endings | 2.9 | the rate of the spindle integrated up to a threshold drawn for each spike |
+| Ia conduction to the cord | 11.6 | 0.8 m (0.2 from the muscle to the point of stimulation and 0.6 from there to the cord, nerve PTN) at 62 to 67 m/s; 9.6 ms from the point of stimulation (median of 134,071 spikes; 9.35 to 9.70 from the 5th to the 95th percentile) |
+| synapse and the rise to threshold | 2.5 | synaptic delay 0.3 ms |
+| motor conduction to the terminal | 18.0 | 0.8 m at 44 to 53 m/s; median 17.9 ms (16.7 to 18.2) |
+| from the terminal to the surface EMG | 3.0 | the potential of one S unit starts 1.4 to 1.6 ms after its spike reaches the terminal, and its rectified value peaks at 3.4 to 4.5 ms (units 1 and 400) |
+
+- **The peak.** The burst of the EMG trails the burst at the terminals by 5.5 ms, the lag that best
+  aligns the two mean bursts. That is near the peak of the potential of one unit.
+- **The peak at 62.5 ms is noisy:** it is the peak of a mean of 49 ramps.
+- **The onset against the people.** By the rule of the section above, the onset is 4.1 ms after the
+  median of the people, and later than every one of the ten. These data cannot split the delay of
+  the people into the same parts: they hold no recording of afferents, and no H reflex.
+
+**Outside the question.** The output of the spindle has a second rise from 45 to 60 ms, 0.52 of the
+first, before the reflex reaches the muscle. It reaches the cord at 64 to 70 ms, inside the window of
+M2.
+
+All with step 0.05 ms and the same identification as above. No default of the model was changed.
+Whether E8 or a clone should carry weaker Ia→motoneuron synapses is the decision of the authors.
 
 ## 26. The descending command as a latent input: corticomuscular coherence and the intervals of pyramidal tract neurons
 
