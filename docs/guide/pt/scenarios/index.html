@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 68 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 69 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 68 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 69 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 68 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 69 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 68 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 69 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 68 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 69 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,7 +130,7 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>19 cenários</b> montados para esta versão. Seis sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+            <dd><b>20 cenários</b> montados para esta versão. Seis sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
               (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i> e a
               <i>Fadiga do gastrocnêmio medial na estimulação</i>, para mecanismos que o original não tem. Mais três sobre a mesma configuração, <i>Contração em trapézio do
               tibial anterior</i>, <i>Contração em trapézio do tríceps sural</i> e <i>Contração em triângulo do
@@ -146,7 +146,9 @@
               posição (S1) com a membrana contínua</i>, <i>Tarefa de posição (S2) com a membrana contínua</i>,
               <i>Tarefa de força (S0) com a membrana contínua</i>, <i>Tarefa de força (S1) com a membrana
               contínua</i> e <i>Tarefa de força (S2) com a membrana contínua</i>: as mesmas tarefas com esse
-              motoneurônio e o comando recalibrado para ele.</dd>
+              motoneurônio e o comando recalibrado para ele. E um sobre a tarefa de posição do S0, <i>Clônus do
+              tornozelo</i>, em repouso com uma articulação menos rígida e um torque externo no pé, o empurrão e o
+              torque mantido do teste clínico do clônus.</dd>
           </div>
           <div>
             <dt>Calibrados</dt>
@@ -871,6 +873,19 @@
               músculos e, algumas dezenas de milissegundos depois, uma salva do sóleo vinda das suas aferentes Ia. A
               identificação do artigo separa as duas: aqui a rigidez é 0,41 vez a mediana das pessoas a 5 N&middot;m
               de flexão plantar, e o ganho reflexo 2,3 vezes.</p>
+          </li>
+          <li id="ankle-clonus">
+            <b>E9 &middot; Clônus do tornozelo</b>
+            <i>6 s &middot; ankle-clonus &middot; <a href="../../../simulator/pt/?scenario=ankle-clonus">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O teste do clônus no pé da tarefa de posição, em repouso: um empurrão rápido em dorsiflexão,
+              6 N&middot;m por 40 ms aos 2 s, e 2 N&middot;m mantidos depois, como a mão do examinador segura o pé
+              para cima. A articulação é menos rígida que a do programa, 20 N&middot;m/rad com inércia de
+              0,02 kg&middot;m&sup2;, e as aferentes Ia do tríceps sural chegam aos seus motoneurônios com o dobro do
+              ganho do sujeito S0.</p>
+            <p><b>Olhe</b> o ângulo do tornozelo ao lado dos disparos do sóleo: o pé não volta ao repouso. Cada
+              dorsiflexão dispara uma salva do sóleo, cujo torque gira o pé para baixo uns 250 ms depois; o torque
+              mantido traz o pé de volta para cima, e o estiramento dispara a salva seguinte, cerca de 2,5 vezes por segundo,
+              com cerca de 3&deg; de pico a pico. Nas pessoas o clônus do tornozelo bate a 4,5 a 7 Hz.</p>
           </li>
         </ol>
       </div>

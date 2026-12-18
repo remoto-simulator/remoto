@@ -111,6 +111,7 @@ The status is what the comparison found, in its condition only:
 | Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, with the Ia→motoneuron conductances scaled | the variant of `ankle-position-perturbations` with a point every 1 ms, with the GMAX of the `AF Ia-MN *` rows of the four muscles times 0.55, 0.5 and 0.25, and the command raised to keep the torque (66.1 to 70.5 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.07 to −4.59 N·m G 12.1, 9.6 (10.1 and 9.1) and 4.85 N·m·s/rad, against 10.94 (8.15–19.60) at −5 N·m: in the range at 0.55 and 0.5, below it at 0.25; K 33.1 to 38.0 N·m/rad, against 90.9 (75.9–105.2) | seeds 1 and 2 at 0.5, seed 1 otherwise; step 0.05 ms; the same identification; the factor is a measure, not a calibration | reproduces (G at 0.55 and 0.5); does not reproduce (G at 0.25; K) | section 25.2 |
 | Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of one trial imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.99 N·m) | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms, peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.8 and M2 1.0 times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2) | seed 1, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25; the delay of M1, part by part, in section 25.2 |
 | Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.01 ± 0.05 and the velocity 0.57 ± 0.06, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); over the first 10 ms of M1, 0.34 ± 0.08 and 0.71 ± 0.10, against 0.27 (0.16–0.43) and −0.02 (−0.07–0.29); M2 against the velocity 0.64 ± 0.15 and the duration 0.26 ± 0.05, against 0.36 (0.12–0.78) and 0.26 (−0.01–0.55) | as above, one ramp per condition | does not reproduce (M1, except against the acceleration over its first 10 ms); reproduces (M2, velocity and duration) | sections 25 and 25.2 |
+| Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up | `ankle-clonus` (E9) as published | Wallace, Ross and Thomas (2012), 14 people with a chronic cervical spinal cord injury (published values) | 2.46 Hz and 2.9° from peak to peak, sustained while the torque is held, against 5.4 ± 0.9 Hz (4.5–7.0) and 10 ± 3°; 3.58 Hz with the twitches of the triceps 0.6 times as long | seeds 1 and 2, step 0.05 and 0.025 ms, 6 and 10 s, the cycles from 3 s | does not reproduce | section 28 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -636,10 +637,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 68 public scenarios and the old database configurations
+## 3. The 69 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 68 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 69 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -673,7 +674,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 68 public scenarios escape it because the conversions
+state of the database configurations. The 69 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1664,14 +1665,14 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 68 public scenarios:
-- 52 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 69 public scenarios:
+- 53 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - `projectfr-h-reflex-m-wave-depression-calibrated`, of configuration 24, has "D" in all 30, with
   4500 ms and 1.7% (below, issue #151);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the other 67 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
+- every Ia→motoneuron row of the other 68 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
   type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -4550,3 +4551,175 @@ block leaves out; and half of the pool blocked between the points, from the slow
 drop of 27%, below the 30% of that criterion, because the slowest units carry little of the
 amplitude; a block that reaches it would need a larger fraction of the pool (not measured here).
 No default of the model was changed.
+
+## 28. Ankle clonus: the oscillation of the stretch reflex
+
+**In people.** Clonus of the ankle is a rhythmic contraction of the triceps surae that a quick
+dorsiflexion starts and that goes on while the examiner keeps the foot up. Wallace, Ross and Thomas
+(2012, J Neurotrauma 29:915, doi:10.1089/neu.2010.1549) recorded it in 14 people with a chronic
+cervical spinal cord injury: the soleus beats at 5.4 ± 0.9 Hz (4.5 to 7.0 Hz), counted on the bursts
+of its EMG, and the ankle swings 10 ± 3° (published values). The frequency falls as the path of the
+reflex lengthens (r = 0.97 in 5 people), which points to the loop of the stretch reflex. Two readings
+of the mechanism are in the literature: the loop itself, with its long delay and an excitable pool of
+motoneurons (Hidler and Rymer, 1999, IEEE Trans Rehabil Eng 7:327), and a central oscillator that the
+stretch only starts (Beres-Jones et al., 2003, Exp Brain Res 149:222; not read here). ReMoto has the
+loop and no central oscillator, so the question of issue #109 is whether the loop alone, with the
+spindle, the Hill muscle and a free joint, sustains the oscillation.
+
+**What the model needed: the joint of the position task as an option (engine `jnt1`).** The joint
+of the position task is that of Maurer and Peterka (2005) in the original: a stiffness of
+320 N·m/rad, a viscosity of 1.1 N·m·s/rad and an inertia of 0.0072 kg·m² (the foot, 2.01 kg at
+0.052 m), and nothing but the muscles and the load can move the foot. Two keys of the settings change
+that, and without them the joint is the original, bit for bit (the 40 ms of the public scenarios and
+the 12 s of `aidp-position-task-s0`, `PositionTaskAnkleTest` and `PositionJointOptionTest`):
+
+- `jointTorqueSignal`, an external torque on the foot in N·m, positive into dorsiflexion, with the
+  shapes of the other signals. It enters the equation of the foot from 1 s on, when the angle starts
+  to be integrated.
+- `positionJoint`, the `stiffness`, the `viscosity` and the `inertia` of the joint; a field left out
+  keeps its value.
+
+The joint of the original is stiffer than the ankle of people. The identification of section 25
+gives the relaxed ankle of 10 people an intrinsic stiffness of 51.6 (31.9–79.9) N·m/rad and an
+inertia of 0.020 kg·m², the foot with the plate, against 18.1 N·m/rad for the Hill muscles of E8 at
+rest. With 320 N·m/rad for the joint alone, the foot of the position task is about six times as stiff
+as that of people. The scenario takes 20 N·m/rad for the joint, which with the muscles is of the
+order of people at rest (the muscles of S0 were not identified here; the static torque below gives
+them about 16 N·m/rad), and the inertia of people. The viscosity stays at 1.1 N·m·s/rad.
+
+**The scenario (E9, `ankle-clonus`).** It is `aidp-position-task-s0` with five changes:
+
+- **At rest.** The CM_ext tract is off, so there is no descending command; the fusimotor drive stays
+  at 50 and 48 spikes/s.
+- **The joint.** `positionJoint` gives a stiffness of 20 N·m/rad and an inertia of 0.02 kg·m²; the
+  viscosity is that of the original. The foot starts at 7.3°, where this joint and the load of
+  1.2 N·m keep it: it is still at 7.287° from 1.5 to 2 s, and no motoneuron fires from 1 to 2 s.
+- **The push.** `jointTorqueSignal` gives 6 N·m for 40 ms at 2 s and 2 N·m from 2.04 s to the end.
+  The push takes the foot to 13.26° in 53 ms; the held torque alone would keep it at 10.44°, 3.15°
+  above rest, a static stiffness of 36.4 N·m/rad, of which 20 are the joint.
+- **The gain of the reflex.** The Ia afferents of the triceps reach its motoneurons with 0.6 µS:
+  the GMAX of the `AF Ia-MN *` rows from SOL, MG and LG to SOL, MG and LG is 600 in place of 300. That
+  is twice the gain of S0 in ReMoto_AIDP, and the gain of configuration 24 (E8 and
+  `remoto-25-position-task`).
+- **The duration** is 6 s.
+
+**The measures.** They are taken on the angle (`articulacao-angulo`) and on the spikes of the somas
+of the soleus (`disparos-soma-SOL`):
+
+- **A cycle** goes from one maximum of the angle, smoothed over 5 ms, to the next, from 3 s to the end.
+- **In each cycle:** the period; the excursion from peak to peak; the spikes of the soleus; the
+  duration of the burst, from 10 to 90% of its spikes; and the time from the start of the burst (10%
+  of its spikes) to the peak of the muscle torque within the next 400 ms. Each is the mean ± SD over
+  the cycles.
+- **Before the push:** the angle from 1.5 to 2 s, and the spikes of the four pools from 1 to 2 s.
+
+Every run here uses seed 1 and a step of 0.05 ms unless said otherwise, with engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1`.
+The machine is an AMD Ryzen 5 7500X3D with Windows 11 and Java 25.0.2.
+
+**The foot of E9 oscillates for as long as the torque is held.**
+
+| run | cycles | period, ms (Hz) | peak to peak, ° | spikes of the soleus per burst | burst, ms | start of the burst to the peak of the torque, ms |
+|---|---|---|---|---|---|---|
+| E9, 6 s | 7 | 406.8 ± 6.0 (2.46) | 2.9 ± 0.2 | 286 ± 14 | 70 ± 4 | 250 ± 12 |
+| E9 run for 10 s | 16 | 409.0 ± 6.2 (2.44) | 2.8 ± 0.3 | 292 ± 17 | 73 ± 8 | 257 ± 8 |
+| the same, seed 2 | 16 | 414.2 ± 10.8 (2.41) | 3.1 ± 0.7 | 305 ± 28 | 73 ± 8 | 264 ± 11 |
+| E9, step 0.025 ms, 6 s | 7 | 409.2 ± 12.0 (2.44) | 2.8 ± 0.6 | 279 ± 45 | 77 ± 7 | 246 ± 26 |
+| E9, step 0.025 ms, 10 s | 16 | 407.6 ± 10.9 (2.45) | 2.5 ± 0.7 | 272 ± 43 | 77 ± 7 | 253 ± 13 |
+
+The run of 6 s is the run of 10 s cut at 6 s. The outputs that do not depend on the duration, 196 of
+200, are the same line for line. The four exceptions are the processed EMG of the MG and the SOL and
+two tables, which are normalized or summed over the run.
+
+**How one cycle goes.** The first burst, in the push, is the largest: 592 spikes from 2.0 to 2.4 s.
+Within two cycles the cycle settles to its rhythm. In the cycle that starts at 3.24 s, for instance:
+
+- the burst starts about 75 ms after the foot turns into dorsiflexion, while the foot is still going up;
+- its torque peaks about 250 ms after the start of the burst and turns the foot down;
+- as that torque decays, the held 2 N·m bring the foot back up, and the stretch fires the next burst.
+
+**The oscillation is not numerical.** At half the step the period is the same within 1%, the
+excursion is within the spread of the cycles, and the cycle lasts the 10 s as well. That is the test
+of issue #81.
+
+**One change at a time.** Each row is E9 for 6 s with the one change it names, at seed 1.
+
+| change from E9 | before the push | after the push |
+|---|---|---|
+| Ia→motoneuron 0.3 µS (S0) | still | 29 spikes of the soleus in the push and none after; the foot rests at 10.44° |
+| Ia→motoneuron 0.45 µS (×1.5) | still | a burst of 363 spikes in the push and one of about 95; no spike after about 2.6 s, and the foot comes to rest at 10.44° |
+| Ia→motoneuron 0.75 µS (×2.5), 10 s | the soleus fires (599 spikes of motoneurons from 1 to 2 s) and the foot oscillates, 5.7° from peak to peak from 1.5 to 2 s | 435.1 ± 9.3 ms (2.30 Hz), 6.7 ± 0.8° |
+| Ia→motoneuron 0.9 µS (×3), 5 s | the same, 1051 spikes and 7.5° | 457.7 ± 10.2 ms (2.19 Hz), 10.3 ± 0.8° (4 cycles); without the push, 452.8 ± 12.4 ms and 7.8 ± 0.9° |
+| `gammaCa` 0.3, the persistent current of the dendrite | the soleus fires (756) and the foot oscillates (5.4°) | 419.7 ± 5.1 ms (2.38 Hz), 6.3 ± 0.5° |
+| `gammaCa` 0.3 with 0.45 µS | still | sustained: 402.3 ± 9.5 ms (2.49 Hz), 3.4 ± 0.4° |
+| reciprocal Ia inhibition: the IaIn of IN_ext and IN_flex on | still | sustained: 423.6 ± 4.4 ms (2.36 Hz), 3.2 ± 0.4° |
+| presynaptic inhibition of the Ia terminals on SOL, MG and LG from `TA:Ia`, gain 0.1, latency 20 ms, τ 100 ms | still | 414 spikes in the push and 6 after 3 s; rest at 10.44° |
+| the same with gain 0.3 | still | no spike; rest at 10.44° |
+| the push without the held torque | still | after the burst of the push, two smaller bursts, 426 and 439 ms apart (164 and 100 spikes in their cycles), then 5 spikes; rest at 7.29° from about 3.8 s |
+| the held torque without the push: a step of 2 N·m | still | sustained: 400.7 ± 9.1 ms (2.50 Hz), 2.3 ± 0.3° |
+| inertia 0.0072 kg·m², the original | still | sustained: 411.7 ± 11.4 ms (2.43 Hz), 2.9 ± 0.4° |
+| stiffness 60 N·m/rad, from 2.4° (rest at 3.37°) | still | one burst of 438 spikes; rest at 4.92° |
+| the joint of the original, 320 N·m/rad and 0.0072 kg·m², from 0.5° (rest at 0.74°) | still | the push moves the foot 1.3° and fires nothing; rest at 1.08° |
+| the same, with the push scaled to the stretch of E9: 34 N·m for 40 ms, then 18.5 N·m | still | a stretch of 6.8° and one burst of 814 spikes, whose torque reaches −27.5 N·m and turns the foot to −1.41°; rest at 3.92° |
+| the activation of the original in the Hill muscle (no `hillActivation`) | still | 591 spikes in the push and 38 after 3 s; rest at 10.44° |
+| the same with 0.75 µS | 90 spikes of motoneurons from 1 to 2 s | 848 spikes in the push and 693 after 3 s; the foot comes to rest near 10.4° |
+| the same with 0.9 µS | 399 spikes, 1.0° | small, irregular cycles: 337.7 ± 49.1 ms (2.96 Hz), 0.9 ± 0.3° |
+| the twitches of the triceps 0.6 times as long (the times to peak and to half relaxation of `motorUnitRaikova` in SOL, MG and LG) | still | sustained: 279.1 ± 3.8 ms (3.58 Hz), 3.7 ± 0.5°; the burst lasts 56 ± 4 ms |
+| the same with 0.75 µS | the soleus fires (1478) and the foot oscillates (4.1°) | 290.9 ± 3.1 ms (3.44 Hz), 6.7 ± 0.4°; the torque peaks 179 ± 3 ms after the start of the burst |
+
+**What the runs show.**
+
+- **The loop alone sustains the oscillation, in a window of gain.** With the joint near the
+  stiffness of people and the triceps at rest, the stretch reflex turns a quick stretch into bursts
+  that do not decay while the foot is held up. There is no central oscillator in the model, so this
+  is clonus by the loop, as Hidler and Rymer (1999) explain it. At 0.45 µS the cycle decays in two
+  bursts, and at 0.6 µS it is sustained. From 0.75 µS the soleus fires before the push and the foot
+  oscillates with no push at all, which is a tremor of the model rather than clonus.
+- **The persistent current of the dendrite lowers the gain that is needed.** Hidler and Rymer place
+  the excitability of the pool here. With `gammaCa` 0.3, 0.45 µS sustains the cycle, and 0.6 µS makes
+  the soleus fire at rest.
+- **The presynaptic inhibition removes the oscillation; the reciprocal inhibition does not.**
+  - Both take the Ia of the TA as their source here. With the fusimotor drive of S0, those Ia fire at
+    about 19 spikes/s at rest, so the presynaptic inhibition is mostly tonic.
+  - At steady state the inhibition removes about gain × rate × τ of the release: 19% with a gain of
+    0.1 and 57% with 0.3. That takes the effective gain to about 0.49 and 0.26 µS, below the 0.6 µS
+    that sustains the cycle and near or under the 0.45 µS at which it decays.
+  - The IaIn of IN_ext inhibit the triceps when the Ia of the TA fire, that is when the TA is
+    stretched as the foot goes down. That is out of phase with the bursts of the soleus, which may
+    be why the cycle stays. This reading was not tested.
+- **The held torque sustains the cycle; the push only starts it.** This is the order of the clinical
+  test. Without the hold, the foot goes back to its angle of rest and each return stretches the
+  soleus less than the one before. With the hold alone, its step of 2 N·m is stretch enough to start
+  the cycle.
+- **The stiff joint of the original removes the oscillation, even with the same stretch.** With
+  320 N·m/rad, the torque of one burst moves the foot about nine times less than with 20 N·m/rad
+  (a static stiffness of about 336 N·m/rad, if the muscles and the load add the 16 N·m/rad they add
+  to 20, against 36.4), and one burst is all there is. With 60 N·m/rad there is also one burst. The inertia does not matter.
+- **The frequency is half that of people, and the twitches set most of it.**
+  - With the twitches of S0, every run that sustains the cycle beats at 2.2 to 2.5 Hz, against
+    5.4 ± 0.9 Hz (4.5–7.0) in Wallace et al. (2012).
+  - The excursion near the threshold, 2.3 to 3.4°, is a third of their 10 ± 3°. At 0.9 µS it is
+    10.3°, theirs, but there the foot already oscillates before the push.
+  - The period is about the time from the start of a burst to the peak of its torque, 250 ms, plus
+    the return of the foot. The S units of the soleus of S0 have twitches with a time to peak of 170
+    to 140 ms and a half relaxation of 310 to 260 ms (`motorUnitRaikova`, from ReMoto_AIDP).
+  - With those times 0.6 times as long in the triceps, the torque peaks 180 to 190 ms after the start
+    of the burst, and the cycle beats at 3.4 to 3.6 Hz. The period falls by 31 to 33%, less than the
+    40% of the twitches; the part that does not shorten would be the delays of the loop, which were
+    not measured apart.
+  - The activation of the original in the Hill muscle also shortens the period, to 338 ms, but it
+    needs 0.9 µS and its cycles are small and irregular.
+  - No twitch tried here brings the clonus to the frequency of people. Whether shorter twitches of
+    the soleus, closer to those of people, would do it is the open question. The twitches of people
+    were not compared here.
+
+**What the scenario does not have.**
+
+- The push is a torque, not a hand that follows the foot. Its 6 N·m for 40 ms and the 2 N·m held have
+  no source: they were chosen to stretch the triceps quickly and keep it stretched, as the test does.
+- The stiffness of 20 N·m/rad was chosen, not identified, and the muscles of S0 were not identified.
+- The gain of 0.6 µS is that of configuration 24, not a measure of people with clonus.
+- The variations were run with one seed.
+
+No default of the model was changed: without the two keys the joint is the original, and the
+other public scenarios keep their references.

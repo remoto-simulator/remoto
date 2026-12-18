@@ -178,6 +178,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   40 ms hashes they had, and `aidp-position-task-s0` gives the same outputs at its 12 s, bit for bit.
   `PositionTaskAnkleTest` and `PositionJointOptionTest` check it. They are set in the scenario file;
   the editor does not show them, and keeps them when it saves.
+- **Public scenario E9, ankle clonus** (issue #109): `ankle-clonus`, the position task of S0 at rest
+  with a joint of 20 N·m/rad and 0.02 kg·m², the Ia→motoneuron gain of the triceps surae doubled
+  (0.6 µS), and the clinical test of clonus: 6 N·m into dorsiflexion for 40 ms at 2 s and 2 N·m held
+  afterwards. The foot does not come back to rest: the soleus fires a burst every 407 ms (2.46 Hz)
+  and the ankle swings 2.9° from peak to peak (seed 1, step 0.05 ms, from 3 to 6 s), as long as the
+  torque is held and also at half the step; people with a spinal cord injury beat at 5.4 ± 0.9 Hz
+  with 10 ± 3° (Wallace, Ross and Thomas, 2012). Section 28 of `MODEL-NOTES.md` gives the window of
+  gain in which the loop sustains it, what the persistent current, the two inhibitions, the push, the
+  held torque and the joint change, and the hypothesis on the frequency. Its 40 ms and full-duration
+  references come with it.
 - **The short-range stiffness of the Hill muscle, as an option** (engine `srs1`, issue #144):
   `hillShortRangeStiffness`, per muscle (`"SOL": [280, 0.0057, 100]`), adds to the Hill muscle a
   force in parallel with the active element: γ times the active force at the length of the fiber,
