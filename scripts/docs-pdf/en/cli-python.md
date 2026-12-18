@@ -367,6 +367,7 @@ scenarios, runs simulations and talks to a server (it needs only numpy and reque
 | `nwb` | pynwb | `to_nwb`, `write_nwb`: the Neurodata Without Borders file |
 | `calibrate` | optuna | `calibrate`: finding the descending command that gives a rate or a force |
 | `analysis` | scipy | `steady`, `emg_spectrum` and `emg_periodogram`: the filters and the spectrum to measure a contraction as an experiment does |
+| `datasets` | scipy, h5py | `pyremoto.datasets`: the readers of the public datasets (MAT files, version 7.3 included) |
 
 To install without cloning the repository:
 `pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"`.
@@ -442,6 +443,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `emg_periodogram(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)` | measuring a contraction as an experiment does (extra `analysis`) |
 | `morris_design(...)`, `morris(...)`, `sobol_design(...)`, `sobol(...)`, in `pyremoto.sensitivity` | which parameter moves which measure: the screening of Morris and the Sobol indices, from the runs of a design |
 | `prior_design(...)`, `fit_surrogate(...)`, `Bank(...).posterior(...)`, `recovery(...)`, in `pyremoto.inference` | the parameters from the measures of an exam, with their uncertainty: a surrogate of ReMoto, the posterior with the noise of the exam, and the recovery test |
+| `load_hug2021(folder)`, `load_caillet2023(folder)` and one function more per dataset, in `pyremoto.datasets` | a public dataset the user downloaded, its files checked against its record in `datasets/`, read into the objects of a run (extra `datasets`) |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, file)` | export (extras `neo` and `nwb`) |
 
 Every function has its documentation, which Python shows with `help(name)`, for instance
