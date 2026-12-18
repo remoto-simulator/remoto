@@ -258,6 +258,34 @@ class Scenario:
             result[nerve] = {"spinal_entry": spinal, "end_plate": end_plate}
         return result
 
+    def move_stimulus(self, nerve: str, end_plate: float) -> dict[str, float]:
+        """Moves the point of the stimulus of a nerve along it, as the second point of an exam (issue #126).
+
+        The nerve runs from the end plate to the spinal entry, ``STIMULUS_END_PLATE +
+        STIMULUS_SPINAL_ENTRY`` m in the table ``NERVE``; that length stays, and the point of the
+        stimulus goes to ``end_plate`` m from the end plate, from 0 to the length. Nothing else
+        changes, so two runs that differ only here are the distal and the proximal stimulus of a
+        study of conduction: the latency of the M wave follows the way from the point to the end
+        plate, that of the H reflex the way of the afferent from the point to the spinal entry. The
+        stretch of ``settings["axonSegment"]`` keeps its place, since it is given in m from the end
+        plate too. Returns the two distances now in the scenario (rounded to the micrometer).
+
+        >>> s.move_stimulus("PTN", end_plate=0.08)     # 0.12 m below the popliteal fossa
+        {'spinal_entry': 0.72, 'end_plate': 0.08}
+        """
+        table = self.table("NERVE")
+        rows = [r for r in table if r["CD_NERVE"] == nerve]
+        if not rows:
+            raise KeyError(f"no nerve {nerve!r} in the table NERVE; nerves: {[r['CD_NERVE'] for r in table]}")
+        length = float(rows[0]["STIMULUS_SPINAL_ENTRY"]) + float(rows[0]["STIMULUS_END_PLATE"])
+        if isinstance(end_plate, bool) or not isinstance(end_plate, (int, float)) or not 0 <= end_plate <= length:
+            raise ValueError(f"{nerve}: end_plate is a distance in m from the end plate, from 0 to the length "
+                             f"of the nerve, {length:g} m; got {end_plate!r}")
+        end_plate = round(float(end_plate), 6)
+        spinal = round(length - end_plate, 6)
+        table.set({"STIMULUS_SPINAL_ENTRY": spinal, "STIMULUS_END_PLATE": end_plate}, CD_NERVE=nerve)
+        return {"spinal_entry": spinal, "end_plate": end_plate}
+
     # ---------------------------------------------------------------- tables
 
     @property

@@ -357,6 +357,27 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `python/examples/ankle_emg_spectrum.py --muaps aidp-drawn` runs the positions drawn. The validity
   matrix has two rows more. No default changes and no result changes.
 
+- **Conduction at two points, and a block in a stretch of the axon** (issue #126). The new setting
+  `axonSegment` gives, per motoneuron pool, a stretch of the nerve in m from the end plate (`from`,
+  `to`, on the axis of `STIMULUS_END_PLATE`) and `velocityFactor`, the velocity inside it over that
+  of each axon (above 0 to 1, 1 without it). The blocked axons of `axonConductionBlock` are blocked
+  only there and conduct at their own velocity elsewhere, so a stimulus below the stretch gives the
+  whole M wave and one above it does not; every axon of the pool conducts at `velocityFactor` times
+  its velocity inside it. A simulation first confirmed the reading of the code: the block along the
+  whole axon takes the same axons out of the M wave at every point (half of the soleus pool blocked
+  leaves 0.79 of the amplitude 0.12 m below the popliteal fossa and 0.81 at it, with a pulse of
+  40 mA on `projectfr-h-reflex-m-wave`). With the stretch between the two points, the distal run is
+  that of no block, bit for bit, and the proximal amplitude is 0.73 of the distal, against 0.90
+  without a block; half the velocity in the stretch lowers the velocity between the points to 0.75
+  of it (`AxonSegmentOptionTest`). In pyremoto, `Scenario.move_stimulus` moves the point of the
+  stimulus along a nerve and keeps its length, and `two_point_conduction` gives, from the
+  `evoked_response` at each point, the ratios proximal over distal of the amplitude, the area and
+  the duration and the velocity between the points (`TwoPointConduction`). The models and scripting
+  guides, in English and Portuguese, and section 27 of `MODEL-NOTES.md` explain it, with the
+  criteria of conduction block and of temporal dispersion of the 2021 guideline of the EAN/PNS as
+  two articles that apply it report them (the guideline itself was not read). Without the setting
+  nothing changes, bit for bit, and the engine version is the same.
+
 ### Changed
 
 - **A field of real numbers shows a decimal place on the screens of the editor** (issue #141), in

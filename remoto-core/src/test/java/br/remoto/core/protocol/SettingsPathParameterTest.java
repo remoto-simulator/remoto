@@ -86,6 +86,9 @@ class SettingsPathParameterTest {
         // and through temperatures (issue #124)
         ScenarioParameter skin = ScenarioParameter.parse("settings.skinTemperature");
         assertThat(String.valueOf(skin.read(skin.apply(scenario, 28)))).isEqualTo("28.0");
+        // and through the velocity in a stretch of the axons (issue #126)
+        ScenarioParameter stretch = ScenarioParameter.parse("settings.axonSegment.SOL.velocityFactor");
+        assertThat(String.valueOf(stretch.read(stretch.apply(scenario, 0.5)))).isEqualTo("0.5");
     }
 
     @Test
@@ -96,7 +99,8 @@ class SettingsPathParameterTest {
                 "settings.motoneuronLoss.SOL", "settings.reinnervation.SOL", "settings.presynapticInhibition.Ia>SOL.gain",
                 "settings.persistentModulation.SOL", "settings.afferentLoss.SOL:Ia",
                 "settings.axonVelocityDistribution.SOL.sd", "settings.axonVelocityDistribution.SOL:Ia.max",
-                "settings.subjectSeed", "settings.skinTemperature", "settings.nerveStimulus.PTN.temperature"}) {
+                "settings.subjectSeed", "settings.skinTemperature", "settings.nerveStimulus.PTN.temperature",
+                "settings.axonSegment.SOL.from", "settings.axonSegment.SOL.velocityFactor"}) {
             assertThat(ScenarioParameter.parse(spec).spec()).isEqualTo(spec);
         }
     }

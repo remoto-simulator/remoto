@@ -85,6 +85,7 @@ class SettingsKeysTest {
                 }
                 case ReMoto.MN -> {
                     neuron.setBlockedAxons(0.1);
+                    neuron.setAxonSegment(new br.remoto.core.model.neuron.AxonSegment(0.1, 0.12, 0.8));
                     neuron.setMotoneuronLoss(0.1);
                     neuron.setReinnervation(0.5);
                     neuron.setReinnervationRule(NeuronVO.REINNERVATION_NEIGHBORS);
@@ -118,6 +119,8 @@ class SettingsKeysTest {
                 .as("both ends of the persistent sodium of a type are written").hasSize(2);
         assertThat(map(map(stored.settings().get(LegacySettings.AXON_VELOCITY_DISTRIBUTION)).values().iterator().next()))
                 .as("mean, sd, min and max of a velocity distribution are written").hasSize(4);
+        assertThat(map(map(stored.settings().get(LegacySettings.AXON_SEGMENT)).values().iterator().next()))
+                .as("from, to and velocityFactor of a stretch are written").hasSize(3);
         assertThat(map(stored.settings().get("jointAngleSignal")))
                 .as("shape, the eight parameters and the points").hasSize(10);
         assertThat(LegacyJson.problems(legacy)).isEmpty();

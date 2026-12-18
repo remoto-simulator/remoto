@@ -765,6 +765,19 @@
             motoneurônios disparam no soma e aparecem no raster, mas nada chega à placa motora: é o bloqueio de
             condução das doenças desmielinizantes, adaptado da versão em Fortran, e o único lugar em que os disparos que
             você vê e a força que você mede discordam de propósito.</p>
+          <p id="axon-segment">O bloqueio também pode ficar num <b>trecho</b> do axônio (novo no ReMoto 4.7), dado em metros
+            a partir da placa motora, ao longo do nervo. Os axônios bloqueados param os disparos ali e conduzem com a
+            própria velocidade no resto, e todos os axônios do núcleo podem ficar mais lentos dentro do trecho, por um
+            fator. Um estímulo abaixo do trecho dá então a onda M inteira, e um acima dele, uma onda menor: é assim que
+            a clínica encontra um bloqueio, comparando a resposta ao estímulo distal com a resposta ao proximal, e uma
+            lentidão entre os dois pontos atrasa a resposta proximal e a alonga (<i>dispersão temporal</i>). Os
+            critérios da diretriz de 2021 (<a href="#ref-vandenbergh-2021">Van den Bergh e colegas, 2021</a>), como os
+            relatam <a href="#ref-vandoorn-2026">van Doorn e colegas (2026)</a>, contam como bloqueio uma queda de pelo
+            menos 30% na amplitude da fase negativa, do proximal para o distal, e deixam o nervo tibial de fora; uma
+            queda desse tamanho com dispersão acentuada pode ser o cancelamento das fases dos potenciais, e não um
+            bloqueio (<a href="#ref-mercan-2025">Mercan e colegas, 2025</a>). Com metade do núcleo do sóleo bloqueada
+            entre dois pontos do nervo tibial, contada do axônio mais lento, o modelo perde 27% da amplitude no ponto
+            proximal e nada no distal; as medidas e os motivos estão no <code>MODEL-NOTES.md</code>, seção 27.</p>
           <p>Um núcleo pode, em vez disso, <b>perder</b> uma fração dos motoneurônios, contada do maior. Um
             motoneurônio perdido nunca dispara, nem no soma nem no axônio: não aparece no raster, não faz força nem
             EMG, não excita células de Renshaw e não responde ao estímulo do nervo. O bloqueio mantém o soma e a
@@ -1115,6 +1128,9 @@
           <li id="ref-lytton-1996"><a class="t" href="https://doi.org/10.1162/neco.1996.8.3.501" target="_blank" rel="noopener">Optimizing synaptic conductance calculation for network simulations</a>
             <span>Lytton, W. W. <em>Neural Computation</em>, 8(3), 501&ndash;509, 1996.</span>
           </li>
+          <li id="ref-mercan-2025"><a class="t" href="https://doi.org/10.1111/ene.70450" target="_blank" rel="noopener">Defining true motor conduction block in chronic immune-mediated demyelinating neuropathies: a temporal dispersion-based electrodiagnostic approach</a>
+            <span>Mercan, M.; Yayla, V.; Kurt, A. <em>European Journal of Neurology</em>, 32(12), e70450, 2025.</span>
+          </li>
           <li id="ref-mileusnic-2006"><a class="t" href="https://doi.org/10.1152/jn.00868.2005" target="_blank" rel="noopener">Mathematical models of proprioceptors. I. Control and transduction in the muscle spindle</a>
             <span>Mileusnic, M. P.; Brown, I. E.; Lan, N.; Loeb, G. E. <em>Journal of Neurophysiology</em>, 96(4), 1772&ndash;1788, 2006.</span>
           </li>
@@ -1138,6 +1154,12 @@
           </li>
           <li id="ref-sleutjes-2023"><a class="t" href="https://doi.org/10.1088/1741-2552/acfe9d" target="_blank" rel="noopener">Simulating progressive motor neuron degeneration and collateral reinnervation in motor neuron diseases using a dynamic muscle model based on human single motor unit recordings</a>
             <span>Sleutjes, B. T. H. M.; Stikvoort Garc&iacute;a, D. J. L.; van Doorn, P. A.; Goedee, H. S.; van den Berg, L. H. <em>Journal of Neural Engineering</em>, 20(5), 056039, 2023.</span>
+          </li>
+          <li id="ref-vandenbergh-2021"><a class="t" href="https://doi.org/10.1111/ene.14959" target="_blank" rel="noopener">European Academy of Neurology/Peripheral Nerve Society guideline on diagnosis and treatment of chronic inflammatory demyelinating polyradiculoneuropathy: report of a joint Task Force &mdash; second revision</a>
+            <span>Van den Bergh, P. Y. K.; van Doorn, P. A.; Hadden, R. D. M.; et al. <em>European Journal of Neurology</em>, 28(11), 3556&ndash;3583, 2021.</span>
+          </li>
+          <li id="ref-vandoorn-2026"><a class="t" href="https://doi.org/10.1111/ene.70726" target="_blank" rel="noopener">The diagnostic accuracy of the second revision of the European Academy of Neurology/Peripheral Nerve Society guideline for diagnosing chronic inflammatory demyelinating polyradiculoneuropathy</a>
+            <span>van Doorn, I. N.; Baars, A. E.; Wieske, L.; Jacobs, B. C.; Kuitwaard, K.; van der Pol, W. L.; van Doorn, P. A.; van Schaik, I. N.; Eftimov, F.; Goedee, H. S.; Drenthen, J.; Verhamme, C. <em>European Journal of Neurology</em>, 33(8), e70726, 2026.</span>
           </li>
         </ol>
       </div>

@@ -59,6 +59,12 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// slowest one (in the scenario settings, "axonConductionBlock"); 0 = none, as in the original
 	protected double blockedAxons;
 
+	// Motoneurons: the stretch of the axons of the pool where the conduction block sits and where
+	// they all conduct at a fraction of their velocity, in m from the end plate along the nerve (in
+	// the scenario settings, "axonSegment", issue #126); null = no stretch, the block holds along
+	// the whole axon, as in the original
+	protected br.remoto.core.model.neuron.AxonSegment axonSegment;
+
 	// Motoneurons: the fraction of the pool that was lost, counted from the largest motoneuron down
 	// (in the scenario settings, "motoneuronLoss"); 0 = none, as in the original
 	protected double motoneuronLoss;
@@ -522,6 +528,12 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( blockedAxons < 0 || blockedAxons > 1 )
 			throw new IllegalArgumentException(Texts.text("neuron.blockedAxons", "a fração bloqueada vai de 0 (nenhum) a 1 (a piscina inteira)"));
 		this.blockedAxons = blockedAxons;
+	}
+	public br.remoto.core.model.neuron.AxonSegment getAxonSegment() {
+		return axonSegment;
+	}
+	public void setAxonSegment(br.remoto.core.model.neuron.AxonSegment axonSegment) {
+		this.axonSegment = axonSegment;
 	}
 	public double getPersistentSodium1() {
 		return persistentSodium1;

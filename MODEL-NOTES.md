@@ -4462,3 +4462,91 @@ order 4), three seeds a level, against the people of each level:
 No default of the model was changed. The grid is a search on one level and one seed, and the check
 of its best command at four levels and three seeds is against the same people: a fit, not a test on
 data held out of it.
+
+## 27. Conduction at two points and a block in a stretch of the axon
+
+**In the clinic, a conduction block is found by comparing two points.** The nerve is stimulated
+distally and proximally, and the compound muscle action potential (CMAP) to each is compared: a block
+between the points lowers the amplitude and the area of the negative phase of the proximal one and
+leaves the distal one whole, and a slowing between them delays the proximal one and lengthens it
+(temporal dispersion). In ReMoto each nerve has one point of stimulus, and until now the block of
+`axonConductionBlock` held along the whole axon: the velocity of a blocked axon becomes 0, which
+`Motoneuron.setLatencies` takes as the minimum of 0.01 m/s, tens of seconds to the end plate.
+
+**The simulation confirms the reading of the code: the block of before acts at every point.**
+`AxonSegmentOptionTest` runs `projectfr-h-reflex-m-wave` (its seed, step 0.05 ms, 30 ms) with the
+pulse at 40 mA, which recruits every motor axon of the soleus (the M wave is the same from 25 mA up),
+and the stimulus at two points of the posterior tibial nerve, which runs 0.8 m from the end plate to
+the spinal entry: at 0.2 m from the end plate, the point of the scenario, and at 0.08 m. The M wave is
+measured on `emg-bruto-SOL` from 5 to 25 ms with the measures of the runner (`amp`, `area`,
+`latency`, `duration`, issue #120). Without a
+block it is 5.70 mV at the distal point and 5.13 mV at the proximal one, a ratio of 0.90 (area 0.97,
+duration 1.05). With half of the pool blocked along the whole axon, counted from the slowest, it is
+4.48 and 4.18 mV: 0.79 and 0.81 of the amplitude without a block. The same axons leave the M wave at
+both points, as a loss of axons would. Half of the pool blocked takes only about a fifth of the
+amplitude, because the block counts from the slowest axons, those of the S units, and the
+potentials of the fast units are the largest (as the description of the scenario says).
+
+**The stretch (`axonSegment`, issue #126).** Per motoneuron pool, `from` and `to` give a stretch of
+the nerve in m from the end plate, on the axis of `STIMULUS_END_PLATE` (the spinal entry is at
+`STIMULUS_END_PLATE + STIMULUS_SPINAL_ENTRY`), and `velocityFactor`, from above 0 to 1 (1 without it),
+the velocity inside the stretch over that of each axon. With the stretch:
+
+- **The blocked axons are blocked only there.** Outside it they conduct at their own velocity, so a
+  spike of the stimulus below the stretch reaches the muscle, and one above it does not. A spike of the
+  stimulus does not reach the soma across the stretch, nor the spike of the soma the muscle
+  (`Motoneuron.isBlockedToSpinal`, `isBlockedToEndPlate`). A way that only touches an end of the stretch
+  is not stopped; a stimulus inside it reaches neither side.
+- **Every axon of the pool is slower inside the stretch**, by `velocityFactor`. Its latencies add the
+  length outside at its velocity and the length inside at the velocity of the stretch, each rounded
+  to the step, as before (`AxonSegment.conductionMs`). The velocity of an axon is that of the tables,
+  or of `axonVelocityDistribution`, and after `skinTemperature`; the table of motoneuron properties
+  shows it, the velocity outside the stretch, also for a blocked axon.
+- **What stays as it was.** The afferents have no stretch, and the spike of a soma reaches its
+  synapses on the Renshaw cells whatever the stretch, since they are next to the soma. There is one
+  stretch per pool, the same for all its axons.
+
+Without the setting nothing changes, bit for bit (the golden masters); the engine version is the same.
+A stretch with no block and `velocityFactor` 1 also changes nothing, bit for bit, at both points.
+
+**The two points (`Scenario.move_stimulus` and `two_point_conduction` in `pyremoto`).** The first
+moves the point of the stimulus of a nerve along it and keeps its length; the second takes the
+`evoked_response` to each point and the distance between them and gives the ratios proximal over
+distal of the amplitude, of the area and of the duration, and the velocity between the points,
+their distance over the difference of the latencies. With the stretch from 0.12 to 0.16 m, between
+the two points of the test:
+
+- **Half of the pool blocked in the stretch**: the distal run is the run without a block, bit for
+  bit, and the M wave of the proximal one is that of the block of before, bit for bit, since the same
+  axons are blocked and the others conduct as before. The proximal amplitude is 0.73 of the distal
+  (a drop of 27%; area 0.73), against 0.90 without a block.
+- **Half the velocity in the stretch, no block**: the distal M wave does not change, and the velocity
+  between the points falls from 51.4 to 38.6 m/s, 0.75 of it, as `0.12 / (0.08 / v + 0.04 / (v / 2))`
+  gives. The proximal amplitude falls by 3.4% (5.13 to 4.96 mV) and its duration grows from 2.71 to
+  2.75 ms: with no axon blocked, the dispersion alone lowers it, by the cancellation of the phases of
+  the potentials.
+
+These two points are a demonstration on the nerve of the scenario, 0.12 m apart; they are not the
+sites of a clinical montage of the soleus, which is usually stimulated at the popliteal fossa only.
+
+**The criteria of the clinic, as reported, and what they say of these numbers.** The 2021 guideline
+of the European Academy of Neurology and the Peripheral Nerve Society for chronic inflammatory
+demyelinating polyradiculoneuropathy (Van den Bergh et al., 2021, *Eur J Neurol* 28:3556–3583,
+also in *J Peripher Nerv Syst*) was not read here: its publisher refused the automated reading. Two
+articles on PMC that apply it report its criteria. I. N. van Doorn et al. (2026, *Eur J Neurol*
+33:e70726) report a conduction
+block as a reduction of at least 30% of the negative-peak CMAP amplitude, proximal against distal (at
+least 50% between the axilla and Erb's point), with the tibial nerve excluded; a temporal dispersion
+in the tibial nerve as an increase of at least 100% of the CMAP duration, proximal against distal;
+and, in the guideline of 2010 (EFNS/PNS; Van den Bergh et al., 2010, *Eur J Neurol* 17:356–363), a
+partial conduction block of at least 50%. Mercan et al.
+(2025, *Eur J Neurol* 32:e70450) report that the 2021 revision kept a single benchmark of a reduction
+above 30%, and argue that a reduction of 30% with a marked dispersion is more likely the cancellation
+of phases than a true block. The threshold of the dispersion in the other nerves was not read in a
+source.
+
+So, of the numbers above: the soleus is a muscle of the tibial nerve, which the 2021 criterion of
+block leaves out; and half of the pool blocked between the points, from the slowest axon, gives a
+drop of 27%, below the 30% of that criterion, because the slowest units carry little of the
+amplitude; a block that reaches it would need a larger fraction of the pool (not measured here).
+No default of the model was changed.

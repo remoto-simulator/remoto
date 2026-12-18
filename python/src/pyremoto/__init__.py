@@ -21,10 +21,11 @@ from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
                         set_descending_command)
 from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse, PowerLaw,  # noqa: E402
-                       Recruitment, Spectrum, Steady, Synchrony, Trapezoid, UnitStatistics, cumulative_coherence,
+                       Recruitment, Spectrum, Steady, Synchrony, Trapezoid, TwoPointConduction, UnitStatistics,
+                       cumulative_coherence,
                        delta_f, discharge_statistics, emg_periodogram, emg_spectrum,
                        evoked_response, population_synchrony, power_law, recruitment, steady,
-                       trapezoid_phases)
+                       trapezoid_phases, two_point_conduction)
 from .neo_export import to_neo  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
 
@@ -34,6 +35,7 @@ __all__ = [
     "sweep_local", "calibrate", "Calibration", "Trial", "rate_targets", "relative_error",
     "set_descending_command",
     "steady", "Steady", "emg_spectrum", "emg_periodogram", "DE_FREITAS_NOTCHES_HZ", "Spectrum", "evoked_response", "EvokedResponse",
+    "two_point_conduction", "TwoPointConduction",
     "discharge_statistics", "UnitStatistics", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",
     "delta_f", "DeltaF",
     "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law", "PowerLaw",

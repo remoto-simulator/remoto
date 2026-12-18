@@ -554,6 +554,27 @@ and the two agree. An instant not found in the window is `nan`, and so is what d
 Measure `emg-bruto-<M>`, the EMG without noise: on `emg-<M>` the noise and the filter move the
 baseline.
 
+Two responses of the same muscle, to a distal and to a proximal stimulus, give the conduction
+between the two points (issue #126). `Scenario.move_stimulus` moves the point of the stimulus along
+the nerve and keeps its length, and `two_point_conduction` returns a `TwoPointConduction`, with the
+ratios proximal over distal of the amplitude, the area and the duration and the velocity between
+the points:
+
+```python
+from pyremoto import two_point_conduction
+
+s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+distal = s.copy()
+distal.move_stimulus("PTN", end_plate=0.08)                          # 0.12 m below the popliteal fossa
+d, p = (evoked_response(run_local(x, f"results/{n}").series("emg-bruto-SOL"), 5, 25, stimulus_ms=5)
+        for x, n in ((distal, "distal"), (s, "proximal")))
+c = two_point_conduction(d, p, distance_m=0.12)
+c.amplitude_drop, c.duration_increase, c.velocity_m_s
+```
+
+A block between the points is `settings["axonSegment"]`, a stretch in m from the end plate, with
+`axonConductionBlock`; the scripting guide and section 27 of `MODEL-NOTES.md` have the rest.
+
 ## Measure the recruitment in a trapezoid and ΔF in a triangle
 
 ```python

@@ -7,6 +7,7 @@ import br.remoto.core.model.neuron.ContinuousMotoneuronMembrane;
 import br.remoto.core.model.neuron.MotoneuronMembrane;
 import br.remoto.core.model.neuron.MotoneuronMembraneModel;
 import br.remoto.core.model.neuron.AxonNode;
+import br.remoto.core.model.neuron.AxonSegment;
 import br.remoto.core.model.synapse.SynapseGroup;
 import br.remoto.core.simulation.Nerve;
 import br.remoto.core.simulation.ReMoto;
@@ -27,6 +28,13 @@ public class Motoneuron extends SpinalNeuron
 	protected double latencyStimulusSpinal;
 	protected double latencyStimulusEndPlate;
 	protected double latencySpinalEndPlate;
+
+	// The conduction block in one stretch of the axon (scenario settings "axonSegment", issue #126):
+	// a spike of a blocked axon that would cross the stretch stops there, on its way between the
+	// point of the stimulus and the spinal cord or between it and the end plate. Both false
+	// without the setting, and the block of the whole axon is that of the original
+	protected boolean blockedToSpinal;
+	protected boolean blockedToEndPlate;
 
 	protected ArrayList orthodromicSpikeTrain;
 	protected ArrayList antidromicSpikeTrain;
@@ -234,7 +242,8 @@ public class Motoneuron extends SpinalNeuron
 				// o instante interpolado, e não o da grade: ver Membrane.somaSpikeTime
 				double tSpike = membrane.somaSpikeTime();
 				addSomaSpike(tSpike);
-				orthodromicSpikeTrain.add( new Double(tSpike) );
+				if( !blockedToSpinal )
+					orthodromicSpikeTrain.add( new Double(tSpike) );
 			}
 
 			// Verify PIC activation
@@ -260,7 +269,8 @@ public class Motoneuron extends SpinalNeuron
 			if( axonNode.step(nerve.getIntensity()) )
 			{
 				addAxonSpike(t);
-				antidromicSpikeTrain.add( new Double(t) );
+				if( !blockedToSpinal )
+					antidromicSpikeTrain.add( new Double(t) );
 			}
 			return;
 		}
@@ -271,7 +281,8 @@ public class Motoneuron extends SpinalNeuron
 			t - tAxonSpike > miscellaneous.getMnAxonRefractoryPeriod() )
 		{
 			addAxonSpike(t);
-			antidromicSpikeTrain.add( new Double(t) );
+			if( !blockedToSpinal )
+				antidromicSpikeTrain.add( new Double(t) );
 		}
 	}
 
@@ -305,7 +316,8 @@ public class Motoneuron extends SpinalNeuron
 	public void addAxonSpike(double t)
 	{
 		tAxonSpike = t;
-		terminalSpikeTrain.add(new Double(t + latencyStimulusEndPlate));
+		if( !blockedToEndPlate )
+			terminalSpikeTrain.add(new Double(t + latencyStimulusEndPlate));
 	}
 
 	public void setLatencies(double  axonVelocity, double stimulusSpinalDistance, double stimulusEndPlateDistance)
@@ -320,6 +332,52 @@ public class Motoneuron extends SpinalNeuron
 		latencyStimulusSpinal = Math.round(latencyStimulusSpinal/misc.getStep())*misc.getStep();
 		latencyStimulusEndPlate = Math.round(latencyStimulusEndPlate/misc.getStep())*misc.getStep();
 		latencySpinalEndPlate = Math.round(latencySpinalEndPlate/misc.getStep())*misc.getStep();
+	}
+
+	/**
+	 * The latencies of an axon with a stretch of its own (scenario settings "axonSegment", issue
+	 * #126): the time of each way is the length outside the stretch at {@code axonVelocity} plus
+	 * the length inside at the velocity of the stretch, rounded to the step as in
+	 * {@link #setLatencies(double, double, double)}. A {@code blocked} axon conducts at its own
+	 * velocity outside the stretch, and a spike of it that would cross the stretch stops there: the
+	 * spike of the stimulus does not reach the soma, nor the muscle, when the stretch lies on that
+	 * way, and the spike of the soma does not get past it. Its latencies are the times the spike
+	 * would take, were it not stopped.
+	 *
+	 * @param segment the stretch, in m from the end plate along the nerve, which ends at the spinal
+	 *                entry, {@code stimulusEndPlateDistance + stimulusSpinalDistance} from it
+	 */
+	public void setLatencies(double axonVelocity, double stimulusSpinalDistance, double stimulusEndPlateDistance,
+			AxonSegment segment, boolean blocked)
+	{
+		if( axonVelocity < 0.01 )
+			axonVelocity = 0.01;
+
+		double stimulus = stimulusEndPlateDistance;
+		double spinal = stimulusEndPlateDistance + stimulusSpinalDistance;
+
+		latencyStimulusSpinal = segment.conductionMs(stimulus, spinal, axonVelocity);
+		latencyStimulusEndPlate = segment.conductionMs(0, stimulus, axonVelocity);
+		latencySpinalEndPlate = segment.conductionMs(0, spinal, axonVelocity);
+
+		latencyStimulusSpinal = Math.round(latencyStimulusSpinal/misc.getStep())*misc.getStep();
+		latencyStimulusEndPlate = Math.round(latencyStimulusEndPlate/misc.getStep())*misc.getStep();
+		latencySpinalEndPlate = Math.round(latencySpinalEndPlate/misc.getStep())*misc.getStep();
+
+		blockedToSpinal = blocked && segment.blocks(stimulus, spinal);
+		blockedToEndPlate = blocked && segment.blocks(0, stimulus);
+	}
+
+	/** Whether a spike of the stimulus is stopped on its way to the soma (scenario settings "axonSegment", issue #126). */
+	public boolean isBlockedToSpinal()
+	{
+		return blockedToSpinal;
+	}
+
+	/** Whether a spike of the stimulus is stopped on its way to the muscle (scenario settings "axonSegment", issue #126). */
+	public boolean isBlockedToEndPlate()
+	{
+		return blockedToEndPlate;
 	}
 
 	public double getLatencySpinalEndPlate() {
