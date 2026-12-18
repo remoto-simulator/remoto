@@ -4,17 +4,22 @@ The search runs here on a stand-in for the simulator, a formula from the command
 so that these tests need no engine; ``test_engine.py`` runs a short one on the engine itself.
 """
 
+import importlib.util
 import math
+import sys
+import types
 from pathlib import Path
 
 import pytest
 
 from pyremoto import (Calibration, Convergence, Scenario, Trial, calibrate, rate_targets, relative_error,
-                      set_descending_command)
+                      set_common_modulation, set_descending_command)
 from pyremoto.calibrate import DEFAULT_SPACE
 
 REPO = Path(__file__).resolve().parents[2]
 SOLEUS = REPO / "scenarios" / "remoto-17-default-soleus-contraction.json"
+FULL = REPO / "scenarios" / "modelo-completo.json"  # CM_ext and CM_flex both active
+TA_TRAPEZOID = REPO / "scenarios" / "recruitment-ta-trapezoid.json"
 
 
 @pytest.fixture()
@@ -287,3 +292,211 @@ def test_a_bad_space_or_target_is_refused_before_any_simulation(soleus):
         calibrate(soleus, targets, tract="CM_flex", simulate=never)
     with pytest.raises(ValueError, match="at least one trial"):
         calibrate(soleus, targets, n_trials=0, simulate=never)
+
+
+# ---------------------------------------------------------------------------- several tracts and the modulation
+
+
+class _Trial:
+    """A trial of the stand-in for Optuna: fixed fractions of each range, and a record of what was asked."""
+
+    FRACTIONS = (0.5, 0.25, 0.75, 0.1, 0.9)
+
+    def __init__(self, number, calls):
+        self.number, self.calls, self.asked = number, calls, 0
+
+    def _fraction(self):
+        self.asked += 1
+        return self.FRACTIONS[(self.number + self.asked - 1) % len(self.FRACTIONS)]
+
+    def suggest_int(self, name, low, high):
+        self.calls.append((self.number, name, "int", low, high))
+        return int(round(low + self._fraction() * (high - low)))
+
+    def suggest_float(self, name, low, high):
+        self.calls.append((self.number, name, "float", low, high))
+        return low + self._fraction() * (high - low)
+
+
+@pytest.fixture()
+def stand_in_optuna(monkeypatch):
+    """Optuna replaced by a sampler of fixed fractions, so that these tests run without it; returns
+    the record of every suggestion asked, as (trial, name, kind, lowest, highest)."""
+    calls = []
+
+    class Study:
+        def optimize(self, objective, n_trials):
+            for number in range(n_trials):
+                objective(_Trial(number, calls))
+
+    module = types.ModuleType("optuna")
+    module.create_study = lambda direction, sampler: Study()
+    module.samplers = types.SimpleNamespace(TPESampler=lambda seed: None)
+    module.logging = types.SimpleNamespace(set_verbosity=lambda level: None, WARNING=30)
+    monkeypatch.setitem(sys.modules, "optuna", module)
+    return calls
+
+
+def test_a_call_of_one_tract_without_a_modulation_searches_as_before(soleus, stand_in_optuna):
+    """The sampler is asked the same names, ranges and kinds, in the same order, as before #153, and
+    each candidate is the scenario that set_descending_command writes from them: with the same
+    sampler, the same call tries the same candidates and returns the same command."""
+    targets = rate_targets("disparos-SOL", 12.0, 3.0)
+    seen = []
+
+    def simulate(scenario):
+        seen.append(scenario.to_json())
+        return {name: 10.0 for name in targets}
+
+    found = calibrate(soleus, targets, space={**DEFAULT_SPACE, "order": (1.0, 9.0)}, n_trials=3, simulate=simulate)
+    assert [call[1:] for call in stand_in_optuna if call[0] == 0] == [
+        ("axons", "int", 100, 1000), ("connectivity", "float", 0.0, 1.0), ("rate_hz", "float", 10.0, 250.0),
+        ("order", "float", 1.0, 9.0)]
+    assert len(stand_in_optuna) == 12 and len(seen) == 3
+    for trial, written in zip(found.trials, seen):
+        assert written == set_descending_command(soleus.copy(), "CM_ext", **trial.params).to_json()
+    assert found.scenario.to_json() == set_descending_command(soleus.copy(), "CM_ext", **found.params).to_json()
+    assert set(found.params) == {"axons", "connectivity", "rate_hz", "order"}
+
+
+def test_several_tracts_take_one_value_for_all_or_one_each(stand_in_optuna):
+    full = Scenario.load(FULL)
+    seen = []
+
+    def simulate(scenario):
+        seen.append(scenario)
+        return {"mean(forca-SOL)": 1.0}
+
+    found = calibrate(full, {"mean(forca-SOL)": 2.0}, tract=["CM_ext", "CM_flex"], n_trials=2, simulate=simulate,
+                      space={"rate_hz": (100.0, 100.0), "CM_flex.axons": (100, 300), "CM_ext.connectivity": (0.2, 0.2)},
+                      nuclei={"CM_ext": ["SOL"]})
+    assert set(found.params) == {"rate_hz", "CM_flex.axons", "CM_ext.connectivity"}
+    before = _connectivity(full, "CM_ext")
+    for trial, scenario in zip(found.trials, seen):
+        assert _rate(scenario, "CM_ext") == _rate(scenario, "CM_flex") == 100.0
+        assert _tract(scenario, "CM_flex")["QUANTITY"] == trial.params["CM_flex.axons"]
+        assert _tract(scenario, "CM_ext")["QUANTITY"] == _tract(full, "CM_ext")["QUANTITY"]
+        after = _connectivity(scenario, "CM_ext")
+        assert {k: v for k, v in after.items() if k[0] == "SOL"} == {k: 20.0 for k in before if k[0] == "SOL"}
+        assert {k: v for k, v in after.items() if k[0] != "SOL"} == {k: v for k, v in before.items() if k[0] != "SOL"}
+        assert _connectivity(scenario, "CM_flex") == _connectivity(full, "CM_flex")
+    assert [call[1] for call in stand_in_optuna if call[0] == 0] == ["rate_hz", "CM_flex.axons", "CM_ext.connectivity"]
+    assert [call[2] for call in stand_in_optuna if call[0] == 0] == ["float", "int", "float"]
+
+
+def test_a_space_of_several_tracts_is_checked_before_any_simulation(soleus, stand_in_optuna):
+    full = Scenario.load(FULL)
+    target = {"mean(forca-SOL)": 2.0}
+
+    def never(_):
+        raise AssertionError("nothing should be simulated")
+
+    with pytest.raises(ValueError, match="every tract and for one"):
+        calibrate(full, target, tract=["CM_ext", "CM_flex"], space={"rate_hz": (10, 20), "CM_ext.rate_hz": (10, 20)},
+                  simulate=never)
+    with pytest.raises(KeyError, match="not searched"):
+        calibrate(full, target, tract=["CM_ext"], space={"CM_flex.rate_hz": (10, 20)}, simulate=never)
+    with pytest.raises(KeyError, match="not searched"):
+        calibrate(full, target, tract=["CM_ext"], nuclei={"CM_flex": ["SOL"]}, simulate=never)
+    with pytest.raises(ValueError, match="nothing to share"):
+        calibrate(soleus, target, space={"rate_hz": (80, 90), "shared": (0, 1)}, simulate=never)
+    with pytest.raises(ValueError, match="goes from 0 to 1"):
+        calibrate(full, target, tract=["CM_ext", "CM_flex"], space={"shared": (0, 2)}, simulate=never)
+    with pytest.raises(ValueError, match="starts too low"):
+        calibrate(soleus, target, space={"slow": (-0.1, 0.1)}, simulate=never)
+    with pytest.raises(ValueError, match="named twice"):
+        calibrate(full, target, tract=["CM_ext", "CM_ext"], simulate=never)
+
+
+def test_each_seed_runs_with_a_modulation_of_its_own(soleus, stand_in_optuna):
+    pytest.importorskip("scipy")
+    seen = []
+
+    def simulate(scenario):
+        seen.append(scenario)
+        return {"mean(forca-SOL)": 1.0 + scenario.seed}
+
+    found = calibrate(soleus, {"mean(forca-SOL)": 2.0}, n_trials=2, seeds=[1, 2], simulate=simulate, duration_ms=3000,
+                      space={"rate_hz": (80.0, 80.0), "slow": (0.0, 0.04), "beta": (0.05, 0.05)})
+    assert [scenario.seed for scenario in seen] == [1, 2, 1, 2]
+    assert found.trials[0].measures == {"mean(forca-SOL)": 2.5}  # the mean of the two seeds
+    for i, scenario in enumerate(seen):
+        params = found.trials[i // 2].params
+        base = soleus.copy()
+        base.duration_ms = 3000
+        expected = set_common_modulation(set_descending_command(base, rate_hz=80.0), slow=params["slow"], beta=0.05,
+                                         seed=scenario.seed)
+        assert scenario.settings["tractSeries"] == expected.settings["tractSeries"]
+        assert scenario.duration_ms == 3000
+    assert seen[0].settings["tractSeries"] != seen[1].settings["tractSeries"]
+    # the scenario returned has the modulation of its own seed, over its own duration
+    series = found.scenario.settings["tractSeries"]["DT:CM_ext"]
+    assert series[-1][0] == soleus.duration_ms and found.scenario.duration_ms == soleus.duration_ms
+    assert set(found.params) == {"rate_hz", "slow", "beta"}
+
+
+def _example(name):
+    spec = importlib.util.spec_from_file_location(name, REPO / "python" / "examples" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_common_modulation_is_that_of_the_grid_of_section_26_3():
+    """The series of a run of 32 s is, point for point, the one the grid of section 26.3 ran
+    (``corticomuscular_coherence.py``): the same noise from the same seeds, the same filters."""
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    example = _example("corticomuscular_coherence")
+    for seed, (rate, d, b, order) in ((1, (141.6, 0.01, 0.025, 4.0)), (3, (136.0, 0.02, 0.1, 1.0))):
+        theirs = example.scenario(rate, d, b, order, seed, example.RUN_MS)
+        ours = Scenario.load(TA_TRAPEZOID)
+        ours.duration_ms = example.RUN_MS
+        ours.table("DESCENDING_COMMANDS").set({"CD_SIGNAL": "constant", "MOD_TYPE": "rate", "TINI": 0,
+                                               "TFIN": example.RUN_MS, "AMP": rate},
+                                              CD_NUCLEUS="DT", CD_NEURON_TYPE="CM_flex")
+        set_descending_command(ours, "CM_flex", order=order)
+        set_common_modulation(ours, "CM_flex", slow=d, beta=b, seed=seed)
+        a = np.array(theirs.settings["tractSeries"]["DT:CM_flex"])
+        c = np.array(ours.settings["tractSeries"]["DT:CM_flex"])
+        assert a.shape == c.shape == (16001, 2)
+        assert np.array_equal(a, c)
+        assert _signal(ours, "CM_flex") == _signal(theirs, "CM_flex")
+        assert _tract(ours, "CM_flex")["MEAN"] == 0
+        assert ours.settings["tractStd"]["DT:CM_flex"] == order
+
+
+def test_several_tracts_share_the_fraction_of_the_modulation_given():
+    np = pytest.importorskip("numpy")
+    pytest.importorskip("scipy")
+    full = Scenario.load(FULL)
+    full.duration_ms = 32000
+    rates = {name: _rate(full, name) for name in ("CM_ext", "CM_flex")}
+
+    def parts(shared):
+        s = set_common_modulation(full.copy(), ["CM_ext", "CM_flex"], slow=0.02, shared=shared, seed=4)
+        return [np.array(s.settings["tractSeries"][f"DT:{name}"])[:, 1] / rates[name] - 1 for name in rates]
+
+    same = parts(1.0)
+    assert np.allclose(same[0], same[1], atol=1e-3)
+    assert np.std(same[0]) == pytest.approx(0.02, rel=0.01)
+    half = parts(0.5)
+    assert np.corrcoef(*half)[0, 1] == pytest.approx(0.5, abs=0.15)
+    assert np.std(half[1]) == pytest.approx(0.02, rel=0.01)
+    apart = parts(0.0)
+    assert abs(np.corrcoef(*apart)[0, 1]) < 0.15
+    # the first tract with shared = 1 follows the common signal, and the seed decides it
+    other = set_common_modulation(full.copy(), ["CM_ext", "CM_flex"], slow=0.02, seed=5)
+    assert not np.allclose(np.array(other.settings["tractSeries"]["DT:CM_ext"])[:, 1] / rates["CM_ext"] - 1, same[0])
+
+
+def test_a_modulation_that_cannot_be_written_is_refused(soleus):
+    pytest.importorskip("scipy")
+    with pytest.raises(ValueError, match="zero or more"):
+        set_common_modulation(soleus.copy(), slow=-0.01)
+    with pytest.raises(ValueError, match="nothing to share"):
+        set_common_modulation(soleus.copy(), shared=0.5)
+    with pytest.raises(ValueError, match="follows a signal over time"):
+        set_common_modulation(Scenario.load(TA_TRAPEZOID), "CM_flex", slow=0.01)
+    with pytest.raises(KeyError, match="no descending tract"):
+        set_common_modulation(soleus.copy(), "CM_nada", slow=0.01)

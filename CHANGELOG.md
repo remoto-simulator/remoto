@@ -29,18 +29,41 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `nerveStimulus`, and the field *Steps of each pulse* of the editor, give every pulse the steps of the
   first one (`"first"`) or `round(pulseWidth / step)` of them (`"width"`). Off by default
   (`"original"`): no default changes, and the references of the public scenarios are the same.
+- **The coherence between groups of units is a measure of `remoto sweep`** (issue #153):
+  `coh(output,from,to,low,high[,units])`, the mean from `low` to `high` Hz of the coherence between
+  the cumulative spike trains of two groups of units, with the definition of `cumulative_coherence`
+  of pyremoto and of section 26.2 of `MODEL-NOTES.md` (100 draws of two groups of `units` each, half
+  of the active units without it; bins of 1 ms; windows of 1 s, Hann, no overlap). Two outputs
+  joined by `:` take one group from each, the coherence between two muscles; `coh_kept` takes only
+  the units that a decomposition of the surface EMG would keep, as section 26.3 picks those of
+  ReMoto (4 to 35 spikes/s, a CoV of the intervals below 0.4). The draws are fixed, so the same run
+  gives the same number; where every draw gives the same groups (two sets taken whole) it is the
+  number of pyremoto to 1e-9, and elsewhere it differs by the spread of a mean over 100 draws (on the
+  soleus of scenario 17, seed 1, from 1 to 4 s: 0.8726 and 0.8727 from 1 to 5 Hz). The batch page of
+  the web application takes it too. With it a coherence is a target of `calibrate`, averaged over
+  the seeds like the other measures.
 
 ### Changed
 
-- **`calibrate` of pyremoto takes weights and says how the search went** (issue #153).
-  `weights={target: w}` multiplies the relative error of a target by w (1 for a target left out),
-  since with targets of different kinds the plain sum is already a choice of weights; without it
-  the cost is the same as before. The result has `convergence()`, a `Convergence` with the trial of
-  the best cost, how many came after it and the lowest cost after each trial, and `near(within)`
-  and `ranges(within)`, the candidates whose cost is close to the best and the range of each
-  property among them, which shows how well the targets pin the command down. These are two of
-  the five things issue #153 lists for the calibration of the descending command in layer 4
-  of the recalibration (#152).
+- **`calibrate` of pyremoto searches several tracts and a common modulation, takes weights and says
+  how the search went** (issue #153), what layer 4 of the recalibration (#152) asks of it.
+  - `tract` can be a list: a property alone in the space is one value for every tract,
+    `"TRACT.property"` that of one. `"slow"` and `"beta"` are the depths of the slow common
+    modulation and of the beta oscillation of section 26.3 of `MODEL-NOTES.md`, and `"shared"` the
+    fraction of them that several tracts share; `set_common_modulation` writes them into a scenario,
+    drawn from the seed of the run, and for a run of 32 s gives, point for point, the series of the
+    grid of section 26.3. With any of them in the space each seed runs as a scenario of its own.
+  - `weights={target: w}` multiplies the relative error of a target by w (1 for a target left out),
+    since with targets of different kinds the plain sum is already a choice of weights.
+  - The result has `convergence()`, a `Convergence` with the trial of the best cost, how many came
+    after it and the lowest cost after each trial, and `near(within)` and `ranges(within)`, the
+    candidates whose cost is close to the best and the range of each property among them, which
+    shows how well the targets pin the command down.
+  - A call with one tract, no modulation and no weights asks the sampler the same names, ranges and
+    kinds in the same order and writes the same candidates, so it gives the same result as before.
+  - `python/examples/corticomuscular_coherence.py search` looks for the command of the grid of
+    section 26.3 with it: the rate, d, b and the gamma order of A11 together, at 20% with seed 1,
+    against the medians of the people.
 
 ### Fixed
 

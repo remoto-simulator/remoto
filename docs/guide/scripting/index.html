@@ -470,6 +470,11 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                 <td>spikes, unit by unit</td>
                 <td>the geometric coverage (%) of a reference distribution by the simulated units</td>
               </tr>
+              <tr>
+                <th scope="row"><code>coh</code>, <code>coh_kept</code></th>
+                <td>spikes, two groups of units</td>
+                <td>the mean coherence, in a band, between the cumulative spike trains of two groups of units</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -501,6 +506,20 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             name or its number (from 1); without it, the only column or the one named after the quantity. Instead of the
             quantity (<code>rate</code>, <code>isicv</code>, <code>cv2</code>) the name of a measure can be given, when
             two coverages of the same quantity use different references.</p>
+          <p id="sweep-coherence"><code>coh(OUTPUT,FROM,TO,LOW,HIGH[,UNITS])</code> is the coherence between the
+            cumulative spike trains of two groups of units, as <code>cumulative_coherence</code> of pyremoto computes it
+            and section 26.2 of the model notes uses it: in each of 100 draws the units that fire in the window are
+            split at random into two groups of <code>UNITS</code> each (without it, half of them), the spikes of each
+            group are counted in bins of 1&nbsp;ms, and the coherence of the two counts is estimated in windows of
+            1&nbsp;s with a Hann taper and no overlap; the measure is its mean over the draws and over the
+            frequencies from <code>LOW</code> to <code>HIGH</code> Hz, every 1&nbsp;Hz. Two outputs joined by
+            <code>:</code> take one group from each, <code>coh(disparos-SOL:disparos-MG,2000,32000,1,5,10)</code>.
+            <code>coh_kept</code> takes only the units that a decomposition of the surface EMG would keep, as section
+            26.3 does: 4 to 35 spikes/s over the window and a CV of the intervals (those below 250&nbsp;ms, more than
+            five) below 0.4. The window needs 2&nbsp;s or more, and fewer units than the groups ask for give an
+            empty cell. The draws are fixed, so the same run always gives the same number; they are not those of
+            NumPy, so pyremoto gives a number that differs by the spread of a mean over 100 draws (in the soleus of
+            scenario 17, seed 1, from 1 to 4&nbsp;s: 0.8726 here and 0.8727 in pyremoto from 1 to 5&nbsp;Hz).</p>
           <p>The coverage goes from 0&nbsp;% (nothing in common) to 100&nbsp;% (the simulation covers the whole recorded
             distribution) and is equation 2 of <a href="../models/#ref-simpetru-2026">S&icirc;mpetru et al. (2026)</a>. Two choices the article does not spell out
             are made here, and the number depends on both: the density of each sample is a Gaussian kernel estimate
@@ -1149,6 +1168,25 @@ for t in found.trials:                     <span class="c"># every candidate: a 
             <code>Convergence</code>, says in which trial the best cost came and how many came after it, and
             <code>found.ranges(within)</code> gives the range of each property among the candidates whose cost is
             within <code>within</code> of the best, which shows how well the targets pin the command down.</p>
+          <p class="mt-11">The command can be of several tracts and carry a <b>common modulation</b>.
+            <code>tract=["CM_ext", "CM_flex"]</code> searches them together: a property written alone in the space
+            (<code>"rate_hz"</code>) is one value for every tract, <code>"CM_flex.rate_hz"</code> that of one tract.
+            <code>"slow"</code> and <code>"beta"</code> in the space are the depths of the slow common modulation and
+            of the beta oscillation of section 26.3 of the model notes, in fractions of the rate: the rate of every
+            axon becomes <i>r</i>&nbsp;·&nbsp;(1&nbsp;+&nbsp;slow&nbsp;·&nbsp;<i>s</i>(<i>t</i>)&nbsp;+&nbsp;beta&nbsp;·&nbsp;&beta;(<i>t</i>)),
+            with <i>s</i> Gaussian noise below 5&nbsp;Hz and &beta; Gaussian noise from 15 to 30&nbsp;Hz, drawn from the
+            seed of each run; with several tracts, <code>"shared"</code> is the fraction of it they share. Each seed
+            then runs as a scenario of its own, and the targets can be coherences:</p>
+        </div>
+        <pre class="term">targets = {"mean(torque,2000,32000)": 3.79, "cv(torque,2000,32000)": 0.0136,
+           "coh_kept(disparos-TA,2000,32000,1,5,12)": 0.62,
+           "coh_kept(disparos-TA,2000,32000,15,30,12)": 0.32}
+found = calibrate(ta, targets, tract="CM_flex", seeds=[1, 2], n_trials=40,
+                  space={"rate_hz": (125, 155), "slow": (0, 0.05), "beta": (0, 0.1), "order": (1, 10)})</pre>
+        <div class="prose">
+          <p class="mt-11"><code>set_common_modulation(s, "CM_flex", slow=0.01, beta=0.025)</code> writes such a
+            modulation into a scenario without searching. A call with one tract and no modulation searches as
+            before.</p>
         </div>
         <h3 class="mt-14">Measuring a contraction as an experiment does</h3>
         <div class="prose">

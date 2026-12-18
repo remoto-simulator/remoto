@@ -19,7 +19,7 @@ from .scenario import Scenario, Table  # noqa: E402
 from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Convergence, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
-                        set_descending_command)
+                        set_common_modulation, set_descending_command)
 from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse, JointImpedance, PowerLaw,  # noqa: E402
                        Recruitment, Spectrum, Steady, Synchrony, Trapezoid, TwoPointConduction, UnitStatistics,
                        cumulative_coherence,
@@ -33,7 +33,7 @@ __all__ = [
     "Run", "Output", "Neuron", "SpikeOutput", "Series", "Signals",
     "Scenario", "Table", "run_local", "Client", "RunFailed",
     "sweep_local", "calibrate", "Calibration", "Convergence", "Trial", "rate_targets", "relative_error",
-    "set_descending_command",
+    "set_descending_command", "set_common_modulation",
     "steady", "Steady", "emg_spectrum", "emg_periodogram", "DE_FREITAS_NOTCHES_HZ", "Spectrum", "evoked_response", "EvokedResponse",
     "two_point_conduction", "TwoPointConduction",
     "discharge_statistics", "UnitStatistics", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",

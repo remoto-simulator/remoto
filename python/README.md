@@ -212,7 +212,13 @@ found.ranges(within=0.05)                  # each property among the candidates 
 writes the mean and the standard deviation across units of the discharge rate (`rate_mean` and
 `rate_sd`: the rate of a unit is 1000 over its mean interspike interval in the window, for the
 units with three intervals or more). Any other measure works the same way, a force for example:
-`{"mean(forca-SOL,500,1500)": 150}`.
+`{"mean(forca-SOL,500,1500)": 150}`, or a coherence between groups of units:
+`coh(disparos-TA,2000,32000,1,5,12)` is the mean from 1 to 5 Hz of the coherence between the
+cumulative spike trains of two groups of 12 units, as `cumulative_coherence` computes it (100 draws,
+windows of 1 s, Hann), `coh_kept` the same with only the units a decomposition would keep (4 to 35
+spikes/s, a CoV below 0.4), and two outputs joined by `:` take one group from each. The draws of the
+runner are fixed and are not those of NumPy, so its coherence and that of `cumulative_coherence` on
+the same spikes differ by the spread of a mean over 100 draws.
 
 **The cost** of a candidate is `relative_error`: the sum over the targets of
 `|target − simulated| / |target|`. With the two targets of `rate_targets` it is the cost of the
@@ -232,6 +238,27 @@ ranges of that article, and the tract keeps the process the scenario gives it. `
 high)` searches the gamma order too, a continuous number (engine `gam1` or later: before it only
 the whole part of the order counted). A property left out of the space stays as it is, and
 `nuclei=["SOL"]` limits the connectivity to those pools.
+
+**Several tracts and a common modulation.** `tract=["CM_ext", "CM_flex"]` searches the tracts
+together: a property alone in the space (`"rate_hz"`) is one value for all of them, and
+`"CM_flex.rate_hz"` that of one tract; `nuclei` can map each tract to its pools. Three properties of
+the command put a common modulation on the rates of all the tracts, that of section 26.3 of the model
+notes: `"slow"` and `"beta"`, the depths of a slow modulation (Gaussian noise low-pass filtered at
+5 Hz) and of a beta oscillation (Gaussian noise from 15 to 30 Hz), in fractions of the rate, so that
+the rate of each axon is r · (1 + slow · s(t) + beta · β(t)); and, with several tracts, `"shared"`,
+the fraction of the two that they share (1 without it). The modulation is drawn from the seed of each
+run, so with any of the three in the space each seed runs as a scenario of its own. It needs SciPy.
+`set_common_modulation(scenario, "CM_flex", slow=0.01, beta=0.025)` writes one without searching; for
+a run of 32 s it gives, point for point, the series of the grid of section 26.3. A call with one tract
+and none of the three searches as before.
+
+```python
+targets = {"mean(torque,2000,32000)": 3.79, "cv(torque,2000,32000)": 0.0136,
+           "coh_kept(disparos-TA,2000,32000,1,5,12)": 0.62,
+           "coh_kept(disparos-TA,2000,32000,15,30,12)": 0.32}
+found = calibrate(ta, targets, tract="CM_flex", seeds=[1, 2], n_trials=40,
+                  space={"rate_hz": (125, 155), "slow": (0, 0.05), "beta": (0, 0.1), "order": (1, 10)})
+```
 
 **What it costs.** Each candidate is one `remoto sweep` over `seeds=` (the seed of the scenario
 alone, without it), each measure averaged across them: `n_trials` times the number of seeds in
@@ -509,14 +536,17 @@ Zicher et al. (DKUM 96397, CC BY 4.0, `datasets/zicher2025.md`; the dataset has 
 units) and measures the three with the EEG; `run` runs the public scenario A11 with an oscillation
 of 15 to 30 Hz and a slow common modulation added to the rate of its tract, at three gamma orders
 (the grid at 20%, and the command as published at 15 to 30% with three seeds; `--command d,b,order`
-adds a command at those levels and seeds); `report` writes the tables of section 26 of
-`MODEL-NOTES.md`. The rate of the tract is all in a series (`MEAN` 0), since the engine reads
+adds a command at those levels and seeds); `search` looks for the command of the grid with
+`calibrate` instead (the rate, d, b and the order together, against the medians of the people at
+20%, seed 1), keeps its trials in `search/` and runs the command found as the grid's are; `report`
+writes the tables of section 26 of `MODEL-NOTES.md`. The rate of the tract is all in a series (`MEAN` 0), since the engine reads
 `MEAN` as a whole number of ms.
 
 ```bash
 python python/examples/corticomuscular_coherence.py people --out results/cmc --zicher DIR
 python python/examples/corticomuscular_coherence.py run    --out results/cmc
 python python/examples/corticomuscular_coherence.py run    --out results/cmc --command 0.01,0.025,4
+python python/examples/corticomuscular_coherence.py search --out results/cmc --trials 48
 python python/examples/corticomuscular_coherence.py report --out results/cmc
 ```
 

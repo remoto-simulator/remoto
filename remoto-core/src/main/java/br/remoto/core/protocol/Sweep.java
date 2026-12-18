@@ -179,7 +179,7 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         Collector(List<Measure> measures, ResultSink extra) {
             this.measures = measures;
             this.extra = extra;
-            measures.forEach(m -> wanted.add(m.output()));
+            measures.forEach(m -> wanted.addAll(m.outputs()));
         }
 
         @Override
@@ -214,6 +214,9 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         }
     }
 
+    /** The spikes of a train that is not there: none. */
+    private static final Object[] NO_SPIKES = {new int[0], new double[0]};
+
     /**
      * The values of the measures of one run, from its outputs: {@code series} by name, time and
      * values ({@code {timeMs, values}}), and {@code spikes} by name, units and times
@@ -226,7 +229,11 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         double[] result = new double[measures.size()];
         for (int k = 0; k < result.length; k++) {
             Measure m = measures.get(k);
-            if (m.function().spikes()) {
+            if (m.function().coherence()) {
+                Object[] a = spikes.getOrDefault(m.output(), NO_SPIKES);
+                Object[] b = m.outputs().size() > 1 ? spikes.getOrDefault(m.outputs().get(1), NO_SPIKES) : NO_SPIKES;
+                result[k] = m.ofTrains((int[]) a[0], (double[]) a[1], (int[]) b[0], (double[]) b[1]);
+            } else if (m.function().spikes()) {
                 Object[] s = spikes.get(m.output());
                 // trem que não veio: nenhum disparo (o motor só grava trens com disparos)
                 result[k] = s == null ? m.ofSpikes(new int[0], new double[0]) : m.ofSpikes((int[]) s[0], (double[]) s[1]);

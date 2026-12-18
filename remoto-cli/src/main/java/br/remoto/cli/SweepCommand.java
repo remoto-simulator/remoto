@@ -100,7 +100,12 @@ final class SweepCommand implements Callable<Integer> {
             + " média e o desvio-padrão entre elas; com _coverage, a cobertura geométrica (%%) de uma"
             + " distribuição de referência (--reference). Estas três aceitam um quarto argumento, o maior"
             + " intervalo que conta, em ms (acima dele é pausa); só entra a unidade com três intervalos ou"
-            + " mais. Ex.: M=p2p(emg-SOL,7,25), cv2(disparos-SOL,2000,5000,300). Pode repetir.")
+            + " mais. coh(disparos,de,até,baixa,alta[,unidades]) é a coerência entre os trens cumulativos de"
+            + " dois grupos de unidades sorteados 100 vezes (janelas de 1 s, Hann), sua média de baixa a alta"
+            + " Hz, com unidades em cada grupo (sem o número, metade das ativas); com duas saídas unidas por"
+            + " ':', um grupo de cada; coh_kept só com as unidades que uma decomposição guardaria (4 a 35"
+            + " disparos/s, CV abaixo de 0,4). Ex.: M=p2p(emg-SOL,7,25), cv2(disparos-SOL,2000,5000,300),"
+            + " coh(disparos-TA,2000,32000,1,5,12). Pode repetir.")
     List<String> measures = new ArrayList<>();
 
     @Option(names = "--reference", paramLabel = "GRANDEZA=ARQUIVO[:COLUNA]",

@@ -11,9 +11,13 @@ file measures the three in the people and in ReMoto, with an oscillation in the 
 
     python python/examples/corticomuscular_coherence.py people --out FOLDER --zicher DIR
     python python/examples/corticomuscular_coherence.py run    --out FOLDER
+    python python/examples/corticomuscular_coherence.py search --out FOLDER --trials 48
     python python/examples/corticomuscular_coherence.py report --out FOLDER
 
-``people`` decomposes each file of ``DIR`` (``S1.zip`` to ``S7.zip`` as the repository gives them,
+``search`` (issue #153) looks for the command of the grid with ``pyremoto.calibrate`` instead
+(see ``search``), and keeps its trials and its result in ``FOLDER/search/`` and the run of the
+command it found, measured as the grid's are, in ``FOLDER/records/``. ``people`` decomposes each
+file of ``DIR`` (``S1.zip`` to ``S7.zip`` as the repository gives them,
 or their folders) and keeps one JSON record per file in ``FOLDER/people/`` and its spike times in an
 ``.npz`` beside it; it can be stopped and started again. ``run`` simulates what is missing and keeps
 one record per run in ``FOLDER/records/`` (with ``--keep``, it keeps the outputs named of each run, with
@@ -515,6 +519,92 @@ def scenario(rate: float, d: float, b: float, order: float, seed: int, duration_
     return s
 
 
+# ---------------------------------------------------------------------------- the search (issue #153)
+
+#: The people at 20% (section 26.2): the medians of the force CV (%), of the CST coherence from 1 to
+#: 5 Hz and from 15 to 30 Hz, and their median number of units per group.
+PEOPLE_20 = {"force_cv_pct": 1.36, "cst_low": 0.62, "cst_beta": 0.32, "per_group": 12}
+#: The ranges searched: the rate of the plateau around that of the level, and the depths and the
+#: orders of the grid, as continuous numbers.
+SEARCH_SPACE = {"rate_hz": (125.0, 155.0), "slow": (0.0, 0.05), "beta": (0.0, 0.10), "order": (1.0, 10.0)}
+
+
+def constant_scenario(rate: float, duration_ms: float) -> Scenario:
+    """A11 with its tract at a constant rate over the whole run, in the signal (``MEAN`` 0): the
+    command as published at the level of ``rate``, ready for ``pyremoto.calibrate``."""
+    s = Scenario.load(SCENARIOS / "recruitment-ta-trapezoid.json")
+    s.duration_ms = duration_ms
+    s.table("CONFIGURATION").set({"TFIN": duration_ms})
+    s.table("NEURON_TYPE").set({"MEAN": 0}, CD_NUCLEUS="DT", CD_NEURON_TYPE=TRACT)
+    s.table("DESCENDING_COMMANDS").set({"CD_SIGNAL": "constant", "MOD_TYPE": "rate", "TINI": 0, "TFIN": duration_ms,
+                                        "AMP": rate, "WIDTH": 0}, CD_NUCLEUS="DT", CD_NEURON_TYPE=TRACT)
+    return s
+
+
+def search_targets() -> dict[str, float]:
+    """The targets of the search, as measures of ``remoto sweep``: the torque of 20% MVC (the engine
+    writes that of dorsiflexion as positive), and the medians of the people at 20% of the force CV
+    and of the two CST coherences, at their median number of units per group, of the units a
+    decomposition would keep (``coh_kept``). The force CV
+    is that of the torque as the engine writes it, not filtered nor detrended as ``steady`` does; on
+    a run of the command as published (a constant rate of 141.6 spikes/s, seed 1) the two are 1.396
+    and 1.395%."""
+    a, b = RUN_WINDOW
+    n = PEOPLE_20["per_group"]
+    window = f"{a:g},{b:g}"
+    return {f"mean(torque,{window})": TA_MVC_NM * GRID_LEVEL / 100.0,
+            f"cv(torque,{window})": PEOPLE_20["force_cv_pct"] / 100.0,
+            f"coh_kept(disparos-TA,{window},{LOW_HZ[0]:g},{LOW_HZ[1]:g},{n})": PEOPLE_20["cst_low"],
+            f"coh_kept(disparos-TA,{window},{BETA_HZ[0]:g},{BETA_HZ[1]:g},{n})": PEOPLE_20["cst_beta"]}
+
+
+def search(args) -> None:
+    """The command of the grid found by ``pyremoto.calibrate`` (issue #153): the rate of the plateau,
+    the depths d and b and the gamma order searched together by the Tree-structured Parzen Estimator
+    of Optuna, at 20% with seed 1 as the grid ran, against :func:`search_targets` with every weight 1.
+    Each trial is one run of 32 s, the modulation drawn from the seed as the grid draws it. The
+    trials go to ``search/trials.jsonl`` as they end, the result and how the search went to
+    ``search/search.json``, and the command found runs once more, measured as the runs of the grid
+    are (``records/search-*.json``), so that ``report`` puts it in their table."""
+    from pyremoto import calibrate
+
+    folder = Path(args.out)
+    (folder / "search").mkdir(parents=True, exist_ok=True)
+    (folder / "records").mkdir(parents=True, exist_ok=True)
+    targets = search_targets()
+    log = folder / "search" / "trials.jsonl"
+    log.write_text("", encoding="utf-8")
+
+    def progress(trial) -> None:
+        with open(log, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"number": trial.number, "params": trial.params, "measures": trial.measures,
+                                "cost": trial.cost}) + "\n")
+        print(f"trial {trial.number}: cost {trial.cost:.4f} {trial.params}", flush=True)
+
+    base = constant_scenario(ta_rate(GRID_LEVEL), RUN_MS)
+    found = calibrate(base, targets, tract=TRACT, space=SEARCH_SPACE, n_trials=args.trials, seeds=[1],
+                      sampler_seed=args.sampler_seed, progress=progress, jar=args.jar, java=args.java)
+    run_of = found.convergence()
+    result = {"targets": targets, "space": SEARCH_SPACE, "trials": len(found.trials), "sampler_seed": args.sampler_seed,
+              "params": found.params, "cost": found.cost, "measures": found.measures,
+              "best_trial": run_of.best_trial, "trials_since": run_of.trials_since,
+              "running_best": run_of.running_best,
+              "near": {str(w): [t.number for t in found.near(w)] for w in (0.05, 0.1, 0.2)},
+              "ranges": {str(w): found.ranges(w) for w in (0.05, 0.1, 0.2)}}
+    (folder / "search" / "search.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
+    p = found.params
+    name = f"search-d{p['slow']:.4f}-b{p['beta']:.4f}-k{p['order']:.2f}"
+    # the scenario of the best trial: the command written in, the modulation drawn from seed 1
+    run_dir = folder / "runs" / name
+    measured = run_local(found.scenario, run_dir, seed=1, jar=args.jar, java=args.java)
+    data = {"name": name, "level": GRID_LEVEL, "d": p["slow"], "b": p["beta"], "order": p["order"], "seed": 1,
+            "tract_rate": p["rate_hz"], "probe": [], "engine": measured.manifest.get("engineVersion"),
+            "search": {"trials": len(found.trials), "cost": found.cost}, **measure_run(measured, 1)}
+    (folder / "records" / f"{name}.json").write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+    shutil.rmtree(run_dir, ignore_errors=True)
+    print(json.dumps({k: result[k] for k in ("params", "cost", "best_trial", "trials_since")}, indent=1))
+
+
 def cases(commands: list[tuple[float, float, float]]) -> list[tuple[str, dict]]:
     out = [(f"grid-d{d:g}-b{b:g}-k{k:g}", {"level": GRID_LEVEL, "d": d, "b": b, "order": k, "seed": 1})
            for d, b, k in GRID]
@@ -783,9 +873,14 @@ def report(args) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="command_name", required=True)
-    for name in ("people", "run", "report"):
+    for name in ("people", "run", "search", "report"):
         p = sub.add_parser(name)
         p.add_argument("--out", required=True)
+        if name == "search":
+            p.add_argument("--jar")
+            p.add_argument("--java")
+            p.add_argument("--trials", type=int, default=48, help="candidates to try (one run of 32 s each)")
+            p.add_argument("--sampler-seed", type=int, default=42)
         if name == "people":
             p.add_argument("--zicher", required=True)
         if name == "run":
@@ -797,7 +892,7 @@ def main() -> None:
             p.add_argument("--command", action="append",
                            help="d,b,order: a command to run at the four levels with three seeds (repeatable)")
     a = ap.parse_args()
-    {"people": people, "run": run, "report": report}[a.command_name](a)
+    {"people": people, "run": run, "search": search, "report": report}[a.command_name](a)
 
 
 if __name__ == "__main__":

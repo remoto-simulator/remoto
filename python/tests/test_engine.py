@@ -10,8 +10,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pyremoto import (Scenario, calibrate, discharge_statistics, evoked_response, run_local,
-                      set_descending_command, sweep_local, to_neo, two_point_conduction, write_nwb)
+from pyremoto import (Scenario, calibrate, cumulative_coherence, discharge_statistics, evoked_response,
+                      run_local, set_common_modulation, set_descending_command, sweep_local, to_neo,
+                      two_point_conduction, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
@@ -234,6 +235,51 @@ def test_a_rate_that_is_not_a_whole_interval_runs_at_that_rate(engine):
     in_mean = set_descending_command(Scenario.load(SOLEUS), rate_hz=125)
     in_signal = set_descending_command(set_descending_command(Scenario.load(SOLEUS), rate_hz=80), rate_hz=125)
     assert spikes(in_mean) == spikes(in_signal)
+
+
+def _kept(trains, a, b):
+    """The units a decomposition would keep (section 26.3): 4 to 35 spikes/s, a CoV below 0.4."""
+    out = []
+    for t in trains:
+        t = t[(t >= a) & (t < b)]
+        isi = np.diff(t)
+        isi = isi[isi < 250.0]
+        if 4 <= 1000.0 * t.size / (b - a) <= 35 and isi.size > 5 and np.std(isi) / np.mean(isi) < 0.4:
+            out.append(t)
+    return out
+
+
+def test_the_coherence_of_the_sweep_is_that_of_pyremoto(engine, tmp_path):
+    """Issue #153: coh and coh_kept of remoto sweep against cumulative_coherence on the spikes of the
+    same run. The draws of the two are not the same, so they agree to the spread of a mean over 100
+    draws, which the seeds of pyremoto show (on this run, 0.01 at most from 1 to 5 Hz)."""
+    jar, java = engine
+    measures = {"low": "coh(disparos-SOL,0,2000,1,5)", "beta": "coh(disparos-SOL,0,2000,15,30,5)",
+                "kept": "coh_kept(disparos-SOL,0,2000,1,5)", "few": "coh(disparos-SOL,0,2000,1,5,100000)"}
+    row = sweep_local(SOLEUS, "seed", [1], measures, duration_ms=2000, jar=jar, java=java)[0]
+    trains = run_local(SOLEUS, tmp_path / "run", duration_ms=2000, seed=1, jar=jar, java=java).spikes(
+        "disparos-SOL").trains
+    kept = _kept(trains, 0, 2000)
+    assert 0 < len(kept) < sum(1 for t in trains if np.any((t >= 0) & (t < 2000)))
+    for name, ours in (("low", cumulative_coherence(trains, 0, 2000).mean(1, 5)),
+                       ("beta", cumulative_coherence(trains, 0, 2000, units=5).mean(15, 30)),
+                       ("kept", cumulative_coherence(kept, 0, 2000).mean(1, 5))):
+        assert 0 < row[name] < 1 and row[name] == pytest.approx(ours, abs=0.03), name
+    assert np.isnan(row["few"])  # more units per group than the run has: it does not exist, it is not zero
+
+
+def test_a_modulated_command_runs_on_the_engine(engine, tmp_path):
+    """The common modulation as the engine runs it: a slow one raises the coherence from 1 to 5 Hz
+    (seed 1, 2 s: 0.79 without it, 0.99 with 10%)."""
+    pytest.importorskip("scipy")
+    jar, java = engine
+    measure = {"low": "coh_kept(disparos-SOL,0,2000,1,5)"}
+    plain = Scenario.load(SOLEUS)  # its tract at a MEAN of 3 ms, 333 spikes/s
+    plain.duration_ms = 2000
+    slow = set_common_modulation(plain.copy(), slow=0.1, seed=1)
+    a = sweep_local(plain, "seed", [1], measure, jar=jar, java=java)[0]["low"]
+    b = sweep_local(slow, "seed", [1], measure, jar=jar, java=java)[0]["low"]
+    assert b > a + 0.1
 
 
 def test_a_calibration_runs_on_the_engine(engine):

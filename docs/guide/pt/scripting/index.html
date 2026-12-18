@@ -463,6 +463,11 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                 <td>disparos, unidade por unidade</td>
                 <td>a cobertura geométrica (%) de uma distribuição de referência pelas unidades simuladas</td>
               </tr>
+              <tr>
+                <th scope="row"><code>coh</code>, <code>coh_kept</code></th>
+                <td>disparos, dois grupos de unidades</td>
+                <td>a coerência média, numa banda, entre os trens cumulativos de disparos de dois grupos de unidades</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -493,6 +498,20 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             cabeçalho ou pelo número (a partir de 1); sem ela, a única coluna ou a que tem o nome da grandeza. No lugar
             da grandeza (<code>rate</code>, <code>isicv</code>, <code>cv2</code>) pode ir o nome de uma medida, quando
             duas coberturas da mesma grandeza usam referências diferentes.</p>
+          <p id="sweep-coherence"><code>coh(SAÍDA,DE,ATÉ,BAIXA,ALTA[,UNIDADES])</code> é a coerência entre os trens
+            cumulativos de disparos de dois grupos de unidades, como o <code>cumulative_coherence</code> do pyremoto a
+            calcula e a seção 26.2 das notas do modelo a usa: em cada um de 100 sorteios, as unidades que disparam na
+            janela são divididas ao acaso em dois grupos de <code>UNIDADES</code> cada (sem o número, metade delas), os
+            disparos de cada grupo são contados em intervalos de 1&nbsp;ms, e a coerência das duas contagens é estimada
+            em janelas de 1&nbsp;s com janela de Hann e sem sobreposição; a medida é a sua média sobre os sorteios e
+            sobre as frequências de <code>BAIXA</code> a <code>ALTA</code> Hz, de 1 em 1&nbsp;Hz. Duas saídas unidas
+            por <code>:</code> tiram um grupo de cada, <code>coh(disparos-SOL:disparos-MG,2000,32000,1,5,10)</code>.
+            <code>coh_kept</code> só usa as unidades que uma decomposição do EMG de superfície guardaria, como faz a
+            seção 26.3: de 4 a 35 disparos/s na janela e um CV dos intervalos (os abaixo de 250&nbsp;ms, mais de cinco)
+            abaixo de 0,4. A janela precisa de 2&nbsp;s ou mais, e menos unidades do que os grupos pedem dão uma célula
+            vazia. Os sorteios são fixos, então a mesma corrida sempre dá o mesmo número; não são os do NumPy, então o
+            pyremoto dá um número que difere pela dispersão de uma média de 100 sorteios (no sóleo do cenário 17,
+            semente 1, de 1 a 4&nbsp;s: 0,8726 aqui e 0,8727 no pyremoto, de 1 a 5&nbsp;Hz).</p>
           <p>A cobertura vai de 0&nbsp;% (nada em comum) a 100&nbsp;% (a simulação cobre toda a distribuição
             registrada) e é a equação 2 de <a href="../models/#ref-simpetru-2026">Sîmpetru et al. (2026)</a>. Duas escolhas que o artigo não detalha são feitas
             aqui, e o número depende delas: a densidade de cada amostra é uma estimativa por núcleo gaussiano com a
@@ -1142,6 +1161,24 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
             tentativa veio o melhor custo e quantas vieram depois dela, e <code>achado.ranges(within)</code> dá a
             faixa de cada propriedade entre os candidatos cujo custo fica a até <code>within</code> do melhor, o que
             mostra quão bem os alvos determinam o comando.</p>
+          <p class="mt-11">O comando pode ser de vários tratos e levar uma <b>modulação comum</b>.
+            <code>tract=["CM_ext", "CM_flex"]</code> procura os dois juntos: uma propriedade escrita sozinha no espaço
+            (<code>"rate_hz"</code>) é um valor para todos os tratos, <code>"CM_flex.rate_hz"</code> o de um trato só.
+            <code>"slow"</code> e <code>"beta"</code> no espaço são as profundidades da modulação comum lenta e da
+            oscilação beta da seção 26.3 das notas do modelo, em frações da taxa: a taxa de cada axônio passa a ser
+            <i>r</i>&nbsp;·&nbsp;(1&nbsp;+&nbsp;slow&nbsp;·&nbsp;<i>s</i>(<i>t</i>)&nbsp;+&nbsp;beta&nbsp;·&nbsp;&beta;(<i>t</i>)),
+            com <i>s</i> um ruído gaussiano abaixo de 5&nbsp;Hz e &beta; um ruído gaussiano de 15 a 30&nbsp;Hz, sorteados
+            da semente de cada corrida; com vários tratos, <code>"shared"</code> é a fração dela que eles compartilham.
+            Cada semente roda então como um cenário seu, e os alvos podem ser coerências:</p>
+        </div>
+        <pre class="term">alvos = {"mean(torque,2000,32000)": 3.79, "cv(torque,2000,32000)": 0.0136,
+         "coh_kept(disparos-TA,2000,32000,1,5,12)": 0.62,
+         "coh_kept(disparos-TA,2000,32000,15,30,12)": 0.32}
+achado = calibrate(ta, alvos, tract="CM_flex", seeds=[1, 2], n_trials=40,
+                   space={"rate_hz": (125, 155), "slow": (0, 0.05), "beta": (0, 0.1), "order": (1, 10)})</pre>
+        <div class="prose">
+          <p class="mt-11"><code>set_common_modulation(s, "CM_flex", slow=0.01, beta=0.025)</code> grava essa
+            modulação num cenário sem procurar. Uma chamada com um trato e sem modulação procura como antes.</p>
         </div>
         <h3 class="mt-14">Medir uma contração como num experimento</h3>
         <div class="prose">

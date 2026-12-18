@@ -16,6 +16,12 @@ eq. 1). Each measure is a measure of ``remoto sweep``, written as on its command
 by the runner. With targets of different kinds (a rate in Hz, a CV, a coherence) the plain sum is
 already a choice of weights; ``weights`` makes it explicit.
 
+The command can be of several tracts at once (``tract`` a list of them: one value of a property for
+all, or one per tract), and with a common modulation of their rates, the slow one and the beta
+oscillation of section 26.3 of the model notes (:func:`set_common_modulation`), whose depths are
+properties of the command like the others; the measures can then be coherences between groups of
+units (``coh`` and ``coh_kept`` of ``remoto sweep``).
+
 The result says how the search went as well as where it ended: :meth:`Calibration.convergence`
 gives the trial of the best cost and how many came after it with no better one, and
 :meth:`Calibration.near` and :meth:`Calibration.ranges` the candidates whose cost is close to the
@@ -33,6 +39,7 @@ Optuna is an extra of the package: ``pip install "./python[calibrate]"``.
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -42,7 +49,7 @@ from .scenario import Scenario
 from .sweep import sweep_local
 
 __all__ = ["calibrate", "Calibration", "Convergence", "Trial", "relative_error", "rate_targets",
-           "set_descending_command", "DEFAULT_SPACE"]
+           "set_descending_command", "set_common_modulation", "DEFAULT_SPACE"]
 
 #: The ranges searched when ``space`` is not given: axons, probability of connection and mean
 #: rate, as in the calibration of MyoGen. The gamma order is searched only when ``space`` has it.
@@ -53,6 +60,17 @@ DEFAULT_SPACE: dict[str, tuple[float, float]] = {
 }
 
 _PARAMETERS = ("axons", "connectivity", "rate_hz", "order")
+
+#: The properties of the command beyond those of each tract: the depths of the slow common
+#: modulation and of the beta oscillation, and the fraction of them that several tracts share.
+_COMMAND = ("slow", "beta", "shared")
+
+#: The common modulation of section 26.3 of the model notes: the slow one is Gaussian noise
+#: low-pass filtered at ``SLOW_HZ``, the beta oscillation Gaussian noise band-pass filtered in
+#: ``BETA_HZ`` (4th-order Butterworth, zero phase), written every ``SERIES_STEP_MS``.
+SLOW_HZ = 5.0
+BETA_HZ = (15.0, 30.0)
+SERIES_STEP_MS = 2.0
 
 
 @dataclass(frozen=True)
@@ -287,8 +305,127 @@ def _set_rate(scenario: Scenario, tract: str, rate_hz: float) -> float:
     return 0
 
 
-def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, tract: str = "CM_ext",
-              nuclei: Sequence[str] | None = None, space: Mapping[str, tuple[float, float]] | None = None,
+def set_common_modulation(scenario: Scenario, tracts: str | Sequence[str] = "CM_ext", *, slow: float = 0.0,
+                          beta: float = 0.0, shared: float = 1.0, seed: int | None = None) -> Scenario:
+    """Puts a common modulation on the rate of descending tracts, in place, and returns the scenario.
+
+    The rate of each tract becomes a series on the rate (``MOD_TYPE`` ``rate``, ``MEAN`` 0) with a
+    point every ``SERIES_STEP_MS`` over the duration of the scenario,
+
+        rate(t) = r · (1 + slow · s(t) + beta · β(t))
+
+    where r is the rate the tract runs at (a constant signal, or a whole ``MEAN``), s Gaussian noise
+    low-pass filtered at ``SLOW_HZ`` and β Gaussian noise band-pass filtered in ``BETA_HZ``
+    (4th-order Butterworth, zero phase), each with unit SD over the run, drawn 1 s longer at each
+    end and cut so that the filter leaves no transient. These are the slow common modulation and the
+    beta oscillation of section 26.3 of the model notes, ``slow`` and ``beta`` their depths d and b
+    in fractions of r; every axon of a tract follows the same rate. They are drawn from ``seed`` (the
+    seed of the scenario, without it) as that section draws them: s from NumPy's
+    ``default_rng(1000 + seed)`` and β from ``default_rng(2000 + seed)``, so a run of the same
+    scenario and seed gets the same modulation, and another seed another one.
+
+    With several tracts, ``shared`` is the fraction of the variance of s and of β that they all
+    share: tract i (1, 2... in the order given) follows √shared · s + √(1 − shared) · sᵢ, brought
+    back to unit SD, with sᵢ its own, drawn from ``default_rng([1000 + seed, i])``, and the same for
+    β from ``default_rng([2000 + seed, i])``; with 1, the default, every tract follows s and β
+    themselves. A rate below zero is written as zero. Each tract needs a row in
+    ``DESCENDING_COMMANDS`` to carry the series. Needs SciPy (``pip install "pyremoto[analysis]"``).
+    """
+    tracts = _tract_list(tracts)
+    for name, value in (("slow", slow), ("beta", beta)):
+        if not (math.isfinite(value) and value >= 0):
+            raise ValueError(f"the depth {name} is a fraction of the rate, zero or more: {value}")
+    if not 0 <= shared <= 1:
+        raise ValueError(f"the shared fraction goes from 0 to 1: {shared}")
+    if shared != 1 and len(tracts) < 2:
+        raise ValueError("the shared fraction is that of several tracts; with one, there is nothing to share")
+    import numpy as np
+
+    seed = scenario.seed if seed is None else int(seed)
+    duration = scenario.duration_ms
+    t = np.arange(0.0, duration + SERIES_STEP_MS / 2, SERIES_STEP_MS)
+    common = (_noise(1000 + seed, (None, SLOW_HZ), t.size), _noise(2000 + seed, BETA_HZ, t.size))
+    types = scenario.table("NEURON_TYPE")
+    signals = scenario.table("DESCENDING_COMMANDS") if "DESCENDING_COMMANDS" in scenario.tables else None
+    series = _setting(scenario, "tractSeries")
+    for i, tract in enumerate(tracts, start=1):
+        set_descending_command(scenario, tract)  # the tract exists and is active
+        rate = _rate_of(scenario, tract)
+        if signals is None or len(signals.rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)) != 1:
+            raise ValueError(f"the tract {tract} has no row in DESCENDING_COMMANDS to carry the modulation")
+        mine = common
+        if shared != 1:
+            own = (_noise([1000 + seed, i], (None, SLOW_HZ), t.size), _noise([2000 + seed, i], BETA_HZ, t.size))
+            mine = tuple(_unit(math.sqrt(shared) * c + math.sqrt(1 - shared) * o) for c, o in zip(common, own))
+        values = np.maximum(0.0, rate * (1.0 + slow * mine[0] + beta * mine[1]))
+        signals.set({"CD_SIGNAL": "series", "MOD_TYPE": "rate", "TINI": 0, "TFIN": duration, "AMP": 0, "WIDTH": 0},
+                    CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)
+        types.set({"MEAN": 0}, CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)
+        series[f"DT:{tract}"] = [[float(a), round(float(v), 4)] for a, v in zip(t, values)]
+    return scenario
+
+
+def _noise(seed: Any, band: tuple[float | None, float], points: int) -> Any:
+    """Gaussian noise filtered in the band, with unit SD over ``points`` points: drawn 1 s longer at
+    each end and cut (section 26.3 of the model notes)."""
+    try:
+        from scipy import signal
+    except ImportError as e:  # pragma: no cover - depends on the installation
+        raise ImportError('the common modulation needs SciPy: pip install "pyremoto[analysis]"') from e
+    import numpy as np
+
+    fs = 1000.0 / SERIES_STEP_MS
+    margin = int(1000.0 / SERIES_STEP_MS)
+    x = np.random.default_rng(seed).standard_normal(points + 2 * margin)
+    low, high = band
+    sos = signal.butter(4, high / (fs / 2), output="sos") if low is None else \
+        signal.butter(4, [low / (fs / 2), high / (fs / 2)], "band", output="sos")
+    return _unit(signal.sosfiltfilt(sos, x)[margin:margin + points])
+
+
+def _unit(y: Any) -> Any:
+    return (y - y.mean()) / y.std()
+
+
+def _rate_of(scenario: Scenario, tract: str) -> float:
+    """The rate a tract runs at, spikes/s: that of its constant signal, or 1000 over its whole ``MEAN``."""
+    signals = scenario.table("DESCENDING_COMMANDS") if "DESCENDING_COMMANDS" in scenario.tables else None
+    rows = signals.rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract) if signals is not None else []
+    shape = rows[0].get("CD_SIGNAL") if rows else None
+    if shape == "constant":
+        amp = float(rows[0]["AMP"])
+        return amp if rows[0].get("MOD_TYPE") == "rate" else 1000.0 / amp
+    if shape in (None, "none"):
+        mean = scenario.table("NEURON_TYPE").rows(CD_NUCLEUS="DT", CD_NEURON_TYPE=tract)[0].get("MEAN") or 0
+        if math.floor(float(mean)) < 1:
+            raise ValueError(f"the tract {tract} has no rate to modulate: no signal and a MEAN of {mean}")
+        return 1000.0 / math.floor(float(mean))
+    raise ValueError(f"the rate of the tract {tract} follows a signal over time ({shape!r}, in DESCENDING_COMMANDS):"
+                     " it has no single rate to modulate; give it a rate first")
+
+
+def _setting(scenario: Scenario, key: str) -> dict:
+    """A setting that maps tracts to values, as a dict in the scenario (a file may hold it as text)."""
+    value = scenario.settings.get(key)
+    if isinstance(value, str):
+        value = json.loads(value.replace("'", '"'))
+    scenario.settings[key] = value = dict(value or {})
+    return value
+
+
+def _tract_list(tract: str | Sequence[str]) -> list[str]:
+    tracts = [tract] if isinstance(tract, str) else [str(t) for t in tract]
+    if not tracts:
+        raise ValueError("at least one tract")
+    if len(set(tracts)) != len(tracts):
+        raise ValueError(f"a tract is named twice: {tracts}")
+    return tracts
+
+
+def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *,
+              tract: str | Sequence[str] = "CM_ext",
+              nuclei: Sequence[str] | Mapping[str, Sequence[str]] | None = None,
+              space: Mapping[str, tuple[float, float]] | None = None,
               weights: Mapping[str, float] | None = None,
               n_trials: int = 25, seeds: Sequence[int] | None = None, duration_ms: float | None = None,
               sampler: Any = None, sampler_seed: int = 42, undefined: float = 1000.0,
@@ -309,6 +446,17 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
     space stays as the scenario has it. ``nuclei`` limits the connectivity to those motoneuron
     pools.
 
+    ``tract`` can be a list of tracts, searched together. A property written alone (``rate_hz``)
+    is then one value for every tract of the list, and ``TRACT.property`` (``"CM_flex.rate_hz"``)
+    that of one tract; ``nuclei`` can map each tract to its pools. Three properties of the command
+    put a common modulation on the rates of all the tracts of the list (:func:`set_common_modulation`):
+    ``slow`` and ``beta``, the depths of the slow common modulation and of the beta oscillation of
+    section 26.3 of the model notes, in fractions of the rate, and ``shared``, the fraction of them
+    that several tracts share (1 when it is not in the space). The modulation of each run is drawn
+    from its seed, so with any of them in the space each seed runs as a scenario of its own, one
+    ``remoto sweep`` per seed (and ``simulate``, if given, is called once per seed). A call with one
+    tract and none of the three searches as before.
+
     Each candidate is one ``remoto sweep`` over ``seeds`` (the seed of the scenario alone, without
     them), and each measure is its mean across the seeds, so that a command is not chosen for one
     lucky draw. ``n_trials`` candidates are tried; a calibration costs ``n_trials × len(seeds)``
@@ -321,7 +469,8 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
     before the command is written, so that a rate moved into a constant signal lasts the whole run.
 
     Returns the best command, its measures and cost, the scenario with it written in (with the
-    duration of the scenario given), and every trial, from which :meth:`Calibration.convergence`,
+    duration of the scenario given, and a modulation drawn from its seed), and every trial, from
+    which :meth:`Calibration.convergence`,
     :meth:`Calibration.near` and :meth:`Calibration.ranges` tell how the search went. The scenario
     given is not changed.
     """
@@ -335,35 +484,63 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
     targets = {str(k): float(v) for k, v in targets.items()}
     weights = _weights(weights, targets)
     relative_error({}, targets, weights=weights, undefined=undefined)  # refuses bad targets before any run
-    ranges = _space(DEFAULT_SPACE if space is None else space)
+    tracts = _tract_list(tract)
+    ranges = _space(DEFAULT_SPACE if space is None else space, tracts)
     if n_trials < 1:
         raise ValueError(f"at least one trial: {n_trials}")
     seed_list = [int(s) for s in (seeds if seeds is not None else [base.seed])]
     if not seed_list:
         raise ValueError("at least one seed")
-    set_descending_command(base, tract, nuclei=nuclei)  # the tract exists and is active
+    pools = _pools(nuclei, tracts)
+    for name in tracts:
+        set_descending_command(base, name, nuclei=pools[name])  # the tract exists and is active
+    modulated = any(name in _COMMAND for name in ranges)
 
-    def measure(candidate: Scenario) -> dict[str, float]:
-        if simulate is not None:
-            return {str(k): float(v) for k, v in simulate(candidate).items()}
-        rows = sweep_local(candidate, "seed", seed_list, list(targets), duration_ms=duration_ms,
-                           threads=threads, jar=jar, java=java)
-        return {name: _mean([row[name] for row in rows]) for name in targets}
+    def write(candidate: Scenario, params: Mapping[str, float]) -> Scenario:
+        """The command of ``params`` written into ``candidate``: the properties of each tract."""
+        for name in tracts:
+            own = {key: value for key, value in params.items() if key in _PARAMETERS}
+            own.update({key.split(".", 1)[1]: value for key, value in params.items() if key.startswith(name + ".")})
+            set_descending_command(candidate, name, nuclei=pools[name], **own)
+        return candidate
+
+    def modulate(candidate: Scenario, params: Mapping[str, float], seed: int) -> Scenario:
+        return set_common_modulation(candidate, tracts, slow=params.get("slow", 0.0), beta=params.get("beta", 0.0),
+                                     shared=params.get("shared", 1.0), seed=seed)
+
+    def measure(candidate: Scenario, params: Mapping[str, float]) -> dict[str, float]:
+        if not modulated:
+            if simulate is not None:
+                return {str(k): float(v) for k, v in simulate(candidate).items()}
+            rows = sweep_local(candidate, "seed", seed_list, list(targets), duration_ms=duration_ms,
+                               threads=threads, jar=jar, java=java)
+            return {name: _mean([row[name] for row in rows]) for name in targets}
+        # the modulation is drawn from the seed: each seed is a scenario of its own
+        each = []
+        for seed in seed_list:
+            one = modulate(candidate.copy(), params, seed)
+            one.seed = seed
+            if simulate is not None:
+                each.append({str(k): float(v) for k, v in simulate(one).items()})
+            else:
+                each.append(sweep_local(one, "seed", [seed], list(targets), duration_ms=duration_ms,
+                                        threads=threads, jar=jar, java=java)[0])
+        return {name: _mean([row.get(name, math.nan) for row in each]) for name in targets}
 
     trials: list[Trial] = []
 
     def objective(trial: Any) -> float:
         params: dict[str, float] = {}
         for name, (low, high) in ranges.items():
-            if name == "axons":
+            if name.rsplit(".", 1)[-1] == "axons":
                 params[name] = trial.suggest_int(name, int(low), int(high))
             else:
                 params[name] = trial.suggest_float(name, float(low), float(high))
         candidate = base.copy()
         if duration_ms is not None:
             candidate.duration_ms = duration_ms
-        set_descending_command(candidate, tract, nuclei=nuclei, **params)
-        measures = measure(candidate)
+        write(candidate, params)
+        measures = measure(candidate, params)
         cost = relative_error(measures, targets, weights=weights, undefined=undefined)
         done = Trial(trial.number, params, measures, cost)
         trials.append(done)
@@ -377,28 +554,54 @@ def calibrate(scenario: Scenario | str | Path, targets: Mapping[str, float], *, 
     study.optimize(objective, n_trials=n_trials)
 
     best = min(trials, key=lambda t: t.cost)
-    calibrated = set_descending_command(base.copy(), tract, nuclei=nuclei, **best.params)
+    calibrated = write(base.copy(), best.params)
+    if modulated:
+        modulate(calibrated, best.params, calibrated.seed)
     return Calibration(dict(best.params), best.cost, dict(best.measures), targets, calibrated, trials, study,
                        weights)
 
 
-def _space(space: Mapping[str, tuple[float, float]]) -> dict[str, tuple[float, float]]:
+def _space(space: Mapping[str, tuple[float, float]], tracts: Sequence[str] = ("CM_ext",)) -> dict[str, tuple[float, float]]:
+    """The ranges checked: each names a property of the tracts, of one tract or of the command."""
     ranges: dict[str, tuple[float, float]] = {}
     for name, bounds in space.items():
-        if name not in _PARAMETERS:
-            raise KeyError(f"unknown property of the tract: {name!r}; there are {list(_PARAMETERS)}")
+        owner, _, prop = name.rpartition(".")
+        if prop in _COMMAND and not owner:
+            pass
+        elif prop not in _PARAMETERS:
+            raise KeyError(f"unknown property of the tract: {name!r}; there are {list(_PARAMETERS)}, and of the"
+                           f" command {list(_COMMAND)}")
+        elif owner and owner not in tracts:
+            raise KeyError(f"{name!r} is of the tract {owner}, which is not searched; the tracts are {list(tracts)}")
         low, high = (float(b) for b in bounds)
         if not low <= high:
             raise ValueError(f"the range of {name} is backwards: {bounds}")
-        floor = 0.0 if name == "connectivity" else 1.0 if name == "axons" else None
+        floor = 0.0 if prop in ("connectivity", "slow", "beta", "shared") else 1.0 if prop == "axons" else None
         if (floor is not None and low < floor) or (floor is None and not low > 0):
             raise ValueError(f"the range of {name} starts too low: {bounds}")
-        if name == "connectivity" and high > 1:
-            raise ValueError(f"the probability of connection goes from 0 to 1: {bounds}")
+        if prop in ("connectivity", "shared") and high > 1:
+            raise ValueError(f"the range of {name} goes from 0 to 1: {bounds}")
         ranges[name] = (low, high)
     if not ranges:
         raise ValueError("the space has no property to search")
+    for prop in _PARAMETERS:
+        both = [name for name in ranges if name.rpartition(".")[2] == prop]
+        if prop in ranges and len(both) > 1:
+            raise ValueError(f"{prop} is in the space for every tract and for one of them: {both}")
+    if "shared" in ranges and len(tracts) < 2:
+        raise ValueError("shared is the fraction of the modulation that several tracts share; with one tract there"
+                         " is nothing to share")
     return ranges
+
+
+def _pools(nuclei: Sequence[str] | Mapping[str, Sequence[str]] | None, tracts: Sequence[str]) -> dict:
+    """The pools of each tract whose connectivity a search sets (None: every pool the tract reaches)."""
+    if isinstance(nuclei, Mapping):
+        unknown = [name for name in nuclei if name not in tracts]
+        if unknown:
+            raise KeyError(f"pools given for {unknown}, which are not searched; the tracts are {list(tracts)}")
+        return {name: (list(nuclei[name]) if name in nuclei else None) for name in tracts}
+    return {name: (None if nuclei is None else list(nuclei)) for name in tracts}
 
 
 def _mean(values: Sequence[float]) -> float:

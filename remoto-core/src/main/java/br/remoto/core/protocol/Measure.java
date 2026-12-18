@@ -5,6 +5,7 @@ import br.remoto.core.protocol.DischargeStatistics.Quantity;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -35,6 +36,13 @@ import java.util.stream.Collectors;
  *   distribution of that quantity by the simulated units, in %. These take a fourth argument, after
  *   the window: the longest interval that counts, in ms ({@code cv2(disparos-SOL,2000,5000,300)});
  *   without it, every interval of the window counts.</li>
+ *   <li>on spike trains, the coherence between the cumulative spike trains of two groups of units
+ *   ({@link CumulativeCoherence}, issue #153): {@code coh(output,from,to,low,high[,units])}, its mean
+ *   from {@code low} to {@code high} Hz, the two groups drawn from the units of the output, with
+ *   {@code units} in each (without it, half of the active units); with two outputs joined by
+ *   {@code :}, {@code coh(disparos-SOL:disparos-MG,2000,32000,1,5,10)}, one group from each.
+ *   {@code coh_kept} takes only the units that a decomposition of the surface EMG would keep
+ *   ({@link CumulativeCoherence#kept}). Both need a window of 2 s or more.</li>
  * </ul>
  * For example, {@code M=p2p(emg-SOL,7,25)} is the M wave of a pulse at 5 ms.
  *
@@ -45,9 +53,11 @@ import java.util.stream.Collectors;
  * @param stimulusMs for {@code latency}, {@code duration}, {@code amp} and {@code area}, the instant of the
  *                   stimulus (ms);
  *                   NaN when the stimulus is the start of the window
+ * @param coherence  for {@code coh} and {@code coh_kept}, the second output, the band and the units of
+ *                   each group; null for the other functions
  */
 public record Measure(String name, Function function, String output, double from, double to, double maxIsiMs,
-                      List<Double> reference, double stimulusMs) {
+                      List<Double> reference, double stimulusMs, Coherence coherence) {
 
     /**
      * The fraction of the largest excursion from the baseline in the window that marks the start of
@@ -61,6 +71,17 @@ public record Measure(String name, Function function, String output, double from
     /** How the values of the units become one number. */
     public enum Summary { MEDIAN, MEAN, SD, COVERAGE }
 
+    /**
+     * What a coherence measures beyond its output and window.
+     *
+     * @param other  the output of the second group's units; null when both groups come from the output
+     * @param lowHz  the lowest frequency of the band, Hz
+     * @param highHz the highest frequency of the band, Hz
+     * @param units  the units of each group; 0 for the default of {@link CumulativeCoherence}
+     */
+    public record Coherence(String other, double lowHz, double highHz, int units) {
+    }
+
     /** The functions, by their name in the text. */
     public enum Function {
         P2P(false), MAX(false), MIN(false), MEAN(false), SD(false), CV(false), LATENCY(false), DURATION(false),
@@ -71,7 +92,8 @@ public record Measure(String name, Function function, String output, double from
         ISICV(Quantity.ISI_CV, Summary.MEDIAN), ISICV_MEAN(Quantity.ISI_CV, Summary.MEAN),
         ISICV_SD(Quantity.ISI_CV, Summary.SD), ISICV_COVERAGE(Quantity.ISI_CV, Summary.COVERAGE),
         CV2(Quantity.CV2, Summary.MEDIAN), CV2_MEAN(Quantity.CV2, Summary.MEAN),
-        CV2_SD(Quantity.CV2, Summary.SD), CV2_COVERAGE(Quantity.CV2, Summary.COVERAGE);
+        CV2_SD(Quantity.CV2, Summary.SD), CV2_COVERAGE(Quantity.CV2, Summary.COVERAGE),
+        COH(true), COH_KEPT(true);
 
         private final boolean spikes;
         private final Quantity quantity;
@@ -116,23 +138,39 @@ public record Measure(String name, Function function, String output, double from
         public boolean response() {
             return this == LATENCY || this == DURATION || this == AMP || this == AREA;
         }
+
+        /** Whether the function is the coherence between two groups of units ({@code coh}, {@code coh_kept}). */
+        public boolean coherence() {
+            return this == COH || this == COH_KEPT;
+        }
     }
 
     /** A measure with every interval counting and no reference: every function but the unit-by-unit ones needs no more. */
     public Measure(String name, Function function, String output, double from, double to) {
-        this(name, function, output, from, to, Double.POSITIVE_INFINITY, null, Double.NaN);
+        this(name, function, output, from, to, Double.POSITIVE_INFINITY, null, Double.NaN, null);
     }
 
     public Measure {
         reference = reference == null ? null : List.copyOf(reference);
+        if (function != null && function.coherence() != (coherence != null)) {
+            throw new IllegalArgumentException(Objects.toString(name) + ": a coerência, e só ela, tem banda e grupos");
+        }
     }
 
     private static final Pattern TEXT = Pattern.compile(
             "\\s*(?:([^=()\\s]+)\\s*=\\s*)?(\\w+)\\(\\s*([^,()\\s]+)\\s*"
                     + "(?:,\\s*([^,()\\s]+)\\s*,\\s*([^,()\\s]+)\\s*(?:,\\s*([^,()\\s]+)\\s*)?)?\\)\\s*");
 
+    /** The name, the function and its arguments, of a coherence, whose arguments are more than four. */
+    private static final Pattern COHERENCE_TEXT = Pattern.compile(
+            "\\s*(?:([^=()\\s]+)\\s*=\\s*)?(coh|coh_kept)\\(([^()]*)\\)\\s*", Pattern.CASE_INSENSITIVE);
+
     /** @throws IllegalArgumentException when the text is not a measure */
     public static Measure parse(String text) {
+        Matcher c = COHERENCE_TEXT.matcher(text == null ? "" : text);
+        if (c.matches()) {
+            return parseCoherence(text, c.group(1), Function.valueOf(c.group(2).toUpperCase(Locale.ROOT)), c.group(3));
+        }
         Matcher m = TEXT.matcher(text == null ? "" : text);
         if (!m.matches()) {
             throw new IllegalArgumentException("medida inválida: " + text + " (use nome=função(saída,de,até),"
@@ -190,8 +228,70 @@ public record Measure(String name, Function function, String output, double from
                         + " (ms, maior que zero)");
             }
         }
+        if (function.coherence()) {
+            throw new IllegalArgumentException(function.text() + " precisa da saída, da janela e da banda: " + text
+                    + " (por exemplo coh(disparos-TA,2000,32000,1,5,12))");
+        }
         String name = m.group(1) != null ? m.group(1) : text.trim();
-        return new Measure(name, function, m.group(3), from, to, maxIsi, null, stimulus);
+        return new Measure(name, function, m.group(3), from, to, maxIsi, null, stimulus, null);
+    }
+
+    /** {@code coh(output[:other],from,to,low,high[,units])}, and the same for {@code coh_kept}. */
+    private static Measure parseCoherence(String text, String givenName, Function function, String inside) {
+        String example = " (use " + function.text() + "(saída,de,até,baixa,alta[,unidades]), por exemplo "
+                + function.text() + "(disparos-TA,2000,32000,1,5,12), ou duas saídas com ':')";
+        String[] args = inside.split(",", -1);
+        if (args.length != 5 && args.length != 6) {
+            throw new IllegalArgumentException("coerência inválida: " + text + example);
+        }
+        String[] outputs = args[0].trim().split(":", -1);
+        if (outputs.length > 2 || Arrays.stream(outputs).anyMatch(o -> o.isEmpty() || o.matches(".*\\s.*"))) {
+            throw new IllegalArgumentException("saída inválida em " + text + example);
+        }
+        if (outputs.length == 2 && outputs[0].equals(outputs[1])) {
+            throw new IllegalArgumentException("as duas saídas de " + text + " são a mesma; para dois grupos de uma"
+                    + " saída, dê a saída uma vez só");
+        }
+        double[] numbers = new double[args.length - 1];
+        for (int i = 1; i < args.length; i++) {
+            try {
+                numbers[i - 1] = Double.parseDouble(args[i].trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("número inválido em " + text + ": " + args[i].trim() + example);
+            }
+            if (!Double.isFinite(numbers[i - 1])) {
+                throw new IllegalArgumentException("número inválido em " + text + ": " + args[i].trim() + example);
+            }
+        }
+        double from = numbers[0];
+        double to = numbers[1];
+        if (to - from < CumulativeCoherence.shortestWindowMs()) {
+            throw new IllegalArgumentException("janela curta demais em " + text + ": a coerência precisa de pelo menos"
+                    + " duas janelas de " + (int) CumulativeCoherence.WINDOW_MS + " ms");
+        }
+        double low = numbers[2];
+        double high = numbers[3];
+        double nyquist = CumulativeCoherence.SAMPLING_HZ / 2;
+        if (low < 0 || high > nyquist || high < low || Math.floor(high) < Math.ceil(low)) {
+            throw new IllegalArgumentException("banda inválida em " + text + ": de " + low + " a " + high
+                    + " Hz não tem nenhuma das frequências da estimativa (de 1 em 1 Hz, de 0 a " + (int) nyquist + ")");
+        }
+        int units = 0;
+        if (numbers.length == 5) {
+            if (numbers[4] < 1 || numbers[4] != Math.rint(numbers[4])) {
+                throw new IllegalArgumentException("unidades por grupo inválidas em " + text
+                        + ": um número inteiro, 1 ou mais");
+            }
+            units = (int) numbers[4];
+        }
+        String name = givenName != null ? givenName : text.trim();
+        return new Measure(name, function, outputs[0], from, to, Double.POSITIVE_INFINITY, null, Double.NaN,
+                new Coherence(outputs.length == 2 ? outputs[1] : null, low, high, units));
+    }
+
+    /** The outputs the measure reads: its output, and for a coherence between two, the other one. */
+    public List<String> outputs() {
+        return coherence != null && coherence.other() != null ? List.of(output, coherence.other()) : List.of(output);
     }
 
     /** Whether the measure is a coverage, which needs the reference values of its quantity. */
@@ -202,7 +302,7 @@ public record Measure(String name, Function function, String output, double from
     /** The same measure with the reference distribution its coverage compares the units with. */
     public Measure withReference(double[] values) {
         return new Measure(name, function, output, from, to, maxIsiMs,
-                Arrays.stream(values).boxed().toList(), stimulusMs);
+                Arrays.stream(values).boxed().toList(), stimulusMs, coherence);
     }
 
     /** The value of the measure on a series; NaN when the window has no points. */
@@ -330,8 +430,30 @@ public record Measure(String name, Function function, String output, double from
         return Double.NaN;
     }
 
+    /**
+     * The value of a coherence on the spikes of its output and, for one between two outputs, those of
+     * the other ({@code otherUnits} and {@code otherTimeMs}, ignored otherwise). NaN when there are too
+     * few units for the groups (see {@link CumulativeCoherence#mean}).
+     */
+    public double ofTrains(int[] units, double[] timeMs, int[] otherUnits, double[] otherTimeMs) {
+        if (!function.coherence()) {
+            throw new IllegalStateException(function + " não é uma coerência");
+        }
+        List<double[]> first = CumulativeCoherence.trains(units, timeMs);
+        List<double[]> second = coherence.other() == null ? null : CumulativeCoherence.trains(otherUnits, otherTimeMs);
+        if (function == Function.COH_KEPT) {
+            first = CumulativeCoherence.kept(first, from, to);
+            second = second == null ? null : CumulativeCoherence.kept(second, from, to);
+        }
+        return CumulativeCoherence.mean(first, second, from, to, coherence.lowHz(), coherence.highHz(),
+                coherence.units());
+    }
+
     /** The value of the measure on a spike train (the spikes in (from, to]). */
     public double ofSpikes(int[] units, double[] timeMs) {
+        if (function.coherence()) {
+            return ofTrains(units, timeMs, new int[0], new double[0]);
+        }
         if (function.quantity() != null) {
             return ofUnits(units, timeMs);
         }
