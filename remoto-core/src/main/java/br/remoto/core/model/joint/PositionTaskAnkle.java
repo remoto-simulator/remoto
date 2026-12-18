@@ -5,14 +5,15 @@ import br.remoto.core.model.random.Rng;
 import java.util.Random;
 
 /**
- * Tarefa de posição do pé (Maurer e Peterka, 2005): o pé (2,01 kg a 0,052 m do tornozelo) contra
- * uma fração da contração voluntária máxima (79 N·m), com rigidez e viscosidade da articulação. O
- * ângulo só começa a ser integrado (Runge-Kutta de 4ª ordem, em segundos) depois de 1 s.
+ * Position task of the foot (Maurer and Peterka, 2005): the foot (2.01 kg at 0.052 m from the
+ * ankle) against a fraction of the maximum voluntary contraction (79 N·m), with the stiffness and
+ * the viscosity of the joint. The angle is integrated (fourth-order Runge-Kutta, in seconds) only
+ * after 1 s.
  *
- * <p>Fiel ao ReMoto original: o peso do pé entra multiplicado por zero, os torques de cada estágio
- * do Runge-Kutta usam o ângulo e a velocidade do início do passo, e cada estágio cria um gerador
- * derivado de {@link Rng} para um distúrbio de desvio-padrão zero. O ângulo do joelho fica em
- * graus.
+ * <p>Faithful to the original ReMoto: the weight of the foot enters multiplied by zero, the torques
+ * of every stage of the Runge-Kutta use the angle and the velocity of the start of the step, and
+ * every stage creates a generator derived from {@link Rng} for a disturbance of standard deviation
+ * zero. The knee angle stays in degrees.
  */
 public final class PositionTaskAnkle {
 
@@ -43,10 +44,10 @@ public final class PositionTaskAnkle {
     private double disturbance;
 
     /**
-     * @param jointAngle ângulo inicial do tornozelo (graus)
-     * @param kneeAngle ângulo do joelho (graus)
-     * @param percentageOfMVC fração da contração voluntária máxima
-     * @param step passo da simulação (ms)
+     * @param jointAngle initial angle of the ankle (degrees)
+     * @param kneeAngle angle of the knee (degrees)
+     * @param percentageOfMVC fraction of the maximum voluntary contraction
+     * @param step step of the simulation (ms)
      */
     public PositionTaskAnkle(double jointAngle, double kneeAngle, double percentageOfMVC, double step) {
         this.jointAngle = jointAngle;
@@ -55,7 +56,7 @@ public final class PositionTaskAnkle {
         this.step = step / 1000;
     }
 
-    /** Em t = 0, põe o pé no ângulo inicial; os valores ficam para a amostragem do passo. */
+    /** At t = 0, puts the foot at the initial angle; the values stay for the sampling of the step. */
     public void prepare(double t) {
         if (t == 0) {
             angle = jointAngle * (Math.PI / 180);
@@ -67,12 +68,12 @@ public final class PositionTaskAnkle {
         }
     }
 
-    /** O torque resultante do passo anterior (N·m): aceleração vezes inércia do pé. */
+    /** The resultant torque of the previous step (N·m): the acceleration times the inertia of the foot. */
     public double jointTorque() {
         return acceleration * FOOT_INERTIA;
     }
 
-    /** Avança um passo: torque dos músculos e, depois de 1 s, a dinâmica do pé. */
+    /** Advances one step: the torque of the muscles and, after 1 s, the dynamics of the foot. */
     public void advance(double t, IsometricAnkle.Actuator[] actuators) {
         double resultantMuscleTorque = 0;
         for (IsometricAnkle.Actuator a : actuators) {
@@ -118,17 +119,17 @@ public final class PositionTaskAnkle {
         return acceleration;
     }
 
-    /** Ângulo do tornozelo (rad). */
+    /** Angle of the ankle (rad). */
     public double angle() {
         return angle;
     }
 
-    /** Ângulo do joelho (graus). */
+    /** Angle of the knee (degrees). */
     public double kneeAngle() {
         return kneeAngle;
     }
 
-    /** Velocidade angular (rad/s). */
+    /** Angular velocity (rad/s). */
     public double velocity() {
         return velocity;
     }
@@ -137,7 +138,7 @@ public final class PositionTaskAnkle {
         return acceleration;
     }
 
-    /** Torque dos músculos (N·m). */
+    /** Torque of the muscles (N·m). */
     public double muscleTorque() {
         return torque;
     }
