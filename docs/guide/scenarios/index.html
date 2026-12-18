@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 67 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 68 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 67 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 68 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 67 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 68 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 67 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 68 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 67 scenarios come from is part of what they are:</p>
+          <p>Where the 68 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -154,13 +154,13 @@
           </div>
           <div>
             <dt>Calibrated</dt>
-            <dd><b>7 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
+            <dd><b>8 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
               two agree. Two on top of <i>Force variability</i> (A14 and A15), three on top of <i>Trapezoidal
-              contraction of the triceps surae</i> (A16 to A18) and two on top of <i>H-reflex and M-wave curve</i>
-              (B11 and B12).</dd>
+              contraction of the triceps surae</i> (A16 to A18) and three on top of <i>H-reflex and M-wave curve</i>
+              (B11 to B13).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -626,6 +626,29 @@
               Stimulation) to 8 mA: the reflex comes alone, 8.15 mV with no M wave. The clone is written from B1 and
               the file <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, which
               gives the source of each change (issues #139 and #148).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-depression-calibrated">
+            <b>B13 &middot; H-reflex depression at 1 Hz (calibrated)</b>
+            <i>9.1 s &middot; projectfr-h-reflex-m-wave-depression-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-depression-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-depression-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B12 with the depression of the Ia synapses on the motoneurons switched on (issue #151): &quot;D&quot; in
+              the 30 Ia&rarr;motoneuron rows in place of &quot;N&quot;, with a time constant of 4500 ms and a fall of
+              1.7% per spike, the pair fitted to the 21 people of Ce&ntilde;al Cisneros et al. (2026). It stores a
+              train of 10 pulses of 5.55 mA at 1 Hz on the posterior tibial nerve, an H reflex of about half of Hmax
+              with no M wave. In trains of 10 pulses from 0.1 to 5 Hz, seeds 1 to 3, the depression of the H reflex
+              (100 minus the median of the reflexes of pulses 2 to 10 over the first) comes within 3.5 points of the
+              curve rebuilt from the summary of the article: 20.5% at 1 Hz, 27.8% at 2 Hz and 31.8% at 5 Hz, against
+              24.0, 28.8 and 29.6%. At 1, 2 and 5 Hz it is inside the 95% intervals of the article.</p>
+            <p>What it does not reproduce: the levelling of the people from 1 Hz, since the depression still rises from
+              1 to 5 Hz, and the trains of Floeter and Kohn (1997) at 1 Hz, whose plateau is 74% and 56% below the
+              first pulse, against 17.7% and 12.4% here. The rows of the table store 1500 ms and 11%, which give 40%
+              at 1 Hz on this base. The F wave was not measured in this clone.</p>
+            <p><b>Look at</b> the EMG of the soleus: the H reflex falls from 3.64 mV at the first pulse to 2.65 mV at
+              the tenth, from 459 to 398 motoneurons. <b>Change</b> the frequency (Stimulation &rarr; Nerve
+              Stimulation), with the end of the train and the duration of the run, to see the depression at another
+              rate. A period that is not a multiple of the step, such as that of 0.3 Hz, shortens every pulse after
+              the first by one step. The clone is written from B1 and the file
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-depression-calibrated.diff.json</code>, which gives
+              the source of each change (issues #139, #148 and #151).</p>
           </li>
         </ol>
       </div>

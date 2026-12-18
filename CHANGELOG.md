@@ -51,6 +51,26 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   24 widths and seeds. The F wave was not measured in it. The matrix rows of section 14.2 name the
   clone. The public scenarios are now 67; the references of the clone are new, and those of the other
   66 do not change.
+- **A calibrated clone for the depression of the H reflex with the rate of the pulses** (issue
+  #151). `projectfr-h-reflex-m-wave-depression-calibrated` (B13) holds the keys of
+  `projectfr-h-reflex-m-wave-ia-calibrated`, written again from the original. It switches on the
+  depression of the Ia synapses on the motoneurons: "D" in the 30 Ia→motoneuron rows, with 4500 ms
+  and 1.7% in place of "N". It stores a train of 10 pulses of 5.55 mA at 1 Hz, an H reflex of about
+  half of Hmax.
+  - **The choices of the authors:** fit to the 21 people of Ceñal Cisneros et al. (2026), check
+    against Floeter and Kohn (1997), and one pair of the depression the engine already has.
+  - **What reproduces:** in trains from 0.1 to 5 Hz, seeds 1 to 3, the depression comes within 3.5
+    points of the curve rebuilt from the article: 20.5% at 1 Hz and 31.8% at 5 Hz, against 24.0% and
+    29.6%.
+  - **What does not:** the levelling of the people from 1 Hz, and the trains of Floeter and Kohn
+    (17.7% and 12.4% against 74% and 56%).
+  - **A pulse one step short at 0.3 Hz.** Section 14.1 of `MODEL-NOTES.md` records why the period
+    of 0.3 Hz, which is not a multiple of the step, gives every pulse after the first a step less
+    (1.00 ms instead of 1.05). On the steep rise of the H reflex of this base that is a drop of a
+    third, which is not a depression.
+
+  The public scenarios are now 68; the references of the clone are new, and those of the other 67 do
+  not change.
 - **The reference of the recurrent discharge in the editor** (issue #139). Beside the *Probability
   of the recurrent discharge* of the *Motoneurons* screen, the *Reference of the probability*, as
   radio buttons: Fisher (1978), Liu et al. (2020) or another value. Choosing a reference writes the

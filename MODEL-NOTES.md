@@ -65,6 +65,8 @@ The status is what the comparison found, in its condition only:
 | M wave at Hmax, against the width of the pulse | the same | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0 to 24% of Mmax, either near 0 or near 20% (the H reflex is flat from the last Ia to the first motor axon), against medians of 7 to 22% | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces at 13 of the 24 widths and seeds; does not reproduce at the others | section 14.2 |
 | Maximal M wave of the soleus, peak to peak | the same (the MUAP keys of the `aidp-*` scenarios) | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 11.8 to 16.0 mV over the seeds, inside the quartiles of the people (7.6 to 16.9 mV); 4 to 6% lower at 2000 µs than at 50 µs, as the medians of the people (10.8 and 10.3 mV), and the article finds no effect of the width | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces | section 14.2 |
 | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | `projectfr-h-reflex-m-wave` as published | Ceñal Cisneros et al. (2026) (CC BY; published values); Floeter and Kohn (1997), through the thesis that described the model | none at any rate, since the Ia→motoneuron synapses have no dynamics ("N"), against 24% at 1 Hz. With the depression stored in the rows (1500 ms, 11%) switched on: 48% at 1 Hz, against 24% and 74% | trains of 10 pulses at 12.65 mA, seed 1 | absent (as published); does not reproduce (stored depression) | section 14.1 |
+| Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | `projectfr-h-reflex-m-wave-depression-calibrated`: the keys of `projectfr-h-reflex-m-wave-ia-calibrated` with "D" in the 30 Ia→motoneuron rows, 4500 ms and 1.7% | Ceñal Cisneros et al. (2026) (CC BY; published values) | 20.5% at 1 Hz, 27.8% at 2 Hz and 31.8% at 5 Hz, against 24.0, 28.8 and 29.6% of the Hill curve; within 3.5 points of it from 0.1 to 5 Hz (rms 2.1). The depression still rises from 1 to 5 Hz, where the article finds no difference | trains of 10 pulses at 5.55 mA (48 to 52% of Hmax), seeds 1 to 3; 0.3125 Hz in place of 0.3 Hz, whose period is not a multiple of the step | reproduces (the depression at each rate); does not reproduce (the levelling from 1 Hz) | section 14.1 |
+| Depression of the H reflex at 1 Hz, the plateau of pulses 6 to 10 against the first, with a first reflex of 19% and of 50% of Mmax | the same | Floeter and Kohn (1997), through the thesis that described the model | 17.7% and 12.4%, against 74% and 56% | trains of 10 pulses at 1 Hz at 5.42 and 8.0 mA (a first reflex of 17 to 23% and of 49 to 53% of Mmax), seeds 1 to 3 | does not reproduce | section 14.1 |
 | F wave: the minimum latency, SOL and TA | `projectfr-h-reflex-m-wave`, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); `recurrentDischarge` 0.002 to 0.05 | Fisher (1978), Table 1 (published values) | 28.35 to 28.40 ms (SOL) and 29.35 to 30.70 ms (TA), against 30.2 ± 2.7 and 30.5 ± 2.3 ms, and 30.1 ± 3.0 and 29.8 ± 5.0 ms | 20 stimuli of 1 ms, one run each (SOL: three seeds of the subject); onset at 10 µV; the distances of the scenario | reproduces | section 20; `FWaveTest` |
 | F wave: persistence and amplitude, SOL | the same | Fisher (1978), Table 1 (published values) | persistence 0.32, 0.65, 0.90 and 0.95 with 0.01, 0.02, 0.03 and 0.05, against 0.86 and 0.83; amplitude 121 to 161 µV, against 370 ± 169 and 350 ± 120 µV | the same; an F wave from 20 µV; the reflex leaves 65 to 69 of the 900 somas to invade | reproduces (persistence with 0.03); does not reproduce (persistence with 0.01; amplitude) | section 20 |
 | F wave: persistence and amplitude, TA | the same | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | persistence 0.20, 0.55 and 0.70 with 0.002, 0.005 and 0.01 from 20 µV, against 0.32 and 0.33; 0.20, 0.25 and 0.65 with 0.01, 0.02 and 0.03 from 0.1 mV, against 0.417 ± 0.033 (SE); amplitude 50 to 156 µV, against 143 ± 98 and 165 ± 60 µV; F/M from 0.1 mV 3.5 to 5.1%, against 4.16 ± 0.32% (SE) | the same; all 350 somas invaded; 20 stimuli | reproduces (amplitude; F/M); does not reproduce (persistence at the probabilities measured: Fisher's lies between 0.002 and 0.005, that of Liu et al. between 0.02 and 0.03) | section 20 |
@@ -632,10 +634,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 67 public scenarios and the old database configurations
+## 3. The 68 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 67 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 68 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -669,7 +671,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 67 public scenarios escape it because the conversions
+state of the database configurations. The 68 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1660,13 +1662,15 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 67 public scenarios:
-- the 51 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 68 public scenarios:
+- 52 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+- `projectfr-h-reflex-m-wave-depression-calibrated`, of configuration 24, has "D" in all 30, with
+  4500 ms and 1.7% (below, issue #151);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the 66 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the type
-  is "N".
+- every Ia→motoneuron row of the other 67 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
+  type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
 the public scenario, the first at 5 ms, at 12.65 mA. With seed 1, that intensity gives an H reflex
@@ -1730,7 +1734,61 @@ of configuration 24 discussed above and on the seed.
 
 The defaults of the scenario and of configuration 24 are unchanged. The 5000 ms and 2.1% are a
 measure, fitted at one intensity to a curve rebuilt from the summary of an article; which set of
-people the depression should follow is not settled here.
+people the depression should follow was settled by issue #151, below.
+
+**With the thresholds of section 14.2, 4500 ms and 1.7% follow Ceñal Cisneros et al. (issue
+#151).** The authors chose the people of Ceñal Cisneros et al. as the target of the fit, with the
+trains of Floeter and Kohn only as a check, and one pair of `TAU` and `VARIATION` in the "D" of the
+engine, with no new model of depression. The base is `projectfr-h-reflex-m-wave-ia-calibrated`
+(section 14.2), seeds 1 to 3.
+- **The test intensity.** 5.55 mA, with the stored pulse of 1 ms, gives an H reflex of 48 to 52% of
+  Hmax in the three seeds (3.57 to 3.91 mV), with no M wave. In this base the reflex rises from
+  nothing to Hmax between about 5.2 and 6.7 mA, so the intensity was set on a grid of 0.02 mA.
+- **The short cut.** At 5.55 mA the reflex halves when every Ia→motoneuron conductance falls by 13
+  to 15% (seeds 1 to 3), against 14 to 18% in the base above. On the grid of the short cut the
+  nearest pair is 4467 ms and 1.70% (rms 1.9 points over the seven rates), rounded to 4500 ms and
+  1.7%. Pairs from 3.2 to 7.1 s and from 1.46 to 1.99% come within 1.5 times that error. The pair of
+  the base above, 5000 ms and 2.1%, gives 4.6 points here.
+- **The runs.** Trains of 10 pulses at 5.55 mA with 4500 ms and 1.7% in the 30 Ia→motoneuron rows:
+
+| frequency (Hz) | Ceñal Cisneros et al. (Hill curve) | short cut | runs: mean of seeds 1 to 3 (lowest and highest seed) |
+|---:|---:|---:|---:|
+| 0.1 | 0.1 | 0.5 | −0.5 (−1.1 to −0.3) |
+| 0.2 | 1.0 | 2.1 | 0.9 (0.3 to 1.5) |
+| 0.3125 | 3.3 | 5.4 | 6.5 (2.4 to 10.8) |
+| 0.5 | 10.1 | 9.9 | 8.9 (6.6 to 13.1) |
+| 1 | 24.0 | 20.5 | 20.5 (19.4 to 21.4) |
+| 2 | 28.8 | 29.0 | 27.8 (24.7 to 29.5) |
+| 5 | 29.6 | 32.1 | 31.8 (29.8 to 35.1) |
+
+The runs come within 3.5 points of the Hill curve at every rate (rms 2.1), and within 1.2 points of
+the short cut. At 1, 2 and 5 Hz they are inside the 95% intervals of the maximal depression of the
+article (18.5 to 40.5% in the right leg, 12.1 to 47.4% in the left). The levelling from 1 Hz is not
+reproduced: the depression still rises from 20.5% at 1 Hz to 31.8% at 5 Hz, beyond the spread of
+the seeds, where the article finds no difference among 1, 2 and 5 Hz.
+- **0.3125 Hz in place of 0.3 Hz.** The period of 0.3 Hz, 3333.33 ms, is not a multiple of the
+  step. The train advances one period when the time is a period or more past the start of the last
+  pulse, and the pulse lasts while the time is within 1 ms of that start, inclusive
+  (`NerveStimulation`, as in the original). So the first pulse lasts 21 steps, 1.05 ms; from the
+  second on its start falls between two steps, and it lasts 20, 1.00 ms: 2.7% less charge with
+  `tauSensory` 1.0 ms. On the steep rise of this base that is enough. Without depression the reflex
+  goes from 3.64 mV at the first pulse to 2.60 mV at the others (seed 1), a step that is not a
+  depression, and with 4500 ms and 1.7% the runs at 0.3 Hz give 33.2%. A period of 3200 ms, 0.3125
+  Hz, falls on the steps, as do those of the other rates of the table.
+- **Without depression** the train at 1 Hz hardly changes. The reflexes of pulses 2 to 10 are 2%
+  above the first (3.71 against 3.64 mV, seed 1), with one motoneuron more (460 against 459): the
+  train starts from rest at 5 ms.
+- **Floeter and Kohn do not follow.** With the same pair, at 1 Hz, the plateau of pulses 6 to 10 is
+  17.7% below the first pulse when that reflex is 17 to 23% of Mmax (5.42 mA), and 12.4% below it
+  when the reflex is 49 to 53% of Mmax (8.0 mA), against 74% and 56%. The short cut gives 18.0 and
+  12.6%. The 1500 ms and 11% of the thesis give 38 and 25% on this base (short cut), against the
+  80% and 47% the thesis simulated with its own model.
+
+**The clone.** `projectfr-h-reflex-m-wave-depression-calibrated` (B13) carries the pair, with "D"
+in the 30 `AF Ia-MN *` rows, on the keys of `projectfr-h-reflex-m-wave-ia-calibrated`, written again
+from the original. It stores the train of 10 pulses of 5.55 mA at 1 Hz, in 9055 ms. As stored (seed
+1), the reflex goes from 3.64 mV at the first pulse to 2.65 mV at the tenth (459 to 398
+motoneurons), a median of 78.6% of the first over pulses 2 to 10. The rows of the matrix name it.
 
 ### 14.2 The thresholds of the Ia afferents, the sensory time constant and the Ia synapse
 

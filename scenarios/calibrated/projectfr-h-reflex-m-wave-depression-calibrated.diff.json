@@ -1,0 +1,250 @@
+{
+  "from": "projectfr-h-reflex-m-wave",
+  "name": "H-reflex depression at 1 Hz (calibrated)",
+  "description": "A calibrated clone of projectfr-h-reflex-m-wave with the keys of projectfr-h-reflex-m-wave-ia-calibrated (issues #139 and #148: the pools of the tibialis anterior and of the two gastrocnemii on, the MUAP of the aidp-* scenarios, the threshold by charge on the posterior tibial nerve, the recurrent discharge of the soleus at 0.023, and the Ia thresholds, sensory time constant and Ia synapses fitted to Krenn et al.) and the depression of the Ia synapses on the motoneurons switched on (issue #151): \"D\" in the 30 Ia→motoneuron rows, with a time constant of 4500 ms and a fall of 1.7% per spike, in place of \"N\". It stores a train of 10 pulses of 5.55 mA at 1 Hz on the posterior tibial nerve, an H reflex of about half of Hmax with no M wave. In trains of 10 pulses from 0.1 to 5 Hz, seeds 1 to 3, the depression of the H reflex (100 minus the median of the reflexes of pulses 2 to 10 over the first) comes within 3.5 points of the curve rebuilt from the 21 people of Ceñal Cisneros et al. (2026): 20.5% at 1 Hz and 31.8% at 5 Hz, against 24.0% and 29.6%. It does not reproduce the levelling of the people from 1 Hz, and it does not reproduce the trains of Floeter and Kohn (1997) at 1 Hz (17.7% and 12.4% against 74% and 56%). The F wave was not measured in this clone. Everything else is projectfr-h-reflex-m-wave.",
+  "durationMs": 9055.0,
+  "settings": {
+    "muapModel": {
+      "SOL": "fortran",
+      "MG": "fortran",
+      "LG": "fortran",
+      "TA": "fortran"
+    },
+    "axonVelocityDistribution": {
+      "SOL": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "MG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "LG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "TA": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "SOL:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "MG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "LG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "TA:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      }
+    },
+    "nerveStimulus": {
+      "PTN": {
+        "thresholdModel": "charge",
+        "tauSensory": 1.0
+      }
+    },
+    "recurrentDischarge": {
+      "SOL": 0.023
+    }
+  },
+  "why": {
+    "muapModel": "the MUAP curves of the Fortran ReMoto, as in the aidp-* scenarios (issue #82)",
+    "axonVelocityDistribution": "the Gaussian velocities of the aidp-* scenarios, part of the condition of the CMAP of issue #82",
+    "nerveStimulus": "the threshold by charge on the posterior tibial nerve (issue #98, MODEL-NOTES.md section 14), with the time constant of the sensory axons at 1.0 ms in place of 0.65 and that of the motor axons at its default of 0.45 ms: the set of issue #148 (section 14.2), which puts the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) inside the quartiles of their 12 people",
+    "recurrentDischarge": "the probability of the recurrent discharge of the soleus of projectfr-h-reflex-m-wave-calibrated (issue #139), at which the persistence of the F wave there is that of Fisher (1978); it was measured with the Ia synapses at their default, and the F wave was not measured in this clone"
+  },
+  "tables": [
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_NEURON_TYPE": [
+          "S",
+          "FR",
+          "FF"
+        ]
+      },
+      "set": {
+        "ACTIVE": 1
+      },
+      "rows": 9,
+      "why": "the motoneurons of the gastrocnemii and of the tibialis anterior on, as in issue #82"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "AMP_EMG1": 0.01,
+        "AMP_EMG2": 0.61,
+        "DUR_EMG1": 1.2,
+        "DUR_EMG2": 1.1
+      },
+      "rows": 4,
+      "why": "the MUAP of the aidp-* scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of aidp-position-task-s0, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "AMP_EMG1": 0.61,
+        "AMP_EMG2": 0.81,
+        "DUR_EMG1": 1.1,
+        "DUR_EMG2": 1.0
+      },
+      "rows": 4,
+      "why": "the MUAP of the aidp-* scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of aidp-position-task-s0, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "AMP_EMG1": 0.81,
+        "AMP_EMG2": 1.0,
+        "DUR_EMG1": 1.0,
+        "DUR_EMG2": 0.9
+      },
+      "rows": 4,
+      "why": "the MUAP of the aidp-* scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of aidp-position-task-s0, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MISCELLANEOUS",
+      "where": {
+        "PROPERTY": [
+          "thicknessSOL",
+          "thicknessMG",
+          "thicknessLG",
+          "thicknessTA"
+        ]
+      },
+      "set": {
+        "VALUE": 18.4
+      },
+      "rows": 4,
+      "why": "the thickness of the subcutaneous tissue of the aidp-* scenarios, 18.4 mm (issue #82)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NEURON_TYPE": "Ia",
+        "CD_NERVE": "PTN"
+      },
+      "set": {
+        "AXON_THRESHOLD1": 6.3,
+        "AXON_THRESHOLD2": 3.15
+      },
+      "rows": 3,
+      "why": "the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (18 and 9 mA at 1 ms): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+    },
+    {
+      "table": "CONDUCTANCE_TYPE",
+      "where": {
+        "CD_CONDUCTANCE_TYPE": [
+          "AF Ia-MN S",
+          "AF Ia-MN FR",
+          "AF Ia-MN FF"
+        ],
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ]
+      },
+      "set": {
+        "GMAX": 330
+      },
+      "rows": 27,
+      "why": "the Ia synapses on the motoneurons of the triceps surae at 0.55 times their conductance (600): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+    },
+    {
+      "table": "CONFIGURATION",
+      "where": {},
+      "set": {
+        "TFIN": 9055.0
+      },
+      "rows": 1,
+      "why": "9055 ms, the duration of the clone: the train of 10 pulses at 1 Hz from 5 ms, and 50 ms after the last"
+    },
+    {
+      "table": "SYNAPTIC_DYNAMICS",
+      "where": {
+        "CD_CONDUCTANCE_TYPE": [
+          "AF Ia-MN S",
+          "AF Ia-MN FR",
+          "AF Ia-MN FF"
+        ]
+      },
+      "set": {
+        "DYNAMIC_TYPE": "D",
+        "TAU": 4500,
+        "VARIATION": 1.7
+      },
+      "rows": 30,
+      "why": "the depression of the Ia synapses on the motoneurons (\"D\" in place of \"N\"), with the pair of TAU and VARIATION fitted to the depression of the H reflex against the rate of the pulses of the 21 people of Ceñal Cisneros et al. (2026), from the Hill curve rebuilt from their Table 1 and Results, on the base of projectfr-h-reflex-m-wave-ia-calibrated; the people to follow and one pair of the engine are the choice of the authors (issue #151, MODEL-NOTES.md section 14.1). The rows of the scenario store 1500 ms and 11%, which give 40% at 1 Hz on this base"
+    },
+    {
+      "table": "NERVE",
+      "where": {
+        "CD_NERVE": "PTN"
+      },
+      "set": {
+        "START": 5.0,
+        "STOP": 9006.0,
+        "PEAK": 5.55,
+        "FREQUENCY": 1.0
+      },
+      "rows": 1,
+      "why": "a train of 10 pulses at 1 Hz on the posterior tibial nerve, the first at 5 ms, at 5.55 mA: an H reflex of 48 to 52% of Hmax in seeds 1 to 3 with no M wave, the intensity of the test of Ceñal Cisneros et al. (about half of Hmax); the period of 1000 ms is a multiple of the step, so every pulse lasts 1.05 ms (issue #151, MODEL-NOTES.md section 14.1)"
+    }
+  ]
+}

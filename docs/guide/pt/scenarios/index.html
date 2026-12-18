@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 67 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 68 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 67 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 68 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 67 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 68 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 67 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 68 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 67 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 68 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -150,13 +150,13 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>7 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>8 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
               batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), três em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18) e dois em cima de <i>Curva do reflexo H e da onda M</i>
-              (B11 e B12).</dd>
+              trapézio do tríceps sural</i> (A16 a A18) e três em cima de <i>Curva do reflexo H e da onda M</i>
+              (B11 a B13).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -611,6 +611,29 @@
               mA: o reflexo vem sozinho, 8,15 mV sem onda M. O clone é escrito a partir do B1 e do arquivo
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, que dá a fonte de
               cada mudança (issues #139 e #148).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-depression-calibrated">
+            <b>B13 &middot; Depressão do reflexo H a 1 Hz (calibrada)</b>
+            <i>9,1 s &middot; projectfr-h-reflex-m-wave-depression-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-depression-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-depression-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B12 com a depressão das sinapses Ia nos motoneurônios ligada (issue #151): &quot;D&quot; nas 30 linhas
+              Ia&rarr;motoneurônio no lugar de &quot;N&quot;, com constante de tempo de 4500 ms e queda de 1,7% por
+              disparo, o par ajustado às 21 pessoas de Ce&ntilde;al Cisneros et al. (2026). Ele guarda um trem de 10
+              pulsos de 5,55 mA a 1 Hz no nervo tibial posterior, um reflexo H de cerca de metade do Hmax sem onda M.
+              Em trens de 10 pulsos de 0,1 a 5 Hz, nas sementes 1 a 3, a depressão do reflexo H (100 menos a mediana
+              dos reflexos dos pulsos 2 a 10 sobre o primeiro) fica a até 3,5 pontos da curva refeita do resumo do
+              artigo: 20,5% a 1 Hz, 27,8% a 2 Hz e 31,8% a 5 Hz, contra 24,0, 28,8 e 29,6%. Em 1, 2 e 5 Hz ela fica
+              dentro dos intervalos de 95% do artigo.</p>
+            <p>O que ele não reproduz: a estabilização das pessoas a partir de 1 Hz, já que a depressão continua
+              subindo de 1 a 5 Hz, e os trens de Floeter e Kohn (1997) a 1 Hz, cujo platô fica 74% e 56% abaixo do
+              primeiro pulso, contra 17,7% e 12,4% aqui. As linhas da tabela guardam 1500 ms e 11%, que dão 40% a 1 Hz
+              nesta base. A onda F não foi medida neste clone.</p>
+            <p><b>Olhe</b> o EMG do sóleo: o reflexo H cai de 3,64 mV no primeiro pulso para 2,65 mV no décimo, de 459
+              para 398 motoneurônios. <b>Mude</b> a frequência (Estimulação &rarr; Estimulação do nervo), com o fim do
+              trem e a duração da simulação, para ver a depressão em outra frequência. Um período que não é múltiplo
+              do passo, como o de 0,3 Hz, encurta em um passo todos os pulsos depois do primeiro. O clone é escrito a
+              partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-depression-calibrated.diff.json</code>, que dá a
+              fonte de cada mudança (issues #139, #148 e #151).</p>
           </li>
         </ol>
       </div>

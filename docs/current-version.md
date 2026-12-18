@@ -918,6 +918,7 @@ reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
 | `recruitment-triceps-constant-20-calibrated` | *Triceps surae at 20% MVC with a constant command (calibrated)*: the same at 103.807 spikes/s | 12 s |
 | `projectfr-h-reflex-m-wave-calibrated` | *H-reflex and M-wave curve (calibrated)*: `projectfr-h-reflex-m-wave` with the pools of the TA and the gastrocnemii on, the MUAP keys of the `aidp-*`, the threshold by charge on the PTN and the recurrent discharge of the soleus at 0.023 | 50 ms |
 | `projectfr-h-reflex-m-wave-ia-calibrated` | *H-reflex and M-wave curve, Ia afferents (calibrated)*: the keys of the one above and the set of section 14.2 of `MODEL-NOTES.md`, the thresholds of the Ia of the PTN times 0.35, `tauSensory` 1.0 ms and the Ia synapses on the motoneurons of the triceps surae times 0.55, at which the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) reproduce (issue #148) | 50 ms |
+| `projectfr-h-reflex-m-wave-depression-calibrated` | *H-reflex depression at 1 Hz (calibrated)*: the keys of the one above, "D" in the 30 Ia→motoneuron rows with 4500 ms and 1.7%, and a train of 10 pulses of 5.55 mA at 1 Hz, at which the depression of the H reflex against the rate of the pulses of Ceñal Cisneros et al. (2026) reproduces (issue #151) | 9.1 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -1036,6 +1037,12 @@ widths were measured again in it, seeds 1 to 3. The F wave was not: in section 2
 `MODEL-NOTES.md` the reflex decides how many somas the antidromic spikes invade, and this clone
 changes the reflex, so the probability of 0.023 measured in the clone above is not a measure of
 this one.
+`projectfr-h-reflex-m-wave-depression-calibrated` writes the keys of that one again from the
+original and switches on the depression of the Ia synapses on the motoneurons (issue #151, section
+14.1): "D" in the 30 Ia→motoneuron rows, with 4500 ms and 1.7% in place of the 1500 ms and 11% the
+rows store. It stores a train of 10 pulses of 5.55 mA at 1 Hz, so the run lasts 9.1 s. The pair was
+fitted on its base and checked in trains from 0.1 to 5 Hz, seeds 1 to 3; the F wave was not measured
+in it.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`
