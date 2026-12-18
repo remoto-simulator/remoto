@@ -294,8 +294,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   other dorsiflexors, and the TA has 57% of their area (Ward et al., 2009). The triceps surae of
   A12 is in the same state. With the fast fibres, the force–velocity at 90 °/s no longer
   reproduces, and the torque of the TA is highest at −10° in place of −5°. The validity matrix has
-  four rows. No default changes and no result changes; which maximal contraction and which maximal
-  force the model takes is for the authors to decide.
+  four rows. No default changes and no result changes. The authors decided:
+  - **The maximal contraction** of the scenarios stays the command of 250 spikes/s. The target is
+    the whole pool at human rates, which is a calibration of the pool (layer 3 of issue #152).
+  - **The maximal force of the TA** is 674 N, that of the TA alone in Arnold et al. The people's
+    torque is compared through the share of the TA, 57%, an estimate. Against it the Hill muscle
+    with the whole pool reproduces, and the 1268 N of the SOCDS, which have no source, are not
+    taken.
+
+  The clone with the maximal torque corrected waits for that calibration.
 - **A reader per public dataset in pyremoto** (issue #142). `pyremoto.datasets` reads the eleven
   datasets that the validity matrix compares with, one function per record of `datasets/`:
   `load_caillet2023`, `load_avrillon2024`, `load_hug2021`, `load_osf_3maut`, `load_krenn2026`,

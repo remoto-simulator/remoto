@@ -87,7 +87,7 @@ The status is what the comparison found, in its condition only:
 | RMS of the EMG of the TA against its torque, 10 to 50% MVC | as above, the surface EMG | Bradford et al. (2023), fine wires, 4 people (CC0) | exponent 0.88 [0.76–0.91], against 0.69 [0.39–1.12]; RMS at 10 and 25% over that at 50%, 0.26 and 0.56, against 0.34 and 0.62 | as above, band-pass of 20 to 2000 Hz | open: ReMoto has no intramuscular EMG | section 23 |
 | Delay of the torque on the envelope of the EMG of the TA, sinusoid of 0.2 Hz from 0 to 10, 25 and 50% MVC | A11 with the command following the target through the calibration | Bradford et al. (2023), fine wires, 4 people (CC0) | 95 to 128 ms, against 187 to 243 ms in three people and 0 to 44 ms in the fourth | seeds 1 to 3, 7 to 22 s | does not reproduce | section 23 |
 | Maximal isometric torque of dorsiflexion at 15° of plantar flexion | A11 with the tract in a Poisson process at 250 spikes/s, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0) | 8.86 N·m (Hill) and 17.34 N·m (SOCDS), against 30.5 to 52.5 N·m | seed 1, mean of 1.5 to 2.5 s | does not reproduce | section 23 |
-| Maximal isometric torque of dorsiflexion at 15° of plantar flexion, with the whole pool of the TA recruited | A11 with the tract in a Poisson process at 1000 and 2000 spikes/s, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 26.0 to 26.3 N·m (Hill) and 49.3 to 50.0 N·m (SOCDS), against 30.5 to 52.5 N·m for all the dorsiflexors and an estimated 17.4 to 29.9 N·m for the TA (57% of it) | seeds 1 to 3, mean of 1.5 to 2.5 s | open: the people's torque holds the other dorsiflexors, which the model does not have | section 23.6 |
+| Maximal isometric torque of dorsiflexion at 15° of plantar flexion, with the whole pool of the TA recruited | A11 with the tract in a Poisson process at 1000 and 2000 spikes/s, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 26.0 to 26.3 N·m (Hill) and 49.3 to 50.0 N·m (SOCDS), against 30.5 to 52.5 N·m for all the dorsiflexors and an estimated 17.4 to 29.9 N·m for the TA (57% of it) | seeds 1 to 3, mean of 1.5 to 2.5 s | against the share of the TA, the comparison the authors chose (an estimate): reproduces with the Hill muscle; does not reproduce with that of the scenario (twice it). The S units fire at rates people do not reach (row below) | section 23.6 |
 | Discharge rate of the TA units in a contraction that recruits the whole pool | A11 with the tract in a Poisson process at 800 to 1000 spikes/s | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | median S unit 65 to 78 Hz and FF unit 42 to 65 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it; with 250 spikes/s the S units fire at 22 to 23 Hz and no FF unit fires | seed 1, 1.5 to 2.5 s | does not reproduce | section 23.6 |
 | Isokinetic dorsiflexion: the torque at 15° of plantar flexion over the maximal isometric there (force–velocity) | A11 with the Hill muscle and `cdJointModel` "imposed", Poisson 250 spikes/s | Bradford et al. (2023), 6 people (CC0) | 0.78 at 30 °/s, against 0.66 [0.52–0.75]; 0.55 at 90 °/s, against 0.50 [0.39–0.57]; 0.23 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give (it passes 127 °/s) | seed 1, 10° after the start of the movement | reproduces (90 °/s); does not reproduce (30 °/s); open (300 °/s) | section 23 |
 | Isokinetic dorsiflexion with the whole pool of the TA recruited (force–velocity) | A11 with the Hill muscle and `cdJointModel` "imposed", Poisson 1000 spikes/s | Bradford et al. (2023), 6 people (CC0) | 0.82 at 30 °/s and 0.61 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.40 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.6 |
@@ -3580,18 +3580,37 @@ agrees with section 15, where at 70 and 80% the units of ReMoto fire 5 and 10 Hz
 subject's. What it changes in the comparisons in % MVC of sections 15, 17 and 23 was not
 measured.
 
-**What is not settled; the correction is for the authors** (section 3 of the CONSTITUTION, with the
-scientific review of section 7 of CONTRIBUTING):
-- **Which maximal contraction.** It can stay the command of 250 spikes/s, which leaves the fast
-  units silent, or become one that recruits the whole pool, at rates of the S units that people do
-  not reach. The second moves every level in % MVC of the earlier comparisons.
-- **Which maximal force of the TA.** It can be 674 N (the Hill muscle, Arnold et al., the TA
-  alone) or 1268 N (the SOCDS, without a source, near the force of all the dorsiflexors). Against
-  the people's torque, the first needs the share of the TA, the second stands for all the
-  dorsiflexors.
-- **Recruiting the whole pool at human rates** is a calibration of the pool: the thresholds, and
-  the input of the tract along it. That is the line of section 15 and of issue #103, not done
-  here.
+**What the authors decided, and where the correction goes** (issue #150; section 3 of the
+CONSTITUTION, with the scientific review of section 7 of CONTRIBUTING):
+- **The maximal contraction of the scenarios stays the command of 250 spikes/s; the target is the
+  whole pool at human rates.** In people the maximal contraction recruits the whole pool, the last
+  units near 90% MVC, and the units fire at 28 to 33 Hz (the sources above). The model does not do
+  both today. At 250 spikes/s the S units fire at human rates and the fast units stay silent; at
+  800 to 1000 spikes/s the whole pool fires, with the S units at 65 to 78 Hz. A maximal contraction
+  at 1000 spikes/s would give the torque through rates that people do not reach, and would move
+  every level in % MVC of sections 15, 17 and 23. The correction is the recruitment along the
+  pool: the thresholds, and the input of the tract along it. That is layer 3 of the recalibration
+  (issue #152), with the rate of the TA at recruitment of section 15 (6.7 to 7.3 Hz, against 9.9
+  to 16.8 Hz).
+- **The maximal force of the TA is 674 N, that of the TA alone in Arnold et al. (2010).**
+  - It has a source, 11.0 cm² times 61 N/cm², the same as the forces of the soleus and the
+    gastrocnemii in the table of the Hill muscle.
+  - It keeps the force of each unit that of a unit of the TA, the muscle whose EMG the model
+    simulates.
+  - Against the people's torque the model is compared through the share of the TA, 57% (Ward et
+    al., 2009; 51 to 58% in Delp et al., Arnold et al. and Rajagopal et al.), an estimate. With the
+    whole pool the Hill muscle gives 26.0 to 26.3 N·m, inside the share of the six people (17.4 to
+    29.9).
+  - The 1268 N of the SOCDS, without a source, are not taken. In the calibration of the pool the
+    sum of `gpeak · twTet` aims at 674 N too, in a clone or an option.
+- **What it costs.** In the tasks with an external load of dorsiflexion (the position task of
+  issue #102, the perturbations of the ankle, the intrinsic stiffness of issue #144), the TA of the
+  model carries alone what in people it shares with the other dorsiflexors: about 1/0.57 = 1.75
+  times. Those comparisons need the load scaled by the share, or a note. That is a decision apart,
+  not taken here.
+- **No clone now.** With the pool as it is, the whole pool fires only at rates people do not reach
+  (above), so a clone with the maximal torque corrected waits for the calibration of the pool. The
+  clone or option, and its rows of the matrix, pass to layer 3 of issue #152.
 
 No default of the model was changed.
 
