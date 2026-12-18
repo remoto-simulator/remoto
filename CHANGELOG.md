@@ -295,6 +295,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   The tests use small files laid out as each dataset. No result of ReMoto changes. pyremoto is now
   0.7.0.
 
+- **`remoto sweep --parallel P`, the runs of a batch side by side** (issue #77). Up to P runs of a
+  batch go at once, with the values, `--seeds`, the ready protocols and `--design`; without
+  `--threads`, each gets the cores divided by P (or by the runs of the batch, if fewer). The files
+  are those of the runs one after another, byte for byte: run k is still row k of `sweep.csv` and
+  `run-k/`, whatever the order in which the runs end. Ctrl+C stops all of them, and a run that
+  fails stops the others; with `--design --keep-runs` each row that started keeps its manifest.
+  While more than one runs, the memory guard applies only its ceiling, as in the web application,
+  and projects the growth of a run again once it is alone. Four at once took 42 to 44% less than
+  one at a time in a batch of 48 H reflexes of 50 ms (`projectfr-h-reflex-m-wave`, 20.9 to 21.0 s
+  against 11.9 to 12.1 s) and in one of eight force runs of 2 s (`projectfr-force-variability`,
+  121.7 to 124.3 s against 68.6 to 71.5 s); six were slower than four in the long batch (three
+  rounds, each batch with no other Java or Python running, one JVM with `-Xmx8g`, an AMD Ryzen 5
+  7500X3D with 12 logical processors, Windows 11, Java 25.0.5). The help and the scripting guide,
+  in English and Portuguese, say how the cores are divided and what P runs ask of memory and of
+  the temporary disk. Without the option the sweep is that of before.
+
 ### Changed
 
 - **A field of real numbers shows a decimal place on the screens of the editor** (issue #141), in

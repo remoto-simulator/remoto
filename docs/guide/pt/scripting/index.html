@@ -498,8 +498,9 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             aqui, e o número depende delas: a densidade de cada amostra é uma estimativa por núcleo gaussiano com a
             largura da regra de Scott, e cada densidade é dividida pelo seu pico. Uma cobertura calculada aqui se
             compara com outra calculada aqui; com os valores publicados, só aproximadamente.</p>
-          <p>As simulações rodam uma depois da outra, então o tempo total é o de uma vezes o número de valores (para
-            dividir entre máquinas, veja <a href="#batch">Em lote</a>). A tabela sai na saída padrão e em
+          <p>As simulações rodam uma depois da outra, então o tempo total é o de uma vezes o número de valores, a não
+            ser que <a href="#sweep-parallel"><code>--parallel</code></a> rode várias ao mesmo tempo (para dividir
+            entre máquinas, veja <a href="#batch">Em lote</a>). A tabela sai na saída padrão e em
             <code>sweep.csv</code>, na pasta de <code>-o</code> (padrão <code>./varredura</code>);
             <code>--keep-runs</code> guarda também a pasta completa de cada simulação (<code>run-1/</code>,
             <code>run-2/</code>...), com o cenário daquele valor. <code>--seed</code>, <code>--duration-ms</code> e
@@ -540,8 +541,8 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             352,4&nbsp;N, em cinco sementes) e de 63,2&nbsp;N com 4&nbsp;ms (de 56,1 a 70,3&nbsp;N).</p>
           <p>A repetição <i>i</i>, de 0 a N&minus;1, roda com a semente do cenário (ou a de
             <code>--seed</code>) mais <i>i</i>: aqui, de 17 a 21. A primeira repetição é, portanto, a simulação sem
-            <code>--seeds</code>, e o mesmo comando dá os mesmos arquivos. As simulações continuam rodando uma depois da
-            outra, então N sementes levam N vezes o tempo. O <code>sweep.csv</code> ganha a coluna
+            <code>--seeds</code>, e o mesmo comando dá os mesmos arquivos. As simulações rodam uma depois da outra,
+            então N sementes levam N vezes o tempo, a não ser que <code>--parallel</code> as rode lado a lado. O <code>sweep.csv</code> ganha a coluna
             <code>seed</code> depois do parâmetro, uma linha por simulação, com as sementes de cada valor juntas
             (a <code>run-<i>k</i>/</code> do <code>--keep-runs</code> é a linha <i>k</i>). O
             <code>sweep-summary.csv</code> tem uma linha por valor e por medida: <code>n</code>, as simulações em que a
@@ -633,7 +634,65 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             rodando, um AMD Ryzen 5 7500X3D (6 núcleos, 12 processadores lógicos) com Windows 11, Java 25.0.5, 12
             threads do motor (o padrão, uma por processador lógico), motor
             <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1</code>. As linhas
-            continuam rodando uma depois da outra; rodá-las lado a lado é a issue #77.</p>
+            rodam uma depois da outra, a não ser que <code>--parallel</code> as rode lado a lado.</p>
+        </div>
+        <h3 class="mt-14" id="sweep-parallel">Várias simulações ao mesmo tempo: <code>--parallel</code></h3>
+        <div class="prose">
+          <p>Uma simulação não ocupa todos os núcleos: o motor atualiza os motoneurônios e os interneurônios em
+            paralelo, mas os tratos descendentes, as aferentes, os nervos, os músculos e a articulação ficam numa
+            thread só, e as threads esperam umas pelas outras a cada passo. <code>--parallel P</code> roda até P
+            simulações do lote ao mesmo tempo: os valores, as sementes de <code>--seeds</code>, os protocolos prontos
+            e as linhas de <code>--design</code>. Sem <code>--threads</code>, cada simulação fica com os núcleos da CPU
+            divididos por P (ou pelo número de simulações do lote, se for menor), pelo menos um; com ele, cada uma
+            fica com esse tanto. O padrão é 1, uma depois da outra, como antes da opção.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+    --protocol force --values 3,4 --seeds 5 --duration-ms 1000 --parallel 4 -o results/force-parallel
+até 4 simulações ao mesmo tempo, com 3 threads cada
+[2/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 18
+[1/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 17
+[4/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 20
+[3/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 19
+...
+[10/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4.0, seed = 21
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",seed,forca_media,forca_dp,forca_cv,motoneuronios
+3,17,338.344,17.1572,0.0507093,322
+...
+4,21,64.8221,4.98386,0.0768852,127
+/home/you/remoto/results/force-parallel/sweep.csv
+/home/you/remoto/results/force-parallel/sweep-summary.csv
+<span class="p">$</span> cmp results/force-seeds/sweep-summary.csv results/force-parallel/sweep-summary.csv &amp;&amp; echo iguais
+iguais</pre>
+        <div class="prose">
+          <p class="mt-11">Os arquivos não mudam: o <code>sweep.csv</code>, o <code>sweep-summary.csv</code> e as
+            <code>run-<i>k</i>/</code> do <code>--keep-runs</code> são os das simulações uma depois da outra, byte a
+            byte, e a simulação <i>k</i> continua sendo a linha <i>k</i>, qualquer que seja a ordem em que as
+            simulações terminem. Cada simulação sorteia de uma fonte aleatória só sua, e as threads nunca mudam um
+            resultado. A linha <code>[<i>k</i>/total]</code> sai quando cada simulação começa. Ctrl+C para todas, e
+            uma simulação que falha para as outras; com <code>--design --keep-runs</code>, cada linha que começou
+            guarda o seu manifesto, <code>DONE</code>, <code>CANCELED</code> ou <code>FAILED</code>.</p>
+          <p><b>Memória e disco.</b> Cada simulação em andamento ocupa a sua rede no heap e as suas séries guardadas
+            num arquivo temporário, então P simulações pedem cerca de P vezes o heap e o disco temporário de uma.
+            Enquanto mais de uma roda, o vigia de memória só para o lote quando a memória em uso passa do limite,
+            porque o crescimento do heap já não é o de uma simulação; ele volta a projetar o crescimento de uma
+            simulação quando ela fica sozinha.</p>
+          <p><b>Quanto se ganha.</b> Num lote curto, as 48 intensidades do <code>projectfr-h-reflex-m-wave</code>
+            (<code>--protocol hm --range 1:48:1</code>, 50&nbsp;ms cada), uma simulação por vez levou de 20,9 a
+            21,0&nbsp;s, e <code>--parallel</code> 2, 4 e 6 levaram 14,1, de 11,9 a 12,1 e de 9,8 a 12,1&nbsp;s. Num
+            longo, oito intervalos médios do trato no <code>projectfr-force-variability</code> (<code>--protocol force
+            --values 6,6.5,7,7.5,8,8.5,9,9.5 --duration-ms 2000</code>), uma por vez levou de 121,7 a 124,3&nbsp;s, e 2,
+            4 e 6 ao mesmo tempo levaram de 86,8 a 87,4, de 68,6 a 71,5 e de 82,5 a 86,3&nbsp;s. Quatro ao mesmo tempo
+            levaram de 42 a 44&nbsp;% menos que uma por vez nos dois, rodada a rodada. Seis ao mesmo tempo foram um
+            pouco mais rápidas que quatro no lote curto em duas das três rodadas, e mais lentas no longo nas três; o
+            porquê não foi medido. Uma
+            daquelas simulações de força sozinha levou 52,7&nbsp;s com uma thread, 27,7 com três, 18,6 com seis e
+            16,4 com doze (uma rodada): passando dos seis núcleos desta máquina, as threads de uma simulação ganham
+            pouco, e o que elas deixam vai para as outras simulações. Condições: três rodadas, a ordem de P trocada em
+            cada uma; cada lote medido sem outro Java nem Python rodando, e refeito quando um começou no meio; uma JVM
+            com <code>-Xmx8g</code>, as threads divididas pela opção (12 por P); um AMD Ryzen 5 7500X3D (6 núcleos, 12
+            processadores lógicos) com Windows 11, Java 25.0.5, motor <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1</code>; o <code>sweep.csv</code>
+            igual, byte a byte, com todo P em todas as rodadas. Em outra máquina, meça 2 e 4 num lote curto antes de
+            uma campanha longa.</p>
         </div>
       </div>
     </section>
@@ -733,9 +792,10 @@ SENSÍVEL AO PASSO:
             disco, onde as séries guardadas esperam até o fim; e os códigos de saída, que dizem ao script o que aconteceu.</p>
           <p><b>Threads.</b> O motor atualiza os neurônios em paralelo, e o resultado é idêntico, bit a bit, com uma
             thread ou com todas. Numa máquina só sua, deixe o padrão. Num nó compartilhado, dê a
-            <code>--threads</code> os núcleos que o escalonador reservou. Para várias simulações ao mesmo tempo, rode
-            processos separados, cada um com a sua pasta: o <code>sweep</code> roda os valores um depois do outro, e
-            dividir os valores entre processos é o modo de usar várias máquinas.</p>
+            <code>--threads</code> os núcleos que o escalonador reservou. Para várias simulações de um lote ao mesmo
+            tempo numa máquina, use <a href="#sweep-parallel"><code>sweep --parallel</code></a>, que divide os núcleos
+            entre elas. Processos separados, cada um com a sua pasta, são o modo de usar várias máquinas: divida os
+            valores entre eles.</p>
         </div>
         <pre class="term"><span class="c"># quatro sementes ao mesmo tempo, duas threads cada</span>
 for s in 1 2 3 4; do

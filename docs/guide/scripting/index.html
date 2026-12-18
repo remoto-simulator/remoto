@@ -506,8 +506,9 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             are made here, and the number depends on both: the density of each sample is a Gaussian kernel estimate
             with the bandwidth of Scott's rule, and each density is divided by its own peak. A coverage computed here
             compares with another computed here; with the published values, only approximately.</p>
-          <p>The simulations run one after another, so the total time is that of one times the number of values (to
-            split them between machines, see <a href="#batch">In batch</a>). The table goes to standard output and to
+          <p>The simulations run one after another, so the total time is that of one times the number of values,
+            unless <a href="#sweep-parallel"><code>--parallel</code></a> runs several at once (to split them between
+            machines, see <a href="#batch">In batch</a>). The table goes to standard output and to
             <code>sweep.csv</code>, in the folder of <code>-o</code> (<code>./varredura</code> by default);
             <code>--keep-runs</code> also keeps the whole folder of each simulation (<code>run-1/</code>,
             <code>run-2/</code>...), with the scenario of that value. <code>--seed</code>, <code>--duration-ms</code>
@@ -548,8 +549,8 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             327.8 to 352.4&nbsp;N, five seeds) and 63.2&nbsp;N at 4&nbsp;ms (56.1 to 70.3&nbsp;N).</p>
           <p>Repetition <i>i</i>, from 0 to N&minus;1, runs with the seed of the scenario (or that of
             <code>--seed</code>) plus <i>i</i>: here 17 to 21. The first repetition is therefore the run without
-            <code>--seeds</code>, and the same command gives the same files. The runs still go one after another, so
-            N seeds take N times as long. <code>sweep.csv</code> gets a
+            <code>--seeds</code>, and the same command gives the same files. The runs go one after another, so N seeds
+            take N times as long, unless <code>--parallel</code> runs them side by side. <code>sweep.csv</code> gets a
             <code>seed</code> column after the parameter, one row per run, the seeds of each value together
             (<code>run-<i>k</i>/</code> of <code>--keep-runs</code> is row <i>k</i>). <code>sweep-summary.csv</code>
             has one row per value and measure: <code>n</code>, the runs in which the measure has a value; the
@@ -636,8 +637,65 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             6.3&nbsp;s, Java start included. Conditions: three rounds, each piece timed with no other Java running, an
             AMD Ryzen 5 7500X3D (6 cores, 12 logical processors) under Windows 11, Java 25.0.5, 12 engine threads (the
             default, one per logical processor), engine
-            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1</code>. The rows still
-            run one after another; running them side by side is issue #77.</p>
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1</code>. The rows
+            run one after another, unless <code>--parallel</code> runs them side by side.</p>
+        </div>
+        <h3 class="mt-14" id="sweep-parallel">Several runs at once: <code>--parallel</code></h3>
+        <div class="prose">
+          <p>One simulation does not keep every core busy: the engine updates the motoneurons and interneurons in
+            parallel, but the descending tracts, the afferents, the nerves, the muscles and the joint go on one
+            thread, and the threads wait for each other at every step.
+            <code>--parallel P</code> runs up to P simulations of the batch at once: the values, the seeds of
+            <code>--seeds</code>, the ready protocols and the rows of <code>--design</code>. Without
+            <code>--threads</code>, each simulation gets the cores of the CPU divided by P (or by the number of
+            simulations of the batch, if that is smaller), at least one; with it, each gets that many. The default is
+            1, one after another, as before the option.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+    --protocol force --values 3,4 --seeds 5 --duration-ms 1000 --parallel 4 -o results/force-parallel
+até 4 simulações ao mesmo tempo, com 3 threads cada
+[2/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 18
+[1/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 17
+[4/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 20
+[3/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 19
+...
+[10/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4.0, seed = 21
+"NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",seed,forca_media,forca_dp,forca_cv,motoneuronios
+3,17,338.344,17.1572,0.0507093,322
+...
+4,21,64.8221,4.98386,0.0768852,127
+/home/you/remoto/results/force-parallel/sweep.csv
+/home/you/remoto/results/force-parallel/sweep-summary.csv
+<span class="p">$</span> cmp results/force-seeds/sweep-summary.csv results/force-parallel/sweep-summary.csv &amp;&amp; echo same
+same</pre>
+        <div class="prose">
+          <p class="mt-11">The files do not change: <code>sweep.csv</code>, <code>sweep-summary.csv</code> and the
+            <code>run-<i>k</i>/</code> of <code>--keep-runs</code> are those of the runs one after another, byte for
+            byte, and run <i>k</i> is still row <i>k</i>, whatever the order in which the runs end. Each run draws
+            from a random source of its own, and the threads never change a result. The line
+            <code>[<i>k</i>/total]</code> comes out when each run starts. Ctrl+C stops all of them, and a run that
+            fails stops the others; with <code>--design --keep-runs</code>, each row that started keeps its
+            manifest, <code>DONE</code>, <code>CANCELED</code> or <code>FAILED</code>.</p>
+          <p><b>Memory and disk.</b> Each run in progress holds its network in the heap and its stored series in a
+            temporary file, so P runs ask about P times the heap and the temporary disk of one. While more than one
+            runs, the memory guard stops the batch only when the memory in use goes past the limit, since the growth
+            of the heap is no longer that of one run; it projects the growth of a run again once that run is alone.</p>
+          <p><b>How much it saves.</b> In a short batch, the 48 intensities of <code>projectfr-h-reflex-m-wave</code>
+            (<code>--protocol hm --range 1:48:1</code>, 50&nbsp;ms each), one run at a time took 20.9 to 21.0&nbsp;s,
+            and <code>--parallel</code> 2, 4 and 6 took 14.1, 11.9 to 12.1 and 9.8 to 12.1&nbsp;s. In a long one,
+            eight mean intervals of the tract in <code>projectfr-force-variability</code> (<code>--protocol force
+            --values 6,6.5,7,7.5,8,8.5,9,9.5 --duration-ms 2000</code>), one at a time took 121.7 to 124.3&nbsp;s, and
+            2, 4 and 6 at once took 86.8 to 87.4, 68.6 to 71.5 and 82.5 to 86.3&nbsp;s. Four at once took 42 to
+            44&nbsp;% less than one at a time in both, round by round. Six at once were a little faster than four in
+            the short batch in two of the three rounds, and slower in the long one in all three; why was not
+            measured. One of those force runs alone
+            took 52.7&nbsp;s with one thread, 27.7 with three, 18.6 with six and 16.4 with twelve (one round): past
+            the six cores of this machine the threads of one run gain little, and what they leave goes to the other
+            runs. Conditions: three rounds, the order of P changed in each; each batch timed with no other Java or
+            Python running, and run again when one started meanwhile; one JVM with <code>-Xmx8g</code>, the threads
+            divided by the option (12 over P); an AMD Ryzen 5 7500X3D (6 cores, 12 logical processors) under Windows
+            11, Java 25.0.5, engine <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1</code>; <code>sweep.csv</code> the same, byte for byte, with every P
+            in every round. On another machine, time 2 and 4 on a short batch before a long campaign.</p>
         </div>
       </div>
     </section>
@@ -740,9 +798,10 @@ SENSÍVEL AO PASSO:
             the disk, where the stored series wait until the end; and the exit codes, which tell the script what happened.</p>
           <p><b>Threads.</b> The engine updates the neurons in parallel, and the result is identical, bit for bit,
             with one thread or with all of them. On a machine of your own, leave the default. On a shared node, give
-            <code>--threads</code> the cores the scheduler reserved. For several simulations at once, run separate
-            processes, each with its own folder: <code>sweep</code> runs its values one after another, and splitting
-            the values between processes is the way to use several machines.</p>
+            <code>--threads</code> the cores the scheduler reserved. For several simulations of one batch at once on one
+            machine, use <a href="#sweep-parallel"><code>sweep --parallel</code></a>, which divides the cores among
+            them. Separate processes, each with its own folder, are the way to use several machines: split the values
+            between them.</p>
         </div>
         <pre class="term"><span class="c"># four seeds at once, two threads each</span>
 for s in 1 2 3 4; do

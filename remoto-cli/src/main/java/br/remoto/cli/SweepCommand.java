@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Callable;
-import java.util.function.IntFunction;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * {@code remoto sweep scenario.json ...}: a batch protocol, the same scenario run for each value
@@ -53,6 +53,11 @@ import java.util.function.IntFunction;
  * scenario with those parameters and that seed would run alone, and sweep.csv has its parameters as
  * the file writes them, its seed, its engine and its measures. With {@code --keep-runs}, the folder
  * of each row is that of {@code remoto run}, manifest included.
+ *
+ * <p>With {@code --parallel P} up to P runs go at once ({@link ParallelRuns}, issue #77), each with
+ * the cores divided among them unless {@code --threads} says otherwise; the files are those of the
+ * runs one after another, byte for byte, since run k still goes to row k and to {@code run-k/}.
+ * Without the option nothing changes.
  */
 @Command(name = "sweep",
         description = {"Roda o cenário uma vez para cada valor de um parâmetro e grava as medidas de cada"
@@ -177,8 +182,27 @@ final class SweepCommand implements Callable<Integer> {
     @Option(names = "--duration-ms", description = "sobrescreve a duração simulada (ms)")
     Double durationMs;
 
-    @Option(names = "--threads", description = "threads do motor original (padrão: núcleos da CPU)")
+    @Option(names = "--threads", description = "threads do motor original em cada simulação (padrão: núcleos da"
+            + " CPU; com --parallel, os núcleos divididos entre as simulações)")
     Integer threads;
+
+    @Option(names = "--parallel", paramLabel = "P",
+            description = "roda até P simulações do lote ao mesmo tempo (padrão: 1, uma depois da outra). Sem"
+                    + " --threads, cada uma usa os núcleos da CPU divididos por P (ou pelo número de simulações do"
+                    + " lote, se for menor), pelo menos 1. sweep.csv, sweep-summary.csv e run-k/ saem na ordem do"
+                    + " lote e iguais, byte a byte, aos da execução em sequência, qualquer que seja a ordem em que as"
+                    + " simulações terminem; a linha [k/total] sai quando cada uma começa, e Ctrl+C para todas. Cada"
+                    + " simulação em andamento ocupa a sua memória e o seu arquivo temporário das séries, então P"
+                    + " delas pedem cerca de P vezes o heap e o disco de uma; enquanto mais de uma roda, o vigia de"
+                    + " memória só as para quando a memória em uso passa do limite, sem projetar o crescimento de"
+                    + " cada uma.")
+    Integer parallel;
+
+    /** The Ctrl+C of the batch; visible so that a test can cancel it. */
+    Cancellation cancellation;
+
+    /** The memory guard; visible so that a test can give it a heap of its own. */
+    MemoryLimit memory;
 
     @Override
     public Integer call() throws Exception {
@@ -197,6 +221,10 @@ final class SweepCommand implements Callable<Integer> {
         List<String> errors = ScenarioValidator.validate(scenario);
         if (!errors.isEmpty()) {
             errors.forEach(e -> System.err.println("erro: " + e));
+            return 2;
+        }
+        if (parallel != null && parallel < 1) {
+            System.err.println("erro: --parallel é quantas simulações rodar ao mesmo tempo, 1 ou mais: " + parallel);
             return 2;
         }
         if (design != null) {
@@ -249,50 +277,46 @@ final class SweepCommand implements Callable<Integer> {
         }
 
         Files.createDirectories(out);
-        SimulationEngine engine = RemotoCli.engines(threads).forScenario(base);
 
         int repetitions = seeds == null ? 1 : seeds;
-        long total = (long) sweep.values().size() * repetitions;
-        Cancellation cancellation = Cancellation.onShutdown();
-        MemoryLimit memory = MemoryLimit.ofJvm();
-        List<Sweep.Row> rows = new ArrayList<>();
-        List<Long> rowSeeds = new ArrayList<>();
-        try {
-            // value by value, and each value with its seeds in a row: run k of the batch (run-k/ of
-            // --keep-runs) is row k of sweep.csv
-            for (double value : sweep.values()) {
-                Sweep one = new Sweep(sweep.parameter(), List.of(value), sweep.measures());
-                for (int r = 0; r < repetitions; r++) {
-                    // repetition 0 is the scenario as it is: the run without --seeds
-                    Scenario seeded = r == 0 ? base : base.withSeed(base.seed() + r);
-                    int index = rows.size();
-                    IntFunction<ResultSink> extra = !keepRuns ? null
-                            : i -> keep(json, index, one.parameter().apply(seeded, value));
-                    rows.addAll(one.run(seeded, engine, extra, new Sweep.Listener() {
-                        @Override
-                        public void started(int i, double v) {
-                            memory.next();
-                            if (seeds == null) {
-                                System.err.printf("[%d/%d] %s = %s%n", index + 1, total, sweep.parameter().spec(), v);
-                            } else {
-                                System.err.printf("[%d/%d] %s = %s, seed = %d%n", index + 1, total,
-                                        sweep.parameter().spec(), v, seeded.seed());
-                            }
-                        }
-
-                        @Override
-                        public void progress(int i, double fraction) {
-                            memory.progress(fraction);
-                        }
-
-                        @Override
-                        public boolean cancelled() {
-                            return cancellation.cancelled() || memory.exceeded();
-                        }
-                    }));
-                    rowSeeds.add(seeded.seed());
-                }
+        // value by value, and each value with its seeds in a row: run k of the batch (run-k/ of
+        // --keep-runs) is row k of sweep.csv, whichever order the runs end in
+        List<Double> runValues = new ArrayList<>();
+        List<Scenario> runSeeded = new ArrayList<>();
+        for (double value : sweep.values()) {
+            for (int r = 0; r < repetitions; r++) {
+                runValues.add(value);
+                // repetition 0 is the scenario as it is: the run without --seeds
+                runSeeded.add(r == 0 ? base : base.withSeed(base.seed() + r));
             }
+        }
+        int total = runValues.size();
+        int atOnce = atOnce(total);
+        SimulationEngine engine = engine(base, atOnce);
+        Cancellation cancellation = this.cancellation != null ? this.cancellation : Cancellation.onShutdown();
+        MemoryLimit memory = this.memory != null ? this.memory : MemoryLimit.ofJvm();
+        AtomicBoolean stop = new AtomicBoolean();
+        List<Sweep.Row> rows;
+        List<Long> rowSeeds = runSeeded.stream().map(Scenario::seed).toList();
+        try {
+            rows = ParallelRuns.run(total, atOnce, index -> {
+                double value = runValues.get(index);
+                Scenario run = sweep.parameter().apply(runSeeded.get(index), value);
+                MemoryLimit.Run watch = memory.start();
+                try {
+                    if (seeds == null) {
+                        System.err.printf("[%d/%d] %s = %s%n", index + 1, total, sweep.parameter().spec(), value);
+                    } else {
+                        System.err.printf("[%d/%d] %s = %s, seed = %d%n", index + 1, total,
+                                sweep.parameter().spec(), value, runSeeded.get(index).seed());
+                    }
+                    ResultSink extra = keepRuns ? keep(json, index, run) : null;
+                    return new Sweep.Row(value, Sweep.measure(run, engine, sweep.measures(), extra, index,
+                            listener(watch, cancellation, memory, stop)));
+                } finally {
+                    memory.finish(watch);
+                }
+            }, stop);
         } catch (SimulationCancelledException cancelled) {
             if (memory.exceeded()) {
                 System.err.println(memory.message());
@@ -398,62 +422,66 @@ final class SweepCommand implements Callable<Integer> {
         }
 
         Files.createDirectories(out);
-        SimulationEngine engine = RemotoCli.engines(threads).forScenario(base);
         int total = plan.rows().size();
-        Cancellation cancellation = Cancellation.onShutdown();
-        MemoryLimit memory = MemoryLimit.ofJvm();
-        List<double[]> results = new ArrayList<>();
+        int atOnce = atOnce(total);
+        SimulationEngine engine = engine(base, atOnce);
+        Cancellation cancellation = this.cancellation != null ? this.cancellation : Cancellation.onShutdown();
+        MemoryLimit memory = this.memory != null ? this.memory : MemoryLimit.ofJvm();
+        AtomicBoolean stop = new AtomicBoolean();
+        List<double[]> results;
         List<Long> rowSeeds = new ArrayList<>();
-        List<String> rowEngines = new ArrayList<>();
-        Kept kept = null;
+        for (DesignFile.Row row : plan.rows()) {
+            rowSeeds.add(plan.scenario(base, row).seed());
+        }
         try {
-            for (DesignFile.Row row : plan.rows()) {
-                int index = results.size();
+            results = ParallelRuns.run(total, atOnce, index -> {
+                DesignFile.Row row = plan.rows().get(index);
                 Scenario scenario = plan.scenario(base, row);
-                memory.next();
-                StringBuilder line = new StringBuilder();
-                for (int c = 0; c < plan.names().size(); c++) {
-                    line.append(plan.names().get(c)).append(" = ").append(row.cells().get(c)).append(", ");
+                MemoryLimit.Run watch = memory.start();
+                Kept kept = null;
+                try {
+                    StringBuilder line = new StringBuilder();
+                    for (int c = 0; c < plan.names().size(); c++) {
+                        line.append(plan.names().get(c)).append(" = ").append(row.cells().get(c)).append(", ");
+                    }
+                    System.err.printf("[%d/%d] %sseed = %d%n", index + 1, total, line, scenario.seed());
+                    kept = keepRuns ? keepRow(json, index, scenario, engine) : null;
+                    double[] measured = Sweep.measure(scenario, engine, list, kept == null ? null : kept.sink(), index,
+                            listener(watch, cancellation, memory, stop));
+                    if (kept != null) {
+                        kept.finish(json, RunStatus.DONE, null);
+                    }
+                    return measured;
+                } catch (SimulationCancelledException cancelled) {
+                    // the row that stopped keeps the manifest that remoto run would write; with rows
+                    // side by side, the one the guard stopped fails, and the others were cancelled
+                    if (kept != null) {
+                        if (watch.exceeded()) {
+                            kept.finish(json, RunStatus.FAILED, watch.manifestError());
+                        } else {
+                            kept.finish(json, RunStatus.CANCELED, "cancelada");
+                        }
+                    }
+                    throw cancelled;
+                } catch (OutOfMemoryError e) {
+                    if (kept != null) {
+                        kept.finish(json, RunStatus.FAILED, "memory: ran out of memory");
+                    }
+                    throw e;
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                } finally {
+                    memory.finish(watch);
                 }
-                System.err.printf("[%d/%d] %sseed = %d%n", index + 1, total, line, scenario.seed());
-                kept = keepRuns ? keepRow(json, index, scenario, engine) : null;
-                results.add(Sweep.measure(scenario, engine, list, kept == null ? null : kept.sink(), index,
-                        new Sweep.Listener() {
-                            @Override
-                            public void progress(int i, double fraction) {
-                                memory.progress(fraction);
-                            }
-
-                            @Override
-                            public boolean cancelled() {
-                                return cancellation.cancelled() || memory.exceeded();
-                            }
-                        }));
-                if (kept != null) {
-                    kept.finish(json, RunStatus.DONE, null);
-                    kept = null;
-                }
-                rowSeeds.add(scenario.seed());
-                rowEngines.add(engine.version());
-            }
+            }, stop);
         } catch (SimulationCancelledException cancelled) {
-            // the row that stopped keeps the manifest that remoto run would write
             if (memory.exceeded()) {
-                if (kept != null) {
-                    kept.finish(json, RunStatus.FAILED, memory.manifestError());
-                }
                 System.err.println(memory.message());
                 return MemoryLimit.EXIT_CODE;
-            }
-            if (kept != null) {
-                kept.finish(json, RunStatus.CANCELED, "cancelada");
             }
             System.err.println("varredura cancelada");
             return 130;
         } catch (OutOfMemoryError e) {
-            if (kept != null) {
-                kept.finish(json, RunStatus.FAILED, "memory: ran out of memory");
-            }
             System.err.println(MemoryLimit.outOfMemoryMessage());
             return MemoryLimit.EXIT_CODE;
         } finally {
@@ -473,7 +501,7 @@ final class SweepCommand implements Callable<Integer> {
             for (String cell : plan.rows().get(r).cells()) {
                 csv.append(cell).append(',');
             }
-            csv.append(rowSeeds.get(r)).append(',').append(SweepSummary.csv(rowEngines.get(r)));
+            csv.append(rowSeeds.get(r)).append(',').append(SweepSummary.csv(engine.version()));
             for (double v : results.get(r)) {
                 csv.append(',').append(SweepSummary.number(v));
             }
@@ -505,6 +533,47 @@ final class SweepCommand implements Callable<Integer> {
             throw new IllegalArgumentException("com --seeds " + seeds + ", a última semente passaria do maior"
                     + " inteiro a partir da seed " + base.seed() + "; use --seed com um número menor");
         }
+    }
+
+    /** How many runs go at once: {@code --parallel}, but never more than the batch has. */
+    private int atOnce(int total) {
+        return parallel == null ? 1 : Math.max(1, Math.min(parallel, total));
+    }
+
+    /**
+     * The engine of the batch, with the threads of each run: {@code --threads} if given, otherwise
+     * the cores of the CPU divided among the runs that go at once (issue #77). The results do not
+     * depend on the threads ({@code ParallelUpdateTest}), only the wait does.
+     */
+    private SimulationEngine engine(Scenario base, int atOnce) {
+        Integer each = threads;
+        if (each == null && atOnce > 1) {
+            each = Math.max(1, Runtime.getRuntime().availableProcessors() / atOnce);
+        }
+        if (atOnce > 1) {
+            System.err.printf("até %d simulações ao mesmo tempo, com %d threads cada%n", atOnce, each);
+        }
+        return RemotoCli.engines(each).forScenario(base);
+    }
+
+    /**
+     * What a run of the batch tells and asks: its progress to its own memory watch, and whether to
+     * stop, which it must when the batch is cancelled, when the heap is short for any run, or when
+     * another run of the batch failed.
+     */
+    private static Sweep.Listener listener(MemoryLimit.Run watch, Cancellation cancellation, MemoryLimit memory,
+                                           AtomicBoolean stop) {
+        return new Sweep.Listener() {
+            @Override
+            public void progress(int i, double fraction) {
+                watch.progress(fraction);
+            }
+
+            @Override
+            public boolean cancelled() {
+                return cancellation.cancelled() || memory.exceeded() || stop.get();
+            }
+        };
     }
 
     /** The folder of run {@code index} of the batch, for {@code --keep-runs}: its scenario and its results. */

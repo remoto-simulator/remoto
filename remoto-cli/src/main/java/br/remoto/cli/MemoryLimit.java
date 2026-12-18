@@ -3,6 +3,8 @@ package br.remoto.cli;
 import br.remoto.core.engine.MemoryGuard;
 
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
 /**
@@ -18,7 +20,10 @@ import java.util.function.LongSupplier;
  *
  * <p>{@link MemoryGuard} projects the growth from measurements taken after garbage collections and
  * stops the run as soon as the projection does not fit. The command line runs one simulation at a
- * time in its own JVM, so the projection always applies. The projection is redone at each
+ * time in its own JVM, so the projection applies, except in {@code remoto sweep --parallel}
+ * (issue #77): there several simulations share the heap, as in the web application, and the
+ * projection applies only while one of them runs alone; with more, only the ceiling does, live
+ * memory above the limit, whichever run it belongs to. The projection is redone at each
  * measurement, so a run whose activity is steady stops in its first few percent, but a run whose
  * activity grows stops only when the line crosses the limit: on 2026-12-01 a 12 s ramp of the
  * descending drive, under {@code -Xmx4500m}, was stopped at 80%, after 8 minutes, before the
@@ -45,10 +50,12 @@ final class MemoryLimit {
 
     private final MemoryGuard guard;
     private final LongSupplier clock;
-    private MemoryGuard.Watch watch;
-    private long started;
-    private volatile long elapsedNanos;
-    private volatile MemoryGuard.Verdict verdict;
+    /** The simulations started with {@link #start()} that have not finished. */
+    private final AtomicInteger running = new AtomicInteger();
+    /** The simulation of {@link #next()} and {@link #progress}, one at a time. */
+    private Run current;
+    /** The first simulation the guard stopped, or null. */
+    private final AtomicReference<Run> stopped = new AtomicReference<>();
 
     MemoryLimit(MemoryGuard guard) {
         this(guard, System::nanoTime);
@@ -65,36 +72,90 @@ final class MemoryLimit {
         return new MemoryLimit(MemoryGuard.ofJvm(FRACTION));
     }
 
+    /**
+     * One simulation watched by the guard. Its progress comes from the engine's progress thread of
+     * that simulation only, so a run needs no lock of its own.
+     */
+    final class Run {
+        private final MemoryGuard.Watch watch = guard.watch();
+        private final long started = clock.getAsLong();
+        /** Whether the projection always applies: a simulation of {@link #next()}, alone by construction. */
+        private final boolean alone;
+        private volatile long elapsedNanos;
+        private volatile MemoryGuard.Verdict verdict;
+
+        private Run(boolean alone) {
+            this.alone = alone;
+        }
+
+        /** Called with the progress of this simulation, from the engine's progress thread. */
+        void progress(double fraction) {
+            if (verdict == null) {
+                MemoryGuard.Verdict v = watch.check(fraction, alone || running.get() <= 1);
+                if (v != null) {
+                    elapsedNanos = clock.getAsLong() - started;
+                    verdict = v;
+                    stopped.compareAndSet(null, this);
+                }
+            }
+        }
+
+        /** Whether the guard stopped this simulation. */
+        boolean exceeded() {
+            return verdict != null;
+        }
+
+        /** The facts of {@link MemoryLimit#manifestError()}, for this simulation. */
+        String manifestError() {
+            return MemoryLimit.manifestError(verdict, elapsedNanos);
+        }
+    }
+
     /** Starts watching a new simulation (each run of a sweep or a convergence study is one). */
     void next() {
-        watch = guard.watch();
-        started = clock.getAsLong();
-        verdict = null;
+        current = new Run(true);
+        stopped.set(null);
     }
 
     /** Called with the progress of the running simulation, from the engine's progress thread. */
     void progress(double fraction) {
-        if (verdict == null) {
-            MemoryGuard.Verdict v = watch.check(fraction, true);
-            if (v != null) {
-                elapsedNanos = clock.getAsLong() - started;
-                verdict = v;
-            }
-        }
+        current.progress(fraction);
     }
 
-    /** Whether the running simulation must stop, because it would not fit in the heap. */
+    /**
+     * Starts watching a simulation that may run alongside others, those of {@code remoto sweep
+     * --parallel}: while it is not the only one between {@code start} and {@link #finish}, the guard
+     * applies only its ceiling to it, because the growth of the heap is not that of one run.
+     */
+    Run start() {
+        running.incrementAndGet();
+        return new Run(false);
+    }
+
+    /** The simulation of {@link #start()} has ended, however it ended. */
+    void finish(Run run) {
+        running.decrementAndGet();
+    }
+
+    /**
+     * Whether a simulation must stop because one would not fit in the heap: the running one, or,
+     * with simulations side by side, any of them, since they share the heap.
+     */
     boolean exceeded() {
-        return verdict != null;
+        return stopped.get() != null;
     }
 
     /** The verdict that stopped the run, or null. */
     MemoryGuard.Verdict verdict() {
-        return verdict;
+        Run run = stopped.get();
+        return run == null ? null : run.verdict;
     }
 
     /** What to tell the user when the guard stopped the run. */
     String message() {
+        Run run = stopped.get();
+        MemoryGuard.Verdict verdict = run.verdict;
+        long elapsedNanos = run.elapsedNanos;
         long needed = verdict.neededBytes();
         return String.format(Locale.ROOT,
                 "erro: memória insuficiente: esta simulação precisaria de cerca de %d MB, e a JVM deixa uma "
@@ -112,6 +173,11 @@ final class MemoryLimit {
      * numbers by ("about N MB", "allows N MB").
      */
     String manifestError() {
+        Run run = stopped.get();
+        return manifestError(run.verdict, run.elapsedNanos);
+    }
+
+    private static String manifestError(MemoryGuard.Verdict verdict, long elapsedNanos) {
         return String.format(Locale.ROOT,
                 "%s needs about %d MB, this JVM allows %d MB (%.0f%% of a %d MB heap); %s",
                 MemoryGuard.PREFIX, megabytes(verdict.neededBytes()), megabytes(verdict.limitBytes()),
