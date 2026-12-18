@@ -30,6 +30,7 @@ def test_there_are_the_clones_of_the_first_batch():
         "projectfr-force-variability-10-calibrated",
         "projectfr-force-variability-30-calibrated",
         "projectfr-h-reflex-m-wave-calibrated",
+        "projectfr-h-reflex-m-wave-ia-calibrated",
         "recruitment-triceps-constant-10-calibrated",
         "recruitment-triceps-constant-20-calibrated",
         "recruitment-triceps-constant-5-calibrated",

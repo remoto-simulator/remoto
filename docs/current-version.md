@@ -917,6 +917,7 @@ reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
 | `recruitment-triceps-constant-10-calibrated` | *Triceps surae at 10% MVC with a constant command (calibrated)*: the same at 86.43 spikes/s | 12 s |
 | `recruitment-triceps-constant-20-calibrated` | *Triceps surae at 20% MVC with a constant command (calibrated)*: the same at 103.807 spikes/s | 12 s |
 | `projectfr-h-reflex-m-wave-calibrated` | *H-reflex and M-wave curve (calibrated)*: `projectfr-h-reflex-m-wave` with the pools of the TA and the gastrocnemii on, the MUAP keys of the `aidp-*`, the threshold by charge on the PTN and the recurrent discharge of the soleus at 0.023 | 50 ms |
+| `projectfr-h-reflex-m-wave-ia-calibrated` | *H-reflex and M-wave curve, Ia afferents (calibrated)*: the keys of the one above and the set of section 14.2 of `MODEL-NOTES.md`, the thresholds of the Ia of the PTN times 0.35, `tauSensory` 1.0 ms and the Ia synapses on the motoneurons of the triceps surae times 0.55, at which the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) reproduce (issue #148) | 50 ms |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -1027,6 +1028,14 @@ again in it. The persistence of the F wave of the soleus reproduces that of Fish
 probability of 0.023, not with the 0.03 of the scenario of section 20: with the larger MUAP nearly
 every F wave of one unit passes the 20 µV of the criterion. The rows it reproduces and those it does
 not are in its description and in the matrix.
+`projectfr-h-reflex-m-wave-ia-calibrated` writes the same keys again from the original, since a clone
+is not made from a clone, and adds the set that issue #148 found for the H reflex (section 14.2):
+the thresholds of the Ia afferents of the posterior tibial nerve times 0.35, `tauSensory` 1.0 ms
+and the Ia synapses on the motoneurons of the triceps surae times 0.55. Its curves over eight
+widths were measured again in it, seeds 1 to 3. The F wave was not: in section 20 of
+`MODEL-NOTES.md` the reflex decides how many somas the antidromic spikes invade, and this clone
+changes the reflex, so the probability of 0.023 measured in the clone above is not a measure of
+this one.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`

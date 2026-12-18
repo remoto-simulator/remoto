@@ -35,6 +35,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `scenarios/calibrated/<id>.diff.json`, which gives the source of each change, and
   `python/tests/test_calibrated_scenarios.py` fails when a clone is not what they give. The public
   scenarios are now 66; the references of the six are new, and those of the other 60 do not change.
+- **A calibrated clone for the H reflex of Krenn et al.** (issue #148).
+  `projectfr-h-reflex-m-wave-ia-calibrated` (B12) holds the keys of
+  `projectfr-h-reflex-m-wave-calibrated`, written again from the original, since a clone is not made
+  from a clone. On top of them it carries the set of section 14.2 of `MODEL-NOTES.md`, with
+  `tauSensory` 1.0 ms, the value the authors chose: the thresholds of the Ia afferents of the
+  posterior tibial nerve times 0.35 and the Ia synapses on the motoneurons of the triceps surae times
+  0.55. The curves were measured again in the clone over eight widths, seeds 1 to 3:
+  - the threshold of the H reflex is 0.69 to 0.72 times that of the M wave at 50 µs and 0.37 to 0.38
+    at 2000 µs;
+  - Hmax/Mmax is 0.48 to 0.58;
+  - the chronaxies are 512 to 518 µs and 1023 to 1029 µs.
+
+  All three are inside the quartiles of the 12 people. The M wave at Hmax is inside them at 13 of the
+  24 widths and seeds. The F wave was not measured in it. The matrix rows of section 14.2 name the
+  clone. The public scenarios are now 67; the references of the clone are new, and those of the other
+  66 do not change.
 - **The reference of the recurrent discharge in the editor** (issue #139). Beside the *Probability
   of the recurrent discharge* of the *Motoneurons* screen, the *Reference of the probability*, as
   radio buttons: Fisher (1978), Liu et al. (2020) or another value. Choosing a reference writes the

@@ -112,7 +112,8 @@ final class ScenarioGroups {
                 "projectfr-node-axons",
                 "h-reflex-afferent-loss",
                 "fatigue-mg-stimulation",
-                "projectfr-h-reflex-m-wave-calibrated");
+                "projectfr-h-reflex-m-wave-calibrated",
+                "projectfr-h-reflex-m-wave-ia-calibrated");
 
         // motoneurônios e células de Renshaw
         group("recurrent",

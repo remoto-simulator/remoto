@@ -59,10 +59,10 @@ The status is what the comparison found, in its condition only:
 | Chronaxie of the H reflex | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants; `projectfr-h-reflex-m-wave-calibrated` | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 664 µs, and 709 µs in the clone, against 874 µs (95% CI 759 to 990) | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
 | Threshold of the H reflex over that of the M wave, against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants; `projectfr-h-reflex-m-wave-calibrated` | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.97 to 1.27, or the reflex never reaches the criterion (0.97 to 1.32 in the clone, never at 50 µs), against medians of 0.39 to 0.80: in people the reflex comes first | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
 | Hmax/Mmax against the width of the pulse | `projectfr-h-reflex-m-wave` with `thresholdModel` "charge", default time constants; `projectfr-h-reflex-m-wave-calibrated` | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.12 at 50 µs to 0.64 at 2000 µs (0.11 to 0.50 in the clone), against 0.47 to 0.54 at every width | eight widths from 50 to 2000 µs, seed 1, step 0.05 ms | does not reproduce | section 14 |
-| Threshold of the H reflex over that of the M wave, against the width of the pulse | the base of section 14.2 (the keys of the clone of issue #139) with the Ia thresholds of the PTN times 0.35, `tauSensory` 1.0 ms and the GMAX of the `AF Ia-MN *` rows times 0.55 | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.69 to 0.72 at 50 µs down to 0.37 to 0.38 at 2000 µs, inside the quartiles of the people at every width (medians 0.80 to 0.39) | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces | section 14.2 |
+| Threshold of the H reflex over that of the M wave, against the width of the pulse | `projectfr-h-reflex-m-wave-ia-calibrated`: the keys of `projectfr-h-reflex-m-wave-calibrated` with the Ia thresholds of the PTN times 0.35, `tauSensory` 1.0 ms and the GMAX of the `AF Ia-MN *` rows of the triceps surae times 0.55 | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.69 to 0.72 at 50 µs down to 0.37 to 0.38 at 2000 µs, inside the quartiles of the people at every width (medians 0.80 to 0.39) | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces | section 14.2 |
 | Chronaxies of the M wave and of the H reflex | the same | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 512 to 518 µs and 1023 to 1029 µs, against medians of 575 µs (quartiles 471 to 635) and 1116 µs (815 to 1274) with the processing of section 14; the article gives 545 µs (95% CI 488 to 601) and 874 µs (759 to 990) | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces; the H reflex is above the interval of the article | section 14.2 |
 | Hmax/Mmax against the width of the pulse | the same | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0.48 to 0.58, within 0.03 across the widths in each seed, against medians of 0.47 to 0.54 at every width | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces | section 14.2 |
-| M wave at Hmax, against the width of the pulse | the same | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0 to 21% of Mmax, either near 0 or near 20% (the H reflex is flat from the last Ia to the first motor axon), against medians of 7 to 22% | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces at 13 of the 24 widths and seeds; does not reproduce at the others | section 14.2 |
+| M wave at Hmax, against the width of the pulse | the same | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 0 to 24% of Mmax, either near 0 or near 20% (the H reflex is flat from the last Ia to the first motor axon), against medians of 7 to 22% | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces at 13 of the 24 widths and seeds; does not reproduce at the others | section 14.2 |
 | Maximal M wave of the soleus, peak to peak | the same (the MUAP keys of the `aidp-*` scenarios) | Krenn, Gordineer and Stokic (2026) (CC BY 4.0) | 11.8 to 16.0 mV over the seeds, inside the quartiles of the people (7.6 to 16.9 mV); 4 to 6% lower at 2000 µs than at 50 µs, as the medians of the people (10.8 and 10.3 mV), and the article finds no effect of the width | eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms | reproduces | section 14.2 |
 | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | `projectfr-h-reflex-m-wave` as published | Ceñal Cisneros et al. (2026) (CC BY; published values); Floeter and Kohn (1997), through the thesis that described the model | none at any rate, since the Ia→motoneuron synapses have no dynamics ("N"), against 24% at 1 Hz. With the depression stored in the rows (1500 ms, 11%) switched on: 48% at 1 Hz, against 24% and 74% | trains of 10 pulses at 12.65 mA, seed 1 | absent (as published); does not reproduce (stored depression) | section 14.1 |
 | F wave: the minimum latency, SOL and TA | `projectfr-h-reflex-m-wave`, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); `recurrentDischarge` 0.002 to 0.05 | Fisher (1978), Table 1 (published values) | 28.35 to 28.40 ms (SOL) and 29.35 to 30.70 ms (TA), against 30.2 ± 2.7 and 30.5 ± 2.3 ms, and 30.1 ± 3.0 and 29.8 ± 5.0 ms | 20 stimuli of 1 ms, one run each (SOL: three seeds of the subject); onset at 10 µV; the distances of the scenario | reproduces | section 20; `FWaveTest` |
@@ -631,10 +631,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 66 public scenarios and the old database configurations
+## 3. The 67 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 66 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 67 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -668,7 +668,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 66 public scenarios escape it because the conversions
+state of the database configurations. The 67 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1651,7 +1651,7 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 66 public scenarios:
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 67 public scenarios:
 - the 51 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
@@ -1868,10 +1868,19 @@ people with the processing of section 14. It is above the interval of the articl
 990); section 14 explains the difference. The prediction puts 0.9 ms at 964 µs, inside both, with
 the same 27 of 27 inside the quartiles (`σ` = 0.35, gain 0.55). That set was not run directly.
 
+**The clone.** `projectfr-h-reflex-m-wave-ia-calibrated` carries the set, with `tauSensory` 1.0 ms,
+on the keys of `projectfr-h-reflex-m-wave-calibrated` (issue #139), whose recurrent discharge of the
+soleus is 0.023 in place of the 0.03 of the base above. Measured again in it with the same
+processing, seeds 1 to 3, it gives the same ratios of the thresholds, chronaxies and maximal M
+wave to the digits given above, Hmax/Mmax within 0.01 of them (0.48 to 0.58) and the criterion at
+24.2 to 27.9% of Mmax. The M wave at Hmax moves at four widths of seed 2, where the reflex is flat
+(24, 22, 23 and 19% at 100, 200, 500 and 700 µs): 0 to 24% of Mmax, inside the quartiles at 13 of
+the 24 widths and seeds, as above. The rows of the matrix name it. The F wave was not measured in it: the reflex decides how many somas the
+antidromic spikes invade (section 20), and the clone changes the reflex.
+
 **What is not settled here.**
 - **Which set enters a scenario** is a decision of the authors of the model (CONSTITUTION §3), with
-  the scientific review of CONTRIBUTING §7. Issue #148 records it, and a clone of
-  `projectfr-h-reflex-m-wave` would carry it.
+  the scientific review of CONTRIBUTING §7. Issue #148 records it: the set with `tauSensory` 1.0 ms.
 - **How far it holds.** The set is fitted to the 12 people of one study, at one integration step
   (0.05 ms). It keeps the distribution of the Ia thresholds of configuration 24: a range of 2 to 1,
   with the 5% noise. The map used one seed, and the direct sweeps three.

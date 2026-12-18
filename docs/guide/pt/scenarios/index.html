@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 66 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 67 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 66 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 67 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 66 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 67 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 66 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 67 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 66 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 67 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -150,13 +150,13 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>6 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>7 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
               batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), três em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18) e um em cima de <i>Curva do reflexo H e da onda M</i>
-              (B11).</dd>
+              trapézio do tríceps sural</i> (A16 a A18) e dois em cima de <i>Curva do reflexo H e da onda M</i>
+              (B11 e B12).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -587,6 +587,30 @@
               dos do B1. <b>Compare</b> com o B1. O clone é escrito a partir do B1 e do arquivo
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-calibrated.diff.json</code>, que dá a fonte de cada
               mudança (issue #139).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-ia-calibrated">
+            <b>B12 &middot; Curva do reflexo H e da onda M, aferentes Ia (calibrada)</b>
+            <i>50 ms &middot; projectfr-h-reflex-m-wave-ia-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B11 com o conjunto da seção 14.2 do MODEL-NOTES.md para o reflexo H (issue #148): os limiares das
+              aferentes Ia do nervo tibial posterior a 0,35 vez os da configuração 24 (6,3 a 3,15 mA a 1 ms), a
+              constante de tempo dos axônios sensitivos em 1,0 ms no lugar de 0,65 e as sinapses Ia nos motoneurônios
+              do tríceps sural a 0,55 vez a condutância delas. Em oito larguras de 50 a 2000 &micro;s, nas sementes 1
+              a 3, o reflexo H vem antes da onda M em todas as larguras, como nas pessoas: o limiar dele é 0,69 a 0,72
+              vez o da onda M em 50 &micro;s e 0,37 a 0,38 em 2000 &micro;s, contra medianas de 0,80 e 0,39 nas 12
+              pessoas de Krenn et al. (2026); o Hmax/Mmax é de 0,48 a 0,58 e muda no máximo 0,03 com a largura, contra
+              medianas de 0,47 a 0,54; as cronaxias são de 512 a 518 &micro;s na onda M e de 1023 a 1029 &micro;s no
+              reflexo H, contra medianas de 575 e 1116 &micro;s com o mesmo processamento; e a onda M máxima é de 11,8
+              a 16,0 mV. Tudo isso fica dentro dos quartis daquelas pessoas.</p>
+            <p>O que ele não reproduz: a onda M no Hmax em 11 das 24 larguras e sementes. O reflexo H é plano da última
+              aferente Ia ao primeiro axônio motor, então o máximo dele vem antes da onda M ou onde ela começa (0 a
+              24% do Mmax, contra medianas de 7 a 22%). A cronaxia do reflexo H fica acima do intervalo do artigo, 874
+              &micro;s (759 a 990), que vem de outro processamento. A onda F não foi medida neste clone, e o conjunto
+              foi ajustado às pessoas de um estudo, no passo de 0,05 ms.</p>
+            <p><b>Olhe</b> o reflexo H do sóleo nos 12 mA gravados, 8,13 mV de pico a pico, contra 1,37 mV no B11, com
+              a mesma onda M de 3,31 mV. <b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 8
+              mA: o reflexo vem sozinho, 8,15 mV sem onda M. O clone é escrito a partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança (issues #139 e #148).</p>
           </li>
         </ol>
       </div>
