@@ -44,6 +44,10 @@ at the recruitment of a test unit minus its rate at the derecruitment of the tes
 smoothed as in Orssatto et al. (2021) and the pairs chosen by their criteria. The same function
 reads a run and a published decomposition.
 
+The intrinsic stiffness and the reflex gain of a joint come from a perturbation of its position
+by the parallel cascade of Ludvig and Kearney (2007), as van 't Veld et al. (2021a) run it on their
+device: the same identification reads a run and the signals of the device.
+
 The filters and the confidence interval need SciPy, an extra of the package:
 ``pip install "./python[analysis]"``.
 """
@@ -59,7 +63,7 @@ import numpy as np
 __all__ = ["lowpass", "detrend", "envelope", "steady", "Steady", "emg_spectrum", "emg_periodogram", "DE_FREITAS_NOTCHES_HZ", "Spectrum",
            "evoked_response", "EvokedResponse", "ONSET_FRACTION", "discharge_statistics", "UnitStatistics", "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law",
            "PowerLaw", "MIN_INTERVALS", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",
-           "RECRUITMENT_INTERVALS", "delta_f", "DeltaF"]
+           "RECRUITMENT_INTERVALS", "delta_f", "DeltaF", "parallel_cascade", "JointImpedance", "CASCADE_RATE_HZ"]
 
 #: The fewest intervals for a unit to be measured, as in the runner.
 MIN_INTERVALS = 3
@@ -1258,6 +1262,89 @@ def power_law(x: Sequence[float], y: Sequence[float], *, confidence: float = 0.9
     half = float(stats.t.ppf(0.5 + confidence / 2, int(ok.sum()) - 2)) * float(fit.stderr)
     return PowerLaw(float(fit.slope), float(fit.intercept), float(fit.slope) - half, float(fit.slope) + half,
                     float(fit.rvalue), int(ok.sum()))
+
+
+@dataclass(frozen=True)
+class JointImpedance:
+    """The intrinsic and reflex paths of a joint, from :func:`parallel_cascade`.
+
+    ``K`` (stiffness, N·m/rad), ``B`` (damping, N·m·s/rad) and ``I`` (inertia, kg·m²) are those of
+    the intrinsic path; ``G`` (N·m·s/rad) is the reflex gain, the sum of ``irf``, the impulse
+    response from the half-wave rectified velocity to the torque the intrinsic path leaves, at the
+    lags ``lags_s``.
+    """
+
+    K: float
+    B: float
+    I: float
+    G: float
+    irf: np.ndarray
+    lags_s: np.ndarray
+
+
+#: The rate of the parallel cascade of van 't Veld et al. (2021), Hz: that of their device.
+CASCADE_RATE_HZ = 2048.0
+
+
+def parallel_cascade(position: Sequence[float], velocity: Sequence[float], torque: Sequence[float], *,
+                     step_s: float, discard_s: float = 2.0, sign: float = 1.0) -> JointImpedance:
+    """The intrinsic stiffness, damping and inertia of a joint and its reflex gain, from a
+    perturbation of its position: the parallel cascade of Ludvig and Kearney (2007) as van 't Veld et
+    al. (2021a) run it online, in its batch form.
+
+    The three signals are at 2048 Hz, the rate of their device (``CASCADE_RATE_HZ``): the position
+    (rad), the velocity (rad/s) and the torque (N·m). It is a port of ``onlineSepStiffIdent.m``
+    (van 't Veld et al., 2021, ``Code.zip`` on 4TU.ResearchData, MIT), with its filters and lags:
+
+    - the three signals through a Butterworth low-pass of order 2 at 100 Hz, the acceleration the
+      five-point backward derivative of the filtered velocity, and the torque through a high-pass of
+      order 2 at 0.033 Hz;
+    - the intrinsic path, the least-squares fit of the torque on the position, the velocity and the
+      acceleration (K, B and I);
+    - the reflex path, the least-squares impulse response from the velocity, rectified (only its
+      positive half) and high-passed, to the torque the intrinsic path leaves, both through a
+      Chebyshev type I low-pass of order 8 (0.05 dB, 25 Hz) and taken every 10 samples; its lags go
+      from the first above 40 ms to ``step_s`` − 60 ms, ``step_s`` being the length of a step of the
+      perturbation (0.46 s in 2021a). ``G`` is its sum.
+
+    Online, the device averages these products through low-pass filters of 0.033 Hz; here they are
+    averaged over the whole window after ``discard_s`` seconds, left to the filters. ``sign`` −1
+    gives K and G positive for signals in the convention of the device of 2021a, as the code of the
+    group does after the trial.
+    """
+    signal = _scipy_signal()
+    fs = CASCADE_RATE_HZ
+    dt = 1.0 / fs
+    down = 10
+    p = np.asarray(position, dtype=float)
+    v = np.asarray(velocity, dtype=float)
+    t = np.asarray(torque, dtype=float)
+    if not p.shape == v.shape == t.shape or p.ndim != 1:
+        raise ValueError(f"position, velocity and torque differ: {p.shape}, {v.shape}, {t.shape}")
+    n0 = int(round(discard_s * fs))
+    first = int(np.floor(0.04 / (dt * down))) + 1
+    last = int(round((step_s - 0.06) / (dt * down)))
+    if last < first or (p.size - n0) // down <= 2 * last:
+        raise ValueError("the window is too short for the lags of the reflex")
+    lp = signal.butter(2, 100 * 2 * dt, "low")
+    hp = signal.butter(2, 0.033 * 2 * dt, "high")
+    aa = signal.cheby1(8, 0.05, (0.04 / dt) * 2 * dt, "low")
+    diff = (np.array([25 / 12, -4, 3, -4 / 3, 1 / 4]) / dt, np.array([1.0]))
+    p_f = signal.lfilter(*lp, p)
+    v_f = signal.lfilter(*lp, v)
+    a_f = signal.lfilter(*diff, v_f)
+    t_f = signal.lfilter(*hp, signal.lfilter(*lp, t))
+    x = np.stack([p_f, v_f, a_f], -1)
+    kbi = np.linalg.solve(x[n0:].T @ x[n0:], x[n0:].T @ t_f[n0:])
+    rest = t_f - signal.lfilter(*hp, x @ kbi)
+    vr = signal.lfilter(*hp, np.where(v_f < 0, 0.0, v_f))
+    r_d = signal.lfilter(*aa, rest)[n0::down]
+    v_d = signal.lfilter(*aa, vr)[n0::down]
+    hankel = np.stack([np.concatenate((np.zeros(k), v_d[:v_d.size - k])) for k in range(first, last + 1)], -1)[last:]
+    irf = np.linalg.lstsq(hankel, r_d[last:], rcond=None)[0]
+    return JointImpedance(K=sign * float(kbi[0]), B=sign * float(kbi[1]), I=sign * float(kbi[2]),
+                          G=sign * float(np.sum(irf)), irf=sign * irf,
+                          lags_s=np.arange(first, last + 1) * dt * down)
 
 
 # ---------------------------------------------------------------------------- support

@@ -21,11 +21,11 @@ each file that was read.
   `scipy.io.loadmat`. A trial holds `OutputData/AchData` (11 signals of the actuator at 2048 Hz:
   time, measured position, velocity and torque, motor torque, the position and velocity of the
   admittance model and four of the limiter), `EMGData` (soleus, tibialis anterior, medial and
-  lateral gastrocnemius, a digital channel and a sawtooth that counts the samples, at 2048 Hz),
-  `Drivefile` (the perturbation), `SysID` (the intrinsic stiffness, damping and inertia and the
-  reflex gain that the online algorithm gave at each sample, the end of each hold period and its
-  mean torque, stiffness and gain) and `TrialSettings` (`pspTStep` 0.46 s, `pspTEdge` 0.04 s,
-  `pertAmplitude` 0.035 rad, `pspFiltFc` 30 Hz, the seed of the perturbation).
+  lateral gastrocnemius, a copy of the measured position, "Achilles Sync.", and a sawtooth that
+  counts the samples, at 2048 Hz), `Drivefile` (the perturbation), `SysID` (the intrinsic stiffness,
+  damping and inertia and the reflex gain that the online algorithm gave at each sample, the end of
+  each hold period and its mean torque, stiffness and gain) and `TrialSettings` (`pspTStep` 0.46 s,
+  `pspTEdge` 0.04 s, `pertAmplitude` 0.035 rad, `pspFiltFc` 30 Hz, the seed of the perturbation).
 - Subjects: 10 adults, each with four trials of the identification (`D01_SepStiffnessIdent`, one
   of them repeated for two subjects), five hold periods of 60 s each, 200 in all: 100 at a mean
   torque of 0 N·m and 100 at −5 N·m (plantar flexion), with the intrinsic stiffness or the reflex
@@ -37,12 +37,21 @@ each file that was read.
   ReMoto, the same algorithm on both (`MODEL-NOTES.md`, section 25); the measured position of one
   hold period is the perturbation of the public scenario `ankle-position-perturbations`. Issue #145,
   the reflex gain of ReMoto with the Ia→motoneuron synapses scaled, against the same people
-  (`MODEL-NOTES.md`, section 25.2).
-- Problems: the EMG has its own clock, aligned to the actuator in the code of the group by a
-  synchronisation that was not ported here, so the EMG of this dataset was not used. The per-period
-  values of the article (`Code/Processed/data0Nm.mat` and `data5Nm.mat`) are the mean of the online
-  estimates over the 60 s of each period; the stiffness and the gain of a period also move with what
-  the subject did, since the task was to change them.
+  (`MODEL-NOTES.md`, section 25.2). Issue #147, the dependence of the intrinsic stiffness of ReMoto
+  on the spacing of the points of that position, with the position of the people resampled at the
+  same spacings, and the reflex EMG of the soleus and the gastrocnemii after each perturbation into
+  dorsiflexion against that of ReMoto (`MODEL-NOTES.md`, section 25).
+- Reader: `pyremoto.datasets.load_vantveld2021a` (issue #147), which checks `Data.zip` against the
+  table below and reads each trial from it, without extracting it; with `emg=True` it brings the EMG
+  to the clock of the actuator by a port of the synchronisation of the code of the group
+  (`synchronizePosEMG.m`). `python/examples/ankle_perturbations.py` measures the people and ReMoto
+  of section 25 with it.
+- Problems: the EMG has its own clock, 1,017 to 1,334 samples shorter than that of the actuator,
+  which the code of the group aligns by the copy of the position (the reader does the same); no
+  sample of the EMG was missing in the 41 trials. The measured position is stored in steps of 1
+  µrad. The per-period values of the article (`Code/Processed/data0Nm.mat` and `data5Nm.mat`) are
+  the mean of the online estimates over the 60 s of each period; the stiffness and the gain of a
+  period also move with what the subject did, since the task was to change them.
 
 ## Files
 

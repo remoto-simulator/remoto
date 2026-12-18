@@ -715,3 +715,50 @@ def test_cumulative_coherence_refuses_what_it_cannot_measure():
         cumulative_coherence(trains, 0, 5000, overlap=1.0)
     with pytest.raises(ValueError):
         cumulative_coherence(trains, 0, 5000).mean(600, 700)
+
+
+# ---------------------------------------------------------------------------- the parallel cascade
+
+
+def _pulse_step(seconds=40.0, seed=3):
+    """A position of ±0.0175 rad held for random lengths, with edges of 40 ms, at 2048 Hz."""
+    fs = 2048.0
+    rng = np.random.default_rng(seed)
+    n = int(seconds * fs)
+    levels = np.repeat(rng.choice([-0.0175, 0.0175], 200), rng.integers(200, 1000, 200))[:n]
+    k = int(0.04 * fs)
+    p = np.convolve(levels, np.ones(k) / k, mode="same")
+    v = np.gradient(p, 1 / fs)
+    return p, v, np.gradient(v, 1 / fs)
+
+
+def test_parallel_cascade_finds_the_intrinsic_path_and_no_reflex():
+    from pyremoto import parallel_cascade
+
+    p, v, a = _pulse_step()
+    r = parallel_cascade(p, v, 60.0 * p + 1.0 * v + 0.015 * a, step_s=0.46)
+    assert r.K == pytest.approx(60.0, rel=0.05)
+    assert r.B == pytest.approx(1.0, rel=0.15)
+    assert r.I == pytest.approx(0.015, rel=0.05)
+    assert abs(r.G) < 0.5
+    # the lags of the reflex: from the first above 40 ms to the step less 60 ms, every 10 samples
+    assert r.lags_s[0] == pytest.approx(9 * 10 / 2048) and r.lags_s[-1] == pytest.approx(82 * 10 / 2048)
+    assert r.irf.shape == r.lags_s.shape == (74,)
+
+
+def test_parallel_cascade_finds_the_delay_of_the_reflex_and_its_sign():
+    from pyremoto import parallel_cascade
+
+    p, v, a = _pulse_step()
+    delay = int(0.06 * 2048)
+    reflex = 8.0 * np.concatenate((np.zeros(delay), np.where(v > 0, v, 0.0)[:-delay]))
+    torque = 60.0 * p + 1.0 * v + 0.015 * a + reflex
+    r = parallel_cascade(p, v, torque, step_s=0.46)
+    assert 0.055 < r.lags_s[np.argmax(r.irf)] < 0.07
+    assert 4.0 < r.G < 9.0                     # one pass: the reflex leaks into the intrinsic path
+    flipped = parallel_cascade(p, v, -torque, step_s=0.46, sign=-1.0)
+    assert (flipped.K, flipped.G) == pytest.approx((r.K, r.G))
+    with pytest.raises(ValueError):
+        parallel_cascade(p[:4096], v[:4096], torque[:4096], step_s=0.46)
+    with pytest.raises(ValueError):
+        parallel_cascade(p, v[:-1], torque, step_s=0.46)

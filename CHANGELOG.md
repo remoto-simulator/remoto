@@ -20,6 +20,27 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The perturbations of the ankle: the spacing of the points, twelve trials of ramps and the EMG
+  of 2021a** (issue #147). Section 25.3 of `MODEL-NOTES.md` closes three points that section 25
+  left open:
+  - K does not depend on the spacing of the points of the imposed position, from 0.5 to 4 ms. Over
+    seeds 1 to 3 it varies by 5.3 N·m/rad from seed to seed, and the 41.0 and 37.1 N·m/rad of
+    section 25 are seed 1 at 1 and at 2 ms. G and the torque fall at 4 ms. E8 keeps its point every
+    2 ms, and a K of ReMoto needs several seeds.
+  - The M1 and M2 of the soleus over the 49 ramps of each of the twelve trials of subject 1 agree
+    with the one trial of section 25, and they resolve the dependence of M2 on the acceleration. In
+    ReMoto M2 grows with it in the soleus (0.19 ± 0.05 per unit) and falls with it in the
+    gastrocnemii; in the people it does neither.
+  - The EMG of 2021a, brought to the clock of the device by a port of the synchronisation of the
+    group, gives on the pulse-step perturbations an M1 of the soleus and the medial gastrocnemius
+    above every subject, and an onset later than every one, as G and the ramps do.
+
+  New in pyremoto: `parallel_cascade`, the identification of the device in its batch form
+  (`JointImpedance`), and the readers `load_vantveld2021a` and `load_vantveld2021b`. The new example
+  `ankle_perturbations.py` makes the measures of section 25.3 and those of the people in section 25.
+  The validity matrix has a new row and four updated ones. No default changes, and no result
+  changes. pyremoto is now 0.8.0.
+
 - **Six calibrated public scenarios, clones with what the calibration already reproduces** (issue
   #139). Each `*-calibrated` is a public scenario with the keys that a row of the validity matrix
   reproduces with, and the original stays as it is: `projectfr-force-variability-10-calibrated` and

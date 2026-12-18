@@ -305,6 +305,7 @@ hold and what they leave out.
 | `bradford2023` | `load_bradford2023` | the torque and the fine wires of the tibialis anterior in ramps, sinusoids, isokinetic and maximal contractions |
 | `crouzier` | `load_crouzier` | one `CrouzierSubject` per person: the RMS of the triceps surae in % of the maximal, the maximal torque, the architecture |
 | `ankleimage2024` | `load_ankleimage2024` | the load cells, the target and the surface EMG of isometric dorsiflexion and plantar flexion at seven angles |
+| `vantveld2021a`, `vantveld2021b` | `load_vantveld2021a`, `load_vantveld2021b` | one trial of the perturbations of the position of the ankle: the position, the velocity, the torque and the reference of the device at 2048 Hz, the EMG of the soleus, the tibialis anterior and the gastrocnemii (on the clock of the device in 2021a), the periods and the online estimates (2021a) or the conditions and the start of each ramp (2021b) |
 
 `DatasetFolder` is what the readers use, to open any file of a record: `path(name)` finds it under
 the folder, `open(name)` opens it from the disk or from inside the zip that holds it, and `within=`
@@ -318,8 +319,9 @@ The people of the validity matrix are measured from these data by the examples o
 each with a stage `people` that writes `people.json`: `motor_unit_recruitment.py` (Caillet, Avrillon
 and Hug, section 15), `triceps_coherence.py` (Hug, section 11), `persistent_inward_currents.py`
 (OSF 3maut, section 17), `h_reflex_pulse_width.py` (Krenn, sections 14 and 14.2),
-`ankle_emg_spectrum.py` (de Freitas and Kohn, section 21), `spindle_stretch.py` (Blum, section 22)
-and `ankle_torque.py` (Bradford, Crouzier and AnkleImage, section 23), all in `python/examples`:
+`ankle_emg_spectrum.py` (de Freitas and Kohn, section 21), `spindle_stretch.py` (Blum, section 22),
+`ankle_torque.py` (Bradford, Crouzier and AnkleImage, section 23) and `ankle_perturbations.py` (van 't
+Veld, section 25), all in `python/examples`:
 
 ```bash
 python python/examples/triceps_coherence.py people --hug DIR --out results/triceps-coherence
@@ -574,6 +576,61 @@ c.amplitude_drop, c.duration_increase, c.velocity_m_s
 
 A block between the points is `settings["axonSegment"]`, a stretch in m from the end plate, with
 `axonConductionBlock`; the scripting guide and section 27 of `MODEL-NOTES.md` have the rest.
+
+## Measure the stiffness and the reflex gain of a joint
+
+```python
+import numpy as np
+from pyremoto import Scenario, parallel_cascade, run_local
+
+run = run_local(Scenario.load("scenarios/ankle-position-perturbations.json"), "results/e8")
+angle, torque = run.series("articulacao-angulo"), run.series("torque")
+t_ms = np.arange(2000.0, 22000.0, 1000 / 2048)                 # 2048 Hz, after the 2 s at rest
+pos = np.radians(np.interp(t_ms, angle.times_ms, angle.values))
+r = parallel_cascade(pos, np.gradient(pos, 1 / 2048), np.interp(t_ms, torque.times_ms, torque.values),
+                     step_s=0.46, sign=-1.0)
+r.K, r.B, r.I, r.G                      # N·m/rad, N·m·s/rad, kg·m² and N·m·s/rad: 37.1, 0.87, −0.003, 25.5
+```
+
+`parallel_cascade` estimates the intrinsic stiffness, damping and inertia of a joint and its reflex
+gain from a perturbation of its position, by the parallel cascade of Ludvig and Kearney (2007) as
+van 't Veld et al. (2021a) run it on their device, a port of their code (MIT) in its batch form: the
+intrinsic path is the regression of the torque on the position, the velocity and the acceleration,
+and the reflex gain `G` the sum of the impulse response from the half-wave rectified velocity to the
+torque left, at lags from 44 ms to the length of a step of the perturbation less 60 ms. The signals
+go in at 2048 Hz, the rate of the device, with its filters; the means are taken over the window
+after `discard_s` (2 s) instead of through the filters of 0.033 Hz of the online form. `sign=-1`
+gives `K` and `G` positive for the convention of the device and of ReMoto, the torque into plantar
+flexion negative. In ReMoto the angle comes with no velocity, so the velocity is its derivative; in
+the people of van 't Veld et al. the derivative in place of the measured velocity lowers K by 0.3 to
+0.5% and G by 0.7 to 1.4%, the medians of the periods at 0 and −5 N·m (section 25).
+
+### The perturbations of the ankle against open data
+
+`python/examples/ankle_perturbations.py` compares ReMoto with van 't Veld et al. (2021a and 2021b;
+issues #102 and #147): K and G of the public scenario E8 with the measured position at 0.5, 1, 2
+and 4 ms per point (E8 has 2), three seeds each, and at 0.5 ms with the position low-passed at
+100 Hz; the M1 and M2 reflexes in the 12 trials of ramps of a subject of 2021b, one run per trial;
+and the reflex EMG of the soleus and the gastrocnemii after each perturbation of E8 into
+dorsiflexion. `people` measures the same in the people, from the folders of `datasets/vantveld2021a.md`
+and `datasets/vantveld2021b.md` (none of their files is in the repository), with the position of
+2021a also resampled at those spacings; `report` writes `results.json`, which holds every number of
+sections 25 and 25.3 of `MODEL-NOTES.md` that comes from these runs.
+
+```bash
+python python/examples/ankle_perturbations.py run    --out results/ankle-perturbations \
+    --vantveld2021a DIR_A --vantveld2021b DIR_B
+python python/examples/ankle_perturbations.py people --out results/ankle-perturbations \
+    --vantveld2021a DIR_A --vantveld2021b DIR_B
+python python/examples/ankle_perturbations.py report --out results/ankle-perturbations
+```
+
+`run` builds each scenario from E8 and the published files, and checks first that its points of
+2 ms are those of E8; it keeps for each run a small `.npz` of the signals it measures and a `.json`
+record, deletes the run (`--keep-runs` keeps it), and can be stopped and started again; `--parts`
+runs a part (`spacing`, `smooth`, `ramps`). On an AMD Ryzen 5 7500X3D with Java 25 and no other run
+at the same time, a run of `spacing` or `smooth` takes about 5 minutes and one of `ramps` 20 to 26,
+about five and a half hours for the 27 runs; `people` takes about 2 minutes.
 
 ## Measure the recruitment in a trapezoid and ΔF in a triangle
 

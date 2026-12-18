@@ -12,7 +12,7 @@ synchrony of its units.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
@@ -20,11 +20,11 @@ from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Trial, calibrate, rate_targets, relative_error,  # noqa: E402
                         set_descending_command)
-from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse, PowerLaw,  # noqa: E402
+from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse, JointImpedance, PowerLaw,  # noqa: E402
                        Recruitment, Spectrum, Steady, Synchrony, Trapezoid, TwoPointConduction, UnitStatistics,
                        cumulative_coherence,
                        delta_f, discharge_statistics, emg_periodogram, emg_spectrum,
-                       evoked_response, population_synchrony, power_law, recruitment, steady,
+                       evoked_response, parallel_cascade, population_synchrony, power_law, recruitment, steady,
                        trapezoid_phases, two_point_conduction)
 from .neo_export import to_neo  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
@@ -39,5 +39,6 @@ __all__ = [
     "discharge_statistics", "UnitStatistics", "trapezoid_phases", "Trapezoid", "recruitment", "Recruitment",
     "delta_f", "DeltaF",
     "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law", "PowerLaw",
+    "parallel_cascade", "JointImpedance",
     "to_neo", "to_nwb", "write_nwb", "__version__",
 ]

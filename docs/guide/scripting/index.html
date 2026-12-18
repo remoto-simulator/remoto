@@ -1194,7 +1194,13 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             sweep, an <code>EvokedResponse</code> with the baseline, the threshold, the two instants,
             <code>amplitude</code> and <code>area</code>, and its
             <code>fraction</code> changes the 5&nbsp;%: <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50,
-            stimulus_ms=5).latency_ms</code>.</p>
+            stimulus_ms=5).latency_ms</code>. <code>parallel_cascade</code> is the intrinsic stiffness, damping and
+            inertia of a joint and its reflex gain under a perturbation of its position, the parallel cascade of
+            Ludvig and Kearney (2007) as van 't Veld et al. (2021) run it on their device, in its batch form: a
+            <code>JointImpedance</code> with <code>K</code>, <code>B</code>, <code>I</code>, <code>G</code> and the
+            impulse response of the reflex, from the position, the velocity and the torque at 2048&nbsp;Hz, so that
+            a run and the signals of the device are the same measure:
+            <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0).K</code>.</p>
           <p class="mt-11"><code>recruitment</code> is the recruitment of each unit in a trapezoidal contraction,
             what the decompositions of the tibialis anterior and of the triceps surae report: a
             <code>Recruitment</code> with the force at the first discharge of the ramp up (the recruitment threshold)
@@ -1250,14 +1256,16 @@ for rec in datasets.load_hug2021("data/hug2021jap", part="coherence", muscles=["
             of the tibialis anterior and of the triceps surae), <code>load_osf_3maut</code> (ΔF), <code>load_krenn2026</code>
             (the H reflex and the M wave), <code>load_defreitas2024</code> (the EMG and the MUAPs of the ankle),
             <code>load_blum2017</code> and <code>load_blum2020</code> (Ia afferents), <code>load_bradford2023</code>,
-            <code>load_crouzier</code> and <code>load_ankleimage2024</code> (the torque and the EMG of the ankle). A file once checked is not hashed again while its size and time
+            <code>load_crouzier</code> and <code>load_ankleimage2024</code> (the torque and the EMG of the ankle),
+            <code>load_vantveld2021a</code> and <code>load_vantveld2021b</code> (perturbations of the position of the
+            ankle, with the EMG on the clock of the device). A file once checked is not hashed again while its size and time
             of change stay the same, and a <code>.npy</code> of Python objects is refused, since loading it runs
             code.</p>
           <p class="mt-11">The examples of the comparisons measure the people of the matrix with them, each in a
             stage <code>people</code> that writes <code>people.json</code>: <code>motor_unit_recruitment.py</code>,
             <code>triceps_coherence.py</code>, <code>persistent_inward_currents.py</code>,
-            <code>h_reflex_pulse_width.py</code>, <code>ankle_emg_spectrum.py</code>, <code>spindle_stretch.py</code> and
-            <code>ankle_torque.py</code>, in <code>python/examples</code>. None of the data is in the repository: each
+            <code>h_reflex_pulse_width.py</code>, <code>ankle_emg_spectrum.py</code>, <code>spindle_stretch.py</code>,
+            <code>ankle_torque.py</code> and <code>ankle_perturbations.py</code>, in <code>python/examples</code>. None of the data is in the repository: each
             record of <code>datasets/</code> says where to download it.</p>
         </div>
       </div>

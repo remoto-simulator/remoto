@@ -1185,7 +1185,13 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             média de uma faixa, <code>.mean(1, 5)</code> para o drive comum. O <code>evoked_response</code> é a latência, a duração, a amplitude e a área do lote, um
             <code>EvokedResponse</code> com a linha de base, o limiar, os dois instantes, <code>amplitude</code> e
             <code>area</code>, e o <code>fraction</code> dele muda os 5&nbsp;%:
-            <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5).latency_ms</code>.</p>
+            <code>evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5).latency_ms</code>. O
+            <code>parallel_cascade</code> é a rigidez, o amortecimento e a inércia intrínsecos de uma articulação e o
+            ganho do reflexo dela sob uma perturbação da posição, a cascata paralela de Ludvig e Kearney (2007) como
+            van 't Veld et al. (2021) a rodam no aparelho deles, na forma em lote: um <code>JointImpedance</code> com
+            <code>K</code>, <code>B</code>, <code>I</code>, <code>G</code> e a resposta ao impulso do reflexo, a partir
+            da posição, da velocidade e do torque a 2048&nbsp;Hz, para que uma corrida e os sinais do aparelho sejam a
+            mesma medida: <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0).K</code>.</p>
           <p class="mt-11">O <code>recruitment</code> é o recrutamento de cada unidade numa contração em trapézio, o
             que as decomposições do tibial anterior e do tríceps sural publicam: um <code>Recruitment</code> com a
             força no primeiro disparo da rampa de subida (o limiar de recrutamento) e no último da rampa de descida,
@@ -1241,14 +1247,16 @@ for rec in datasets.load_hug2021("dados/hug2021jap", part="coherence", muscles=[
             do tibial anterior e do tríceps sural), <code>load_osf_3maut</code> (ΔF), <code>load_krenn2026</code>
             (o reflexo H e a onda M), <code>load_defreitas2024</code> (o EMG e os MUAPs do tornozelo),
             <code>load_blum2017</code> e <code>load_blum2020</code> (aferentes Ia), <code>load_bradford2023</code>,
-            <code>load_crouzier</code> e <code>load_ankleimage2024</code> (o torque e o EMG do tornozelo). Um arquivo já conferido não é lido de novo enquanto o
+            <code>load_crouzier</code> e <code>load_ankleimage2024</code> (o torque e o EMG do tornozelo),
+            <code>load_vantveld2021a</code> e <code>load_vantveld2021b</code> (perturbações da posição do tornozelo,
+            com o EMG no relógio do aparelho). Um arquivo já conferido não é lido de novo enquanto o
             tamanho e a hora da mudança forem os mesmos, e um <code>.npy</code> de objetos do Python é recusado,
             porque carregá-lo executa código.</p>
           <p class="mt-11">Os exemplos das comparações medem com eles as pessoas da matriz, cada um numa etapa
             <code>people</code> que grava <code>people.json</code>: <code>motor_unit_recruitment.py</code>,
             <code>triceps_coherence.py</code>, <code>persistent_inward_currents.py</code>,
-            <code>h_reflex_pulse_width.py</code>, <code>ankle_emg_spectrum.py</code>, <code>spindle_stretch.py</code> e
-            <code>ankle_torque.py</code>, em <code>python/examples</code>. Nenhum dado está no repositório: cada registro
+            <code>h_reflex_pulse_width.py</code>, <code>ankle_emg_spectrum.py</code>, <code>spindle_stretch.py</code>,
+            <code>ankle_torque.py</code> e <code>ankle_perturbations.py</code>, em <code>python/examples</code>. Nenhum dado está no repositório: cada registro
             de <code>datasets/</code> diz onde baixá-lo.</p>
         </div>
       </div>

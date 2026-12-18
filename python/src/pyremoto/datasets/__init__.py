@@ -31,9 +31,11 @@ from .defreitas2024 import load_defreitas2024
 from .hug2021jap import load_hug2021
 from .krenn2026 import load_krenn2026
 from .osf_3maut import MotorUnit3maut, load_osf_3maut
+from .vantveld2021 import load_vantveld2021a, load_vantveld2021b
 
 __all__ = ["FileEntry", "Record", "record", "records", "DatasetError", "DatasetFolder", "FileCheck",
            "Verification", "verify", "load_mat", "load_npy", "number", "read_csv_table", "read_xlsx",
            "Recording", "load_ankleimage2024", "load_avrillon2024", "load_blum2017", "load_blum2020",
            "load_bradford2023", "load_caillet2023", "CrouzierSubject", "load_crouzier", "load_defreitas2024",
-           "load_hug2021", "load_krenn2026", "MotorUnit3maut", "load_osf_3maut"]
+           "load_hug2021", "load_krenn2026", "MotorUnit3maut", "load_osf_3maut", "load_vantveld2021a",
+           "load_vantveld2021b"]
