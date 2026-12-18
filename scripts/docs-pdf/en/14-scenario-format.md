@@ -95,7 +95,8 @@ before and after, and compare the two files.
 | `cdSpindleModel`, `cdGtoModel`, `cdEMGModel`, `cdMotoneuronModel` | The models of the spindle, of the tendon organ, of the MUAP and of the membrane of the motoneuron |
 | `jointAngle`, `kneeAngle`, `percentageOfMVC` | The initial angle of the ankle, the knee angle and the load of the position task |
 | `gammaDynamic`, `gammaStatic` and the gains of the spindle | The fusimotor drive |
-| `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal` | Signals over time: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` and, in the series, `points` |
+| `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal`, `jointTorqueSignal` | Signals over time: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` and, in the series, `points`. `jointTorqueSignal` is an external torque on the foot in the position task (N·m, positive into dorsiflexion), the hand of an examiner, added to the torque of the muscles |
+| `positionJoint` | The mechanics of the foot in the position task: `stiffness` (N·m/rad) and `viscosity` (N·m·s/rad) of the joint and `inertia` (kg·m²) of the foot about the ankle; any may be left out. Without them, those of the original: 320, 1.1 and 0.0072 |
 | `nerveStimulus` | Per nerve: `pulseWidth` (ms), `thresholdModel` and the time constants `tauMotor` and `tauSensory`; with `thresholdModel` `"node"`, the `temperature` of the nodes of Ranvier (°C, 15 to 45; 36 without it), their rates and conductances by their Q10 |
 | `tractSeries` | The points of the series modulation of each tract |
 | `tractOrderSeries` | The order of the gamma process of each tract over time, as pairs `[time (ms), order]`; each order holds until the next, and `tractStd` before the first |

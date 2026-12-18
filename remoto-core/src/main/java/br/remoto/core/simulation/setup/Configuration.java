@@ -101,6 +101,12 @@ public class Configuration implements Serializable
 	private ModulatingSignal jointAngleSignal = new ModulatingSignal("jointAngle", null);
 	private ModulatingSignal gammaDynamicSignal = new ModulatingSignal("gammaDynamic", null);
 	private ModulatingSignal gammaStaticSignal = new ModulatingSignal("gammaStatic", null);
+	// The external torque on the ankle (N·m, positive into dorsiflexion) in the position task: the hand of an examiner
+	private ModulatingSignal jointTorqueSignal = new ModulatingSignal("jointTorque", null);
+	// The mechanics of the foot in the position task (null: the original's constants)
+	private Double positionJointStiffness;
+	private Double positionJointViscosity;
+	private Double positionJointInertia;
 	private double primaryBag1Gain;
 	private double primaryBag2AndChainGain;
 	private double secondaryBag2AndChainGain;
@@ -1571,6 +1577,38 @@ public class Configuration implements Serializable
 
 	public void setGammaStaticSignal(ModulatingSignal gammaStaticSignal) {
 		this.gammaStaticSignal = gammaStaticSignal;
+	}
+
+	public ModulatingSignal getJointTorqueSignal() {
+		return jointTorqueSignal;
+	}
+
+	public void setJointTorqueSignal(ModulatingSignal jointTorqueSignal) {
+		this.jointTorqueSignal = jointTorqueSignal;
+	}
+
+	public Double getPositionJointStiffness() {
+		return positionJointStiffness;
+	}
+
+	public void setPositionJointStiffness(Double positionJointStiffness) {
+		this.positionJointStiffness = positionJointStiffness;
+	}
+
+	public Double getPositionJointViscosity() {
+		return positionJointViscosity;
+	}
+
+	public void setPositionJointViscosity(Double positionJointViscosity) {
+		this.positionJointViscosity = positionJointViscosity;
+	}
+
+	public Double getPositionJointInertia() {
+		return positionJointInertia;
+	}
+
+	public void setPositionJointInertia(Double positionJointInertia) {
+		this.positionJointInertia = positionJointInertia;
 	}
 
 	public void setGammaStatic(double gammaStatic) {

@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.7.0. Software version on `master`: `4.7.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1`.
 
 ### Added
 
@@ -167,6 +167,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - An empty field, the default a field shows, or the option of the original takes the key out of
     the settings, and a screen saved without these fields writes the scenario as it was. The engine does not change, and no
     result changes.
+- **The joint of the position task, as an option** (engine `jnt1`, issue #109): two keys of the
+  scenario settings for the `position` joint model. `jointTorqueSignal` is an external torque on the
+  foot, in N·m, positive into dorsiflexion, with the shapes of the other signals; a `series` gives
+  any time course, such as a quick push followed by a held torque, the hand of the examiner in the
+  test of clonus. It enters the equation of the foot when the angle starts to be integrated, at 1 s.
+  `positionJoint` replaces the `stiffness` (N·m/rad), the `viscosity` (N·m·s/rad) and the `inertia`
+  (kg·m²) of the joint, 320, 1.1 and 0.0072 in the original (Maurer and Peterka, 2005); a field left
+  out keeps its value. Without the keys the joint is the original: the public scenarios print the
+  40 ms hashes they had, and `aidp-position-task-s0` gives the same outputs at its 12 s, bit for bit.
+  `PositionTaskAnkleTest` and `PositionJointOptionTest` check it. They are set in the scenario file;
+  the editor does not show them, and keeps them when it saves.
 - **The short-range stiffness of the Hill muscle, as an option** (engine `srs1`, issue #144):
   `hillShortRangeStiffness`, per muscle (`"SOL": [280, 0.0057, 100]`), adds to the Hill muscle a
   force in parallel with the active element: γ times the active force at the length of the fiber,

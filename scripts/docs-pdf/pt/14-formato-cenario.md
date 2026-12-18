@@ -95,7 +95,8 @@ antes e depois, e comparar os dois arquivos.
 | `cdSpindleModel`, `cdGtoModel`, `cdEMGModel`, `cdMotoneuronModel` | Os modelos do fuso, do órgão tendinoso, do MUAP e da membrana do motoneurônio |
 | `jointAngle`, `kneeAngle`, `percentageOfMVC` | O ângulo inicial do tornozelo, o ângulo do joelho e a carga da tarefa de posição |
 | `gammaDynamic`, `gammaStatic` e os ganhos do fuso | O comando fusimotor |
-| `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal` | Sinais ao longo do tempo: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` e, na série, `points` |
+| `jointAngleSignal`, `gammaDynamicSignal`, `gammaStaticSignal`, `jointTorqueSignal` | Sinais ao longo do tempo: `shape`, `tini`, `tfin`, `amp`, `freq`, `width`, `delay`, `modFreq`, `modFactor` e, na série, `points`. `jointTorqueSignal` é um torque externo no pé na tarefa de posição (N·m, positivo em dorsiflexão), a mão de um examinador, somado ao torque dos músculos |
+| `positionJoint` | A mecânica do pé na tarefa de posição: `stiffness` (N·m/rad) e `viscosity` (N·m·s/rad) da articulação e `inertia` (kg·m²) do pé em torno do tornozelo; qualquer uma pode faltar. Sem elas, as do original: 320, 1,1 e 0,0072 |
 | `nerveStimulus` | Por nervo: `pulseWidth` (ms), `thresholdModel` e as constantes de tempo `tauMotor` e `tauSensory`; com `thresholdModel` `"node"`, a `temperature` dos nós de Ranvier (°C, de 15 a 45; 36 sem ela), com as taxas e as condutâncias corrigidas pelos Q10 |
 | `tractSeries` | Os pontos da modulação por série de cada trato |
 | `tractOrderSeries` | A ordem do processo gama de cada trato ao longo do tempo, em pares `[tempo (ms), ordem]`; cada ordem vale até a seguinte, e `tractStd` antes da primeira |

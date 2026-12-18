@@ -59,12 +59,15 @@ public final class LegacySettings {
     /**
      * Signals in time, which the old site did not have: the angle imposed on the ankle (degrees,
      * added to the initial one, in the "imposed" joint model) and the dynamic and static fusimotor
-     * drives (Hz, added to the constant ones). Each is the shape and the parameters of a modulating
+     * drives (Hz, added to the constant ones), and the external torque on the ankle in the
+     * "position" joint model (N·m, positive into dorsiflexion: the hand of an examiner, issue #109).
+     * Each is the shape and the parameters of a modulating
      * signal; it is saved only when it has a shape ("none" is the default: the behaviour of the
      * original). In the "series" shape, the points go in {@code points}, a list of pairs
      * [time (ms), value].
      */
-    public static final List<String> SIGNALS = List.of("jointAngleSignal", "gammaDynamicSignal", "gammaStaticSignal");
+    public static final List<String> SIGNALS = List.of("jointAngleSignal", "gammaDynamicSignal", "gammaStaticSignal",
+            "jointTorqueSignal");
 
     /**
      * The pulse and the threshold of the stimulus of each nerve, which the old site did not let one
@@ -307,6 +310,16 @@ public final class LegacySettings {
     public static final String SKIN_TEMPERATURE = "skinTemperature";
 
     /**
+     * The mechanics of the foot in the "position" joint model, which the original fixed in the code
+     * of the position task (issue #109): {@code stiffness} (N·m/rad) and {@code viscosity}
+     * (N·m·s/rad) of the joint, and {@code inertia} (kg·m²) of the foot about the ankle. Any may be
+     * left out. Without a value, the code's: 320 N·m/rad, 1.1 N·m·s/rad and the inertia of a foot of
+     * 2.01 kg at 0.052 m, (4/3)·2.01·0.052² = 0.00725 kg·m², so a scenario without the key gives the
+     * same result as before, bit for bit. The other joint models do not read it.
+     */
+    public static final String POSITION_JOINT = "positionJoint";
+
+    /**
      * The tetanus/twitch ratio and the saturation factor of each type of motor unit, which in the
      * original were fixed in the code of the {@code ConfigurationAssembler} and appeared on no
      * screen: "nucleus:type" → [twTet1, twTet2, b1, b2], from the first to the last of the type.
@@ -389,6 +402,9 @@ public final class LegacySettings {
     private static final Set<String> SIGNAL_KEYS = Stream.of(List.of("shape"), SIGNAL_FIELDS, List.of("points"))
             .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
 
+    /** The fields of {@link #POSITION_JOINT}. */
+    private static final Set<String> POSITION_JOINT_FIELDS = Set.of("stiffness", "viscosity", "inertia");
+
     /** The fields of the stimulus of one nerve in {@link #NERVE_STIMULUS}. */
     private static final Set<String> NERVE_STIMULUS_FIELDS =
             Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory", "temperature");
@@ -419,7 +435,7 @@ public final class LegacySettings {
      * the maps. A key outside this set is ignored by {@link #apply}, so the scenario validator
      * refuses it: a misspelled name would otherwise run with the default and report success.
      */
-    public static final Set<String> KEYS = Stream.of(PROPERTIES, SIGNALS, List.of(MVC_FRACTION, SUBJECT_SEED, SKIN_TEMPERATURE), List.copyOf(MAP_KEYS))
+    public static final Set<String> KEYS = Stream.of(PROPERTIES, SIGNALS, List.of(MVC_FRACTION, SUBJECT_SEED, SKIN_TEMPERATURE, POSITION_JOINT), List.copyOf(MAP_KEYS))
             .flatMap(List::stream).collect(Collectors.toUnmodifiableSet());
 
     private LegacySettings() {
@@ -440,6 +456,9 @@ public final class LegacySettings {
         }
         if (path.size() == 1 && SIGNALS.contains(path.get(0))) {
             return SIGNAL_KEYS;
+        }
+        if (path.size() == 1 && POSITION_JOINT.equals(path.get(0))) {
+            return POSITION_JOINT_FIELDS;
         }
         if (path.size() == 2 && NERVE_STIMULUS.equals(path.get(0))) {
             return NERVE_STIMULUS_FIELDS;
@@ -560,6 +579,11 @@ public final class LegacySettings {
         if (settings.get(SKIN_TEMPERATURE) != null) {
             conf.setSkinTemperature(Temperature.check(SKIN_TEMPERATURE,
                     ((Number) number(settings.get(SKIN_TEMPERATURE))).doubleValue()));
+        }
+        if (settings.get(POSITION_JOINT) instanceof Map<?, ?> joint) {
+            conf.setPositionJointStiffness(positionJoint(joint, "stiffness", false));
+            conf.setPositionJointViscosity(positionJoint(joint, "viscosity", false));
+            conf.setPositionJointInertia(positionJoint(joint, "inertia", true));
         }
         if (settings.get(AXON_CONDUCTION_BLOCK) instanceof Map<?, ?> blocks) {
             for (Object o : conf.getNeuronTypes()) {
@@ -1135,6 +1159,19 @@ public final class LegacySettings {
         if (conf.getSkinTemperature() != null) {
             settings.put(SKIN_TEMPERATURE, conf.getSkinTemperature());
         }
+        Map<String, Object> joint = new LinkedHashMap<>();
+        if (conf.getPositionJointStiffness() != null) {
+            joint.put("stiffness", conf.getPositionJointStiffness());
+        }
+        if (conf.getPositionJointViscosity() != null) {
+            joint.put("viscosity", conf.getPositionJointViscosity());
+        }
+        if (conf.getPositionJointInertia() != null) {
+            joint.put("inertia", conf.getPositionJointInertia());
+        }
+        if (!joint.isEmpty()) {
+            settings.put(POSITION_JOINT, joint);
+        }
         Map<String, Object> forces = new LinkedHashMap<>();
         if (conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
@@ -1430,11 +1467,28 @@ public final class LegacySettings {
         return conf.getAllNerves() == null ? List.of() : conf.getAllNerves();
     }
 
+    /**
+     * One field of {@link #POSITION_JOINT}, or null without it: not negative, and the inertia above
+     * zero, since the angle is integrated as torque over inertia.
+     */
+    private static Double positionJoint(Map<?, ?> joint, String field, boolean positive) {
+        if (joint.get(field) == null) {
+            return null;
+        }
+        double value = ((Number) number(joint.get(field))).doubleValue();
+        if (!Double.isFinite(value) || value < 0 || (positive && value == 0)) {
+            throw new IllegalArgumentException(POSITION_JOINT + "." + field + " must be "
+                    + (positive ? "above zero" : "zero or more") + ": " + value);
+        }
+        return value;
+    }
+
     private static ModulatingSignal signal(Configuration conf, String key) {
         return switch (key) {
             case "jointAngleSignal" -> conf.getJointAngleSignal();
             case "gammaDynamicSignal" -> conf.getGammaDynamicSignal();
             case "gammaStaticSignal" -> conf.getGammaStaticSignal();
+            case "jointTorqueSignal" -> conf.getJointTorqueSignal();
             default -> throw new IllegalArgumentException(key);
         };
     }

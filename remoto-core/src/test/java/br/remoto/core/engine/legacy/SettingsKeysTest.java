@@ -61,6 +61,11 @@ class SettingsKeysTest {
         conf.getJointAngleSignal().setSeries(new double[] {0, 0, 10, 1});
         conf.getGammaDynamicSignal().setCdSignal(ReMoto.sine);
         conf.getGammaStaticSignal().setCdSignal(ReMoto.sine);
+        conf.getJointTorqueSignal().setCdSignal("series");
+        conf.getJointTorqueSignal().setSeries(new double[] {0, 0, 2500, 6});
+        conf.setPositionJointStiffness(20.0);
+        conf.setPositionJointViscosity(0.5);
+        conf.setPositionJointInertia(0.02);
         NerveVO nerve = (NerveVO) conf.getAllNerves().get(0);
         nerve.setPulseWidth(0.5);
         nerve.setThresholdModel("node");
@@ -123,6 +128,8 @@ class SettingsKeysTest {
                 .as("from, to and velocityFactor of a stretch are written").hasSize(3);
         assertThat(map(stored.settings().get("jointAngleSignal")))
                 .as("shape, the eight parameters and the points").hasSize(10);
+        assertThat(map(stored.settings().get(LegacySettings.POSITION_JOINT)))
+                .as("stiffness, viscosity and inertia").hasSize(3);
         assertThat(LegacyJson.problems(legacy)).isEmpty();
     }
 

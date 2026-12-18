@@ -2,6 +2,8 @@ package br.remoto.core.simulation.joint;
 
 import br.remoto.core.model.joint.IsometricAnkle;
 import br.remoto.core.model.joint.PositionTaskAnkle;
+import br.remoto.core.simulation.ModulatingSignal;
+import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.joint.AnkleSuperClass;
 import br.remoto.core.simulation.musculotendon.MusculotendonSuperClass;
@@ -31,11 +33,21 @@ public class PositionTaskModel extends AnkleSuperClass
 		samplerJointCenterPressureStore = new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 		samplerJointDisturbanceStore = new Sample(conf.getDecimationFrequency(), 1000 / conf.getStep());
 
-		this.ankle = new PositionTaskAnkle(conf.getJointAngle(), conf.getKneeAngle(), conf.getpercentageOfMVC(), conf.getStep());
+		ModulatingSignal torqueSignal = conf.getJointTorqueSignal();
+		this.ankle = new PositionTaskAnkle(conf.getJointAngle(), conf.getKneeAngle(), conf.getpercentageOfMVC(), conf.getStep(),
+				torqueSignal != null && !ReMoto.none.equals(torqueSignal.getCdSignal()) ? torqueSignal::value : null,
+				conf.getPositionJointStiffness() != null ? conf.getPositionJointStiffness() : PositionTaskAnkle.ORIGINAL_JOINT_ELASTICITY,
+				conf.getPositionJointViscosity() != null ? conf.getPositionJointViscosity() : PositionTaskAnkle.ORIGINAL_JOINT_VISCOSITY,
+				conf.getPositionJointInertia() != null ? conf.getPositionJointInertia() : PositionTaskAnkle.ORIGINAL_FOOT_INERTIA);
 		this.actuators = InvertedPendulumModel.actuators(musculotendons);
 
 		kneeAngle = ankle.kneeAngle();
 		percentageOfMVC = conf.getpercentageOfMVC();
+	}
+
+	/** The joint of the position task. */
+	public PositionTaskAnkle ankle() {
+		return ankle;
 	}
 
 	public void atualize(double t){

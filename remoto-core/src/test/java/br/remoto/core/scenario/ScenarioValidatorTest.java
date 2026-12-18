@@ -161,11 +161,13 @@ class ScenarioValidatorTest {
         legacy.put("settings", Map.of(
                 "jointAngleSignal", Map.of("shape", "none", "ampl", 1),
                 "nerveStimulus", Map.of("PTN", Map.of("pulseWidht", 0.5)),
+                "positionJoint", Map.of("stifness", 20),
                 "tractStd", Map.of("DT:CM_ext", 2)));
 
         assertThat(ScenarioValidator.validate(legacyScenario(legacy))).containsExactlyInAnyOrder(
                 "legacy.settings.jointAngleSignal.ampl: campo desconhecido (quis dizer amp?)",
-                "legacy.settings.nerveStimulus.PTN.pulseWidht: campo desconhecido (quis dizer pulseWidth?)");
+                "legacy.settings.nerveStimulus.PTN.pulseWidht: campo desconhecido (quis dizer pulseWidth?)",
+                "legacy.settings.positionJoint.stifness: campo desconhecido (quis dizer stiffness?)");
     }
 
     /**
