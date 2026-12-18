@@ -971,6 +971,40 @@ s.settings["nerveStimulus"] = {"PTN": {"thresholdModel": "node", "temperature": 
             membro é mudar as duas. As regras, as referências e as escolhas estão no <code>MODEL-NOTES.md</code>,
             seção 13.</p>
         </div>
+        <h3 class="mt-14">Condução em dois pontos</h3>
+        <div class="prose">
+          <p>A clínica encontra um bloqueio de condução estimulando o nervo em dois pontos e comparando as duas
+            respostas: um bloqueio entre eles diminui a proximal e deixa a distal inteira. No ReMoto cada nervo tem um
+            ponto de estímulo só, então o protocolo são duas corridas que diferem só nele:
+            <code>move_stimulus</code> leva o ponto ao longo do nervo e mantém o comprimento dele, e
+            <code>two_point_conduction</code> compara a <code>evoked_response</code> de cada ponto e devolve um
+            <code>TwoPointConduction</code>. O bloqueio fica entre os pontos com a opção <code>axonSegment</code>, um
+            trecho em m a partir da placa motora; sem ela, o bloqueio de <code>axonConductionBlock</code> vale no
+            axônio inteiro e diminui as duas respostas do mesmo jeito.</p>
+        </div>
+        <pre class="term">from pyremoto import Scenario, evoked_response, run_local, two_point_conduction
+
+s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+s.duration_ms = 30
+s.table("NERVE").set({"PEAK": 40.0}, CD_NERVE="PTN")            <span class="c"># todos os axônios motores do sóleo</span>
+s.settings["axonConductionBlock"] = {"SOL": 0.5}                <span class="c"># metade do núcleo, a partir do axônio mais lento</span>
+s.settings["axonSegment"] = {"SOL": {"from": 0.12, "to": 0.16}}  <span class="c"># bloqueados só aqui, em m a partir da placa</span>
+responses = []
+for site, end_plate in (("distal", 0.08), ("proximal", 0.2)):
+    point = s.copy()
+    point.move_stimulus("PTN", end_plate=end_plate)             <span class="c"># o nervo mantém os 0,8 m</span>
+    run = run_local(point, f"results/{site}")
+    responses.append(evoked_response(run.series("emg-bruto-SOL"), 5, 25, stimulus_ms=5))
+c = two_point_conduction(*responses, distance_m=0.12)
+c.amplitude_drop, c.area_drop, c.duration_increase, c.velocity_m_s</pre>
+        <div class="prose">
+          <p class="mt-11">Aqui a resposta distal é a de nenhum bloqueio, bit a bit, e a proximal perde 27% da amplitude
+            e da área; sem bloqueio ela perde 10% da amplitude, e a velocidade entre os pontos é de 51,4 m/s.
+            <code>velocityFactor</code> no trecho, de mais que 0 a 1, deixa todos os axônios do núcleo mais lentos ali:
+            com 0,5 a velocidade entre os pontos cai para 0,75 da anterior, e a resposta proximal fica mais longa. Os
+            critérios publicados de bloqueio de condução e de dispersão temporal, os nervos que eles deixam de fora e a
+            comparação destes números com eles estão no <code>MODEL-NOTES.md</code>, seção 27.</p>
+        </div>
         <h3 class="mt-14">Uma varredura pelo Python</h3>
         <div class="prose">
           <p><code>sweep_local</code> é o <code>remoto sweep</code> chamado do Python. O parâmetro e as medidas são

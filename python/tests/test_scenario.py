@@ -168,3 +168,27 @@ def test_scale_nerves_refuses(call, error):
     with pytest.raises(error):
         call(s)
     assert _nerves(s) == before, "a refused call changes nothing"
+
+
+def test_move_stimulus_keeps_the_length_of_the_nerve():
+    # issue #126: the distal point of a study of conduction, on the same nerve
+    s = Scenario.load(H_REFLEX)
+    assert s.move_stimulus("PTN", end_plate=0.08) == {"spinal_entry": 0.72, "end_plate": 0.08}
+    assert _nerves(s) == {"CPN": (0.66, 0.14), "PTN": (0.72, 0.08)}
+    assert s.move_stimulus("PTN", 0.2) == {"spinal_entry": 0.6, "end_plate": 0.2}
+    assert s.data == Scenario.load(H_REFLEX).data
+    assert s.move_stimulus("CPN", 0.8) == {"spinal_entry": 0.0, "end_plate": 0.8}
+
+
+@pytest.mark.parametrize("call, error", [
+    (lambda s: s.move_stimulus("PTM", 0.1), KeyError),
+    (lambda s: s.move_stimulus("PTN", -0.01), ValueError),
+    (lambda s: s.move_stimulus("PTN", 0.81), ValueError),
+    (lambda s: s.move_stimulus("PTN", True), ValueError),
+    (lambda s: s.move_stimulus("PTN", "0.1"), ValueError),
+])
+def test_move_stimulus_refuses(call, error):
+    s = Scenario.load(H_REFLEX)
+    with pytest.raises(error):
+        call(s)
+    assert _nerves(s) == {"CPN": (0.66, 0.14), "PTN": (0.6, 0.2)}

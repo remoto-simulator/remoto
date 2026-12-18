@@ -484,6 +484,67 @@ def evoked_response(series: Any, from_ms: float, to_ms: float, *, stimulus_ms: f
     return EvokedResponse(stimulus, baseline, threshold, onset, end, float(above.max()), area)
 
 
+@dataclass(frozen=True)
+class TwoPointConduction:
+    """The response to a proximal stimulus against that to a distal one, as a study of conduction reads them.
+
+    ``distance_m`` is the distance between the two points of the stimulus. ``velocity_m_s`` is that
+    distance over the difference of the latencies, the conduction velocity of the stretch between
+    the points, carried by the fastest axons; ``nan`` when the proximal latency is not later.
+    ``amplitude_ratio``, ``area_ratio`` and ``duration_ratio`` are the proximal over the distal:
+    a conduction block between the points lowers the first two, and the temporal dispersion raises
+    the third.
+    """
+
+    distance_m: float
+    velocity_m_s: float
+    amplitude_ratio: float
+    area_ratio: float
+    duration_ratio: float
+
+    @property
+    def amplitude_drop(self) -> float:
+        """The fraction of the distal amplitude lost at the proximal point: ``1 − amplitude_ratio``."""
+        return 1.0 - self.amplitude_ratio
+
+    @property
+    def area_drop(self) -> float:
+        """The fraction of the distal area lost at the proximal point: ``1 − area_ratio``."""
+        return 1.0 - self.area_ratio
+
+    @property
+    def duration_increase(self) -> float:
+        """The fraction by which the duration grows from the distal to the proximal point: ``duration_ratio − 1``."""
+        return self.duration_ratio - 1.0
+
+
+def two_point_conduction(distal: EvokedResponse, proximal: EvokedResponse, distance_m: float) -> TwoPointConduction:
+    """The conduction between two points of stimulus of a nerve, from the response to each (issue #126).
+
+    ``distal`` and ``proximal`` are the :func:`evoked_response` of the same muscle to the stimulus
+    nearer and farther from it, ``distance_m`` m apart along the nerve: two runs of a scenario
+    that differ only in :meth:`~pyremoto.Scenario.move_stimulus`. The measures are those of the
+    criteria of conduction block and of temporal dispersion, which compare the negative phase of
+    the CMAP at the two points: the ratios of the amplitude, of the area and of the duration, and
+    the velocity between the points. They are measures, not a diagnosis: the guide gives the
+    published criteria and where each holds.
+
+    >>> d = evoked_response(distal_run.series("emg-bruto-SOL"), 5, 25, stimulus_ms=5)
+    >>> p = evoked_response(proximal_run.series("emg-bruto-SOL"), 5, 25, stimulus_ms=5)
+    >>> two_point_conduction(d, p, distance_m=0.12).amplitude_drop
+    """
+    if isinstance(distance_m, bool) or not isinstance(distance_m, (int, float)) or not distance_m > 0:
+        raise ValueError(f"distance_m is the distance between the points, in m, above 0; got {distance_m!r}")
+    delay = proximal.latency_ms - distal.latency_ms
+    velocity = distance_m / (delay / 1000.0) if delay > 0 else math.nan
+    return TwoPointConduction(float(distance_m), velocity, _ratio(proximal.amplitude, distal.amplitude),
+                              _ratio(proximal.area, distal.area), _ratio(proximal.duration_ms, distal.duration_ms))
+
+
+def _ratio(a: float, b: float) -> float:
+    return a / b if b != 0 and not math.isnan(b) else math.nan
+
+
 # ---------------------------------------------------------------------------- spikes
 
 

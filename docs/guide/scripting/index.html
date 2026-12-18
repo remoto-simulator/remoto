@@ -978,6 +978,40 @@ s.settings["nerveStimulus"] = {"PTN": {"thresholdModel": "node", "temperature": 
           <p>In the model the velocity of an axon is a parameter, not a result of the node, so cooling a limb means
             setting both. The rules, the references and the choices are in <code>MODEL-NOTES.md</code>, section 13.</p>
         </div>
+        <h3 class="mt-14">Conduction at two points</h3>
+        <div class="prose">
+          <p>The clinic finds a conduction block by stimulating the nerve at two points and comparing the two
+            responses: a block between them lowers the proximal one and leaves the distal one whole. In ReMoto each
+            nerve has one point of stimulus, so the protocol is two runs that differ only there:
+            <code>move_stimulus</code> takes the point along the nerve and keeps its length, and
+            <code>two_point_conduction</code> compares the <code>evoked_response</code> to each point, giving a
+            <code>TwoPointConduction</code>. The block sits between the points with the setting
+            <code>axonSegment</code>, a stretch in m from the end plate; without it, the block of
+            <code>axonConductionBlock</code> holds along the whole axon and lowers both responses alike.</p>
+        </div>
+        <pre class="term">from pyremoto import Scenario, evoked_response, run_local, two_point_conduction
+
+s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+s.duration_ms = 30
+s.table("NERVE").set({"PEAK": 40.0}, CD_NERVE="PTN")            <span class="c"># every motor axon of the soleus</span>
+s.settings["axonConductionBlock"] = {"SOL": 0.5}                <span class="c"># half of the pool, from the slowest axon</span>
+s.settings["axonSegment"] = {"SOL": {"from": 0.12, "to": 0.16}}  <span class="c"># blocked only here, in m from the end plate</span>
+responses = []
+for site, end_plate in (("distal", 0.08), ("proximal", 0.2)):
+    point = s.copy()
+    point.move_stimulus("PTN", end_plate=end_plate)             <span class="c"># the nerve keeps its 0.8 m</span>
+    run = run_local(point, f"results/{site}")
+    responses.append(evoked_response(run.series("emg-bruto-SOL"), 5, 25, stimulus_ms=5))
+c = two_point_conduction(*responses, distance_m=0.12)
+c.amplitude_drop, c.area_drop, c.duration_increase, c.velocity_m_s</pre>
+        <div class="prose">
+          <p class="mt-11">Here the distal response is that of no block, bit for bit, and the proximal one loses 27% of
+            its amplitude and of its area; without a block it loses 10% of the amplitude, and the velocity between
+            the points is 51.4 m/s. <code>velocityFactor</code> in the stretch, from above 0 to 1, slows every axon of
+            the pool there: at 0.5 the velocity between the points falls to 0.75 of that, and the proximal response
+            grows longer. The published criteria of conduction block and of temporal dispersion, which nerves they
+            leave out, and how these numbers compare with them are in <code>MODEL-NOTES.md</code>, section 27.</p>
+        </div>
         <h3 class="mt-14">A sweep from Python</h3>
         <div class="prose">
           <p><code>sweep_local</code> is <code>remoto sweep</code> called from Python. The parameter and the measures

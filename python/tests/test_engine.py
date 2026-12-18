@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from pyremoto import (Scenario, calibrate, discharge_statistics, evoked_response, run_local,
-                      set_descending_command, sweep_local, to_neo, write_nwb)
+                      set_descending_command, sweep_local, to_neo, two_point_conduction, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
@@ -271,3 +271,39 @@ def test_scaled_nerves_give_the_expected_latencies(engine, tmp_path):
             assert afferent[0] - 2 * step <= h1[0] - h0[0] - motor <= afferent[1] + 2 * step, f"unit {unit}"
             h_units += 1
     assert m_units > 20 and h_units > 100
+
+
+def test_two_points_find_the_block_between_them(engine, tmp_path):
+    """Issue #126, as AxonSegmentOptionTest of the core: the soleus by the posterior tibial nerve at
+    40 mA, every motor axon, from the popliteal fossa (0.2 m from the end plate) and 0.12 m below
+    it. Half of the pool blocked between the points spares the distal M wave and takes 27% of the
+    proximal one; blocked along the whole axon, as before the stretch, both fall and their ratio
+    barely moves. Half the velocity in a third of the way between the points lowers the velocity
+    measured there to 0.75."""
+    jar, java = engine
+    base = Scenario.load(H_REFLEX)
+    base.duration_ms = 30
+    base.table("NERVE").set({"PEAK": 40.0}, CD_NERVE="PTN")
+
+    def two_points(name, settings):
+        proximal = base.copy()
+        proximal.settings.update(settings)
+        distal = proximal.copy()
+        distal.move_stimulus("PTN", end_plate=0.08)
+        found = [evoked_response(run_local(s, tmp_path / f"{name}-{site}", jar=jar, java=java).series("emg-bruto-SOL"),
+                                 5, 25, stimulus_ms=5) for s, site in ((distal, "distal"), (proximal, "proximal"))]
+        return found[0], two_point_conduction(found[0], found[1], distance_m=0.12)
+
+    healthy_distal, healthy = two_points("healthy", {})
+    stretch = {"from": 0.12, "to": 0.16}
+    block_distal, block = two_points("block", {"axonConductionBlock": {"SOL": 0.5}, "axonSegment": {"SOL": stretch}})
+    whole_distal, whole = two_points("whole", {"axonConductionBlock": {"SOL": 0.5}})
+    _, slow = two_points("slow", {"axonSegment": {"SOL": {**stretch, "velocityFactor": 0.5}}})
+
+    assert healthy.velocity_m_s == pytest.approx(51.4, abs=0.1)
+    assert healthy.amplitude_ratio == pytest.approx(5.1340 / 5.6960, abs=1e-3)
+    assert block_distal == healthy_distal
+    assert block.amplitude_drop == pytest.approx(1 - 4.1754 / 5.6960, abs=1e-3)
+    assert whole_distal.amplitude == pytest.approx(4.4805, abs=1e-3)
+    assert whole.amplitude_ratio == pytest.approx(4.1754 / 4.4805, abs=1e-3)
+    assert slow.velocity_m_s / healthy.velocity_m_s == pytest.approx(0.75, abs=0.01)

@@ -847,6 +847,15 @@ to 2.5, and another measure needs its own reference. It writes only to the scena
 the muscle later by its extra distance over its velocity, to the step of the run, and in the H
 reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
 
+`Scenario.move_stimulus` (issue #126) moves the point of the stimulus of a nerve along it, to a
+distance from the end plate, and keeps the length of the nerve, so two runs that differ only there
+are the distal and the proximal stimulus of a study of conduction. `two_point_conduction` takes the
+`evoked_response` to each point and the distance between them and gives a `TwoPointConduction`:
+the ratios proximal over distal of the amplitude, of the area and of the duration, and the velocity
+between the points, their distance over the difference of the latencies. They are measures, not a
+diagnosis; the criteria of conduction block and of temporal dispersion, as reported, are in
+`MODEL-NOTES.md`, section 27.
+
 ### Public scenarios
 
 | File | Scenario | Simulated |
@@ -1326,6 +1335,17 @@ original:
   block of [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP) (Oliveira, Watanabe and
   Kohn, 2022), which there sets the velocity of the blocked ones to zero. It holds for the motor
   nuclei only, and the order is that of the index in the nucleus, in which the S units come first.
+- **A stretch of the motor axons** (`axonSegment`: "nucleus" → `from`, `to` and `velocityFactor`,
+  issue #126): a stretch of the nerve, from `from` to `to` m from the end plate (the axis of
+  `STIMULUS_END_PLATE`; the spinal entry is at `STIMULUS_END_PLATE + STIMULUS_SPINAL_ENTRY`), where
+  the blocked axons of the pool are blocked and where every axon of the pool conducts at
+  `velocityFactor` times its velocity (above 0 to 1, 1 without it). Outside it the blocked axons
+  conduct at their own velocity, so a stimulus below the stretch gives the whole M wave and one
+  above it does not, as a block proximal to the stimulus in the clinic; the spike of the soma does
+  not get past it. The table of motoneuron properties shows the velocity outside the stretch. A
+  stretch past the spinal entry is refused. Without the key the block holds along the whole axon,
+  as above, and nothing changes, bit for bit; the engine version is the same. Details in
+  `MODEL-NOTES.md`, section 27.
 - **Loss of motoneurons** (the *Loss of motoneurons* part of the motoneuron screen,
   `motoneuronLoss`: "nucleus" → the lost fraction, from 0 to 1, issue #80): the fraction of the
   nucleus, counted from the largest motoneuron down (the highest index, the last FF first), that

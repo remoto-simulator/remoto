@@ -9,7 +9,7 @@ import pytest
 
 from pyremoto import (DE_FREITAS_NOTCHES_HZ, Spectrum, Trapezoid, cumulative_coherence, delta_f, discharge_statistics,
                       emg_periodogram, emg_spectrum, evoked_response, population_synchrony, power_law, recruitment,
-                      steady, trapezoid_phases)
+                      steady, trapezoid_phases, two_point_conduction)
 from pyremoto.analysis import detrend, envelope, lowpass
 
 STEP_MS = 0.05  # the step of the engine: 20 kHz
@@ -618,6 +618,25 @@ def test_a_response_not_whole_in_the_window_has_no_number():
         evoked_response(_evoked(), 40, 50)
     with pytest.raises(ValueError, match="fraction"):
         evoked_response(_evoked(), 11, 30, fraction=0)
+
+
+def test_two_points_give_the_ratios_and_the_velocity_between_them():
+    # issue #126: the response of _evoked() at the distal point, and at the proximal one 0.1 m
+    # farther, 2 ms later and half as large: 50 m/s, half the amplitude and of the area
+    times, values = _evoked()
+    distal = evoked_response((times, values), 11, 30, stimulus_ms=10)
+    proximal = evoked_response((times, 0.5 + 0.5 * np.interp(times - 2, times, values - 0.5)), 11, 30, stimulus_ms=10)
+    found = two_point_conduction(distal, proximal, distance_m=0.1)
+    assert found.distance_m == 0.1
+    assert found.velocity_m_s == pytest.approx(50.0)
+    assert found.amplitude_ratio == pytest.approx(0.5) and found.amplitude_drop == pytest.approx(0.5)
+    assert found.area_ratio == pytest.approx(0.5) and found.area_drop == pytest.approx(0.5)
+    assert found.duration_ratio == pytest.approx(1.0) and found.duration_increase == pytest.approx(0.0, abs=1e-12)
+    same = two_point_conduction(distal, distal, distance_m=0.1)
+    assert math.isnan(same.velocity_m_s) and same.amplitude_drop == 0 and same.duration_increase == 0
+    for bad in (0, -0.1, True):
+        with pytest.raises(ValueError, match="distance_m"):
+            two_point_conduction(distal, proximal, distance_m=bad)
 
 
 # ---------------------------------------------------------------------------- coherence

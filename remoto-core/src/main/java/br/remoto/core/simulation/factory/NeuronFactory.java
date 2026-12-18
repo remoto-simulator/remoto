@@ -29,6 +29,19 @@ public class NeuronFactory
 	// The velocities of each pool, drawn once for all its neurons
 	private final java.util.Map<String, double[]> velocities = new java.util.HashMap<>();
 
+	/**
+	 * The stretch of the axons of a pool (scenario settings "axonSegment", issue #126), which has to
+	 * lie on the nerve: from the end plate to the spinal entry, {@code length} m from it.
+	 */
+	private static br.remoto.core.model.neuron.AxonSegment segment(NeuronVO pool, double length)
+	{
+		br.remoto.core.model.neuron.AxonSegment segment = pool.getAxonSegment();
+		if( segment.to() > length + 1e-12 )
+			throw new IllegalArgumentException("axonSegment." + pool.getCdNucleus() + ": the stretch ends at "
+					+ segment.to() + " m from the end plate, past the spinal entry, at " + length + " m");
+		return segment;
+	}
+
 	private double[] velocities(String pool, int size, double[] d)
 	{
 		String key = pool + "|" + size + "|" + java.util.Arrays.toString(d);
@@ -207,7 +220,10 @@ public class NeuronFactory
 				if( reference.getVelocityDistribution() != null )
 					axonVelocity = velocities( reference.getCdNucleus(), poolSize, reference.getVelocityDistribution() )[indexCategory - 1];
 
-				if( indexCategory <= (int)( poolSize * reference.getBlockedAxons() ) )
+				// With a stretch of its own (scenario settings "axonSegment", issue #126) the blocked
+				// axon keeps its velocity, and the block sits in the stretch
+				boolean blocked = indexCategory <= (int)( poolSize * reference.getBlockedAxons() );
+				if( blocked && reference.getAxonSegment() == null )
 					axonVelocity = 0;
 
 				// Loss of motoneurons, counted from the largest one down (scenario settings
@@ -228,7 +244,11 @@ public class NeuronFactory
 					axonVelocity = Temperature.velocity( axonVelocity, conf.getSkinTemperature(), true );
 
 				((Motoneuron)neu).setAxonConductionVelocity( axonVelocity );
-				((Motoneuron)neu).setLatencies( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance );
+				if( reference.getAxonSegment() == null )
+					((Motoneuron)neu).setLatencies( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance );
+				else
+					((Motoneuron)neu).setLatencies( axonVelocity, stimulusSpinalDistance, stimulusEndPlateDistance,
+							segment( reference, stimulusSpinalDistance + stimulusEndPlateDistance ), blocked );
 
 				// Set gMax according to the soma area and put in nS
 

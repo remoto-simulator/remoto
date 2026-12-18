@@ -1,5 +1,6 @@
 package br.remoto.core.engine.legacy;
 
+import br.remoto.core.model.neuron.AxonSegment;
 import br.remoto.core.model.neuron.Temperature;
 import br.remoto.core.simulation.ModulatingSignal;
 import br.remoto.core.simulation.ReMoto;
@@ -168,6 +169,20 @@ public final class LegacySettings {
      * Watanabe and A. F. Kohn, 2022); without a value, no axon is blocked.
      */
     public static final String AXON_CONDUCTION_BLOCK = "axonConductionBlock";
+
+    /**
+     * A stretch of the motor axons of a pool with a conduction of its own, which the original did
+     * not have (issue #126): "nucleus" → {@code from} and {@code to}, in m from the end plate along
+     * the nerve (the axis of {@code STIMULUS_END_PLATE}, whose spinal entry is at
+     * {@code STIMULUS_END_PLATE + STIMULUS_SPINAL_ENTRY}), and {@code velocityFactor}, the velocity
+     * inside the stretch over that of each axon, more than 0 and up to 1 (1 without it). The
+     * blocked axons of {@link #AXON_CONDUCTION_BLOCK} are blocked only there and conduct at their
+     * own velocity elsewhere: a block between the stimulus and the spinal cord leaves the M wave
+     * whole and stops the spike of the soma, as a block proximal to the stimulus does in the
+     * clinic. The other axons slow down in the stretch. Without a value, the block holds along the
+     * whole axon, as in the original ({@link br.remoto.core.model.neuron.AxonSegment}).
+     */
+    public static final String AXON_SEGMENT = "axonSegment";
 
     /**
      * The loss of motoneurons, which the original did not have: "nucleus" → the lost fraction of the
@@ -381,6 +396,9 @@ public final class LegacySettings {
     /** The fields of the persistent sodium of one type of motoneuron in {@link #PERSISTENT_SODIUM}. */
     private static final Set<String> PERSISTENT_SODIUM_FIELDS = Set.of("from", "to");
 
+    /** The fields of the stretch of the axons of one pool in {@link #AXON_SEGMENT}. */
+    private static final Set<String> AXON_SEGMENT_FIELDS = Set.of("from", "to", "velocityFactor");
+
     /** The fields of the distribution of the velocities of one pool in {@link #AXON_VELOCITY_DISTRIBUTION}. */
     private static final Set<String> VELOCITY_DISTRIBUTION_FIELDS = Set.of("mean", "sd", "min", "max");
 
@@ -392,7 +410,7 @@ public final class LegacySettings {
      * them only when the value is an object, and skips anything else without a word.
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
-            AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, MOTONEURON_LOSS, REINNERVATION,
+            AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, AXON_SEGMENT, MOTONEURON_LOSS, REINNERVATION,
             REINNERVATION_RULE, RECURRENT_DISCHARGE, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
             HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
 
@@ -431,6 +449,9 @@ public final class LegacySettings {
         }
         if (path.size() == 2 && AXON_VELOCITY_DISTRIBUTION.equals(path.get(0))) {
             return VELOCITY_DISTRIBUTION_FIELDS;
+        }
+        if (path.size() == 2 && AXON_SEGMENT.equals(path.get(0))) {
+            return AXON_SEGMENT_FIELDS;
         }
         if (path.size() == 2 && PRESYNAPTIC_INHIBITION.equals(path.get(0))) {
             return PRESYNAPTIC_INHIBITION_FIELDS;
@@ -545,6 +566,27 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
                         && blocks.get(neu.getCdNucleus()) != null) {
                     neu.setBlockedAxons(((Number) number(blocks.get(neu.getCdNucleus()))).doubleValue());
+                }
+            }
+        }
+        if (settings.get(AXON_SEGMENT) instanceof Map<?, ?> segments) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
+                        && segments.get(neu.getCdNucleus()) instanceof Map<?, ?> values) {
+                    for (String field : List.of("from", "to")) {
+                        if (values.get(field) == null) {
+                            throw new IllegalArgumentException(AXON_SEGMENT + "." + neu.getCdNucleus()
+                                    + ": from and to are both needed; " + field + " is missing");
+                        }
+                    }
+                    Object factor = values.get("velocityFactor");
+                    try {
+                        neu.setAxonSegment(new AxonSegment(((Number) number(values.get("from"))).doubleValue(),
+                                ((Number) number(values.get("to"))).doubleValue(),
+                                factor == null ? 1.0 : ((Number) number(factor)).doubleValue()));
+                    } catch (IllegalArgumentException e) {
+                        throw new IllegalArgumentException(AXON_SEGMENT + "." + neu.getCdNucleus() + ": " + e.getMessage(), e);
+                    }
                 }
             }
         }
@@ -798,7 +840,7 @@ public final class LegacySettings {
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION},
      * {@link #HILL_ACCELERATION} and {@link #HILL_SHORT_RANGE_STIFFNESS}; the
-     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
+     * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #AXON_SEGMENT}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
      * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE} and {@link #PERSISTENT_MODULATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; "type>pool" of an afferent type and a motoneuron pool for
@@ -830,6 +872,7 @@ public final class LegacySettings {
                 entries.get(AXON_VELOCITY_DISTRIBUTION).add(key);
             } else if (ReMoto.MN.equals(neu.getCategory())) {
                 entries.get(AXON_CONDUCTION_BLOCK).add(neu.getCdNucleus());
+                entries.get(AXON_SEGMENT).add(neu.getCdNucleus());
                 entries.get(MOTONEURON_LOSS).add(neu.getCdNucleus());
                 entries.get(REINNERVATION).add(neu.getCdNucleus());
                 entries.get(REINNERVATION_RULE).add(neu.getCdNucleus());
@@ -1168,6 +1211,19 @@ public final class LegacySettings {
         }
         if (!blocks.isEmpty()) {
             settings.put(AXON_CONDUCTION_BLOCK, blocks);
+        }
+        Map<String, Object> segments = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && neu.getAxonSegment() != null) {
+                Map<String, Object> values = new LinkedHashMap<>();
+                values.put("from", neu.getAxonSegment().from());
+                values.put("to", neu.getAxonSegment().to());
+                values.put("velocityFactor", neu.getAxonSegment().velocityFactor());
+                segments.put(neu.getCdNucleus(), values);
+            }
+        }
+        if (!segments.isEmpty()) {
+            settings.put(AXON_SEGMENT, segments);
         }
         Map<String, Object> losses = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {
