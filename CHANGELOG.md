@@ -16,7 +16,19 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1`.
+
+### Added
+
+- **The steps of each pulse of a train, as an option** (issue #156, engine suffix `pls1`). In the
+  original a pulse of 1 ms lasts 21 steps of 0.05 ms when it starts on a step and 20 when it starts
+  between two, so in a train whose period is not a whole number of steps (0.3, 3, 30, 60 Hz) the first
+  pulse carries more charge than most of the others, and with the threshold by charge a response on a
+  steep part of its curve falls from the first pulse to the second for that alone: 3.64 to 2.60 mV of H
+  reflex at 3 Hz and 5.55 mA (section 14.3 of `MODEL-NOTES.md`). The new key `pulseSteps` of the setting
+  `nerveStimulus`, and the field *Steps of each pulse* of the editor, give every pulse the steps of the
+  first one (`"first"`) or `round(pulseWidth / step)` of them (`"width"`). Off by default
+  (`"original"`): no default changes, and the references of the public scenarios are the same.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

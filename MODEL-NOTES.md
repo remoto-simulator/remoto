@@ -1627,7 +1627,8 @@ each of those steps whole. Whether the last step falls inside depends on the rou
 The runs show it: the M threshold at 500 µs, over that at 1000 µs, is 1.274; the exponential
 gives 1.280 with the durations that run and 1.329 with the nominal ones. On the fit of the whole
 curve the effect is under 1%, because it is the long pulses that gain a step. How the reflex
-depends on the integration step was not measured here.
+depends on the integration step was not measured here. In a train the number of steps also changes
+from pulse to pulse (section 14.3).
 
 The defaults of the scenario, of the threshold by charge and of configuration 24 are unchanged;
 the time constants and the factor above are measures and a test, one run each with one seed.
@@ -1779,7 +1780,8 @@ the seeds, where the article finds no difference among 1, 2 and 5 Hz.
   `tauSensory` 1.0 ms. On the steep rise of this base that is enough. Without depression the reflex
   goes from 3.64 mV at the first pulse to 2.60 mV at the others (seed 1), a step that is not a
   depression, and with 4500 ms and 1.7% the runs at 0.3 Hz give 33.2%. A period of 3200 ms, 0.3125
-  Hz, falls on the steps, as do those of the other rates of the table.
+  Hz, falls on the steps, as do those of the other rates of the table. Since engine `pls1` the
+  option `pulseSteps` gives every pulse of a train the same steps (section 14.3).
 - **Without depression** the train at 1 Hz hardly changes. The reflexes of pulses 2 to 10 are 2%
   above the first (3.71 against 3.64 mV, seed 1), with one motoneuron more (460 against 459): the
   train starts from rest at 5 ms.
@@ -1961,6 +1963,85 @@ antidromic spikes invade (section 20), and the clone changes the reflex.
   thresholds of configuration 24 and depends on them (issue #151).
 
 The defaults of the scenario, of the threshold by charge and of configuration 24 are unchanged.
+
+### 14.3 How many steps each pulse of a train lasts
+
+**In a train whose period is not a whole number of steps, the first pulse of 1 ms lasts 21 steps of
+0.05 ms and most of the others 20: 4.8% less charge in the stimulus, and 1.3 to 2.8% less in an axon
+that leaks with a time constant of 0.45 to 1.0 ms. The option `pulseSteps` (scenario settings
+`nerveStimulus`, issue #156, engine `pls1`) gives every pulse the same number of steps; it is off by
+default, and with it the H reflex at 3 Hz stops following the steps of the pulses.**
+
+**The rule of the original.** The pulse is on at every step whose time is within `pulseWidth` of the
+start of the pulse, both ends included (section 14), and the start of each pulse is the start of the
+one before plus the period. A start that falls on a step gives 21 steps to a pulse of 1 ms, and one
+between two steps gives 20, give or take the rounding of the times. Measured in `NerveStimulation`
+alone, a train of pulses of 1 ms from 5 ms on, step 0.05 ms:
+
+| train | pulses | steps of each pulse |
+|---|---:|---|
+| 0.1, 0.2, 0.3125, 0.5, 1, 2, 5, 10, 20, 25, 40, 50, 80, 100 Hz (the period is a whole number of steps) | all | 21 |
+| 0.3, 3, 7, 15, 30, 33, 60, 70, 90 Hz (it is not) | the first | 21 |
+| | the others | 20, but for 0 to 3 of them with 21 |
+| 20 Hz modulated by a sine of ±5 Hz at 1 Hz, 60 s | 1200 | 24 of 19, 1175 of 20, 1 of 21 |
+| a ramp from 1 to 20 Hz in 10 s | 107 | 1 of 19, 105 of 20, 1 of 21 |
+| the second pulse of a pair (`NerveVO.setPaired`, which no scenario sets) | 1 | 20, after a first of 21 |
+
+Off the steps, each train had 101 pulses at most. At 0.025 ms the pattern is the same with 41 and 40
+steps, and at 0.005 ms with 201 and 200, so the difference of charge shrinks with the step: 4.8, 2.4
+and 0.5% of the pulse. A pulse that starts just before the end of the train is cut by it.
+
+**The option.** `"first"` gives every pulse the steps of the first one of the train (21 of them for
+1 ms at 0.05 ms), and `"width"` gives every pulse `round(pulseWidth / step)` steps (20). Under both,
+each pulse starts at the step where the original starts it, and one that starts by the end of the
+train lasts whole. `"first"` keeps the thresholds of a scenario that was adjusted with one pulse;
+`"width"` makes the pulse last its width, and with a threshold by charge it raises every threshold
+of the first pulse. Which of them a scenario should have, if any, is a decision of the authors of
+the model (CONSTITUTION §3); without the setting every pulse is the original's, and no reference
+changed.
+
+**What it does to the H reflex.** `projectfr-h-reflex-m-wave-ia-calibrated` (threshold by charge,
+`tauSensory` 1.0 ms), peak to peak of `emg-SOL` from 20 to 50 ms after each pulse, with no
+depression of the Ia synapses in the scenario. At 5.55 mA, on the steep rise of the reflex, seed 1:
+
+| train | rule | H reflex of each pulse (mV) |
+|---|---|---|
+| 3 Hz, 10 pulses | original | 3.64 2.60 2.60 3.71 2.59 2.59 2.59 2.60 2.60 3.71 |
+| | `first` | 3.63 to 3.73 |
+| | `width` | 2.59 to 2.60 |
+| 3.125 Hz, 10 pulses | original, `first` (the same output) | 3.63, then 3.71 to 3.72 |
+| | `width` | 2.59 to 2.60 |
+| 0.3 Hz, 3 pulses | original | 3.64 2.60 2.60 |
+| | `first` | 3.64 3.72 3.72 |
+| | `width` | 2.59 2.60 2.60 |
+
+The pulses of 3 Hz that give the larger reflex are those of 21 steps, the first, the fourth and the
+tenth. Seeds 2 and 3, 4 pulses at 3 Hz, do the same: 3.90 2.71 2.69 3.89 and 3.57 2.58 2.59 3.58 mV
+in the original, 3.89 to 3.91 and 3.57 to 3.58 with `first`, 2.67 to 2.71 and 2.58 with `width`. One
+step is then worth 1.0 to 1.2 mV of reflex, 28 to 31% of it, at this intensity: a train off the
+steps shows a fall from the first pulse to the second that is not a depression (section 14.1).
+
+Where the reflex is flat the step hardly counts. At 12 mA, 3 Hz, 4 pulses, seed 1, the H reflex is
+7.5 to 8.0 mV under the three rules, within 0.01 mV of each other pulse by pulse, and the M wave
+3.03 to 3.09 mV, within 0.05 mV. At 10.7 mA, where the first motor axons fire, with 4 pulses at 3 Hz
+and the M wave from 2 to 20 ms, the step shows in one seed of three: with seed 1 the M wave is 0.055
+0.024 0.032 0.049 mV in the original, larger at its pulses of 21 steps, 0.045 to 0.055 with `first`
+and 0.024 to 0.034 with `width`. With seeds 2 and 3 (0.03 to 0.04 and 0.32 to 0.33 mV) the three
+rules agree within 0.002 mV, and the H reflex, 6.4 to 7.6 mV there, within 0.001 mV in the three
+seeds.
+
+**The public scenarios with a train.** Both use the threshold by current, with which an axon fires
+at the first step above its threshold, so the duration cannot matter:
+
+- `projectfr-antidromic-stimulation`, 60 Hz then 120 Hz for 300 ms: 19 pulses, the first of 21
+  steps, 17 of 20, and the last, which starts at the end of the train, of 1. Its 31 outputs are
+  identical under the three rules (seed 1);
+- `fatigue-mg-stimulation`, 60 trains of 13 pulses: the 780 pulses last 21 steps. The 43 outputs of
+  its first 2.5 s are identical under the three rules (seed 1).
+
+With the threshold by charge added to them, a test and not a proposal, the outputs of the second
+stay identical and 19 of the 31 of the first change, for the last pulse alone: cut to one step in
+the original, it lasts whole with the option, and the soleus fires 95 spikes in place of 90.
 
 ## 15. Recruitment thresholds and rate coding in a trapezoidal contraction
 

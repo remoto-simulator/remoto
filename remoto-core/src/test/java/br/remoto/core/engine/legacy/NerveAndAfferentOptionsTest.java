@@ -134,9 +134,27 @@ class NerveAndAfferentOptionsTest {
         assertThat(ptn.get("thresholdModel")).isEqualTo("charge");
         assertThat(ptn.get("tauMotor")).isEqualTo(0.45);
         assertThat(((Map<?, ?>) stored.settings().get("nerveStimulus")).containsKey("CPN")).isFalse();
+        assertThat(ptn.containsKey("pulseSteps")).as("the rule of the original is not written").isFalse();
         // sem opções, o settings não ganha nada
         assertThat(LegacyConfigurations.store(LegacyConfigurations.load(original), original).settings())
                 .doesNotContainKeys("afferentGammaOrder", "nerveStimulus");
+    }
+
+    /** The steps of each pulse (issue #156): kept in the settings, alone too, and read back. */
+    @Test
+    void theStepsOfThePulseAreKept() {
+        LegacyConfig original = db.export(17);
+        for (String steps : List.of("first", "width")) {
+            LegacyConfig with = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(),
+                    Map.of("nerveStimulus", Map.of("PTN", Map.of("pulseSteps", steps))));
+            LegacyConfig stored = LegacyConfigurations.store(LegacyConfigurations.load(with), with);
+            Map<?, ?> ptn = (Map<?, ?>) ((Map<?, ?>) stored.settings().get("nerveStimulus")).get("PTN");
+            assertThat(ptn.get("pulseSteps")).isEqualTo(steps);
+        }
+        LegacyConfig asOriginal = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(),
+                Map.of("nerveStimulus", Map.of("PTN", Map.of("pulseSteps", "original"))));
+        assertThat(LegacyConfigurations.store(LegacyConfigurations.load(asOriginal), asOriginal).settings())
+                .doesNotContainKey("nerveStimulus");
     }
 
     @Test
@@ -146,6 +164,7 @@ class NerveAndAfferentOptionsTest {
                 Map.of("afferentGammaOrder", Map.of("SOL:Ia", -2)),
                 Map.of("nerveStimulus", Map.of("PTN", Map.of("pulseWidth", 0))),
                 Map.of("nerveStimulus", Map.of("PTN", Map.of("thresholdModel", "voltage"))),
+                Map.of("nerveStimulus", Map.of("PTN", Map.of("pulseSteps", "equal"))),
                 Map.of("nerveStimulus", Map.of("PTN", Map.of("tauSensory", -1))))) {
             LegacyConfig with = new LegacyConfig(original.format(), original.idConfiguration(), original.tables(), settings);
             org.assertj.core.api.Assertions.assertThatThrownBy(() -> LegacyConfigurations.load(with))

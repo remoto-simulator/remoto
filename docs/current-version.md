@@ -1207,6 +1207,17 @@ original:
   the sensory ones, are of the order of those measured in human nerves, in which the constant of
   the sensory ones is the larger (which is why long pulses favor the H reflex); check the
   literature before using them in a piece of work.
+- **The steps of each pulse of a train** (the *Steps of each pulse* column of the *Nerve Stimulation*
+  screen; `nerveStimulus`: nerve → `pulseSteps`, issue #156). In the original (`"original"`, the
+  default) a pulse is on while the time is within its width of its start, both ends included, so a 1
+  ms pulse lasts 21 steps of 0.05 ms when it starts on a step and 20 when it starts between two. When
+  the period is not a whole number of steps (0.3, 3, 30 or 60 Hz), the first pulse of the train
+  carries more charge than most of the others. `"first"` gives every pulse the steps of the first
+  one, which keeps the thresholds of the scenario, and `"width"` gives every pulse
+  `round(pulseWidth / step)` steps. Under both, the pulses start at the steps of the original, and a
+  pulse that starts by the end of the train lasts whole. The duration matters with the threshold by
+  charge and with the node of Ranvier; by current, an axon fires at the first step above its
+  threshold. Measures in `MODEL-NOTES.md`, section 14.3.
 - **Node of Ranvier at the stimulus point** (the third threshold option, `thresholdModel` =
   `"node"`): each axon of the nerve, motor or afferent, has a node of Ranvier and the neighboring
   internode, linked by the Barrett-Barrett pathway, with the channels of Bostock's human axon model

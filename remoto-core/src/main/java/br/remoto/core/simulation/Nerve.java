@@ -53,11 +53,12 @@ public class Nerve extends NerveVO
 		this.tauMotor = vo.getTauMotor();
 		this.tauSensory = vo.getTauSensory();
 		this.nodeTemperature = vo.getNodeTemperature();
+		this.setPulseSteps( vo.getPulseSteps() );
 
 		// The frequency of the paired train is not copied from the configuration: it is always
 		// the frequency of the nerve
 		this.stimulation = new NerveStimulation(tini, tfin, amp, freq, signal.modulation(),
-				paired, delayPaired, ampPaired, freqPaired, step, pulseWidth);
+				paired, delayPaired, ampPaired, freqPaired, step, pulseWidth, pulseSteps);
 
 		boolean charge = CHARGE_THRESHOLD.equals(thresholdModel);
 		this.motorCharge = charge ? new LeakyCharge(tauMotor, step) : null;

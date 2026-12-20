@@ -3,6 +3,7 @@ package br.remoto.core.simulation.setup;
 import br.remoto.core.text.Texts;
 import java.io.Serializable;
 
+import br.remoto.core.model.stimulus.NerveStimulation;
 import br.remoto.core.simulation.ModulatingSignal;
 
 public class NerveVO implements Serializable
@@ -52,6 +53,8 @@ public class NerveVO implements Serializable
 	protected String thresholdModel = CURRENT_THRESHOLD;
 	protected double tauMotor = DEFAULT_TAU_MOTOR;
 	protected double tauSensory = DEFAULT_TAU_SENSORY;
+	/** How many steps each pulse lasts (issue #156): the rule of the original, or the same for every pulse. */
+	protected NerveStimulation.PulseSteps pulseSteps = NerveStimulation.PulseSteps.ORIGINAL;
 	/** The temperature (°C) of the nodes of Ranvier at the stimulus site (issue #124); null: 36 °C. */
 	protected Double nodeTemperature;
     //----------------------------------
@@ -296,6 +299,18 @@ public class NerveVO implements Serializable
 		this.tauSensory = tauSensory;
 	}
 
+	/** "original", "first" or "width": see {@link NerveStimulation.PulseSteps}. */
+	public String getPulseSteps() {
+		return pulseSteps.code();
+	}
+
+	public void setPulseSteps(String pulseSteps) {
+		NerveStimulation.PulseSteps choice = NerveStimulation.PulseSteps.of(pulseSteps);
+		if( choice == null )
+			throw new IllegalArgumentException(Texts.text("nerve.pulseSteps.unknown", "regra desconhecida para os passos do pulso: {0}", String.valueOf(pulseSteps)));
+		this.pulseSteps = choice;
+	}
+
 	public Double getNodeTemperature() {
 		return nodeTemperature;
 	}
@@ -317,6 +332,6 @@ public class NerveVO implements Serializable
 		return pulseWidth == br.remoto.core.model.stimulus.NerveStimulation.PULSE_WIDTH
 				&& CURRENT_THRESHOLD.equals(thresholdModel)
 				&& tauMotor == DEFAULT_TAU_MOTOR && tauSensory == DEFAULT_TAU_SENSORY
-				&& nodeTemperature == null;
+				&& nodeTemperature == null && pulseSteps == NerveStimulation.PulseSteps.ORIGINAL;
 	}
 }

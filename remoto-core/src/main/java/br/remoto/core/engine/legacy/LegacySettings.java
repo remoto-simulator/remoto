@@ -2,6 +2,7 @@ package br.remoto.core.engine.legacy;
 
 import br.remoto.core.model.neuron.AxonSegment;
 import br.remoto.core.model.neuron.Temperature;
+import br.remoto.core.model.stimulus.NerveStimulation;
 import br.remoto.core.simulation.ModulatingSignal;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.ConductanceVO;
@@ -74,7 +75,9 @@ public final class LegacySettings {
      * change: nerve → {@code pulseWidth} (ms), {@code thresholdModel} ("current", the original's,
      * "charge", by leaky charge, or "node", a node of Ranvier per axon), the time constants
      * {@code tauMotor} and {@code tauSensory} (ms) and, with "node", the {@code temperature} of the
-     * nodes (°C, issue #124; 36 without one, see {@link br.remoto.core.model.neuron.Temperature}).
+     * nodes (°C, issue #124; 36 without one, see {@link br.remoto.core.model.neuron.Temperature}); and
+     * {@code pulseSteps} (issue #156), how many steps each pulse lasts: "original", "first" or "width",
+     * see {@link br.remoto.core.model.stimulus.NerveStimulation.PulseSteps}.
      * Only a nerve that departs from the default (1 ms pulse, current threshold) is saved.
      */
     public static final String NERVE_STIMULUS = "nerveStimulus";
@@ -407,7 +410,7 @@ public final class LegacySettings {
 
     /** The fields of the stimulus of one nerve in {@link #NERVE_STIMULUS}. */
     private static final Set<String> NERVE_STIMULUS_FIELDS =
-            Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory", "temperature");
+            Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory", "temperature", "pulseSteps");
 
     /** The fields of the persistent sodium of one type of motoneuron in {@link #PERSISTENT_SODIUM}. */
     private static final Set<String> PERSISTENT_SODIUM_FIELDS = Set.of("from", "to");
@@ -830,6 +833,9 @@ public final class LegacySettings {
                     }
                     if (values.get("tauSensory") != null) {
                         nerve.setTauSensory(((Number) number(values.get("tauSensory"))).doubleValue());
+                    }
+                    if (values.get("pulseSteps") != null) {
+                        nerve.setPulseSteps(values.get("pulseSteps").toString());
                     }
                     if (values.get("temperature") != null) {
                         // only the node of Ranvier has a temperature: elsewhere it would change nothing
@@ -1369,6 +1375,9 @@ public final class LegacySettings {
                 values.put("tauSensory", nerve.getTauSensory());
                 if (nerve.getNodeTemperature() != null) {
                     values.put("temperature", nerve.getNodeTemperature());
+                }
+                if (!NerveStimulation.PulseSteps.ORIGINAL.code().equals(nerve.getPulseSteps())) {
+                    values.put("pulseSteps", nerve.getPulseSteps());
                 }
                 nerves.put(nerve.getCdNerve(), values);
             }

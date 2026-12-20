@@ -8,6 +8,7 @@ import br.remoto.web.editor.LegacyScreen.SelectorDef;
 import br.remoto.web.editor.ScreenView.Layout;
 import br.remoto.web.i18n.Messages;
 import br.remoto.core.model.neuron.Temperature;
+import br.remoto.core.model.stimulus.NerveStimulation;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ModulatingSignal;
@@ -1156,6 +1157,14 @@ public final class LegacyScreens {
                 ReMoto.spindleModelMileusnic, "Mileusnic", ReMoto.spindleModelProchazka, "Prochazka");
     }
 
+    /** How many steps each pulse of a train lasts (issue #156). */
+    static Field pulseSteps() {
+        return Field.choice("Steps of each pulse", "pulseSteps",
+                NerveStimulation.PulseSteps.ORIGINAL.code(), "By the time from its start (original)",
+                NerveStimulation.PulseSteps.FIRST.code(), "As many as the first pulse",
+                NerveStimulation.PulseSteps.WIDTH.code(), "Pulse width / time step");
+    }
+
     static Field axonThreshold() {
         return Field.choice("Axon threshold", "thresholdModel",
                 NerveVO.CURRENT_THRESHOLD, "By current (original)",
@@ -1357,6 +1366,7 @@ public final class LegacyScreens {
                                 .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
                         Field.number("Time constant, sensory axons", "ms", "tauSensory")
                                 .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
+                        pulseSteps().onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD, NerveVO.NODE_THRESHOLD),
                         // no value: the node at 36 °C, as before (issue #124), which the field shows (#140)
                         Field.number("Temperature of the nodes", "°C", "nodeTemperature")
                                 .between(Temperature.MIN, Temperature.MAX)
@@ -1419,6 +1429,13 @@ public final class LegacyScreens {
                                 + " axons with the longer time constant (the sensory ones, hence the H reflex). The"
                                 + " thresholds of the axons keep their meaning: the current of a 1 ms pulse."
                                 + " Chronaxie = time constant \u00D7 ln 2.",
+                        "Steps of each pulse: in the original, a pulse lasts while the time is within its width of"
+                                + " its start, both ends included. One that starts on a time step lasts a step more"
+                                + " than one that starts between two (21 and 20 steps of 0.05 ms, for 1 ms), so when"
+                                + " the period is not a whole number of steps, as at 0.3 or 60 Hz, the first pulse of"
+                                + " the train carries more charge than the others. With the other two choices every"
+                                + " pulse lasts the same: the steps of the first pulse, or the pulse width divided by"
+                                + " the time step.",
                         "Node of Ranvier: each axon has, at the stimulus site, a node and its internode with the"
                                 + " channels of the human axon model of Bostock (transient and persistent Na\u207A,"
                                 + " fast and slow K\u207A, h current, leak and Na\u207A/K\u207A pump), with the"
