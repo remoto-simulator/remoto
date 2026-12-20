@@ -295,6 +295,10 @@ descem pelo mesmo axônio é explícita.
 
 O modelo do nó exige um passo de integração fino: o cenário B8 usa 0,005 ms.
 
+Os protocolos clínicos no mesmo nó, o **rastreamento de limiar**, não precisam de um cenário: o `remoto
+threshold-tracking` (Parte IV) dá a curva intensidade-duração, o eletrotônus de limiar, a relação
+corrente-limiar e o ciclo de recuperação, com as medidas deles.
+
 ## O EMG e as unidades motoras
 
 **Parta de** A6 · EMG de um conjunto de unidades motoras (sem sinapses: cada unidade com uma corrente

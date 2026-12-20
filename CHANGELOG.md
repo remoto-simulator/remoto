@@ -67,6 +67,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   loop through the cortex would ask of the model. The example `ankle_perturbations.py` has the new
   parts `group2` and `group2-postural`. The validity matrix has a new row, and two rows point to it.
   No default changes, no public scenario changes, and no result changes.
+- **Threshold tracking: the excitability of the nerve** (issue #128). `remoto threshold-tracking` and
+  `threshold_tracking`, in pyremoto, run on the node of Ranvier the four clinical protocols (strength–duration,
+  threshold electrotonus, current–threshold and recovery cycle) and give their measures, each with how it
+  is taken. At 34 °C, the temperature of the recordings, the node gives back the people of Howells et al.
+  (2012), whose parameters it has, in what they measure below threshold (strength–duration time constant
+  430 and 584 µs in the motor and the sensory axon, against 425 ± 23 and 561 ± 49), and its motor axon is too
+  little superexcitable (−10.6%, against −22.0 ± 2.2). Most of the difference between the pump currents of
+  the node and those of the article is the temperature. Section 29 of `MODEL-NOTES.md`, two rows of the
+  validity matrix and the example `threshold_tracking.py`. Nothing in the engine changes.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

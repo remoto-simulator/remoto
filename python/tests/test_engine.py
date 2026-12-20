@@ -11,7 +11,8 @@ import numpy as np
 import pytest
 
 from pyremoto import (ExamProtocol, Scenario, Subject, calibrate, discharge_statistics, evoked_response, run_local,
-                      set_descending_command, sweep_local, to_neo, two_point_conduction, verify_visit, write_nwb)
+                      set_descending_command, sweep_local, threshold_tracking, to_neo, two_point_conduction, verify_visit,
+                      write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
@@ -326,3 +327,14 @@ def test_a_subject_keeps_the_person_from_one_visit_to_the_next(engine, tmp_path)
     fired = [sum(1 for t in v.runs("m-wave-SOL")[0].spikes("disparos-SOL").trains if len(t)) for v in (first, after)]
     assert fired[1] == pytest.approx(0.6 * fired[0], abs=1)
     assert verify_visit(after.path) == []
+
+
+def test_the_threshold_of_the_node_is_tracked(engine):
+    jar, java = engine
+    motor = threshold_tracking("motor", temperature_c=34, jar=jar, java=java)
+    sensory = threshold_tracking("sensory", temperature_c=34, jar=jar, java=java)
+    # Howells et al. (2012), at 34 °C: 425 ± 23 and 561 ± 49 µs, the mean of ten people ± its standard error
+    assert motor.measures["strengthDurationTimeConstant"] == pytest.approx(425, abs=3 * 23)
+    assert sensory.measures["strengthDurationTimeConstant"] == pytest.approx(561, abs=3 * 49)
+    assert [e.current_percent for e in motor.electrotonus] == [40, 20, -20, -40, -70, -100]
+    assert len(motor.recovery[0]) == 18 and motor.engine.startswith("remoto-legacy-")

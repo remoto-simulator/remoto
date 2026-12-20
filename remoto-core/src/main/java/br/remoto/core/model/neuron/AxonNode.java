@@ -24,7 +24,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *   {@code C_ax}, o que dá o mesmo resultado, porque a capacitância da mielina é 200 vezes menor;</li>
  *   <li>as correntes das bombas são as que mantêm os potenciais de repouso da tabela 1 (−84,4 mV no
  *   nó e −84,6 mV no internó do motor). Calculadas assim, elas dão −41 e −9,2 pA no motor, contra
- *   −33 e −7,9 pA da tabela: algum detalhe do modelo original difere desta reconstrução.</li>
+ *   −33 e −7,9 pA da tabela. A 34 °C, a temperatura das gravações do artigo, dão −35,4 e −7,5: a
+ *   maior parte da diferença é a temperatura (issue #128, seção 29 do MODEL-NOTES.md).</li>
  * </ul>
  *
  * <p>O estímulo entra como corrente no nó. A escala é a do limiar da configuração (a corrente, em
@@ -205,6 +206,17 @@ public final class AxonNode {
         double bb = p.gBB() * (e - eInternode);
         pumpNode = -(nodeChannels(e) + bb);
         pumpInternode = -(internodeChannels(eInternode) - bb);
+    }
+
+    /** This node in the state it is in, to go on apart from it (threshold tracking, issue #128). */
+    AxonNode copy() {
+        AxonNode node = new AxonNode(kind, step, gain, p, celsius);
+        node.e = e;
+        node.eInternode = eInternode;
+        System.arraycopy(gates, 0, node.gates, 0, gates.length);
+        node.atRest = atRest;
+        node.armed = armed;
+        return node;
     }
 
     /**

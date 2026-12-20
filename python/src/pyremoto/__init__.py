@@ -29,6 +29,7 @@ from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse,
 from .neo_export import to_neo  # noqa: E402
 from .exams import Annotation, Exam, read_edf, read_exam, read_otb  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
+from .tracking import Electrotonus, ThresholdTracking, threshold_tracking  # noqa: E402
 from .subject import DISEASE_SETTINGS, ExamProtocol, Subject, Visit, VisitRecord, run_seed, verify_visit  # noqa: E402
 
 __all__ = [
@@ -42,6 +43,7 @@ __all__ = [
     "delta_f", "DeltaF",
     "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law", "PowerLaw",
     "parallel_cascade", "JointImpedance",
+    "threshold_tracking", "ThresholdTracking", "Electrotonus",
     "Subject", "Visit", "ExamProtocol", "VisitRecord", "DISEASE_SETTINGS", "run_seed", "verify_visit",
     "to_neo", "to_nwb", "write_nwb", "read_exam", "read_edf", "read_otb", "Exam", "Annotation", "__version__",
 ]

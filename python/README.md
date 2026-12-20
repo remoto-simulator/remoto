@@ -717,6 +717,28 @@ flexion negative. In ReMoto the angle comes with no velocity, so the velocity is
 the people of van 't Veld et al. the derivative in place of the measured velocity lowers K by 0.3 to
 0.5% and G by 0.7 to 1.4%, the medians of the periods at 0 and −5 N·m (section 25).
 
+### The excitability of the nerve: threshold tracking
+
+```python
+from pyremoto import threshold_tracking
+
+t = threshold_tracking("motor", temperature_c=34)      # or "sensory"; REMOTO_JAR or jar=
+t.measures["strengthDurationTimeConstant"]             # 430.1
+t.units["strengthDurationTimeConstant"], t.how["superexcitability"]
+t.recovery                                             # the intervals (ms) and the threshold change (%)
+```
+
+`threshold_tracking` runs the four clinical protocols (strength–duration, threshold electrotonus,
+current–threshold and recovery cycle) on the node of Ranvier of ReMoto, with `remoto
+threshold-tracking` (issue #128); no scenario is run. 36 °C, the default, is the temperature of the
+parameters, and an exam is at the temperature of the skin. `python/examples/threshold_tracking.py`
+puts the measures beside those of Howells et al. (2012), and section 29 of `MODEL-NOTES.md` reads
+them:
+
+```bash
+REMOTO_JAR=remoto-cli/target/remoto-cli.jar python python/examples/threshold_tracking.py --out results/tracking
+```
+
 ### The perturbations of the ankle against open data
 
 `python/examples/ankle_perturbations.py` compares ReMoto with van 't Veld et al. (2021a and 2021b;

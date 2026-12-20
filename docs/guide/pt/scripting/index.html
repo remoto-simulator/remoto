@@ -770,6 +770,40 @@ SENSÍVEL AO PASSO:
               <code>/view</code>, para colar inteira, começando por
               <code>type=biomechanical&amp;nucleus=SOL&amp;graphic=EMG</code>; troque <code>SOL</code> pelo músculo.</p>
           </li>
+          <li id="threshold-tracking">
+            <b><code>remoto threshold-tracking</code>: a excitabilidade do nervo</b>
+            <p>Roda no <b>nó de Ranvier</b> do modelo os quatro protocolos com que a clínica examina a excitabilidade de
+              um nervo, o <b>rastreamento de limiar</b> (novo no ReMoto 4.8). Numa pessoa, o estímulo se ajusta a cada
+              pulso para manter a onda M, ou o potencial sensitivo, numa fração do máximo, e o que se registra é esse
+              estímulo: o limiar do axônio que está no alvo, antes e depois de algo que o muda. Não é preciso um
+              cenário: todos os axônios de um tipo têm os mesmos canais, então a mudança de limiar de um nó, em
+              porcentagem, é a do nervo. <code>--axon motor</code>, <code>sensory</code> (sensitivo) ou
+              <code>both</code> (os dois, o padrão) escolhe o axônio; <code>--temperature 34</code>, a temperatura do
+              nó, em &deg;C (padrão 36, a dos parâmetros; um exame está à temperatura da pele);
+              <code>--test-width</code>, o pulso de teste (1&nbsp;ms); <code>--conditioning</code>, o pulso que começa
+              o ciclo de recuperação, em limiares (3); <code>--step</code>, o passo (0,05&nbsp;ms). Ele mostra as
+              medidas, e <code>-o rastreamento.json</code> grava também as curvas. Os protocolos, com a medida
+              principal de cada um e os canais que mais pesam nela:</p>
+            <p><b>Intensidade-duração</b>: o limiar de pulsos de 0,2 a 1&nbsp;ms (0,1 a 0,5 no axônio sensitivo). A
+              <i>constante de tempo intensidade-duração</i> cresce com o sódio que está aberto no repouso, o
+              persistente.</p>
+            <p><b>Eletrotônus de limiar</b>: o limiar durante e depois de uma corrente longa, fraca demais para
+              excitar, de &plusmn;20 e &plusmn;40% do limiar por 100&nbsp;ms, &minus;70% por 200&nbsp;ms e
+              &minus;100% por 300&nbsp;ms. Ele mostra o internó se polarizando; os canais lentos de potássio trazem
+              o limiar de volta sob uma corrente despolarizante, e a corrente h, sob uma hiperpolarizante.</p>
+            <p><b>Corrente-limiar</b>: o limiar depois de 200&nbsp;ms de correntes de +50 a &minus;100%. A
+              inclinação dela é a da curva corrente-tensão do axônio, a retificação dele.</p>
+            <p><b>Ciclo de recuperação</b>: o limiar 2 a 200&nbsp;ms depois de um disparo. Primeiro o axônio está
+              refratário, depois mais fácil de excitar do que no repouso (<i>superexcitabilidade</i>, o internó
+              devolvendo a carga) e depois mais difícil de novo (<i>subexcitabilidade tardia</i>, o potássio
+              lento).</p>
+            <p>A 34&nbsp;&deg;C, o nó dá uma constante de tempo de 430&nbsp;&micro;s no axônio motor e de 584 no
+              sensitivo, e Howells e colaboradores (2012) mediram 425&nbsp;&plusmn;&nbsp;23 e
+              561&nbsp;&plusmn;&nbsp;49 em dez pessoas; o eletrotônus e a curva corrente-limiar também concordam com os
+              deles, e a superexcitabilidade do axônio motor, não: &minus;11% contra &minus;22. A seção 29 das
+              <a href="https://github.com/remoto-simulator/remoto/blob/master/MODEL-NOTES.md">notas do modelo</a> (em
+              inglês) tem cada número com a sua condição.</p>
+          </li>
           <li id="export-legacy">
             <b><code>remoto export-legacy</code>: do banco do site antigo para JSON</b>
             <p>Converte as configurações do banco do ReMoto original (<code>--db legacy-db/remoto</code>, que vem no
@@ -1231,6 +1265,14 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             <code>K</code>, <code>B</code>, <code>I</code>, <code>G</code> e a resposta ao impulso do reflexo, a partir
             da posição, da velocidade e do torque a 2048&nbsp;Hz, para que uma corrida e os sinais do aparelho sejam a
             mesma medida: <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0).K</code>.</p>
+          <p class="mt-11">O <code>threshold_tracking</code> roda os quatro protocolos da excitabilidade de nervos no nó de
+            Ranvier, com o <a href="#threshold-tracking"><code>remoto threshold-tracking</code></a>: um
+            <code>ThresholdTracking</code> com as curvas em vetores (<code>strength_duration</code>,
+            <code>current_threshold</code>, <code>recovery</code> e, em <code>electrotonus</code>, um
+            <code>Electrotonus</code> por corrente) e, pelo nome, as medidas (<code>measures</code>), as unidades delas
+            (<code>units</code>) e como cada uma sai das curvas (<code>how</code>):
+            <code>threshold_tracking("motor", temperature_c=34).measures["superexcitability"]</code>. O exemplo
+            <code>threshold_tracking.py</code> as põe ao lado das das pessoas.</p>
           <p class="mt-11">O <code>recruitment</code> é o recrutamento de cada unidade numa contração em trapézio, o
             que as decomposições do tibial anterior e do tríceps sural publicam: um <code>Recruitment</code> com a
             força no primeiro disparo da rampa de subida (o limiar de recrutamento) e no último da rampa de descida,

@@ -31,7 +31,8 @@ import java.util.List;
         versionProvider = RemotoCli.Version.class,
         description = "Executa cenários do ReMoto sem servidor (mesmo JSON do site).",
         subcommands = {RunCommand.class, SweepCommand.class, ConvergeCommand.class,
-                ValidateCommand.class, ExportLegacyCommand.class, EmgNoiseCommand.class})
+                ValidateCommand.class, ExportLegacyCommand.class, EmgNoiseCommand.class,
+                ThresholdTrackingCommand.class})
 public final class RemotoCli implements Runnable {
 
     public static void main(String[] args) {

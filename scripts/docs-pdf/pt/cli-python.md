@@ -160,7 +160,8 @@ Todo comando tem a mesma forma:
 remoto <comando> <arquivo do cenário> [opções]
 ```
 
-- O **comando** é um de seis: `run`, `sweep`, `converge`, `validate`, `emg-noise` e `export-legacy`.
+- O **comando** é um de sete: `run`, `sweep`, `converge`, `validate`, `emg-noise`, `threshold-tracking` e
+  `export-legacy`.
 - As **opções** começam com `--` (ou `-` na forma curta, como `-o`). O valor vem depois de um espaço ou
   de um `=`: `--seed 3` e `--seed=3` são iguais. A ordem das opções não importa.
 - Um valor com espaços, parênteses ou aspas vai **entre aspas**: `--measure "H=p2p(emg-SOL,25,55)"`.
@@ -279,6 +280,16 @@ padrão uV), `--rest INÍCIO:FIM` (um trecho de repouso, em s, de pelo menos 1 s
 padrão, o registro inteiro), `--mains` (a frequência da rede; padrão, detectada entre 50 e 60 Hz),
 `--up-to` (o passa-baixas do amplificador; padrão, metade da amostragem) e `--ac-coupling` (padrão
 10 Hz).
+
+### remoto threshold-tracking — a excitabilidade do nervo
+
+Roda no nó de Ranvier do modelo os quatro protocolos clínicos do rastreamento de limiar:
+intensidade-duração, eletrotônus de limiar, corrente-limiar e ciclo de recuperação. Não precisa de arquivo de
+cenário. Ele mostra as medidas, e `-o rastreamento.json` grava também as curvas. Opções: `--axon motor`,
+`sensory` (sensitivo) ou `both` (os dois, o padrão), `--temperature` (do nó, em °C; padrão 36, a dos
+parâmetros, enquanto um exame está à temperatura da pele), `--test-width` (o pulso de teste; padrão 1 ms),
+`--conditioning` (o pulso que começa o ciclo de recuperação, em limiares; padrão 3) e `--step` (padrão
+0,05 ms).
 
 ### remoto export-legacy — do banco do site antigo
 
@@ -435,6 +446,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `Client(endereço)` | um servidor do ReMoto: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(cenário, alvos, ...)`, `rate_targets(...)`, `set_descending_command(...)` | procurar ou gravar o comando descendente (extra `calibrate`) |
 | `steady(série, de, até, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `emg_periodogram(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)`, `parallel_cascade(...)` | medir uma contração como num experimento (extra `analysis`) |
+| `threshold_tracking("motor", temperature_c=34)` | os quatro protocolos da excitabilidade de nervos no nó de Ranvier, num `ThresholdTracking`: as curvas e, pelo nome, as medidas (`measures`), as unidades (`units`) e como cada uma é tirada (`how`) |
 | `morris_design(...)`, `morris(...)`, `sobol_design(...)`, `sobol(...)`, em `pyremoto.sensitivity` | que parâmetro mexe em que medida: a triagem de Morris e os índices de Sobol, a partir das corridas de um design |
 | `prior_design(...)`, `fit_surrogate(...)`, `Bank(...).posterior(...)`, `recovery(...)`, em `pyremoto.inference` | os parâmetros a partir das medidas de um exame, com a incerteza: um substituto do ReMoto, o posterior com o ruído do exame e o teste de recuperação |
 | `load_hug2021(pasta)`, `load_caillet2023(pasta)` e uma função a mais por conjunto, em `pyremoto.datasets` | um conjunto público que o usuário baixou, com os arquivos conferidos contra o seu registro em `datasets/`, lido nos objetos de uma corrida (extra `datasets`) |

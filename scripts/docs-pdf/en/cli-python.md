@@ -163,7 +163,8 @@ Every command has the same form:
 remoto <command> <scenario file> [options]
 ```
 
-- The **command** is one of six: `run`, `sweep`, `converge`, `validate`, `emg-noise` and `export-legacy`.
+- The **command** is one of seven: `run`, `sweep`, `converge`, `validate`, `emg-noise`, `threshold-tracking`
+  and `export-legacy`.
 - **Options** start with `--` (or `-` in the short form, like `-o`). The value comes after a space or an
   `=`: `--seed 3` and `--seed=3` are the same. The order of the options does not matter.
 - A value with spaces, parentheses or quotes goes **in quotes**: `--measure "H=p2p(emg-SOL,25,55)"`.
@@ -282,6 +283,15 @@ required), `--column` (the column of the signal, from 1; default, the last), `--
 default uV), `--rest START:END` (a stretch of rest, in s, of at least 1 s; repeat for several; default,
 the whole recording), `--mains` (the mains frequency; default, detected between 50 and 60 Hz), `--up-to`
 (the low-pass of the amplifier; default, half the sampling rate) and `--ac-coupling` (default 10 Hz).
+
+### remoto threshold-tracking — the excitability of the nerve
+
+Runs on the node of Ranvier of the model the four clinical protocols of threshold tracking:
+strength–duration, threshold electrotonus, current–threshold and recovery cycle. It needs no scenario file.
+It prints the measures, and `-o tracking.json` writes the curves too. Options: `--axon motor`, `sensory` or
+`both` (the default), `--temperature` (of the node, in °C; default 36, that of the parameters, while an exam
+is at the temperature of the skin), `--test-width` (the test pulse; default 1 ms), `--conditioning` (the
+pulse that starts the recovery cycle, in thresholds; default 3) and `--step` (default 0.05 ms).
 
 ### remoto export-legacy — from the database of the old site
 
@@ -441,6 +451,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `Client(address)` | a ReMoto server: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
 | `calibrate(scenario, targets, ...)`, `rate_targets(...)`, `set_descending_command(...)` | searching for or setting the descending command (extra `calibrate`) |
 | `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `emg_periodogram(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)`, `parallel_cascade(...)` | measuring a contraction as an experiment does (extra `analysis`) |
+| `threshold_tracking("motor", temperature_c=34)` | the four protocols of the excitability of nerves on the node of Ranvier, as a `ThresholdTracking`: the curves and, by name, the `measures`, their `units` and `how` each is taken |
 | `morris_design(...)`, `morris(...)`, `sobol_design(...)`, `sobol(...)`, in `pyremoto.sensitivity` | which parameter moves which measure: the screening of Morris and the Sobol indices, from the runs of a design |
 | `prior_design(...)`, `fit_surrogate(...)`, `Bank(...).posterior(...)`, `recovery(...)`, in `pyremoto.inference` | the parameters from the measures of an exam, with their uncertainty: a surrogate of ReMoto, the posterior with the noise of the exam, and the recovery test |
 | `load_hug2021(folder)`, `load_caillet2023(folder)` and one function more per dataset, in `pyremoto.datasets` | a public dataset the user downloaded, its files checked against its record in `datasets/`, read into the objects of a run (extra `datasets`) |

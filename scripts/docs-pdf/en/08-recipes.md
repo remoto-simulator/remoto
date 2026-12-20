@@ -303,6 +303,10 @@ that go up and that come down the same axon is explicit.
 
 The model of the node requires a fine integration step: scenario B8 uses 0.005 ms.
 
+The clinical protocols on the same node, **threshold tracking**, do not need a scenario: `remoto
+threshold-tracking` (Part IV) gives the strength-duration curve, the threshold electrotonus, the
+current-threshold relationship and the recovery cycle, with their measures.
+
 ## The EMG and the motor units
 
 **Start from** A6 · Motor-unit pool EMG (no synapses: each unit with a constant current) or from A1.

@@ -115,6 +115,8 @@ The status is what the comparison found, in its condition only:
 | Size and dependence of the M2 reflex of the triceps surae on the ramps, with the group II afferents on | the runs of the two rows above with the group II afferents of the four muscles and the interneurons gII on (`II` and `gII` in `NEURON_TYPE`), with the synapses of configuration 24 that E8 carries; in one trial, those of the triceps surae from `projectfr-postural-control` | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | a second burst at 85 to 90 ms, 35 to 40 ms after the onset of M1, inside the window of M2; M2 of the soleus, the medial and the lateral gastrocnemius 11.7, 18.6 and 26.9 times the background above it, against 3.0 (1.3–6.2), 1.2 (0.1–3.1) and 1.9 (0.7–3.9), and with the synapses of postural control (one trial) 5.3, 8.9 and 15.6; M2 of the soleus against the acceleration 0.41 ± 0.06, the velocity −0.23 ± 0.06 and the duration 0.66 ± 0.02, against −0.07 (−0.21–0.06), 0.36 (0.12–0.78) and 0.26 (−0.01–0.55); the three effects of each gastrocnemius inside the range of the people | seeds 1 to 12, step 0.05 ms, the windows by the rule of section 25, the mean of the coefficients of the twelve trials ± its standard error | does not reproduce (the size, its order between the muscles, and the soleus against the three factors); reproduces (the latency, and the gastrocnemii against the three factors) | section 25.4 |
 | Latency and size of the M1 reflex of the triceps surae on the pulse-step perturbations at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m), its 33 perturbations into dorsiflexion | van 't Veld et al. (2021a), 10 people (CC BY 4.0), the EMG brought to the clock of the device | onset 52.7 ms against 46.6 (40.5–51.8); M1 of the soleus 29.5 (28.6–44.0) times the background above it, against 9.1 (3.4–26.7); of the medial and the lateral gastrocnemius 14.7 and 16.2, against 2.6 (0.3–5.4) and 3.4 (1.1–16.9) | seeds 1 to 3, step 0.05 ms, the onset at half the peak of the soleus | does not reproduce | section 25.3 |
 | Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up | `ankle-clonus` (E9) as published | Wallace, Ross and Thomas (2012), 14 people with a chronic cervical spinal cord injury (published values) | 2.46 Hz and 2.9° from peak to peak, sustained while the torque is held, against 5.4 ± 0.9 Hz (4.5–7.0) and 10 ± 3°; 3.58 Hz with the twitches of the triceps 0.6 times as long | seeds 1 and 2, step 0.05 and 0.025 ms, 6 and 10 s, the cycles from 3 s | does not reproduce | section 28 |
+| Excitability below threshold: strength–duration time constant, threshold electrotonus and current–threshold slope of the motor and sensory axons | the node of Ranvier at 34 °C, `remoto threshold-tracking` | Howells et al. (2012), median nerve of 10 people (published values) | time constant 430 and 584 µs, against 425 ± 23 and 561 ± 49; TEd(90–100) 45.2 and 40.8%, against 45.7 ± 0.7 and 41.3 ± 1.2; slope at rest 0.57 and 0.74, against 0.57 ± 0.02 and 0.75 ± 0.07; peak of −100% for 300 ms in the sensory axon −330%, against −359 ± 12 | test pulse of 1 ms, step 0.05 ms; mean ± standard error in the people, whose data the parameters were fitted to | reproduces (but for the peak under −100%, 2.4 standard errors short) | section 29 |
+| Recovery cycle of the motor and sensory axons after a spike | as above | Howells et al. (2012), median nerve of 10 people (published values) | superexcitability −10.6 and −12.0%, against −22.0 ± 2.2 and −16.0 ± 2.2; relative refractory period 2.41 and 3.10 ms, against 2.8 ± 0.1 and 3.5 ± 0.1; late subexcitability 15.1% in the motor axon, against 16 ± 1 | conditioning pulse of 1 ms at 3 thresholds; at 1.05, −16.5 and −14.4%, 2.99 and 3.70 ms | does not reproduce (superexcitability of the motor axon and the refractory periods); reproduces (late subexcitability) | section 29 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -5198,3 +5200,107 @@ of issue #81.
 
 No default of the model was changed: without the two keys the joint is the original, and the
 other public scenarios keep their references.
+
+## 29. Threshold tracking: the excitability of the node of Ranvier
+
+**What is asked (issue #128).** The node of Ranvier at the point of the stimulus (`AxonNode`,
+`thresholdModel` "node") has the parameters of Howells, Trevillion, Bostock and Burke (2012, *J
+Physiol* 590:1625–1640, PMC3413487), who fitted the model of the human axon of Bostock to the
+recordings of the median nerve of 10 people. Two questions: does the node of ReMoto, rebuilt from the
+tables and from an appendix whose equations are cut in the published version, give what those people
+gave; and what does the difference of its pump currents from those of the table change?
+
+**The protocols.** `ThresholdTracking` in the core, `remoto threshold-tracking` in the command line and
+`threshold_tracking` in pyremoto run the four of the clinical examination (Kiernan et al., 2000,
+*Muscle Nerve* 23:399–409) with the extensions of the article. A test pulse of 1 ms is adjusted by
+bisection, to 0.01% of the control threshold, until it is the smallest that fires the node within 5 ms
+of its end:
+
+- **strength–duration:** pulses of 0.2 to 1.0 ms (motor) and 0.1 to 0.5 ms (sensory); the time
+  constant is that of Weiss's law, the line of the threshold charge against the width;
+- **threshold electrotonus:** a test every 10 ms during and for 100 ms after currents of ±20 and ±40%
+  of the control threshold for 100 ms, −70% for 200 ms and −100% for 300 ms; the last test inside a
+  current ends with it. TEd(90–100) is the mean reduction of the tests from 90 to 100 ms of +40%;
+- **current–threshold:** a test 200 ms into currents from +50 to −100% in steps of 10%; the resting
+  slope is that of the current against the threshold reduction from −10 to +10%;
+- **recovery cycle:** a test at 18 intervals from 2 to 200 ms after a pulse of 1 ms at 3 times the
+  threshold, as in the article, from start to start. The superexcitability and the late
+  subexcitability are means of the three intervals around the extreme, and the relative refractory
+  period the first crossing of the control, on a logarithmic axis.
+
+Each test starts from an axon at rest, so there is no memory of the test before.
+
+**One node is enough, and that decides how to track.** In a nerve the target is a share of the maximal
+M wave. In ReMoto every axon of a kind has the same channels and its threshold scales the stimulus, so
+the axon at the target sees a conditioning current as the same share of its own threshold, and the
+change of threshold in percent is that of one node (`ThresholdTrackingTest` checks it on 21 axons of 5
+to 15 mA, to 0.1). The engine agrees: in `projectfr-h-reflex-m-wave` with the node in the nerve PTN,
+pulses of 1, 0.4 and 0.2 ms at the intensities that the tracked ratios make equal (those of 11, 12, 13,
+14 and 16 mA at 1 ms; 36 °C, `pulseSteps` "width", seed 1) recruit exactly the same units of the
+soleus: 4, 54, 204, 339 and 617 of 900. The M wave of the longer pulse is up to 9% smaller, since its
+spikes start further apart.
+The other way, a run of the engine per stimulus, would take about 15 runs per threshold and 201
+thresholds per axon; the node gives the four protocols of one axon in about 5 s (step 0.05 ms, the
+machine of section 28 with other runs going on).
+
+**The result.** The people are the mean ± standard error of the article, the skin at 33.9 ± 0.2 °C
+(motor) and 34.0 ± 0.2 °C (sensory); the node at 34 °C (section 13) and at the 36 °C of the parameters;
+step 0.05 ms. A step of 0.01 ms changes the superexcitability by less than 0.3 and the time constant by
+less than 2 µs.
+
+| measure | people, motor | node, 34 °C | 36 °C | people, sensory | node, 34 °C | 36 °C |
+|---|---|---|---|---|---|---|
+| strength–duration time constant, µs | 425 ± 23 | 430 | 375 | 561 ± 49 | 584 | 524 |
+| TEd(90–100), % | 45.7 ± 0.7 | 45.2 | 43.1 | 41.3 ± 1.2 | 40.8 | 38.3 |
+| resting current–threshold slope | 0.57 ± 0.02 | 0.57 | 0.60 | 0.75 ± 0.07 | 0.74 | 0.78 |
+| −100% for 300 ms: peak, % | | −388 at 110 ms | −377 | −359 ± 12, at 100 to 110 ms | −330 at 100 ms | −312 |
+| the same: recovery from the peak to the end | | 56 | 52 | 85 ± 5 | 63 | 56 |
+| relative refractory period, ms | 2.8 ± 0.1 | 2.41 | 2.33 | 3.5 ± 0.1 | 3.10 | 2.87 |
+| refractoriness at 2.5 ms, % | 8.5 ± 2.9 | −2.3 | −3.6 | 31 ± 4 | 53 | 12 |
+| superexcitability, % | −22.0 ± 2.2 | −10.6 | −6.5 | −16.0 ± 2.2 | −12.0 | −11.6 |
+| late subexcitability, % | 16 ± 1 (the text does not say of which axon) | 15.1 | 15.1 | | 11.6 | 11.1 |
+
+- **At the temperature of the recordings the node gives the people back** in the three measures of the
+  membrane below threshold: the time constant, the electrotonus under a depolarizing current and the
+  slope at rest are within one standard error, in both axons. At 36 °C the time constant and
+  TEd(90–100) of both are lower. The parameters of the table are written at 36 °C and the fit was made
+  on nerves at 34, so a comparison with an exam has to set the temperature of the node.
+- **The long hyperpolarization is right in shape.** The threshold peaks at 100 to 110 ms and comes back
+  as the h current opens, more in the sensory axon than in the motor one, as in the people. The size is
+  8% smaller in the sensory axon, 2.4 standard errors, and the recovery 63 against 85 ± 5. Figure 4A
+  of the article, read by eye, gives the motor axon about −395% at the peak and −335 at the end; the
+  node gives −388 and −332.
+- **The recovery cycle is where they differ.** The motor axon of the node is too little superexcitable,
+  −10.6 against −22.0 ± 2.2%, and both axons leave the refractory period about 0.4 ms early. The late
+  subexcitability agrees.
+- **The conditioning pulse weighs on that difference.** With a pulse just enough for a spike (1.05
+  thresholds) in place of 3, at 34 °C, the superexcitability is −16.5% in the motor axon and −14.4% in
+  the sensory one, and the relative refractory period 2.99 and 3.70 ms. What such a pulse leaves in the
+  node beyond the spike, for as long as it lasts, is slow and fast K⁺ channels open. In the people the
+  pulse was of 3 thresholds; how the model of the article was conditioned when it was fitted is not in
+  its text. So the cause of the difference is not located.
+
+**The pumps.** `AxonNode` takes as pump currents those that hold the resting potentials of table 1: −41.2
+pA in the node and −9.2 in the internode of the motor axon at 36 °C, against −33.3 and −7.9 in the table,
+and −60.6 and −11.4 in the sensory one against −54.4 and −4.3. With the node at 34 °C the currents that
+hold the same potentials are −35.4 and −7.5 (motor) and −53.9 and −7.7 (sensory). **So most of the
+difference is the temperature:** the currents of the table are near those of the node at the temperature
+of the recordings. The one that stays apart is the internode of the sensory axon. With the currents of the
+table in place of those of the node (a copy of the equations outside the engine, step 0.01 ms, one test at
+95 ms for TEd):
+
+| | rest of the node, mV | time constant, µs | TEd, % | slope at rest | superexcitability, % |
+|---|---|---|---|---|---|
+| motor, 34 °C: those that hold the rest, then those of the table | −84.40, −84.52 | 430, 427 | 45.9, 46.3 | 0.57, 0.56 | −10.8, −11.0 |
+| motor, 36 °C | −84.40, −84.92 | 375, 364 | 43.6, 45.4 | 0.60, 0.55 | −6.7, −7.7 |
+| sensory, 34 °C | −80.30, −80.38 | 584, 580 | 41.8, 42.3 | 0.74, 0.73 | −12.1, −13.8 |
+| sensory, 36 °C | −80.30, −80.82 | 524, 504 | 39.0, 41.1 | 0.78, 0.72 | −11.7, −13.9 |
+
+At 34 °C the choice moves none of these of the motor axon by more than 2%, so it does not explain the
+superexcitability either.
+
+**What was not done.** The figures of the article were not digitised: the comparison is with the numbers
+of its text, and by eye with its figure 4. The diseases that these exams look at (a change of a
+conductance) are not an option of the node. Nothing here changes a run: the protocols are apart from the
+engine, whose version is the same. `python/examples/threshold_tracking.py` makes every number of the
+first table, and the command writes the curves.

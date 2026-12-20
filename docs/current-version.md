@@ -42,7 +42,7 @@ install and maintain.
 remoto-core          scenario, the ReMoto models, the "legacy" engine, reader of the old database (plain Java, no dependencies)
 remoto-storage       file-based repositories: scenarios, runs and the area of each browser
 remoto-web           Spring Boot application with no login (REST API + pages), including the scenario editor
-remoto-cli           running without a server: remoto run / sweep / converge / validate / export-legacy / emg-noise
+remoto-cli           running without a server: remoto run / sweep / converge / validate / export-legacy / emg-noise / threshold-tracking
 python/              pyremoto: runs and results from Python, export to Neo and NWB (not a Maven module)
 scenarios/           public scenarios versioned in Git (the old "guest" user)
 ```
@@ -1231,7 +1231,10 @@ original:
   not pass through the node. The appendix published on PubMed Central has the equations cut off on
   the left: the voltages follow the circuit of figure 1, and the pumps are those that keep the
   resting potentials of table 1 (computed that way, they give −41 and −9.2 pA in the motor one,
-  against −33 and −7.9 pA from the table; some detail of the original differs).
+  against −33 and −7.9 pA from the table; at 34 °C, the temperature of the recordings of the article,
+  they give −35.4 and −7.5). `remoto threshold-tracking` (issue #128) runs on this node the four
+  clinical protocols of the excitability of nerves; its measures against those of people are in
+  `MODEL-NOTES.md`, section 29.
 - **Temperature of the nodes of Ranvier** (the *Temperature of the nodes* column of the *Nerve
   Stimulation* screen; `nerveStimulus`: nerve → `temperature`, in °C, from 15 to 45, issue #124;
   only with `thresholdModel` = `"node"`, refused otherwise, and the screen does not keep it under

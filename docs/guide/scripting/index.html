@@ -776,6 +776,40 @@ SENSÍVEL AO PASSO:
               pasted whole, beginning with <code>type=biomechanical&amp;nucleus=SOL&amp;graphic=EMG</code>; change
               <code>SOL</code> for the muscle.</p>
           </li>
+          <li id="threshold-tracking">
+            <b><code>remoto threshold-tracking</code>: the excitability of the nerve</b>
+            <p>Runs on the <b>node of Ranvier</b> of the model the four protocols with which the clinic examines the
+              excitability of a nerve (new in ReMoto 4.8). In a person, the stimulus is adjusted at each pulse so that
+              the M wave, or the sensory potential, stays at a share of its maximum, and what is recorded is that
+              stimulus: the threshold of the axon at the target, before and after something that changes it. No
+              scenario is needed: every axon of a kind has the same channels, so the change of threshold of one node,
+              in percent, is that of the nerve. <code>--axon motor</code>, <code>sensory</code> or <code>both</code>
+              (the default) picks the axon; <code>--temperature 34</code> the temperature of the node, in &deg;C
+              (36 by default, that of the parameters; an exam is at the temperature of the skin);
+              <code>--test-width</code> the test pulse (1&nbsp;ms); <code>--conditioning</code> the pulse that starts
+              the recovery cycle, in thresholds (3); <code>--step</code> the step (0.05&nbsp;ms). It prints the
+              measures, and <code>-o tracking.json</code> writes the curves too. The protocols, with the main measure
+              of each and the channels that weigh most on it:</p>
+            <p><b>Strength&ndash;duration</b>: the threshold of pulses of 0.2 to 1&nbsp;ms (0.1 to 0.5 in the sensory
+              axon). The <i>strength&ndash;duration time constant</i> grows with the sodium that is open at rest, the
+              persistent one.</p>
+            <p><b>Threshold electrotonus</b>: the threshold during and after a long current too weak to excite, of
+              &plusmn;20 and &plusmn;40% of the threshold for 100&nbsp;ms, &minus;70% for 200&nbsp;ms and
+              &minus;100% for 300&nbsp;ms. It shows the internode being polarized; the slow potassium channels bring
+              the threshold back under a depolarizing current, and the h current under a hyperpolarizing one.</p>
+            <p><b>Current&ndash;threshold</b>: the threshold 200&nbsp;ms into currents from +50 to &minus;100%. Its
+              slope is that of the current&ndash;voltage curve of the axon, its rectification.</p>
+            <p><b>Recovery cycle</b>: the threshold 2 to 200&nbsp;ms after a spike. The axon is refractory at
+              first, then easier to excite than at rest (<i>superexcitability</i>, the internode giving back its
+              charge) and then harder again (<i>late subexcitability</i>, the slow potassium).</p>
+            <p>At 34&nbsp;&deg;C the node gives a time constant of 430&nbsp;&micro;s in the motor axon and 584 in the
+              sensory one, where Howells and colleagues (2012) measured 425&nbsp;&plusmn;&nbsp;23 and
+              561&nbsp;&plusmn;&nbsp;49 in ten people; the electrotonus and the current&ndash;threshold curve agree
+              with theirs as well, and the superexcitability of the motor axon does not: &minus;11% against
+              &minus;22. Section 29 of the
+              <a href="https://github.com/remoto-simulator/remoto/blob/master/MODEL-NOTES.md">model notes</a> has every
+              number with its condition.</p>
+          </li>
           <li id="export-legacy">
             <b><code>remoto export-legacy</code>: from the database of the old site to JSON</b>
             <p>Converts the configurations of the database of the original ReMoto (<code>--db legacy-db/remoto</code>,
@@ -1241,6 +1275,14 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             impulse response of the reflex, from the position, the velocity and the torque at 2048&nbsp;Hz, so that
             a run and the signals of the device are the same measure:
             <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0).K</code>.</p>
+          <p class="mt-11"><code>threshold_tracking</code> runs the four protocols of the excitability of nerves on the
+            node of Ranvier, with <a href="#threshold-tracking"><code>remoto threshold-tracking</code></a>: a
+            <code>ThresholdTracking</code> with the curves as arrays (<code>strength_duration</code>,
+            <code>current_threshold</code>, <code>recovery</code> and, in <code>electrotonus</code>, one
+            <code>Electrotonus</code> per current) and, by name, the <code>measures</code>, their
+            <code>units</code> and <code>how</code> each is taken from the curves:
+            <code>threshold_tracking("motor", temperature_c=34).measures["superexcitability"]</code>. The example
+            <code>threshold_tracking.py</code> puts them beside those of people.</p>
           <p class="mt-11"><code>recruitment</code> is the recruitment of each unit in a trapezoidal contraction,
             what the decompositions of the tibialis anterior and of the triceps surae report: a
             <code>Recruitment</code> with the force at the first discharge of the ramp up (the recruitment threshold)
