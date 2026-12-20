@@ -120,6 +120,7 @@ The status is what the comparison found, in its condition only:
 | Rate of the fasciculation potentials on the surface EMG at rest, SOL | `projectfr-h-reflex-m-wave` with the nerve off; `fasciculationRate` 0.001 | Bashford et al. (2020), the gastrocnemius in ALS (published values) | 51.5 potentials a minute, against a baseline of 51.8 (strong muscles 79.7, weak 23.8; BFS 15.5); 54.0 programmed, the 95% of the Poisson counts 44.0 to 64.5 | runs of 30 s, seeds 1 to 4, subject 1, step 0.05 ms; EMG without noise, a potential from 0.1 µV | reproduces, by the choice of the rate: the rate is an input, and the EMG gives back the rate programmed | section 30; `FasciculationTest` |
 | Interval from a fasciculation to its F response | the same, `fasciculationRate` 2 and `recurrentDischarge` 1 | Kleine et al. (2012), the gastrocnemius in ALS and in BFS (published values) | 31.35 to 37.50 ms in the soleus, against peaks at 35 (ALS) and 32 ms (BFS) | 150 ms, seed 1, step 0.05 ms; the fasciculations with no other spike of their unit within the way there and back; another muscle of the same nerve | reproduces | section 30; `FasciculationTest` |
 | Fasciculations, without the option | every public scenario | — | no motoneuron fires on its own | `fasciculationRate` absent or 0, the default | absent (by default) | `FasciculationTest`; issue #129 |
+| Area of an epoch of 300 ms of the surface EMG of the TA in its strongest contraction, which the index of the number of motor units (MUNIX) asks to be above 20 mV·ms | `recruitment-ta-trapezoid` with the tract constant at 250 spikes/s, the maximal contraction of the scenarios, and at 1000 | the criterion of Zhou, Li and Rymer (2012) (published value) | 10.4 to 11.8 mV·ms at 250 spikes/s, so no epoch passes; 34.3 at 1000, with the whole pool firing | subjects 1 to 3 at 250 and 1 at 1000, seed 1, step 0.05 ms, the EMG without noise | does not reproduce | section 31 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -5436,3 +5437,164 @@ an AMD Ryzen 5 7500X3D with Windows 11 Pro and Java 25.0.5.1 (Temurin).
 
 No default of the model was changed: without the keys no motoneuron fires on its own, and the public
 scenarios keep their references.
+
+## 31. The estimates of the number of motor units
+
+**What is asked (issue #127).** In a person nobody knows how many motor units a muscle has: the number is
+estimated from the M wave and from the EMG, and each method has its own assumptions. In ReMoto the number
+is a parameter, and so are the loss of motoneurons (`motoneuronLoss`, issue #80) and the fibers that the
+units that stay adopt (`reinnervation`, issue #91). Here the methods, run on the signals of the model, and
+how far each one is from the number it has. One thing was missing: in the original the same stimulus always
+fires the same axons.
+
+### 31.1 The threshold of the axon from one stimulus to the next
+
+- **In people it varies.** Hales, Lin and Bostock (2004, J Physiol 559:953,
+  [doi:10.1113/jphysiol.2004.068726](https://doi.org/10.1113/jphysiol.2004.068726), read in full) gave
+  pulses of 0.1 ms every 0.5 s to single motor axons of nine people. The probability of a response against
+  the intensity was always a cumulative Gaussian, and its SD over its mean, the relative spread, was 1.65 ±
+  0.26% (mean ± SD; 1.29 to 2.12%). The slow drift of the threshold had been followed and removed.
+- **The option.** `nerveStimulus.<nerve>.thresholdFluctuation` (engine `flt1`; *Threshold fluctuation* in
+  the editor) is that coefficient of variation, 0 by default, the original. Above 0, each motor and sensory
+  axon of the nerve draws its threshold again at each pulse, T · (1 + spread · z), with T its own threshold
+  and z a standard normal draw of a generator of its own, derived from the seed of the run, so no other draw
+  of the run changes. It goes with the threshold by current and with that by charge.
+- **What it does.** `projectfr-h-reflex-m-wave`, one pulse of 1 ms on the PTN at 12 mA, the subject fixed
+  (`subjectSeed` 1), seeds 1 to 6 of the run. Without it, the same 55 motor axons of the soleus fire in every
+  run. With 0.0165, 55.7 on average (55.5 from the Gaussian and the thresholds of the axons): 34 fire in all
+  six runs and 81 in at least one. At 60 mA, above every threshold, the outputs are identical with and
+  without it (`ThresholdFluctuationTest`).
+- **What it leaves out.** The draws are independent from one stimulus to the next and the spread is the same
+  for every axon, at every width of the pulse. Hales et al. did not measure sensory axons, and the drift that
+  they removed is not here.
+
+### 31.2 The estimates
+
+The four are functions of pyremoto; they take the M waves and the EMG as numbers, so a recording of a
+person goes in as a run does.
+
+- **The CMAP scan** (`cmap_scan`): the M wave, peak to peak, at each of hundreds of intensities, each a run
+  of its own of the same subject with one seed. One run per stimulus leaves nothing of one pulse in the next.
+- **The incremental method** (`incremental_mune`): the largest M wave over the mean of the first ten steps,
+  as Rashidipour and Chan (2008, Can J Neurol Sci 35:153,
+  [doi:10.1017/S0317167100008568](https://doi.org/10.1017/S0317167100008568), read in full) describe the
+  method of McComas et al. (1971, J Neurol Neurosurg Psychiatry 34:121,
+  [doi:10.1136/jnnp.34.2.121](https://doi.org/10.1136/jnnp.34.2.121), abstract read). Units that alternate
+  look like new steps, and the estimate grows with them: "erroneous overestimation" is the term of Peng et
+  al. (2016, [PMC4980248](https://pmc.ncbi.nlm.nih.gov/articles/PMC4980248/)).
+- **The multiple point stimulation is not here.** It avoids the alternation by taking the first unit at each
+  of many points of the nerve. In ReMoto the threshold belongs to the axon, not to the point, so every point
+  would give the same first unit.
+- **The staircase** (`staircase_mune`): the smallest number of steps whose staircase passes, on average,
+  within 15 µV of every response of the scan, three times a noise of 5 µV, the criterion of the StairFit of
+  Chen et al. (2023, [PMC10032645](https://pmc.ncbi.nlm.nih.gov/articles/PMC10032645/), read in full). The
+  count depends on how the stairs are placed. In simulations like theirs, 500 stimuli with 20, 50, 100 and
+  150 units and no alternation, they publish 17.6, 53.0, 105.2 and 149.4 units. Here stairs that start evenly
+  spaced and go to the nearest minimum give 16.9, 39.8, 91.0 and 127.9 (`search="local"`, the default; means
+  of 20 scans), and the stairs of the smallest distance there is, found by dynamic programming, 11.0, 27.4,
+  53.0 and 77.1 (`search="exact"`). So the criterion alone is met with about half of the units, and the
+  published count needs a search that stops before the minimum. Their code was not available, so that theirs
+  does is a hypothesis.
+- **The MScanFit is not here.** Bostock (2016, Muscle Nerve 53:889,
+  [doi:10.1002/mus.24945](https://doi.org/10.1002/mus.24945), abstract read) fits a model of the units, with
+  their alternation, to the scan. The articles read call the program free and give neither its license nor
+  its source.
+- **The MUNIX** (`munix`): an index from the largest M wave and the EMG of contractions at several forces
+  (Nandedkar et al., 2010, Muscle Nerve 42:798,
+  [doi:10.1002/mus.21824](https://doi.org/10.1002/mus.21824), abstract read), with the equations of Li, Rymer
+  and Zhou (2012, [PMC3556460](https://pmc.ncbi.nlm.nih.gov/articles/PMC3556460/), read in full): the ideal
+  count, the power of the M wave times the area of an epoch of EMG over the area of the M wave times the
+  power of the epoch, fitted by a power law of the area and read at 20 mV·ms, with the criteria of Zhou, Li
+  and Rymer (2012, [PMC3514832](https://pmc.ncbi.nlm.nih.gov/articles/PMC3514832/), read in full) and the
+  epochs of 300 ms of Boulay et al. (2025,
+  [PMC12435161](https://pmc.ncbi.nlm.nih.gov/articles/PMC12435161/), read in full). It is an index, not a
+  count: in their model, 120, 90, 60 and 30 units gave 332, 250, 161 and 72. So it is compared by its
+  relative fall.
+
+### 31.3 Against the number of the model
+
+**The runs** (`python/examples/motor_unit_number.py`). The TA of `recruitment-ta-trapezoid` (350 units; the
+threshold by current), subjects 1 to 3 (`subjectSeed`). A quarter, half or three quarters of the motoneurons
+are lost, the largest first, and the units that stay adopt none or all of the orphan fibers, every one the
+same share (section 19 has the other rule). Step 0.05 ms, engine `remoto-legacy-…-pls1-flt1`.
+
+- The scan: 500 pulses of 1 ms on the CPN, from 10 to 22 mA (the axons have thresholds of 10.9 to 20.1 mA in
+  subject 1), the fluctuation 0.0165. Each response is the peak to peak of `emg-bruto-TA` from the pulse to
+  25 ms after it, with a Gaussian noise of 5 µV added. Subject 1 also without the fluctuation.
+- The contractions: each axon of the tract with a mean interval of 10, 8, 7, 6, 5 and 4 ms, whole numbers as
+  the engine reads them, so from 100 to 250 spikes/s, the maximal contraction of the scenarios; 1.4 s each,
+  the EMG from 0.5 s on, in 18 epochs of 300 ms, without noise.
+- The case of the kept M wave needs no run of its own. Every unit that stays adopts the same share, so the
+  adoption multiplies the EMG by one factor: between the runs with all the fibers adopted and those with
+  none it is the same at every intensity and in every contraction, to 1 part in 100,000. The adoption that
+  gives back the M wave of the subject without loss is therefore the runs without adoption times 1.48, 2.91
+  and 11.2, with the noise added after it.
+
+Each estimate of a scan is the mean over 20 draws of the noise. The table has the mean of the three subjects
+and, in brackets, the smallest and the largest, where they differ:
+
+| Loss | Fibers adopted | Units | M wave (mV) | Incremental | Staircase, local | Staircase, exact | Index at 5 mV·ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 0% | none | 350 | 3.47 | 65 [50–83] | 30 [30–32] | 26 [26–27] | 40 |
+| 25% | none | 263 | 2.35 | 37 [29–49] | 21 | 19 | 27 |
+| 50% | none | 175 | 1.19 | 31 [28–34] | 9 | 9 [8–9] | 14 |
+| 75% | none | 88 | 0.31 | 11 [11–12] | 2 | 2 | 4 [4–5] |
+| 25% | keeps the M wave | 263 | 3.47 | 39 [31–54] | 30 [27–32] | 26 [25–28] | 38 [37–38] |
+| 50% | keeps the M wave | 175 | 3.47 | 42 [32–49] | 23 [22–24] | 20 [20–21] | 32 [32–33] |
+| 75% | keeps the M wave | 88 | 3.47 | 21 [17–27] | 18 [14–23] | 15 [13–17] | 24 [23–25] |
+| 25% | all | 263 | 5.22 | 43 [33–54] | 43 [41–47] | 36 [35–38] | 52 [51–52] |
+| 50% | all | 175 | 6.20 | 47 [37–52] | 40 [39–40] | 32 [31–33] | 51 [50–52] |
+| 75% | all | 88 | 6.46 | 22 [17–29] | 32 [29–36] | 25 [22–28] | 37 [36–39] |
+
+Over the same subject without loss:
+
+| Loss | Fibers adopted | Units | M wave | Incremental | Staircase, local | Staircase, exact | Index at 5 mV·ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 0% | none | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| 25% | none | 0.75 | 0.68 | 0.57 [0.53–0.59] | 0.69 [0.65–0.72] | 0.73 [0.70–0.75] | 0.68 |
+| 50% | none | 0.50 | 0.34 | 0.49 [0.41–0.56] | 0.30 [0.27–0.32] | 0.33 [0.30–0.35] | 0.35 [0.34–0.35] |
+| 75% | none | 0.25 | 0.09 | 0.19 [0.13–0.25] | 0.07 [0.06–0.07] | 0.08 [0.07–0.08] | 0.11 [0.10–0.12] |
+| 25% | keeps the M wave | 0.75 | 1.00 | 0.60 [0.55–0.65] | 0.98 [0.85–1.09] | 1.01 [0.93–1.08] | 0.95 [0.93–0.96] |
+| 50% | keeps the M wave | 0.50 | 1.00 | 0.65 [0.59–0.73] | 0.75 [0.69–0.79] | 0.78 [0.76–0.82] | 0.81 [0.79–0.82] |
+| 75% | keeps the M wave | 0.25 | 1.00 | 0.34 [0.20–0.44] | 0.60 [0.48–0.72] | 0.58 [0.51–0.63] | 0.60 [0.58–0.62] |
+| 25% | all | 0.75 | 1.50 | 0.68 [0.55–0.84] | 1.42 [1.31–1.57] | 1.40 [1.31–1.47] | 1.29 [1.27–1.31] |
+| 50% | all | 0.50 | 1.79 | 0.73 [0.61–0.86] | 1.30 [1.24–1.34] | 1.23 [1.21–1.26] | 1.28 [1.25–1.31] |
+| 75% | all | 0.25 | 1.86 | 0.35 [0.21–0.48] | 1.06 [0.98–1.14] | 0.95 [0.85–1.03] | 0.93 [0.90–0.97] |
+
+1. **None gives the number.** With 350 units the estimates go from 26 to 65. The mean unit is of 10 µV
+   (3.47 mV over 350), below the 15 µV that the staircase may miss: a staircase of N even steps passes on
+   average within M/(4N) of responses spread evenly over the M wave, so 58 steps are enough for 3.47 mV,
+   whatever the number of units. The scan does not separate the units either: in subject 1 without the
+   fluctuation, only 199 of the 499 intervals between stimuli change the response.
+2. **The incremental method starts with large steps.** The axons of the largest units have the lowest
+   thresholds in ReMoto, and more than one can answer the same step: the first ten are of 42 to 69 µV on
+   average with 350 units. It is also the estimate that the noise moves most, with an SD over its draws of
+   3.3 to 9.2 at 350 units, against at most 0.7 for the staircases. In subject 1 the fluctuation lowers it
+   (50, against 62 without it) and raises the staircases (30 and 26, against 21 and 18).
+3. **Without adoption the estimates of the staircase and the index follow the M wave, not the number.** The
+   loss takes the largest units first: with 0.75, 0.50 and 0.25 of the units there is 0.68, 0.34 and 0.09 of
+   the M wave, 0.69 to 0.73, 0.30 to 0.33 and 0.07 to 0.08 of the staircases and 0.68, 0.35 and 0.11 of the
+   index.
+4. **With the M wave kept, the loss of a quarter of the units goes unseen by the staircases** (0.98 and 1.01)
+   and nearly so by the index (0.95). Half and three quarters lost are seen, and as less than they are: 0.75
+   to 0.81 and 0.58 to 0.60. The incremental method falls at once, to 0.60, and then does not tell a quarter
+   from half (0.65).
+5. **With all the fibers adopted the staircases and the index rise above those of the subject without loss**
+   with a quarter and half of the units lost (1.23 to 1.42), and with three quarters lost they are near it
+   (0.93 to 1.06). The adoption conserves the force of the pool, and the units that stay give more EMG per
+   newton than the pool: the M wave is 1.50, 1.79 and 1.86 times that without loss.
+6. **The MUNIX with its published criteria has no value without loss.** In the maximal contraction of the
+   scenarios (16.8 to 17.7 N·m) the area of an epoch of 300 ms reaches 10.4 to 11.8 mV·ms, and the criterion
+   asks for 20. A stronger command gets there: in subject 1, 14.7, 19.2 and 34.3 mV·ms at 333, 500 and 1000
+   spikes/s, the last with the 350 units firing and 51.8 N·m, a command that takes the units to rates that
+   people do not reach (section 23). With the M wave kept and half or three quarters of the units lost, 6 and
+   12 to 13 of the 18 epochs meet the criteria, and the index is 10.5 and 8.8, with nothing without loss to
+   compare it with. Read at 5 mV·ms it exists in every case, and is compared only with itself.
+
+**What this does not show.**
+
+- The loss is from the largest unit, the rule of the model; a loss at random would take less of the M wave.
+- One muscle, whose EMG at the skin is small, three subjects, a noise of 5 µV and one rule of reinnervation.
+- None of the numbers is set against those published for the tibialis anterior of people.
+- The contractions do not recruit the largest units (235 to 239 of the 350 fire at 250 spikes/s). Without
+  adoption their EMG is the same with 350 and 263 units, so that loss reaches the index by the M wave alone.

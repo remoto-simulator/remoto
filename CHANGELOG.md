@@ -16,10 +16,20 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1`.
 
 ### Added
 
+- **The estimates of the number of motor units, and a threshold that changes from one stimulus to the
+  next** (issue #127, engine suffix `flt1`). In the original the same stimulus always fires the same axons.
+  The new key `thresholdFluctuation` of the setting `nerveStimulus`, and the field *Threshold fluctuation*
+  of the editor, give the threshold of each axon of a nerve a coefficient of variation from one pulse to the
+  next, 0.0165 in single human motor axons (Hales, Lin and Bostock, 2004), so that the units alternate near
+  it. Off by default: no default changes, and the references of the public scenarios are the same. pyremoto
+  0.10.0 runs the CMAP scan (`cmap_scan`) and has the incremental method (`incremental_mune`), the staircase
+  of Chen et al. (`staircase_mune`) and the MUNIX (`munix`); `python/examples/motor_unit_number.py` sets each
+  of them against the number of units of the model, with known losses and reinnervation, and section 31 of
+  `MODEL-NOTES.md` has the results.
 - **The steps of each pulse of a train, as an option** (issue #156, engine suffix `pls1`). In the
   original a pulse of 1 ms lasts 21 steps of 0.05 ms when it starts on a step and 20 when it starts
   between two, so in a train whose period is not a whole number of steps (0.3, 3, 30, 60 Hz) the first

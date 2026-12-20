@@ -1219,6 +1219,16 @@ original:
   pulse that starts by the end of the train lasts whole. The duration matters with the threshold by
   charge and with the node of Ranvier; by current, an axon fires at the first step above its
   threshold. Measures in `MODEL-NOTES.md`, section 14.3.
+- **The threshold of each axon from one stimulus to the next** (the *Threshold fluctuation* column of
+  the same screen; `nerveStimulus`: nerve → `thresholdFluctuation`, issue #127). In the original an axon
+  keeps the threshold drawn for it for the whole run, so the same stimulus always fires the same
+  axons. With a coefficient of variation above 0, each motor and sensory axon of the nerve draws its
+  threshold again at each pulse, around its own, from a generator of its own derived from the seed of
+  the run, and the units near the intensity of the stimulus alternate. 0.0165 is the mean of nine human
+  motor axons (Hales, Lin and Bostock, 2004). Off by default.
+- **The estimates of the number of motor units** (`cmap_scan`, `incremental_mune`, `staircase_mune` and
+  `munix` of pyremoto, issue #127): the CMAP scan, and the incremental, the staircase and the MUNIX
+  estimates, each against the number of units of the scenario (`MODEL-NOTES.md`, section 31).
 - **Node of Ranvier at the stimulus point** (the third threshold option, `thresholdModel` =
   `"node"`): each axon of the nerve, motor or afferent, has a node of Ranvier and the neighboring
   internode, linked by the Barrett-Barrett pathway, with the channels of Bostock's human axon model

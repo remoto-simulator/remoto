@@ -689,6 +689,44 @@ thresholds, section 20 of `MODEL-NOTES.md`, the first ones that the loss takes).
 
 An `ExamProtocol` is the exam to simulate; an `Exam` is the file of an exam of a person.
 
+## Estimate the number of motor units
+
+In a person nobody knows how many motor units a muscle has; in ReMoto the number is a parameter, so an
+estimate can be set against it (issue #127). The **CMAP scan** gives the nerve hundreds of stimuli, from
+below the lowest threshold to above the highest, and keeps the size of the M wave of each. With
+`thresholdFluctuation` the threshold of each axon changes from one stimulus to the next, as in single
+human motor axons (a coefficient of variation of 1.65%, Hales, Lin and Bostock, 2004), so the units near
+the stimulus alternate.
+
+```python
+import numpy as np
+from pyremoto import Scenario, cmap_scan, incremental_mune, munix, staircase_mune
+
+s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")          # one pulse at 5 ms
+s.settings["subjectSeed"] = 1                                          # one person in every run
+s.settings["nerveStimulus"] = {"PTN": {"thresholdFluctuation": 0.0165}}
+scan = cmap_scan(s, "PTN", "emg-bruto-SOL", np.linspace(10, 22, 500), window_ms=(5, 25))
+scan = scan.with_noise(0.005, np.random.default_rng(1))                # 5 µV, the noise of a recording
+
+incremental_mune(scan).units         # the largest M wave over the mean of the first 10 steps
+staircase_mune(scan).units           # the fewest steps that pass within 15 µV of the scan
+```
+
+- **`cmap_scan`** runs one simulation per stimulus, with one seed each and the same subject, and returns a
+  `CmapScan` (`intensities`, `responses`, `maximum`).
+- **`incremental_mune`** is the method of McComas et al. (1971) as Rashidipour and Chan (2008) describe
+  it. Alternating units count as new steps and raise it.
+- **`staircase_mune`** is the criterion of the StairFit of Chen et al. (2023). `search="local"`, the
+  default, moves the stairs from even spacing to the nearest minimum and counts 75 to 96% of what they
+  publish for their simulations; `search="exact"` finds the smallest error there is, and counts about
+  half of it. The MScanFit of Bostock (2016) is not here: the articles read give no license for it.
+- **`munix`** is the Motor Unit Number Index (Nandedkar et al., 2010), from the largest M wave and the EMG
+  of contractions at several forces, with the equations of Li, Rymer and Zhou (2012). It is an index:
+  compare its relative change. It needs the extra `analysis`.
+
+`python/examples/motor_unit_number.py` takes motoneurons out of the tibialis anterior, with and without
+reinnervation, and sets each estimate against the units that stay (section 31 of `MODEL-NOTES.md`).
+
 ## Measure the stiffness and the reflex gain of a joint
 
 ```python
