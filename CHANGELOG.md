@@ -48,6 +48,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `Subject.load` gives the subject back. The seed of each run comes from the subject, the date, the exam
   and the stimulus, so adding a visit changes no other. `python/examples/subject_visits.py` follows one
   subject before and after a loss of motoneurons with reinnervation. pyremoto is now 0.9.0.
+- **The M2 reflex with the group II afferents on** (issue #146). Section 25.4 of `MODEL-NOTES.md`
+  runs the ramps of the twelve trials of section 25.3 again, with the group II afferents of the four
+  muscles and their interneurons on, with the synapses of configuration 24 that E8 carries, and in
+  one trial with those of `projectfr-postural-control`.
+  - They add a second burst 35 to 40 ms after the onset of M1, inside the window of M2.
+  - With the synapses of configuration 24, M2 is above every subject in the soleus and the two
+    gastrocnemii (11.7, 18.6 and 26.9 times the background above it, against at most 6.2, 3.1 and
+    3.9). With those of postural control the soleus is inside the people, but the gastrocnemii are
+    still above every subject. In ReMoto the soleus has the smallest M2 of the three, where in the
+    people it has the largest.
+  - The gastrocnemii now follow the acceleration, the velocity and the duration of the ramp as the
+    people do. The M2 of the soleus follows the duration and loses the velocity: in the first trial
+    its second burst comes only where the group II volley meets a second rise of the Ia afferents,
+    which only the long ramps give.
+
+  So the group II afferents do not close the gap by themselves. The section says, as text, what a
+  loop through the cortex would ask of the model. The example `ankle_perturbations.py` has the new
+  parts `group2` and `group2-postural`. The validity matrix has a new row, and two rows point to it.
+  No default changes, no public scenario changes, and no result changes.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

@@ -1,6 +1,7 @@
 """Perturbations of the position of the ankle against van 't Veld et al. (2021a and 2021b): the
 intrinsic stiffness K and the reflex gain G, the M1 and M2 stretch reflexes, and the EMG of the
-reflex to the pulse-step perturbation (section 25 of ``MODEL-NOTES.md``, issues #102 and #147).
+reflex to the pulse-step perturbation (section 25 of ``MODEL-NOTES.md``, issues #102 and #147), and
+the M2 with the group II afferents on (section 25.4, issue #146).
 
     python ankle_perturbations.py run    --out FOLDER --vantveld2021a DIR --vantveld2021b DIR
     python ankle_perturbations.py people --out FOLDER --vantveld2021a DIR --vantveld2021b DIR
@@ -11,8 +12,8 @@ and the position read from the published files, and keeps for each run a small `
 signals it measures and a ``.json`` record (``--keep-runs`` keeps the folders of the runs too).
 ``people`` measures the same things in the published files, read with
 ``pyremoto.datasets.load_vantveld2021a`` and ``load_vantveld2021b``. ``report`` writes
-``results.json`` and prints the tables; every number of sections 25 and 25.3 that comes from these
-runs is in that file.
+``results.json`` and prints the tables; every number of sections 25, 25.3 and 25.4 that comes
+from these runs is in that file.
 
 **The data.** Van 't Veld et al. (2021a; 4TU.ResearchData, collection 5281478, CC BY 4.0;
 ``datasets/vantveld2021a.md``): ten adults hold 0 or −5 N·m under a pulse-step perturbation of
@@ -34,6 +35,12 @@ CC BY 4.0; ``datasets/vantveld2021b.md``): ten adults hold −3 N·m under ramp-
   each of the twelve trials of subject 1 of 2021b (``Trial4C1R1`` to ``R12``), the measured
   position every 1 ms, each from 0.8 s before its start to 1.1 s after, one run per trial, the
   seed the number of the trial.
+- ``group2``: the runs of ``ramps`` with the group II afferents of the four muscles and the
+  interneurons gII on (``II`` and ``gII`` in ``NEURON_TYPE``; off in E8), their synapses as E8 has
+  them, those of configuration 24.
+- ``group2-postural``: the first of them (``Trial4C1R1``, seed 1) with the synapses of the group II
+  afferents of the triceps surae on the interneurons and of the interneurons on its motoneurons
+  taken from the public scenario ``projectfr-postural-control`` (``GMAX`` and ``CONNECTIVITY``).
 
 **How it is measured.**
 
@@ -66,6 +73,10 @@ CC BY 4.0; ``datasets/vantveld2021b.md``): ten adults hold −3 N·m under ramp-
   and ``smooth``, at the rises of the reference of the period they follow. ``people`` also checks
   the synchronisation of each trial: the correlation of the copy of the position that the EMG system
   recorded with the position at the times given to the EMG, at lags of −3 to 3 samples.
+- With the group II afferents (``group2``, ``group2-postural``): the same measures of the ramps,
+  and the spikes per s of each fibre or neuron of the motoneurons, the Ia and group II afferents and
+  the interneurons gII, at rest (from 0.5 s to the first ramp) and over the ramps; and, for each set
+  of runs of the ramps, the mean EMG over its background in bins of 5 ms from 30 to 160 ms.
 """
 
 from __future__ import annotations
@@ -86,6 +97,7 @@ from pyremoto.datasets import load_vantveld2021a, load_vantveld2021b  # noqa: E4
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 E8 = REPOSITORY / "scenarios" / "ankle-position-perturbations.json"
+POSTURAL = REPOSITORY / "scenarios" / "projectfr-postural-control.json"
 FS = 2048.0
 REST_MS = 2000.0
 #: The torque of ReMoto at rest: the passive torque at 0° with no command (section 25).
@@ -105,6 +117,9 @@ RAMP_TRIALS = tuple(f"Trial4C1R{i}" for i in range(1, 13))
 RAMP_RATE = 61.0
 PRE_S, POST_S = 0.8, 1.1
 BEFORE, AFTER = int(0.1 * FS), int(0.2 * FS)
+
+RATES_FROM_MS = 500.0
+GROUP2_SETS = ("ramps", "group2-ramps", "group2-postural-ramps")
 
 THRESHOLD, STAYS_MS, FROM_MS, PEAK_TO_MS = 2.0, 3.0, 30.0, 100.0
 WINDOWS = {"m1": (0.0, 20.0), "m1_10ms": (0.0, 10.0), "m2": (20.0, 45.0)}
@@ -148,6 +163,27 @@ def scenario(pts: list[list[float]], duration_ms: float, rate: float) -> Scenari
     signal = dict(s.settings["jointAngleSignal"])
     signal.update({"tfin": duration_ms, "points": [[float(a), float(b)] for a, b in pts]})
     s.settings["jointAngleSignal"] = signal
+    return s
+
+
+def group_ii(s: Scenario, synapses: str = "configuration") -> Scenario:
+    """The group II afferents of the four muscles and the interneurons gII on. ``synapses``:
+    ``"configuration"`` keeps those of E8 (configuration 24); ``"postural"`` takes, for the triceps
+    surae, the ``GMAX`` and ``CONNECTIVITY`` of its afferents on the interneurons and of the
+    interneurons on its motoneurons from ``projectfr-postural-control``."""
+    nt = s.table("NEURON_TYPE")
+    assert nt.set({"ACTIVE": 1}, CD_NEURON_TYPE="II") == 4
+    assert nt.set({"ACTIVE": 1}, CD_NEURON_TYPE="gII") == 2
+    if synapses == "postural":
+        source, ct = Scenario.load(POSTURAL).table("CONDUCTANCE_TYPE"), s.table("CONDUCTANCE_TYPE")
+        for m in TRICEPS:
+            for kind, nucleus, pre in [("AF II-IN gII", "IN_ext", m)] + [
+                    (f"IN gII-MN {u}", m, "IN_ext") for u in ("S", "FR", "FF")]:
+                (row,) = source.rows(CD_CONDUCTANCE_TYPE=kind, CD_NUCLEUS=nucleus, CD_NUCLEUS_PRE=pre)
+                assert ct.set({"GMAX": row["GMAX"], "CONNECTIVITY": row["CONNECTIVITY"]},
+                              CD_CONDUCTANCE_TYPE=kind, CD_NUCLEUS=nucleus, CD_NUCLEUS_PRE=pre) == 1
+    elif synapses != "configuration":
+        raise ValueError(synapses)
     return s
 
 
@@ -227,6 +263,22 @@ def ramp_segments(result, starts_ms: list[float]) -> dict:
     return out
 
 
+def ramp_rates(result, duration_ms: float) -> dict:
+    """Spikes per s of each fibre or neuron of the motoneurons, the Ia and group II afferents of each
+    muscle and the interneurons gII: at rest (from 0.5 s to the first ramp) and over the ramps."""
+    out = {"rest": {}, "ramps": {}}
+    groups = [g for m in MUSCLES for g in (m, f"{m}-Ia", f"{m}-II")] + ["IN_ext-gII", "IN_flex-gII"]
+    for group in groups:
+        try:
+            trains = result.spikes(f"disparos-{group}").trains
+        except KeyError:
+            continue
+        for key, (a, b) in {"rest": (RATES_FROM_MS, REST_MS), "ramps": (REST_MS, duration_ms)}.items():
+            n = sum(int(((np.asarray(x) >= a) & (np.asarray(x) < b)).sum()) for x in trains)
+            out[key][group] = n / len(trains) / ((b - a) / 1000.0)
+    return out
+
+
 # ---------------------------------------------------------------------------- run
 
 
@@ -242,6 +294,11 @@ def cases(args):
     if "ramps" in parts:
         for i, trial in enumerate(RAMP_TRIALS, start=1):
             yield f"ramps-{trial}-seed{i}", "ramps", (trial, i)
+    if "group2" in parts:
+        for i, trial in enumerate(RAMP_TRIALS, start=1):
+            yield f"group2-ramps-{trial}-seed{i}", "group2", (trial, i, "configuration")
+    if "group2-postural" in parts:
+        yield f"group2-postural-ramps-{RAMP_TRIALS[0]}-seed1", "group2", (RAMP_TRIALS[0], 1, "postural")
 
 
 def run(args) -> None:
@@ -265,10 +322,12 @@ def run(args) -> None:
             dt, seed, lowpass = p
             s = scenario(e8_points(e8_rec, dt, lowpass), REST_MS + E8_SECONDS * 1000.0, E8_RATE)
         else:
-            trial, seed = p
+            trial, seed = p[:2]
             rec = next(load_vantveld2021b(args.vantveld2021b, subjects=[RAMP_SUBJECT], trials=[trial], emg=False))
             pts, starts, duration = ramp_points(rec)
             s = scenario(pts, duration, RAMP_RATE)
+            if part == "group2":
+                group_ii(s, p[2])
         t0 = time.time()
         result = run_local(s, folder / "runs" / name, seed=seed, jar=args.jar, java=args.java)
         seconds = time.time() - t0
@@ -287,6 +346,8 @@ def run(args) -> None:
             seg = ramp_segments(result, starts)
             data.update({"trial": trial, "rate_cm_ext": RAMP_RATE, "duration_ms": duration,
                          "torque_before_from_rest": float(np.mean(seg["torque_before"]) - TORQUE_REST_NM)})
+            if part == "group2":
+                data.update({"synapses_group_ii": p[2], "spikes_per_s": ramp_rates(result, duration)})
             np.savez_compressed(folder / "records" / f"{name}.npz", **seg,
                                 conditions=rec.info["conditions"], starts_ms=np.array(starts))
         record.write_text(json.dumps(data, indent=1), encoding="utf-8")
@@ -579,9 +640,9 @@ def report_pulse_step(folder: Path, pj: dict | None) -> dict:
     return out
 
 
-def report_ramps(folder: Path, pj: dict | None) -> dict:
+def report_ramps(folder: Path, pj: dict | None, prefix: str = "ramps") -> dict:
     t = np.arange(-BEFORE, AFTER) / FS * 1000.0
-    files = sorted((folder / "records").glob("ramps-*.npz"))
+    files = sorted((folder / "records").glob(f"{prefix}-*.npz"))
     out = {}
     if files:
         loaded = [np.load(p, allow_pickle=False) for p in files]
@@ -605,6 +666,11 @@ def report_ramps(folder: Path, pj: dict | None) -> dict:
         out["remoto"] = {"trials": len(files), "pooled": pooled, "between_trials": spread,
                          "torque_before_from_rest": float(np.mean([np.mean(d["torque_before"]) for d in loaded])
                                                           - TORQUE_REST_NM)}
+        records = [json.loads(p.with_suffix(".json").read_text(encoding="utf-8")) for p in files]
+        rates = [r["spikes_per_s"] for r in records if "spikes_per_s" in r]
+        if rates:
+            out["remoto"]["spikes_per_s"] = {k: {g: float(np.mean([r[k][g] for r in rates])) for g in rates[0][k]}
+                                             for k in rates[0]}
     if pj:
         subj = pj["2021b"]
         summary = {}
@@ -636,12 +702,33 @@ def report_ramps(folder: Path, pj: dict | None) -> dict:
     return out
 
 
+def time_course(folder: Path) -> dict:
+    """For each set of runs of the ramps, the EMG of each muscle over the background of the set,
+    minus 1, the mean over all its ramps in bins of 5 ms from 30 to 160 ms after the start."""
+    t = np.arange(-BEFORE, AFTER) / FS * 1000.0
+    out = {}
+    for prefix in GROUP2_SETS:
+        files = sorted((folder / "records").glob(f"{prefix}-*.npz"))
+        if not files:
+            continue
+        loaded = [np.load(p, allow_pickle=False) for p in files]
+        r = {"runs": len(files), "from_ms": list(range(30, 160, 5))}
+        for m in TRICEPS:
+            mean = np.nanmean(normalise(np.concatenate([d[m] for d in loaded]), t), 0)
+            r[m] = [float(np.nanmean(mean[(t >= a) & (t < a + 5)]) - 1.0) for a in r["from_ms"]]
+        out[prefix] = r
+    return out
+
+
 def report(args) -> None:
     folder = Path(args.out)
     pj_path = folder / "people.json"
     pj = json.loads(pj_path.read_text(encoding="utf-8")) if pj_path.exists() else None
     results = {"spacing": report_spacing(folder, pj), "ramps": report_ramps(folder, pj),
-               "pulse_step": report_pulse_step(folder, pj)}
+               "pulse_step": report_pulse_step(folder, pj),
+               "ramps_group2": report_ramps(folder, pj, "group2-ramps"),
+               "ramps_group2_postural": report_ramps(folder, None, "group2-postural-ramps"),
+               "ramps_time_course": time_course(folder)}
     if pj:
         results["people_kg"] = report_people_kg(pj)
         trials = pj["2021a"]["trials"]
@@ -668,6 +755,12 @@ def report(args) -> None:
             cells = [f"{c} {rm['between_trials'][f'SOL_{w}_{c}']['mean']:.2f} ± {rm['between_trials'][f'SOL_{w}_{c}']['se'] or 0:.2f}"
                      for c in ("acceleration", "velocity", "duration")]
             print(f"  {w}: " + "; ".join(cells))
+    for key, label in (("ramps_group2", "with the group II afferents"),
+                       ("ramps_group2_postural", "with the group II afferents and the synapses of postural control")):
+        g2 = results[key].get("remoto")
+        if g2:
+            cells = [f"{m} {g2['pooled'][m]['m2']:.2f}" for m in TRICEPS]
+            print(f"Ramps {label}: {g2['trials']} trial{'s' if g2['trials'] != 1 else ''}; M2 over the background, minus 1: " + ", ".join(cells))
     ps = results["pulse_step"]
     if "people" in ps and ps["remoto_e8"]["SOL"]["m1"]["n"]:
         print("Pulse-step, M1 over the background minus 1: people (median of the 10) and E8 (median of the seeds)")
@@ -682,7 +775,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--out", required=True)
     p.add_argument("--vantveld2021a", help="the folder of datasets/vantveld2021a.md (with 13642952/Data.zip)")
     p.add_argument("--vantveld2021b", help="the folder of datasets/vantveld2021b.md (with Data.zip)")
-    p.add_argument("--parts", default="spacing,smooth,ramps")
+    p.add_argument("--parts", default="spacing,smooth,ramps",
+                   help="any of spacing, smooth, ramps, group2 and group2-postural, separated by commas")
     p.add_argument("--keep-runs", action="store_true")
     p.add_argument("--jar")
     p.add_argument("--java")

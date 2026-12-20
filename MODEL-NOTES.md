@@ -110,8 +110,9 @@ The status is what the comparison found, in its condition only:
 | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m (22.4 to 26.3 over the runs of section 25.3), 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25; what sets it, section 25.2 |
 | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle | the variant of `ankle-position-perturbations` with a point every 1 ms, with `hillShortRangeStiffness` [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.29 N·m K 89.7, 116.5 and 128.4 N·m/rad, against 90.9 (75.9–105.2) at −5 N·m: in the range with 30 ms, above it with 100 and 300; G 3.60, 5.88 and 8.05 N·m·s/rad, against 10.94 (8.15–19.60): below every subject; at rest unchanged (18.0) | seed 1, step 0.05 ms, the same identification, linear between two runs on either side of −4.29 N·m; τ has no source | open: K in the range for one τ of three, G below the range for all three | section 25.1 |
 | Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, with the Ia→motoneuron conductances scaled | the variant of `ankle-position-perturbations` with a point every 1 ms, with the GMAX of the `AF Ia-MN *` rows of the four muscles times 0.55, 0.5 and 0.25, and the command raised to keep the torque (66.1 to 70.5 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.07 to −4.59 N·m G 12.1, 9.6 (10.1 and 9.1) and 4.85 N·m·s/rad, against 10.94 (8.15–19.60) at −5 N·m: in the range at 0.55 and 0.5, below it at 0.25; K 33.1 to 38.0 N·m/rad, against 90.9 (75.9–105.2) | seeds 1 and 2 at 0.5, seed 1 otherwise; step 0.05 ms; the same identification; the factor is a measure, not a calibration | reproduces (G at 0.55 and 0.5); does not reproduce (G at 0.25; K) | section 25.2 |
-| Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of each of the twelve trials of subject 1 imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.88 N·m), one run per trial | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms (48.3–50.8 by trial), peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.5 (28.0–37.9) and M2 1.1 (0.9–1.5) times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2); one trial gave 49.8 ms, 32.8 and 1.0 | seeds 1 to 12, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 (one trial) and 25.3 (twelve); the delay of M1, part by part, in section 25.2 |
-| Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.06 ± 0.02 and the velocity 0.59 ± 0.02, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); over the first 10 ms of M1, 0.36 ± 0.02 and 0.60 ± 0.02, against 0.27 (0.16–0.43) and −0.02 (−0.07–0.29); M2 against the acceleration 0.19 ± 0.05, the velocity 0.89 ± 0.07 and the duration 0.31 ± 0.02, against −0.07 (−0.21–0.06), 0.36 (0.12–0.78) and 0.26 (−0.01–0.55); M2 of the gastrocnemii against the acceleration −0.60 ± 0.11 and −0.53 ± 0.11, below every subject | as above, the mean of the coefficients of the twelve trials ± its standard error | does not reproduce (M1, except against the acceleration over its first 10 ms; M2 against the acceleration and the velocity); reproduces (M2 against the duration) | sections 25, 25.2 and 25.3 |
+| Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of each of the twelve trials of subject 1 imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.88 N·m), one run per trial | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms (48.3–50.8 by trial), peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.5 (28.0–37.9) and M2 1.1 (0.9–1.5) times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2); one trial gave 49.8 ms, 32.8 and 1.0 | seeds 1 to 12, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 (one trial) and 25.3 (twelve); the delay of M1, part by part, in section 25.2; with the group II afferents, section 25.4 |
+| Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.06 ± 0.02 and the velocity 0.59 ± 0.02, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); over the first 10 ms of M1, 0.36 ± 0.02 and 0.60 ± 0.02, against 0.27 (0.16–0.43) and −0.02 (−0.07–0.29); M2 against the acceleration 0.19 ± 0.05, the velocity 0.89 ± 0.07 and the duration 0.31 ± 0.02, against −0.07 (−0.21–0.06), 0.36 (0.12–0.78) and 0.26 (−0.01–0.55); M2 of the gastrocnemii against the acceleration −0.60 ± 0.11 and −0.53 ± 0.11, below every subject | as above, the mean of the coefficients of the twelve trials ± its standard error | does not reproduce (M1, except against the acceleration over its first 10 ms; M2 against the acceleration and the velocity); reproduces (M2 against the duration) | sections 25, 25.2 and 25.3; with the group II afferents, section 25.4 |
+| Size and dependence of the M2 reflex of the triceps surae on the ramps, with the group II afferents on | the runs of the two rows above with the group II afferents of the four muscles and the interneurons gII on (`II` and `gII` in `NEURON_TYPE`), with the synapses of configuration 24 that E8 carries; in one trial, those of the triceps surae from `projectfr-postural-control` | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | a second burst at 85 to 90 ms, 35 to 40 ms after the onset of M1, inside the window of M2; M2 of the soleus, the medial and the lateral gastrocnemius 11.7, 18.6 and 26.9 times the background above it, against 3.0 (1.3–6.2), 1.2 (0.1–3.1) and 1.9 (0.7–3.9), and with the synapses of postural control (one trial) 5.3, 8.9 and 15.6; M2 of the soleus against the acceleration 0.41 ± 0.06, the velocity −0.23 ± 0.06 and the duration 0.66 ± 0.02, against −0.07 (−0.21–0.06), 0.36 (0.12–0.78) and 0.26 (−0.01–0.55); the three effects of each gastrocnemius inside the range of the people | seeds 1 to 12, step 0.05 ms, the windows by the rule of section 25, the mean of the coefficients of the twelve trials ± its standard error | does not reproduce (the size, its order between the muscles, and the soleus against the three factors); reproduces (the latency, and the gastrocnemii against the three factors) | section 25.4 |
 | Latency and size of the M1 reflex of the triceps surae on the pulse-step perturbations at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m), its 33 perturbations into dorsiflexion | van 't Veld et al. (2021a), 10 people (CC BY 4.0), the EMG brought to the clock of the device | onset 52.7 ms against 46.6 (40.5–51.8); M1 of the soleus 29.5 (28.6–44.0) times the background above it, against 9.1 (3.4–26.7); of the medial and the lateral gastrocnemius 14.7 and 16.2, against 2.6 (0.3–5.4) and 3.4 (1.1–16.9) | seeds 1 to 3, step 0.05 ms, the onset at half the peak of the soleus | does not reproduce | section 25.3 |
 | Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up | `ankle-clonus` (E9) as published | Wallace, Ross and Thomas (2012), 14 people with a chronic cervical spinal cord injury (published values) | 2.46 Hz and 2.9° from peak to peak, sustained while the torque is held, against 5.4 ± 0.9 Hz (4.5–7.0) and 10 ± 3°; 3.58 Hz with the twitches of the triceps 0.6 times as long | seeds 1 and 2, step 0.05 and 0.025 ms, 6 and 10 s, the cycles from 3 s | does not reproduce | section 28 |
 
@@ -3990,10 +3991,11 @@ duration, in either.
   acceleration.
 - **M2 is small:** it rises 1.0 times the background above it, against 3.0 (1.3–6.2). The group II
   afferents are off in this scenario and ReMoto has no loop through the cortex; both are proposed
-  for the M2 of people, and that either would close the gap is a hypothesis. Its dependence on the
-  acceleration, 0.17 ± 0.12 against −0.07 (−0.21–0.06), was not resolved by one ramp per condition;
-  twelve trials resolve it (section 25.3): 0.19 ± 0.05, above every subject, and in the gastrocnemii
-  negative, below every subject.
+  for the M2 of people. Section 25.4 turns the group II afferents on: they give M2 its latency and
+  more than its size, but not its dependence on the velocity in the soleus, so they do not close the
+  gap by themselves. Its dependence on the acceleration, 0.17 ± 0.12 against −0.07 (−0.21–0.06), was
+  not resolved by one ramp per condition; twelve trials resolve it (section 25.3): 0.19 ± 0.05,
+  above every subject, and in the gastrocnemii negative, below every subject.
 
 **What depends on the condition.**
 - **The series of points and the seed.** K does not depend on the spacing of the points from 0.5 to
@@ -4436,6 +4438,8 @@ per 10 ms, each over the mean.
   −0.30 to 0.16, and −0.06, −0.28 to 0.18) and below subject 1 (0.03 ± 0.07 and 0.00 ± 0.08) by 4.3
   and 3.4 standard errors. In the people M2 does not depend on the acceleration in any of the three
   muscles. Why ReMoto does, with opposite signs in the soleus and the gastrocnemii, was not tested.
+  With the group II afferents on (section 25.4), the gastrocnemii come inside the people, and the
+  soleus moves further above them.
 - **M2 grows with the velocity more than in the people.** With one trial its 0.64 ± 0.15 per rad/s
   was within the people; with twelve it is 0.89 ± 0.07, above every subject (0.12 to 0.78). With the
   duration, 0.31 ± 0.02, within the people (−0.01 to 0.55), as before.
@@ -4483,6 +4487,175 @@ soleus of the people is back at its background (−0.02), that of ReMoto still h
 (0.49). At the other spacings the M1 of the soleus of ReMoto is 24.8 to 44.0, of the same size. That
 the large M1 and the large G have one cause, the strength of the Ia→motoneuron synapses of section
 25.2, is a hypothesis.
+
+### 25.4 The M2 with the group II afferents
+
+**What is asked (issue #146).** On the ramps, the M2 of the soleus of ReMoto rises 1.1 times the
+background above it, against 3.0 (1.3–6.2) in the people (section 25.3). E8 has the group II
+afferents of the four muscles and their interneurons off, though configuration 24 has them, with
+their synapses:
+- the afferents: 500 of the soleus, 200 of each gastrocnemius and 350 of the tibialis anterior,
+  conducting at 30 to 35 m/s;
+- two pools of 350 interneurons gII, `IN_ext` for the triceps surae and `IN_flex` for the tibialis
+  anterior.
+
+The group II afferents and a loop through the cortex are both proposed for the M2 of people. The
+issue asked whether turning the afferents on closes the gap, and if not, what a loop through the
+cortex would ask of the model.
+
+**The runs.** The 49 ramps of each of the twelve trials of subject 1 of 2021b, imposed on E8 as in
+section 25.3: CM_ext at 61 spikes/s, the seed the number of the trial. `II` and `gII` are on in
+`NEURON_TYPE`, with the synapses of configuration 24 that E8 carries:
+- the group II afferents of each muscle on the interneurons of its side: `GMAX` 500 for the triceps
+  surae, with a connectivity of 30%; 600 for the tibialis anterior, with 40%;
+- the interneurons on the motoneurons of their side: for the triceps surae `GMAX` 400, a
+  connectivity of 50% and a delay of 5 ms; for the tibialis anterior 600, 20% and 4.3 ms.
+
+The other inputs of the interneurons (the Ia afferents, the tracts) stay off, as in configuration 24,
+and there is no fusimotor drive, as in E8. A second set, in the first trial only (`Trial4C1R1`, seed
+1), takes the synapses of the triceps surae from the public scenario `projectfr-postural-control`:
+`GMAX` 450 on the interneurons, and 300 with a connectivity of 20% on the motoneurons.
+
+Everything but the stages below is measured as in section 25.3, by
+`python/examples/ankle_perturbations.py` (the parts `group2` and `group2-postural`), and its
+`results.json` holds those numbers. Step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1`,
+on the machine of section 25. The options that came after section 25.3 are off in E8: the first
+trial without the group II afferents gives the run of section 25.3 to the bit. With two to five
+runs at a time, a run took 28 to 63 minutes. No default of the model changed, and no public
+scenario.
+
+| measure, over the background, minus 1 | people: median (range of the 10), positive in | ReMoto without group II (section 25.3): the 12 trials together; trials positive | with group II: the 12 trials together (range of the trials) | with group II, each trial: mean of the 12 ± its standard error, positive in | synapses of postural control, one trial |
+|---|---|---|---|---|---|
+| M2 of the soleus | 3.0 (1.3–6.2) | 1.1 (0.9–1.5) | 11.7 (9.1–14.6) | | 5.3 |
+| against the acceleration | −0.07 (−0.21–0.06), 4 | 0.22 ± 0.11; 11 | 0.41 ± 0.10 | 0.41 ± 0.06, 12 | 0.31 ± 0.20 |
+| against the velocity | 0.36 (0.12–0.78), 10 | 0.87 ± 0.14; 12 | −0.24 ± 0.12 | −0.23 ± 0.06, 1 | −0.05 ± 0.25 |
+| against the duration | 0.26 (−0.01–0.55), 9 | 0.32 ± 0.05; 12 | 0.66 ± 0.04 | 0.66 ± 0.02, 12 | 0.66 ± 0.08 |
+| M2 of the medial gastrocnemius | 1.2 (0.1–3.1) | 0.7 (0.4–1.3) | 18.6 (13.2–23.3) | | 8.9 |
+| against the acceleration | −0.01 (−0.30–0.16), 5 | −0.57 ± 0.12; 0 | 0.11 ± 0.05 | 0.12 ± 0.04, 9 | 0.14 ± 0.16 |
+| against the velocity | 0.28 (−0.30–2.06), 8 | 0.14 ± 0.15; 6 | 0.05 ± 0.06 | 0.04 ± 0.02, 9 | −0.50 ± 0.20 |
+| against the duration | 0.37 (0.12–1.88), 10 | 0.52 ± 0.05; 12 | 0.29 ± 0.02 | 0.29 ± 0.01, 12 | 0.60 ± 0.06 |
+| M2 of the lateral gastrocnemius | 1.9 (0.7–3.9) | 1.5 (0.6–2.9) | 26.9 (20.5–35.8) | | 15.6 |
+| against the acceleration | −0.06 (−0.28–0.18), 3 | −0.51 ± 0.12; 0 | 0.09 ± 0.03 | 0.09 ± 0.03, 9 | 0.03 ± 0.14 |
+| against the velocity | 0.32 (−0.45–1.65), 9 | 0.26 ± 0.15; 9 | 0.25 ± 0.04 | 0.24 ± 0.04, 12 | −0.28 ± 0.18 |
+| against the duration | 0.29 (0.12–0.50), 10 | 0.41 ± 0.05; 12 | 0.22 ± 0.01 | 0.22 ± 0.01, 12 | 0.47 ± 0.06 |
+
+The effects are per unit, as in section 25: from 140 to 175 rad/s², per rad/s and per 10 ms, each
+over the mean.
+- **The torque before the ramps** is −3.31 N·m from rest, against −2.88 without the group II
+  afferents. That is inside the torque of the people's trials (−3.29 to −4.00). With the synapses of
+  postural control it is −3.00.
+- **M1 barely moves:** 30.1 (26.3–36.1) in the soleus, against 32.5 (28.0–37.9) without the group II
+  afferents, and the same onset, 49.8 ms. Its effects stay those of section 25.3: 0.04 ± 0.02 with
+  the acceleration and 0.58 ± 0.02 with the velocity, the means of the twelve trials.
+- **The interneurons gII are silent at rest.** From 0.5 to 2 s, before the first ramp, they fire
+  0.02 spikes/s each, and 0.47 over the ramps.
+
+**The time course.** The EMG of each muscle over its background, minus 1, the mean of all the ramps
+of a set, in bins of 5 ms from the start of the ramp. The window of M2 is 69.8 to 94.8 ms.
+
+| muscle | set | 60–65 | 70–75 | 75–80 | 80–85 | 85–90 | 90–95 | 95–100 |
+|---|---|---|---|---|---|---|---|---|
+| soleus | without group II | 58.0 | 1.0 | 0.9 | 0.8 | 1.2 | 1.5 | 0.6 |
+| | with group II | 53.0 | 1.0 | 0.9 | 6.7 | 28.0 | 23.6 | 5.0 |
+| | synapses of postural control | 54.8 | 0.9 | 0.8 | 2.2 | 13.0 | 11.3 | 2.2 |
+| medial gastrocnemius | without group II | 29.2 | 2.0 | 0.0 | −0.0 | 0.3 | 0.6 | 0.1 |
+| | with group II | 28.3 | 2.0 | 4.0 | 21.9 | 42.5 | 23.4 | 4.0 |
+| | synapses of postural control | 35.9 | 2.6 | 0.5 | 4.5 | 22.2 | 14.8 | 1.6 |
+| lateral gastrocnemius | without group II | 30.6 | 4.6 | 0.3 | −0.1 | 0.5 | 1.3 | 0.4 |
+| | with group II | 26.9 | 3.3 | 8.6 | 39.1 | 55.4 | 28.4 | 4.3 |
+| | synapses of postural control | 40.0 | 5.7 | 1.0 | 7.8 | 36.0 | 26.2 | 3.0 |
+
+The group II afferents add a second burst from 80 to 95 ms after the start of the ramp. It peaks at
+85 to 90 ms, 35 to 40 ms after the onset of M1, inside the window of M2. Without them, from 80 ms on,
+the EMG is at most 1.5 above its background. With the synapses of configuration 24 the burst of the
+gastrocnemii is higher than their M1.
+
+**Stage by stage, in the first trial.** The run of `Trial4C1R1` with seed 1 was kept and counted as
+in section 25.2. For each stage:
+- the mean of the 49 ramps, on a grid of 0.5 ms;
+- its onset in a window that holds the burst, by the rule of section 25.2;
+- the spikes per s of each fibre or neuron over the 20 ms from that onset, less those of the 40 ms
+  before the ramp: the mean over the 13 ramps of 30 to 45 ms and over the 24 of 60 to 75 ms;
+- the regression of that rise in each ramp on the three factors, over its mean, ± the standard
+  error of the residuals.
+
+| stage | onset, ms | peak, ms | rise, ramps of 30–45 ms | rise, ramps of 60–75 ms | acceleration | velocity | duration |
+|---|---|---|---|---|---|---|---|
+| group II of the soleus, at the point of stimulation | 25.0 | 35.0 | 4.3 | 5.2 | 0.03 ± 0.06 | 0.43 ± 0.07 | 0.02 ± 0.02 |
+| group II of the soleus, at the cord | 43.5 | 54.5 | 4.4 | 5.2 | 0.07 ± 0.05 | 0.44 ± 0.06 | 0.02 ± 0.02 |
+| interneurons gII | 48.0 | 53.5 | 21.8 | 30.1 | −0.07 ± 0.06 | 0.70 ± 0.08 | 0.04 ± 0.03 |
+| Ia of the soleus at the cord, second rise | 59.0 | 68.0 | 1.2 | 12.6 | 0.26 ± 0.08 | −0.13 ± 0.10 | 0.60 ± 0.03 |
+| motoneurons of the soleus, soma, second burst | 65.5 | 68.5 | −0.2 | 16.8 | 0.17 ± 0.16 | 0.15 ± 0.19 | 0.71 ± 0.06 |
+| motoneurons of the soleus, terminal, second burst | 82.0 | 85.0 | −0.2 | 17.0 | 0.15 ± 0.16 | 0.14 ± 0.19 | 0.70 ± 0.06 |
+| motoneurons of the medial gastrocnemius, soma, second burst | 59.5 | 67.0 | 2.3 | 8.0 | 0.04 ± 0.10 | 0.09 ± 0.12 | 0.34 ± 0.04 |
+| motoneurons of the lateral gastrocnemius, soma, second burst | 58.0 | 67.0 | 4.1 | 8.9 | 0.01 ± 0.09 | 0.34 ± 0.11 | 0.23 ± 0.04 |
+
+**What reproduces.**
+- **The latency.** With the group II afferents, the second burst of ReMoto falls where the rule of
+  section 25 puts the M2 of the people, 20 to 45 ms after the onset of M1.
+- **The gastrocnemii follow the ramp as the people do.** With the group II afferents, the three
+  effects of each gastrocnemius are inside the range of the people, the means of the twelve trials
+  as much as the twelve together. Without them, M2 fell with the acceleration below every subject
+  (section 25.3).
+
+**What does not.**
+- **The size.** With the synapses of configuration 24, M2 is above every subject in all three
+  muscles: 11.7, 18.6 and 26.9, against at most 6.2, 3.1 and 3.9. With those of postural control,
+  in one trial, the soleus is inside the people (5.3), and the gastrocnemii are still above every
+  subject (8.9 and 15.6).
+- **The order between the muscles.** In the people the M2 of the soleus is the largest (3.0, against
+  1.2 and 1.9, the medians). In ReMoto, with both sets, the lateral gastrocnemius has the largest
+  and the soleus the smallest. All three get the same synapses from one pool of interneurons.
+- **The soleus follows the duration and loses the velocity.** Its M2 grows by 0.66 ± 0.02 per 10 ms,
+  above every subject (−0.01 to 0.55). It falls by 0.23 ± 0.06 per rad/s, below every subject (0.12
+  to 0.78, positive in all ten), positive in 1 of the 12 trials. It grows with the acceleration by
+  0.41 ± 0.06, above every subject (−0.21 to 0.06). Against subject 1 alone, whose ramps ReMoto
+  follows, the twelve trials together differ by 2.7, −3.1 and 5.3 standard errors of the
+  difference; the gastrocnemii by 2.1 at most.
+
+**Why the soleus, stage by stage.**
+- **The volley of the group II afferents follows the velocity.** It reaches the cord from 43.5 ms,
+  and the interneurons fire from 48.0 ms, one burst in every ramp. Both grow with the velocity (0.44
+  and 0.70 per rad/s), not with the duration.
+- **The second burst of the motoneurons of the soleus does not follow it.** It starts at 65.5 ms at
+  the soma, absent in the ramps of 30 to 45 ms (−0.2 spikes/s over the background) and 16.8 in
+  those of 60 to 75 ms. It grows with the duration (0.71 per 10 ms), not with the velocity (0.15 ±
+  0.19).
+- **It meets the second rise of the Ia afferents.** That rise (section 25.2, "outside the
+  question") reaches the cord from 59.0 ms. Only the long ramps give it: 1.2 against 12.6 spikes/s,
+  0.60 per 10 ms.
+- **The gastrocnemii do not need it.** Their motoneurons fire on the interneurons in the short ramps
+  too (2.3 and 4.1 spikes/s), from 58 to 59.5 ms.
+- **A hypothesis, not tested:** in the soleus the input of the interneurons alone does not bring the
+  motoneurons to threshold. Its M2 is then where that input meets the second Ia rise, and it takes
+  the dependence of that rise on the duration instead of that of the interneurons on the velocity.
+
+**The group II afferents do not close the gap by themselves.** They give the M2 its latency, and the
+gastrocnemii their dependence on the ramp. With either set of synapses of the authors they do not
+give the size of M2 in all three muscles, nor its order between them. In the soleus they do not give
+its dependence on the velocity.
+
+**What a loop through the cortex would ask of the model.** In ReMoto the afferents end in the cord,
+on the motoneurons and on the interneurons of their side. The descending tracts take no input. The
+rate of each is its plateau (`MEAN`) plus a signal of time: a sine, an AM, or trains read from a
+file (sections 4 and 26.3). That rate is the same in every run, whatever the muscles do. A loop would
+need:
+- a path from the afferents of the triceps surae (Ia, group II or both) to a stage standing for the
+  cortex, with the time it takes to get there;
+- at that stage, a change of the rate of a tract (CM_ext) made from the volley, with a gain and a
+  time course, and the time it takes to come back down to the motoneurons;
+- an option, off by default and with its own suffix of the engine, so that the public scenarios stay
+  the same.
+
+None of the configurations of the database has its parameters: which afferents, the delays, the gain
+and the time course. The data of this section constrain only their sum. The response would have to
+start 20 to 45 ms after the onset of M1, and grow with the velocity and the duration of the ramp but
+not with its acceleration. The parts of the delay would have to come from other data, which this
+section does not use. Nothing of this was built: it is text, as the issue asked.
+
+Whether E8, or a clone of it, should carry the group II afferents, and with which synapses, is the
+decision of the authors.
 
 ## 26. The descending command as a latent input: corticomuscular coherence and the intervals of pyramidal tract neurons
 

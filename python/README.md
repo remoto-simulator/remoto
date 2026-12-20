@@ -722,27 +722,33 @@ the people of van 't Veld et al. the derivative in place of the measured velocit
 `python/examples/ankle_perturbations.py` compares ReMoto with van 't Veld et al. (2021a and 2021b;
 issues #102 and #147): K and G of the public scenario E8 with the measured position at 0.5, 1, 2
 and 4 ms per point (E8 has 2), three seeds each, and at 0.5 ms with the position low-passed at
-100 Hz; the M1 and M2 reflexes in the 12 trials of ramps of a subject of 2021b, one run per trial;
-and the reflex EMG of the soleus and the gastrocnemii after each perturbation of E8 into
-dorsiflexion. `people` measures the same in the people, from the folders of `datasets/vantveld2021a.md`
-and `datasets/vantveld2021b.md` (none of their files is in the repository), with the position of
-2021a also resampled at those spacings; `report` writes `results.json`, which holds every number of
-sections 25 and 25.3 of `MODEL-NOTES.md` that comes from these runs.
+100 Hz; the M1 and M2 reflexes in the 12 trials of ramps of a subject of 2021b, one run per trial,
+also with the group II afferents and their interneurons on (issue #146), with the synapses of E8 and,
+in one trial, with those of `projectfr-postural-control`; and the reflex EMG of the soleus and the
+gastrocnemii after each perturbation of E8 into dorsiflexion. `people` measures the same in the
+people, from the folders of `datasets/vantveld2021a.md` and `datasets/vantveld2021b.md` (none of
+their files is in the repository), with the position of 2021a also resampled at those spacings;
+`report` writes `results.json`, which holds every number of sections 25, 25.3 and 25.4 of
+`MODEL-NOTES.md` that comes from these runs.
 
 ```bash
 python python/examples/ankle_perturbations.py run    --out results/ankle-perturbations \
     --vantveld2021a DIR_A --vantveld2021b DIR_B
 python python/examples/ankle_perturbations.py people --out results/ankle-perturbations \
     --vantveld2021a DIR_A --vantveld2021b DIR_B
+python python/examples/ankle_perturbations.py run    --out results/ankle-perturbations \
+    --vantveld2021b DIR_B --parts group2,group2-postural
 python python/examples/ankle_perturbations.py report --out results/ankle-perturbations
 ```
 
 `run` builds each scenario from E8 and the published files, and checks first that its points of
 2 ms are those of E8; it keeps for each run a small `.npz` of the signals it measures and a `.json`
 record, deletes the run (`--keep-runs` keeps it), and can be stopped and started again; `--parts`
-runs a part (`spacing`, `smooth`, `ramps`). On an AMD Ryzen 5 7500X3D with Java 25 and no other run
-at the same time, a run of `spacing` or `smooth` takes about 5 minutes and one of `ramps` 20 to 26,
-about five and a half hours for the 27 runs; `people` takes about 2 minutes.
+runs a part (`spacing`, `smooth`, `ramps`, `group2`, `group2-postural`; the last two are not run
+unless named). On an AMD Ryzen 5 7500X3D with Java 25 and no other run at the same time, a run of
+`spacing` or `smooth` takes about 5 minutes and one of `ramps` 20 to 26, about five and a half hours
+for the 27 runs; one of `group2` takes a few per cent longer than one of `ramps`; `people` takes about
+2 minutes.
 
 ## Measure the recruitment in a trapezoid and ΔF in a triangle
 

@@ -35,7 +35,8 @@ the file that was read.
   the soleus and the gastrocnemii on the acceleration, the velocity and the duration of the ramp,
   against those of ReMoto, the same code on both (`MODEL-NOTES.md`, section 25). Issue #145, the
   same dependence of M1 over its first 10 ms (`MODEL-NOTES.md`, section 25.2). Issue #147, the same
-  dependence in ReMoto from the 12 trials of subject 1 (`MODEL-NOTES.md`, section 25).
+  dependence in ReMoto from the 12 trials of subject 1 (`MODEL-NOTES.md`, section 25). Issue #146,
+the M2 of the triceps surae with the group II afferents of ReMoto on (`MODEL-NOTES.md`, section 25.4).
 - Reader: `pyremoto.datasets.load_vantveld2021b` (issue #147), which checks `Data.zip` against the
   table below and reads each trial from it, without extracting it, with the start of each ramp on
   the clock of the actuator and on that of the EMG; `python/examples/ankle_perturbations.py`
