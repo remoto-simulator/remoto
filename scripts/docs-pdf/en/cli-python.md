@@ -234,6 +234,7 @@ column.
 | `cv2` | spikes | the CV2 of the intervals, unit by unit |
 | `rate_mean`, `rate_sd` (and the same for `isicv` and `cv2`) | spikes | the mean and standard deviation across units, in place of the median |
 | `rate_coverage` (and `isicv_`, `cv2_`) | spikes | the coverage, in %, of a recorded distribution, given with `--reference` |
+| `coherence` | spikes, of one nucleus or two | the mean coherence, in a band of frequencies, between the spike trains of two groups of units: `coherence(disparos-TA,2000,32000,1,5,12)`, from 1 to 5 Hz, between two groups of 12 units; with `disparos-SOL+disparos-MG`, one group from each nucleus. The window has 2 s or more, and without the last argument each group has half of the units that fire |
 
 `rate`, `isicv` and `cv2` only count a unit with three intervals or more, and take a fourth argument, the
 longest interval that counts, in ms (above it is a pause): `cv2(disparos-SOL,2000,5000,300)`. A measure
@@ -375,7 +376,7 @@ scenarios, runs simulations and talks to a server (it needs only numpy and reque
 |---|---|---|
 | `neo` | neo, quantities | `to_neo`: the result as a `neo.Block`, for Elephant and SpikeInterface |
 | `nwb` | pynwb | `to_nwb`, `write_nwb`: the Neurodata Without Borders file |
-| `calibrate` | optuna | `calibrate`: finding the descending command that gives a rate or a force |
+| `calibrate` | optuna, scipy | `calibrate`: finding the descending command that gives a rate, a force or a coherence |
 | `analysis` | scipy | `steady`, `emg_spectrum` and `emg_periodogram`: the filters and the spectrum to measure a contraction as an experiment does |
 | `datasets` | scipy, h5py | `pyremoto.datasets`: the readers of the public datasets (MAT files, version 7.3 included) |
 
@@ -449,7 +450,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `Signals` | the signals of a recorded neuron: `columns["Vs"]`, with the units in `units` |
 | `sweep_local(scenario, parameter, values, measures, folder, seeds=, design=, ...)` | `remoto sweep` called from Python; returns one line (a dict) per simulation, and `.summary` with `seeds`; with `design=` (a CSV file or a list of dicts), one line per row of the design |
 | `Client(address)` | a ReMoto server: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
-| `calibrate(scenario, targets, ...)`, `rate_targets(...)`, `set_descending_command(...)` | searching for or setting the descending command (extra `calibrate`) |
+| `calibrate(scenario, targets, ...)`, `rate_targets(...)`, `set_descending_command(...)`, `common_modulation(...)` | searching for or setting the descending command, of one tract or several, with a common modulation when asked for (extra `calibrate`) |
 | `steady(series, from, to, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `emg_periodogram(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)`, `parallel_cascade(...)` | measuring a contraction as an experiment does (extra `analysis`) |
 | `threshold_tracking("motor", temperature_c=34)` | the four protocols of the excitability of nerves on the node of Ranvier, as a `ThresholdTracking`: the curves and, by name, the `measures`, their `units` and `how` each is taken |
 | `cmap_scan(scenario, nerve, output, intensities, ...)`, `incremental_mune(scan)`, `staircase_mune(scan)`, `munix(m_wave, contractions)` | the number of motor units as the clinic estimates it: the CMAP scan, the incremental method, the staircase and the index (`munix` needs the extra `analysis`) |

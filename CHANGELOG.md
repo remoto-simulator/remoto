@@ -141,6 +141,27 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - A tract with half the noise raises the start by about 1 Hz.
 
   No default changes, no public scenario changes, and no result changes.
+- **The coherence between groups of motor units as a measure of `remoto sweep`, and a `calibrate` that
+  searches several tracts and a common modulation** (issue #153).
+  `coherence(disparos-TA,2000,32000,1,5,12)` is the mean coherence from 1 to 5 Hz between the cumulative
+  spike trains of two groups of 12 units, with the definition of `cumulative_coherence` of pyremoto
+  (section 26.2 of `MODEL-NOTES.md`), and `disparos-SOL+disparos-MG` takes one group from each muscle. It
+  goes with `--seeds`, in the batches of the site and, in pyremoto, as a target of `calibrate`. There,
+  `tract=` takes a list, with the properties of each tract by its name (`"CM_ext.rate_hz"`);
+  `"slow_depth"` and `"beta_depth"` search the depth of the two common modulations of section 26.3, drawn
+  again for each seed (`common_modulation`); `weights=` gives each target a weight, 1 without one; and
+  the result says when the cost stopped falling (`last_drop`) and which candidates are near the best
+  (`near`). The calls of before give the same search: one tract, no modulation, every weight 1. Section
+  26.3 has a trial of it beside the 24 runs of the grid of that section. pyremoto is now 0.11.0.
+
+### Fixed
+
+- **The rate that `set_descending_command` writes is the rate that runs** (issue #153). In a tract with no
+  signal on it, the rate went to `MEAN` as 1000/rate, and the engine reads `MEAN` as a whole number of ms:
+  141.6 spikes/s, 7.06 ms, ran as 7 ms, 142.9 spikes/s, and `calibrate` searched a staircase of rates. A
+  rate whose interval is not a whole number of ms now goes to a constant signal on the rate, which runs as
+  written. A scenario saved by an earlier `set_descending_command` or `calibrate` keeps what it had, and
+  runs as it ran; a tract with a constant signal was never affected. The engine did not change.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

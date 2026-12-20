@@ -230,6 +230,7 @@ Cada **medida** é `[nome=]função(saída[,de,até])`: a função, o nome da sa
 | `cv2` | disparos | o CV2 dos intervalos, unidade por unidade |
 | `rate_mean`, `rate_sd` (e o mesmo para `isicv` e `cv2`) | disparos | a média e o desvio-padrão entre as unidades, no lugar da mediana |
 | `rate_coverage` (e `isicv_`, `cv2_`) | disparos | a cobertura, em %, de uma distribuição registrada, dada com `--reference` |
+| `coherence` | disparos, de um núcleo ou de dois | a coerência média, numa faixa de frequência, entre os trens de disparo de dois grupos de unidades: `coherence(disparos-TA,2000,32000,1,5,12)`, de 1 a 5 Hz, entre dois grupos de 12 unidades; com `disparos-SOL+disparos-MG`, um grupo de cada núcleo. A janela tem 2 s ou mais, e sem o último argumento cada grupo tem metade das unidades que disparam |
 
 `rate`, `isicv` e `cv2` só contam a unidade com três intervalos ou mais, e aceitam um quarto argumento, o
 maior intervalo que conta, em ms (acima dele é pausa): `cv2(disparos-SOL,2000,5000,300)`. Uma medida que
@@ -372,7 +373,7 @@ roda simulações e fala com um servidor (precisa só do numpy e do requests).
 |---|---|---|
 | `neo` | neo, quantities | `to_neo`: o resultado como um `neo.Block`, para o Elephant e o SpikeInterface |
 | `nwb` | pynwb | `to_nwb`, `write_nwb`: o arquivo Neurodata Without Borders |
-| `calibrate` | optuna | `calibrate`: achar o comando descendente que dá uma taxa ou uma força |
+| `calibrate` | optuna, scipy | `calibrate`: achar o comando descendente que dá uma taxa, uma força ou uma coerência |
 | `analysis` | scipy | `steady`, `emg_spectrum` e `emg_periodogram`: os filtros e o espectro para medir uma contração como num experimento |
 | `datasets` | scipy, h5py | `pyremoto.datasets`: os leitores dos conjuntos públicos (arquivos MAT, inclusive a versão 7.3) |
 
@@ -444,7 +445,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `Signals` | os sinais de um neurônio guardado: `columns["Vs"]`, com as unidades em `units` |
 | `sweep_local(cenário, parâmetro, valores, medidas, pasta, seeds=, design=, ...)` | o `remoto sweep` chamado do Python; devolve uma linha (um dict) por simulação, e `.summary` com `--seeds`; com `design=` (um CSV ou uma lista de dicts), uma linha por linha do plano |
 | `Client(endereço)` | um servidor do ReMoto: `.run(...)`, `.run_batch(...)`, `.submit`, `.wait`, `.download`, `.public_scenarios()`, `.scenarios()` |
-| `calibrate(cenário, alvos, ...)`, `rate_targets(...)`, `set_descending_command(...)` | procurar ou gravar o comando descendente (extra `calibrate`) |
+| `calibrate(cenário, alvos, ...)`, `rate_targets(...)`, `set_descending_command(...)`, `common_modulation(...)` | procurar ou gravar o comando descendente, de um trato ou de vários, com uma modulação comum se ela for pedida (extra `calibrate`) |
 | `steady(série, de, até, ...)`, `discharge_statistics(...)`, `power_law(...)`, `emg_spectrum(...)`, `emg_periodogram(...)`, `population_synchrony(...)`, `cumulative_coherence(...)`, `evoked_response(...)`, `parallel_cascade(...)` | medir uma contração como num experimento (extra `analysis`) |
 | `threshold_tracking("motor", temperature_c=34)` | os quatro protocolos da excitabilidade de nervos no nó de Ranvier, num `ThresholdTracking`: as curvas e, pelo nome, as medidas (`measures`), as unidades (`units`) e como cada uma é tirada (`how`) |
 | `cmap_scan(cenário, nervo, saída, intensidades, ...)`, `incremental_mune(scan)`, `staircase_mune(scan)`, `munix(onda_m, contrações)` | o número de unidades motoras como a clínica o estima: a varredura da onda M, o método incremental, a escada e o índice (`munix` precisa do extra `analysis`) |

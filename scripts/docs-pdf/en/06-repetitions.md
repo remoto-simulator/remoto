@@ -96,11 +96,17 @@ The functions depend on the kind of output:
 | `isicv` | spikes | The CV of the interspike intervals, unit by unit; the median |
 | `cv2` | spikes | The CV₂ of the intervals, unit by unit; the median |
 | `rate_mean`, `rate_sd`, `isicv_mean`, `isicv_sd`, `cv2_mean`, `cv2_sd` | spikes | The mean and the standard deviation across the units, instead of the median |
+| `coherence` | spikes, of one nucleus or two | The mean coherence, in a band of frequencies, between the spike trains of two groups of units: their common input, from 0 to 1 |
 
 `rate`, `isicv` and `cv2` only count a unit with three intervals or more in the window, and take a fourth
 argument, the longest interval that counts, in ms (above it, it is a pause): `cv2(disparos-SOL, 2000, 5000,
 300)`. In a reflex scenario, where each motoneuron fires only once, these three have nothing to measure
 (n = 0); use `count` or `units`.
+
+`coherence(disparos-SOL, 1000, 11000, 1, 5, 12)` is the mean coherence from 1 to 5 Hz between two groups of 12
+units, from 1 to 11 s. It needs the window, of 2 s or more, and the band in Hz; the number of units per group
+is optional (half of those that fire, without it). `disparos-SOL+disparos-MG` takes one group from each
+nucleus. It grows with the number of units per group: compare it with a recording at the same number.
 
 `latency` and `duration` are the measures of the CMAP in the study of the `aidp-*` scenarios (Cardoso de
 Oliveira et al., 2022): the response begins when it leaves the baseline, the mean of the series before the

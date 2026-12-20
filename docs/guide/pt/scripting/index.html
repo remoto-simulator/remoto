@@ -463,6 +463,12 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                 <td>disparos, unidade por unidade</td>
                 <td>a cobertura geométrica (%) de uma distribuição de referência pelas unidades simuladas</td>
               </tr>
+              <tr>
+                <th scope="row"><code>coherence</code></th>
+                <td>disparos, de um núcleo ou de dois</td>
+                <td>a coerência média, numa faixa de frequência, entre os trens de disparo cumulativos de dois grupos de
+                  unidades: a entrada comum delas (0 a 1)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -498,6 +504,14 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             aqui, e o número depende delas: a densidade de cada amostra é uma estimativa por núcleo gaussiano com a
             largura da regra de Scott, e cada densidade é dividida pelo seu pico. Uma cobertura calculada aqui se
             compara com outra calculada aqui; com os valores publicados, só aproximadamente.</p>
+          <p><code>coherence(disparos-TA,2000,32000,1,5,12)</code> é a coerência média de 1 a 5&nbsp;Hz entre dois grupos de
+            12 unidades do tibial anterior, de 2 a 32&nbsp;s. A janela (de 2&nbsp;s ou mais) e a faixa em Hz são
+            obrigatórias; o último argumento, o número de unidades de cada grupo, é opcional: sem ele, metade das unidades
+            que disparam. Duas saídas juntas por <code>+</code> dão um grupo de cada uma:
+            <code>coherence(disparos-SOL+disparos-MG,2000,32000,1,5,12)</code>. É a <code>cumulative_coherence</code> do
+            <a href="#python">pyremoto</a> com os valores padrão (janelas de 1&nbsp;s, a média de 100 pares de grupos ao
+            acaso), com outros sorteios dos grupos. Ela cresce com o número de unidades por grupo, então compare com um
+            registro no número de unidades do registro. Menos unidades do que os grupos pedem dão célula vazia.</p>
           <p>As simulações rodam uma depois da outra, então o tempo total é o de uma vezes o número de valores, a não
             ser que <a href="#sweep-parallel"><code>--parallel</code></a> rode várias ao mesmo tempo (para dividir
             entre máquinas, veja <a href="#batch">Em lote</a>). A tabela sai na saída padrão e em
@@ -1176,14 +1190,16 @@ posterior.draw(10, seed=1)                      <span class="c"># linhas para ro
             do <a href="https://optuna.org" target="_blank" rel="noopener">Optuna</a> (o Tree-structured Parzen Estimator): o número de
             <b>axônios</b>, a probabilidade de <b>conexão</b> de um axônio com cada motoneurônio, a <b>taxa</b> média
             de cada axônio e, se você pedir, a <b>ordem</b> do processo gama, que é um número contínuo. Os
-            motoneurônios não são tocados. O Optuna é um extra do pacote:
+            motoneurônios não são tocados. O Optuna é um extra do pacote, com o SciPy da modulação comum, mais abaixo:
             <code>pip install "./python[calibrate]"</code>.</p>
           <p class="mt-11">Os alvos são medidas do <code>remoto sweep</code> com o valor que cada uma deve ter.
             <code>rate_targets</code> escreve as duas de costume, a média e o desvio-padrão entre as unidades da taxa
             de disparo (<code>rate_mean</code> e <code>rate_sd</code>); com uma força é igual,
-            <code>{"mean(forca-SOL,500,1500)": 150}</code>. O custo de um candidato é <code>relative_error</code>, a
-            soma de <code>|alvo − simulado| / |alvo|</code> sobre os alvos; um candidato cuja medida não existe custa
-            1000, muito acima de qualquer erro.</p>
+            <code>{"mean(forca-SOL,500,1500)": 150}</code>, e com a entrada comum também,
+            <code>{"coherence(disparos-SOL,1000,11000,1,5,12)": 0.3}</code>. O custo de um candidato é
+            <code>relative_error</code>, a soma de <code>|alvo − simulado| / |alvo|</code> sobre os alvos, cada um vezes o
+            seu peso quando <code>weights=</code> dá um; um candidato cuja medida não existe custa 1000, muito acima de
+            qualquer erro.</p>
         </div>
         <pre class="term">from pyremoto import Scenario, calibrate, rate_targets
 
@@ -1196,6 +1212,8 @@ achado = calibrate(cenario, alvos, duration_ms=1500, n_trials=25,
 achado.params                              <span class="c"># o melhor comando: axons, connectivity, rate_hz, order</span>
 achado.measures, achado.cost               <span class="c"># o que ele deu, e a que distância dos alvos</span>
 achado.scenario.save("calibrado.json")     <span class="c"># o cenário com esse comando gravado</span>
+achado.last_drop, achado.best_so_far       <span class="c"># a tentativa em que o custo parou de cair, e a curva dele</span>
+achado.near(0.1), achado.spread(0.1)       <span class="c"># os comandos a até 0,1 do menor custo, e as faixas deles</span>
 for t in achado.trials:                    <span class="c"># cada candidato: um Trial com number, params, measures, cost</span>
     print(t.number, t.params, t.cost)</pre>
         <div class="prose">
@@ -1207,9 +1225,20 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
             de sementes em simulações: é o que há de mais pesado nesta página. A mesma chamada tenta os mesmos
             candidatos (<code>sampler_seed</code>), e o cenário dado não é alterado.
             <code>set_descending_command</code> grava um comando num cenário sem procurar:
-            <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>. A taxa vai para onde o
-            cenário a declara: para o sinal constante do trato, quando ele tem um, ou para o intervalo médio, já
-            que o motor soma os dois.</p>
+            <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>. A taxa que ele grava é a que
+            roda: vai para o sinal constante do trato, quando ele tem um; para o intervalo médio, quando esse é um número
+            inteiro de ms, que é como o motor o lê; e, fora isso, para um sinal constante.</p>
+          <p class="mt-11">O comando pode ser de <b>vários tratos</b>, <code>tract=["CM_ext", "RBE_ext"]</code>, cada um
+            procurado com os seus valores (<code>"CM_ext.rate_hz"</code>), e ter uma <b>modulação comum a todos os
+            axônios</b>, cujas profundidades são mais duas chaves do espaço, como fração da taxa: <code>slow_depth</code>,
+            abaixo de 5&nbsp;Hz, e <code>beta_depth</code>, de 15 a 30&nbsp;Hz. Elas aumentam a coerência entre as unidades
+            na faixa delas e, a lenta mais que a outra, a variabilidade da força (seção 26.3 do
+            <code>MODEL-NOTES.md</code>). Os sinais são os de <code>common_modulation</code>, sorteados de cada semente.</p>
+          <p class="mt-11">O resultado também diz <b>como foi a busca</b>. Uma última queda do custo entre as últimas
+            tentativas diz que ela não tinha assentado. Um parâmetro que assume valores muito diferentes quase com o mesmo
+            custo (<code>spread</code>, contra <code>achado.space</code>) não é determinado por esses alvos; uma faixa
+            estreita pode só dizer que a busca não olhou outro lugar. Isso mede o ajuste aos alvos, e não valida o
+            comando.</p>
         </div>
         <h3 class="mt-14">Medir uma contração como num experimento</h3>
         <div class="prose">

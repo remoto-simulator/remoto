@@ -110,7 +110,7 @@ The status is what the comparison found, in its condition only:
 | Coherence between the cumulative spike trains of two groups of units of the TA, 1 to 5 and 15 to 30 Hz, isometric dorsiflexion at 15 to 30% MVC | A11 as published | Zicher et al. (2025), 7 people, decomposed here (CC BY 4.0) | 0.07 to 0.15 and 0.038 to 0.056, against medians of 0.61 to 0.66 and 0.28 to 0.32: below every person at every level | seeds 1 to 3, 2 to 32 s, as many units a group as the median of the people (10 to 13) | does not reproduce | section 26 |
 | CV of the force of the TA, isometric dorsiflexion at 15 to 30% MVC | A11 as published | Zicher et al. (2025), 7 people (CC BY 4.0) | medians of the seeds 1.16 to 2.09%, against medians of the people of 1.36 to 1.73% (range 0.88 to 4.58%); one seed of three at 20% above the range (2.78% against 2.57%) | seeds 1 to 3, 2 to 32 s; the people about 55 s of the hold | reproduces | section 26 |
 | Coherence of the EEG with the cumulative spike train of the TA, 15 to 30 Hz | A11 with an oscillation of 15 to 30 Hz added to the rate of its tract | Zicher et al. (2025), 7 people (CC BY 4.0) | that of the oscillation itself 0.39 to 0.45 at 2.5% of the rate, against medians of the EEG of 0.049 to 0.086 (27 of the 56 contractions above the chance level of 0.053) | grid at 20%, seed 1 | open: ReMoto has no EEG, and its oscillation bounds the coherence from above, the EEG of the people from below | section 26 |
-| Force CV and the two coherences between groups together, TA, 15 to 30% MVC | A11 with a slow common modulation (d) and a beta oscillation (b) added to the rate of its tract, gamma orders 1, 4 and 10 | Zicher et al. (2025), 7 people (CC BY 4.0) | none of the 24 puts the three in the middle half of the people at 20%; one (d = 1%, b = 2.5%, order 4) puts the force CV and both coherences in their range at 20% with seed 1, and does so in 1 of 12 runs at 15 to 30% with seeds 1 to 3 (the coherence from 1 to 5 Hz below every person at 15, 25 and 30%; the force CV above every person with two seeds at 20%) | grid of 24 commands at 20%, seed 1; the best one at 15 to 30%, seeds 1 to 3 | does not reproduce | section 26 |
+| Force CV and the two coherences between groups together, TA, 15 to 30% MVC | A11 with a slow common modulation (d) and a beta oscillation (b) added to the rate of its tract, gamma orders 1, 4 and 10 | Zicher et al. (2025), 7 people (CC BY 4.0) | none of the 24 of a grid, and none of 24 more of a search, puts the three in the middle half of the people at 20%; one of the grid (d = 1%, b = 2.5%, order 4) puts the force CV and both coherences in their range at 20% with seed 1, and does so in 1 of 12 runs at 15 to 30% with seeds 1 to 3 (the coherence from 1 to 5 Hz below every person at 15, 25 and 30%; the force CV above every person with two seeds at 20%) | grid of 24 commands at 20%, seed 1; the best one at 15 to 30%, seeds 1 to 3; the search of `calibrate`, 24 commands at 20%, seed 1 | does not reproduce | section 26 |
 | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m) and with no command (rest) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 37.1 N·m/rad at −4.30 N·m and 18.1 at rest, against medians of 90.9 (75.9–105.2) at −5 N·m and 51.6 (31.9–79.9) at 0 N·m; below the lowest period of every subject (45.7–90.3 and 20.1–55.6); 36.8 to 54.7 over seeds 1 to 3 and a point every 0.5 to 4 ms, with no trend in the spacing, every run below the median of every subject | seed 1 (seeds 1 to 3 in section 25.3), step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both | does not reproduce | section 25; the spacing of the points and the seeds, section 25.3 |
 | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m (22.4 to 26.3 over the runs of section 25.3), 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25; what sets it, sections 25.2 and 25.5 |
 | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle | the variant of `ankle-position-perturbations` with a point every 1 ms, with `hillShortRangeStiffness` [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.29 N·m K 89.7, 116.5 and 128.4 N·m/rad, against 90.9 (75.9–105.2) at −5 N·m: in the range with 30 ms, above it with 100 and 300; G 3.60, 5.88 and 8.05 N·m·s/rad, against 10.94 (8.15–19.60): below every subject; at rest unchanged (18.0) | seed 1, step 0.05 ms, the same identification, linear between two runs on either side of −4.29 N·m; τ has no source | open: K in the range for one τ of three, G below the range for all three | section 25.1 |
@@ -5410,6 +5410,38 @@ order 4), three seeds a level, against the people of each level:
 - **So no command of the grid reproduces the three measures together**: none puts them in the
   middle half of the people at 20%, and the one that puts them in their range at 20% with seed 1
   leaves it at the other levels and with the other seeds.
+
+**A trial of `calibrate` on the same case** (issue #153). It tries the tool; it does not choose a command.
+`calibrate` of pyremoto searched the rate (130 to 150 spikes/s), the gamma order (1 to 10), d (0 to 5%) and
+b (0 to 10%) with 24 runs of 32 s, as many as the grid, all with seed 1. The cost is the sum of the relative
+errors against the medians of the people at 20% (force CV 1.36%, CST coherence 0.62 and 0.32) and against a
+torque of 20% MVC, the last with a weight of 5, so that 1% MVC off costs 0.25. The best trial then ran with
+seeds 2 and 3. The part `search` of `corticomuscular_coherence.py` makes it; step 0.05 ms, engine
+`remoto-legacy-…-srs1-jnt1`. The costs of the table are all from the measures of the tables above, so those
+of the search are beside those of the grid:
+
+| run | seed | d | b | order | rate (spikes/s) | torque (% MVC) | force CV (%) | CST coh. 1–5 Hz | CST coh. 15–30 Hz | β–CST coh. | cost | in the range |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| grid, lowest cost | 1 | 0% | 2.5% | 4 | 141.7 | 19.9 | 1.53 | 0.12 | 0.166 | 0.419 | 1.44 | y·yy |
+| grid, in the range on all four | 1 | 1% | 2.5% | 4 | 142.1 | 20.0 | 2.06 | 0.26 | 0.193 | 0.445 | 1.49 | yyyy |
+| search, lowest cost (trial 19) | 1 | 0.12% | 2.99% | 4.9 | 144.0 | 20.9 | 2.38 | 0.10 | 0.229 | 0.501 | 2.11 | y·yy |
+| the same command | 2 | 0.12% | 2.99% | 4.9 | 144.0 | 21.2 | 2.27 | 0.12 | 0.243 | 0.532 | 2.03 | y·yy |
+| the same command | 3 | 0.12% | 2.99% | 4.9 | 144.0 | 23.7 | 2.34 | 0.12 | 0.233 | 0.503 | 2.72 | y·yy |
+| search, in the range on all four (trial 20) | 1 | 0.98% | 1.81% | 4.6 | 143.3 | 20.9 | 2.27 | 0.28 | 0.107 | 0.313 | 2.11 | yyyy |
+
+- **With as many runs of 32 s, the search found no better command than the grid.** Its lowest cost is 2.11,
+  against 1.44, and nine of the 24 runs of the grid are below 2.11. The two did not have the same task: the
+  grid took the rate of each command from one or two short runs of 6 s, and the search had to find it among
+  the 24. The level is 0.2 to 0.4 of the cost in the six best trials.
+- **It did not settle on one command.** The sampler draws its first 10 trials at random; the lowest cost that
+  the search saw fell from 3.01 in them to 2.20 at trial 19 (counted from 0), and not in the four after it.
+  Five trials are within 0.1 of it, with the order from 2.4 to 4.9, d from 0.12 to 0.98% and b from 1.3 to 4.2%.
+- **The seed moves the cost more than the choice among those five:** the best command gives 2.03 to 2.72
+  over three seeds. One seed for each candidate does not rank them; `seeds=` of `calibrate` runs several.
+- **Both point to the same place.** One trial is in the range of the people on all four criteria, and it is
+  near the only one of the grid that is. The cost puts it first in neither: the sum of the distances to the
+  medians is not the criterion of the ranges. No trial puts the three measures in the middle half of the
+  people, as no run of the grid does.
 
 No default of the model was changed. The grid is a search on one level and one seed, and the check
 of its best command at four levels and three seeds is against the same people: a fit, not a test on

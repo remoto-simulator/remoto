@@ -16,7 +16,7 @@ From the root of the repository:
 pip install ./python              # reading runs, scenarios, the API client
 pip install "./python[neo]"       # + export to Neo
 pip install "./python[nwb]"       # + export to NWB
-pip install "./python[calibrate]" # + calibration of a descending command (Optuna)
+pip install "./python[calibrate]" # + calibration of a descending command (Optuna, SciPy)
 pip install "./python[analysis]"  # + filters and the measures of a steady contraction (SciPy)
 pip install "./python[datasets]"  # + the readers of the public datasets (SciPy, h5py)
 ```
@@ -204,13 +204,17 @@ found.params                               # the best command: axons, connectivi
 found.measures, found.cost                 # what it gave, and how far from the targets
 found.scenario.save("calibrated.json")     # the scenario with that command written in
 found.trials                               # every candidate, a Trial: number, params, measures, cost
+found.last_drop, found.near(0.1)           # when the cost stopped falling, and the commands near the best
 ```
 
 **The targets** are measures of `remoto sweep` with the value each should have. `rate_targets`
 writes the mean and the standard deviation across units of the discharge rate (`rate_mean` and
 `rate_sd`: the rate of a unit is 1000 over its mean interspike interval in the window, for the
 units with three intervals or more). Any other measure works the same way, a force for example:
-`{"mean(forca-SOL,500,1500)": 150}`.
+`{"mean(forca-SOL,500,1500)": 150}`. So does the common input of the motoneurons,
+`{"coherence(disparos-SOL,1000,11000,1,5,12)": 0.3}`: the mean coherence from 1 to 5 Hz between the
+spike trains of two groups of 12 units, the definition of `cumulative_coherence` (below), and between
+two nuclei with `disparos-SOL+disparos-MG`.
 
 **The cost** of a candidate is `relative_error`: the sum over the targets of
 `|target − simulated| / |target|`. With the two targets of `rate_targets` it is the cost of the
@@ -221,7 +225,8 @@ unit in time; the optimization script MyoGen publishes
 across units of their mean rates, which is `rate_sd` here, and adds two penalties that are not in
 the article. This package follows the equation of the article with the standard deviation of the
 script, and no penalty. A candidate whose measure does not exist (a pool that does not fire) costs
-`undefined=1000`, far above any error.
+`undefined=1000`, far above any error. `weights={measure: weight}` multiplies the error of a target,
+1 for each one without a weight; a target of weight 0 is measured and does not count.
 
 **The space.** Without `space`, 100 to 1000 axons, a probability of 0 to 1 and 10 to 250 Hz, the
 ranges of that article, and the tract keeps the process the scenario gives it. `"order": (low,
@@ -229,17 +234,46 @@ high)` searches the gamma order too, a continuous number (engine `gam1` or later
 the whole part of the order counted). A property left out of the space stays as it is, and
 `nuclei=["SOL"]` limits the connectivity to those pools.
 
+**Several tracts, and a common modulation.** `tract=["CM_ext", "RBE_ext"]` searches the properties of
+each tract with its own values, and the parameters are named by the tract (`"CM_ext.rate_hz"`). A
+range given for `"rate_hz"` is that of each tract, and one given for `"CM_ext.rate_hz"` that of this
+one alone. Two more keys of the space modulate the rate of all the axons of all the tracts together,
+as a fraction of it: `"slow_depth"`, a slow modulation (Gaussian noise below 5 Hz), and
+`"beta_depth"`, an oscillation in the beta band (15 to 30 Hz), the two signals of section 26.3 of
+`MODEL-NOTES.md`. `common_modulation(seed, duration_ms)` gives them. They are drawn from each seed, so
+each of `seeds=` runs with a realization of its own:
+
+```python
+found = calibrate("contraction.json", {"mean(torque,2000,32000)": 3.8, "cv(torque,2000,32000)": 0.0136,
+                                       "coherence(disparos-TA,2000,32000,1,5,12)": 0.62,
+                                       "coherence(disparos-TA,2000,32000,15,30,12)": 0.32},
+                  tract="CM_flex", weights={"mean(torque,2000,32000)": 5}, duration_ms=32000, seeds=[1, 2],
+                  space={"rate_hz": (130, 150), "order": (1, 10), "slow_depth": (0, 0.05), "beta_depth": (0, 0.1)})
+```
+
 **What it costs.** Each candidate is one `remoto sweep` over `seeds=` (the seed of the scenario
 alone, without it), each measure averaged across them: `n_trials` times the number of seeds in
 simulations. The same call tries the same candidates (`sampler_seed`; `sampler=` takes any Optuna
 sampler), and `simulate=` replaces the local runner by a function of your own, from the candidate
 scenario to its measures. `set_descending_command` writes a command into a scenario without
-searching.
+searching, the modulation included.
+
+**How well it found it.** `found.best_so_far` is the lowest cost up to each trial, and
+`found.last_drop` the trial at which it stopped falling: one among the last trials says that the
+search had not settled. `found.near(0.1)` gives the trials whose cost is within 0.1 of the lowest, and
+`found.spread(0.1)` the lowest and the highest value of each parameter among them. A parameter that
+goes over much of its range (`found.space`) at almost the same cost is not determined by these
+targets; a narrow one may only mean that the search looked nowhere else. `found.candidate(trial, seed)`
+is the scenario with the command of any trial, to run again. All of it measures the fit to the
+targets, and none of it validates the command.
 
 **Where the rate is written.** A scenario declares the rate of a tract as a mean interval or as a
-constant modulating signal, and the engine adds the two. `rate_hz` goes where the scenario has it:
+constant modulating signal, and the engine adds the two. It reads the mean interval as a whole number
+of ms, the fraction cut off: the 7.06 ms of 141.6 spikes/s run as 7, 142.9 spikes/s. So `rate_hz` goes
 into the constant signal when the tract has one (`projectfr-force-variability`), into the mean
-interval otherwise. A tract whose rate follows a ramp or a series of points has no single rate, and
+interval when that is a whole number of ms, and otherwise into a constant signal that takes its place,
+over any duration. Before pyremoto 0.9.0 the interval was written with its fraction, and the tract
+ran at another rate. A tract whose rate follows a ramp or a series of points has no single rate, and
 `rate_hz` is refused for it.
 
 ## Read a run
@@ -470,7 +504,8 @@ law.slope, law.low, law.high                             # the slope in log-log,
   mean), `PSI = (NCI − NCI_indep) ÷ NCI_indep`. It takes the spikes as `discharge_statistics` does and
   returns a `Synchrony`, with the index and its parts. For independent units it is about zero,
   slightly below, since a unit does not fire twice in one bin.
-- **`cumulative_coherence`** is the coherence between the cumulative spike trains (the spikes of a
+- **`cumulative_coherence`** (the `coherence` of `remoto sweep`, with its defaults and other draws of the
+  groups) is the coherence between the cumulative spike trains (the spikes of a
   group of units counted in bins of 1 ms) of two groups of units, the measure of the input they
   share. Each draw splits the active units of a muscle at random into two equal groups, or, with
   `other=`, takes as many from each of two muscles; the estimate is Welch's, in windows of 1 s that

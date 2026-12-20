@@ -470,6 +470,12 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
                 <td>spikes, unit by unit</td>
                 <td>the geometric coverage (%) of a reference distribution by the simulated units</td>
               </tr>
+              <tr>
+                <th scope="row"><code>coherence</code></th>
+                <td>spikes, one nucleus or two</td>
+                <td>the mean coherence, in a band of frequencies, between the cumulative spike trains of two groups of
+                  units: their common input (0 to 1)</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -506,6 +512,15 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             are made here, and the number depends on both: the density of each sample is a Gaussian kernel estimate
             with the bandwidth of Scott's rule, and each density is divided by its own peak. A coverage computed here
             compares with another computed here; with the published values, only approximately.</p>
+          <p><code>coherence(disparos-TA,2000,32000,1,5,12)</code> is the mean coherence from 1 to 5&nbsp;Hz between two
+            groups of 12 units of the tibialis anterior, from 2 to 32&nbsp;s. The window (2&nbsp;s or more) and the band in
+            Hz are required; the last argument, the units of each group, is optional: without it, half of the units that
+            fire. Two outputs joined by <code>+</code> take one group from each:
+            <code>coherence(disparos-SOL+disparos-MG,2000,32000,1,5,12)</code>. It is the <code>cumulative_coherence</code>
+            of <a href="#python">pyremoto</a> with its defaults (windows of 1&nbsp;s, the mean over 100 random pairs of
+            groups), with other draws of the groups. It grows with the number of units per group, so compare it with a
+            recording at the number of units of the recording. Fewer units than the groups ask for give an empty
+            cell.</p>
           <p>The simulations run one after another, so the total time is that of one times the number of values,
             unless <a href="#sweep-parallel"><code>--parallel</code></a> runs several at once (to split them between
             machines, see <a href="#batch">In batch</a>). The table goes to standard output and to
@@ -1184,14 +1199,16 @@ posterior.draw(10, seed=1)                      <span class="c"># rows to run ag
             of <a href="https://optuna.org" target="_blank" rel="noopener">Optuna</a> (the Tree-structured Parzen Estimator): the number
             of <b>axons</b>, the probability of <b>connection</b> of an axon with each motoneuron, the mean
             <b>rate</b> of each axon and, when you ask for it, the <b>order</b> of its gamma process, which is a
-            continuous number. The motoneurons are not touched. Optuna is an extra of the package:
-            <code>pip install "./python[calibrate]"</code>.</p>
+            continuous number. The motoneurons are not touched. Optuna is an extra of the package, with the SciPy of
+            the common modulation below: <code>pip install "./python[calibrate]"</code>.</p>
           <p class="mt-11">The targets are measures of <code>remoto sweep</code> with the value each should have.
             <code>rate_targets</code> writes the usual two, the mean and the standard deviation across units of the
             discharge rate (<code>rate_mean</code> and <code>rate_sd</code>); a force works the same way,
-            <code>{"mean(forca-SOL,500,1500)": 150}</code>. The cost of a candidate is <code>relative_error</code>, the
-            sum of <code>|target − simulated| / |target|</code> over the targets; a candidate whose measure does not
-            exist costs 1000, far above any error.</p>
+            <code>{"mean(forca-SOL,500,1500)": 150}</code>, and so does the common input,
+            <code>{"coherence(disparos-SOL,1000,11000,1,5,12)": 0.3}</code>. The cost of a candidate is
+            <code>relative_error</code>, the sum of <code>|target − simulated| / |target|</code> over the targets, each
+            times its weight when <code>weights=</code> gives one; a candidate whose measure does not exist costs 1000,
+            far above any error.</p>
         </div>
         <pre class="term">from pyremoto import Scenario, calibrate, rate_targets
 
@@ -1204,6 +1221,8 @@ found = calibrate(scenario, targets, duration_ms=1500, n_trials=25,
 found.params                               <span class="c"># the best command: axons, connectivity, rate_hz, order</span>
 found.measures, found.cost                 <span class="c"># what it gave, and how far from the targets</span>
 found.scenario.save("calibrated.json")     <span class="c"># the scenario with that command written in</span>
+found.last_drop, found.best_so_far         <span class="c"># the trial at which the cost stopped falling, and its curve</span>
+found.near(0.1), found.spread(0.1)         <span class="c"># the commands within 0.1 of the lowest cost, and their ranges</span>
 for t in found.trials:                     <span class="c"># every candidate: a Trial with number, params, measures, cost</span>
     print(t.number, t.params, t.cost)</pre>
         <div class="prose">
@@ -1215,9 +1234,20 @@ for t in found.trials:                     <span class="c"># every candidate: a 
             the number of seeds in simulations: it is the heaviest thing on this page. The same call tries the
             same candidates (<code>sampler_seed</code>), and the scenario given is not changed.
             <code>set_descending_command</code> writes a command into a scenario without searching:
-            <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>. The rate goes where the
-            scenario declares it: into the constant signal of the tract when it has one, into its mean interval
-            otherwise, since the engine adds the two.</p>
+            <code>set_descending_command(s, "CM_ext", rate_hz=50, order=2.5)</code>. The rate it writes is the rate
+            that runs: it goes into the constant signal of the tract when it has one, into its mean interval when that
+            is a whole number of ms, which is how the engine reads it, and otherwise into a constant signal.</p>
+          <p class="mt-11">The command can be <b>several tracts</b>, <code>tract=["CM_ext", "RBE_ext"]</code>, each searched
+            with its own values (<code>"CM_ext.rate_hz"</code>), and have a <b>modulation common to all the axons</b>,
+            whose depths are two more keys of the space, as a fraction of the rate: <code>slow_depth</code>, below
+            5&nbsp;Hz, and <code>beta_depth</code>, from 15 to 30&nbsp;Hz. They raise the coherence between the units in
+            their band and, the slow one above all, the variability of the force (section 26.3 of
+            <code>MODEL-NOTES.md</code>). The signals are those of <code>common_modulation</code>, drawn from each seed.</p>
+          <p class="mt-11">The result also says <b>how well the search did</b>. A last drop of the cost among the last trials
+            means that it had not settled. A parameter that takes very different values at almost the same cost
+            (<code>spread</code>, against <code>found.space</code>) is not determined by those targets; a narrow range may
+            only mean that the search looked nowhere else. This measures the fit to the targets, and does not validate the
+            command.</p>
         </div>
         <h3 class="mt-14">Measuring a contraction as an experiment does</h3>
         <div class="prose">

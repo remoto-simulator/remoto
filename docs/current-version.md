@@ -770,6 +770,19 @@ is asymmetric and its denominator is needed. A test pins the value against the s
 computed with scipy. Until the authors of the measure confirm both, a coverage computed here is
 comparable with another computed here, and only approximately with published figures.
 
+`coherence` is the **common input** of the motoneurons: the mean coherence, over a band of
+frequencies, between the cumulative spike trains of two groups of units (issue #153). It is written
+`coherence(disparos-TA,2000,32000,1,5,12)`: the train, the window in ms (2 s or more), the band in Hz
+with both ends included and, last, the units of each group (half of the active ones without it).
+`disparos-SOL+disparos-MG` takes one group from each of two nuclei. The definition is that of
+`cumulative_coherence` of `pyremoto` with its defaults, after Negro et al. (2016): the mean over 100
+random pairs of groups, windows of 1 s without overlap, a Hann taper. The groups are drawn by another
+generator: where every draw gives the same groups (a group with all the units of each of two nuclei)
+the value is that of `pyremoto` to the rounding, and elsewhere the two differ by what 100 draws leave
+(a test on 24 units that share a modulation of 2 Hz, 10 s and 6 units per group: a standard deviation
+of 0.004 from seed to seed around 0.51 from 1 to 5 Hz). A nucleus with too few active units for the
+groups gives an empty cell.
+
 The result screen has the same statistics: the graphics *Mean Discharge Rate per Unit*, *ISI CV
 per Unit* and *ISI CV₂ per Unit* of every neural element with spikes, with the window and the
 longest interval as fields and, with a reference CSV read in the browser, the two distributions
@@ -789,15 +802,19 @@ properties of a descending tract with the Bayesian optimizer of Optuna: the numb
 (`NEURON_TYPE.QUANTITY`), the probability of connection with the motoneurons
 (`CONDUCTANCE_TYPE.CONNECTIVITY` of the synapses `TR <tract>-MN ...`), the mean rate of each axon
 (`NEURON_TYPE.MEAN`, stored as the mean interval) and, when asked, the gamma order
-(`settings.tractStd`), a continuous number since engine `gam1`. Each candidate is one
+(`settings.tractStd`), a continuous number since engine `gam1`. It searches one tract or several, each
+with its own values, and the depth of two modulations of the rate common to every axon, a slow one
+(below 5 Hz) and an oscillation from 15 to 30 Hz (section 26.3 of `MODEL-NOTES.md`). Each candidate is one
 `remoto sweep` over the seeds given, the targets are measures of `--measure` with the value each
-should have, and the cost is the sum of the relative errors against them, the equation of the
-calibration published with MyoGen. The standard deviation of the rate is the one across units
+should have, and the cost is the sum of the relative errors against them, each with its weight (1
+without one), the equation of the calibration published with MyoGen. The standard deviation of the rate is the one across units
 (`rate_sd`), as in the script MyoGen publishes; its article cites eq. 9 of Watanabe et al. (2013),
 the variability of one unit in time, which is not a measure here yet. It costs the number of trials
-times the number of seeds in simulations. The rate is written where the scenario declares it: in
-the constant signal of the tract (`DESCENDING_COMMANDS.AMP`) when it has one, since the engine adds
-a signal to the mean interval. See `python/README.md`.
+times the number of seeds in simulations, and the result says at which trial the cost stopped falling
+and which commands came near the best one. The engine reads `NEURON_TYPE.MEAN` as a whole number of ms,
+so a rate goes there only when its interval is one; any other goes into a constant signal of the tract
+(`DESCENDING_COMMANDS.AMP`), which the engine adds to the mean interval and reads as it is (issue
+#153). See `python/README.md`.
 
 **Global sensitivity of the measures.** `pyremoto.sensitivity` (Python, numpy alone) makes the
 designs of the screening of Morris and of the Sobol indices for a design of `remoto sweep`, and reads

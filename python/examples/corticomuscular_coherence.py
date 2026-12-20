@@ -12,13 +12,17 @@ file measures the three in the people and in ReMoto, with an oscillation in the 
     python python/examples/corticomuscular_coherence.py people --out FOLDER --zicher DIR
     python python/examples/corticomuscular_coherence.py run    --out FOLDER
     python python/examples/corticomuscular_coherence.py report --out FOLDER
+    python python/examples/corticomuscular_coherence.py search --out FOLDER
 
 ``people`` decomposes each file of ``DIR`` (``S1.zip`` to ``S7.zip`` as the repository gives them,
 or their folders) and keeps one JSON record per file in ``FOLDER/people/`` and its spike times in an
 ``.npz`` beside it; it can be stopped and started again. ``run`` simulates what is missing and keeps
 one record per run in ``FOLDER/records/`` (with ``--keep``, it keeps the outputs named of each run, with
 the SHA-256 of all of them in ``outputs.sha256``). ``report`` writes ``FOLDER/report.md`` and
-``FOLDER/summary.json``.
+``FOLDER/summary.json``. ``search`` is a trial of ``pyremoto.calibrate`` on the case of the grid (issue
+#153): as many runs as the grid, at 20% MVC with seed 1, in which the calibration chooses the rate,
+the order and the two depths against the medians of the people; it needs neither the dataset nor the
+other steps, keeps one record per run in ``FOLDER/search/`` and writes ``FOLDER/search/report.md``.
 
 **The people.** Seven men, the right tibialis anterior, isometric dorsiflexion with the knee at 75°
 and the foot at 30° of plantarflexion, trapezoids of 10 s up, 60 s held and 10 s down at 15, 20, 25
@@ -97,7 +101,8 @@ from scipy import signal
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from pyremoto import Scenario, cumulative_coherence, run_local, steady  # noqa: E402
+from pyremoto import (Run, Scenario, calibrate, common_modulation, cumulative_coherence, relative_error,  # noqa: E402
+                      run_local, set_descending_command, steady, sweep_local)
 
 SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 
@@ -126,6 +131,16 @@ LEVEL_TOLERANCE = 1.0  # % MVC: a second short run when the first one misses the
 LEVEL_SEEDS = (1, 2, 3)
 GROUPS = (3, 5, 7, 10, 14, 20)
 TOTALS = (5, 10, 14, 20, 28, 40)
+
+# The search: the people at 20% MVC, as the table of section 26.2 of MODEL-NOTES.md gives them (the
+# lowest, the first quartile, the median, the third quartile and the highest of the seven), the
+# targets (the medians, at the median number of units per group) and the ranges of the grid.
+PEOPLE_20 = {"force_cv": (1.16, 1.30, 1.36, 2.00, 2.57), "cst_low": (0.15, 0.44, 0.62, 0.69, 0.76),
+             "cst_beta": (0.06, 0.13, 0.32, 0.38, 0.55)}
+PEOPLE_20_UNITS, PEOPLE_20_PER_GROUP, PEOPLE_20_EEG = 26, 12, 0.086
+SEARCH_TRIALS = len(GRID)
+SEARCH_SPACE = {"rate_hz": (130.0, 150.0), "order": (1.0, 10.0), "slow_depth": (0.0, 0.05), "beta_depth": (0.0, 0.1)}
+SEARCH_LEVEL_WEIGHT = 5.0  # the level is a condition of the comparison: 1% MVC off it costs 0.25
 
 
 # ---------------------------------------------------------------------------- shared measures
@@ -472,23 +487,9 @@ def ta_rate(percent: float) -> float:
     return float(np.interp(percent, pcts, rates))
 
 
-def noise(seed: int, band: tuple[float | None, float], t_ms: np.ndarray) -> np.ndarray:
-    """Gaussian noise filtered in the band, with unit SD over ``t_ms``: drawn 1 s longer at each end
-    and cut, so that the filter leaves no transient at the ends."""
-    fs = 1000.0 / SERIES_STEP_MS
-    margin = int(1000.0 / SERIES_STEP_MS)
-    x = np.random.default_rng(seed).standard_normal(t_ms.size + 2 * margin)
-    lo, hi = band
-    sos = signal.butter(4, hi / (fs / 2), output="sos") if lo is None else \
-        signal.butter(4, [lo / (fs / 2), hi / (fs / 2)], "band", output="sos")
-    y = signal.sosfiltfilt(sos, x)[margin:margin + t_ms.size]
-    return (y - y.mean()) / y.std()
-
-
 def drive(seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The times (ms), the slow signal s and the beta signal β of a run: drawn from its seed."""
-    t = np.arange(0.0, RUN_MS + SERIES_STEP_MS / 2, SERIES_STEP_MS)
-    return t, noise(1000 + seed, (None, 5.0), t), noise(2000 + seed, BETA_HZ, t)
+    return common_modulation(seed, RUN_MS, SERIES_STEP_MS)
 
 
 def scenario(rate: float, d: float, b: float, order: float, seed: int, duration_ms: float) -> Scenario:
@@ -630,6 +631,90 @@ def run(args) -> None:
             keep_only(folder / "runs" / name, args.keep.split(","))
         elif not args.keep_runs:
             shutil.rmtree(folder / "runs" / name, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------- search
+
+
+def search(args) -> None:
+    """The calibration on the case of the grid: ``SEARCH_TRIALS`` runs, then the best command with the
+    other two seeds. A run is kept under the hash of its scenario, so the search can be stopped and
+    started again: the same call tries the same candidates."""
+    folder = Path(args.out) / "search"
+    (folder / "records").mkdir(parents=True, exist_ok=True)
+    a, b = (int(v) for v in RUN_WINDOW)
+    group = PEOPLE_20_PER_GROUP
+    level, cv = f"mean(torque,{a},{b})", f"cv(torque,{a},{b})"
+    low = f"coherence(disparos-TA,{a},{b},{LOW_HZ[0]:g},{LOW_HZ[1]:g},{group})"
+    beta = f"coherence(disparos-TA,{a},{b},{BETA_HZ[0]:g},{BETA_HZ[1]:g},{group})"
+    targets = {level: GRID_LEVEL / 100.0 * TA_MVC_NM, cv: PEOPLE_20["force_cv"][2] / 100.0,
+               low: PEOPLE_20["cst_low"][2], beta: PEOPLE_20["cst_beta"][2]}
+    weights = {level: SEARCH_LEVEL_WEIGHT}
+
+    def record(candidate: Scenario) -> dict:
+        key = hashlib.sha256(candidate.to_json().encode("utf-8")).hexdigest()[:16]
+        kept, out = folder / "records" / f"{key}.json", folder / "runs" / key
+        if not kept.exists():
+            # a design of one row, whose kept run has its manifest
+            row = sweep_local(candidate, design=[{"seed": candidate.seed}], measures=list(targets), out=out,
+                              keep_runs=True, jar=args.jar, java=args.java)[0]
+            result = Run(out / "run-1")
+            data = {"seed": candidate.seed, "engine": result.manifest.get("engineVersion"),
+                    "measures": {name: row[name] for name in targets}, **measure_run(result, candidate.seed)}
+            kept.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+            shutil.rmtree(out, ignore_errors=True)
+        return json.loads(kept.read_text(encoding="utf-8"))
+
+    base = Scenario.load(SCENARIOS / "recruitment-ta-trapezoid.json")
+    base.duration_ms, base.seed = RUN_MS, 1
+    base.table("CONFIGURATION").set({"TFIN": RUN_MS})
+    # the trapezoid of the scenario goes out: the tract gets a constant rate, as in the grid
+    base.table("DESCENDING_COMMANDS").set({"CD_SIGNAL": "none"}, CD_NUCLEUS="DT", CD_NEURON_TYPE=TRACT)
+    set_descending_command(base, TRACT, rate_hz=ta_rate(GRID_LEVEL))
+
+    def said(trial) -> None:
+        print(trial.number, {k: round(v, 4) for k, v in trial.params.items()}, f"cost {trial.cost:.3f}", flush=True)
+
+    found = calibrate(base, targets, tract=TRACT, space=SEARCH_SPACE, weights=weights, n_trials=args.trials,
+                      simulate=lambda candidate: record(candidate)["measures"], progress=said)
+    lines = ["| trial | seed | d | b | order | rate (spikes/s) | torque (% MVC) | force CV (%) | CST coh. 1–5 Hz "
+             "| CST coh. 15–30 Hz | β–CST coh. | cost | cost, on the measures of the grid | in the range "
+             "| in the middle half |", "|" + "---|" * 15]
+    rows = []
+    for trial, seed in [(t, base.seed) for t in found.trials] + [(found.trials[found.last_drop], s)
+                                                                  for s in LEVEL_SEEDS if s != base.seed]:
+        r = record(found.candidate(trial, seed=seed))
+        got = {"force_cv": r["torque_cv_pct"], "cst_low": at_size(r["cst"], group, "low"),
+               "cst_beta": at_size(r["cst"], group, "beta")}
+        eeg = at_size(r["beta_cst"], PEOPLE_20_UNITS)
+        # the cost of the grid: the same targets on the measures of the table of section 26.3
+        grid = {level: r["torque_mean_pct"] / 100.0 * TA_MVC_NM, cv: got["force_cv"] / 100.0, low: got["cst_low"],
+                beta: got["cst_beta"]}
+        flags = [PEOPLE_20[k][0] <= v <= PEOPLE_20[k][4] for k, v in got.items()] + [eeg >= PEOPLE_20_EEG]
+        half = [PEOPLE_20[k][1] <= v <= PEOPLE_20[k][3] for k, v in got.items()]
+        cost = relative_error(r["measures"], targets, weights=weights)
+        rows.append({"trial": trial.number, "seed": seed, **trial.params, "cost": cost, "beta_cst_matched": eeg,
+                     "cost_on_grid_measures": relative_error(grid, targets, weights=weights), **got, "inside": flags,
+                     "middle": half, "torque_mean_pct": r["torque_mean_pct"], "units": r["units"],
+                     "unit_rate": r["unit_rate"], "cov": r["cov"], "measures": r["measures"], "engine": r["engine"]})
+        p = trial.params
+        lines.append(f"| {trial.number} | {seed} | {100 * p['slow_depth']:.2f}% | {100 * p['beta_depth']:.2f}% | "
+                     f"{p['order']:.1f} | {p['rate_hz']:.1f} | {r['torque_mean_pct']:.1f} | {got['force_cv']:.2f} | "
+                     f"{got['cst_low']:.2f} | {got['cst_beta']:.3f} | {eeg:.3f} | {cost:.3f} | "
+                     f"{rows[-1]['cost_on_grid_measures']:.3f} | {''.join('y' if f else '·' for f in flags)} | "
+                     f"{''.join('y' if f else '·' for f in half)} |")
+    lines += ["", f"The cost stopped falling at trial {found.last_drop} of {len(found.trials)} (counted from 0); "
+              f"the lowest is {found.cost:.3f}."]
+    for margin in (0.1, 0.25):
+        near = found.near(margin)
+        lines.append(f"- within {margin:g} of it: {len(near)} trial(s), {sorted(t.number for t in near)}; " + "; ".join(
+            f"{name} from {lo:.4g} to {hi:.4g} of {found.space[name][0]:g} to {found.space[name][1]:g}"
+            for name, (lo, hi) in found.spread(margin).items()))
+    (folder / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / "summary.json").write_text(json.dumps({"targets": targets, "weights": found.weights, "space": found.space,
+                                                     "best_so_far": found.best_so_far, "rows": rows}, indent=1) + "\n",
+                                         encoding="utf-8")
+    print("\n".join(lines))
 
 
 # ---------------------------------------------------------------------------- report
@@ -783,21 +868,24 @@ def report(args) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="command_name", required=True)
-    for name in ("people", "run", "report"):
+    for name in ("people", "run", "report", "search"):
         p = sub.add_parser(name)
         p.add_argument("--out", required=True)
         if name == "people":
             p.add_argument("--zicher", required=True)
-        if name == "run":
+        if name in ("run", "search"):
             p.add_argument("--jar")
             p.add_argument("--java")
+        if name == "search":
+            p.add_argument("--trials", type=int, default=SEARCH_TRIALS, help="how many commands to try (%(default)s)")
+        if name == "run":
             p.add_argument("--keep-runs", action="store_true")
             p.add_argument("--keep", help="outputs to keep in each run, separated by commas (catalogo,disparos-TA,"
                                           "torque), with outputs.sha256 of all of them; the rest is deleted")
             p.add_argument("--command", action="append",
                            help="d,b,order: a command to run at the four levels with three seeds (repeatable)")
     a = ap.parse_args()
-    {"people": people, "run": run, "report": report}[a.command_name](a)
+    {"people": people, "run": run, "report": report, "search": search}[a.command_name](a)
 
 
 if __name__ == "__main__":

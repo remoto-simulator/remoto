@@ -95,11 +95,17 @@ As funções dependem do tipo da saída:
 | `isicv` | disparos | O CV dos intervalos entre disparos, unidade por unidade; a mediana |
 | `cv2` | disparos | O CV₂ dos intervalos, unidade por unidade; a mediana |
 | `rate_mean`, `rate_sd`, `isicv_mean`, `isicv_sd`, `cv2_mean`, `cv2_sd` | disparos | A média e o desvio-padrão entre as unidades, em vez da mediana |
+| `coherence` | disparos, de um núcleo ou de dois | A coerência média, numa faixa de frequência, entre os trens de disparo de dois grupos de unidades: a entrada comum delas, de 0 a 1 |
 
 `rate`, `isicv` e `cv2` só contam a unidade com três intervalos ou mais na janela, e aceitam um quarto
 argumento, o maior intervalo que conta, em ms (acima dele é uma pausa): `cv2(disparos-SOL, 2000, 5000,
 300)`. Num cenário de reflexo, em que cada motoneurônio dispara uma vez só, essas três não têm o que medir
 (n = 0); use `count` ou `units`.
+
+`coherence(disparos-SOL, 1000, 11000, 1, 5, 12)` é a coerência média de 1 a 5 Hz entre dois grupos de 12
+unidades, de 1 a 11 s. Ela precisa da janela, de 2 s ou mais, e da faixa em Hz; o número de unidades por
+grupo é opcional (sem ele, metade das que disparam). `disparos-SOL+disparos-MG` dá um grupo de cada núcleo.
+Ela cresce com o número de unidades por grupo: compare com um registro no mesmo número.
 
 `latency` e `duration` são as medidas do CMAP no estudo dos cenários `aidp-*` (Cardoso de Oliveira et al.,
 2022): a resposta começa quando sai da linha de base, a média da série antes do estímulo, por 5 % da maior
