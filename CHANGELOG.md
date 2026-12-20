@@ -164,6 +164,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   (De Luca and Merletti, 1988) to the crosstalk within the triceps surae as a share of the EMG of the
   muscle under the electrode (Germer et al., 2021), and how to convert one into the other. Off by default
   (0): no default changes, and the references of the public scenarios are the same.
+- **The frequency of the ankle clonus against the gain, the stiffness and the viscosity** (issue #157).
+  Section 28.1 of `MODEL-NOTES.md` measures the twitch of the whole triceps of E9 against that of
+  people: its contraction time is theirs, 118.5 ms, and its half relaxation, 145 ms, is three standard
+  deviations too long. With the relaxation in their range, 18 points of the gain of the Ia afferents,
+  the stiffness and the viscosity of the joint give a clonus of 2.42 to 2.87 Hz, and those of a
+  chronically paralysed muscle 3.0 to 3.4 Hz, against 4.5 to 7.0 Hz in people. Only the gastrocnemii,
+  alone in the reflex, beat at 4.4 to 4.8 Hz. So the loop alone does not reach the frequency of people
+  while the slow soleus makes the bursts. The stiffness, the viscosity and the load move it by less than
+  0.5 Hz. Every run is a variation of E9 in its settings: no default and no public scenario changes.
+  The reflex gain of section 25.5 now has three seeds.
 
 ### Fixed
 

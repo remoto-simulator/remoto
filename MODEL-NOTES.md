@@ -115,12 +115,12 @@ The status is what the comparison found, in its condition only:
 | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m (22.4 to 26.3 over the runs of section 25.3), 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25; what sets it, sections 25.2 and 25.5 |
 | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle | the variant of `ankle-position-perturbations` with a point every 1 ms, with `hillShortRangeStiffness` [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.29 N·m K 89.7, 116.5 and 128.4 N·m/rad, against 90.9 (75.9–105.2) at −5 N·m: in the range with 30 ms, above it with 100 and 300; G 3.60, 5.88 and 8.05 N·m·s/rad, against 10.94 (8.15–19.60): below every subject; at rest unchanged (18.0) | seed 1, step 0.05 ms, the same identification, linear between two runs on either side of −4.29 N·m; τ has no source | open: K in the range for one τ of three, G below the range for all three | section 25.1 |
 | Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, with the Ia→motoneuron conductances scaled | the variant of `ankle-position-perturbations` with a point every 1 ms, with the GMAX of the `AF Ia-MN *` rows of the four muscles times 0.55, 0.5 and 0.25, and the command raised to keep the torque (66.1 to 70.5 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.07 to −4.59 N·m G 12.1, 9.6 (10.1 and 9.1) and 4.85 N·m·s/rad, against 10.94 (8.15–19.60) at −5 N·m: in the range at 0.55 and 0.5, below it at 0.25; K 33.1 to 38.0 N·m/rad, against 90.9 (75.9–105.2) | seeds 1 and 2 at 0.5, seed 1 otherwise; step 0.05 ms; the same identification; the factor is a measure, not a calibration | reproduces (G at 0.55 and 0.5); does not reproduce (G at 0.25; K) | section 25.2 |
-| Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, without the mass of the intrafusal fibres | `ankle-position-perturbations` with `spindleMass` "none" and the command raised to 64 spikes/s | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −5.00 N·m G 11.7 N·m·s/rad, against 10.94 (8.15–19.60) at −5 N·m, where the scenario as published gives 25.5; K 37.2 N·m/rad, against 90.9 (75.9–105.2) | seed 1, step 0.05 ms, the same identification | reproduces (G); does not reproduce (K) | section 25.5 |
+| Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, without the mass of the intrafusal fibres | `ankle-position-perturbations` with `spindleMass` "none" and the command raised to 64 spikes/s | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.73 to −5.00 N·m G 11.4 to 12.1 N·m·s/rad, against 10.94 (8.15–19.60) at −5 N·m, where the scenario as published gives 23.0 to 25.5; K 35.0 to 37.2 N·m/rad, against 90.9 (75.9–105.2) | seeds 1 to 3, step 0.05 ms, the same identification | reproduces (G); does not reproduce (K) | section 25.5 |
 | Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion | the 49 ramps of each of the twelve trials of subject 1 imposed on `ankle-position-perturbations`, CM_ext at 61 spikes/s (−2.88 N·m), one run per trial | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 from 49.8 ms (48.3–50.8 by trial), peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.5 (28.0–37.9) and M2 1.1 (0.9–1.5) times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2); one trial gave 49.8 ms, 32.8 and 1.0 | seeds 1 to 12, step 0.05 ms, the windows by the rule of section 25 | does not reproduce | section 25 (one trial) and 25.3 (twelve); the delay of M1, part by part, in section 25.2; with the group II afferents, section 25.4; without the mass of the spindle (`spindleMass` "none", off by default), M1 8.9 and M2 4.7, inside the people, from 51.5 ms and with its peak at 66.5, later than every subject (section 25.5) |
 | Dependence of the M1 and M2 reflexes of the soleus on the acceleration, the velocity and the duration of the ramp | as above | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | M1 against the acceleration 0.06 ± 0.02 and the velocity 0.59 ± 0.02, against 0.17 (−0.01–0.35) and 0.09 (−0.05–0.34); over the first 10 ms of M1, 0.36 ± 0.02 and 0.60 ± 0.02, against 0.27 (0.16–0.43) and −0.02 (−0.07–0.29); M2 against the acceleration 0.19 ± 0.05, the velocity 0.89 ± 0.07 and the duration 0.31 ± 0.02, against −0.07 (−0.21–0.06), 0.36 (0.12–0.78) and 0.26 (−0.01–0.55); M2 of the gastrocnemii against the acceleration −0.60 ± 0.11 and −0.53 ± 0.11, below every subject | as above, the mean of the coefficients of the twelve trials ± its standard error | does not reproduce (M1, except against the acceleration over its first 10 ms; M2 against the acceleration and the velocity); reproduces (M2 against the duration) | sections 25, 25.2 and 25.3; with the group II afferents, section 25.4; without the mass of the spindle (`spindleMass` "none", off by default), M1 against the acceleration 0.16 ± 0.09 and the velocity 0.23 ± 0.11, and M2 against the three, inside the people (section 25.5) |
 | Size and dependence of the M2 reflex of the triceps surae on the ramps, with the group II afferents on | the runs of the two rows above with the group II afferents of the four muscles and the interneurons gII on (`II` and `gII` in `NEURON_TYPE`), with the synapses of configuration 24 that E8 carries; in one trial, those of the triceps surae from `projectfr-postural-control` | van 't Veld et al. (2021b), 10 people (CC BY 4.0) | a second burst at 85 to 90 ms, 35 to 40 ms after the onset of M1, inside the window of M2; M2 of the soleus, the medial and the lateral gastrocnemius 11.7, 18.6 and 26.9 times the background above it, against 3.0 (1.3–6.2), 1.2 (0.1–3.1) and 1.9 (0.7–3.9), and with the synapses of postural control (one trial) 5.3, 8.9 and 15.6; M2 of the soleus against the acceleration 0.41 ± 0.06, the velocity −0.23 ± 0.06 and the duration 0.66 ± 0.02, against −0.07 (−0.21–0.06), 0.36 (0.12–0.78) and 0.26 (−0.01–0.55); the three effects of each gastrocnemius inside the range of the people | seeds 1 to 12, step 0.05 ms, the windows by the rule of section 25, the mean of the coefficients of the twelve trials ± its standard error | does not reproduce (the size, its order between the muscles, and the soleus against the three factors); reproduces (the latency, and the gastrocnemii against the three factors) | section 25.4 |
 | Latency and size of the M1 reflex of the triceps surae on the pulse-step perturbations at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m), its 33 perturbations into dorsiflexion | van 't Veld et al. (2021a), 10 people (CC BY 4.0), the EMG brought to the clock of the device | onset 52.7 ms against 46.6 (40.5–51.8); M1 of the soleus 29.5 (28.6–44.0) times the background above it, against 9.1 (3.4–26.7); of the medial and the lateral gastrocnemius 14.7 and 16.2, against 2.6 (0.3–5.4) and 3.4 (1.1–16.9) | seeds 1 to 3, step 0.05 ms, the onset at half the peak of the soleus | does not reproduce | section 25.3 |
-| Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up | `ankle-clonus` (E9) as published | Wallace, Ross and Thomas (2012), 14 people with a chronic cervical spinal cord injury (published values) | 2.46 Hz and 2.9° from peak to peak, sustained while the torque is held, against 5.4 ± 0.9 Hz (4.5–7.0) and 10 ± 3°; 3.58 Hz with the twitches of the triceps 0.6 times as long | seeds 1 and 2, step 0.05 and 0.025 ms, 6 and 10 s, the cycles from 3 s | does not reproduce | section 28 |
+| Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up | `ankle-clonus` (E9) as published | Wallace, Ross and Thomas (2012), 14 people with a chronic cervical spinal cord injury (published values) | 2.46 Hz and 2.9° from peak to peak, sustained while the torque is held, against 5.4 ± 0.9 Hz (4.5–7.0) and 10 ± 3°; 3.58 Hz with the twitches of the triceps 0.6 times as long; with the twitch of the whole triceps in the range of people, 2.42 to 2.87 Hz over 18 points of gain (0.6 to 2.0 µS), stiffness of the joint (20 to 80 N·m/rad) and viscosity (0.3 to 2.2 N·m·s/rad); 3.0 to 3.4 Hz with the twitches of a chronically paralysed muscle; 4.4 to 4.8 Hz only with the reflex in the gastrocnemii alone and those twitches | seeds 1 and 2, step 0.05 and 0.025 ms, 6 and 10 s, the cycles from 3 s; the map of section 28.1, seed 1, 5 s, its best point also with seed 2 and a step of 0.025 ms | does not reproduce | sections 28 and 28.1 |
 | Excitability below threshold: strength–duration time constant, threshold electrotonus and current–threshold slope of the motor and sensory axons | the node of Ranvier at 34 °C, `remoto threshold-tracking` | Howells et al. (2012), median nerve of 10 people (published values) | time constant 430 and 584 µs, against 425 ± 23 and 561 ± 49; TEd(90–100) 45.2 and 40.8%, against 45.7 ± 0.7 and 41.3 ± 1.2; slope at rest 0.57 and 0.74, against 0.57 ± 0.02 and 0.75 ± 0.07; peak of −100% for 300 ms in the sensory axon −330%, against −359 ± 12 | test pulse of 1 ms, step 0.05 ms; mean ± standard error in the people, whose data the parameters were fitted to | reproduces (but for the peak under −100%, 2.4 standard errors short) | section 29 |
 | Recovery cycle of the motor and sensory axons after a spike | as above | Howells et al. (2012), median nerve of 10 people (published values) | superexcitability −10.6 and −12.0%, against −22.0 ± 2.2 and −16.0 ± 2.2; relative refractory period 2.41 and 3.10 ms, against 2.8 ± 0.1 and 3.5 ± 0.1; late subexcitability 15.1% in the motor axon, against 16 ± 1 | conditioning pulse of 1 ms at 3 thresholds; at 1.05, −16.5 and −14.4%, 2.99 and 3.70 ms | does not reproduce (superexcitability of the motor axon and the refractory periods); reproduces (late subexcitability) | section 29 |
 | Rate of the fasciculation potentials on the surface EMG at rest, SOL | `projectfr-h-reflex-m-wave` with the nerve off; `fasciculationRate` 0.001 | Bashford et al. (2020), the gastrocnemius in ALS (published values) | 51.5 potentials a minute, against a baseline of 51.8 (strong muscles 79.7, weak 23.8; BFS 15.5); 54.0 programmed, the 95% of the Poisson counts 44.0 to 64.5 | runs of 30 s, seeds 1 to 4, subject 1, step 0.05 ms; EMG without noise, a potential from 0.1 µV | reproduces, by the choice of the rate: the rate is an input, and the EMG gives back the rate programmed | section 30; `FasciculationTest` |
@@ -4288,7 +4288,7 @@ duration, in either.
   Ia afference that the perturbation adds: its activation is itself reflex. That this, rather than
   the strength of the Ia→motoneuron synapses, makes G large was a hypothesis. Section 25.2 tests it,
   and it does not hold: at the same torque, G follows the strength of the synapses. It follows the
-  mass of the spindle as well: without it, at −5.00 N·m, G is 11.7 (section 25.5).
+  mass of the spindle as well: without it, at −5 N·m, G is 11.4 to 12.1 (section 25.5).
 - **The M1 of the soleus is late, large, and grows with the velocity instead of the acceleration.**
   It starts at 49.8 ms and peaks at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2), and it
   rises 32.8 times the background above it, against 6.5 (3.3–24.7), above every subject. In the
@@ -5096,16 +5096,17 @@ gastrocnemii. With the mass, the M1 of the soleus is above every subject in size
 on the velocity.
 
 **The reflex gain, too.** K and G of E8 against the perturbation of its position, identified as in
-section 25 (seed 1, the last 18 s of 20 s):
+section 25 (the last 18 s of 20 s; seed 1, and in the last row seeds 1, 2 and 3):
 
 | | CM_ext, spikes/s | torque from rest, N·m | G, N·m·s/rad | K, N·m/rad |
 |---|---|---|---|---|
 | people at −5 N·m: median (range) | | −4.91 (−5.47 to −4.18) | 10.94 (8.15–19.60) | 90.9 (75.9–105.2) |
 | E8, with the mass | 53 | −4.30 | 25.5 | 37.1 |
 | without it, the same command | 53 | −1.88 | 8.7 | 27.3 |
-| without it, the command raised to the torque of the people | 64 | −5.00 | 11.7 | 37.2 |
+| without it, the command raised to the torque of the people | 64 | −5.00, −4.73, −4.99 | 11.7, 11.4, 12.1 | 37.2, 35.1, 35.0 |
 
-- At the torque of the people, G comes from 2.3 times their median to 1.1, inside their range. The
+- At the torque of the people, G comes from 2.3 times their median to 1.1 (11.4 to 12.1 over three
+  seeds, where E8 as published gives 23.0 to 25.5), inside their range. The
   muscle and the synapses are the same in both, so this part of the excess is the spindle.
 - The same command gives less torque without the mass, −1.88 N·m, though the Ia afferents of the
   soleus fire as many spikes (1227 per s, against 1249): what changes is when they fire, not how many
@@ -5136,7 +5137,7 @@ the cat it does not rise. The mass is most of the difference there too, and not 
 
 **What was not tested.** The spindle without the mass together with the group II afferents (section
 25.4), with weaker Ia→motoneuron synapses (section 25.2) or with the fusimotor drive; the ramps of the
-twelve trials; the EMG of 2021a; and G with more than one seed.
+twelve trials; and the EMG of 2021a.
 
 No default of the model was changed, and the public scenarios keep their references. Whether E8, or a
 clone of it, should carry the spindle without the mass is the decision of the authors.
@@ -5701,8 +5702,8 @@ of issue #81.
     McComas, 1983, Eur J Appl Physiol 51:435, doi:10.1007/BF00429079; the abstract, the evoked twitch
     of the whole muscle), near that of the S units of S0. The line through the two points above asks
     for twitches 0.3 times as long to reach 5.4 Hz, 43 to 52 ms to the peak in the S units: an
-    extrapolation, not a measure. What else shortens the cycle is open (issue #157): the stiffness was
-    varied only at 0.6 µS, never together with the gain, and the viscosity was not varied.
+    extrapolation, not a measure. Section 28.1 varies the gain, the stiffness and the viscosity
+    together, with the twitch of the whole muscle in the range of people (issue #157).
 
 **What the scenario does not have.**
 
@@ -5714,6 +5715,140 @@ of issue #81.
 
 No default of the model was changed: without the two keys the joint is the original, and the
 other public scenarios keep their references.
+
+### 28.1 The twitch of the whole muscle, and the gain, the stiffness and the viscosity together
+
+**What is asked (issue #157).** The clonus of E9 is sustained and beats at less than half the frequency
+of people. Section 28 varied one thing at a time and left two things open: whether the twitches of the
+model are those of people, the same thing measured on both sides, and whether the gain, the stiffness
+and the viscosity together bring the cycle to 4.5–7 Hz.
+
+**The twitch of the whole muscle.** One pulse to the tibial nerve above every threshold (60 mA for
+1 ms), in the muscles of E9 with the ankle held still, the synapses of the Ia afferents on the
+motoneurons off and no fusimotor drive, so that no reflex adds to it (seed 1, step 0.05 ms). The torque
+of each muscle is the force of its tendon times its moment arm. The contraction time goes from 2% of
+the peak to the peak; the half relaxation from the peak to half of it.
+
+| muscle | torque, N·m | contraction, ms | half relaxation, ms | people: contraction, ms |
+|---|---|---|---|---|
+| soleus, 0° | 42.3 | 139.0 | 131.5 | 156.5 ± 14.7 |
+| medial gastrocnemius, 0° | 8.6 | 79.5 | 73.0 | 113.7 ± 19.6 |
+| lateral gastrocnemius, 0° | 3.9 | 70.5 | 76.0 | 100.0 ± 10.8 |
+| triceps, 0° | 49.7 | 118.5 | 145.0 | 112.4 ± 11.1; half relaxation 99.6 ± 14.4 |
+| triceps, 7.3°, the angle of rest of E9 | 51.5 | 124.5 | 148.5 | |
+
+The people are the values of the abstracts of Vandervoort and McComas (1983, doi:10.1007/BF00429079),
+each muscle, and of Sale et al. (1982, J Appl Physiol 52:1636, doi:10.1152/jappl.1982.52.6.1636), the
+triceps; neither was read in full, so the angle of the ankle and how the times were taken are not
+compared here.
+
+- **The contraction times are near those of people:** the triceps inside one standard deviation, the
+  soleus 1.2 below, and the two gastrocnemii faster, by 1.7 and 2.7.
+- **The relaxation of the triceps is too slow:** 145 ms against 99.6 ± 14.4, three standard
+  deviations.
+- **With the time from the peak to half relaxation 0.6 times as long** in every unit of the triceps
+  (`motorUnitRaikova`, the times to the peak kept), the triceps relaxes in 91.5 ms, inside the people,
+  and its contraction time is 120.5. The torque falls to 41.3 N·m. This is the twitch of the map below.
+
+**The map.** E9 with the twitches above, and the gain of the Ia afferents on the motoneurons of the
+triceps, the stiffness and the viscosity of the joint varied together:
+
+- gain 0.6 and 0.9 µS at a stiffness of 20 N·m/rad, 0.9 and 1.35 at 40, 1.35 and 2.0 at 80, so that
+  each stiffness has a gain near the threshold of the cycle and one above it;
+- viscosity 0.3, 1.1 (that of E9) and 2.2 N·m·s/rad;
+- with the muscles, the joint is 36, 56 and 96 N·m/rad. The relaxed ankle of people is 51.6
+  (31.9–79.9) N·m/rad against small perturbations (section 25), and 14 and 31 N·m/rad against slow
+  rotations of several degrees in controls and in people after a stroke, with a viscosity of 0.69
+  and 1.14 N·m·s/rad (de Vlugt et al., 2010, J Neuroeng Rehabil 7:35, PMC2927906, at 3° of
+  dorsiflexion);
+- the foot rests where the joint and the load keep it, 7.3°, and the push and the held torque are
+  scaled by the stiffness of the joint and the muscles together, so that the muscle gets the same
+  static stretch at every stiffness.
+
+Seed 1, step 0.05 ms, 5 s; the measures of section 28 from 3 s to the end. Each cell is the frequency
+in Hz and the excursion from peak to peak in degrees; (r) marks a foot that already oscillates before
+the push.
+
+| stiffness of the joint, N·m/rad | Ia→MN, µS | viscosity 0.3 | 1.1 | 2.2 |
+|---|---|---|---|---|
+| 20 | 0.6 | 2.64, 11.8 | 2.59, 7.8 | 2.65, 4.5 |
+| 20 | 0.9 | 2.49, 23.0 (r) | 2.42, 18.6 (r) | 2.42, 13.0 (r) |
+| 40 | 0.9 | 2.69, 16.6 (r) | 2.59, 15.6 (r) | 2.59, 12.2 (r) |
+| 40 | 1.35 | 2.63, 22.8 (r) | 2.55, 21.0 (r) | 2.51, 18.3 (r) |
+| 80 | 1.35 | 2.87, 15.2 (r) | 2.81, 14.8 (r) | 2.73, 14.1 (r) |
+| 80 | 2 | 2.86, 17.0 (r) | 2.78, 16.8 (r) | 2.75, 15.6 (r) |
+
+- **Only three points are still before the push**, all at 0.6 µS, the gain of E9. Above it the soleus
+  fires at rest and the foot oscillates with no push at all, as in section 28. At 40 and 80 N·m/rad
+  the lower gain was chosen from the linear estimate below, and it was already too high.
+- **The frequency barely moves:** 2.42 to 2.87 Hz in the 18 points. From 20 to 80 N·m/rad it rises
+  by about 0.2 Hz, and the viscosity moves it by less than 0.1 Hz.
+- **The viscosity sets the excursion:** at 0.6 µS, 11.8° at 0.3 N·m·s/rad, 7.8° at 1.1 and 4.5° at 2.2.
+  The people are 10 ± 3°.
+- **The soleus makes the bursts:** 80 to 100% of the spikes of the triceps in each cycle.
+- **The best point holds:** 0.6 µS, 20 N·m/rad and 0.3 N·m·s/rad give 2.64 Hz and 11.8° (378 ± 3 ms);
+  with seed 2, 2.64 Hz and 11.5°; with a step of 0.025 ms, 2.65 Hz and 11.8°.
+
+**Around the map.** The same measures, E9 with the change given (5 s, seed 1). The twitches of a
+paralysed muscle: the times to the peak of every unit of the triceps times 0.86 and those from the
+peak to half relaxation times 0.45. The chronically paralysed soleus of people has a time to the peak
+20 ms shorter, and a half relaxation 25% shorter, than that of people with an acute paralysis
+(Shields, 2002, J Orthop Sports Phys Ther 32:65, PMC4693289); the people of Wallace et al. had a
+chronic injury. Measured as above, the triceps then contracts in 109.0 ms and relaxes to half in 64.0
+(the soleus, 97.5 and 56.0).
+
+| change from E9 | Ia→MN, µS | stiffness, viscosity | before the push | after: Hz, ° from peak to peak | the soleus in the spikes of the triceps |
+|---|---|---|---|---|---|
+| twitches of a paralysed muscle | 0.6 | 20, 1.1 | oscillates, 2.8° | 3.03, 8.0 | 100% |
+| the same | 0.9 | 40, 0.3 | oscillates, 15.0° | 3.16, 18.3 | 88% |
+| the same | 0.9 | 80, 0.3 | oscillates, 9.7° | 3.44, 11.6 | 89% |
+| the same | 1.35 | 80, 0.3 | oscillates, 14.8° | 3.40, 15.9; seed 2: 3.40, 15.9; step 0.025 ms: 3.41, 15.8 | 80% |
+| the reflex in the gastrocnemii only: the Ia afferents of the triceps do not reach the motoneurons of the soleus; the relaxation of the map | 2.0 | 20, 1.1 | oscillates, 3.1° | 3.87, 4.0 | 0 |
+| the same | 3.0 | 20, 0.3 | oscillates, 8.1° | 4.04, 9.2 | 0 |
+| the same, with the twitches of a paralysed muscle | 1.0 | 20, 0.3 | still | no cycle: the bursts die out | |
+| the same | 1.4 | 20, 0.3 | still | 4.44, 2.7 | 0 |
+| the same | 2.0 | 20, 0.3 | oscillates, 4.2° | 4.53, 5.6 | 0 |
+| the same | 3.0 | 40, 0.3 | oscillates, 6.1° | 4.84, 7.0 | 0 |
+| the spindle without the mass of its intrafusal fibres (`spindleMass` "none", section 25.5), the twitches of E9 | 0.6 | 20, 1.1 | still | 2.42, 2.6 | 100% |
+| the same | 0.9 | 20, 1.1 | still | 2.11, 11.6 | 94% |
+| the push and the held torque twice as large, the relaxation of the map | 0.6 | 20, 0.3 | still | 2.64, 14.4 | 97% |
+
+**A linear estimate, before the map.** The frequency at which the loop turns by 180°, with the twitch
+of the triceps as its filter, the joint as a mass, a spring and a damper, a delay of 45 ms and a lead of
+the spindle of 0 to 80°, gives 2.1 to 3.5 Hz for twitches like those of E9 and 3.1 to 5.0 Hz in the most
+favourable case, a twitch of 100 ms to the peak and 75 ms of half relaxation with 150 N·m/rad and 0.3
+N·m·s/rad (`linear.py` in the archive of the issue). The map agrees with its lower end.
+
+**What the runs show.**
+- **With the soleus in the loop, the loop alone does not reach the frequency of people.** In 18
+  points of gain, stiffness and viscosity, with the twitch of people, it beats at 2.4 to 2.9 Hz. With the
+  twitches of a chronically paralysed muscle it beats at 3.0 to 3.4 Hz, and the foot then oscillates
+  before the push. People beat at 4.5 to 7.0 Hz, counted on the bursts of their soleus.
+- **What sets the frequency is the twitch of the units that make the bursts.** The gastrocnemii, faster
+  than the soleus (contraction 70 to 80 ms in the model, against 139), beat at 3.9 to 4.0 Hz alone,
+  and at 4.4 to 4.8 Hz with the twitches of a paralysed muscle: inside the range of people. At 1.4 µS
+  that cycle needs the push and is still before it, as the clinical test is. Its excursion, 2.7°, is a
+  quarter of that of people.
+- **The stiffness, the viscosity and the gain move the frequency by less than 0.5 Hz**, and the
+  excursion by a factor of five. The combination that de Vlugt et al. (2012, J Biomech,
+  doi:10.1016/j.jbiomech.2011.09.023; the abstract) found in their patients, a more excitable reflex
+  with a stiffer and more viscous joint, does not change the frequency here.
+- **The load does not move the frequency either.** With the push and the hold twice as large the cycle
+  beats at 2.64 Hz, as before, and swings 14.4° instead of 11.8°. Hidler and Rymer (2000, IEEE Trans
+  Biomed Eng 47:1565; the abstract) found the frequency of their patients correlated with the load.
+- **The spindle without the mass** keeps the foot still at 0.9 µS, a gain that oscillates at rest with
+  the mass, and then gives the excursion of people (11.6°) at 2.11 Hz.
+- **So the frequency asks for a faster soleus than the model has, or for something outside the loop.**
+  Shields (2002) describes the chronically paralysed soleus as transformed toward a fast muscle; how
+  fast the soleus of the people of Wallace et al. was is not known here. A central oscillator
+  (Beres-Jones et al., 2003) is the other reading. Neither is tested.
+
+**What these runs do not have.** One seed for most points; the push and the hold have no source, as
+in section 28; the twitches of a paralysed muscle are the shortening of the times of the units, not a
+change of their types; the stiffness of the joint is linear, where that of people grows with the angle.
+
+No default of the model and no public scenario changed: every run here is a variation of E9 in its
+settings.
 
 ## 29. Threshold tracking: the excitability of the node of Ranvier
 
