@@ -10,9 +10,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pyremoto import (ExamProtocol, Scenario, Subject, calibrate, discharge_statistics, evoked_response, run_local,
-                      set_descending_command, sweep_local, threshold_tracking, to_neo, two_point_conduction, verify_visit,
-                      write_nwb)
+from pyremoto import (ExamProtocol, Run, Scenario, Subject, calibrate, cumulative_coherence, discharge_statistics,
+                      evoked_response, run_local, set_descending_command, sweep_local, threshold_tracking, to_neo,
+                      two_point_conduction, verify_visit, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
@@ -232,6 +232,50 @@ def test_a_calibration_runs_on_the_engine(engine):
     again = sweep_local(found.scenario, "seed", [found.scenario.seed], [target], duration_ms=400,
                         jar=jar, java=java)[0]
     assert again[target] == found.measures[target]
+
+
+def test_the_rate_written_is_the_rate_that_runs(engine):
+    """Issue #153: 1000 / 130 = 7.69 and 1000 / 143.3 = 6.98 ms were written as mean intervals, which the
+    engine cuts to 7 and 6: 142.9 and 166.7 spikes/s."""
+    jar, java = engine
+    for rate in (130, 143.3):
+        scenario = set_descending_command(Scenario.load(SOLEUS), rate_hz=rate, order=25)
+        measure = "rate_mean(disparos-DT-CM_ext,100,600)"
+        row = sweep_local(scenario, "seed", [1], [measure], duration_ms=600, jar=jar, java=java)[0]
+        assert row[measure] == pytest.approx(rate, rel=0.015)
+
+
+def test_the_coherence_of_the_sweep_is_that_of_pyremoto(engine, tmp_path):
+    """Issue #153: the same definition, with other draws of the groups. The second set is the axons of the
+    tract, which the scenario has beside its one muscle."""
+    jar, java = engine
+    measures = {"within": "coherence(disparos-SOL,100,2100,1,5,12)",
+                "between": "coherence(disparos-SOL+disparos-DT-CM_ext,100,2100,1,5,12)",
+                "too many": "coherence(disparos-SOL,100,2100,1,5,5000)"}
+    # a design of one row, whose kept run has its manifest
+    row = sweep_local(SOLEUS, design=[{"seed": 1}], measures=measures, out=tmp_path / "sweep", duration_ms=2100,
+                      keep_runs=True, jar=jar, java=java)[0]
+    run = Run(tmp_path / "sweep" / "run-1")
+    soleus, axons = run.spikes("disparos-SOL"), run.spikes("disparos-DT-CM_ext")
+    draws = [[cumulative_coherence(soleus, 100, 2100, other=other, units=12, seed=seed).mean(1, 5)
+              for seed in range(1, 21)] for other in (None, axons)]
+    for name, values in zip(("within", "between"), draws):
+        assert abs(row[name] - np.mean(values)) < 5 * np.std(values, ddof=1), (name, row[name], values)
+    assert np.isnan(row["too many"])
+
+
+def test_a_calibration_with_a_common_modulation_runs_on_the_engine(engine):
+    pytest.importorskip("optuna")
+    pytest.importorskip("scipy")
+    jar, java = engine
+    target = "rate_mean(disparos-SOL,100,400)"
+    found = calibrate(SOLEUS, {target: 10.0}, n_trials=1, seeds=[1, 2], duration_ms=400, jar=jar, java=java,
+                      space={"rate_hz": (300.0, 400.0), "slow_depth": (0.05, 0.1), "beta_depth": (0.0, 0.1)})
+    # each seed runs with its own realization of the modulation, and gives its measure again
+    again = [sweep_local(found.candidate(seed=seed), "seed", [seed], [target], duration_ms=400, jar=jar, java=java)[0]
+             for seed in (1, 2)]
+    assert again[0][target] != again[1][target]
+    assert found.measures[target] == pytest.approx(np.mean([row[target] for row in again]))
 
 
 def test_scaled_nerves_give_the_expected_latencies(engine, tmp_path):
