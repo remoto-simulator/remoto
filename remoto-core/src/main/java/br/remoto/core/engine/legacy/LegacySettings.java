@@ -2,6 +2,7 @@ package br.remoto.core.engine.legacy;
 
 import br.remoto.core.model.neuron.AxonSegment;
 import br.remoto.core.model.neuron.Temperature;
+import br.remoto.core.model.receptor.MileusnicSpindle;
 import br.remoto.core.model.stimulus.NerveStimulation;
 import br.remoto.core.simulation.ModulatingSignal;
 import br.remoto.core.simulation.ReMoto;
@@ -38,7 +39,7 @@ public final class LegacySettings {
             "cdMotoneuronModel",
             "muDistribution", "recruitmentOrderFES", "jointAngle", "kneeAngle",
             "gammaDynamic", "gammaStatic", "primaryBag1Gain", "primaryBag2AndChainGain",
-            "secondaryBag2AndChainGain");
+            "secondaryBag2AndChainGain", "spindleMass");
 
     /**
      * The neurons that store signals, chosen on the motoneuron and interneuron screens ("Index of
@@ -1008,7 +1009,7 @@ public final class LegacySettings {
      * to. The others are always saved, as the original did.
      */
     private static final Map<String, Object> ADDED_DEFAULTS =
-            Map.of("cdMotoneuronModel", ReMoto.mnModelPulse);
+            Map.of("cdMotoneuronModel", ReMoto.mnModelPulse, "spindleMass", MileusnicSpindle.Mass.ORIGINAL.code());
 
     /**
      * @param before   the scenario as it was loaded, before the editing

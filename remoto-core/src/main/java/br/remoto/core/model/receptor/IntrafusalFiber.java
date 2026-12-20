@@ -35,6 +35,13 @@ abstract class IntrafusalFiber {
     protected double beta;
     protected double GAMMA;
 
+    /**
+     * Whether the fiber has no mass (scenario settings "spindleMass", issue #154). The source adds
+     * {@link #M} after fitting the model, for numerical stability, and reports no effect of it on its
+     * ramps; on the faster stretches of a reflex it has one.
+     */
+    protected boolean massless;
+
     protected double lengthNorm;
     protected double stretchVelocity;
     protected double stretchAcceleration;
@@ -62,6 +69,42 @@ abstract class IntrafusalFiber {
     public abstract double calculateFiberTension(double t);
 
     protected abstract void betaAndGammaFuncs(double t);
+
+    void setMassless(boolean massless) {
+        this.massless = massless;
+    }
+
+    /**
+     * The tension of a fiber without mass after one step: equation 3 of Mileusnic et al. (2006) with
+     * {@code M = 0}, where the damping of the polar region balances the rest of the tension,
+     * <pre>T = C·beta·sign(v)·|v|^a·|L_PR - R| + K_PR·(L_PR - L_PR_0) + GAMMA,  v = dL/dt - (dT/dt)/K_SR,</pre>
+     * solved for {@code v}, which leaves one equation of first order for the tension. The step is an
+     * implicit Euler one, with {@code |L_PR - R|} of the step before: explicit, it is unstable at fast
+     * stretches.
+     */
+    protected double masslessTension() {
+        double polar = Math.abs(lengthNorm - L_SR_0 - intrafusalFiberTension / K_SR - R);
+        double stiffness = 1 + K_PR / K_SR;
+        double passive = K_PR * (lengthNorm - L_SR_0 - L_PR_0) + GAMMA;
+        // the tension that the damping carries if the polar region keeps its length during the step
+        double rigid = stiffness * (intrafusalFiberTension + time_step * K_SR * stretchVelocity) - passive;
+        if (rigid == 0) {
+            return passive / stiffness;
+        }
+        double scale = (rigid > 0 ? C_lengthening : C_shortening) * beta * polar;
+        double slip = stiffness * time_step * K_SR;
+        // x + slip·(x/scale)^(1/a) = |rigid| has one root in (0, |rigid|], and Newton goes down to it
+        double x = Math.abs(rigid);
+        for (int i = 0; i < 100; i++) {
+            double velocity = StrictMath.pow(x / scale, 1 / a);
+            double change = (x + slip * velocity - Math.abs(rigid)) / (1 + slip * velocity / (a * x));
+            x -= change;
+            if (change <= 1e-13 * x) {
+                break;
+            }
+        }
+        return (Math.signum(rigid) * x + passive) / stiffness;
+    }
 
     public double calculateC(double stretch_velocity, double dT) {
         if ((stretch_velocity - dT / K_SR) >= 0) return C_lengthening;

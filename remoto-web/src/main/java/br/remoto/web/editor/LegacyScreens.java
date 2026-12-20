@@ -8,6 +8,7 @@ import br.remoto.web.editor.LegacyScreen.SelectorDef;
 import br.remoto.web.editor.ScreenView.Layout;
 import br.remoto.web.i18n.Messages;
 import br.remoto.core.model.neuron.Temperature;
+import br.remoto.core.model.receptor.MileusnicSpindle;
 import br.remoto.core.model.stimulus.NerveStimulation;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.Current;
@@ -1195,6 +1196,13 @@ public final class LegacyScreens {
                 ReMoto.spindleModelMileusnic, "Mileusnic", ReMoto.spindleModelProchazka, "Prochazka");
     }
 
+    /** The mass of the intrafusal fibers of the Mileusnic spindle (issue #154). */
+    static Field spindleMass() {
+        return Field.choice("Mass of the intrafusal fibers", "spindleMass",
+                MileusnicSpindle.Mass.ORIGINAL.code(), "That of the source (original)",
+                MileusnicSpindle.Mass.NONE.code(), "No mass");
+    }
+
     /** How many steps each pulse of a train lasts (issue #156). */
     static Field pulseSteps() {
         return Field.choice("Steps of each pulse", "pulseSteps",
@@ -1747,7 +1755,8 @@ public final class LegacyScreens {
                 Field.number("Gain of bag 2 and chain fibers primary afferent activity", null, "primaryBag2AndChainGain")
                         .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
                 Field.number("Gain of bag 2 and chain fibers secondary afferent activity", null, "secondaryBag2AndChainGain")
-                        .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic))));
+                        .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
+                spindleMass().onlyWith(bySpindle(), ReMoto.spindleModelMileusnic))));
         Part fusimotor = integrated(signalPart("Fusimotor drive over time (added to the values above)",
                 conf -> List.of(conf.getGammaDynamicSignal(), conf.getGammaStaticSignal()))
                 .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic));
@@ -1764,6 +1773,10 @@ public final class LegacyScreens {
                                 + " total counts as 0); with \"none\", the rate stays constant. Only the Mileusnic"
                                 + " spindle uses it. The spindle is integrated with the Hill muscle model, or with"
                                 + " any muscle model when the joint is the inverted pendulum or the position task.",
+                        "Mass of the intrafusal fibers: Mileusnic et al. (2006) added it after fitting the model, so"
+                                + " that it is numerically stable, and saw no effect of it on their ramps. On the fast"
+                                + " stretches of a reflex it has one: the acceleration of the muscle raises the firing"
+                                + " of the Ia afferents. With \"No mass\", the spindle is the model as it was fitted.",
                         "Crago model: the force of the muscle drives the firing of its Ib afferents. It"
                                 + " is the only model there is, so there is nothing else to choose here. The Ib"
                                 + " fibers themselves are on the Sensory Fibers screen, and where they arrive is on"

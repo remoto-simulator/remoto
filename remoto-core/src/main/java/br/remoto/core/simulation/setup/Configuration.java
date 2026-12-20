@@ -1,5 +1,6 @@
 package br.remoto.core.simulation.setup;
 
+import br.remoto.core.model.receptor.MileusnicSpindle;
 import br.remoto.core.simulation.BiomechanicalInput;
 import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ModulatingSignal;
@@ -107,6 +108,8 @@ public class Configuration implements Serializable
 	private Double positionJointStiffness;
 	private Double positionJointViscosity;
 	private Double positionJointInertia;
+	// The mass of the intrafusal fibers of the Mileusnic spindle: "original" or "none" (issue #154)
+	private String spindleMass = MileusnicSpindle.Mass.ORIGINAL.code();
 	private double primaryBag1Gain;
 	private double primaryBag2AndChainGain;
 	private double secondaryBag2AndChainGain;
@@ -1332,6 +1335,18 @@ public class Configuration implements Serializable
 
 	public void setCdSpindleModel(String cdSpindleModel) {
 		this.cdSpindleModel = cdSpindleModel;
+	}
+
+	public String getSpindleMass() {
+		return spindleMass;
+	}
+
+	/** @param spindleMass "original" or "none"; null is "original" */
+	public void setSpindleMass(String spindleMass) {
+		if (spindleMass != null && MileusnicSpindle.Mass.of(spindleMass) == null)
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("spindle.mass.unknown",
+					"massa das fibras intrafusais desconhecida: {0} (\"original\" ou \"none\")", spindleMass));
+		this.spindleMass = spindleMass == null ? MileusnicSpindle.Mass.ORIGINAL.code() : spindleMass;
 	}
 
 	public String getCdGtoModel() {

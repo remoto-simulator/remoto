@@ -16,6 +16,35 @@ import java.util.Random;
  */
 public final class MileusnicSpindle {
 
+    /** The intrafusal fibers of the spindle. */
+    public enum Mass {
+        /** With the mass of the source, 0.0002 force units over L0/s². */
+        ORIGINAL("original"),
+        /** Without it: the model that the source fitted to the afferents, before adding the mass. */
+        NONE("none");
+
+        private final String code;
+
+        Mass(String code) {
+            this.code = code;
+        }
+
+        /** The value of this choice in the settings of a scenario. */
+        public String code() {
+            return code;
+        }
+
+        /** The choice of a value of the settings; null when there is none with that value. */
+        public static Mass of(String code) {
+            for (Mass choice : values()) {
+                if (choice.code.equals(code)) {
+                    return choice;
+                }
+            }
+            return null;
+        }
+    }
+
     /** Peso da parcela menor na oclusão parcial da Ia. */
     static final double S = 0.156;
 
@@ -37,6 +66,14 @@ public final class MileusnicSpindle {
         bag2 = new Bag2Fiber(cdMuscle, step, gammaDynamic, gammaStatic, primaryBag2AndChainGain,
                 secondaryBag2AndChainGain);
         chain = new ChainFiber(cdMuscle, step, gammaDynamic, gammaStatic);
+    }
+
+    /** Chooses the mass of the intrafusal fibers, before the first step. Without it, the source's. */
+    public void setMass(Mass mass) {
+        boolean massless = mass == Mass.NONE;
+        bag1.setMassless(massless);
+        bag2.setMassless(massless);
+        chain.setMassless(massless);
     }
 
     /**

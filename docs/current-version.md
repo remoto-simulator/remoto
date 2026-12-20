@@ -1205,6 +1205,15 @@ original:
   is only integrated with the Hill muscle.
 - **Fusimotor drive over time** (the *Proprioceptors* screen): signals added to the constant
   dynamic and static γ firing (`gammaDynamicSignal`, `gammaStaticSignal`), never below zero.
+- **The mass of the intrafusal fibers** of the Mileusnic spindle (the *Proprioceptors* screen;
+  `spindleMass`, issue #154). Mileusnic et al. (2006) added a mass to each fiber after fitting the
+  model, for numerical stability, and saw no effect of it on their ramps. With it (`"original"`, the
+  default) a fiber has a natural frequency of 36 Hz, and on the fast stretches of a reflex the
+  acceleration of the muscle raises the firing of the Ia afferents. `"none"` takes it out: the model
+  as it was fitted, an equation of first order for the tension of each fiber. On fast dorsiflexions it
+  brings the size of the M1 of the soleus from 33 to 9 times the background (people: 3.3 to 24.7), and
+  the reflex gain of the ankle from 25.5 to 11.7 N·m·s/rad (people: 8.2 to 19.6), but M1 still starts
+  later than in them. Measures in `MODEL-NOTES.md`, sections 6.2 and 25.5.
 - **Pulse and threshold of the nerve stimulus** (the *Nerve Stimulation* screen, `nerveStimulus`:
   nerve → `pulseWidth`, `thresholdModel`, `tauMotor`, `tauSensory`). The original's pulse is 1 ms
   long, and the axon fires when the intensity passes its threshold (`"current"`). By leaky charge

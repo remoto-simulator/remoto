@@ -66,6 +66,7 @@ class SettingsKeysTest {
         conf.setPositionJointStiffness(20.0);
         conf.setPositionJointViscosity(0.5);
         conf.setPositionJointInertia(0.02);
+        conf.setSpindleMass("none");
         NerveVO nerve = (NerveVO) conf.getAllNerves().get(0);
         nerve.setPulseWidth(0.5);
         nerve.setThresholdModel("node");

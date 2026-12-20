@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1`.
 
 ### Added
 
@@ -118,6 +118,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
   The public scenarios are now 70; the references of the clone are new, and those of the other 69 do
   not change.
+- **The mass of the intrafusal fibers of the spindle, as an option** (issue #154, engine suffix `spm1`).
+  Mileusnic et al. (2006) added a mass to the fibers of their spindle after fitting it, for numerical
+  stability, and it makes each fiber an oscillator of 36 Hz that answers to the acceleration of the
+  muscle. The new setting `spindleMass`, and the field *Mass of the intrafusal fibers* of the editor,
+  take `"none"` to leave it out. On the 49 ramps of van 't Veld et al. (2021b) that brings the M1 of the
+  soleus from 33 to 9 times the background above it, and its dependence on the velocity from 0.60 ± 0.07
+  to 0.23 ± 0.11 per rad/s: both above every person with the mass, and inside their range without it.
+  The reflex gain of the ankle falls from 25.5 to 11.7 N·m·s/rad at −5 N·m, against 10.94 (8.15–19.60).
+  M1 still starts and peaks later than in any of them. From the terminals to the EMG, the dependence on
+  the velocity nearly doubles because a larger volley recruits larger units. Sections 6.2, 22 and 25.5 of
+  `MODEL-NOTES.md`. Off by default (`"original"`): no default changes, and the references of the public
+  scenarios are the same.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

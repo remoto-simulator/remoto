@@ -135,6 +135,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   axon of the nerve draws from a generator of its own, derived from the seed of the run
      *   ({@code Rng.independent(String, int)}), so no other draw changes. Without the setting an axon
      *   keeps one threshold for the whole run, as in the original, and no reference changed.</li>
+     *   <li>{@code spm1}: the spindle of Mileusnic et al. (2006) without the mass of its intrafusal
+     *   fibers, as an option (scenario settings "spindleMass", issue #154). The source adds the mass
+     *   after the fit, for numerical stability; with it a fiber has a natural frequency of 36 Hz, and
+     *   on the fast stretches of a reflex the acceleration of the muscle drives the Ia. Without the
+     *   setting the mass is the source's, and no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -143,7 +148,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

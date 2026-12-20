@@ -43,6 +43,10 @@ final class Bag1Fiber extends IntrafusalFiber {
         if (t == 0){
             intrafusalFiberTension = 0;
         }
+        else if (massless) {
+            betaAndGammaFuncs(t);
+            intrafusalFiberTension = masslessTension();
+        }
         else{
             try
             {

@@ -58,6 +58,7 @@ public class MuscleSpindle {
 		else if(spindle_model.equals(ReMoto.spindleModelMileusnic)){
 			this.mileusnic = new MileusnicSpindle(cdNucleus, conf.getStep(), gammaDynamicMNFiringRate, gammaStaticMNFiringRate,
 					conf.getPrimaryBag1Gain(), conf.getPrimaryBag2AndChainGain(), conf.getSecondaryBag2AndChainGain());
+			this.mileusnic.setMass(MileusnicSpindle.Mass.of(conf.getSpindleMass()));
 		}
 
 		for(int x = ReMoto.indDT + 1; x < neurons.length; x++)

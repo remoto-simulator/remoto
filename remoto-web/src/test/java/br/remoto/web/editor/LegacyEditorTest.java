@@ -415,10 +415,12 @@ class LegacyEditorTest {
         form.put(signalCell(spindle, "Gamma static [spikes/s]", "Start"), "200");
         form.put(signalCell(spindle, "Gamma static [spikes/s]", "Stop"), "800");
         form.put(signalCell(spindle, "Gamma static [spikes/s]", "Peak"), "40");
+        form.put(cellOf(spindle, "Mass of the intrafusal fibers", 0), "none");
         assertThat(editor.apply("muscleSpindle", Map.of(), form)).isEmpty();
         LegacyConfig saved = editor.save().config();
 
         assertThat(saved.settings()).containsEntry("cdJointModel", ReMoto.imposedAngle)
+                .containsEntry("spindleMass", "none")
                 .containsKeys("jointAngleSignal", "gammaStaticSignal").doesNotContainKey("gammaDynamicSignal");
         Map<?, ?> angle = (Map<?, ?>) saved.settings().get("jointAngleSignal");
         assertThat(angle.get("shape")).isEqualTo("ramp");

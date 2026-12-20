@@ -382,7 +382,7 @@ Os parâmetros do modelo de músculo que estiver em uso; os dos outros modelos a
 
 | Bloco | Campos |
 |---|---|
-| **Fuso muscular** | **Modelo**: Mileusnic ou Prochazka. **Gama dinâmico** e **Gama estático [spikes/s]**: o comando fusimotor, que decide a sensibilidade do fuso à velocidade e ao comprimento. Os ganhos da atividade aferente primária (bag1; bag2 e chain) e da secundária |
+| **Fuso muscular** | **Modelo**: Mileusnic ou Prochazka. **Gama dinâmico** e **Gama estático [spikes/s]**: o comando fusimotor, que decide a sensibilidade do fuso à velocidade e ao comprimento. Os ganhos da atividade aferente primária (bag1; bag2 e chain) e da secundária. **Massa das fibras intrafusais**, no fuso de Mileusnic: *A da fonte (original)* ou *Sem massa*. A fonte a acrescentou depois do ajuste, para a estabilidade numérica; nos estiramentos rápidos de um reflexo ela faz a aceleração do músculo aumentar o disparo das aferentes Ia |
 | **Comando fusimotor ao longo do tempo** | Um sinal somado ao gama dinâmico e outro ao estático (só no fuso de Mileusnic) |
 | **Órgão tendinoso de Golgi** | Modelo de Crago: a força do músculo move o disparo das fibras Ib |
 

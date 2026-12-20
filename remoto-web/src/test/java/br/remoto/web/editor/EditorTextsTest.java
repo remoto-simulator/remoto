@@ -261,7 +261,9 @@ class EditorTextsTest {
                     todos.put(tela + "/param/" + row.label().hashCode(), row.label());
                 }
                 row.cells().stream().filter(c -> c.kind() == Field.Kind.CHOICE)
-                        .forEach(c -> c.options().forEach(o -> todos.put(tela + "/opt/" + o.value(), o.label())));
+                        // the property goes in the key: two fields of a screen can share a code ("none")
+                        .forEach(c -> c.options().forEach(o -> todos.put(tela + "/opt/"
+                                + c.name().replaceAll(".*\\.", "") + "/" + o.value(), o.label())));
             }
         }
     }

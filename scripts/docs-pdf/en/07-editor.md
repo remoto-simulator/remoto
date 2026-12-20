@@ -386,7 +386,7 @@ The parameters of the muscle model that is in use; those of the other models app
 
 | Block | Fields |
 |---|---|
-| **Muscle spindle** | **Model**: Mileusnic or Prochazka. **Gamma dynamic** and **Gamma static [spikes/s]**: the fusimotor drive, which decides the sensitivity of the spindle to velocity and to length. The gains of the primary afferent activity (bag1; bag2 and chain) and of the secondary one |
+| **Muscle spindle** | **Model**: Mileusnic or Prochazka. **Gamma dynamic** and **Gamma static [spikes/s]**: the fusimotor drive, which decides the sensitivity of the spindle to velocity and to length. The gains of the primary afferent activity (bag1; bag2 and chain) and of the secondary one. **Mass of the intrafusal fibers**, in the Mileusnic spindle: *That of the source (original)* or *No mass*. The source added it after the fit, for numerical stability; on the fast stretches of a reflex it makes the acceleration of the muscle raise the firing of the Ia afferents |
 | **Fusimotor drive over time** | One signal added to the gamma dynamic and another to the gamma static (only in the Mileusnic spindle) |
 | **Golgi tendon organ** | Crago's model: the force of the muscle drives the firing of the Ib fibers |
 
