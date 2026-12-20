@@ -4862,16 +4862,21 @@ of issue #81.
     10.3°, theirs, but there the foot already oscillates before the push.
   - The period is about the time from the start of a burst to the peak of its torque, 250 ms, plus
     the return of the foot. The S units of the soleus of S0 have twitches with a time to peak of 170
-    to 140 ms and a half relaxation of 310 to 260 ms (`motorUnitRaikova`, from ReMoto_AIDP).
+    to 140 ms and a half relaxation of 310 to 260 ms (`motorUnitRaikova`, from ReMoto_AIDP). The half
+    relaxation counts from the start of the twitch (`RaikovaMuscle`): 140 to 120 ms after the peak.
   - With those times 0.6 times as long in the triceps, the torque peaks 180 to 190 ms after the start
     of the burst, and the cycle beats at 3.4 to 3.6 Hz. The period falls by 31 to 33%, less than the
     40% of the twitches; the part that does not shorten would be the delays of the loop, which were
     not measured apart.
   - The activation of the original in the Hill muscle also shortens the period, to 338 ms, but it
     needs 0.9 µS and its cycles are small and irregular.
-  - No twitch tried here brings the clonus to the frequency of people. Whether shorter twitches of
-    the soleus, closer to those of people, would do it is the open question. The twitches of people
-    were not compared here.
+  - No twitch tried here brings the clonus to the frequency of people, and shorter ones would not be
+    those of people. The contraction time of the human soleus is 156.5 ± 14.7 ms (Vandervoort and
+    McComas, 1983, Eur J Appl Physiol 51:435, doi:10.1007/BF00429079; the abstract, the evoked twitch
+    of the whole muscle), near that of the S units of S0. The line through the two points above asks
+    for twitches 0.3 times as long to reach 5.4 Hz, 43 to 52 ms to the peak in the S units: an
+    extrapolation, not a measure. What else shortens the cycle is open (issue #157): the stiffness was
+    varied only at 0.6 µS, never together with the gain, and the viscosity was not varied.
 
 **What the scenario does not have.**
 
