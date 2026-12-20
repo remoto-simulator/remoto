@@ -950,6 +950,7 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `projectfr-h-reflex-m-wave-depression-calibrated` | *H-reflex depression at 1 Hz (calibrated)*: the keys of the one above, "D" in the 30 Ia→motoneuron rows with 4500 ms and 1.7%, and a train of 10 pulses of 5.55 mA at 1 Hz, at which the depression of the H reflex against the rate of the pulses of Ceñal Cisneros et al. (2026) reproduces (issue #151) | 9.1 s |
 | `projectfr-h-reflex-m-wave-root-calibrated` | *Posterior root reflexes (calibrated)*: the keys of the one above with the stimulus of the posterior roots, the Ia afferents of the four muscles of the ankle 2 cm from the cord, `tauSensory` 0.3 ms and the motor axons out of reach, and a pair of pulses of 5.8 mA 50 ms apart, at which the latency, the size and the strength-duration curve of the posterior root reflexes of Krenn et al. (2026) reproduce and their depression by a second pulse does not (issue #110) | 0.105 s |
 | `recruitment-ta-maximal-calibrated` | *Maximal contraction of the tibialis anterior with the whole pool (calibrated)*: `recruitment-ta-trapezoid` with the tract in a Poisson process at a constant 400 spikes/s, the synapses of the tract weighed by the size of the motoneuron (`tractSizeWeight` 1.75) and the twitch tensions of the pool scaled to a sum of 674 N, at which the whole pool fires with the median S unit at 34 Hz (issue #159) | 2.5 s |
+| `delta-f-ta-triangle-calibrated` | *Triangular contraction of the tibialis anterior with the whole pool (calibrated)*: `delta-f-ta-triangle` with the keys of `recruitment-ta-maximal-calibrated` (`tractSizeWeight` 1.75 and the twitch tensions scaled to a sum of 674 N) and the series of the tract calibrated again to the triangle of 20% of its maximal torque, 26.49 N·m (issue #160) | 22 s |
 | `m-wave-supramaximal` | *Supramaximal M wave, healthy*: `projectfr-h-reflex-m-wave-calibrated` with one pulse of 25 mA on the PTN, above every motor axon of the soleus, and 200 ms, so the twitch is seen whole; the healthy scenario of task 5 of the teaching guide (issue #113) | 0.2 s |
 | `m-wave-motoneuron-loss` | *Supramaximal M wave after motoneuron loss*: the one above with half the motoneurons of the soleus lost, from the largest (`motoneuronLoss` 0.5), and 0.65 of their fibres reinnervated by the units that stay (`reinnervation`) | 0.2 s |
 | `ankle-clonus-healthy` | *Ankle clonus test, healthy gain*: `ankle-clonus` with the Ia→motoneuron gain of the triceps surae of S0, 0.3 µS, half that of E9; the foot comes back to rest after the push (issue #113) | 6 s |
@@ -1091,6 +1092,11 @@ twitch tensions of the pool times 674/1269.54, so that its sum of `gpeak · twTe
 the Hill muscle. It keeps the muscle of A11, the SOCDS, and its angle, 0°. It was measured at 375,
 400 and 425 spikes/s with both muscles, seeds 1 to 3, and with the Hill muscle at the nine angles
 and the three speeds of sections 23.3 and 23.4, seed 1.
+`delta-f-ta-triangle-calibrated` is the triangle of `delta-f-ta-triangle` in the pool of
+`recruitment-ta-maximal-calibrated` (issue #160, section 17): the same keys, and the series of the
+tract calibrated again as that of the original, on constant commands of 5 s from 80 to 400 spikes/s
+and a maximal torque of 26.49 N·m (the tract in a Poisson process at 400 spikes/s), from 62.5 to
+197.5 spikes/s. It was measured with seeds 1 to 5.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`

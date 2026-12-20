@@ -39,6 +39,8 @@ The status is what the comparison found, in its condition only:
 | ΔF of the persistent inward currents in a triangular contraction of the TA to 20% of the maximal torque | A13 as published | OSF 3maut, the young adults (CC BY 4.0) | −0.08 [−0.59, 0.43] spikes/s over 382 units (medians of the seeds −0.24 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (`gammaCa` 0). Two motoneurons of `bistability-spasticity` in isolation give −0.2 to 12.7 spikes/s as its modulation factor goes from 0 to 1 (a triangular ramp of current, 0 to 30 nA and back in 10 s) | seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 17; section 10 |
 | ΔF in that contraction with the dendritic persistent current on, at the same peak torque | A13 with `gammaCa` 0.1 to 0.25 and the command scaled about its base | OSF 3maut, the young and the older adults (CC BY 4.0) | −0.39 to 0.01 spikes/s, against 4.23 (young) and 2.5 (older); from 0.1 on, the base of the command recruits units by itself | seed 1 | does not reproduce | section 17 |
 | Peak rate and rate at recruitment in that contraction | A13 as published | OSF 3maut, the young adults (CC BY 4.0) | peak 14.3 [11.8, 16.2] spikes/s, against 15.3 [13.8, 16.9]; at recruitment 5.5 [3.2, 7.4], against 8.6 [7.4, 10.2] | seeds 1 to 5, step 0.05 ms | reproduces (peak); does not reproduce (at recruitment) | section 17 |
+| ΔF in that contraction in the clone with the whole pool of the TA | A20 (`delta-f-ta-triangle-calibrated`) as published | OSF 3maut, the young adults (CC BY 4.0) | −0.03 [−0.45, 0.41] spikes/s over 574 units (medians of the seeds −0.10 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (`gammaCa` 0) | seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 17 |
+| Peak rate and rate at recruitment in that contraction in the clone with the whole pool of the TA | A20 as published | OSF 3maut, the young adults (CC BY 4.0) | peak 18.9 [16.1, 21.0] spikes/s, against 15.3 [13.8, 16.9]; at recruitment 7.3 [4.8, 9.1], against 8.6 [7.4, 10.2], with the median 0.1 spikes/s below the first quartile of the people (5.5 in A13) | seeds 1 to 5, step 0.05 ms | does not reproduce (peak, at recruitment) | section 17 |
 | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | 0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | Torque SD in a sustained plantarflexion near 47% MVC | `projectfr-force-variability` as published | Watanabe et al. (2013), Table 3 (published values) | 0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects) | seeds 1 to 4, 6 to 16 s | reproduces | section 11 |
@@ -657,10 +659,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 75 public scenarios and the old database configurations
+## 3. The 76 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 75 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 76 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -694,7 +696,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 75 public scenarios escape it because the conversions
+state of the database configurations. The 76 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1729,15 +1731,15 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 75 public scenarios:
-- 58 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 76 public scenarios:
+- 59 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - `projectfr-h-reflex-m-wave-depression-calibrated` and `projectfr-h-reflex-m-wave-root-calibrated`,
   of configuration 24, have "D" in all 30, with 4500 ms and 1.7% (below, issue #151, and section
   14.4);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the other 73 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
+- every Ia→motoneuron row of the other 74 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
   type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -2745,6 +2747,44 @@ The rates in spikes/s, medians over the units.
   down is raised for the same input, which takes away the difference that ΔF measures. Not tried:
   the persistent sodium of the continuous kinetics, which `persistentModulation` also scales
   (section 10), and a command with a lower base.
+
+**The clone with the whole pool (A20, issue #160).** `delta-f-ta-triangle-calibrated` is A13 with the
+keys of A19 (section 23.7): `tractSizeWeight` 1.75 in the TA and the twitch tensions times 0.5309, so
+that the maximal contraction recruits the whole pool at the rates of people. Its maximal torque, in
+the protocol of the calibration of A13 (the tract in a Poisson process at 400 spikes/s, the command
+of A19, constant commands of 5 s, the torque averaged from 2 to 5 s over seeds 1 to 3), is 26.49 N·m
+instead of 18.97. The series of the tract was calibrated again on constant commands in the gamma
+process of the tract, every 20 spikes/s from 80 to 300 and every 25 up to 400: 20% of the new maximal
+torque takes 197.5 spikes/s, against 141.6. Seeds 1 to 5, the same measures, in % of 26.49 N·m:
+
+| seed | torque peak (% MVT) | units that fire | with ΔF | median ΔF (spikes/s) |
+|---|---|---:|---:|---|
+| 1 | 19.4 at 11.1 s | 179 | 114 | 0.04 |
+| 2 | 20.7 at 11.1 s | 185 | 115 | −0.07 |
+| 3 | 19.8 at 11.1 s | 181 | 112 | −0.03 |
+| 4 | 19.5 at 11.2 s | 179 | 118 | −0.10 |
+| 5 | 19.6 at 11.2 s | 179 | 115 | −0.02 |
+
+In means over 500 ms the torque stays within 1.4 points of the triangle on the way up and 1.3 on the
+way down. The five seeds together (846 units with 10 spikes or more, 574 with a ΔF), against A13 and
+the young adults of OSF 3maut:
+
+| | the clone | A13 | young adults of OSF 3maut |
+|---|---|---|---|
+| ΔF (spikes/s) | −0.03 [−0.45, 0.41] | −0.08 [−0.59, 0.43] | 4.23 [3.36, 4.98] |
+| ΔF, mean ± SD of the medians of each seed / participant | −0.04 ± 0.05 | −0.08 ± 0.12 | 4.24 ± 1.21 |
+| recruitment threshold (% MVT) | 4.0 [1.1, 9.4] | 4.2 [1.3, 8.9] | 6.4 [2.1, 11.1] |
+| derecruitment threshold (% MVT) | 4.8 [1.8, 10.2] | 4.5 [2.5, 9.8] | 4.8 [2.9, 8.4] |
+| rate at recruitment (spikes/s) | 7.3 [4.8, 9.1] | 5.5 [3.2, 7.4] | 8.6 [7.4, 10.2] |
+| rate at derecruitment (spikes/s) | 6.8 [4.8, 8.8] | 5.1 [2.9, 6.9] | 6.1 [4.9, 7.2] |
+| peak rate (spikes/s) | 18.9 [16.1, 21.0] | 14.3 [11.8, 16.2] | 15.3 [13.8, 16.9] |
+
+- **ΔF stays at zero.** The clone changes the drive and the force of the units, not their membrane,
+  and `gammaCa` is still 0.
+- **The rates move up.** Each unit gives 0.531 times the force it gives in A13, and 20% of the
+  maximal torque is 5.30 N·m instead of 3.79, so more units fire (179 to 185, against 109 to 122),
+  each one faster: the median rate at recruitment comes within 1.3 spikes/s of the young adults, and
+  the median peak rate passes theirs by 3.6.
 
 ## 18. The parameters of a neuropathy from the exams of the ankle: inference and its recovery test
 

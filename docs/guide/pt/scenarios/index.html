@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 75 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 76 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 75 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 76 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 75 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 76 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 75 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 76 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 75 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 76 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -157,13 +157,14 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>10 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>11 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
               batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), três em cima de <i>Contração em
               trapézio do tríceps sural</i> (A16 a A18), um em cima de <i>Contração em trapézio do tibial anterior</i>
-              (A19) e quatro em cima de <i>Curva do reflexo H e da onda M</i> (B11 a B14).</dd>
+              (A19), um em cima de <i>Contração em triângulo do tibial anterior</i> (A20) e
+              quatro em cima de <i>Curva do reflexo H e da onda M</i> (B11 a B14).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -460,6 +461,27 @@
               escrito a partir do A11 e do arquivo
               <code>scenarios/calibrated/recruitment-ta-maximal-calibrated.diff.json</code>, que dá a fonte de cada
               mudança (issues #150 e #159).</p>
+          </li>
+          <li id="delta-f-ta-triangle-calibrated">
+            <b>A20 &middot; Contração em triângulo do tibial anterior com o núcleo inteiro (calibrado)</b>
+            <i>22 s &middot; delta-f-ta-triangle-calibrated &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O triângulo do A13 no núcleo do A19 (issue #160): as sinapses do trato pesam mais nos motoneurônios
+              maiores, por (Rn0 / Rn)^1,75, e as tensões de abalo são multiplicadas por 0,531, então o torque
+              máximo do modelo é 26,49 N&middot;m (o trato num processo de Poisson a 400 disparos/s, o torque
+              médio de 2 a 5 s nas sementes 1 a 3), e não 18,97. O torque sobe até 20% dele em 10 s e volta em
+              10 s, e a série do trato foi calibrada de novo do mesmo jeito que a do A13: de 62,5 disparos/s, taxa
+              em que o núcleo fica em silêncio, até 197,5 disparos/s no pico. Na semente 1, como está gravado, o
+              torque chega a 5,13 N&middot;m (19,4% do máximo) em 11,1 s e fica a até 1,3 ponto do triângulo,
+              abaixo dele na subida; disparam 179 motoneurônios, contra 111 no A13, e o ΔF mediano das 114
+              unidades que têm um é de 0,04 disparo/s, quando os jovens do conjunto aberto OSF 3maut têm 4,2.</p>
+            <p>Nas sementes 1 a 5, a unidade mediana é recrutada a 7,3 disparos/s, contra 5,5 no A13 e 8,6 nos
+              jovens, e chega a 18,9 disparos/s no pico, contra 14,3 e 15,3: a mesma fração de um torque máximo
+              maior pede mais unidades, e cada uma mais rápida. O ΔF fica em zero, como no A13: a corrente
+              persistente dendrítica está desligada.</p>
+            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque, contra os do A13. <b>Mude</b> a
+              semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é escrito a partir
+              do A13 e do arquivo <code>scenarios/calibrated/delta-f-ta-triangle-calibrated.diff.json</code>, que
+              dá a fonte de cada mudança.</p>
           </li>
         </ol>
       </div>

@@ -111,7 +111,8 @@ final class ScenarioGroups {
                 "recruitment-triceps-constant-5-calibrated",
                 "recruitment-triceps-constant-10-calibrated",
                 "recruitment-triceps-constant-20-calibrated",
-                "recruitment-ta-maximal-calibrated");
+                "recruitment-ta-maximal-calibrated",
+                "delta-f-ta-triangle-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",

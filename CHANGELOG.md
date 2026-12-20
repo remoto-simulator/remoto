@@ -224,6 +224,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
   The group *I. Teaching scenarios* has 13 scenarios. The public scenarios are now 75; the references of
   the four are new, and those of the other 71 do not change. No default changes.
+- **The triangular contraction of the tibialis anterior with the whole pool, as a calibrated clone**
+  (issue #160). `delta-f-ta-triangle-calibrated` (A20) is A13 with the keys of A19: `tractSizeWeight`
+  1.75 in the TA and the twitch tensions times 0.531. Its maximal torque, in the calibration of A13,
+  is 26.49 N·m instead of 18.97, so the series of the tract was calibrated again: 197.5 spikes/s at
+  20%, against 141.6. In seeds 1 to 5 the torque peaks at 19.4 to 20.7% of the maximal one, 179 to
+  185 units fire, against 109 to 122 in A13, and ΔF stays at zero (−0.03 spikes/s). The median unit
+  is recruited at 7.3 spikes/s and peaks at 18.9, against 5.5 and 14.3 in A13 and 8.6 and 15.3 in the
+  young adults of OSF 3maut (section 17 of `MODEL-NOTES.md`).
+
+  The public scenarios are now 76; the references of the clone are new, and those of the other 75 do
+  not change. No default changes.
 
 ### Fixed
 
