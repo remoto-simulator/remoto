@@ -1005,6 +1005,45 @@ c.amplitude_drop, c.area_drop, c.duration_increase, c.velocity_m_s</pre>
             critérios publicados de bloqueio de condução e de dispersão temporal, os nervos que eles deixam de fora e a
             comparação destes números com eles estão no <code>MODEL-NOTES.md</code>, seção 27.</p>
         </div>
+        <h3 class="mt-14" id="subject-visits">Um sujeito em várias visitas</h3>
+        <div class="prose">
+          <p>Um <code>Subject</code> é uma pessoa simulada, acompanhada ao longo do tempo: um cenário-base, a semente do
+            sujeito e, se você quiser, a altura. O <code>add_visit</code> dá a ele uma <code>Visit</code>: a data, as
+            opções da doença naquela data e os exames, cada um um <code>ExamProtocol</code>: <code>ExamProtocol.m_wave</code> (onda M),
+            <code>ExamProtocol.h_reflex</code> (a curva de recrutamento do reflexo H) ou <code>ExamProtocol.f_wave</code> (uma série de
+            estímulos para a onda F). O <code>run</code> simula cada estímulo de cada visita, cada um numa corrida
+            própria, e devolve um <code>VisitRecord</code> por visita, com as medidas (<code>measures</code>) e as
+            corridas (<code>runs</code>). Os limiares e as velocidades dos axônios, os motoneurônios, as posições das
+            unidades e as conexões são os da semente do sujeito, iguais em todas as visitas; a semente de cada corrida
+            vem da semente do sujeito, da data, do exame e do estímulo (<code>run_seed</code>), e por isso acrescentar
+            uma visita ou um exame deixa os outros como estavam.</p>
+        </div>
+        <pre class="term">from pyremoto import ExamProtocol, Subject, verify_visit
+
+sujeito = Subject("scenarios/projectfr-h-reflex-m-wave-calibrated.json", "S01", subject_seed=7, height_m=1.80)
+exames = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", [14, 16, 18, 20, 24]), ExamProtocol.f_wave("SOL", 10)]
+sujeito.add_visit("2026-01-15", exams=exames)
+sujeito.add_visit("2026-07-15", exams=exames, disease={"motoneuronLoss": {"SOL": 0.4},  <span class="c"># 40% do núcleo,</span>
+                                                       "reinnervation": {"SOL": 0.6}})  <span class="c"># 60% das fibras dele adotadas</span>
+antes, depois = sujeito.run("S01", jobs=2)
+antes.measures["m-wave-SOL"]["m_amplitude_mv"], depois.measures["m-wave-SOL"]["m_amplitude_mv"]
+sujeito.measures("S01")                          <span class="c"># uma linha por data, exame e medida</span>
+verify_visit("S01/2026-07-15")                   <span class="c"># [] quando os arquivos são os do registro</span>
+Subject.load("S01")                              <span class="c"># o mesmo sujeito, com as visitas</span></pre>
+        <div class="prose">
+          <p class="mt-11">A pasta tem uma pasta por visita, com o nome da data, e nela uma corrida por estímulo e um
+            <code>visit.json</code>: o sujeito, a doença, os exames com as medidas e, de cada corrida, a semente, a
+            versão do motor e o SHA-256 do cenário. Uma corrida que já está lá com o mesmo cenário é lida, e não rodada
+            de novo, então uma visita que parou no meio continua de onde estava. A doença usa as opções do cenário, por
+            núcleo, listadas em <code>DISEASE_SETTINGS</code>: o estado naquela data, e não a mudança desde a visita
+            anterior. O modelo não tem um tempo próprio para a doença, e como esses números vão de uma visita à outra é
+            uma hipótese sua. Um axônio de condução lenta atrasa as respostas: dê a essa visita janelas próprias. O
+            <code>python/examples/subject_visits.py</code> roda as duas visitas acima: da primeira para a segunda a onda M
+            vai de 14,3 a 16,2 mV de pico a pico, o reflexo H máximo, de 0,32 a 0,67 dela, e a onda F, presente em 6 de
+            10 estímulos, desaparece. No sóleo do modelo a onda F vem dos motoneurônios de limiar mais alto
+            (<code>MODEL-NOTES.md</code>, seção 20), os primeiros que a perda leva. Um <code>ExamProtocol</code> é o
+            exame a simular; um <code>Exam</code> é o arquivo do exame de uma pessoa.</p>
+        </div>
         <h3 class="mt-14">Uma varredura pelo Python</h3>
         <div class="prose">
           <p><code>sweep_local</code> é o <code>remoto sweep</code> chamado do Python. O parâmetro e as medidas são

@@ -1012,6 +1012,46 @@ c.amplitude_drop, c.area_drop, c.duration_increase, c.velocity_m_s</pre>
             grows longer. The published criteria of conduction block and of temporal dispersion, which nerves they
             leave out, and how these numbers compare with them are in <code>MODEL-NOTES.md</code>, section 27.</p>
         </div>
+        <h3 class="mt-14" id="subject-visits">One subject over several visits</h3>
+        <div class="prose">
+          <p>A <code>Subject</code> is a simulated person followed over time: a base scenario, the seed of the subject
+            and, if you want, the height. <code>add_visit</code> gives it a <code>Visit</code>: the date, the settings
+            of the disease at that date and the exams, each an <code>ExamProtocol</code>: <code>ExamProtocol.m_wave</code>,
+            <code>ExamProtocol.h_reflex</code> (the recruitment curve) or <code>ExamProtocol.f_wave</code> (a series of stimuli).
+            <code>run</code> simulates every stimulus of every visit, each a run of its own, and returns one
+            <code>VisitRecord</code> per visit, with its <code>measures</code> and its <code>runs</code>. The thresholds
+            and the velocities of the axons, the motoneurons, the positions of the units and the connections are those
+            of the subject seed, the same in every visit; the seed of each run comes from the subject seed, the date,
+            the exam and the stimulus (<code>run_seed</code>), so adding a visit or an exam leaves the others as they
+            were.</p>
+        </div>
+        <pre class="term">from pyremoto import ExamProtocol, Subject, verify_visit
+
+subject = Subject("scenarios/projectfr-h-reflex-m-wave-calibrated.json", "S01", subject_seed=7, height_m=1.80)
+exams = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", [14, 16, 18, 20, 24]), ExamProtocol.f_wave("SOL", 10)]
+subject.add_visit("2026-01-15", exams=exams)
+subject.add_visit("2026-07-15", exams=exams, disease={"motoneuronLoss": {"SOL": 0.4},   <span class="c"># 40% of the pool,</span>
+                                                      "reinnervation": {"SOL": 0.6}})   <span class="c"># 60% of its fibers adopted</span>
+before, after = subject.run("S01", jobs=2)
+before.measures["m-wave-SOL"]["m_amplitude_mv"], after.measures["m-wave-SOL"]["m_amplitude_mv"]
+subject.measures("S01")                          <span class="c"># one row per date, exam and measure</span>
+verify_visit("S01/2026-07-15")                   <span class="c"># [] when the files are those of the record</span>
+Subject.load("S01")                              <span class="c"># the same subject, with its visits</span></pre>
+        <div class="prose">
+          <p class="mt-11">The folder has one folder per visit, named by the date, and inside it one run per stimulus and
+            a <code>visit.json</code>: the subject, the disease, the exams with their measures and, for each run, the
+            seed, the version of the engine and the SHA-256 of its scenario. A run already there with the same scenario
+            is read and not run again, so a visit that stopped halfway goes on. The disease uses the settings of the
+            scenario, by nucleus, listed in <code>DISEASE_SETTINGS</code>: the state at that date, not the change since
+            the last visit. The model has no time of its own for a disease, so how those numbers go from one visit to
+            the next is your hypothesis. An axon that conducts slowly brings the responses later: give such a visit
+            windows of its own. <code>python/examples/subject_visits.py</code> runs the two visits above: from the first
+            to the second the M wave goes from 14.3 to 16.2 mV from peak to peak, the maximal H reflex from 0.32 to 0.67
+            of it, and the F wave, present after 6 of 10 stimuli, is gone. In the soleus of the model the F wave comes
+            from the motoneurons of the highest thresholds (<code>MODEL-NOTES.md</code>, section 20), the first ones
+            that the loss takes. An <code>ExamProtocol</code> is the exam to simulate; an <code>Exam</code> is the file
+            of an exam of a person.</p>
+        </div>
         <h3 class="mt-14">A sweep from Python</h3>
         <div class="prose">
           <p><code>sweep_local</code> is <code>remoto sweep</code> called from Python. The parameter and the measures

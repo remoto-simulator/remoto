@@ -12,7 +12,7 @@ its force, the spectrum of its EMG and the synchrony of its units.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
@@ -29,6 +29,7 @@ from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse,
 from .neo_export import to_neo  # noqa: E402
 from .exams import Annotation, Exam, read_edf, read_exam, read_otb  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
+from .subject import DISEASE_SETTINGS, ExamProtocol, Subject, Visit, VisitRecord, run_seed, verify_visit  # noqa: E402
 
 __all__ = [
     "Run", "Output", "Neuron", "SpikeOutput", "Series", "Signals",
@@ -41,5 +42,6 @@ __all__ = [
     "delta_f", "DeltaF",
     "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law", "PowerLaw",
     "parallel_cascade", "JointImpedance",
+    "Subject", "Visit", "ExamProtocol", "VisitRecord", "DISEASE_SETTINGS", "run_seed", "verify_visit",
     "to_neo", "to_nwb", "write_nwb", "read_exam", "read_edf", "read_otb", "Exam", "Annotation", "__version__",
 ]

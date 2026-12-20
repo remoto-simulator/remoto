@@ -644,6 +644,51 @@ c.amplitude_drop, c.duration_increase, c.velocity_m_s
 A block between the points is `settings["axonSegment"]`, a stretch in m from the end plate, with
 `axonConductionBlock`; the scripting guide and section 27 of `MODEL-NOTES.md` have the rest.
 
+## Follow a subject over visits
+
+```python
+from pyremoto import ExamProtocol, Subject, verify_visit
+
+subject = Subject("scenarios/projectfr-h-reflex-m-wave-calibrated.json", "S01", subject_seed=7, height_m=1.80)
+exams = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", [14, 16, 18, 20, 24]), ExamProtocol.f_wave("SOL", 10)]
+subject.add_visit("2026-01-15", exams=exams)
+subject.add_visit("2026-07-15", exams=exams, disease={"motoneuronLoss": {"SOL": 0.4},
+                                                      "reinnervation": {"SOL": 0.6}})
+before, after = subject.run("S01", jobs=2)     # a VisitRecord per visit
+after.measures["m-wave-SOL"]                   # latency, amplitude, peak to peak, duration and area
+after.runs("h-reflex-SOL")                     # the runs of the exam, one per stimulus
+subject.measures("S01")                        # one row per date, exam and measure
+verify_visit("S01/2026-07-15")                 # [] when the files are those of the record
+Subject.load("S01")                            # the same subject, with its visits
+```
+
+A `Subject` is a base scenario, the seed of the subject (issue #123) and the size of the person
+(`height_m` or the measured `nerve_distances`, issue #124). Each `Visit` has a date, the disease at
+that date and the exams; each stimulus of an `ExamProtocol` is a run of its own. The subject seed keeps the
+person the same in every visit, and the seed of each run comes from it, the date, the name of the exam
+and the number of the stimulus (`run_seed`), so adding a visit or an exam changes no other run.
+
+`disease` takes the settings of `DISEASE_SETTINGS`, by nucleus, as in the scenario: the state at that
+date, not the change since the visit before. The model has no time of its own for a disease. A nucleus
+that is not named keeps what the base scenario says of it. `skin_temperature_c=` sets the temperature
+of the limb at the visit.
+
+`run` writes one folder per visit, named by its date, with a run per stimulus under `<exam>/<number>`
+and a `visit.json`: the subject, the disease, the exams with their measures and, for each run, the
+seed, the engine version and the SHA-256 of its scenario. A finished run with the same scenario and
+the same seed is read and not run again. `runner=` takes the place of `run_local`.
+
+The measures are taken on `emg-bruto-<M>`, the EMG without noise, in windows after the stimulus. The
+default windows are for the nerves and the velocities of the public scenarios: a disease that slows
+the axons, or a taller subject, brings the responses later, and its exams need their own
+(`window_ms=`, `m_window_ms=`, `h_window_ms=`, `f_window_ms=`). `python/examples/subject_visits.py` is
+the example above, with the measures of the two visits side by side: the M wave goes from 14.3 to
+16.2 mV from peak to peak, the maximal H reflex from 0.32 to 0.67 of it, and the F wave, present after
+6 of 10 stimuli, is gone (in the soleus of the model it comes from the motoneurons of the highest
+thresholds, section 20 of `MODEL-NOTES.md`, the first ones that the loss takes).
+
+An `ExamProtocol` is the exam to simulate; an `Exam` is the file of an exam of a person.
+
 ## Measure the stiffness and the reflex gain of a joint
 
 ```python

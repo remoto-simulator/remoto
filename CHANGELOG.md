@@ -39,6 +39,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   correlate above 0.996 with the EMG in mV that the authors published. `m_wave_exam.py` measures the
   M wave of the soleus with the same call on the people of Krenn et al. (2026), on
   `projectfr-h-reflex-m-wave-calibrated` and on an exam.
+- **One simulated subject over several visits in pyremoto** (issue #130). A `Subject` is a base
+  scenario, the seed of the subject and the size of the person; each `Visit` has a date, the disease
+  at that date, in the settings of the scenario, and its exams, an `ExamProtocol` each: the M wave, the
+  recruitment curve of the H reflex or a series of F waves. `Subject.run` simulates every stimulus in a
+  run of its own and writes a folder per visit, with the seed and the SHA-256 of every scenario and the
+  measures in `visit.json`; a run already there is not run again, `verify_visit` checks the files and
+  `Subject.load` gives the subject back. The seed of each run comes from the subject, the date, the exam
+  and the stimulus, so adding a visit changes no other. `python/examples/subject_visits.py` follows one
+  subject before and after a loss of motoneurons with reinnervation. pyremoto is now 0.9.0.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

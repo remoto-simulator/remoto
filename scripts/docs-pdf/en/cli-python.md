@@ -445,6 +445,7 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 | `prior_design(...)`, `fit_surrogate(...)`, `Bank(...).posterior(...)`, `recovery(...)`, in `pyremoto.inference` | the parameters from the measures of an exam, with their uncertainty: a surrogate of ReMoto, the posterior with the noise of the exam, and the recovery test |
 | `load_hug2021(folder)`, `load_caillet2023(folder)` and one function more per dataset, in `pyremoto.datasets` | a public dataset the user downloaded, its files checked against its record in `datasets/`, read into the objects of a run (extra `datasets`) |
 | `read_exam(file)`, `read_edf(file)`, `read_otb(file)` | the exam of a person in EDF, EDF+, BDF or OTB+, as an `Exam`: a `Series` per channel, the `Annotation`s, `.stimuli(...)`, `.sweep(...)` and `.to_neo()` (NumPy alone; Neo for `to_neo`) |
+| `Subject(scenario, name, subject_seed=, height_m=)`, with `add_visit(date, exams=, disease=)`, `run(folder)`, `measures(folder)` and `Subject.load(folder)` | one simulated subject over several visits: each `Visit` with its disease and its exams (`ExamProtocol.m_wave`, `.h_reflex`, `.f_wave`), a `VisitRecord` with the seeds, the hashes and the measures, and `verify_visit(folder)` |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, file)` | export (extras `neo` and `nwb`) |
 
 Every function has its documentation, which Python shows with `help(name)`, for instance

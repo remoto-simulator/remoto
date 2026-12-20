@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pyremoto import (Scenario, calibrate, discharge_statistics, evoked_response, run_local,
-                      set_descending_command, sweep_local, to_neo, two_point_conduction, write_nwb)
+from pyremoto import (ExamProtocol, Scenario, Subject, calibrate, discharge_statistics, evoked_response, run_local,
+                      set_descending_command, sweep_local, to_neo, two_point_conduction, verify_visit, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
@@ -307,3 +307,22 @@ def test_two_points_find_the_block_between_them(engine, tmp_path):
     assert whole_distal.amplitude == pytest.approx(4.4805, abs=1e-3)
     assert whole.amplitude_ratio == pytest.approx(4.1754 / 4.4805, abs=1e-3)
     assert slow.velocity_m_s / healthy.velocity_m_s == pytest.approx(0.75, abs=0.01)
+
+
+def test_a_subject_keeps_the_person_from_one_visit_to_the_next(engine, tmp_path):
+    jar, java = engine
+    subject = Subject(H_REFLEX, "S01", subject_seed=7)
+    exams = [ExamProtocol.m_wave("SOL", window_ms=(0, 20))]
+    subject.add_visit("2026-01-15", exams=exams)
+    subject.add_visit("2026-02-15", exams=exams)
+    subject.add_visit("2026-07-15", exams=exams, disease={"motoneuronLoss": {"SOL": 0.4}})
+    first, again, after = subject.run(tmp_path, jar=jar, java=java)
+    m = [v.measures["m-wave-SOL"]["m_peak_to_peak_mv"] for v in (first, again, after)]
+    seeds = [v.data["results"]["m-wave-SOL"]["runs"][0]["seed"] for v in (first, again, after)]
+    assert len(set(seeds)) == 3
+    assert m[0] == m[1], "the same person with nothing lost: the seed of the run does not change the M wave"
+    assert 0 < m[2] < m[0]
+    # every axon of the pool fires in the first visit, and those of the lost motoneurons do not in the last
+    fired = [sum(1 for t in v.runs("m-wave-SOL")[0].spikes("disparos-SOL").trains if len(t)) for v in (first, after)]
+    assert fired[1] == pytest.approx(0.6 * fired[0], abs=1)
+    assert verify_visit(after.path) == []
