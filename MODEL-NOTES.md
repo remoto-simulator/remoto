@@ -4910,7 +4910,9 @@ of the soleus (`disparos-soma-SOL`):
 
 Every run here uses seed 1 and a step of 0.05 ms unless said otherwise, with engine
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1`.
-The machine is an AMD Ryzen 5 7500X3D with Windows 11 and Java 25.0.2.
+The machine is an Intel Core i5-10210U with Windows 11 and Java 25.0.2. The manifests of the runs say
+`srs1`: they were made with the code of `jnt1` before its name entered the version. The outputs of E9
+are those that `jnt1` gives, 199 of 200 by their SHA-256; the other is `catalogo`, the list of outputs.
 
 **The foot of E9 oscillates for as long as the torque is held.**
 
