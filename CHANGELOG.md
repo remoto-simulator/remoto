@@ -29,6 +29,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `nerveStimulus`, and the field *Steps of each pulse* of the editor, give every pulse the steps of the
   first one (`"first"`) or `round(pulseWidth / step)` of them (`"width"`). Off by default
   (`"original"`): no default changes, and the references of the public scenarios are the same.
+- **Reading the exams of people in pyremoto** (issue #134). `read_exam` reads EDF and EDF+, the format
+  that most electromyographs export, BDF and OTB+, the file of the amplifiers of OT Bioelettronica,
+  into an `Exam`: a `Series` per channel in mV and ms, the annotations of the file and, from them or
+  from a channel of trigger, the instants of the stimuli, and `to_neo` for a `neo.Block`. The measures
+  of pyremoto take its channels as they take those of a run, and also a channel of a Neo signal. NumPy
+  alone, nothing leaves the machine, and the fields that identify the person are not read (those of
+  an EDF only with `identification=True`). On an OTB+ of Caillet et al. (2023) the 256 channels
+  correlate above 0.996 with the EMG in mV that the authors published. `m_wave_exam.py` measures the
+  M wave of the soleus with the same call on the people of Krenn et al. (2026), on
+  `projectfr-h-reflex-m-wave-calibrated` and on an exam.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

@@ -1259,6 +1259,45 @@ for rec in datasets.load_hug2021("dados/hug2021jap", part="coherence", muscles=[
             <code>ankle_torque.py</code> e <code>ankle_perturbations.py</code>, em <code>python/examples</code>. Nenhum dado está no repositório: cada registro
             de <code>datasets/</code> diz onde baixá-lo.</p>
         </div>
+        <h3 class="mt-14">Ler o exame de uma pessoa</h3>
+        <div class="prose">
+          <p>O <code>read_exam</code> lê o arquivo de um exame nos objetos de uma execução: EDF e EDF+, o
+            European Data Format que a maioria dos eletromiógrafos exporta; BDF, a variante dele de 24 bits; e
+            OTB+, o arquivo do OTBioLab+, o software dos amplificadores da OT Bioelettronica. Ele reconhece o
+            formato pelos primeiros bytes do arquivo (<code>read_edf</code> e <code>read_otb</code> leem um cada),
+            precisa só do NumPy e lê o arquivo onde ele está: nada sai da máquina. Devolve um <code>Exam</code>:
+            uma <code>Series</code> por canal, os tempos em ms desde o início da gravação e as tensões em mV; as
+            anotações do arquivo, cada uma uma <code>Annotation</code> com início, duração e texto; e, por canal,
+            a unidade no arquivo, a taxa, os filtros e o ganho.</p>
+        </div>
+        <pre class="term">from pyremoto import evoked_response, read_exam
+
+exame = read_exam("exame.edf")                      <span class="c"># ou .bdf, .otb+; exame.channels</span>
+for t in exame.stimuli(text="stim"):                <span class="c"># os inícios das anotações, ms</span>
+    trecho = exame.sweep("EMG R SOL", t)            <span class="c"># de 10 ms antes a 100 ms depois</span>
+    evoked_response(trecho, t + 4, t + 22, stimulus_ms=t)  <span class="c"># a onda M, como numa execução</span>
+exame.stimuli(channel="AUX 2 (AUX Trigger)", threshold=2.5)  <span class="c"># um OTB+: o gatilho, em V</span>
+bloco = exame.to_neo()                              <span class="c"># um neo.Block, com o extra "neo"</span></pre>
+        <div class="prose">
+          <p class="mt-11">Os estímulos são os inícios das anotações, onde um eletromiógrafo os grava no EDF+, ou
+            as passagens de um canal de gatilho por um limiar na unidade dele. O <code>sweep</code> recorta as
+            amostras em volta de um estímulo, para que a linha de base do <code>evoked_response</code>, a média
+            antes do estímulo, seja a do próprio trecho. Num EDF+D, um arquivo de trechos separados, os tempos
+            guardam os intervalos entre os registros e <code>exame.blocks</code> dá cada trecho; o
+            <code>to_neo</code> faz um segmento de cada, e as medidas também aceitam um canal de um sinal do Neo,
+            <code>signal[:, i]</code>. Um OTB+ é convertido como a OT Bioelettronica o converte,
+            <code>contagens × 5 / 2^16 / ganho</code> V, em mV nos eletrodos e em V nas entradas auxiliares; só
+            aparelhos de 16 bits são lidos. Os campos de um EDF que identificam a pessoa ficam de fora, a não ser
+            com <code>identification=True</code>, e o nome e a data de nascimento que o OTBioLab+ guarda nunca são
+            lidos.</p>
+          <p class="mt-11">Conferido em arquivos abertos: um EDF de Grison et al. (2025), 131 canais a 10.240 Hz, e
+            um OTB+ de Caillet et al. (2023), cujos 256 canais têm correlação acima de 0,996 com os que os autores
+            publicaram em mV, depois do mesmo filtro. As exportações de outros eletromiógrafos são lidas quando são
+            EDF; o OTB4 não. O <code>python/examples/m_wave_exam.py</code> mede a onda M do sóleo com a mesma
+            chamada no arquivo aberto de Krenn et al. (2026), em execuções do
+            <code>projectfr-h-reflex-m-wave-calibrated</code> e, com <code>--exam</code>, num exame: nenhum arquivo
+            aberto em EDF ou OTB+ com ondas M foi encontrado, então as pessoas são as do CSV de Krenn et al.</p>
+        </div>
       </div>
     </section>
 

@@ -438,6 +438,7 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 | `morris_design(...)`, `morris(...)`, `sobol_design(...)`, `sobol(...)`, em `pyremoto.sensitivity` | que parâmetro mexe em que medida: a triagem de Morris e os índices de Sobol, a partir das corridas de um design |
 | `prior_design(...)`, `fit_surrogate(...)`, `Bank(...).posterior(...)`, `recovery(...)`, em `pyremoto.inference` | os parâmetros a partir das medidas de um exame, com a incerteza: um substituto do ReMoto, o posterior com o ruído do exame e o teste de recuperação |
 | `load_hug2021(pasta)`, `load_caillet2023(pasta)` e uma função a mais por conjunto, em `pyremoto.datasets` | um conjunto público que o usuário baixou, com os arquivos conferidos contra o seu registro em `datasets/`, lido nos objetos de uma corrida (extra `datasets`) |
+| `read_exam(arquivo)`, `read_edf(arquivo)`, `read_otb(arquivo)` | o exame de uma pessoa em EDF, EDF+, BDF ou OTB+, como um `Exam`: uma `Series` por canal, as `Annotation`s, `.stimuli(...)`, `.sweep(...)` e `.to_neo()` (só NumPy; o Neo para o `to_neo`) |
 | `to_neo(run)`, `to_nwb(run)`, `write_nwb(run, arquivo)` | exportar (extras `neo` e `nwb`) |
 
 Cada função tem a sua documentação, em inglês, que o Python mostra com `help(nome)`, por exemplo

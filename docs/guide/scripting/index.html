@@ -1268,6 +1268,44 @@ for rec in datasets.load_hug2021("data/hug2021jap", part="coherence", muscles=["
             <code>ankle_torque.py</code> and <code>ankle_perturbations.py</code>, in <code>python/examples</code>. None of the data is in the repository: each
             record of <code>datasets/</code> says where to download it.</p>
         </div>
+        <h3 class="mt-14">Reading the exam of a person</h3>
+        <div class="prose">
+          <p><code>read_exam</code> reads the file of an exam into the objects of a run: EDF and EDF+, the
+            European Data Format that most electromyographs export; BDF, its variant of 24 bits; and OTB+, the
+            file of OTBioLab+, the software of the amplifiers of OT Bioelettronica. It tells the format by the
+            first bytes of the file (<code>read_edf</code> and <code>read_otb</code> read one each), needs only
+            NumPy, and reads the file where it is: nothing leaves the machine. It returns an <code>Exam</code>:
+            one <code>Series</code> per channel, the times in ms from the start of the recording and the voltages
+            in mV; the annotations of the file, each an <code>Annotation</code> with its onset, duration and text;
+            and, per channel, its unit in the file, rate, filters and gain.</p>
+        </div>
+        <pre class="term">from pyremoto import evoked_response, read_exam
+
+exam = read_exam("exam.edf")                        <span class="c"># or .bdf, .otb+; exam.channels</span>
+for t in exam.stimuli(text="stim"):                 <span class="c"># the onsets of the annotations, ms</span>
+    sweep = exam.sweep("EMG R SOL", t)              <span class="c"># 10 ms before to 100 ms after</span>
+    evoked_response(sweep, t + 4, t + 22, stimulus_ms=t)   <span class="c"># the M wave, as on a run</span>
+exam.stimuli(channel="AUX 2 (AUX Trigger)", threshold=2.5)  <span class="c"># an OTB+: its trigger, in V</span>
+block = exam.to_neo()                               <span class="c"># a neo.Block, with the extra "neo"</span></pre>
+        <div class="prose">
+          <p class="mt-11">The stimuli are the onsets of the annotations, where an electromyograph writes them in
+            EDF+, or the crossings of a channel of trigger past a threshold in its unit. <code>sweep</code> cuts the
+            samples around one stimulus, so that the baseline of <code>evoked_response</code>, the mean before
+            the stimulus, is that of its own sweep. In an EDF+D, a file of separate sweeps, the times keep the
+            gaps between the records and <code>exam.blocks</code> gives each stretch; <code>to_neo</code> makes a
+            segment of each, and the measures also take a channel of a Neo signal, <code>signal[:, i]</code>.
+            An OTB+ is converted as OT Bioelettronica converts it, <code>counts × 5 / 2^16 / gain</code> V, in mV
+            on the electrodes and in V on the auxiliary inputs; only devices of 16 bits are read. The fields of
+            an EDF that identify the person are left out unless <code>identification=True</code>, and the name
+            and birth date that OTBioLab+ keeps are never read.</p>
+          <p class="mt-11">Checked on open files: an EDF of Grison et al. (2025), 131 channels at 10,240 Hz, and an
+            OTB+ of Caillet et al. (2023), whose 256 channels correlate above 0.996 with those in mV that the
+            authors published, after the same filter. The exports of other electromyographs are read when they
+            are EDF; OTB4 is not. <code>python/examples/m_wave_exam.py</code> measures the M wave of the soleus
+            with the same call on the open file of Krenn et al. (2026), on runs of
+            <code>projectfr-h-reflex-m-wave-calibrated</code> and, with <code>--exam</code>, on an exam: no open
+            EDF or OTB+ file with M waves was found, so the people are those of the CSV of Krenn et al.</p>
+        </div>
       </div>
     </section>
 

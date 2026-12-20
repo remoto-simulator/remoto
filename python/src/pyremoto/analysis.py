@@ -1351,8 +1351,17 @@ def parallel_cascade(position: Sequence[float], velocity: Sequence[float], torqu
 
 
 def _series(series: Any) -> tuple[np.ndarray, np.ndarray]:
+    """The times (ms) and the values of a :class:`~pyremoto.Series`, of a pair ``(times_ms, values)``
+    or of a :class:`neo.AnalogSignal` of one channel (``signal[:, i]`` of one of several; issue #134)."""
     if hasattr(series, "times_ms") and hasattr(series, "values"):
         times, values = series.times_ms, series.values
+    elif hasattr(series, "times") and hasattr(series, "magnitude") and hasattr(series, "sampling_rate"):
+        values = np.asarray(series.magnitude, dtype=float)
+        if values.ndim == 2:
+            if values.shape[1] != 1:
+                raise ValueError(f"a signal of {values.shape[1]} channels: measure one, signal[:, i]")
+            values = values[:, 0]
+        times = np.asarray(series.times.rescale("ms").magnitude, dtype=float)
     else:
         times, values = series
     times = np.asarray(times, dtype=float)

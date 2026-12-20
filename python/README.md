@@ -329,6 +329,73 @@ python python/examples/triceps_coherence.py people --hug DIR --out results/trice
 
 None of the data is in the repository.
 
+## Read the exam of a person
+
+`read_exam` reads the file of an exam into the objects of a run (issue #134): EDF and EDF+, the
+European Data Format that most electromyographs export (Kemp et al. 1992; Kemp and Olivan 2003);
+BDF, its variant of 24 bits; and OTB+, the file of OTBioLab+, the software of the amplifiers of OT
+Bioelettronica. It tells the format by the first bytes of the file; `read_edf` and `read_otb` read
+one each. It needs only NumPy, and the file is read on the machine, where it is.
+
+```python
+from pyremoto import evoked_response, read_exam
+
+exam = read_exam("exam.edf")                      # an Exam; or .bdf, .otb+ (also a member of a zip)
+exam.channels, exam.start, exam.format            # the names, the start of the recording, "EDF+C"
+for t in exam.stimuli(text="stim"):               # the onsets of the annotations with "stim", ms
+    sweep = exam.sweep("EMG R SOL", t)            # 10 ms before to 100 ms after, on the exam's clock
+    evoked_response(sweep, t + 4, t + 22, stimulus_ms=t)   # the M wave, as on a run
+exam.stimuli(channel="AUX 2 (AUX Trigger)", threshold=2.5)  # an OTB+: the rising edges, in V
+block = exam.to_neo()                             # a neo.Block, with the extra "neo"
+block.segments[0].analogsignals[0][:, 3]          # a channel, which the measures also take
+```
+
+An `Exam` has `series`, one `Series` per channel, the times in ms from the start of the recording
+and the voltages in mV (`millivolts=False` keeps the unit of the file); `annotations`, each an
+`Annotation` with its onset and duration in ms and its text; `blocks`, the stretches recorded
+without a gap; and `info`, with each channel's unit in the file, rate, filters, gain or transducer.
+A label left empty is named `channel N`, one used twice gets ` (2)`.
+
+- **EDF, EDF+ and BDF**: every signal, scaled from its digital to its physical range, at its own
+  rate; the annotations of EDF+, where an electromyograph writes its stimuli; in EDF+D, a file of
+  separate sweeps, the onset of each record, so the times keep the gaps and `to_neo` gives a segment
+  per block. A file whose last records are missing is read as far as it goes (`info["truncated"]`).
+  The fields of the header that identify the person and the recording are left out of `info` unless
+  `identification=True`.
+- **OTB+**: every channel of every device in the archive, converted as OT Bioelettronica converts it,
+  `counts × 5 / 2^16 / gain` V: in mV on the adapters of electrodes, in V on the auxiliary inputs
+  (force, trigger), in counts on the channels of control (ramp, buffer, accelerometer). A channel is
+  named after its input and its place on the adapter (`MULTIPLE IN 1 7`, `AUX 1 (AUX Force)`). Only
+  devices of 16 bits are read. The name and birth date that `patient.xml` holds are never read; its
+  time of recording and the version of OTBioLab+ are.
+
+The stimuli are the onsets of the annotations whose text holds `text=`, or the crossings of a
+channel of trigger past `threshold=` (no default: an input left unplugged is noise), with
+`refractory_ms=` against a trigger that bounces. `evoked_response` takes the mean of the series
+before the stimulus as its baseline, so a response among several is measured on `exam.sweep(...)`,
+not on the whole channel. The measures of pyremoto also take a channel of a Neo signal,
+`signal[:, i]`.
+
+What was checked on open files (`python/tests/test_exams.py`, with `PYREMOTO_OPEN_DATA` the folder of
+the downloaded datasets): the EDF of the first run of Grison et al. (2025) at 10% MVC (131 channels at
+10,240 Hz, 30 s; the requested path of the contraction, its 129th channel, holds 10.0 on its
+plateau), and the OTB+ of the contraction at 30% MVC of the first subject of Caillet et al. (2023), a
+Quattrocento: each of its 256 channels, after the same band-pass, correlates above 0.996 with the
+one in mV that the authors published, whose values are 0.965 to 0.987 times it (their processing is
+not given). Not read: OTB4 and the other formats of OT Bioelettronica, devices of 24 bits, and the
+exports of other electromyographs unless they are EDF.
+
+`python/examples/m_wave_exam.py` measures the M wave of the soleus with the same call on people, on
+ReMoto and on an exam: the largest response of each of the 12 participants of Krenn et al. (2026) to
+a pulse of 1000 µs, runs of `projectfr-h-reflex-m-wave-calibrated` with a pulse of 1 ms at 40 mA,
+and, with `--exam FILE --channel NAME --annotation TEXT` (or `--trigger CHANNEL --threshold X`), the
+stimuli of an exam. No open EDF or OTB+ file with M waves was found; the people are those of the CSV
+of Krenn et al.
+
+```bash
+python python/examples/m_wave_exam.py --krenn DIR --out results/m-wave
+```
+
 ## Measure a steady contraction
 
 `remoto sweep` measures a series as the engine wrote it. An experiment on force variability

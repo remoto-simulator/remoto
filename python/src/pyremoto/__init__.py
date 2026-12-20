@@ -1,9 +1,9 @@
 """pyremoto: ReMoto from Python.
 
 Run scenarios of the ReMoto simulator, locally or on a server, read their results, export them
-to Neo and to Neurodata Without Borders, sweep a parameter, calibrate a descending command and
-measure a steady contraction as an experiment does: its force, the spectrum of its EMG and the
-synchrony of its units.
+to Neo and to Neurodata Without Borders, read the exams of people (EDF, BDF and OTB+), sweep a
+parameter, calibrate a descending command and measure a steady contraction as an experiment does:
+its force, the spectrum of its EMG and the synchrony of its units.
 
 >>> from pyremoto import Scenario, run_local, to_neo, write_nwb
 >>> scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
@@ -27,6 +27,7 @@ from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse,
                        evoked_response, parallel_cascade, population_synchrony, power_law, recruitment, steady,
                        trapezoid_phases, two_point_conduction)
 from .neo_export import to_neo  # noqa: E402
+from .exams import Annotation, Exam, read_edf, read_exam, read_otb  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
 
 __all__ = [
@@ -40,5 +41,5 @@ __all__ = [
     "delta_f", "DeltaF",
     "population_synchrony", "Synchrony", "cumulative_coherence", "Coherence", "power_law", "PowerLaw",
     "parallel_cascade", "JointImpedance",
-    "to_neo", "to_nwb", "write_nwb", "__version__",
+    "to_neo", "to_nwb", "write_nwb", "read_exam", "read_edf", "read_otb", "Exam", "Annotation", "__version__",
 ]
