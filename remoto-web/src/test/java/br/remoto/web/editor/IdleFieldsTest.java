@@ -86,7 +86,9 @@ class IdleFieldsTest {
      * the inverted pendulum, the Mileusnic spindle with a fusimotor drive that changes over time, an
      * imposed angle ready for the joint model that reads it, and both nerves stimulated with a pulse
      * shorter than 1 ms (with 1 ms the threshold by charge is the one by current, whatever the time
-     * constant), and a steady current in the soma of the slow motoneurons.
+     * constant), at a rate whose period is not a whole number of steps (with one, every pulse of the
+     * train lasts as long as the first, and the steps of each pulse change nothing), and a steady
+     * current in the soma of the slow motoneurons.
      */
     private static LegacyConfig small(Consumer<Configuration> choice) {
         Scenario scenario = new JsonCodec().read(SCENARIO, Scenario.class);
@@ -108,7 +110,7 @@ class IdleFieldsTest {
             nerve.setTini(20);
             nerve.setTfin(DURATION_MS);
             nerve.setAmp(14);
-            nerve.setFreq(20);
+            nerve.setFreq(19);   // 52.6 ms: the second pulse starts between two steps (issue #156)
             nerve.setPulseWidth(0.5);
             nerve.setThresholdModel(NerveVO.CURRENT_THRESHOLD);
         }
