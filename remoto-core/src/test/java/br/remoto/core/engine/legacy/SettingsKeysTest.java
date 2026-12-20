@@ -95,6 +95,8 @@ class SettingsKeysTest {
                     neuron.setReinnervation(0.5);
                     neuron.setReinnervationRule(NeuronVO.REINNERVATION_NEIGHBORS);
                     neuron.setRecurrentDischarge(0.02);
+                    neuron.setFasciculationRate(0.05);
+                    neuron.setFasciculationOrigin(NeuronVO.FASCICULATION_PROXIMAL);
                     neuron.setPersistentModulation(1.5);
                     neuron.setVelocityDistribution(18, 7.4, 5, 40);
                     neuron.setIndexStoreVm1(1);

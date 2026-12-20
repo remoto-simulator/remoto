@@ -117,6 +117,43 @@ class LegacyEditorTest {
     }
 
     /**
+     * The fasciculations of a pool are two fields, the rate and the origin, one for the whole pool, and
+     * saving them gives the values to that pool only (issue #129). Untouched, the screen shows no
+     * fasciculation at the terminal and stores nothing; a rate above the ceiling is refused.
+     */
+    @Test
+    void theFasciculationsAreTwoFieldsForThePool() {
+        LegacyEditor editor = LegacyEditor.open(db.export(24), 5000, 0.05);
+        ScreenView.Section part = fasciculations(editor.view("motoneuron", Map.of("pool", "SOL")));
+        List<ScreenView.Cell> cells = part.rows().stream().flatMap(r -> r.cells().stream()).toList();
+        assertThat(cells).as("the rate and the origin, one each for the pool").hasSize(2);
+        assertThat(cells.get(0).value()).as("untouched: no fasciculation").isEqualTo("0.0");
+        assertThat(cells.get(0).name()).endsWith(".fasciculationRate");
+        assertThat(cells.get(1).name()).endsWith(".fasciculationOrigin");
+        assertThat(cells.get(1).selected()).as("untouched: at the terminal").isEqualTo("distal");
+        assertThat(editor.save().config().settings()).as("untouched: nothing stored")
+                .doesNotContainKeys("fasciculationRate", "fasciculationOrigin");
+
+        assertThat(editor.apply("motoneuron", Map.of("pool", "SOL"),
+                Map.of(cells.get(0).name(), "0.001", cells.get(1).name(), "proximal"))).isEmpty();
+        LegacyConfig saved = editor.save().config();
+        assertThat(saved.settings().get("fasciculationRate")).isEqualTo(Map.of("SOL", 0.001));
+        assertThat(saved.settings().get("fasciculationOrigin")).isEqualTo(Map.of("SOL", "proximal"));
+        List<ScreenView.Cell> again = fasciculations(LegacyEditor.open(saved, 5000, 0.05)
+                .view("motoneuron", Map.of("pool", "SOL"))).rows().stream().flatMap(r -> r.cells().stream()).toList();
+        assertThat(again.get(0).value()).isEqualTo("0.001");
+        assertThat(again.get(1).selected()).isEqualTo("proximal");
+
+        assertThat(editor.apply("motoneuron", Map.of("pool", "SOL"), Map.of(cells.get(0).name(), "101")))
+                .singleElement().asString().contains("Rate of the fasciculations");
+    }
+
+    private static ScreenView.Section fasciculations(ScreenView view) {
+        return view.sections().stream().filter(s -> "Fasciculations (new in ReMoto 4.8)".equals(s.title()))
+                .findFirst().orElseThrow();
+    }
+
+    /**
      * A negative distance of the nerve stimulus, or a time constant of 0 of a synaptic dynamics, is
      * refused by the save, with the range said (issue #72, S16): a negative distance gave a response
      * before the stimulus. Zero stays a valid distance, which public scenarios store.

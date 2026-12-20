@@ -238,6 +238,15 @@ public class NeuronFactory
 					((Motoneuron)neu).setRecurrentDischarge( reference.getRecurrentDischarge(),
 							br.remoto.core.model.random.Rng.independent( "recurrent discharge " + reference.getCdNucleus(), indexCategory ) );
 
+				// Fasciculations (scenario settings "fasciculationRate" and "fasciculationOrigin",
+				// issue #129): each motoneuron draws the intervals of its ectopic discharges from a
+				// generator of its own, derived from the seed of the run and not from its sequence, so
+				// no other draw changes; none without the option
+				if( reference.getFasciculationRate() > 0 )
+					((Motoneuron)neu).setFasciculation( reference.getFasciculationRate(),
+							NeuronVO.FASCICULATION_PROXIMAL.equals( reference.getFasciculationOrigin() ),
+							br.remoto.core.model.random.Rng.independent( "fasciculation " + reference.getCdNucleus(), indexCategory ) );
+
 				// The temperature of the skin (scenario settings "skinTemperature", issue #124): a
 				// blocked axon stays blocked
 				if( conf.getSkinTemperature() != null )

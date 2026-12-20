@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1`.
 
 ### Added
 
@@ -76,6 +76,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   little superexcitable (−10.6%, against −22.0 ± 2.2). Most of the difference between the pump currents of
   the node and those of the article is the temperature. Section 29 of `MODEL-NOTES.md`, two rows of the
   validity matrix and the example `threshold_tracking.py`. Nothing in the engine changes.
+- **Fasciculations, as an option** (issue #129, engine suffix `fsc1`). The new settings
+  `fasciculationRate` and `fasciculationOrigin`, per pool, and the part *Fasciculations* of the
+  Motoneurons screen of the editor, make each motoneuron discharge at random at rest, a Poisson
+  process at a mean rate in Hz, from a generator of its own. The discharge starts at the terminal of
+  the axon (`"distal"`, the default, where 80% or more of the fasciculations start: Roth, 1982 and
+  1984), reaches the muscle at once and goes up the whole axon to the soma, with the collisions of a
+  spike of a nerve stimulus and, with the F wave, its recurrent discharge; or at the soma end of the
+  axon (`"proximal"`), where it fires the soma and goes down. In `projectfr-h-reflex-m-wave` at rest,
+  0.001 Hz in the 900 motoneurons of the soleus gives 51.5 potentials a minute on the EMG, against
+  54.0 programmed (section 30 of `MODEL-NOTES.md`). Off by default (0): no default changes, and the
+  references of the public scenarios are the same.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

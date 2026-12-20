@@ -780,6 +780,21 @@ public final class LegacyScreens {
                 },
                 item -> EditorTexts.t("Value"),
                 List.of(Field.text("Mean, SD, minimum and maximum [m/s]", "velocityGaussian")));
+        // one value for the pool as well: the fasciculations, the rate of the ectopic discharges of
+        // each motoneuron and where they start (issue #129), read from the first type and copied to the
+        // others on saving; after the velocities, so the fields before keep their names
+        Part fasciculations = new Part("Fasciculations (new in ReMoto 4.8)", Layout.MATRIX,
+                (conf, sel) -> {
+                    List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
+                    return types.isEmpty() ? types : List.of(types.get(0));
+                },
+                item -> EditorTexts.t("Value"),
+                List.of(Field.number("Rate of the fasciculations of each motoneuron", "Hz", "fasciculationRate")
+                                .between(0.0, NeuronVO.FASCICULATION_MAX_HZ),
+                        Field.choice("Origin of the fasciculations", "fasciculationOrigin",
+                                NeuronVO.FASCICULATION_DISTAL, "The terminal of the axon, in the muscle",
+                                NeuronVO.FASCICULATION_PROXIMAL, "The soma end of the axon")
+                                .whenMissing(NeuronVO.FASCICULATION_DISTAL)));
         return new LegacyScreen("motoneuron", "Parameters of the alpha motoneurons",
                 "The alpha motoneurons of a pool, type by type (S, FR and FF): the geometry and the"
                         + " passive electrical properties of the soma and of the dendrite, and the axon that carries"
@@ -789,7 +804,7 @@ public final class LegacyScreens {
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
                 List.of(membrane, electrotonic, geometry, stored, block, loss, modulation, fWave, constants,
-                        velocities),
+                        velocities, fasciculations),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     if (!items.get(9).isEmpty()) {
@@ -828,6 +843,14 @@ public final class LegacyScreens {
                         double probability = ((ConfAdapters.FWave) items.get(7).get(0)).neuron().getRecurrentDischarge();
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
                             ((NeuronVO) o).setRecurrentDischarge(probability);
+                        }
+                    }
+                    if (!items.get(10).isEmpty()) {
+                        double rate = ((NeuronVO) items.get(10).get(0)).getFasciculationRate();
+                        String origin = ((NeuronVO) items.get(10).get(0)).getFasciculationOrigin();
+                        for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
+                            ((NeuronVO) o).setFasciculationRate(rate);
+                            ((NeuronVO) o).setFasciculationOrigin(origin);
                         }
                     }
                     conf.setListNeuronTypes(items.get(1));
@@ -924,7 +947,22 @@ public final class LegacyScreens {
                                 + " of the ReMoto_AIDP scenarios, and for the somas the reflex leaves to be invaded: with the"
                                 + " default MUAP fewer F waves pass 20 µV, and the same probability gives a lower persistence."
                                 + " Another value keeps the number typed. The reference is not stored: the screen shows the one"
-                                + " whose value the probability has."));
+                                + " whose value the probability has.",
+                        "Rate of the fasciculations of each motoneuron: the spontaneous discharges of motor units at rest,"
+                                + " the fasciculations of amyotrophic lateral sclerosis and of benign fasciculation. Each motoneuron"
+                                + " of the pool discharges at random, a Poisson process at this mean rate, with a generator of its"
+                                + " own, so no other draw changes. Every motoneuron of the pool has the same rate, so the potentials"
+                                + " of the whole muscle come at the rate times the motoneurons: 0.001 Hz in the 900 of the soleus"
+                                + " gives 54 a minute, about the 51.8 a minute of the gastrocnemius in ALS (Bashford and colleagues,"
+                                + " 2020). 0, the default, is the original, with no fasciculation. One value for the whole pool.",
+                        "Origin of the fasciculations: where the discharge starts. At the terminal of the axon, in the"
+                                + " muscle (the default), where 80% or more of the fasciculations start (Roth, 1982 and 1984), it"
+                                + " gives its potential at once and goes up the whole axon to the soma, which it fires unless the"
+                                + " soma is refractory; on the way it meets the spikes coming down and both stop, as the spike of a"
+                                + " nerve stimulus does, and with the F wave it may come back as the F response of the fasciculation."
+                                + " At the soma end of the axon, where 14 to 27% of them start in ALS and 45% in benign fasciculation"
+                                + " (de Carvalho and Swash, 2013), it fires the soma and goes down the axon as a spike of the soma"
+                                + " does."));
     }
 
     /** interneuron.jsp / NeuronAction (task=IN). */

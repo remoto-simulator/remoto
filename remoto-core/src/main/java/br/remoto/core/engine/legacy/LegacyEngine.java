@@ -123,6 +123,13 @@ public final class LegacyEngine implements SimulationEngine {
      *   between two steps lasts one step less than the first of its train (20 and 21 of 0.05 ms, for 1
      *   ms), so a train whose period is not a whole number of steps gives its first pulse more charge.
      *   Without the setting the pulses are the original's, and no reference changed.</li>
+     *   <li>{@code fsc1}: fasciculations, as an option (scenario settings "fasciculationRate" and
+     *   "fasciculationOrigin", issue #129): ectopic discharges of each motoneuron, a Poisson process at
+     *   the rate given for the pool, at the terminal of the axon, whence they reach the muscle and go up
+     *   to the soma with the collisions of a spike of the stimulus, or at the soma end of the axon, where
+     *   they fire the soma. Each motoneuron draws from a generator of its own, derived from the seed of
+     *   the run ({@code Rng.independent(String, int)}), so no other draw changes. Without the setting
+     *   there is no ectopic discharge, as in the original, and no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -131,7 +138,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

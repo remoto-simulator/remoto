@@ -80,6 +80,34 @@ public class Motoneuron extends SpinalNeuron
 	 */
 	public static final double TURNAROUND_MS = 1.0;
 
+	/**
+	 * Fasciculations (scenario settings "fasciculationRate" and "fasciculationOrigin", issue #129):
+	 * the mean rate, in Hz, of the ectopic discharges of this motoneuron, which come at random, as a
+	 * Poisson process, and the generator of its own that draws their intervals, derived from the seed
+	 * of the run, so that its draws change no other number of the simulation. 0 and null: no
+	 * discharge, as in the original.
+	 */
+	private double fasciculationRate;
+	private java.util.Random fasciculating;
+
+	/**
+	 * Where the ectopic discharges start: at the soma end of the axon when true, where they fire the
+	 * soma and go down the axon as a spike of the soma does; at the terminal of the axon, in the
+	 * muscle, when false, where they reach the muscle at once and go up the whole axon to the soma.
+	 */
+	private boolean fasciculationProximal;
+
+	/** The time of the next ectopic discharge; NaN until the first step draws it. */
+	private double tFasciculation = Double.NaN;
+
+	/**
+	 * The ectopic discharges of the terminal on their way up the stretch between the end plate and
+	 * the point of the stimulus, by the time they left the terminal, the oldest first: on reaching the
+	 * point of the stimulus they go on to the soma as a spike of the stimulus does, and a spike on its
+	 * way down that stretch meets the oldest of them, and both stop. Null without fasciculations.
+	 */
+	private ArrayList ectopicSpikeTrain;
+
 	public Motoneuron(NeuronVO neu, int index, int indexCategory, Miscellaneous misc)
 	{
 		super(neu, index, misc);
@@ -120,6 +148,10 @@ public class Motoneuron extends SpinalNeuron
 
 		indexAntidromicSpike = 0;
 		indexOrthodromicSpike = 0;
+
+		tFasciculation = Double.NaN;
+		if( ectopicSpikeTrain != null )
+			ectopicSpikeTrain.clear();
 	}
 
 	protected void injectionChanged()
@@ -161,6 +193,10 @@ public class Motoneuron extends SpinalNeuron
 
 			atualizeDendrite(t);
 			atualizeSoma(t);
+			// before the stimulus, so that a discharge that passes the point of the stimulus in this
+			// step leaves the axon there refractory to it (issue #129)
+			if( fasciculating != null )
+				fasciculate(t);
 			atualizeAxon(t);
 
 			double tAntidromicSpike = ReMoto.T_MAX;
@@ -316,8 +352,96 @@ public class Motoneuron extends SpinalNeuron
 	public void addAxonSpike(double t)
 	{
 		tAxonSpike = t;
+
+		// The spike goes down the stretch to the end plate, where the oldest ectopic discharge on its
+		// way up meets it, and both stop (issue #129)
+		if( ectopicSpikeTrain != null && !ectopicSpikeTrain.isEmpty() )
+		{
+			ectopicSpikeTrain.remove(0);
+			return;
+		}
+
 		if( !blockedToEndPlate )
 			terminalSpikeTrain.add(new Double(t + latencyStimulusEndPlate));
+	}
+
+	/**
+	 * The ectopic discharges of this step (issue #129). Those of the terminal that reach the point of
+	 * the stimulus leave the axon there refractory, as a spike of the stimulus does, and go on to the
+	 * soma by its train, with its collisions and, with the F wave, its recurrent discharge. Then, when
+	 * the time of the next discharge has come, it fires, unless the place where it starts is still
+	 * refractory, and the interval to the next one is drawn.
+	 */
+	private void fasciculate(double t)
+	{
+		while( !ectopicSpikeTrain.isEmpty() )
+		{
+			double tPoint = ((Double)ectopicSpikeTrain.get(0)).doubleValue() + latencyStimulusEndPlate;
+			if( t < tPoint - ReMoto.T_TOLERANCE )
+				break;
+			ectopicSpikeTrain.remove(0);
+			tAxonSpike = tPoint;
+			if( !blockedToSpinal )
+				antidromicSpikeTrain.add( Double.valueOf(tPoint) );
+		}
+
+		if( Double.isNaN(tFasciculation) )
+			tFasciculation = t + fasciculationInterval();
+
+		while( t >= tFasciculation - ReMoto.T_TOLERANCE )
+		{
+			if( fasciculationProximal )
+				fireProximal(t);
+			else
+				fireDistal(t);
+			tFasciculation += fasciculationInterval();
+		}
+	}
+
+	/** The interval to the next ectopic discharge, in ms: exponential, of mean 1000 / rate. */
+	private double fasciculationInterval()
+	{
+		return -StrictMath.log(1.0 - fasciculating.nextDouble()) * 1000.0 / fasciculationRate;
+	}
+
+	/**
+	 * An ectopic discharge at the soma end of the axon: unless the soma is refractory, it fires the
+	 * soma and goes down the axon as a spike of the soma does.
+	 */
+	private void fireProximal(double t)
+	{
+		if( t - membrane.tSomaSpike() < miscellaneous.getMnSomaRefractoryPeriod() - ReMoto.T_TOLERANCE )
+			return;
+		addSomaSpike(t);
+		if( !blockedToSpinal )
+			addOrthodromicSpike(t);
+	}
+
+	/**
+	 * An ectopic discharge at the terminal of the axon: unless the terminal is refractory after the
+	 * last spike that reached it, it reaches the muscle at once and goes up the axon. A spike on its
+	 * way down to the terminal meets it, and both stop there: the muscle gets the discharge in the
+	 * place of that spike, and nothing goes up.
+	 */
+	private void fireDistal(double t)
+	{
+		int coming = terminalSpikeTrain.size();
+		while( coming > 0 && ((Double)terminalSpikeTrain.get(coming - 1)).doubleValue() > t + ReMoto.T_TOLERANCE )
+			coming--;
+
+		if( coming > 0 && t - ((Double)terminalSpikeTrain.get(coming - 1)).doubleValue()
+				< miscellaneous.getMnAxonRefractoryPeriod() - ReMoto.T_TOLERANCE )
+			return;
+
+		if( coming < terminalSpikeTrain.size() )
+		{
+			terminalSpikeTrain.set( coming, Double.valueOf(t) );
+			return;
+		}
+
+		terminalSpikeTrain.add( Double.valueOf(t) );
+		if( !blockedToEndPlate )
+			ectopicSpikeTrain.add( Double.valueOf(t) );
 	}
 
 	public void setLatencies(double  axonVelocity, double stimulusSpinalDistance, double stimulusEndPlateDistance)
@@ -439,6 +563,28 @@ public class Motoneuron extends SpinalNeuron
 	public void setRecurrentDischarge(double probability, java.util.Random draws) {
 		this.recurrentDischarge = probability;
 		this.backfiring = probability > 0 ? draws : null;
+	}
+
+	public double getFasciculationRate() {
+		return fasciculationRate;
+	}
+
+	public boolean isFasciculationProximal() {
+		return fasciculationProximal;
+	}
+
+	/**
+	 * The fasciculations of this motoneuron (issue #129): ectopic discharges at {@code rate} Hz, a
+	 * Poisson process whose intervals {@code draws} gives, at the soma end of the axon when
+	 * {@code proximal} and at its terminal otherwise; a rate of 0 or a null generator turn them off.
+	 */
+	public void setFasciculation(double rate, boolean proximal, java.util.Random draws) {
+		boolean on = rate > 0 && draws != null;
+		this.fasciculationRate = on ? rate : 0;
+		this.fasciculationProximal = proximal;
+		this.fasciculating = on ? draws : null;
+		this.ectopicSpikeTrain = on ? new ArrayList() : null;
+		this.tFasciculation = Double.NaN;
 	}
 
 	/** The calcium pulse channel, when the membrane is the pulse one; null otherwise. */

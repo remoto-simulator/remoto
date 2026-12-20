@@ -117,6 +117,9 @@ The status is what the comparison found, in its condition only:
 | Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up | `ankle-clonus` (E9) as published | Wallace, Ross and Thomas (2012), 14 people with a chronic cervical spinal cord injury (published values) | 2.46 Hz and 2.9° from peak to peak, sustained while the torque is held, against 5.4 ± 0.9 Hz (4.5–7.0) and 10 ± 3°; 3.58 Hz with the twitches of the triceps 0.6 times as long | seeds 1 and 2, step 0.05 and 0.025 ms, 6 and 10 s, the cycles from 3 s | does not reproduce | section 28 |
 | Excitability below threshold: strength–duration time constant, threshold electrotonus and current–threshold slope of the motor and sensory axons | the node of Ranvier at 34 °C, `remoto threshold-tracking` | Howells et al. (2012), median nerve of 10 people (published values) | time constant 430 and 584 µs, against 425 ± 23 and 561 ± 49; TEd(90–100) 45.2 and 40.8%, against 45.7 ± 0.7 and 41.3 ± 1.2; slope at rest 0.57 and 0.74, against 0.57 ± 0.02 and 0.75 ± 0.07; peak of −100% for 300 ms in the sensory axon −330%, against −359 ± 12 | test pulse of 1 ms, step 0.05 ms; mean ± standard error in the people, whose data the parameters were fitted to | reproduces (but for the peak under −100%, 2.4 standard errors short) | section 29 |
 | Recovery cycle of the motor and sensory axons after a spike | as above | Howells et al. (2012), median nerve of 10 people (published values) | superexcitability −10.6 and −12.0%, against −22.0 ± 2.2 and −16.0 ± 2.2; relative refractory period 2.41 and 3.10 ms, against 2.8 ± 0.1 and 3.5 ± 0.1; late subexcitability 15.1% in the motor axon, against 16 ± 1 | conditioning pulse of 1 ms at 3 thresholds; at 1.05, −16.5 and −14.4%, 2.99 and 3.70 ms | does not reproduce (superexcitability of the motor axon and the refractory periods); reproduces (late subexcitability) | section 29 |
+| Rate of the fasciculation potentials on the surface EMG at rest, SOL | `projectfr-h-reflex-m-wave` with the nerve off; `fasciculationRate` 0.001 | Bashford et al. (2020), the gastrocnemius in ALS (published values) | 51.5 potentials a minute, against a baseline of 51.8 (strong muscles 79.7, weak 23.8; BFS 15.5); 54.0 programmed, the 95% of the Poisson counts 44.0 to 64.5 | runs of 30 s, seeds 1 to 4, subject 1, step 0.05 ms; EMG without noise, a potential from 0.1 µV | reproduces, by the choice of the rate: the rate is an input, and the EMG gives back the rate programmed | section 30; `FasciculationTest` |
+| Interval from a fasciculation to its F response | the same, `fasciculationRate` 2 and `recurrentDischarge` 1 | Kleine et al. (2012), the gastrocnemius in ALS and in BFS (published values) | 31.35 to 37.50 ms in the soleus, against peaks at 35 (ALS) and 32 ms (BFS) | 150 ms, seed 1, step 0.05 ms; the fasciculations with no other spike of their unit within the way there and back; another muscle of the same nerve | reproduces | section 30; `FasciculationTest` |
+| Fasciculations, without the option | every public scenario | — | no motoneuron fires on its own | `fasciculationRate` absent or 0, the default | absent (by default) | `FasciculationTest`; issue #129 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -5304,3 +5307,132 @@ of its text, and by eye with its figure 4. The diseases that these exams look at
 conductance) are not an option of the node. Nothing here changes a run: the protocols are apart from the
 engine, whose version is the same. `python/examples/threshold_tracking.py` makes every number of the
 first table, and the command writes the curves.
+
+## 30. Fasciculations: the ectopic discharges of the motor units at rest
+
+**What is asked (issue #129).** A fasciculation is a spontaneous discharge of a motor unit at rest,
+a single potential on the EMG. Fasciculations are frequent in amyotrophic lateral sclerosis (ALS) and
+in benign fasciculation syndrome (BFS), and their rate on the surface EMG has been proposed as a
+measure of ALS. In ReMoto a motoneuron fired only from its inputs, so a pool at rest gave no potential
+at all. Here an option that makes the motor axons fire on their own, its sources, and the rate and
+the potentials it gives on the EMG of the soleus at rest.
+
+- **Where they start.** A nerve stimulus proximal to the recording collided with about 80% of 100
+  fasciculations of patients with lesions of the lower motor neuron, so these started below the point
+  of the stimulus, a share the author took as an underestimate (Roth, 1982, Ann Neurol 12:542,
+  doi:10.1002/ana.410120607, abstract read). Of 201 fasciculations followed by their F response, 97%
+  in controls and 89% in patients started between the muscle and the point of stimulation (Roth, 1984,
+  J Neurol Sci 63:299, doi:10.1016/0022-510x(84)90152-7, abstract read). In the extensor digitorum
+  brevis of 10 patients with ALS, the impulses went back up the axon and the fasciculations went on
+  after a block of the nerve with lidocaine: a distal, multifocal triggering (Conradi, Grimby and
+  Lundemo, 1982, Muscle Nerve 5:202, doi:10.1002/mus.880050305, abstract read). With two needles in the
+  tibialis anterior, the fasciculations locked in time at both, taken as of spinal origin, were 14.3%
+  (155 of 1,096) in ALS with neurogenic change, 27.3% (150 of 544) in ALS without it and 44.9% (105 of
+  234) in BFS (de Carvalho and Swash, 2013, JAMA Neurol 70:1562, doi:10.1001/jamaneurol.2013.4437,
+  read in full). Both kinds occur in one muscle: of 30 fasciculating units of the biceps or the vastus
+  lateralis in ALS that fired more than 100 times in 15 min, 23 had a refractory period of 3 to 4 ms
+  and intervals above 15 ms distributed as in a Poisson process, 5 of them with doublets about 5 ms
+  apart, and 7 fired as a motoneuron does, with a preferred interval of about 80 ms (Kleine,
+  Stegeman, Schelhaas and Zwarts, 2008, Neurology 70:353, doi:10.1212/01.wnl.0000300559.14806.2a,
+  abstract read).
+- **Their F response.** A fasciculation that starts in the axon reaches the soma and may come back as
+  an F response. In the gastrocnemius, the intervals from a fasciculation to its repeat peak at 35 ms
+  in ALS and at 32 ms in BFS, in 4 and 5 of 7 patients (Kleine, Boekestein, Arts, Zwarts, Schelhaas
+  and Stegeman, 2012, Clin Neurophysiol 123:399, doi:10.1016/j.clinph.2011.06.032, abstract read).
+- **How often.** On 30 min of high-density surface EMG in 20 patients with ALS and 5 with BFS, followed
+  for up to 7 visits, the baselines are 51.8 potentials a minute in the gastrocnemius in ALS (79.7 in
+  the strong muscles, 23.8 in the weak) and 15.5 in BFS, and 62.6 and 4.0 in the biceps (Bashford,
+  Wickham, Iniesta, Drakakis, Boutelle, Mills and Shaw, 2020, Brain Commun 2:fcaa018,
+  doi:10.1093/braincomms/fcaa018, the Results read in full). They are the intercepts of linear
+  mixed-effects models, not medians. In the biceps, 30 min each, the medians are 35.2 a minute in 39
+  people with ALS and 6.1 in 17 healthy people (Tamborska et al., 2020, Brain Commun 2:fcaa141,
+  doi:10.1093/braincomms/fcaa141).
+- **Which units.** No source found gives the fraction of the units of a muscle that fasciculate, nor
+  the rate of a unit taken at random: the units of Kleine et al. (2008) were chosen for firing more
+  than 100 times in 15 min, above 0.11 Hz.
+
+**The rule** (`fasciculationRate`, in Hz, and `fasciculationOrigin`, per pool; engine `fsc1`). Each
+motoneuron of the pool draws the intervals between its discharges from an exponential distribution
+of mean 1/rate, a Poisson process, with the same rate in every motoneuron of the pool. The draws come
+from a generator of each motoneuron, derived from the seed of the run (`Rng.independent(String, int)`,
+the purpose `fasciculation` and the pool), so no other draw changes; a draw is fired at the step that
+holds it.
+
+- **At the terminal** (`"distal"`, the default, where most start). The discharge reaches the muscle at
+  the step of the draw, unless a spike reached the terminal less than the refractory period of the axon
+  before. If a spike of the soma or of a stimulus is on its way down below the point of the stimulus,
+  the two collide: that spike never reaches the muscle, and the discharge takes its place there and
+  goes no further. Otherwise the discharge goes up: it reaches the point of the stimulus after the
+  latency of that stretch, leaves the axon refractory there, and goes on to the soma as the antidromic
+  spike of a stimulus does, with its collisions, its invasion of the soma unless the soma is refractory,
+  and, with the F wave (section 20), its recurrent discharge. A spike that comes down to the point of
+  the stimulus while a discharge is on its way up below it meets it, and both stop.
+- **At the soma end of the axon** (`"proximal"`). The discharge fires the soma, unless the soma is
+  refractory, and goes down as a spike of the soma does.
+
+The rule leaves out: the fraction of the units that fasciculate (every motoneuron of the pool has the
+rate); the doublets and the units that fire as a motoneuron does (Kleine et al., 2008); an origin in
+the middle of the axon or in the roots, and several origins in one axon; a rate that changes with
+time, with the contraction or with the course of the disease; and, with the node of Ranvier at the
+point of the stimulus, the refractoriness that the passage of a discharge leaves at the node.
+
+**The tests** (`FasciculationTest`, the soleus at rest in `projectfr-h-reflex-m-wave` with the nerve
+off, where its 900 motoneurons never fire and the EMG is exactly 0; seed 1, step 0.05 ms):
+
+- a rate of 0, with either origin, gives the outputs of the scenario without the keys, bit for bit;
+- at 2 Hz for 250 ms, 431 discharges, where 450 ± 21 are expected, and an index of dispersion of the
+  counts of the units of 1.05, that of a Poisson process;
+- each discharge of the terminal invades the soma after the whole axon (the end plate to the stimulus
+  and the stimulus to the spinal cord, each rounded to the step), or a step later, and each one of the
+  soma end reaches the terminal after the same time (181 discharges each, 120 ms);
+- every potential of the EMG at rest starts at a discharge, one potential per discharge but those that
+  overlap (0.03 Hz for 600 ms, seed 3: 19 discharges, 14 potentials);
+- a pulse of 60 mA after discharges at 20 Hz: the units whose discharge was still below the point of
+  the stimulus (73), had passed it less than the refractory period before (15), or left the terminal
+  while the spike of the stimulus came down (65) give no spike at the time of the M wave, and the
+  others answer (747), Roth's collision;
+- with the recurrent discharge at 1, each fasciculation with no other spike of its unit within the way
+  there and back comes back 31.35 to 37.50 ms later (169 fasciculations, 2 Hz for 150 ms), against the
+  peaks of 32 and 35 ms of Kleine et al. (2012) in the gastrocnemius;
+- the same seed draws the same with 1 and 3 threads, and another seed draws others;
+- lost motoneurons do not fasciculate, those that stay fasciculate as without the loss, and with the
+  fibres of the lost half of the pool all adopted (`reinnervation` 1, uniform) the EMG is that of the
+  pool without reinnervation times 5.357;
+- the keys are kept in `settings` and come back; the defaults are not stored; −1, 101 and `"soma"` are
+  refused.
+
+**The measures** (`python/examples/fasciculations.py`). The soleus at rest: `projectfr-h-reflex-m-wave`
+with the nerve off, its 900 motoneurons, the seed of the subject 1, runs of 30 s with the seeds of the
+run numbered from 1, step 0.05 ms, the EMG without noise (`emg-bruto-SOL`). A potential starts where
+the EMG leaves 0.1 µV after 1 ms or more within it; a potential is alone with no other discharge of the
+pool within 30 ms, and its peak to peak is taken on those alone. The programmed rate is the
+motoneurons times the rate, a minute, with the interval that holds 95% of the Poisson counts of that
+mean over the time of the runs. Engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1`;
+an AMD Ryzen 5 7500X3D with Windows 11 Pro and Java 25.0.5.1 (Temurin).
+
+| case | runs | motoneurons | programmed, a minute (95%) | discharges a minute | potentials a minute | potentials of more than one discharge | peak to peak alone, µV (median and quartiles) |
+|---|---|---|---|---|---|---|---|
+| the pool, 0.001 Hz | 4 (seeds 1 to 4) | 900 | 54.0 (44.0 to 64.5) | 52.0 | 51.5 | 1 of 103 | 15.9 (8.7 to 31.6) |
+| half the pool lost, 0.002 Hz | 2 (seeds 1 and 2) | 450 | 54.0 (40.0 to 69.0) | 48.0 | 48.0 | 0 of 48 | 9.0 (4.0 to 22.1) |
+| the same, its fibres adopted by the neighbours | 2 (seeds 1 and 2) | 450 | 54.0 (40.0 to 69.0) | 48.0 | 48.0 | 0 of 48 | 45.2 (18.5 to 126.7) |
+
+- **The rate on the EMG is the rate programmed.** At 0.001 Hz the 900 motoneurons give 51.5 potentials
+  a minute on the EMG, against 54.0 programmed, inside the 95% of the Poisson counts (44.0 to 64.5);
+  the potentials are one fewer than the discharges, two of which made one potential. That is the
+  order of the 51.8 a minute of the gastrocnemius in ALS of Bashford et al. (2020), by the choice of
+  the rate: the rate is an input, not a prediction.
+- **The potentials grow with reinnervation.** With half the pool lost (`motoneuronLoss` 0.5, the 450
+  largest motoneurons) and 0.002 Hz, so that the same 54 a minute are programmed, the 450 that stay
+  give 48 discharges a minute, inside 40 to 69. With all the fibres of the lost half adopted by their
+  neighbours (`reinnervation` 1, `reinnervationRule` `"neighbors"`, issue #122), the same discharges,
+  run by run, give potentials about five times as large at the median: 45.2 µV (18.5 to 126.7) against
+  9.0 µV (4.0 to 22.1). Without the loss the 900 units give 15.9 µV: the units that stay are the
+  smaller ones.
+- **The rate of the whole muscle and that of a unit cannot both be matched.** With every motoneuron at
+  the rate, 54 a minute make each unit fire once in about 17 min, where the units that Kleine et al.
+  (2008) followed fired above 0.11 Hz, once in 9 s or less. Both would need the fraction of the units
+  that fasciculate, which no source found gives; it is not in the rule.
+
+No default of the model was changed: without the keys no motoneuron fires on its own, and the public
+scenarios keep their references.

@@ -751,6 +751,25 @@
             the axon, so with a supramaximal stimulus the F wave of the soleus comes from the units the reflex left out
             (<a href="#ref-burke-2016">Burke, 2016</a>). The draws come from a generator of each motoneuron, so no
             other draw changes. 0, the default, is the original, where the invasion stops at the soma.</p>
+          <p id="fasciculations">A motor axon may also fire on its own. With a <b>rate of the fasciculations</b>
+            above 0 (<i>Fasciculations</i>, new in ReMoto 4.8), each motoneuron of the pool discharges at random, a
+            Poisson process at that mean rate, as the spontaneous discharges of motor units at rest in amyotrophic lateral
+            sclerosis and in benign fasciculation do. By default the discharge starts at the <b>terminal</b> of the axon,
+            in the muscle, where 80% or more of the fasciculations start
+            (<a href="#ref-roth-1982">Roth, 1982</a>; <a href="#ref-roth-1984">1984</a>): it gives its potential at once
+            and goes up the whole axon to the soma, meeting on the way the spikes coming down, as the spike of a nerve
+            stimulus does, so a stimulus shortly after a fasciculation finds no spike to send to the muscle, the
+            collision test by which Roth placed them. With the F wave the soma it invades may send it back, the F response
+            of the fasciculation, 31.4 to 37.5&nbsp;ms later in the soleus, as the peaks of 35 and 32&nbsp;ms after the
+            fasciculations of the gastrocnemius in ALS and in benign fasciculation
+            (<a href="#ref-kleine-2012">Kleine and colleagues, 2012</a>). It may also start at the <b>soma</b> end of the
+            axon, where 14 to 27% of them start in ALS (<a href="#ref-decarvalho-2013">de Carvalho and Swash, 2013</a>):
+            then it fires the soma and goes down the axon. Every motoneuron of the pool has the same rate, so the rate of
+            the whole muscle is the rate times the motoneurons: 0.001&nbsp;Hz in the 900 of the soleus gives 54
+            potentials a minute, about the 51.8 of the gastrocnemius in ALS
+            (<a href="#ref-bashford-2020">Bashford and colleagues, 2020</a>), and their size is that of the units, which
+            grows with reinnervation. The draws come from a generator of each motoneuron, so no other draw changes. 0,
+            the default, is the original, with no fasciculation.</p>
           <p>How a stimulus decides which axons it excites has <b>three models</b>. The original compares the stimulus
             intensity against a plain current threshold for each fiber. The second, <b>leaky charge</b>
             (<i>by charge, with leak</i>), integrates the intensity with a membrane time constant &tau; and fires when
@@ -1099,11 +1118,17 @@
           <p>The works by other groups that this page names, in the order of the first author.</p>
         </div>
         <ol class="refs">
+          <li id="ref-bashford-2020"><a class="t" href="https://doi.org/10.1093/braincomms/fcaa018" target="_blank" rel="noopener">The rise and fall of fasciculations in amyotrophic lateral sclerosis</a>
+            <span>Bashford, J. A.; Wickham, A.; Iniesta, R.; Drakakis, E. M.; Boutelle, M. G.; Mills, K. R.; Shaw, C. E. <em>Brain Communications</em>, 2(1), fcaa018, 2020.</span>
+          </li>
           <li id="ref-burke-1973"><a class="t" href="https://doi.org/10.1113/jphysiol.1973.sp010369" target="_blank" rel="noopener">Physiological types and histochemical profiles in motor units of the cat gastrocnemius</a>
             <span>Burke, R. E., Levine, D. N., Tsairis, P. &amp; Zajac, F. E. <em>The Journal of Physiology</em>, 234, 723&ndash;748, 1973.</span>
           </li>
           <li id="ref-burke-2016"><a class="t" href="https://doi.org/10.1016/j.cnp.2016.02.003" target="_blank" rel="noopener">Clinical uses of H reflexes of upper and lower limb muscles</a>
             <span>Burke, D. <em>Clinical Neurophysiology Practice</em>, 1, 9&ndash;17, 2016.</span>
+          </li>
+          <li id="ref-decarvalho-2013"><a class="t" href="https://doi.org/10.1001/jamaneurol.2013.4437" target="_blank" rel="noopener">Origin of fasciculations in amyotrophic lateral sclerosis and benign fasciculation syndrome</a>
+            <span>de Carvalho, M.; Swash, M. <em>JAMA Neurology</em>, 70(12), 1562&ndash;1565, 2013.</span>
           </li>
           <li id="ref-degroote-2017"><a class="t" href="https://doi.org/10.1016/j.jbiomech.2017.02.008" target="_blank" rel="noopener">Contribution of muscle short-range stiffness to initial changes in joint kinetics and kinematics during perturbations to standing balance: a simulation study</a>
             <span>De Groote, F., Allen, J. L. &amp; Ting, L. H. <em>Journal of Biomechanics</em>, 55, 71&ndash;77, 2017.</span>
@@ -1122,6 +1147,9 @@
           </li>
           <li id="ref-kimura-1984"><a class="t" href="https://doi.org/10.1002/mus.880070509" target="_blank" rel="noopener">Is the F wave elicited in a select group of motoneurons?</a>
             <span>Kimura, J.; Yanagisawa, H.; Yamada, T.; Mitsudome, A.; Sasaki, H.; Kimura, A. <em>Muscle &amp; Nerve</em>, 7(5), 392&ndash;399, 1984.</span>
+          </li>
+          <li id="ref-kleine-2012"><a class="t" href="https://doi.org/10.1016/j.clinph.2011.06.032" target="_blank" rel="noopener">Fasciculations and their F-response revisited: high-density surface EMG in ALS and benign fasciculations</a>
+            <span>Kleine, B. U.; Boekestein, W. A.; Arts, I. M.; Zwarts, M. J.; Schelhaas, H. J.; Stegeman, D. F. <em>Clinical Neurophysiology</em>, 123(2), 399&ndash;405, 2012.</span>
           </li>
           <li id="ref-lin-crago-2002"><a class="t" href="https://doi.org/10.1114/1.1432692" target="_blank" rel="noopener">Neural and mechanical contributions to the stretch reflex: a model synthesis</a>
             <span>Lin, C.-C. K.; Crago, P. E. <em>Annals of Biomedical Engineering</em>, 30(1), 54&ndash;67, 2002.</span>
@@ -1146,6 +1174,12 @@
           </li>
           <li id="ref-raikova-2002"><a class="t" href="https://doi.org/10.1016/S0021-9290(02)00031-3" target="_blank" rel="noopener">Hierarchical genetic algorithm versus static optimization &mdash; investigation of elbow flexion and extension movements</a>
             <span>Raikova, R. T.; Aladjov, H. Ts. <em>Journal of Biomechanics</em>, 35(8), 1123&ndash;1135, 2002.</span>
+          </li>
+          <li id="ref-roth-1982"><a class="t" href="https://doi.org/10.1002/ana.410120607" target="_blank" rel="noopener">The origin of fasciculations</a>
+            <span>Roth, G. <em>Annals of Neurology</em>, 12(6), 542&ndash;547, 1982.</span>
+          </li>
+          <li id="ref-roth-1984"><a class="t" href="https://doi.org/10.1016/0022-510x(84)90152-7" target="_blank" rel="noopener">Fasciculations and their F-response: localisation of their axonal origin</a>
+            <span>Roth, G. <em>Journal of the Neurological Sciences</em>, 63(3), 299&ndash;306, 1984.</span>
           </li>
           <li id="ref-schiller-1978"><a class="t" href="https://doi.org/10.1136/jnnp.41.1.45" target="_blank" rel="noopener">F responses studied with single fibre EMG in normal subjects and spastic patients</a>
             <span>Schiller, H. H.; St&aring;lberg, E. <em>Journal of Neurology, Neurosurgery &amp; Psychiatry</em>, 41(1), 45&ndash;53, 1978.</span>

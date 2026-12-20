@@ -19,6 +19,18 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	 */
 	public static final String REINNERVATION_NEIGHBORS = "neighbors";
 
+	/** Fasciculations: the ectopic discharges start at the terminal of the axon, in the muscle (the default, issue #129). */
+	public static final String FASCICULATION_DISTAL = "distal";
+
+	/** Fasciculations: the ectopic discharges start at the soma end of the axon, and fire the soma (issue #129). */
+	public static final String FASCICULATION_PROXIMAL = "proximal";
+
+	/**
+	 * The highest rate of fasciculations of a motoneuron, in Hz, far above any measured; it keeps the
+	 * draws of a step few.
+	 */
+	public static final double FASCICULATION_MAX_HZ = 100;
+
 	private static final long serialVersionUID = 1L;
 
 	// Variable properties
@@ -82,6 +94,15 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// down the axon, the F wave (in the scenario settings, "recurrentDischarge", issue #125); 0 =
 	// never, as in the original
 	protected double recurrentDischarge;
+
+	// Motoneurons: the mean rate, in Hz, of the ectopic discharges of each motoneuron, the
+	// fasciculations (in the scenario settings, "fasciculationRate", issue #129); 0 = none, as in the
+	// original
+	protected double fasciculationRate;
+
+	// Motoneurons: where those discharges start (in the scenario settings, "fasciculationOrigin",
+	// issue #129); null = at the terminal of the axon (FASCICULATION_DISTAL)
+	protected String fasciculationOrigin;
 
 	// Afferents: the fraction of the fibers of the type that was lost, counted from the largest
 	// fiber down (in the scenario settings, "afferentLoss"); 0 = none, as in the original
@@ -633,6 +654,23 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(recurrentDischarge >= 0 && recurrentDischarge <= 1) )
 			throw new IllegalArgumentException(Texts.text("neuron.recurrentDischarge", "a probabilidade da descarga recorrente vai de 0 (nunca, sem onda F) a 1 (a cada invasão)"));
 		this.recurrentDischarge = recurrentDischarge;
+	}
+	public double getFasciculationRate() {
+		return fasciculationRate;
+	}
+	public void setFasciculationRate(double fasciculationRate) {
+		if( !(fasciculationRate >= 0 && fasciculationRate <= FASCICULATION_MAX_HZ) )
+			throw new IllegalArgumentException(Texts.text("neuron.fasciculationRate", "a taxa das fasciculações de cada motoneurônio vai de 0 (nenhuma) a 100 Hz"));
+		this.fasciculationRate = fasciculationRate;
+	}
+	public String getFasciculationOrigin() {
+		return fasciculationOrigin;
+	}
+	public void setFasciculationOrigin(String fasciculationOrigin) {
+		if( fasciculationOrigin != null && !FASCICULATION_DISTAL.equals(fasciculationOrigin)
+				&& !FASCICULATION_PROXIMAL.equals(fasciculationOrigin) )
+			throw new IllegalArgumentException(Texts.text("neuron.fasciculationOrigin", "as fasciculações começam no terminal do axônio (\"distal\") ou na sua ponta junto ao soma (\"proximal\")"));
+		this.fasciculationOrigin = FASCICULATION_DISTAL.equals(fasciculationOrigin) ? null : fasciculationOrigin;
 	}
 	public double getAfferentLoss() {
 		return afferentLoss;
