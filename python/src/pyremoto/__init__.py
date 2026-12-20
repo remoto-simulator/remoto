@@ -12,7 +12,7 @@ its force, the spectrum of its EMG and the synchrony of its units.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
@@ -26,6 +26,8 @@ from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse,
                        delta_f, discharge_statistics, emg_periodogram, emg_spectrum,
                        evoked_response, parallel_cascade, population_synchrony, power_law, recruitment, steady,
                        trapezoid_phases, two_point_conduction)
+from .mune import (CmapScan, IncrementalMune, Munix, StaircaseMune, cmap_scan, incremental_mune,  # noqa: E402
+                   munix, staircase_mune)
 from .neo_export import to_neo  # noqa: E402
 from .exams import Annotation, Exam, read_edf, read_exam, read_otb  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
@@ -45,5 +47,7 @@ __all__ = [
     "parallel_cascade", "JointImpedance",
     "threshold_tracking", "ThresholdTracking", "Electrotonus",
     "Subject", "Visit", "ExamProtocol", "VisitRecord", "DISEASE_SETTINGS", "run_seed", "verify_visit",
+    "cmap_scan", "CmapScan", "incremental_mune", "IncrementalMune", "staircase_mune", "StaircaseMune",
+    "munix", "Munix",
     "to_neo", "to_nwb", "write_nwb", "read_exam", "read_edf", "read_otb", "Exam", "Annotation", "__version__",
 ]
