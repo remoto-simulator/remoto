@@ -130,6 +130,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   the velocity nearly doubles because a larger volley recruits larger units. Sections 6.2, 22 and 25.5 of
   `MODEL-NOTES.md`. Off by default (`"original"`): no default changes, and the references of the public
   scenarios are the same.
+- **What sets the rate at recruitment of the tibialis anterior** (issue #160, the first step).
+  Section 15.1 of `MODEL-NOTES.md` measures it in five S units of A11 alone (the new measurement
+  test `RecruitmentRateSurveyTest`) and in the pool with the tract, at 30% and 50%.
+  - With `MERGE` 1 the slow potassium conductance (`gKQ`) of the S units changes along the pool. So
+    alone a later unit starts faster, 7.8 to 11.0 Hz, mostly from that gradient. In the pool the
+    place hardly counts: 7.2 to 7.6 Hz at 30%.
+  - Twice the closing rate of `gKQ` brings the start inside the people at 30% (9.6 Hz), but almost
+    doubles the plateau rate and the slope.
+  - A tract with half the noise raises the start by about 1 Hz.
+
+  No default changes, no public scenario changes, and no result changes.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

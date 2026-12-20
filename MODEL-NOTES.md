@@ -2372,7 +2372,9 @@ the size of the motoneuron, so nothing makes a later unit start faster, as it do
 anterior of the people: with all the units, their rate at recruitment goes from 10.0 Hz at 10 and
 30% to 13.2, 13.4 and 15.3 Hz at 50, 70 and 80%, and that of ReMoto from 8.6 to 6.7 Hz. (c) If the decomposition does not favour the larger units, the gap in the
 thresholds points instead to the spread of excitability of the S units (`THRESHOLD1` to
-`THRESHOLD2`, 12.35 to 16.45 mV, and their sizes).
+`THRESHOLD2`, 12.35 to 16.45 mV, and their sizes). Section 15.1 measures (a) and (b) (issue #160):
+along the S units `gKQ` is not the same, and in the pool the closing rate of `gKQ` raises the rate at
+recruitment and, more, the plateau rate.
 
 **What this does not show.** Up to 50% the plateau of ReMoto is shorter than that of the people (2
 to 10 s against 15 to 20 s); at 70 and 80% it is longer (14 and 16 s against about 10 s). The afferents are off in both scenarios: there is no reflex, which the people
@@ -2386,6 +2388,111 @@ files (issue #142), three values of the people change: at 30%, the rate–force 
 rounded twice, to 0.22 and −0.08; and at the people's thresholds the soleus at 10% gains one unit
 (40 instead of 39), whose threshold is the first quartile and which the quartile rounded to 0.001%
 MVC had left out, so the range of its plateau rate and of its slope changes (5.4 and −0.14 before).
+
+### 15.1 What sets the rate at recruitment of the tibialis anterior
+
+**What is asked (issue #160).** In the people the units of the tibialis anterior start at 9.9 to
+16.8 Hz, and the later units start faster; in ReMoto they start at 6.7 to 7.3 Hz, and no faster
+later (section 15). Hypotheses (a) and (b) of section 15 put it on the afterhyperpolarisation
+(`gKQ`). This step measures what sets that rate, in S units alone and in the pool with the tract. No
+value of the model changes here: the candidates of issue #160 come after issue #159, which changes
+the maximal contraction that defines the levels in % MVC.
+
+**Along the pool, `gKQ` is not the same.** With `MERGE` 1 in `CONFIGURATION`, as in configuration 24
+and in A11, each parameter of a motoneuron goes, along the units of its type, from the row of its
+type to the mean of that row and the next (`ElectroCalculation.getPatternMerged`). The S units go
+from the S row at the first unit to the mean of the S and FR rows at the last, and that holds for
+the conductances of `MARKOV_TYPE` too. In the tibialis anterior, `gKQ` goes from `GMAX` 17 and
+`BETA` 0.025 ms⁻¹ at the first S unit to 27.25 and 0.0375 ms⁻¹ at the 250th, the nominal threshold
+from 12.35 to 14.4 mV. So hypothesis (b) of section 15 does not hold as written: within the S units
+the afterhyperpolarisation changes along the pool, and gets shorter.
+
+**Five S units alone.** `RecruitmentRateSurveyTest` (`-Dremoto.recruitment.survey=FILE`) builds the
+units 1, 63, 125, 188 and 250 of the tibialis anterior of A11 with the factory of the engine and
+drives each alone with a current in the soma: pulse membrane, step 0.05 ms, no synapse, no noise.
+The rate at recruitment is that of section 15 (1000 divided by the mean of the first three
+intervals, none longer than 250 ms), on a current that rises from 0.9 of the rheobase by 0.05
+rheobase a second. To hold a parameter over the S units, both ends are set to the value of the first
+unit, which changes the FR row too.
+
+| variant | unit 1 | 63 | 125 | 188 | 250 | duration of the AHP, unit 1 and 250 (ms) |
+|---|---:|---:|---:|---:|---:|---|
+| A11 as published | 7.8 | 8.6 | 9.4 | 10.2 | 11.0 | 84, 57 |
+| `gKQ` of the first unit in every S unit | 7.8 | 8.0 | 8.2 | 8.4 | 8.7 | 84, 77 |
+| size of the first unit in every S unit | 7.8 | 8.4 | 9.0 | 9.5 | 10.0 | 84, 64 |
+| threshold of the first unit in every S unit | 7.8 | 8.5 | 9.3 | 10.1 | 10.8 | 84, 57 |
+| the three of the first unit | 7.8 | 7.8 | 7.8 | 7.8 | 7.8 | 84, 84 |
+| `BETA` of `gKQ` × 2, the S and FR rows | 12.4 | 13.4 | 14.4 | 15.6 | 16.8 | 49, 33 |
+| `BETA` × 0.5 | 4.5 | 5.0 | 5.4 | 6.0 | 6.4 | 153, 104 |
+| `GMAX` of `gKQ` × 0.5, the S and FR rows | 8.6 | 9.4 | 10.3 | 11.2 | 12.1 | 82, 55 |
+| `GMAX` × 2 | 7.1 | 7.8 | 8.6 | 9.3 | 10.1 | 91, 62 |
+
+- **Alone, a later S unit starts faster:** 7.8 Hz at the first, 11.0 Hz at the last. Of that rise
+  of 3.2 Hz, the gradient of `gKQ` makes about 2.3 Hz (0.9 Hz is left with it held), the size 1.0 Hz
+  and the threshold 0.2 Hz; with the three held, nothing is left.
+- **The closing rate of `gKQ` sets the level.** Twice the `BETA` starts the units at 12.4 to 16.8 Hz,
+  half of it at 4.5 to 6.4 Hz; the `GMAX` changes the level less.
+- **A faster ramp starts the unit faster.** At 0.1, 0.2 and 0.5 rheobase a second, the units start
+  at 8.6 to 12.1, 9.6 to 13.5 and 11.3 to 15.8 Hz. The steady rate just above the rheobase (1.01
+  times, a step of 1 s) is 7.5 to 11.3 Hz.
+
+**In the pool with the tract.** A11 at 30% (the scenario as published) and at 50% (the trapezoid of
+issue #94), seeds 1 to 5, step 0.05 ms. Each variant has the same command as A11, so it does not
+reach the same level. The runs of A11 as published are those of section 15. Run again with the
+engine `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1`,
+seed 1 gives the same spikes of the tibialis anterior bit for bit at both levels. The variants are
+those of the S units alone, and a tract with less noise: 1600 axons instead of 400, with the `GMAX`
+of the `TR CM_flex-MN` synapses of the tibialis anterior divided by 4. That gives the same mean
+conductance, with half the standard deviation of the sum. The measures are those of section 15, in
+the window of the thresholds of the people, with the torque in % of the maximal torque of A11
+(18.97 N·m); a script outside this repository also gives them by the position of each unit in the
+pool.
+
+| level | variant | torque of the plateau (% MVC) | rate at recruitment (Hz) | plateau rate (Hz) | rate–force slope (Hz per % MVC) |
+|---|---|---|---|---|---|
+| 30% | people | 30 | 9.9 [8.3–13.2] | 14.2 [12.8–17.4] | 0.53 [0.27–0.68] |
+| 30% | A11 as published | 29.0 [27.9–32.4] | 7.3 [7.1–7.6] | 13.4 [12.9–13.6] | 0.56 [0.44–0.62] |
+| 30% | `gKQ` of the first unit in every S unit | 28.2 [27.2–31.5] | 6.8 [6.7–6.9] | 11.9 [11.3–12.1] | 0.45 [0.41–0.55] |
+| 30% | `BETA` × 2 | 30.8 [29.6–34.5] | 9.6 [8.7–10.0] | 24.4 [23.3–25.4] | 0.95 [0.83–1.25] |
+| 30% | `GMAX` × 0.5 | 29.7 [28.5–33.2] | 7.8 [7.6–7.8] | 15.8 [15.1–16.0] | 0.62 [0.54–0.77] |
+| 30% | tract with less noise | 24.0 [22.7–25.7] | 8.3 [8.1–8.5] | 12.7 [12.3–12.9] | 0.67 [0.60–0.81] |
+| 50% | people | 50 | 14.3 [9.8–15.4] | 18.4 [15.9–21.7] | 0.41 [0.17–0.50] |
+| 50% | A11 as published | 49.2 [48.7–50.6] | 6.9 [6.6–7.6] | 14.4 [13.4–14.9] | 0.44 [0.39–0.54] |
+| 50% | `BETA` × 2 | 51.6 [51.0–53.6] | 8.9 [8.1–9.4] | 26.5 [24.3–28.4] | 0.88 [0.75–1.07] |
+| 50% | tract with less noise | 46.1 [45.1–48.0] | 7.8 [7.7–8.2] | 13.9 [13.4–14.0] | 0.51 [0.42–0.54] |
+
+- **In the pool the position of the unit hardly counts.** At 30%, the median rate at recruitment of
+  the S units 1 to 50, 51 to 100, 101 to 150 and 151 to 200 is 7.4, 7.2, 7.3 and 7.6 Hz. Alone,
+  the units at those places start at 7.8 to 10.2 Hz. At 50, 70 and 80% the S units start at 6.5 to
+  7.7 Hz whatever their place; at 10%, the units 1 to 100 at 8.6 and 8.7 Hz and the units 101 to 150
+  at 6.9 Hz. In the pool the units start below the slowest steady rate of the first unit alone
+  (7.5 Hz). Holding `gKQ` over the S units lowers the start only 0.4 Hz at 30%.
+- **`gKQ` moves the start and the plateau together.** Twice the `BETA` brings the start inside the
+  people at 30% (9.6 Hz), but almost doubles the plateau rate (24.4 and 26.5 Hz, above every
+  subject) and the slope (0.95 and 0.88, above every subject). In the pool it raises the start by
+  2.3 Hz at 30%; alone, by 4.6 to 5.8 Hz.
+- **The noise of the tract lowers the start.** With half the standard deviation, the start rises
+  0.9 to 1.0 Hz, and the plateau rate and the slope change little (12.7 and 13.9 Hz, against 13.4
+  and 14.4 in A11; 0.67 and 0.51, against 0.56 and 0.44). But the same command recruits fewer units
+  (123 to 130 at 30%, against 138 to 149), and the torque reaches 24% and 46% instead of 29% and
+  49%.
+- **Neither makes a later unit start faster.** With twice the `BETA` the S units start at 8.6 to
+  9.0 Hz at 50% whatever their place, and with less noise at 7.7 to 7.9 Hz. In both, the start in
+  the window falls from 30% to 50% (9.6 to 8.9 Hz, 8.3 to 7.8 Hz), where in the people it rises
+  (9.9 to 14.3 Hz).
+
+**Hypotheses, not tested.** The rise of the start along the pool of the units alone could be lost in
+the pool in two ways. First, the fluctuations of the tract may fire each unit before the mean drive
+reaches its rheobase, at intervals that the afterhyperpolarisation does not set. Second, the drive
+rises at the same rate in nA a second for all the units, and that is a slower ramp, counted in
+rheobases a second, for a larger unit. A candidate that lowers the noise of the drive, or that
+changes its rise, would act on the start without the plateau, which `gKQ` does not do.
+
+**What this does not show.** The levels are in % of the maximal torque of A11, which issue #159
+changes. The variants were not calibrated to the level, so the window of the thresholds holds other
+units in each. The tract with less noise is a probe of the noise and was not compared with any data.
+The units alone are driven by a current, not by synapses. Other values of `BETA` and `GMAX`, other
+types and the triceps surae were not measured, and A13 was not run.
 
 ## 16. Which parameter of a neuropathy each exam of the ankle sees
 
