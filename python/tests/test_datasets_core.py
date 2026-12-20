@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import os
 import zipfile
 from pathlib import Path
 
@@ -64,6 +65,15 @@ def test_parse_record_reads_the_licence_of_a_bullet_on_two_lines():
 # ------------------------------------------------------------------------ the check
 
 
+def _rewrite(path: Path, data: bytes) -> None:
+    """Writes ``data`` over a file already hashed, with a later time. The cache of hashes takes a file
+    of the same size and the same time for the same file, and on Windows a write soon after another
+    can keep the time it had."""
+    before = path.stat().st_mtime_ns
+    path.write_bytes(data)
+    os.utime(path, ns=(before + 10**9, before + 10**9))
+
+
 def test_verify_says_which_file_is_missing_or_changed(tmp_path, monkeypatch):
     (tmp_path / "sub").mkdir()
     (tmp_path / "sub" / "a.csv").write_text("x,y\n1,2\n")
@@ -72,7 +82,7 @@ def test_verify_says_which_file_is_missing_or_changed(tmp_path, monkeypatch):
     fake_record(monkeypatch, "test", tmp_path, ["sub/a.csv", "b.txt", "c.txt"])
     assert verify("test", tmp_path).ok
     (tmp_path / "c.txt").unlink()
-    (tmp_path / "b.txt").write_text("hellO")  # same size, another hash
+    _rewrite(tmp_path / "b.txt", b"hellO")  # same size, another hash
     v = verify("test", tmp_path)
     assert not v.ok and v.missing == ["c.txt"] and v.changed == ["b.txt"]
     assert "missing: c.txt" in str(v) and "changed: b.txt" in str(v)
@@ -96,7 +106,7 @@ def test_the_md5_is_used_where_the_record_has_no_sha256(tmp_path, monkeypatch):
     (tmp_path / "a.bin").write_bytes(b"abc")
     fake_record(monkeypatch, "test", tmp_path, ["a.bin"], md5_only=("a.bin",))
     assert verify("test", tmp_path).ok
-    (tmp_path / "a.bin").write_bytes(b"abd")
+    _rewrite(tmp_path / "a.bin", b"abd")
     assert verify("test", tmp_path).changed == ["a.bin"]
 
 
