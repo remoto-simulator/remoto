@@ -2,6 +2,8 @@ package br.remoto.core.simulation.factory;
 
 import java.util.List;
 
+import br.remoto.core.model.neuron.ThresholdFluctuation;
+import br.remoto.core.model.random.Rng;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.Current;
 import br.remoto.core.simulation.ModulatingSignal;
@@ -57,10 +59,12 @@ public class StimulationFactory
 					if( neu.getCategory().equals( ReMoto.MN ) )
 					{
 						((Motoneuron)neu).setNerve( nerves[n] );
+						((Motoneuron)neu).setThresholdFluctuation( fluctuation(nerves[n], neu, y) );
 					}
 					else if( neu.getCategory().equals( ReMoto.AF ) )
 					{
 						((SensoryFiber)neu).setNerve( nerves[n] );
+						((SensoryFiber)neu).setThresholdFluctuation( fluctuation(nerves[n], neu, y) );
 					}
 				}
 			}
@@ -68,6 +72,19 @@ public class StimulationFactory
 
     	if( empty == true )
     		nerves = null;
+	}
+
+	/**
+	 * The fluctuation of the threshold of one axon (scenario settings "nerveStimulus",
+	 * {@code thresholdFluctuation}, issue #127), drawn from a generator of its own, derived from the seed
+	 * of the run, so that no other draw changes; null without the option.
+	 */
+	private static ThresholdFluctuation fluctuation(Nerve nerve, Neuron axon, int index)
+	{
+		if( nerve.getThresholdFluctuation() == 0 )
+			return null;
+		return new ThresholdFluctuation( nerve.getThresholdFluctuation(),
+				Rng.independent("threshold fluctuation " + axon.getCdNucleus() + " " + axon.getType(), index) );
 	}
 
 	public void injectCurrent(Configuration conf, Neuron neurons[][])

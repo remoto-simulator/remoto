@@ -77,7 +77,9 @@ public final class LegacySettings {
      * {@code tauMotor} and {@code tauSensory} (ms) and, with "node", the {@code temperature} of the
      * nodes (°C, issue #124; 36 without one, see {@link br.remoto.core.model.neuron.Temperature}); and
      * {@code pulseSteps} (issue #156), how many steps each pulse lasts: "original", "first" or "width",
-     * see {@link br.remoto.core.model.stimulus.NerveStimulation.PulseSteps}.
+     * see {@link br.remoto.core.model.stimulus.NerveStimulation.PulseSteps}; and
+     * {@code thresholdFluctuation} (issue #127), the coefficient of variation of the threshold of each
+     * axon from one stimulus to the next, see {@link br.remoto.core.model.neuron.ThresholdFluctuation}.
      * Only a nerve that departs from the default (1 ms pulse, current threshold) is saved.
      */
     public static final String NERVE_STIMULUS = "nerveStimulus";
@@ -431,7 +433,8 @@ public final class LegacySettings {
 
     /** The fields of the stimulus of one nerve in {@link #NERVE_STIMULUS}. */
     private static final Set<String> NERVE_STIMULUS_FIELDS =
-            Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory", "temperature", "pulseSteps");
+            Set.of("pulseWidth", "thresholdModel", "tauMotor", "tauSensory", "temperature", "pulseSteps",
+                    "thresholdFluctuation");
 
     /** The fields of the persistent sodium of one type of motoneuron in {@link #PERSISTENT_SODIUM}. */
     private static final Set<String> PERSISTENT_SODIUM_FIELDS = Set.of("from", "to");
@@ -870,6 +873,9 @@ public final class LegacySettings {
                     }
                     if (values.get("tauSensory") != null) {
                         nerve.setTauSensory(((Number) number(values.get("tauSensory"))).doubleValue());
+                    }
+                    if (values.get("thresholdFluctuation") != null) {
+                        nerve.setThresholdFluctuation(((Number) number(values.get("thresholdFluctuation"))).doubleValue());
                     }
                     if (values.get("pulseSteps") != null) {
                         nerve.setPulseSteps(values.get("pulseSteps").toString());
@@ -1436,6 +1442,9 @@ public final class LegacySettings {
                 }
                 if (!NerveStimulation.PulseSteps.ORIGINAL.code().equals(nerve.getPulseSteps())) {
                     values.put("pulseSteps", nerve.getPulseSteps());
+                }
+                if (nerve.getThresholdFluctuation() > 0) {
+                    values.put("thresholdFluctuation", nerve.getThresholdFluctuation());
                 }
                 nerves.put(nerve.getCdNerve(), values);
             }

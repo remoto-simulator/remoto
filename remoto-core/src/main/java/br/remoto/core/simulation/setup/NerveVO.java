@@ -53,6 +53,11 @@ public class NerveVO implements Serializable
 	protected String thresholdModel = CURRENT_THRESHOLD;
 	protected double tauMotor = DEFAULT_TAU_MOTOR;
 	protected double tauSensory = DEFAULT_TAU_SENSORY;
+	/**
+	 * The coefficient of variation of the threshold of each axon from one stimulus to the next (issue
+	 * #127, {@link br.remoto.core.model.neuron.ThresholdFluctuation}); 0 = none, as in the original.
+	 */
+	protected double thresholdFluctuation;
 	/** How many steps each pulse lasts (issue #156): the rule of the original, or the same for every pulse. */
 	protected NerveStimulation.PulseSteps pulseSteps = NerveStimulation.PulseSteps.ORIGINAL;
 	/** The temperature (°C) of the nodes of Ranvier at the stimulus site (issue #124); null: 36 °C. */
@@ -299,6 +304,16 @@ public class NerveVO implements Serializable
 		this.tauSensory = tauSensory;
 	}
 
+	public double getThresholdFluctuation() {
+		return thresholdFluctuation;
+	}
+
+	public void setThresholdFluctuation(double thresholdFluctuation) {
+		if( !(thresholdFluctuation >= 0 && thresholdFluctuation < 1) )
+			throw new IllegalArgumentException(Texts.text("nerve.thresholdFluctuation", "a flutuação do limiar é um coeficiente de variação, de 0 (nenhuma) a menos de 1: {0}", thresholdFluctuation));
+		this.thresholdFluctuation = thresholdFluctuation;
+	}
+
 	/** "original", "first" or "width": see {@link NerveStimulation.PulseSteps}. */
 	public String getPulseSteps() {
 		return pulseSteps.code();
@@ -332,6 +347,6 @@ public class NerveVO implements Serializable
 		return pulseWidth == br.remoto.core.model.stimulus.NerveStimulation.PULSE_WIDTH
 				&& CURRENT_THRESHOLD.equals(thresholdModel)
 				&& tauMotor == DEFAULT_TAU_MOTOR && tauSensory == DEFAULT_TAU_SENSORY
-				&& nodeTemperature == null && pulseSteps == NerveStimulation.PulseSteps.ORIGINAL;
+				&& nodeTemperature == null && thresholdFluctuation == 0 && pulseSteps == NerveStimulation.PulseSteps.ORIGINAL;
 	}
 }

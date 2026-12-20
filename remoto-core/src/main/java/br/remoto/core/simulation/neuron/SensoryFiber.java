@@ -1,6 +1,7 @@
 package br.remoto.core.simulation.neuron;
 
 import br.remoto.core.model.neuron.AfferentFiber;
+import br.remoto.core.model.neuron.ThresholdFluctuation;
 import br.remoto.core.simulation.Nerve;
 import br.remoto.core.simulation.proprioceptor.GolgiTendonOrgan;
 import br.remoto.core.simulation.proprioceptor.MuscleSpindle;
@@ -29,6 +30,9 @@ public class SensoryFiber extends Neuron
 	 * reach no synapse and are not recorded.
 	 */
 	private boolean lost;
+
+	/** The fluctuation of the threshold of the axon (issue #127); null: one threshold for the whole run. */
+	private ThresholdFluctuation fluctuation;
 
 	public SensoryFiber(NeuronVO neu, int index, Miscellaneous misc)
 	{
@@ -76,7 +80,8 @@ public class SensoryFiber extends Neuron
 				fiber.useAxonNode(nerve.nodeCelsius());
 
 			// Stimulation by the nerve and firing driven by the receptor
-			fiber.generate(t, nerve.getSensoryIntensity());
+			double stimulus = nerve.getSensoryIntensity();
+			fiber.generate(t, fluctuation == null ? stimulus : fluctuation.seen(stimulus, nerve.getStimuli()));
 		}
 		catch (RuntimeException e)
 		{
@@ -106,6 +111,11 @@ public class SensoryFiber extends Neuron
 	public void setAxonThreshold(double axonThreshold) {
 		super.setAxonThreshold(axonThreshold);
 		fiber.setAxonThreshold(axonThreshold);
+	}
+
+	/** The fluctuation of the threshold of the axon from one stimulus to the next; null for none. */
+	public void setThresholdFluctuation(ThresholdFluctuation fluctuation) {
+		this.fluctuation = fluctuation;
 	}
 
 	public Nerve getNerve() {

@@ -54,6 +54,7 @@ public class Nerve extends NerveVO
 		this.tauSensory = vo.getTauSensory();
 		this.nodeTemperature = vo.getNodeTemperature();
 		this.setPulseSteps( vo.getPulseSteps() );
+		this.thresholdFluctuation = vo.getThresholdFluctuation();
 
 		// The frequency of the paired train is not copied from the configuration: it is always
 		// the frequency of the nerve
@@ -81,6 +82,11 @@ public class Nerve extends NerveVO
 
 	public double getIntensity() {
 		return stimulation.intensity();
+	}
+
+	/** How many stimuli have begun: a new one draws the threshold of each axon (issue #127). */
+	public int getStimuli() {
+		return stimulation.stimuli();
 	}
 
 	/** Whether each axon has its own node of Ranvier at the stimulus site (it reads getIntensity). */

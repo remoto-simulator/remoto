@@ -8,6 +8,7 @@ import br.remoto.core.model.neuron.MotoneuronMembrane;
 import br.remoto.core.model.neuron.MotoneuronMembraneModel;
 import br.remoto.core.model.neuron.AxonNode;
 import br.remoto.core.model.neuron.AxonSegment;
+import br.remoto.core.model.neuron.ThresholdFluctuation;
 import br.remoto.core.model.synapse.SynapseGroup;
 import br.remoto.core.simulation.Nerve;
 import br.remoto.core.simulation.ReMoto;
@@ -107,6 +108,9 @@ public class Motoneuron extends SpinalNeuron
 	 * way down that stretch meets the oldest of them, and both stop. Null without fasciculations.
 	 */
 	private ArrayList ectopicSpikeTrain;
+
+	/** The fluctuation of the threshold of the axon (issue #127); null: one threshold for the whole run. */
+	private ThresholdFluctuation fluctuation;
 
 	public Motoneuron(NeuronVO neu, int index, int indexCategory, Miscellaneous misc)
 	{
@@ -302,7 +306,7 @@ public class Motoneuron extends SpinalNeuron
 			if( axonNode == null )
 				axonNode = new AxonNode(AxonNode.Kind.MOTOR, miscellaneous.step(), Math.max(axonThreshold, 1e-9), nerve.nodeCelsius());
 
-			if( axonNode.step(nerve.getIntensity()) )
+			if( axonNode.step(seen(nerve.getIntensity())) )
 			{
 				addAxonSpike(t);
 				if( !blockedToSpinal )
@@ -313,13 +317,25 @@ public class Motoneuron extends SpinalNeuron
 
 		// Verify axon spike generation
 		// Verify colision between axon and soma spikes
-		if( nerve.getMotorIntensity() > axonThreshold &&
+		if( seen(nerve.getMotorIntensity()) > axonThreshold &&
 			t - tAxonSpike > miscellaneous.getMnAxonRefractoryPeriod() )
 		{
 			addAxonSpike(t);
 			if( !blockedToSpinal )
 				antidromicSpikeTrain.add( new Double(t) );
 		}
+	}
+
+	/** The stimulus as this axon meets it: as it is without a fluctuation of the threshold. */
+	private double seen(double intensity)
+	{
+		return fluctuation == null ? intensity : fluctuation.seen(intensity, nerve.getStimuli());
+	}
+
+	/** The fluctuation of the threshold of the axon from one stimulus to the next; null for none. */
+	public void setThresholdFluctuation(ThresholdFluctuation fluctuation)
+	{
+		this.fluctuation = fluctuation;
 	}
 
 	/**

@@ -83,6 +83,7 @@ public final class NerveStimulation {
     private double start;
     private double period;
     private double intensity;
+    private int stimuli;
 
     // with the same steps for every pulse: whether the train has begun, the last cycle of the paired
     // train, and the steps that the pulse under way of each train still has
@@ -169,10 +170,18 @@ public final class NerveStimulation {
 
     /** Calcula a intensidade do estímulo em {@code t}. */
     public void step(double t) {
+        double before = intensity;
         if (pulseSteps > 0) {
             stepEqualPulses(t);
-            return;
+        } else {
+            stepOriginal(t);
         }
+        if (intensity > before) {
+            stimuli++;
+        }
+    }
+
+    private void stepOriginal(double t) {
         intensity = 0;
 
         if (t < tini || t > tfin) {
@@ -262,6 +271,11 @@ public final class NerveStimulation {
     /** Intensidade do estímulo no último passo calculado. */
     public double intensity() {
         return intensity;
+    }
+
+    /** How many stimuli have begun: each time the intensity rises, with a pulse of either train. */
+    public int stimuli() {
+        return stimuli;
     }
 
     /** Período do trem principal (ms) no último passo calculado dentro de [tini, tfin]. */
