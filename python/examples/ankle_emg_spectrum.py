@@ -49,8 +49,8 @@ tibialis anterior the lowest, comes out only with ``aidp-ta-1.4``, a duration ta
 data: a fit, not a validation. The ratio of the MUAPs of the people (1.2) is not enough. In A11 and
 A12 the positions of the units are a preset of the configuration and the same in every seed, so the
 spread between seeds is smaller than that between people; ``aidp-drawn`` draws them again. Why the
-tibialis anterior starts above the soleus with the same MUAP, and why its factor is still open, is
-in section 21.1.
+tibialis anterior starts above the soleus with the same MUAP, and why the authors chose 1.4 for
+it, is in section 21.1.
 
 **The measures**, with the processing of the study (``emg_periodogram``):
 

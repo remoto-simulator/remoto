@@ -394,10 +394,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   triceps surae and has 0.72 times its median frequency; × 1.2 on `DUR_EMG` reproduces the first
   ratio and × 1.4 the second, and the first-order Hermite–Rodriguez curve, which the engine draws
   for half the units, lowers the spectrum at nearly the same duration (× 1.2 with it alone: 99.5 and
-  107.0 Hz in the rebuilt EMG, people 96.5 and 99.8). The factor of the TA waits for the phases of
-  the MUAPs of the people to be measured; its clone goes into the batch of issue #152.
-  `python/examples/ankle_emg_spectrum.py --muaps aidp-drawn` runs the positions drawn. The validity
-  matrix has two rows more. No default changes and no result changes.
+  107.0 Hz in the rebuilt EMG, people 96.5 and 99.8). Fitted to the 294 MUAPs of the people, the
+  curves say that the TA has the shape of the triceps surae (the first order fits better in 88 and
+  87% of them) and a time constant 1.42 times longer (1.26 to 1.64 with the people drawn again), so
+  the authors decided × 1.4 for the TA; the clone goes into the batch of issue #152. In the four
+  muscles most MUAPs of the people are of the first order, which the engine gives to half the units:
+  a question left open (issue #158). `python/examples/ankle_emg_spectrum.py --muaps aidp-drawn` runs
+  the positions drawn. The validity matrix has three rows more. No default changes and no result
+  changes.
 
 - **Conduction at two points, and a block in a stretch of the axon** (issue #126). The new setting
   `axonSegment` gives, per motoneuron pool, a stretch of the nerve in m from the end plate (`from`,
