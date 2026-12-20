@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 69 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 70 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 69 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 70 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 69 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 70 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 69 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 70 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 69 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 70 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -152,13 +152,13 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>8 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>9 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
               batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), três em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18) e três em cima de <i>Curva do reflexo H e da onda M</i>
-              (B11 a B13).</dd>
+              trapézio do tríceps sural</i> (A16 a A18) e quatro em cima de <i>Curva do reflexo H e da onda M</i>
+              (B11 a B14).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -636,6 +636,34 @@
               partir do B1 e do arquivo
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-depression-calibrated.diff.json</code>, que dá a
               fonte de cada mudança (issues #139, #148 e #151).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-root-calibrated">
+            <b>B14 &middot; Reflexos das raízes posteriores (calibrado)</b>
+            <i>105 ms &middot; projectfr-h-reflex-m-wave-root-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-root-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-root-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B13 com um estímulo das raízes posteriores no lugar do nervo (issue #110): as aferentes Ia do sóleo,
+              dos dois gastrocnêmios e do tibial anterior juntas, a 2 cm da entrada na medula, com constante de tempo
+              sensitiva de 0,3 ms, a das 12 pessoas de Krenn et al. (2026) com estimulação transcutânea da medula,
+              e os axônios motores fora de alcance. Ele guarda um par de pulsos de 5,8 mA, a 50 ms um do outro, nos
+              nervos tibial posterior e fibular comum: um reflexo de raiz posterior do sóleo de 0,52 a 0,68 do máximo
+              dele, sem onda M. Contra essas 12 pessoas, nas sementes 1 a 3, o início do reflexo fica em 19,0 a 19,2
+              ms (20,3 nelas, quartis de 18,4 a 21,5), o máximo dele em 0,52 a 0,54 da Mmax (0,64, de 0,52 a 0,74), a
+              cronaxia em 344 a 345 &micro;s (320, de 279 a 354) e o limiar a 50 &micro;s sobre o de 1000 &micro;s em
+              6,3 (6,2, de 5,5 a 6,8).</p>
+            <p>O que ele não reproduz: a depressão do segundo reflexo de um par. Nas pessoas o segundo reflexo é 0,01
+              do primeiro a 25 ms, 0,02 a 50 ms e 0,14 a 100 ms; aqui ele é 0,24, 0,43 e 0,89, e 0,93 de 200 ms em
+              diante, onde o delas é 0,64 a 200 ms e 0,52 a 400 ms. Aqui o segundo reflexo só diminui pelos
+              motoneurônios que dispararam no primeiro pulso: as sinapses Ia, ajustadas a trens de 1 Hz, caem 1,7%
+              por disparo, e os interneurônios estão desligados. A curva de recrutamento também é mais íngreme: de 10
+              a 90% do máximo em 1,23 a 1,26 vez a intensidade a 1000 &micro;s, contra 1,41 (de 1,30 a 1,66). O que
+              as raízes levam além das aferentes Ia (as aferentes Ib e do grupo II, e os axônios motores das raízes
+              ventrais) não está neste clone.</p>
+            <p><b>Olhe</b> o EMG do sóleo: 4,20 mV no primeiro pulso e 1,74 mV no segundo, de 494 para 323
+              motoneurônios, com o tibial anterior em 2,13 e 1,64 mV. <b>Mude</b> a frequência dos dois nervos
+              (Estimulação &rarr; Estimulação do nervo), com o fim do par e a duração da simulação, para ver o
+              segundo reflexo em outro intervalo; um período que não é múltiplo do passo encurta o segundo pulso em
+              um passo. O clone é escrito a partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, que dá a fonte
+              de cada mudança (issues #139, #148, #151 e #110).</p>
           </li>
         </ol>
       </div>

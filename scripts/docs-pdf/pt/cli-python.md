@@ -100,7 +100,7 @@ vírgulas. Se o PowerShell recusar o perfil por causa da política de execução
 
 ## A primeira simulação
 
-Da pasta do repositório (onde está a pasta `scenarios/`, com os 69 cenários públicos):
+Da pasta do repositório (onde está a pasta `scenarios/`, com os 70 cenários públicos):
 
 ```
 remoto run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 300 -o resultados/soleus

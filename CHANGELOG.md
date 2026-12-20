@@ -97,6 +97,27 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   0.001 Hz in the 900 motoneurons of the soleus gives 51.5 potentials a minute on the EMG, against
   54.0 programmed (section 30 of `MODEL-NOTES.md`). Off by default (0): no default changes, and the
   references of the public scenarios are the same.
+- **A calibrated clone for the posterior root reflexes, and the answer of issue #110** (issue
+  #110). `projectfr-h-reflex-m-wave-root-calibrated` (B14) holds the keys of
+  `projectfr-h-reflex-m-wave-depression-calibrated`, written again from the original, and stimulates
+  the posterior roots in place of the nerve: the Ia afferents of the soleus, of the two gastrocnemii
+  and of the tibialis anterior together, 2 cm from their entry into the cord, with `tauSensory`
+  0.3 ms, and the motor axons out of reach. It stores a pair of pulses of 5.8 mA, 50 ms apart.
+  - **The choices of the authors:** the 12 people of Krenn et al. (2026), with their figshare file
+    and the raw files of the pairs of their OSF project (`datasets/osf-ykhmj.md`, new); the base B13;
+    only the Ia afferents; 0.3 ms for the roots; the site 2 cm from the cord; the pair at 50 ms.
+  - **What reproduces:** the onset of the reflex (19.0 to 19.15 ms, against 20.3, quartiles 18.4 to
+    21.5), its maximum over Mmax (0.52 to 0.54, against 0.64, 0.52 to 0.74) and, with 0.3 ms, its
+    strength-duration curve (chronaxie 344 to 345 µs, against 320, 279 to 354).
+  - **What does not:** the depression by a second pulse (0.43 of the first at 50 ms and 0.89 at
+    100 ms, against 0.02 and 0.14), and the recruitment from 300 µs (I90/I10 1.22 to 1.26 at every
+    width, against 1.41 at 1000 µs). With the 1.0 ms of the nerve the chronaxie is three times that
+    of the people.
+  - **The answer:** the Ia afferents are enough for the latency and the size of the reflex, not for
+    its depression. Section 14.4 of `MODEL-NOTES.md` lists what the model would need for it.
+
+  The public scenarios are now 70; the references of the clone are new, and those of the other 69 do
+  not change.
 
 ## 4.7.0 (2026-12-20, 9:05 AM UTC-03:00)
 

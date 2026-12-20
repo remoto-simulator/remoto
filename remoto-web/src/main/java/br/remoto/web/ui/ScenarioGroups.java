@@ -114,7 +114,8 @@ final class ScenarioGroups {
                 "fatigue-mg-stimulation",
                 "projectfr-h-reflex-m-wave-calibrated",
                 "projectfr-h-reflex-m-wave-ia-calibrated",
-                "projectfr-h-reflex-m-wave-depression-calibrated");
+                "projectfr-h-reflex-m-wave-depression-calibrated",
+                "projectfr-h-reflex-m-wave-root-calibrated");
 
         // motoneurônios e células de Renshaw
         group("recurrent",

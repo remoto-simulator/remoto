@@ -67,6 +67,11 @@ The status is what the comparison found, in its condition only:
 | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | `projectfr-h-reflex-m-wave` as published | Ceñal Cisneros et al. (2026) (CC BY; published values); Floeter and Kohn (1997), through the thesis that described the model | none at any rate, since the Ia→motoneuron synapses have no dynamics ("N"), against 24% at 1 Hz. With the depression stored in the rows (1500 ms, 11%) switched on: 48% at 1 Hz, against 24% and 74% | trains of 10 pulses at 12.65 mA, seed 1 | absent (as published); does not reproduce (stored depression) | section 14.1 |
 | Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz | `projectfr-h-reflex-m-wave-depression-calibrated`: the keys of `projectfr-h-reflex-m-wave-ia-calibrated` with "D" in the 30 Ia→motoneuron rows, 4500 ms and 1.7% | Ceñal Cisneros et al. (2026) (CC BY; published values) | 20.5% at 1 Hz, 27.8% at 2 Hz and 31.8% at 5 Hz, against 24.0, 28.8 and 29.6% of the Hill curve; within 3.5 points of it from 0.1 to 5 Hz (rms 2.1). The depression still rises from 1 to 5 Hz, where the article finds no difference | trains of 10 pulses at 5.55 mA (48 to 52% of Hmax), seeds 1 to 3; 0.3125 Hz in place of 0.3 Hz, whose period is not a multiple of the step | reproduces (the depression at each rate); does not reproduce (the levelling from 1 Hz) | section 14.1 |
 | Depression of the H reflex at 1 Hz, the plateau of pulses 6 to 10 against the first, with a first reflex of 19% and of 50% of Mmax | the same | Floeter and Kohn (1997), through the thesis that described the model | 17.7% and 12.4%, against 74% and 56% | trains of 10 pulses at 1 Hz at 5.42 and 8.0 mA (a first reflex of 17 to 23% and of 49 to 53% of Mmax), seeds 1 to 3 | does not reproduce | section 14.1 |
+| Onset of the posterior root reflex of the soleus, and its interval to the H reflex | `projectfr-h-reflex-m-wave-root-calibrated`: the keys of `projectfr-h-reflex-m-wave-depression-calibrated` with the Ia afferents of the four muscles of the ankle stimulated 2 cm from the cord, `tauSensory` 0.3 ms and the motor axons out of reach | Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0) | 19.0 to 19.15 ms, against 20.3 (quartiles 18.4 to 21.5); 9.6 to 9.75 ms, against 10.9 (9.9 to 12.2, range 8.5 to 13.25) | one pulse of 1 ms near the maximum, seeds 1 to 3; the onset where the envelope passes 10% of its peak; the H reflex from the base at 6.3 mA | reproduces (the interval inside the range of the 12, below their first quartile) | section 14.4 |
+| Maximal posterior root reflex of the soleus over Mmax | the same | Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0) | 0.52 to 0.54, against 0.64 (0.52 to 0.74) | 1000 µs, seeds 1 to 3; the Mmax of the nerve in the base | reproduces (at the first quartile) | section 14.4 |
+| Strength-duration curve of the posterior root reflex: chronaxie and threshold at 50 µs over that at 1000 µs | the same; and with `tauSensory` 1.0 ms, that of the nerve | Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0) | 344 to 345 µs and 6.28 to 6.29, against 320 µs (279 to 354) and 6.19 (5.48 to 6.76); with 1.0 ms, 1029 to 1033 µs and 13.3 | eight widths from 50 to 2000 µs, 37 intensities each, seeds 1 to 3, the processing of section 14 | reproduces (0.3 ms, the value of the clone); does not reproduce (1.0 ms) | section 14.4 |
+| Recruitment of the posterior root reflex, I90/I10, against the width | the same | Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0) | 1.22 to 1.26 at every width, against 1.20 (1.17 to 1.38) at 50 µs, 1.40 (1.25 to 1.51) at 300 µs and 1.41 (1.30 to 1.66) at 1000 µs | the same | reproduces (up to 200 µs); does not reproduce (from 300 µs, below the quartiles) | section 14.4 |
+| Depression of the posterior root reflex by a second pulse, 25 to 400 ms, soleus and TA | the same, a pair of pulses of 5.8 mA | Krenn et al., OSF ykhmj, the raw files of the pairs of 1000 µs (CC BY 4.0) | soleus 0.24, 0.43, 0.89, 0.93 and 0.93 of the first at 25, 50, 100, 200 and 400 ms, against 0.01, 0.02, 0.14, 0.64 and 0.52 (third quartiles 0.06, 0.13, 0.53, 0.84 and 0.73); TA 0.26, 0.77, 0.98, 1.00 and 1.01, against 0.15, 0.18, 0.23, 0.60 and 0.45 | pulses of 1000 µs, a first reflex of 0.52 to 0.68 of the maximum (people 0.63); seeds 1 to 3; people of session 1, 11 or 12 | does not reproduce | section 14.4 |
 | F wave: the minimum latency, SOL and TA | `projectfr-h-reflex-m-wave`, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); `recurrentDischarge` 0.002 to 0.05 | Fisher (1978), Table 1 (published values) | 28.35 to 28.40 ms (SOL) and 29.35 to 30.70 ms (TA), against 30.2 ± 2.7 and 30.5 ± 2.3 ms, and 30.1 ± 3.0 and 29.8 ± 5.0 ms | 20 stimuli of 1 ms, one run each (SOL: three seeds of the subject); onset at 10 µV; the distances of the scenario | reproduces | section 20; `FWaveTest` |
 | F wave: persistence and amplitude, SOL | the same | Fisher (1978), Table 1 (published values) | persistence 0.32, 0.65, 0.90 and 0.95 with 0.01, 0.02, 0.03 and 0.05, against 0.86 and 0.83; amplitude 121 to 161 µV, against 370 ± 169 and 350 ± 120 µV | the same; an F wave from 20 µV; the reflex leaves 65 to 69 of the 900 somas to invade | reproduces (persistence with 0.03); does not reproduce (persistence with 0.01; amplitude) | section 20 |
 | F wave: persistence and amplitude, TA | the same | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | persistence 0.20, 0.55 and 0.70 with 0.002, 0.005 and 0.01 from 20 µV, against 0.32 and 0.33; 0.20, 0.25 and 0.65 with 0.01, 0.02 and 0.03 from 0.1 mV, against 0.417 ± 0.033 (SE); amplitude 50 to 156 µV, against 143 ± 98 and 165 ± 60 µV; F/M from 0.1 mV 3.5 to 5.1%, against 4.16 ± 0.32% (SE) | the same; all 350 somas invaded; 20 stimuli | reproduces (amplitude; F/M); does not reproduce (persistence at the probabilities measured: Fisher's lies between 0.002 and 0.005, that of Liu et al. between 0.02 and 0.03) | section 20 |
@@ -646,10 +651,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 69 public scenarios and the old database configurations
+## 3. The 70 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 69 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 70 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -683,7 +688,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 69 public scenarios escape it because the conversions
+state of the database configurations. The 70 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1675,10 +1680,11 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 69 public scenarios:
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 70 public scenarios:
 - 53 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
-- `projectfr-h-reflex-m-wave-depression-calibrated`, of configuration 24, has "D" in all 30, with
-  4500 ms and 1.7% (below, issue #151);
+- `projectfr-h-reflex-m-wave-depression-calibrated` and `projectfr-h-reflex-m-wave-root-calibrated`,
+  of configuration 24, have "D" in all 30, with 4500 ms and 1.7% (below, issue #151, and section
+  14.4);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
@@ -2049,6 +2055,140 @@ at the first step above its threshold, so the duration cannot matter:
 With the threshold by charge added to them, a test and not a proposal, the outputs of the second
 stay identical and 19 of the 31 of the first change, for the last pulse alone: cut to one step in
 the original, it lasts whole with the option, and the soleus fires 95 spikes in place of 90.
+
+### 14.4 The posterior roots: are the Ia afferents enough?
+
+**A stimulus of the Ia afferents of the four muscles of the ankle alone, near their entry into the
+cord, gives a posterior root reflex of the soleus with the latency and the size of that of people,
+and, with a sensory time constant of 0.3 ms, their strength-duration curve. It does not give its
+depression by a second pulse: 50 ms after the first, the second reflex of the people is 0.02 of the
+first, that of the model 0.43** (issue #110). So the Ia afferents are enough for the latency and the
+size of the reflex, and not for its depression.
+
+**The people** are the 12 of Krenn et al. (2026), with transcutaneous spinal stimulation (TSS):
+- **single pulses**: the TSS responses of their figshare file (`datasets/krenn2026.md`), eight widths
+  from 50 to 2000 µs, through the processing of section 14. The window of the reflex is that of the
+  mean waveform, searched from 10 to 45 ms after the pulse, and the criterion is half of the
+  participant's maximal reflex averaged over the widths. The maximal reflex of a width is the largest
+  median of three successive intensities; I10 and I90 are the intensities at which the isotonic fit
+  reaches 10 and 90% of it. The onset of the H reflex and the Mmax are those of the same participant
+  with the stimulus of the tibial nerve;
+- **pairs of pulses**: the raw files of their OSF project (`datasets/osf-ykhmj.md`), pulses of
+  1000 µs with the unipolar electrode, intervals of 25 to 400 ms, 12 participants in session 1 and 6
+  in session 2. For each muscle and participant, the window is that of the mean response to the first
+  pulse of all the pairs, from 8 to 50 ms, after the median of the 10 to 2 ms before the pulse is
+  taken off. In each pair the ratio is the peak to peak of the second response over that of the
+  first, in the same window counted from each pulse, in the pairs whose first response is at least
+  0.1 of the participant's largest. Each participant gives the median ratio of each interval. The
+  first reflex of the soleus is 0.63 of the participant's maximal reflex at 1000 µs in the figshare
+  file (quartiles 0.51 to 0.86). In two people it is larger (2.4 and 5.8 times), so the two
+  recordings differ.
+
+**The model** is `projectfr-h-reflex-m-wave-root-calibrated`, the keys of
+`projectfr-h-reflex-m-wave-depression-calibrated` (section 14.1) with these changes:
+- the PTN and the CPN are stimulated together, 2 cm from the entry of the afferents into the cord,
+  with the 0.80 m from the cord to the end plate kept;
+- the Ia afferents of the MG and of the TA are switched on, those of the TA with the thresholds of
+  those of the PTN;
+- the thresholds of the motor axons are 100 times those of configuration 24, out of reach;
+- `nerveStimulus` has the threshold by charge on both nerves, with `tauSensory` 0.3 ms.
+
+The interneurons are off, as in its base, and so are the Ib and group II afferents. Seeds 1 to 3,
+step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1`. The
+widths are run with 37 intensities each, on a grid that follows the exponential of the time
+constant, and go through the processing of the people. The Mmax is that of the nerve in the base,
+15.42, 14.46 and 11.97 mV (section 14.2). The pairs are run at 5.8 mA, a first reflex of 0.52 to
+0.68 of the maximum. The onsets are those of one run near the maximum (9 mA; with 1.0 ms, 8 mA)
+through the window of the people, and the H reflex is that of the base at 6.3 mA. The intensities
+of the model, 5 to 6 mA at 1 ms, do not compare with those of the electrode on the skin, 26 to 145
+mA in the pairs; the ratios do.
+
+| | people: median (quartiles) | `tauSensory` 1.0 ms | 0.3 ms, the clone |
+|---|---|---:|---:|
+| onset of the reflex (ms) | 20.3 (18.4–21.5) | 19.25–19.4 | 19.0–19.15 |
+| onset of the H reflex minus that of this reflex (ms) | 10.9 (9.9–12.2) | 9.35–9.45 | 9.6–9.75 |
+| maximal reflex / Mmax | 0.64 (0.52–0.74) | 0.52–0.53 | 0.52–0.54 |
+| chronaxie, Weiss (µs) | 320 (279–354) | 1029–1033 | 344–345 |
+| τ of the exponential (µs) | 295 (259–333) | 1007–1009 | 300 |
+| threshold at 50 µs / threshold at 1000 µs | 6.19 (5.48–6.76) | 13.29–13.33 | 6.28–6.29 |
+| I90/I10 at 50 µs | 1.20 (1.17–1.38) | 1.22–1.25 | 1.22–1.25 |
+| I90/I10 at 300 µs | 1.40 (1.25–1.51) | 1.22–1.25 | 1.22–1.25 |
+| I90/I10 at 1000 µs | 1.41 (1.30–1.66) | 1.22–1.26 | 1.23–1.26 |
+
+People: median and quartiles of the 12. Model: seeds 1 to 3. The range of the people's interval
+between the two onsets is 8.5 to 13.25 ms.
+
+| interval (ms) | soleus: people | soleus: model | TA: people | TA: model |
+|---:|---|---|---|---:|
+| 25 | 0.01 (0.01–0.06) | 0.24 (0.24–0.33) | 0.15 (0.07–0.17) | 0.26 |
+| 50 | 0.02 (0.01–0.13) | 0.43 (0.41–0.51) | 0.18 (0.09–0.24) | 0.77 |
+| 100 | 0.14 (0.07–0.53) | 0.89 (0.88–0.89) | 0.23 (0.15–0.31) | 0.98 |
+| 200 | 0.64 (0.47–0.84) | 0.93 (0.89–0.93) | 0.60 (0.44–0.81) | 1.00 |
+| 400 | 0.52 (0.35–0.73) | 0.93 (0.90–0.95) | 0.45 (0.35–0.68) | 1.01 |
+
+The second reflex over the first. People: session 1, median and quartiles of 11 participants at
+25 ms and 12 at the other intervals. Model: median of seeds 1 to 3 (their range for the soleus).
+Session 2 gives the same in the soleus: 0.01, 0.02, 0.09, 0.52 and 0.49. The gastrocnemii of the
+people follow the soleus: MG 0.05, 0.05, 0.31, 0.71 and 0.55, LG 0.05, 0.06, 0.16, 0.59 and 0.50
+(session 1). Those of the model respond little at 5.8 mA (0.08 to 0.16 mV the MG, 0.02 to 0.03 mV
+the LG, against 4.2 to 4.8 mV the soleus), and their ratios were not taken. Five files of `ID09`
+carry an interval in their name that is not the one in the file (`datasets/osf-ykhmj.md`); the
+spacing of the marks gives the interval used.
+
+**The latency and the size reproduce.** The onset of the reflex is inside the quartiles of the
+people. Its interval to the H reflex is inside their range and below their first quartile: it is the
+time the Ia afferents take from the knee to the stimulated site, 0.58 m at 62 to 67 m/s here. Even
+at the entry into the cord the 0.6 m of the base take 9.3 ms at the mean velocity, so the 10.9 ms of
+the people leave room only for a site near the entry. A site where the roots leave the spinal canal,
+some 15 cm further, would shorten the interval by about 2.3 ms. The maximal reflex over Mmax is at
+the first quartile of the people.
+
+**The strength-duration curve is that of the time constant.** Every Ia afferent of the model
+integrates the pulse with the same `tauSensory`, so the thresholds of the reflex at the widths follow
+one exponential with that time constant (section 14). With the 1.0 ms of the nerve (section 14.2)
+the chronaxie is three times that of the people. The roots of the people integrate faster than their
+nerve: the chronaxie of their H reflex is 1116 µs with the same processing. With 0.3 ms the curve is
+that of the people, and nothing else in the table moves: the threshold at 1 ms goes from 5.6 to
+5.8 mA in seed 1, and the maximal reflex, the onsets and the recruitment stay where they were. The
+authors chose 0.3 ms for the clone. One thing the time constant does not give: the recruitment of
+the people widens with the width (I90/I10 from 1.20 at 50 µs to 1.41 at 1000 µs) and that of the
+model does not (1.22 to 1.26 at every width), since a width only scales the thresholds of the model.
+
+**The depression does not reproduce.** In the people the second reflex is almost abolished up to
+50 ms, still small at 100 ms, and back to about half at 200 to 400 ms, lower at 400 ms than at 200 ms
+in both sessions. In the model the second reflex is smaller only through the motoneurons that fired
+at the first pulse: the Ia synapses on the motoneurons fall by 1.7% per spike (section 14.1), and
+there is no interneuron. It is 0.24 of the first at 25 ms, 0.43 at 50 ms and about 0.9 from 100 ms
+on, above the third quartile of the people at every interval. The pair of the depression of the Ia
+synapses is fitted to trains of 0.1 to 5 Hz and recovers in 4.5 s; one pair of `TAU` and `VARIATION`
+was not tested against these pairs. What the model lacks for it is not settled here. The candidates:
+- a depression of the Ia synapse after one spike that is deep and recovers in a few hundred ms,
+  besides the slow one of section 14.1;
+- the inhibition from what the roots carry besides the Ia afferents: the Ib and group II afferents,
+  off here;
+- the recurrent inhibition the first reflex itself sets off, with the Renshaw cells off here;
+- the presynaptic inhibition of the Ia terminals.
+
+The motor axons of the ventral roots, which a stronger stimulus over the spine can reach, are out
+of reach here by construction.
+
+**The clone.** `projectfr-h-reflex-m-wave-root-calibrated` stores a pair of pulses of 5.8 mA,
+50 ms apart. Run as stored, seeds 1 to 3, the first reflex of the soleus is 4.20, 4.83 and 4.34 mV
+and the second 1.74, 2.10 and 2.21 mV (0.41 to 0.51 of the first), from 494 to 516 motoneurons at
+the first pulse. There is no M wave: the window from 0 to 9 ms after the pulse holds only the noise
+of the EMG, up to 0.07 mV.
+
+**What is not settled here.**
+- **The site of the stimulus and the time constant** of the roots are choices of the authors
+  (CONSTITUTION §3), recorded in issue #110: 2 cm, and 0.3 ms.
+- **The TA** takes the Ia thresholds of the PTN and the Ia synapse of configuration 24; no data of
+  this section measure its reflex against Mmax.
+- **The gastrocnemii** respond little; their reflexes were not compared with those of the people,
+  whose figshare file holds only the soleus.
+- **The depression by a pair of pulses** needs a model change, the subject of an issue of its own.
+
+The defaults, the public scenarios and the base clone are unchanged.
 
 ## 15. Recruitment thresholds and rate coding in a trapezoidal contraction
 

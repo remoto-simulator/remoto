@@ -930,6 +930,7 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `projectfr-h-reflex-m-wave-ia-calibrated` | *H-reflex and M-wave curve, Ia afferents (calibrated)*: the keys of the one above and the set of section 14.2 of `MODEL-NOTES.md`, the thresholds of the Ia of the PTN times 0.35, `tauSensory` 1.0 ms and the Ia synapses on the motoneurons of the triceps surae times 0.55, at which the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) reproduce (issue #148) | 50 ms |
 | `ankle-clonus` | *Ankle clonus*: the position task of S0 at rest, with a joint of 20 N·m/rad and 0.02 kg·m² and the Ia→motoneuron gain of the triceps surae doubled, the foot pushed into dorsiflexion by 6 N·m for 40 ms at 2 s and held by 2 N·m afterwards: the clinical test of clonus | 6 s |
 | `projectfr-h-reflex-m-wave-depression-calibrated` | *H-reflex depression at 1 Hz (calibrated)*: the keys of the one above, "D" in the 30 Ia→motoneuron rows with 4500 ms and 1.7%, and a train of 10 pulses of 5.55 mA at 1 Hz, at which the depression of the H reflex against the rate of the pulses of Ceñal Cisneros et al. (2026) reproduces (issue #151) | 9.1 s |
+| `projectfr-h-reflex-m-wave-root-calibrated` | *Posterior root reflexes (calibrated)*: the keys of the one above with the stimulus of the posterior roots, the Ia afferents of the four muscles of the ankle 2 cm from the cord, `tauSensory` 0.3 ms and the motor axons out of reach, and a pair of pulses of 5.8 mA 50 ms apart, at which the latency, the size and the strength-duration curve of the posterior root reflexes of Krenn et al. (2026) reproduce and their depression by a second pulse does not (issue #110) | 0.105 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -1054,6 +1055,12 @@ original and switches on the depression of the Ia synapses on the motoneurons (i
 rows store. It stores a train of 10 pulses of 5.55 mA at 1 Hz, so the run lasts 9.1 s. The pair was
 fitted on its base and checked in trains from 0.1 to 5 Hz, seeds 1 to 3; the F wave was not measured
 in it.
+`projectfr-h-reflex-m-wave-root-calibrated` writes the keys of that one again from the original and
+stimulates the posterior roots in place of the nerve (issue #110, section 14.4): the PTN and the CPN
+together, 2 cm from the entry of the afferents into the cord, with the Ia afferents of the MG and of
+the TA switched on, the thresholds of the motor axons at 100 times those of configuration 24 and
+`tauSensory` 0.3 ms on both nerves. It stores a pair of pulses of 5.8 mA, 50 ms apart, so the run
+lasts 105 ms. It was measured at eight widths and in pairs from 25 to 400 ms, seeds 1 to 3.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`

@@ -17,7 +17,7 @@ only ones that can be edited. **Import…**, at the top of the list, brings in s
 `.json`, or several in a `.zip`); **Export all**, at the foot of the group, downloads all of yours in a
 `.zip`.
 
-**The 69 public scenarios** come next, grouped by theme and identified by a letter and a number:
+**The 70 public scenarios** come next, grouped by theme and identified by a letter and a number:
 
 | Letter | Theme | What it gathers |
 |---|---|---|

@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 69 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 70 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 69 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 70 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 69 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 70 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 69 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 70 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 69 scenarios come from is part of what they are:</p>
+          <p>Where the 70 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -156,13 +156,13 @@
           </div>
           <div>
             <dt>Calibrated</dt>
-            <dd><b>8 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
+            <dd><b>9 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
               two agree. Two on top of <i>Force variability</i> (A14 and A15), three on top of <i>Trapezoidal
-              contraction of the triceps surae</i> (A16 to A18) and three on top of <i>H-reflex and M-wave curve</i>
-              (B11 to B13).</dd>
+              contraction of the triceps surae</i> (A16 to A18) and four on top of <i>H-reflex and M-wave curve</i>
+              (B11 to B14).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -651,6 +651,35 @@
               the first by one step. The clone is written from B1 and the file
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-depression-calibrated.diff.json</code>, which gives
               the source of each change (issues #139, #148 and #151).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-root-calibrated">
+            <b>B14 &middot; Posterior root reflexes (calibrated)</b>
+            <i>105 ms &middot; projectfr-h-reflex-m-wave-root-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-root-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-root-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B13 with a stimulus of the posterior roots in place of the nerve (issue #110): the Ia afferents of the
+              soleus, of the two gastrocnemii and of the tibialis anterior together, 2 cm from their entry into the
+              cord, with a sensory time constant of 0.3 ms, that of the 12 people of Krenn et al. (2026) with
+              transcutaneous spinal stimulation, and the motor axons out of reach. It stores a pair of pulses of 5.8
+              mA,
+              50 ms apart, on the posterior tibial and common peroneal nerves: a posterior root reflex of the soleus
+              of 0.52 to 0.68 of its maximum, with no M wave. Against those 12 people, in seeds 1 to 3, the onset of
+              the reflex is 19.0 to 19.2 ms (theirs 20.3, quartiles 18.4 to 21.5), its maximum 0.52 to 0.54 of Mmax
+              (0.64, 0.52 to 0.74), the chronaxie 344 to 345 &micro;s (320, 279 to 354) and the threshold at 50
+              &micro;s over that at 1000 &micro;s 6.3 (6.2, 5.5 to 6.8).</p>
+            <p>What it does not reproduce: the depression of the second reflex of a pair. In the people the second
+              reflex is 0.01 of the first at 25 ms, 0.02 at 50 ms and 0.14 at 100 ms; here it is 0.24, 0.43 and 0.89,
+              and 0.93 from 200 ms on, where theirs is 0.64 at 200 ms and 0.52 at 400 ms. Here the second reflex is
+              smaller only through the motoneurons that fired at the first pulse: the Ia synapses, fitted to trains
+              at 1 Hz, fall by 1.7% per spike, and the interneurons are off. The recruitment curve is also steeper:
+              from 10 to 90% of the maximum in 1.23 to 1.26 times the intensity at 1000 &micro;s, against 1.41 (1.30
+              to 1.66). What the roots carry besides the Ia afferents (the Ib and group II afferents, and the motor
+              axons of the ventral roots) is not in this clone.</p>
+            <p><b>Look at</b> the EMG of the soleus: 4.20 mV at the first pulse and 1.74 mV at the second, from 494
+              to 323 motoneurons, with the tibialis anterior at 2.13 and 1.64 mV. <b>Change</b> the frequency of the
+              two nerves (Stimulation &rarr; Nerve Stimulation), with the end of the pair and the duration of the
+              run, to see the second reflex at another interval; a period that is not a multiple of the step shortens
+              the second pulse by one step. The clone is written from B1 and the file
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, which gives the
+              source of each change (issues #139, #148, #151 and #110).</p>
           </li>
         </ol>
       </div>
