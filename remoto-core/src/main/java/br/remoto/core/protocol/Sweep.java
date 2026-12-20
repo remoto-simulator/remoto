@@ -179,7 +179,7 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         Collector(List<Measure> measures, ResultSink extra) {
             this.measures = measures;
             this.extra = extra;
-            measures.forEach(m -> wanted.add(m.output()));
+            measures.forEach(m -> wanted.addAll(m.outputs()));
         }
 
         @Override
@@ -227,9 +227,15 @@ public record Sweep(ScenarioParameter parameter, List<Double> values, List<Measu
         for (int k = 0; k < result.length; k++) {
             Measure m = measures.get(k);
             if (m.function().spikes()) {
-                Object[] s = spikes.get(m.output());
                 // trem que não veio: nenhum disparo (o motor só grava trens com disparos)
-                result[k] = s == null ? m.ofSpikes(new int[0], new double[0]) : m.ofSpikes((int[]) s[0], (double[]) s[1]);
+                Object[] none = {new int[0], new double[0]};
+                Object[] s = spikes.getOrDefault(m.output(), none);
+                if (m.outputs().size() == 2) {
+                    Object[] other = spikes.getOrDefault(m.outputs().get(1), none);
+                    result[k] = m.ofSpikes((int[]) s[0], (double[]) s[1], (int[]) other[0], (double[]) other[1]);
+                } else {
+                    result[k] = m.ofSpikes((int[]) s[0], (double[]) s[1]);
+                }
             } else {
                 double[][] s = series.get(m.output());
                 if (s == null) {

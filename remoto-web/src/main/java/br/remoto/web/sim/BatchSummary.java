@@ -188,7 +188,7 @@ public class BatchSummary {
 
     /**
      * The unit of a measure: that of its output for a value of a series (mean, sd, max, min, p2p),
-     * none for a ratio (cv, isicv, cv2), ms for the latency and the duration of a response, that of its
+     * none for a ratio (cv, isicv, cv2, coherence), ms for the latency and the duration of a response, that of its
      * output for its amplitude and that unit times ms for its area (issue #120), Hz for a
      * discharge rate, % for a coverage, and the thing
      * counted for count and units. The unit of an output is the one the run wrote in its catalog of
@@ -208,7 +208,7 @@ public class BatchSummary {
         if (f == Measure.Function.UNITS) {
             return Messages.msg("batch.unit.units");
         }
-        if (f == Measure.Function.CV) {
+        if (f == Measure.Function.CV || f == Measure.Function.COHERENCE) {
             return "1";
         }
         if (f == Measure.Function.LATENCY || f == Measure.Function.DURATION) {
@@ -228,25 +228,26 @@ public class BatchSummary {
         Map<String, double[][]> series = new HashMap<>();
         Map<String, Object[]> spikes = new HashMap<>();
         for (Measure m : measures) {
-            String name = m.output();
-            if (!stored.contains(name)) {
-                if (!m.function().spikes()) {
-                    throw new IllegalArgumentException(Messages.msg("batch.noOutput", m.name(), name));
+            for (String name : m.outputs()) {
+                if (!stored.contains(name)) {
+                    if (!m.function().spikes()) {
+                        throw new IllegalArgumentException(Messages.msg("batch.noOutput", m.name(), name));
+                    }
+                    continue; // a train that is not there has no spikes, as in the sweep
                 }
-                continue; // a train that is not there has no spikes, as in the sweep
-            }
-            if (series.containsKey(name) || spikes.containsKey(name)) {
-                continue;
-            }
-            ResultFiles.Columns c = ResultFiles.read(dir, name, ALL_POINTS);
-            if (m.function().spikes()) {
-                int[] units = new int[c.y().length];
-                for (int i = 0; i < units.length; i++) {
-                    units[i] = (int) c.y()[i];
+                if (series.containsKey(name) || spikes.containsKey(name)) {
+                    continue;
                 }
-                spikes.put(name, new Object[] {units, c.x()});
-            } else {
-                series.put(name, new double[][] {c.x(), c.y()});
+                ResultFiles.Columns c = ResultFiles.read(dir, name, ALL_POINTS);
+                if (m.function().spikes()) {
+                    int[] units = new int[c.y().length];
+                    for (int i = 0; i < units.length; i++) {
+                        units[i] = (int) c.y()[i];
+                    }
+                    spikes.put(name, new Object[] {units, c.x()});
+                } else {
+                    series.put(name, new double[][] {c.x(), c.y()});
+                }
             }
         }
         return Sweep.evaluate(measures, series, spikes);

@@ -100,7 +100,12 @@ final class SweepCommand implements Callable<Integer> {
             + " média e o desvio-padrão entre elas; com _coverage, a cobertura geométrica (%%) de uma"
             + " distribuição de referência (--reference). Estas três aceitam um quarto argumento, o maior"
             + " intervalo que conta, em ms (acima dele é pausa); só entra a unidade com três intervalos ou"
-            + " mais. Ex.: M=p2p(emg-SOL,7,25), cv2(disparos-SOL,2000,5000,300). Pode repetir.")
+            + " mais. E coherence(disparos,de,até,Hz,Hz[,unidades]), a coerência média, de uma frequência a outra,"
+            + " entre os trens cumulativos de dois grupos de unidades, cada um com o número de unidades do último"
+            + " argumento (sem ele, metade das ativas): os dois do mesmo trem, ou um de cada com os dois juntos por +"
+            + " (disparos-SOL+disparos-MG); a janela tem 2 s ou mais."
+            + " Ex.: M=p2p(emg-SOL,7,25), cv2(disparos-SOL,2000,5000,300), coherence(disparos-TA,2000,32000,1,5,12)."
+            + " Pode repetir.")
     List<String> measures = new ArrayList<>();
 
     @Option(names = "--reference", paramLabel = "GRANDEZA=ARQUIVO[:COLUNA]",
