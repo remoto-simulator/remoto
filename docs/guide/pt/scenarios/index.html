@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 70 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 71 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 70 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 71 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 70 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 71 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 70 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 71 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 70 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 71 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -152,13 +152,13 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>9 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>10 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
               batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), três em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18) e quatro em cima de <i>Curva do reflexo H e da onda M</i>
-              (B11 a B14).</dd>
+              trapézio do tríceps sural</i> (A16 a A18), um em cima de <i>Contração em trapézio do tibial anterior</i>
+              (A19) e quatro em cima de <i>Curva do reflexo H e da onda M</i> (B11 a B14).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -424,6 +424,37 @@
               A17, o mesmo a 5% e a 10%. O clone é escrito a partir do A12 e do
               arquivo <code>scenarios/calibrated/recruitment-triceps-constant-20-calibrated.diff.json</code>, que
               dá a fonte de cada mudança (issue #139).</p>
+          </li>
+          <li id="recruitment-ta-maximal-calibrated">
+            <b>A19 &middot; Contração máxima do tibial anterior com o núcleo inteiro (calibrado)</b>
+            <i>2,5 s &middot; recruitment-ta-maximal-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-maximal-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-maximal-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tibial anterior do A11 com o núcleo inteiro recrutado nas taxas das pessoas (issue #159). Os 400
+              axônios do trato disparam num processo de Poisson a 400 disparos/s constantes por 2,5 s. As sinapses
+              do trato pesam mais nos motoneurônios maiores, por (Rn0 / Rn)^1,75, com Rn a resistência de entrada
+              do motoneurônio, Rn0 a da maior unidade S e um piso de 1: as unidades S ficam com a condutância do
+              original e a maior unidade FF ganha 4,4 vezes ela. As tensões de abalo do núcleo são multiplicadas
+              por 0,531, para que o núcleo some 674 N, a força máxima do músculo de Hill do TA (Arnold et al.,
+              2010), em vez de 1270 N. Nas sementes 1 a 3 os 350 motoneurônios disparam, a unidade S mediana a 34
+              Hz e as FR e FF medianas a 32 a 35 Hz, contra 28,1 &plusmn; 5,8 Hz nas pessoas na contração máxima
+              (Rubinstein e Kamen, 2005); no A11 o núcleo inteiro precisa de 800 disparos/s, com as unidades S a
+              65 Hz. O músculo desenvolve 617 a 629 N, 0,92 a 0,93 de 674 N: 26,3 a 26,8 N&middot;m a 0&deg;, como
+              está gravado, e a 15&deg; de flexão plantar 24,3 a 24,8 N&middot;m, ou 24,1 a 24,5 N&middot;m com o
+              músculo de Hill, dentro da parcela do TA (57%) no torque máximo de dorsiflexão das seis pessoas de
+              Bradford et al. (2023), 17,4 a 29,9 N&middot;m.</p>
+            <p>O expoente e a escala são escolhas dos autores (seção 23.7 do MODEL-NOTES.md): nenhuma medida dá o
+              peso do trato pelo tamanho do motoneurônio, e os 1270 N do A11 não têm fonte. Os tipos se sobrepõem
+              na ordem de recrutamento: na semente 1, 9 unidades FR começam antes da última S, e 3 FF antes da
+              última FR. O que ele não reproduz: numa dorsiflexão isocinética com o músculo de Hill, o torque
+              10&deg; depois do início é 0,81 do máximo a 30 &deg;/s e 0,60 a 90 &deg;/s, acima de todas as pessoas
+              (0,52 a 0,75 e 0,39 a 0,57), como com o núcleo inteiro do A11 a 1000 disparos/s. Abaixo da contração
+              máxima este clone não foi comparado com pessoas.</p>
+            <p><b>Olhe</b> as taxas das unidades motoras por tipo ao lado da força do TA. <b>Mude</b> o expoente
+              (Parâmetros &rarr; Motoneurônios, <i>Expoente do peso dos tratos pelo tamanho</i>) para 0 para ver o
+              núcleo do A11 sob o mesmo comando, com cerca de 36 das 50 FR e nenhuma FF disparando, ou a taxa do
+              trato (Estrutura &rarr; Comandos descendentes) para ver onde as últimas unidades começam. O clone é
+              escrito a partir do A11 e do arquivo
+              <code>scenarios/calibrated/recruitment-ta-maximal-calibrated.diff.json</code>, que dá a fonte de cada
+              mudança (issues #150 e #159).</p>
           </li>
         </ol>
       </div>

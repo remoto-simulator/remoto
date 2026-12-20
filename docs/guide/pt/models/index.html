@@ -726,6 +726,16 @@
             FR e FF do tibial anterior com condutâncias na razão 1&nbsp;:&nbsp;4&nbsp;:&nbsp;16. Os trens de disparo
             feitos fora do ReMoto substituem só os disparos dos axônios: quais motoneurônios os recebem, e com que
             peso, continua definido pelas linhas.</p>
+          <p id="tract-size-weight"><b>Um peso pelo tamanho, como opção.</b> Com um <b>expoente do peso dos tratos
+            pelo tamanho</b> acima de 0 (<i>Peso dos tratos pelo tamanho do motoneurônio</i>, novo no ReMoto 4.8, na
+            tela dos Motoneurônios), cada sinapse de um trato descendente num motoneurônio FR ou FF do núcleo é
+            multiplicada por (Rn0 / Rn)^k, com Rn a resistência de entrada do motoneurônio, Rn0 a da última unidade
+            S e k o expoente; as unidades S ficam com a condutância da linha. Sem ele, o comando que recruta o núcleo
+            inteiro do tibial anterior faz as unidades S dispararem a duas ou três vezes as taxas das pessoas na
+            contração máxima. Com 1,75, o expoente do
+            <a href="../scenarios/#recruitment-ta-maximal-calibrated">cenário A19</a>, o núcleo inteiro dispara a 400
+            disparos/s com a unidade S mediana a 34&nbsp;Hz. Nenhuma medida dá o expoente. 0, o padrão, é o
+            original.</p>
         </div>
       </div>
     </section>
@@ -1066,7 +1076,7 @@
             Prochazka e as distribuições das unidades na secção transversal também são escolhas: já estavam no ReMoto
             em Java, cujo banco não conseguia registrá-las. A membrana contínua do motoneurônio, a perda de motoneurônios e a fadiga das unidades motoras são novas nesta versão
             (ver <a href="../../../pt/#credits">projetos relacionados em Créditos</a>). Um cenário que não escolhe fica com o
-            comportamento original, que é a regra que mantém os 70 cenários públicos reproduzíveis enquanto o modelo
+            comportamento original, que é a regra que mantém os 71 cenários públicos reproduzíveis enquanto o modelo
             cresce.</p>
           <p>Onde ficam os parâmetros, tela por tela, está no <a href="../">guia rápido</a>; o que cada cenário
             público liga está em <a href="../scenarios/">a lista de cenários</a>; e a ordem em que tudo isso roda

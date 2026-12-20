@@ -12,6 +12,7 @@ import br.remoto.core.simulation.neuron.SpinalNeuron;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.neuron.Motoneuron;
 import br.remoto.core.simulation.setup.ConductanceVO;
+import br.remoto.core.simulation.setup.NeuronVO;
 import br.remoto.core.simulation.setup.DynamicVO;
 
 import br.remoto.core.model.synapse.PresynapticInhibition;
@@ -93,6 +94,9 @@ public class SynapsesFactory
 			// 		e) MN over RC
 			// ---------------------------------
 
+			// The weight of the synapses of the tracts by the size of each motoneuron (issue #159)
+			double[] tractWeights = tractSizeWeights(conf, mnNucleus);
+
 			for(int m = 0; m < mnNucleus.size(); m++)
 			{
 				Neuron mnNeu = (Neuron)mnNucleus.get(m);
@@ -111,7 +115,7 @@ public class SynapsesFactory
 					if( connectivity < rand || connectivity < 0.01 )
 						continue;
 
-					createSynapticConductance(conf, g, dtNeu, mnNeu, 1.0);
+					createSynapticConductance(conf, g, dtNeu, mnNeu, tractWeights[m]);
 				}
 
 				// -----------------
@@ -523,6 +527,45 @@ public class SynapsesFactory
 				}
 			}
 		}
+	}
+
+	/**
+	 * The weight of the synapses of the descending tracts on each motoneuron of a nucleus (scenario
+	 * settings "tractSizeWeight", issue #159): max(1, (Rn0 / Rn)^k), with Rn the input resistance of the
+	 * motoneuron and Rn0 the lowest among the S units of the nucleus, that of its last S unit. The S units
+	 * keep the weight 1 and the FR and FF units get more as they grow. Without the setting, or without S
+	 * units, every weight is 1, as in the original.
+	 *
+	 * @param mnNucleus the motoneurons of one nucleus, in the order of the pool
+	 */
+	static double[] tractSizeWeights(Configuration conf, List mnNucleus)
+	{
+		double[] weights = new double[mnNucleus.size()];
+		java.util.Arrays.fill(weights, 1.0);
+		if( mnNucleus.isEmpty() )
+			return weights;
+
+		Neuron first = (Neuron)mnNucleus.get(0);
+		NeuronVO reference = conf.getNeuronType(first.getCdNucleus(), first.getType());
+		double k = reference == null ? 0 : reference.getTractSizeWeight();
+		if( k <= 0 )
+			return weights;
+
+		double[] rn = new double[weights.length];
+		double rn0 = Double.POSITIVE_INFINITY;
+		for(int m = 0; m < weights.length; m++)
+		{
+			Motoneuron mn = (Motoneuron)mnNucleus.get(m);
+			rn[m] = mn.getRn();
+			if( ReMoto.S.equals(mn.getType()) )
+				rn0 = Math.min(rn0, rn[m]);
+		}
+		if( Double.isInfinite(rn0) )
+			return weights;
+
+		for(int m = 0; m < weights.length; m++)
+			weights[m] = Math.max(1.0, Math.pow(rn0 / rn[m], k));
+		return weights;
 	}
 
 	public void createSynapticConductance(Configuration conf, ConductanceVO gType, Neuron neuronPre, Neuron neuronPos, double weight)

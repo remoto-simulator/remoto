@@ -798,6 +798,17 @@ public final class LegacyScreens {
                                 NeuronVO.FASCICULATION_DISTAL, "The terminal of the axon, in the muscle",
                                 NeuronVO.FASCICULATION_PROXIMAL, "The soma end of the axon")
                                 .whenMissing(NeuronVO.FASCICULATION_DISTAL)));
+        // one value for the pool as well: the weight of the synapses of the tracts by the size of the
+        // motoneuron (issue #159), read from the first type and copied to the others on saving; last,
+        // so the fields before keep their names
+        Part tractWeight = new Part("Weight of the tracts by the size of the motoneuron (new in ReMoto 4.8)", Layout.MATRIX,
+                (conf, sel) -> {
+                    List<?> types = conf.getNeuronTypes(sel.get("pool"), ReMoto.MN);
+                    return types.isEmpty() ? types : List.of(types.get(0));
+                },
+                item -> EditorTexts.t("Value"),
+                List.of(Field.number("Exponent of the weight of the tracts by size", null, "tractSizeWeight")
+                        .between(0.0, NeuronVO.TRACT_SIZE_WEIGHT_MAX)));
         return new LegacyScreen("motoneuron", "Parameters of the alpha motoneurons",
                 "The alpha motoneurons of a pool, type by type (S, FR and FF): the geometry and the"
                         + " passive electrical properties of the soma and of the dendrite, and the axon that carries"
@@ -807,7 +818,7 @@ public final class LegacyScreens {
                 // a escolha da membrana decide o significado de tudo o que vem depois, então abre a
                 // tela; as matrizes de tipos de neurônio seguem nos índices que o handler abaixo usa
                 List.of(membrane, electrotonic, geometry, stored, block, loss, modulation, fWave, constants,
-                        velocities, fasciculations),
+                        velocities, fasciculations, tractWeight),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     if (!items.get(9).isEmpty()) {
@@ -854,6 +865,12 @@ public final class LegacyScreens {
                         for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
                             ((NeuronVO) o).setFasciculationRate(rate);
                             ((NeuronVO) o).setFasciculationOrigin(origin);
+                        }
+                    }
+                    if (!items.get(11).isEmpty()) {
+                        double exponent = ((NeuronVO) items.get(11).get(0)).getTractSizeWeight();
+                        for (Object o : conf.getNeuronTypes(sel.get("pool"), ReMoto.MN)) {
+                            ((NeuronVO) o).setTractSizeWeight(exponent);
                         }
                     }
                     conf.setListNeuronTypes(items.get(1));
@@ -965,7 +982,15 @@ public final class LegacyScreens {
                                 + " nerve stimulus does, and with the F wave it may come back as the F response of the fasciculation."
                                 + " At the soma end of the axon, where 14 to 27% of them start in ALS and 45% in benign fasciculation"
                                 + " (de Carvalho and Swash, 2013), it fires the soma and goes down the axon as a spike of the soma"
-                                + " does."));
+                                + " does.",
+                        "Exponent of the weight of the tracts by size: in the original every synapse of a descending tract"
+                                + " has the same conductance whatever the size of the motoneuron, so the large units need several"
+                                + " times the command of the small ones, and the drive that recruits the last FF units makes the S"
+                                + " units fire at two to three times the rates of people. With an exponent k, a synapse of a tract"
+                                + " on an FR or FF unit weighs (Rn of the last S unit / Rn)^k, Rn the input resistance of the"
+                                + " unit, and the S units keep the weight of the original. 0, the default, is the original. The"
+                                + " clone recruitment-ta-maximal-calibrated uses 1.75 in the tibialis anterior, chosen by the"
+                                + " authors. Only the synapses of the tracts change. One value for the whole pool."));
     }
 
     /** interneuron.jsp / NeuronAction (task=IN). */

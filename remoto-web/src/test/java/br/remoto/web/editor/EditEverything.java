@@ -89,6 +89,8 @@ final class EditEverything {
                                         || cell.name().endsWith(".recurrentReference")
                                         || cell.name().endsWith(".fasciculationRate")
                                         || cell.name().endsWith(".fasciculationOrigin")
+                                        // the weight of the tracts by the size of the motoneuron (issue #159)
+                                        || cell.name().endsWith(".tractSizeWeight")
                                         || cell.name().endsWith(".persistentModulation")
                                         || cell.name().endsWith(".afferentLoss")
                                         || cell.name().endsWith(".percentageOfMVC")

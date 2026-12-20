@@ -262,6 +262,18 @@ public final class LegacySettings {
     public static final String FASCICULATION_ORIGIN = "fasciculationOrigin";
 
     /**
+     * The weight of the synapses of the descending tracts by the size of the motoneuron, which the
+     * original did not have: "nucleus" → the exponent k, from 0 to 4 (issue #159). A synapse of a tract
+     * on a motoneuron of input resistance Rn weighs max(1, (Rn0 / Rn)^k), where Rn0 is the input
+     * resistance of the last S unit of the pool, the lowest among its S units: the S units keep the
+     * weight of the original, and each FR and FF unit gets more in proportion to its size. In the
+     * original every synapse of a type has the same conductance whatever the size of the motoneuron, so
+     * the large units need several times the command of the small ones. The other synapses do not
+     * change. Without a value, 0: every synapse weighs 1, as in the original.
+     */
+    public static final String TRACT_SIZE_WEIGHT = "tractSizeWeight";
+
+    /**
      * The modulation of the persistent currents of a motoneuron pool, which the original did not
      * have: "nucleus" → a factor, 0 or more, that scales the persistent currents of every motoneuron
      * of the pool together, the gain of the calcium current of the dendrite (with γCa, the
@@ -468,7 +480,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, AXON_SEGMENT, MOTONEURON_LOSS, REINNERVATION,
-            REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
+            REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, TRACT_SIZE_WEIGHT, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
             HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
             EMG_CROSSTALK);
 
@@ -701,6 +713,14 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
                         && origins.get(neu.getCdNucleus()) != null) {
                     neu.setFasciculationOrigin(origins.get(neu.getCdNucleus()).toString());
+                }
+            }
+        }
+        if (settings.get(TRACT_SIZE_WEIGHT) instanceof Map<?, ?> exponents) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
+                        && exponents.get(neu.getCdNucleus()) != null) {
+                    neu.setTractSizeWeight(((Number) number(exponents.get(neu.getCdNucleus()))).doubleValue());
                 }
             }
         }
@@ -938,8 +958,8 @@ public final class LegacySettings {
      * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION},
      * {@link #HILL_ACCELERATION} and {@link #HILL_SHORT_RANGE_STIFFNESS}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #AXON_SEGMENT}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
-     * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE}, {@link #FASCICULATION_RATE}, {@link #FASCICULATION_ORIGIN}
-     * and {@link #PERSISTENT_MODULATION}; the nucleus
+     * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE}, {@link #FASCICULATION_RATE}, {@link #FASCICULATION_ORIGIN},
+     * {@link #TRACT_SIZE_WEIGHT} and {@link #PERSISTENT_MODULATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; "type>pool" of an afferent type and a motoneuron pool for
      * {@link #PRESYNAPTIC_INHIBITION}; "source>electrode" of two muscles with motor units for
@@ -978,6 +998,7 @@ public final class LegacySettings {
                 entries.get(RECURRENT_DISCHARGE).add(neu.getCdNucleus());
                 entries.get(FASCICULATION_RATE).add(neu.getCdNucleus());
                 entries.get(FASCICULATION_ORIGIN).add(neu.getCdNucleus());
+                entries.get(TRACT_SIZE_WEIGHT).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_MODULATION).add(neu.getCdNucleus());
                 entries.get(AXON_VELOCITY_DISTRIBUTION).add(neu.getCdNucleus());
                 entries.get(PERSISTENT_SODIUM).add(key);
@@ -1401,6 +1422,15 @@ public final class LegacySettings {
         }
         if (!origins.isEmpty()) {
             settings.put(FASCICULATION_ORIGIN, origins);
+        }
+        Map<String, Object> exponents = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory()) && neu.getTractSizeWeight() > 0) {
+                exponents.put(neu.getCdNucleus(), neu.getTractSizeWeight());
+            }
+        }
+        if (!exponents.isEmpty()) {
+            settings.put(TRACT_SIZE_WEIGHT, exponents);
         }
         Map<String, Object> afferentLosses = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

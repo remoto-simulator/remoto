@@ -99,6 +99,10 @@ The status is what the comparison found, in its condition only:
 | Isokinetic dorsiflexion with the whole pool of the TA recruited (force–velocity) | A11 with the Hill muscle and `cdJointModel` "imposed", Poisson 1000 spikes/s | Bradford et al. (2023), 6 people (CC0) | 0.82 at 30 °/s and 0.61 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.40 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.6 |
 | Maximal torque against the angle of the ankle, −25 to 15° (force–length) | A11 and A12 with the Hill muscle, Poisson 250 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): its files hold the guided ramps at each angle, not the maximal contractions | TA: highest at −5°, 0.78 of it at −25° and 0.84 at 15°; triceps surae: highest at 5°, 0.60 of it at −25° and 0.91 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23 |
 | Maximal torque of the TA against the angle with the whole pool recruited (force–length) | A11 with the Hill muscle, Poisson 1000 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (26.6 N·m), 0.86 of it at −25° and 0.82 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.6 |
+| Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA | A19 (`recruitment-ta-maximal-calibrated`) at −15°, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 24.10 to 24.54 N·m (Hill) and 24.31 to 24.76 N·m (SOCDS), against an estimated 17.4 to 29.9 N·m for the TA (57% of the 30.5 to 52.5 N·m of all the dorsiflexors) | seeds 1 to 3, mean of 1.5 to 2.5 s | against the share of the TA, the comparison the authors chose (an estimate): reproduces with both muscles | section 23.7 |
+| Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool | A19 as published | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | all 350 units fire; median S unit 34 Hz, FR and FF units 32 to 35 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it | seeds 1 to 3, 1.5 to 2.5 s | reproduces | section 23.7 |
+| Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) | the keys of A19 on A11, with the Hill muscle and `cdJointModel` "imposed" | Bradford et al. (2023), 6 people (CC0) | 0.81 at 30 °/s and 0.60 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.37 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.7 |
+| Maximal torque of the TA against the angle in the clone with the whole pool (force–length) | the keys of A19 on A11, with the Hill muscle | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (25.1 N·m), 0.85 of it at −25° and 0.83 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.7 |
 | Force–length with the muscle of the scenarios | A11 and A12 as published (SOCDS) | — | the force does not depend on the angle; the torque follows the moment arms alone (TA 16.10 N·m at −25° to 19.39 N·m at 15°; triceps surae 188.5 N·m at −20° to 160.5 N·m at 15°) | as above | absent | section 23 |
 | RMS of the SOL, GM and GL in % of that of the maximal contraction, isometric plantar flexion at 10 to 70% MVC | A12 with a constant command | Crouzier et al., 20 people (CC0; summary values) | the order SOL > MG > LG from 10 to 50%, as in people; the LG at 10.1, 19.2, 28.4 and 34.8% from 10 to 40%, above every person (1.0–5.8, 1.8–12.5, 3.9–21.9 and 7.8–31.8), the MG above every person at 30 and 40%; from 50% the three inside the range | seeds 1 to 3, 2 to 5 s, band-pass of 20 to 1000 Hz | reproduces (the order, 10 to 50%; the level, 50 to 70%); does not reproduce (the level, 10 to 40%) | section 23 |
 | Fatigue index of single S, FR and FF units, trains of 13 pulses at 40 Hz one a second for 2 min | the trains of `fatigue-mg-stimulation` on the first, the middle and the last unit of each type of its pool (`FatigueTest`) | Burke et al. (1973), Table 1 (published values) | 0.994 to 0.996 (S), 0.882 to 0.923 (FR) and 0.001 to 0.205 (FF), against above 0.75, above 0.75 and below 0.25; the middle units by calibration | `muscleFatigue` of the scenario, step 0.05 ms | reproduces | section 24 |
@@ -653,10 +657,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 70 public scenarios and the old database configurations
+## 3. The 71 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 70 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 71 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -690,7 +694,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 70 public scenarios escape it because the conversions
+state of the database configurations. The 71 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1725,15 +1729,15 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 70 public scenarios:
-- 53 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 71 public scenarios:
+- 54 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - `projectfr-h-reflex-m-wave-depression-calibrated` and `projectfr-h-reflex-m-wave-root-calibrated`,
   of configuration 24, have "D" in all 30, with 4500 ms and 1.7% (below, issue #151, and section
   14.4);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the other 68 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
+- every Ia→motoneuron row of the other 69 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
   type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -4066,6 +4070,144 @@ CONSTITUTION, with the scientific review of section 7 of CONTRIBUTING):
   clone or option, and its rows of the matrix, pass to layer 3 of issue #152.
 
 No default of the model was changed.
+
+### 23.7 The whole pool at the rates of people: the weight of the tract by size, and 674 N
+
+**What makes the FF units need four times the command** (issue #159). Section 23.6 left the
+correction to layer 3 of issue #152. Each variant below changes one factor of configuration 24, in
+the TA only:
+- **threshold**: the FR and FF units get the threshold of the last S unit;
+- **size**: the FR and FF units get the soma, the dendrite and the membrane resistivities of the
+  last S unit, so its input resistance;
+- **weight by type**: the GMAX of the synapses of the tract, 600 nS in the three types, is raised
+  in the FR and FF units;
+- **`gKQ` × 2**: the GMAX of the afterhyperpolarization is doubled in the three types;
+- **weight by size**: the synapses of the tract on each motoneuron are multiplied by
+  (Rn0 / Rn)^k, with Rn its input resistance and Rn0 that of the last S unit. This is done on all
+  the units, or with a floor of 1, which leaves the S units as they are ("floor" below).
+
+**The measure.** A11 with the tract in a Poisson process at each rate of a grid of 25 spikes/s,
+the Hill muscle at −15°, 2.5 s, the rates of 1.5 to 2.5 s, seed 1, step 0.05 ms. A unit counts as
+active with 2 spikes or more in that second.
+- The command is the lowest rate from which every unit fires.
+- The first FR, the last S, the first FF and the last FF columns give where those units start, in
+  % of that command.
+- ρ is the rank correlation between the place of the unit in the pool and the rate at which it
+  starts.
+
+| variant | command (spikes/s) | median S (Hz) | Hill (N·m) | first FR | last S | first FF | last FF | ρ | FR before the last S | FF before the last FR |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A11 as published | 800 | 65 | 24.81 | 31 | 31 | 66 | 88 | 0.980 | 1 | 0 |
+| threshold | 675 | 55 | 24.24 | 37 | 37 | 70 | 85 | 0.980 | 1 | 3 |
+| size | 375 | 32 | 22.46 | 67 | 67 | 87 | 80 | 0.968 | 3 | 1 |
+| weight by type, 600/960/1380 nS | 500 | 41 | 23.56 | 35 | 50 | 65 | 95 | 0.957 | 19 | 10 |
+| weight by type, 600/1200/1800 nS | 450 | 37 | 24.32 | 28 | 56 | 56 | 89 | 0.910 | 36 | 15 |
+| `gKQ` × 2 | 800 | 42 | 24.20 | 31 | 31 | 66 | 88 | 0.980 | 1 | 0 |
+| weight by size, k = 1, all the units | 375 | 39 | 24.44 | 40 | 33 | 60 | 80 | 0.921 | 0 | 0 |
+| weight by size, k = 1, floor | 525 | 42 | 23.32 | 48 | 48 | 71 | 90 | 0.978 | 1 | 3 |
+| weight by size, k = 1.5, floor | 425 | 35 | 23.54 | 59 | 59 | 76 | 88 | 0.971 | 6 | 2 |
+| weight by size, k = 1.75, floor | 375 | 32 | 23.64 | 67 | 67 | 73 | 80 | 0.960 | 9 | 3 |
+| weight by size, k = 2, floor | 325 | 28 | 23.46 | 77 | 77 | 77 | 85 | 0.927 | 22 | 4 |
+
+- **The size sets the command.** With the input resistance of the last S unit, the FR and FF units
+  all fire from 375 spikes/s, with the S units at 32 Hz. The threshold alone takes the command only
+  from 800 to 675.
+- **The afterhyperpolarization lowers the rates, not the command.** With `gKQ` doubled the S units
+  fire at 42 Hz, at the same 800 spikes/s.
+- **One weight per type mixes the types.** 19 to 36 FR units start before the last S unit. The
+  first FR unit has the size of the last S unit, so one weight for the whole type gives it far more
+  input than its neighbour.
+- **A weight by size on all the units squeezes the S units.** Their weight is below 1, so the
+  smallest start later: the whole S range starts between 27 and 33% of the command.
+- **With the floor**, the S units keep the input of the original and all start by 250 spikes/s, as
+  in A11. The F units get (Rn0 / Rn)^k. As k rises, the command and the rate of the S units fall,
+  and the types overlap more. At k = 2 the first FR and the first FF units start together, at 77%
+  of the command, in a burst, and 22 FR units start before the last S unit.
+
+**What the authors chose** (issue #159; section 3 of the CONSTITUTION):
+- **The weight by size with the floor, k = 1.75.** It is the option `tractSizeWeight`, off by
+  default (engine `tsw1`, `docs/current-version.md`). The S units, which fire at the rates of people
+  at 250 spikes/s, are left as they are. With k = 1.75 they fire at 32 to 34 Hz when the whole pool
+  fires, in seeds 1 to 3; with 1.5, at 35 to 37 Hz.
+- **No measurement gives the exponent**, nor the weight of the input of a tract by the size of the
+  motoneuron: it is the choice of the authors among those measured.
+- **The afterhyperpolarization is left to issue #160**, the rate of the TA at recruitment. That
+  issue has to keep the S units at or below about 34 Hz at the maximal contraction.
+
+**The force: 674 N.** In the SOCDS muscle the maximal force is the sum of `gpeak · twTet` over the
+units: 1269.5 N in the TA of configuration 24 (the 1268 N of section 23.6 is the force at 2000
+spikes/s).
+- The clone takes the twitch tensions of the three types times 674 / 1269.54 = 0.5309, so the sum
+  is 674 N, the force of the Hill muscle (section 23.6). They are stored with the 4 places that the
+  columns of the original database keep and that the reader of the scenarios rounds to (0.008 to
+  1.1414); the sum stays within 0.01 N of 674.
+- In the Hill muscle the activation is the output of the units over Σ `gpeak · twTet`
+  (`HillMuscle`), so a scale common to every unit does not change it.
+
+**The clone** `recruitment-ta-maximal-calibrated` (A19) is A11 with:
+- the tract in a Poisson process at a constant 400 spikes/s for 2.5 s;
+- `tractSizeWeight` 1.75 in the TA;
+- the twitch tensions times 0.5309.
+
+It keeps the muscle of A11, the SOCDS, at 0°. 400 spikes/s is the lowest rate of the grid at which
+every unit fires in seeds 1 to 3, with both muscles. Seeds 1 to 3, 1.5 to 2.5 s, the active units
+counted as above, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1`:
+
+| tract (spikes/s) | active units of 350: Hill; SOCDS | median S; FR; FF (Hz) | Hill at −15°: activation | Hill at −15° (N·m) | SOCDS (N) | SOCDS at 0° (N·m) |
+|---|---|---|---|---|---|---|
+| 375 | 350, 349, 350; 350, 349, 348 | 32 to 33; 30 to 31.5; 27 to 30 | 0.875 to 0.899 | 23.03 to 23.64 | 589 to 606 | 25.10 to 25.83 |
+| 400 | 350 in every run | 34; 32 to 35; 32 to 35 | 0.916 to 0.932 | 24.10 to 24.54 | 617 to 629 | 26.31 to 26.80 |
+| 425 | 350 in every run | 35 to 36; 36 to 37.5; 37.5 to 40 | 0.943 to 0.955 | 24.83 to 25.14 | 636 to 644 | 27.09 to 27.43 |
+
+**Against people:**
+- **The rates.** The median S unit fires at 34 Hz and the FR and FF units at 32 to 35 Hz. People
+  fire at 28.1 ± 5.8 Hz at the MVC (Rubinstein and Kamen, 2005), so this is one deviation above
+  their mean, and at most at 33.2 ± 14.7 Hz in a ramp to it (Van Cutsem et al., 1997). In A11 the
+  whole pool needs 800 spikes/s, with the S units at 65 Hz.
+- **The torque.** At −15°, the angle of the people, the clone gives 24.10 to 24.54 N·m with the
+  Hill muscle and 24.31 to 24.76 N·m with the SOCDS (617 to 629 N). Both are inside the share of
+  the TA in the six people of Bradford et al. (2023), 17.4 to 29.9 N·m (57%, section 23.6).
+- **The two muscles now agree.** At 400 spikes/s the SOCDS force over 674 N equals the Hill
+  activation within 0.001. With the whole pool of A11, the SOCDS gave twice the Hill muscle (49.3 to
+  50.0 N·m).
+- **Not compared:** where in the force the last units start. In people that is near 90% MVC (De
+  Luca and Hostage, 2010).
+
+**Force–velocity and force–length in the clone.** The protocol of sections 23.3 and 23.4, with the
+keys of the clone on A11 and the Hill muscle, at 400 spikes/s, seed 1:
+
+| speed set (°/s) | people: 10° after the start / maximal | A11, 250 spikes/s | A11, 1000 spikes/s | clone | velocity of the muscle at −15° in the clone (m/s) |
+|---|---|---|---|---|---|
+| 30 | 0.66 [0.52–0.75] | 0.78 | 0.82 | 0.81 | −0.021 |
+| 90 | 0.50 [0.39–0.57] | 0.55 | 0.61 | 0.60 | −0.057 |
+| 300 | 0.40 [0.31–0.47] | 0.23 | 0.40 | 0.37 | −0.123 |
+
+| angle (°) | −25 | −20 | −15 | −10 | −5 | 0 | 5 | 10 | 15 |
+|---|---|---|---|---|---|---|---|---|---|
+| Hill (N·m) | 21.41 | 23.23 | 24.54 | 25.10 | 25.02 | 24.47 | 23.52 | 22.24 | 20.72 |
+| over the highest | 0.85 | 0.93 | 0.98 | 1.00 | 1.00 | 0.97 | 0.94 | 0.89 | 0.83 |
+| length of the muscle over its optimal | 1.12 | 1.07 | 1.02 | 0.97 | 0.92 | 0.87 | 0.82 | 0.78 | 0.73 |
+
+- **Both follow the whole pool of A11 at 1000 spikes/s**, within 0.03.
+- **At 30 and 90 °/s the loss stays smaller than in every person.** At 300 °/s the ratio is inside
+  their range, at a speed the files do not give (section 23.3).
+- **The maximal torque is highest at −10°**, as with the whole pool of A11.
+
+**The levels in % MVC.** The levels of sections 15, 17 and 23 are fractions of 18.97 N·m, A11 at
+250 spikes/s at 0°.
+- The maximum of the clone at 0° is 26.31 to 26.80 N·m, 1.39 to 1.41 times that, with a pool of
+  674 N.
+- The commands of the levels with the weight of the tract were not searched. The comparisons in %
+  MVC of sections 15, 17 and 23 were not made again: they keep A11 and its maximum.
+
+**Not in the clone:**
+- the triceps surae of A12 (point 5 of issue #159), not measured with the option;
+- the factor of the MUAP of the TA of section 21, since the clone stores the maximal contraction,
+  not the levels of that section;
+- the afterhyperpolarization, left to issue #160.
+
+No default of the model was changed. The public scenarios keep their references; the clone is new.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 

@@ -196,6 +196,7 @@ class ScenarioValidatorTest {
         settings.put("recurrentDischarge", Map.of("SOLL", 0.02));
         settings.put("fasciculationRate", Map.of("SOLL", 0.05));
         settings.put("fasciculationOrigin", Map.of("SOLL", "proximal"));
+        settings.put("tractSizeWeight", Map.of("SOLL", 1.75));
         settings.put("persistentModulation", Map.of("SOLL", 1.5));
         settings.put("afferentLoss", Map.of("SOL:Iaa", 0.3));
         settings.put("presynapticInhibition", Map.of("Ia>SOLL", Map.of("source", "TA:Ia", "gain", 0.5, "latency", 1, "tau", 100)));
@@ -216,6 +217,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.recurrentDischarge.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.fasciculationRate.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.fasciculationOrigin.SOLL: não existe neste cenário (quis dizer SOL?)",
+                "legacy.settings.tractSizeWeight.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.persistentModulation.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.afferentLoss.SOL:Iaa: não existe neste cenário (quis dizer SOL:Ia?)",
                 "legacy.settings.presynapticInhibition.Ia>SOLL: não existe neste cenário (quis dizer Ia>SOL?)",

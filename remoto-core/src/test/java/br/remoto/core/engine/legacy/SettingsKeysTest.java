@@ -99,6 +99,7 @@ class SettingsKeysTest {
                     neuron.setRecurrentDischarge(0.02);
                     neuron.setFasciculationRate(0.05);
                     neuron.setFasciculationOrigin(NeuronVO.FASCICULATION_PROXIMAL);
+                    neuron.setTractSizeWeight(1.75);
                     neuron.setPersistentModulation(1.5);
                     neuron.setVelocityDistribution(18, 7.4, 5, 40);
                     neuron.setIndexStoreVm1(1);

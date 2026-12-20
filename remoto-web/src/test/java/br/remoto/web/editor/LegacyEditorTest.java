@@ -181,6 +181,39 @@ class LegacyEditorTest {
                 .findFirst().orElseThrow();
     }
 
+    /**
+     * The weight of the tracts by the size of the motoneuron is one field for the pool, and saving it
+     * gives the exponent to that pool only (issue #159). Untouched, the screen shows 0 and stores
+     * nothing; an exponent above 4 is refused.
+     */
+    @Test
+    void theWeightOfTheTractsBySizeIsOneFieldForThePool() {
+        LegacyEditor editor = LegacyEditor.open(db.export(24), 5000, 0.05);
+        ScreenView.Section part = tractWeight(editor.view("motoneuron", Map.of("pool", "TA")));
+        List<ScreenView.Cell> cells = part.rows().stream().flatMap(r -> r.cells().stream()).toList();
+        assertThat(cells).as("the exponent, one for the pool").hasSize(1);
+        assertThat(cells.get(0).value()).as("untouched: the original").isEqualTo("0.0");
+        assertThat(cells.get(0).name()).endsWith(".tractSizeWeight");
+        assertThat(editor.save().config().settings()).as("untouched: nothing stored")
+                .doesNotContainKey("tractSizeWeight");
+
+        assertThat(editor.apply("motoneuron", Map.of("pool", "TA"), Map.of(cells.get(0).name(), "1.75"))).isEmpty();
+        LegacyConfig saved = editor.save().config();
+        assertThat(saved.settings().get("tractSizeWeight")).isEqualTo(Map.of("TA", 1.75));
+        List<ScreenView.Cell> again = tractWeight(LegacyEditor.open(saved, 5000, 0.05)
+                .view("motoneuron", Map.of("pool", "TA"))).rows().stream().flatMap(r -> r.cells().stream()).toList();
+        assertThat(again.get(0).value()).isEqualTo("1.75");
+
+        assertThat(editor.apply("motoneuron", Map.of("pool", "TA"), Map.of(cells.get(0).name(), "5")))
+                .singleElement().asString().contains("Exponent of the weight of the tracts by size");
+    }
+
+    private static ScreenView.Section tractWeight(ScreenView view) {
+        return view.sections().stream()
+                .filter(s -> "Weight of the tracts by the size of the motoneuron (new in ReMoto 4.8)".equals(s.title()))
+                .findFirst().orElseThrow();
+    }
+
     private static ScreenView.Section fasciculations(ScreenView view) {
         return view.sections().stream().filter(s -> "Fasciculations (new in ReMoto 4.8)".equals(s.title()))
                 .findFirst().orElseThrow();

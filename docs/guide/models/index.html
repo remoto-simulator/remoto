@@ -725,6 +725,16 @@
             with conductances in the ratio 1&nbsp;:&nbsp;4&nbsp;:&nbsp;16. Spike trains made outside ReMoto replace
             only the spikes of the axons: which motoneurons receive them, and with what weight, is still set by the
             lines.</p>
+          <p id="tract-size-weight"><b>A weight by size, as an option.</b> With an <b>exponent of the weight of the
+            tracts by size</b> above 0 (<i>Weight of the tracts by the size of the motoneuron</i>, new in ReMoto 4.8, on
+            the Motoneurons screen), each synapse of a descending tract on an FR or FF motoneuron of the pool is
+            multiplied by (Rn0 / Rn)^k, with Rn the input resistance of the motoneuron, Rn0 that of the last S unit
+            and k the exponent; the S units keep the conductance of the line. Without it, the command that recruits
+            the whole pool of the tibialis anterior makes its S units fire at two to three times the rates of people
+            at the maximal contraction. With 1.75, the exponent of
+            <a href="../scenarios/#recruitment-ta-maximal-calibrated">scenario A19</a>, the whole pool fires at 400
+            spikes/s with the median S unit at 34&nbsp;Hz. No measurement gives the exponent. 0, the default, is the
+            original.</p>
         </div>
       </div>
     </section>
@@ -1067,7 +1077,7 @@
             the activation of the Hill muscle. The Hill muscle, the Raikova twitch, the Prochazka spindle and the
             distributions of the units in the cross-section are choices too: they were already in the Java ReMoto,
             whose database could not record them. The continuous motoneuron membrane, the loss of motoneurons and the fatigue of the motor units are new in this version (see <a
-              href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behavior, which keeps the 70 public
+              href="../../#credits">related projects in Credits</a>). A scenario that does not choose gets the original behavior, which keeps the 71 public
             scenarios reproducible as the model grows.</p>
           <p>Where the parameters live, screen by screen, is in the <a href="../">quick guide</a>; what each public
             scenario switches on is in <a href="../scenarios/">the scenario list</a>; and the order in which all of

@@ -146,6 +146,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   and {@code emg-eletrodo-<muscle>}, the latter with the noise and the filter of
      *   {@code emg-<muscle>}. Nothing else changes; without the setting there is no electrode output,
      *   and no reference changed.</li>
+     *   <li>{@code tsw1}: the synapses of the descending tracts weighed by the size of the
+     *   motoneuron, as an option (scenario setting "tractSizeWeight", issue #159): on the FR and FF
+     *   units of a pool a synapse of a tract weighs (Rn of the last S unit / Rn)^k, so the whole pool
+     *   can be recruited at human rates. Without the setting every synapse weighs 1, as in the
+     *   original, and no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -154,7 +159,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 70 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 71 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 70 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 71 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 70 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 71 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 70 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 71 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 70 scenarios come from is part of what they are:</p>
+          <p>Where the 71 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -156,13 +156,13 @@
           </div>
           <div>
             <dt>Calibrated</dt>
-            <dd><b>9 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
+            <dd><b>10 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
               two agree. Two on top of <i>Force variability</i> (A14 and A15), three on top of <i>Trapezoidal
-              contraction of the triceps surae</i> (A16 to A18) and four on top of <i>H-reflex and M-wave curve</i>
-              (B11 to B14).</dd>
+              contraction of the triceps surae</i> (A16 to A18), one on top of <i>Trapezoidal contraction of the tibialis
+              anterior</i> (A19) and four on top of <i>H-reflex and M-wave curve</i> (B11 to B14).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -432,6 +432,38 @@
               A17, the same at 5% and 10%. The clone is written from A12 and the
               file <code>scenarios/calibrated/recruitment-triceps-constant-20-calibrated.diff.json</code>, which
               gives the source of each change (issue #139).</p>
+          </li>
+          <li id="recruitment-ta-maximal-calibrated">
+            <b>A19 &middot; Maximal contraction of the tibialis anterior with the whole pool (calibrated)</b>
+            <i>2.5 s &middot; recruitment-ta-maximal-calibrated &middot; <a href="../../simulator/en/?scenario=recruitment-ta-maximal-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-maximal-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The tibialis anterior of A11 with its whole pool recruited at the rates of people (issue #159).
+              The 400 axons of the tract fire in a Poisson process at a constant 400 spikes/s for 2.5 s. The
+              synapses of the tract weigh more on the larger motoneurons, by (Rn0 / Rn)^1.75, with Rn the input
+              resistance of the motoneuron, Rn0 that of the largest S unit and a floor of 1: the S units keep the
+              conductance of the original and the largest FF unit gets 4.4 times it. The twitch tensions of the
+              pool are scaled by 0.531, so that the pool sums 674 N, the maximal force of the Hill muscle of the
+              TA (Arnold et al., 2010), instead of 1270 N. In seeds 1 to 3 all 350 motoneurons fire, the median S
+              unit at 34 Hz and the median FR and FF units at 32 to 35 Hz, against 28.1 &plusmn; 5.8 Hz in people
+              at the maximal contraction (Rubinstein and Kamen, 2005); in A11 the whole pool needs 800 spikes/s,
+              with the S units at 65 Hz. The muscle develops 617 to 629 N, 0.92 to 0.93 of 674 N: 26.3 to 26.8
+              N&middot;m at 0&deg;, as stored, and at 15&deg; of plantar flexion 24.3 to 24.8 N&middot;m, or 24.1
+              to 24.5 N&middot;m with the Hill muscle, inside the share of the TA (57%) in the maximal torque of
+              dorsiflexion of the six people of Bradford et al. (2023), 17.4 to 29.9 N&middot;m.</p>
+            <p>The exponent and the scale are choices of the authors (section 23.7 of MODEL-NOTES.md): no
+              measurement gives the weight of the tract by the size of the motoneuron, and the 1270 N of A11 have
+              no source. The types overlap in the order of recruitment: in seed 1, 9 FR units start before the
+              last S unit, and 3 FF units before the last FR unit. What it does not reproduce: in an isokinetic
+              dorsiflexion with the Hill muscle, the torque 10&deg; after the start is 0.81 of the maximal at 30
+              &deg;/s and 0.60 at 90 &deg;/s, above every person (0.52 to 0.75 and 0.39 to 0.57), as with the whole
+              pool of A11 at 1000 spikes/s. Below the maximal contraction this clone was not compared with
+              people.</p>
+            <p><b>Look at</b> the rates of the motor units by type beside the force of the TA. <b>Change</b> the
+              exponent (Parameters &rarr; Motoneurons, <i>Exponent of the weight of the tracts by size</i>) to 0 to
+              see the pool of A11 under the same command, with about 36 of the 50 FR units and none of the FF
+              firing, or the rate of the tract (Structure &rarr; Descending Commands) to see where the last units
+              start. The clone is written from A11 and the file
+              <code>scenarios/calibrated/recruitment-ta-maximal-calibrated.diff.json</code>, which gives the
+              source of each change (issues #150 and #159).</p>
           </li>
         </ol>
       </div>

@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1`.
 
 ### Added
 
@@ -174,6 +174,33 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   while the slow soleus makes the bursts. The stiffness, the viscosity and the load move it by less than
   0.5 Hz. Every run is a variation of E9 in its settings: no default and no public scenario changes.
   The reflex gain of section 25.5 now has three seeds.
+- **The whole pool of the tibialis anterior at the rates of people, as an option and a calibrated
+  clone** (issue #159, engine suffix `tsw1`). In the original every synapse of a descending tract has
+  the same conductance whatever the size of the motoneuron. The command that recruits the whole pool
+  of the TA, 800 spikes/s, then makes its S units fire at 65 Hz, two to three times the rates of
+  people (section 23.6 of `MODEL-NOTES.md`). Section 23.7 decomposes it: the size of the motoneurons,
+  through their input resistance, sets that command; the threshold and the afterhyperpolarization
+  do not.
+  - **The new setting `tractSizeWeight`**, per pool, and the field *Exponent of the weight of the
+    tracts by size* of the Motoneurons screen of the editor, give each synapse of a tract on a
+    motoneuron the weight max(1, (Rn0 / Rn)^k), with Rn its input resistance and Rn0 that of the S
+    unit of lowest resistance; k goes from 0 (the default, the original) to 4. The S units keep the
+    conductance of the original.
+  - **The calibrated clone `recruitment-ta-maximal-calibrated` (A19)** is A11 with the tract in a
+    Poisson process at a constant 400 spikes/s for 2.5 s, the exponent 1.75 in the TA, and the twitch
+    tensions of its pool times 0.531. The sum of `gpeak · twTet` is then 674 N, the maximal force of
+    the Hill muscle of the TA (issue #150), in place of 1269.5 N.
+  - **The choices of the authors:** the weight by size with a floor of 1, the exponent 1.75 and the
+    scale to 674 N. The afterhyperpolarization is left to issue #160.
+  - **What reproduces:** all 350 units fire, the median S unit at 34 Hz and the FR and FF units at
+    32 to 35 Hz, against 28.1 ± 5.8 Hz at the MVC (Rubinstein and Kamen, 2005). The torque at 15° of
+    plantar flexion is 24.1 to 24.5 N·m with the Hill muscle and 24.3 to 24.8 N·m with the SOCDS,
+    inside the share of the TA in the six people of Bradford et al. (2023), 17.4 to 29.9 N·m.
+  - **What does not:** the force–velocity at 30 and 90 °/s, 0.81 and 0.60 of the maximal torque,
+    above every person, as with the whole pool of A11.
+
+  The public scenarios are now 71; the references of the clone are new, and those of the other 70 do
+  not change. Off by default: no default changes.
 
 ### Fixed
 

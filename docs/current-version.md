@@ -949,6 +949,7 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `ankle-clonus` | *Ankle clonus*: the position task of S0 at rest, with a joint of 20 N·m/rad and 0.02 kg·m² and the Ia→motoneuron gain of the triceps surae doubled, the foot pushed into dorsiflexion by 6 N·m for 40 ms at 2 s and held by 2 N·m afterwards: the clinical test of clonus | 6 s |
 | `projectfr-h-reflex-m-wave-depression-calibrated` | *H-reflex depression at 1 Hz (calibrated)*: the keys of the one above, "D" in the 30 Ia→motoneuron rows with 4500 ms and 1.7%, and a train of 10 pulses of 5.55 mA at 1 Hz, at which the depression of the H reflex against the rate of the pulses of Ceñal Cisneros et al. (2026) reproduces (issue #151) | 9.1 s |
 | `projectfr-h-reflex-m-wave-root-calibrated` | *Posterior root reflexes (calibrated)*: the keys of the one above with the stimulus of the posterior roots, the Ia afferents of the four muscles of the ankle 2 cm from the cord, `tauSensory` 0.3 ms and the motor axons out of reach, and a pair of pulses of 5.8 mA 50 ms apart, at which the latency, the size and the strength-duration curve of the posterior root reflexes of Krenn et al. (2026) reproduce and their depression by a second pulse does not (issue #110) | 0.105 s |
+| `recruitment-ta-maximal-calibrated` | *Maximal contraction of the tibialis anterior with the whole pool (calibrated)*: `recruitment-ta-trapezoid` with the tract in a Poisson process at a constant 400 spikes/s, the synapses of the tract weighed by the size of the motoneuron (`tractSizeWeight` 1.75) and the twitch tensions of the pool scaled to a sum of 674 N, at which the whole pool fires with the median S unit at 34 Hz (issue #159) | 2.5 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -1079,6 +1080,13 @@ together, 2 cm from the entry of the afferents into the cord, with the Ia affere
 the TA switched on, the thresholds of the motor axons at 100 times those of configuration 24 and
 `tauSensory` 0.3 ms on both nerves. It stores a pair of pulses of 5.8 mA, 50 ms apart, so the run
 lasts 105 ms. It was measured at eight widths and in pairs from 25 to 400 ms, seeds 1 to 3.
+`recruitment-ta-maximal-calibrated` is the maximal contraction of the tibialis anterior of sections
+23.3 to 23.6 with the whole pool recruited (issue #159, section 23.7): A11 with the tract in a
+Poisson process at a constant 400 spikes/s for 2.5 s, `tractSizeWeight` 1.75 on the TA, and the
+twitch tensions of the pool times 674/1269.54, so that its sum of `gpeak · twTet` is the 674 N of
+the Hill muscle. It keeps the muscle of A11, the SOCDS, and its angle, 0°. It was measured at 375,
+400 and 425 spikes/s with both muscles, seeds 1 to 3, and with the Hill muscle at the nine angles
+and the three speeds of sections 23.3 and 23.4, seed 1.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`
@@ -1505,6 +1513,22 @@ original:
   every frequency), the muscles ReMoto does not have, a fraction that changes with the angle or the
   contraction, and the electrodes themselves. The values measured in people are in section 32 of
   `MODEL-NOTES.md`.
+- **Weight of the tracts by the size of the motoneuron** (the *Exponent of the weight of the tracts
+  by size* field, in the part *Weight of the tracts by the size of the motoneuron* of the
+  motoneurons; `tractSizeWeight`: "nucleus" → an exponent from 0 to 4, issue #159, engine `tsw1`):
+  each synapse of a descending tract on a motoneuron of the pool has its maximal conductance times
+  max(1, (Rn0 / Rn)^k), with Rn the input resistance of the motoneuron, Rn0 that of the S unit of
+  lowest input resistance and k the exponent. The S units keep the conductance of the original; the
+  FR and FF units, of lower input resistance, get more, up to 4.36 times in the largest FF unit of
+  the tibialis anterior with 1.75. In the original every synapse of a tract has the same
+  conductance whatever the size of the motoneuron, and the command that recruits the whole pool of
+  the tibialis anterior makes its S units fire at 65 to 78 Hz, two to three times the rates of
+  people at the maximal contraction (section 23.6 of `MODEL-NOTES.md`). The same synapses are drawn;
+  only their conductance changes. It does not represent where the synapses are on the dendrite, a
+  weight that differs between tracts or among the S units, nor the synapses of the afferents and the
+  interneurons, which keep their conductance. No measurement gives the exponent: the clone
+  `recruitment-ta-maximal-calibrated` uses 1.75, the choice of the authors among the exponents
+  measured in section 23.7 of `MODEL-NOTES.md`.
 - **Conduction velocities from a truncated Gaussian** (the *Axon velocities from a truncated
   Gaussian* field of the *Motoneurons* and *Sensory Fibers* screens, the four numbers written as
   "52 6 40 64"; `axonVelocityDistribution`: "nucleus" for a motoneuron pool, "nucleus:type" for an

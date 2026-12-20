@@ -31,6 +31,9 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	 */
 	public static final double FASCICULATION_MAX_HZ = 100;
 
+	/** The highest exponent of the weight of the tract synapses by size (issue #159). */
+	public static final double TRACT_SIZE_WEIGHT_MAX = 4;
+
 	private static final long serialVersionUID = 1L;
 
 	// Variable properties
@@ -103,6 +106,13 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// Motoneurons: where those discharges start (in the scenario settings, "fasciculationOrigin",
 	// issue #129); null = at the terminal of the axon (FASCICULATION_DISTAL)
 	protected String fasciculationOrigin;
+
+	// Motoneurons: the exponent k of the weight of the synapses of the descending tracts by the size of
+	// the motoneuron (in the scenario settings, "tractSizeWeight", issue #159): a synapse on a
+	// motoneuron of input resistance Rn weighs max(1, (Rn of the last S unit of the pool / Rn)^k), so
+	// the S units keep their weight and the FR and FF units get more as they grow; 0 = every synapse
+	// weighs 1, as in the original
+	protected double tractSizeWeight;
 
 	// Afferents: the fraction of the fibers of the type that was lost, counted from the largest
 	// fiber down (in the scenario settings, "afferentLoss"); 0 = none, as in the original
@@ -671,6 +681,14 @@ public class NeuronVO extends NeuronProperties implements Comparable
 				&& !FASCICULATION_PROXIMAL.equals(fasciculationOrigin) )
 			throw new IllegalArgumentException(Texts.text("neuron.fasciculationOrigin", "as fasciculações começam no terminal do axônio (\"distal\") ou na sua ponta junto ao soma (\"proximal\")"));
 		this.fasciculationOrigin = FASCICULATION_DISTAL.equals(fasciculationOrigin) ? null : fasciculationOrigin;
+	}
+	public double getTractSizeWeight() {
+		return tractSizeWeight;
+	}
+	public void setTractSizeWeight(double tractSizeWeight) {
+		if( !(tractSizeWeight >= 0 && tractSizeWeight <= TRACT_SIZE_WEIGHT_MAX) )
+			throw new IllegalArgumentException(Texts.text("neuron.tractSizeWeight", "o expoente do peso do trato pelo tamanho vai de 0 (nenhum, como no original) a 4"));
+		this.tractSizeWeight = tractSizeWeight;
 	}
 	public double getAfferentLoss() {
 		return afferentLoss;
