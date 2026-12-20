@@ -82,17 +82,22 @@ class ScenarioGroupsTest {
                 .as("cada cenário em exatamente um tema").isEqualTo(cenarios.size());
         assertThat(grupos.get(grupos.size() - 1).scenarios()).extracting(Scenario::id)
                 .as("os de ensino na ordem das tarefas, e não na do catálogo")
-                .containsExactly("remoto-17-default-soleus-contraction", "projectfr-h-reflex-m-wave");
+                .containsExactly("remoto-17-default-soleus-contraction", "projectfr-h-reflex-m-wave",
+                        "aidp-force-task-s0");
     }
 
     /**
-     * Os cenários de ensino (issue #23) são os quatro do trabalho da IA880, na ordem das tarefas, e
-     * cada um continua no seu tema. Uma falha diz qual saiu do grupo, ou mudou de ordem.
+     * Os cenários de ensino (issue #23) são os quatro do trabalho da IA880 e os das tarefas 5 a 7 do
+     * roteiro (issue #113), na ordem das tarefas, e cada um continua no seu tema. Uma falha diz qual
+     * saiu do grupo, ou mudou de ordem.
      */
     @Test
-    void osCenariosDeEnsinoSaoOsDaIa880() throws IOException {
+    void osCenariosDeEnsinoSaoOsDasTarefas() throws IOException {
         List<String> tarefas = List.of("demo-2-ramp-mg", "remoto-17-default-soleus-contraction",
-                "projectfr-h-reflex-m-wave", "ia880-h-reflex-conditioning");
+                "projectfr-h-reflex-m-wave", "ia880-h-reflex-conditioning",
+                "m-wave-supramaximal", "m-wave-motoneuron-loss",
+                "ankle-clonus-healthy", "ankle-clonus", "projectfr-h-reflex-m-wave-ia-calibrated",
+                "h-reflex-spasticity", "aidp-force-task-s0", "aidp-force-task-s1", "aidp-force-task-s2");
         List<Scenario> todos = publicIds().stream().sorted().map(ScenarioGroupsTest::cenario).toList();
 
         List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos);
@@ -171,7 +176,16 @@ class ScenarioGroupsTest {
                     .containsExactly("Ativação em rampa do gastrocnêmio medial",
                             "Contração do sóleo",
                             "Curva do reflexo H e da onda M",
-                            "Reflexo H condicionado (inibição recíproca)");
+                            "Reflexo H condicionado (inibição recíproca)",
+                            "Onda M supramáxima, saudável",
+                            "Onda M supramáxima após perda de motoneurônios",
+                            "Teste do clônus do tornozelo, ganho saudável",
+                            "Clônus do tornozelo",
+                            "Curva do reflexo H e da onda M, aferentes Ia (calibrada)",
+                            "Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)",
+                            "Tarefa de força (S0, saudável)",
+                            "Tarefa de força (S1, desmielinizado)",
+                            "Tarefa de força (S2, desmielinizado com bloqueio de condução)");
         } finally {
             org.springframework.context.i18n.LocaleContextHolder.setLocale(antes);
         }

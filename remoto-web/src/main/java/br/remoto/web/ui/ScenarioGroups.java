@@ -47,13 +47,25 @@ final class ScenarioGroups {
      * Os cenários do trabalho computacional da IA880 (Estudo Quantitativo do Sistema Neuromuscular,
      * FEEC-UNICAMP), na ordem das quatro tarefas: a rampa de corrente no gastrocnêmio medial, a
      * variabilidade da força, a curva de recrutamento do reflexo H e da onda M, e o reflexo H
-     * condicionado pela via Ia recíproca.
+     * condicionado pela via Ia recíproca. Depois deles, os das três tarefas da issue #113, cada uma com
+     * o cenário saudável ao lado do doente: a onda M antes e depois da perda de motoneurônios, o
+     * clônus e o reflexo H com o ganho Ia saudável e o dobrado, e a tarefa de força dos três sujeitos
+     * do ReMoto_AIDP.
      */
     private static final List<String> TEACHING_IDS = List.of(
             "demo-2-ramp-mg",
             "remoto-17-default-soleus-contraction",
             "projectfr-h-reflex-m-wave",
-            "ia880-h-reflex-conditioning");
+            "ia880-h-reflex-conditioning",
+            "m-wave-supramaximal",
+            "m-wave-motoneuron-loss",
+            "ankle-clonus-healthy",
+            "ankle-clonus",
+            "projectfr-h-reflex-m-wave-ia-calibrated",
+            "h-reflex-spasticity",
+            "aidp-force-task-s0",
+            "aidp-force-task-s1",
+            "aidp-force-task-s2");
 
     /**
      * The order of the groups on the page, by scientific relevance, and the source of their
@@ -116,7 +128,11 @@ final class ScenarioGroups {
                 "projectfr-h-reflex-m-wave-calibrated",
                 "projectfr-h-reflex-m-wave-ia-calibrated",
                 "projectfr-h-reflex-m-wave-depression-calibrated",
-                "projectfr-h-reflex-m-wave-root-calibrated");
+                "projectfr-h-reflex-m-wave-root-calibrated",
+                // the healthy and the diseased scenarios of the teaching tasks of issue #113
+                "m-wave-supramaximal",
+                "m-wave-motoneuron-loss",
+                "h-reflex-spasticity");
 
         // motoneurônios e células de Renshaw
         group("recurrent",
@@ -135,7 +151,8 @@ final class ScenarioGroups {
                 "remoto-28-position-task-ib",
                 "spindle-passive-stretch",
                 "ankle-position-perturbations",
-                "ankle-clonus");
+                "ankle-clonus",
+                "ankle-clonus-healthy");
 
         // a estatística do comando e a resposta do núcleo a ele
         group("command",

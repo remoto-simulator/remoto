@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 71 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 75 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 71 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 75 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 71 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 75 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 71 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 75 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 71 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 75 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -130,7 +130,7 @@
           </div>
           <div>
             <dt>Os outros</dt>
-            <dd><b>20 cenários</b> montados para esta versão. Seis sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
+            <dd><b>24 cenários</b> montados para esta versão. Seis sobre a configuração 24: <i>Reflexo de estiramento do tornozelo</i>, <i>Modelo completo</i>, <i>Ativação em rampa do gastrocnêmio medial</i> e o reflexo H condicionado
               (para tarefas de ensino ausentes do banco antigo), e o <i>Reflexo H com perda de aferentes Ia</i> e a
               <i>Fadiga do gastrocnêmio medial na estimulação</i>, para mecanismos que o original não tem. Mais três sobre a mesma configuração, <i>Contração em trapézio do
               tibial anterior</i>, <i>Contração em trapézio do tríceps sural</i> e <i>Contração em triângulo do
@@ -148,7 +148,12 @@
               contínua</i> e <i>Tarefa de força (S2) com a membrana contínua</i>: as mesmas tarefas com esse
               motoneurônio e o comando recalibrado para ele. E um sobre a tarefa de posição do S0, <i>Clônus do
               tornozelo</i>, em repouso com uma articulação menos rígida e um torque externo no pé, o empurrão e o
-              torque mantido do teste clínico do clônus.</dd>
+              torque mantido do teste clínico do clônus. E quatro para as tarefas do
+              <a href="../teaching/#task-5">roteiro didático</a> na saúde e na doença: <i>Onda M supramáxima,
+              saudável</i> e <i>Onda M supramáxima após perda de motoneurônios</i>, sobre a <i>Curva do reflexo H e
+              da onda M (calibrada)</i>, <i>Teste do clônus do tornozelo, ganho saudável</i>, sobre o <i>Clônus do
+              tornozelo</i>, e <i>Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)</i>,
+              sobre a <i>Curva do reflexo H e da onda M, aferentes Ia (calibrada)</i>.</dd>
           </div>
           <div>
             <dt>Calibrados</dt>
@@ -696,6 +701,49 @@
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, que dá a fonte
               de cada mudança (issues #139, #148, #151 e #110).</p>
           </li>
+          <li id="m-wave-supramaximal">
+            <b>B15 &middot; Onda M supramáxima, saudável</b>
+            <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../../simulator/pt/?scenario=m-wave-supramaximal">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B11 com um pulso de 25 mA no nervo tibial posterior aos 5 ms, acima do limiar de todos os axônios
+              motores do sóleo, e 200 ms, para que o abalo apareça inteiro (issue #113). A onda M é o potencial de
+              ação muscular composto (CMAP) das 900 unidades do sóleo, e o abalo é a força delas. O par dele é o
+              B16, o mesmo exame depois da perda de motoneurônios, na tarefa 5 do
+              <a href="../teaching/#task-5">roteiro didático</a>.</p>
+            <p><b>Olhe</b> o EMG e a força do sóleo. Na semente 1 a onda M sai da linha de base 5,21 ms depois do
+              pulso, o CMAP dela da linha de base ao pico negativo é de 11,43 mV, contra 11,3 &plusmn; 0,7 mV nos 22
+              controles de Simon et al. (2015), e o abalo chega ao pico de 1027 N 135 ms depois do pulso. O CMAP muda
+              com a semente: 10,73 mV na semente 2 e 8,73 mV na semente 3, com o abalo em 1026 e 1037 N.</p>
+          </li>
+          <li id="m-wave-motoneuron-loss">
+            <b>B16 &middot; Onda M supramáxima após perda de motoneurônios</b>
+            <i>200 ms &middot; m-wave-motoneuron-loss &middot; <a href="../../../simulator/pt/?scenario=m-wave-motoneuron-loss">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B15 depois da perda de metade dos motoneurônios do sóleo, contados do maior para baixo
+              (issue #80), com 0,65 das fibras musculares que eles deixam adotadas pelas unidades que ficam: a
+              reinervação colateral (issue #91), em que 0,65 é o meio da eficácia plausível no modelo de Sleutjes et
+              al. (2023). Os motoneurônios perdidos nunca disparam, e cada unidade que fica cresce pelo mesmo fator,
+              na força e no MUAP. A perda de metade foi escolhida para o ensino, e não ajustada a pacientes.</p>
+            <p><b>Olhe</b> os mesmos gráficos do B15. Na semente 1 disparam 450 unidades; o CMAP é de 9,86 mV, 0,86
+              do B15, e o abalo chega ao pico de 979 N 160 ms depois do pulso, contra 135 ms: as unidades perdidas
+              são as maiores e mais rápidas. A latência sobe de 5,21 para 5,56 ms, porque os maiores motoneurônios
+              têm os axônios mais rápidos. Ponha a fração reinervada em 0 (Parâmetros &rarr; Motoneurônios, Perda de
+              motoneurônios): o CMAP cai para 2,57 mV e o abalo para 256 N, um quarto do B15 com metade das
+              unidades, e a latência fica em 5,56 ms.</p>
+          </li>
+          <li id="h-reflex-spasticity">
+            <b>B17 &middot; Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)</b>
+            <i>50 ms &middot; h-reflex-spasticity &middot; <a href="../../../simulator/pt/?scenario=h-reflex-spasticity">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B12 com as sinapses Ia nos motoneurônios do tríceps sural com o dobro da condutância (as 27 linhas
+              AF Ia-MN entre o sóleo e os dois gastrocnêmios, de 330 para 660 nS), como um modelo da hiper-reflexia
+              da espasticidade para a tarefa 6 do <a href="../teaching/#task-6">roteiro didático</a> (issue #113).
+              Que a espasticidade aumente o reflexo H só por essa sinapse é uma escolha do cenário e uma hipótese, e
+              não um ajuste a pacientes: na espasticidade mudam também a excitabilidade dos motoneurônios, as
+              correntes persistentes deles e a inibição pré-sináptica das aferentes Ia.</p>
+            <p><b>Olhe</b> o reflexo H do sóleo ao lado do B12. Na curva de recrutamento do protocolo hm (2 a 30 mA
+              em passos de 0,5 mA, semente 1) o reflexo H já tem 1,10 mV em 4 mA, onde o B12 não tem nenhum; o Hmax
+              é de 12,40 mV em 6 mA com 835 motoneurônios, contra 7,62 mV em 11,5 mA com 648; e o Hmax/Mmax é 0,77,
+              contra 0,48 no B12 e medianas de 0,47 a 0,54 nas pessoas saudáveis de Krenn et al. (2026), às quais o
+              B12 foi ajustado. A onda M é a do B12: Mmax de 16,05 mV.</p>
+          </li>
         </ol>
       </div>
     </section>
@@ -946,6 +994,17 @@
               mantido traz o pé de volta para cima, e o estiramento dispara a salva seguinte, cerca de 2,5 vezes por segundo,
               com cerca de 3&deg; de pico a pico. Nas pessoas o clônus do tornozelo bate a 4,5 a 7 Hz.</p>
           </li>
+          <li id="ankle-clonus-healthy">
+            <b>E10 &middot; Teste do clônus do tornozelo, ganho saudável</b>
+            <i>6 s &middot; ankle-clonus-healthy &middot; <a href="../../../simulator/pt/?scenario=ankle-clonus-healthy">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus-healthy.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E9 com as aferentes Ia do tríceps sural chegando aos seus motoneurônios com o ganho do sujeito S0,
+              0,3 &micro;S, metade do E9, para a tarefa 6 do <a href="../teaching/#task-6">roteiro didático</a>
+              (issue #113). O resto é o E9: o pé da tarefa de posição livre a partir de 1 s, um empurrão em
+              dorsiflexão de 6 N&middot;m por 40 ms aos 2 s e 2 N&middot;m mantidos depois.</p>
+            <p><b>Olhe</b> o ângulo do tornozelo ao lado dos disparos do sóleo, como no E9. Na semente 1 o empurrão
+              provoca 29 disparos do sóleo, entre 2,04 e 2,06 s, e nenhum depois; o pé para em 10,4&deg;, seguro
+              pelos 2 N&middot;m, e fica ali até o fim. Com o ganho do E9 o pé não volta ao repouso.</p>
+          </li>
         </ol>
       </div>
     </section>
@@ -1185,9 +1244,10 @@
       <div class="sec-body">
         <h2>Cenários de ensino</h2>
         <div class="prose">
-          <p class="lead">Quatro cenários dos temas acima, reunidos na ordem de uma disciplina, de um núcleo motor movido por
-            corrente até o condicionamento medular por interneurônios inibitórios. O passo a passo, as variações
-            guiadas e as notas para as aulas estão no <a href="../teaching/">Roteiro didático</a>.</p>
+          <p class="lead">Cenários dos temas acima, reunidos na ordem de uma disciplina, de um núcleo motor movido por
+            corrente até o condicionamento medular por interneurônios inibitórios, e depois três tarefas com um
+            cenário saudável ao lado de um doente. O passo a passo, as perguntas com as respostas esperadas, as
+            variações guiadas e as notas para as aulas estão no <a href="../teaching/">Roteiro didático</a>.</p>
         </div>
         <div class="note">
           <ul>
@@ -1199,6 +1259,18 @@
               (50 ms) &mdash; onda M direta seguida pelo reflexo H mediado pelas fibras Ia.</li>
             <li><b>4. Condicionamento medular:</b> B7 &middot; <a href="#ia880-h-reflex-conditioning">Reflexo H condicionado
                 (inibição recíproca)</a> (100 ms) &mdash; pulso condicionante no CPN inibindo o reflexo H do PTN.</li>
+            <li><b>5. Perda de motoneurônios:</b> B15 &middot; <a href="#m-wave-supramaximal">Onda M supramáxima,
+                saudável</a> e B16 &middot; <a href="#m-wave-motoneuron-loss">Onda M supramáxima após perda de
+                motoneurônios</a> (200 ms) &mdash; o CMAP e o abalo depois da perda das maiores unidades, com
+              reinervação colateral.</li>
+            <li><b>6. Espasticidade:</b> E10 &middot; <a href="#ankle-clonus-healthy">Teste do clônus do tornozelo,
+                ganho saudável</a> e E9 &middot; <a href="#ankle-clonus">Clônus do tornozelo</a> (6 s); B12 &middot;
+              <a href="#projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo H e da onda M, aferentes Ia
+                (calibrada)</a> e B17 &middot; <a href="#h-reflex-spasticity">Curva do reflexo H e da onda M, ganho Ia
+                dobrado (modelo de espasticidade)</a> (50 ms) &mdash; o reflexo de estiramento e o reflexo H com o
+              ganho Ia dobrado.</li>
+            <li><b>7. Desmielinização:</b> G1 a G3 &middot; <a href="#aidp-force-task-s0">Tarefa de força</a> dos
+              sujeitos S0, S1 e S2 (12 s) &mdash; condução lenta e bloqueio de condução sob o mesmo comando.</li>
           </ul>
         </div>
       </div>

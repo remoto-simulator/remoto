@@ -657,10 +657,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 71 public scenarios and the old database configurations
+## 3. The 75 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 71 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 75 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -694,7 +694,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 71 public scenarios escape it because the conversions
+state of the database configurations. The 75 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1729,15 +1729,15 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 71 public scenarios:
-- 54 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 75 public scenarios:
+- 58 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - `projectfr-h-reflex-m-wave-depression-calibrated` and `projectfr-h-reflex-m-wave-root-calibrated`,
   of configuration 24, have "D" in all 30, with 4500 ms and 1.7% (below, issue #151, and section
   14.4);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the other 69 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
+- every Ia→motoneuron row of the other 73 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
   type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of

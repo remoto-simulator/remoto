@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Roteiro didático com o ReMoto 4</title>
   <meta name="description"
-    content="Roteiro didático em quatro tarefas progressivas com os cenários de ensino do ReMoto: o que observar nos gráficos, variações para os alunos explorarem e organização em turma.">
+    content="Roteiro didático em sete tarefas progressivas com os cenários de ensino do ReMoto, as três últimas com um cenário saudável ao lado de um doente: o que observar nos gráficos, perguntas com as respostas esperadas, variações para os alunos explorarem e organização em turma.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Roteiro didático com o ReMoto 4">
   <meta property="og:description"
-    content="Quatro tarefas progressivas com cenários públicos prontos, passo a passo no navegador e variações para estudo dirigido.">
+    content="Sete tarefas progressivas com cenários públicos prontos, do neurônio à doença, passo a passo no navegador e variações para estudo dirigido.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -68,7 +68,7 @@
         </svg>
         <span>Guia &middot; </span><span>Para aulas e estudo dirigido</span>
       </p>
-      <h1>Quatro experimentos, <span class="hl">do neurônio ao reflexo</span>.</h1>
+      <h1>Sete experimentos, <span class="hl">do neurônio ao reflexo, na saúde e na doença</span>.</h1>
       <p class="lede">Os modelos que o ReMoto usa na pesquisa, organizados para a sala de aula. Um roteiro pronto para aulas de neurofisiologia e engenharia biomédica com o grupo <i>Cenários de
           ensino</i> do simulador: cada tarefa traz o objetivo, o que observar nos gráficos e as variações para os
         alunos investigarem.</p>
@@ -86,6 +86,9 @@
       <a href="#task-2">2. Comando descendente</a>
       <a href="#task-3">3. Curva H e M</a>
       <a href="#task-4">4. Inibição recíproca</a>
+      <a href="#task-5">5. Perda de motoneurônios</a>
+      <a href="#task-6">6. Espasticidade</a>
+      <a href="#task-7">7. Desmielinização</a>
       <a href="#class-notes">Dicas</a>
     </span>
   </nav>
@@ -94,19 +97,24 @@
     <section class="sec" id="plan">
       <div class="sec-no"><b>&middot;</b>Visão geral</div>
       <div class="sec-body">
-        <h2>Sequência progressiva em quatro tarefas</h2>
+        <h2>Sequência progressiva em sete tarefas</h2>
         <div class="prose">
           <p class="lead">Na barra lateral do simulador, o último grupo da aba <i>Cenários</i> é <b>I. Cenários de
-              ensino</b>, que reúne os quatro cenários que vão da resposta intrínseca
-            de um núcleo motor sem sinapses até o condicionamento de um reflexo medular por interneurônios inibitórios.
+              ensino</b>, que reúne os cenários prontos de sete tarefas. As quatro primeiras vão da resposta
+            intrínseca de um núcleo motor sem sinapses até o condicionamento de um reflexo medular por interneurônios
+            inibitórios; as tarefas 5 a 7 põem um cenário saudável ao lado de um doente: a perda de motoneurônios, a
+            espasticidade e uma neuropatia desmielinizante.
           </p>
           <p>Cada tarefa começa com uma execução direta do cenário público (clicando em <b>Rodar</b>), passa pela
             inspeção de gráficos específicos na tela de resultados e propõe alterações de parâmetros em cópias editáveis
-            (clicando em <b>Editar</b>) ou varreduras em lote na linha de comando.</p>
+            (clicando em <b>Editar</b>) ou varreduras em lote na linha de comando. Nas tarefas 5 a 7 cada pergunta
+            tem a sua resposta esperada, recolhida em <i>Respostas esperadas</i>: os números vêm de uma corrida, na
+            semente 1 e no passo padrão, a que o aluno obtém com <b>Rodar</b>.</p>
         </div>
         <div class="tbl-wrap mw-58 mt-14">
           <table>
-            <caption><b>Tabela 1</b>Resumo do roteiro: os quatro cenários, o conceito central e o tempo simulado.
+            <caption><b>Tabela 1</b>Resumo do roteiro: os cenários das sete tarefas, o conceito central e o tempo
+              simulado.
             </caption>
             <thead>
               <tr>
@@ -144,6 +152,39 @@
                     recíproca)</a></td>
                 <td>Condicionamento medular, interneurônios Ia recíprocos e janela C&ndash;T</td>
                 <td class="num">100 ms</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#task-5">5. Perda de motoneurônios</a></th>
+                <td><a href="../../../simulator/pt/?scenario=m-wave-supramaximal">Onda M supramáxima, saudável</a>;
+                  <a href="../../../simulator/pt/?scenario=m-wave-motoneuron-loss">Onda M supramáxima após perda de
+                    motoneurônios</a></td>
+                <td>O CMAP e o abalo depois da perda das maiores unidades motoras, e o que a reinervação colateral
+                  esconde</td>
+                <td class="num">200 ms</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#task-6">6. Espasticidade</a></th>
+                <td><a href="../../../simulator/pt/?scenario=ankle-clonus-healthy">Teste do clônus do tornozelo, ganho
+                    saudável</a>;
+                  <a href="../../../simulator/pt/?scenario=ankle-clonus">Clônus do tornozelo</a>;
+                  <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo H
+                    e da onda M, aferentes Ia (calibrada)</a>;
+                  <a href="../../../simulator/pt/?scenario=h-reflex-spasticity">Curva do reflexo H e da onda M, ganho Ia
+                    dobrado (modelo de espasticidade)</a></td>
+                <td>O ganho do reflexo de estiramento, o clônus como alça reflexa e o reflexo H com o ganho Ia
+                  aumentado</td>
+                <td class="num">6 s, 50 ms</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#task-7">7. Desmielinização</a></th>
+                <td><a href="../../../simulator/pt/?scenario=aidp-force-task-s0">Tarefa de força (S0, saudável)</a>;
+                  <a href="../../../simulator/pt/?scenario=aidp-force-task-s1">Tarefa de força (S1,
+                    desmielinizado)</a>;
+                  <a href="../../../simulator/pt/?scenario=aidp-force-task-s2">Tarefa de força (S2, desmielinizado com
+                    bloqueio de condução)</a></td>
+                <td>Condução lenta, dispersão temporal e bloqueio de condução: o que a força e a onda M veem, cada
+                  uma</td>
+                <td class="num">12 s</td>
               </tr>
             </tbody>
           </table>
@@ -334,6 +375,269 @@
       </div>
     </section>
 
+    <section class="sec" id="task-5">
+      <div class="sec-no"><b>5</b>Perda de motoneurônios</div>
+      <div class="sec-body">
+        <h2>Tarefa 5: a onda M depois da perda de motoneurônios</h2>
+        <div class="prose">
+          <p class="lead"><b>Cenários:</b> <i>Onda M supramáxima, saudável</i> (<code>m-wave-supramaximal</code>) e
+            <i>Onda M supramáxima após perda de motoneurônios</i> (<code>m-wave-motoneuron-loss</code>), 200 ms cada.
+            Um pulso de 25 mA no nervo tibial posterior (PTN) aos 5 ms excita todos os axônios motores do sóleo: a
+            onda M é então o potencial de ação muscular composto (CMAP) de todas as unidades motoras dele, e o
+            abalo que vem depois é a força de todas elas. No segundo cenário metade dos 900 motoneurônios do sóleo
+            se perdeu, contados do maior para baixo, e as unidades que ficam adotam 0,65 das fibras musculares que
+            os perdidos deixam, como faz a reinervação colateral numa perda crônica de motoneurônios. A perda de
+            metade foi escolhida para a tarefa; 0,65 é o meio da eficácia plausível no modelo de Sleutjes et al.
+            (2023).</p>
+          <p><b>O que observar nos resultados:</b></p>
+          <ul>
+            <li>Em <i>Elementos biomecânicos</i> (<i>Sóleo</i>), o <i>EMG</i>: a latência da onda M e a amplitude
+              dela da linha de base ao pico negativo, o CMAP da clínica, nos dois cenários.</li>
+            <li>No mesmo grupo, a <i>Força do músculo</i>: o pico do abalo e quando ele vem.</li>
+            <li>Em <i>Elementos neurais &rarr; Motoneurônios</i> (<i>Sóleo</i>), os <i>Instantes dos disparos</i>:
+              quais unidades disparam, e quais nunca disparam.</li>
+          </ul>
+          <p><b>Perguntas para os alunos:</b></p>
+          <ol>
+            <li>Quanto do CMAP e do abalo sobra depois da perda de metade dos motoneurônios?</li>
+            <li>Ponha a fração reinervada em 0 (clique em <b>Editar</b>, abra <i>Parâmetros &rarr;
+              Motoneurônios</i>, <i>Perda de motoneurônios</i>, no sóleo) e rode de novo. Por que o que sobra é
+              menos da metade, e o que a reinervação escondia?</li>
+            <li>A latência da onda M muda com a perda? E com a reinervação?</li>
+            <li>Por que o abalo chega ao pico mais tarde depois da perda?</li>
+            <li>O que um CMAP normal diz sobre o número de unidades motoras?</li>
+          </ol>
+          <details class="data">
+            <summary>Respostas esperadas</summary>
+            <ol>
+              <li>No cenário saudável disparam as 900 unidades, o CMAP é de 11,43 mV e o abalo chega a 1027 N.
+                Depois da perda disparam 450, o CMAP é de 9,86 mV (0,86 do saudável) e o abalo de 979 N (0,95):
+                com metade das unidades, quase toda a resposta está ali. Com outra semente a razão dos CMAPs muda, e
+                a dos abalos não (nota abaixo).</li>
+              <li>Sem a reinervação o CMAP é de 2,57 mV e o abalo de 256 N, cerca de um quarto dos saudáveis. É
+                menos da metade porque a perda levou as maiores unidades, cujos MUAPs e abalos são os maiores. A
+                reinervação escondia a maior parte da perda: cada unidade que fica cresceu pelo mesmo fator, na
+                força e no MUAP, com as fibras que adotou.</li>
+              <li>A onda M sai da linha de base 5,21 ms depois do pulso no cenário saudável e 5,56 ms depois da
+                perda, com ou sem a reinervação. Os maiores motoneurônios têm os axônios mais rápidos, e a onda M
+                começa com o axônio mais rápido que restou; a reinervação aumenta as unidades sem mexer nos axônios
+                delas. Em toda uma faixa de perdas, reinervações e velocidades, a reinervação não move nenhuma
+                latência (seção 16 das notas do modelo).</li>
+              <li>O abalo chega ao pico 135 ms depois do pulso no cenário saudável e 160 ms depois da perda, com ou
+                sem a reinervação. As unidades perdidas são as maiores, as de abalo mais rápido; as que ficam são
+                mais lentas, e neste modelo uma unidade mantém o tempo do seu abalo quando adota fibras.</li>
+              <li>Pouco: com reinervação suficiente o CMAP fica perto do normal com metade das unidades (e com um
+                quinto delas, na primeira variação abaixo), e na semente 3 o CMAP do saudável chega a ser menor que
+                o de depois da perda. Contar as unidades motoras pede outro exame, como a
+                estimativa do número de unidades motoras (MUNE).</li>
+            </ol>
+            <p>Semente 1, o passo padrão de 0,05 ms. A latência, a duração da fase negativa e o CMAP são as medidas
+              <code>latency</code>, <code>duration</code> e <code>amp</code> de <code>emg-bruto-SOL</code> de 5 a
+              30 ms com o pulso aos 5 ms, e o abalo é <code>max(forca-SOL)</code>; a leitura no gráfico dá quase o
+              mesmo. O CMAP muda com a semente, e o abalo quase não: nas sementes 1, 2 e 3 o CMAP do saudável é de
+              11,43, 10,73 e 8,73 mV e o abalo de 1027, 1026 e 1037 N, e depois da perda com reinervação 9,86, 9,83
+              e 9,89 mV e 979 N nas três. Por que o CMAP do saudável varia mais não foi testado; uma hipótese é que
+              a semente sorteia as velocidades dos axônios, e com elas o quanto os MUAPs das maiores unidades, que
+              só o músculo saudável tem, se cancelam.</p>
+          </details>
+          <p><b>Variações para os alunos explorarem:</b></p>
+          <ul>
+            <li><b>Uma perda maior:</b> na mesma tela, ponha a <i>Fração perdida do núcleo</i> em 0,8. Só 180
+              unidades disparam; o CMAP é de 0,47 mV e o abalo de 44 N sem reinervação, e 10,35 mV e 966 N com
+              0,65. Com a reinervação o CMAP mal distingue uma perda de metade de uma de quatro quintos.</li>
+            <li><b>Quanta reinervação deixa o CMAP normal?</b> Na linha de comando:
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/m-wave-motoneuron-loss.json --param settings.reinnervation.SOL --range 0:1:0.1 --measure "amp(emg-bruto-SOL,5,30,5)" --measure "max(forca-SOL)" -o results/reinnervation</code>.
+              Na semente 1
+              o CMAP e o abalo crescem em linha reta com a fração reinervada, 1,12 mV e 111 N a cada 0,1, de
+              2,57 mV e 256 N em 0 até 13,79 mV e 1369 N em 1. O CMAP alcança os 11,43 mV do saudável em cerca de
+              0,79, e o abalo os 1027 N do saudável em cerca de 0,69. Em 1 os dois passam dos do saudável, em um
+              quinto e em um terço; por quê, não foi testado.</li>
+            <li><b>Axônios lentos, a ponte para a tarefa 7:</b> em <i>Onda M supramáxima, saudável</i>, em
+              <i>Parâmetros &rarr; Motoneurônios</i> (<i>Sóleo</i>), ponha as <i>Velocidades dos axônios de uma
+              gaussiana truncada</i> em <code>18 7.4 5 40</code>, os axônios motores do sujeito S1 da tarefa 7.
+              As 900 unidades continuam disparando e o abalo é o mesmo, mas a onda M muda: a tarefa 7 pergunta
+              como.</li>
+          </ul>
+        </div>
+        <ul class="links mt-14">
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=m-wave-supramaximal">Abrir o
+              saudável</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=m-wave-motoneuron-loss">Abrir o da
+              perda</a></li>
+          <li><a class="btn" href="../scenarios/#m-wave-supramaximal">Verbetes em Cenários</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="task-6">
+      <div class="sec-no"><b>6</b>Espasticidade</div>
+      <div class="sec-body">
+        <h2>Tarefa 6: o reflexo de estiramento e o reflexo H na espasticidade</h2>
+        <div class="prose">
+          <p class="lead"><b>Cenários:</b> dois pares, cada um com o ganho das sinapses Ia nos motoneurônios do
+            tríceps sural como única diferença, dobrado no segundo cenário do par. O teste do clônus: <i>Teste do
+            clônus do tornozelo, ganho saudável</i> (<code>ankle-clonus-healthy</code>) e <i>Clônus do
+            tornozelo</i> (<code>ankle-clonus</code>), 6 s cada: o pé da tarefa de posição fica livre a partir de
+            1 s, e aos 2 s um empurrão de 6 N&middot;m em dorsiflexão por 40 ms estira o tríceps sural depressa;
+            depois ficam 2 N&middot;m, como a mão do examinador segura o pé para cima. O reflexo H: <i>Curva do
+            reflexo H e da onda M, aferentes Ia (calibrada)</i> (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>)
+            e <i>Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)</i>
+            (<code>h-reflex-spasticity</code>), 50 ms cada.</p>
+          <p>Aqui a espasticidade é só o ganho Ia dobrado. Isso é uma escolha deste roteiro e uma hipótese, e não
+            um ajuste a pacientes: na espasticidade mudam também a excitabilidade dos motoneurônios, as correntes
+            persistentes deles (a última variação da tarefa 1) e a inibição pré-sináptica das aferentes Ia.</p>
+          <p><b>O que observar nos resultados:</b></p>
+          <ul>
+            <li>No par do clônus, em <i>Elementos biomecânicos</i>, o <i>Ângulo da articulação</i>, ao lado dos
+              <i>Instantes dos disparos</i> do sóleo em <i>Elementos neurais &rarr; Motoneurônios</i>.</li>
+            <li>No par do reflexo H, o <i>EMG</i> do sóleo nos 12 mA gravados, e a curva de recrutamento de cada
+              um, como na tarefa 3 (à mão, ou com a linha de comando abaixo).</li>
+          </ul>
+          <p><b>Perguntas para os alunos:</b></p>
+          <ol>
+            <li>Depois do empurrão, o que o pé faz em cada cenário do clônus? Com que frequência o sóleo dispara no
+              <i>Clônus do tornozelo</i>?</li>
+            <li>O que mantém o clônus? Siga um ciclo pela alça.</li>
+            <li>Como a frequência deste clônus se compara com a do clônus das pessoas?</li>
+            <li>Nas duas curvas do reflexo H, onde o reflexo aparece, que tamanho ele alcança diante da onda M
+              máxima, e a onda M muda?</li>
+            <li>O que o reflexo H testa que o teste do clônus não testa, e vice-versa?</li>
+          </ol>
+          <details class="data">
+            <summary>Respostas esperadas</summary>
+            <ol>
+              <li>Com o ganho saudável o empurrão provoca 29 disparos do sóleo, todos entre 2,04 e 2,06 s, e nenhum
+                depois: o pé vai de 7,3&deg; a um pico de 13,3&deg; e para em 10,4&deg;, onde os 2 N&middot;m
+                mantidos o seguram, até o fim. Com o ganho dobrado o mesmo empurrão provoca 592 disparos nos
+                primeiros 0,4 s, e depois uma salva do sóleo a cada 0,4 s, mais ou menos, até o fim, enquanto o pé
+                oscila: 407 ms por ciclo (2,46 Hz) e 2,9&deg; de pico a pico de 3 a 6 s.</li>
+              <li>Cada dorsiflexão estira o sóleo, e os fusos dele disparam as aferentes Ia; com o ganho dobrado
+                elas levam motoneurônios suficientes ao limiar para uma salva de uns 70 ms, cuja força gira o pé
+                para baixo uns 250 ms depois e descarrega os fusos; o torque mantido traz o pé de volta para cima, e
+                o estiramento dispara a salva seguinte. Com o ganho saudável o primeiro estiramento recruta
+                motoneurônios de menos para girar o pé, e a alça nunca começa.</li>
+              <li>Nas pessoas o clônus do tornozelo bate a 4,5 a 7 Hz (Wallace et al., 2012), cerca do dobro. O
+                modelo a frequência é dada pelo abalo das unidades que fazem as salvas, aqui as do sóleo, que é lento:
+                em 18 combinações de ganho, rigidez e viscosidade da articulação, com abalos que relaxam tão depressa
+                quanto os das pessoas, o ciclo fica em 2,4 a 2,9 Hz, enquanto os gastrocnêmios sozinhos na alça, mais
+                rápidos, batem a 3,9 a 4,0 Hz (seção 28.1 das notas do modelo).</li>
+              <li>Com o ganho saudável o reflexo H aparece primeiro em 4,5 mA, e tem 0,96 mV em 5 mA; o Hmax é de
+                7,62 mV em 11,5 mA, com 648 motoneurônios, e o Hmax/Mmax é 0,48, perto das medianas de 0,47 a 0,54
+                das pessoas saudáveis de Krenn et al. (2026), às quais este cenário foi ajustado. Com o ganho
+                dobrado ele já tem 1,10 mV em 4 mA; o Hmax é de 12,40 mV em 6 mA, com 835 motoneurônios, e o
+                Hmax/Mmax 0,77. A onda M é a mesma nos dois, Mmax de 16,05 mV em 30 mA: a mudança está na sinapse, e
+                não no nervo.</li>
+              <li>O reflexo H estimula as aferentes Ia no nervo: pula o fuso, o comando fusimotor dele e a
+                articulação, e testa a sinapse e os motoneurônios. O teste do clônus dá a volta na alça inteira:
+                fuso, aferentes Ia, motoneurônios, músculo, articulação e de volta. Aqui os dois mudam juntos porque
+                o ganho é a única mudança; numa pessoa cada um pode mudar por razões próprias.</li>
+            </ol>
+            <p>Semente 1, o passo padrão de 0,05 ms. As curvas do reflexo H são as do protocolo hm de 2 a 30 mA em
+              passos de 0,5 mA; os números do <i>Clônus do tornozelo</i> são os da seção 28 das notas do
+              modelo.</p>
+          </details>
+          <p><b>Variações para os alunos explorarem:</b></p>
+          <ul>
+            <li><b>As duas curvas de recrutamento na linha de comando:</b>
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-spasticity.json --protocol hm --range 2:30:0.5 -o results/hm-spasticity</code>,
+              e o mesmo com <code>projectfr-h-reflex-m-wave-ia-calibrated.json</code>.</li>
+            <li><b>Uma articulação mais rígida:</b> a articulação dos cenários do clônus, de 20 N&middot;m/rad, é
+              bem menos rígida que a do programa, de 320 N&middot;m/rad, para que com os músculos o tornozelo fique
+              da ordem do das pessoas em repouso (seção 28 das notas do modelo). A rigidez dela não está numa tela do editor; na linha de comando,
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ankle-clonus.json --param settings.positionJoint.stiffness --values 20,80,320 --measure "p2p(articulacao-angulo,3000,6000)" --measure "count(disparos-SOL,3000,6000)" -o results/clonus-stiffness</code>.
+              Na semente 1,
+              com 20 N&middot;m/rad o ângulo varia 3,99&deg; de 3 a 6 s (o <code>p2p</code> toma o maior e o menor
+              ângulo da janela inteira, mais que os 2,9&deg; de um ciclo) e o sóleo dispara 2051 vezes nessa
+              janela; com
+              80 N&middot;m/rad o pé oscila 0,04&deg; e o sóleo não dispara, e com 320 N&middot;m/rad o pé fica
+              parado. O mesmo ganho dobrado não dá clônus numa articulação rígida.</li>
+          </ul>
+        </div>
+        <ul class="links mt-14">
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=ankle-clonus-healthy">Abrir o teste do
+              clônus, ganho saudável</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=h-reflex-spasticity">Abrir o reflexo H,
+              ganho dobrado</a></li>
+          <li><a class="btn" href="../scenarios/#ankle-clonus-healthy">Verbetes em Cenários</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="task-7">
+      <div class="sec-no"><b>7</b>Desmielinização</div>
+      <div class="sec-body">
+        <h2>Tarefa 7: condução lenta e bloqueio de condução numa neuropatia desmielinizante</h2>
+        <div class="prose">
+          <p class="lead"><b>Cenários:</b> <i>Tarefa de força (S0, saudável)</i>, <i>Tarefa de força (S1,
+            desmielinizado)</i> e <i>Tarefa de força (S2, desmielinizado com bloqueio de condução)</i>
+            (<code>aidp-force-task-s0</code>, <code>-s1</code> e <code>-s2</code>, 12 s cada), do estudo da
+            neuropatia desmielinizante de Cardoso de Oliveira et al. (2022). O sóleo e os dois gastrocnêmios, com o
+            tornozelo isométrico, recebem 400 axônios descendentes a 40 disparos/s por 2 s e a 250 disparos/s
+            depois: o mesmo comando para os três sujeitos. Em S0 as velocidades dos axônios motores são sorteadas
+            em torno de 48,5 m/s; em S1 em torno de 18 m/s (DP de 7,4 m/s, entre 5 e 40 m/s); em S2 em torno de
+            13 m/s (DP de 7,6 m/s) e, além disso, 65% dos axônios motores de cada núcleo, contados do mais lento,
+            estão bloqueados: o disparo do soma nunca chega ao músculo.</p>
+          <p><b>O que observar nos resultados:</b></p>
+          <ul>
+            <li>Em <i>Elementos biomecânicos</i>, o <i>Torque da articulação</i> com a <i>Análise</i> ligada, de 4 a
+              10 s, nos três sujeitos, e a <i>Força do músculo</i> de cada músculo.</li>
+            <li>Em <i>Elementos neurais &rarr; Motoneurônios</i> (<i>Gastrocnêmio medial</i>), os <i>Instantes dos
+              disparos</i> no soma e no terminal, em S0 e em S2.</li>
+          </ul>
+          <p><b>Perguntas para os alunos:</b></p>
+          <ol>
+            <li>O comando é o mesmo nos três. Como o torque médio muda de S0 para S1, e para S2? Por que só
+              desacelerar a condução não o diminui?</li>
+            <li>Em S2, onde se perde o torque? Compare a força de cada músculo, e os disparos no soma com os do
+              terminal.</li>
+            <li>De volta à tarefa 5, com as velocidades de S1 e de S2 no sóleo (<code>18 7.4 5 40</code> e
+              <code>13 7.6 5 40</code>): o que acontece com a latência, a duração e o CMAP da onda M, e com o abalo?
+              O que a onda M vê que a tarefa de força não vê?</li>
+          </ol>
+          <details class="data">
+            <summary>Respostas esperadas</summary>
+            <ol>
+              <li>O torque médio de 4 a 10 s é o mesmo em S0 e S1 e a metade em S2: na semente 1 ele
+                é de &minus;83,04 N&middot;m em S0 e de &minus;40,35 N&middot;m em S2, e nas sementes 1 a 5 é de
+                &minus;82,84 &plusmn; 0,16 N&middot;m em S0 e em S1 igualmente (S1 sobre S0, semente a semente,
+                1,000) e de &minus;40,07 &plusmn; 0,16 N&middot;m em S2 (0,484 de S0). Axônios mais lentos
+                atrasam cada disparo em alguns milissegundos, mas não perdem nenhum, e numa contração estável a força
+                depende de quantos disparos chegam ao músculo por segundo, e não de quando cada um chega.</li>
+              <li>Na semente 1 a força do sóleo cai de 2145 N em S0 para 1178 N em S2, a do gastrocnêmio
+                medial de 200 para 5,1 N e a do lateral de 85 para 1,3 N; chegam ao músculo 245 unidades do sóleo,
+                contra 830 em S0, 6 do gastrocnêmio medial, contra 388, e 2 do lateral, contra 169. O bloqueio leva os axônios mais lentos, os das menores unidades, que o comando recruta
+                primeiro. No gastrocnêmio medial ele corta as unidades 1 a 390 de 600, e o comando recruta até
+                cerca da unidade 424; no lateral, 1 a 169 de 260 e cerca de 173. Assim quase nenhuma unidade dos
+                gastrocnêmios chega ao músculo, e o torque de S2 é quase todo do sóleo. Os motoneurônios bloqueados
+                continuam disparando no soma: o bloqueio está no axônio.</li>
+              <li>Com as velocidades de S1 a onda M sai da linha de base 7,21 ms depois do pulso, em vez de 5,21, a
+                fase negativa dela dura 6,93 ms, em vez de 3,82, e o CMAP cai de 11,43 para 2,98 mV; com as de S2,
+                7,74 ms, 8,99 ms e 1,95 mV. As 900 unidades disparam, e o abalo fica em 1023 e 1022 N, contra
+                1027 N. O CMAP cai porque os MUAPs chegam espalhados no tempo e se cancelam em parte (dispersão
+                temporal), e não porque se perdem unidades: um CMAP pequeno sozinho não separa dispersão de perda
+                (tarefa 5), e a latência e a duração veem uma desaceleração que a força estável não vê.</li>
+            </ol>
+            <p>Semente 1, o passo padrão de 0,05 ms, medidos como na tarefa 5. Os torques de cinco sementes e o
+              recrutamento dos gastrocnêmios estão na seção 2.1 das notas do modelo.</p>
+          </details>
+          <p><b>Variações para os alunos explorarem:</b></p>
+          <ul>
+            <li><b>Outra membrana:</b> as tarefas de força G10 a G12 são os mesmos sujeitos com os motoneurônios de
+              cinética contínua. Em cinco sementes o torque de S2 é 0,483 do de S0, contra 0,484 com a membrana de
+              pulsos de G1 a G3: o efeito do bloqueio não depende da membrana.</li>
+            <li><b>A tarefa de posição:</b> G4 a G6 sustentam uma posição em vez de uma força. A frequência média do
+              EMG do sóleo sobe de S0 para S2, 126,9, 148,0 e 154,2 Hz em dez sementes, contra 122,6, 146,6 e
+              145,3 Hz no artigo.</li>
+          </ul>
+        </div>
+        <ul class="links mt-14">
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=aidp-force-task-s0">Abrir S0</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=aidp-force-task-s2">Abrir S2</a></li>
+          <li><a class="btn" href="../scenarios/#aidp-force-task-s0">Verbetes em Cenários</a></li>
+        </ul>
+      </div>
+    </section>
+
     <section class="sec" id="class-notes">
       <div class="sec-no"><b>&middot;</b>Dicas</div>
       <div class="sec-body">
@@ -342,13 +646,23 @@
           <ul>
             <li><b>Gestão de tempo:</b> as tarefas 3 (50 ms) e 4 (100 ms) executam em cerca de 1 s e são ideais
               para múltiplas rodadas ao vivo; as tarefas 1 (6 s) e 2 (5 s) levam de dezenas de segundos a
-              poucos minutos na fila compartilhada.</li>
+              poucos minutos na fila compartilhada. A tarefa 5 (200 ms) e os reflexos H da tarefa 6 (50 ms) levam
+              segundos; os
+              testes do clônus da tarefa 6 (6 s) levam de um a dois minutos num computador de quatro núcleos, e as
+              tarefas de força da tarefa 7 (12 s) vários minutos cada; convém rodá-las antes da aula ou num
+              servidor local.</li>
             <li><b>Concorrência:</b> quando houver laboratório local ou máquina disponível, subir o servidor
               localmente (<a href="../#local">como rodar na sua máquina</a>) elimina a espera em rodízio.</li>
             <li><b>Entregas:</b> em cada resultado, pode-se usar <b>Baixar PNG</b> (já leva a
               proveniência com cenário, semente e versão do motor gravada na imagem), <b>Baixar CSV</b> para análise em
               Python/planilha ou <b>Exportar (ZIP)</b> para se obter a simulação completa, que poderá ser reaberta
               via <i>Importar…</i> em <i>Minhas simulações</i>.</li>
+            <li><b>Um tutor com IA:</b> o <a href="https://notebook.google.com/notebook/767500da-52a7-422a-873e-f523984ec7ab" target="_blank" rel="noopener"
+                title="Abre no Google e pede uma conta do Google">Gemini Notebook do ReMoto</a>, também no rodapé de
+              todas as páginas do guia, responde perguntas sobre o ReMoto nas palavras do aluno. Ele roda no Google,
+              fora do simulador, e pede uma conta do Google. As respostas dele vêm de um modelo de linguagem e podem
+              estar erradas: este roteiro e as corridas são a referência, e um número do tutor só vale depois de
+              conferido numa corrida.</li>
           </ul>
         </div>
         <ul class="links mt-16">

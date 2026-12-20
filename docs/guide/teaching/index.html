@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto 4 teaching guide</title>
   <meta name="description"
-    content="Four-task teaching sequence using the public Teaching scenarios of ReMoto: what to inspect in the plots, guided variations for students and classroom notes.">
+    content="Seven-task teaching sequence using the public Teaching scenarios of ReMoto, the last three with a healthy and a diseased scenario side by side: what to inspect in the plots, questions with expected answers, guided variations for students and classroom notes.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto 4 teaching guide">
   <meta property="og:description"
-    content="Four progressive exercises built on ready-to-run public scenarios, with browser steps and guided parameter variations.">
+    content="Seven progressive exercises built on ready-to-run public scenarios, from neuron to disease, with browser steps and guided parameter variations.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -68,7 +68,7 @@
         </svg>
         <span>Guide &middot; </span><span>Teaching &amp; labs</span>
       </p>
-      <h1>Four experiments, <span class="hl">from neuron to reflex</span>.</h1>
+      <h1>Seven experiments, <span class="hl">from neuron to reflex, in health and disease</span>.</h1>
       <p class="lede">The models ReMoto uses in research, organized for the classroom. A ready-to-use teaching guide
         built around the <i>Teaching scenarios</i> group in the simulator:
         learning goals, what to inspect in the plots and parameter variations for students to explore.</p>
@@ -86,6 +86,9 @@
       <a href="#task-2">2. Descending command</a>
       <a href="#task-3">3. H and M curve</a>
       <a href="#task-4">4. Reciprocal inhibition</a>
+      <a href="#task-5">5. Motoneuron loss</a>
+      <a href="#task-6">6. Spasticity</a>
+      <a href="#task-7">7. Demyelination</a>
       <a href="#class-notes">Tips</a>
     </span>
   </nav>
@@ -94,18 +97,23 @@
     <section class="sec" id="plan">
       <div class="sec-no"><b>&middot;</b>Overview</div>
       <div class="sec-body">
-        <h2>Progressive sequence in four tasks</h2>
+        <h2>Progressive sequence in seven tasks</h2>
         <div class="prose">
           <p class="lead">In the simulator sidebar, the last group of the <i>Scenarios</i> tab, <b>I. Teaching
-            scenarios</b>, gathers four ready-to-run scenarios that walk from the intrinsic recruitment of a single motor
-            nucleus without synapses to spinal conditioning by inhibitory interneurons.</p>
+            scenarios</b>, gathers the ready-to-run scenarios of seven tasks. The first four walk from the intrinsic
+            recruitment of a single motor nucleus without synapses to spinal conditioning by inhibitory interneurons;
+            tasks 5 to 7 put a healthy scenario beside a diseased one: the loss of motoneurons, spasticity and a
+            demyelinating neuropathy.</p>
           <p>Each exercise starts with a direct run of the public scenario (click <b>Run</b>), inspects specific plots
             on the results screen and explores controlled parameter changes on editable copies (click <b>Edit</b>) or
-            batch sweeps on the command line.</p>
+            batch sweeps on the command line. In tasks 5 to 7 each question has its expected answer, folded under
+            <i>Expected answers</i>: the numbers come from one run, at seed 1 and the default step, the run a
+            student gets with <b>Run</b>.</p>
         </div>
         <div class="tbl-wrap mw-58 mt-14">
           <table>
-            <caption><b>Table 1</b>Lesson overview: the four scenarios, core concepts and simulated duration.</caption>
+            <caption><b>Table 1</b>Lesson overview: the scenarios of the seven tasks, core concepts and simulated
+              duration.</caption>
             <thead>
               <tr>
                 <th scope="col">Task</th>
@@ -141,6 +149,36 @@
                     inhibition)</a></td>
                 <td>Spinal conditioning, reciprocal Ia interneurons and the C&ndash;T timing window</td>
                 <td class="num">100 ms</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#task-5">5. Motoneuron loss</a></th>
+                <td><a href="../../simulator/en/?scenario=m-wave-supramaximal">Supramaximal M wave, healthy</a>;
+                  <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss">Supramaximal M wave after motoneuron
+                    loss</a></td>
+                <td>The CMAP and the twitch after the loss of the largest motor units, and what collateral reinnervation
+                  hides</td>
+                <td class="num">200 ms</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#task-6">6. Spasticity</a></th>
+                <td><a href="../../simulator/en/?scenario=ankle-clonus-healthy">Ankle clonus test, healthy gain</a>;
+                  <a href="../../simulator/en/?scenario=ankle-clonus">Ankle clonus</a>;
+                  <a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">H-reflex and M-wave
+                    curve, Ia afferents (calibrated)</a>;
+                  <a href="../../simulator/en/?scenario=h-reflex-spasticity">H-reflex and M-wave curve, doubled Ia gain
+                    (spasticity model)</a></td>
+                <td>The gain of the stretch reflex, clonus as a reflex loop, and the H reflex with a raised Ia gain</td>
+                <td class="num">6 s, 50 ms</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#task-7">7. Demyelination</a></th>
+                <td><a href="../../simulator/en/?scenario=aidp-force-task-s0">Force task (S0, healthy)</a>;
+                  <a href="../../simulator/en/?scenario=aidp-force-task-s1">Force task (S1, demyelinated)</a>;
+                  <a href="../../simulator/en/?scenario=aidp-force-task-s2">Force task (S2, demyelinated with
+                    conduction block)</a></td>
+                <td>Slow conduction, temporal dispersion and conduction block: what the force and the M wave each
+                  see</td>
+                <td class="num">12 s</td>
               </tr>
             </tbody>
           </table>
@@ -338,6 +376,271 @@
       </div>
     </section>
 
+    <section class="sec" id="task-5">
+      <div class="sec-no"><b>5</b>Motoneuron loss</div>
+      <div class="sec-body">
+        <h2>Task 5: the M wave after the loss of motoneurons</h2>
+        <div class="prose">
+          <p class="lead"><b>Scenarios:</b> <i>Supramaximal M wave, healthy</i> (<code>m-wave-supramaximal</code>)
+            and <i>Supramaximal M wave after motoneuron loss</i> (<code>m-wave-motoneuron-loss</code>), 200 ms each.
+            One pulse of 25 mA on the posterior tibial nerve (PTN) at 5 ms excites every motor axon of the soleus:
+            the M wave is then the compound muscle action potential (CMAP) of all its motor units, and the twitch
+            that follows is the force of all of them. In the second scenario half of the 900 soleus motoneurons are
+            lost, counted from the largest down, and the units that stay adopt 0.65 of the muscle fibres the lost
+            ones leave, as collateral reinnervation does in a chronic loss of motoneurons. The loss of one half was
+            chosen for the task; 0.65 is the middle of the plausible efficacy in the model of Sleutjes et al.
+            (2023).</p>
+          <p><b>What to inspect in the results:</b></p>
+          <ul>
+            <li>Under <i>Biomechanical Elements</i> (<i>Soleus</i>), the <i>EMG</i>: the latency of the M wave and
+              its amplitude from the baseline to the negative peak, the CMAP of the clinic, in both scenarios.</li>
+            <li>In the same group, <i>Muscle Force</i>: the peak of the twitch and when it comes.</li>
+            <li>Under <i>Neural Elements &rarr; Motoneurons</i> (<i>Soleus</i>), <i>Spike Times</i>: which units
+              fire, and which never do.</li>
+          </ul>
+          <p><b>Questions for the students:</b></p>
+          <ol>
+            <li>How much of the CMAP and of the twitch is left after the loss of half the motoneurons?</li>
+            <li>Set the reinnervated fraction to 0 (click <b>Edit</b>, open <i>Parameters &rarr; Motoneurons</i>,
+              <i>Loss of motoneurons</i>, for the soleus) and run again. Why is what is left less than half, and what
+              did the reinnervation hide?</li>
+            <li>Does the latency of the M wave change with the loss? With the reinnervation?</li>
+            <li>Why does the twitch peak later after the loss?</li>
+            <li>What does a normal CMAP say about the number of motor units?</li>
+          </ol>
+          <details class="data">
+            <summary>Expected answers</summary>
+            <ol>
+              <li>In the healthy scenario all 900 units fire, the CMAP is 11.43 mV and the twitch peaks at 1027 N.
+                After the loss 450 units fire, the CMAP is 9.86 mV (0.86 of the healthy one) and the twitch 979 N
+                (0.95): with half the units, almost all of the response is there. With another seed the ratio of
+                the CMAPs changes, and that of the twitches does not (note below).</li>
+              <li>Without the reinnervation the CMAP is 2.57 mV and the twitch 256 N, about a quarter of the healthy
+                ones. It is less than half because the loss took the largest units, whose MUAPs and twitches are
+                the largest. The reinnervation hid most of the loss: each unit that stays grew by the same factor,
+                in force and in MUAP, with the fibres it adopted.</li>
+              <li>The M wave leaves the baseline 5.21 ms after the pulse in the healthy scenario and 5.56 ms after
+                the loss, with or without the reinnervation. The largest motoneurons have the fastest axons, and the
+                M wave starts with the fastest axon left; the reinnervation makes the units larger without touching
+                their axons. Over a whole range of losses, reinnervations and velocities, the reinnervation moves no
+                latency (section 16 of the model notes).</li>
+              <li>The twitch peaks 135 ms after the pulse in the healthy scenario and 160 ms after the loss, with or
+                without the reinnervation. The units lost are the largest, those of the fastest twitch; the units
+                that stay are slower, and in this model a unit keeps its twitch time when it adopts fibres.</li>
+              <li>Little: with enough reinnervation the CMAP stays near normal with half the units (and with a fifth
+                of them, in the first variation below), and at seed 3 the healthy CMAP is even smaller than the one
+                after the loss. Counting the motor units takes another exam, such as motor
+                unit number estimation (MUNE).</li>
+            </ol>
+            <p>Seed 1, the default step of 0.05 ms. The latency, the duration of the negative phase and the CMAP are
+              the measures <code>latency</code>, <code>duration</code> and <code>amp</code> of
+              <code>emg-bruto-SOL</code> from 5 to 30 ms with the pulse at 5 ms, and the twitch is
+              <code>max(forca-SOL)</code>; a reading from the plot gives about the same. The CMAP changes with the
+              seed and the twitch hardly does: at seeds 1, 2 and 3 the healthy CMAP is 11.43, 10.73 and 8.73 mV and
+              the twitch 1027, 1026 and 1037 N, and after the loss with reinnervation 9.86, 9.83 and 9.89 mV and
+              979 N in all three. Why the healthy CMAP varies more was not tested; one hypothesis is that the seed
+              draws the axon velocities, and with them how much the MUAPs of the largest units, which only the
+              healthy muscle has, cancel one another.</p>
+          </details>
+          <p><b>Variations for students to explore:</b></p>
+          <ul>
+            <li><b>A larger loss:</b> on the same screen, set the <i>Lost fraction of the pool</i> to 0.8. Only 180
+              units fire; the CMAP is 0.47 mV and the twitch 44 N without reinnervation, and 10.35 mV and 966 N
+              with 0.65. With the reinnervation the CMAP hardly tells a loss of one half from one of four
+              fifths.</li>
+            <li><b>How much reinnervation makes the CMAP normal?</b> On the command line:
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/m-wave-motoneuron-loss.json --param settings.reinnervation.SOL --range 0:1:0.1 --measure "amp(emg-bruto-SOL,5,30,5)" --measure "max(forca-SOL)" -o results/reinnervation</code>.
+              At seed 1
+              the CMAP and the twitch grow in a straight line with the reinnervated fraction, by 1.12 mV and 111 N
+              for each 0.1, from 2.57 mV and 256 N at 0 to 13.79 mV and 1369 N at 1. The CMAP reaches the healthy
+              11.43 mV at about 0.79, and the twitch the healthy 1027 N at about 0.69. At 1 both pass the healthy
+              ones, by a fifth and by a third; why was not tested.</li>
+            <li><b>Slow axons, the bridge to task 7:</b> in <i>Supramaximal M wave, healthy</i>, under
+              <i>Parameters &rarr; Motoneurons</i> (<i>Soleus</i>), set the <i>Axon velocities from a truncated
+              Gaussian</i> to <code>18 7.4 5 40</code>, the motor axons of the subject S1 of task 7. All 900 units
+              still fire and the twitch is the same, but the M wave changes: task 7 asks how.</li>
+          </ul>
+        </div>
+        <ul class="links mt-14">
+          <li><a class="btn primary" href="../../simulator/en/?scenario=m-wave-supramaximal">Open the healthy
+              one</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=m-wave-motoneuron-loss">Open the one after
+              the loss</a></li>
+          <li><a class="btn" href="../scenarios/#m-wave-supramaximal">Entries in Scenarios</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="task-6">
+      <div class="sec-no"><b>6</b>Spasticity</div>
+      <div class="sec-body">
+        <h2>Task 6: the stretch reflex and the H reflex in spasticity</h2>
+        <div class="prose">
+          <p class="lead"><b>Scenarios:</b> two pairs, each with the gain of the Ia synapses on the motoneurons of
+            the triceps surae as the only difference, doubled in the second scenario of the pair. The clonus test:
+            <i>Ankle clonus test, healthy gain</i> (<code>ankle-clonus-healthy</code>) and <i>Ankle clonus</i>
+            (<code>ankle-clonus</code>), 6 s each: the foot of the position task rests free from 1 s, and at 2 s a
+            push of 6 N&middot;m into dorsiflexion for 40 ms stretches the triceps surae quickly, then 2 N&middot;m
+            stay on, as the hand of the examiner keeps the foot up. The H reflex: <i>H-reflex and M-wave curve, Ia
+            afferents (calibrated)</i> (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>) and <i>H-reflex and
+            M-wave curve, doubled Ia gain (spasticity model)</i> (<code>h-reflex-spasticity</code>), 50 ms each.</p>
+          <p>Here spasticity is the doubled Ia gain alone. That is a choice of this guide and a hypothesis, not a fit
+            to patients: in spasticity the excitability of the motoneurons, their persistent inward currents (the
+            last variation of task 1) and the presynaptic inhibition of the Ia afferents change too.</p>
+          <p><b>What to inspect in the results:</b></p>
+          <ul>
+            <li>In the clonus pair, under <i>Biomechanical Elements</i>, the <i>Joint Angle</i>, beside the
+              <i>Spike Times</i> of the soleus under <i>Neural Elements &rarr; Motoneurons</i>.</li>
+            <li>In the H reflex pair, the <i>EMG</i> of the soleus at the stored 12 mA, and the recruitment curve of
+              each, as in task 3 (by hand, or with the command line below).</li>
+          </ul>
+          <p><b>Questions for the students:</b></p>
+          <ol>
+            <li>After the push, what does the foot do in each clonus scenario? How often does the soleus fire in
+              <i>Ankle clonus</i>?</li>
+            <li>What keeps the clonus going? Follow one cycle around the loop.</li>
+            <li>How does the rate of this clonus compare with the clonus of people?</li>
+            <li>In the two H reflex curves, where does the H reflex appear, how large does it get against the
+              maximal M wave, and does the M wave change?</li>
+            <li>What does the H reflex test that the clonus test does not, and the other way round?</li>
+          </ol>
+          <details class="data">
+            <summary>Expected answers</summary>
+            <ol>
+              <li>With the healthy gain the push fires 29 spikes of the soleus, all between 2.04 and 2.06 s, and
+                none afterwards: the foot goes from 7.3&deg; to a peak of 13.3&deg; and stops at 10.4&deg;, where the
+                2 N&middot;m held keep it, until the end. With the doubled gain the same push fires 592 spikes in
+                the first 0.4 s, and then a burst of the soleus about every 0.4 s until the end, while the foot
+                oscillates: 407 ms per cycle (2.46 Hz) and 2.9&deg; from peak to peak from 3 to 6 s.</li>
+              <li>Each dorsiflexion stretches the soleus and its spindles fire the Ia afferents; with the doubled
+                gain they bring enough motoneurons to threshold for a burst of about 70 ms, whose force turns the
+                foot down about 250 ms later and unloads the spindles; the torque held brings the foot back up, and
+                the stretch fires the next burst. With the healthy gain the first stretch recruits too few
+                motoneurons to turn the foot, and the loop never starts.</li>
+              <li>In people the clonus of the ankle beats at 4.5 to 7 Hz (Wallace et al., 2012), about twice as
+                fast. In the model the frequency is set by the twitch of the units that make the bursts, here those of
+                the slow soleus: over 18 combinations of gain, joint stiffness and viscosity, with twitches that
+                relax as fast as those of people, the cycle stays at 2.4 to 2.9 Hz, while the gastrocnemii alone in
+                the loop, faster, beat at 3.9 to 4.0 Hz (section 28.1 of the model notes).</li>
+              <li>With the healthy gain the H reflex first appears at 4.5 mA, and is 0.96 mV at 5 mA; Hmax is 7.62 mV
+                at 11.5 mA, with 648 motoneurons, and Hmax/Mmax is 0.48, near the medians of 0.47 to 0.54 of the
+                healthy people of Krenn et al. (2026) to whom this scenario was fitted. With the doubled gain it is
+                already 1.10 mV at 4 mA; Hmax is 12.40 mV at 6 mA, with 835 motoneurons, and Hmax/Mmax 0.77. The M
+                wave is the same in both, Mmax 16.05 mV at 30 mA: the change is in the synapse, not in the
+                nerve.</li>
+              <li>The H reflex stimulates the Ia afferents in the nerve: it skips the spindle, its fusimotor drive
+                and the joint, and tests the synapse and the motoneurons. The clonus test goes around the whole
+                loop: spindle, Ia afferents, motoneurons, muscle, joint and back. Here both change together because
+                the gain is the only change; in a person each could change for reasons of its own.</li>
+            </ol>
+            <p>Seed 1, the default step of 0.05 ms. The H reflex curves are those of the hm protocol from 2 to
+              30 mA in steps of 0.5 mA; the numbers of <i>Ankle clonus</i> are those of section 28 of the model
+              notes.</p>
+          </details>
+          <p><b>Variations for students to explore:</b></p>
+          <ul>
+            <li><b>Both recruitment curves on the command line:</b>
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-spasticity.json --protocol hm --range 2:30:0.5 -o results/hm-spasticity</code>,
+              and the same with <code>projectfr-h-reflex-m-wave-ia-calibrated.json</code>.</li>
+            <li><b>A stiffer joint:</b> the joint of the clonus scenarios, 20 N&middot;m/rad, is much less stiff
+              than that of the program, 320 N&middot;m/rad, so that with the muscles the ankle is of the order of
+              that of people at rest (section 28 of the model notes). Its stiffness is not on a screen of the editor; on the command line,
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ankle-clonus.json --param settings.positionJoint.stiffness --values 20,80,320 --measure "p2p(articulacao-angulo,3000,6000)" --measure "count(disparos-SOL,3000,6000)" -o results/clonus-stiffness</code>.
+              At seed 1,
+              with 20 N&middot;m/rad the angle spans 3.99&deg; from 3 to 6 s (<code>p2p</code> takes the highest and
+              the lowest angle of the whole window, more than the 2.9&deg; of one cycle) and the soleus fires 2051
+              times in that window; with 80 N&middot;m/rad the foot swings over 0.04&deg; and the soleus does not fire, and
+              with 320 N&middot;m/rad the foot stands still. The same doubled gain gives no clonus in a stiff
+              joint.</li>
+          </ul>
+        </div>
+        <ul class="links mt-14">
+          <li><a class="btn primary" href="../../simulator/en/?scenario=ankle-clonus-healthy">Open the clonus test,
+              healthy gain</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=h-reflex-spasticity">Open the H reflex,
+              doubled gain</a></li>
+          <li><a class="btn" href="../scenarios/#ankle-clonus-healthy">Entries in Scenarios</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="task-7">
+      <div class="sec-no"><b>7</b>Demyelination</div>
+      <div class="sec-body">
+        <h2>Task 7: slow conduction and conduction block in a demyelinating neuropathy</h2>
+        <div class="prose">
+          <p class="lead"><b>Scenarios:</b> <i>Force task (S0, healthy)</i>, <i>Force task (S1, demyelinated)</i>
+            and <i>Force task (S2, demyelinated with conduction block)</i> (<code>aidp-force-task-s0</code>,
+            <code>-s1</code> and <code>-s2</code>, 12 s each), from the study of demyelinating neuropathy of Cardoso
+            de Oliveira et al. (2022). The soleus and the two gastrocnemii, with the ankle isometric, are driven by
+            400 descending axons at 40 spikes/s for 2 s and 250 spikes/s afterwards: the same command for the three
+            subjects. In S0 the velocities of the motor axons are drawn around 48.5 m/s; in S1 around 18 m/s (SD
+            7.4 m/s, between 5 and 40 m/s); in S2 around 13 m/s (SD 7.6 m/s) and, on top of that, 65% of the motor
+            axons of each nucleus, counted from the slowest, are blocked: the spike of the soma never reaches the
+            muscle.</p>
+          <p><b>What to inspect in the results:</b></p>
+          <ul>
+            <li>Under <i>Biomechanical Elements</i>, the <i>Joint Torque</i> with <i>Analysis</i> on, from 4 to 10 s,
+              in the three subjects, and the <i>Muscle Force</i> of each muscle.</li>
+            <li>Under <i>Neural Elements &rarr; Motoneurons</i> (<i>Medial Gastrocnemius</i>), the <i>Spike
+              Times</i> at the soma and at the terminal, in S0 and in S2.</li>
+          </ul>
+          <p><b>Questions for the students:</b></p>
+          <ol>
+            <li>The command is the same in the three. How does the mean torque change from S0 to S1, and to S2?
+              Why does slowing the conduction alone not lower it?</li>
+            <li>In S2, where is the torque lost? Compare the force of each muscle, and the spikes at the soma with
+              those at the terminal.</li>
+            <li>Back to task 5, with the velocities of S1 and of S2 in the soleus (<code>18 7.4 5 40</code> and
+              <code>13 7.6 5 40</code>): what happens to the latency, the duration and the CMAP of the M wave, and
+              to the twitch? What does the M wave see that the force task does not?</li>
+          </ol>
+          <details class="data">
+            <summary>Expected answers</summary>
+            <ol>
+              <li>The mean torque from 4 to 10 s is the same in S0 and S1 and half of it in S2: at seed 1 it is
+                &minus;83.04 N&middot;m in S0 and &minus;40.35 N&middot;m in S2, and over seeds 1 to 5 it is
+                &minus;82.84 &plusmn; 0.16 N&middot;m in S0 and in S1 alike (S1 over S0, seed by seed, 1.000) and
+                &minus;40.07 &plusmn; 0.16 N&middot;m in S2 (0.484 of S0). Slower
+                axons delay each spike by a few milliseconds but lose none, and in a steady contraction the force
+                depends on how many spikes reach the muscle each second, not on when each one arrives.</li>
+              <li>At seed 1 the force of the soleus falls from 2145 N in S0 to 1178 N in S2, that of the
+                medial gastrocnemius from 200 to 5.1 N and that of the lateral from 85 to 1.3 N; 245 units of the
+                soleus reach the muscle, against 830 in S0, 6 of the medial gastrocnemius, against 388, and 2 of the
+                lateral, against 169. The block takes the slowest axons, those of the smallest units, which the command recruits
+                first. In the medial gastrocnemius it cuts units 1 to 390 of 600 and the command recruits up to
+                about unit 424; in the lateral, 1 to 169 of 260 and about 173. So almost no unit of the gastrocnemii
+                reaches the muscle, and the torque of S2 is almost all of the soleus. The blocked motoneurons still
+                fire at the soma: the block is in the axon.</li>
+              <li>With the velocities of S1 the M wave leaves the baseline 7.21 ms after the pulse instead of 5.21,
+                its negative phase lasts 6.93 ms instead of 3.82, and its CMAP falls from 11.43 to 2.98 mV; with
+                those of S2, 7.74 ms, 8.99 ms and 1.95 mV. All 900 units fire, and the twitch stays at 1023 and
+                1022 N, against 1027 N. The CMAP falls because the MUAPs arrive spread in time and cancel each other
+                in part (temporal dispersion), not because units are lost: a small CMAP alone does not tell
+                dispersion from loss (task 5), and the latency and the duration see a slowing that the steady force
+                does not.</li>
+            </ol>
+            <p>Seed 1, the default step of 0.05 ms, measured as in task 5. The torques of five seeds and the
+              recruitment of the gastrocnemii are in section 2.1 of the model notes.</p>
+          </details>
+          <p><b>Variations for students to explore:</b></p>
+          <ul>
+            <li><b>Another membrane:</b> the force tasks G10 to G12 are the same subjects with the motoneurons of
+              continuous kinetics. Over five seeds the torque of S2 is 0.483 of that of S0, against 0.484 with the
+              pulse membrane of G1 to G3: the effect of the block does not depend on the membrane.</li>
+            <li><b>The position task:</b> G4 to G6 hold a position instead of a force. The mean frequency of the EMG
+              of the soleus rises from S0 to S2, 126.9, 148.0 and 154.2 Hz over ten seeds, against 122.6, 146.6 and
+              145.3 Hz in the article.</li>
+          </ul>
+        </div>
+        <ul class="links mt-14">
+          <li><a class="btn primary" href="../../simulator/en/?scenario=aidp-force-task-s0">Open S0</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=aidp-force-task-s2">Open S2</a></li>
+          <li><a class="btn" href="../scenarios/#aidp-force-task-s0">Entries in Scenarios</a></li>
+        </ul>
+      </div>
+    </section>
+
     <section class="sec" id="class-notes">
       <div class="sec-no"><b>&middot;</b>Results</div>
       <div class="sec-body">
@@ -346,7 +649,10 @@
           <ul>
             <li><b>Timing during live sessions:</b> tasks 3 (50 ms) and 4 (100 ms) finish in about 1 s and work well for
               multiple live iterations; tasks 1 (6 s) and 2 (5 s) take tens of seconds to a few minutes on the
-              shared public queue.</li>
+              shared public queue. Task 5 (200 ms) and the H reflexes of task 6 (50 ms) take seconds; the
+              tests of clonus of task 6 (6 s) take one to two minutes on a computer with four cores, and the force
+              tasks of task 7 (12 s) several minutes each, so it is better to run those before the class or on a
+              local server.</li>
             <li><b>Concurrency:</b> if a lab machine is available, starting the server locally (<a href="../#local">on
                 your machine</a>) removes round-robin queuing among users.</li>
             <li><b>Outcomes:</b> from any result, users can use <b>Download PNG</b> (which embeds the
@@ -354,6 +660,12 @@
               spreadsheets, or <b>Export (ZIP)</b> to submit the full simulation so it can be reopened via
               <i>Import…</i> under <i>My simulations</i>.
             </li>
+            <li><b>An AI tutor:</b> the <a href="https://notebook.google.com/notebook/767500da-52a7-422a-873e-f523984ec7ab" target="_blank" rel="noopener"
+                title="Opens on Google and asks for a Google account">ReMoto Gemini Notebook</a>, also at the foot of
+              every page of the guide, takes questions about ReMoto in the student's own words. It runs on Google,
+              outside the simulator, and asks for a Google account. Its answers come from a language model and can be
+              wrong: this guide and the runs are the reference, and a number from the tutor counts only after it is
+              checked in a run.</li>
           </ul>
         </div>
         <ul class="links mt-16">

@@ -201,6 +201,29 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
   The public scenarios are now 71; the references of the clone are new, and those of the other 70 do
   not change. Off by default: no default changes.
+- **Three teaching tasks in health and disease, and four public scenarios for them** (issue #113). The
+  teaching guide, in English and Portuguese, gains tasks 5 to 7, each with a healthy and a diseased
+  scenario side by side, questions for the students with their expected answers (seed 1, step 0.05 ms)
+  and variations.
+  - **Task 5, the loss of motoneurons:** `m-wave-supramaximal` (B15) is the supramaximal M wave and the
+    twitch of the soleus of `projectfr-h-reflex-m-wave-calibrated`, at 25 mA and 200 ms, and
+    `m-wave-motoneuron-loss` (B16) the same after the loss of half the motoneurons, from the largest,
+    with 0.65 of their fibres reinnervated: at seed 1 a CMAP of 9.86 mV against 11.43, and 2.57 mV without
+    the reinnervation. The healthy CMAP changes with the seed (10.73 and 8.73 mV at seeds 2 and 3) and the
+    one after the loss hardly does (9.83 and 9.89 mV), so their ratio holds at seed 1 only; the twitch
+    hardly changes in either.
+  - **Task 6, spasticity:** `ankle-clonus-healthy` (E10) is the test of clonus of E9 with the Ia gain of
+    S0, where the foot comes back to rest after the push, and `h-reflex-spasticity` (B17) is B12 with the
+    Ia→motoneuron conductance of the triceps surae doubled: Hmax/Mmax 0.77 against 0.48 at seed 1. Spasticity as
+    the doubled Ia gain alone is a choice of the guide and a hypothesis, not a fit to patients.
+  - **Task 7, demyelination:** the force tasks of S0, S1 and S2 (G1 to G3), and the M wave of task 5
+    with the velocities of S1 and S2: the CMAP falls by temporal dispersion with every unit firing.
+  - **An AI tutor:** the ReMoto Gemini Notebook, already at the foot of the guide, is the tutor the guide
+    points to. It runs on Google, outside the simulator, and its answers are to be checked against the
+    guide and the runs.
+
+  The group *I. Teaching scenarios* has 13 scenarios. The public scenarios are now 75; the references of
+  the four are new, and those of the other 71 do not change. No default changes.
 
 ### Fixed
 

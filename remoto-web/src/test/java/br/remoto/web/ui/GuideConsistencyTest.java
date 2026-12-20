@@ -150,7 +150,16 @@ class GuideConsistencyTest {
                 "demo-2-ramp-mg",
                 "remoto-17-default-soleus-contraction",
                 "projectfr-h-reflex-m-wave",
-                "ia880-h-reflex-conditioning");
+                "ia880-h-reflex-conditioning",
+                "m-wave-supramaximal",
+                "m-wave-motoneuron-loss",
+                "ankle-clonus-healthy",
+                "ankle-clonus",
+                "projectfr-h-reflex-m-wave-ia-calibrated",
+                "h-reflex-spasticity",
+                "aidp-force-task-s0",
+                "aidp-force-task-s1",
+                "aidp-force-task-s2");
         for (String[] lang : new String[][] {{"en", "guide/teaching/index.html"}, {"pt", "guide/pt/teaching/index.html"}}) {
             String html = Files.readString(DOCS.resolve(lang[1]), StandardCharsets.UTF_8);
             int previousIndex = -1;
@@ -158,7 +167,8 @@ class GuideConsistencyTest {
                 assertThat(ScenarioGroups.groupOf(id, ScenarioGroups.TEACHING))
                         .as("%s belongs to ScenarioGroups.TEACHING", id)
                         .isEqualTo(ScenarioGroups.TEACHING);
-                String marker = "simulator/" + lang[0] + "/?scenario=" + id;
+                // with the closing quote, so ankle-clonus is not found in the link of ankle-clonus-healthy
+                String marker = "simulator/" + lang[0] + "/?scenario=" + id + "\"";
                 int at = html.indexOf(marker);
                 assertThat(at).as("%s links to %s", lang[1], marker).isGreaterThan(previousIndex);
                 previousIndex = at;
