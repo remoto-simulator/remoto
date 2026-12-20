@@ -959,6 +959,19 @@
             0:3</code>, que escreve os valores para a tela e para a API. A banda padrão da tela, de 50 a
             1000&nbsp;Hz, remove a deriva: só o EMG sem filtro a mostra. As camadas seguem o modelo de ruído do
             simulador <a href="#ref-simpetru-2026">MyoGen</a>, e o ruído é o mesmo, bit a bit, para a mesma semente.</p>
+          <p id="emg-crosstalk">Um eletrodo na pele sobre um músculo também capta parte dos potenciais dos músculos em
+            volta, o <b>crosstalk</b>. O EMG de cada músculo no ReMoto é só dele; com uma <b>fração no eletrodo</b>
+            acima de 0 (<i>Crosstalk no eletrodo</i>, novo no ReMoto 4.8), a corrida também dá o EMG no eletrodo sobre o
+            músculo: o dele mais essa fração do EMG de cada outro músculo, bruto e com o ruído e o filtro do músculo
+            (<code>emg-eletrodo-bruto-SOL</code>, <code>emg-eletrodo-SOL</code>). A fração é do sinal do outro músculo:
+            numa estimulação máxima do tibial anterior, 3 a 8% da sua onda M, de pico a pico, chegaram ao eletrodo sobre
+            o sóleo (<a href="#ref-deluca-1988">De Luca e Merletti, 1988</a>). A maioria dos estudos a dá, em vez
+            disso, como parte do EMG do músculo sob o eletrodo: na flexão plantar a 30% da CVM, o crosstalk das outras
+            cabeças do tríceps sural foi cerca de 15 a 29% do EMG bipolar de cada uma (<a href="#ref-germer-2021">Germer e
+            colegas, 2021</a>). Para usar uma parte assim, multiplique-a pela amplitude do EMG do músculo sob o eletrodo
+            e divida pela do outro músculo, as duas da corrida. A fração é a mesma em toda frequência, então o eletrodo
+            recebe uma cópia em escala do EMG do outro músculo. 0, o padrão, é o original, sem saída do eletrodo; os
+            valores medidos nas pessoas estão nas notas do modelo (seção 32).</p>
           <p id="emg-response">A <b>latência e a duração</b> de uma onda M ou de um reflexo H são medidas do lote
             (<code>latency</code>, <code>duration</code>) e do <code>pyremoto</code> (<code>evoked_response</code>),
             com as definições do CMAP em Cardoso de Oliveira et al. (2022, doi:10.1088/1741-2552/ac91f8): a latência
@@ -1133,11 +1146,17 @@
           <li id="ref-degroote-2017"><a class="t" href="https://doi.org/10.1016/j.jbiomech.2017.02.008" target="_blank" rel="noopener">Contribution of muscle short-range stiffness to initial changes in joint kinetics and kinematics during perturbations to standing balance: a simulation study</a>
             <span>De Groote, F., Allen, J. L. &amp; Ting, L. H. <em>Journal of Biomechanics</em>, 55, 71&ndash;77, 2017.</span>
           </li>
+          <li id="ref-deluca-1988"><a class="t" href="https://doi.org/10.1016/0013-4694(88)90169-1" target="_blank" rel="noopener">Surface myoelectric signal cross-talk among muscles of the leg</a>
+            <span>De Luca, C. J.; Merletti, R. <em>Electroencephalography and Clinical Neurophysiology</em>, 69(6), 568&ndash;575, 1988.</span>
+          </li>
           <li id="ref-destexhe-1994"><a class="t" href="https://doi.org/10.1162/neco.1994.6.1.14" target="_blank" rel="noopener">An efficient method for computing synaptic conductances based on a kinetic model of receptor binding</a>
             <span>Destexhe, A.; Mainen, Z. F.; Sejnowski, T. J. <em>Neural Computation</em>, 6(1), 14&ndash;18, 1994.</span>
           </li>
           <li id="ref-destexhe-1997"><a class="t" href="https://doi.org/10.1162/neco.1997.9.3.503" target="_blank" rel="noopener">Conductance-based integrate-and-fire models</a>
             <span>Destexhe, A. <em>Neural Computation</em>, 9(3), 503&ndash;514, 1997.</span>
+          </li>
+          <li id="ref-germer-2021"><a class="t" href="https://doi.org/10.1152/japplphysiol.01041.2020" target="_blank" rel="noopener">Surface EMG cross talk quantified at the motor unit population level for muscles of the hand, thigh, and calf</a>
+            <span>Germer, C. M.; Farina, D.; Elias, L. A.; Nuccio, S.; Hug, F.; Del Vecchio, A. <em>Journal of Applied Physiology</em>, 131(2), 808&ndash;820, 2021.</span>
           </li>
           <li id="ref-getz-1998"><a class="t" href="https://doi.org/10.1016/S0006-3495(98)77738-0" target="_blank" rel="noopener">Phase transition in force during ramp stretches of skeletal muscle</a>
             <span>Getz, E. B., Cooke, R. &amp; Lehman, S. L. <em>Biophysical Journal</em>, 75, 2971&ndash;2983, 1998.</span>

@@ -105,6 +105,8 @@ final class EditEverything {
                                         || cell.name().endsWith(".fatigability")
                                         // the mass of the intrafusal fibers (issue #154)
                                         || cell.name().endsWith(".spindleMass")
+                                        // the crosstalk of the EMG at the electrode (issue #111)
+                                        || cell.name().endsWith(".fraction")
                                         // the temperatures and the size of the limb, which show their
                                         // default since issue #140 and before were left empty here
                                         || cell.name().endsWith(".skinTemperature")

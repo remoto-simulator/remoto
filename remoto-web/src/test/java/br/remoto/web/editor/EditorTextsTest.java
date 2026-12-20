@@ -158,6 +158,8 @@ class EditorTextsTest {
         usadas.add(EditorTexts.key(ReMoto.inhibitory));
         // the row label of a modulating signal of no known kind (LegacyScreens.signalPart)
         usadas.add(EditorTexts.key("Signal"));
+        // the start of the row label of a crosstalk, "EMG of MG" (LegacyScreens.crosstalkItems, issue #111)
+        usadas.add(EditorTexts.key("EMG of"));
 
         List<String> orfas = EditorTexts.of("pt").keySet().stream()
                 .filter(k -> !usadas.contains(k)).sorted().toList();

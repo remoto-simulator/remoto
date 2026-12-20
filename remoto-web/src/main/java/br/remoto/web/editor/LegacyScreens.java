@@ -16,6 +16,7 @@ import br.remoto.core.simulation.ModulatingSignal;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.ConductanceVO;
 import br.remoto.core.simulation.setup.DynamicVO;
+import br.remoto.core.simulation.setup.EmgCrosstalkVO;
 import br.remoto.core.simulation.setup.MotorUnitVO;
 import br.remoto.core.simulation.setup.MuscleVO;
 import br.remoto.core.simulation.setup.NerveVO;
@@ -29,6 +30,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * As telas do editor, na ordem e com os rótulos do menu do site antigo (WebContent/jsp, hoje só no repositório pai). Cada
@@ -1119,11 +1121,21 @@ public final class LegacyScreens {
                 List.of(Field.number("Fatigability", "1/s", "fatigability")
                         .between(0.0, null)
                         .onlyWith(byMuscle(), ReMoto.SOCDS, ReMoto.Raikova, ReMoto.Hill)));
+        // issue #111: what the electrode over the chosen muscle picks up from each other muscle, edited
+        // in place in the configuration; a fraction of 0 is not saved. Last, so the field names of the
+        // parts before it stay as they were
+        Part crosstalk = new Part("Crosstalk at the electrode (new in ReMoto 4.8)", Layout.LIST,
+                (conf, sel) -> crosstalkItems(conf, sel.get("pool")),
+                item -> {
+                    EmgCrosstalkVO vo = (EmgCrosstalkVO) item;
+                    return EditorTexts.t("EMG of") + " " + vo.getSource();
+                },
+                List.of(Field.number("Fraction at the electrode", null, "fraction").between(0.0, 1.0)));
         return new LegacyScreen("motorunit", "Muscles and EMG",
                 "What a motoneuron spike produces in the muscle: a twitch, which sums into the force, and"
                         + " an action potential, which sums into the electromyogram.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
-                List.of(model, muscle, muap, volume, muapModel, fatigue),
+                List.of(model, muscle, muap, volume, muapModel, fatigue, crosstalk),
                 (conf, sel, items) -> {
                     if (!items.get(4).isEmpty()) {
                         String chosen = ((MotorUnitVO) items.get(4).get(0)).getMuapModel();
@@ -1174,12 +1186,46 @@ public final class LegacyScreens {
                                 + " calibrated against the units of the cat measured by Burke et al. (1973): 0.000065"
                                 + " for S, 0.00169 for FR and 0.0186 for FF. With the Raikova-Aladjov model only the"
                                 + " force falls, and the Distributed-Moments Model does not read it.",
+                        "Crosstalk at the electrode: the fraction of the EMG of each other muscle that the electrode"
+                                + " over the chosen muscle picks up, as the surface EMG of the soleus picks up part of that"
+                                + " of the gastrocnemii. The fraction is of the signal of the other muscle: 0.05 adds 5% of"
+                                + " its EMG. The run then also gives the EMG at that electrode, its own EMG plus these"
+                                + " fractions of the others, raw and with the noise and the filter of the EMG of the muscle;"
+                                + " the EMG of each muscle stays its own. The fraction is the same at every frequency and for"
+                                + " every unit: the change of the shape of the potentials on their way to the electrode is"
+                                + " left out. 0, the default, is the original, with no electrode output. The values measured"
+                                + " in people are in section 32 of the model notes.",
                         "Which muscles take part is set in Structure → Neural Elements.",
                         // it computes no force, which nothing said (issue #72, S23)
                         "Distributed-Moments Model: kept from the original, it computes the activation of the"
                                 + " units but never computed force; with it the force of the muscle stays at 0."
                                 + " Choose another muscle model to see force.",
                         SETTINGS_NOTE));
+    }
+
+    /**
+     * The crosstalk onto the electrode over the muscle, one row for each other muscle with motor units
+     * (issue #111), in the order of the muscles; none when the muscle itself has no motor units.
+     */
+    private static List<EmgCrosstalkVO> crosstalkItems(Configuration conf, String electrode) {
+        Set<String> muscles = new java.util.HashSet<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu) {
+                    muscles.add(mu.getCdNucleus());
+                }
+            }
+        }
+        List<EmgCrosstalkVO> list = new ArrayList<>();
+        if (!muscles.contains(electrode)) {
+            return list;
+        }
+        for (String source : List.of(ReMoto.SOL, ReMoto.MG, ReMoto.LG, ReMoto.TA)) {
+            if (!source.equals(electrode) && muscles.contains(source)) {
+                list.add(conf.getEmgCrosstalk(source, electrode));
+            }
+        }
+        return list;
     }
 
     // ------------------------------------------------------------------ campos ligados à Configuration

@@ -3,6 +3,7 @@ package br.remoto.core.engine.legacy;
 import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.Seeds;
 import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.core.simulation.setup.EmgCrosstalkVO;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.Simulation;
 import br.remoto.core.simulation.joint.Joint;
@@ -14,7 +15,9 @@ import br.remoto.core.simulation.util.Signal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 import java.util.random.RandomGenerator;
 
@@ -27,7 +30,10 @@ import java.util.random.RandomGenerator;
  *   <li>{@code torque}: torque na articulação (N·m);</li>
  *   <li>{@code emg-<núcleo>}: EMG como a tela de resultados do site antigo mostrava por padrão
  *       (soma dos MUAPs com atenuação, ruído e passa-banda de 1ª/2ª ordem de 50 a 1000 Hz), em mV;</li>
- *   <li>{@code emg-bruto-<núcleo>}: a soma dos MUAPs, sem ruído nem filtro, em mV.</li>
+ *   <li>{@code emg-bruto-<núcleo>}: a soma dos MUAPs, sem ruído nem filtro, em mV;</li>
+ *   <li>{@code emg-eletrodo-<núcleo>} e {@code emg-eletrodo-bruto-<núcleo>}: os dois de cima no
+ *       eletrodo sobre o músculo, com as frações dos outros músculos que o ajuste "emgCrosstalk"
+ *       der (issue #111); só para um músculo que recebe alguma.</li>
  * </ul>
  */
 final class LegacyOutputs {
@@ -58,12 +64,66 @@ final class LegacyOutputs {
             series(sink, "torque", "N.m", joint.getJointTorqueStore());
         }
         // EMG por último: muscle.reset(...) reinicia o estado de leitura dos MUAPs das unidades motoras
+        Map<String, double[]> sums = new LinkedHashMap<>();
         for (String nucleus : MOTOR_NUCLEI) {
             ExtrafusalMuscleSuperClass muscle = quietly(() -> sim.getMuscle(nucleus));
-            if (muscle != null) {
-                emg(sink, nucleus, muscle, conf, seed);
+            double[] sum = muscle == null ? null : muapSum(muscle, conf);
+            if (sum != null) {
+                sums.put(nucleus, sum.clone());
+                emg(sink, "emg-", "emg-bruto-", nucleus, sum, conf, seed);
             }
         }
+        electrodes(sink, sums, conf, seed);
+    }
+
+    /**
+     * The EMG at the electrode over each muscle that picks up some of the others (issue #111): the
+     * sum of the MUAPs of its muscle plus, for each other muscle, the fraction of the settings times
+     * the sum of the MUAPs of that muscle, written as {@code emg-eletrodo-bruto-<núcleo>}, and the
+     * same with the noise and the filter of {@link #emg}, from the stream of the noise of the muscle
+     * under the electrode, as {@code emg-eletrodo-<núcleo>}. A muscle whose EMG is not written
+     * adds nothing. Without a fraction above 0 onto a muscle, it has no electrode output, so a
+     * scenario without the setting writes what it wrote before.
+     */
+    private static void electrodes(ResultSink sink, Map<String, double[]> sums, Configuration conf, long seed) {
+        Map<String, Map<String, Double>> onto = new LinkedHashMap<>();
+        for (EmgCrosstalkVO vo : conf.getEmgCrosstalks()) {
+            if (vo.getFraction() > 0) {
+                onto.computeIfAbsent(vo.getElectrode(), k -> new LinkedHashMap<>()).put(vo.getSource(), vo.getFraction());
+            }
+        }
+        for (String electrode : MOTOR_NUCLEI) {
+            if (!onto.containsKey(electrode) || !sums.containsKey(electrode)) {
+                continue;
+            }
+            double[] sum = sums.get(electrode).clone();
+            for (String source : MOTOR_NUCLEI) {
+                Double fraction = onto.get(electrode).get(source);
+                double[] other = sums.get(source);
+                if (fraction == null || other == null) {
+                    continue;
+                }
+                for (int i = 0; i < sum.length; i++) {
+                    sum[i] += fraction * other[i];
+                }
+            }
+            emg(sink, "emg-eletrodo-", "emg-eletrodo-bruto-", electrode, sum, conf, seed);
+        }
+    }
+
+    /** The sum of the MUAPs of the muscle at each step, with attenuation; null for a run without steps. */
+    private static double[] muapSum(ExtrafusalMuscleSuperClass muscle, Configuration conf) {
+        double step = conf.getStep();
+        int totSteps = (int) (conf.getTFin() / step);
+        if (totSteps <= 0) {
+            return null;
+        }
+        muscle.reset(step, EMG_ATTENUATION);
+        double[] raw = new double[totSteps];
+        for (int i = 0; i < totSteps; i++) {
+            raw[i] = muscle.instantMuscleEMG(step * i);
+        }
+        return raw;
     }
 
     /**
@@ -71,21 +131,17 @@ final class LegacyOutputs {
      * resultados: atenuação ligada, ruído = média de |EMG| × noiseEMG, filtro "1st2nd"
      * ({@link BandPassFilter}, o {@code ButterworthImpulseInvariance} original) de 50 a 1000 Hz. A única diferença é o ruído, que vem de
      * um gerador com a seed do cenário em vez de {@code Math.random()}.
+     *
+     * @param raw the sum of the MUAPs; its first two samples are set to 0 here
      */
-    private static void emg(ResultSink sink, String nucleus, ExtrafusalMuscleSuperClass muscle,
+    private static void emg(ResultSink sink, String filtered, String bare, String nucleus, double[] raw,
                             Configuration conf, long seed) {
         double step = conf.getStep();
-        int totSteps = (int) (conf.getTFin() / step);
-        if (totSteps <= 0) {
-            return;
-        }
-        muscle.reset(step, EMG_ATTENUATION);
+        int totSteps = raw.length;
         double[] t = new double[totSteps];
-        double[] raw = new double[totSteps];
         double meanNoise = 0;
         for (int i = 0; i < totSteps; i++) {
             t[i] = step * i;
-            raw[i] = muscle.instantMuscleEMG(t[i]);
             meanNoise += Math.abs(raw[i]);
         }
         meanNoise = meanNoise / totSteps * conf.getMiscellaneous(ReMoto.noiseEMG);
@@ -100,8 +156,8 @@ final class LegacyOutputs {
         for (int i = 0; i < totSteps; i++) {
             emg[i] = filter.next(raw[i] + meanNoise * noise.nextDouble());
         }
-        sink.series("emg-" + nucleus, "mV", t, emg);
-        sink.series("emg-bruto-" + nucleus, "mV", t, raw);
+        sink.series(filtered + nucleus, "mV", t, emg);
+        sink.series(bare + nucleus, "mV", t, raw);
     }
 
     private static void series(ResultSink sink, String name, String unit, List<?> store) {

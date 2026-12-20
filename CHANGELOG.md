@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1`.
 
 ### Added
 
@@ -153,6 +153,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   the result says when the cost stopped falling (`last_drop`) and which candidates are near the best
   (`near`). The calls of before give the same search: one tract, no modulation, every weight 1. Section
   26.3 has a trial of it beside the 24 runs of the grid of that section. pyremoto is now 0.11.0.
+- **Crosstalk of the surface EMG between muscles, as an option** (issue #111, engine suffix `xtk1`).
+  The new setting `emgCrosstalk`, per pair of muscles "source>electrode", and the part *Crosstalk at
+  the electrode* of the Muscles and EMG screen of the editor, give the fraction, from 0 to 1, of the EMG
+  of one muscle that the electrode over another picks up. A muscle with a fraction onto it gets the
+  outputs `emg-eletrodo-bruto-<muscle>`, its own sum of the MUAPs plus those fractions of the others,
+  and `emg-eletrodo-<muscle>`, that sum with the noise and the filter of `emg-<muscle>`; the EMG of each
+  muscle and every other output stay as they were. Section 32 of `MODEL-NOTES.md` has the values
+  measured in people, from 3 to 8% of the M wave of the tibialis anterior, peak to peak, at the soleus
+  (De Luca and Merletti, 1988) to the crosstalk within the triceps surae as a share of the EMG of the
+  muscle under the electrode (Germer et al., 2021), and how to convert one into the other. Off by default
+  (0): no default changes, and the references of the public scenarios are the same.
 
 ### Fixed
 

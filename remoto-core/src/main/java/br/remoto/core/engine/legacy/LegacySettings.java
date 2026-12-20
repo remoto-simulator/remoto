@@ -8,6 +8,7 @@ import br.remoto.core.simulation.ModulatingSignal;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.setup.ConductanceVO;
 import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.core.simulation.setup.EmgCrosstalkVO;
 import br.remoto.core.simulation.setup.NerveVO;
 import br.remoto.core.simulation.setup.MotorUnitVO;
 import br.remoto.core.simulation.setup.NeuronVO;
@@ -290,6 +291,18 @@ public final class LegacySettings {
     public static final String PRESYNAPTIC_INHIBITION = "presynapticInhibition";
 
     /**
+     * The crosstalk of the surface EMG between muscles, which the original did not have:
+     * "source>electrode" of two muscles ("MG>SOL") → the fraction of the EMG of the source muscle
+     * that the electrode over the other one picks up, from 0 to 1, constant in time and in
+     * frequency (issue #111). An electrode with a fraction above 0 gets the outputs
+     * {@code emg-eletrodo-bruto-<muscle>}, the sum of the MUAPs of its muscle plus the fractions of
+     * those of the others, and {@code emg-eletrodo-<muscle>}, that sum with the noise and the filter
+     * of {@code emg-<muscle>}. Without a value, 0: no electrode output, and the EMG of each muscle
+     * is its own, as in the original.
+     */
+    public static final String EMG_CROSSTALK = "emgCrosstalk";
+
+    /**
      * The conduction velocities of the axons drawn from a truncated Gaussian, which the original
      * did not have: for a motoneuron pool, "nucleus" → {@code mean}, {@code sd}, {@code min} and
      * {@code max} (m/s); for an afferent, "nucleus:type" → the same. The values are drawn as in the
@@ -456,7 +469,8 @@ public final class LegacySettings {
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, AXON_SEGMENT, MOTONEURON_LOSS, REINNERVATION,
             REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
-            HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION);
+            HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
+            EMG_CROSSTALK);
 
     /**
      * Every key {@link #apply} reads at the top of the settings: the properties, the signals and
@@ -753,6 +767,15 @@ public final class LegacySettings {
                 vo.setTau(((Number) number(values.get("tau"))).doubleValue());
             }
         }
+        if (settings.get(EMG_CROSSTALK) instanceof Map<?, ?> crosstalks) {
+            for (String pair : entries(conf).get(EMG_CROSSTALK)) {
+                if (crosstalks.get(pair) != null) {
+                    String[] parts = pair.split(">", 2);
+                    conf.getEmgCrosstalk(parts[0], parts[1])
+                            .setFraction(((Number) number(crosstalks.get(pair))).doubleValue());
+                }
+            }
+        }
         if (settings.get(SLOW_POTASSIUM_ACTIVATION) instanceof Map<?, ?> activation) {
             for (Object o : conf.getNeuronTypes()) {
                 if (o instanceof NeuronVO neu && ReMoto.MN.equals(neu.getCategory())
@@ -919,7 +942,8 @@ public final class LegacySettings {
      * and {@link #PERSISTENT_MODULATION}; the nucleus
      * of a motoneuron pool or "nucleus:type" of an afferent for {@link #AXON_VELOCITY_DISTRIBUTION}; "pre>nucleus:type" of a
      * synapse for {@link #SYNAPSE_DISTANCE_DECAY}; "type>pool" of an afferent type and a motoneuron pool for
-     * {@link #PRESYNAPTIC_INHIBITION}; the code of a nerve for {@link #NERVE_STIMULUS}.
+     * {@link #PRESYNAPTIC_INHIBITION}; "source>electrode" of two muscles with motor units for
+     * {@link #EMG_CROSSTALK}; the code of a nerve for {@link #NERVE_STIMULUS}.
      *
      * <p>An entry outside its set matches nothing, so {@link #apply} skips it without a word; the
      * scenario validator refuses it. The filters here must stay those of {@link #apply}, right
@@ -998,6 +1022,15 @@ public final class LegacySettings {
         for (String type : afferentTypes) {
             for (String pool : pools) {
                 entries.get(PRESYNAPTIC_INHIBITION).add(type + ">" + pool);
+            }
+        }
+        // every ordered pair of two muscles with motor units: the source and the electrode
+        Set<String> muscles = new java.util.TreeSet<>(entries.get(MUAP_MODEL));
+        for (String source : muscles) {
+            for (String electrode : muscles) {
+                if (!source.equals(electrode)) {
+                    entries.get(EMG_CROSSTALK).add(source + ">" + electrode);
+                }
             }
         }
         return entries;
@@ -1401,6 +1434,15 @@ public final class LegacySettings {
         }
         if (!inhibitions.isEmpty()) {
             settings.put(PRESYNAPTIC_INHIBITION, inhibitions);
+        }
+        Map<String, Object> crosstalks = new java.util.TreeMap<>();
+        for (EmgCrosstalkVO vo : conf.getEmgCrosstalks()) {
+            if (vo.getFraction() > 0) {
+                crosstalks.put(vo.settingsKey(), vo.getFraction());
+            }
+        }
+        if (!crosstalks.isEmpty()) {
+            settings.put(EMG_CROSSTALK, crosstalks);
         }
         Map<String, Object> velocities = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

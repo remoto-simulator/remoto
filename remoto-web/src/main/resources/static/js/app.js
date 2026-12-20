@@ -947,7 +947,7 @@
     if (name.startsWith('disparos-')) return T('y.motorUnit');
     const unit = /\[(.*)\]/.exec(header || '');
     const what = name.startsWith('forca-') ? T('y.force')
-      : name.startsWith('emg-bruto-') ? T('y.rawEmg')
+      : /^emg-(eletrodo-)?bruto-/.test(name) ? T('y.rawEmg')
       : name.startsWith('emg-') ? T('y.emg')
       : name;
     return unit ? `${what} (${unit[1]})` : what;

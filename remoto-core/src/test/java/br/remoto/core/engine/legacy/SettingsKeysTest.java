@@ -73,6 +73,7 @@ class SettingsKeysTest {
         nerve.setNodeTemperature(33.0);
         conf.getPresynapticInhibition(ReMoto.Ia, ReMoto.SOL).setSource("TA:Ia");
         conf.getPresynapticInhibition(ReMoto.Ia, ReMoto.SOL).setGain(0.5);
+        conf.getEmgCrosstalk(ReMoto.MG, ReMoto.SOL).setFraction(0.1);
         for (Object o : conf.getNeuronTypes()) {
             NeuronVO neuron = (NeuronVO) o;
             switch (neuron.getCategory()) {

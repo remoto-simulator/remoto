@@ -54,6 +54,8 @@ public class Configuration implements Serializable
 
 	// presynaptic inhibition of the terminals of the afferents, by "type>pool" (issue #92)
 	private java.util.LinkedHashMap<String, PresynapticInhibitionVO> presynapticInhibitions = new java.util.LinkedHashMap<>();
+	// crosstalk of the surface EMG between muscles, by "source>electrode" (issue #111)
+	private java.util.LinkedHashMap<String, EmgCrosstalkVO> emgCrosstalks = new java.util.LinkedHashMap<>();
 	private Hashtable marcovTypes;
 	private Hashtable muPresetPosition;
 
@@ -1185,6 +1187,21 @@ public class Configuration implements Serializable
 	/** Every presynaptic inhibition asked for so far, with or without a source (issue #92). */
 	public List<PresynapticInhibitionVO> getPresynapticInhibitions() {
 		return presynapticInhibitions == null ? List.of() : new ArrayList<>(presynapticInhibitions.values());
+	}
+
+	/**
+	 * The crosstalk of the surface EMG from the source muscle to the electrode over another (issue
+	 * #111); one with a fraction of 0, which does nothing, when there was none.
+	 */
+	public EmgCrosstalkVO getEmgCrosstalk(String source, String electrode) {
+		if( emgCrosstalks == null )
+			emgCrosstalks = new java.util.LinkedHashMap<>();
+		return emgCrosstalks.computeIfAbsent(source + ">" + electrode, k -> new EmgCrosstalkVO(source, electrode));
+	}
+
+	/** Every crosstalk of the EMG asked for so far, with a fraction or without (issue #111). */
+	public List<EmgCrosstalkVO> getEmgCrosstalks() {
+		return emgCrosstalks == null ? List.of() : new ArrayList<>(emgCrosstalks.values());
 	}
 
 	public Hashtable getSynapseTypes() {

@@ -131,6 +131,15 @@ final class LegacyResults {
         if (written.contains("emg-bruto-" + m)) {
             catalog.add("emg-bruto-" + m, "serie", "biomecanico", "emg", m, "", "EMG", "bruto", "mV", "Raw EMG");
         }
+        // only when some muscle reaches the electrode over this one (issue #111)
+        if (written.contains("emg-eletrodo-" + m)) {
+            catalog.add("emg-eletrodo-" + m, "serie", "biomecanico", "emg", m, "", "EMG", "eletrodo", "mV",
+                    "EMG at the electrode, with crosstalk (noise, 50-1000 Hz)");
+        }
+        if (written.contains("emg-eletrodo-bruto-" + m)) {
+            catalog.add("emg-eletrodo-bruto-" + m, "serie", "biomecanico", "emg", m, "", "EMG", "eletrodo-bruto", "mV",
+                    "Raw EMG at the electrode, with crosstalk");
+        }
     }
 
     // ---- músculo, tendão, musculotendão, fuso e OTG --------------------------------------------

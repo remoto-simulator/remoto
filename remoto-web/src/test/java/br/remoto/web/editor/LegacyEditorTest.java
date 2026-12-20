@@ -148,6 +148,39 @@ class LegacyEditorTest {
                 .singleElement().asString().contains("Rate of the fasciculations");
     }
 
+    /**
+     * The crosstalk onto the electrode over a muscle is a row for each other muscle, a fraction from 0 to
+     * 1 (issue #111). Untouched, every fraction is 0 and nothing is stored; a fraction saved goes to
+     * that pair only, and one above 1 is refused.
+     */
+    @Test
+    void theCrosstalkIsAFractionForEachOtherMuscle() {
+        LegacyEditor editor = LegacyEditor.open(db.export(24), 5000, 0.05);
+        ScreenView.Section part = crosstalk(editor.view("motorunit", Map.of("pool", "SOL")));
+        assertThat(part.rows()).extracting(ScreenView.Row::label).as("the other muscles, in order")
+                .containsExactly("EMG of MG", "EMG of LG", "EMG of TA");
+        List<ScreenView.Cell> cells = part.rows().stream().flatMap(r -> r.cells().stream()).toList();
+        assertThat(cells).extracting(ScreenView.Cell::value).as("untouched: no crosstalk").containsOnly("0.0");
+        assertThat(editor.save().config().settings()).as("untouched: nothing stored").doesNotContainKey("emgCrosstalk");
+
+        assertThat(editor.apply("motorunit", Map.of("pool", "SOL"), Map.of(cells.get(0).name(), "0.12"))).isEmpty();
+        LegacyConfig saved = editor.save().config();
+        assertThat(saved.settings().get("emgCrosstalk")).isEqualTo(Map.of("MG>SOL", 0.12));
+        assertThat(crosstalk(LegacyEditor.open(saved, 5000, 0.05).view("motorunit", Map.of("pool", "SOL")))
+                .rows().get(0).cells().get(0).value()).isEqualTo("0.12");
+        assertThat(crosstalk(LegacyEditor.open(saved, 5000, 0.05).view("motorunit", Map.of("pool", "MG")))
+                .rows().stream().flatMap(r -> r.cells().stream()).map(ScreenView.Cell::value))
+                .as("the electrode over the gastrocnemius picks up nothing").containsOnly("0.0");
+
+        assertThat(editor.apply("motorunit", Map.of("pool", "SOL"), Map.of(cells.get(1).name(), "1.5")))
+                .singleElement().asString().contains("Fraction at the electrode");
+    }
+
+    private static ScreenView.Section crosstalk(ScreenView view) {
+        return view.sections().stream().filter(s -> "Crosstalk at the electrode (new in ReMoto 4.8)".equals(s.title()))
+                .findFirst().orElseThrow();
+    }
+
     private static ScreenView.Section fasciculations(ScreenView view) {
         return view.sections().stream().filter(s -> "Fasciculations (new in ReMoto 4.8)".equals(s.title()))
                 .findFirst().orElseThrow();

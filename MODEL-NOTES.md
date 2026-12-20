@@ -127,6 +127,7 @@ The status is what the comparison found, in its condition only:
 | Interval from a fasciculation to its F response | the same, `fasciculationRate` 2 and `recurrentDischarge` 1 | Kleine et al. (2012), the gastrocnemius in ALS and in BFS (published values) | 31.35 to 37.50 ms in the soleus, against peaks at 35 (ALS) and 32 ms (BFS) | 150 ms, seed 1, step 0.05 ms; the fasciculations with no other spike of their unit within the way there and back; another muscle of the same nerve | reproduces | section 30; `FasciculationTest` |
 | Fasciculations, without the option | every public scenario | — | no motoneuron fires on its own | `fasciculationRate` absent or 0, the default | absent (by default) | `FasciculationTest`; issue #129 |
 | Area of an epoch of 300 ms of the surface EMG of the TA in its strongest contraction, which the index of the number of motor units (MUNIX) asks to be above 20 mV·ms | `recruitment-ta-trapezoid` with the tract constant at 250 spikes/s, the maximal contraction of the scenarios, and at 1000 | the criterion of Zhou, Li and Rymer (2012) (published value) | 10.4 to 11.8 mV·ms at 250 spikes/s, so no epoch passes; 34.3 at 1000, with the whole pool firing | subjects 1 to 3 at 250 and 1 at 1000, seed 1, step 0.05 ms, the EMG without noise | does not reproduce | section 31 |
+| Crosstalk of the surface EMG between muscles, without the option | every public scenario | De Luca and Merletti (1988), Germer et al. (2021) and others, section 32 (published values) | the EMG of each muscle has none of the others in it | `emgCrosstalk` absent or 0, the default | absent (by default) | `EmgCrosstalkTest`; issue #111 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -6107,3 +6108,111 @@ Over the same subject without loss:
 - None of the numbers is set against those published for the tibialis anterior of people.
 - The contractions do not recruit the largest units (235 to 239 of the 350 fire at 250 spikes/s). Without
   adoption their EMG is the same with 350 and 263 units, so that loss reaches the index by the M wave alone.
+
+## 32. Crosstalk: the EMG of the other muscles at the electrode over a muscle
+
+**What is asked (issue #111).** The surface EMG over a muscle picks up part of the potentials of the
+muscles around it: crosstalk, by volume conduction. In ReMoto the EMG of each muscle was its own, with
+none of the others in it, so comparing the EMG of the soleus of the model with that of people
+overstated how apart the muscles are. Here an option that adds to the EMG at the electrode over a
+muscle a constant fraction of the EMG of each other muscle, and the values measured in people.
+
+**Two ways of giving it.** A study gives the crosstalk from a source muscle j at the electrode over a
+muscle i either as a fraction of the signal of j at its own electrode, which is the fraction of the
+setting, c, or as a fraction of the EMG of i at its electrode, r, which is how most studies give it.
+The two differ by the ratio of the amplitudes of the two muscles in the task:
+c = r × A<sub>i</sub> / A<sub>j</sub>, with A the amplitude of the EMG of each muscle at its own
+electrode. A value of r summed over several sources cannot be split by source without the share of
+each.
+
+**What was measured in people.**
+
+- **Tibialis anterior to soleus, as a fraction of the source (c).** Under a selective maximal
+  electrical stimulation of the tibialis anterior in 12 people, the M wave detected over the soleus was
+  3.0 to 8.0% of that detected over the tibialis anterior peak to peak, 3.4 to 9.1% in average rectified
+  value and 2.0 to 9.8% in RMS; over the peroneus brevis, 4.0 to 20.0, 3.5 to 10.0 and 3.0 to 10.0%.
+  The authors conclude that a signal over a leg muscle of up to 16.6% of that over a neighbour, peak to
+  peak, may be crosstalk (De Luca and Merletti, 1988, Electroencephalogr Clin Neurophysiol 69:568,
+  doi:10.1016/0013-4694(88)90169-1, abstract read; it does not give the electrodes).
+- **Triceps surae to tibialis anterior, as a fraction of the target (r).** With the triceps surae
+  excited through the tibial nerve at the level of its maximal voluntary effort, the crosstalk in the
+  EMG of the tibialis anterior averaged 12.2 and 10.2% MVE (of the maximal voluntary effort, as the
+  abstract gives it) with single differential electrodes at a large and a small spacing, and about 5% with double
+  differential and branched electrodes (Koh and Grabiner, 1993, J Biomech 26 Suppl 1:151,
+  doi:10.1016/0021-9290(93)90086-t, abstract read). In isometric contractions of 10 people, the ratio of
+  the crosstalk to the signal of the tibialis anterior approached a mean of 50% with a single
+  differential spacing of 40 mm, the triceps surae at 80% MVC and the tibialis anterior at 10% MVC, and
+  was smallest at 10 mm; in the walking of 8 people it reached 23% with a single differential disk at
+  22 mm, 17% with a single differential bar at 10 mm and 8% with a double differential bar at 10 mm
+  (De Luca, Kuznetsov, Gilmore and Roy, 2012, J Biomech 45:555, doi:10.1016/j.jbiomech.2011.11.010,
+  read in full).
+- **Within the triceps surae, as a fraction of the target (r).** In isometric plantar flexion at 30%
+  MVC in 9 men, with grids over the medial and the lateral gastrocnemius (8 mm between electrodes) and
+  the soleus (10 mm), the crosstalk rebuilt from the decomposed motor units of the measured neighbours,
+  its RMS summed and divided by the RMS of the EMG of the muscle, was about 27% in the lateral
+  gastrocnemius, 15% in the medial and 29% in the soleus, and 41% and 44% in the lateral gastrocnemius
+  and the soleus in monopolar recordings; the authors write that nearly 40% of the signal over the
+  lateral gastrocnemius is crosstalk of the medial. About 46, 54 and 25% of the motor units of the
+  lateral gastrocnemius, the medial and the soleus gave significant crosstalk. Spatial filtering
+  reduced it; it had a small effect on the power spectrum and overestimated the correlation between
+  the EMG of two muscles (Germer, Farina, Elias, Nuccio, Hug and Del Vecchio, 2021, J Appl Physiol
+  131:808, doi:10.1152/japplphysiol.01041.2020, accepted manuscript read in full). In 5 people
+  standing, the action potentials of 35 units of the soleus on the surface over the gastrocnemius were
+  6% of the amplitude of those of 31 units of the gastrocnemius, and did not get smaller with the
+  electrodes closer than 4 cm (Vieira, Botter, Muceli and Farina, 2017, Sci Rep 7:13300,
+  doi:10.1038/s41598-017-13369-1, abstract read).
+- **Shares of the surface signal.** In 11 people doing manual muscle tests, the integrated surface EMG,
+  normalised, regressed on the EMG of wires in the muscles: over the soleus 0.36 of the soleus, 0.31 of
+  the gastrocnemius, 0.22 of the tibialis posterior and 0.11 of a term the abstract does not define;
+  over the gastrocnemius 0.60 of it ("60" in the abstract), 0.19 of the soleus, 0.13 of the tibialis
+  posterior and 0.08 of that term (Perry, Easterday and Antonelli, 1981, Phys Ther 61:7,
+  doi:10.1093/ptj/61.1.7, abstract read).
+- **Antagonists.** In maximal isometric plantar flexion and dorsiflexion of 8 people, the EMG of the
+  tibialis anterior and of the three heads of the triceps surae as antagonists was 7 to 23% of its
+  maximum, while ultrasound showed their fascicles did not shorten, and it was larger with 4 cm than
+  with 2 cm between the electrodes: the authors take it as crosstalk (Raiteri, Cresswell and Lichtwark,
+  2015, J Appl Physiol 118:1193, doi:10.1152/japplphysiol.00825.2014, abstract read).
+
+Only De Luca and Merletti (1988) give the fraction of the setting itself: 0.02 to 0.10 from the
+tibialis anterior to the soleus, under a maximal stimulation. The others depend on how strongly each
+muscle contracts, on the electrodes (single or double differential, the spacing) and on where they
+sit. No default value is taken from them: the matrix stays at 0, and a scenario that uses it writes
+the fractions of the recording it is compared with, converted with the amplitudes of its own run.
+
+**The rule** (`emgCrosstalk`, "source>electrode" of two muscles with motor units → a fraction from 0
+to 1; engine `xtk1`). For each muscle with a fraction above 0 onto it, the run writes
+`emg-eletrodo-bruto-<muscle>`, the sum of the MUAPs of that muscle (with the attenuation, as
+`emg-bruto-<muscle>`) plus, for each other muscle, the fraction times the sum of the MUAPs of that
+muscle, sample by sample; and `emg-eletrodo-<muscle>`, that sum with the noise and the filter of
+`emg-<muscle>`: uniform noise of mean |EMG| × `noiseEMG`, from the generator of the noise of the
+muscle under the electrode, and the band-pass of 50 to 1000 Hz. A muscle whose EMG is not written,
+because it has no active unit, adds nothing. The EMG of each muscle, its force and every other output
+do not change.
+
+The rule leaves out the change of the waveform of the potentials of another muscle on their way to
+the electrode, which depends on the distance and on the unit: the fraction is the same at every
+frequency and for every unit, so what reaches the electrode is a scaled copy of the EMG of the source,
+which may overstate the correlation between two electrodes compared with people (not tested). It
+leaves out the muscles that ReMoto does not have (the peronei, the tibialis posterior, the flexors of
+the toes), a fraction that changes with the angle of the ankle or with the contraction, and the
+electrodes themselves: one fraction per pair stands for one way of recording.
+
+**The tests** (`EmgCrosstalkTest`; `projectfr-h-reflex-m-wave` with the two gastrocnemii turned on
+besides the soleus and a pulse of 60 mA on the posterior tibial nerve, 30 ms, seed 1, step 0.05 ms):
+
+- fractions of 0 give the outputs of the scenario without the key, bit for bit, and no electrode
+  output;
+- with 0.1 from the medial gastrocnemius and 0.2 from the lateral to the soleus, and 0.05 from the
+  soleus to the lateral gastrocnemius, the raw EMG at the electrode over the soleus is, at every
+  sample, `emg-bruto-SOL` + 0.1 × `emg-bruto-MG` + 0.2 × `emg-bruto-LG`, and that over the lateral
+  gastrocnemius `emg-bruto-LG` + 0.05 × `emg-bruto-SOL`, to the last bit; the filtered one is that sum
+  with the noise and the filter of the muscle, to 1e-12 mV; every other output is that of the run
+  without the key, and the catalog lists the four new ones. The largest raw EMG of the M wave is 5.134
+  mV in the soleus, 4.406 in the medial gastrocnemius and 2.088 in the lateral, and the crosstalk adds
+  up to 0.838 mV at the electrode over the soleus;
+- a fraction of −0.1, 1.5 or NaN is refused; "SOL>SOL" and a muscle that is not in the scenario are
+  refused by the validator (`ScenarioValidatorTest`); the editor writes the fractions above 0, reads
+  them back and refuses 1.5 (`LegacyEditorTest`).
+
+No default of the model was changed: without the key there is no electrode output, and the public
+scenarios keep their references.
