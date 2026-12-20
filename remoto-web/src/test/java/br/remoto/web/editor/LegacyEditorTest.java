@@ -450,6 +450,7 @@ class LegacyEditorTest {
         form.put(listCell(stimulation, 2, "PTN", "Axon threshold").name(), "charge");
         form.put(listCell(stimulation, 2, "PTN", "Time constant, sensory axons").name(), "0.7");
         form.put(listCell(stimulation, 2, "PTN", "Steps of each pulse").name(), "first");
+        form.put(listCell(stimulation, 2, "PTN", "Threshold fluctuation").name(), "0.0165");
         assertThat(editor.apply("stimulation", Map.of(), form)).isEmpty();
 
         ScreenView sensory = editor.view("sensory", Map.of("pool", "SOL"));
@@ -464,6 +465,7 @@ class LegacyEditorTest {
         assertThat(ptn.get("thresholdModel")).isEqualTo("charge");
         assertThat(ptn.get("tauSensory")).isEqualTo(0.7);
         assertThat(ptn.get("pulseSteps")).isEqualTo("first");
+        assertThat(ptn.get("thresholdFluctuation")).isEqualTo(0.0165);
         assertThat(((Map<?, ?>) saved.settings().get("nerveStimulus")).containsKey("CPN")).isFalse();
 
         LegacyEditor reopened = LegacyEditor.open(saved, 5000, 0.05);
@@ -473,6 +475,8 @@ class LegacyEditorTest {
         assertThat(listCell(stimulation2, 2, "CPN", "Axon threshold").value()).isEqualTo("current");
         assertThat(listCell(stimulation2, 2, "PTN", "Steps of each pulse").value()).isEqualTo("first");
         assertThat(listCell(stimulation2, 2, "CPN", "Steps of each pulse").value()).isEqualTo("original");
+        assertThat(listCell(stimulation2, 2, "PTN", "Threshold fluctuation").value()).isEqualTo("0.0165");
+        assertThat(listCell(stimulation2, 2, "CPN", "Threshold fluctuation").value()).isEqualTo("0.0");
         ScreenView sensory2 = reopened.view("sensory", Map.of("pool", "SOL"));
         assertThat(row(sensory2, 1, "Gamma order").cells().get(orders.headers().indexOf("Ia")).value()).isEqualTo("4");
         assertThat(row(sensory2, 1, "Gamma order").cells().get(orders.headers().indexOf("II")).value()).isEqualTo("0");

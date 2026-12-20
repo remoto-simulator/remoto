@@ -1405,6 +1405,8 @@ public final class LegacyScreens {
                         Field.number("Time constant, sensory axons", "ms", "tauSensory")
                                 .onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD),
                         pulseSteps().onlyWith(byAxonThreshold(), NerveVO.CHARGE_THRESHOLD, NerveVO.NODE_THRESHOLD),
+                        // under any threshold: the stimulus is what each axon meets (issue #127)
+                        Field.number("Threshold fluctuation", null, "thresholdFluctuation").between(0.0, 0.99),
                         // no value: the node at 36 °C, as before (issue #124), which the field shows (#140)
                         Field.number("Temperature of the nodes", "°C", "nodeTemperature")
                                 .between(Temperature.MIN, Temperature.MAX)
@@ -1474,6 +1476,13 @@ public final class LegacyScreens {
                                 + " the train carries more charge than the others. With the other two choices every"
                                 + " pulse lasts the same: the steps of the first pulse, or the pulse width divided by"
                                 + " the time step.",
+                        "Threshold fluctuation: the coefficient of variation of the threshold of each axon from"
+                                + " one stimulus to the next, in fractions of the threshold. In the original (0) an axon"
+                                + " keeps one threshold for the whole run, and the same stimulus always fires the same"
+                                + " axons. Above 0, each axon draws a new threshold at each pulse, around its own, so a"
+                                + " stimulus near it fires the axon at some times and not at others, and the units of the M"
+                                + " wave alternate. In nine human motor axons it was 0.0165 \u00B1 0.0026 (Hales et al., 2004, J"
+                                + " Physiol 559:953).",
                         "Node of Ranvier: each axon has, at the stimulus site, a node and its internode with the"
                                 + " channels of the human axon model of Bostock (transient and persistent Na\u207A,"
                                 + " fast and slow K\u207A, h current, leak and Na\u207A/K\u207A pump), with the"
