@@ -537,7 +537,9 @@ public class SynapsesFactory
 	 * settings "tractSizeWeight", issue #159): max(1, (Rn0 / Rn)^k), with Rn the input resistance of the
 	 * motoneuron and Rn0 the lowest among the S units of the nucleus, that of its last S unit. The S units
 	 * keep the weight 1 and the FR and FF units get more as they grow. Without the setting, or without S
-	 * units, every weight is 1, as in the original.
+	 * units, every weight is 1, as in the original. The power is that of {@link StrictMath}, the same
+	 * bits on every machine: with {@link Math#pow} (engine {@code tsw1}) about one weight in ten came
+	 * out one ulp apart on x86-64 and on arm64, and the scenarios with the setting parted.
 	 *
 	 * @param mnNucleus the motoneurons of one nucleus, in the order of the pool
 	 */
@@ -567,7 +569,7 @@ public class SynapsesFactory
 			return weights;
 
 		for(int m = 0; m < weights.length; m++)
-			weights[m] = Math.max(1.0, Math.pow(rn0 / rn[m], k));
+			weights[m] = Math.max(1.0, StrictMath.pow(rn0 / rn[m], k));
 		return weights;
 	}
 

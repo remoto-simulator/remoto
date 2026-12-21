@@ -221,7 +221,7 @@ public final class ThresholdTracking {
         for (int i = 0; i + 1 < n; i++) {
             if (y[i] > 0 && y[i + 1] <= 0 && Double.isFinite(y[i])) {
                 double share = y[i] / (y[i] - y[i + 1]);
-                refractory = Math.exp(Math.log(x[i]) + share * (Math.log(x[i + 1]) - Math.log(x[i])));
+                refractory = StrictMath.exp(StrictMath.log(x[i]) + share * (StrictMath.log(x[i + 1]) - StrictMath.log(x[i])));
                 break;
             }
         }

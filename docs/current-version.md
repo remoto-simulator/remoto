@@ -1604,7 +1604,7 @@ original:
   `MODEL-NOTES.md`.
 - **Weight of the tracts by the size of the motoneuron** (the *Exponent of the weight of the tracts
   by size* field, in the part *Weight of the tracts by the size of the motoneuron* of the
-  motoneurons; `tractSizeWeight`: "nucleus" → an exponent from 0 to 4, issue #159, engine `tsw1`):
+  motoneurons; `tractSizeWeight`: "nucleus" → an exponent from 0 to 4, issue #159, engine `tsw1`; `tsw2` since the weight goes through `StrictMath.pow`):
   each synapse of a descending tract on a motoneuron of the pool has its maximal conductance times
   max(1, (Rn0 / Rn)^k), with Rn the input resistance of the motoneuron, Rn0 that of the S unit of
   lowest input resistance and k the exponent. The S units keep the conductance of the original; the

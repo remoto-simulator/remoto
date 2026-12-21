@@ -112,7 +112,7 @@ public final class MotoneuronCharacterization {
             m.stepSoma(t);
             double gap = vInf - m.vs();
             if (t >= fitFromMs && gap > Math.abs(vInf) * 1e-9) {
-                points.add(new double[] {t, Math.log(gap)});
+                points.add(new double[] {t, StrictMath.log(gap)});
             }
         }
         if (points.size() < 3) {

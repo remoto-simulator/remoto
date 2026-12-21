@@ -16,7 +16,21 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1-fdp1-tsd1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1`.
+
+### Results changed
+
+- **The weight of the tract by size has the same bits on every machine** (engine `tsw2`, issue
+  #171). The setting `tractSizeWeight` (issue #159, below) computed its weights with `Math.pow`,
+  whose last bit on x86-64 differs from that of `StrictMath.pow` in about one weight in ten, so the
+  five public scenarios with it (A19 to A22 and A24) gave other results on macOS arm64 than on Linux
+  and Windows. The weight now goes through `StrictMath.pow`, as every other transcendental function
+  of the core since `strict1`, and the references of the five were made again; no other scenario
+  changed. Those five came in after 4.7.0, so no released result moves. `StrictMathOnlyTest` fails
+  on any call of `Math.pow`, `Math.exp`, `Math.log` and their kin in the core. Measured again by the
+  commands of their campaigns, the numbers the notes and the descriptions give for A19, A20, A21 and
+  A24 hold, but for two in their last figure: 24.46 instead of 24.47 N·m in the force–length table
+  of A19, and 219.1 to 219.7 instead of 219.8 N·m in A21 (section 1 of MODEL-NOTES.md).
 
 ### Added
 
@@ -409,7 +423,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     1 to 3. With the exponents 1.5 and 2, a sensitivity, the nuclei fire whole from 325 and 225
     spikes/s.
   - **What it gives:** all 1760 units fire, the median S unit at 36 to 37 Hz; the torque at 0° is
-    219.1 to 219.8 N·m with the SOCDS, 1.21 times the 180.7 N·m of section 15, and 173.2 to 173.3
+    219.1 to 219.7 N·m with the SOCDS, 1.21 times the 180.7 N·m of section 15, and 173.2 to 173.3
     N·m with the Hill muscle.
   - **What does not reproduce:** the torque is above the 126.7 ± 29.4 N·m of plantar flexion of 14
     men (Stafilidis and Sickinger, 2019), whose torque includes the other plantar flexors, and the S

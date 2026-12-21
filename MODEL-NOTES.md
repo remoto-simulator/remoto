@@ -46,7 +46,7 @@ The status is what the comparison found, in its condition only:
 | Peak rate and rate at recruitment in that contraction in the clone with the whole pool of the TA | A20 as published | OSF 3maut, the young adults (CC BY 4.0) | peak 18.9 [16.1, 21.0] spikes/s, against 15.3 [13.8, 16.9]; at recruitment 7.3 [4.8, 9.1], against 8.6 [7.4, 10.2], with the median 0.1 spikes/s below the first quartile of the people (5.5 in A13) | seeds 1 to 5, step 0.05 ms | does not reproduce (peak, at recruitment) | section 17 |
 | Maximal torque of dorsiflexion, older against young adults | A24 (`delta-f-ta-triangle-ageing-calibrated`) with the tract in a Poisson process at 400 spikes/s, against A20 | McNeil et al. (2005), the abstract | 40% of the young model, 10.60 against 26.49 N·m: the largest 40% of the units hold 72% of the twitches, and the units that stay are 1.32 times stronger; the people keep their strength at about 65, with a MUNE 39% lower | seed 1, 5 s, the mean from 2 to 4.9 s, step 0.05 ms | does not reproduce | section 35 |
 | Peak rate and rate at recruitment in the triangle of the TA, older against young adults | A24 as published, against A20 | OSF 3maut, the young and the older adults (CC BY 4.0) | medians from 7.7 to 4.8 spikes/s at recruitment and from 19.2 to 13.3 at the peak (−38 and −31%), against from 8.6 to 7.2 and from 15.3 to 13.4 (−16 and −13%): the direction of people, more than twice as much | seed 1, step 0.05 ms | does not reproduce | section 35 |
-| ΔF in the triangle of the TA in the ageing variant | A24 as published | OSF 3maut, the older adults (CC BY 4.0) | 0.14 [−0.44, 0.83] spikes/s over 70 units, against 2.51 (units) and 2.29 (participants): the dendritic persistent current is off, as in A20; section 17.1 gives what turns it on | seed 1, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 35 |
+| ΔF in the triangle of the TA in the ageing variant | A24 as published | OSF 3maut, the older adults (CC BY 4.0) | 0.14 [−0.44, 0.82] spikes/s over 70 units, against 2.51 (units) and 2.29 (participants): the dendritic persistent current is off, as in A20; section 17.1 gives what turns it on | seed 1, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 35 |
 | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | 0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | Torque SD in a sustained plantarflexion near 47% MVC | `projectfr-force-variability` as published | Watanabe et al. (2013), Table 3 (published values) | 0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects) | seeds 1 to 4, 6 to 16 s | reproduces | section 11 |
@@ -113,7 +113,7 @@ The status is what the comparison found, in its condition only:
 | Maximal torque of the TA against the angle with the whole pool recruited (force–length) | A11 with the Hill muscle, Poisson 1000 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (26.6 N·m), 0.86 of it at −25° and 0.82 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.6 |
 | Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA | A19 (`recruitment-ta-maximal-calibrated`) at −15°, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 24.10 to 24.54 N·m (Hill) and 24.31 to 24.76 N·m (SOCDS), against an estimated 17.4 to 29.9 N·m for the TA (57% of the 30.5 to 52.5 N·m of all the dorsiflexors). With the continuous membrane not measured again (issue #143: the rate already fails) | seeds 1 to 3, mean of 1.5 to 2.5 s | against the share of the TA, the comparison the authors chose (an estimate): reproduces with both muscles | sections 23.7 and 2.1 |
 | Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool | A19 as published | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | all 350 units fire; median S unit 34 Hz, FR and FF units 32 to 35 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it. With the continuous membrane (issue #143), at 241 spikes/s for the same torque, the S units at 45.6 to 47.0 Hz | seeds 1 to 3, 1.5 to 2.5 s | reproduces; does not reproduce with the continuous membrane | sections 23.7 and 2.1 |
-| Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | A21 (`recruitment-triceps-maximal-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values) | 219.1 to 219.8 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010) | seeds 1 to 3, mean of 1.5 to 2.5 s | does not reproduce | section 23.8 |
+| Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | A21 (`recruitment-triceps-maximal-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values) | 219.1 to 219.7 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010) | seeds 1 to 3, mean of 1.5 to 2.5 s | does not reproduce | section 23.8 |
 | Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei | A21 as published; A21 with the `gKQ` of A22 | Kallio et al. (2013), soleus, table 1 (published values) | all 1760 units fire; median S unit 36 to 37 Hz, FR and FF units 37 to 43 Hz, against 19.9 ± 7.3 Hz (8 units of 5 men). With the `gKQ` of A22: S 19 Hz, FR and FF 22 to 25 Hz | seeds 1 to 3, 1.5 to 2.5 s | does not reproduce (A21); reproduces (with the `gKQ` of A22) | sections 23.8 and 15.3 |
 | Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) | the keys of A19 on A11, with the Hill muscle and `cdJointModel` "imposed" | Bradford et al. (2023), 6 people (CC0) | 0.81 at 30 °/s and 0.60 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.37 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.7 |
 | Maximal torque of the TA against the angle in the clone with the whole pool (force–length) | the keys of A19 on A11, with the Hill muscle | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (25.1 N·m), 0.85 of it at −25° and 0.83 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.7 |
@@ -167,6 +167,24 @@ the intrinsics on every platform, Linux included. After it, all three give 59/59
 The practical consequence for anyone working on the engine: a red suite after a code change is
 **not** platform noise. Regenerating references is a deliberate change of bits and needs the reason
 written into the reference file, as it is there.
+
+**A relapse, and the guard against the next one** (21/12/2026). The weight of the tract by size of
+issue #159 (engine `tsw1`) came in with `Math.pow`, which on x86-64 gives another last bit than
+`StrictMath.pow` in about one argument in ten (197 409 of 2 000 000 at exponent 1.75, bases from
+0.02 to 1). The suite passed on Linux and on Windows; on macOS arm64 the five public scenarios with
+the setting (A19 to A22 and A24) gave other golden masters, and no other did. Engine `tsw2` computes
+the weight with `StrictMath.pow`, and the references of those five scenarios were made again; the
+other scenarios do not use the setting and kept theirs. `StrictMathOnlyTest` now fails on any
+transcendental function of `Math` in the core, with the file and the line.
+
+The numbers that sections 17, 23.7, 23.8 and 35 give for A19, A20, A21 and A24 were measured again
+with `tsw2`, by the commands of their campaigns. The runs part from those of `tsw1` only from the
+fourth or fifth significant figure, and two numbers moved in the last figure they show: the torque
+of A19 at 0° in the force–length table of section 23.7 (24.47 → 24.46 N·m) and the top of the
+torque of A21 at 300 spikes/s with the SOCDS muscle (219.8 → 219.7 N·m). The maximal torque of A20
+is 26.4899 N·m against 26.4897, and its calibration gives the same 197.506 spikes/s at 20%. The
+other tables of those sections that name `tsw1` (the grids of the exponent, the neighbours of k)
+were not run again.
 
 ## 2. The integration step
 
@@ -5314,7 +5332,7 @@ keys of the clone on A11 and the Hill muscle, at 400 spikes/s, seed 1:
 
 | angle (°) | −25 | −20 | −15 | −10 | −5 | 0 | 5 | 10 | 15 |
 |---|---|---|---|---|---|---|---|---|---|
-| Hill (N·m) | 21.41 | 23.23 | 24.54 | 25.10 | 25.02 | 24.47 | 23.52 | 22.24 | 20.72 |
+| Hill (N·m) | 21.41 | 23.23 | 24.54 | 25.10 | 25.02 | 24.46 | 23.52 | 22.24 | 20.72 |
 | over the highest | 0.85 | 0.93 | 0.98 | 1.00 | 1.00 | 0.97 | 0.94 | 0.89 | 0.83 |
 | length of the muscle over its optimal | 1.12 | 1.07 | 1.02 | 0.97 | 0.92 | 0.87 | 0.82 | 0.78 | 0.73 |
 
@@ -5393,7 +5411,7 @@ of the medial gastrocnemius stay silent in seed 2. Seeds 1 to 3:
 | tract (spikes/s) | median S; FR; FF (Hz) | SOCDS: force over the maximal, SOL / MG / LG | SOCDS at 0° (N·m) | Hill at 0°: force over the maximal, SOL / MG / LG | Hill at 0° (N·m) |
 |---|---|---|---|---|---|
 | 275 | 34; 33 to 35; 33 to 35 | 0.93 / 0.90 to 0.91 / 0.90 to 0.91 | 211.8 to 212.9 | 0.87 / 0.76 to 0.77 / 0.73 to 0.74 | 168.5 to 168.9 |
-| 300 | 36 to 37; 37 to 39; 39 to 43 | 0.96 / 0.94 / 0.94 to 0.95 | 219.1 to 219.8 | 0.89 / 0.79 / 0.75 to 0.76 | 173.2 to 173.3 |
+| 300 | 36 to 37; 37 to 39; 39 to 43 | 0.96 / 0.94 / 0.94 to 0.95 | 219.1 to 219.7 | 0.89 / 0.79 / 0.75 to 0.76 | 173.2 to 173.3 |
 | 325 | 38 to 39; 40.5 to 42; 45 to 49 | 0.97 / 0.96 to 0.97 / 0.96 to 0.97 | 223.2 to 223.5 | 0.90 / 0.81 / 0.77 | 175.6 to 175.8 |
 
 The rates are those of the SOCDS runs; with the Hill muscle they differ by 1.5 Hz at most. With the
@@ -5413,7 +5431,7 @@ forces of configuration 24 the same command gives 347.6 N·m (seed 1, the SOCDS)
   against the axis of the dynamometer (118.0 ± 30.4 N·m as measured), and the authors cite 115 to
   161 N·m for healthy men (Stafilidis and Sickinger, 2019, PLoS ONE 14:e0219840, doi
   10.1371/journal.pone.0219840, read in full). The clone gives 173.2 to 173.3 N·m with the Hill
-  muscle and 219.1 to 219.8 N·m with the SOCDS, above the mean and one deviation of those men (156.1
+  muscle and 219.1 to 219.7 N·m with the SOCDS, above the mean and one deviation of those men (156.1
   N·m) and above the range they cite. The torque of the people is that of all the plantar flexors; in
   Arnold et al. the tibialis posterior, the long flexors of the toes and the peronei hold 32% of the
   peak force of the plantar flexors (2576 of 8076 N). The triceps of ReMoto alone gives more than the
@@ -5429,7 +5447,7 @@ forces of configuration 24 the same command gives 347.6 N·m (seed 1, the SOCDS)
   same command gives S units at 19 Hz (seeds 1 to 3).
 
 **The levels in % MVC** (point 5 of issue #164). The levels of sections 15, 21 and 23.5 are
-fractions of 180.7 N·m, A12 at 250 spikes/s, which the whole nuclei raise to 219.1 to 219.8 N·m with
+fractions of 180.7 N·m, A12 at 250 spikes/s, which the whole nuclei raise to 219.1 to 219.7 N·m with
 the forces of Arnold et al. (1.21 times; the window and the duration differ: 2 to 5 s of 5 s in
 section 15). Those sections keep A12 and its maximum: their comparisons were not made again here.
 Section 15.3 calibrates the levels of A12 again with the keys of this clone, for issue #161.
@@ -8093,7 +8111,7 @@ own maximal torque: every 100 ms the rate that the calibration of A20 gives to 5
 |---|---|---|---|
 | peak of the torque | 19.3% of 26.49 N·m at 11.1 s | 19.8% of 10.60 N·m at 11.2 s | 20% MVC |
 | units that fire | 179 | 103 | |
-| ΔF, median [quartiles] (spikes/s) | 0.04 [−0.38, 0.52], 114 units | 0.14 [−0.44, 0.83], 70 units | 4.23 → 2.51 (units); 4.24 → 2.29 (participants) |
+| ΔF, median [quartiles] (spikes/s) | 0.04 [−0.38, 0.52], 114 units | 0.14 [−0.44, 0.82], 70 units | 4.23 → 2.51 (units); 4.24 → 2.29 (participants) |
 | rate at recruitment, median | 7.7 | 4.8 | 8.6 → 7.2 |
 | rate at derecruitment, median | 6.8 | 3.8 | 6.2 → 6.4 (participants) |
 | peak rate, median | 19.2 | 13.3 | 15.3 → 13.4 |
