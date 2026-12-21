@@ -91,6 +91,28 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     the MDF of the EMG falls 23 to 39 Hz, so the `DUR_EMG` of a clone that uses it, and the factor
     1.4 of the TA, are chosen with it in the batch of issue #152.
   - Off by default: no default changes, and the references of the public scenarios are the same.
+- **A queue per delay in the groups of synapses, as an option** (issue #172, engine suffix `sqo1`).
+  The synapses of one compartment of a neuron share one queue of the spikes received, taken out in
+  the order they were fired, as in the original and in projectFR: where their delays differ, a spike
+  through the short delay waits for one fired before it through the long one and starts with it.
+  Of the public scenarios only `modelo-completo` and `projectfr-postural-control` have such groups,
+  where the group II interneurons (5 ms, 4.3 in the TA) meet the Ia afferents, the noise and the
+  tracts (0.3 ms) on the dendrite of the motoneurons. In the Fortran every delay is 0.3 ms, so there
+  it never acts (section 21.5 of `MODEL-NOTES.md`).
+  - **The new setting `synapseQueueOrder`** (in the scenario; no field in the editor): `"fired"`,
+    the default, is the original; `"arrival"` gives each group one queue per delay, so a spike
+    waits only for those fired before it through its own delay. With one delay it is the original
+    spike for spike. A single queue by arrival, tried first, also reorders the groups with one delay,
+    because interneurons fire at instants interpolated within the step: made the default, it changed
+    five public scenarios at 40 ms, and the queue per delay only the two.
+  - **What it does** (seeds 1 to 3): in `modelo-completo` the soleus fires 8 to 16% fewer spikes and
+    its mean force falls 7 to 14%, nearly all in the burst of the first 200 ms, the TA does not move,
+    and the M waves at 1 s are the same; in `projectfr-postural-control` the triceps surae fires 1
+    to 19% less, and the body passes −5° 17 to 36 ms later (at about 1.7 s). The defect made spikes
+    that waited for an interneuron start together with it. Neither scenario is compared with people.
+  - **Left to the authors** (section 3 of the CONSTITUTION): whether `"arrival"` becomes the
+    default, with the references of the two scenarios remade, or stays an option. Off by default:
+    no default changes, and the references of the public scenarios are the same.
 - **The delays of the synapses of a tract drawn one by one, as an option** (issue #166, engine
   suffix `tsd1`). In the original every synapse of a descending tract on the motoneurons has the
   delay of its type (0.3 ms in the scenarios), so a spike of an axon reaches every motoneuron it
@@ -116,7 +138,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     were fired, not in that of their arrival, which is wrong where their delays differ; of the
     public scenarios, only `modelo-completo` and `projectfr-postural-control` have such groups (the
     group II interneurons at 4.3 to 5 ms on the dendrite of the motoneurons). Fixing it would change
-    their references, so it is recorded in section 21.4 and not fixed (issue #172).
+    their references, so it is recorded in section 21.4 and not fixed (issue #172, below: an
+    option).
   - **Left to the authors** (section 3 of the CONSTITUTION): the option is off by default and no
     clone uses it; whether one does, and with which spread, is their choice. The public scenarios and
     their references do not change.

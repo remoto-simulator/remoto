@@ -1300,6 +1300,15 @@ original:
   (1997). 0, the default, is none. No scenario uses it: a fall that brings the second reflex of a pair
   of pulses at 200 to 400 ms down to that of people depresses the trains at 5 Hz more than in people.
   Measures in `MODEL-NOTES.md`, section 14.5.
+- **A queue per delay in the groups of synapses** (`synapseQueueOrder`, issue #172; no field in the
+  editor). The synapses of one compartment of a neuron share one queue of the spikes received, taken
+  out in the order they were fired (`"fired"`, the default, the original's): where their delays
+  differ, a spike through the short delay waits for one fired before it through the long one.
+  `"arrival"` gives each group one queue per delay, so a spike waits only for those of its own delay;
+  with one delay it is the original spike for spike. Only `modelo-completo` and
+  `projectfr-postural-control` have groups with two delays (the group II interneurons on the
+  motoneurons): there the soleus fires up to 16% fewer spikes and the body falls up to 36 ms later.
+  Measures in `MODEL-NOTES.md`, section 21.5.
 - **Pulse and threshold of the nerve stimulus** (the *Nerve Stimulation* screen, `nerveStimulus`:
   nerve → `pulseWidth`, `thresholdModel`, `tauMotor`, `tauSensory`). The original's pulse is 1 ms
   long, and the axon fires when the intensity passes its threshold (`"current"`). By leaky charge
