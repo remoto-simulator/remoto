@@ -27,6 +27,9 @@ import br.remoto.core.simulation.setup.DynamicVO;
 // of the simulation, as always
 public class SynapsesFactory
 {
+	// the delays drawn for the synapses of the tracts (issue #166), created at the first one
+	private java.util.Random delays;
+
 	// the presynaptic inhibition of the terminals of the afferents on the motoneurons, by "type>pool" (issue #92)
 	private java.util.Map<String, PresynapticInhibition> presynaptic = java.util.Map.of();
 
@@ -115,7 +118,7 @@ public class SynapsesFactory
 					if( connectivity < rand || connectivity < 0.01 )
 						continue;
 
-					createSynapticConductance(conf, g, dtNeu, mnNeu, tractWeights[m]);
+					createSynapticConductance(conf, g, dtNeu, mnNeu, tractWeights[m], tractDelay(conf, dtNeu));
 				}
 
 				// -----------------
@@ -568,7 +571,33 @@ public class SynapsesFactory
 		return weights;
 	}
 
+	/**
+	 * The delay added to a synapse of a tract on a motoneuron (scenario settings "tractSynapticDelay",
+	 * issue #166): uniform from 0 to the spread of the tract, drawn once per synapse from a generator of
+	 * its own, so the draws of the connections do not change; 0 without the setting, and then nothing is
+	 * drawn.
+	 */
+	private double tractDelay(Configuration conf, Neuron tract)
+	{
+		NeuronVO vo = conf.getNeuronType(tract.getCdNucleus(), tract.getType());
+		double spread = vo == null ? 0 : vo.getSynapticDelaySpread();
+		if( spread <= 0 )
+			return 0;
+		if( delays == null )
+			delays = Rng.subjectIndependent("tractSynapticDelay");
+		return spread * delays.nextDouble();
+	}
+
 	public void createSynapticConductance(Configuration conf, ConductanceVO gType, Neuron neuronPre, Neuron neuronPos, double weight)
+	{
+		createSynapticConductance(conf, gType, neuronPre, neuronPos, weight, 0);
+	}
+
+	/**
+	 * @param extraDelay added to the delay of the type (ms); when it is not 0 the group of the synapse
+	 *                   takes the spikes in the order of their arrival
+	 */
+	public void createSynapticConductance(Configuration conf, ConductanceVO gType, Neuron neuronPre, Neuron neuronPos, double weight, double extraDelay)
 	{
 		if( gType == null )
 			return;
@@ -613,12 +642,12 @@ public class SynapsesFactory
 		{
 			if( soma )
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaExcitSynapses(), gType, weight, cd, conf );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaExcitSynapses(), gType, weight, cd, conf, extraDelay );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getSomaExcitSynapses() );
 			}
 			else
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendExcitSynapses(), gType, weight, cd, conf );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendExcitSynapses(), gType, weight, cd, conf, extraDelay );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getDendExcitSynapses() );
 			}
 		}
@@ -626,12 +655,12 @@ public class SynapsesFactory
 		{
 			if( soma )
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaInhibSynapses(), gType, weight, cd, conf );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaInhibSynapses(), gType, weight, cd, conf, extraDelay );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getSomaInhibSynapses() );
 			}
 			else
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendInhibSynapses(), gType, weight, cd, conf );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendInhibSynapses(), gType, weight, cd, conf, extraDelay );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getDendInhibSynapses() );
 			}
 		}
@@ -757,9 +786,12 @@ public class SynapsesFactory
 	}
 
 	// One synapse of br.remoto.core.model.synapse: gmax goes from nS to uS, scaled by the weight
-	private static Synapse addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd, Configuration conf)
+	private static Synapse addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd, Configuration conf,
+			double extraDelay)
 	{
-		return group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay(), dynamics(g.getDynamics(), conf));
+		if( extraDelay != 0 )
+			group.orderByArrival();
+		return group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay() + extraDelay, dynamics(g.getDynamics(), conf));
 	}
 
 	// Same reading as the original DynamicProperties: no VO means no dynamics, an unknown type too.

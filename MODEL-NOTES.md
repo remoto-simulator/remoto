@@ -89,13 +89,13 @@ The status is what the comparison found, in its condition only:
 | F wave: persistence, amplitude and latency, SOL, in the calibrated clone | `projectfr-h-reflex-m-wave-calibrated` (the MUAP keys of the `aidp-*` scenarios, the threshold by charge), 60 mA on the PTN; `recurrentDischarge` 0.02 to 0.03 | Fisher (1978), Table 1 (published values) | persistence 0.75, 0.81, 0.84, 0.87, 0.88, 0.94 and 0.94 with 0.02, 0.022, 0.023, 0.024, 0.025, 0.028 and 0.03, against 0.86 and 0.83; amplitude 209 to 250 µV, against 370 ± 169 and 350 ± 120 µV; minimum latency 28.35 to 28.40 ms, against 30.2 ± 2.7 and 30.5 ± 2.3 ms. With the continuous membrane (issue #143), the larger H reflex leaves 49 or 50 somas to invade, and the persistence with 0.023 is 0.74 (0.68 to 0.77); amplitude 217 to 235 µV; onset 28.40 to 28.50 ms | 60 stimuli for each of three seeds of the subject; the F wave on the EMG minus that of the same stimulus without the discharge; an F wave from 20 µV, onset at 10 µV; 67 or 68 somas invaded | reproduces (persistence with 0.023, the value of the clone; latency); does not reproduce (amplitude; the persistence with the continuous membrane) | sections 20 and 2.1 |
 | F wave: persistence, TA, in the calibrated clone | the same, 60 mA on the CPN; `recurrentDischarge` 0.001 to 0.03 | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | from 20 µV, 0.25, 0.33 and 0.47 with 0.0015, 0.002 and 0.003, against 0.32 and 0.33; from 0.1 mV, 0.37, 0.43 and 0.48 with 0.008, 0.0085 and 0.009, against 0.417 ± 0.033 (SE). With the continuous membrane (issue #143), 0.33 from 20 µV with 0.002 and 0.43 from 0.1 mV with 0.0085 | 60 stimuli, one seed of the subject; the F wave as in the row above; all 350 somas invaded | reproduces, with either membrane (Fisher's with 0.002, that of Liu et al. with 0.0085: the values of the editor) | sections 20 and 2.1 |
 | F wave, without the option | `projectfr-antidromic-stimulation` | — | the antidromic invasion of the soma is not sent back down the axon | `recurrentDischarge` absent or 0, the default | absent (by default) | `FWaveAbsenceTest`; issue #125 |
-| Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | `recruitment-triceps-constant-5-calibrated`, `-10-calibrated` and `-20-calibrated`: A12 with a constant command and the MUAP keys of the `aidp-*` scenarios; the TA, A11 so: its clone, with `DUR_EMG` × 1.4, waits for the batch of issue #152 | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus, because fewer of its units fire: without the cross terms between the units it is 0.5 and 6.2 Hz above at 5 and 20% (seeds 1 to 3), and the soleus with the 250 S units of the TA is level with it; with the positions of the soleus it stays 11 to 23 Hz above. The soleus owes its agreement to a synchrony of its units that people do not show: with the coherency between the trains of people in its cross terms it would be 142.5 to 146.8 Hz (seeds 1 to 3). With the continuous membrane and the commands recalibrated to the same torque (issue #143; `recruitment-triceps-constant-5-continuous-calibrated`, `-10-` and `-20-continuous-calibrated`), soleus 126.2 to 131.5 Hz, MG 139.5 to 151.0, LG 139.3 to 148.1: the same verdicts | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG, with either membrane); does not reproduce (MG at 10%, TA, the order of the muscles) | sections 21, 21.1, 21.2 and 2.1 |
+| Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the `aidp-*` scenarios | `recruitment-triceps-constant-5-calibrated`, `-10-calibrated` and `-20-calibrated`: A12 with a constant command and the MUAP keys of the `aidp-*` scenarios; the TA, A11 so: its clone, with `DUR_EMG` × 1.4, waits for the batch of issue #152 | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus, because fewer of its units fire: without the cross terms between the units it is 0.5 and 6.2 Hz above at 5 and 20% (seeds 1 to 3), and the soleus with the 250 S units of the TA is level with it; with the positions of the soleus it stays 11 to 23 Hz above. The soleus owes its agreement to a synchrony of its units that people do not show: with the coherency between the trains of people in its cross terms it would be 142.5 to 146.8 Hz (seeds 1 to 3). With the continuous membrane and the commands recalibrated to the same torque (issue #143; `recruitment-triceps-constant-5-continuous-calibrated`, `-10-` and `-20-continuous-calibrated`), soleus 126.2 to 131.5 Hz, MG 139.5 to 151.0, LG 139.3 to 148.1: the same verdicts. With the delays of the synapses of the tract spread over 10 ms, which gives the synchrony the width of people's (section 21.4), the soleus at 5% is 143.9 ± 7.9 Hz (seeds 1 and 2), 22 Hz above the people, and at 20% 149.0 (seed 1) | 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, LG, with either membrane); does not reproduce (MG at 10%, TA, the order of the muscles; SOL with the width of the synchrony of people) | sections 21, 21.1, 21.2, 21.4 and 2.1 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the default MUAP | A11 and A12 with a constant command | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | 170.2 to 220.8 Hz, against 96.5 to 141.1: 42 to 120 Hz above | as above | does not reproduce | section 21 |
 | Median frequency and duration of the surface MUAPs of the four muscles of the ankle | as the two rows above, the two stored units of each muscle | de Freitas and Kohn (2024), 294 MUAPs of 20 people, 10 per muscle (CC BY 4.0; data and code) | with the MUAP keys of the `aidp-*` scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms | the runs at 20% MVC above | open: the units a decomposition finds are not those the model stores | section 21 |
 | Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the positions of the units drawn in each seed | A11 and A12 with a constant command, the MUAP keys and the drawn positions (`muDistribution` 2) of the `aidp-*` scenarios (`ankle_emg_spectrum.py --muaps aidp-drawn`) | de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code) | at 5, 10 and 20%: soleus 123.6, 121.9 and 120.1 Hz, against 121.4, 120.3 and 130.3; MG 134.0, 134.2 and 130.6, against 122.9, 124.9 and 135.7; LG 147.3, 158.5 and 142.5, against 133.5, 136.1 and 141.1; TA 139.1, 143.8 and 142.6, against 96.5 to 99.8. The MG is lower than with the preset points in all nine runs, by 1.4 to 43.2 Hz | the triceps surae seeds 1 to 3, the TA seeds 1 to 5; step 0.05 ms, 2 to 12 s of `emg-bruto` | reproduces (SOL, MG, LG); does not reproduce (TA, the order of the muscles) | section 21.1 |
 | Ratio of the median frequency of the EMG to that of the surface MUAPs, four muscles of the ankle | A11 and A12 with a constant command and the MUAP keys of the `aidp-*` scenarios; the EMG rebuilt unit by unit without the cross terms between the units | de Freitas and Kohn (2024), 20 people, and 294 MUAPs of 20 people, 10 per muscle (CC BY 4.0; data and code) | the run over the EMG without the cross terms: soleus 0.79 to 0.85, MG 0.91 to 0.96, LG 0.93 to 1.00, TA 0.93 to 0.99; people, the EMG over the MUAPs: 0.82 to 0.88, 0.88 to 0.97, 0.95 to 1.00 and 0.94 to 0.97. The same order, the soleus the lowest | 5 and 20% MVC, seeds 1 to 3 | open: it takes the MUAPs a decomposition finds to stand for the EMG without the cross terms, which was not tested | section 21.1 |
 | Share of the surface MUAPs that the first-order Hermite–Rodriguez curve fits better than the second, four muscles of the ankle | A11 and A12 with a constant command and the MUAP keys of the `aidp-*` scenarios: the orders the engine gives the active units; `muapFirstOrderFraction` gives any share (issue #158) | de Freitas and Kohn (2024), 294 MUAPs of 20 people, 10 per muscle (CC BY 4.0; data and code); from grids, Hug et al. (2021, JAP), 860 MUAPs of 17 people (SOL, MG, LG), and Caillet et al. (2023), 720 MUAPs of 6 people (TA) (CC BY 4.0) | 42 to 59% of the active units, from the half the engine gives by default (the parity of the index, or a draw with the MUAP of the Fortran), which has no source, against 85 to 89% (bipolar, 20 mm) and 81 to 100% (grids, 4 to 20 mm apart, along and across the fibres); with the first order in all the units the rebuilt EMG falls 23 to 39 Hz | 5 and 20% MVC, seeds 1 to 3; people at 10 to 50% MVC | does not reproduce (the default); the share of people is an option, whose `DUR_EMG` was not chosen (issue #152); whether the averages of a decomposition stand for the MUAPs of the whole EMG was not tested | sections 21.1 and 21.3 |
-| Short-term synchrony between pairs of units of one muscle, and their coherency at the frequencies of the EMG, triceps surae | the runs of the row of the MDF with the MUAP keys of the `aidp-*` scenarios: A12 with a constant command, the spikes at the muscle | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | E (the spikes above chance within ±4.9 ms over those of the pair): soleus 0.0063 to 0.0128, against 0.0038 to 0.0059; MG 0.0058 to 0.0125, against 0.0082 to 0.0141; LG 0.0060 to 0.0115, against 0.0154 to 0.0157. In ReMoto 77 to 111% of it lies within ±1 ms, against 8 to 53%, and the mean coherency of the pairs from 100 to 200 Hz is 0.012 to 0.016, against −0.003 to 0.009. With the coherency of people in the cross terms the MDF of the soleus would rise 22 to 27 Hz, that of the MG 7 to 9 | ReMoto at 5, 10 and 20% MVC, units at 10 to 16 Hz, seeds 1 to 5, 2 to 12 s; people at 10, 30 and 50% MVC, units at 7 to 13 Hz, 10 s of each plateau, 8 to 17 people; both on a grid of 2048 Hz | does not reproduce (the soleus; the width of the peak and the coherency from 100 to 200 Hz in the three muscles); reproduces (E in the MG) | section 21.2; issue #166 |
+| Short-term synchrony between pairs of units of one muscle, and their coherency at the frequencies of the EMG, triceps surae | the runs of the row of the MDF with the MUAP keys of the `aidp-*` scenarios: A12 with a constant command, the spikes at the muscle | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | E (the spikes above chance within ±4.9 ms over those of the pair): soleus 0.0063 to 0.0128, against 0.0038 to 0.0059; MG 0.0058 to 0.0125, against 0.0082 to 0.0141; LG 0.0060 to 0.0115, against 0.0154 to 0.0157. In ReMoto 77 to 111% of it lies within ±1 ms, against 8 to 53%, and the mean coherency of the pairs from 100 to 200 Hz is 0.012 to 0.016, against −0.003 to 0.009. With the coherency of people in the cross terms the MDF of the soleus would rise 22 to 27 Hz, that of the MG 7 to 9. The peak is narrow because every synapse of a fibre of the tract has the same delay: with the option `tractSynapticDelay` (off by default) of 5 or 10 ms, E±1 is 0.27 to 0.43 of E and the coherency from 100 to 200 Hz 0.000 to 0.002 at 5% MVC (seeds 1 and 2; at 20%, seed 1, 0.29 to 0.34 and 0.000 to 0.001), with the same units and torque | ReMoto at 5, 10 and 20% MVC, units at 10 to 16 Hz, seeds 1 to 5, 2 to 12 s; people at 10, 30 and 50% MVC, units at 7 to 13 Hz, 10 s of each plateau, 8 to 17 people; both on a grid of 2048 Hz | does not reproduce (the soleus; the width of the peak and the coherency from 100 to 200 Hz in the three muscles); reproduces (E in the MG; the width and the coherency with the option of section 21.4) | sections 21.2 and 21.4; issues #155 and #166 |
 | Shape of the Ia response with no fusimotor drive to a ramp, a plateau and the release | `spindle-passive-stretch` as published, and the ramp to 0.05 and 0.15 L0 and from 0.95 L0 | Blum et al. (2017), cat (CC0) | rises on the ramp, settles on the plateau and nearly stops on the release: the mean rate over the release is 0.16 of the end of the plateau, against 0.21 (0.05–0.29), and the end of the ramp 2.10 times the plateau, against 1.33 (1.22–2.32) | seed 1, step 0.05 ms; 3.1 mm of the cat taken as 0.10 L0 | reproduces | section 22 |
 | Ia rate against the velocity of a ramp, 5 to 45 mm/s | eight ramps of 2.07 mm (0.067 L0) in the scenario of the row above | Blum et al. (2017), cat (CC0) | in the middle of the ramp v^0.18, against v^0.30 (0.17–0.46); the burst at its start over the middle rises from 0.67 to 1.65 with the velocity, against 0.70 at 5 to 8 mm/s and 0.50 above 38 mm/s (without the mass of the intrafusal fibres, 0.69 to 0.97, outside the engine); at the end of the fast ramps the rate falls with the length, which is already slowing down, where in the cat it does not | the same | reproduces (middle of the ramp); does not reproduce (start and end of the ramp) | section 22 |
 | Dependence of the Ia response on the history of stretch | `spindle-passive-stretch` as published (five triangles), and pairs of triangles 0, 1, 4 and 10 s apart | Blum et al. (2017), cat; Blum et al. (2020), rat (CC0) | the first triangle 1.005 times the other four, against 1.08 (1.05–1.57) in the cat and 1.54 (1.04–2.01) in the rat; the second of a pair 0.99 to 1.00 times the first at every interval, against 0.70, 0.85, 0.95 and 0.98 in the rat | the same | absent | section 22 |
@@ -4418,9 +4418,10 @@ Hz holds 0 in every muscle and level (in the soleus at 10%, −0.002 to 0.002).
   ones. In the soleus (seed 1, 5 and 10%) the last third of the units recruited has a coherency
   from 100 to 200 Hz of 0.018, the first third 0.012, and the 20 of largest MUAP at the skin 0.014
   and 0.020: in ReMoto the units a decomposition would find share more, not less.
-- **Where the narrow peak comes from was not tested.** A hypothesis: each spike of a fibre of the
-  descending tract reaches the motoneurons it contacts with the same delay, so the input the units
-  share arrives at the same instant in all of them. It is a question of its own (issue #166).
+- **Where the narrow peak comes from**: each spike of a fibre of the descending tract reaches the
+  motoneurons it contacts with the same delay, so the input the units share arrives at the same
+  instant in all of them. Drawing those delays widens the peak to that of people (section 21.4,
+  issue #166).
 - **The conditions differ.** The people push at 10 to 50% MVC and their units fire at 7 to 13 Hz;
   ReMoto runs at 5 to 20% MVC with units at 10 to 16 Hz. In the soleus E rises with the level in
   these people (0.0038 to 0.0059) and falls in ReMoto (0.0128 to 0.0063), so the ratio depends on
@@ -4474,7 +4475,8 @@ of jitter, at most 1).
 
 **What the authors decided** (issue #155; section 3 of the CONSTITUTION, with the scientific review
 of section 7 of CONTRIBUTING): the comparison is recorded with its conditions, and nothing in the
-model changes. Why the synchrony of ReMoto is so narrow is the question of issue #166.
+model changes. Why the synchrony of ReMoto is so narrow is the question of issue #166, answered in
+section 21.4.
 
 ### 21.3 The order of the curve of the MUAP: where the half comes from, and the MUAPs of grids
 
@@ -4567,6 +4569,132 @@ of section 7 of CONTRIBUTING):
 - **No `DUR_EMG` is chosen again here**, and the factor 1.4 of the TA is not checked again. A clone
   that uses the option has its `DUR_EMG` and the factor of the TA chosen with it, in the batch of
   calibrated clones of issue #152.
+
+### 21.4 Where the narrow peak comes from: every synapse of a fibre at the same instant
+
+**The peak of ReMoto is narrow because a spike of a fibre of the tract reaches every motoneuron it
+contacts at the same instant, 0.3 ms after it fires, through a conductance that falls with a τ of
+0.4 ms. Drawing the delay of each of those synapses, uniform from 0 to 5 or 10 ms, widens the peak
+to that of people at 5% MVC, with the same units, rates and torque, and raises the MDF of the
+soleus by 6 to 29 Hz; a slower conductance widens it as well, but the same command then recruits
+fewer units.** (Issue #166.)
+
+**What A12 gives the motoneurons.** In the runs of section 21 (A12, `recruitment-triceps-trapezoid`
+with a constant command, configuration 24) the only input of the motoneurons is the tract CM_ext:
+400 fibres, each a gamma process of order 4 (74.9 spikes/s at 5% MVC, 103.8 at 20%), each with a
+synapse on 30% of the motoneurons of each nucleus, on the dendrite, with a delay of 0.3 ms, a GMAX of 600
+and the excitatory kinetics of `MARKOV_TYPE` (a pulse of 0.2 ms, then β 2.5 /ms: τ 0.4 ms). The Ia,
+II and Ib afferents, the interneurons, the Renshaw cells and the synaptic noise are off (ACTIVE 0).
+The units therefore share only the spikes of the fibres that contact both, and the third candidate
+of the issue, the afferents of the spindle, is ruled out by the scenario itself.
+
+**What was measured.** The measure of section 21.2, written again; on the stored runs it gives the
+values of that section (the soleus at 5%, seeds 1 to 3: E 0.0127 to 0.0133, E±1 0.77 of E, coherency
+from 100 to 200 Hz 0.015 to 0.016), and the run of seed 1 made again with the engine of now has the
+same spikes as the stored one. Besides it, the width at half height of the mean cross-correlation
+histogram of the pairs (smoothed over 3 bins of 0.49 ms). The variants, at 5% MVC with seeds 1 and
+2, against the stored runs (seeds 1 to 3):
+- *the kinetics*: β of the excitatory synapses of the motoneurons from 2.5 to 0.5 and 0.2 /ms (τ 2
+  and 5 ms), with the GMAX of the tract divided so that one spike gives the same charge (600 to
+  120.7 and 48.3);
+- *the delay*: the option `tractSynapticDelay` (below) on CM_ext, with spreads of 2, 5 and 10 ms.
+
+| muscle, variant | level | units, rate | torque (% MVC) | E | E±1 / E | coherency 100–200 Hz | width (ms) | MDF (Hz) |
+|---|---|---|---|---|---|---|---|---|
+| SOL, the original | 5% | 195, 10.6 Hz | 4.25 | 0.0129 | 0.77 | 0.016 | 2.0 to 2.4 | 120.4 ± 3.2 |
+| SOL, τ 2 ms | 5% | 172, 10.4 Hz | 3.40 | 0.0135 | 0.60 | 0.010 | 3.4 | 129.4 ± 3.2 |
+| SOL, τ 5 ms | 5% | 146, 10.3 Hz | 2.54 | 0.0135 | 0.44 | 0.005 | 3.9 to 5.4 | 139.9 ± 5.4 |
+| SOL, spread 2 ms | 5% | 194, 10.7 Hz | 4.23 | 0.0126 | 0.67 | 0.011 | 2.9 to 3.4 | 125.3 ± 1.7 |
+| SOL, spread 5 ms | 5% | 194, 10.7 Hz | 4.23 | 0.0118 | 0.41 | 0.002 | 5.4 to 5.9 | 133.8 ± 5.7 |
+| SOL, spread 10 ms | 5% | 194, 10.6 Hz | 4.23 | 0.0078 | 0.31 | 0.000 | 8.3 to 9.8 | 143.9 ± 7.9 |
+| SOL, the original | 20% | 422, 15.8 Hz | 20.25 | 0.0058 | 1.18 | 0.013 | 2.0 | 124.4 |
+| SOL, spread 10 ms | 20% | 423, 15.6 Hz | 20.21 | 0.0036 | 0.32 | 0.001 | 6.8 | 149.0 |
+| MG, the original | 5% | 71, 10.7 Hz | 4.25 | 0.0130 | 0.74 | 0.014 | 2.0 to 2.4 | 137.9 ± 5.5 |
+| MG, τ 2 ms | 5% | 64, 10.2 Hz | 3.40 | 0.0139 | 0.58 | 0.010 | 3.4 to 3.9 | 144.1 ± 7.2 |
+| MG, τ 5 ms | 5% | 53, 10.1 Hz | 2.54 | 0.0131 | 0.42 | 0.004 | 4.4 to 5.4 | 154.2 ± 6.3 |
+| MG, spread 2 ms | 5% | 70, 10.7 Hz | 4.23 | 0.0128 | 0.63 | 0.010 | 3.4 | 141.9 ± 6.6 |
+| MG, spread 5 ms | 5% | 70, 10.5 Hz | 4.23 | 0.0112 | 0.43 | 0.002 | 4.9 to 5.4 | 147.2 ± 6.4 |
+| MG, spread 10 ms | 5% | 71, 10.4 Hz | 4.23 | 0.0086 | 0.31 | 0.000 | 5.9 to 9.3 | 153.0 ± 4.0 |
+| MG, the original | 20% | 160, 15.5 Hz | 20.25 | 0.0060 | 1.12 | 0.012 | 2.0 | 145.3 |
+| MG, spread 10 ms | 20% | 161, 15.5 Hz | 20.21 | 0.0043 | 0.29 | 0.000 | 7.3 | 155.1 |
+| LG, the original | 5% | 31, 10.8 Hz | 4.25 | 0.0116 | 0.83 | 0.015 | 2.0 to 2.4 | 157.8 ± 5.7 |
+| LG, τ 2 ms | 5% | 26, 11.5 Hz | 3.40 | 0.0137 | 0.61 | 0.009 | 3.4 | 160.6 ± 7.0 |
+| LG, τ 5 ms | 5% | 22, 11.0 Hz | 2.54 | 0.0130 | 0.43 | 0.006 | 4.4 to 4.9 | 174.6 ± 12.9 |
+| LG, spread 2 ms | 5% | 29, 10.9 Hz | 4.23 | 0.0102 | 0.71 | 0.010 | 2.9 to 3.4 | 155.8 ± 9.2 |
+| LG, spread 5 ms | 5% | 29, 10.9 Hz | 4.23 | 0.0105 | 0.38 | 0.001 | 3.4 to 5.9 | 155.4 ± 10.0 |
+| LG, spread 10 ms | 5% | 29, 11.1 Hz | 4.23 | 0.0073 | 0.27 | 0.000 | 6.8 to 9.8 | 158.4 ± 5.1 |
+| LG, the original | 20% | 69, 15.6 Hz | 20.25 | 0.0070 | 0.97 | 0.011 | 2.0 | 148.4 |
+| LG, spread 10 ms | 20% | 69, 15.7 Hz | 20.21 | 0.0041 | 0.34 | 0.000 | 3.9 | 148.7 |
+| TA, the original | 5% | 56, 9.1 Hz | 4.85 | 0.0089 | 0.69 | 0.010 | 2.0 | 135.1 |
+| TA, spread 10 ms | 5% | 57, 9.0 Hz | 4.89 | 0.0063 | 0.27 | −0.001 | 9.3 | 135.6 |
+| TA, the original | 20% | 109, 14.5 Hz | 19.48 | 0.0045 | 1.01 | 0.008 | 2.0 | 143.0 |
+| TA, spread 10 ms | 20% | 109, 14.5 Hz | 19.56 | 0.0039 | 0.34 | 0.001 | 6.3 | 152.2 |
+
+The units are those that fire through the window and the rate their median; the width is that at half
+height of the mean histogram of the pairs, the lowest and the highest of the seeds; the MDF, mean ±
+standard deviation of the seeds. At 5% the original has seeds 1 to 3 and the variants seeds 1 and 2;
+at 20% and in the TA (A11), seed 1 only, the original being the stored run of section 21.
+
+People (section 21.2, 10 to 50% MVC): E±1 is 0.08 to 0.53 of E, and the coherency from 100 to 200
+Hz −0.003 to 0.009; the MDF, de Freitas and Kohn (2024), 121.4 ± 18.6 Hz in the soleus, 122.9 ±
+20.9 in the MG and 133.5 ± 23.0 in the LG at 5% MVC.
+
+- **The spread of the delays widens the peak and leaves the rest.** With 5 ms, E±1 is 0.38 to 0.43 of
+  E and the coherency from 100 to 200 Hz 0.001 to 0.002; with 10 ms, 0.27 to 0.31 and 0.000, and at
+  20% 0.29 to 0.34 and 0.000 to 0.001; the TA the same (0.27 and 0.34). Both are within the people.
+  The units, their rates and the torque stay within 2% of the original. 2 ms is not enough: 0.63 to
+  0.71, and 0.010 to 0.011.
+- **E falls as the peak widens**, part of it now beyond ±4.9 ms: with 5 ms, 0.0118 in the soleus
+  (people 0.0038 to 0.0059), 0.0112 in the MG (0.0082 to 0.0141) and 0.0105 in the LG (0.0154 to
+  0.0157); with 10 ms, 0.0078, 0.0086 and 0.0073. The soleus keeps more synchrony than the people in
+  all; that excess is of the amount, not of the width, and the option does not touch it.
+- **A slower conductance widens the peak too, but recruits fewer units.** With τ 5 ms and the same
+  charge per spike E±1 is 0.42 to 0.44 of E and the coherency 0.004 to 0.006, within the people, but
+  the soleus has 146 units firing instead of 195 and the torque falls from 4.25 to 2.54% MVC: the
+  command would have to be calibrated again, and the MDF would move with the units recruited as well
+  as with the synchrony. The kinetics is already a parameter of the scenario (`MARKOV_TYPE`), where
+  it changes every excitatory synapse of the motoneuron, so it needs no option. τ 2 ms is not enough
+  (0.58 to 0.61, and 0.009 to 0.010).
+- **The width of the peak.** At half height, 2.0 to 2.4 ms in the original, 3.4 to 5.9 with a spread
+  of 5 ms and 5.9 to 9.8 with 10 ms at 5% (3.9 to 7.3 at 20%). In people, Datta, Farmer and Stephens (1991, J Physiol 432:401,
+  from the abstract) give a mean duration of the synchronization of 10.3 ms in the MG (3.5 to 21.7)
+  and 13.5 in the TA (3.0 to 25.0); the abstract does not say how the duration was measured, so it
+  is not the measure used here.
+- **What it does to the median frequency of the EMG.** Seed by seed against the original, at 5% the
+  soleus rises 6 and 18 Hz with 5 ms and 15 and 29 with 10 ms (seeds 2 and 1), the MG 9 to 11 and 13
+  to 18, the LG −3.0 to 3.5; at 20% with 10 ms, the soleus 25 Hz, the MG 10 and the LG 0.3; the TA 0.5
+  and 9 Hz at 5 and 20%. With 10 ms the soleus at 5% is 143.9 ± 7.9 Hz, near the 142.5 ± 3.3 that
+  section 21.2 had from the EMG rebuilt with the coherency of people, and 22 Hz above the people;
+  the MG, at 153.0 ± 4.0, is above the 145.9 ± 3.1 rebuilt, a gap that was not examined.
+- **Where the spread comes from was not measured.** No source read gives the spread of the delays of
+  the synapses of one fibre on the motoneurons. The option stands for any dispersion of the arrival
+  of the input the units share, without saying where it comes from: the branches of one fibre, or
+  fibres that fire close together but not at once (the fibres of the tract of ReMoto are independent
+  processes). Its value is chosen against the trains of people, not measured, so against those
+  trains it is not an independent test.
+
+**The option.** `tractSynapticDelay` ("DT:type" → a spread from 0 to 20 ms; the *Spread of the
+delays* field of the *Descending Commands* screen; engine `tsd1`) gives each synapse of the tract
+on a motoneuron the delay of its type plus a number drawn once for it, uniform from 0 to the spread,
+from a generator of its own (derived from the seed of the subject when there is one). The same
+synapses are drawn with the same conductances, and every other draw is that of the run without the
+key (`TractSynapticDelayTest`); 0, or no key, is the original, and the references of the public
+scenarios do not change.
+
+**A defect found on the way.** The synapses of one compartment of a neuron (excitatory or
+inhibitory, on the soma or on the dendrite) share one queue of the spikes received, and the
+original takes them out in the order they were fired, not in that of their arrival: right only
+while all the synapses of the group have the same delay. Where they do not, a spike through the
+short delay waits for one fired before it through a longer delay, and starts when that one does.
+Of the 84 public scenarios, two have groups with different delays, all on the dendrite of the
+motoneurons: `modelo-completo` (synapses at 0.3 ms with those of the group II interneurons at 5 ms,
+4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). How much it changes their results
+was not measured. It is not fixed here, because the fix changes the references of those two
+scenarios; a group whose delays the option draws takes the spikes in the order of their arrival.
+
+**What is left to the authors** (section 3 of the CONSTITUTION): the option is off by default and
+no clone uses it. Whether a clone uses it, with which spread, and the `DUR_EMG` it would then need
+(the soleus moves above the people), is their choice.
 
 ## 22. The spindle with no fusimotor drive against Ia afferents of the cat and the rat
 **What is compared (issue #99).** Blum et al. (2017; Zenodo 4963103, CC0, `datasets/blum2017.md`)

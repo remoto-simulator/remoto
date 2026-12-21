@@ -83,6 +83,7 @@ class SettingsKeysTest {
                     neuron.setStd(2);
                     neuron.setRateSeriesPoints(new double[] {0, 0, 10, 5});
                     neuron.setOrderSeriesPoints(new double[] {0, 10, 1000, 1});
+                    neuron.setSynapticDelaySpread(3);
                     double[][] trains = new double[neuron.getQuantity()][];
                     java.util.Arrays.fill(trains, new double[] {1, 2.5});
                     neuron.setSpikeTrains(trains);

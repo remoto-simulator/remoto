@@ -202,6 +202,7 @@ class ScenarioValidatorTest {
         settings.put("presynapticInhibition", Map.of("Ia>SOLL", Map.of("source", "TA:Ia", "gain", 0.5, "latency", 1, "tau", 100)));
         settings.put("axonVelocityDistribution", Map.of("SOL:S", Map.of("mean", 18, "sd", 7.4, "min", 5, "max", 40)));
         settings.put("tractOrderSeries", Map.of("DT:CM_ex", List.of(List.of(0, 10))));
+        settings.put("tractSynapticDelay", Map.of("DT:CM_ex", 3));
         settings.put("muapModel", Map.of("SOLL", "fortran"));
         settings.put("muapFirstOrderFraction", Map.of("SOLL", 0.85));
         settings.put("hillActivation", Map.of("SOLL", "raikova"));
@@ -224,6 +225,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.presynapticInhibition.Ia>SOLL: não existe neste cenário (quis dizer Ia>SOL?)",
                 "legacy.settings.axonVelocityDistribution.SOL:S: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.tractOrderSeries.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
+                "legacy.settings.tractSynapticDelay.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
                 "legacy.settings.muapModel.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.muapFirstOrderFraction.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillActivation.SOLL: não existe neste cenário (quis dizer SOL?)",

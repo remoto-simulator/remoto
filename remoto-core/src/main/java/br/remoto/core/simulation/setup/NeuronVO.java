@@ -34,6 +34,9 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	/** The highest exponent of the weight of the tract synapses by size (issue #159). */
 	public static final double TRACT_SIZE_WEIGHT_MAX = 4;
 
+	/** The widest spread of the delays drawn for the synapses of a tract (ms, issue #166). */
+	public static final double TRACT_SYNAPTIC_DELAY_MAX = 20;
+
 	private static final long serialVersionUID = 1L;
 
 	// Variable properties
@@ -113,6 +116,12 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	// the S units keep their weight and the FR and FF units get more as they grow; 0 = every synapse
 	// weighs 1, as in the original
 	protected double tractSizeWeight;
+
+	// Tracts: the spread of the delays of their synapses on the motoneurons (in the scenario settings,
+	// "tractSynapticDelay", issue #166): each synapse gets the delay of its type plus a number drawn
+	// once, uniform from 0 to this spread (ms); 0 = every synapse has the delay of its type, as in the
+	// original
+	protected double synapticDelaySpread;
 
 	// Afferents: the fraction of the fibers of the type that was lost, counted from the largest
 	// fiber down (in the scenario settings, "afferentLoss"); 0 = none, as in the original
@@ -689,6 +698,14 @@ public class NeuronVO extends NeuronProperties implements Comparable
 		if( !(tractSizeWeight >= 0 && tractSizeWeight <= TRACT_SIZE_WEIGHT_MAX) )
 			throw new IllegalArgumentException(Texts.text("neuron.tractSizeWeight", "o expoente do peso do trato pelo tamanho vai de 0 (nenhum, como no original) a 4"));
 		this.tractSizeWeight = tractSizeWeight;
+	}
+	public double getSynapticDelaySpread() {
+		return synapticDelaySpread;
+	}
+	public void setSynapticDelaySpread(double synapticDelaySpread) {
+		if( !(synapticDelaySpread >= 0 && synapticDelaySpread <= TRACT_SYNAPTIC_DELAY_MAX) )
+			throw new IllegalArgumentException(Texts.text("neuron.synapticDelaySpread", "a dispersão dos atrasos das sinapses do trato vai de 0 (nenhuma, como no original) a 20 ms"));
+		this.synapticDelaySpread = synapticDelaySpread;
 	}
 	public double getAfferentLoss() {
 		return afferentLoss;

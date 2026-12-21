@@ -286,6 +286,17 @@ public final class LegacySettings {
     public static final String TRACT_SIZE_WEIGHT = "tractSizeWeight";
 
     /**
+     * The spread of the delays of the synapses of a descending tract on the motoneurons, which the
+     * original did not have: "DT:type" → a width in ms, from 0 to 20 (issue #166). Each synapse of the
+     * tract on a motoneuron gets the delay of its type plus a number drawn once for it, uniform from 0
+     * to the width, from a generator of its own (that of the subject when there is one), so the
+     * connections and every other draw stay the same. In the original every synapse of a type has the
+     * same delay, so a spike of a fibre reaches all the motoneurons it contacts at the same instant.
+     * The other synapses do not change. Without a value, 0: the delay of the type, as in the original.
+     */
+    public static final String TRACT_SYNAPTIC_DELAY = "tractSynapticDelay";
+
+    /**
      * The modulation of the persistent currents of a motoneuron pool, which the original did not
      * have: "nucleus" → a factor, 0 or more, that scales the persistent currents of every motoneuron
      * of the pool together, the gain of the calcium current of the dendrite (with γCa, the
@@ -492,7 +503,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, AXON_SEGMENT, MOTONEURON_LOSS, REINNERVATION,
-            REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, TRACT_SIZE_WEIGHT, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, MUAP_FIRST_ORDER_FRACTION, HILL_ACTIVATION,
+            REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, TRACT_SIZE_WEIGHT, TRACT_SYNAPTIC_DELAY, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, MUAP_FIRST_ORDER_FRACTION, HILL_ACTIVATION,
             HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
             EMG_CROSSTALK);
 
@@ -596,6 +607,14 @@ public final class LegacySettings {
                 if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory())
                         && std.get(neu.getCdNucleus() + ":" + neu.getType()) != null) {
                     neu.setStd(((Number) number(std.get(neu.getCdNucleus() + ":" + neu.getType()))).doubleValue());
+                }
+            }
+        }
+        if (settings.get(TRACT_SYNAPTIC_DELAY) instanceof Map<?, ?> spreads) {
+            for (Object o : conf.getNeuronTypes()) {
+                if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory())
+                        && spreads.get(neu.getCdNucleus() + ":" + neu.getType()) != null) {
+                    neu.setSynapticDelaySpread(((Number) number(spreads.get(neu.getCdNucleus() + ":" + neu.getType()))).doubleValue());
                 }
             }
         }
@@ -971,8 +990,8 @@ public final class LegacySettings {
     /**
      * The entries each map of the settings can name in this configuration, matched as
      * {@link #apply} matches them: "nucleus:type" of any neuron for {@link #STORED_NEURONS}, of a
-     * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES}, {@link #TRACT_ORDER_SERIES} and
-     * {@link #TRACT_SPIKE_TRAINS}, of an afferent for
+     * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES}, {@link #TRACT_ORDER_SERIES},
+     * {@link #TRACT_SPIKE_TRAINS} and {@link #TRACT_SYNAPTIC_DELAY}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #MUAP_FIRST_ORDER_FRACTION}, {@link #HILL_ACTIVATION},
      * {@link #HILL_ACCELERATION} and {@link #HILL_SHORT_RANGE_STIFFNESS}; the
@@ -1004,6 +1023,7 @@ public final class LegacySettings {
                 entries.get(TRACT_SERIES).add(key);
                 entries.get(TRACT_ORDER_SERIES).add(key);
                 entries.get(TRACT_SPIKE_TRAINS).add(key);
+                entries.get(TRACT_SYNAPTIC_DELAY).add(key);
             } else if (ReMoto.AF.equals(neu.getCategory())) {
                 entries.get(AFFERENT_GAMMA_ORDER).add(key);
                 entries.get(AFFERENT_LOSS).add(key);
@@ -1237,6 +1257,15 @@ public final class LegacySettings {
         }
         if (!std.isEmpty()) {
             settings.put(TRACT_STD, std);
+        }
+        Map<String, Object> spreads = new LinkedHashMap<>();
+        for (Object o : conf.getNeuronTypes()) {
+            if (o instanceof NeuronVO neu && ReMoto.TR.equals(neu.getCategory()) && neu.getSynapticDelaySpread() > 0) {
+                spreads.put(neu.getCdNucleus() + ":" + neu.getType(), neu.getSynapticDelaySpread());
+            }
+        }
+        if (!spreads.isEmpty()) {
+            settings.put(TRACT_SYNAPTIC_DELAY, spreads);
         }
         Map<String, Object> orders = new LinkedHashMap<>();
         for (Object o : conf.getNeuronTypes()) {

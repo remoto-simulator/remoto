@@ -104,6 +104,8 @@ final class EditEverything {
                                         || cell.name().endsWith(".hillActivation")
                                         || cell.name().endsWith(".hillAcceleration")
                                         || cell.name().endsWith(".orderSeries")
+                                        // the delays of the synapses of a tract drawn one by one (issue #166)
+                                        || cell.name().endsWith(".synapticDelaySpread")
                                         || cell.name().endsWith(".velocityGaussian")
                                         // the fatigability of the motor units (issue #105)
                                         || cell.name().endsWith(".fatigability")

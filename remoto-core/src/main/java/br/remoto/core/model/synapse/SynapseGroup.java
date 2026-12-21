@@ -1,8 +1,11 @@
 package br.remoto.core.model.synapse;
 
 import java.util.ArrayDeque;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.Queue;
 
 /**
  * The synapses of one kind (excitatory or inhibitory) on one compartment of a neuron, summed by the
@@ -19,6 +22,14 @@ import java.util.Map;
  * solution, and since {@code syn2} events of the same step add up instead of overwriting each other.
  * The result is therefore no longer the original's bit for bit; see
  * {@link br.remoto.core.engine.legacy.LegacyEngine#VERSION}.
+ *
+ * <p>The spikes received wait in the order they were fired, as in the original, which is the order of
+ * their arrival only when every synapse of the group has the same delay. A group whose synapses have
+ * delays drawn one by one (those of a tract, issue #166) is told so by {@link #orderByArrival()}, and its
+ * spikes then wait in a queue ordered by the instant of arrival, those of the same instant in the order
+ * they were fired. A group with delays of different types of synapse (0.3 ms of a tract and 5 ms of a
+ * group II interneuron on the same dendrite) keeps the order of the original, in which a spike waits
+ * for the ones fired before it.
  */
 public final class SynapseGroup {
 
@@ -35,7 +46,8 @@ public final class SynapseGroup {
     private boolean active;
     private final Map<String, Synapse> synapses = new HashMap<>();
     private final ArrayDeque<Synapse> pulsing = new ArrayDeque<>();
-    private final ArrayDeque<Received> received = new ArrayDeque<>();
+    private Queue<Received> received = new ArrayDeque<>();
+    private long fired;
     private int spikesReceived;
     private double gMaxTot;
 
@@ -51,8 +63,11 @@ public final class SynapseGroup {
     private double cachedT = Double.NaN;
     private double cachedValue;
 
-    private record Received(double time, Synapse synapse) {
+    private record Received(double time, long order, Synapse synapse) {
     }
+
+    private static final Comparator<Received> ARRIVAL =
+            Comparator.comparingDouble(Received::time).thenComparingLong(Received::order);
 
     /**
      * @param e             reversal potential (mV)
@@ -88,6 +103,17 @@ public final class SynapseGroup {
         return s;
     }
 
+    /**
+     * The spikes received start in the order of their arrival and not in that of their firing, for a
+     * group with delays drawn one by one (issue #166). Called while the synapses are built, before any
+     * spike.
+     */
+    public void orderByArrival() {
+        if (received instanceof ArrayDeque) {
+            received = new PriorityQueue<>(ARRIVAL);
+        }
+    }
+
     /** The synapse that the spikes of the presynaptic neuron {@code key} drive, or null. */
     public Synapse synapse(String key) {
         return synapses.get(key);
@@ -97,7 +123,7 @@ public final class SynapseGroup {
     public void receiveSpike(double t, Synapse synapse) {
         active = true;
         spikesReceived++;
-        received.addLast(new Received(t + synapse.delay, synapse));
+        received.add(new Received(t + synapse.delay, fired++, synapse));
         cachedT = Double.NaN;
     }
 
@@ -125,11 +151,11 @@ public final class SynapseGroup {
         sumOff = roff * StrictMath.exp(-(t - t0) / tauOff);
 
         while (!received.isEmpty()) {
-            Received spike = received.peekFirst();
+            Received spike = received.peek();
             if (t > spike.time() - T_TOLERANCE) {
                 start(t, spike.synapse());
                 changed = true;
-                received.pollFirst();
+                received.poll();
             } else {
                 break;
             }

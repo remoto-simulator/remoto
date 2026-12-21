@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1-fdp1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1-fdp1-tsd1`.
 
 ### Added
 
@@ -76,6 +76,35 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     the MDF of the EMG falls 23 to 39 Hz, so the `DUR_EMG` of a clone that uses it, and the factor
     1.4 of the TA, are chosen with it in the batch of issue #152.
   - Off by default: no default changes, and the references of the public scenarios are the same.
+- **The delays of the synapses of a tract drawn one by one, as an option** (issue #166, engine
+  suffix `tsd1`). In the original every synapse of a descending tract on the motoneurons has the
+  delay of its type (0.3 ms in the scenarios), so a spike of an axon reaches every motoneuron it
+  contacts at the same instant, and its conductance lasts 0.4 ms. That is where the narrow peak of
+  the synchrony of section 21.2 comes from: in A12 at 5% MVC 77% of the synchrony within ±4.9 ms
+  lies within ±1 ms (people: 8 to 53%), and the coherency of the pairs from 100 to 200 Hz is 0.016
+  (people: within 0.01 of 0). The afferents, the interneurons and the Renshaw cells, the third
+  candidate of the issue, are off in A12 (section 21.4 of `MODEL-NOTES.md`).
+  - **The new setting `tractSynapticDelay`**, per tract (`"DT:CM_ext": 10`), and the field
+    *Spread of the delays* of the *Descending Commands* screen of the editor, add to each synapse of
+    the tract on the motoneurons a delay drawn once for it, uniform from 0 to the spread (0 to 20
+    ms), from a generator of its own, so the connections and every other draw stay those of the run
+    without the key. Those groups take the spikes in the order of their arrival.
+  - **What it does**, in A12 at 5% MVC (seeds 1 and 2): with a spread of 5 ms, 38 to 43% of the
+    synchrony lies within ±1 ms and the coherency from 100 to 200 Hz is 0.001 to 0.002; with 10 ms,
+    27 to 31% and 0.000, also at 20% and in the TA. The units, their rates and the torque stay within
+    2%. The MDF of the soleus rises 6 to 18 Hz with 5 ms and 15 to 29 with 10 ms, to 22 Hz above the
+    people, as section 21.2 had found from the rebuilt EMG; that of the MG 9 to 18 Hz. A slower
+    synaptic conductance (τ 5 ms, already a parameter of `MARKOV_TYPE`) widens the peak as much, but
+    the same command then recruits a quarter fewer units. No measurement gives the spread: it is
+    chosen against the trains of people.
+  - **A defect left as it is**: the synapses of one compartment take the spikes in the order they
+    were fired, not in that of their arrival, which is wrong where their delays differ; of the
+    public scenarios, only `modelo-completo` and `projectfr-postural-control` have such groups (the
+    group II interneurons at 4.3 to 5 ms on the dendrite of the motoneurons). Fixing it would change
+    their references, so it is recorded in section 21.4 and not fixed.
+  - **Left to the authors** (section 3 of the CONSTITUTION): the option is off by default and no
+    clone uses it; whether one does, and with which spread, is their choice. The public scenarios and
+    their references do not change.
 - **The short-term synchrony between the units of a pool, against people** (issue #155). Per pair
   of units of the triceps surae, the synchrony of ReMoto (A12 with a constant command, 5 to 20%
   MVC) lies within ±1 ms, where that of people (the raw files of Hug et al., 2021, 10 to 50% MVC)

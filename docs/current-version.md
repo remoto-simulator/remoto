@@ -1619,6 +1619,20 @@ original:
   `recruitment-ta-maximal-calibrated` uses 1.75, the choice of the authors among the exponents
   measured in section 23.7 of `MODEL-NOTES.md`, and `recruitment-triceps-maximal-calibrated` the
   same in the three nuclei of the triceps surae (section 23.8).
+- **Delays of the synapses of a tract drawn one by one** (the *Spread of the delays* field, in the
+  part *Delays of the synapses on the motoneurons* of the *Descending Commands* screen;
+  `tractSynapticDelay`: "DT:type" → a spread from 0 to 20 ms, issue #166, engine `tsd1`): each
+  synapse of the tract on a motoneuron gets the delay of its type plus a number drawn once for it,
+  uniform from 0 to the spread, from a generator of its own (derived from the seed of the subject
+  when there is one), so the connections, the conductances and every other draw stay those of the
+  run without the key; those groups take the spikes in the order of their arrival. In the original
+  every synapse of a type has the delay of its row, so a spike of a fibre reaches every motoneuron
+  it contacts at the same instant, and the units share their firing within ±1 ms, where the people
+  share it over several ms (section 21.2 of `MODEL-NOTES.md`). With a spread of 5 or 10 ms the peak
+  of the synchrony and the coherency of the pairs from 100 to 200 Hz come to those of people at 5%
+  MVC, with the same units and torque (section 21.4). No measurement gives the spread: it stands for
+  a dispersion of the arrival of the shared input, whatever its origin, and its value is chosen
+  against the trains of people. 0, or no key, is the original.
 - **Conduction velocities from a truncated Gaussian** (the *Axon velocities from a truncated
   Gaussian* field of the *Motoneurons* and *Sensory Fibers* screens, the four numbers written as
   "52 6 40 64"; `axonVelocityDistribution`: "nucleus" for a motoneuron pool, "nucleus:type" for an

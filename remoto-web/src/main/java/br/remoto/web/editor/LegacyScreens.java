@@ -361,10 +361,21 @@ public final class LegacyScreens {
                 },
                 item -> tractLabel(((ConfAdapters.TractOrder) item).tract()),
                 List.of(Field.text("Points: time [ms] and order", "orderSeries")));
+        // the delays of the synapses of each tract drawn one by one (issue #166); last, so the fields
+        // before keep their names
+        Part delays = new Part("Delays of the synapses on the motoneurons (new in ReMoto 4.8)", Layout.LIST,
+                (conf, sel) -> {
+                    List list = conf.getNeuronTypes(ReMoto.DT, ReMoto.TR);
+                    Collections.sort(list);
+                    return list;
+                },
+                LegacyScreens::tractLabel,
+                List.of(Field.number("Spread of the delays", "ms", "synapticDelaySpread")
+                        .between(0.0, NeuronVO.TRACT_SYNAPTIC_DELAY_MAX)));
         return new LegacyScreen("input", "Descending Commands",
                 "The descending tracts that drive the pools from above: how many axons each one has, how"
                         + " regularly they fire, and how their mean rate changes over time.", List.of(),
-                List.of(inputs, noises, series, trains, orderSeries),
+                List.of(inputs, noises, series, trains, orderSeries, delays),
                 (conf, sel, items) -> {
                     conf.setChangedConfiguration(true);
                     List<Object> modulations = new ArrayList<>();
@@ -432,7 +443,14 @@ public final class LegacyScreens {
                                 + " first; each spike is drawn with the order of the instant the tract fires, as in"
                                 + " ReMoto_AIDP, whose command has order 10 in its first 2 s and 1 or 7 afterwards. It"
                                 + " has no effect outside"
-                                + " the gamma process. Empty: the order of the Std for the whole run."));
+                                + " the gamma process. Empty: the order of the Std for the whole run.",
+                        "Spread of the delays: in the original every synapse of a tract on the motoneurons has"
+                                + " the delay of its type, so a spike of an axon reaches all the motoneurons it"
+                                + " contacts at the same instant. With a spread, each of those synapses gets that"
+                                + " delay plus a number drawn once for it, uniform from 0 to the spread, and the"
+                                + " connections stay the same. The shared spikes then reach two motoneurons at"
+                                + " different instants, which widens the peak of their synchrony (MODEL-NOTES.md,"
+                                + " section 21.4). 0, the default, is the original."));
     }
 
     /**
