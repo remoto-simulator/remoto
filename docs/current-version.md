@@ -1301,6 +1301,11 @@ original:
   pyremoto, issue #116): the convolutive blind source separation of Negro et al. (2016) with the
   settings of MUedit, and its agreement with the edited discharges of Avrillon et al. (2024)
   (`MODEL-NOTES.md`, section 33). A tool of pyremoto: no scenario uses it.
+- **High-density EMG of a run, by MyoGen** (`python/examples/myogen_hdemg.py`, issue #133): the
+  discharges of a run of A11 and the twitch of each unit go to MyoGen 0.13.0, which simulates the surface
+  EMG of a grid of 64 electrodes over a cylindrical tibialis anterior; the example decomposes that EMG and
+  measures the decomposition against the true discharges (`MODEL-NOTES.md`, section 34). MyoGen is
+  AGPL-3.0-or-later: it is not a dependency of pyremoto, and nothing of it is in the repository.
 - **Node of Ranvier at the stimulus point** (the third threshold option, `thresholdModel` =
   `"node"`): each axon of the nerve, motor or afferent, has a node of Ranvier and the neighboring
   internode, linked by the Barrett-Barrett pathway, with the channels of Bostock's human axon model

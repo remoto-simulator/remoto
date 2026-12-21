@@ -20,6 +20,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **High-density EMG of a run, by MyoGen** (issue #133). `python/examples/myogen_hdemg.py` gives the
+  discharges of a run of A11 and the twitch of each unit to MyoGen 0.13.0, which simulates the surface EMG
+  of a grid of 64 electrodes over a cylinder of the area and the fibre length of the tibialis anterior,
+  and decomposes that EMG with `decompose`. In seeds 1 to 3, of the 138 to 146 units that discharge on
+  the plateau of 30% MVC, 13 to 15 are kept and 11 to 13 of them are true units, with a median RoA of 0.98
+  to 1.00; the units found lie within 12.4 mm of the middle of the grid, and their thresholds, 0.28 to
+  0.43 of the level, stay below the people's 0.51. MyoGen is AGPL-3.0-or-later: it is not a dependency of
+  pyremoto and nothing of it is in the repository; the example imports it when installed apart (section
+  34 of `MODEL-NOTES.md`, with the interface, the geometry and the limits). No change to the model.
 - **The share of the first-order curve of the MUAP, as an option** (issue #158, engine suffix `mfo1`).
   The engine gives the first-order Hermite–Rodriguez curve to half of the units of a muscle (the
   parity of the index in the original, a draw with the MUAP of the Fortran), and no text read gives

@@ -30,7 +30,8 @@ The status is what the comparison found, in its condition only:
 | Measure | Scenario | Reference (licence) | Result: ReMoto against the reference | Condition | Status | Record |
 |---|---|---|---|---|---|---|
 | Membrane time constant of the S, FR and FF motoneurons, slow component | configuration 17, soleus | Zengel et al. (1985); Cisi and Kohn (2008), Table 5 (published values) | 10.6–11.5, 8.1–9.5 and 6.1–6.5 ms, against 10.4, 8.0 and 5.9 ms | a subthreshold step of current; `ln(V∞ − V)` fitted from 20 to 80 ms after it | reproduces | `CHANGELOG.md`, the time constant of the motoneuron characterization |
-| Recruitment threshold in a trapezoidal contraction (TA at 10 to 80% MVC; SOL, GM and GL at 10, 30 and 50%) | A11 and A12 as published | Caillet et al. (2023), Avrillon et al. (2024), Hug et al. (2021, JAP) (CC BY 4.0) | median 0.19 to 0.23 of the level, against 0.34 to 0.86; 0.31 to 0.89 with only the K largest units that fire, K the number the people's decompositions found | seeds 1 to 5, step 0.05 ms | open: which units a decomposition finds | section 15 |
+| Recruitment threshold in a trapezoidal contraction (TA at 10 to 80% MVC; SOL, GM and GL at 10, 30 and 50%) | A11 and A12 as published | Caillet et al. (2023), Avrillon et al. (2024), Hug et al. (2021, JAP) (CC BY 4.0) | median 0.19 to 0.23 of the level, against 0.34 to 0.86; 0.31 to 0.89 with only the K largest units that fire, K the number the people's decompositions found | seeds 1 to 5, step 0.05 ms | open: which units a decomposition finds (in MyoGen's EMG, one grid finds the units near the surface, with thresholds of 0.28 to 0.43 of the level) | sections 15 and 34 |
+| Units that the decomposition of one grid over the TA finds at 30% MVC, and their recruitment thresholds | A11 as published, its discharges made into the EMG of a grid of 64 electrodes by MyoGen 0.13.0 (`myogen_hdemg.py`: a cylinder of the area and the fibre length of the TA, with MyoGen's tissues of a hand muscle) | Avrillon et al. (2024), S1, decomposed by pyremoto (CC BY 4.0); the people of section 15 | 13 to 15 units kept on the grid, 11 to 13 of them true units (median RoA 0.98 to 1.00), all within 12.4 mm of the middle of the grid, against 117 kept on four grids and 16 to 31 edited units per grid; the units found have thresholds of 0.28 to 0.43 of the level (all the units that discharge, 0.24 to 0.26), against 0.51 (0.47 to 0.73) | seeds 1 to 3, step 0.05 ms; a tenth of the fibres (with a fifth, seed 1: 16 kept, 13 true); white noise 20 dB below the EMG; the plateau | open: the volume conductor and its tissues are MyoGen's, not measured in the TA | section 34 |
 | Rate at recruitment, SOL and GM, at the people's thresholds | A12 as published; A22 (`recruitment-triceps-trapezoid-calibrated`) | Hug et al. (2021, JAP) (CC BY 4.0) | A12: within 1 Hz of the people, 6.8 to 9.1 Hz against 6.0 to 9.3 Hz. A22: 6.3 to 8.2 Hz, inside the range of the people except the SOL at 10% (6.3 Hz, against 5.1 to 6.0 Hz) | seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque | reproduces | sections 15 and 15.3 |
 | Rate–force slope and plateau rate, SOL and GM, at the people's thresholds | A12 as published; A22 (`recruitment-triceps-trapezoid-calibrated`) | Hug et al. (2021, JAP) (CC BY 4.0) | A12: slope about twice that of the people in the SOL and 1.3 to 1.9 times in the GM; plateau 4.6 to 6.0 Hz (SOL) and 2.4 to 3.4 Hz (GM) faster than the people, above every subject. A22: in the GM the slope at the three levels and the plateau at 30 and 50% inside the range of the people, the plateau at 10% 0.5 Hz above every subject; in the SOL the slope inside at 50% and up to 0.10 Hz per % MVC above at 10 and 30%, the plateau 1.7 to 3.6 Hz faster than the people, above every subject | seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque | does not reproduce (A12; A22 in the SOL); reproduces (A22 in the GM, except the plateau at 10%) | sections 15 and 15.3 |
 | Rate–force slope, TA, at the people's thresholds | A11 as published | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | 0.56, 0.44 and 0.32 Hz per % MVC at 30, 50 and 70%, against 0.53, 0.41 and 0.32; 0.30 at 80%, against 0.48 (70 and 80%: one subject) | seeds 1 to 5, step 0.05 ms | reproduces (30 to 70%) | section 15 |
@@ -7371,3 +7372,110 @@ discharges needs the EMG of a grid simulated by the model (issue #165). The wind
 choice, since the files do not keep that of MUedit.
 
 No default of the model changes: this is a tool of pyremoto, and no scenario uses it.
+
+## 34. High-density EMG from MyoGen
+
+**What is asked (issue #133).** A bridge from the discharges of ReMoto to MyoGen, which simulates the
+surface EMG of a grid of electrodes: the license and the interface of MyoGen checked and recorded, an
+example that makes the high-density EMG of a run of ReMoto, and that EMG decomposed by
+`pyremoto.decomposition` (section 33) and measured against the discharges that made it.
+
+**MyoGen and its license.** MyoGen (Sîmpetru, Molinari and others, https://github.com/NsquaredLab/MyoGen;
+version 0.13.0 on PyPI, of 28/10/2026) simulates the surface EMG of a muscle as a cylinder of bone,
+muscle, fat and skin (the volume conductor of Farina, Mesin, Martina and Merletti, 2004, IEEE Trans
+Biomed Eng 51:415, doi:10.1109/TBME.2003.820998, as its documentation cites it), its fibres given to
+motor units by territories whose areas grow with the recruitment threshold given to each unit. It
+declares the license AGPL-3.0-or-later; ReMoto and pyremoto are MIT. So, as with MUedit in section 33,
+nothing of MyoGen is in the repository: pyremoto neither imports it nor lists it among its dependencies
+(a test checks both), and only the example `python/examples/myogen_hdemg.py` imports it, from an
+environment where it was installed apart. Whoever distributes the two together distributes a work under
+the AGPL.
+
+**Installing it.** Its wheels on PyPI are for Linux and macOS; the source builds extensions in Cython and
+the NMODL mechanisms of NEURON, and on Windows its README asks for the C++ build tools of Microsoft and
+the NEURON 8.2.7 installer. The surface EMG needs neither: here it ran on Windows from the source on the
+path of a Python 3.13 of its own, with its dependencies from their wheels. Its package imports NEURON
+when it loads (`myogen.utils.continuous_saver` imports `neuron.h`), so where NEURON is not installed the
+example puts a stand-in module on the path that fails if anything calls it.
+
+**The interface.** MyoGen takes discharges from outside. `SurfaceEMG.simulate_surface_emg` reads a
+`neo.Block` with one `Segment` per pool and one `SpikeTrain` per motor unit, in the order of the
+thresholds given to `Muscle`; it bins each train at its `sampling_period` and convolves it with the
+motor unit action potential (MUAP) of the unit at each electrode, centred on the discharge. Two traps
+were found: Neo has no `sampling_period` argument (it is kept as an annotation, and the period stays
+1 s, which leaves two bins in 2 s), so the period has to come from `sampling_rate`; and the MUAPs of
+the default route of `simulate_muaps` take seconds per fibre, while its `ExecutionPolicy` route, which
+prepares the volume conductor once, takes 0.064 s per fibre (one unit of 205 fibres, 13.2 s, on an
+AMD Ryzen 5 7500X3D).
+
+**The bridge.** A run of A11 (the tibialis anterior in a trapezoid to 30% MVC: 1 s of rest, 6 s up,
+6 s of plateau and 6 s down) gives the discharges of each motoneuron at its terminal (`disparos-TA`)
+and the peak of the twitch of each unit (`pico_abalo` of `tabela-unidades-motoras-TA`), its threshold
+in MyoGen over the largest: the territory of a unit, and the number of its fibres, grow with its force,
+the largest unit over a quarter of the area of the muscle (MyoGen's default). The muscle is a cylinder
+of the physiological cross-sectional area and the fibre length of the tibialis anterior, 10.9 cm² and
+6.83 cm (Ward, Eng, Smallwood and Lieber, 2009, Clin Orthop Relat Res 467:1074, table 3): a radius of
+18.6 mm and a length of 68.3 mm. The fat (0.3 mm), the skin (1.29 mm), the conductivities and the
+conduction velocity (4.2 m/s) are the defaults of MyoGen, set for the first dorsal interosseous. The grid
+is one of the four of Avrillon et al. (2024) over the tibialis anterior: 13 by 5 electrodes 4 mm apart
+(`GR04MM1305`, read from the files), rows along the fibres, over the middle of the fibres, monopolar,
+at 2048 Hz, one corner left out (64 electrodes); the radius of an electrode, 0.5 mm, is the example's.
+White Gaussian noise 20 dB below each channel on the plateau is added. The fibres are drawn at 35 per
+mm² (38,150 in the muscle) and the EMG multiplied by 10, so that each fibre drawn stands for the 10 of
+MyoGen's density of 350 per mm² (all of them would take about ten times as long; see the fibres below).
+Only the units that discharge in the window get their MUAPs, the others add nothing to the EMG.
+
+**The decomposition.** `decompose` with its defaults (those of MUedit), in the window where the force
+of the muscle, averaged over 100 ms, is at least 0.8 of its largest value (6.72 to 13.64 s in seed 1),
+as `hdemg_decomposition.py` does with the people. The true trains are those of the units that discharge
+twice or more in the window, in the sample where MyoGen bins each discharge; a unit found and a true one
+are paired one to one by `agreement`, a match from a RoA of 0.3. A threshold is that of section 15, read
+from the force of the muscle: the force low-passed at 10 Hz at the first discharge on the rise, over its
+mean on the plateau.
+
+**The three seeds** (seeds 1 to 3 of A11 and of the example, 35 fibres per mm², engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1`).
+MyoGen places the territories the same way for the same thresholds, so the three share the territories;
+they differ in the discharges, the draw of the fibres and the noise. Every unit that discharges on the
+plateau is an S unit:
+
+| seed | units that discharge | units kept | matched (RoA ≥ 0.3) | RoA ≥ 0.9 | median RoA of the matches | false units | threshold / level: units found, all units |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 142 | 14 | 11 | 11 | 1.000 | 3 | 0.28, 0.26 |
+| 2 | 138 | 13 | 13 | 10 | 1.000 | 0 | 0.43, 0.24 |
+| 3 | 146 | 15 | 11 | 10 | 0.979 | 4 | 0.33, 0.26 |
+
+The windows go from 6.54 to 6.72 s to 13.64 to 13.91 s. A run took 108 to 152 s for the muscle, 589 to
+610 s for the MUAPs, 10 s for the EMG and 8 to 11 s for the decomposition, on an AMD Ryzen 5 7500X3D.
+
+- **What is found is right.** 11 to 13 of the 13 to 15 units kept are true units, 10 or 11 of them with
+  a RoA of 0.9 or more, and the median RoA of the matches is 0.98 to 1.00; 0 to 4 per seed are false. The
+  lags of the matches go from −1 to 24 samples, within the 31 that `agreement` tries (section 33).
+- **Little is found, and depth decides what.** 11 to 13 of the 138 to 146 units that discharge (8 to 9%).
+  With the distance of the centre of a territory from the point of the surface of the muscle under the
+  middle of the grid: in every seed 9 of the 18 or 19 units within 10 mm are found, 2 to 4 of the 21 to 23
+  from 10 to 15 mm, and none of the 99 to 104 beyond.
+- **Against the people.** On the subject of Avrillon et al. at 30% MVC the same decomposition keeps 117
+  units on four grids (section 33), and the edited units are 16 to 31 per grid; one grid over the model
+  gives 13 to 15.
+- **The fibres.** With twice the fibres (70 per mm², seed 1) 16 units are kept and 13 are true units,
+  all with a RoA of 0.9 or more: 10 of the 11 found with 35 per mm² and 3 more, all within 11.9 mm of
+  the middle of the grid, with the same median threshold, 0.28 of the level, and 3 false units. So the
+  tenth of the fibres changes the count by a unit or two, not which units are found. The MUAPs took
+  1135 s.
+- **Which units.** The units found have a median threshold of 0.28 to 0.43 of the level, against 0.24 to
+  0.26 for all the units that discharge: higher in each seed, but far from the people's 0.51 (0.47 to
+  0.73; section 15). In this EMG, the units that a decomposition finds do not bring the thresholds of the
+  model to those of the people (the row "Recruitment threshold in a trapezoidal contraction" of the
+  matrix: open, which units a decomposition finds), because what decides is the depth, and where MyoGen
+  places a territory hardly goes with the size of its unit (a Spearman correlation of −0.14 between the
+  twitch and the distance of the units that discharge, seed 1).
+
+**Limits.** The volume conductor is MyoGen's, not ReMoto's: the MUAPs of the units are not those of
+the EMG of the model (section 21), and the fat, the skin and the conduction velocity are those of a hand
+muscle. A cylinder with its fibres parallel to its axis, not a pennate muscle. The territories are placed
+by MyoGen, whatever the position ReMoto gives each unit. One grid, white noise, no other muscle under the
+grid. The fibres are a sample of a tenth. The amplitude of the EMG was not compared with the people's:
+the files of Avrillon et al. do not say in what unit their EMG is.
+
+No default of the model changes, and no scenario uses MyoGen.

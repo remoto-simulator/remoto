@@ -1355,6 +1355,12 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             com os disparos editados e os automáticos do MUedit, e o script
             <code>python/examples/hdemg_decomposition.py</code> os decompõe de novo; a seção 33 do
             <code>MODEL-NOTES.md</code> tem a concordância.</p>
+          <p class="mt-11">O script <code>python/examples/myogen_hdemg.py</code> passa os disparos de uma rodada do
+            A11 e o abalo de cada unidade ao MyoGen, que simula o EMG de superfície de uma grade de 64 eletrodos sobre
+            um tibial anterior cilíndrico, decompõe esse EMG com o <code>decompose</code> e pareia as unidades achadas
+            com as verdadeiras. A licença do MyoGen é a AGPL-3.0-or-later: ele não é dependência do pyremoto, e o
+            script o importa de um ambiente onde foi instalado à parte. A seção 34 do <code>MODEL-NOTES.md</code> tem
+            a interface, a geometria e o acerto.</p>
         </div>
         <h3 class="mt-14">Ler um conjunto público</h3>
         <div class="prose">

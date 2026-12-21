@@ -928,6 +928,25 @@ a.matched(0.3), a.median_roa()
 measures the agreement with the edited and with the automatic discharges of MUedit (section 33 of
 `MODEL-NOTES.md`).
 
+### The EMG of a grid from a run, by MyoGen
+
+MyoGen (https://github.com/NsquaredLab/MyoGen) simulates the surface EMG of a grid of electrodes over
+a cylindrical muscle from the discharges of its motor units. It is licensed AGPL-3.0-or-later, so it is
+not a dependency of pyremoto and nothing of it is in this repository:
+`python/examples/myogen_hdemg.py` imports it from an environment where it was installed apart
+(`pip install myogen==0.13.0`). The example gives MyoGen the discharges of a run of A11 and the twitch
+of each unit (the territory of a unit grows with it), makes the EMG of a grid of 64 electrodes over the
+tibialis anterior, decomposes it with `decompose` and pairs the units found with the true ones:
+
+```bash
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/recruitment-ta-trapezoid.json -o results/a11
+python python/examples/myogen_hdemg.py --run results/a11 --out results/myogen-a11
+```
+
+It writes `units.csv` (each unit that discharges on the plateau: its twitch, fibres, distance from the
+grid, threshold, and the RoA of its pair) and `summary.json`. Section 34 of `MODEL-NOTES.md` has the
+interface, the geometry and the accuracy.
+
 ## Export
 
 ```python

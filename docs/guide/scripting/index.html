@@ -1365,6 +1365,12 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             grid of Avrillon et al. (2024) with the edited and the automatic discharges of MUedit, and the script
             <code>python/examples/hdemg_decomposition.py</code> decomposes them again; section 33 of
             <code>MODEL-NOTES.md</code> has the agreement.</p>
+          <p class="mt-11">The script <code>python/examples/myogen_hdemg.py</code> gives the discharges of a run of
+            A11 and the twitch of each unit to MyoGen, which simulates the surface EMG of a grid of 64 electrodes
+            over a cylindrical tibialis anterior, decomposes that EMG with <code>decompose</code> and pairs the units
+            found with the true ones. MyoGen is licensed AGPL-3.0-or-later: it is not a dependency of pyremoto, and
+            the script imports it from an environment where it was installed apart. Section 34 of
+            <code>MODEL-NOTES.md</code> has the interface, the geometry and the accuracy.</p>
         </div>
         <h3 class="mt-14">Reading a public dataset</h3>
         <div class="prose">
