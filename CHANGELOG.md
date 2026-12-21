@@ -101,7 +101,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     were fired, not in that of their arrival, which is wrong where their delays differ; of the
     public scenarios, only `modelo-completo` and `projectfr-postural-control` have such groups (the
     group II interneurons at 4.3 to 5 ms on the dendrite of the motoneurons). Fixing it would change
-    their references, so it is recorded in section 21.4 and not fixed.
+    their references, so it is recorded in section 21.4 and not fixed (issue #172).
   - **Left to the authors** (section 3 of the CONSTITUTION): the option is off by default and no
     clone uses it; whether one does, and with which spread, is their choice. The public scenarios and
     their references do not change.

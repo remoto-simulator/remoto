@@ -4691,6 +4691,7 @@ motoneurons: `modelo-completo` (synapses at 0.3 ms with those of the group II in
 4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). How much it changes their results
 was not measured. It is not fixed here, because the fix changes the references of those two
 scenarios; a group whose delays the option draws takes the spikes in the order of their arrival.
+Measuring it and the choice of the authors are issue #172.
 
 **What is left to the authors** (section 3 of the CONSTITUTION): the option is off by default and
 no clone uses it. Whether a clone uses it, with which spread, and the `DUR_EMG` it would then need
