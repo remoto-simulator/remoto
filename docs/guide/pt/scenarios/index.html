@@ -170,7 +170,18 @@
           </div>
         </dl>
         <div class="prose">
-          <p class="mt-14">Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
+          <p class="mt-14"><b>Calibrados e legados.</b> Em cada tema abaixo, como na lista do simulador, os cenários
+            calibrados vêm primeiro. Os demais ficam em <i>Legados</i>: mantêm os parâmetros do modelo como foram
+            publicados, e a recalibração contra dados de pessoas achou que esses valores não reproduzem as pessoas em
+            várias linhas da matriz de validade. Eles continuam aqui, sem mudança, para validar as pesquisas publicadas
+            que os usaram. <b>Uma pesquisa nova parte dos cenários calibrados</b>, cujos parâmetros estão todos o mais
+            corretos que se sabe fazer hoje. Um cenário é calibrado quando tem o seu arquivo de diferenças em
+            <code>scenarios/calibrated/</code>, com a fonte de cada mudança; um cenário novo escrito assim também é
+            calibrado, e um escrito com os valores do modelo é legado, por mais novo que seja. Os códigos não mudam: o
+            A14 é o A14 onde quer que apareça. Os temas de C a F e o H ainda não têm cenário calibrado: a
+            <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">issue
+            #170</a> junta os valores recalibrados num perfil e dá a cada cenário legado um clone com ele.</p>
+          <p>Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
         </div>
       </div>
@@ -185,167 +196,6 @@
             tornozelo parado: força, EMG, disparos e a ordem em que as unidades entram.</p>
         </div>
         <ol class="cat">
-          <li id="remoto-17-default-soleus-contraction">
-            <b>A1 &middot; Contração do sóleo</b>
-            <i>5 s &middot; remoto-17-default-soleus-contraction &middot; <a href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O cenário padrão do ReMoto original (configuração 17), e o caminho mais curto para todo o resto: os 900
-              motoneurônios do sóleo
-              recebem 100 axônios descendentes disparando em processos de Poisson com intervalo médio de 3 ms e
-              conectividade de 30%. Nada mais age: as 400 aferentes Ia do sóleo estão no cenário, mas com o músculo
-              padrão e o tornozelo isométrico o fuso não é integrado, e elas não disparam.</p>
-            <p><b>Olhe</b> a força do SOL, o EMG dele, o raster dos disparos e o histograma de intervalos ou a taxa de
-              disparos de um motoneurônio. <b>Mude</b> o intervalo médio (Estrutura &rarr; Comandos descendentes) e a
-              conectividade (Estrutura &rarr; Sinapses - conexões) para ver como a estatística do comando chega à
-              força.</p>
-          </li>
-          <li id="remoto-14-isometric-contraction">
-            <b>A2 &middot; Contração isométrica</b>
-            <i>5 s &middot; remoto-14-isometric-contraction &middot; <a href="../../../simulator/pt/?scenario=remoto-14-isometric-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-14-isometric-contraction.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural inteiro: sóleo, gastrocnêmio medial e lateral, cada um com o seu grupo de motoneurônios
-              S, FR e FF, movidos por 400 axônios descendentes com intervalo médio de 11 ms. Sem aferentes e sem
-              interneurônios.</p>
-            <p><b>Olhe</b> a força, o EMG e o torque de cada músculo lado a lado: os três núcleos dividem o comando, mas
-              diferem em tamanho e nas propriedades das unidades.</p>
-          </li>
-          <li id="remoto-16-recruitment">
-            <b>A3 &middot; Recrutamento</b>
-            <i>20 s &middot; remoto-16-recruitment &middot; <a href="../../../simulator/pt/?scenario=remoto-16-recruitment">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-16-recruitment.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O mesmo tríceps sural, com um comando que cresce: o intervalo médio dos 400 axônios descendentes cai em
-              rampa de 20 ms para 4 ms nos primeiros 16 s e fica lá. Conforme o comando cresce, mais motoneurônios são
-              recrutados e os que já disparavam vão mais rápido.</p>
-            <p><b>Olhe</b> o raster do SOL ao lado da força: unidades novas aparecem de baixo para cima, na ordem dos
-              limiares, e a força sobe pelos dois caminhos ao mesmo tempo. É o princípio do tamanho numa figura
-              só.</p>
-          </li>
-          <li id="demo-2-ramp-mg">
-            <b>A4 &middot; Ativação em rampa do gastrocnêmio medial</b>
-            <i>6 s &middot; demo-2-ramp-mg &middot; <a href="../../../simulator/pt/?scenario=demo-2-ramp-mg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Recrutamento sem sinapse nenhuma: a mesma corrente é injetada no soma de todos os motoneurônios do
-              gastrocnêmio medial (300 S, 150 FR, 150 FF), subindo de 0 a 20 nA nos primeiros 4 s e ficando no pico até
-              o fim. Com o pico em 20 nA, 377 dos 600 motoneurônios disparam e a força se acomoda perto de 980 N; em
-              8 nA, 110 disparam e a força fica em torno de 74 N.</p>
-            <p><b>Olhe</b> a taxa de disparos do MN S 1, que sobe enquanto a corrente sobe e fica constante quando a
-              rampa chega ao pico, e a corrente injetada nele, que o cenário guarda. <b>Mude</b> o pico em Estimulação
-              &rarr; Corrente injetada (campo <i>Pico</i>, uma linha por tipo). É a primeira tarefa de um
-              trabalho computacional de ensino.</p>
-          </li>
-          <li id="projectfr-descending-command">
-            <b>A5 &middot; Conjunto de unidades motoras com comando descendente</b>
-            <i>1 s &middot; projectfr-descending-command &middot; <a href="../../../simulator/pt/?scenario=projectfr-descending-command">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-descending-command.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Os 900 motoneurônios do sóleo movidos por 400 axônios descendentes a 60 disparos/s num processo gama de
-              ordem 10 &mdash; um comando muito mais regular que o de Poisson.</p>
-            <p><b>Olhe</b> o EMG do grupo e a força em um segundo de contração. O exemplo original também desenha o EMG
-              de cada uma das 20 primeiras unidades, que aqui está nos resultados como o EMG bruto de uma unidade
-              motora escolhida.</p>
-          </li>
-          <li id="projectfr-motor-unit-pool-emg">
-            <b>A6 &middot; EMG de um conjunto de unidades motoras</b>
-            <i>5 s &middot; projectfr-motor-unit-pool-emg &middot; <a href="../../../simulator/pt/?scenario=projectfr-motor-unit-pool-emg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-motor-unit-pool-emg.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>800 unidades motoras S do sóleo sem nenhuma entrada sináptica: cada motoneurônio recebe uma corrente
-              constante de 20 nA no dendrito, e os disparos dão a força e o EMG.</p>
-            <p><b>Olhe</b> o EMG e a tabela de propriedades das unidades motoras: sem sinapses no caminho, o EMG de
-              superfície é a soma limpa dos potenciais de unidades que diferem só em tamanho, profundidade e taxa.</p>
-          </li>
-          <li id="projectfr-force-variability">
-            <b>A7 &middot; Variabilidade da força</b>
-            <i>16 s &middot; projectfr-force-variability &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A variabilidade da força isométrica do tríceps sural: 400 axônios descendentes num processo gama de ordem
-              4 a 140 disparos/s, com o tornozelo isométrico. É uma das combinações de um exemplo que rodava nove taxas
-              em lote.</p>
-            <p><b>Olhe</b> as estatísticas da força (média, desvio-padrão e coeficiente de variação) em
-              <i>Análise</i>, na segunda metade da simulação. <b>Para o lote inteiro</b>, na linha de comando:
-              <code>remoto sweep scenarios/projectfr-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4</code>
-              (o intervalo médio do trato em ms, um para cada uma das nove taxas, de 95 a 250 disparos/s; a ordem
-              gama fica em 4).</p>
-          </li>
-          <li id="remoto-32-variability-gamma">
-            <b>A8 &middot; Variability_gamma</b>
-            <i>5 s &middot; remoto-32-variability-gamma &middot; <a href="../../../simulator/pt/?scenario=remoto-32-variability-gamma">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-32-variability-gamma.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Uma contração isométrica do tríceps sural com comando forte (intervalo médio de 3 ms), gravada num estudo
-              de variabilidade da força com comandos de Poisson e gama. A ordem do processo gama não estava no banco,
-              então aqui os axônios disparam em Poisson.</p>
-            <p><b>Mude</b> a distribuição para Gama e informe a ordem (campo <i>Desvio padrão</i>, em Comandos descendentes) para
-              ter a comparação do estudo original: com a mesma taxa média, um comando mais regular dá uma força mais
-              firme.</p>
-          </li>
-          <li id="remoto-39-isometrictaskam">
-            <b>A9 &middot; IsometricTaskAM</b>
-            <i>8 s &middot; remoto-39-isometrictaskam &middot; <a href="../../../simulator/pt/?scenario=remoto-39-isometrictaskam">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-39-isometrictaskam.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural com 400 axônios descendentes (intervalo médio de 15 ms) e um ruído sináptico excitatório,
-              com as aferentes Ia dos três músculos declaradas. Apesar do nome, o comando não é modulado.</p>
-            <p>É um bom exemplo da consequência apontada em <a href="../models/#receptors">Modelos &rarr;
-              Receptores</a>: com o tornozelo isométrico e o músculo padrão, o fuso não é integrado, e
-              as aferentes Ia estão lá sem nunca disparar. Para acordá-las, escolha o músculo de Hill (Parâmetros &rarr;
-              Músculos e EMG) e uma articulação que se mova (Parâmetros &rarr; Articulação).</p>
-          </li>
-          <li id="bistability-spasticity">
-            <b>A10 &middot; Biestabilidade e disparo autossustentado</b>
-            <i>8 s &middot; bistability-spasticity &middot; <a href="../../../simulator/pt/?scenario=bistability-spasticity">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/bistability-spasticity.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A corrente persistente de entrada dos motoneurônios, e o que ela faz com um comando voluntário. Os 900
-              motoneurônios do sóleo usam a membrana de cinética contínua, em que a corrente de cálcio do dendrito é
-              escalada pelo nível de neuromodulação, &gamma;. O comando é uma rampa cíclica: os 100 axônios
-              descendentes vão de 0 a 250 disparos/s cada um e voltam a 0 em 2 s, duas vezes, e de 4 s até o fim o
-              comando é retirado. Com &gamma; = 0,3, como o cenário está gravado, 811 motoneurônios disparam nos picos,
-              325 continuam disparando no vale entre os dois ciclos, quando o comando é zero, e cerca de 310 seguem disparando a
-              cerca de 15 disparos/s até o fim, com a força perto de 350 N: uma descarga que nada sustenta além da
-              corrente dos próprios motoneurônios. Com &gamma; = 0,05 e mais nada alterado, cerca de 280 motoneurônios disparam
-              em cada pico, nenhum no vale e nenhum depois que o comando é retirado, e a força volta a zero.</p>
-            <p><b>Olhe</b> os disparos do sóleo, que se esvaziam em 2 s e depois de 4 s com o nível baixo e nunca se
-              esvaziam com o alto, a força, e a condutância de cálcio do dendrito (<i>gCa</i>) dos motoneurônios que
-              guardam sinais, que continua aberta depois que o comando termina. <b>Mude</b> o campo <i>Nível de
-              neuromodulação</i>, no fim da tela Motoneurônios do editor: entre 0,2 e 0,3 o núcleo passa de um
-              comportamento ao outro. São as três condições que o simulador <a href="../models/#ref-simpetru-2026">MyoGen</a> mostra mudando só a corrente
-              persistente, recrutamento e desrecrutamento a cada ciclo, perda do desrecrutamento, e disparo que
-              sobrevive ao comando; os números aqui são os do ReMoto, e só o comportamento é comparado. O curso no
-              tempo e a origem das correntes estão em <a href="../models/#membrane">Os modelos</a>.</p>
-          </li>
-          <li id="recruitment-ta-trapezoid">
-            <b>A11 &middot; Contração em trapézio do tibial anterior</b>
-            <i>20 s &middot; recruitment-ta-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A contração com que as decomposições do EMG de alta densidade medem o limiar de recrutamento de cada
-              unidade motora, uma rampa de subida, um platô e uma rampa de descida da força, aqui nos 350
-              motoneurônios do tibial anterior. Os 400 axônios do trato descendente começam a 62,5 disparos/s, taxa
-              em que o núcleo fica em silêncio; a taxa deles sobe até 159,8 disparos/s em 6 s depois de 1 s de
-              repouso, fica lá por 6 s e volta em 6 s. Com um comando constante, essa taxa dá 30% do torque máximo do
-              modelo (18,97 N&middot;m), e as rampas levam os 5% do torque máximo por segundo dos registros. Na
-              semente 1, como está gravado, 145 motoneurônios disparam, o platô tem em média 28,5% do torque máximo e
-              os limiares de recrutamento têm mediana de 5,9% dele (quartis de 1,8% e 13,5%); 17 unidades começam no
-              platô, onde a taxa mediana é de 16,5 disparos/s, e as unidades recrutadas mais tarde disparam mais
-              devagar ali, 0,47 disparo/s a menos por % de limiar.</p>
-            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque, que não sobe em linha reta: a taxa do
-              comando e o torque não são proporcionais. <b>Mude</b> o nível com o remoto sweep e um design, cujas
-              colunas estão na descrição do cenário, e meça cada unidade com a função recruitment do pyremoto
-              (<a href="../scripting/">Fora do navegador</a>). A comparação com os registros está na issue #94.</p>
-          </li>
-          <li id="recruitment-triceps-trapezoid">
-            <b>A12 &middot; Contração em trapézio do tríceps sural</b>
-            <i>17 s &middot; recruitment-triceps-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A contração do A11 no tríceps sural, com as rampas de 5 s dos registros do sóleo e dos gastrocnêmios.
-              Os 400 axônios do trato começam a 40 disparos/s, taxa em que os três núcleos ficam em silêncio; a taxa
-              deles sobe até 117,9 disparos/s em 5 s depois de 1 s de repouso, fica lá por 5 s e volta em 5 s. Com um
-              comando constante, essa taxa dá 30% do torque máximo do modelo (180,7 N&middot;m). Na semente 1, como
-              está gravado, disparam 536 motoneurônios do sóleo, 205 do gastrocnêmio medial e 87 do lateral, o platô
-              tem em média 29,7% do torque máximo e o limiar de recrutamento mediano é de 5,6%, 5,6% e 5,1% dele; a
-              taxa mediana no platô é de 17,6, 17,5 e 17,4 disparos/s.</p>
-            <p><b>Olhe</b> os disparos dos três músculos ao lado do torque. <b>Mude</b> o nível como no A11.</p>
-          </li>
-          <li id="delta-f-ta-triangle">
-            <b>A13 &middot; Contração em triângulo do tibial anterior</b>
-            <i>22 s &middot; delta-f-ta-triangle &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A contração com que se estimam, nas pessoas, as correntes persistentes de entrada das unidades motoras
-              pelo método das unidades pareadas (ΔF), aqui nos 350 motoneurônios do tibial anterior com o trato do
-              A11: o torque sobe até 20% do máximo em 10 s e volta em 10 s, depois de 1 s de repouso e antes de mais
-              1 s. A taxa do trato e o torque não são proporcionais, então a taxa dos 400 axônios segue uma série, de
-              62,5 disparos/s, taxa em que o núcleo fica em silêncio, até 141,6 disparos/s no pico: cada taxa da
-              calibração do A11 entra no instante em que um torque subindo 2% do máximo por segundo chega ao nível
-              dela. Na semente 1, como está gravado, o torque chega a 3,73 N&middot;m (19,7% do máximo) em 11,1 s e
-              fica a até 1,2 ponto do triângulo, acima dele na descida; disparam 111 motoneurônios, e o ΔF mediano
-              das 74 unidades que têm um é de −0,14 disparo/s, quando os jovens do conjunto aberto OSF 3maut têm
-              4,2.</p>
-            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque. <b>Mude</b> a semente e meça cada unidade
-              com a função delta_f do pyremoto (<a href="../scripting/">Fora do navegador</a>). A comparação com os
-              registros está na issue #96.</p>
-          </li>
           <li id="projectfr-force-variability-10-calibrated">
             <b>A14 &middot; Variabilidade da força com o comando de 10% da CVM de 2013 (calibrada)</b>
             <i>16 s &middot; projectfr-force-variability-10-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-10-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-10-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
@@ -651,6 +501,173 @@
               <code>scenarios/calibrated/recruitment-triceps-constant-20-continuous-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
           </li>
         </ol>
+        <h3 id="contraction-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
+        </div>
+        <ol class="cat">
+          <li id="remoto-17-default-soleus-contraction">
+            <b>A1 &middot; Contração do sóleo</b>
+            <i>5 s &middot; remoto-17-default-soleus-contraction &middot; <a href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O cenário padrão do ReMoto original (configuração 17), e o caminho mais curto para todo o resto: os 900
+              motoneurônios do sóleo
+              recebem 100 axônios descendentes disparando em processos de Poisson com intervalo médio de 3 ms e
+              conectividade de 30%. Nada mais age: as 400 aferentes Ia do sóleo estão no cenário, mas com o músculo
+              padrão e o tornozelo isométrico o fuso não é integrado, e elas não disparam.</p>
+            <p><b>Olhe</b> a força do SOL, o EMG dele, o raster dos disparos e o histograma de intervalos ou a taxa de
+              disparos de um motoneurônio. <b>Mude</b> o intervalo médio (Estrutura &rarr; Comandos descendentes) e a
+              conectividade (Estrutura &rarr; Sinapses - conexões) para ver como a estatística do comando chega à
+              força.</p>
+          </li>
+          <li id="remoto-14-isometric-contraction">
+            <b>A2 &middot; Contração isométrica</b>
+            <i>5 s &middot; remoto-14-isometric-contraction &middot; <a href="../../../simulator/pt/?scenario=remoto-14-isometric-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-14-isometric-contraction.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural inteiro: sóleo, gastrocnêmio medial e lateral, cada um com o seu grupo de motoneurônios
+              S, FR e FF, movidos por 400 axônios descendentes com intervalo médio de 11 ms. Sem aferentes e sem
+              interneurônios.</p>
+            <p><b>Olhe</b> a força, o EMG e o torque de cada músculo lado a lado: os três núcleos dividem o comando, mas
+              diferem em tamanho e nas propriedades das unidades.</p>
+          </li>
+          <li id="remoto-16-recruitment">
+            <b>A3 &middot; Recrutamento</b>
+            <i>20 s &middot; remoto-16-recruitment &middot; <a href="../../../simulator/pt/?scenario=remoto-16-recruitment">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-16-recruitment.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O mesmo tríceps sural, com um comando que cresce: o intervalo médio dos 400 axônios descendentes cai em
+              rampa de 20 ms para 4 ms nos primeiros 16 s e fica lá. Conforme o comando cresce, mais motoneurônios são
+              recrutados e os que já disparavam vão mais rápido.</p>
+            <p><b>Olhe</b> o raster do SOL ao lado da força: unidades novas aparecem de baixo para cima, na ordem dos
+              limiares, e a força sobe pelos dois caminhos ao mesmo tempo. É o princípio do tamanho numa figura
+              só.</p>
+          </li>
+          <li id="demo-2-ramp-mg">
+            <b>A4 &middot; Ativação em rampa do gastrocnêmio medial</b>
+            <i>6 s &middot; demo-2-ramp-mg &middot; <a href="../../../simulator/pt/?scenario=demo-2-ramp-mg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Recrutamento sem sinapse nenhuma: a mesma corrente é injetada no soma de todos os motoneurônios do
+              gastrocnêmio medial (300 S, 150 FR, 150 FF), subindo de 0 a 20 nA nos primeiros 4 s e ficando no pico até
+              o fim. Com o pico em 20 nA, 377 dos 600 motoneurônios disparam e a força se acomoda perto de 980 N; em
+              8 nA, 110 disparam e a força fica em torno de 74 N.</p>
+            <p><b>Olhe</b> a taxa de disparos do MN S 1, que sobe enquanto a corrente sobe e fica constante quando a
+              rampa chega ao pico, e a corrente injetada nele, que o cenário guarda. <b>Mude</b> o pico em Estimulação
+              &rarr; Corrente injetada (campo <i>Pico</i>, uma linha por tipo). É a primeira tarefa de um
+              trabalho computacional de ensino.</p>
+          </li>
+          <li id="projectfr-descending-command">
+            <b>A5 &middot; Conjunto de unidades motoras com comando descendente</b>
+            <i>1 s &middot; projectfr-descending-command &middot; <a href="../../../simulator/pt/?scenario=projectfr-descending-command">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-descending-command.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Os 900 motoneurônios do sóleo movidos por 400 axônios descendentes a 60 disparos/s num processo gama de
+              ordem 10 &mdash; um comando muito mais regular que o de Poisson.</p>
+            <p><b>Olhe</b> o EMG do grupo e a força em um segundo de contração. O exemplo original também desenha o EMG
+              de cada uma das 20 primeiras unidades, que aqui está nos resultados como o EMG bruto de uma unidade
+              motora escolhida.</p>
+          </li>
+          <li id="projectfr-motor-unit-pool-emg">
+            <b>A6 &middot; EMG de um conjunto de unidades motoras</b>
+            <i>5 s &middot; projectfr-motor-unit-pool-emg &middot; <a href="../../../simulator/pt/?scenario=projectfr-motor-unit-pool-emg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-motor-unit-pool-emg.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>800 unidades motoras S do sóleo sem nenhuma entrada sináptica: cada motoneurônio recebe uma corrente
+              constante de 20 nA no dendrito, e os disparos dão a força e o EMG.</p>
+            <p><b>Olhe</b> o EMG e a tabela de propriedades das unidades motoras: sem sinapses no caminho, o EMG de
+              superfície é a soma limpa dos potenciais de unidades que diferem só em tamanho, profundidade e taxa.</p>
+          </li>
+          <li id="projectfr-force-variability">
+            <b>A7 &middot; Variabilidade da força</b>
+            <i>16 s &middot; projectfr-force-variability &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A variabilidade da força isométrica do tríceps sural: 400 axônios descendentes num processo gama de ordem
+              4 a 140 disparos/s, com o tornozelo isométrico. É uma das combinações de um exemplo que rodava nove taxas
+              em lote.</p>
+            <p><b>Olhe</b> as estatísticas da força (média, desvio-padrão e coeficiente de variação) em
+              <i>Análise</i>, na segunda metade da simulação. <b>Para o lote inteiro</b>, na linha de comando:
+              <code>remoto sweep scenarios/projectfr-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4</code>
+              (o intervalo médio do trato em ms, um para cada uma das nove taxas, de 95 a 250 disparos/s; a ordem
+              gama fica em 4).</p>
+          </li>
+          <li id="remoto-32-variability-gamma">
+            <b>A8 &middot; Variability_gamma</b>
+            <i>5 s &middot; remoto-32-variability-gamma &middot; <a href="../../../simulator/pt/?scenario=remoto-32-variability-gamma">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-32-variability-gamma.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Uma contração isométrica do tríceps sural com comando forte (intervalo médio de 3 ms), gravada num estudo
+              de variabilidade da força com comandos de Poisson e gama. A ordem do processo gama não estava no banco,
+              então aqui os axônios disparam em Poisson.</p>
+            <p><b>Mude</b> a distribuição para Gama e informe a ordem (campo <i>Desvio padrão</i>, em Comandos descendentes) para
+              ter a comparação do estudo original: com a mesma taxa média, um comando mais regular dá uma força mais
+              firme.</p>
+          </li>
+          <li id="remoto-39-isometrictaskam">
+            <b>A9 &middot; IsometricTaskAM</b>
+            <i>8 s &middot; remoto-39-isometrictaskam &middot; <a href="../../../simulator/pt/?scenario=remoto-39-isometrictaskam">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-39-isometrictaskam.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural com 400 axônios descendentes (intervalo médio de 15 ms) e um ruído sináptico excitatório,
+              com as aferentes Ia dos três músculos declaradas. Apesar do nome, o comando não é modulado.</p>
+            <p>É um bom exemplo da consequência apontada em <a href="../models/#receptors">Modelos &rarr;
+              Receptores</a>: com o tornozelo isométrico e o músculo padrão, o fuso não é integrado, e
+              as aferentes Ia estão lá sem nunca disparar. Para acordá-las, escolha o músculo de Hill (Parâmetros &rarr;
+              Músculos e EMG) e uma articulação que se mova (Parâmetros &rarr; Articulação).</p>
+          </li>
+          <li id="bistability-spasticity">
+            <b>A10 &middot; Biestabilidade e disparo autossustentado</b>
+            <i>8 s &middot; bistability-spasticity &middot; <a href="../../../simulator/pt/?scenario=bistability-spasticity">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/bistability-spasticity.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A corrente persistente de entrada dos motoneurônios, e o que ela faz com um comando voluntário. Os 900
+              motoneurônios do sóleo usam a membrana de cinética contínua, em que a corrente de cálcio do dendrito é
+              escalada pelo nível de neuromodulação, &gamma;. O comando é uma rampa cíclica: os 100 axônios
+              descendentes vão de 0 a 250 disparos/s cada um e voltam a 0 em 2 s, duas vezes, e de 4 s até o fim o
+              comando é retirado. Com &gamma; = 0,3, como o cenário está gravado, 811 motoneurônios disparam nos picos,
+              325 continuam disparando no vale entre os dois ciclos, quando o comando é zero, e cerca de 310 seguem disparando a
+              cerca de 15 disparos/s até o fim, com a força perto de 350 N: uma descarga que nada sustenta além da
+              corrente dos próprios motoneurônios. Com &gamma; = 0,05 e mais nada alterado, cerca de 280 motoneurônios disparam
+              em cada pico, nenhum no vale e nenhum depois que o comando é retirado, e a força volta a zero.</p>
+            <p><b>Olhe</b> os disparos do sóleo, que se esvaziam em 2 s e depois de 4 s com o nível baixo e nunca se
+              esvaziam com o alto, a força, e a condutância de cálcio do dendrito (<i>gCa</i>) dos motoneurônios que
+              guardam sinais, que continua aberta depois que o comando termina. <b>Mude</b> o campo <i>Nível de
+              neuromodulação</i>, no fim da tela Motoneurônios do editor: entre 0,2 e 0,3 o núcleo passa de um
+              comportamento ao outro. São as três condições que o simulador <a href="../models/#ref-simpetru-2026">MyoGen</a> mostra mudando só a corrente
+              persistente, recrutamento e desrecrutamento a cada ciclo, perda do desrecrutamento, e disparo que
+              sobrevive ao comando; os números aqui são os do ReMoto, e só o comportamento é comparado. O curso no
+              tempo e a origem das correntes estão em <a href="../models/#membrane">Os modelos</a>.</p>
+          </li>
+          <li id="recruitment-ta-trapezoid">
+            <b>A11 &middot; Contração em trapézio do tibial anterior</b>
+            <i>20 s &middot; recruitment-ta-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A contração com que as decomposições do EMG de alta densidade medem o limiar de recrutamento de cada
+              unidade motora, uma rampa de subida, um platô e uma rampa de descida da força, aqui nos 350
+              motoneurônios do tibial anterior. Os 400 axônios do trato descendente começam a 62,5 disparos/s, taxa
+              em que o núcleo fica em silêncio; a taxa deles sobe até 159,8 disparos/s em 6 s depois de 1 s de
+              repouso, fica lá por 6 s e volta em 6 s. Com um comando constante, essa taxa dá 30% do torque máximo do
+              modelo (18,97 N&middot;m), e as rampas levam os 5% do torque máximo por segundo dos registros. Na
+              semente 1, como está gravado, 145 motoneurônios disparam, o platô tem em média 28,5% do torque máximo e
+              os limiares de recrutamento têm mediana de 5,9% dele (quartis de 1,8% e 13,5%); 17 unidades começam no
+              platô, onde a taxa mediana é de 16,5 disparos/s, e as unidades recrutadas mais tarde disparam mais
+              devagar ali, 0,47 disparo/s a menos por % de limiar.</p>
+            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque, que não sobe em linha reta: a taxa do
+              comando e o torque não são proporcionais. <b>Mude</b> o nível com o remoto sweep e um design, cujas
+              colunas estão na descrição do cenário, e meça cada unidade com a função recruitment do pyremoto
+              (<a href="../scripting/">Fora do navegador</a>). A comparação com os registros está na issue #94.</p>
+          </li>
+          <li id="recruitment-triceps-trapezoid">
+            <b>A12 &middot; Contração em trapézio do tríceps sural</b>
+            <i>17 s &middot; recruitment-triceps-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A contração do A11 no tríceps sural, com as rampas de 5 s dos registros do sóleo e dos gastrocnêmios.
+              Os 400 axônios do trato começam a 40 disparos/s, taxa em que os três núcleos ficam em silêncio; a taxa
+              deles sobe até 117,9 disparos/s em 5 s depois de 1 s de repouso, fica lá por 5 s e volta em 5 s. Com um
+              comando constante, essa taxa dá 30% do torque máximo do modelo (180,7 N&middot;m). Na semente 1, como
+              está gravado, disparam 536 motoneurônios do sóleo, 205 do gastrocnêmio medial e 87 do lateral, o platô
+              tem em média 29,7% do torque máximo e o limiar de recrutamento mediano é de 5,6%, 5,6% e 5,1% dele; a
+              taxa mediana no platô é de 17,6, 17,5 e 17,4 disparos/s.</p>
+            <p><b>Olhe</b> os disparos dos três músculos ao lado do torque. <b>Mude</b> o nível como no A11.</p>
+          </li>
+          <li id="delta-f-ta-triangle">
+            <b>A13 &middot; Contração em triângulo do tibial anterior</b>
+            <i>22 s &middot; delta-f-ta-triangle &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A contração com que se estimam, nas pessoas, as correntes persistentes de entrada das unidades motoras
+              pelo método das unidades pareadas (ΔF), aqui nos 350 motoneurônios do tibial anterior com o trato do
+              A11: o torque sobe até 20% do máximo em 10 s e volta em 10 s, depois de 1 s de repouso e antes de mais
+              1 s. A taxa do trato e o torque não são proporcionais, então a taxa dos 400 axônios segue uma série, de
+              62,5 disparos/s, taxa em que o núcleo fica em silêncio, até 141,6 disparos/s no pico: cada taxa da
+              calibração do A11 entra no instante em que um torque subindo 2% do máximo por segundo chega ao nível
+              dela. Na semente 1, como está gravado, o torque chega a 3,73 N&middot;m (19,7% do máximo) em 11,1 s e
+              fica a até 1,2 ponto do triângulo, acima dele na descida; disparam 111 motoneurônios, e o ΔF mediano
+              das 74 unidades que têm um é de −0,14 disparo/s, quando os jovens do conjunto aberto OSF 3maut têm
+              4,2.</p>
+            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque. <b>Mude</b> a semente e meça cada unidade
+              com a função delta_f do pyremoto (<a href="../scripting/">Fora do navegador</a>). A comparação com os
+              registros está na issue #96.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -661,6 +678,117 @@
         <div class="prose">
           <p class="lead">O que um pulso no nervo, ou um estiramento, provoca de volta: a onda M, o reflexo H, a
             inibição recíproca e o reflexo de estiramento.</p>
+        </div>
+        <ol class="cat">
+          <li id="projectfr-h-reflex-m-wave-calibrated">
+            <b>B11 &middot; Curva do reflexo H e da onda M (calibrada)</b>
+            <i>50 ms &middot; projectfr-h-reflex-m-wave-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B1 com o que a calibração reproduziu nele, junto: os núcleos do tibial anterior e dos dois
+              gastrocnêmios ligados, o MUAP dos cenários do ReMoto_AIDP nos quatro músculos (os fatores de amplitude e
+              de duração do sóleo deles, uma espessura de 18,4 mm, as curvas de MUAP do ReMoto em Fortran e
+              velocidades de condução sorteadas de uma gaussiana, issue #82), o limiar por carga no nervo tibial
+              posterior (issue #98) e a descarga recorrente do sóleo com probabilidade 0,023 (issue #125).
+              Com um pulso de 1 ms o CMAP supramáximo, da linha de base ao pico negativo, é de 11,30 a 11,52 mV no
+              sóleo (20 a 40 mA no nervo tibial posterior) e 4,89 mV no tibial anterior (no nervo fibular comum),
+              contra 11,3 &plusmn; 0,7 e 4,8 &plusmn; 0,3 mV nos 22 controles de Simon et al. (2015), uma razão de
+              0,43 contra 0,43. A cronaxia da onda M em oito larguras de 50 a 2000 &micro;s é 511
+              &micro;s, contra 545 &micro;s (488 a 601) em Krenn et al. (2026), e a onda M máxima de pico a pico é de
+              15,4 a 16,1 mV, dentro dos quartis das pessoas deles (7,6 a 16,9 mV) e acima das medianas (10,3 a
+              12,6 mV). Em 180 estímulos supramáximos a 60 mA
+              a persistência da onda F do sóleo a partir de 20 &micro;V é 0,84, contra 0,86 e 0,83 em
+              Fisher (1978), e a latência mínima dela 28,40 ms, contra 30,2 &plusmn; 2,7 e 30,5 &plusmn;
+              2,3 ms.</p>
+            <p>O que ele não reproduz: a amplitude da onda F do sóleo, 224 &micro;V contra 370 &plusmn;
+              169 e 350 &plusmn; 120 &micro;V, e o reflexo H de Krenn et al., como o B1 com o limiar por carga: uma
+              cronaxia de 709 &micro;s contra 874 &micro;s (759 a 990), um limiar de 0,97 a 1,32 vez o da onda M
+              contra medianas de 0,39 a 0,80 (nas pessoas o reflexo vem primeiro) e um Hmax/Mmax de 0,11 em 50
+              &micro;s a 0,50 em 2000 &micro;s contra 0,47 a 0,54 em todas as larguras. O tibial anterior não tem descarga recorrente:
+              neste clone Fisher (1978) pede a probabilidade 0,002 e Liu et al. (2020), 0,0085, e o editor
+              oferece as duas (Parâmetros &rarr; Motoneurônios, <i>Referência da probabilidade</i>).</p>
+            <p><b>Olhe</b> a onda M e o reflexo H do sóleo nos 12 mA gravados, 3,31 e 1,37 mV de pico a pico, cerca do dobro
+              dos do B1. <b>Compare</b> com o B1. O clone é escrito a partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-calibrated.diff.json</code>, que dá a fonte de cada
+              mudança (issue #139).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-ia-calibrated">
+            <b>B12 &middot; Curva do reflexo H e da onda M, aferentes Ia (calibrada)</b>
+            <i>50 ms &middot; projectfr-h-reflex-m-wave-ia-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B11 com o conjunto da seção 14.2 do MODEL-NOTES.md para o reflexo H (issue #148): os limiares das
+              aferentes Ia do nervo tibial posterior a 0,35 vez os da configuração 24 (6,3 a 3,15 mA a 1 ms), a
+              constante de tempo dos axônios sensitivos em 1,0 ms no lugar de 0,65 e as sinapses Ia nos motoneurônios
+              do tríceps sural a 0,55 vez a condutância delas. Em oito larguras de 50 a 2000 &micro;s, nas sementes 1
+              a 3, o reflexo H vem antes da onda M em todas as larguras, como nas pessoas: o limiar dele é 0,69 a 0,72
+              vez o da onda M em 50 &micro;s e 0,37 a 0,38 em 2000 &micro;s, contra medianas de 0,80 e 0,39 nas 12
+              pessoas de Krenn et al. (2026); o Hmax/Mmax é de 0,48 a 0,58 e muda no máximo 0,03 com a largura, contra
+              medianas de 0,47 a 0,54; as cronaxias são de 512 a 518 &micro;s na onda M e de 1023 a 1029 &micro;s no
+              reflexo H, contra medianas de 575 e 1116 &micro;s com o mesmo processamento; e a onda M máxima é de 11,8
+              a 16,0 mV. Tudo isso fica dentro dos quartis daquelas pessoas.</p>
+            <p>O que ele não reproduz: a onda M no Hmax em 11 das 24 larguras e sementes. O reflexo H é plano da última
+              aferente Ia ao primeiro axônio motor, então o máximo dele vem antes da onda M ou onde ela começa (0 a
+              24% do Mmax, contra medianas de 7 a 22%). A cronaxia do reflexo H fica acima do intervalo do artigo, 874
+              &micro;s (759 a 990), que vem de outro processamento. A onda F não foi medida neste clone, e o conjunto
+              foi ajustado às pessoas de um estudo, no passo de 0,05 ms.</p>
+            <p><b>Olhe</b> o reflexo H do sóleo nos 12 mA gravados, 8,13 mV de pico a pico, contra 1,37 mV no B11, com
+              a mesma onda M de 3,31 mV. <b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 8
+              mA: o reflexo vem sozinho, 8,15 mV sem onda M. O clone é escrito a partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança (issues #139 e #148).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-depression-calibrated">
+            <b>B13 &middot; Depressão do reflexo H a 1 Hz (calibrada)</b>
+            <i>9,1 s &middot; projectfr-h-reflex-m-wave-depression-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-depression-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-depression-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B12 com a depressão das sinapses Ia nos motoneurônios ligada (issue #151): &quot;D&quot; nas 30 linhas
+              Ia&rarr;motoneurônio no lugar de &quot;N&quot;, com constante de tempo de 4500 ms e queda de 1,7% por
+              disparo, o par ajustado às 21 pessoas de Ce&ntilde;al Cisneros et al. (2026). Ele guarda um trem de 10
+              pulsos de 5,55 mA a 1 Hz no nervo tibial posterior, um reflexo H de cerca de metade do Hmax sem onda M.
+              Em trens de 10 pulsos de 0,1 a 5 Hz, nas sementes 1 a 3, a depressão do reflexo H (100 menos a mediana
+              dos reflexos dos pulsos 2 a 10 sobre o primeiro) fica a até 3,5 pontos da curva refeita do resumo do
+              artigo: 20,5% a 1 Hz, 27,8% a 2 Hz e 31,8% a 5 Hz, contra 24,0, 28,8 e 29,6%. Em 1, 2 e 5 Hz ela fica
+              dentro dos intervalos de 95% do artigo.</p>
+            <p>O que ele não reproduz: a estabilização das pessoas a partir de 1 Hz, já que a depressão continua
+              subindo de 1 a 5 Hz, e os trens de Floeter e Kohn (1997) a 1 Hz, cujo platô fica 74% e 56% abaixo do
+              primeiro pulso, contra 17,7% e 12,4% aqui. As linhas da tabela guardam 1500 ms e 11%, que dão 40% a 1 Hz
+              nesta base. A onda F não foi medida neste clone.</p>
+            <p><b>Olhe</b> o EMG do sóleo: o reflexo H cai de 3,64 mV no primeiro pulso para 2,65 mV no décimo, de 459
+              para 398 motoneurônios. <b>Mude</b> a frequência (Estimulação &rarr; Estimulação do nervo), com o fim do
+              trem e a duração da simulação, para ver a depressão em outra frequência. Um período que não é múltiplo
+              do passo, como o de 0,3 Hz, encurta em um passo todos os pulsos depois do primeiro. O clone é escrito a
+              partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-depression-calibrated.diff.json</code>, que dá a
+              fonte de cada mudança (issues #139, #148 e #151).</p>
+          </li>
+          <li id="projectfr-h-reflex-m-wave-root-calibrated">
+            <b>B14 &middot; Reflexos das raízes posteriores (calibrado)</b>
+            <i>105 ms &middot; projectfr-h-reflex-m-wave-root-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-root-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-root-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O B13 com um estímulo das raízes posteriores no lugar do nervo (issue #110): as aferentes Ia do sóleo,
+              dos dois gastrocnêmios e do tibial anterior juntas, a 2 cm da entrada na medula, com constante de tempo
+              sensitiva de 0,3 ms, a das 12 pessoas de Krenn et al. (2026) com estimulação transcutânea da medula,
+              e os axônios motores fora de alcance. Ele guarda um par de pulsos de 5,8 mA, a 50 ms um do outro, nos
+              nervos tibial posterior e fibular comum: um reflexo de raiz posterior do sóleo de 0,52 a 0,68 do máximo
+              dele, sem onda M. Contra essas 12 pessoas, nas sementes 1 a 3, o início do reflexo fica em 19,0 a 19,2
+              ms (20,3 nelas, quartis de 18,4 a 21,5), o máximo dele em 0,52 a 0,54 da Mmax (0,64, de 0,52 a 0,74), a
+              cronaxia em 344 a 345 &micro;s (320, de 279 a 354) e o limiar a 50 &micro;s sobre o de 1000 &micro;s em
+              6,3 (6,2, de 5,5 a 6,8).</p>
+            <p>O que ele não reproduz: a depressão do segundo reflexo de um par. Nas pessoas o segundo reflexo é 0,01
+              do primeiro a 25 ms, 0,02 a 50 ms e 0,14 a 100 ms; aqui ele é 0,24, 0,43 e 0,89, e 0,93 de 200 ms em
+              diante, onde o delas é 0,64 a 200 ms e 0,52 a 400 ms. Aqui o segundo reflexo só diminui pelos
+              motoneurônios que dispararam no primeiro pulso: as sinapses Ia, ajustadas a trens de 1 Hz, caem 1,7%
+              por disparo, e os interneurônios estão desligados. A curva de recrutamento também é mais íngreme: de 10
+              a 90% do máximo em 1,23 a 1,26 vez a intensidade a 1000 &micro;s, contra 1,41 (de 1,30 a 1,66). O que
+              as raízes levam além das aferentes Ia (as aferentes Ib e do grupo II, e os axônios motores das raízes
+              ventrais) não está neste clone.</p>
+            <p><b>Olhe</b> o EMG do sóleo: 4,20 mV no primeiro pulso e 1,74 mV no segundo, de 494 para 323
+              motoneurônios, com o tibial anterior em 2,13 e 1,64 mV. <b>Mude</b> a frequência dos dois nervos
+              (Estimulação &rarr; Estimulação do nervo), com o fim do par e a duração da simulação, para ver o
+              segundo reflexo em outro intervalo; um período que não é múltiplo do passo encurta o segundo pulso em
+              um passo. O clone é escrito a partir do B1 e do arquivo
+              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, que dá a fonte
+              de cada mudança (issues #139, #148, #151 e #110).</p>
+          </li>
+        </ol>
+        <h3 id="reflexes-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-h-reflex-m-wave">
@@ -785,111 +913,6 @@
               2 min do índice passam dos 2 milhões de passos que uma simulação pode ter; os testes do modelo os
               rodam.</p>
           </li>
-          <li id="projectfr-h-reflex-m-wave-calibrated">
-            <b>B11 &middot; Curva do reflexo H e da onda M (calibrada)</b>
-            <i>50 ms &middot; projectfr-h-reflex-m-wave-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O B1 com o que a calibração reproduziu nele, junto: os núcleos do tibial anterior e dos dois
-              gastrocnêmios ligados, o MUAP dos cenários do ReMoto_AIDP nos quatro músculos (os fatores de amplitude e
-              de duração do sóleo deles, uma espessura de 18,4 mm, as curvas de MUAP do ReMoto em Fortran e
-              velocidades de condução sorteadas de uma gaussiana, issue #82), o limiar por carga no nervo tibial
-              posterior (issue #98) e a descarga recorrente do sóleo com probabilidade 0,023 (issue #125).
-              Com um pulso de 1 ms o CMAP supramáximo, da linha de base ao pico negativo, é de 11,30 a 11,52 mV no
-              sóleo (20 a 40 mA no nervo tibial posterior) e 4,89 mV no tibial anterior (no nervo fibular comum),
-              contra 11,3 &plusmn; 0,7 e 4,8 &plusmn; 0,3 mV nos 22 controles de Simon et al. (2015), uma razão de
-              0,43 contra 0,43. A cronaxia da onda M em oito larguras de 50 a 2000 &micro;s é 511
-              &micro;s, contra 545 &micro;s (488 a 601) em Krenn et al. (2026), e a onda M máxima de pico a pico é de
-              15,4 a 16,1 mV, dentro dos quartis das pessoas deles (7,6 a 16,9 mV) e acima das medianas (10,3 a
-              12,6 mV). Em 180 estímulos supramáximos a 60 mA
-              a persistência da onda F do sóleo a partir de 20 &micro;V é 0,84, contra 0,86 e 0,83 em
-              Fisher (1978), e a latência mínima dela 28,40 ms, contra 30,2 &plusmn; 2,7 e 30,5 &plusmn;
-              2,3 ms.</p>
-            <p>O que ele não reproduz: a amplitude da onda F do sóleo, 224 &micro;V contra 370 &plusmn;
-              169 e 350 &plusmn; 120 &micro;V, e o reflexo H de Krenn et al., como o B1 com o limiar por carga: uma
-              cronaxia de 709 &micro;s contra 874 &micro;s (759 a 990), um limiar de 0,97 a 1,32 vez o da onda M
-              contra medianas de 0,39 a 0,80 (nas pessoas o reflexo vem primeiro) e um Hmax/Mmax de 0,11 em 50
-              &micro;s a 0,50 em 2000 &micro;s contra 0,47 a 0,54 em todas as larguras. O tibial anterior não tem descarga recorrente:
-              neste clone Fisher (1978) pede a probabilidade 0,002 e Liu et al. (2020), 0,0085, e o editor
-              oferece as duas (Parâmetros &rarr; Motoneurônios, <i>Referência da probabilidade</i>).</p>
-            <p><b>Olhe</b> a onda M e o reflexo H do sóleo nos 12 mA gravados, 3,31 e 1,37 mV de pico a pico, cerca do dobro
-              dos do B1. <b>Compare</b> com o B1. O clone é escrito a partir do B1 e do arquivo
-              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-calibrated.diff.json</code>, que dá a fonte de cada
-              mudança (issue #139).</p>
-          </li>
-          <li id="projectfr-h-reflex-m-wave-ia-calibrated">
-            <b>B12 &middot; Curva do reflexo H e da onda M, aferentes Ia (calibrada)</b>
-            <i>50 ms &middot; projectfr-h-reflex-m-wave-ia-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O B11 com o conjunto da seção 14.2 do MODEL-NOTES.md para o reflexo H (issue #148): os limiares das
-              aferentes Ia do nervo tibial posterior a 0,35 vez os da configuração 24 (6,3 a 3,15 mA a 1 ms), a
-              constante de tempo dos axônios sensitivos em 1,0 ms no lugar de 0,65 e as sinapses Ia nos motoneurônios
-              do tríceps sural a 0,55 vez a condutância delas. Em oito larguras de 50 a 2000 &micro;s, nas sementes 1
-              a 3, o reflexo H vem antes da onda M em todas as larguras, como nas pessoas: o limiar dele é 0,69 a 0,72
-              vez o da onda M em 50 &micro;s e 0,37 a 0,38 em 2000 &micro;s, contra medianas de 0,80 e 0,39 nas 12
-              pessoas de Krenn et al. (2026); o Hmax/Mmax é de 0,48 a 0,58 e muda no máximo 0,03 com a largura, contra
-              medianas de 0,47 a 0,54; as cronaxias são de 512 a 518 &micro;s na onda M e de 1023 a 1029 &micro;s no
-              reflexo H, contra medianas de 575 e 1116 &micro;s com o mesmo processamento; e a onda M máxima é de 11,8
-              a 16,0 mV. Tudo isso fica dentro dos quartis daquelas pessoas.</p>
-            <p>O que ele não reproduz: a onda M no Hmax em 11 das 24 larguras e sementes. O reflexo H é plano da última
-              aferente Ia ao primeiro axônio motor, então o máximo dele vem antes da onda M ou onde ela começa (0 a
-              24% do Mmax, contra medianas de 7 a 22%). A cronaxia do reflexo H fica acima do intervalo do artigo, 874
-              &micro;s (759 a 990), que vem de outro processamento. A onda F não foi medida neste clone, e o conjunto
-              foi ajustado às pessoas de um estudo, no passo de 0,05 ms.</p>
-            <p><b>Olhe</b> o reflexo H do sóleo nos 12 mA gravados, 8,13 mV de pico a pico, contra 1,37 mV no B11, com
-              a mesma onda M de 3,31 mV. <b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 8
-              mA: o reflexo vem sozinho, 8,15 mV sem onda M. O clone é escrito a partir do B1 e do arquivo
-              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, que dá a fonte de
-              cada mudança (issues #139 e #148).</p>
-          </li>
-          <li id="projectfr-h-reflex-m-wave-depression-calibrated">
-            <b>B13 &middot; Depressão do reflexo H a 1 Hz (calibrada)</b>
-            <i>9,1 s &middot; projectfr-h-reflex-m-wave-depression-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-depression-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-depression-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O B12 com a depressão das sinapses Ia nos motoneurônios ligada (issue #151): &quot;D&quot; nas 30 linhas
-              Ia&rarr;motoneurônio no lugar de &quot;N&quot;, com constante de tempo de 4500 ms e queda de 1,7% por
-              disparo, o par ajustado às 21 pessoas de Ce&ntilde;al Cisneros et al. (2026). Ele guarda um trem de 10
-              pulsos de 5,55 mA a 1 Hz no nervo tibial posterior, um reflexo H de cerca de metade do Hmax sem onda M.
-              Em trens de 10 pulsos de 0,1 a 5 Hz, nas sementes 1 a 3, a depressão do reflexo H (100 menos a mediana
-              dos reflexos dos pulsos 2 a 10 sobre o primeiro) fica a até 3,5 pontos da curva refeita do resumo do
-              artigo: 20,5% a 1 Hz, 27,8% a 2 Hz e 31,8% a 5 Hz, contra 24,0, 28,8 e 29,6%. Em 1, 2 e 5 Hz ela fica
-              dentro dos intervalos de 95% do artigo.</p>
-            <p>O que ele não reproduz: a estabilização das pessoas a partir de 1 Hz, já que a depressão continua
-              subindo de 1 a 5 Hz, e os trens de Floeter e Kohn (1997) a 1 Hz, cujo platô fica 74% e 56% abaixo do
-              primeiro pulso, contra 17,7% e 12,4% aqui. As linhas da tabela guardam 1500 ms e 11%, que dão 40% a 1 Hz
-              nesta base. A onda F não foi medida neste clone.</p>
-            <p><b>Olhe</b> o EMG do sóleo: o reflexo H cai de 3,64 mV no primeiro pulso para 2,65 mV no décimo, de 459
-              para 398 motoneurônios. <b>Mude</b> a frequência (Estimulação &rarr; Estimulação do nervo), com o fim do
-              trem e a duração da simulação, para ver a depressão em outra frequência. Um período que não é múltiplo
-              do passo, como o de 0,3 Hz, encurta em um passo todos os pulsos depois do primeiro. O clone é escrito a
-              partir do B1 e do arquivo
-              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-depression-calibrated.diff.json</code>, que dá a
-              fonte de cada mudança (issues #139, #148 e #151).</p>
-          </li>
-          <li id="projectfr-h-reflex-m-wave-root-calibrated">
-            <b>B14 &middot; Reflexos das raízes posteriores (calibrado)</b>
-            <i>105 ms &middot; projectfr-h-reflex-m-wave-root-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-root-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-root-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O B13 com um estímulo das raízes posteriores no lugar do nervo (issue #110): as aferentes Ia do sóleo,
-              dos dois gastrocnêmios e do tibial anterior juntas, a 2 cm da entrada na medula, com constante de tempo
-              sensitiva de 0,3 ms, a das 12 pessoas de Krenn et al. (2026) com estimulação transcutânea da medula,
-              e os axônios motores fora de alcance. Ele guarda um par de pulsos de 5,8 mA, a 50 ms um do outro, nos
-              nervos tibial posterior e fibular comum: um reflexo de raiz posterior do sóleo de 0,52 a 0,68 do máximo
-              dele, sem onda M. Contra essas 12 pessoas, nas sementes 1 a 3, o início do reflexo fica em 19,0 a 19,2
-              ms (20,3 nelas, quartis de 18,4 a 21,5), o máximo dele em 0,52 a 0,54 da Mmax (0,64, de 0,52 a 0,74), a
-              cronaxia em 344 a 345 &micro;s (320, de 279 a 354) e o limiar a 50 &micro;s sobre o de 1000 &micro;s em
-              6,3 (6,2, de 5,5 a 6,8).</p>
-            <p>O que ele não reproduz: a depressão do segundo reflexo de um par. Nas pessoas o segundo reflexo é 0,01
-              do primeiro a 25 ms, 0,02 a 50 ms e 0,14 a 100 ms; aqui ele é 0,24, 0,43 e 0,89, e 0,93 de 200 ms em
-              diante, onde o delas é 0,64 a 200 ms e 0,52 a 400 ms. Aqui o segundo reflexo só diminui pelos
-              motoneurônios que dispararam no primeiro pulso: as sinapses Ia, ajustadas a trens de 1 Hz, caem 1,7%
-              por disparo, e os interneurônios estão desligados. A curva de recrutamento também é mais íngreme: de 10
-              a 90% do máximo em 1,23 a 1,26 vez a intensidade a 1000 &micro;s, contra 1,41 (de 1,30 a 1,66). O que
-              as raízes levam além das aferentes Ia (as aferentes Ib e do grupo II, e os axônios motores das raízes
-              ventrais) não está neste clone.</p>
-            <p><b>Olhe</b> o EMG do sóleo: 4,20 mV no primeiro pulso e 1,74 mV no segundo, de 494 para 323
-              motoneurônios, com o tibial anterior em 2,13 e 1,64 mV. <b>Mude</b> a frequência dos dois nervos
-              (Estimulação &rarr; Estimulação do nervo), com o fim do par e a duração da simulação, para ver o
-              segundo reflexo em outro intervalo; um período que não é múltiplo do passo encurta o segundo pulso em
-              um passo. O clone é escrito a partir do B1 e do arquivo
-              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, que dá a fonte
-              de cada mudança (issues #139, #148, #151 e #110).</p>
-          </li>
           <li id="m-wave-supramaximal">
             <b>B15 &middot; Onda M supramáxima, saudável</b>
             <i>200 ms &middot; m-wave-supramaximal &middot; <a href="../../../simulator/pt/?scenario=m-wave-supramaximal">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal.json" target="_blank" rel="noopener">JSON</a></i>
@@ -944,6 +967,10 @@
         <div class="prose">
           <p class="lead">A estatística do comando e o que o núcleo faz com ela: oscilações, ruído e os cenários
             gravados para identificação de sistemas.</p>
+        </div>
+        <h3 id="command-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
         </div>
         <ol class="cat">
           <li id="remoto-42-jn-watanabe-and-kohn-2015">
@@ -1039,6 +1066,10 @@
           <p class="lead">Motoneurônios e células de Renshaw: a única alça do modelo que fica inteira dentro da medula
             espinhal.</p>
         </div>
+        <h3 id="recurrent-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
+        </div>
         <ol class="cat">
           <li id="projectfr-mn-pool-renshaw">
             <b>D1 &middot; Conjunto de MNs com células de Renshaw</b>
@@ -1089,6 +1120,10 @@
         <div class="prose">
           <p class="lead">O fuso, o órgão de Golgi e a realimentação aferente, com o pé livre para girar: os cenários em
             que a mecânica fecha a alça.</p>
+        </div>
+        <h3 id="proprioception-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-muscle-spindle">
@@ -1205,6 +1240,10 @@
         <div class="prose">
           <p class="lead">O corpo, a articulação e o músculo de Hill: os cenários em que a mecânica é o assunto.</p>
         </div>
+        <h3 id="posture-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
+        </div>
         <ol class="cat">
           <li id="projectfr-postural-control">
             <b>F1 &middot; Controle postural</b>
@@ -1251,6 +1290,34 @@
             três. Outros seis são as duas tarefas de cada sujeito com a outra membrana do motoneurônio: a de
             posição (G7 a G9) e a de força (G10 a G12). O último, G13, é a tarefa de posição de S0 num tornozelo
             que envelhece.</p>
+        </div>
+        <ol class="cat">
+          <li id="aidp-position-task-s0-ageing-calibrated">
+            <b>G13 &middot; Tarefa de posição do tornozelo que envelhece (calibrada)</b>
+            <i>10,5 s &middot; aidp-position-task-s0-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A tarefa de posição do <a href="#aidp-position-task-s0">G4</a> num tornozelo que envelhece, por
+              volta dos 70 anos (issue #114, seção 35 do MODEL-NOTES.md), com as mudanças do
+              <a href="#projectfr-force-variability-ageing-calibrated">A23</a> no tríceps sural: 40% dos
+              motoneurônios perdidos dos maiores para baixo, as unidades que ficam 1,32 vez mais fortes e maiores,
+              as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta de profundidade 0,0055 no
+              comando; o tibial anterior, que não dispara nesta tarefa, fica como está. Com o patamar do G4, 72,46
+              disparos/s, o tríceps mais forte segura o pé em −0,355° em vez de −0,120°, então o patamar desce para
+              67,06 disparos/s, o quarto passo de uma secante sobre o ângulo médio na semente 1: −0,061° com a perda
+              e a reinervação, −0,079° com todas as mudanças.</p>
+            <p>De 4 a 10 s, filtrado a 20 Hz, o desvio-padrão do ângulo é de 0,092°, 1,65 vez os 0,056° do G4. A
+              perda sozinha não muda nada, bit a bit: as unidades perdidas não são recrutadas aqui. O mesmo torque contra a carga vem de unidades 1,32 vez mais fortes, com um comando 7% menor, cerca de dois
+              terços do aumento (de 0,082 a 0,097° nos patamares de 67,06 a 69,4 disparos/s), e a entrada lenta
+              sozinha leva o G4 de 0,056 a 0,061°. Nenhum dado aberto dá o desvio-padrão do ângulo de idosos (issue
+              #117): isto é uma previsão do modelo.</p>
+            <p><b>Olhe</b> o ângulo do tornozelo ao lado do do G4. <b>Mude</b> a semente: o ângulo médio de uma
+              semente anda cerca de 0,03°. O clone é escrito a partir do G4 e do arquivo
+              <code>scenarios/calibrated/aidp-position-task-s0-ageing-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+        </ol>
+        <h3 id="demyelination-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
@@ -1394,28 +1461,6 @@
               gastrocnêmios quase mudos: com esse comando, o recrutamento deles para logo acima dos 65% do núcleo
               que o bloqueio corta, e o torque é quase todo do sóleo.</p>
           </li>
-          <li id="aidp-position-task-s0-ageing-calibrated">
-            <b>G13 &middot; Tarefa de posição do tornozelo que envelhece (calibrada)</b>
-            <i>10,5 s &middot; aidp-position-task-s0-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A tarefa de posição do <a href="#aidp-position-task-s0">G4</a> num tornozelo que envelhece, por
-              volta dos 70 anos (issue #114, seção 35 do MODEL-NOTES.md), com as mudanças do
-              <a href="#projectfr-force-variability-ageing-calibrated">A23</a> no tríceps sural: 40% dos
-              motoneurônios perdidos dos maiores para baixo, as unidades que ficam 1,32 vez mais fortes e maiores,
-              as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta de profundidade 0,0055 no
-              comando; o tibial anterior, que não dispara nesta tarefa, fica como está. Com o patamar do G4, 72,46
-              disparos/s, o tríceps mais forte segura o pé em −0,355° em vez de −0,120°, então o patamar desce para
-              67,06 disparos/s, o quarto passo de uma secante sobre o ângulo médio na semente 1: −0,061° com a perda
-              e a reinervação, −0,079° com todas as mudanças.</p>
-            <p>De 4 a 10 s, filtrado a 20 Hz, o desvio-padrão do ângulo é de 0,092°, 1,65 vez os 0,056° do G4. A
-              perda sozinha não muda nada, bit a bit: as unidades perdidas não são recrutadas aqui. O mesmo torque contra a carga vem de unidades 1,32 vez mais fortes, com um comando 7% menor, cerca de dois
-              terços do aumento (de 0,082 a 0,097° nos patamares de 67,06 a 69,4 disparos/s), e a entrada lenta
-              sozinha leva o G4 de 0,056 a 0,061°. Nenhum dado aberto dá o desvio-padrão do ângulo de idosos (issue
-              #117): isto é uma previsão do modelo.</p>
-            <p><b>Olhe</b> o ângulo do tornozelo ao lado do do G4. <b>Mude</b> a semente: o ângulo médio de uma
-              semente anda cerca de 0,03°. O clone é escrito a partir do G4 e do arquivo
-              <code>scenarios/calibrated/aidp-position-task-s0-ageing-calibrated.diff.json</code>, que dá a fonte de
-              cada mudança.</p>
-          </li>
         </ol>
       </div>
     </section>
@@ -1424,6 +1469,10 @@
       <div class="sec-no"><b>H</b>Tudo</div>
       <div class="sec-body">
         <h2>O modelo completo</h2>
+        <h3 id="complete-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
+        </div>
         <ol class="cat">
           <li id="modelo-completo">
             <b>H1 &middot; Modelo completo</b>

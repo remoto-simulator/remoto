@@ -271,3 +271,5 @@ If you use ReMoto, please cite the following papers:
 - OLIVEIRA, M. C.; WATANABE, R. N.; KOHN, A. F. Electrophysiological and functional signs of Guillain–Barré syndrome predicted by a multiscale neuromuscular computational model. *Journal of Neural Engineering*, v. 19, n. 5, p. 056022, 2022. DOI: [10.1088/1741-2552/ac91f8](https://doi.org/10.1088/1741-2552/ac91f8).
 
 The BibTeX entries of these papers, and of the other journal papers listed on the website (Publications), are in [ref.bib](ref.bib), with their DOIs.
+
+Which scenarios to use: the papers above used the parameters of the model as they were then, and the scenarios that keep them are under *Legacy* in each theme of the simulator, to validate that published work; a new study starts from the calibrated scenarios (`*-calibrated`, at the top of each theme), whose parameters were recalibrated against data from people (see [Reading the list](docs/guide/scenarios/index.html#read) in the scenario guide).

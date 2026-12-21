@@ -127,6 +127,55 @@ class LanguageIntegrationTest {
                 .contains("H-reflex and M-wave curve").doesNotContain("Curva do reflexo H");
     }
 
+    /**
+     * In each theme the calibrated scenarios come first and the others are in "Legados", closed
+     * (issue #169): each calibrated card names its original, each original its calibrated versions,
+     * and the teaching group marks each card instead.
+     */
+    @Test
+    void theCalibratedScenariosComeFirstAndTheOthersAreInLegacy() throws Exception {
+        String pt = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        String contraction = between(pt, "data-grupo=\"contraction\"", "data-grupo=\"reflexes\"");
+        int legados = contraction.indexOf("<details class=\"legados\">");
+        assertThat(legados).as("A has its legacy ones, closed").isPositive();
+        assertThat(contraction.indexOf(">A14</span>")).as("A14 above Legados").isBetween(0, legados);
+        assertThat(contraction.indexOf(">A1</span>")).as("A1 inside Legados").isGreaterThan(legados);
+        assertThat(contraction).contains("Legados (13)", "Para uma pesquisa nova, use os calibrados acima.");
+        String a14 = card(contraction, "projectfr-force-variability-10-calibrated");
+        assertThat(a14).contains("class=\"selo-calibrado\"", "a partir de",
+                "data-mostrar-cenario=\"projectfr-force-variability\"");
+        assertThat(card(contraction, "projectfr-force-variability")).contains("Versões calibradas:",
+                "data-mostrar-cenario=\"projectfr-force-variability-10-calibrated\"");
+        String command = between(pt, "data-grupo=\"command\"", "data-grupo=\"recurrent\"");
+        assertThat(command).as("a theme with no calibrated scenario: only Legados")
+                .contains("Legados (9)", "Este grupo ainda não tem cenário calibrado.");
+        assertThat(command.indexOf("lista-cenarios")).as("no list above Legados")
+                .isGreaterThan(command.indexOf("<details class=\"legados\">"));
+        String teaching = pt.substring(pt.indexOf("data-grupo=\"teaching\""));
+        assertThat(teaching).as("the teaching group has no subdivision").doesNotContain("class=\"legados\"");
+        assertThat(card(teaching, "remoto-17-default-soleus-contraction")).contains("class=\"selo-legado\"");
+        assertThat(card(teaching, "projectfr-h-reflex-m-wave-ia-calibrated")).contains("class=\"selo-calibrado\"")
+                .doesNotContain("selo-legado");
+
+        String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(en).contains("Legacy (13)", "Calibrated versions:");
+    }
+
+    private static String between(String page, String from, String to) {
+        int start = page.indexOf(from);
+        return page.substring(start, page.indexOf(to, start));
+    }
+
+    /** The card of a scenario in a part of the page, up to the next card. */
+    private static String card(String part, String id) {
+        int start = part.indexOf("data-scenario-id=\"" + id + "\"");
+        assertThat(start).as("the card of %s", id).isNotNegative();
+        int next = part.indexOf("data-scenario-id=", start + 1);
+        return part.substring(start, next < 0 ? part.length() : next);
+    }
+
     @Test
     void osTextosDoNavegadorVaoNoIdiomaDaPagina() throws Exception {
         mvc.perform(get("/js/i18n.js").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))

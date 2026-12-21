@@ -136,9 +136,100 @@ class ScenarioGroupsTest {
         assertThat(ScenarioGroups.codeOf("modelo-completo")).isEqualTo("H1");
     }
 
+    /** The calibrated clones of the folder, by the id of each, with the scenario each is written from. */
+    private static java.util.Map<String, String> calibratedFrom() {
+        return new br.remoto.storage.scenario.PublicScenarioCatalog(
+                new br.remoto.storage.DataLayout(Path.of("target"), SCENARIOS), new br.remoto.storage.JsonCodec())
+                .calibratedFrom();
+    }
+
+    /** The id of the public scenario with this code. */
+    private static String idOf(String code) {
+        return ScenarioGroups.codes().entrySet().stream().filter(e -> e.getValue().equals(code))
+                .map(java.util.Map.Entry::getKey).findFirst().orElseThrow();
+    }
+
     /**
-     * Inside each theme, the scenarios go in the order of their codes, the same in every language;
-     * the teaching group keeps the order of the tasks. Checked with the real Portuguese titles.
+     * A scenario is calibrated when it has its list of changes in scenarios/calibrated/, and only
+     * then (issue #169): every scenario whose id ends in -calibrated has one, every list names a
+     * public scenario as its clone and another as its original, and the original is not itself a
+     * clone. A failure names the scenario out of place.
+     */
+    @Test
+    void theCalibratedScenariosAreThoseWithAListOfChanges() throws IOException {
+        Set<String> ids = publicIds();
+        java.util.Map<String, String> from = calibratedFrom();
+
+        assertThat(ids.stream().filter(id -> id.endsWith("-calibrated")).sorted().toList())
+                .as("the public scenarios named -calibrated, each with its list of changes")
+                .isEqualTo(from.keySet().stream().sorted().toList());
+        assertThat(from).allSatisfy((clone, original) -> {
+            assertThat(ids).as("the clone %s", clone).contains(clone);
+            assertThat(ids).as("the original of %s", clone).contains(original);
+            assertThat(from).as("the original of %s is not a clone", clone).doesNotContainKey(original);
+        });
+    }
+
+    /**
+     * Inside each theme, the calibrated scenarios are in view and the others in "Legacy", each part
+     * in the order of the codes (issue #169); the teaching group keeps the order of the tasks, with
+     * no subdivision. The counts are those of the issue, on 21/12/2026: a new clone changes them.
+     */
+    @Test
+    void inEachThemeTheCalibratedOnesComeFirstAndTheOthersAreLegacy() throws IOException {
+        java.util.Map<String, String> from = calibratedFrom();
+        List<Scenario> todos = publicIds().stream().sorted().map(ScenarioGroupsTest::cenario).toList();
+
+        List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, from, Scenario::id);
+
+        java.util.Map<String, String> partes = new java.util.LinkedHashMap<>();
+        for (ScenarioGroups.Group g : grupos) {
+            partes.put(g.key(), g.scenarios().size() + "/" + g.legacy().size());
+            if (g.key().equals(ScenarioGroups.TEACHING)) {
+                continue;
+            }
+            assertThat(g.scenarios()).as("in view in %s", g.key())
+                    .allSatisfy(s -> assertThat(from).containsKey(s.id()));
+            assertThat(g.legacy()).as("legacy in %s", g.key())
+                    .allSatisfy(s -> assertThat(from).doesNotContainKey(s.id()));
+            List<Integer> cima = g.scenarios().stream().map(s -> number(s.id())).toList();
+            List<Integer> legados = g.legacy().stream().map(s -> number(s.id())).toList();
+            assertThat(cima).as("the calibrated ones of %s in the order of the codes", g.key()).isSorted();
+            assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
+        }
+        assertThat(partes).as("calibrated/legacy in each group").containsExactly(
+                java.util.Map.entry("contraction", "14/13"), java.util.Map.entry("reflexes", "4/13"),
+                java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
+                java.util.Map.entry("proprioception", "0/10"), java.util.Map.entry("posture", "0/3"),
+                java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
+                java.util.Map.entry(ScenarioGroups.TEACHING, "13/0"));
+        assertThat(grupos.get(0).scenarios()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A14", "A15");
+        assertThat(grupos.get(0).legacy()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A1", "A2");
+    }
+
+    /** "Calibrated versions: A14, A15, A23" on the card of A7, in the order of the codes. */
+    @Test
+    void eachOriginalNamesItsCalibratedVersions() {
+        java.util.Map<String, List<String>> versions = ScenarioGroups.calibratedVersions(calibratedFrom());
+
+        assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A14", "A15", "A23");
+        assertThat(versions.get(idOf("B1"))).extracting(ScenarioGroups::codeOf).containsExactly("B11", "B12", "B13", "B14");
+        assertThat(versions.get(idOf("G4"))).extracting(ScenarioGroups::codeOf).containsExactly("G13");
+        assertThat(versions).as("a scenario with no clone").doesNotContainKey(idOf("A1"));
+        assertThat(PageController.legacy(idOf("A7"), calibratedFrom())).as("the results of a run of A7")
+                .isEqualTo("A14, A15, A23");
+        assertThat(PageController.legacy(idOf("A1"), calibratedFrom())).as("legacy, with no clone").isEmpty();
+        assertThat(PageController.legacy(idOf("A14"), calibratedFrom())).as("calibrated").isNull();
+    }
+
+    private static int number(String id) {
+        return Integer.parseInt(ScenarioGroups.codeOf(id).substring(1));
+    }
+
+    /**
+     * Inside each theme, the scenarios go in the order of their codes, the same in every language,
+     * the calibrated ones first; the teaching group keeps the order of the tasks. Checked with the
+     * real Portuguese titles.
      */
     @Test
     void dentroDeCadaGrupoOsCenariosVaoNaOrdemDosCodigos() throws IOException {
@@ -151,11 +242,12 @@ class ScenarioGroupsTest {
                     s -> ScenarioTexts.capitalized(textos.getProperty(s.id() + ".name", s.id()));
             List<Scenario> todos = publicIds().stream().map(ScenarioGroupsTest::cenario).toList();
 
-            List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, titulo);
+            List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, calibratedFrom(), titulo);
 
             assertThat(grupos).isNotEmpty().filteredOn(g -> !g.key().equals(ScenarioGroups.TEACHING))
                     .allSatisfy(g -> {
-                        List<String> codigos = g.scenarios().stream().map(s -> ScenarioGroups.codeOf(s.id())).toList();
+                        List<String> codigos = g.all().stream().map(s -> ScenarioGroups.codeOf(s.id())).sorted(
+                                java.util.Comparator.comparingInt(c -> Integer.parseInt(c.substring(1)))).toList();
                         String letra = ScenarioGroups.letterOf(g.key());
                         assertThat(codigos).as("grupo %s", g.key()).isEqualTo(java.util.stream.IntStream
                                 .rangeClosed(1, codigos.size()).mapToObj(n -> letra + n).toList());

@@ -598,6 +598,14 @@
       : d.origem === 'mine'
         ? (d.copia ? T('run.context.copy', d.copia) : T('run.context.mine'))
         : d.origem === 'imported' ? T('run.context.imported') : T('run.context.gone');
+    // a run of a legacy scenario says what it is for, and which calibrated ones to use (issue #169):
+    // data-legado is there only for a public scenario that is not calibrated, and data-calibradas
+    // has the codes of its calibrated versions, if it has any
+    const legacy = field('legado');
+    const isLegacy = d.origem === 'public' && d.legado === 'true';
+    legacy.hidden = !isLegacy;
+    legacy.textContent = !isLegacy ? ''
+      : d.calibradas ? T('run.context.legacy.versions', d.calibradas) : T('run.context.legacy');
     const time = tr.querySelector('time.hora-local');
     const simulated = tr.querySelector('.duracao-simulada');
     const when = time ? time.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -730,12 +738,13 @@
     showSide('cenarios', true);
     const search = document.querySelector('#cenarios .busca');
     if (search && search.value && li.hidden) { search.value = ''; search.dispatchEvent(new Event('input')); }
-    const group = li.closest('details');
-    if (group) group.open = true;
+    // its theme and, for a legacy one, "Legados" inside it (issue #169)
+    for (let d = li.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
     document.querySelectorAll('#cenarios .cenario.destacado').forEach((x) => x.classList.remove('destacado'));
     li.classList.add('destacado');
     li.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const first = li.querySelector('button, a');
+    // the first action of the card ("Rodar"), and not the code of the original in its mark (issue #169)
+    const first = li.querySelector(':scope > .acoes button, :scope > .acoes a') || li.querySelector('button, a');
     if (first) first.focus({ preventScroll: true });
     if (updateAddress) {
       history.replaceState(null, '', `${location.pathname}?scenario=${encodeURIComponent(id)}`);
@@ -773,8 +782,8 @@
       // grupo sem nenhum cenário à mostra some durante a busca; havendo resultado, abre para ele
       // aparecer. O que a busca abriu ela mesma fecha quando o texto sai — sem mexer no que a
       // pessoa abriu com a mão. Sem busca, todo grupo aparece, até "Meus cenários" vazio, que diz
-      // como se faz um
-      box.querySelectorAll('.grupo').forEach((g) => {
+      // como se faz um. "Legados", inside a theme, does the same (issue #169)
+      box.querySelectorAll('.grupo, .legados').forEach((g) => {
         const achou = [...g.querySelectorAll('.cenario')].some((li) => !li.hidden);
         g.hidden = !!q && !achou;
         if (q && achou && !g.open) {

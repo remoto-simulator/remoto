@@ -236,6 +236,8 @@
           <h2><span class="codigo-cenario" data-campo="codigo" hidden></span><span data-campo="nome"
               th:text="#{index.detail.simulation}">Simulação</span></h2>
           <p class="meta-execucao" data-campo="meta"></p>
+          <!-- a run of a legacy scenario: it validates published work; a new study uses a calibrated one (issue #169) -->
+          <p class="nota-legado" data-campo="legado" hidden></p>
         </div>
         <div class="estado-execucao">
           <!-- role=status: the progress, the place in the queue and the time left are read out as

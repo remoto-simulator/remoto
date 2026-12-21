@@ -64,7 +64,7 @@ class PageController {
     record RunRow(String runId, String scenarioName, Double durationMs, RunStatus status, String statusLabel,
                   Integer percent, String createdDate, String createdTime, String createdIso, String elapsed,
                   boolean active, boolean pinned, String scenarioCode, String scenarioOrigin,
-                  String code, String copyOf, String theme) {
+                  String code, String copyOf, String theme, String legacy) {
     }
 
     /**
@@ -166,7 +166,7 @@ class PageController {
         // "Continue de onde parou": the last runs of who comes back, and how many there are in all
         List<RunManifest> all = runs.list(caller.id());
         model.addAttribute("runCount", all.size());
-        List<Scenario> publicScenarios = publicScenariosForRows();
+        PublicScenarios publicScenarios = publicRead();
         model.addAttribute("recentRuns", all.stream().limit(RECENT_RUNS).map(m -> row(caller, m, publicScenarios)).toList());
         return "index";
     }
@@ -203,8 +203,13 @@ class PageController {
     String scenarios(Caller caller, Model model) {
         List<Scenario> publicScenarios = catalog.list();
         model.addAttribute("publicScenarios", publicScenarios);
-        // a lista pública sai reunida por tema; a contagem da aba continua sendo o total
-        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name));
+        // a lista pública sai reunida por tema; a contagem da aba continua sendo o total. In each
+        // theme the calibrated scenarios come first and the others go in "Legacy" (issue #169); each
+        // calibrated card names its original, and each original its calibrated versions
+        java.util.Map<String, String> calibratedFrom = catalog.calibratedFrom();
+        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, calibratedFrom, texts::name));
+        model.addAttribute("calibratedFrom", calibratedFrom);
+        model.addAttribute("calibratedVersions", ScenarioGroups.calibratedVersions(calibratedFrom));
         // the fixed short code of each public scenario (A1, B3...), shown before its name
         model.addAttribute("scenarioCodes", ScenarioGroups.codes());
         // name, description and search text in the language of the page (ScenarioTexts)
@@ -376,7 +381,7 @@ class PageController {
 
     @GetMapping("/ui/runs")
     String runs(Caller caller, Model model) {
-        List<Scenario> publicScenarios = publicScenariosForRows();
+        PublicScenarios publicScenarios = publicRead();
         List<RunManifest> manifests = runs.list(caller.id());
         List<RunRow> rows = manifests.stream().map(m -> row(caller, m, publicScenarios)).toList();
         model.addAttribute("runs", rows);
@@ -587,7 +592,7 @@ class PageController {
     }
 
     /** The public scenarios as last read, and the {@link PublicScenarioCatalog#signature()} of that reading. */
-    private record PublicScenarios(long signature, List<Scenario> scenarios) {
+    private record PublicScenarios(long signature, List<Scenario> scenarios, java.util.Map<String, String> calibratedFrom) {
     }
 
     private volatile PublicScenarios lastPublicRead;
@@ -596,16 +601,17 @@ class PageController {
      * The public scenarios that name the rows of the runs, read again only when the folder changes
      * (issue #54): the list of runs comes back every 4 s, and each run of one's own scenario read
      * the 46 files again, 6.5 MB of JSON, so that an area with a dozen such runs took more than a
-     * second a poll. Only the names of these are used: they are not handed to the engine.
+     * second a poll. Only the names of these are used: they are not handed to the engine. The
+     * calibrated clones among them come along (issue #169), to say which runs are of legacy ones.
      */
-    private List<Scenario> publicScenariosForRows() {
+    private PublicScenarios publicRead() {
         long signature = catalog.signature();
         PublicScenarios read = lastPublicRead;
         if (read == null || read.signature() != signature) {
-            read = new PublicScenarios(signature, catalog.list());
+            read = new PublicScenarios(signature, catalog.list(), catalog.calibratedFrom());
             lastPublicRead = read;
         }
-        return read.scenarios();
+        return read;
     }
 
     /**
@@ -614,7 +620,8 @@ class PageController {
      * as the card of the copy shows it. The run and the scenario are no longer named by their ids
      * here: those are in the provenance of the results.
      */
-    private RunRow row(Caller caller, RunManifest m, List<Scenario> publicScenarios) {
+    private RunRow row(Caller caller, RunManifest m, PublicScenarios read) {
+        List<Scenario> publicScenarios = read.scenarios();
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
         String origin = sources.origin(caller, m);
         boolean isPublic = "public".equals(origin);
@@ -628,7 +635,21 @@ class PageController {
                 simulations.isActive(m.runId()), m.pinned(),
                 m.scenarioId(), origin,
                 code.isEmpty() ? null : code, own == null ? null : own.copyOf(),
-                isPublic ? ScenarioGroups.themeLabel(m.scenarioId()) : null);
+                isPublic ? ScenarioGroups.themeLabel(m.scenarioId()) : null,
+                isPublic && !code.isEmpty() ? legacy(m.scenarioId(), read.calibratedFrom()) : null);
+    }
+
+    /**
+     * For a public scenario that is not calibrated, the codes of its calibrated versions, or the
+     * empty string when it has none; {@code null} for a calibrated one (issue #169). The results of a
+     * run of a legacy scenario say that it validates published work, and which to use for a new one.
+     */
+    static String legacy(String id, java.util.Map<String, String> calibratedFrom) {
+        if (calibratedFrom.containsKey(id)) {
+            return null;
+        }
+        return String.join(", ", ScenarioGroups.calibratedVersions(calibratedFrom).getOrDefault(id, List.of())
+                .stream().map(ScenarioGroups::codeOf).toList());
     }
 
     static String label(RunStatus status) {

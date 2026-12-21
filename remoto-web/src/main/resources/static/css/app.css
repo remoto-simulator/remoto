@@ -426,6 +426,25 @@ label.botao { cursor: pointer; }
 }
 .grupo[open] > summary .proposito { display: block; }
 .grupo[open] > .lista-cenarios { padding-bottom: 14px; }
+/* "Legados", inside a theme, under its calibrated scenarios (issue #169): closed, with an arrow like
+   that of the theme, and its purpose under the name; a dashed line parts it from the calibrated ones */
+.legados { margin-bottom: 14px; }
+.lista-cenarios + .legados { margin-top: -4px; border-top: 1px dashed var(--borda); }
+.legados > summary {
+  display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px;
+  padding: 10px 0; cursor: pointer; list-style: none;
+}
+.legados > summary::-webkit-details-marker { display: none; }
+.legados > summary::before {
+  content: ""; grid-row: span 2; align-self: start; width: 6px; height: 6px; margin: 6px 0 0 3px;
+  border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave);
+  transform: rotate(-45deg); transition: transform .15s;
+}
+.legados[open] > summary::before { transform: rotate(45deg); }
+.legados > summary:hover .nome-legados { color: var(--primaria); }
+.legados > summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.nome-legados { font-weight: 600; font-size: .9rem; color: var(--suave); }
+.legados[open] > summary .proposito { display: block; }
 
 .lista-cenarios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .cenario {
@@ -467,6 +486,20 @@ label.botao { cursor: pointer; }
 .meta { color: var(--suave); font-size: .78rem; white-space: nowrap; }
 .id-cenario { display: block; font-size: .75rem; color: var(--suave); margin: 2px 0 4px; }
 .banco-original { display: inline-block; font-size: .72rem; color: var(--suave); border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 0 5px; margin: 0 0 4px; }
+/* calibrated or legacy (issue #169): the mark of a calibrated scenario, with the code of its
+   original, the mark of a legacy one in the teaching group, and the calibrated versions of an original */
+.selo-calibrado, .selo-legado {
+  display: inline-flex; align-items: baseline; gap: .3em; margin: 0 6px 4px 0; padding: 0 5px;
+  border: 1px solid var(--borda); border-radius: var(--raio-controle); font-size: .72rem; color: var(--suave);
+}
+.selo-calibrado { border-color: var(--ok); background: var(--ok-clara); color: var(--ok); }
+.versoes-calibradas { display: inline-block; margin: 0 6px 4px 0; font-size: .72rem; color: var(--suave); }
+/* a code that shows its scenario in the list: as a <button> it would take the filled look of every button */
+button.link-codigo {
+  display: inline; padding: 0; border: 0; background: none; font: inherit; line-height: inherit;
+  color: var(--primaria); text-decoration: underline; text-underline-offset: 2px; font-variant-numeric: tabular-nums;
+}
+button.link-codigo:hover { filter: none; text-decoration-thickness: 2px; }
 .descricao {
   margin: 0 0 8px;
   color: var(--suave);
@@ -1079,6 +1112,7 @@ kbd {
 .contexto-execucao:empty, .meta-execucao:empty { display: none; }
 .titulo-execucao h2 { overflow-wrap: anywhere; }
 .meta-execucao { margin: 4px 0 0; color: var(--suave); font-size: .85rem; }
+.nota-legado { margin: 4px 0 0; color: var(--suave); font-size: .82rem; font-style: italic; }
 .acoes-execucao { gap: 8px; margin: 0 0 10px; }
 .acoes-execucao:empty { display: none; }
 /* a run is a sample (issue #76): under the buttons of the run, one short paragraph */

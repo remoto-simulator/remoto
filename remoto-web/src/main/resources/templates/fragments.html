@@ -114,90 +114,121 @@
           <span class="nome-grupo" th:text="${g.label}">tema</span>
           <span class="proposito" th:text="${g.purpose}">propósito</span>
         </summary>
-        <ul class="lista-cenarios">
-          <!-- name and description in the language of the page (ScenarioTexts); the search matches
-               both languages -->
-          <!-- the code (A1, B3...) is fixed per scenario and found by the search too -->
-          <li th:each="s : ${g.scenarios}" class="cenario" th:data-scenario-id="${s.id}"
-              th:with="code=${scenarioCodes[s.id]}"
-              th:data-busca="${code != null ? #strings.toLowerCase(code) + ' ' + texts.get(s.id).search : texts.get(s.id).search}">
-            <div class="cenario-topo">
-              <strong><span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span><th:block
-                  th:text="${texts.get(s.id).name}">nome</th:block></strong>
-              <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
-            </div>
-            <code class="id-cenario" th:text="${s.id}">id</code>
-            <!-- o número que os artigos citam: a configuração do banco antigo de onde o cenário veio -->
-            <span th:if="${s.id matches '^remoto-\d+-.*'}" class="banco-original"
-                  th:with="n=${#strings.substringBefore(#strings.substringAfter(s.id, 'remoto-'), '-')}"
-                  th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
-            <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
-            <!-- "Rodar" is the action of the card, "Editar" the second, and the guide a link; what is
-                 used less (copy, export) is behind "⋯", a menu that opens without JavaScript -->
-            <div class="acoes">
-              <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
-                <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-                <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
-                    class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
-                    th:text="#{scenario.run}">Rodar</span></button>
-              </form>
-              <!-- o servidor cria a cópia e leva ao editor dela (HX-Redirect), ou devolve a lista
-                   com a pergunta, quando já existem cópias deste cenário -->
-              <form th:action="@{/ui/scenarios/edit-copy}" method="post"
-                    th:hx-post="@{/ui/scenarios/edit-copy}" hx-target="#cenarios">
-                <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-                <!-- the group of this card: a scenario can be in two, and the question goes back to this one -->
-                <input type="hidden" name="grupo" th:value="${g.key}">
-                <button type="submit" class="secundario pequeno" th:title="#{scenario.edit.copy.title}"
-                        th:text="#{scenario.edit}">Editar</button>
-              </form>
-              <!-- a seção do guia que explica este cenário: o endereço vem da mensagem, e não de
-                   @{}, que prefixaria o context-path /simulator; o id é a âncora. Em outra aba:
-                   é uma consulta no meio do trabalho, e a página aberta aqui não se perde -->
-              <a th:href="${#messages.msg('scenario.guide.url') + '#' + s.id}" target="_blank"
-                 rel="noopener" class="link-acao" th:title="#{scenario.guide.title}"
-                 th:text="#{scenario.guide}">Guia</a>
-              <details class="mais">
-                <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
-                    viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
-                <div class="menu">
-                  <form th:hx-post="@{/ui/scenarios/copy}" hx-target="#cenarios">
-                    <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-                    <button type="submit" class="item-menu" th:title="#{scenario.copy.title}"
-                            th:text="#{scenario.copy}">Copiar</button>
-                  </form>
-                  <a th:href="@{/api/scenarios/public/{id}/export(id=${s.id})}" class="item-menu" download
-                     th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
-                </div>
-              </details>
-            </div>
-            <!-- "Editar" com cópias já feitas: continuar numa delas ou começar outra -->
-            <div th:if="${askScenario != null and askScenario.id == s.id and askGroup == g.key}" class="pergunta-copia">
-              <p th:if="${askRun == null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one}
-                        : #{scenario.edit.exists.many(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
-              <p th:if="${askRun != null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one.run}
-                        : #{scenario.edit.exists.many.run(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
-              <div class="acoes">
-                <a th:each="c : ${askCopies}" th:href="@{/editor/{id}(id=${c.id},lang=${lang})}"
-                   class="botao pequeno" th:title="#{scenario.edit.continue.title}"
-                   th:text="#{scenario.edit.continue(${ownLabels[c.id].name})}">Continuar</a>
-                <form th:action="@{/ui/scenarios/edit-copy}" method="post"
-                      th:hx-post="@{/ui/scenarios/edit-copy}" hx-target="#cenarios">
-                  <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-                  <input type="hidden" name="novo" value="true">
-                  <input th:if="${askRun != null}" type="hidden" name="runId" th:value="${askRun}">
-                  <button type="submit" class="secundario pequeno"
-                          th:title="${askRun != null} ? #{scenario.edit.new.title.run} : #{scenario.edit.new.title}"
-                          th:text="#{scenario.edit.new}">Começar outro</button>
-                </form>
-              </div>
-            </div>
-          </li>
+        <ul class="lista-cenarios" th:unless="${#lists.isEmpty(g.scenarios)}">
+          <th:block th:each="s : ${g.scenarios}"><li th:replace="~{fragments :: cartaoCenario(${s}, ${g})}"></li></th:block>
         </ul>
+        <!-- the others of the theme, with the values of the model as published: they validate the
+             published work that used them, and a new study starts from the calibrated ones above
+             (issue #169, 21/12/2026). Closed, with how many there are; the search opens it (app.js) -->
+        <details th:unless="${#lists.isEmpty(g.legacy)}" class="legados"
+                 th:open="${askScenario != null and askGroup == g.key and #lists.contains(g.legacy.![id], askScenario.id)}">
+          <summary>
+            <span class="nome-legados" th:text="#{scenarios.legacy(${#lists.size(g.legacy)})}">Legados (13)</span>
+            <span class="proposito" th:text="${#lists.isEmpty(g.scenarios)} ? #{scenarios.legacy.purpose.none}
+                  : #{scenarios.legacy.purpose}">para que servem</span>
+          </summary>
+          <ul class="lista-cenarios">
+            <th:block th:each="s : ${g.legacy}"><li th:replace="~{fragments :: cartaoCenario(${s}, ${g})}"></li></th:block>
+          </ul>
+        </details>
       </details>
     <p class="vazio sem-resultado" hidden th:text="#{scenarios.none.search}">Nenhum cenário com esse texto.</p>
   </div>
 </th:block>
+
+<!-- the card of a public scenario, in view at the top of its theme or inside "Legados" (issue #169).
+     Name and description in the language of the page (ScenarioTexts); the search matches both
+     languages. The code (A1, B3...) is fixed per scenario and found by the search too -->
+<li th:fragment="cartaoCenario(s, g)" class="cenario" th:data-scenario-id="${s.id}"
+    th:with="code=${scenarioCodes[s.id]}"
+    th:data-busca="${code != null ? #strings.toLowerCase(code) + ' ' + texts.get(s.id).search : texts.get(s.id).search}">
+  <div class="cenario-topo">
+    <strong><span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span><th:block
+        th:text="${texts.get(s.id).name}">nome</th:block></strong>
+    <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
+  </div>
+  <code class="id-cenario" th:text="${s.id}">id</code>
+  <!-- calibrated or legacy (issue #169): a calibrated scenario is written from a public one, with the
+       source of each change, and names it; a legacy one names its calibrated versions. In the themes
+       the legacy ones are in "Legados", so only the teaching group marks them -->
+  <span th:if="${calibratedFrom[s.id] != null}" class="selo-calibrado" th:title="#{scenario.calibrated.title}"
+        th:with="original=${calibratedFrom[s.id]}"><th:block th:text="#{scenario.calibrated}">calibrado</th:block><th:block
+        th:if="${scenarioCodes.get(original) != null}"> &middot; <th:block th:text="#{scenario.calibrated.from}">a partir de</th:block>
+      <button type="button" class="link-codigo" th:data-mostrar-cenario="${original}" th:text="${scenarioCodes.get(original)}"
+              th:title="#{scenario.show.title}">A7</button></th:block></span>
+  <span th:if="${calibratedFrom[s.id] == null and g.key == 'teaching'}" class="selo-legado"
+        th:title="#{scenario.legacy.title}" th:text="#{scenario.legacy}">legado</span>
+  <span th:if="${calibratedVersions[s.id] != null}" class="versoes-calibradas"><th:block
+      th:text="#{scenario.calibrated.versions}">Versões calibradas:</th:block><th:block
+      th:each="v, it : ${calibratedVersions[s.id]}"> <button type="button" class="link-codigo"
+      th:data-mostrar-cenario="${v}" th:text="${scenarioCodes.get(v)}" th:title="#{scenario.show.title}">A14</button><th:block
+      th:unless="${it.last}">,</th:block></th:block></span>
+  <!-- o número que os artigos citam: a configuração do banco antigo de onde o cenário veio -->
+  <span th:if="${s.id matches '^remoto-\d+-.*'}" class="banco-original"
+        th:with="n=${#strings.substringBefore(#strings.substringAfter(s.id, 'remoto-'), '-')}"
+        th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
+  <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
+  <!-- "Rodar" is the action of the card, "Editar" the second, and the guide a link; what is
+       used less (copy, export) is behind "⋯", a menu that opens without JavaScript -->
+  <div class="acoes">
+    <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
+      <input type="hidden" name="publicScenarioId" th:value="${s.id}">
+      <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
+          class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
+          th:text="#{scenario.run}">Rodar</span></button>
+    </form>
+    <!-- o servidor cria a cópia e leva ao editor dela (HX-Redirect), ou devolve a lista
+         com a pergunta, quando já existem cópias deste cenário -->
+    <form th:action="@{/ui/scenarios/edit-copy}" method="post"
+          th:hx-post="@{/ui/scenarios/edit-copy}" hx-target="#cenarios">
+      <input type="hidden" name="publicScenarioId" th:value="${s.id}">
+      <!-- the group of this card: a scenario can be in two, and the question goes back to this one -->
+      <input type="hidden" name="grupo" th:value="${g.key}">
+      <button type="submit" class="secundario pequeno" th:title="#{scenario.edit.copy.title}"
+              th:text="#{scenario.edit}">Editar</button>
+    </form>
+    <!-- a seção do guia que explica este cenário: o endereço vem da mensagem, e não de
+         @{}, que prefixaria o context-path /simulator; o id é a âncora. Em outra aba:
+         é uma consulta no meio do trabalho, e a página aberta aqui não se perde -->
+    <a th:href="${#messages.msg('scenario.guide.url') + '#' + s.id}" target="_blank"
+       rel="noopener" class="link-acao" th:title="#{scenario.guide.title}"
+       th:text="#{scenario.guide}">Guia</a>
+    <details class="mais">
+      <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
+          viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
+      <div class="menu">
+        <form th:hx-post="@{/ui/scenarios/copy}" hx-target="#cenarios">
+          <input type="hidden" name="publicScenarioId" th:value="${s.id}">
+          <button type="submit" class="item-menu" th:title="#{scenario.copy.title}"
+                  th:text="#{scenario.copy}">Copiar</button>
+        </form>
+        <a th:href="@{/api/scenarios/public/{id}/export(id=${s.id})}" class="item-menu" download
+           th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
+      </div>
+    </details>
+  </div>
+  <!-- "Editar" com cópias já feitas: continuar numa delas ou começar outra -->
+  <div th:if="${askScenario != null and askScenario.id == s.id and askGroup == g.key}" class="pergunta-copia">
+    <p th:if="${askRun == null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one}
+              : #{scenario.edit.exists.many(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
+    <p th:if="${askRun != null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one.run}
+              : #{scenario.edit.exists.many.run(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
+    <div class="acoes">
+      <a th:each="c : ${askCopies}" th:href="@{/editor/{id}(id=${c.id},lang=${lang})}"
+         class="botao pequeno" th:title="#{scenario.edit.continue.title}"
+         th:text="#{scenario.edit.continue(${ownLabels[c.id].name})}">Continuar</a>
+      <form th:action="@{/ui/scenarios/edit-copy}" method="post"
+            th:hx-post="@{/ui/scenarios/edit-copy}" hx-target="#cenarios">
+        <input type="hidden" name="publicScenarioId" th:value="${s.id}">
+        <input type="hidden" name="novo" value="true">
+        <input th:if="${askRun != null}" type="hidden" name="runId" th:value="${askRun}">
+        <button type="submit" class="secundario pequeno"
+                th:title="${askRun != null} ? #{scenario.edit.new.title.run} : #{scenario.edit.new.title}"
+                th:text="#{scenario.edit.new}">Começar outro</button>
+      </form>
+    </div>
+  </div>
+</li>
 
 <!-- erro num pedido do htmx: a página mostra este texto num aviso (PageExceptionHandler) -->
 <th:block th:fragment="erroHtmx"><th:block
@@ -256,7 +287,8 @@
           th:id="|execucao-${r.runId}|"
           th:title="#{runs.open.title}" th:data-scenario="${r.scenarioCode}" th:data-status="${r.status}"
           th:data-origem="${r.scenarioOrigin}" th:data-codigo="${r.code}" th:data-copia="${r.copyOf}"
-          th:data-tema="${r.theme}">
+          th:data-tema="${r.theme}"
+          th:data-legado="${r.legacy != null ? 'true' : null}" th:data-calibradas="${r.legacy}">
         <!-- the run is named by its scenario, with the code a public scenario has (B1) or whose copy
              one's own is; the ids of the run and of the scenario were two lines of every run, and
              are in the provenance of the results (06/12/2026). Under the name, how much time it

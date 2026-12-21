@@ -9,14 +9,23 @@ import br.remoto.storage.StorageFiles;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 
 /**
  * Cenários públicos (o antigo usuário "guest"): arquivos JSON versionados no Git, só leitura.
  * O id é o nome do arquivo, por exemplo {@code scenarios/remoto-17-default-soleus-contraction.json}.
  */
 public final class PublicScenarioCatalog {
+
+    /** The folder, inside that of the public scenarios, of the lists of changes of the calibrated clones. */
+    public static final String CALIBRATED = "calibrated";
+
+    /** The ending of a list of changes: {@code calibrated/<id of the clone>.diff.json}. */
+    public static final String DIFF = ".diff.json";
 
     private final DataLayout layout;
     private final JsonCodec json;
@@ -52,7 +61,9 @@ public final class PublicScenarioCatalog {
      */
     public long signature() {
         long signature = 17;
-        for (Path file : StorageFiles.filesEndingWith(layout.publicScenariosDir(), ".json")) {
+        List<Path> files = new java.util.ArrayList<>(StorageFiles.filesEndingWith(layout.publicScenariosDir(), ".json"));
+        files.addAll(StorageFiles.filesEndingWith(layout.publicScenariosDir().resolve(CALIBRATED), DIFF));
+        for (Path file : files) {
             signature = 31 * signature + file.getFileName().toString().hashCode();
             try {
                 signature = 31 * signature + Files.getLastModifiedTime(file).toMillis();
@@ -62,6 +73,25 @@ public final class PublicScenarioCatalog {
             }
         }
         return signature;
+    }
+
+    /**
+     * The calibrated clones and the public scenario each is written from (issue #169): the id of each
+     * {@code calibrated/<id>.diff.json} and its field {@code from}. A scenario is calibrated when it
+     * has that file, the list of the changes made to its original, each with its source; the list of
+     * the page puts it at the top of its group, and the others in "Legacy". The id of a clone whose
+     * scenario is not in the folder is kept too: who reads the map asks only for the ones it shows.
+     */
+    public Map<String, String> calibratedFrom() {
+        Map<String, String> from = new TreeMap<>();
+        for (Path file : StorageFiles.filesEndingWith(layout.publicScenariosDir().resolve(CALIBRATED), DIFF)) {
+            String name = file.getFileName().toString();
+            Object original = json.read(file, Map.class).get("from");
+            if (original instanceof String id) {
+                from.put(name.substring(0, name.length() - DIFF.length()), id);
+            }
+        }
+        return Collections.unmodifiableMap(from);
     }
 
     private Scenario load(Path file) {

@@ -444,6 +444,25 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   The public scenarios are now 81; the references of the three clones are new, and those of the other
   78 do not change. No default changes.
 
+### Changed
+
+- **The calibrated scenarios come first, and the others are in "Legacy"** (issue #169). In each theme of
+  the list of the simulator and of the scenario guide, the calibrated scenarios, those with a file of
+  differences in `scenarios/calibrated/`, come first in the order of their codes. The others are in
+  *Legacy*, closed, with how many there are and a sentence that says what they are for: they keep the
+  parameters of the model as published, to validate the published work that used them, and a new study
+  starts from the calibrated ones. The search still finds them, and opens *Legacy* when it finds one
+  there.
+  - A calibrated card names its original ("calibrated · from A7"), and an original its calibrated
+    versions ("Calibrated versions: A14, A15, A23"), each a click from it in the list.
+  - The teaching group keeps the order of the tasks, with no subdivision: each card is marked calibrated
+    or legacy.
+  - The results of a run of a legacy scenario say so, with its calibrated versions, if it has any.
+  - The classification comes from the folder: a new clone goes to the top by itself, and a new scenario
+    written with the values of the model is legacy, however new.
+
+  No code of a scenario changes, and no scenario, default or result.
+
 ### Fixed
 
 - **The rate that `set_descending_command` writes is the rate that runs** (issue #153). In a tract with no

@@ -45,6 +45,39 @@ class PublicScenarioCatalogTest {
         assertThat(catalog.signature()).as("a file removed").isNotEqualTo(rewritten);
     }
 
+    /**
+     * A scenario is calibrated when it has its list of changes in {@code calibrated/} (issue #169):
+     * the map gives each clone and the scenario it is written from, and a list added or removed
+     * changes the signature, so the list of runs reads the folder again.
+     */
+    @Test
+    void theCalibratedClonesComeFromTheirListsOfChanges() throws Exception {
+        Path folder = Files.createDirectories(data.resolve("public"));
+        Path calibrated = Files.createDirectories(folder.resolve(PublicScenarioCatalog.CALIBRATED));
+        JsonCodec json = new JsonCodec();
+        PublicScenarioCatalog catalog = new PublicScenarioCatalog(new DataLayout(data, folder), json);
+        json.writeAtomically(folder.resolve("a.json"), scenario("A"));
+        json.writeAtomically(folder.resolve("a-calibrated.json"), scenario("A, calibrated"));
+        long before = catalog.signature();
+
+        Files.writeString(calibrated.resolve("a-calibrated.diff.json"),
+                "{\"from\": \"a\", \"name\": \"A, calibrated\", \"tables\": []}");
+        Files.writeString(calibrated.resolve("notes.json"), "{\"from\": \"a\"}");
+
+        assertThat(catalog.calibratedFrom()).as("only the lists of changes, by the id of their clone")
+                .containsExactly(java.util.Map.entry("a-calibrated", "a"));
+        assertThat(catalog.signature()).as("a list of changes added").isNotEqualTo(before);
+        assertThat(catalog.list()).as("the lists are not scenarios").hasSize(2);
+    }
+
+    @Test
+    void withoutTheFolderNoScenarioIsCalibrated() throws Exception {
+        Path folder = Files.createDirectories(data.resolve("public"));
+        PublicScenarioCatalog catalog = new PublicScenarioCatalog(new DataLayout(data, folder), new JsonCodec());
+
+        assertThat(catalog.calibratedFrom()).isEmpty();
+    }
+
     @Test
     void existsSaysWhetherTheFileIsThereWithoutReadingIt() throws Exception {
         Path folder = Files.createDirectories(data.resolve("public"));

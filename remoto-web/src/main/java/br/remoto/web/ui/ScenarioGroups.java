@@ -34,6 +34,14 @@ import java.util.function.Function;
  * letter stays the same when a group is empty, so a text can refer to "group C". Inside a theme,
  * each scenario has a fixed code, the letter and its place in the theme (A1, A2...), and the
  * scenarios follow it.
+ *
+ * <p>Inside a theme, the calibrated scenarios come first, and the others go in "Legacy", closed
+ * (issue #169, 21/12/2026). A scenario is calibrated when it has its list of changes in
+ * {@code scenarios/calibrated/}, written from a public scenario with the source of each change; a
+ * new one written that way goes up by itself, however it starts. The others keep the values of the
+ * model as published, which the recalibration of issue #152 found not to reproduce people in several
+ * rows of the validity matrix: they are there to validate the published work that used them, and a
+ * new study starts from the calibrated ones. The codes do not change; only the order on the page.
  */
 final class ScenarioGroups {
 
@@ -226,7 +234,19 @@ final class ScenarioGroups {
      * propósito é a dica que aparece acima do nome do grupo (pedido de 01/12/2026): o rótulo diz o
      * tema, e ela diz o que os cenários dele deixam estudar.
      */
-    record Group(String key, String label, String purpose, List<Scenario> scenarios) {
+    record Group(String key, String label, String purpose, List<Scenario> scenarios, List<Scenario> legacy) {
+
+        /** A group with no subdivision: all its scenarios in view. */
+        Group(String key, String label, String purpose, List<Scenario> scenarios) {
+            this(key, label, purpose, scenarios, List.of());
+        }
+
+        /** All the scenarios of the group, in the order of the page: those in view, then the legacy ones. */
+        List<Scenario> all() {
+            List<Scenario> all = new ArrayList<>(scenarios);
+            all.addAll(legacy);
+            return List.copyOf(all);
+        }
     }
 
     /** The letter of a group, from its place in {@link #ORDER}: A, B, C... */
@@ -270,11 +290,14 @@ final class ScenarioGroups {
     /**
      * The groups in the order of {@link #ORDER}, each label preceded by its letter; a group with no
      * scenario does not appear. Each scenario is in exactly one theme. Inside a theme, the
-     * scenarios are in the order of their codes (A1, A2...), the same in every language; the
-     * teaching group keeps the order of the tasks. A scenario not classified goes to the last
-     * group, in alphabetical order of the title the page shows ({@code title}, in its language).
+     * calibrated scenarios ({@code calibratedFrom}, by the id of each clone) are in view and the
+     * others in {@link Group#legacy()}, each part in the order of the codes (A1, A2...), the same in
+     * every language. The teaching group keeps the order of the tasks, with no subdivision: each card
+     * says which it is. A scenario not classified goes to the last group, in alphabetical order of
+     * the title the page shows ({@code title}, in its language).
      */
-    static List<Group> of(List<Scenario> scenarios, Function<Scenario, String> title) {
+    static List<Group> of(List<Scenario> scenarios, Map<String, String> calibratedFrom,
+                          Function<Scenario, String> title) {
         Collator collator = Collator.getInstance(LocaleContextHolder.getLocale());
         collator.setStrength(Collator.SECONDARY);
         List<String> declared = List.copyOf(CODE.keySet());
@@ -285,6 +308,10 @@ final class ScenarioGroups {
                 list.sort(Comparator.comparing(title, collator));
             } else if (!TEACHING.equals(g.key())) {
                 list.sort(Comparator.comparingInt(s -> declared.indexOf(s.id())));
+                sorted.add(new Group(g.key(), g.label(), g.purpose(),
+                        list.stream().filter(s -> calibratedFrom.containsKey(s.id())).toList(),
+                        list.stream().filter(s -> !calibratedFrom.containsKey(s.id())).toList()));
+                continue;
             }
             sorted.add(new Group(g.key(), g.label(), g.purpose(), List.copyOf(list)));
         }
@@ -292,9 +319,21 @@ final class ScenarioGroups {
     }
 
     /**
+     * The calibrated versions of each public scenario that has them, in the order of their codes:
+     * "Calibrated versions: A14, A15, A23" on the card of A7 (issue #169).
+     */
+    static Map<String, List<String>> calibratedVersions(Map<String, String> calibratedFrom) {
+        List<String> declared = List.copyOf(CODE.keySet());
+        Map<String, List<String>> versions = new java.util.HashMap<>();
+        calibratedFrom.forEach((clone, original) -> versions.computeIfAbsent(original, k -> new ArrayList<>()).add(clone));
+        versions.values().forEach(list -> list.sort(Comparator.comparingInt(declared::indexOf)));
+        return java.util.Collections.unmodifiableMap(versions);
+    }
+
+    /**
      * The groups in the order of {@link #ORDER}, with the scenarios in the order they arrive (the
-     * teaching ones in the order of the tasks); the page uses {@link #of(List, Function)}, which
-     * puts the scenarios of each group in alphabetical order.
+     * teaching ones in the order of the tasks); the page uses {@link #of(List, Map, Function)}, which
+     * puts the scenarios of each group in the order of the codes, the calibrated ones first.
      */
     static List<Group> of(List<Scenario> scenarios) {
         Map<String, List<Scenario>> byKey = new LinkedHashMap<>();
