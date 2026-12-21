@@ -1291,6 +1291,15 @@ original:
   brings the size of the M1 of the soleus from 33 to 9 times the background (people: 3.3 to 24.7), and
   the reflex gain of the ankle from 25.5 to 11.7 N·m·s/rad (people: 8.2 to 19.6), but M1 still starts
   later than in them. Measures in `MODEL-NOTES.md`, sections 6.2 and 25.5.
+- **A fast component of the depression of the synapses** (`fastDepressionTau` and
+  `fastDepressionVariation`, issue #163; no field in the editor). A synapse with `"D"` in
+  `SYNAPTIC_DYNAMICS` loses a share of its conductance at each spike and gets it back with one time
+  constant, seconds in the calibrated clones of the H reflex. With the settings it also has a second
+  factor, multiplied with the first, that each spike lowers by `fastDepressionVariation` percent and
+  that recovers towards 1 with `fastDepressionTau` ms, as the two depressions of Varela et al.
+  (1997). 0, the default, is none. No scenario uses it: a fall that brings the second reflex of a pair
+  of pulses at 200 to 400 ms down to that of people depresses the trains at 5 Hz more than in people.
+  Measures in `MODEL-NOTES.md`, section 14.5.
 - **Pulse and threshold of the nerve stimulus** (the *Nerve Stimulation* screen, `nerveStimulus`:
   nerve → `pulseWidth`, `thresholdModel`, `tauMotor`, `tauSensory`). The original's pulse is 1 ms
   long, and the axon fires when the intensity passes its threshold (`"current"`). By leaky charge
@@ -1331,6 +1340,13 @@ original:
   EMG of a grid of 64 electrodes over a cylindrical tibialis anterior; the example decomposes that EMG and
   measures the decomposition against the true discharges (`MODEL-NOTES.md`, section 34). MyoGen is
   AGPL-3.0-or-later: it is not a dependency of pyremoto, and nothing of it is in the repository.
+- **The EMG of a grid of electrodes from a run** (`grid_emg` and `GridEMG` of pyremoto, issue #165):
+  the monopolar EMG of a grid of 13 × 5 electrodes over a muscle of a finished run, made from the
+  discharges of its units and their places in the section of the muscle, through the planar volume
+  conductor of Farina and Merletti (2001) with the values of Farina et al. (2008), with the true
+  discharges of each unit and its MUAP on each electrode; `python/examples/grid_emg_decomposition.py`
+  scores the decomposition against them (`MODEL-NOTES.md`, section 36). A tool of pyremoto: no
+  scenario uses it, and the surface EMG of the engine does not change.
 - **Node of Ranvier at the stimulus point** (the third threshold option, `thresholdModel` =
   `"node"`): each axon of the nerve, motor or afferent, has a node of Ranvier and the neighboring
   internode, linked by the Barrett-Barrett pathway, with the channels of Bostock's human axon model

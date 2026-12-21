@@ -67,6 +67,8 @@ class SettingsKeysTest {
         conf.setPositionJointViscosity(0.5);
         conf.setPositionJointInertia(0.02);
         conf.setSpindleMass("none");
+        conf.setFastDepressionTau(300.0);
+        conf.setFastDepressionVariation(15.0);
         NerveVO nerve = (NerveVO) conf.getAllNerves().get(0);
         nerve.setPulseWidth(0.5);
         nerve.setThresholdModel("node");

@@ -74,6 +74,52 @@ class SynapseGroupTest {
         assertThat(second).isLessThan(0.8 * first);
     }
 
+    @Test
+    void theFastComponentMultipliesTheSlowOneAndRecoversOnItsOwn() {
+        // issue #163: the slow pair of the calibrated clones and a fast one, two spikes 200 ms apart
+        SynapticDynamics both = new SynapticDynamics(SynapticDynamics.Kind.DEPRESSING, 4500, 1.7, 300, 15);
+        double[] g = simulate(240.0, both, SPIKE_AT, SPIKE_AT + 200);
+        double first = max(g, SPIKE_AT, SPIKE_AT + 10);
+        double second = max(g, SPIKE_AT + 200, SPIKE_AT + 210);
+
+        double slow = 0.983 + (1 - 0.983) * (1 - Math.exp(-200.0 / 4500));
+        double fast = 0.85 + (1 - 0.85) * (1 - Math.exp(-200.0 / 300));
+        assertThat(first).isCloseTo(max(simulate(40.0), SPIKE_AT, SPIKE_AT + 10), within(1e-15));
+        assertThat(second / first).isCloseTo(slow * fast, within(1e-9));
+    }
+
+    @Test
+    void eachPulseTakesOutWhatItPutInWithTheFastComponent() {
+        // three spikes: the end of each pulse removes the contribution its start added, so the
+        // conductance never goes below zero and the third peak is the product of the two factors
+        SynapticDynamics both = new SynapticDynamics(SynapticDynamics.Kind.DEPRESSING, 4500, 1.7, 300, 15);
+        double[] g = simulate(460.0, both, SPIKE_AT, SPIKE_AT + 200, SPIKE_AT + 400);
+        double first = max(g, SPIKE_AT, SPIKE_AT + 10);
+        double third = max(g, SPIKE_AT + 400, SPIKE_AT + 410);
+        double slow2 = 0.983 + (1 - 0.983) * (1 - Math.exp(-200.0 / 4500));
+        double fast2 = 0.85 + (1 - 0.85) * (1 - Math.exp(-200.0 / 300));
+        double slow3 = slow2 * 0.983 + (1 - slow2 * 0.983) * (1 - Math.exp(-200.0 / 4500));
+        double fast3 = fast2 * 0.85 + (1 - fast2 * 0.85) * (1 - Math.exp(-200.0 / 300));
+
+        assertThat(third / first).isCloseTo(slow3 * fast3, within(1e-9));
+        for (int n = 0; n < g.length; n++) {
+            assertThat(g[n]).as("g(t = %.2f ms)", n * STEP).isGreaterThanOrEqualTo(-1e-15);
+        }
+        double beforeThird = g[(int) Math.round((SPIKE_AT + 400) / STEP) - 1];
+        assertThat(beforeThird).isLessThan(1e-6 * first);
+    }
+
+    @Test
+    void withoutTheFastFractionTheSynapseIsTheSlowOneBitForBit() {
+        SynapticDynamics slow = new SynapticDynamics(SynapticDynamics.Kind.DEPRESSING, 4500, 1.7);
+        SynapticDynamics zero = new SynapticDynamics(SynapticDynamics.Kind.DEPRESSING, 4500, 1.7, 300, 0);
+        assertThat(zero.fast()).isFalse();
+        assertThat(simulate(240.0, zero, SPIKE_AT, SPIKE_AT + 20, SPIKE_AT + 200))
+                .isEqualTo(simulate(240.0, slow, SPIKE_AT, SPIKE_AT + 20, SPIKE_AT + 200));
+        // a facilitating synapse has no fast component
+        assertThat(new SynapticDynamics(SynapticDynamics.Kind.FACILITATING, 100, 10, 300, 15).fast()).isFalse();
+    }
+
     private static double max(double[] g, double from, double to) {
         double m = 0;
         for (int n = (int) Math.round(from / STEP); n < Math.round(to / STEP); n++) {

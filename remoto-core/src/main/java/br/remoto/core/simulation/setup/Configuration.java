@@ -112,6 +112,9 @@ public class Configuration implements Serializable
 	private Double positionJointInertia;
 	// The mass of the intrafusal fibers of the Mileusnic spindle: "original" or "none" (issue #154)
 	private String spindleMass = MileusnicSpindle.Mass.ORIGINAL.code();
+	// the fast component of the depression of the depressing synapses (issue #163): off at 0
+	private double fastDepressionTau = 0;
+	private double fastDepressionVariation = 0;
 	private double primaryBag1Gain;
 	private double primaryBag2AndChainGain;
 	private double secondaryBag2AndChainGain;
@@ -1365,6 +1368,36 @@ public class Configuration implements Serializable
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("spindle.mass.unknown",
 					"massa das fibras intrafusais desconhecida: {0} (\"original\" ou \"none\")", spindleMass));
 		this.spindleMass = spindleMass == null ? MileusnicSpindle.Mass.ORIGINAL.code() : spindleMass;
+	}
+
+	/** The time constant of the fast component of the depression (ms), issue #163; 0 without it. */
+	public double getFastDepressionTau() {
+		return fastDepressionTau;
+	}
+
+	/** @param fastDepressionTau ms, 0 or more */
+	public void setFastDepressionTau(double fastDepressionTau) {
+		if (!(fastDepressionTau >= 0) || Double.isInfinite(fastDepressionTau))
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("fast.depression.tau",
+					"constante de tempo da depressão rápida inválida: {0} ms (0 ou mais)", fastDepressionTau));
+		this.fastDepressionTau = fastDepressionTau;
+	}
+
+	/**
+	 * The fall of the fast component of the depression at each spike (%), issue #163: each
+	 * depressing synapse ("D" in SYNAPTIC_DYNAMICS) gets a second factor, lowered by this at each
+	 * spike and recovering towards 1 with {@link #getFastDepressionTau()}. 0, the default, is none.
+	 */
+	public double getFastDepressionVariation() {
+		return fastDepressionVariation;
+	}
+
+	/** @param fastDepressionVariation %, from 0 to less than 100 */
+	public void setFastDepressionVariation(double fastDepressionVariation) {
+		if (!(fastDepressionVariation >= 0 && fastDepressionVariation < 100))
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("fast.depression.variation",
+					"queda da depressão rápida inválida: {0}% (de 0 a menos de 100)", fastDepressionVariation));
+		this.fastDepressionVariation = fastDepressionVariation;
 	}
 
 	public String getCdGtoModel() {

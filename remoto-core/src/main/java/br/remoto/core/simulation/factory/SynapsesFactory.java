@@ -613,12 +613,12 @@ public class SynapsesFactory
 		{
 			if( soma )
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaExcitSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaExcitSynapses(), gType, weight, cd, conf );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getSomaExcitSynapses() );
 			}
 			else
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendExcitSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendExcitSynapses(), gType, weight, cd, conf );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getDendExcitSynapses() );
 			}
 		}
@@ -626,12 +626,12 @@ public class SynapsesFactory
 		{
 			if( soma )
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaInhibSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getSomaInhibSynapses(), gType, weight, cd, conf );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getSomaInhibSynapses() );
 			}
 			else
 			{
-				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendInhibSynapses(), gType, weight, cd );
+				synapse = addSynapse( ((SpinalNeuron)neuronPos).getDendInhibSynapses(), gType, weight, cd, conf );
 				neuronPre.getTransmittingSynapses().add( ((SpinalNeuron)neuronPos).getDendInhibSynapses() );
 			}
 		}
@@ -757,13 +757,14 @@ public class SynapsesFactory
 	}
 
 	// One synapse of br.remoto.core.model.synapse: gmax goes from nS to uS, scaled by the weight
-	private static Synapse addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd)
+	private static Synapse addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd, Configuration conf)
 	{
-		return group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay(), dynamics(g.getDynamics()));
+		return group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay(), dynamics(g.getDynamics(), conf));
 	}
 
-	// Same reading as the original DynamicProperties: no VO means no dynamics, an unknown type too
-	private static SynapticDynamics dynamics(DynamicVO vo)
+	// Same reading as the original DynamicProperties: no VO means no dynamics, an unknown type too.
+	// A depressing synapse takes the fast component of the scenario, if it has one (issue #163).
+	private static SynapticDynamics dynamics(DynamicVO vo, Configuration conf)
 	{
 		if( vo == null )
 			vo = new DynamicVO();
@@ -774,6 +775,9 @@ public class SynapsesFactory
 		else if( vo.getDynamicType().equals( ReMoto.facilitating ) )
 			kind = SynapticDynamics.Kind.FACILITATING;
 
+		if( kind == SynapticDynamics.Kind.DEPRESSING && conf.getFastDepressionVariation() > 0 )
+			return new SynapticDynamics(kind, vo.getTau(), vo.getVariation(),
+					conf.getFastDepressionTau(), conf.getFastDepressionVariation());
 		return new SynapticDynamics(kind, vo.getTau(), vo.getVariation());
 	}
 }

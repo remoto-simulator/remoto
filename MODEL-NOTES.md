@@ -32,6 +32,7 @@ The status is what the comparison found, in its condition only:
 | Membrane time constant of the S, FR and FF motoneurons, slow component | configuration 17, soleus | Zengel et al. (1985); Cisi and Kohn (2008), Table 5 (published values) | 10.6–11.5, 8.1–9.5 and 6.1–6.5 ms, against 10.4, 8.0 and 5.9 ms | a subthreshold step of current; `ln(V∞ − V)` fitted from 20 to 80 ms after it | reproduces | `CHANGELOG.md`, the time constant of the motoneuron characterization |
 | Recruitment threshold in a trapezoidal contraction (TA at 10 to 80% MVC; SOL, GM and GL at 10, 30 and 50%) | A11 and A12 as published | Caillet et al. (2023), Avrillon et al. (2024), Hug et al. (2021, JAP) (CC BY 4.0) | median 0.19 to 0.23 of the level, against 0.34 to 0.86; 0.31 to 0.89 with only the K largest units that fire, K the number the people's decompositions found | seeds 1 to 5, step 0.05 ms | open: which units a decomposition finds (in MyoGen's EMG, one grid finds the units near the surface, with thresholds of 0.28 to 0.43 of the level) | sections 15 and 34 |
 | Units that the decomposition of one grid over the TA finds at 30% MVC, and their recruitment thresholds | A11 as published, its discharges made into the EMG of a grid of 64 electrodes by MyoGen 0.13.0 (`myogen_hdemg.py`: a cylinder of the area and the fibre length of the TA, with MyoGen's tissues of a hand muscle) | Avrillon et al. (2024), S1, decomposed by pyremoto (CC BY 4.0); the people of section 15 | 13 to 15 units kept on the grid, 11 to 13 of them true units (median RoA 0.98 to 1.00), all within 12.4 mm of the middle of the grid, against 117 kept on four grids and 16 to 31 edited units per grid; the units found have thresholds of 0.28 to 0.43 of the level (all the units that discharge, 0.24 to 0.26), against 0.51 (0.47 to 0.73) | seeds 1 to 3, step 0.05 ms; a tenth of the fibres (with a fifth, seed 1: 16 kept, 13 true); white noise 20 dB below the EMG; the plateau | open: the volume conductor and its tissues are MyoGen's, not measured in the TA | section 34 |
+| Units that the decomposition of one grid over the TA finds at 10, 30 and 50% MVC, and the accuracy of their trains | A19 at the levels of section 15.2, its discharges made into the EMG of a grid of 64 electrodes by `pyremoto.hdemg` (issue #165: the planar conductor of Farina and Merletti, 2001, with the values of Farina et al., 2008) | Avrillon et al. (2024), S1, decomposed by pyremoto (CC BY 4.0) | 12 to 18 units kept on one grid; 7 to 9 of them true with the noise 20 dB below the EMG and 13 to 16 with 30 dB (median RoA 0.97 to 1.00, median precision 1.00), all within 5.5 mm of the skin; against 94 to 117 kept on four grids and 71 to 88 edited, 18 to 22 per grid | seed 1, step 0.05 ms; 10 s; white noise 20 and 30 dB below the EMG | open: the noise of the people's grids and the amplitude of the MUAPs were not compared | section 36 |
 | Rate at recruitment, SOL and GM, at the people's thresholds | A12 as published; A22 (`recruitment-triceps-trapezoid-calibrated`) | Hug et al. (2021, JAP) (CC BY 4.0) | A12: within 1 Hz of the people, 6.8 to 9.1 Hz against 6.0 to 9.3 Hz. A22: 6.3 to 8.2 Hz, inside the range of the people except the SOL at 10% (6.3 Hz, against 5.1 to 6.0 Hz). A22 with the continuous membrane (issue #143), its command at the same torques, seed 1: 8.2 to 9.9 Hz, above every person except the GM at 50% | seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque | reproduces; does not reproduce with the continuous membrane | sections 15, 15.3 and 2.1 |
 | Rate–force slope and plateau rate, SOL and GM, at the people's thresholds | A12 as published; A22 (`recruitment-triceps-trapezoid-calibrated`) | Hug et al. (2021, JAP) (CC BY 4.0) | A12: slope about twice that of the people in the SOL and 1.3 to 1.9 times in the GM; plateau 4.6 to 6.0 Hz (SOL) and 2.4 to 3.4 Hz (GM) faster than the people, above every subject. A22: in the GM the slope at the three levels and the plateau at 30 and 50% inside the range of the people, the plateau at 10% 0.5 Hz above every subject; in the SOL the slope inside at 50% and up to 0.10 Hz per % MVC above at 10 and 30%, the plateau 1.7 to 3.6 Hz faster than the people, above every subject. With the continuous membrane (issue #143), seed 1, in the GM the slope 0.50 to 1.56 Hz per % MVC and the plateau 15.5 to 17.4 Hz, above every subject at every level | seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque | does not reproduce (A12; A22 in the SOL; A22 with the continuous membrane); reproduces (A22 in the GM, except the plateau at 10%) | sections 15, 15.3 and 2.1 |
 | Rate–force slope, TA, at the people's thresholds | A11 as published | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | 0.56, 0.44 and 0.32 Hz per % MVC at 30, 50 and 70%, against 0.53, 0.41 and 0.32; 0.30 at 80%, against 0.48 (70 and 80%: one subject) | seeds 1 to 5, step 0.05 ms | reproduces (30 to 70%) | section 15 |
@@ -80,7 +81,8 @@ The status is what the comparison found, in its condition only:
 | Maximal posterior root reflex of the soleus over Mmax | the same | Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0) | 0.52 to 0.54, against 0.64 (0.52 to 0.74). With the continuous membrane (issue #143), 0.73, 0.74 and 0.77 | 1000 µs, seeds 1 to 3; the Mmax of the nerve in the base | reproduces (at the first quartile); with the continuous membrane at the third, seed 3 above it | sections 14.4 and 2.1 |
 | Strength-duration curve of the posterior root reflex: chronaxie and threshold at 50 µs over that at 1000 µs | the same; and with `tauSensory` 1.0 ms, that of the nerve | Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0) | 344 to 345 µs and 6.28 to 6.29, against 320 µs (279 to 354) and 6.19 (5.48 to 6.76); with 1.0 ms, 1029 to 1033 µs and 13.3. With the continuous membrane (issue #143), 344 to 346 µs and 6.28 to 6.30 | eight widths from 50 to 2000 µs, 37 intensities each, seeds 1 to 3, the processing of section 14 | reproduces (0.3 ms, the value of the clone, with either membrane); does not reproduce (1.0 ms) | sections 14.4 and 2.1 |
 | Recruitment of the posterior root reflex, I90/I10, against the width | the same | Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0) | 1.22 to 1.26 at every width, against 1.20 (1.17 to 1.38) at 50 µs, 1.40 (1.25 to 1.51) at 300 µs and 1.41 (1.30 to 1.66) at 1000 µs. With the continuous membrane (issue #143), 1.19 to 1.21, below the first quartile at 100 µs (seed 1) and 200 µs | the same | reproduces (up to 200 µs; at 50 µs only with the continuous membrane); does not reproduce (from 300 µs, below the quartiles) | sections 14.4 and 2.1 |
-| Depression of the posterior root reflex by a second pulse, 25 to 400 ms, soleus and TA | the same, a pair of pulses of 5.8 mA | Krenn et al., OSF ykhmj, the raw files of the pairs of 1000 µs (CC BY 4.0) | soleus 0.24, 0.43, 0.89, 0.93 and 0.93 of the first at 25, 50, 100, 200 and 400 ms, against 0.01, 0.02, 0.14, 0.64 and 0.52 (third quartiles 0.06, 0.13, 0.53, 0.84 and 0.73); TA 0.26, 0.77, 0.98, 1.00 and 1.01, against 0.15, 0.18, 0.23, 0.60 and 0.45 | pulses of 1000 µs, a first reflex of 0.52 to 0.68 of the maximum (people 0.63); seeds 1 to 3; people of session 1, 11 or 12 | does not reproduce | section 14.4 |
+| Depression of the posterior root reflex by a second pulse, 25 to 400 ms, soleus and TA | the same, a pair of pulses of 5.8 mA | Krenn et al., OSF ykhmj, the raw files of the pairs of 1000 µs (CC BY 4.0) | soleus 0.24, 0.43, 0.89, 0.93 and 0.93 of the first at 25, 50, 100, 200 and 400 ms, against 0.01, 0.02, 0.14, 0.64 and 0.52 (third quartiles 0.06, 0.13, 0.53, 0.84 and 0.73); TA 0.26, 0.77, 0.98, 1.00 and 1.01, against 0.15, 0.18, 0.23, 0.60 and 0.45 | pulses of 1000 µs, a first reflex of 0.52 to 0.68 of the maximum (people 0.63); seeds 1 to 3; people of session 1, 11 or 12 | does not reproduce: neither the Ib or group II afferents, the Renshaw cells nor the presynaptic inhibition give it (section 14.5) | sections 14.4 and 14.5 |
+| Depression of the posterior root reflex by a second pulse with a fast component of the depression, and of the H reflex by trains at 5 Hz | `projectfr-h-reflex-m-wave-root-calibrated` (pairs) and `projectfr-h-reflex-m-wave-depression-calibrated` (trains, 5.55 mA) with the option `fastDepressionTau` and `fastDepressionVariation` (issue #163), off by default | Krenn et al., OSF ykhmj (CC BY 4.0); the trains of section 14.2 | soleus at 200 and 400 ms: 0.86 and 0.88 with 3% and τ 300 ms, 0.67 and 0.72 with 10% and τ 1000 ms, against 0.64 and 0.52 (quartiles 0.47–0.84 and 0.35–0.73); the trains at 5 Hz depressed 38.6% and 88.1%, against 29.5% (18.5–40.5); the second reflex grows from 200 to 400 ms with every value, that of the people falls | seeds 1 to 3, step 0.05 ms; pulses of 1000 µs (pairs, 5.8 mA) and 10 pulses (trains) | does not reproduce: no value gives the pairs with the trains within; no clone (the choice of the authors) | section 14.5 |
 | F wave: the minimum latency, SOL and TA | `projectfr-h-reflex-m-wave`, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); `recurrentDischarge` 0.002 to 0.05 | Fisher (1978), Table 1 (published values) | 28.35 to 28.40 ms (SOL) and 29.35 to 30.70 ms (TA), against 30.2 ± 2.7 and 30.5 ± 2.3 ms, and 30.1 ± 3.0 and 29.8 ± 5.0 ms | 20 stimuli of 1 ms, one run each (SOL: three seeds of the subject); onset at 10 µV; the distances of the scenario | reproduces | section 20; `FWaveTest` |
 | F wave: persistence and amplitude, SOL | the same | Fisher (1978), Table 1 (published values) | persistence 0.32, 0.65, 0.90 and 0.95 with 0.01, 0.02, 0.03 and 0.05, against 0.86 and 0.83; amplitude 121 to 161 µV, against 370 ± 169 and 350 ± 120 µV | the same; an F wave from 20 µV; the reflex leaves 65 to 69 of the 900 somas to invade | reproduces (persistence with 0.03); does not reproduce (persistence with 0.01; amplitude) | section 20 |
 | F wave: persistence and amplitude, TA | the same | Fisher (1978), Table 1; Liu et al. (2020), the healthy controls (published values) | persistence 0.20, 0.55 and 0.70 with 0.002, 0.005 and 0.01 from 20 µV, against 0.32 and 0.33; 0.20, 0.25 and 0.65 with 0.01, 0.02 and 0.03 from 0.1 mV, against 0.417 ± 0.033 (SE); amplitude 50 to 156 µV, against 143 ± 98 and 165 ± 60 µV; F/M from 0.1 mV 3.5 to 5.1%, against 4.16 ± 0.32% (SE) | the same; all 350 somas invaded; 20 stimuli | reproduces (amplitude; F/M); does not reproduce (persistence at the probabilities measured: Fisher's lies between 0.002 and 0.005, that of Liu et al. between 0.02 and 0.03) | section 20 |
@@ -2469,6 +2471,94 @@ of the EMG, up to 0.07 mV.
 - **The depression by a pair of pulses** needs a model change, the subject of an issue of its own.
 
 The defaults, the public scenarios and the base clone are unchanged.
+
+### 14.5 The depression by a pair of pulses: the mechanisms the model has, and a fast depression
+
+**What is measured (issue #163).** The candidates of section 14.4, one at a time, on the clone of that
+section (`projectfr-h-reflex-m-wave-root-calibrated`): a pair of pulses of 1000 µs and 5.8 mA over the
+posterior roots, 25, 50, 100, 200 and 400 ms apart, the windows of section 14.4, seeds 1 to 3, step
+0.05 ms. Each mechanism is switched on with the values that configuration 24 stores for it, since the
+clone keeps its synapses, its dynamics and its miscellaneous values and only leaves its neurons off
+(`ACTIVE` 0 in `NEURON_TYPE`). The presynaptic inhibition has no values in configuration 24; it takes
+those of section 28 (latency 20 ms, τ 100 ms).
+
+| interval (ms) | people | clone | Ib | II | Renshaw | presynaptic, TA Ia, 0.1 | presynaptic, TA Ia, 0.3 | presynaptic, own Ia, 0.3 |
+|---:|---|---|---|---|---|---|---|---|
+| 25 | 0.01 (0.01–0.06) | 0.24 (0.24–0.33) | 0.28 (0.26–0.29) | 0.21 (0.18–0.32) | 0.09 (0.08–0.10) | 0.09 (0.08–0.10) | 0.09 (0.08–0.10) | 0.09 (0.08–0.10) |
+| 50 | 0.02 (0.01–0.13) | 0.43 (0.41–0.51) | 0.45 (0.42–0.47) | 0.40 (0.39–0.48) | 0.17 (0.09–0.18) | 0.29 (0.25–0.29) | 0.06 (0.06–0.07) | 0.06 (0.06–0.07) |
+| 100 | 0.14 (0.07–0.53) | 0.89 (0.88–0.89) | 0.92 (0.89–0.95) | 0.86 (0.85–0.88) | 0.01 (0.01–0.04) | 0.79 (0.77–0.79) | 0.51 (0.48–0.58) | 0.51 (0.48–0.58) |
+| 200 | 0.64 (0.47–0.84) | 0.93 (0.89–0.93) | 0.97 (0.94–0.97) | 0.90 (0.89–0.92) | 0.00 (0.00–0.01) | 0.86 (0.86–0.87) | 0.79 (0.77–0.81) | 0.80 (0.77–0.81) |
+| 400 | 0.52 (0.35–0.73) | 0.93 (0.90–0.95) | 0.97 (0.94–0.98) | 0.91 (0.89–0.92) | 0.00 (0.00–0.00) | 0.93 (0.89–0.93) | 0.89 (0.88–0.92) | 0.89 (0.88–0.92) |
+
+The second reflex of the soleus over the first. People: section 14.4, median and quartiles. Model:
+median of the seeds, their range in brackets. Presynaptic: the source and the gain; "TA Ia" inhibits
+the Ia terminals on the soleus and the gastrocnemii, "own Ia" those on all four muscles from the Ia
+afferents of the soleus, the volley of the root itself.
+
+- **The Ib afferents** (with their interneurons) remove nothing: the pulse of 5.8 mA is below their
+  thresholds of 10 to 16 mA, so they fire only through the tendon organs, and the second reflex is a
+  little larger than in the clone. With their thresholds at 0.35 times those (3.5 to 5.6 mA), the
+  scale section 14.2 gave the thresholds of the Ia afferents, the pulse fires them with the Ia afferents
+  and there is no first reflex: 0.00 mV in the soleus in the three seeds, 0.002 to 0.03 mV in the TA.
+- **The group II afferents** (excitatory interneurons, thresholds of 18 to 36 mA) move the ratios by at
+  most 0.03.
+- **The Renshaw cells** take the second reflex away at every interval, but not as a depression by the
+  first: with the first pulse at 300 ms the first reflex itself is 0.05 mV (seed 1). With their drive of
+  configuration 24 the cells fire at about 150 to 200 spikes/s each from 100 ms on, and the first
+  reflex at 5 ms comes before they reach that rate. As stored, the recurrent inhibition abolishes the
+  reflex at rest, and is no candidate for the pairs.
+- **The presynaptic inhibition** deepens the second reflex up to 100 ms: with a gain of 0.3 it is 0.06
+  at 50 ms and 0.51 at 100 ms, within the quartiles of the people at 100 ms. It recovers with its τ of
+  100 ms, so at 200 and 400 ms it is 0.79 to 0.89, above the median of the people and, at 400 ms,
+  above their third quartile. The source matters little: the Ia of the TA and the volley of the soleus
+  give the same ratios to 0.01.
+
+None of the mechanisms the model has gives the depression at 200 to 400 ms, where the people are at
+about half of the first reflex.
+
+**A fast component of the depression, as an option.** The clone depresses its 30 Ia synapses with one
+component, a fall of 1.7% per spike that recovers with τ 4500 ms, chosen in section 14.2 for the trains
+of 0.1 to 5 Hz. Synapses can have a second, faster one (Varela et al., 1997, J Neurosci 17:7926, two
+depressions with their own falls and time constants). The engine now has it as an option, off by
+default (`fastDepressionTau` and `fastDepressionVariation`, engine suffix `fdp1`): each synapse with
+`"D"` in `SYNAPTIC_DYNAMICS` has a second factor, multiplied with the first, that each spike lowers by
+`fastDepressionVariation` percent and that recovers towards 1 with `fastDepressionTau` ms. Without the
+settings nothing changes, bit for bit. It was measured on the same pairs and on the trains of section
+14.2 (`projectfr-h-reflex-m-wave-depression-calibrated`, 5.55 mA, 10 pulses at 5 Hz, the median of
+H<sub>n</sub>/H<sub>1</sub> from the second pulse), seeds 1 to 3:
+
+| τ (ms), fall | 25 ms | 50 ms | 100 ms | 200 ms | 400 ms | TA, 200 and 400 ms | depression at 5 Hz |
+|---|---|---|---|---|---|---|---:|
+| people | 0.01 (0.01–0.06) | 0.02 (0.01–0.13) | 0.14 (0.07–0.53) | 0.64 (0.47–0.84) | 0.52 (0.35–0.73) | 0.60, 0.45 | 29.5% (18.5–40.5) |
+| none (the clone) | 0.24 (0.24–0.33) | 0.43 (0.41–0.51) | 0.89 (0.88–0.89) | 0.93 (0.89–0.93) | 0.93 (0.90–0.95) | 1.00, 1.01 | 31.8% |
+| 300, 3% | 0.21 (0.18–0.24) | 0.36 (0.34–0.44) | 0.83 (0.81–0.86) | 0.86 (0.84–0.87) | 0.88 (0.87–0.89) | 0.96, 0.98 | 38.6% |
+| 1000, 6% | 0.12 (0.10–0.14) | 0.29 (0.27–0.33) | 0.73 (0.69–0.77) | 0.76 (0.73–0.80) | 0.80 (0.77–0.81) | 0.85, 0.89 | 72.9% |
+| 300, 15% | 0.09 (0.08–0.10) | 0.15 (0.14–0.17) | 0.56 (0.51–0.60) | 0.67 (0.59–0.71) | 0.80 (0.77–0.82) | 0.84, 0.91 | 66.7% |
+| 1000, 10% | 0.09 (0.08–0.10) | 0.22 (0.18–0.24) | 0.60 (0.54–0.64) | 0.67 (0.57–0.69) | 0.72 (0.66–0.77) | 0.83, 0.85 | 88.1% |
+
+The second reflex of the soleus over the first, as in the table above (the TA: medians). The
+depression at 5 Hz: the people of section 14.2, the plateau of the right leg and its 95% interval; the
+model, the median of the seeds. The TA of the people at 200 and 400 ms: section 14.4.
+
+- **A fall large enough for the pairs takes the trains out of the people.** With 10% and τ 1000 ms the
+  soleus is at 0.67 at 200 ms and 0.72 at 400 ms, within the quartiles of the people, and the trains
+  at 5 Hz are depressed 88.1%, against 18.5 to 40.5%. With 3% and τ 300 ms the trains stay within
+  (38.6%) and the pairs barely move (0.86 and 0.88); 6% and 15% leave 400 ms above the third quartile
+  of the people (0.80) and already depress the trains 72.9% and 66.7%. Both come from the same synapses,
+  and each pulse of a train at 5 Hz comes 200 ms after the one before.
+- **The order of the people is not reached.** With every fall and τ measured the second reflex grows
+  with the interval, while that of the people is smaller at 400 ms (0.52) than at 200 ms (0.64), in the
+  soleus and in the TA. A depression that recovers monotonically does not give that; what does was not
+  tested.
+- **25 and 50 ms stay above the people** (0.09 to 0.36 against 0.01 and 0.02), as with the other
+  candidates. Why was not tested; a hypothesis is that in people the motoneurons have not yet recovered
+  from the first reflex, which a depression of the synapse does not give.
+
+**The choices of the authors, made by Rogerio on 21/12/2026:** the fast component stays in the engine
+as an option, off by default and with no value chosen, and no clone uses it, since no fall and time
+constant measured gives the pairs of the people with the trains of section 14.2 within theirs. The
+rows of the validity matrix on the pairs point here. With the option off the trains are those of
+section 14.2, bit for bit.
 
 ## 15. Recruitment thresholds and rate coding in a trapezoidal contraction
 
@@ -7907,3 +7997,104 @@ it the rates of the triangle (−38% at recruitment).
   moves by 0.4 points and the mean angle by about 0.03° from one seed to the next.
 - The EMG of gait of Van Criekinge et al. (2023, CC0) is not used: the model has no gait.
 - Orssatto et al. (2021) is cited for the method of ΔF only; its values carry no licence.
+
+## 36. The EMG of a grid of electrodes, and the accuracy of the decomposition
+
+**What is asked (issue #165).** Section 33 measured the decomposition of pyremoto against the
+discharges that MUedit found and people edited: agreeing with them is not being right. In a run the
+discharges of every unit are known, so the issue asks for the EMG of a grid of electrodes made from
+them, with a published model of the volume conductor, and for the accuracy of the decomposition
+against those true discharges at several forces.
+
+**The tool.** `pyremoto.hdemg` (pyremoto 0.13.0), `grid_emg`: it reads a finished run, the
+discharges of each unit at its end plate (`disparos-<muscle>`) and its place in the section of the
+muscle (`tabela-unidades-motoras-<muscle>`), and returns the monopolar EMG of each electrode, the true
+discharges in samples and the MUAP of each unit on each electrode. Nothing of the engine changes; the
+surface EMG of the engine (section 21) is not used. The choices, all in the docstring of the module:
+- **The volume conductor** is the planar one of Farina and Merletti (2001, IEEE Trans Biomed Eng
+  48:637-646, doi:10.1109/10.923782): the muscle a half-space, anisotropic, under the subcutaneous
+  tissue and the skin, with the air above. The potential of a point source is solved in the domain of
+  the spatial frequencies, with the potential and the normal current continuous at each interface and
+  no current into the air; the transfer function was derived for this module and is checked in the
+  tests against two closed forms, to 1%: twice the potential of the infinite anisotropic muscle when
+  there are no layers (the image in the surface), and the homogeneous half-space when all the
+  conductivities are equal. A circular electrode averages it over its area. The inverse transform is
+  taken on a grid of 0.5 mm, once per depth.
+- **The values** are those of the simulations of Farina, Negro, Gazzoni and Enoka (2008, J
+  Neurophysiol 100:1223-1233, doi:10.1152/jn.90219.2008, after Farina et al. 2004): the conductivity
+  of the muscle 0.1 S/m across the fibres and 0.5 along them, of the subcutaneous tissue 0.05 and of
+  the skin 0.1, the skin 1 mm thick; 20 fibres per mm² in the circular territory of a unit (after
+  Armstrong et al. 1988) and 200 per mm² in the muscle; the end plates and the ends at the tendons
+  spread over 5 mm each; a conduction velocity of 4.0 ± 0.35 m/s, from 3.2 to 5.0 m/s, the slowest
+  the smallest unit. Their model is cylindrical; the planar one here has no bone and no curvature.
+- **The source** is the intracellular action potential of Rosenfalck (1969), `96 s³ e^(−s)` mV with
+  `s` in mm behind the front, starting at the end plate and running to both tendons; the membrane
+  current is `σi π a²` times its second derivative along the fibre, with `σi` 1 S/m and `a` 50 µm as
+  Halatsis et al. (2026, arXiv:2609.17216, section 3.5) give them. The current is generated at the end
+  plate and extinguished at the tendons, and sums to zero along the fibre.
+- **The run gives** the depth and the side of each unit, as the engine draws them (section 21), and
+  the depth of the muscle below the skin (`skinLayer`, 1.5 mm), so the subcutaneous layer is 0.5 mm
+  under the skin of 1 mm. The fibres of the muscle are those of a circular section as wide as its
+  thickness (`thicknessTA` 18.8 mm in A19, 55,518 fibres), shared among the units in proportion to
+  their twitch, as Fuglevand et al. (1993) make the number of fibres follow the force: 2 to 294 fibres
+  per unit in A19. The section of the tibialis anterior is larger (10.9 cm²; Ward et al., 2009) and its
+  fibres more (292,500 in 445 units; Feinstein et al., 1955): the fibres here are those of the part of
+  the muscle the engine places its units in. The fibres are 68.3 mm long, those of the tibialis anterior
+  of Ward et al. (2009, Clin Orthop Relat Res 467:1074, Table 3), with the end plates in the middle.
+  Each unit is simulated by at most 30 fibres drawn in its territory, each weighing the share of the
+  unit it stands for.
+- **The grid** has 13 rows along the fibres and 5 across, 4 mm apart, 64 electrodes of 1 mm with the
+  corner of the first row empty, as those of Avrillon et al. (2024), centred over the middle of the
+  muscle and 10 mm from the end plates along the fibres. The EMG is made at 10240 Hz and decimated to
+  2048 Hz; the noise is white and Gaussian, independent between electrodes, 20 dB below the mean power
+  of the EMG.
+
+**The accuracy.** A19 (`recruitment-ta-maximal-calibrated`) with its tract at the constant rate of
+each level of section 15.2 (10% 153.0, 30% 231.6 and 50% 278.6 spikes/s), seed 1, 12 s; the EMG from 2
+to 12 s, decomposed with the settings of section 33, with white noise 20 and 30 dB below the EMG.
+`python/examples/grid_emg_decomposition.py` gives these numbers:
+
+| % MVC | noise below the EMG | units that fire | units kept | true units (RoA ≥ 0.3) | RoA ≥ 0.9 | median RoA (sensitivity) | median precision | kept with no unit of the run |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 20 dB (81 µV) | 157 | 12 | 7 | 6 | 0.974 | 1.000 | 5 |
+| 10 | 30 dB (26 µV) | 157 | 14 | 13 | 11 | 0.994 | 1.000 | 1 |
+| 30 | 20 dB (186 µV) | 272 | 14 | 8 | 6 | 1.000 | 1.000 | 6 |
+| 30 | 30 dB (59 µV) | 272 | 18 | 16 | 11 | 0.985 | 1.000 | 2 |
+| 50 | 20 dB (263 µV) | 332 | 18 | 9 | 7 | 0.995 | 1.000 | 9 |
+| 50 | 30 dB (83 µV) | 332 | 16 | 15 | 10 | 0.978 | 1.000 | 1 |
+
+The units that fire: at least two discharges in the window. The noise: its RMS on each electrode.
+
+- **The units found have the largest MUAPs, near the surface.** The centres of their territories are
+  1.75 to 5.5 mm below the skin (the muscle starts at 1.5 mm), they have 42 to 275 fibres and MUAPs of
+  1.4 to 12 mV peak to peak; with the noise 30 dB below, 12 or 13 of the 20 units with the largest
+  MUAPs are found, and none after the 31st.
+- **Their trains are right.** The median RoA of the true units is 0.97 to 1.00 and their median
+  precision 1.00: 51 of the 68 have a RoA of 0.9 or more. The lowest sensitivity is 0.34 (one unit at
+  50%, 30 dB) and the lowest precision 0.64.
+- **The noise sets how many are found, and how many are false.** 20 dB below, 7 to 9 true units and 5 to
+  9 kept with no unit of the run; 30 dB below, 13 to 16 and 1 or 2. Of those 24, 20 fire at 1.5 to 8.5 Hz
+  with a CoV of their intervals of 0.65 to 1.32 and a SIL of 0.88 to 0.93, just above the 0.88 that keeps
+  a unit; one fires at 12.1 Hz with a CoV of 0.18; three, at 10 and 30% MVC, fire at 36.3 to 36.6 Hz with
+  a CoV of 0.21 to 0.22 and a SIL of 1.00. None agrees with a unit of the run (RoA 0.04 to 0.18 with the
+  closest), so none is a unit found twice. Neither the EMG nor the summed trains of the run at 10% have
+  a line near 36 Hz; what those three are was not tested.
+- **Against people (section 33).** In the four grids of Avrillon et al. (2024) over the TA of S1, the same
+  decomposition keeps 94, 117 and 103 units at 10, 30 and 50% MVC, and the authors edited 71, 88 and 78,
+  about 18 to 22 per grid (16 to 31 per grid at 30%, section 34). One grid over the model keeps 12 to 18,
+  7 to 16 of them true. Why fewer was not tested; the noise of the people's grids is not known, and the
+  muscle of the model is the part the engine places its units in, 350 units in a circle 18.8 mm across.
+- **Against MyoGen (section 34).** With the conductor of MyoGen, A11 at 30% MVC and the noise 20 dB below,
+  one grid keeps 13 to 15 units and 11 to 13 are true (seeds 1 to 3). Here A19 at 30% gives 14 and 8 with
+  the same noise. The runs and the scenarios differ, so this does not measure the conductors: one run
+  through both was not made.
+- **The amplitude was not compared with people.** The EMG at 10% MVC has an RMS of 0.81 mV per
+  electrode. The noise is set against the EMG, so its scale (the radius of the fibres enters squared)
+  does not change the decomposition; the share of each unit in it does.
+
+**Limits.** One seed and one muscle, 10 s per level. The conductor is planar, with no bone and no
+curvature, and the fibres run parallel to the skin and to the grid. The noise is white and independent
+between electrodes. The EMG of 10 s of the TA at 10% MVC took 72 s, and each decomposition 2 to 4
+minutes, on an Intel i5-10210U with other runs going.
+
+No default of the model changes: this is a tool of pyremoto, and no scenario uses it.

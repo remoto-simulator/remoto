@@ -947,6 +947,33 @@ It writes `units.csv` (each unit that discharges on the plateau: its twitch, fib
 grid, threshold, and the RoA of its pair) and `summary.json`. Section 34 of `MODEL-NOTES.md` has the
 interface, the geometry and the accuracy.
 
+### The EMG of a grid over a run, with its true discharges
+
+Agreeing with another decomposition is not being right. `grid_emg` makes the monopolar EMG of a grid
+over a muscle of a finished run, from the discharges of its units at the end plate and their places in
+the section of the muscle, so that the units found can be scored against the true ones (issue #165):
+
+```python
+from pyremoto import Run, agreement, decompose, grid_emg
+
+run = Run("results/ta-30")                                       # a run of the TA
+g = grid_emg(run, "TA", from_ms=2000, snr_db=20, seed=1)         # 13 x 5 electrodes, 4 mm, 2048 Hz
+d = decompose(g.emg, g.rate_hz)
+a = agreement(d.discharges, [g.discharges[i] for i in g.active(2)])
+```
+
+- Each unit has fibres in a circular territory around its place, in proportion to its twitch; each
+  fibre carries the intracellular action potential of Rosenfalck (1969) from its end plate to the two
+  tendons at the conduction velocity of its unit.
+- The volume conductor is the planar one of Farina and Merletti (2001): an anisotropic muscle under the
+  subcutaneous tissue and the skin, solved in the domain of the spatial frequencies, with the values of
+  Farina et al. (2008). `Grid`, `Conductor` and `Fibres` in `pyremoto.hdemg` change them.
+- The noise is white, at `snr_db` below the mean power of the EMG. The EMG of 10 s of the TA (350
+  units) took 72 s on an Intel i5-10210U with other runs going.
+
+`python/examples/grid_emg_decomposition.py` runs the TA at 10, 30 and 50% MVC and scores the
+decomposition (section 36 of `MODEL-NOTES.md`).
+
 ## Export
 
 ```python

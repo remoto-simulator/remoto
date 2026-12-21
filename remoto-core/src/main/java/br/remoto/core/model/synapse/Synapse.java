@@ -16,6 +16,8 @@ public final class Synapse {
     boolean on;
     double lastSpike;
     double lastGmax;
+    // the fast component of the depression (issue #163): its factor at the last spike
+    double lastFast;
 
     // presynaptic inhibition of the terminal (issue #92): null without it; the factor read when the
     // current pulse started, which its end removes with it
@@ -35,6 +37,7 @@ public final class Synapse {
         // só importa que seja negativo: "nenhum disparo ainda"
         lastSpike = Double.NEGATIVE_INFINITY;
         lastGmax = gmax;
+        lastFast = 1;
         on = false;
         pulseFactor = 1;
     }

@@ -16,10 +16,39 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1-fdp1`.
 
 ### Added
 
+- **A fast component of the depression of the synapses, as an option, and what the model has against
+  the depression by a pair of pulses** (issue #163, engine suffix `fdp1`). Each switched on alone in
+  `projectfr-h-reflex-m-wave-root-calibrated`, the Ib and group II afferents and the Renshaw cells of
+  configuration 24, and the presynaptic inhibition of section 28, do not bring the second reflex of the
+  soleus at 200 and 400 ms down to that of people (0.64 and 0.52 of the first; the clone 0.93 and 0.93):
+  the afferents move it by at most 0.04, the presynaptic inhibition deepens it only up to 100 ms, and the
+  Renshaw cells, as stored, abolish the reflex at rest (section 14.5 of `MODEL-NOTES.md`, seeds 1 to 3).
+  - **The new settings `fastDepressionTau` and `fastDepressionVariation`** (in the scenario; no field
+    in the editor) give each synapse with `"D"` in `SYNAPTIC_DYNAMICS` a second factor, multiplied with
+    the first, that each spike lowers by the fall in percent and that recovers towards 1 with the time
+    constant in ms, as the two depressions of Varela et al. (1997).
+  - **The choices of the authors:** no value is chosen and no clone uses it. With a fall of 10% and
+    τ 1000 ms the soleus is at 0.67 and 0.72 of the first reflex at 200 and 400 ms, within the quartiles
+    of people, but the trains at 5 Hz of section 14.2 are depressed 88.1%, against 18.5 to 40.5%;
+    with 3% and τ 300 ms the trains stay within (38.6%) and the pairs barely move (0.86 and 0.88).
+  - Off by default: no default changes, and the references of the public scenarios are the same.
+- **The EMG of a grid of electrodes from a run, and the accuracy of the decomposition against the
+  true discharges** (issue #165). pyremoto 0.13.0 has `grid_emg` and `GridEMG`: the monopolar EMG of a
+  grid of 13 × 5 electrodes, 4 mm apart, over a muscle of a finished run, made from the discharges of its
+  units and their places in the section of the muscle. Each fibre carries the intracellular action
+  potential of Rosenfalck (1969) from its end plate to the tendons, through the planar volume conductor
+  of Farina and Merletti (2001), muscle, subcutaneous tissue and skin, with the values of Farina et al.
+  (2008); the units have fibres in proportion to their twitch. `python/examples/grid_emg_decomposition.py`
+  decomposes that EMG with `decompose` and scores it: on A19 at 10, 30 and 50% MVC (seed 1, 10 s), one
+  grid keeps 12 to 18 units, 7 to 9 of them true with white noise 20 dB below the EMG and 13 to 16 with
+  30 dB, with a median RoA of 0.97 to 1.00 and a median precision of 1.00; they are the units with the
+  largest MUAPs, within 5.5 mm of the skin. On the four grids of the people of section 33 the same
+  decomposition keeps 94 to 117 units, and the authors edited 18 to 22 per grid (section 36 of
+  `MODEL-NOTES.md`). The surface EMG of the engine does not change, and no scenario uses it.
 - **High-density EMG of a run, by MyoGen** (issue #133). `python/examples/myogen_hdemg.py` gives the
   discharges of a run of A11 and the twitch of each unit to MyoGen 0.13.0, which simulates the surface EMG
   of a grid of 64 electrodes over a cylinder of the area and the fibre length of the tibialis anterior,

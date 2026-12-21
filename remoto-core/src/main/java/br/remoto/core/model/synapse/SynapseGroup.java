@@ -226,6 +226,18 @@ public final class SynapseGroup {
             }
             synContrib = gMax / gMaxTot;
 
+            // the second, fast component (issue #163): a factor of its own, lowered at each spike
+            // and recovering towards 1, multiplied with the first
+            if (g.dynamics.fast()) {
+                double fast = 1;
+                if (lastSpike > 0) {
+                    double lastFast = g.lastFast * (1 - g.dynamics.fastVariation() / 100);
+                    fast = lastFast + (1 - lastFast) * (1 - StrictMath.exp(-(t - lastSpike) / g.dynamics.fastTau()));
+                }
+                g.lastFast = fast;
+                synContrib *= fast;
+            }
+
             g.lastSpike = t;
             g.lastGmax = gMax;
         }
@@ -268,6 +280,10 @@ public final class SynapseGroup {
                 gMax = g.lastGmax;
             }
             synContrib = gMax / gMaxTot;
+            // the fast component of the last start (issue #163), so the pulse takes out what it put in
+            if (g.dynamics.fast()) {
+                synContrib *= g.lastFast;
+            }
         }
 
         if (g.presynaptic != null) {
