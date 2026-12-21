@@ -1,8 +1,12 @@
 package br.remoto.core.model.synapse;
 
+import java.util.AbstractQueue;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.PriorityQueue;
 import java.util.Queue;
@@ -23,14 +27,23 @@ import java.util.Queue;
  * The result is therefore no longer the original's bit for bit; see
  * {@link br.remoto.core.engine.legacy.LegacyEngine#VERSION}.
  *
- * <p>The spikes received wait in the order they were fired, as in the original and in the Fortran
- * (projectFR), which is the order of their arrival only when every synapse of the group has the same
- * delay. A group whose synapses have delays drawn one by one (those of a tract, issue #166), or any
- * group when the scenario asks for it (setting "synapseQueueOrder" "arrival", issue #172), is told so by
- * {@link #orderByArrival()}, and its spikes then wait in a queue ordered by the instant of arrival,
- * those of the same instant in the order they were fired. Otherwise a group with delays of different
- * types of synapse (0.3 ms of a tract and 5 ms of a group II interneuron on the same dendrite) keeps
- * the order of the original, in which a spike waits for the ones fired before it.
+ * <p>The spikes received wait in one queue in the order they were fired, as in the original and in the
+ * Fortran (projectFR), and only the first one is looked at: right while every synapse of the group has
+ * the same delay. In a group with delays of different types of synapse (0.3 ms of a tract and 5 ms of a
+ * group II interneuron on the same dendrite) a spike through the short delay then waits for one fired
+ * before it through the long one. Two ways out:
+ * <ul>
+ *   <li>a group whose synapses have delays drawn one by one (those of a tract, issue #166) is told so by
+ *   {@link #orderByArrival()}, and its spikes wait in a queue ordered by the instant of arrival, those of
+ *   the same instant in the order they were fired;</li>
+ *   <li>when the scenario asks for it (setting "synapseQueueOrder" "arrival", issue #172) every group is
+ *   told so by {@link #queuePerDelay()}, and keeps one queue per delay, each in the order the spikes were
+ *   fired, from which the head that arrives first starts: a spike waits only for those fired before it
+ *   through the same delay. With one delay this is the queue of the original, spike for spike. A single
+ *   queue by arrival would not be: interneurons fire at instants interpolated within the step and their
+ *   spikes are delivered in the order of the neurons, so the order of arrival changes the order of the
+ *   sums of a group even with one delay, and with it the last bits of the runs.</li>
+ * </ul>
  */
 public final class SynapseGroup {
 
@@ -110,14 +123,29 @@ public final class SynapseGroup {
      * (issue #172). Called while the synapses are built, before any spike.
      */
     public void orderByArrival() {
-        if (received instanceof ArrayDeque) {
+        if (!(received instanceof PriorityQueue)) {
             received = new PriorityQueue<>(ARRIVAL);
         }
     }
 
-    /** Whether the spikes received start in the order of their arrival (see {@link #orderByArrival()}). */
+    /**
+     * One queue per delay, from which the head that arrives first starts, for every group when the
+     * scenario asks for it (issue #172): a spike waits only for the ones fired before it through the
+     * same delay. A group already ordered by arrival ({@link #orderByArrival()}) stays so. Called while
+     * the synapses are built, before any spike.
+     */
+    public void queuePerDelay() {
+        if (received instanceof ArrayDeque) {
+            received = new DelayQueues();
+        }
+    }
+
+    /**
+     * Whether a spike received can start before one fired earlier through another delay (see
+     * {@link #orderByArrival()} and {@link #queuePerDelay()}); false in the single queue of the original.
+     */
     public boolean ordersByArrival() {
-        return received instanceof PriorityQueue;
+        return !(received instanceof ArrayDeque);
     }
 
     /** The synapses of the group, one per presynaptic neuron. */
@@ -303,6 +331,80 @@ public final class SynapseGroup {
         }
 
         g.endOfPulse = t + pulseDuration;
+    }
+
+    /**
+     * One queue per delay, each in the order the spikes were fired; the next spike is the head that
+     * arrives first, those of the same instant in the order they were fired (issue #172). With a single
+     * delay it is the one queue of the original.
+     */
+    private static final class DelayQueues extends AbstractQueue<Received> {
+
+        private final List<Double> delays = new ArrayList<>();
+        private final List<ArrayDeque<Received>> queues = new ArrayList<>();
+        private int size;
+
+        @Override
+        public boolean offer(Received spike) {
+            int i = delays.indexOf(spike.synapse().delay);
+            if (i < 0) {
+                delays.add(spike.synapse().delay);
+                queues.add(new ArrayDeque<>());
+                i = queues.size() - 1;
+            }
+            queues.get(i).addLast(spike);
+            size++;
+            return true;
+        }
+
+        /** The queue whose head arrives first, or null when all are empty. */
+        private ArrayDeque<Received> first() {
+            ArrayDeque<Received> first = null;
+            for (ArrayDeque<Received> q : queues) {
+                if (!q.isEmpty() && (first == null || ARRIVAL.compare(q.peekFirst(), first.peekFirst()) < 0)) {
+                    first = q;
+                }
+            }
+            return first;
+        }
+
+        @Override
+        public Received peek() {
+            ArrayDeque<Received> q = first();
+            return q == null ? null : q.peekFirst();
+        }
+
+        @Override
+        public Received poll() {
+            ArrayDeque<Received> q = first();
+            if (q == null) {
+                return null;
+            }
+            size--;
+            return q.pollFirst();
+        }
+
+        @Override
+        public int size() {
+            return size;
+        }
+
+        @Override
+        public void clear() {
+            for (ArrayDeque<Received> q : queues) {
+                q.clear();
+            }
+            size = 0;
+        }
+
+        @Override
+        public Iterator<Received> iterator() {
+            List<Received> all = new ArrayList<>(size);
+            for (ArrayDeque<Received> q : queues) {
+                all.addAll(q);
+            }
+            return all.iterator();
+        }
     }
 
     /** Ends the pulse of a synapse: its fraction moves from Ron to Roff. */

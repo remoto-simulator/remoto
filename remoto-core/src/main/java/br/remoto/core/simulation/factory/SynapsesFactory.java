@@ -791,9 +791,12 @@ public class SynapsesFactory
 	private static Synapse addSynapse(SynapseGroup group, ConductanceVO g, double weight, String cd, Configuration conf,
 			double extraDelay)
 	{
-		// the delays of a tract drawn one by one (issue #166), or every group (issue #172)
-		if( extraDelay != 0 || Configuration.SYNAPSE_QUEUE_ARRIVAL.equals(conf.getSynapseQueueOrder()) )
+		// the delays of a tract drawn one by one (issue #166); or, when the scenario asks for it, a queue
+		// per delay in every group (issue #172)
+		if( extraDelay != 0 )
 			group.orderByArrival();
+		else if( Configuration.SYNAPSE_QUEUE_ARRIVAL.equals(conf.getSynapseQueueOrder()) )
+			group.queuePerDelay();
 		return group.add(cd, (g.getGmax() * weight) / 1000.0, g.getDelay() + extraDelay, dynamics(g.getDynamics(), conf));
 	}
 

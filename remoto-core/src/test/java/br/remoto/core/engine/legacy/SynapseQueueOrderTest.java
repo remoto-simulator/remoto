@@ -3,6 +3,7 @@ package br.remoto.core.engine.legacy;
 import br.remoto.core.model.random.Rng;
 import br.remoto.core.model.synapse.Synapse;
 import br.remoto.core.model.synapse.SynapseGroup;
+import br.remoto.core.model.synapse.SynapticDynamics;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.simulation.Simulation;
 import br.remoto.core.simulation.neuron.Neuron;
@@ -17,19 +18,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The order in which each group of synapses starts the spikes it received, through the settings of a
- * scenario ("synapseQueueOrder", issue #172, engine {@code sqo1}). In the original a group starts them
- * in the order they were fired, so in a group with two delays a spike through the short one waits for
- * one fired before it through the long one. Checked here: the choice is read and stays in the settings
- * only when it is not the original's; an unknown one is refused; and, built, the groups of the full
- * model with two delays on one compartment (0.3 ms and the 4.3 to 5 ms of the group II interneurons)
- * take the spikes in the order of their arrival only with the choice. The queue itself is checked in
- * {@link TractSynapticDelayTest}.
+ * scenario ("synapseQueueOrder", issue #172, engine {@code sqo1}). In the original a group keeps one
+ * queue in the order the spikes were fired, so in a group with two delays a spike through the short one
+ * waits for one fired before it through the long one; with "arrival" the group keeps one queue per
+ * delay. Checked here: the choice is read and stays in the settings only when it is not the original's;
+ * an unknown one is refused; built, only with the choice do the groups of the full model, among them
+ * those with two delays on one compartment (0.3 ms and the 4.3 to 5 ms of the group II interneurons),
+ * let a spike start before one fired earlier through another delay; in a group with two delays the
+ * short one no longer waits; and with one delay the queues per delay give the conductance of the
+ * original to the bit, where a single queue by arrival does not.
  */
 class SynapseQueueOrderTest {
 
@@ -75,7 +79,86 @@ class SynapseQueueOrderTest {
         assertThat(mixed).isPositive();
     }
 
+    @Test
+    void withTwoDelaysASpikeThroughTheShortOneNoLongerWaits() {
+        // a spike at 0 ms through 5 ms (a group II interneuron) and one at 1 ms through 0.3 ms
+        Consumer<SynapseGroup> spikes = g -> {
+            g.receiveSpike(0.0, g.synapse("slow"));
+            g.receiveSpike(1.0, g.synapse("fast"));
+        };
+        double[] original = conductances(false, false, 6, spikes);
+        double[] perDelay = conductances(true, false, 6, spikes);
+        assertThat(original[at(1.5)]).isZero();
+        assertThat(perDelay[at(1.5)]).isPositive();
+        // and the one through 5 ms still starts at 5 ms, when both start in the original
+        assertThat(original[at(4.95)]).isZero();
+        assertThat(perDelay[at(5.1)]).isGreaterThan(perDelay[at(4.95)]);
+    }
+
+    @Test
+    void withOneDelayTheQueuesPerDelayAreTheOriginalToTheBit() {
+        // spikes of the same step delivered in the order of the neurons, not of their instants, as the
+        // interneurons deliver them: at the half step 1.325 ms the second has arrived and the first not
+        Consumer<SynapseGroup> spikes = g -> {
+            g.receiveSpike(1.03, g.synapse("a"));
+            g.receiveSpike(1.01, g.synapse("b"));
+            g.receiveSpike(1.04, g.synapse("c"));
+            g.receiveSpike(2.02, g.synapse("b"));
+            g.receiveSpike(2.00, g.synapse("a"));
+        };
+        double[] original = conductances(false, true, 4, spikes);
+        assertThat(conductances(true, true, 4, spikes)).containsExactly(original);
+        // a single queue by arrival starts the second first, and the conductance is another
+        assertThat(arrivalOrder(spikes)).isNotEqualTo(original);
+    }
+
     // ----------------------------------------------------------------- support
+
+    /**
+     * The conductance of a group every 0.025 ms, the steps of 0.05 ms and their middles, at which the
+     * Runge-Kutta asks for it, from 0 to {@code until} ms. With {@code oneDelay} three synapses at 0.3 ms ("a", "b", "c"); without,
+     * one at 5 ms ("slow") and one at 0.3 ms ("fast").
+     */
+    private static double[] conductances(boolean perDelay, boolean oneDelay, double until, Consumer<SynapseGroup> spikes) {
+        SynapseGroup group = group(oneDelay);
+        if (perDelay) {
+            group.queuePerDelay();
+        }
+        return sample(group, until, spikes);
+    }
+
+    private static double[] arrivalOrder(Consumer<SynapseGroup> spikes) {
+        SynapseGroup group = group(true);
+        group.orderByArrival();
+        return sample(group, 4, spikes);
+    }
+
+    private static SynapseGroup group(boolean oneDelay) {
+        SynapseGroup group = new SynapseGroup(70, 0.2, 1, 0.5, 2.5, false);
+        if (oneDelay) {
+            group.add("a", 0.6, 0.3, SynapticDynamics.NONE);
+            group.add("b", 0.25, 0.3, SynapticDynamics.NONE);
+            group.add("c", 0.9, 0.3, SynapticDynamics.NONE);
+        } else {
+            group.add("slow", 0.6, 5.0, SynapticDynamics.NONE);
+            group.add("fast", 0.6, 0.3, SynapticDynamics.NONE);
+        }
+        return group;
+    }
+
+    private static double[] sample(SynapseGroup group, double until, Consumer<SynapseGroup> spikes) {
+        spikes.accept(group);
+        double[] out = new double[at(until) + 1];
+        for (int i = 0; i < out.length; i++) {
+            out[i] = group.value(i * 0.025);
+        }
+        return out;
+    }
+
+    private static int at(double t) {
+        return (int) Math.round(t / 0.025);
+    }
+
 
     private static TreeSet<Double> delays(SynapseGroup group) {
         TreeSet<Double> out = new TreeSet<>();

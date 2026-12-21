@@ -168,10 +168,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   plus a number uniform from 0 to the spread, drawn once per synapse from a generator of its
      *   own, and the spikes of such a group taken in the order of their arrival. Without the setting
      *   no reference changed.</li>
-     *   <li>{@code sqo1}: every group of synapses taking the spikes in the order of their arrival, as an
-     *   option (scenario setting "synapseQueueOrder" "arrival", issue #172). In the original a spike
-     *   waits for those fired before it, so one through a short delay waits for one through a long
-     *   delay on the same compartment. Without the setting no reference changed.</li>
+     *   <li>{@code sqo1}: one queue per delay in every group of synapses, as an option (scenario setting
+     *   "synapseQueueOrder" "arrival", issue #172). In the original a group has one queue in the order
+     *   the spikes were fired, so a spike through a short delay waits for one fired before it through a
+     *   long delay on the same compartment; with the option it waits only for those of its own delay.
+     *   Without the setting no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>

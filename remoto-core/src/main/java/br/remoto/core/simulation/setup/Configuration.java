@@ -1406,14 +1406,15 @@ public class Configuration implements Serializable
 	/** The order of the original: a spike waits for the ones fired before it (issue #172). */
 	public static final String SYNAPSE_QUEUE_FIRED = "fired";
 
-	/** The order of arrival: each spike starts when it arrives (issue #172). */
+	/** A queue per delay: a spike waits only for those fired before it through its delay (issue #172). */
 	public static final String SYNAPSE_QUEUE_ARRIVAL = "arrival";
 
 	/**
 	 * The order in which each group of synapses starts the spikes it received, issue #172: "fired",
-	 * the default and the original's, in which a spike waits for those fired before it even when it
-	 * arrives first, or "arrival", in which each one starts when it arrives. The two differ only in a
-	 * group whose synapses have different delays.
+	 * the default and the original's, one queue in which a spike waits for those fired before it even
+	 * when it arrives first, or "arrival", one queue per delay, so that a spike waits only for those
+	 * fired before it through the same delay. The two differ only in a group whose synapses have
+	 * different delays.
 	 */
 	public String getSynapseQueueOrder() {
 		return synapseQueueOrder;
