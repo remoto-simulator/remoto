@@ -23,13 +23,14 @@ import java.util.Queue;
  * The result is therefore no longer the original's bit for bit; see
  * {@link br.remoto.core.engine.legacy.LegacyEngine#VERSION}.
  *
- * <p>The spikes received wait in the order they were fired, as in the original, which is the order of
- * their arrival only when every synapse of the group has the same delay. A group whose synapses have
- * delays drawn one by one (those of a tract, issue #166) is told so by {@link #orderByArrival()}, and its
- * spikes then wait in a queue ordered by the instant of arrival, those of the same instant in the order
- * they were fired. A group with delays of different types of synapse (0.3 ms of a tract and 5 ms of a
- * group II interneuron on the same dendrite) keeps the order of the original, in which a spike waits
- * for the ones fired before it.
+ * <p>The spikes received wait in the order they were fired, as in the original and in the Fortran
+ * (projectFR), which is the order of their arrival only when every synapse of the group has the same
+ * delay. A group whose synapses have delays drawn one by one (those of a tract, issue #166), or any
+ * group when the scenario asks for it (setting "synapseQueueOrder" "arrival", issue #172), is told so by
+ * {@link #orderByArrival()}, and its spikes then wait in a queue ordered by the instant of arrival,
+ * those of the same instant in the order they were fired. Otherwise a group with delays of different
+ * types of synapse (0.3 ms of a tract and 5 ms of a group II interneuron on the same dendrite) keeps
+ * the order of the original, in which a spike waits for the ones fired before it.
  */
 public final class SynapseGroup {
 
@@ -105,13 +106,23 @@ public final class SynapseGroup {
 
     /**
      * The spikes received start in the order of their arrival and not in that of their firing, for a
-     * group with delays drawn one by one (issue #166). Called while the synapses are built, before any
-     * spike.
+     * group with delays drawn one by one (issue #166) or for every group when the scenario asks for it
+     * (issue #172). Called while the synapses are built, before any spike.
      */
     public void orderByArrival() {
         if (received instanceof ArrayDeque) {
             received = new PriorityQueue<>(ARRIVAL);
         }
+    }
+
+    /** Whether the spikes received start in the order of their arrival (see {@link #orderByArrival()}). */
+    public boolean ordersByArrival() {
+        return received instanceof PriorityQueue;
+    }
+
+    /** The synapses of the group, one per presynaptic neuron. */
+    public java.util.Collection<Synapse> synapses() {
+        return java.util.Collections.unmodifiableCollection(synapses.values());
     }
 
     /** The synapse that the spikes of the presynaptic neuron {@code key} drive, or null. */

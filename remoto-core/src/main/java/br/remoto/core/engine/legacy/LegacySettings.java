@@ -40,7 +40,8 @@ public final class LegacySettings {
             "cdMotoneuronModel",
             "muDistribution", "recruitmentOrderFES", "jointAngle", "kneeAngle",
             "gammaDynamic", "gammaStatic", "primaryBag1Gain", "primaryBag2AndChainGain",
-            "secondaryBag2AndChainGain", "spindleMass", "fastDepressionTau", "fastDepressionVariation");
+            "secondaryBag2AndChainGain", "spindleMass", "fastDepressionTau", "fastDepressionVariation",
+            "synapseQueueOrder");
 
     /**
      * The neurons that store signals, chosen on the motoneuron and interneuron screens ("Index of
@@ -1104,7 +1105,8 @@ public final class LegacySettings {
      */
     private static final Map<String, Object> ADDED_DEFAULTS =
             Map.of("cdMotoneuronModel", ReMoto.mnModelPulse, "spindleMass", MileusnicSpindle.Mass.ORIGINAL.code(),
-                    "fastDepressionTau", 0.0, "fastDepressionVariation", 0.0);
+                    "fastDepressionTau", 0.0, "fastDepressionVariation", 0.0,
+                    "synapseQueueOrder", Configuration.SYNAPSE_QUEUE_FIRED);
 
     /**
      * @param before   the scenario as it was loaded, before the editing

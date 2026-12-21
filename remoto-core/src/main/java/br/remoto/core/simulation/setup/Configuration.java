@@ -115,6 +115,9 @@ public class Configuration implements Serializable
 	// the fast component of the depression of the depressing synapses (issue #163): off at 0
 	private double fastDepressionTau = 0;
 	private double fastDepressionVariation = 0;
+	// the order in which a group of synapses starts the spikes it received (issue #172): "fired",
+	// the original's, or "arrival"
+	private String synapseQueueOrder = SYNAPSE_QUEUE_FIRED;
 	private double primaryBag1Gain;
 	private double primaryBag2AndChainGain;
 	private double secondaryBag2AndChainGain;
@@ -1398,6 +1401,31 @@ public class Configuration implements Serializable
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("fast.depression.variation",
 					"queda da depressão rápida inválida: {0}% (de 0 a menos de 100)", fastDepressionVariation));
 		this.fastDepressionVariation = fastDepressionVariation;
+	}
+
+	/** The order of the original: a spike waits for the ones fired before it (issue #172). */
+	public static final String SYNAPSE_QUEUE_FIRED = "fired";
+
+	/** The order of arrival: each spike starts when it arrives (issue #172). */
+	public static final String SYNAPSE_QUEUE_ARRIVAL = "arrival";
+
+	/**
+	 * The order in which each group of synapses starts the spikes it received, issue #172: "fired",
+	 * the default and the original's, in which a spike waits for those fired before it even when it
+	 * arrives first, or "arrival", in which each one starts when it arrives. The two differ only in a
+	 * group whose synapses have different delays.
+	 */
+	public String getSynapseQueueOrder() {
+		return synapseQueueOrder;
+	}
+
+	/** @param synapseQueueOrder "fired" or "arrival"; null is "fired" */
+	public void setSynapseQueueOrder(String synapseQueueOrder) {
+		if (synapseQueueOrder != null && !SYNAPSE_QUEUE_FIRED.equals(synapseQueueOrder)
+				&& !SYNAPSE_QUEUE_ARRIVAL.equals(synapseQueueOrder))
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("synapse.queue.order",
+					"ordem desconhecida da fila das sinapses: {0} (\"fired\" ou \"arrival\")", synapseQueueOrder));
+		this.synapseQueueOrder = synapseQueueOrder == null ? SYNAPSE_QUEUE_FIRED : synapseQueueOrder;
 	}
 
 	public String getCdGtoModel() {
