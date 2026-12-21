@@ -951,6 +951,8 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `projectfr-h-reflex-m-wave-root-calibrated` | *Posterior root reflexes (calibrated)*: the keys of the one above with the stimulus of the posterior roots, the Ia afferents of the four muscles of the ankle 2 cm from the cord, `tauSensory` 0.3 ms and the motor axons out of reach, and a pair of pulses of 5.8 mA 50 ms apart, at which the latency, the size and the strength-duration curve of the posterior root reflexes of Krenn et al. (2026) reproduce and their depression by a second pulse does not (issue #110) | 0.105 s |
 | `recruitment-ta-maximal-calibrated` | *Maximal contraction of the tibialis anterior with the whole pool (calibrated)*: `recruitment-ta-trapezoid` with the tract in a Poisson process at a constant 400 spikes/s, the synapses of the tract weighed by the size of the motoneuron (`tractSizeWeight` 1.75) and the twitch tensions of the pool scaled to a sum of 674 N, at which the whole pool fires with the median S unit at 34 Hz (issue #159) | 2.5 s |
 | `delta-f-ta-triangle-calibrated` | *Triangular contraction of the tibialis anterior with the whole pool (calibrated)*: `delta-f-ta-triangle` with the keys of `recruitment-ta-maximal-calibrated` (`tractSizeWeight` 1.75 and the twitch tensions scaled to a sum of 674 N) and the series of the tract calibrated again to the triangle of 20% of its maximal torque, 26.49 N·m (issue #160) | 22 s |
+| `recruitment-triceps-maximal-calibrated` | *Maximal contraction of the triceps surae with the whole nuclei (calibrated)*: `recruitment-triceps-trapezoid` with the tract in a Poisson process at a constant 300 spikes/s, `tractSizeWeight` 1.75 in the soleus and in both gastrocnemii, and the twitch tensions of each muscle scaled to the forces of the Hill muscle, 3586, 1306 and 606 N, at which the three nuclei fire whole with the median S unit at 36 to 37 Hz (issue #164) | 2.5 s |
+| `recruitment-triceps-trapezoid-calibrated` | *Trapezoidal contraction of the triceps surae with a stronger afterhyperpolarization (calibrated)*: `recruitment-triceps-trapezoid` with the keys of `recruitment-triceps-maximal-calibrated`, six times the `GMAX` of `gKQ` in the S, FR and FF units of the soleus and both gastrocnemii, and its trapezoid rising to 144.0 spikes/s, 30% of its maximal torque of 198.3 N·m (issue #161) | 17 s |
 | `m-wave-supramaximal` | *Supramaximal M wave, healthy*: `projectfr-h-reflex-m-wave-calibrated` with one pulse of 25 mA on the PTN, above every motor axon of the soleus, and 200 ms, so the twitch is seen whole; the healthy scenario of task 5 of the teaching guide (issue #113) | 0.2 s |
 | `m-wave-motoneuron-loss` | *Supramaximal M wave after motoneuron loss*: the one above with half the motoneurons of the soleus lost, from the largest (`motoneuronLoss` 0.5), and 0.65 of their fibres reinnervated by the units that stay (`reinnervation`) | 0.2 s |
 | `ankle-clonus-healthy` | *Ankle clonus test, healthy gain*: `ankle-clonus` with the Ia→motoneuron gain of the triceps surae of S0, 0.3 µS, half that of E9; the foot comes back to rest after the push (issue #113) | 6 s |
@@ -1097,6 +1099,20 @@ and the three speeds of sections 23.3 and 23.4, seed 1.
 tract calibrated again as that of the original, on constant commands of 5 s from 80 to 400 spikes/s
 and a maximal torque of 26.49 N·m (the tract in a Poisson process at 400 spikes/s), from 62.5 to
 197.5 spikes/s. It was measured with seeds 1 to 5.
+`recruitment-triceps-maximal-calibrated` is the maximal contraction of the triceps surae with the
+three nuclei recruited whole (issue #164, section 23.8): A12 with the tract in a Poisson process at
+a constant 300 spikes/s for 2.5 s, `tractSizeWeight` 1.75 on the soleus and both gastrocnemii, and
+the twitch tensions of each muscle times 3586/4526.20, 1306/2890.27 and 606/1252.55, so that the
+sums of `gpeak · twTet` are the forces of the Hill muscle. It keeps the muscle of A12, the SOCDS,
+and its angle, 0°. It was measured at 275, 300 and 325 spikes/s with both muscles, seeds 1 to 3,
+and with the exponents 1.5 and 2 from 200 to 400 spikes/s, seed 1.
+`recruitment-triceps-trapezoid-calibrated` is the trapezoid of A12 with the keys of
+`recruitment-triceps-maximal-calibrated` and a stronger afterhyperpolarization in the triceps surae
+(issue #161, section 15.3): the `GMAX` of the `gKQ-S`, `gKQ-FR` and `gKQ-FF` rows of the soleus and
+both gastrocnemii is 6 times that of configuration 24, and the trapezoid rises from 40 to 144.0
+spikes/s, the rate that gives 30% of 198.3 N·m, the torque of the same keys with the tract in a
+Poisson process at 300 spikes/s (seeds 1 to 3). It was measured at 10, 30 and 50% with seeds 1 to
+5, against the keys of the maximal clone alone and four times the `GMAX`.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`
@@ -1542,7 +1558,8 @@ original:
   weight that differs between tracts or among the S units, nor the synapses of the afferents and the
   interneurons, which keep their conductance. No measurement gives the exponent: the clone
   `recruitment-ta-maximal-calibrated` uses 1.75, the choice of the authors among the exponents
-  measured in section 23.7 of `MODEL-NOTES.md`.
+  measured in section 23.7 of `MODEL-NOTES.md`, and `recruitment-triceps-maximal-calibrated` the
+  same in the three nuclei of the triceps surae (section 23.8).
 - **Conduction velocities from a truncated Gaussian** (the *Axon velocities from a truncated
   Gaussian* field of the *Motoneurons* and *Sensory Fibers* screens, the four numbers written as
   "52 6 40 64"; `axonVelocityDistribution`: "nucleus" for a motoneuron pool, "nucleus:type" for an

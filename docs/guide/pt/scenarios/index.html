@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 76 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 78 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 76 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 78 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 76 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 78 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 76 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 78 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 76 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 78 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -157,12 +157,12 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>11 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>13 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
-              batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), três em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18), um em cima de <i>Contração em trapézio do tibial anterior</i>
+              batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), cinco em cima de <i>Contração em
+              trapézio do tríceps sural</i> (A16 a A18, A21 e A22), um em cima de <i>Contração em trapézio do tibial anterior</i>
               (A19), um em cima de <i>Contração em triângulo do tibial anterior</i> (A20) e
               quatro em cima de <i>Curva do reflexo H e da onda M</i> (B11 a B14).</dd>
           </div>
@@ -482,6 +482,61 @@
               semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é escrito a partir
               do A13 e do arquivo <code>scenarios/calibrated/delta-f-ta-triangle-calibrated.diff.json</code>, que
               dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-triceps-maximal-calibrated">
+            <b>A21 &middot; Contração máxima do tríceps sural com os núcleos inteiros (calibrado)</b>
+            <i>2,5 s &middot; recruitment-triceps-maximal-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-maximal-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-maximal-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural do A12 com o sóleo e os dois gastrocnêmios recrutados por inteiro (issue #164). Os
+              400 axônios do trato disparam num processo de Poisson a 300 disparos/s constantes por 2,5 s. As
+              sinapses do trato pesam mais nos motoneurônios maiores de cada um dos três núcleos, por (Rn0 /
+              Rn)^1,75, o expoente do tibial anterior no A19, com Rn a resistência de entrada do motoneurônio, Rn0 a
+              da maior unidade S do núcleo e um piso de 1: as unidades S ficam com a condutância do original. As
+              tensões de abalo de cada músculo são multiplicadas por 0,792 (sóleo), 0,452 (gastrocnêmio medial) e
+              0,484 (gastrocnêmio lateral), para que somem 3586, 1306 e 606 N, as forças máximas do músculo de Hill
+              (Arnold et al., 2010), em vez de 4526, 2890 e 1253 N. Nas sementes 1 a 3 os 1760 motoneurônios
+              disparam, a unidade S mediana a 36 a 37 Hz e as FR e FF medianas a 37 a 43 Hz; no A12 os núcleos
+              inteiros precisam de 1000 disparos/s. A 0&deg;, como está gravado, o torque é de 219,1 a 219,8
+              N&middot;m, e de 173,2 a 173,3 N&middot;m com o músculo de Hill.</p>
+            <p>O expoente e as escalas são escolhas dos autores (seção 23.8 do MODEL-NOTES.md): nenhuma medida dá o
+              peso do trato pelo tamanho do motoneurônio, e as forças do A12 não têm fonte. O que ele não reproduz:
+              o torque fica acima dos 126,7 &plusmn; 29,4 N&middot;m de flexão plantar de 14 homens com o joelho
+              estendido (Stafilidis e Sickinger, 2019), cujo torque inclui os outros flexores plantares, e acima da
+              faixa de 115 a 161 N&middot;m que eles citam; as unidades S disparam a cerca do dobro dos 19,9
+              &plusmn; 7,3 Hz do sóleo das pessoas na contração máxima (Kallio et al., 2013), como as do A12 abaixo
+              do máximo; o A22 as traz para baixo (issue #161). Os níveis do A12 são frações de 180,7 N&middot;m, o máximo dele com o trato
+              do original.</p>
+            <p><b>Olhe</b> as taxas das unidades motoras por tipo ao lado da força de cada músculo. <b>Mude</b> o
+              expoente (Parâmetros &rarr; Motoneurônios, <i>Expoente do peso dos tratos pelo tamanho</i>) para 0
+              para ver os núcleos do A12 sob o mesmo comando, ou a taxa do trato (Estrutura &rarr; Comandos
+              descendentes) para ver onde as últimas unidades começam. O clone é escrito a partir do A12 e do
+              arquivo <code>scenarios/calibrated/recruitment-triceps-maximal-calibrated.diff.json</code>, que dá a
+              fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-triceps-trapezoid-calibrated">
+            <b>A22 &middot; Contração em trapézio do tríceps sural com pós-hiperpolarização mais forte (calibrado)</b>
+            <i>17 s &middot; recruitment-triceps-trapezoid-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-trapezoid-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-trapezoid-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O trapézio do A12 com as chaves do A21 e uma condutância lenta de potássio própria do tríceps sural
+              (issue #161). Do A21 vêm o peso do trato pelo tamanho, (Rn0 / Rn)^1,75 nos três núcleos, e as tensões
+              de abalo multiplicadas para as forças máximas de Arnold et al. (2010). Novo aqui: a condutância do
+              canal lento de potássio, o que fixa a pós-hiperpolarização, é 6 vezes a do A12 nas unidades S, FR e
+              FF do sóleo e dos dois gastrocnêmios (o GMAX de gKQ: 102, 225 e 48 em vez de 17, 37,5 e 8); a taxa de
+              fechamento dela não muda. Com o trato num processo de Poisson a 300 disparos/s o clone dá 198,3
+              N&middot;m (sementes 1 a 3), e as unidades S disparam a 19 Hz, dentro dos 19,9 &plusmn;
+              7,3 Hz do sóleo das pessoas na contração máxima (Kallio et al., 2013); com a condutância do A12
+              disparam a 36 a 37 Hz (A21). O trato sobe de 40 disparos/s até 144,0 disparos/s, a taxa que dá 30%
+              de 198,3 N&middot;m com comando constante, em vez de 117,9.</p>
+            <p>Nos limiares das pessoas de Hug et al. (2021), sementes 1 a 5, as unidades do gastrocnêmio medial
+              começam a 7,4 Hz, disparam a 11,4 Hz no platô e sobem 0,38 Hz por % da CVM, dentro da faixa das
+              pessoas; no A12, 8,4 Hz, 13,9 Hz e 0,59. As do sóleo começam a 7,5 Hz, dentro das pessoas, mas
+              disparam a 11,2 Hz no platô, 1,6 Hz acima de todos os sujeitos (13,6 Hz no A12), e sobem 0,40 Hz por
+              % da CVM, contra 0,19 a 0,38. O fator 6 é uma escolha (seção 15.3 do MODEL-NOTES.md): o maior dos
+              dois valores rodados, e o mais perto das pessoas em todas as medidas; nenhuma medida dos
+              motoneurônios do tríceps sural o dá.</p>
+            <p><b>Olhe</b> os disparos do sóleo e do gastrocnêmio medial ao lado do torque, contra os do A12.
+              <b>Mude</b> a amplitude do trapézio do trato (Estrutura &rarr; Comandos descendentes) para 59,3 ou
+              137,3 disparos/s para os níveis de 10 e 50%. O clone é escrito a partir do A12 e do arquivo
+              <code>scenarios/calibrated/recruitment-triceps-trapezoid-calibrated.diff.json</code>, que dá a fonte
+              de cada mudança.</p>
           </li>
         </ol>
       </div>

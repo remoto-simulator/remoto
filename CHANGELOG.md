@@ -262,6 +262,53 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
   The public scenarios are now 76; the references of the clone are new, and those of the other 75 do
   not change. No default changes.
+- **The whole triceps surae at the maximal contraction, as a calibrated clone** (issue #164). Section
+  23.6 of `MODEL-NOTES.md` had found the triceps surae of A12 in the state of the TA before issue
+  #159: at 250 spikes/s no FF unit of the soleus or of the gastrocnemii fires, and the whole nuclei
+  need 1000 spikes/s. Section 23.8 takes the three nuclei through the steps of section 23.7.
+  - **The calibrated clone `recruitment-triceps-maximal-calibrated` (A21)** is A12 with the tract in a
+    Poisson process at a constant 300 spikes/s for 2.5 s, `tractSizeWeight` 1.75 in the soleus and
+    in both gastrocnemii, and the twitch tensions of each muscle times 0.792, 0.452 and 0.484. The
+    sums of `gpeak · twTet` are then 3586, 1306 and 606 N, the forces of the Hill muscle (Arnold et
+    al., 2010), in place of 4526, 2890 and 1253 N.
+  - **The choices of the authors:** the exponent of the TA in the three nuclei and the forces of
+    Arnold et al. 300 spikes/s is the lowest rate of the grid of 25 at which every unit fires in seeds
+    1 to 3. With the exponents 1.5 and 2, a sensitivity, the nuclei fire whole from 325 and 225
+    spikes/s.
+  - **What it gives:** all 1760 units fire, the median S unit at 36 to 37 Hz; the torque at 0° is
+    219.1 to 219.8 N·m with the SOCDS, 1.21 times the 180.7 N·m of section 15, and 173.2 to 173.3
+    N·m with the Hill muscle.
+  - **What does not reproduce:** the torque is above the 126.7 ± 29.4 N·m of plantar flexion of 14
+    men (Stafilidis and Sickinger, 2019), whose torque includes the other plantar flexors, and the S
+    units fire at about twice the 19.9 ± 7.3 Hz of the soleus of people at the MVC (Kallio et al.,
+    2013), left to issue #161. The levels of sections 15, 21 and 23.5 keep A12 and its maximum.
+
+  The public scenarios are now 77; the references of the clone are new, and those of the other 76 do
+  not change. No default changes.
+- **The rate–force slope of the triceps surae, with a stronger afterhyperpolarization** (issue #161).
+  In A12 the units of the soleus and of the medial gastrocnemius start at the rate of the people but
+  raise it with the force 1.3 to 2 times as steeply, and fire above every subject on the plateau.
+  Section 15.3 of `MODEL-NOTES.md` measures what sets that slope and proposes a `gKQ` of its own for
+  the triceps surae.
+  - **In an S unit alone** (`TricepsGkqSurveyTest`, run with `-Dremoto.triceps.gkq.survey=FILE`), the
+    `GMAX` of `gKQ` sets the slope of the rate against the current and moves the start little: four
+    times it halves the slope and lowers the start by 1.5 Hz. The `BETA` scales every rate together,
+    the start too.
+  - **In the pool**, A12 at 10, 30 and 50% with the keys of A21, its levels calibrated again to the
+    maximal torque of each variant, seeds 1 to 5. The keys alone raise the slope 1.1 to 1.3 times. On
+    top of them, six times the `GMAX` in the three nuclei brings the medial gastrocnemius inside the
+    range of the people in the start, the slope and the plateau rate, except the plateau at 10% (0.5
+    Hz above). In the soleus the plateau stays 1.2 to 1.6 Hz above every subject, against 3.2 to 4.5
+    Hz in A12. At the maximal contraction the S units fire at 19 Hz (seeds 1 to 3), within the 19.9 ± 7.3 Hz
+    of the soleus of people (Kallio et al., 2013).
+  - **The calibrated clone `recruitment-triceps-trapezoid-calibrated` (A22)** is A12 with the keys of
+    A21, six times the `GMAX` of `gKQ` in the S, FR and FF rows of the soleus and both gastrocnemii,
+    and its trapezoid rising to 144.0 spikes/s, 30% of its maximal torque of 198.3 N·m. The factor is
+    a choice: the larger of the two run (4 and 6), and the closer to the people in every measure. With
+    a step of 0.025 ms (seeds 1 to 3) no measure moves beyond the spread between seeds.
+
+  The public scenarios are now 78; the references of the clone are new, and those of the other 77 do
+  not change. No default changes.
 
 ### Fixed
 

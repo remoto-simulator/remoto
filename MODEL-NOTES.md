@@ -31,8 +31,8 @@ The status is what the comparison found, in its condition only:
 |---|---|---|---|---|---|---|
 | Membrane time constant of the S, FR and FF motoneurons, slow component | configuration 17, soleus | Zengel et al. (1985); Cisi and Kohn (2008), Table 5 (published values) | 10.6–11.5, 8.1–9.5 and 6.1–6.5 ms, against 10.4, 8.0 and 5.9 ms | a subthreshold step of current; `ln(V∞ − V)` fitted from 20 to 80 ms after it | reproduces | `CHANGELOG.md`, the time constant of the motoneuron characterization |
 | Recruitment threshold in a trapezoidal contraction (TA at 10 to 80% MVC; SOL, GM and GL at 10, 30 and 50%) | A11 and A12 as published | Caillet et al. (2023), Avrillon et al. (2024), Hug et al. (2021, JAP) (CC BY 4.0) | median 0.19 to 0.23 of the level, against 0.34 to 0.86; 0.31 to 0.89 with only the K largest units that fire, K the number the people's decompositions found | seeds 1 to 5, step 0.05 ms | open: which units a decomposition finds | section 15 |
-| Rate at recruitment, SOL and GM, at the people's thresholds | A12 as published | Hug et al. (2021, JAP) (CC BY 4.0) | within 1 Hz of the people: 6.8 to 9.1 Hz, against 6.0 to 9.3 Hz | seeds 1 to 5, step 0.05 ms | reproduces | section 15 |
-| Rate–force slope and plateau rate, SOL and GM, at the people's thresholds | A12 as published | Hug et al. (2021, JAP) (CC BY 4.0) | slope about twice that of the people in the SOL and 1.3 to 1.9 times in the GM; plateau 4.6 to 6.0 Hz (SOL) and 2.4 to 3.4 Hz (GM) above every subject | seeds 1 to 5, step 0.05 ms | does not reproduce | section 15 |
+| Rate at recruitment, SOL and GM, at the people's thresholds | A12 as published; A22 (`recruitment-triceps-trapezoid-calibrated`) | Hug et al. (2021, JAP) (CC BY 4.0) | A12: within 1 Hz of the people, 6.8 to 9.1 Hz against 6.0 to 9.3 Hz. A22: 6.3 to 8.2 Hz, inside the range of the people except the SOL at 10% (6.3 Hz, against 5.1 to 6.0 Hz) | seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque | reproduces | sections 15 and 15.3 |
+| Rate–force slope and plateau rate, SOL and GM, at the people's thresholds | A12 as published; A22 (`recruitment-triceps-trapezoid-calibrated`) | Hug et al. (2021, JAP) (CC BY 4.0) | A12: slope about twice that of the people in the SOL and 1.3 to 1.9 times in the GM; plateau 4.6 to 6.0 Hz (SOL) and 2.4 to 3.4 Hz (GM) faster than the people, above every subject. A22: in the GM the slope at the three levels and the plateau at 30 and 50% inside the range of the people, the plateau at 10% 0.5 Hz above every subject; in the SOL the slope inside at 50% and up to 0.10 Hz per % MVC above at 10 and 30%, the plateau 1.7 to 3.6 Hz faster than the people, above every subject | seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque | does not reproduce (A12; A22 in the SOL); reproduces (A22 in the GM, except the plateau at 10%) | sections 15 and 15.3 |
 | Rate–force slope, TA, at the people's thresholds | A11 as published | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | 0.56, 0.44 and 0.32 Hz per % MVC at 30, 50 and 70%, against 0.53, 0.41 and 0.32; 0.30 at 80%, against 0.48 (70 and 80%: one subject) | seeds 1 to 5, step 0.05 ms | reproduces (30 to 70%) | section 15 |
 | Rate at recruitment and plateau rate, TA, at the people's thresholds | A11 as published; A11 with the keys of A19 (issue #159), its levels calibrated again | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | A11: the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz, and from 50 to 80% fire 4 to 10 Hz below the people on the plateau (70 and 80%: one subject). With the keys of A19: they start at 7.6 to 8.5 Hz, and on the plateau fire 1 to 3 Hz below the people from 50 to 80% and 3.5 Hz above them at 30% | seeds 1 to 5, step 0.05 ms; 30 to 80% MVC | does not reproduce | sections 15 and 15.2 |
 | ISI CV and discharge rate of the units in a sustained plantarflexion | `projectfr-force-variability` as published (46.8% MVC) | Hug et al. (2021, JAP), the standing heel raise (CC BY 4.0) | ISI CV 0.04, against 0.14 to 0.21; about 20 spikes/s, against 8 to 10 | seed 1, 6 to 16 s; the tasks differ | does not reproduce | section 11 |
@@ -103,6 +103,8 @@ The status is what the comparison found, in its condition only:
 | Maximal torque of the TA against the angle with the whole pool recruited (force–length) | A11 with the Hill muscle, Poisson 1000 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (26.6 N·m), 0.86 of it at −25° and 0.82 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.6 |
 | Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA | A19 (`recruitment-ta-maximal-calibrated`) at −15°, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 24.10 to 24.54 N·m (Hill) and 24.31 to 24.76 N·m (SOCDS), against an estimated 17.4 to 29.9 N·m for the TA (57% of the 30.5 to 52.5 N·m of all the dorsiflexors) | seeds 1 to 3, mean of 1.5 to 2.5 s | against the share of the TA, the comparison the authors chose (an estimate): reproduces with both muscles | section 23.7 |
 | Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool | A19 as published | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | all 350 units fire; median S unit 34 Hz, FR and FF units 32 to 35 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it | seeds 1 to 3, 1.5 to 2.5 s | reproduces | section 23.7 |
+| Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | A21 (`recruitment-triceps-maximal-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values) | 219.1 to 219.8 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010) | seeds 1 to 3, mean of 1.5 to 2.5 s | does not reproduce | section 23.8 |
+| Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei | A21 as published; A21 with the `gKQ` of A22 | Kallio et al. (2013), soleus, table 1 (published values) | all 1760 units fire; median S unit 36 to 37 Hz, FR and FF units 37 to 43 Hz, against 19.9 ± 7.3 Hz (8 units of 5 men). With the `gKQ` of A22: S 19 Hz, FR and FF 22 to 25 Hz | seeds 1 to 3, 1.5 to 2.5 s | does not reproduce (A21); reproduces (with the `gKQ` of A22) | sections 23.8 and 15.3 |
 | Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) | the keys of A19 on A11, with the Hill muscle and `cdJointModel` "imposed" | Bradford et al. (2023), 6 people (CC0) | 0.81 at 30 °/s and 0.60 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.37 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.7 |
 | Maximal torque of the TA against the angle in the clone with the whole pool (force–length) | the keys of A19 on A11, with the Hill muscle | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (25.1 N·m), 0.85 of it at −25° and 0.83 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.7 |
 | Force–length with the muscle of the scenarios | A11 and A12 as published (SOCDS) | — | the force does not depend on the angle; the torque follows the moment arms alone (TA 16.10 N·m at −25° to 19.39 N·m at 15°; triceps surae 188.5 N·m at −20° to 160.5 N·m at 15°) | as above | absent | section 23 |
@@ -659,10 +661,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 76 public scenarios and the old database configurations
+## 3. The 78 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 76 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 78 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -696,7 +698,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 76 public scenarios escape it because the conversions
+state of the database configurations. The 78 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1731,15 +1733,15 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 76 public scenarios:
-- 59 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 78 public scenarios:
+- 61 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - `projectfr-h-reflex-m-wave-depression-calibrated` and `projectfr-h-reflex-m-wave-root-calibrated`,
   of configuration 24, have "D" in all 30, with 4500 ms and 1.7% (below, issue #151, and section
   14.4);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the other 74 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
+- every Ia→motoneuron row of the other 76 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
   type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -2382,7 +2384,7 @@ thresholds points instead to the spread of excitability of the S units (`THRESHO
 `THRESHOLD2`, 12.35 to 16.45 mV, and their sizes). Section 15.1 measures (a) and (b) (issue #160):
 along the S units `gKQ` is not the same, and in the pool the closing rate of `gKQ` raises the rate at
 recruitment and, more, the plateau rate. Section 15.2 tests the noise and the rise of the drive and
-says why issue #160 makes no correction.
+says why issue #160 makes no correction. Section 15.3 tests (a) in the triceps surae (issue #161).
 
 **What this does not show.** Up to 50% the plateau of ReMoto is shorter than that of the people (2
 to 10 s against 15 to 20 s); at 70 and 80% it is longer (14 and 16 s against about 10 s). The afferents are off in both scenarios: there is no reflex, which the people
@@ -2638,6 +2640,158 @@ the noisier tract reaches more torque. The CV of the torque is not the measure o
 The units alone are driven by a current, not by synapses, and their noise is not that of the tract.
 The fast rise was not compared with any data. The 10, 70 and 80% levels, the triceps surae and A13
 were not run with these variants.
+
+### 15.3 The rate–force slope of the triceps surae, and a stronger afterhyperpolarization
+
+**What is asked (issue #161).** In the soleus and the medial gastrocnemius of A12 the units start
+at the rate of the people, but their rate rises with the force about twice as steeply in the soleus
+and 1.3 to 1.9 times in the medial gastrocnemius, and on the plateau they fire above every subject
+(section 15). Hypothesis (a) of section 15 puts it on the afterhyperpolarization, the same in the
+four pools of configuration 24. This section measures what sets that slope, in an S unit alone and
+in the pool, and proposes a `gKQ` of its own for the triceps surae under a ceiling: at the maximal
+contraction the S units should fire no faster than the soleus of people, 19.9 ± 7.3 Hz (Kallio et
+al., 2013, section 23.8), about 17 to 23 Hz. Section 23.8 changes the maximal contraction that
+defines the levels in % MVC, so the levels are calibrated again with the keys of its clone, A21.
+
+**An S unit alone.** `TricepsGkqSurveyTest` (`-Dremoto.triceps.gkq.survey=FILE`) builds the S units
+1, 125 and 250 of A11 as `RecruitmentRateSurveyTest` does (section 15.1). The rows of `NEURON_TYPE`
+and `MARKOV_TYPE` of the soleus and the gastrocnemii are those of the tibialis anterior, so these
+stand for the first, the middle and the last S unit of each. The `BETA` and the `GMAX` of `gKQ` are
+scaled in the S, FR and FF rows. The start is the rate at recruitment on a ramp of 0.05 rheobase a
+second, as in section 15.1. The steady rate is read at 1.2, 2 and 3 times the rheobase, and the slope
+is the rise of that rate from 1.2 to 2 times the rheobase. The unit 125:
+
+| `gKQ` | start (Hz) | at 1.2 × the rheobase (Hz) | at 2 × (Hz) | at 3 × (Hz) | slope (Hz per rheobase) |
+|---|---:|---:|---:|---:|---:|
+| configuration 24 | 9.4 | 17.4 | 31.4 | 46.0 | 17.5 |
+| `GMAX` × 2 | 8.6 | 14.6 | 24.0 | 32.3 | 11.7 |
+| `GMAX` × 4 | 7.9 | 12.7 | 19.4 | 24.6 | 8.3 |
+| `GMAX` × 6 | 7.6 | 11.8 | 17.3 | 21.5 | 7.0 |
+| `BETA` × 0.75 | 7.5 | 13.4 | 24.1 | 35.1 | 13.3 |
+| `BETA` × 0.5 | 5.4 | 9.2 | 16.5 | 24.0 | 9.1 |
+| `BETA` × 0.75, `GMAX` × 4 | 6.3 | 9.8 | 14.8 | 18.7 | 6.3 |
+
+- **The `GMAX` sets the slope, and moves the start little.** Four times the `GMAX` halves the slope
+  and lowers the start by 1.5 Hz; six times, 0.40 of the slope and 1.8 Hz. It lowers the rate more
+  the stronger the drive: at 3 times the rheobase, 0.53 and 0.47 of the rate. The units 1 and 250
+  move alike: with six times the `GMAX` they start at 6.3 and 8.9 Hz, against 7.8 and 11.0 Hz.
+- **The `BETA` scales the whole curve.** Half the `BETA` also halves the slope, but it brings every
+  rate to 0.52 to 0.58 of the original, the start too (5.4 Hz, 3.9 Hz lower). So hypothesis (a) of
+  section 15 holds in the unit alone: a larger conductance lowers the slope and keeps the start; a
+  slower closing does not.
+- **Along the S units the slope grows**: 13.4, 17.5 and 22.3 Hz per rheobase at the units 1, 125 and
+  250. That comes from the size, the threshold and the change of `gKQ` along the pool together
+  (section 15.1); they were not held apart here.
+
+**In the pool.** A12 at 10, 30 and 50% of the maximal torque of each variant, seeds 1 to 5, step
+0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1`.
+The variants all carry the keys of A21: `tractSizeWeight` 1.75 in the three nuclei and the twitch
+tensions scaled to the forces of Arnold et al. (section 23.8). On top of those keys, the `GMAX` of the
+`gKQ-S`, `gKQ-FR` and `gKQ-FF` rows of the soleus and of both gastrocnemii is as in configuration 24,
+4 times it or 6 times it; the `BETA` does not change. Each variant calibrates its levels again by the
+method of issue #94, as section 15.2 did with the keys of A19:
+- the maximal contraction is the tract in a Poisson process at 300 spikes/s, the command of A21,
+  seeds 1 to 3, the torque from 2 to 5 s of 5 s;
+- a grid of constant commands in the gamma process of the tract gives the rate of each level;
+- the trapezoid of A12 rises to that rate from the base of 40 spikes/s.
+
+The measures are those of section 15, at the thresholds of the people, with the torque in % of the
+maximal torque of the variant. A12 as published is that of section 15, its levels in % of 180.7 N·m.
+At the maximal contraction, the rates are those of A21 with the same `gKQ` at 300 spikes/s, from 1.5
+to 2.5 s of 2.5 s (the measure of section 23.8).
+
+| `gKQ` of the triceps surae | maximal torque (N·m) | S; FR; FF units at the maximal contraction (Hz) | rate of the tract at 10, 30 and 50% (spikes/s) |
+|---|---|---|---|
+| A12 as published (its tract, 250 spikes/s) | 180.7 | the FF units silent (section 23.6) | 86.4, 117.9, 143.8 |
+| configuration 24, the keys of A21 | 219.6 | 36 to 37; 37 to 39; 39 to 43 | 99.7, 145.2, 178.6 |
+| `GMAX` × 4 | 203.9 | 21; 24 to 25; 26.5 to 28 | 99.5, 144.3, 177.6 |
+| `GMAX` × 6 | 198.3 | 19; 22 to 23; 24 to 25 | 99.3, 144.0, 177.3 |
+
+The torques are the mean of seeds 1 to 3. The rates are the median of each type, the range over the
+three nuclei: seeds 1 to 3 with the `gKQ` of configuration 24 (section 23.8) and with six times the
+`GMAX`, seed 1 with four times. The plateau reached 9.6 to 10.1%, 29.1 to 30.4% and 48.9 to 50.2% of
+the maximal torque of each variant.
+
+| muscle, level | variant | rate at recruitment (Hz) | plateau rate (Hz) | rate–force slope (Hz per % MVC) |
+|---|---|---|---|---|
+| SOL 10% | people | 6.0 [5.1–6.0] | 6.9 [5.6–8.6] | 0.46 [0.13–0.68] |
+| SOL 10% | A12 as published | 6.8 [6.7–7.2] | 11.8 [11.6–12.2] | 1.09 [1.06–1.20] |
+| SOL 10% | keys of A21 | 7.4 [7.2–7.6] | 14.0 [13.8–14.1] | 1.41 [1.20–1.42] |
+| SOL 10% | `GMAX` × 4 | 6.6 [6.5–6.7] | 10.6 [10.5–10.6] | 0.85 [0.78–0.90] |
+| SOL 10% | `GMAX` × 6 | 6.3 [6.2–6.6] | 9.8 [9.7–9.9] | 0.78 [0.68–0.82] |
+| SOL 30% | people | 7.2 [6.7–7.9] | 7.6 [7.2–9.6] | 0.28 [0.19–0.38] |
+| SOL 30% | A12 as published | 8.0 [7.9–8.2] | 13.6 [13.4–13.8] | 0.61 [0.57–0.67] |
+| SOL 30% | keys of A21 | 8.9 [8.7–9.1] | 16.1 [16.0–16.5] | 0.71 [0.68–0.74] |
+| SOL 30% | `GMAX` × 4 | 7.8 [7.6–7.9] | 12.1 [12.0–12.2] | 0.45 [0.42–0.47] |
+| SOL 30% | `GMAX` × 6 | 7.5 [7.3–7.6] | 11.2 [11.2–11.4] | 0.40 [0.39–0.42] |
+| SOL 50% | people | 8.3 [5.0–8.6] | 9.9 [7.9–10.0] | 0.21 [0.15–0.45] |
+| SOL 50% | A12 as published | 9.0 [8.7–9.2] | 14.5 [14.2–14.8] | 0.46 [0.45–0.49] |
+| SOL 50% | keys of A21 | 9.7 [9.5–9.8] | 16.3 [16.0–16.5] | 0.51 [0.50–0.53] |
+| SOL 50% | `GMAX` × 4 | 8.5 [8.4–8.6] | 12.4 [12.4–12.6] | 0.32 [0.31–0.34] |
+| SOL 50% | `GMAX` × 6 | 8.2 [7.9–8.3] | 11.6 [11.5–11.8] | 0.29 [0.29–0.32] |
+| GM 10% | people | 6.0 [5.7–7.5] | 8.6 [8.0–9.2] | 0.59 [0.45–0.88] |
+| GM 10% | A12 as published | 7.0 [6.8–7.1] | 11.5 [11.2–11.5] | 1.09 [1.01–1.27] |
+| GM 10% | keys of A21 | 7.5 [7.3–7.7] | 13.9 [12.8–14.1] | 1.37 [1.19–1.47] |
+| GM 10% | `GMAX` × 4 | 6.7 [6.5–6.8] | 10.4 [9.9–10.5] | 0.85 [0.70–0.94] |
+| GM 10% | `GMAX` × 6 | 6.3 [6.3–6.6] | 9.7 [9.5–9.8] | 0.83 [0.70–0.87] |
+| GM 30% | people | 7.7 [6.4–9.0] | 10.5 [9.7–11.9] | 0.35 [0.26–0.45] |
+| GM 30% | A12 as published | 8.4 [7.6–8.6] | 13.9 [13.9–14.5] | 0.59 [0.55–0.64] |
+| GM 30% | keys of A21 | 8.9 [8.7–8.9] | 16.6 [16.5–16.7] | 0.69 [0.67–0.70] |
+| GM 30% | `GMAX` × 4 | 7.9 [7.6–8.0] | 12.3 [12.2–12.4] | 0.43 [0.40–0.46] |
+| GM 30% | `GMAX` × 6 | 7.4 [7.3–7.6] | 11.4 [11.4–11.5] | 0.38 [0.36–0.42] |
+| GM 50% | people | 9.3 [7.0–10.0] | 13.5 [11.1–14.6] | 0.33 [0.22–0.34] |
+| GM 50% | A12 as published | 9.1 [8.8–9.3] | 15.9 [15.8–16.2] | 0.43 [0.40–0.46] |
+| GM 50% | keys of A21 | 9.8 [9.5–10.0] | 17.9 [17.0–18.2] | 0.50 [0.48–0.52] |
+| GM 50% | `GMAX` × 4 | 8.5 [8.3–8.8] | 13.4 [13.4–13.5] | 0.32 [0.27–0.33] |
+| GM 50% | `GMAX` × 6 | 8.2 [7.9–8.5] | 12.5 [12.3–12.6] | 0.28 [0.28–0.31] |
+
+- **The keys of A21 alone make it worse.** The slope rises 1.1 to 1.3 times and the plateau rate 1.8
+  to 2.7 Hz. The levels are fractions of a larger maximum (219.6 N·m, against 180.7), and each S unit
+  gives less force (its twitch 0.45 to 0.79 times that of A12), so the same level takes a faster tract
+  (99.7 to 178.6 spikes/s, against 86.4 to 143.8). That the slope in Hz per % MVC follows the force of
+  each unit against the maximum is a reading of these numbers; it was not tested apart.
+- **In the medial gastrocnemius six times the `GMAX` gives the people.** The start, the slope and the
+  plateau rate are inside the range of the people at every level, except the plateau at 10% (9.7
+  Hz, 0.5 Hz above every subject).
+- **In the soleus it halves the gap, and no more.** The start is inside the people at 30 and 50% and
+  0.3 Hz above them at 10%; the slope is inside them at 50% and 0.02 to 0.10 above them at 30 and 10%.
+  But the plateau rate stays 1.2 to 1.6 Hz above every subject, against 3.2 to 4.5 Hz in A12.
+- **The ceiling holds.** With six times the `GMAX` the S units fire at 19 Hz at the maximal
+  contraction (seeds 1 to 3), and the FR and FF units at 22 to 25 Hz.
+
+**Why not more.** From four to six times the `GMAX`, the unit alone loses 1.3 Hz per rheobase of
+slope and 3.1 Hz of its rate at 3 times the rheobase. In the pool the plateau of the soleus loses 0.8
+to 0.9 Hz, and the S units at the maximal contraction 2 Hz. Larger factors were not run. The `GMAX`
+brings the plateau down together with the maximal rate. A slower
+closing, `BETA` × 0.75 with four times the `GMAX`, gives a lower plateau. But it takes the rate at 3
+times the rheobase from 24.6 to 18.7 Hz. By that ratio, the S units at the maximal contraction would
+fire at about 16 Hz, under the ceiling. That is an estimate; it was not run in the pool. So none of
+the values run reaches the plateau of the soleus of people under the ceiling. In the people the
+soleus raises its rate by 0.4 to 1.6 Hz from recruitment to the plateau (the medians of the table);
+with six times the `GMAX`, ReMoto raises it by 3.4 to 3.7 Hz.
+
+**The clone** `recruitment-triceps-trapezoid-calibrated` (A22) is A12 with the keys of A21 and six
+times the `GMAX` of `gKQ` in the three nuclei, its trapezoid rising to 144.0 spikes/s, 30% of 198.3
+N·m. The 10 and 50% of the table are the same scenario rising to 99.3 and 177.3 spikes/s. The factor
+is the larger of the two run, and the closer to the people in every measure; no measurement of the
+motoneurons of the triceps surae gives it. The tibialis anterior keeps its `gKQ` (section 15.2).
+
+**The step.** A22 at 10, 30 and 50%, seeds 1 to 3, run again with a step of 0.025 ms and the same
+command. Paired by seed, the start moves by −0.30 to 0.36 Hz, the plateau rate by −0.28 to 0.17 Hz
+and the slope by −0.05 to 0.06 Hz per % MVC, within the spread between seeds; the medians of the
+three seeds move by 0.19 Hz, 0.09 Hz and 0.04 at most. The share of the units measured at 10% moves
+by 0.06 to 0.07, down in the soleus and up in the medial gastrocnemius. No conclusion of this section
+changes.
+
+**What this does not show.** One `gKQ` for the three nuclei: the soleus may need one of its own, and
+the lateral gastrocnemius, with 1 or 2 subjects in these windows, was not compared. The ceiling is the
+soleus of people at the MVC (8 units of 5 men); the gastrocnemii of people at the MVC were not
+compared. The thresholds, a fifth of the level in A12 (section 15), were not compared again. The
+afferents are off, as in A12. The tract was not varied in the triceps surae; in the tibialis anterior
+its noise moves the start more than the slope (section 15.2). The maximal torque of the clone is
+still above that of people (section 23.8). Sections 11, 21 and 23.5 keep A12 and its levels. No
+default of the model changes: A12 and A21 keep the `gKQ` of configuration 24.
 
 ## 16. Which parameter of a neuropathy each exam of the ankle sees
 
@@ -4384,6 +4538,110 @@ keys of the clone on A11 and the Hill muscle, at 400 spikes/s, seed 1:
 - the factor of the MUAP of the TA of section 21, since the clone stores the maximal contraction,
   not the levels of that section;
 - the afterhyperpolarization, left to issue #160.
+
+No default of the model was changed. The public scenarios keep their references; the clone is new.
+
+### 23.8 The whole triceps surae at the maximal contraction, and the forces of Arnold et al.
+
+**What is asked (issue #164).** Section 23.6 found the triceps surae of A12 in the state of the TA
+before issue #159: at 250 spikes/s every S unit of the soleus and of both gastrocnemii fires and no
+FF unit does, and the 180.7 N·m of section 15 is not the maximum of the model. This section takes
+the triceps through the same steps as section 23.7: the weight of the tract by size in each of its
+three nuclei, the maximal force of each muscle, and a clone of the maximal contraction.
+
+**The measure.** A12 with the tract in a Poisson process at a constant rate for 2.5 s, the rates
+of 1.5 to 2.5 s, the force of each muscle and the torque averaged over that second, at 0°. A unit
+counts as active with 2 spikes or more in that second. Step 0.05 ms, engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1`.
+
+**The weight of the tract with k = 1.75 in the three nuclei** (`tractSizeWeight`, the exponent the
+authors chose for the TA in issue #159 and for the three muscles here), the twitch tensions of
+configuration 24, seed 1, the SOCDS muscle:
+
+| tract (spikes/s) | FF active, SOL / MG / LG | median S (Hz) | torque (N·m) |
+|---|---|---|---|
+| 200 | 26 / 78 / 38 of 50 / 150 / 65 | 27 | 241.3 |
+| 250 | 47 / 146 / 65 | 32 | 316.2 |
+| 300 | all | 36 to 37 | 347.6 |
+| 400 | all | 46 | 362.1 |
+| 1000 | all | 93 to 94 | 365.8 |
+
+- **The three nuclei follow the TA.** With the weight of the tract by size they fire whole from 300
+  spikes/s, with the S units at 36 to 37 Hz; with the tract of A12 they need 1000 spikes/s (section
+  23.6). The rows of `NEURON_TYPE` and `MARKOV_TYPE` of the four pools are the same (section 15), so
+  the same exponent does in the triceps what it does in the TA.
+- **The neighbours of k, as a sensitivity** (with the forces below, seed 1): with k = 1.5 the three
+  nuclei fire whole from 325 spikes/s, the S units at 39 Hz; with k = 2, from 225 spikes/s, at 29 Hz.
+  The authors kept 1.75, the exponent of the TA; no measurement gives it.
+
+**The maximal force of each muscle.** In the SOCDS muscle it is the sum of `gpeak · twTet` over the
+units of the muscle: 4526.20 N in the soleus, 2890.27 N in the medial gastrocnemius and 1252.55 N in
+the lateral one in configuration 24, without a source. Those of the Hill muscle are those of Arnold
+et al. (2010, Ann Biomed Eng 38:269, doi 10.1007/s10439-009-9852-5, table 1, read in full): 3586,
+1306 and 606 N, the physiological cross-sectional area times 61 N/cm² (3585.9, 1308.0 and 606.4 N
+in their table). As in the TA, the clone takes the twitch tensions of the three types of each muscle
+times its force over its sum (0.7923, 0.4519 and 0.4838), with the 4 places of the columns of the
+original database; the sums come within 0.01 N of 3586, 1306 and 606 N. The Hill muscle divides by
+the same sum and does not change.
+
+**The clone** `recruitment-triceps-maximal-calibrated` (A21) is A12 with:
+- the tract in a Poisson process at a constant 300 spikes/s for 2.5 s;
+- `tractSizeWeight` 1.75 in the soleus and in both gastrocnemii;
+- the twitch tensions scaled to the forces of Arnold et al.
+
+It keeps the muscle of A12, the SOCDS, at 0°. 300 spikes/s is the lowest rate of the grid of 25
+spikes/s at which every unit of the three nuclei fires in seeds 1 to 3: at 275, 2 of the 150 FF units
+of the medial gastrocnemius stay silent in seed 2. Seeds 1 to 3:
+
+| tract (spikes/s) | median S; FR; FF (Hz) | SOCDS: force over the maximal, SOL / MG / LG | SOCDS at 0° (N·m) | Hill at 0°: force over the maximal, SOL / MG / LG | Hill at 0° (N·m) |
+|---|---|---|---|---|---|
+| 275 | 34; 33 to 35; 33 to 35 | 0.93 / 0.90 to 0.91 / 0.90 to 0.91 | 211.8 to 212.9 | 0.87 / 0.76 to 0.77 / 0.73 to 0.74 | 168.5 to 168.9 |
+| 300 | 36 to 37; 37 to 39; 39 to 43 | 0.96 / 0.94 / 0.94 to 0.95 | 219.1 to 219.8 | 0.89 / 0.79 / 0.75 to 0.76 | 173.2 to 173.3 |
+| 325 | 38 to 39; 40.5 to 42; 45 to 49 | 0.97 / 0.96 to 0.97 / 0.96 to 0.97 | 223.2 to 223.5 | 0.90 / 0.81 / 0.77 | 175.6 to 175.8 |
+
+The rates are those of the SOCDS runs; with the Hill muscle they differ by 1.5 Hz at most. With the
+forces of configuration 24 the same command gives 347.6 N·m (seed 1, the SOCDS).
+- **The two muscles do not agree here.** In the SOCDS each muscle gives 0.94 to 0.96 of its
+  maximal force at 300 spikes/s; in the Hill muscle at 0° the soleus gives 0.89 and the
+  gastrocnemii 0.75 to 0.79, and the sum of the three forces is 0.89 of that of the SOCDS. The
+  torque over that sum is also lower, 3.71 cm against 4.20 cm, so the torque of the Hill muscle is
+  0.79 of that of the SOCDS. In the TA the force over 674 N and the activation agreed within 0.001 at
+  −15° (section 23.7). Why was not tested; the length of each muscle at 0° in the Hill muscle and
+  the moment arms of the two muscle models are the candidates (section 23.4 has the triceps highest
+  at 5°).
+
+**Against people:**
+- **The torque.** In 14 men seated with the knee extended and the ankle at 90°, the maximal
+  isometric plantar flexion moment was 126.7 ± 29.4 N·m, corrected for the position of the ankle
+  against the axis of the dynamometer (118.0 ± 30.4 N·m as measured), and the authors cite 115 to
+  161 N·m for healthy men (Stafilidis and Sickinger, 2019, PLoS ONE 14:e0219840, doi
+  10.1371/journal.pone.0219840, read in full). The clone gives 173.2 to 173.3 N·m with the Hill
+  muscle and 219.1 to 219.8 N·m with the SOCDS, above the mean and one deviation of those men (156.1
+  N·m) and above the range they cite. The torque of the people is that of all the plantar flexors; in
+  Arnold et al. the tibialis posterior, the long flexors of the toes and the peronei hold 32% of the
+  peak force of the plantar flexors (2576 of 8076 N). The triceps of ReMoto alone gives more than the
+  whole of those men. Why was not tested: the moment arm of the model, the 61 N/cm² of Arnold et al.
+  and the knee, which the model does not have, are candidates.
+- **The rates.** The S units fire at 36 to 37 Hz and the FF units at 39 to 43 Hz. In the soleus of
+  people, 8 units of 5 of 11 men fired at 19.9 ± 7.3 Hz at the MVC, the knee extended (Kallio et al.,
+  2013, PLoS ONE 8:e53425, doi 10.1371/journal.pone.0053425, table 1, read in full). Hali, Zero and
+  Rice (2020, Physiol Rep 8:e14680, doi 10.14814/phy2.14680, read in full) give the rates of the
+  soleus and of both gastrocnemii at the MVC only in a figure. The S units of the clone fire about
+  twice as fast as the soleus of people, as the units of the triceps already do below the maximum
+  (section 15). Section 15.3 takes it up: with six times the `GMAX` of `gKQ` in the three nuclei, the
+  same command gives S units at 19 Hz (seeds 1 to 3).
+
+**The levels in % MVC** (point 5 of issue #164). The levels of sections 15, 21 and 23.5 are
+fractions of 180.7 N·m, A12 at 250 spikes/s, which the whole nuclei raise to 219.1 to 219.8 N·m with
+the forces of Arnold et al. (1.21 times; the window and the duration differ: 2 to 5 s of 5 s in
+section 15). Those sections keep A12 and its maximum: their comparisons were not made again here.
+Section 15.3 calibrates the levels of A12 again with the keys of this clone, for issue #161.
+
+**Not in the clone:**
+- the afterhyperpolarization of the three nuclei, which A22 changes (section 15.3);
+- force–velocity and force–length (sections 23.3 and 23.4), not measured with the keys of the clone;
+- the factor of the MUAP of section 21 and the positions of the `aidp-*` scenarios, since the clone
+  stores the maximal contraction, not the levels of those sections.
 
 No default of the model was changed. The public scenarios keep their references; the clone is new.
 
