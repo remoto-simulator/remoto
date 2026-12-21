@@ -27,23 +27,20 @@ import java.util.Queue;
  * The result is therefore no longer the original's bit for bit; see
  * {@link br.remoto.core.engine.legacy.LegacyEngine#VERSION}.
  *
- * <p>The spikes received wait in one queue in the order they were fired, as in the original and in the
- * Fortran (projectFR), and only the first one is looked at: right while every synapse of the group has
- * the same delay. In a group with delays of different types of synapse (0.3 ms of a tract and 5 ms of a
- * group II interneuron on the same dendrite) a spike through the short delay then waits for one fired
- * before it through the long one. Two ways out:
- * <ul>
- *   <li>a group whose synapses have delays drawn one by one (those of a tract, issue #166) is told so by
- *   {@link #orderByArrival()}, and its spikes wait in a queue ordered by the instant of arrival, those of
- *   the same instant in the order they were fired;</li>
- *   <li>when the scenario asks for it (setting "synapseQueueOrder" "arrival", issue #172) every group is
- *   told so by {@link #queuePerDelay()}, and keeps one queue per delay, each in the order the spikes were
- *   fired, from which the head that arrives first starts: a spike waits only for those fired before it
- *   through the same delay. With one delay this is the queue of the original, spike for spike. A single
- *   queue by arrival would not be: interneurons fire at instants interpolated within the step and their
- *   spikes are delivered in the order of the neurons, so the order of arrival changes the order of the
- *   sums of a group even with one delay, and with it the last bits of the runs.</li>
- * </ul>
+ * <p>The spikes received wait in the order they were fired, and only the first one is looked at, as in
+ * the original and in the Fortran (projectFR): right while every synapse of the group has the same delay.
+ * In a group with delays of different types of synapse (0.3 ms of a tract and 5 ms of a group II
+ * interneuron on the same dendrite) a spike through the short delay waited there for one fired before it
+ * through the long one, and started with it. Since {@code sqo2} (issue #172) such a group keeps one queue
+ * per delay instead, each in the order the spikes were fired, and starts the head that arrives first: a
+ * spike waits only for those fired before it through its own delay. A group with one delay keeps the one
+ * queue of the original, spike for spike. A single queue ordered by arrival would not be the same:
+ * interneurons fire at instants interpolated within the step, and their spikes are delivered in the order
+ * of the neurons, so it would reorder the sums of a group even with one delay.
+ *
+ * <p>A group whose synapses have delays drawn one by one (those of a tract, issue #166) is told so by
+ * {@link #orderByArrival()}, and its spikes wait in a queue ordered by the instant of arrival, those of
+ * the same instant in the order they were fired.
  */
 public final class SynapseGroup {
 
@@ -62,6 +59,7 @@ public final class SynapseGroup {
     private final ArrayDeque<Synapse> pulsing = new ArrayDeque<>();
     private Queue<Received> received = new ArrayDeque<>();
     private long fired;
+    private double firstDelay;
     private int spikesReceived;
     private double gMaxTot;
 
@@ -111,6 +109,15 @@ public final class SynapseGroup {
      * @param gmax maximal conductance (µS)
      */
     public Synapse add(String key, double gmax, double delay, SynapticDynamics dynamics) {
+        // a second delay: one queue per delay from here on (issue #172)
+        if (received instanceof ArrayDeque && !synapses.isEmpty() && delay != firstDelay) {
+            Queue<Received> perDelay = new DelayQueues();
+            perDelay.addAll(received);
+            received = perDelay;
+        }
+        if (synapses.isEmpty()) {
+            firstDelay = delay;
+        }
         gMaxTot += gmax;
         Synapse s = new Synapse(gmax, delay, dynamics);
         synapses.put(key, s);
@@ -119,30 +126,21 @@ public final class SynapseGroup {
 
     /**
      * The spikes received start in the order of their arrival and not in that of their firing, for a
-     * group with delays drawn one by one (issue #166) or for every group when the scenario asks for it
-     * (issue #172). Called while the synapses are built, before any spike.
+     * group with delays drawn one by one (issue #166). Called while the synapses are built, before any
+     * spike.
      */
     public void orderByArrival() {
         if (!(received instanceof PriorityQueue)) {
-            received = new PriorityQueue<>(ARRIVAL);
+            Queue<Received> byArrival = new PriorityQueue<>(ARRIVAL);
+            byArrival.addAll(received);
+            received = byArrival;
         }
     }
 
     /**
-     * One queue per delay, from which the head that arrives first starts, for every group when the
-     * scenario asks for it (issue #172): a spike waits only for the ones fired before it through the
-     * same delay. A group already ordered by arrival ({@link #orderByArrival()}) stays so. Called while
-     * the synapses are built, before any spike.
-     */
-    public void queuePerDelay() {
-        if (received instanceof ArrayDeque) {
-            received = new DelayQueues();
-        }
-    }
-
-    /**
-     * Whether a spike received can start before one fired earlier through another delay (see
-     * {@link #orderByArrival()} and {@link #queuePerDelay()}); false in the single queue of the original.
+     * Whether a spike received can start before one fired earlier through another delay: true in a
+     * group with more than one delay (issue #172) and in one ordered by arrival ({@link #orderByArrival()});
+     * false in the single queue of the original, that of a group with one delay.
      */
     public boolean ordersByArrival() {
         return !(received instanceof ArrayDeque);
@@ -340,17 +338,21 @@ public final class SynapseGroup {
      */
     private static final class DelayQueues extends AbstractQueue<Received> {
 
-        private final List<Double> delays = new ArrayList<>();
+        private double[] delays = new double[0];
         private final List<ArrayDeque<Received>> queues = new ArrayList<>();
         private int size;
 
         @Override
         public boolean offer(Received spike) {
-            int i = delays.indexOf(spike.synapse().delay);
-            if (i < 0) {
-                delays.add(spike.synapse().delay);
+            double delay = spike.synapse().delay;
+            int i = 0;
+            while (i < delays.length && delays[i] != delay) {
+                i++;
+            }
+            if (i == delays.length) {
+                delays = java.util.Arrays.copyOf(delays, i + 1);
+                delays[i] = delay;
                 queues.add(new ArrayDeque<>());
-                i = queues.size() - 1;
             }
             queues.get(i).addLast(spike);
             size++;

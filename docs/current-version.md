@@ -561,6 +561,15 @@ corrections made since, each with a suffix of its own in the engine version:
   reaches the neuron of its own nucleus with its index, as in the Fortran of the model. With one
   nucleus and one noise nothing changes; the references of `modelo-completo`, `remoto-34`, `-36`
   and `-39` were regenerated. `NoiseWiringTest` pins it.
+- **A queue per delay in the groups of synapses (suffix `sqo2`, issue #172):** the synapses of one
+  compartment of a neuron share one queue of the spikes received, which the original takes out in
+  the order they were fired, so where their delays differ a spike through the short delay waited for
+  one fired before it through the long one, and started with it. A group with more than one delay
+  now keeps one queue per delay; a group with one delay keeps the queue of the original, spike for
+  spike. Only `modelo-completo` and `projectfr-postural-control` have groups with two delays (the
+  group II interneurons on the motoneurons), and their references were regenerated: in the second
+  the body falls 17 to 36 ms later, and in the first the changes stay within the spread of the
+  seeds. `SynapseQueuePerDelayTest` pins it; measures in `MODEL-NOTES.md`, section 21.5.
 - **The engine version is the contract.** It is written into every run's manifest and into the
   provenance of every exported CSV, and the whole point of the suffixes is that a number means
   something only next to the engine that produced it. A change in engine behavior and the suffix
@@ -1318,15 +1327,6 @@ original:
   (1997). 0, the default, is none. No scenario uses it: a fall that brings the second reflex of a pair
   of pulses at 200 to 400 ms down to that of people depresses the trains at 5 Hz more than in people.
   Measures in `MODEL-NOTES.md`, section 14.5.
-- **A queue per delay in the groups of synapses** (`synapseQueueOrder`, issue #172; no field in the
-  editor). The synapses of one compartment of a neuron share one queue of the spikes received, taken
-  out in the order they were fired (`"fired"`, the default, the original's): where their delays
-  differ, a spike through the short delay waits for one fired before it through the long one.
-  `"arrival"` gives each group one queue per delay, so a spike waits only for those of its own delay;
-  with one delay it is the original spike for spike. Only `modelo-completo` and
-  `projectfr-postural-control` have groups with two delays (the group II interneurons on the
-  motoneurons): there the soleus fires up to 16% fewer spikes and the body falls up to 36 ms later.
-  Measures in `MODEL-NOTES.md`, section 21.5.
 - **Pulse and threshold of the nerve stimulus** (the *Nerve Stimulation* screen, `nerveStimulus`:
   nerve → `pulseWidth`, `thresholdModel`, `tauMotor`, `tauSensory`). The original's pulse is 1 ms
   long, and the axon fires when the intensity passes its threshold (`"current"`). By leaky charge

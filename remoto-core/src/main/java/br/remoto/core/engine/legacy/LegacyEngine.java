@@ -168,11 +168,14 @@ public final class LegacyEngine implements SimulationEngine {
      *   plus a number uniform from 0 to the spread, drawn once per synapse from a generator of its
      *   own, and the spikes of such a group taken in the order of their arrival. Without the setting
      *   no reference changed.</li>
-     *   <li>{@code sqo1}: one queue per delay in every group of synapses, as an option (scenario setting
-     *   "synapseQueueOrder" "arrival", issue #172). In the original a group has one queue in the order
-     *   the spikes were fired, so a spike through a short delay waits for one fired before it through a
-     *   long delay on the same compartment; with the option it waits only for those of its own delay.
-     *   Without the setting no reference changed.</li>
+     *   <li>{@code sqo2}: one queue per delay in a group of synapses with more than one delay (issue
+     *   #172). In the original a group has one queue in the order the spikes were fired, so a spike
+     *   through a short delay waited for one fired before it through a long delay on the same
+     *   compartment (0.3 ms of the afferents and the tracts, 4.3 to 5 ms of the group II interneurons
+     *   on the dendrites of the motoneurons); now it waits only for those of its own delay. A group with
+     *   one delay keeps the queue of the original. The two public scenarios with such groups,
+     *   modelo-completo and projectfr-postural-control, changed their references; the others did not.
+     *   ({@code sqo1}, the same queues as an option of the scenario, was never released.)</li>
      *   <li>{@code nsw1}: each synaptic noise reaches the neuron it was made for (issue #168). The
      *   original gave the motoneuron at each place of a nucleus the noise at that place among the
      *   noises of every nucleus: with more than one nucleus the motoneurons of the second and later
@@ -191,7 +194,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo1-nsw1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

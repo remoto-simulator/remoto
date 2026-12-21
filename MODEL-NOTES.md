@@ -4776,16 +4776,17 @@ while all the synapses of the group have the same delay. Where they do not, a sp
 short delay waits for one fired before it through a longer delay, and starts when that one does.
 Of the 84 public scenarios, two have groups with different delays, all on the dendrite of the
 motoneurons: `modelo-completo` (synapses at 0.3 ms with those of the group II interneurons at 5 ms,
-4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). How much it changes their results
-is measured in section 21.5, with an option that removes it. It is not fixed by default, because
-the fix changes the references of those two scenarios; a group whose delays the option draws takes
-the spikes in the order of their arrival. The choice of the authors is issue #172.
+4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). A group whose delays the option
+draws takes the spikes in the order of their arrival. The others were fixed later, by the authors'
+choice, in engine `sqo2` (section 21.5, issue #172).
 
 **What is left to the authors** (section 3 of the CONSTITUTION): the option is off by default and
 no clone uses it. Whether a clone uses it, with which spread, and the `DUR_EMG` it would then need
 (the soleus moves above the people), is their choice.
 
 ### 21.5 The queue of the synapses: a spike that waits for one of another delay (issue #172)
+
+**Fixed in engine `sqo2`**, by the authors' choice (21/12/2026): a correction, not an option.
 
 **The defect** (section 21.4). The synapses of one compartment of a neuron share one queue of the
 spikes received, taken out in the order they were fired, and only the first one is looked at. Where
@@ -4804,11 +4805,11 @@ PosturalControl example included, so there the order of firing is that of arriva
 never acts. The 5 and 4.3 ms are those of configuration 24 of the database of the original ReMoto in
 Java. The Fortran is therefore no numerical reference for the choice.
 
-**The option.** `synapseQueueOrder` (engine `sqo1`; no field in the editor). `"fired"`, the default,
-is the original. `"arrival"` gives each group one queue per delay, each in the order the spikes were
-fired, and starts the head that arrives first, so a spike waits only for those fired before it
-through its own delay. With one delay it is the queue of the original, spike for spike
-(`SynapseQueueOrderTest`).
+**The fix.** A group with more than one delay keeps one queue per delay, each in the order the spikes
+were fired, and starts the head that arrives first, so a spike waits only for those fired before it
+through its own delay. A group with one delay keeps the one queue of the original, spike for spike
+(`SynapseQueuePerDelayTest`). It came first as an option of the scenario, `synapseQueueOrder`
+(`sqo1`, never released), to measure it.
 - **A single queue by arrival is not the same.** It was tried first, as the groups of section 21.4
   have it. Interneurons fire at instants interpolated within the step, and their spikes are
   delivered in the order of the neurons, so a later spike can stand first in the queue. Ordered by
@@ -4816,48 +4817,60 @@ through its own delay. With one delay it is the queue of the original, spike for
 - **Made the default in a copy of the repository**, the single queue changed the 40 ms references
   of five public scenarios: the two above, and `ia880-h-reflex-conditioning`,
   `projectfr-mn-pool-renshaw` and `remoto-44-identsolrenshaw`, which have one delay per group. The
-  queue per delay changed only the two (PublicScenariosTest). At their full durations the other 82
-  stay the same by construction, since a group with one delay runs the code of the original.
+  queue per delay changed only the two (PublicScenariosTest), and so does `sqo2`; their references
+  at 40 ms and at full duration were remade. At their full durations the other 82 stay the same by
+  construction, since a group with one delay runs the code of the original.
 
-**The effect.** Each scenario with `"fired"` and with `"arrival"`, seeds 1 to 3, step 0.05 ms:
-`modelo-completo` at its 2 s, `projectfr-postural-control` at 3 of its 12 s (the body passes −5° at
-about 1.7 s). Engine `…-tsw1-mfo1-fdp1-tsd1-sqo1`; the `tsw2` of issue #171 does not touch these two,
-which do not use `tractSizeWeight`. Intel i5-10210U, Java 25.0.2. Changes from `"fired"` to
-`"arrival"`, over the three seeds:
+**The effect.** Each scenario with the queue of the original and with the queue per delay (the option
+`"fired"` and `"arrival"`), seeds 1 to 3, step 0.05 ms, Intel i5-10210U, Java 25.0.2:
+- `projectfr-postural-control` at 3 of its 12 s (the body passes −5° at about 1.7 s), on engine
+  `…-tsw1-mfo1-fdp1-tsd1-sqo1`. The `tsw2` of issue #171 and the `nsw1` of issue #168 do not touch
+  it (its references did not change with them), and its reference at 40 ms with `"arrival"` is the
+  one of `sqo2`.
+- `modelo-completo` at its 2 s, twice: on that engine, and again on `…-tsd1-sqo1-nsw1`, since
+  `nsw1` gave each Renshaw cell its own spontaneous firing and changed the scenario (section 11.1).
 
-| | `modelo-completo` | `projectfr-postural-control` |
-|---|---|---|
-| first spike of a motoneuron that differs | at 57 to 58 ms | at 57 ms |
-| spikes of the motoneurons, SOL | −8 to −16% (1918–2103 → 1759–1783) | −1 to −2% (5875–5958 → 5816–5847) |
-| MG | −4 to +5% (108–162) | −5.5 to −13% (802–854 → 704–768) |
-| LG | −32 to +27% (54–76 → 52–95) | −11 to −19% (237–251 → 193–223) |
-| TA | the same spikes (99 to 100%) | 0 to −8% (1179–1211 → 1094–1177) |
-| mean force, SOL | −7 to −14% (332–355 → 304–309 N) | −1.5 to −2.8% (372–375 → 362–368 N) |
-| MG, LG, TA | 0 to +0.5%; −10 to +8.5%; −0.2 to −0.1% | −6 to −11%; −11 to −15%; −5 to −11% |
-| the angle of the ankle passes −5° | 1.5 to 9 ms later (1810–1829 → 1819–1831 ms) | 17 to 36 ms later (1694–1701 → 1718–1730 ms) |
-| M waves of the SOL, MG and LG at 1 s | the same | (no stimulus) |
-| motoneurons of the SOL 20 to 60 ms after the pulse | 11, 11, 0 → 0, 6, 13 | (no stimulus) |
+Changes from the queue of the original to the queue per delay, over the three seeds:
 
-- **The direction.** Where the group II interneurons fire, the fix takes away a synchrony that the
-  defect made. Spikes through 0.3 ms that wait for a spike of an interneuron start together with
-  it, and their conductances add up at one instant. In `modelo-completo`, 1945 of the 2007 spikes
-  of the soleus (seed 1) come in the first 200 ms, with the burst of the group II interneurons of
-  the extensors (1404 of their 1435 spikes); the fix takes 8 to 16% of the spikes of the soleus.
-- **The TA of `modelo-completo` does not move**, although its group II interneurons fire (830
-  spikes in seed 1). In `projectfr-postural-control`, the TA, with its interneurons off, changes
-  only through the movement of the body.
-- **The reflex at 1 s.** The M waves are the same. The few units of the soleus that fire 20 to 60
-  ms after the pulse change in both directions between seeds: the reflex of this scenario is small
-  with or without the fix.
+| | `modelo-completo`, before `nsw1` | `modelo-completo`, on `nsw1` | `projectfr-postural-control` |
+|---|---|---|---|
+| first spike of a motoneuron that differs | at 57 to 58 ms | at 57.3 to 58.2 ms | at 57 ms |
+| spikes of the motoneurons, SOL | −8 to −16% (1918–2103 → 1759–1783) | −5.1 to +6.0% (2285–2442 → 2169–2554) | −1 to −2% (5875–5958 → 5816–5847) |
+| MG | −4 to +5% (108–162) | +5 to +14% (114–195 → 130–209) | −5.5 to −13% (802–854 → 704–768) |
+| LG | −32 to +27% (54–76 → 52–95) | −15 to +19% (84–105 → 80–102) | −11 to −19% (237–251 → 193–223) |
+| TA | the same spikes (99 to 100%) | −12 to +9% (188–287 → 166–298) | 0 to −8% (1179–1211 → 1094–1177) |
+| mean force, SOL | −7 to −14% (332–355 → 304–309 N) | −2.7 to +4.7% (369–386 → 365–401 N) | −1.5 to −2.8% (372–375 → 362–368 N) |
+| MG, LG, TA | 0 to +0.5%; −10 to +8.5%; −0.2 to −0.1% | +0.3 to +1.5%; −11 to +6%; −2.1 to +1.7% | −6 to −11%; −11 to −15%; −5 to −11% |
+| the angle of the ankle passes −5° | 1.5 to 9 ms later (1810–1829 → 1819–1831 ms) | 40 ms earlier to 20 ms later (1716–1798 → 1758–1805 ms) | 17 to 36 ms later (1694–1701 → 1718–1730 ms) |
+| M waves of the SOL, MG and LG at 1 s | the same | the same | (no stimulus) |
+| motoneurons of the SOL 20 to 60 ms after the pulse | 11, 11, 0 → 0, 6, 13 | 42, 191, 45 → 129, 215, 0 | (no stimulus) |
+
+- **In `projectfr-postural-control` every seed goes the same way**, beyond the spread of the seeds
+  (the fall at 1694 to 1701 ms with the queue of the original). Where the group II interneurons
+  fire, the fix takes away a synchrony that the defect made: spikes through 0.3 ms that wait for a
+  spike of an interneuron start together with it, and their conductances add up at one instant.
+- **In `modelo-completo` the direction went away with `nsw1`.** Before it, 1945 of the 2007 spikes of
+  the soleus (seed 1) came in the first 200 ms, with the burst of the group II interneurons of the
+  extensors (1404 of their 1435 spikes), and the fix took 8 to 16% of the spikes of the soleus. On
+  `nsw1`, with the Renshaw cells at half their former rate, the spikes of the soleus in the first
+  200 ms change −6.7 to +5.5%, the group II interneurons of the extensors fire as many
+  (1388–1409 → 1390–1426), and every change stays within the spread of the seeds (the soleus 2285 to
+  2442 spikes, the fall at 1716 to 1798 ms). Why the direction went away is not tested.
+- **The TA of `modelo-completo`** did not move before `nsw1`, although its group II interneurons fire
+  (830 spikes in seed 1); on `nsw1` its spikes change −12 to +9%. In
+  `projectfr-postural-control`, the TA, with its interneurons off, changes only through the
+  movement of the body.
+- **The reflex at 1 s.** The M waves are the same. The units of the soleus that fire 20 to 60 ms
+  after the pulse change in both directions between seeds, before `nsw1` and on it: the reflex of
+  this scenario varies with the seed, with or without the fix.
 - **No validated row moves.** Neither scenario reproduces a measurement of people:
   `modelo-completo` shows every element of the model, with rates chosen for that, and
   `projectfr-postural-control` is one trial of the example of projectFR. No row of the matrix of
   validity uses them.
 
-**What is left to the authors** (section 3 of the CONSTITUTION). Either `"arrival"` becomes the
-default, as a correction: a new engine suffix, the references of the two scenarios remade, a line in
-**Results changed** of the CHANGELOG, and the other 82 identical. Or it stays an option off by
-default, as now.
+**The authors' choice** (section 3 of the CONSTITUTION; 21/12/2026). The queue per delay became the
+engine's, as a correction (`sqo2`), and the option went away. The references of the two scenarios at
+40 ms and at full duration were remade; the other 82 are identical.
 
 ## 22. The spindle with no fusimotor drive against Ia afferents of the cat and the rat
 **What is compared (issue #99).** Blum et al. (2017; Zenodo 4963103, CC0, `datasets/blum2017.md`)

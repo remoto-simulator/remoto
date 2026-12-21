@@ -34,7 +34,8 @@ import static org.assertj.core.api.Assertions.within;
  * the setting is read per tract and stays in the settings only when it is on; out of its range it is
  * refused; built, the same synapses are drawn with the same conductances, and only the delays of the
  * tract change, inside their interval; and a group whose delays were drawn takes the spikes in the
- * order of their arrival, where the original takes them in the order they were fired.
+ * order of their arrival, where the original took them in the order they were fired (since
+ * {@code sqo2}, issue #172, a group with two delays keeps one queue per delay, with the same result here).
  */
 class TractSynapticDelayTest {
 
@@ -106,12 +107,13 @@ class TractSynapticDelayTest {
 
     @Test
     void aGroupWithDrawnDelaysTakesTheSpikesInTheOrderOfTheirArrival() {
-        // the original order: the spike fired at 1 ms through 0.3 ms waits for the one fired at 0 ms
-        // through 5 ms, as in a dendrite with a tract and a group II interneuron
-        assertThat(conductanceAt(1.5, false)).isZero();
-        assertThat(conductanceAt(5.2, false)).isPositive();
-        // with the delays drawn, it starts when it arrives, at 1.3 ms
+        // the spike fired at 1 ms through 0.3 ms starts when it arrives, at 1.3 ms, and not with the one
+        // fired at 0 ms through 5 ms: in the queue by arrival of the drawn delays, and since sqo2 (issue
+        // #172) in the queue per delay of any group with two delays
+        assertThat(conductanceAt(1.25, true)).isZero();
         assertThat(conductanceAt(1.5, true)).isPositive();
+        assertThat(conductanceAt(1.5, false)).isEqualTo(conductanceAt(1.5, true));
+        assertThat(conductanceAt(5.2, true)).isEqualTo(conductanceAt(5.2, false));
     }
 
     // ----------------------------------------------------------------- support
