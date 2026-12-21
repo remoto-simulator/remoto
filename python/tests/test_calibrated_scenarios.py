@@ -96,3 +96,59 @@ def test_a_change_that_matches_other_rows_than_it_says_is_refused(tmp_path):
     path.write_text(json.dumps(diff), encoding="utf-8")
     with pytest.raises(ValueError, match="matched 6 rows, not 1"):
         calibrated.build(path)
+
+
+PROFILES = sorted(calibrated.PROFILES.glob(f"*{calibrated.PROFILE_SUFFIX}"))
+
+
+def test_there_is_the_profile_of_the_ankle():
+    assert [p.name for p in PROFILES] == ["ankle.profile.json"]
+
+
+@pytest.mark.parametrize("profile", PROFILES, ids=lambda p: p.name)
+def test_every_value_of_a_profile_says_where_it_comes_from(profile):
+    name = profile.name[: -len(calibrated.PROFILE_SUFFIX)]
+    data = calibrated.profile(name)  # no unknown key, and no count of rows
+    assert data["description"]
+    for change in data.get("tables", []):
+        assert change.get("why"), f"{profile.name}: a change of {change['table']} without its source"
+    assert sorted(data.get("why", {})) == sorted(data.get("settings", {})), f"{profile.name}: a setting without its source"
+
+
+def test_every_value_of_the_ankle_profile_is_that_of_a_calibrated_clone():
+    # the profile gathers the values of the clones (issue #170): each of its changes is one of a
+    # diff, with the same where and set (the Ia afferents of the TA without their ACTIVE, which is
+    # the protocol of scenario B14), and each of its settings is merged from the diffs
+    data = calibrated.profile("ankle")
+    changes = [c for d in DIFFS for c in json.loads(d.read_text(encoding="utf-8")).get("tables", [])]
+    for change in data["tables"]:
+        found = [c for c in changes if c["table"] == change["table"] and c["where"] == change["where"]
+                 and all(c["set"].get(k) == v for k, v in change["set"].items())]
+        assert found, f"no clone has {change['table']} {change['where']} {change['set']}"
+    settings = [json.loads(d.read_text(encoding="utf-8")).get("settings", {}) for d in DIFFS]
+    for key, value in data["settings"].items():
+        for muscle, v in value.items():
+            assert any(s.get(key, {}).get(muscle) == v for s in settings), f"no clone has {key} {muscle} {v}"
+
+
+def test_a_diff_with_a_profile_takes_the_profile_and_then_its_own_changes():
+    diff = json.loads((calibrated.DIFFS / "projectfr-h-reflex-m-wave-root-calibrated.diff.json").read_text(encoding="utf-8"))
+    alone = json.loads(calibrated.build_text(diff, "root"))["legacy"]
+    with_profile = json.loads(calibrated.build_text(dict(diff, profile="ankle"), "root"))["legacy"]
+    # the time constant of the roots of the diff wins over that of the nerve of the profile
+    assert with_profile["settings"]["nerveStimulus"]["PTN"]["tauSensory"] == 0.3
+    assert alone["settings"]["nerveStimulus"] == with_profile["settings"]["nerveStimulus"]
+    # and the profile brings what the diff does not have: the slow potassium of A22
+    markov = with_profile["tables"]["MARKOV_TYPE"]
+    cols = markov["columns"]
+    gkq = {(r[cols.index("CD_NUCLEUS")], r[cols.index("CD_MARKOV_TYPE")]): r[cols.index("GMAX")] for r in markov["rows"]}
+    assert gkq[("SOL", "gKQ-S")] == 102 and gkq[("MG", "gKQ-FR")] == 225.0 and gkq[("LG", "gKQ-FF")] == 48
+
+
+def test_a_profile_that_counts_its_rows_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(calibrated, "PROFILES", tmp_path)
+    (tmp_path / "x.profile.json").write_text(json.dumps({
+        "description": "x", "tables": [{"table": "CONFIGURATION", "where": {}, "set": {"TFIN": 1.0},
+                                         "rows": 1, "why": "a test"}]}), encoding="utf-8")
+    with pytest.raises(KeyError, match="does not count"):
+        calibrated.profile("x")

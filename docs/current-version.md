@@ -1150,6 +1150,12 @@ continuous kinetics (issue #143, section 2.1 of `MODEL-NOTES.md`): `cdMotoneuron
 seed 1 is that of the clone with pulses, 67.386, 75.219 and 86.354 spikes/s. They were measured
 with seeds 1 to 5, and at step 0.025 ms with seeds 1 to 3. The other clones of the first batch,
 measured the same way with this membrane, lose rows of the validity matrix and have no such copy.
+A diff can also name a profile, `"profile": "<name>"`: the file
+`scenarios/calibrated/profiles/<name>.profile.json` holds the values that hold for a muscle or a
+nucleus in any task, as the changes of a diff with their sources but without the count of rows, and
+the script applies it to the original before the changes of the diff (issue #170). The one profile,
+`ankle`, gathers the calibration of issue #152; no clone uses it yet (section 37 of
+`MODEL-NOTES.md`).
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`

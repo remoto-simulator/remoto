@@ -23,7 +23,15 @@ A diff file holds:
   columns of ``set`` take its values in the rows whose columns equal those of ``where`` (a list in
   ``where`` matches any of its values), and those rows must be ``rows`` in number. ``why`` says
   where the values come from;
-- ``why`` (optional): where each key of ``settings`` comes from.
+- ``why`` (optional): where each key of ``settings`` comes from;
+- ``profile`` (optional): the name of a profile of scenarios/calibrated/profiles/ (issue #170),
+  applied to the original before the changes of the diff, so the diff holds only the protocol of
+  its task and the diff wins where both set a value.
+
+A profile, ``profiles/<name>.profile.json``, gathers the values the calibration measured for a
+muscle or a nucleus in any task. It holds ``description``, ``settings``, ``why`` and ``tables``
+as a diff does, but its changes of tables carry no ``rows``: a profile meets scenarios with other
+rows, and changes every row that matches, none included.
 
 The script reads nothing else and needs only the standard library.
 """
@@ -38,6 +46,8 @@ REPO = Path(__file__).resolve().parents[1]
 SCENARIOS = REPO / "scenarios"
 DIFFS = SCENARIOS / "calibrated"
 SUFFIX = ".diff.json"
+PROFILES = DIFFS / "profiles"
+PROFILE_SUFFIX = ".profile.json"
 
 
 def _number(x) -> str:
@@ -98,7 +108,7 @@ def _merge(target: dict, patch: dict, where: str) -> None:
             target[key] = value
 
 
-def _change_table(tables: dict, change: dict, where: str) -> None:
+def _change_table(tables: dict, change: dict, where: str, counted: bool = True) -> None:
     name = change["table"]
     if name not in tables:
         raise KeyError(f"{where}: no table {name}")
@@ -114,33 +124,58 @@ def _change_table(tables: dict, change: dict, where: str) -> None:
             for c, v in change["set"].items():
                 row[columns.index(c)] = v
             matched += 1
-    if matched != change["rows"]:
+    if counted and matched != change["rows"]:
         raise ValueError(f"{where}: {name} where {change['where']} matched {matched} rows, not {change['rows']}")
 
 
-def build(diff_path: Path) -> tuple[Path, str]:
-    """The clone a diff gives: its path in scenarios/ and its text."""
-    diff = _read(diff_path)
-    clone_id = diff_path.name[: -len(SUFFIX)]
+def _apply(legacy: dict, changes: dict, label: str, counted: bool = True) -> None:
+    """The settings and the changes of tables of a diff or a profile, on the legacy part; the rows
+    are counted in a diff and not in a profile."""
+    if "settings" in changes:
+        settings = legacy.setdefault("settings", {})
+        _merge(settings, changes["settings"], f"{label} settings")
+    for k, change in enumerate(changes.get("tables", [])):
+        _change_table(legacy["tables"], change, f"{label} tables[{k}]", counted)
+
+
+def profile(name: str) -> dict:
+    """A profile of scenarios/calibrated/profiles/, checked: no key a profile does not have, and no
+    count of rows in its changes."""
+    path = PROFILES / f"{name}{PROFILE_SUFFIX}"
+    data = _read(path)
+    extra = set(data) - {"description", "settings", "tables", "why"}
+    if extra:
+        raise KeyError(f"{path.name}: unknown keys {sorted(extra)}")
+    counted = [k for k, change in enumerate(data.get("tables", [])) if "rows" in change]
+    if counted:
+        raise KeyError(f"{path.name}: tables[{counted[0]}] has rows, which a profile does not count")
+    return data
+
+
+def build_text(diff: dict, label: str) -> str:
+    """The text of the clone a diff gives, the diff as a dict (``label`` names it in the errors)."""
     original_path = SCENARIOS / f"{diff['from']}.json"
     original_text = original_path.read_text(encoding="utf-8").replace("\r\n", "\n")
     scenario = json.loads(original_text)
-    known = {"from", "name", "description", "durationMs", "settings", "tables", "why"}
+    known = {"from", "name", "description", "durationMs", "settings", "tables", "why", "profile"}
     extra = set(diff) - known
     if extra:
-        raise KeyError(f"{diff_path.name}: unknown keys {sorted(extra)}")
+        raise KeyError(f"{label}: unknown keys {sorted(extra)}")
     scenario["name"] = diff["name"]
     scenario["description"] = diff["description"]
     if "durationMs" in diff:
         scenario["durationMs"] = float(diff["durationMs"])
     legacy = scenario["legacy"]
-    if "settings" in diff:
-        settings = legacy.setdefault("settings", {})
-        _merge(settings, diff["settings"], f"{diff_path.name} settings")
-    for k, change in enumerate(diff.get("tables", [])):
-        _change_table(legacy["tables"], change, f"{diff_path.name} tables[{k}]")
-    text = dumps(scenario) + ("\n" if original_text.endswith("\n") else "")
-    return SCENARIOS / f"{clone_id}.json", text
+    if "profile" in diff:
+        _apply(legacy, profile(diff["profile"]), f"{label} profile {diff['profile']}", counted=False)
+    _apply(legacy, diff, label)
+    return dumps(scenario) + ("\n" if original_text.endswith("\n") else "")
+
+
+def build(diff_path: Path) -> tuple[Path, str]:
+    """The clone a diff gives: its path in scenarios/ and its text."""
+    clone_id = diff_path.name[: -len(SUFFIX)]
+    return SCENARIOS / f"{clone_id}.json", build_text(_read(diff_path), diff_path.name)
 
 
 def diffs() -> list[Path]:

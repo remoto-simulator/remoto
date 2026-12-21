@@ -76,6 +76,23 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The calibrated profile of the ankle** (issue #170). The calibration of issue #152 put each value
+  into the clone whose row it measured; `scenarios/calibrated/profiles/ankle.profile.json` gathers
+  those that hold for a muscle or a nucleus in any task (the MUAP, the conduction velocities drawn,
+  the threshold by charge, the Ia afferents and their synapses and depression, the recurrent
+  discharge of the soleus, the weight of the tract by size, the twitch tensions of Arnold et al. and
+  the `gKQ` × 6 of the triceps surae), each copied from the diff of its clone with its source. A diff
+  names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies it before the
+  diff's own changes, so the diff wins where both give a value. No scenario uses it yet: no public
+  scenario and no reference changes.
+  - **The values together.** Copies of nine clones with the whole profile keep the rows of seven
+    (A19, A20, A22, A24, B12, B13 and B14, whose pairs of pulses move at 50 and 100 ms but did not
+    reproduce before either), give A21 the rate of the soleus of people (S units at 19 Hz), and take
+    from B11 the persistence of the F wave of the soleus (0.99 against 0.86 and 0.83): the Ia
+    synapses of B12 leave more somas to the antidromic spike. What prevails is left to the authors.
+    The copies of A14 to A18 and A25 to A27, whose command has to be found again, are to come
+    (section 37 of `MODEL-NOTES.md`).
+
 - **A fast component of the depression of the synapses, as an option, and what the model has against
   the depression by a pair of pulses** (issue #163, engine suffix `fdp1`). Each switched on alone in
   `projectfr-h-reflex-m-wave-root-calibrated`, the Ib and group II afferents and the Renshaw cells of
