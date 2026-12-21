@@ -24,6 +24,14 @@ class CoherenceMeasureTest {
      * Units {@code first} to {@code first + n - 1}: unit u has intervals of 80 + 3u ms, longer and
      * shorter by 30% with a sine of 2 Hz that all share and by 25% with one of its own, from 500 ms
      * to 10.6 s.
+     *
+     * <p>The sines are those of {@link StrictMath}, the same bits on every machine. Each interval
+     * depends on the time it starts from, and in the units of higher index the difference of one ulp
+     * in a time grows from interval to interval until the trains part (one ulp more at the start of
+     * unit 23 gives 72 spikes in place of 70). {@link Math#sin} may differ by an ulp from one machine
+     * to another: on macOS arm64, with it, the coherence of all the units of the two dozens came out
+     * 0.6459 in place of 0.6536, while that of the first two units did not change. On x86-64 the two
+     * give the same trains, bit for bit, so the values that pyremoto gave stay the same.
      */
     private static Train train(int n, int first) {
         List<Integer> units = new ArrayList<>();
@@ -33,8 +41,8 @@ class CoherenceMeasureTest {
             while (t < 10600) {
                 units.add(u);
                 times.add(t);
-                t += (80 + 3 * u) * (1 + 0.3 * Math.sin(2 * Math.PI * 2 * t / 1000)
-                        + 0.25 * Math.sin(1.7 * u + 0.011 * (u + 1) * t));
+                t += (80 + 3 * u) * (1 + 0.3 * StrictMath.sin(2 * Math.PI * 2 * t / 1000)
+                        + 0.25 * StrictMath.sin(1.7 * u + 0.011 * (u + 1) * t));
             }
         }
         return new Train(units.stream().mapToInt(i -> i).toArray(), times.stream().mapToDouble(t -> t).toArray());
