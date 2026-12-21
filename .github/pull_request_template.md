@@ -7,7 +7,7 @@ Closes #
 ## Invariants checklist
 
 - [ ] **Reproducibility:** simulation core uses `StrictMath` (never `Math`), and outputs remain identical across threads and architectures.
-- [ ] **Off by default:** any new model/feature is disabled by default and explicitly selected by the scenario JSON; existing 81 public scenarios keep their behaviour unless intentionally updated.
+- [ ] **Off by default:** any new model/feature is disabled by default and explicitly selected by the scenario JSON; existing 84 public scenarios keep their behaviour unless intentionally updated.
 - [ ] **Golden masters / engine version:** if simulation results changed, the engine version was bumped, [CHANGELOG.md](CHANGELOG.md) was updated under *Results changed*, and golden-master references were regenerated in a dedicated commit.
 - [ ] **Validity matrix:** a comparison of a measure with data adds or updates its row in [the validity matrix](MODEL-NOTES.md#the-validity-matrix).
 - [ ] **Language:** new or modified code, Javadoc, comments and docs follow English conventions (bilingual UI/guide updates included where applicable).

@@ -221,6 +221,28 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     original tables do not give, for the authors to decide. A row in the validity matrix.
 
   No default changes, no public scenario changes, and no result changes.
+- **The calibrated clones with the continuous membrane: three public scenarios, and why not the
+  others** (issue #143). Section 2.1 of `MODEL-NOTES.md` and the rows of the validity matrix.
+  - **`recruitment-triceps-constant-5-continuous-calibrated`, `-10-continuous-calibrated` and
+    `-20-continuous-calibrated` (A25 to A27)** are A16 to A18 with `cdMotoneuronModel`
+    `"mnModelContinuous"` and the constant command recalibrated to the mean torque of each clone with
+    pulses: 67.386, 75.219 and 86.354 spikes/s, against 74.863, 86.43 and 103.807. Over seeds 1 to 5
+    the median frequency of the EMG of the soleus and of the lateral gastrocnemius stays within one
+    standard deviation of the people of de Freitas and Kohn (2024), and that of the medial
+    gastrocnemius beyond it at 10% only, as with pulses. At step 0.025 ms (seeds 1 to 3) the mean
+    median frequency of each muscle moves by 3.9 Hz at most, and the mean torque by 1.0% at most.
+  - **The other clones that depend on the membrane lose rows with it, and have no such copy.** The
+    H reflex of B12 grows above the people (Hmax/Mmax 0.70 to 0.79), and leaves fewer somas to the F
+    wave of the soleus in B11 (persistence 0.74, against 0.86 and 0.83). In B14 the maximal root
+    reflex moves to the third quartile of the people and its recruitment keeps the quartiles at
+    50 µs only. In B13 the depression comes within 6.2 points of the Hill curve, against 3.5. The
+    force of A14 and A15 varies more than in people (0.195 and 0.449% of the MVC, above the third
+    quartile). The S units of A19 fire at 45.6 to 47.0 Hz at the maximal contraction, and the rates at
+    recruitment and on the plateau of A22 rise above every person. The M wave does not depend on the
+    membrane; A20 and A21 reproduce no row with pulses.
+
+  No default changes, and the references of the other public scenarios are the same. 84 public
+  scenarios.
 - **The coherence between groups of motor units as a measure of `remoto sweep`, and a `calibrate` that
   searches several tracts and a common modulation** (issue #153).
   `coherence(disparos-TA,2000,32000,1,5,12)` is the mean coherence from 1 to 5 Hz between the cumulative

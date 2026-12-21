@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 81 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 84 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 81 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 84 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 81 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 84 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -107,7 +107,7 @@
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 81 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 84 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -157,12 +157,13 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>16 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>19 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
-              batem. Três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), cinco em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18, A21 e A22), um em cima de <i>Contração em trapézio do tibial anterior</i>
+              batem. Três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), oito em cima de <i>Contração em
+              trapézio do tríceps sural</i> (A16 a A18, A21, A22, e A25 a A27, que são o A16 a A18 com a membrana
+              contínua), um em cima de <i>Contração em trapézio do tibial anterior</i>
               (A19), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
               de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
               saudável)</i> (G13).</dd>
@@ -585,6 +586,69 @@
               semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é escrito a partir
               do A13 e do arquivo <code>scenarios/calibrated/delta-f-ta-triangle-ageing-calibrated.diff.json</code>,
               que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-triceps-constant-5-continuous-calibrated">
+            <b>A25 &middot; Tríceps sural a 5% da CVM com comando constante e a membrana contínua (calibrado)</b>
+            <i>12 s &middot; recruitment-triceps-constant-5-continuous-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-5-continuous-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-5-continuous-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A16 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
+              canais de pulso do programa, e o comando constante recalibrado para eles (issue #143, seção 2.1 do
+              MODEL-NOTES.md): os 400 axônios do trato disparam a 67,386 disparos/s em vez de 74,863, a
+              taxa que dá a essa membrana o torque médio do A16 de 2 a 12 s na semente 1. De 2 a 12 s o
+              torque é 4,3% do torque máximo do modelo com pulsos (a média das sementes 1 a 5), como no
+              A16, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
+              12,2 a 14,6 disparos/s entre as sementes, contra 9,8 no A16 (semente 1). A
+              frequência mediana do EMG sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram
+              (issue #97), é 131,5 ± 8,7 Hz no sóleo (sementes 1 a 5), contra 121,4 ± 18,6 Hz nas 20 pessoas
+              deles a 5%, 148,1 ± 11,8 Hz no gastrocnêmio lateral, contra 133,5 ± 23,0 Hz, e
+              139,5 ± 11,5 Hz no gastrocnêmio medial, contra 122,9 ± 20,9 Hz: os três a menos de um desvio-padrão das pessoas, como no A16. Com o passo de 0,025 ms, nas sementes 1 a 3, a frequência mediana média de cada músculo muda no máximo 3,9 Hz e o torque médio 1,0%. Só a
+              frequência mediana foi comparada com pessoas neste clone: as taxas, o recrutamento e a
+              variabilidade das unidades não foram.</p>
+            <p><b>Olhe</b> o raster do sóleo ao lado do raster do A16: o mesmo torque com unidades mais
+              rápidas. <b>Compare</b> com o A26 e o A27, o mesmo a 10% e a
+              20%. O clone é escrito a partir do A12 e do arquivo
+              <code>scenarios/calibrated/recruitment-triceps-constant-5-continuous-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-triceps-constant-10-continuous-calibrated">
+            <b>A26 &middot; Tríceps sural a 10% da CVM com comando constante e a membrana contínua (calibrado)</b>
+            <i>12 s &middot; recruitment-triceps-constant-10-continuous-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-10-continuous-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-10-continuous-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A17 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
+              canais de pulso do programa, e o comando constante recalibrado para eles (issue #143, seção 2.1 do
+              MODEL-NOTES.md): os 400 axônios do trato disparam a 75,219 disparos/s em vez de 86,43, a
+              taxa que dá a essa membrana o torque médio do A17 de 2 a 12 s na semente 1. De 2 a 12 s o
+              torque é 9,7% do torque máximo do modelo com pulsos (a média das sementes 1 a 5), como no
+              A17, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
+              17,8 a 18,8 disparos/s entre as sementes, contra 12,5 no A17 (semente 1). A
+              frequência mediana do EMG sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram
+              (issue #97), é 126,2 ± 5,2 Hz no sóleo (sementes 1 a 5), contra 120,3 ± 21,2 Hz nas 20 pessoas
+              deles a 10%, 139,3 ± 6,5 Hz no gastrocnêmio lateral, contra 136,1 ± 25,9 Hz, e
+              150,9 ± 9,8 Hz no gastrocnêmio medial, contra 124,9 ± 20,4 Hz: o gastrocnêmio medial a mais de um desvio-padrão das pessoas, o sóleo e o gastrocnêmio lateral a menos, como no A17. Com o passo de 0,025 ms, nas sementes 1 a 3, a frequência mediana média de cada músculo muda no máximo 1,9 Hz e o torque médio 0,6%. Só a
+              frequência mediana foi comparada com pessoas neste clone: as taxas, o recrutamento e a
+              variabilidade das unidades não foram.</p>
+            <p><b>Olhe</b> o raster do sóleo ao lado do raster do A17: o mesmo torque com unidades mais
+              rápidas. <b>Compare</b> com o A25 e o A27, o mesmo a 5% e a
+              20%. O clone é escrito a partir do A12 e do arquivo
+              <code>scenarios/calibrated/recruitment-triceps-constant-10-continuous-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-triceps-constant-20-continuous-calibrated">
+            <b>A27 &middot; Tríceps sural a 20% da CVM com comando constante e a membrana contínua (calibrado)</b>
+            <i>12 s &middot; recruitment-triceps-constant-20-continuous-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-20-continuous-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-20-continuous-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A18 com os motoneurônios de cinética contínua (sódio persistente e cálcio) no lugar dos
+              canais de pulso do programa, e o comando constante recalibrado para eles (issue #143, seção 2.1 do
+              MODEL-NOTES.md): os 400 axônios do trato disparam a 86,354 disparos/s em vez de 103,807, a
+              taxa que dá a essa membrana o torque médio do A18 de 2 a 12 s na semente 1. De 2 a 12 s o
+              torque é 19,7% do torque máximo do modelo com pulsos (a média das sementes 1 a 5), como no
+              A18, mas com unidades mais rápidas: a taxa mediana das unidades ativas do sóleo é de
+              22,0 a 22,9 disparos/s entre as sementes, contra 15,4 no A18 (semente 1). A
+              frequência mediana do EMG sem ruído e sem filtro, processado como de Freitas e Kohn (2024) fizeram
+              (issue #97), é 126,3 ± 4,7 Hz no sóleo (sementes 1 a 5), contra 130,3 ± 23,0 Hz nas 20 pessoas
+              deles a 20%, 143,8 ± 9,6 Hz no gastrocnêmio lateral, contra 141,1 ± 35,5 Hz, e
+              151,0 ± 5,8 Hz no gastrocnêmio medial, contra 135,7 ± 28,0 Hz: os três a menos de um desvio-padrão das pessoas, como no A18. Com o passo de 0,025 ms, nas sementes 1 a 3, a frequência mediana média de cada músculo muda no máximo 1,9 Hz e o torque médio 0,7%. Só a
+              frequência mediana foi comparada com pessoas neste clone: as taxas, o recrutamento e a
+              variabilidade das unidades não foram.</p>
+            <p><b>Olhe</b> o raster do sóleo ao lado do raster do A18: o mesmo torque com unidades mais
+              rápidas. <b>Compare</b> com o A25 e o A26, o mesmo a 5% e a
+              10%. O clone é escrito a partir do A12 e do arquivo
+              <code>scenarios/calibrated/recruitment-triceps-constant-20-continuous-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
           </li>
         </ol>
       </div>

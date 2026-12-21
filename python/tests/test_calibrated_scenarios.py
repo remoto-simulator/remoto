@@ -39,8 +39,11 @@ def test_there_are_the_clones_of_the_first_batch():
         "projectfr-h-reflex-m-wave-root-calibrated",
         "recruitment-ta-maximal-calibrated",
         "recruitment-triceps-constant-10-calibrated",
+        "recruitment-triceps-constant-10-continuous-calibrated",
         "recruitment-triceps-constant-20-calibrated",
+        "recruitment-triceps-constant-20-continuous-calibrated",
         "recruitment-triceps-constant-5-calibrated",
+        "recruitment-triceps-constant-5-continuous-calibrated",
         "recruitment-triceps-maximal-calibrated",
         "recruitment-triceps-trapezoid-calibrated",
     ]

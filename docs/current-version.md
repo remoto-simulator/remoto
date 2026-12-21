@@ -956,6 +956,9 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `projectfr-force-variability-ageing-calibrated` | *Force variability at 5% MVC of the ageing ankle (calibrated)*: `projectfr-force-variability` with the command of `projectfr-force-variability-10-calibrated` (gamma order 7) at 71.69 spikes/s, 5% of the maximal torque of the variant, and the four changes of an ankle of about 70 years in the triceps surae: `motoneuronLoss` 0.4, `reinnervation` 0.1202, 0.1467 and 0.1466 (the units that stay 1.32 times stronger), `persistentModulation` 0.54 and a slow common input of depth 0.0055 on the tract (issue #114) | 8 s |
 | `delta-f-ta-triangle-ageing-calibrated` | *Triangular contraction of the tibialis anterior of the ageing ankle (calibrated)*: `delta-f-ta-triangle` with the keys of `delta-f-ta-triangle-calibrated` and the same four changes in the TA (`reinnervation` 0.1245), its triangle scaled to 20% of the maximal torque of the variant, 10.60 N·m (issue #114) | 22 s |
 | `aidp-position-task-s0-ageing-calibrated` | *Position task of the ageing ankle (calibrated)*: `aidp-position-task-s0` with the same four changes in the triceps surae (`reinnervation` 0.1346, 0.0801 and 0.0799 with the twitches of Raikova of this task), the TA left as it is, and the plateau of the command lowered to 67.06 spikes/s, which holds about the mean angle of the original (issue #114) | 10.5 s |
+| `recruitment-triceps-constant-5-continuous-calibrated` | *Triceps surae at 5% MVC with a constant command and the continuous membrane (calibrated)*: `recruitment-triceps-constant-5-calibrated` with the motoneurons of continuous kinetics and the rate of the tract at 67.386 spikes/s, which gives them its mean torque; the median frequency of the EMG reproduces as with pulses (issue #143) | 12 s |
+| `recruitment-triceps-constant-10-continuous-calibrated` | *Triceps surae at 10% MVC with a constant command and the continuous membrane (calibrated)*: the same from `recruitment-triceps-constant-10-calibrated`, at 75.219 spikes/s | 12 s |
+| `recruitment-triceps-constant-20-continuous-calibrated` | *Triceps surae at 20% MVC with a constant command and the continuous membrane (calibrated)*: the same from `recruitment-triceps-constant-20-calibrated`, at 86.354 spikes/s | 12 s |
 | `m-wave-supramaximal` | *Supramaximal M wave, healthy*: `projectfr-h-reflex-m-wave-calibrated` with one pulse of 25 mA on the PTN, above every motor axon of the soleus, and 200 ms, so the twitch is seen whole; the healthy scenario of task 5 of the teaching guide (issue #113) | 0.2 s |
 | `m-wave-motoneuron-loss` | *Supramaximal M wave after motoneuron loss*: the one above with half the motoneurons of the soleus lost, from the largest (`motoneuronLoss` 0.5), and 0.65 of their fibres reinnervated by the units that stay (`reinnervation`) | 0.2 s |
 | `ankle-clonus-healthy` | *Ankle clonus test, healthy gain*: `ankle-clonus` with the Ia→motoneuron gain of the triceps surae of S0, 0.3 µS, half that of E9; the foot comes back to rest after the push (issue #113) | 6 s |
@@ -1128,6 +1131,13 @@ clone at 20% of its own, 10.60 N·m (Poisson at 400 spikes/s), with seed 1 again
 position clone keeps the TA as it is (it does not fire in that task) and lowers the plateau of the
 command from 72.46 to 67.06 spikes/s, the fourth step of a secant on the mean angle of G4 at seed 1,
 and was measured from 4 to 10 s with the angle low-passed at 20 Hz.
+`recruitment-triceps-constant-5-continuous-calibrated`, `-10-continuous-calibrated` and
+`-20-continuous-calibrated` are the three triceps clones at 5, 10 and 20% with the motoneurons of
+continuous kinetics (issue #143, section 2.1 of `MODEL-NOTES.md`): `cdMotoneuronModel`
+"mnModelContinuous" and the rate of the tract bisected until the mean torque from 2 to 12 s at
+seed 1 is that of the clone with pulses, 67.386, 75.219 and 86.354 spikes/s. They were measured
+with seeds 1 to 5, and at step 0.025 ms with seeds 1 to 3. The other clones of the first batch,
+measured the same way with this membrane, lose rows of the validity matrix and have no such copy.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`

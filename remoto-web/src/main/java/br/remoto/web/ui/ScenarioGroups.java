@@ -116,7 +116,11 @@ final class ScenarioGroups {
                 "recruitment-triceps-maximal-calibrated",
                 "recruitment-triceps-trapezoid-calibrated",
                 "projectfr-force-variability-ageing-calibrated",
-                "delta-f-ta-triangle-ageing-calibrated");
+                "delta-f-ta-triangle-ageing-calibrated",
+                // the clones of A16 to A18 with the continuous membrane (issue #143)
+                "recruitment-triceps-constant-5-continuous-calibrated",
+                "recruitment-triceps-constant-10-continuous-calibrated",
+                "recruitment-triceps-constant-20-continuous-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",
