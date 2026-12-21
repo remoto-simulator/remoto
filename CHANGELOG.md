@@ -168,6 +168,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     them at 30%.
 
   No default changes, no public scenario changes, and no result changes.
+- **Why the pool shows no ΔF with the dendritic persistent current on, and what gives it** (issue
+  #162). Section 17.1 of `MODEL-NOTES.md`, with units of A13 in isolation and A13 in the pool.
+  - In the pulse membrane the calcium current turns on when the soma is 2.5 to 8.5 mV above rest
+    (`THRESHOLDCA`), 0.2 to 0.4 of the threshold of the spike. On a slow ramp it is on before the
+    first spike and after the last one, so it lowers the threshold without hysteresis. Stronger, it
+    keeps the unit firing with no input.
+  - The control unit is not what takes ΔF away. The persistent sodium of the continuous kinetics,
+    even doubled, and a base of the command at 0 give no ΔF.
+  - With `THRESHOLDCA` at 0.75 of the threshold of the spike, `gammaCa` 2 and the base at 0, A13
+    gives a ΔF of 4.07 spikes/s over seeds 1 to 5, against 4.23 in the young adults of OSF 3maut,
+    and 2.5 with `gammaCa` 1, that of the older adults.
+  - It is not made a clone: ΔF falls to 3.0 at step 0.025 ms, the units start at 15.8 spikes/s
+    against 8.6, the torque leaves the triangle by up to 11 points, and the fraction is a value the
+    original tables do not give, for the authors to decide. A row in the validity matrix.
+
+  No default changes, no public scenario changes, and no result changes.
 - **The coherence between groups of motor units as a measure of `remoto sweep`, and a `calibrate` that
   searches several tracts and a common modulation** (issue #153).
   `coherence(disparos-TA,2000,32000,1,5,12)` is the mean coherence from 1 to 5 Hz between the cumulative

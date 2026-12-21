@@ -37,7 +37,8 @@ The status is what the comparison found, in its condition only:
 | Rate at recruitment and plateau rate, TA, at the people's thresholds | A11 as published; A11 with the keys of A19 (issue #159), its levels calibrated again | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | A11: the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz, and from 50 to 80% fire 4 to 10 Hz below the people on the plateau (70 and 80%: one subject). With the keys of A19: they start at 7.6 to 8.5 Hz, and on the plateau fire 1 to 3 Hz below the people from 50 to 80% and 3.5 Hz above them at 30% | seeds 1 to 5, step 0.05 ms; 30 to 80% MVC | does not reproduce | sections 15 and 15.2 |
 | ISI CV and discharge rate of the units in a sustained plantarflexion | `projectfr-force-variability` as published (46.8% MVC) | Hug et al. (2021, JAP), the standing heel raise (CC BY 4.0) | ISI CV 0.04, against 0.14 to 0.21; about 20 spikes/s, against 8 to 10 | seed 1, 6 to 16 s; the tasks differ | does not reproduce | section 11 |
 | ΔF of the persistent inward currents in a triangular contraction of the TA to 20% of the maximal torque | A13 as published | OSF 3maut, the young adults (CC BY 4.0) | −0.08 [−0.59, 0.43] spikes/s over 382 units (medians of the seeds −0.24 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (`gammaCa` 0). Two motoneurons of `bistability-spasticity` in isolation give −0.2 to 12.7 spikes/s as its modulation factor goes from 0 to 1 (a triangular ramp of current, 0 to 30 nA and back in 10 s) | seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 17; section 10 |
-| ΔF in that contraction with the dendritic persistent current on, at the same peak torque | A13 with `gammaCa` 0.1 to 0.25 and the command scaled about its base | OSF 3maut, the young and the older adults (CC BY 4.0) | −0.39 to 0.01 spikes/s, against 4.23 (young) and 2.5 (older); from 0.1 on, the base of the command recruits units by itself | seed 1 | does not reproduce | section 17 |
+| ΔF in that contraction with the dendritic persistent current on, at the same peak torque | A13 with `gammaCa` 0.1 to 0.25 and the command scaled about its base | OSF 3maut, the young and the older adults (CC BY 4.0) | −0.39 to 0.01 spikes/s, against 4.23 (young) and 2.5 (older); from 0.1 on, the base of the command recruits units by itself | seed 1 | does not reproduce | sections 17 and 17.1 |
+| ΔF and the rates in that contraction with the calcium current turning on near the spike | A13 with `THRESHOLDCA` of the TA at 0.75 of the threshold of the spike, `gammaCa` 2 and the base of the command at 0, the command scaled to the same peak torque (not a scenario) | OSF 3maut, the young adults (CC BY 4.0) | ΔF 4.07 [3.66, 4.50] spikes/s over 410 units, against 4.23 [3.36, 4.98], but 3.0 at step 0.025 ms (seed 1); at recruitment 15.8 [15.2, 16.4] spikes/s, against 8.6 [7.4, 10.2]; at derecruitment 11.3, against 6.1; peak 17.6, against 15.3; the torque up to 11 points off the triangle | seeds 1 to 5, step 0.05 ms | reproduces (ΔF, not converged in the step); does not reproduce (the rates) | section 17.1 |
 | Peak rate and rate at recruitment in that contraction | A13 as published | OSF 3maut, the young adults (CC BY 4.0) | peak 14.3 [11.8, 16.2] spikes/s, against 15.3 [13.8, 16.9]; at recruitment 5.5 [3.2, 7.4], against 8.6 [7.4, 10.2] | seeds 1 to 5, step 0.05 ms | reproduces (peak); does not reproduce (at recruitment) | section 17 |
 | ΔF in that contraction in the clone with the whole pool of the TA | A20 (`delta-f-ta-triangle-calibrated`) as published | OSF 3maut, the young adults (CC BY 4.0) | −0.03 [−0.45, 0.41] spikes/s over 574 units (medians of the seeds −0.10 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (`gammaCa` 0) | seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 17 |
 | Peak rate and rate at recruitment in that contraction in the clone with the whole pool of the TA | A20 as published | OSF 3maut, the young adults (CC BY 4.0) | peak 18.9 [16.1, 21.0] spikes/s, against 15.3 [13.8, 16.9]; at recruitment 7.3 [4.8, 9.1], against 8.6 [7.4, 10.2], with the median 0.1 spikes/s below the first quartile of the people (5.5 in A13) | seeds 1 to 5, step 0.05 ms | does not reproduce (peak, at recruitment) | section 17 |
@@ -3038,7 +3039,8 @@ The rates in spikes/s, medians over the units.
   not tested either. A hypothesis: the control unit has the same current, so its rate on the way
   down is raised for the same input, which takes away the difference that ΔF measures. Not tried:
   the persistent sodium of the continuous kinetics, which `persistentModulation` also scales
-  (section 10), and a command with a lower base.
+  (section 10), and a command with a lower base. Section 17.1 (issue #162) tests the three, and
+  finds why the pool shows no ΔF.
 
 **The clone with the whole pool (A20, issue #160).** `delta-f-ta-triangle-calibrated` is A13 with the
 keys of A19 (section 23.7): `tractSizeWeight` 1.75 in the TA and the twitch tensions times 0.5309, so
@@ -3077,6 +3079,134 @@ the young adults of OSF 3maut:
   maximal torque is 5.30 N·m instead of 3.79, so more units fire (179 to 185, against 109 to 122),
   each one faster: the median rate at recruitment comes within 1.3 spikes/s of the young adults, and
   the median peak rate passes theirs by 3.6.
+
+### 17.1 Why the pool shows no ΔF, and what gives it (issue #162)
+
+**The calcium current of the pulse membrane turns on below the threshold of the spike.** In the
+pulse membrane (Cisi and Kohn, 2008), the persistent calcium current of the dendrite is started at
+every step in which the soma is above `THRESHOLDCA` (at most every 0.05 ms), and its gate rises and
+decays with the rates of the `gCaP` rows of `MARKOV_TYPE` (for the TA, α 0.008 and β 0.014 to 0.02
+per ms: 50 to 125 ms). In the tables of the TA, `THRESHOLDCA` is 2.5 to 8.5 mV and the
+threshold of the spike 12.35 to 20.9 mV, both above rest, so the current turns on at 0.2 to 0.4 of
+the threshold of the spike. On a ramp of seconds it can be fully on before the unit fires its first
+spike, and still on after the unit fires its last one. It lowers the input that recruits the unit
+and the input that derecruits it by the same amount, and leaves no hysteresis. Once it is strong
+enough to hold the soma above `THRESHOLDCA` by itself, the unit does not stop at all.
+
+**In isolation.** The control unit 5 and the test units 40, 80, 120, 160 and 200 of A13 (all S),
+built by the factory of the engine with the seed of the scenario, step 0.05 ms. A triangular ramp of
+current goes 10 s up and 10 s down, to 1.5 times the rheobase of the test unit on the same membrane,
+injected into the soma or into the dendrite. ΔF is the rate of the control unit in the 500 ms around
+the first and around the last spike of the test unit, as in section 10. The ranges are over the five
+test units and the two places of injection. `THRESHOLDCA` "×f" is f times the threshold of the
+spike of each unit.
+
+| membrane, `gammaCa` | `THRESHOLDCA` | current at recruitment minus at derecruitment (nA) | ΔF (spikes/s) | units that fire after the ramp |
+|---|---|---|---|---|
+| pulse, 0 (A13) | tables | −0.28 to −0.03 | −0.2 to 0.2 | 0 of 5 |
+| pulse, 0.25 | tables | −0.89 to 0.24 | −1.1 to 1.0 | 0 |
+| pulse, 0.5 | tables | −1.43 to 0.11 | −1.1 to 0.7 | 0 |
+| pulse, 0.75 | tables | −0.98 to 0.70 | −3.4 to 3.5 | 0 |
+| pulse, 1 | tables | −2.53 to 2.69 | −2.7 to 5.8 | 2 |
+| pulse, 2 | tables | | | 5 |
+| continuous, 0, the persistent sodium times 0 to 2 | tables | −0.07 to 0.18 | −0.4 to 0.7 | 0 |
+| continuous, 0.3 | tables | 0.01 to 1.48 | 0.1 to 11.6 | 2 |
+| pulse, 1 | ×0.5 | 2.04 to 5.43 | 5.8 to 9.3 | 0 |
+| pulse, 0.5 | ×0.75 | 0.56 to 2.36 | 2.2 to 3.6 | 0 |
+| pulse, 1 | ×0.75 | 0.92 to 3.24 | 3.2 to 4.3 | 0 |
+| pulse, 2 | ×0.75 | 1.53 to 5.15 | 5.0 to 6.8 | 0 |
+| pulse, 2 | ×0.9 | 0.76 to 2.64 | 2.3 to 3.4 | 0 |
+| pulse, 0.25 to 2 | ×1 | −0.26 to 0.10 | −0.3 to 0.6 | 0 |
+
+- **With the `THRESHOLDCA` of the tables, no `gammaCa` gives a graded hysteresis.** Up to 0.75 the
+  units leave within 1.5 nA of the current that brought them in, more often above it than below.
+  At 1, two of the five keep firing after the ramp has ended, and from 2 on all of them do.
+- **The persistent sodium of the continuous kinetics gives none**, even doubled by
+  `persistentModulation`.
+- **The hypothesis of section 17 about the control unit is not what takes ΔF away.** The same pairs,
+  with the control unit built with `gammaCa` 0, give a ΔF that differs from the one with the
+  current by a median of 0.09 spikes/s (within 0.5 in 162 of the 182 pairs where both are
+  measured). The control's own current does take part of ΔF away where the test unit has
+  hysteresis, by up to 3.7 spikes/s (`THRESHOLDCA` ×0.75 and `gammaCa` 2). But where the test
+  unit has none, both controls give zero.
+  The zero of section 17 is in the test units.
+- **With `THRESHOLDCA` at 0.75 of the threshold of the spike, every test unit has hysteresis**,
+  graded with `gammaCa`, and none keeps firing after the ramp. At 0.9 there is less of it. At 1 the
+  current hardly turns on: its conductance at the peak of the ramp is 0.001 to 0.005 µS, against
+  0.02 to 0.05 µS at 0.75.
+
+**In the pool.** A13 changed in up to three places:
+- `gammaCa`;
+- `THRESHOLDCA1` and `THRESHOLDCA2` of the TA in `NEURON_TYPE`, set to 0.75 or 0.9 of `THRESHOLD1`
+  and `THRESHOLD2`;
+- the series of the tract, set to B + k·(rate − 62.5), where B is the base of the command, before and
+  after the triangle.
+
+k was found by the secant method so that the torque peaks within 0.5 points of 20% of 18.97 N·m, in
+at most seven runs. Step 0.05 ms, the jar of `master` at 729658ac (engine `...-spm1-xtk1-tsw1`, the
+same as now), measured as in section 17. One row is one run, seed 1:
+
+| change | B (spikes/s) | k | torque peak (% MVT) | units with 10 spikes | before / after the triangle | with ΔF | ΔF, median [Q1, Q3] | rate at recruitment / at derecruitment / peak |
+|---|---|---|---|---:|---|---:|---|---|
+| none (A13, section 17) | 62.5 | 1 | 19.7 | 104 | 0 / 0 | 74 | −0.13 [−0.67, 0.46] | 5.4 / 5.2 / 14.3 |
+| `gammaCa` 0.25 | 0 | 1.396 | 20.2 | 108 | 0 / 0 | 94 | −0.04 [−0.90, 0.91] | 5.1 / 4.5 / 13.8 |
+| continuous kinetics, the persistent sodium ×2, `gammaCa` 0 | 62.5 | 0.726 | 20.0 | 102 | 0 / 0 | 81 | −0.14 [−0.88, 0.69] | 6.2 / 5.8 / 20.4 |
+| `THRESHOLDCA` ×0.75, `gammaCa` 1 | 62.5 | 0.394 | 19.8 | 107 | 21 / 62 | 81 | 1.62 [1.32, 2.07] | 11.8 / 9.8 / 14.2 |
+| `THRESHOLDCA` ×0.75, `gammaCa` 1 | 0 | 1.190 | 19.8 | 107 | 0 / 0 | 90 | 2.49 [2.20, 2.87] | 11.8 / 9.0 / 14.1 |
+| `THRESHOLDCA` ×0.75, `gammaCa` 2 | 0 | 1.160 | 20.2 | 106 | 0 / 0 | 80 | 3.92 [3.70, 4.36] | 15.8 / 11.3 / 17.7 |
+| `THRESHOLDCA` ×0.9, `gammaCa` 4 | 0 | 1.465 | 20.4 | 106 | 0 / 0 | 91 | 3.01 [2.48, 3.68] | 16.7 / 13.1 / 19.1 |
+
+The last of those with `THRESHOLDCA` ×0.75 and `gammaCa` 2, at seeds 1 to 5 (k 1.160; 523 units with
+10 spikes or more, 410 with a ΔF), against A13 and the young adults of OSF 3maut:
+
+| | `THRESHOLDCA` ×0.75, `gammaCa` 2, B 0 | A13 | young adults of OSF 3maut |
+|---|---|---|---|
+| ΔF (spikes/s) | 4.07 [3.66, 4.50] | −0.08 [−0.59, 0.43] | 4.23 [3.36, 4.98] |
+| ΔF, mean ± SD of the medians of each seed / participant | 4.08 ± 0.12 | −0.08 ± 0.12 | 4.24 ± 1.21 |
+| recruitment threshold (% MVT) | 5.4 [1.7, 10.8] | 4.2 [1.3, 8.9] | 6.4 [2.1, 11.1] |
+| derecruitment threshold (% MVT) | 7.2 [3.5, 13.7] | 4.5 [2.5, 9.8] | 4.8 [2.9, 8.4] |
+| rate at recruitment (spikes/s) | 15.8 [15.2, 16.4] | 5.5 [3.2, 7.4] | 8.6 [7.4, 10.2] |
+| rate at derecruitment (spikes/s) | 11.3 [10.7, 12.0] | 5.1 [2.9, 6.9] | 6.1 [4.9, 7.2] |
+| peak rate (spikes/s) | 17.6 [16.9, 18.4] | 14.3 [11.8, 16.2] | 15.3 [13.8, 16.9] |
+
+The torque peaks at 18.6 to 21.2% of the maximal torque, 11.4 to 12.3 s into the run. In means over
+500 ms it runs up to 7.4 points below the triangle on the way up and up to 11.0 above it on the way
+down, where A13 stays within 2.4. At step 0.025 ms (seed 1, the same k) ΔF is 3.03 [2.75, 3.56],
+against 3.92 at 0.05 ms. The rate at recruitment is 14.7 there, the peak rate 16.8 and the torque
+peak 19.7%. In isolation, halving the step moves ΔF less: 5.1 to 6.3 spikes/s with the current in
+the soma and 3.5 to 5.7 in the dendrite, against 5.0 to 6.8 and 5.3 to 6.5.
+
+- **The ΔF of the young comes with the calcium current turning on near the spike.** With
+  `THRESHOLDCA` at 0.75 of the threshold of the spike, ΔF grows with `gammaCa`: 2.5 spikes/s at 1
+  (the older adults of OSF 3maut have 2.5) and 4.1 at 2 (the young adults, 4.2).
+- **The base of the command has to go with it.** At the base of 62.5 spikes/s the current keeps 62
+  of the 107 units firing after the triangle and brings 21 in before it. At a base of 0 none do. A
+  base of 0 alone, with the `THRESHOLDCA` of the tables, gives no ΔF.
+- **The persistent sodium gives none**, in isolation or in the pool, where its peak rate goes to
+  20.4 spikes/s.
+- **Less neuromodulation, the ageing hypothesis of issue #96.** Halving `gammaCa` (2 to 1, seed 1)
+  takes ΔF from 3.9 to 2.5 spikes/s and the peak rate from 17.7 to 14.1. That is the direction of
+  the older adults (2.5, and 13.0 to 13.4 against 15.3), with rates that are not theirs.
+
+**Why issue #162 makes no clone of it** (the authors' decision):
+- **ΔF does not converge in the step.** It falls from 3.9 to 3.0 spikes/s when the step is halved,
+  and a value fitted at 0.05 ms would not hold. Why it depends on the step was not tested.
+- **The rates move away from the people.** The current lifts each unit as soon as it is recruited.
+  The median unit starts at 15.8 spikes/s, against 8.6, and leaves at 11.3, against 6.1. The peak
+  rate passes theirs by 2.3.
+- **The torque no longer follows the triangle**, by up to 11 points, with the same series of the
+  command. In torque, the unit leaves later than it came in: the derecruitment threshold, 7.2%, is
+  above the recruitment threshold, 5.4%, where the people leave at 4.8% and come in at 6.4%. The
+  people steer their force onto the target. Here the command is fixed, and it would have to come
+  down faster than it went up.
+- **`THRESHOLDCA` as a fraction of the threshold of the spike is a value the original tables do not
+  give.** Section 3 of `CONSTITUTION.md` leaves such a choice to the authors of the model. The values
+  stay here for that decision, and no scenario, default or result changes.
+
+**What this does not show.** One seed for each condition of the pool except the chosen one, which
+has five. The secant fits the peak only. `THRESHOLDCA` is scaled per type through the tables, so each
+unit draws its own about the merged value (CV 0.01) and the threshold of the spike draws apart from
+it. The isolated units are S units of seed 1.
 
 ## 18. The parameters of a neuropathy from the exams of the ankle: inference and its recovery test
 
