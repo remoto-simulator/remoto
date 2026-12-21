@@ -21,7 +21,7 @@ from .files import (DatasetError, DatasetFolder, FileCheck, Verification, load_m
                     read_csv_table, read_xlsx, verify)
 from .recording import Recording
 from .ankleimage2024 import load_ankleimage2024
-from .avrillon2024 import load_avrillon2024
+from .avrillon2024 import Grids, load_avrillon2024, load_avrillon2024_grids
 from .blum2017 import load_blum2017
 from .blum2020 import load_blum2020
 from .bradford2023 import load_bradford2023
@@ -35,7 +35,7 @@ from .vantveld2021 import load_vantveld2021a, load_vantveld2021b
 
 __all__ = ["FileEntry", "Record", "record", "records", "DatasetError", "DatasetFolder", "FileCheck",
            "Verification", "verify", "load_mat", "load_npy", "number", "read_csv_table", "read_xlsx",
-           "Recording", "load_ankleimage2024", "load_avrillon2024", "load_blum2017", "load_blum2020",
+           "Recording", "load_ankleimage2024", "load_avrillon2024", "load_avrillon2024_grids", "Grids", "load_blum2017", "load_blum2020",
            "load_bradford2023", "load_caillet2023", "CrouzierSubject", "load_crouzier", "load_defreitas2024",
            "load_hug2021", "load_krenn2026", "MotorUnit3maut", "load_osf_3maut", "load_vantveld2021a",
            "load_vantveld2021b"]

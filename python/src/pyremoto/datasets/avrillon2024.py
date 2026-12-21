@@ -15,7 +15,17 @@ are not in the record, so they are not read. What a file has, and how it is retu
   ``"force"`` and ``"target"``, both **in % MVC** (calibrated by the authors: the target goes from 0
   to the level of the file name and the force follows it);
 - ``parameters``, the settings of the decomposition: ``duplicatesthresh`` (0.3) is used below;
-- ``signal.data``, the EMG of the 256 electrodes and the auxiliary channels, is not read.
+- ``signal.data``, the EMG of the 256 electrodes and the auxiliary channels, is read only by
+  :func:`load_avrillon2024_grids`, below.
+
+**The raw EMG of each grid** (issue #116). :func:`load_avrillon2024_grids` returns, for one file, the
+EMG of each grid of 64 electrodes, as stored (rows 1 to 64 of ``signal.data`` for the first grid, 65
+to 128 for the second, and so on), with the two references of its units: ``edition.Distimeclean``,
+the discharges after editing, and ``signal.Dischargetimes``, those of the automatic decomposition of
+MUedit before editing, both in samples counted from 0, grid by grid and without merging the
+duplicates; and the settings of ``parameters``. The window that MUedit decomposed is not in the
+file: ``window`` is the samples where the target is at least ``parameters.thresholdtarget`` (0.8) of
+its largest value, the plateau and the top of the ramps (this reader's choice).
 
 **The units found by two grids.** A unit under two grids can be identified by both. With
 ``duplicates="remove"`` (the default) they are merged after the criterion of MUedit for duplicates:
@@ -36,6 +46,7 @@ from __future__ import annotations
 
 import math
 import re
+from dataclasses import dataclass, field
 from typing import Iterable, Iterator, Sequence
 
 import numpy as np
@@ -43,8 +54,8 @@ import numpy as np
 from .files import DatasetFolder, load_mat
 from .recording import Recording, series, spike_output
 
-__all__ = ["load_avrillon2024", "merge_grids", "common_share", "DUPLICATE_TOLERANCE", "DUPLICATE_MAX_LAG",
-           "DUPLICATE_THRESHOLD"]
+__all__ = ["load_avrillon2024", "load_avrillon2024_grids", "Grids", "merge_grids", "common_share",
+           "DUPLICATE_TOLERANCE", "DUPLICATE_MAX_LAG", "DUPLICATE_THRESHOLD"]
 
 KEY = "avrillon2024"
 #: Two discharges are common when they are this many samples apart or fewer.
@@ -167,3 +178,64 @@ def load_avrillon2024(folder, *, conditions: Iterable[str] | None = None, duplic
                       "duplicates_threshold": threshold if duplicates == "remove" else None})
     finally:
         d.close()
+
+
+#: The rows of ``signal.data`` of one grid.
+ELECTRODES_PER_GRID = 64
+
+
+@dataclass
+class Grids:
+    """The raw EMG of the grids of one file of Avrillon et al. (2024), with the discharges of their
+    units (see the module). ``emg[g]`` is electrodes by samples; ``edited[g]`` and ``automatic[g]``
+    the discharges of each unit of grid ``g``, in samples counted from 0; ``window`` ``[start, stop)``
+    in samples."""
+
+    source: str
+    subject: str
+    condition: str
+    rate_hz: float
+    emg: list[np.ndarray]
+    edited: list[list[np.ndarray]]
+    automatic: list[list[np.ndarray]]
+    target: np.ndarray
+    force: np.ndarray
+    window: tuple[int, int]
+    parameters: dict = field(default_factory=dict)
+
+
+_PARAMETERS = ("NITER", "nbextchan", "contrastfunc", "silthr", "covthr", "duplicatesthresh", "thresholdtarget",
+               "peeloff", "peeloffwin", "refineMU", "nwindows", "differentialmode", "CoVDR")
+
+
+def load_avrillon2024_grids(folder, condition: str, *, check: str = "hash") -> Grids:
+    """The raw EMG of the four grids of one file of Avrillon et al. (2024), ``condition`` ``"10% MVC"``
+    to ``"80% MVC"``, with the edited and the automatic discharges of each grid (see the module)."""
+    d = DatasetFolder(KEY, folder, check=check)
+    try:
+        names = [n for n in d.record.names if (m := _NAME.match(n)) and f"{int(m.group(2))}% MVC" == condition]
+        if not names:
+            raise ValueError(f"no file of the record is at {condition!r}")
+        (name,) = names
+        d.require([name])
+        with d.open(name) as fh:
+            mat = load_mat(fh, variable_names=["edition", "signal", "parameters"], squeeze_me=True,
+                           struct_as_record=False)
+    finally:
+        d.close()
+    signal, edition, par = mat["signal"], mat["edition"], mat.get("parameters")
+    data = np.asarray(signal.data, dtype=float)
+    n_grids = int(signal.ngrid)
+    emg = [data[g * ELECTRODES_PER_GRID:(g + 1) * ELECTRODES_PER_GRID] for g in range(n_grids)]
+    edited = [[u - 1.0 for u in _units(g)] for g in _cells(edition.Distimeclean)]
+    auto = np.asarray(signal.Dischargetimes, dtype=object).reshape(n_grids, -1)
+    automatic = [[np.sort(np.asarray(u, dtype=float).ravel()) - 1.0 for u in row if np.size(u) > 0] for row in auto]
+    target = np.asarray(signal.target, dtype=float).ravel()
+    parameters = {k: getattr(par, k) for k in _PARAMETERS if par is not None and hasattr(par, k)}
+    share = float(parameters.get("thresholdtarget", 0.8))
+    above = np.flatnonzero(target >= share * target.max())
+    m = _NAME.match(name)
+    return Grids(source=name, subject=f"S{int(m.group(1))}", condition=condition, rate_hz=float(signal.fsamp),
+                 emg=emg, edited=edited, automatic=automatic, target=target,
+                 force=np.asarray(signal.path, dtype=float).ravel(), window=(int(above[0]), int(above[-1]) + 1),
+                 parameters=parameters)

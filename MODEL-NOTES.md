@@ -6533,3 +6533,92 @@ besides the soleus and a pulse of 60 mA on the posterior tibial nerve, 30 ms, se
 
 No default of the model was changed: without the key there is no electrode output, and the public
 scenarios keep their references.
+
+## 33. The decomposition of high-density EMG
+
+**What is asked (issue #116).** Several open datasets give only the raw EMG of grids of electrodes
+(Grison et al. 2025, Bradford et al. 2023, Dimitrov et al. 2023), and those that give the discharges
+of motor units used different programs (DEMUSE, MUedit). The issue asks for one flow of decomposition,
+the same for the data of people and for the EMG that the model may one day simulate, the choice of the
+tool with its license, and the agreement of the flow with the edited discharges of a public dataset.
+
+**The tool.** `pyremoto.decomposition` (pyremoto 0.12.0), written for this issue with NumPy and SciPy,
+under the MIT license of ReMoto: the convolutive blind source separation of Negro, Muceli, Castronovo,
+Holobar and Farina (2016, J Neural Eng 13:026027, doi:10.1088/1741-2560/13/2/026027), the method of
+MUedit (Avrillon, Hug, Baker, Gibbs and Farina, 2024, J Electromyogr Kinesiol 77:102886,
+doi:10.1016/j.jelekin.2024.102886, as the README of MUedit cites it), written from the description of
+the method and not from the code of MUedit, which is MATLAB and whose repository declares the GPL-3.0
+license. A version of MUedit in Python and JavaScript, MUedit2, was not examined. The choice is the
+authors' (20/12/2026). The steps, given in the docstring of the module: a band-pass of 20 to 500 Hz;
+the channels extended with delayed copies of themselves to 1000 rows (16 copies of 64 electrodes);
+whitening with the eigenvalues below the mean of the smaller half left out; one source per iteration,
+from the instant of largest activity not yet used, by the fixed-point iteration of FastICA with
+`log cosh` and deflation; the discharges as the higher of two classes (k-means) of the peaks of
+`s |s|`, at least 20 ms apart; the separation vector refined as the mean of the whitened channels at the
+discharges as long as that lowers the CoV of the intervals; a unit kept from a silhouette (SIL) of
+0.88; and, of two units that share 0.3 of the discharges of the one with fewer, the one with the lower
+CoV. The number of extended channels, the iterations, the contrast, the SIL and the share of the
+duplicates are those that MUedit stored with each file of Avrillon et al. (`parameters`); the band,
+the 20 ms, the stops of the iterations and the lag of the comparisons are this module's. Peel-off and
+the manual editing of MUedit are not there, and each grid is decomposed on its own.
+
+**The agreement.** Two trains are compared by their rate of agreement (RoA), as Negro et al. use it:
+the discharges of one that have a discharge of the other within one sample, over all the discharges
+of the two counted once, at the lag of up to 15 ms either way (the span of a MUAP) that gives the most.
+The units found and those of a reference are paired one to one, the pairing that maximises the sum of
+the RoA (the Hungarian assignment), and a pair is a match from a RoA of 0.3, the share of the
+duplicates of the files.
+
+**On known sources.** In one mixture (one seed) of 6 trains of 8 to 14 Hz with a CV of 10% of their
+intervals, each through a MUAP of 30 samples of its own on each of 16 channels, 20 s at 2048 Hz, with
+white noise 20 dB below, decomposed with 160 extended channels and 40 iterations, the 6 units come back
+once each, with a RoA of 1.0, a SIL of 0.99 or more and the CV of the intervals of their trains
+(`python/tests/test_decomposition.py`). This checks the method, not its accuracy in people.
+
+**Against Avrillon et al. (2024).** The tibialis anterior of subject S1 at 10 to 80% MVC, under four
+grids of 64 electrodes at 2048 Hz (`datasets/avrillon2024.md`). Each grid of each file was decomposed
+again in the window where the target is at least 0.8 of its largest value (15.6 to 23.2 s), with the
+settings of the file, and compared with the two references of the file, both cut to the window: the
+discharges of MUedit after editing (`edition.Distimeclean`), the units that the authors kept, and those
+of its automatic decomposition before editing (`signal.Dischargetimes`). `python/examples/hdemg_decomposition.py`
+gives these numbers:
+
+| % MVC | edited units | matched | RoA ≥ 0.9 | automatic units | matched | units kept | minutes |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 71 | 64 | 62 | 81 | 64 | 94 | 4.1 |
+| 20 | 80 | 75 | 73 | 87 | 75 | 106 | 4.4 |
+| 30 | 88 | 81 | 74 | 120 | 105 | 117 | 5.2 |
+| 40 | 84 | 83 | 77 | 87 | 82 | 115 | 5.6 |
+| 50 | 78 | 70 | 62 | 85 | 73 | 103 | 7.6 |
+| 60 | 100 | 93 | 85 | 111 | 95 | 106 | 7.4 |
+| 70 | 72 | 67 | 59 | 95 | 69 | 97 | 4.4 |
+| 80 | 60 | 52 | 40 | 93 | 53 | 76 | 5.8 |
+| all | 633 | 585 | 532 | 759 | 616 | 814 | 44.5 |
+
+The units of the four grids are counted apart, so a unit found by two grids counts twice (the
+reader of the dataset finds 22 such pairs among the edited units of the whole files, 1 at 40% and 21
+at 60% MVC). The minutes are
+those of one run on an AMD Ryzen 5 7500X3D with other jobs running, 54 to 153 s per grid. That run
+was made before the last change of the code, which only chooses among the lags that give the same
+count; run again with the code as it is, the four grids at 10% MVC give the same numbers, unit by unit,
+and the lags of their matches go from −8 to 15 samples (−4 to 7 ms).
+
+- **The edited units:** 585 of 633 (92%) are found again, 532 (84%) with a RoA of 0.9 or more, and the
+  median RoA of the matches is 0.991. 48 are not found, 1 to 8 per file.
+- **The automatic units:** 616 of 759 (81%) are found again, with a median RoA of 0.906. For scale,
+  the automatic decomposition of MUedit against its own edited units matches 629 of 633, with a
+  median RoA of 0.905: editing changed about a tenth of the discharges of a unit.
+- So the decomposition of pyremoto misses more of the edited units than MUedit itself did (48 against
+  4), but the units it finds are closer to their edited trains than the automatic ones of MUedit
+  were. Why was not tested; a hypothesis is that editing in MUedit computes each separation vector
+  again from the discharges kept, which is what the refinement by the CoV does here.
+- **The units without an edited pair:** of the 814 units kept, 229 have no edited unit with a RoA of
+  0.3 or more. Whether they are units that the authors removed, units found by two grids or false
+  units was not tested.
+
+**Limits.** One subject, one muscle and one laboratory. The reference is itself a decomposition by
+MUedit, edited by people: agreeing with it is not being right, and the accuracy against true
+discharges needs the EMG of a grid simulated by the model (issue #165). The window is this flow's
+choice, since the files do not keep that of MUedit.
+
+No default of the model changes: this is a tool of pyremoto, and no scenario uses it.

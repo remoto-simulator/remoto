@@ -3,7 +3,8 @@
 Run scenarios of the ReMoto simulator, locally or on a server, read their results, export them
 to Neo and to Neurodata Without Borders, read the exams of people (EDF, BDF and OTB+), sweep a
 parameter, calibrate a descending command and measure a steady contraction as an experiment does:
-its force, the spectrum of its EMG and the synchrony of its units.
+its force, the spectrum of its EMG and the synchrony of its units; and decompose the high-density EMG
+of a grid of electrodes into the discharges of its motor units.
 
 >>> from pyremoto import Scenario, run_local, to_neo, write_nwb
 >>> scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
@@ -12,7 +13,7 @@ its force, the spectrum of its EMG and the synchrony of its units.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
@@ -28,6 +29,7 @@ from .analysis import (DE_FREITAS_NOTCHES_HZ, Coherence, DeltaF, EvokedResponse,
                        trapezoid_phases, two_point_conduction)
 from .mune import (CmapScan, IncrementalMune, Munix, StaircaseMune, cmap_scan, incremental_mune,  # noqa: E402
                    munix, staircase_mune)
+from .decomposition import Agreement, Decomposition, agreement, decompose, rate_of_agreement  # noqa: E402
 from .neo_export import to_neo  # noqa: E402
 from .exams import Annotation, Exam, read_edf, read_exam, read_otb  # noqa: E402
 from .nwb_export import to_nwb, write_nwb  # noqa: E402
@@ -49,5 +51,6 @@ __all__ = [
     "Subject", "Visit", "ExamProtocol", "VisitRecord", "DISEASE_SETTINGS", "run_seed", "verify_visit",
     "cmap_scan", "CmapScan", "incremental_mune", "IncrementalMune", "staircase_mune", "StaircaseMune",
     "munix", "Munix",
+    "decompose", "Decomposition", "agreement", "Agreement", "rate_of_agreement",
     "to_neo", "to_nwb", "write_nwb", "read_exam", "read_edf", "read_otb", "Exam", "Annotation", "__version__",
 ]

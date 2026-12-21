@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from pyremoto.datasets import DatasetError
-from pyremoto.datasets.avrillon2024 import common_share, load_avrillon2024, merge_grids
+from pyremoto.datasets.avrillon2024 import common_share, load_avrillon2024, load_avrillon2024_grids, merge_grids
 
 from datasets_helpers import fake_record
 
@@ -123,3 +123,35 @@ def test_merge_grids_keeps_the_regular_unit_and_leaves_a_grid_alone():
     assert kept == [(1, 0), (2, 0)] and pairs[0][:2] == ((1, 0), (0, 0))
     kept, pairs = merge_grids([[a, a + 1]])  # the same grid: never merged
     assert kept == [(0, 0), (0, 1)] and pairs == []
+
+
+def test_the_raw_emg_of_each_grid_with_both_references(tmp_path, monkeypatch):
+    n = 4096
+    data = np.vstack([np.full((64, n), g + 1.0) for g in range(4)] + [np.zeros((2, n))])  # grid g holds g + 1
+    target = np.r_[np.linspace(0, 20, 1024), np.full(2048, 20.0), np.linspace(20, 0, 1024)]
+    auto = np.empty((4, 2), dtype=object)
+    for g in range(4):
+        auto[g, 0], auto[g, 1] = np.array([11.0, 21.0, 31.0]) + g, np.array([], dtype=float)
+    auto[1, 1] = np.array([500.0, 900.0])
+    buf = io.BytesIO()
+    scipy_io.savemat(buf, {
+        "signal": {"fsamp": RATE, "path": target, "target": target, "data": data, "ngrid": 4, "Dischargetimes": auto},
+        "edition": {"Distimeclean": _cell([_units(REGULAR, OTHER), _units(LATE), _units(SPARSE), _units()]),
+                    "silval": np.zeros((1, 4))},
+        "parameters": {"duplicatesthresh": 0.3, "thresholdtarget": 0.8, "NITER": 200, "nbextchan": 1000,
+                       "silthr": 0.88, "contrastfunc": "logcosh", "pathname": "", "filename": ""},
+    })
+    (tmp_path / _name(20)).write_bytes(buf.getvalue())
+    fake_record(monkeypatch, "avrillon2024", tmp_path, [_name(20)])
+    g = load_avrillon2024_grids(tmp_path, "20% MVC")
+    assert (g.source, g.subject, g.condition, g.rate_hz) == (_name(20), "S1", "20% MVC", RATE)
+    assert [e.shape for e in g.emg] == [(64, n)] * 4 and [float(e[0, 0]) for e in g.emg] == [1.0, 2.0, 3.0, 4.0]
+    assert [len(u) for u in g.edited] == [2, 1, 1, 0] and [len(u) for u in g.automatic] == [1, 2, 1, 1]
+    np.testing.assert_allclose(g.edited[0][0], REGULAR - 1)  # samples counted from 0
+    np.testing.assert_allclose(g.automatic[1][0], [11.0, 21.0, 31.0])
+    np.testing.assert_allclose(g.automatic[1][1], [499.0, 899.0])
+    above = np.flatnonzero(target >= 16.0)
+    assert g.window == (int(above[0]), int(above[-1]) + 1)
+    assert g.parameters["NITER"] == 200 and g.parameters["contrastfunc"] == "logcosh"
+    with pytest.raises(ValueError):
+        load_avrillon2024_grids(tmp_path, "25% MVC")

@@ -1355,6 +1355,16 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             with the gamma commands of that study, ten seeds each, and a report with the table per level and the
             slope of the torque SD against the mean torque beside the published one. Its <code>--help</code> lists
             the stages (<code>run</code>, <code>calibrate</code>, <code>report</code>).</p>
+          <p class="mt-11"><code>decompose</code> takes the EMG of a grid of electrodes apart into the discharges of
+            its motor units, with the convolutive blind source separation of Negro et al. (2016) and the settings of
+            MUedit, written from the description of the method: a <code>Decomposition</code> with the discharges of
+            each unit in samples, its silhouette and the CoV of its intervals. <code>rate_of_agreement</code> gives the
+            rate of agreement of two trains, at the lag of up to 15&nbsp;ms that gives the most, and
+            <code>agreement</code> pairs the units found with those of a reference one to one (an
+            <code>Agreement</code>). <code>pyremoto.datasets.load_avrillon2024_grids</code> gives the raw EMG of each
+            grid of Avrillon et al. (2024) with the edited and the automatic discharges of MUedit, and the script
+            <code>python/examples/hdemg_decomposition.py</code> decomposes them again; section 33 of
+            <code>MODEL-NOTES.md</code> has the agreement.</p>
         </div>
         <h3 class="mt-14">Reading a public dataset</h3>
         <div class="prose">

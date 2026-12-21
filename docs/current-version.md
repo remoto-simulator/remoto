@@ -1281,6 +1281,10 @@ original:
 - **The estimates of the number of motor units** (`cmap_scan`, `incremental_mune`, `staircase_mune` and
   `munix` of pyremoto, issue #127): the CMAP scan, and the incremental, the staircase and the MUNIX
   estimates, each against the number of units of the scenario (`MODEL-NOTES.md`, section 31).
+- **The decomposition of high-density EMG** (`decompose`, `agreement` and `rate_of_agreement` of
+  pyremoto, issue #116): the convolutive blind source separation of Negro et al. (2016) with the
+  settings of MUedit, and its agreement with the edited discharges of Avrillon et al. (2024)
+  (`MODEL-NOTES.md`, section 33). A tool of pyremoto: no scenario uses it.
 - **Node of Ranvier at the stimulus point** (the third threshold option, `thresholdModel` =
   `"node"`): each axon of the nerve, motor or afferent, has a node of Ranvier and the neighboring
   internode, linked by the Barrett-Barrett pathway, with the channels of Bostock's human axon model

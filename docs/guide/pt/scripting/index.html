@@ -1345,6 +1345,16 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             gama daquele estudo, dez sementes cada, e um relatório com a tabela por nível e a inclinação do
             desvio-padrão do torque contra o torque médio ao lado da publicada. O <code>--help</code> dele lista
             as etapas (<code>run</code>, <code>calibrate</code>, <code>report</code>).</p>
+          <p class="mt-11">O <code>decompose</code> separa o EMG de uma grade de eletrodos nos disparos das suas
+            unidades motoras, com a separação cega de fontes convolutiva de Negro et al. (2016) e as configurações do
+            MUedit, escrita a partir da descrição do método: um <code>Decomposition</code> com os disparos de cada
+            unidade em amostras, a silhueta e o CoV dos intervalos. O <code>rate_of_agreement</code> dá a taxa de
+            concordância de dois trens, no atraso de até 15&nbsp;ms que dá mais, e o <code>agreement</code> pareia as
+            unidades achadas com as de uma referência, uma a uma (um <code>Agreement</code>). O
+            <code>pyremoto.datasets.load_avrillon2024_grids</code> dá o EMG bruto de cada grade de Avrillon et al. (2024)
+            com os disparos editados e os automáticos do MUedit, e o script
+            <code>python/examples/hdemg_decomposition.py</code> os decompõe de novo; a seção 33 do
+            <code>MODEL-NOTES.md</code> tem a concordância.</p>
         </div>
         <h3 class="mt-14">Ler um conjunto público</h3>
         <div class="prose">

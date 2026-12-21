@@ -895,6 +895,39 @@ anterior, which their descriptions give.
   triangle exactly, the polynomial overestimates ΔF by about 0.35 spikes/s (the tests). Section 17
   of `MODEL-NOTES.md` measures ΔF in A13 against the people.
 
+## Decompose high-density EMG
+
+The EMG of a grid of electrodes holds the discharges of many motor units, and several open datasets
+give only that EMG. `decompose` takes it apart with one method, the convolutive blind source separation
+of Negro et al. (2016) with the settings of MUedit, so that the data of people and the EMG of a model
+go through the same processing (issue #116). It needs the extra `analysis`.
+
+```python
+from pyremoto import agreement, decompose
+from pyremoto.datasets import load_avrillon2024_grids
+
+g = load_avrillon2024_grids("data/avrillon2024", "10% MVC")      # four grids of 64 electrodes
+d = decompose(g.emg[0], g.rate_hz, window=g.window)              # the first grid, on the plateau
+d.discharges, d.sil, d.cov                                       # per unit: samples, silhouette, CoV
+a = agreement(d.discharges, g.edited[0], window=g.window)        # against the edited units
+a.matched(0.3), a.median_roa()
+```
+
+- **`decompose`** filters each channel (20 to 500 Hz), extends the channels with delayed copies (1000
+  extended channels by default, 16 copies for 64 electrodes), whitens them, and runs one iteration of
+  FastICA with `log cosh` per source, from the instant of largest activity not yet used; it refines each
+  source by the coefficient of variation of its intervals, keeps it from a silhouette (SIL) of 0.88, and
+  removes the units found twice. The steps and their sources are in the docstring of
+  `pyremoto.decomposition`. Peel-off and manual editing are not there.
+- **`agreement`** pairs the units found with those of a reference one to one and gives the rate of
+  agreement (RoA) of each pair: the common discharges, within one sample at the lag of up to 15 ms that
+  gives the most, over all the discharges of the two.
+- A grid of 64 electrodes and 20 s at 2048 Hz takes one to three minutes.
+
+`python/examples/hdemg_decomposition.py` decomposes the 32 grids of Avrillon et al. (2024) again and
+measures the agreement with the edited and with the automatic discharges of MUedit (section 33 of
+`MODEL-NOTES.md`).
+
 ## Export
 
 ```python

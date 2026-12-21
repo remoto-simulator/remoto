@@ -20,6 +20,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The decomposition of high-density EMG** (issue #116). pyremoto 0.12.0 has `decompose`, the
+  convolutive blind source separation of Negro et al. (2016) with the settings of MUedit, written from
+  the description of the method with NumPy and SciPy under the MIT license (the code of MUedit is
+  GPL-3.0), so that the EMG of grids of electrodes of people and, later, that of the model go through
+  the same processing; `agreement` and `rate_of_agreement`, the rate of agreement of two decompositions;
+  and `datasets.load_avrillon2024_grids`, the raw EMG of each grid of Avrillon et al. (2024) with its
+  edited and automatic discharges. `python/examples/hdemg_decomposition.py` decomposes their 32 grids
+  again: 585 of the 633 edited units are found (RoA of 0.3 or more), 532 with a RoA of 0.9 or more, with
+  a median RoA of 0.991 (section 33 of `MODEL-NOTES.md`, with its limits: one subject, and a reference
+  that is itself a decomposition). The EMG of a grid simulated by the model, to measure the accuracy
+  against true discharges, is issue #165. No change to the model.
 - **The estimates of the number of motor units, and a threshold that changes from one stimulus to the
   next** (issue #127, engine suffix `flt1`). In the original the same stimulus always fires the same axons.
   The new key `thresholdFluctuation` of the setting `nerveStimulus`, and the field *Threshold fluctuation*

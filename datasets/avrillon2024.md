@@ -19,7 +19,11 @@ the files that were read.
   structures: `signal`, with the EMG of four grids of 64 electrodes (`data`, 265 rows), `fsamp`,
   `target`, the trapezoid shown to the subject, and `path`, the force; `parameters`, the settings of
   the decomposition; and `edition`, with the discharge times after manual editing, one cell per grid
-  (`Distimeclean`, in samples, counted from 1).
+  (`Distimeclean`, in samples, counted from 1). `signal.Dischargetimes` has those of the automatic
+  decomposition, before editing, one row per grid. In `signal.data` the rows 1 to 64 are the first grid,
+  65 to 128 the second, and so on (issue #116: the units of each grid decomposed again from its rows
+  pair with the edited units of the same grid); `signal.EMGmask` leaves out no electrode in the eight
+  files.
 - Sampling rate: **2048 Hz, read** from `signal.fsamp` in each of the eight files.
 - Force: in % of the maximal voluntary contraction (MVC). `target` goes from 0 to the level in the
   file name (10 to 80) and `path` follows it, its plateau averaging 10.4, 20.3, 30.4, 40.0, 49.6,
@@ -34,9 +38,11 @@ the files that were read.
   15 s at 50 and 60% MVC and 10.6 s at 70 and 80% MVC.
 - Used for: issue #94, the recruitment thresholds and the rate coding of the tibialis anterior in a
   trapezoidal contraction, against ReMoto in the same contraction (with `caillet2023`, from the same
-  laboratory and protocol, at 30 and 50% MVC).
+  laboratory and protocol, at 30 and 50% MVC); issue #116, the agreement of the decomposition of
+  pyremoto with the edited and the automatic discharges of the files (section 33 of MODEL-NOTES).
 - Reader: `pyremoto.datasets.load_avrillon2024` (issue #142), which checks the files against the
-  table below; `python/examples/motor_unit_recruitment.py people` measures the people of section 15
+  table below, and `load_avrillon2024_grids` (issue #116), the raw EMG of each grid with its edited and
+  automatic discharges; `python/examples/motor_unit_recruitment.py people` measures the people of section 15
   of MODEL-NOTES with it.
 - Problems: the units of one file are spread over four grids and have to be merged; one subject was
   read.
