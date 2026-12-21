@@ -362,6 +362,36 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
   The public scenarios are now 78; the references of the clone are new, and those of the other 77 do
   not change. No default changes.
+- **The ageing ankle: loss, reinnervation, neuromodulation and the command** (issue #114). Section 35
+  of `MODEL-NOTES.md` puts four changes the model already has into an ankle of about 70 years and asks
+  how much of the instability of the force and of the angle comes from each: 40% of each pool lost from
+  the largest units down (`motoneuronLoss`; the MUNE of the TA of men at 65, McNeil et al. 2005), the
+  units that stay 1.32 times stronger and larger (`reinnervation`; the MUAPs of the older and the young
+  adults of OSF 3maut), `persistentModulation` 0.54 (their ΔF) and a slow common input of depth 0.0055
+  on the command (section 26.3).
+  - **The force at 5% MVC, `projectfr-force-variability-ageing-calibrated` (A23).** The CV of the
+    torque is 2.94 and 3.50% in seeds 1 and 2, 1.59 times the 2.03% of the young model, against 1.44
+    in the people of Tracy (2007). Of the increase of the CV squared, 55% comes from the loss, only
+    through the level: the units lost are never recruited below 10% of the young MVC (the torque is the
+    same bit for bit), and 5% of a smaller maximal torque is a lower torque, where the CV is higher.
+    45% comes from the slow input, whose depth was fitted to the ratio of Tracy. The reinnervation is
+    a pure gain and the neuromodulation does nothing with `gammaCa` 0, both bit for bit. The loss gives
+    a ratio of about 1.33 at every level, where people show none at 10%.
+  - **The triangle of the TA, `delta-f-ta-triangle-ageing-calibrated` (A24).** The pool of A20 keeps 40%
+    of its maximal torque, 10.60 against 26.49 N·m, where McNeil et al. found the strength of the TA of
+    men kept at 65. The median rates at recruitment and at the peak fall from 7.7 and 19.2 to 4.8 and
+    13.3 spikes/s, the direction of the older adults of OSF 3maut and more than twice as much. ΔF stays
+    at zero.
+  - **The position task, `aidp-position-task-s0-ageing-calibrated` (G13).** The changes in the triceps
+    surae, the TA left as it is (it does not fire in this task), and the plateau of the command lowered
+    from 72.46 to 67.06 spikes/s so that the stronger triceps holds about the angle of G4. The SD of the
+    angle is 0.092°, 1.65 times the 0.056° of G4 (seed 1, 4 to 10 s). The loss alone changes nothing,
+    bit for bit; about two thirds of the increase comes from the same torque made by units 1.32 times
+    stronger at a command 7% lower, and the rest from the slow input. No open data give the SD of the
+    angle of older adults (issue #117): it is a prediction.
+
+  The public scenarios are now 81; the references of the three clones are new, and those of the other
+  78 do not change. No default changes.
 
 ### Fixed
 

@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 78 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 81 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 78 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 81 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 78 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 81 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -101,13 +101,13 @@
         <h2>Reading the list, and this page</h2>
         <div class="prose">
           <p class="lead">Every scenario is a JSON file: the whole configuration of a simulation, its duration, its
-            integration step and its random seed. The 78 below are public and read-only (how <b>Run</b>, <b>Edit</b>
+            integration step and its random seed. The 81 below are public and read-only (how <b>Run</b>, <b>Edit</b>
             and <i>My scenarios</i> work is in the <a href="../#editor">quick guide</a>).</p>
           <p>Each entry gives the code and the name as they appear in the simulator, the simulated duration, the scenario id
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 78 scenarios come from is part of what they are:</p>
+          <p>Where the 81 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -161,14 +161,15 @@
           </div>
           <div>
             <dt>Calibrated</dt>
-            <dd><b>13 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
+            <dd><b>16 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
-              two agree. Two on top of <i>Force variability</i> (A14 and A15), five on top of <i>Trapezoidal
+              two agree. Three on top of <i>Force variability</i> (A14, A15 and A23), five on top of <i>Trapezoidal
               contraction of the triceps surae</i> (A16 to A18, A21 and A22), one on top of <i>Trapezoidal contraction of the tibialis
-              anterior</i> (A19), one on top of <i>Triangular contraction of the
-              tibialis anterior</i> (A20) and four on top of <i>H-reflex and M-wave curve</i> (B11 to B14).</dd>
+              anterior</i> (A19), two on top of <i>Triangular contraction of the
+              tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
+              and one on top of <i>Position task (S0, healthy)</i> (G13).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -550,6 +551,53 @@
               Commands) to 59.3 or 137.3 spikes/s for the levels of 10 and 50%. The clone is written from A12 and
               the file <code>scenarios/calibrated/recruitment-triceps-trapezoid-calibrated.diff.json</code>, which
               gives the source of each change.</p>
+          </li>
+          <li id="projectfr-force-variability-ageing-calibrated">
+            <b>A23 &middot; Force variability at 5% MVC of the ageing ankle (calibrated)</b>
+            <i>8 s &middot; projectfr-force-variability-ageing-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-force-variability-ageing-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The triceps surae of A14 in an ageing ankle, about 70 years, held at 5% of its own maximal torque
+              (issue #114, section 35 of MODEL-NOTES.md). Four changes: 40% of the motoneurons of each pool are
+              lost, from the largest down (the loss of the tibialis anterior of men at 65, McNeil et al. 2005);
+              the units that stay adopt their fibres and are 1.32 times stronger and larger, the ratio of the
+              MUAPs of the older and the young adults of the open dataset OSF 3maut; the persistent currents are
+              scaled by 0.54, the ratio of their ΔF there, which changes nothing here, where they are off; and the
+              command carries a slow common input of depth 0.0055. The maximal torque falls from 180.15 to 137.41
+              N&middot;m, and 5% of it takes 71.69 spikes/s, against 77.35 in the young model.</p>
+            <p>From 3 to 7.8 s, in seeds 1 and 2, the CV of the torque is 2.94 and 3.50%, 1.59 times the 2.03% of
+              the young model at 5%, where the older adults of Tracy (2007) have 1.44 times the young in
+              plantarflexion. Of the increase of the CV squared, 55% comes from the loss, only through the lower
+              torque that 5% of a smaller maximum asks for: the units lost are never recruited at that level. 45%
+              comes from the slow input, whose depth was fitted to the ratio of Tracy, and nothing from the
+              reinnervation, a pure gain, or from the neuromodulation. The loss gives the same ratio, about 1.33,
+              at every level, where people show the effect at 2.5 and 5% and not at 10%.</p>
+            <p><b>Look at</b> the statistics of the force under Analysis, from 3 s on. <b>Change</b> the seed: the
+              CV moves by about 0.4 points from one seed to the next. The clone is written from A7 and the file
+              <code>scenarios/calibrated/projectfr-force-variability-ageing-calibrated.diff.json</code>, which gives
+              the source of each change.</p>
+          </li>
+          <li id="delta-f-ta-triangle-ageing-calibrated">
+            <b>A24 &middot; Triangular contraction of the tibialis anterior of the ageing ankle (calibrated)</b>
+            <i>22 s &middot; delta-f-ta-triangle-ageing-calibrated &middot; <a href="../../simulator/en/?scenario=delta-f-ta-triangle-ageing-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The triangle of A20 in an ageing ankle, about 70 years (issue #114, section 35 of MODEL-NOTES.md),
+              with the changes of <a href="#projectfr-force-variability-ageing-calibrated">A23</a>: 40% of the
+              motoneurons of the tibialis anterior lost from the largest down, the units that stay 1.32 times
+              stronger and larger, the persistent currents scaled by 0.54 and a slow common input of depth 0.0055
+              on the command. The maximal torque falls from 26.49 to 10.60 N&middot;m: the largest 40% of the units
+              hold 72% of the twitch tensions of the pool, and units 1.32 times stronger give back little of it,
+              where McNeil et al. (2005) found the strength of the tibialis anterior of men kept at 65. The torque
+              rises to 20% of that maximum in 10 s and comes back down in 10 s, the series of the tract that of
+              A20 scaled down, found in one step.</p>
+            <p>At seed 1 the torque peaks at 2.10 N&middot;m (19.8%) at 11.2 s; 103 motoneurons fire, against 179
+              in A20, and the median unit is recruited at 4.8 spikes/s and peaks at 13.3, against 7.7 and 19.2 in
+              A20. The rates fall with age as in the older adults of the open dataset OSF 3maut (8.6 and 15.3 in
+              the young, 7.2 and 13.4 in the older adults), more than twice as much. ΔF stays at zero (0.14
+              spikes/s), as in A20: the dendritic persistent current is off, and section 17.1 of MODEL-NOTES.md
+              gives what turns it on.</p>
+            <p><b>Look at</b> the raster of the tibialis anterior beside the torque, against that of A20.
+              <b>Change</b> the seed and measure each unit with the function delta_f of pyremoto, as in A13. The
+              clone is written from A13 and the file
+              <code>scenarios/calibrated/delta-f-ta-triangle-ageing-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
           </li>
         </ol>
       </div>
@@ -1163,9 +1211,9 @@
         <h2>Demyelinating diseases</h2>
         <div class="prose">
           <p class="lead">The two tasks of ReMoto_AIDP with its three subjects: the same experiment with healthy axons,
-            with demyelinated ones and with a conduction block. They are meant to be read in threes. The last six are
+            with demyelinated ones and with a conduction block. They are meant to be read in threes. Six more are
             the two tasks of each subject with the other membrane of the motoneuron: the position task (G7 to G9)
-            and the force task (G10 to G12).</p>
+            and the force task (G10 to G12). The last, G13, is the position task of S0 in an ageing ankle.</p>
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
@@ -1308,6 +1356,28 @@
               of the soleus fire at the soma and never reach the muscle, and the block leaves the gastrocnemii
               almost silent: at this command their recruitment stops just above the 65% of the pool that the block
               cuts, so the torque is almost all of the soleus.</p>
+          </li>
+          <li id="aidp-position-task-s0-ageing-calibrated">
+            <b>G13 &middot; Position task of the ageing ankle (calibrated)</b>
+            <i>10.5 s &middot; aidp-position-task-s0-ageing-calibrated &middot; <a href="../../simulator/en/?scenario=aidp-position-task-s0-ageing-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The position task of <a href="#aidp-position-task-s0">G4</a> in an ageing ankle, about 70 years
+              (issue #114, section 35 of MODEL-NOTES.md), with the changes of
+              <a href="#projectfr-force-variability-ageing-calibrated">A23</a> in the triceps surae: 40% of the
+              motoneurons lost from the largest down, the units that stay 1.32 times stronger and larger, the
+              persistent currents scaled by 0.54 and a slow common input of depth 0.0055 on the command; the
+              tibialis anterior, which does not fire in this task, is left as it is. With the plateau of G4, 72.46
+              spikes/s, the stronger triceps holds the foot at −0.355° instead of −0.120°, so the plateau is
+              lowered to 67.06 spikes/s, the fourth step of a secant on the mean angle at seed 1: −0.061° with the
+              loss and the reinnervation, −0.079° with all changes.</p>
+            <p>From 4 to 10 s, low-passed at 20 Hz, the SD of the angle is 0.092°, 1.65 times the 0.056° of G4.
+              The loss alone changes nothing, bit for bit: the units lost are not recruited here. The same torque against the load comes from units 1.32 times stronger at a command 7% lower, about two thirds of the
+              increase (0.082 to 0.097° at the plateaus from 67.06 to 69.4 spikes/s), and the slow input alone
+              takes G4 from 0.056 to 0.061°. No open data give the SD of the angle of older adults (issue #117):
+              this is a prediction of the model.</p>
+            <p><b>Look at</b> the angle of the ankle beside that of G4. <b>Change</b> the seed: the mean angle of
+              one seed moves by about 0.03°. The clone is written from G4 and the file
+              <code>scenarios/calibrated/aidp-position-task-s0-ageing-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
           </li>
         </ol>
       </div>

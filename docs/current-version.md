@@ -953,6 +953,9 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `delta-f-ta-triangle-calibrated` | *Triangular contraction of the tibialis anterior with the whole pool (calibrated)*: `delta-f-ta-triangle` with the keys of `recruitment-ta-maximal-calibrated` (`tractSizeWeight` 1.75 and the twitch tensions scaled to a sum of 674 N) and the series of the tract calibrated again to the triangle of 20% of its maximal torque, 26.49 N·m (issue #160) | 22 s |
 | `recruitment-triceps-maximal-calibrated` | *Maximal contraction of the triceps surae with the whole nuclei (calibrated)*: `recruitment-triceps-trapezoid` with the tract in a Poisson process at a constant 300 spikes/s, `tractSizeWeight` 1.75 in the soleus and in both gastrocnemii, and the twitch tensions of each muscle scaled to the forces of the Hill muscle, 3586, 1306 and 606 N, at which the three nuclei fire whole with the median S unit at 36 to 37 Hz (issue #164) | 2.5 s |
 | `recruitment-triceps-trapezoid-calibrated` | *Trapezoidal contraction of the triceps surae with a stronger afterhyperpolarization (calibrated)*: `recruitment-triceps-trapezoid` with the keys of `recruitment-triceps-maximal-calibrated`, six times the `GMAX` of `gKQ` in the S, FR and FF units of the soleus and both gastrocnemii, and its trapezoid rising to 144.0 spikes/s, 30% of its maximal torque of 198.3 N·m (issue #161) | 17 s |
+| `projectfr-force-variability-ageing-calibrated` | *Force variability at 5% MVC of the ageing ankle (calibrated)*: `projectfr-force-variability` with the command of `projectfr-force-variability-10-calibrated` (gamma order 7) at 71.69 spikes/s, 5% of the maximal torque of the variant, and the four changes of an ankle of about 70 years in the triceps surae: `motoneuronLoss` 0.4, `reinnervation` 0.1202, 0.1467 and 0.1466 (the units that stay 1.32 times stronger), `persistentModulation` 0.54 and a slow common input of depth 0.0055 on the tract (issue #114) | 8 s |
+| `delta-f-ta-triangle-ageing-calibrated` | *Triangular contraction of the tibialis anterior of the ageing ankle (calibrated)*: `delta-f-ta-triangle` with the keys of `delta-f-ta-triangle-calibrated` and the same four changes in the TA (`reinnervation` 0.1245), its triangle scaled to 20% of the maximal torque of the variant, 10.60 N·m (issue #114) | 22 s |
+| `aidp-position-task-s0-ageing-calibrated` | *Position task of the ageing ankle (calibrated)*: `aidp-position-task-s0` with the same four changes in the triceps surae (`reinnervation` 0.1346, 0.0801 and 0.0799 with the twitches of Raikova of this task), the TA left as it is, and the plateau of the command lowered to 67.06 spikes/s, which holds about the mean angle of the original (issue #114) | 10.5 s |
 | `m-wave-supramaximal` | *Supramaximal M wave, healthy*: `projectfr-h-reflex-m-wave-calibrated` with one pulse of 25 mA on the PTN, above every motor axon of the soleus, and 200 ms, so the twitch is seen whole; the healthy scenario of task 5 of the teaching guide (issue #113) | 0.2 s |
 | `m-wave-motoneuron-loss` | *Supramaximal M wave after motoneuron loss*: the one above with half the motoneurons of the soleus lost, from the largest (`motoneuronLoss` 0.5), and 0.65 of their fibres reinnervated by the units that stay (`reinnervation`) | 0.2 s |
 | `ankle-clonus-healthy` | *Ankle clonus test, healthy gain*: `ankle-clonus` with the Ia→motoneuron gain of the triceps surae of S0, 0.3 µS, half that of E9; the foot comes back to rest after the push (issue #113) | 6 s |
@@ -1113,6 +1116,18 @@ both gastrocnemii is 6 times that of configuration 24, and the trapezoid rises f
 spikes/s, the rate that gives 30% of 198.3 N·m, the torque of the same keys with the tract in a
 Poisson process at 300 spikes/s (seeds 1 to 3). It was measured at 10, 30 and 50% with seeds 1 to
 5, against the keys of the maximal clone alone and four times the `GMAX`.
+`projectfr-force-variability-ageing-calibrated`, `delta-f-ta-triangle-ageing-calibrated` and
+`aidp-position-task-s0-ageing-calibrated` are the ageing ankle of issue #114 (section 35 of
+`MODEL-NOTES.md`): 40% of each pool lost from the largest down, the units that stay 1.32 times
+stronger and larger, `persistentModulation` 0.54 and the rate of the tract times 1 + 0.0055·s(t), s
+the slow input of section 26.3 at seed 1. The fraction R of each pool was read from the engine: the
+factor is 1 + R·lost/kept with the sums of `gpeak · twTet` (Raikova's in the position task). The
+force clone runs at 5% of its own maximal torque, 137.41 N·m (the tract in a Poisson process at 250
+spikes/s), and was measured with seeds 1 and 2 against the young model at 77.35 spikes/s; the TA
+clone at 20% of its own, 10.60 N·m (Poisson at 400 spikes/s), with seed 1 against A20. The
+position clone keeps the TA as it is (it does not fire in that task) and lowers the plateau of the
+command from 72.46 to 67.06 spikes/s, the fourth step of a secant on the mean angle of G4 at seed 1,
+and was measured from 4 to 10 s with the angle low-passed at 20 Hz.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`

@@ -27,9 +27,12 @@ def _text(path: Path) -> str:
 
 def test_there_are_the_clones_of_the_first_batch():
     assert [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS] == [
+        "aidp-position-task-s0-ageing-calibrated",
+        "delta-f-ta-triangle-ageing-calibrated",
         "delta-f-ta-triangle-calibrated",
         "projectfr-force-variability-10-calibrated",
         "projectfr-force-variability-30-calibrated",
+        "projectfr-force-variability-ageing-calibrated",
         "projectfr-h-reflex-m-wave-calibrated",
         "projectfr-h-reflex-m-wave-depression-calibrated",
         "projectfr-h-reflex-m-wave-ia-calibrated",

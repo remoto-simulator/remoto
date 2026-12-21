@@ -43,6 +43,9 @@ The status is what the comparison found, in its condition only:
 | Peak rate and rate at recruitment in that contraction | A13 as published | OSF 3maut, the young adults (CC BY 4.0) | peak 14.3 [11.8, 16.2] spikes/s, against 15.3 [13.8, 16.9]; at recruitment 5.5 [3.2, 7.4], against 8.6 [7.4, 10.2] | seeds 1 to 5, step 0.05 ms | reproduces (peak); does not reproduce (at recruitment) | section 17 |
 | ΔF in that contraction in the clone with the whole pool of the TA | A20 (`delta-f-ta-triangle-calibrated`) as published | OSF 3maut, the young adults (CC BY 4.0) | −0.03 [−0.45, 0.41] spikes/s over 574 units (medians of the seeds −0.10 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (`gammaCa` 0) | seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 17 |
 | Peak rate and rate at recruitment in that contraction in the clone with the whole pool of the TA | A20 as published | OSF 3maut, the young adults (CC BY 4.0) | peak 18.9 [16.1, 21.0] spikes/s, against 15.3 [13.8, 16.9]; at recruitment 7.3 [4.8, 9.1], against 8.6 [7.4, 10.2], with the median 0.1 spikes/s below the first quartile of the people (5.5 in A13) | seeds 1 to 5, step 0.05 ms | does not reproduce (peak, at recruitment) | section 17 |
+| Maximal torque of dorsiflexion, older against young adults | A24 (`delta-f-ta-triangle-ageing-calibrated`) with the tract in a Poisson process at 400 spikes/s, against A20 | McNeil et al. (2005), the abstract | 40% of the young model, 10.60 against 26.49 N·m: the largest 40% of the units hold 72% of the twitches, and the units that stay are 1.32 times stronger; the people keep their strength at about 65, with a MUNE 39% lower | seed 1, 5 s, the mean from 2 to 4.9 s, step 0.05 ms | does not reproduce | section 35 |
+| Peak rate and rate at recruitment in the triangle of the TA, older against young adults | A24 as published, against A20 | OSF 3maut, the young and the older adults (CC BY 4.0) | medians from 7.7 to 4.8 spikes/s at recruitment and from 19.2 to 13.3 at the peak (−38 and −31%), against from 8.6 to 7.2 and from 15.3 to 13.4 (−16 and −13%): the direction of people, more than twice as much | seed 1, step 0.05 ms | does not reproduce | section 35 |
+| ΔF in the triangle of the TA in the ageing variant | A24 as published | OSF 3maut, the older adults (CC BY 4.0) | 0.14 [−0.44, 0.83] spikes/s over 70 units, against 2.51 (units) and 2.29 (participants): the dendritic persistent current is off, as in A20; section 17.1 gives what turns it on | seed 1, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 35 |
 | Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | 0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56 | seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups | does not reproduce | section 11 |
 | Coherence between two muscles, below that within each | `projectfr-force-variability` as published | Hug et al. (2021, JAP) (CC BY 4.0) | about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24 | seeds 1 to 4, 6 to 16 s | does not reproduce | section 11 |
 | Torque SD in a sustained plantarflexion near 47% MVC | `projectfr-force-variability` as published | Watanabe et al. (2013), Table 3 (published values) | 0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects) | seeds 1 to 4, 6 to 16 s | reproduces | section 11 |
@@ -53,6 +56,8 @@ The status is what the comparison found, in its condition only:
 | Force SD and coherence of a few units within one muscle together, isometric plantarflexion at 10, 30 and 50% MVC, with a slow input of each muscle's own | `projectfr-force-variability` with the commands of the 2013 study for 10, 30 and 50%, one tract per muscle, each with a slow input of its own of 2 or 5% (not the default) | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | at 2%, coherence 0.19 to 0.54, below the people's medians in every muscle and level, with a torque SD of 0.39, 0.62 and 0.86% MVC, 2.6, 1.7 and 1.4 times the people's medians and above their third quartile in every seed; at 5%, coherence above the people's third quartile in the 8 muscles and levels with more than one subject, and torque SD 3.1 to 6.1 times their medians | seeds 1 to 4, 6 to 16 s; people as the rows above | does not reproduce | section 11 |
 | Slope of the torque SD against the mean torque, log-log, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | 0.38 (95% CI 0.26 to 0.50), against 0.80 (0.63 to 0.97); 0.62 (0.51 to 0.72) with the rate of each level calibrated on its torque | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
 | Torque SD and CV across the levels, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | the SD rises up to 60% and falls at 70 and 80%, and the CV falls from 1.0 to 0.26%; in the people the SD rises to the end and the CV stays near 1.3% | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
+| CV of the torque at 5% of each one's own MVC in plantarflexion, older against young adults | A23 (`projectfr-force-variability-ageing-calibrated`) as published, against A14 with its command at 77.35 spikes/s | Tracy (2007), the abstract | 1.59 times the young (2.94 and 3.50%, against 1.82 and 2.24%), against 1.44 (1.78 and 1.24%). The depth of the slow input was fitted to that ratio, so only the part of the loss, 1.35 times, is a result | seeds 1 and 2, 8 s, 3 to 7.8 s, step 0.05 ms | open | section 35 |
+| Ratio of the CV of the torque of older and young adults across the levels, plantarflexion at 2.5 to 10% MVC | A14 with the loss and the reinnervation of A23, at constant commands | Tracy (2007), the abstract | about 1.33 at every level (1.32 at 5%, 1.36 at 10%): the ratio is that of the MVCs to the power 0.52, from the power law of the SD; people have 1.54 at 2.5%, 1.44 at 5% and none at 10% | seed 1, 5 s, 2 to 4.9 s, interpolated in log between 72, 80 and 88 spikes/s | does not reproduce (at 10%) | section 35 |
 | Force of the muscle while it lengthens (force–velocity above 1) | the Hill muscle | the range of the literature, 1.4 to 1.8 times the isometric force | 1.58 in the slow fibres and 1.45 in the fast ones | the equations, not a run | reproduces | section 7 |
 | Mean and median frequency of the EMG of the soleus in the position task, subjects S0, S1 and S2 | `aidp-position-task-s0` to `-s2` as published | Cardoso de Oliveira et al. (2022), Table 4 (published values) | mean 126.9, 148.0 and 154.2 Hz, against 122.6, 146.6 and 145.3 Hz; median 115.5, 140.9 and 146.5 Hz, against 112.8, 141.4 and 138.1 Hz | ten seeds, 4 to 10 s | reproduces (S2 6% above) | `CHANGELOG.md`, the ReMoto_AIDP scenarios place their units at random (issue #85) |
 | Supramaximal CMAP of the TA and the SOL, baseline to the negative peak, with the default MUAP | `projectfr-h-reflex-m-wave` with the TA, GM and GL pools switched on | Simon et al. (2015), 22 controls (published values) | 2.28 and 5.13 mV, against 4.8 ± 0.3 and 11.3 ± 0.7 mV (mean ± SE): about 0.46 of both | 25 mA on the CPN or the PTN, seed 1, `emg-bruto`, 2 to 20 ms after the pulse | does not reproduce | issue #82 |
@@ -664,10 +669,10 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 78 public scenarios and the old database configurations
+## 3. The 81 public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 78 public scenarios, which are the
+exported from the legacy database; `PublicScenariosTest` runs the 81 public scenarios, which are the
 ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
@@ -701,7 +706,7 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 78 public scenarios escape it because the conversions
+state of the database configurations. The 81 public scenarios escape it because the conversions
 brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
 accident again.
 
@@ -1736,15 +1741,15 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 78 public scenarios:
-- 61 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 81 public scenarios:
+- 64 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
 - `projectfr-h-reflex-m-wave-depression-calibrated` and `projectfr-h-reflex-m-wave-root-calibrated`,
   of configuration 24, have "D" in all 30, with 4500 ms and 1.7% (below, issue #151, and section
   14.4);
 - the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
   3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
   (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the other 76 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
+- every Ia→motoneuron row of the other 79 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
   type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
@@ -7479,3 +7484,207 @@ grid. The fibres are a sample of a tenth. The amplitude of the EMG was not compa
 the files of Avrillon et al. do not say in what unit their EMG is.
 
 No default of the model changes, and no scenario uses MyoGen.
+
+## 35. The ageing ankle: loss, reinnervation, neuromodulation and the command
+
+The question of issue #114: in an ankle of about 70 years, how much of the instability of the
+force and of the angle comes from each of four changes the model already has — the loss of motor
+units from the largest down (`motoneuronLoss`, issue #80), the reinnervation of their fibres by the
+units that stay (`reinnervation`, issue #91), less neuromodulation (`persistentModulation`, issue
+#96) and the descending command (a slow common input, section 26.3).
+
+**The variant.** Each change is set from a measure of people where one is open, and otherwise from
+the abstract of a study:
+
+| change | value | from |
+|---|---|---|
+| loss | 40% of each pool, the largest units first | the tibialis anterior of men: a MUNE of 91 at about 65 years against 150 in the young (McNeil et al. 2005, doi:10.1002/mus.20276, the abstract). Dalton et al. (2008, doi:10.1002/mus.20984, the abstract) found no significant loss in the soleus at about 75, so in the soleus 40% is an upper bound |
+| reinnervation (uniform rule) | the fraction that makes every unit that stays 1.32 times stronger and larger: R = 0.1202 (SOL), 0.1467 (MG), 0.1466 (LG), 0.1245 (TA) with the twitches of the force task and of the TA of A20 (`delta-f-ta-triangle-calibrated`, whose tensions are those of A13 scaled, so lost/kept is the same); 0.1346 (SOL), 0.0801 (MG) and 0.0799 (LG) with the twitches of Raikova of the position task, where the TA does not fire and is left as it is | the ratio of the median MUAP amplitudes of the old (61 to 79 years) and the young adults of OSF 3maut, 0.168 and 0.127 mV (`datasets/osf-3maut.md`) |
+| neuromodulation | `persistentModulation` 0.54 | the ratio of the medians of ΔF per participant, old and young of OSF 3maut, 2.29 and 4.24 spikes/s |
+| command | the rate of the tract times 1 + d·s(t), s the slow input of section 26.3 (seed 1); d = 0.0055 | d is the depth that brings the coefficient of variation of the torque at 5% MVC to 1.44 times that of the young model, the ratio of the old (73 ± 6 years) and the young of Tracy (2007, doi:10.1007/s00421-007-0538-0, the abstract) in plantarflexion, 1.78 and 1.24%; Castronovo et al. (2018, doi:10.1152/jn.00093.2018, the abstract) tie the loss of steadiness with age (R² 0.6, the TA at 20% MVC, 24 to 75 years) to more common synaptic input at low frequencies |
+
+**The fraction that gives 1.32.** The factor of the uniform rule is 1 + R · lost/kept, with the sums
+of the peak of the twitch times its twitch–tetanus ratio (Raikova's in a muscle that uses them).
+The sums were read from the engine, not computed: with the same loss and the spikes the same, the
+force of each muscle with R divided by that without is the factor, constant to the last digit. In
+the triceps of `projectfr-force-variability`, lost/kept is 2.662 in the soleus, 2.181 in the medial
+and 2.183 in the lateral gastrocnemius; in the TA of `delta-f-ta-triangle-calibrated`, 2.571; with the
+twitches of Raikova of `aidp-position-task-s0`, 2.377, 3.995 and 4.003, read from the activation of
+each muscle in its first 10 ms (its force has a passive part), with the command at 150 spikes/s from
+the start so that all three fire before the feedback parts the two runs. A first try with
+R = 0.17 and 0.25, from the peaks of the twitches alone, gave factors of 1.45 to 1.55; its runs were
+converted exactly (below), not repeated.
+
+**The runs.** The triceps of `projectfr-force-variability-10-calibrated` (isometric, the command of
+Watanabe et al. 2013 in a gamma process of order 7), seed 1 unless said, step 0.05 ms. The runs at
+constant commands, and those of the young model and of the first try at 5% MVC, used the engine
+`remoto-legacy-2b5-…-spm1-xtk1` (master 8a17bfa0); the rest used `…-xtk1-tsw1` (729658ac, issue #159,
+whose key only A24 sets). The first second of the young run at 5% MVC is the same in both, torque,
+forces and spikes, bit for bit. The maximal torque is that of section 15: the tract in a Poisson
+process at 250 spikes/s, 5 s, the mean from 2 to 4.9 s. The torque at a constant command: 5 s, the
+mean and the detrended SD from 2 to 4.9 s, filtered at 25 Hz (`steady`). The force at 5% MVC: 8 s,
+3 to 7.8 s.
+
+**The loss of the largest units changes nothing below 10% of the young MVC, bit for bit.** At 72, 80
+and 88 spikes/s (3.0, 6.2 and 10.2% of the young MVC) the torque with 40% of each pool lost is the
+torque without the loss, sample for sample: the units lost are never recruited there, and the loss
+draws nothing. It lowers the maximal torque from 180.15 to 104.09 N·m (58%), and with it the level
+that a fraction of the MVC asks for.
+
+**The uniform reinnervation is a pure gain.** With the spikes unchanged (bit for bit, the triceps has
+no feedback here) the force of each muscle is multiplied by its factor, and the torque is the sum of
+the three forces times arms that do not move (0.0414, 0.0428 and 0.0436 m, fitted on the young run at
+72 spikes/s; residual 0.001 N·m against an SD of 0.17). With 1.32 in every muscle, the maximal torque
+and every submaximal torque grow 1.32 times: 137.41 N·m (76% of the young), and at each command the
+same level in % of the own MVC as with the loss alone (5.17, 10.75 and 17.65%). So at 5% of its own
+MVC the old triceps is the triceps with the loss at 71.69 spikes/s, times 1.32, with the same CV. The
+same arithmetic converts the runs of the first try: the torque plus Σ arm · (1.32/f − 1) · force of
+each muscle. Converted back to a factor of 1, a run of the first try gives the run with the loss alone
+within 5·10⁻⁴ N·m.
+
+**The neuromodulation does nothing here.** `gammaCa` is 0 in the three scenarios, as in the original
+database; with it the pulse membrane has no persistent current, and `persistentModulation` scales
+only that current (section 10). At 0.54 the torque and the spikes of the triceps are the same, bit for
+bit (1 s, seed 1). It stays in the variant as its declared intent; ΔF in the model stays at zero with
+or without it (section 17), and section 17.1 shows the change it stands for, with the current on.
+
+**The force at 5% MVC.** Each model at 5% of its own maximal torque, 8 s, measured from 3 to 7.8 s
+(`steady`: 25 Hz, detrended):
+
+| | command (spikes/s) | torque (N·m) | CV of the torque (%) | Tracy (2007), plantarflexion at 5% |
+|---|---|---|---|---|
+| young | 77.35 | 8.98 and 8.86 | 1.82 and 2.24 (seeds 1 and 2) | 1.24 |
+| the loss alone | 71.69 | 5.18 | 2.81 (seed 1) | |
+| the loss and the reinnervation | 71.85 | 6.93 and 6.95 | 2.96 and 2.48 (seeds 1 and 2; the runs of the first try, converted) | |
+| all changes, d = 0.0055 | 71.69 | 6.91 and 6.85 | 2.94 and 3.50 (seeds 1 and 2) | 1.78 |
+| the command alone, d = 0.0055 | 77.35 | 8.96 | 2.85 (seed 1) | |
+
+The loss, through the level alone, takes the mean CV from 2.03 to 2.75%, 1.35 times; Tracy's old
+adults have 1.44 times that of the young. The slow input fills the rest: with d = 0.01 the CV of the
+old model at seed 1 goes from 2.96 to 3.45%, and summing in quadrature, d = 0.0055 brings the mean to
+1.44 times 2.03, 2.91%. Run with it, all changes give 2.94 and 3.50%, a mean of 3.22, 1.59 times the
+young: in seed 1 the slow input left the CV where the loss put it (2.96 without it), in seed 2 it took
+it from 2.48 to 3.50. The CV moves by 0.4 between two seeds of the young model, and d is poorly
+determined: a mean CV of the old 0.2 lower or higher gives d from about 0.008 to 0. Alone, in the
+young model at seed 1, the same input takes the CV from 1.82 to 2.85%. The input is slow (below 5 Hz)
+and the window is 4.8 s: its covariance with the slow fluctuation the model has without it is large in
+one window, so it adds a different amount to each seed, and a run without it at another rate (2.96%,
+at 71.85 spikes/s) is not a paired control.
+
+**The decomposition of the force.** In the variance of the torque relative to its mean (CV², mean of
+the seeds of each row above), from the young model (4.16 %²) to all changes (10.45 %²):
+
+| change | CV² added (%²) | share of the increase | how it was measured |
+|---|---|---|---|
+| loss of the largest units | 3.43 | 55% | through the level alone: the young CV at the lower command of 5% of a smaller MVC (3 runs, 2 seeds) |
+| reinnervation (uniform rule) | 0 | 0 | exactly: a gain of 1.32 on every force, the spikes the same bit for bit |
+| neuromodulation | 0 | 0 | exactly: no persistent current with `gammaCa` 0, the runs the same bit for bit |
+| the command, d = 0.0055 | 2.85 | 45% | all changes against the loss and the reinnervation (2 seeds each); d fitted to Tracy's ratio, so this share is the remainder, not a prediction |
+
+The two shares that are not zero carry the spread of two seeds: the CV of one seed moves by about
+0.4 percentage points.
+
+**Why the loss gives 1.33 at every level.** At a constant command the SD of the torque grows as its
+mean to the power 0.48 [0.25, 0.71] (`power_law`, 72, 80 and 88 spikes/s, seed 1, 2 to 4.9 s): the
+same exponent in the three models, since the loss changes nothing there and the reinnervation
+multiplies both. The old model at a given % of its own MVC runs at the command at which the young one
+gives that % of 104.09 N·m, the MVC with the loss alone; its CV is that of the young at that command.
+So the ratio of the CVs is (180.15/104.09)^0.52 = 1.33, whatever the level: 1.32 at 5% and 1.36 at
+10% in those runs (interpolated in log, seed 1, the shorter window). Tracy's people show the effect
+at 2.5 and 5% (1.54 and 1.44) and not at 10% (the CVs alike) or above; the model does not have that
+dependence on the level. Whether the slow input, proportional to the rate, changes that was not
+measured at 10%.
+
+**The position task.** `aidp-position-task-s0` (G4): the foot free from 5° on against 1.2 N·m, the
+tract at 72.46 spikes/s from 2 s on, with the feedback of the task. Runs of 10.5 s, seed 1, the angle
+low-passed at 20 Hz and its mean and SD from 4 to 10 s (`steady`). The TA does not fire in this task,
+so the changes are put in the triceps only, with the R of the twitches of Raikova. The load is a
+torque, not a fraction of the MVC, and at the plateau of the young the stronger old triceps pulls the
+foot further: the plateau was lowered by a secant on the mean angle until the old model held about the
+angle of the young.
+
+| | plateau (spikes/s) | mean angle | SD of the angle |
+|---|---|---|---|
+| young (G4) | 72.46 | −0.120° | 0.0559° |
+| the loss alone | 72.46 | the same, bit for bit | the same |
+| the loss and the reinnervation | 72.46 | −0.355° | 0.0665° |
+| | 69.40 | −0.198° | 0.0817° |
+| | 67.878 | −0.148° | 0.0968° |
+| | 67.06 | −0.061° | 0.0819° |
+| all changes, d = 0.0055 (G13) | 67.06 | −0.079° | 0.0923° |
+| the command alone, d = 0.0055 | 72.46 | −0.137° | 0.0614° |
+
+The secant stopped at its fourth step, 67.06 spikes/s. The mean angle of one seed moves by about
+0.03° around the line through the four steps (residuals −0.025 to +0.020°), and that line puts the
+angle of the young at 67.8 spikes/s. The SD does not follow the plateau there: 0.082 to 0.097° at the
+three lower ones, all above the 0.056° of the young.
+
+**The decomposition of the angle.** In the variance of the angle (SD², seed 1), from the young
+(0.00312 deg²) to all changes (0.00852 deg²):
+
+| change | SD² added (deg²) | share of the increase | how it was measured |
+|---|---|---|---|
+| loss of the largest units | 0 | 0 | exactly: the units lost are not recruited in this task, and the run is the same bit for bit |
+| reinnervation, at the plateau that holds the angle | 0.00359 | 66% | the loss and the reinnervation at 67.06 spikes/s against the young; 0.00355 and 0.00625 at 69.40 and 67.878 |
+| neuromodulation | 0 | 0 | no persistent current in the pulse membrane with `gammaCa` 0 |
+| the command, d = 0.0055 | 0.00181 | 34% | all changes against the loss and the reinnervation at 67.06; alone, in the young, 0.00064 |
+
+Here the share is that of the reinnervation and not that of the loss, unlike the force at 5% MVC.
+The load is the same torque in both models, and the units that stay, 1.32 times stronger, make it at
+a command 7% lower; in the force task the target is a fraction of each one's own MVC, and the
+reinnervation multiplies the torque and its SD together. With one seed, the SD of the loss and the
+reinnervation at the three lower plateaus spans 0.082 to 0.097°, and at 67.878 spikes/s it is above
+that of all changes at 67.06: the share of the slow input, a third, is inside the spread of one seed.
+No open data give the SD of the angle of older adults at the ankle (issue #117), so G13 is a prediction
+of the model.
+
+**The triangle of the TA.** The pool of A20 (`delta-f-ta-triangle-calibrated`, issue #160: the
+whole pool at the rates of people) with all changes: lost/kept is 2.571 there too (the twitch
+tensions of A20 are those of A13 scaled), so R = 0.1245. **The old TA keeps 40% of its strength**:
+10.60 N·m against 26.49 (the tract in a Poisson process at 400 spikes/s, 5 s, 2 to 4.9 s, seed 1). In
+the whole pool the largest 40% of the units hold 72% of the sum of the twitches, and units 1.32 times
+stronger give back little of it. McNeil et al. (2005, the abstract) found the strength of the TA not
+reduced before 80, with a MUNE 39% lower at 65: in the model the loss of the largest units and the
+growth of the MUAP of people cannot go with a strength that stays; the survivors would have to grow
+3.57 times (R = 1) to give it back. The triangle of the old TA is that of A20 rescaled to 20% of its
+own maximal torque: every 100 ms the rate that the calibration of A20 gives to 5.717/20 of its torque
+(found in one step: a peak of 2.136 N·m against 2.120 in 11.6 s), with the slow input of the command
+(d = 0.0055) and `persistentModulation` 0.54. Seed 1, 22 s, `delta_f` with its defaults (section 17):
+
+| | young (A20) | old | OSF 3maut, young → old (61 to 79) |
+|---|---|---|---|
+| peak of the torque | 19.3% of 26.49 N·m at 11.1 s | 19.8% of 10.60 N·m at 11.2 s | 20% MVC |
+| units that fire | 179 | 103 | |
+| ΔF, median [quartiles] (spikes/s) | 0.04 [−0.38, 0.52], 114 units | 0.14 [−0.44, 0.83], 70 units | 4.23 → 2.51 (units); 4.24 → 2.29 (participants) |
+| rate at recruitment, median | 7.7 | 4.8 | 8.6 → 7.2 |
+| rate at derecruitment, median | 6.8 | 3.8 | 6.2 → 6.4 (participants) |
+| peak rate, median | 19.2 | 13.3 | 15.3 → 13.4 |
+
+The rates fall with age in the model as in people, more than twice as much: −38% at recruitment and −31%
+at the peak, against −16% and −13%. At 20% of an MVC that is 40% of the young one, the old TA works
+at 2.1 N·m, 8% of the young MVC, and its command is that much lower. ΔF stays at zero in both: with
+`gammaCa` 0 the dendritic current is off, so the change of people, half the ΔF of the young, is not
+there. Section 17.1 (issue #162) gives the ΔF of the young with `THRESHOLDCA` at 0.75 of the threshold
+of the spike and `gammaCa` 2, and halving `gammaCa` brings it to that of the older adults; that setup
+has no clone, by the decision of the authors, so the ageing of ΔF is in that section and not in these
+scenarios.
+
+**The decomposition, in one line.** At 5% MVC, the instability of the force grows through the loss,
+by the level that a smaller MVC asks for (55% of the CV² added), and through the slow input of the
+command (45%, fitted). In the position task it grows through the reinnervation, by the lower command
+that stronger units need for the same load (66%), and through the slow input (34%). The loss alone
+changes neither, bit for bit, and the neuromodulation does nothing with `gammaCa` 0. In the TA the
+loss, which the reinnervation cannot make up for, sets the maximal torque (40% of the young) and with
+it the rates of the triangle (−38% at recruitment).
+
+**What this does not say.**
+
+- The parameters come from abstracts (McNeil, Dalton, Tracy, Castronovo) and from the open values
+  of OSF 3maut; the loss is that of the TA, put in all four pools.
+- There is no open target of the steadiness of the torque or of the deviation of the angle of older
+  adults at the ankle (issue #117): d is fitted to a ratio from an abstract, so the share of the
+  command is the remainder, not a prediction.
+- Two seeds in the force at 5% MVC, one in the position task and in the TA; the CV of the torque
+  moves by 0.4 points and the mean angle by about 0.03° from one seed to the next.
+- The EMG of gait of Van Criekinge et al. (2023, CC0) is not used: the model has no gait.
+- Orssatto et al. (2021) is cited for the method of ΔF only; its values carry no licence.

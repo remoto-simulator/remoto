@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 78 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 81 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 78 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 81 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 78 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 81 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -101,13 +101,13 @@
         <h2>Lendo a lista, e esta página</h2>
         <div class="prose">
           <p class="lead">Todo cenário é um arquivo JSON: a configuração inteira de uma simulação, a duração dela, o
-            passo de integração e a semente dos sorteios. Os 78 abaixo são públicos e só de leitura (como funcionam
+            passo de integração e a semente dos sorteios. Os 81 abaixo são públicos e só de leitura (como funcionam
             <b>Rodar</b>, <b>Editar</b> e <i>Meus cenários</i> está no <a href="../#editor">guia rápido</a>).</p>
           <p>Cada verbete traz o código e o nome como aparecem no simulador, a duração simulada, o id
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 78 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 81 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -157,14 +157,15 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>13 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>16 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
-              batem. Dois em cima de <i>Variabilidade da força</i> (A14 e A15), cinco em cima de <i>Contração em
+              batem. Três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), cinco em cima de <i>Contração em
               trapézio do tríceps sural</i> (A16 a A18, A21 e A22), um em cima de <i>Contração em trapézio do tibial anterior</i>
-              (A19), um em cima de <i>Contração em triângulo do tibial anterior</i> (A20) e
-              quatro em cima de <i>Curva do reflexo H e da onda M</i> (B11 a B14).</dd>
+              (A19), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
+              de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
+              saudável)</i> (G13).</dd>
           </div>
         </dl>
         <div class="prose">
@@ -537,6 +538,53 @@
               137,3 disparos/s para os níveis de 10 e 50%. O clone é escrito a partir do A12 e do arquivo
               <code>scenarios/calibrated/recruitment-triceps-trapezoid-calibrated.diff.json</code>, que dá a fonte
               de cada mudança.</p>
+          </li>
+          <li id="projectfr-force-variability-ageing-calibrated">
+            <b>A23 &middot; Variabilidade da força a 5% da CVM do tornozelo que envelhece (calibrada)</b>
+            <i>8 s &middot; projectfr-force-variability-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural do A14 num tornozelo que envelhece, por volta dos 70 anos, mantido a 5% do seu
+              próprio torque máximo (issue #114, seção 35 do MODEL-NOTES.md). Quatro mudanças: 40% dos
+              motoneurônios de cada núcleo se perdem, dos maiores para baixo (a perda do tibial anterior de homens
+              aos 65 anos, McNeil et al. 2005); as unidades que ficam adotam as fibras e ficam 1,32 vez mais
+              fortes e maiores, a razão dos MUAPs dos idosos e dos jovens do conjunto aberto OSF 3maut; as
+              correntes persistentes são multiplicadas por 0,54, a razão do ΔF deles ali, o que não muda nada
+              aqui, onde elas estão desligadas; e o comando leva uma entrada comum lenta de profundidade 0,0055. O
+              torque máximo cai de 180,15 para 137,41 N&middot;m, e 5% dele pedem 71,69 disparos/s, contra 77,35 no
+              modelo jovem.</p>
+            <p>De 3 a 7,8 s, nas sementes 1 e 2, o CV do torque é de 2,94 e 3,50%, 1,59 vez os 2,03% do modelo
+              jovem a 5%, quando os idosos de Tracy (2007) têm 1,44 vez o dos jovens na flexão plantar. Do aumento
+              do quadrado do CV, 55% vêm da perda, só pelo torque menor que 5% de um máximo menor pedem: as
+              unidades perdidas nunca são recrutadas nesse nível. 45% vêm da entrada lenta, cuja profundidade foi
+              ajustada à razão de Tracy, e nada vem da reinervação, um ganho puro, nem da neuromodulação. A perda
+              dá a mesma razão, cerca de 1,33, em qualquer nível, quando as pessoas mostram o efeito a 2,5 e 5% e
+              não a 10%.</p>
+            <p><b>Olhe</b> as estatísticas da força em Análise, de 3 s em diante. <b>Mude</b> a semente: o CV anda
+              cerca de 0,4 ponto de uma semente para a outra. O clone é escrito a partir do A7 e do arquivo
+              <code>scenarios/calibrated/projectfr-force-variability-ageing-calibrated.diff.json</code>, que dá a
+              fonte de cada mudança.</p>
+          </li>
+          <li id="delta-f-ta-triangle-ageing-calibrated">
+            <b>A24 &middot; Contração em triângulo do tibial anterior do tornozelo que envelhece (calibrado)</b>
+            <i>22 s &middot; delta-f-ta-triangle-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O triângulo do A20 num tornozelo que envelhece, por volta dos 70 anos (issue #114, seção 35 do
+              MODEL-NOTES.md), com as mudanças do <a href="#projectfr-force-variability-ageing-calibrated">A23</a>:
+              40% dos motoneurônios do tibial anterior perdidos dos maiores para baixo, as unidades que ficam 1,32
+              vez mais fortes e maiores, as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta
+              de profundidade 0,0055 no comando. O torque máximo cai de 26,49 para 10,60 N&middot;m: as 40% maiores
+              unidades têm 72% das tensões de abalo do núcleo, e unidades 1,32 vez mais fortes devolvem pouco
+              disso, quando McNeil et al. (2005) acharam a força do tibial anterior de homens mantida aos 65 anos.
+              O torque sobe até 20% desse máximo em 10 s e volta em 10 s, com a série do trato do A20 reduzida,
+              achada num passo.</p>
+            <p>Na semente 1 o torque chega a 2,10 N&middot;m (19,8%) em 11,2 s; disparam 103 motoneurônios, contra
+              179 no A20, e a unidade mediana é recrutada a 4,8 disparos/s e chega a 13,3 no pico, contra 7,7 e
+              19,2 no A20. As taxas caem com a idade como nos idosos do conjunto aberto OSF 3maut (8,6 e 15,3 nos
+              jovens, 7,2 e 13,4 nos idosos), e mais que o dobro. O ΔF fica em zero (0,14 disparo/s), como no A20:
+              a corrente persistente dendrítica está desligada, e a seção 17.1 do MODEL-NOTES.md dá o que a
+              liga.</p>
+            <p><b>Olhe</b> os disparos do tibial anterior ao lado do torque, contra os do A20. <b>Mude</b> a
+              semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é escrito a partir
+              do A13 e do arquivo <code>scenarios/calibrated/delta-f-ta-triangle-ageing-calibrated.diff.json</code>,
+              que dá a fonte de cada mudança.</p>
           </li>
         </ol>
       </div>
@@ -1136,8 +1184,9 @@
         <div class="prose">
           <p class="lead">As duas tarefas do ReMoto_AIDP com os três sujeitos dele: o mesmo experimento com axônios
             sadios, com axônios desmielinizados e com bloqueio de condução. Foram feitos para serem lidos de três em
-            três. Os seis últimos são as duas tarefas de cada sujeito com a outra membrana do motoneurônio: a de
-            posição (G7 a G9) e a de força (G10 a G12).</p>
+            três. Outros seis são as duas tarefas de cada sujeito com a outra membrana do motoneurônio: a de
+            posição (G7 a G9) e a de força (G10 a G12). O último, G13, é a tarefa de posição de S0 num tornozelo
+            que envelhece.</p>
         </div>
         <ol class="cat">
           <li id="aidp-force-task-s0">
@@ -1280,6 +1329,28 @@
               mais lentos do sóleo disparam no soma e nunca chegam ao músculo, e o bloqueio deixa os
               gastrocnêmios quase mudos: com esse comando, o recrutamento deles para logo acima dos 65% do núcleo
               que o bloqueio corta, e o torque é quase todo do sóleo.</p>
+          </li>
+          <li id="aidp-position-task-s0-ageing-calibrated">
+            <b>G13 &middot; Tarefa de posição do tornozelo que envelhece (calibrada)</b>
+            <i>10,5 s &middot; aidp-position-task-s0-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A tarefa de posição do <a href="#aidp-position-task-s0">G4</a> num tornozelo que envelhece, por
+              volta dos 70 anos (issue #114, seção 35 do MODEL-NOTES.md), com as mudanças do
+              <a href="#projectfr-force-variability-ageing-calibrated">A23</a> no tríceps sural: 40% dos
+              motoneurônios perdidos dos maiores para baixo, as unidades que ficam 1,32 vez mais fortes e maiores,
+              as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta de profundidade 0,0055 no
+              comando; o tibial anterior, que não dispara nesta tarefa, fica como está. Com o patamar do G4, 72,46
+              disparos/s, o tríceps mais forte segura o pé em −0,355° em vez de −0,120°, então o patamar desce para
+              67,06 disparos/s, o quarto passo de uma secante sobre o ângulo médio na semente 1: −0,061° com a perda
+              e a reinervação, −0,079° com todas as mudanças.</p>
+            <p>De 4 a 10 s, filtrado a 20 Hz, o desvio-padrão do ângulo é de 0,092°, 1,65 vez os 0,056° do G4. A
+              perda sozinha não muda nada, bit a bit: as unidades perdidas não são recrutadas aqui. O mesmo torque contra a carga vem de unidades 1,32 vez mais fortes, com um comando 7% menor, cerca de dois
+              terços do aumento (de 0,082 a 0,097° nos patamares de 67,06 a 69,4 disparos/s), e a entrada lenta
+              sozinha leva o G4 de 0,056 a 0,061°. Nenhum dado aberto dá o desvio-padrão do ângulo de idosos (issue
+              #117): isto é uma previsão do modelo.</p>
+            <p><b>Olhe</b> o ângulo do tornozelo ao lado do do G4. <b>Mude</b> a semente: o ângulo médio de uma
+              semente anda cerca de 0,03°. O clone é escrito a partir do G4 e do arquivo
+              <code>scenarios/calibrated/aidp-position-task-s0-ageing-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
           </li>
         </ol>
       </div>

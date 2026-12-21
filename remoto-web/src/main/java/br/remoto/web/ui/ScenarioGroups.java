@@ -114,7 +114,9 @@ final class ScenarioGroups {
                 "recruitment-ta-maximal-calibrated",
                 "delta-f-ta-triangle-calibrated",
                 "recruitment-triceps-maximal-calibrated",
-                "recruitment-triceps-trapezoid-calibrated");
+                "recruitment-triceps-trapezoid-calibrated",
+                "projectfr-force-variability-ageing-calibrated",
+                "delta-f-ta-triangle-ageing-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",
@@ -188,7 +190,8 @@ final class ScenarioGroups {
                 "aidp-position-task-s2-continuous",
                 "aidp-force-task-s0-continuous",
                 "aidp-force-task-s1-continuous",
-                "aidp-force-task-s2-continuous");
+                "aidp-force-task-s2-continuous",
+                "aidp-position-task-s0-ageing-calibrated");
 
         group("complete",
                 "modelo-completo");
