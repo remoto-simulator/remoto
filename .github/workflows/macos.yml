@@ -10,19 +10,12 @@ name: macOS
 # Here a missing machine turns only this run red, and neither the deploy of a release nor the
 # release script waits for it. Read this run after a release; if no machine took it, run it again
 # later (Actions -> macOS -> Run workflow, on the tag).
-#
-# The automatic runs are commented out since 2026-12-21, by decision of the authors: the run starts
-# only by hand (Actions -> macOS -> Run workflow). The scheduled run of that day (50824098020, on
-# 038ab073) and the one by hand on d673fae7 (50869742591) failed on the golden masters of the same
-# five public scenarios: delta-f-ta-triangle-calibrated, delta-f-ta-triangle-ageing-calibrated,
-# recruitment-ta-maximal-calibrated, recruitment-triceps-maximal-calibrated and
-# recruitment-triceps-trapezoid-calibrated. To turn the runs back on, uncomment the two triggers.
 on:
-  # push:
-  #   tags: ["v*"]
+  push:
+    tags: ["v*"]
   workflow_dispatch:
-  # schedule:
-  #   - cron: "0 6 * * 1"
+  schedule:
+    - cron: "0 6 * * 1"
 
 jobs:
   portabilidade:

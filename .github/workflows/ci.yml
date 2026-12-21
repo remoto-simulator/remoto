@@ -91,8 +91,8 @@ jobs:
   # included, on Windows (x86-64), split in the two parts of the build job. The deploy does not
   # depend on it, so that a divergence stops nothing before someone decides what to do.
   #
-  # macOS (arm64) runs in a workflow of its own, macos.yml, only on demand since 2026-12-21 (its
-  # automatic runs, on release tags and once a week, are commented out there). GitHub is often short of macOS machines, and a job that no machine picks up ends
+  # macOS (arm64) runs in a workflow of its own, macos.yml, on release tags, once a week and on
+  # demand. GitHub is often short of macOS machines, and a job that no machine picks up ends
   # cancelled and turns its run red, with or without continue-on-error: on 2026-12-07 the run of
   # tag v4.2.0 and the scheduled run on d63f4b2 (run 47893840679) both ended in failure for that
   # reason alone. Apart, a missing macOS machine turns only the macOS run red; this run, which
