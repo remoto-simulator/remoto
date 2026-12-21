@@ -140,6 +140,18 @@ public final class LegacySettings {
     public static final String MUAP_MODEL = "muapModel";
 
     /**
+     * The fraction of the units of a muscle whose MUAP has the first-order curve of
+     * Hermite-Rodriguez, which the original fixed at one half: "nucleus" → a number from 0 to 1
+     * (issue #158). In the MUAP of the original, floor(N · fraction) of the N units have it, spread
+     * evenly along the pool (with 0.5, those of even index, as the original); in that of the Fortran
+     * ({@link #MUAP_MODEL}), each unit takes it with that probability, from the same draw as before,
+     * so the amplitude and the duration of every unit do not change. The other units have the
+     * second-order curve. It changes the EMG and no spike or force. Without a value, or with 0.5,
+     * half, as in the original.
+     */
+    public static final String MUAP_FIRST_ORDER_FRACTION = "muapFirstOrderFraction";
+
+    /**
      * The activation of a Hill muscle, which the original did not let one choose: "nucleus" →
      * {@code "raikova"} for that of ReMoto_AIDP (issue #88), where each spike adds the twitch of
      * Raikova and Aladjov of the unit, inside 10 half relaxations, and the sum goes through the
@@ -480,7 +492,7 @@ public final class LegacySettings {
      */
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, AXON_SEGMENT, MOTONEURON_LOSS, REINNERVATION,
-            REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, TRACT_SIZE_WEIGHT, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, HILL_ACTIVATION,
+            REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, TRACT_SIZE_WEIGHT, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, MUAP_FIRST_ORDER_FRACTION, HILL_ACTIVATION,
             HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
             EMG_CROSSTALK);
 
@@ -870,6 +882,13 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(MUAP_FIRST_ORDER_FRACTION) instanceof Map<?, ?> fractions && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && fractions.get(mu.getCdNucleus()) != null) {
+                    mu.setMuapFirstOrderFraction(((Number) number(fractions.get(mu.getCdNucleus()))).doubleValue());
+                }
+            }
+        }
         if (settings.get(HILL_ACTIVATION) instanceof Map<?, ?> activations && conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
                 if (o instanceof MotorUnitVO mu && activations.get(mu.getCdNucleus()) != null) {
@@ -955,7 +974,7 @@ public final class LegacySettings {
      * descending tract for {@link #TRACT_STD}, {@link #TRACT_SERIES}, {@link #TRACT_ORDER_SERIES} and
      * {@link #TRACT_SPIKE_TRAINS}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
-     * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #HILL_ACTIVATION},
+     * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #MUAP_FIRST_ORDER_FRACTION}, {@link #HILL_ACTIVATION},
      * {@link #HILL_ACCELERATION} and {@link #HILL_SHORT_RANGE_STIFFNESS}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #AXON_SEGMENT}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
      * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE}, {@link #FASCICULATION_RATE}, {@link #FASCICULATION_ORIGIN},
@@ -1012,6 +1031,7 @@ public final class LegacySettings {
                     entries.get(MUSCLE_FATIGUE).add(mu.getCdNucleus() + ":" + mu.getType());
                     entries.get(MOTOR_UNIT_RAIKOVA).add(mu.getCdNucleus() + ":" + mu.getType());
                     entries.get(MUAP_MODEL).add(mu.getCdNucleus());
+                    entries.get(MUAP_FIRST_ORDER_FRACTION).add(mu.getCdNucleus());
                     entries.get(HILL_ACTIVATION).add(mu.getCdNucleus());
                     entries.get(HILL_ACCELERATION).add(mu.getCdNucleus());
                     entries.get(HILL_SHORT_RANGE_STIFFNESS).add(mu.getCdNucleus());
@@ -1312,6 +1332,17 @@ public final class LegacySettings {
         }
         if (!muaps.isEmpty()) {
             settings.put(MUAP_MODEL, muaps);
+        }
+        Map<String, Object> firstOrder = new LinkedHashMap<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && mu.getMuapFirstOrderFraction() != null) {
+                    firstOrder.put(mu.getCdNucleus(), mu.getMuapFirstOrderFraction());
+                }
+            }
+        }
+        if (!firstOrder.isEmpty()) {
+            settings.put(MUAP_FIRST_ORDER_FRACTION, firstOrder);
         }
         Map<String, Object> activations = new LinkedHashMap<>();
         if (conf.getMotorunitsTypes() != null) {

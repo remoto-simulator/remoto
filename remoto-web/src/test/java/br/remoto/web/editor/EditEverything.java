@@ -99,6 +99,8 @@ final class EditEverything {
                                         // Hill muscle, the order of the tracts over time and the Gaussian of
                                         // the velocities (issues #86 to #89 and #118)
                                         || cell.name().endsWith(".muapModel")
+                                        // the share of the first-order curve of the MUAP (issue #158)
+                                        || cell.name().endsWith(".muapFirstOrderFraction")
                                         || cell.name().endsWith(".hillActivation")
                                         || cell.name().endsWith(".hillAcceleration")
                                         || cell.name().endsWith(".orderSeries")

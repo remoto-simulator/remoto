@@ -114,6 +114,7 @@ class SettingsKeysTest {
         // written only for a type of unit whose Raikova-Aladjov twitch was changed
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHalfRelaxationTimeRaikova1(123);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setMuapModel(MotorUnitVO.MUAP_FORTRAN);
+        ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setMuapFirstOrderFraction(0.85);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillActivation(MotorUnitVO.HILL_RAIKOVA);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillAcceleration(MotorUnitVO.HILL_ACCELERATION_FORTRAN);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setFatigability(0.0186);

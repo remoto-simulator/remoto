@@ -164,7 +164,7 @@
 <span class="p">$</span> ./mvnw -pl remoto-cli -am package -DskipTests     <span class="c"># builds remoto-cli/target/remoto-cli.jar</span>
 <span class="p">$</span> java -jar remoto-cli/target/remoto-cli.jar --version
 ReMoto 4.3.0-SNAPSHOT                               <span class="c"># the version of the code you built</span>
-Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1</pre>
+Engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1</pre>
         <div class="prose">
           <p class="mt-11">The first line of <code>--version</code> is the version of the code you built (a
             <code>-SNAPSHOT</code> between two releases); the second is the <b>engine version</b>, which decides
@@ -581,7 +581,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             in closed loop.</p>
           <p><b>How many seeds.</b> In the stretch-reflex scenario (<code>remoto-24-isb-2013-stretch-reflex</code>, its
             first 5&nbsp;s, step 0.05&nbsp;ms, ten seeds, engine
-            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1</code>), the standard deviation of the
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1</code>), the standard deviation of the
             mean force of the soleus between seeds is 4.8&nbsp;% of the mean. The standard error of the mean of 1, 5, 10,
             20 and 30 seeds is then 4.8, 2.2, 1.5, 1.1 and 0.9&nbsp;%, and telling apart two conditions 5&nbsp;% apart
             (two-sided t test at 5&nbsp;%, power of 80&nbsp;%) takes 16 seeds per condition. Another measure or scenario
@@ -606,9 +606,9 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
 [2/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 5, durationMs = 80, seed = 5
 [3/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
 "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN",durationMs,seed,engineVersion,f,n
-4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1,0.198802,29
-5,80,5,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1,0.0583793,10
-4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1,0.198802,29
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1,0.198802,29
+5,80,5,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1,0.0583793,10
+4,60,17,remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1,0.198802,29
 /home/you/remoto/results/design/sweep.csv</pre>
         <div class="prose">
           <p class="mt-11">The <b>header</b> names each column with the address that <code>--param</code> takes: a
@@ -652,7 +652,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             6.3&nbsp;s, Java start included. Conditions: three rounds, each piece timed with no other Java running, an
             AMD Ryzen 5 7500X3D (6 cores, 12 logical processors) under Windows 11, Java 25.0.5, 12 engine threads (the
             default, one per logical processor), engine
-            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1</code>. The rows
+            <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1</code>. The rows
             run one after another, unless <code>--parallel</code> runs them side by side.</p>
         </div>
         <h3 class="mt-14" id="sweep-parallel">Several runs at once: <code>--parallel</code></h3>
@@ -983,7 +983,7 @@ for seed in (1, 2, 3):
 run_id: 01M95PTYT27A3RY61785ZCF5W4
 scenario_name: Soleus contraction
 seed: 1
-engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1
+engine_version: remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1
 ...
 disparos (5): disparos-SOL, disparos-soma-SOL, disparos-SOL-Ia, disparos-estimulo-SOL-Ia, disparos-DT-CM_ext
 serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...

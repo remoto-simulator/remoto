@@ -41,6 +41,11 @@ public class MotorUnitVO implements Serializable
 	// "fortran" for that of the Fortran ReMoto; null = that of the original
 	protected String muapModel;
 
+	// The fraction of the units of the muscle whose MUAP has the first-order curve of
+	// Hermite-Rodriguez (in the scenario settings, "muapFirstOrderFraction", issue #158), from 0 to
+	// 1; null = half, as in the original (0.5 is kept as null)
+	protected Double muapFirstOrderFraction;
+
 	// The activation of the Hill muscle (in the scenario settings, "hillActivation", issue #88):
 	// "raikova" for that of ReMoto_AIDP, with the twitch of Raikova; null = that of the original
 	protected String hillActivation;
@@ -85,6 +90,15 @@ public class MotorUnitVO implements Serializable
 		if( muapModel != null && !MUAP_FORTRAN.equals(muapModel) && !MUAP_REMOTO.equals(muapModel) )
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapModel", "o modelo do MUAP é \"remoto\" (o do original) ou \"fortran\""));
 		this.muapModel = MUAP_REMOTO.equals(muapModel) ? null : muapModel;
+	}
+
+	public Double getMuapFirstOrderFraction() {
+		return muapFirstOrderFraction;
+	}
+	public void setMuapFirstOrderFraction(Double fraction) {
+		if( fraction != null && !(fraction >= 0 && fraction <= 1) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.muapFirstOrderFraction", "a fração de unidades com a curva de 1ª ordem vai de 0 a 1 (0,5 é a do original)"));
+		this.muapFirstOrderFraction = fraction == null || fraction == 0.5 ? null : fraction;
 	}
 
 	public String getHillActivation() {

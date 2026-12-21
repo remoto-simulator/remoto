@@ -1382,6 +1382,19 @@ original:
   the spikes and the forces stay those of the run without the key. The attenuation, the widening
   and the place of the unit in the section of the muscle are those of the original, which are the
   same there.
+- **Share of the first-order curve of the MUAP** (the *Share of the first-order curve* field of the
+  *Muscles and EMG* screen; `muapFirstOrderFraction`: "nucleus" → a fraction from 0 to 1, issue
+  #158, engine `mfo1`): the fraction of the units of the muscle whose MUAP has the first-order
+  curve of Hermite-Rodriguez, of two phases, and not the second-order one, of three. The original
+  gives each curve to half of the units, by the parity of the index, and the Fortran draws it with
+  probability 0.5; neither has a source for the half. With the curves of the original,
+  floor(N · fraction) of the N units have the first order, spread evenly along the pool; with those
+  of the Fortran (`muapModel`), each unit takes it with that probability, from the same draw as
+  before, so the amplitude and the duration of every unit stay the same. In the surface MUAPs of
+  people the first order fits 81 to 100% of them better (section 21.3 of `MODEL-NOTES.md`); with
+  more of the first order the EMG has a lower median frequency, and the duration factors of the
+  calibrated clones were chosen with the half. It changes the EMG and no spike or force; 0.5, or no
+  key, is the original.
 - **Order series of the tracts** (the *Order of the gamma process over time* field of the
   *Descending Commands* screen, written as "0 10; 2000 1"; `tractOrderSeries`: "DT:type" → a list
   of pairs of [time in ms, order], issue #89): the order of the gamma process over time, as the command of ReMoto_AIDP,

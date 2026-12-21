@@ -151,6 +151,10 @@ public final class LegacyEngine implements SimulationEngine {
      *   units of a pool a synapse of a tract weighs (Rn of the last S unit / Rn)^k, so the whole pool
      *   can be recruited at human rates. Without the setting every synapse weighs 1, as in the
      *   original, and no reference changed.</li>
+     *   <li>{@code mfo1}: the fraction of the units whose MUAP has the first-order curve of
+     *   Hermite-Rodriguez, as an option (scenario setting "muapFirstOrderFraction", issue #158):
+     *   one half in the original, by the parity of the index, and in the Fortran by a draw. It
+     *   changes the EMG and no spike or force; without the setting no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -159,7 +163,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

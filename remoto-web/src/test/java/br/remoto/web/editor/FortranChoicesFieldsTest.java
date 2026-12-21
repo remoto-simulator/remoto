@@ -19,7 +19,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The settings of the Fortran ReMoto and of ReMoto_AIDP that had no field on the site and were
- * reachable only through the file or pyremoto: the curves of the MUAP (issue #87), the activation
+ * reachable only through the file or pyremoto: the curves of the MUAP (issue #87) and the share of
+ * its first-order curve (issue #158), the activation
  * and the acceleration of the Hill muscle (issues #88 and #118), the order of the gamma process of
  * a tract over time (issue #89) and the velocities of the axons drawn from a truncated Gaussian
  * (issue #86).
@@ -94,6 +95,31 @@ class FortranChoicesFieldsTest {
 
         assertThat(settings(saved(fortran, "motorunit", Map.of(name, MotorUnitVO.MUAP_REMOTO))))
                 .doesNotContainKey("muapModel");
+    }
+
+    /**
+     * The share of the first-order curve of the MUAP is one number for the muscle (issue #158):
+     * untouched it shows 0.5, the original, and stores nothing; saved, every type of the muscle gets
+     * it; 0.5 stores nothing again, and a share above 1 is refused.
+     */
+    @Test
+    void theShareOfTheFirstOrderCurveIsOneNumberForTheMuscle() {
+        String name = field(original(), "motorunit", "muapFirstOrderFraction");
+        assertThat(cell(original(), "motorunit", "muapFirstOrderFraction", null).value()).as("the original")
+                .isEqualTo("0.5");
+
+        LegacyConfig more = saved(original(), "motorunit", Map.of(name, "0.9"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> fractions = (Map<String, Object>) settings(more).get("muapFirstOrderFraction");
+        assertThat(fractions).as("only the muscle of the screen").containsOnlyKeys(pool("motorunit"));
+        assertThat(((Number) fractions.get(pool("motorunit"))).doubleValue()).isEqualTo(0.9);
+        assertThat(motorUnits(more, pool("motorunit"))).as("every type of the muscle").hasSize(3)
+                .allSatisfy(mu -> assertThat(mu.getMuapFirstOrderFraction()).isEqualTo(0.9));
+        assertThat(cell(more, "motorunit", "muapFirstOrderFraction", null).value()).isEqualTo("0.9");
+
+        assertThat(settings(saved(more, "motorunit", Map.of(name, "0.5")))).doesNotContainKey("muapFirstOrderFraction");
+        assertThat(errors(original(), "motorunit", Map.of(name, "1.5"))).singleElement().asString()
+                .contains("Share of the first-order curve");
     }
 
     @Test

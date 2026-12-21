@@ -1137,7 +1137,10 @@ public final class LegacyScreens {
                 List.of(Field.choice("Version of the curves", "muapModel",
                                 MotorUnitVO.MUAP_REMOTO, "Of the original",
                                 MotorUnitVO.MUAP_FORTRAN, "Of the Fortran ReMoto, drawn for each unit")
-                        .whenMissing(MotorUnitVO.MUAP_REMOTO)));
+                        .whenMissing(MotorUnitVO.MUAP_REMOTO),
+                        // issue #158: last in the part, so the name of the field before it stays as it was
+                        Field.number("Share of the first-order curve", null, "muapFirstOrderFraction")
+                                .between(0.0, 1.0).byDefault(0.5)));
         // one value for each type (issue #105): the fatigability of its units. Last, so the field
         // names of the parts before it stay as they were
         Part fatigue = new Part("Fatigue (new in ReMoto 4)", Layout.MATRIX,
@@ -1164,8 +1167,10 @@ public final class LegacyScreens {
                 (conf, sel, items) -> {
                     if (!items.get(4).isEmpty()) {
                         String chosen = ((MotorUnitVO) items.get(4).get(0)).getMuapModel();
+                        Double firstOrder = ((MotorUnitVO) items.get(4).get(0)).getMuapFirstOrderFraction();
                         for (Object o : items.get(1)) {
                             ((MotorUnitVO) o).setMuapModel(chosen);
+                            ((MotorUnitVO) o).setMuapFirstOrderFraction(firstOrder);
                         }
                     }
                     for (Object f : items.get(5)) {
@@ -1203,6 +1208,16 @@ public final class LegacyScreens {
                                 + " amplitude and duration."
                                 + " Its draws come from a generator of their own, so it changes the EMG and no spike"
                                 + " or force. One value for the muscle.",
+                        "Share of the first-order curve: the fraction of the units whose MUAP has the"
+                                + " first-order curve of Hermite-Rodriguez, of two phases, and not the second-order"
+                                + " one, of three. The original gives each curve to half of the units, with no source"
+                                + " for the share; in the surface MUAPs of people the first-order curve fits most of"
+                                + " them better (MODEL-NOTES.md, section 21.3). With the curves of the original, the"
+                                + " units that have it are spread evenly along the pool; with those of the Fortran,"
+                                + " each unit draws it. 0.5, the default, is the original. With more of the first"
+                                + " order the EMG has a lower median frequency, so the duration factors of the MUAPs"
+                                + " were chosen with one half. It changes the EMG and no spike or force. One value for"
+                                + " the muscle.",
                         "Fatigability: the fatigue of the units of that type, which the original did not have. A"
                                 + " unit loses this fraction of its force for each second of full activation, its"
                                 + " twitch slowing as the force falls, and does not recover, as in the model of Potvin"

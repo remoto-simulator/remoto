@@ -234,7 +234,11 @@ public final class MotorUnit {
         return index;
     }
 
-    /** The curve of Hermite-Rodriguez of the MUAP, 1 or 2; by default, by the parity of the index. */
+    /**
+     * The curve of Hermite-Rodriguez of the MUAP, 1 or 2; by default, by the parity of the index, as
+     * the original. The factory changes it for the Fortran MUAP and for the scenario setting
+     * "muapFirstOrderFraction" (issue #158).
+     */
     public int hrType() {
         return hrType;
     }

@@ -181,6 +181,10 @@ public class JointFactory
 		java.util.Random muapDraws = muS != null && MotorUnitVO.MUAP_FORTRAN.equals( muS.getMuapModel() )
 				? br.remoto.core.model.random.Rng.subjectIndependent( "muap " + cdNucleus ) : null;
 
+		// The fraction of the units with the first-order curve (scenario settings
+		// "muapFirstOrderFraction", issue #158); null = half, as in the original
+		Double firstOrder = muS != null ? muS.getMuapFirstOrderFraction() : null;
+
 		for(int n = 0; n < motorunits.length; n++)
 		{
 			String type = motorunits[n].getType();
@@ -382,13 +386,29 @@ public class JointFactory
 			if( muapDraws != null )
 			{
 				motorunits[n].unit().setFortranMuap( true );
-				motorunits[n].unit().setHrType( muapDraws.nextDouble() < 0.5 ? 1 : 2 );
+				motorunits[n].unit().setHrType( muapDraws.nextDouble() < ( firstOrder == null ? 0.5 : firstOrder ) ? 1 : 2 );
 				motorunits[n].setAmpEMG( motorunits[n].getAmpEMG() * ( 1 + 0.05 * muapDraws.nextGaussian() ) );
 				motorunits[n].setLambdaEMG( motorunits[n].getLambdaEMG() * ( 1 + 0.05 * muapDraws.nextGaussian() ) );
+			}
+			else if( firstOrder != null )
+			{
+				motorunits[n].unit().setHrType( firstOrderCurve( motorunits[n].unit().index(), firstOrder ) ? 1 : 2 );
 			}
 		}
 
 		reinnervate( conf, cdNucleus, referenceS, motorunits );
+	}
+
+	/**
+	 * Whether the unit of this index has the first-order curve of Hermite-Rodriguez in the MUAP of the
+	 * original, given the fraction of the units that have it (scenario settings
+	 * "muapFirstOrderFraction", issue #158): those whose index carries floor(index · fraction) one step
+	 * up, so floor(N · fraction) of the units 1 to N have it, spread evenly along the pool. With 0.5,
+	 * the units of even index, as the original.
+	 */
+	static boolean firstOrderCurve( int index, double fraction )
+	{
+		return Math.floor( index * fraction + 1e-9 ) > Math.floor( ( index - 1 ) * fraction + 1e-9 );
 	}
 
 	/**

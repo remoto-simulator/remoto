@@ -37,7 +37,13 @@ the files that were read.
   s and 13.8 to 14.6 s. These are the corners of a trapezoid fitted to the force by least squares,
   not values given by the authors.
 - Used for: issue #94, the recruitment thresholds and the rate coding of the tibialis anterior in a
-  trapezoidal contraction, against ReMoto in the same contraction.
+  trapezoidal contraction, against ReMoto in the same contraction; issue #158, the shape of the
+  surface MUAPs of the tibialis anterior (section 21.3 of MODEL-NOTES), from the 40 files of
+  `Individual_64ch_grids` (`S<n>_<level>MVC_AI_grid<g>_edited.mat`, read inside the zip, whose
+  hash is below, without extracting them): each holds the monopolar EMG of one grid of 13 by 5
+  electrodes (`SIG`), its edited discharges (`MUPulses`), `PNR` and `fsamp` (2048). The raw
+  `.otb+` files name the grids `GR04MM1305`, 4 mm between the electrodes. The orientation of the
+  grids against the fibres is not in the files; the analysis takes the longer side as along them.
 - Reader: `pyremoto.datasets.load_caillet2023` (issue #142), which checks the files against the
   table below; `python/examples/motor_unit_recruitment.py people` measures the people of section 15
   of MODEL-NOTES with it.

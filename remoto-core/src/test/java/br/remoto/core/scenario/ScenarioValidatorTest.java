@@ -203,6 +203,7 @@ class ScenarioValidatorTest {
         settings.put("axonVelocityDistribution", Map.of("SOL:S", Map.of("mean", 18, "sd", 7.4, "min", 5, "max", 40)));
         settings.put("tractOrderSeries", Map.of("DT:CM_ex", List.of(List.of(0, 10))));
         settings.put("muapModel", Map.of("SOLL", "fortran"));
+        settings.put("muapFirstOrderFraction", Map.of("SOLL", 0.85));
         settings.put("hillActivation", Map.of("SOLL", "raikova"));
         settings.put("hillAcceleration", Map.of("SOLL", "fortran"));
         settings.put("hillShortRangeStiffness", Map.of("SOLL", List.of(280, 0.0057, 100)));
@@ -224,6 +225,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.axonVelocityDistribution.SOL:S: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.tractOrderSeries.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",
                 "legacy.settings.muapModel.SOLL: não existe neste cenário (quis dizer SOL?)",
+                "legacy.settings.muapFirstOrderFraction.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillActivation.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillAcceleration.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillShortRangeStiffness.SOLL: não existe neste cenário (quis dizer SOL?)",

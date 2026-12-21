@@ -50,7 +50,9 @@ the files that were read.
 - Format of the raw files: MAT v5 (MATLAB 5.0, MACI64, created in 2019), the output of the DEMUSE
   decomposition. `MUPulses` is a cell of one vector of discharge times (in samples, counted from 1)
   per motor unit; `PNR`, the pulse-to-noise ratio of each unit (dB); `IPTs`, the pulse trains; `SIG`,
-  the EMG of a grid of 13 by 5 electrodes; `ref_signal`, the force; `startSIGInt` and `stopSIGInt`,
+  the monopolar EMG of a grid, a cell of one signal per electrode: 13 by 5 electrodes 8 mm apart in
+  the gastrocnemii and 8 by 4 electrodes 10 mm apart in the soleus (`IED`, in mm, in each file;
+  `discardChannelsVec` marks the channels left out; read for issue #158); `ref_signal`, the force; `startSIGInt` and `stopSIGInt`,
   the interval decomposed (s); and paths on the computer of the laboratory. With `squeeze_me=True` a
   file of one unit gives the vector of that unit, not a cell. The interval does not mark where the
   trains are: in the soleus of S1 at 10% MVC it is 115 to 135 s, and the trains cover 25 to 228 s.
@@ -80,7 +82,11 @@ the files that were read.
   one muscle and of two muscles, against ReMoto with the same number of units per group
   (MODEL-NOTES, section 11); issue #94, the recruitment thresholds and the rate coding of the
   soleus and the gastrocnemii in trapezoidal contractions, from the raw files of S1 to S6; issue
-  #95 again, the same coherence at 10, 30 and 50% MVC from the raw files of the 17 subjects.
+  #95 again, the same coherence at 10, 30 and 50% MVC from the raw files of the 17 subjects; issue
+  #155, the short-term synchrony between pairs of units of one muscle at the three levels (section
+  21.2); issue #158, the shape of the surface MUAPs, averaged from `SIG` over the discharges of each
+  unit at 10 and 30% MVC (section 21.3). The orientation of the grids against the fibres is not in
+  the files; those analyses take the longer side of each grid as along the fibres.
 - Reader: `pyremoto.datasets.load_hug2021` (issue #142), which checks the files against the table
   below; `python/examples/triceps_coherence.py people` measures the people of section 11 of
   MODEL-NOTES with it, and `motor_unit_recruitment.py people` those of section 15.

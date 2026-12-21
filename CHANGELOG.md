@@ -16,10 +16,38 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1-mfo1`.
 
 ### Added
 
+- **The share of the first-order curve of the MUAP, as an option** (issue #158, engine suffix `mfo1`).
+  The engine gives the first-order Hermite–Rodriguez curve to half of the units of a muscle (the
+  parity of the index in the original, a draw with the MUAP of the Fortran), and no text read gives
+  a source for the half: the thesis took the first order for the biphasic MUAPs and the second for
+  the triphasic, with no share. In the surface MUAPs of people the first order fits better 85 to 89%
+  of them (de Freitas and Kohn, 2024, bipolar) and 81 to 100% in the grids of Hug et al. (2021) and
+  Caillet et al. (2023), at 4 to 20 mm along and across the fibres, in the four muscles of the ankle
+  (section 21.3 of `MODEL-NOTES.md`).
+  - **The new setting `muapFirstOrderFraction`**, per muscle, and the field *Share of the
+    first-order curve* of the *Muscles and EMG* screen of the editor, give that curve to a fraction
+    of the units from 0 to 1: with the MUAP of the original, floor(N · fraction) units spread evenly
+    along the pool; with that of the Fortran, each unit draws it from the same draw as before, so
+    its amplitude and duration do not change. It changes the EMG and no spike or force.
+  - **The choices of the authors:** the half stays the default, as a choice of the model with no
+    source; the share of people is the option, off by default. With the first order in every unit
+    the MDF of the EMG falls 23 to 39 Hz, so the `DUR_EMG` of a clone that uses it, and the factor
+    1.4 of the TA, are chosen with it in the batch of issue #152.
+  - Off by default: no default changes, and the references of the public scenarios are the same.
+- **The short-term synchrony between the units of a pool, against people** (issue #155). Per pair
+  of units of the triceps surae, the synchrony of ReMoto (A12 with a constant command, 5 to 20%
+  MVC) lies within ±1 ms, where that of people (the raw files of Hug et al., 2021, 10 to 50% MVC)
+  spreads over ±5 ms. From 100 to 200 Hz the coherency between the trains of people is near 0, and
+  that of ReMoto 0.012 to 0.016. In the soleus there is 1.7 to 3.4 times as much synchrony as in people at
+  10% MVC; in the gastrocnemii, as much or less. In the rebuilt EMG, the coherency of people in the
+  cross terms raises the MDF of the soleus 22 to 27 Hz, to 17 to 27 Hz above the people, and that of
+  the MG 7 to 9 Hz (section 21.2 of `MODEL-NOTES.md`). The agreement of the soleus with the MUAP keys
+  of the `aidp-*` scenarios thus rests on that synchrony. Why it is so narrow is issue #166. A new
+  row in the validity matrix; no change to the model.
 - **The decomposition of high-density EMG** (issue #116). pyremoto 0.12.0 has `decompose`, the
   convolutive blind source separation of Negro et al. (2016) with the settings of MUedit, written from
   the description of the method with NumPy and SciPy under the MIT license (the code of MUedit is
