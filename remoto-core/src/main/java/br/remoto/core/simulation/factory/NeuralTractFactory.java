@@ -74,6 +74,7 @@ public class NeuralTractFactory
 
 								NeuralTract nt = new NeuralTract(noise, indexCategory, misc, false);
 								nt.setIndex( indexCategory + 1 );
+								nt.setTargetNucleus( nuc.getCd() );
 
 								listNeurons.add( nt );
 					    	}
@@ -95,6 +96,7 @@ public class NeuralTractFactory
 
 								NeuralTract nt = new NeuralTract(noise, indexCategory, misc, false);
 								nt.setIndex( indexCategory + 1 );
+								nt.setTargetNucleus( nuc.getCd() );
 
 								listNeurons.add( nt );
 					    	}
@@ -128,6 +130,7 @@ public class NeuralTractFactory
 
 						NeuralTract nt = new NeuralTract(noise, indexCategory, misc, false);
 						nt.setIndex( indexCategory + 1 );
+						nt.setTargetNucleus( nuc.getCd() );
 
 						listNeurons.add( nt );
 					}

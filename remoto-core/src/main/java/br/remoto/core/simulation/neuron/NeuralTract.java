@@ -35,6 +35,10 @@ public class NeuralTract extends Neuron
 	private double[] meanValues = new double[0];
 	private int meanCount;
 
+	// The nucleus of the neuron a noise was made for (issue #168): the noise reaches the neuron
+	// of that nucleus with its index, and no other. Null for a descending tract
+	private String targetNucleus;
+
 	public NeuralTract(NeuronVO neu, int index, Miscellaneous misc, boolean createSignal)
 	{
 		super(neu, index, misc);
@@ -125,6 +129,15 @@ public class NeuralTract extends Neuron
 		meanTimes[meanCount] = t;
 		meanValues[meanCount] = mean;
 		meanCount++;
+	}
+
+	/** The nucleus of the neuron this noise was made for, or null for a descending tract. */
+	public String getTargetNucleus() {
+		return targetNucleus;
+	}
+
+	public void setTargetNucleus(String targetNucleus) {
+		this.targetNucleus = targetNucleus;
 	}
 
 	/** Whether this tract kept the mean interval it used (the first tract of each type). */

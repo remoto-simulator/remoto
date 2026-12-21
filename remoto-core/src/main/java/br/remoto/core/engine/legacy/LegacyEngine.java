@@ -173,6 +173,16 @@ public final class LegacyEngine implements SimulationEngine {
      *   the spikes were fired, so a spike through a short delay waits for one fired before it through a
      *   long delay on the same compartment; with the option it waits only for those of its own delay.
      *   Without the setting no reference changed.</li>
+     *   <li>{@code nsw1}: each synaptic noise reaches the neuron it was made for (issue #168). The
+     *   original gave the motoneuron at each place of a nucleus the noise at that place among the
+     *   noises of every nucleus: with more than one nucleus the motoneurons of the second and later
+     *   nuclei shared the noises of the first with its motoneurons, and the noises made for them
+     *   reached no one; with both noises of the motoneurons on, each took one noise only, made for
+     *   another. A Renshaw cell took every noise with its index, so with two nuclei of interneurons
+     *   it had its own spontaneous firing and that of the cell of the other nucleus. Each noise now
+     *   reaches the neuron of its own nucleus with its index, as in the Fortran of the model, and no
+     *   draw moves. With one nucleus and one noise nothing changes; the references of the public
+     *   scenarios with more than one changed (see the CHANGELOG).</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -181,7 +191,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo1-nsw1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

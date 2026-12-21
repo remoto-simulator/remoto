@@ -7,6 +7,7 @@ import java.util.List;
 
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.neuron.Interneuron;
+import br.remoto.core.simulation.neuron.NeuralTract;
 import br.remoto.core.simulation.neuron.Neuron;
 import br.remoto.core.simulation.neuron.SpinalNeuron;
 import br.remoto.core.simulation.ReMoto;
@@ -132,18 +133,18 @@ public class SynapsesFactory
 				    	if( !noise.getType().equals( ReMoto.NoiseExcitatoryMN ) && !noise.getType().equals( ReMoto.NoiseInhibitoryMN ) )
 				    		continue;
 
+						// b) Synapses Noises over MN
+						// Make synapse only between MN and its respectively noise (issue #168)
+						if( !isNoiseOf( noise, mnNeu ) )
+							continue;
+
 			    		ConductanceVO g = conf.getSynapseType(noise, mnNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
 
 						if( connectivity < 0.01 )
 							continue;
 
-						// b) Synapses Noises over MN
-						// Make synapse only between MN and its respectively noise
-						if( d == m )
-						{
-							createSynapticConductance(conf, g, noise, mnNeu, connectivity);
-						}
+						createSynapticConductance(conf, g, noise, mnNeu, connectivity);
 					}
 				}
 
@@ -235,18 +236,18 @@ public class SynapsesFactory
 				    	if( !noise.getType().equals( ReMoto.NoiseExcitatoryRC ) && !noise.getType().equals( ReMoto.NoiseInhibitoryRC ) )
 				    		continue;
 
+						// Synapses Noises over RC
+						// Make synapse only between RC and its respectively noise (issue #168)
+						if( !isNoiseOf( noise, rcNeu ) )
+							continue;
+
 			    		ConductanceVO g = conf.getSynapseType(noise, rcNeu);
 						double connectivity = conf.getSynapticConnectivity(g);
 
 						if( connectivity < 0.01 )
 							continue;
 
-						// Synapses Noises over RC
-						// Make synapse only between RC and its respectively noise
-						if( noise.getIndex() == ((Interneuron)rcNeu).getIndex() )
-						{
-							createSynapticConductance(conf, g, noise, rcNeu, connectivity);
-						}
+						createSynapticConductance(conf, g, noise, rcNeu, connectivity);
 					}
 				}
 			}
@@ -705,6 +706,26 @@ public class SynapsesFactory
 			map.put( vo.settingsKey(), inhibition );
 		}
 		return map;
+	}
+
+	/**
+	 * Whether a noise was made for this neuron (issue #168, engine {@code nsw1}). NeuralTractFactory
+	 * makes, for each motoneuron and each Renshaw cell, one noise of each type that is on, and the
+	 * spontaneous firing of each Renshaw cell, with the index of that neuron and its nucleus. The
+	 * original matched a motoneuron with the noise at its own place in its nucleus, counted among the
+	 * noises of every nucleus, and a Renshaw cell with every noise of its index: with more than one
+	 * nucleus the motoneurons of the second and later nuclei took the noises of the first, which still
+	 * reached their own motoneurons, while the noises made for them reached no one; the Renshaw cells
+	 * of each nucleus took the noises of the cells with their index in the other; and with both noises
+	 * of the motoneurons on, the list mixed the two, so that each motoneuron took one noise only, made
+	 * for another. The Fortran
+	 * of the model connects noise unit i to unit i of its own pool.
+	 */
+	static boolean isNoiseOf(Neuron noise, Neuron target)
+	{
+		return noise instanceof NeuralTract tract
+				&& noise.getIndex() == target.getIndex()
+				&& target.getCdNucleus().equals( tract.getTargetNucleus() );
 	}
 
 	// The declining factor of a Renshaw-motoneuron synapse: the one of the synapse type, when set,

@@ -1682,6 +1682,69 @@ Not tested: depths between 0 and 2%, an input shared in part between the muscles
 and less regular units, as in people, let a slow input raise the coherence of a few units without
 raising the fluctuation of the force.
 
+### 11.1 The noise of the motoneurons and of the Renshaw cells: one generator per neuron (issue #168)
+
+**Until engine `nsw1`, the synaptic noise joined motoneurons of different muscles, and Renshaw cells
+of the two sides.** The engine makes one noise generator of each type that is on for each
+motoneuron (`excitatory_MN`, `inhibitory_MN`) and for each Renshaw cell (its spontaneous firing,
+`excitatory_RC`, `inhibitory_RC`), but it wired the motoneuron at place m of a pool to the
+generator at place m among the generators of every pool, and a Renshaw cell to every generator
+with its index. In the triceps surae the list begins with the 900 generators of the soleus: the
+600 motoneurons of the MG and the 260 of the LG each took one of them, which still reached its own
+unit of the soleus, and the 860 generators made for them reached no one. A Renshaw cell of the
+extensors had its own spontaneous firing and that of the cell with its index among the flexors,
+and the other way round. With both noises of the motoneurons on, each motoneuron took one generator
+only, made for another. In the Fortran of the model each pool has its own noise units and unit i
+reaches unit i of its own pool (`SynapsesFactory.f90` of projectFR and of ReMoto_AIDP), and the
+noise goes only to interneurons. The engine now gives each generator to the neuron of its own
+nucleus with its index; no draw moves, and with one nucleus and one noise nothing changes
+(`NoiseWiringTest`). Of the public scenarios, `remoto-34`, `-36` and `-39` have the excitatory noise
+on the three nuclei of the triceps surae, and `modelo-completo` the Renshaw cells of both sides;
+`remoto-41` and `-42` have the noise on the soleus alone. No other public scenario has a noise on
+more than one nucleus, so the coherence of this section, measured in `projectfr-force-variability`
+and its calibrated clones, and the rows of the validity matrix do not change.
+
+Seeds 1 to 3, step 0.05 ms, the engine before (that of `187ff33e`) and `nsw1`, on Windows with 12
+processors. For each pair of muscles, the spikes of the pairs of units that shared a generator
+before (the unit at place m of one pool and that at place m of the other) within ±1 ms of each
+other, over those expected by chance, against pairs of neighbours (place m and m + 1); only the
+pairs where both units fire:
+
+| scenario, window | muscles | active pairs | shared, before | shared, `nsw1` | neighbours, before | neighbours, `nsw1` |
+|---|---|---:|---:|---:|---:|---:|
+| `remoto-39-isometrictaskam`, 1 to 8 s | SOL–MG | 109–113 | 3.6–3.9 | 1.1–1.4 | 1.1–1.4 | 1.2–1.3 |
+| | SOL–LG | 17–23 | 4.0–4.5 | 0.8–1.7 | 0.8–2.2 | 0.9–1.7 |
+| | MG–LG | 67–73 | 5.5–6.3 | 1.1–1.4 | 1.1–1.5 | 1.2–1.3 |
+| `remoto-34-identification-sol-mg`, 2 to 15 s | SOL–MG | 142–150 | 3.1 | 1.8–1.9 | 1.8 | 1.8 |
+| | SOL–LG | 160–162 | 1.4–1.5 | 1.3 | 1.3 | 1.3–1.4 |
+| | MG–LG | 127–129 | 1.0–1.1 | 0.9 | 0.8–0.9 | 0.9 |
+
+- **The soleus is the same** in every seed of both scenarios, to the last spike: its wiring did
+  not change, and nothing of the MG and of the LG reaches it there.
+- **The shared generator synchronised the pairs** 3.6 to 6.3 times above chance in `remoto-39`,
+  and now they are where the neighbours are. In `remoto-34` the excess was smaller: 3.1 between SOL
+  and MG, and 1.0 to 1.1 between MG and LG against 0.8 to 0.9 for neighbours. A hypothesis, not
+  tested: there the descending command drives the units harder (the soleus at 18.6 spikes/s and the
+  LG at 21.5 to 21.7, against 9.7 to 9.9 and 7.3 to 7.8 in `remoto-39`), so one generator weighs
+  less in when they fire.
+- **The coherence between the cumulative spike trains of two muscles** (all the active units of
+  the smaller, 50 draws, windows of 1 s) moves by −0.15 to +0.09 in a seed in the bands from 1 to
+  200 Hz in `remoto-39`, where one estimate of its 7 windows exceeds 0.39 by chance with
+  probability 0.05, and by −0.08 to +0.07 in `remoto-34` (13 windows, 0.22), where it stays at
+  0.995 to 0.999 at 20 Hz. A hypothesis, not tested: a generator joined one pair of units, while
+  the command joins them all.
+- **The forces.** In a seed the active units of the MG and of the LG move by at most 4, their mean
+  rates by at most 0.43 spikes/s and the mean torque by at most 0.04 N·m; the amplitude of the torque
+  at 20 Hz in `remoto-34` stays at 0.32 N·m.
+- **The Renshaw cells of `modelo-completo`**, with a spontaneous firing of 7 Hz each, fired at 157
+  to 159 spikes/s from 0.2 to 1 s, and now at 80 to 83. With less recurrent inhibition, after the
+  pulse at 1 s, 94 to 241 units of the soleus fire against 54 to 62, and its mean force from 1 to
+  2 s goes from 68 to 71 N to 74 to 102 N.
+
+Not measured: the inhibitory noise of the motoneurons and the noises `excitatory_RC` and
+`inhibitory_RC` of the Renshaw cells, which no public scenario turns on; `NoiseWiringTest` checks
+their wiring.
+
 ## 12. The subject and the trial: the seed of the subject
 
 **Without `subjectSeed`, one seed draws the person and the trial together.** Every draw of a run

@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.8.0. Software version on `master`: `4.8.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo1-nsw1`.
 
 ### Results changed
 
@@ -32,6 +32,47 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   A24 hold, but for three in their last figure: 24.46 instead of 24.47 N·m in the force–length table
   of A19, 26.796 instead of 26.797 N·m for its mean torque in the table of the two membranes, and
   219.1 to 219.7 instead of 219.8 N·m in A21 (section 1 of MODEL-NOTES.md).
+- **Each synaptic noise reaches the neuron it was made for** (engine `nsw1`, issue #168). The engine
+  makes one noise generator of each type that is on for each motoneuron (`excitatory_MN`,
+  `inhibitory_MN`) and for each Renshaw cell (its spontaneous firing, `excitatory_RC`,
+  `inhibitory_RC`), but it wired a motoneuron to the generator at its own place in its nucleus,
+  counted among the generators of every nucleus, and a Renshaw cell to every generator with its
+  index. With more than one nucleus, the motoneurons of the MG and of the LG took generators of the
+  soleus, which still reached their own motoneurons of the soleus (in the first 260 places one
+  generator reached a unit of each of the three muscles), and the 860 generators made for the MG and
+  the LG reached no one. The Renshaw cells of each side had their own spontaneous firing and that of
+  the cell with their index on the other side. With both noises of the motoneurons on, each
+  motoneuron took one generator only, made for another. Each generator now reaches the neuron of its
+  own nucleus with its index, as the Fortran of the model connects noise unit i to unit i of its own
+  pool. No draw moves, and with one nucleus and one noise nothing changes. `NoiseWiringTest` fails
+  on the engine before and passes now. Four public scenarios change, and their references at 40 ms
+  and at full duration were regenerated; `remoto-41` and `-42`, with the noise on the soleus alone,
+  and the other 78 do not, and no row of the validity matrix uses the four. Seeds 1 to 3, step
+  0.05 ms, the engine of `187ff33e` against `nsw1`, on Windows with 12 processors:
+  - **`remoto-39-isometrictaskam`** (the triceps surae with the excitatory noise; 1 to 8 s). The
+    soleus is the same in every seed, to the last spike. The pairs of units of two muscles that
+    shared a generator fired within ±1 ms of each other 3.6 to 6.3 times as often as by chance (109
+    to 110 active pairs of SOL and MG, 67 to 73 of MG and LG, 17 to 23 of SOL and LG), and now 0.8 to
+    1.7 times, as pairs of neighbouring units do (0.8 to 2.2 before, 0.9 to 1.7 now). In a seed, the
+    active units of the MG and of the LG move by at most 4, their mean rates by at most 0.43
+    spikes/s, and the mean torque by at most 0.04 N·m. The coherence between the cumulative spike
+    trains of two muscles moves by −0.15 to +0.09 in the bands from 1 to 200 Hz, with 7 windows of
+    1 s, where one estimate exceeds 0.39 by chance with probability 0.05. A hypothesis, not tested:
+    a generator joined one pair of units, while the descending command joins them all.
+  - **`remoto-34-identification-sol-mg`** (the same with the 20 Hz command; 2 to 15 s). The soleus
+    is again the same in every seed; its 900 units fire at 18.6 spikes/s. The pairs that shared a
+    generator fired together 3.1 times as often as by chance between SOL and MG (142 to 148 active
+    pairs), 1.4 to 1.5 times between SOL and LG and 1.0 to 1.1 times between MG and LG, and now 1.8
+    to 1.9, 1.3 and 0.9 times, as the neighbouring pairs do (1.8, 1.3 to 1.4 and 0.8 to 0.9, before
+    and after). The amplitude of the torque at 20 Hz stays at 0.32 N·m and the coherence between
+    two muscles at 20 Hz at 0.995 to 0.999; in the bands from 1 to 200 Hz it moves by −0.08 to +0.07
+    in a seed (13 windows: 0.22 by chance). The active units of the MG and of the LG move by at most
+    2, their mean rates by at most 0.24 spikes/s, and the mean torque by at most 0.03 N·m.
+    `remoto-36` is its first 1.5 s.
+  - **`modelo-completo`** (the Renshaw cells of both sides, with a spontaneous firing of 7 Hz each).
+    From 0.2 to 1 s the Renshaw cells fired at 157 to 159 spikes/s, and now at 80 to 83. With less
+    recurrent inhibition, after the pulse at 1 s, 94 to 241 units of the soleus fire against 54 to
+    62, and its mean force from 1 to 2 s goes from 68 to 71 N to 74 to 102 N.
 
 ### Added
 

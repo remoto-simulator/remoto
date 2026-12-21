@@ -550,6 +550,17 @@ corrections made since, each with a suffix of its own in the engine version:
   by an intrinsic of the architecture. Before it the same scenario gave different output on x86-64
   and on arm64. It moved the output on x86-64 as well, and eleven golden-master references were
   regenerated, which is why it is a suffix of the version and not only a note about platforms.
+- **Each synaptic noise reaches its own neuron (suffix `nsw1`, issue #168):** the engine makes one
+  noise generator of each type that is on for each motoneuron and each Renshaw cell, but the
+  original wired a motoneuron to the generator at its own place in its nucleus, counted among the
+  generators of every nucleus, and a Renshaw cell to every generator with its index. With more than
+  one nucleus the motoneurons of the MG and of the LG shared the generators of the soleus with its
+  motoneurons, and those made for them reached no one; the Renshaw cells of each side had their own
+  spontaneous firing and that of the cell of the other side; and with both noises of the
+  motoneurons on, each motoneuron took one generator only, made for another. Each generator now
+  reaches the neuron of its own nucleus with its index, as in the Fortran of the model. With one
+  nucleus and one noise nothing changes; the references of `modelo-completo`, `remoto-34`, `-36`
+  and `-39` were regenerated. `NoiseWiringTest` pins it.
 - **The engine version is the contract.** It is written into every run's manifest and into the
   provenance of every exported CSV, and the whole point of the suffixes is that a number means
   something only next to the engine that produced it. A change in engine behavior and the suffix
@@ -648,6 +659,7 @@ corrections made since, each with a suffix of its own in the engine version:
 | Batch protocols | The parameter changes a table cell, the `settings`, the seed or the duration; the measures; in the H/M curve of configuration 17, with no current no motoneuron fires in the window of the M wave and, with 40 mA, all of them do; in force variability, the longer interval gives less force; in the conditioning of the H reflex, the conditioning pulse of each simulation falls at the interval asked for and the reciprocal inhibition reduces the reflex (`SweepTest`); `remoto sweep` writes one row per simulation (`RemotoCliTest`) |
 | Decay with distance | With decay in the synapses of the CM_ext tract on the soleus, the share of the tract in the conductance of each motoneuron falls and is larger in the middle of the nucleus than at the ends; the value is kept in `settings` and comes back on reopening (`SynapseDistanceDecayTest`) |
 | Reproducibility | Same seed gives identical outputs; a different seed, different outputs |
+| Wiring of the noise | In `remoto-34-identification-sol-mg` (three motor nuclei) and `modelo-completo` (four, and the Renshaw cells of two), with one or both noises of the motoneurons on, each generator reaches the motoneuron or the Renshaw cell it was made for and no other, and each of them receives one generator of each type that is on (`NoiseWiringTest`) |
 | Golden master | The outputs of configurations 17, 24 and 42 of the database (the three public scenarios of the old site, as they are there), with 40 ms, match the hashes in `golden-master.properties` (force, spikes and torque in one hash; EMG in another; every output, those of the results screen included, in a third) |
 | Editor × original DAO | Editing every screen at once and saving gives the same tables the original `saveConfiguration` wrote to an HSQLDB, in the three public scenarios of the old site (`LegacyEditorTest`); saving without editing preserves the tables and the simulation (`LegacyStoreTest`) |
 | Synapse × analytical solution | A synapse driven as in the Runge-Kutta follows the closed-form solution of Lytton (1996): it rises during the pulse and decays afterwards (`SynapseGroupTest`, in `remoto-core`) |
