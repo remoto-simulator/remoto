@@ -177,14 +177,20 @@ the weight with `StrictMath.pow`, and the references of those five scenarios wer
 other scenarios do not use the setting and kept theirs. `StrictMathOnlyTest` now fails on any
 transcendental function of `Math` in the core, with the file and the line.
 
-The numbers that sections 17, 23.7, 23.8 and 35 give for A19, A20, A21 and A24 were measured again
-with `tsw2`, by the commands of their campaigns. The runs part from those of `tsw1` only from the
-fourth or fifth significant figure, and two numbers moved in the last figure they show: the torque
-of A19 at 0° in the force–length table of section 23.7 (24.47 → 24.46 N·m) and the top of the
-torque of A21 at 300 spikes/s with the SOCDS muscle (219.8 → 219.7 N·m). The maximal torque of A20
-is 26.4899 N·m against 26.4897, and its calibration gives the same 197.506 spikes/s at 20%. The
-other tables of those sections that name `tsw1` (the grids of the exponent, the neighbours of k)
-were not run again.
+The numbers that sections 2.1, 15.3, 17, 23.7, 23.8 and 35 give for A19 to A22 and A24 were measured
+again with `tsw2`, by the commands of their campaigns. The runs part from those of `tsw1` only from
+the fourth or fifth significant figure, and three numbers moved in the last figure they show: the
+torque of A19 at 0° in the force–length table of section 23.7 (24.47 → 24.46 N·m), its mean torque
+with pulses on seed 1 in the table of section 2.1 (26.797 → 26.796 N·m), and the top of the torque
+of A21 at 300 spikes/s with the SOCDS muscle (219.8 → 219.7 N·m). The maximal torque of A20 is
+26.4899 N·m against 26.4897, and its calibration gives the same 197.506 spikes/s at 20%. That of A22
+is 198.3 N·m, with the same rates of its S, FR and FF units, its 144.0 spikes/s give 30.0% of it,
+and its rows at 30% in section 15.3 came out the same. The runs of A19 with the continuous membrane
+in section 2.1 gave the same numbers. The third quartile of the ΔF of A24 in section 35, 0.8247
+spikes/s with either engine, read 0.83 and now reads 0.82. Not run again: the rows of A22 at 10 and
+50% and those of the other variants of `gKQ` in section 15.3, the row of A22 in the table of section
+2.1, and the other tables of those sections that name `tsw1` (the grids of the exponent, the
+neighbours of k).
 
 ## 2. The integration step
 
@@ -661,7 +667,7 @@ act on the continuous membrane.
 | A16 (triceps surae at 5%) | 74.863 | 67.386 | −7.679 / −7.646 N·m (2 to 12 s) |
 | A17 (10%) | 86.43 | 75.219 | −17.840 / −17.850 N·m (2 to 12 s) |
 | A18 (20%) | 103.807 | 86.354 | −36.592 / −36.623 N·m (2 to 12 s) |
-| A19 (TA, maximal) | 400 | 241.052 | 26.797 / 26.801 N·m (1.5 to 2.5 s) |
+| A19 (TA, maximal) | 400 | 241.052 | 26.796 / 26.801 N·m (1.5 to 2.5 s) |
 | A22 (trapezoid at 10, 30 and 50%) | 99.338, 144.0, 177.25 | 81.694, 108.028, 121.737 | the plateau at 9.73, 29.40 and 49.49% of 198.35 N·m |
 
 The same torque comes from fewer spikes of the command, as in issue #137.

@@ -28,9 +28,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of the core since `strict1`, and the references of the five were made again; no other scenario
   changed. Those five came in after 4.7.0, so no released result moves. `StrictMathOnlyTest` fails
   on any call of `Math.pow`, `Math.exp`, `Math.log` and their kin in the core. Measured again by the
-  commands of their campaigns, the numbers the notes and the descriptions give for A19, A20, A21 and
-  A24 hold, but for two in their last figure: 24.46 instead of 24.47 N·m in the force–length table
-  of A19, and 219.1 to 219.7 instead of 219.8 N·m in A21 (section 1 of MODEL-NOTES.md).
+  commands of their campaigns, the numbers the notes and the descriptions give for A19 to A22 and
+  A24 hold, but for three in their last figure: 24.46 instead of 24.47 N·m in the force–length table
+  of A19, 26.796 instead of 26.797 N·m for its mean torque in the table of the two membranes, and
+  219.1 to 219.7 instead of 219.8 N·m in A21 (section 1 of MODEL-NOTES.md).
 
 ### Added
 
