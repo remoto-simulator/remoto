@@ -34,7 +34,7 @@ The status is what the comparison found, in its condition only:
 | Rate at recruitment, SOL and GM, at the people's thresholds | A12 as published | Hug et al. (2021, JAP) (CC BY 4.0) | within 1 Hz of the people: 6.8 to 9.1 Hz, against 6.0 to 9.3 Hz | seeds 1 to 5, step 0.05 ms | reproduces | section 15 |
 | Rate–force slope and plateau rate, SOL and GM, at the people's thresholds | A12 as published | Hug et al. (2021, JAP) (CC BY 4.0) | slope about twice that of the people in the SOL and 1.3 to 1.9 times in the GM; plateau 4.6 to 6.0 Hz (SOL) and 2.4 to 3.4 Hz (GM) above every subject | seeds 1 to 5, step 0.05 ms | does not reproduce | section 15 |
 | Rate–force slope, TA, at the people's thresholds | A11 as published | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | 0.56, 0.44 and 0.32 Hz per % MVC at 30, 50 and 70%, against 0.53, 0.41 and 0.32; 0.30 at 80%, against 0.48 (70 and 80%: one subject) | seeds 1 to 5, step 0.05 ms | reproduces (30 to 70%) | section 15 |
-| Rate at recruitment and plateau rate, TA, at the people's thresholds | A11 as published | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz, and from 50 to 80% fire 4 to 10 Hz below the people on the plateau (70 and 80%: one subject) | seeds 1 to 5, step 0.05 ms | does not reproduce | section 15 |
+| Rate at recruitment and plateau rate, TA, at the people's thresholds | A11 as published; A11 with the keys of A19 (issue #159), its levels calibrated again | Caillet et al. (2023), Avrillon et al. (2024) (CC BY 4.0) | A11: the units start at 6.7 to 7.3 Hz, against 9.9 to 16.8 Hz, and from 50 to 80% fire 4 to 10 Hz below the people on the plateau (70 and 80%: one subject). With the keys of A19: they start at 7.6 to 8.5 Hz, and on the plateau fire 1 to 3 Hz below the people from 50 to 80% and 3.5 Hz above them at 30% | seeds 1 to 5, step 0.05 ms; 30 to 80% MVC | does not reproduce | sections 15 and 15.2 |
 | ISI CV and discharge rate of the units in a sustained plantarflexion | `projectfr-force-variability` as published (46.8% MVC) | Hug et al. (2021, JAP), the standing heel raise (CC BY 4.0) | ISI CV 0.04, against 0.14 to 0.21; about 20 spikes/s, against 8 to 10 | seed 1, 6 to 16 s; the tasks differ | does not reproduce | section 11 |
 | ΔF of the persistent inward currents in a triangular contraction of the TA to 20% of the maximal torque | A13 as published | OSF 3maut, the young adults (CC BY 4.0) | −0.08 [−0.59, 0.43] spikes/s over 382 units (medians of the seeds −0.24 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (`gammaCa` 0). Two motoneurons of `bistability-spasticity` in isolation give −0.2 to 12.7 spikes/s as its modulation factor goes from 0 to 1 (a triangular ramp of current, 0 to 30 nA and back in 10 s) | seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021) | does not reproduce | section 17; section 10 |
 | ΔF in that contraction with the dendritic persistent current on, at the same peak torque | A13 with `gammaCa` 0.1 to 0.25 and the command scaled about its base | OSF 3maut, the young and the older adults (CC BY 4.0) | −0.39 to 0.01 spikes/s, against 4.23 (young) and 2.5 (older); from 0.1 on, the base of the command recruits units by itself | seed 1 | does not reproduce | section 17 |
@@ -2381,7 +2381,8 @@ anterior of the people: with all the units, their rate at recruitment goes from 
 thresholds points instead to the spread of excitability of the S units (`THRESHOLD1` to
 `THRESHOLD2`, 12.35 to 16.45 mV, and their sizes). Section 15.1 measures (a) and (b) (issue #160):
 along the S units `gKQ` is not the same, and in the pool the closing rate of `gKQ` raises the rate at
-recruitment and, more, the plateau rate.
+recruitment and, more, the plateau rate. Section 15.2 tests the noise and the rise of the drive and
+says why issue #160 makes no correction.
 
 **What this does not show.** Up to 50% the plateau of ReMoto is shorter than that of the people (2
 to 10 s against 15 to 20 s); at 70 and 80% it is longer (14 and 16 s against about 10 s). The afferents are off in both scenarios: there is no reflex, which the people
@@ -2488,7 +2489,7 @@ pool.
   the window falls from 30% to 50% (9.6 to 8.9 Hz, 8.3 to 7.8 Hz), where in the people it rises
   (9.9 to 14.3 Hz).
 
-**Hypotheses, not tested.** The rise of the start along the pool of the units alone could be lost in
+**Hypotheses, tested in section 15.2.** The rise of the start along the pool of the units alone could be lost in
 the pool in two ways. First, the fluctuations of the tract may fire each unit before the mean drive
 reaches its rheobase, at intervals that the afterhyperpolarisation does not set. Second, the drive
 rises at the same rate in nA a second for all the units, and that is a slower ramp, counted in
@@ -2500,6 +2501,143 @@ changes. The variants were not calibrated to the level, so the window of the thr
 units in each. The tract with less noise is a probe of the noise and was not compared with any data.
 The units alone are driven by a current, not by synapses. Other values of `BETA` and `GMAX`, other
 types and the triceps surae were not measured, and A13 was not run.
+
+### 15.2 Why issue #160 does not correct the rate at recruitment
+
+**What is asked (issue #160).** Section 15.1 found what sets the rate at recruitment of the S units
+alone, and left two hypotheses for why the pool loses it. This section tests them, and a candidate
+of `gKQ` held under the ceiling of issue #159, and says why issue #160 makes no correction. The
+conditions are those of section 15.1: A11 at 30% and 50%, seeds 1 to 5, step 0.05 ms, the engine
+`...-pls1-fsc1`, the measures of section 15 in the window of the thresholds of the people, and the
+torque in % of the maximal torque of A11 (18.97 N·m). A script outside this repository also gives
+the share of the units whose rate at recruitment is measured: the units with a threshold on the
+rise none of whose first three intervals is a pause of more than 250 ms. In the people of section
+15 that share is 98% at 30% and at 50% (389 of 398 units, and 224 of 228). In the tables, the people
+are the median of the subjects and, in brackets, their range, as in section 15 (seven subjects at
+30%, five at 50%); ReMoto is the median of the seeds and their range.
+
+**`gKQ` under the ceiling of issue #159.** The `BETA` and the `GMAX` of `gKQ` are scaled together in
+the S, FR and FF rows of the tibialis anterior. Alone, the steady rate of the S unit 125 at twice its
+rheobase predicts how much the rate of the S units with the whole pool changed in runs of issue
+#159 (its first candidate, k = 1.5, seed 1): × 1.89 against × 1.94 with twice the `BETA`, and × 1.44
+against × 1.46 with twice the `BETA` and the `GMAX`. So the maximal rates below are that ratio times
+the 34 Hz of the S units of A19 (section 23.7) with `gKQ` as it is: estimates, not measures. The
+people reach 28 ± 6 Hz (section 23.6), and issue #159 keeps the S units at or below about 34 Hz.
+
+| level | `gKQ` of the tibialis anterior | rate at recruitment (Hz) | plateau rate (Hz) | rate–force slope (Hz per % MVC) | maximal rate of the S units (Hz) |
+|---|---|---|---|---|---|
+| 30% | people | 9.9 [8.3–13.2] | 14.2 [12.8–17.4] | 0.53 [0.27–0.68] | 28 ± 6 |
+| 30% | A11 as published | 7.3 [7.1–7.6] | 13.4 | 0.56 | 34 (A19) |
+| 30% | `BETA` × 1.5, `GMAX` × 3 | 7.9 [7.6–8.2] | 15.4 | 0.55 | about 33 |
+| 30% | `BETA` × 1.75, `GMAX` × 5 | 8.3 [8.0–8.7] | 16.3 | 0.58 | about 33 |
+| 30% | `BETA` × 2, `GMAX` × 6 | 8.7 [8.3–9.0] | 17.5 | 0.69 | about 36 |
+| 50% | people | 14.3 [9.8–15.4] | 18.4 [15.9–21.7] | 0.41 [0.17–0.50] | |
+| 50% | A11 as published | 6.9 [6.6–7.6] | 14.4 | 0.44 | |
+| 50% | `BETA` × 1.75, `GMAX` × 5 | 7.6 [7.0–8.5] | 17.5 | 0.54 | |
+| 50% | `BETA` × 2, `GMAX` × 6 | 7.8 [7.3–9.1] | 18.8 | 0.58 | |
+
+- **In the pool the start rises about half as much as in the S unit 125 alone** (1.0 Hz against 2.1
+  Hz with `BETA` × 1.75 and `GMAX` × 5).
+- **Under the ceiling, the best point reaches the slowest of the people at 30%** (8.3 Hz), with
+  the plateau rate and the slope inside their range. At 50% it gains 0.8 Hz and stays 6.7 Hz below the
+  median of the people.
+
+**The noise of the tract sets the start and the pauses.** The variants keep the mean conductance of
+the tract and scale the standard deviation of its sum: × 2 with 100 axons and the `GMAX` of the
+`TR CM_flex-MN` synapses of the tibialis anterior × 4, × 0.5 with 1600 axons and the `GMAX` / 4 (the
+tract with less noise of section 15.1), × 0.25 with 6400 axons and the `GMAX` / 16. The CV of the
+torque is taken from the start of the plateau plus 1 s to its end, with the linear trend removed;
+that of the intervals is the median of the S units on the plateau. Neither is the measure of
+sections 23 and 26: they compare the variants with A11.
+
+| level | standard deviation of the drive | torque of the plateau (% MVC) | rate at recruitment (Hz) | units measured | plateau rate (Hz) | rate–force slope | CV of the torque | CV of the intervals, S units |
+|---|---|---|---|---|---|---|---|---|
+| 30% | people | 30 | 9.9 [8.3–13.2] | 98% | 14.2 | 0.53 | | |
+| 30% | × 2 | 38.6 [34.4–41.3] | 6.6 [6.1–7.2] | 43% | 13.4 | 0.37 | 2.21% | 0.098 |
+| 30% | × 1 (A11) | 29.0 [27.9–32.4] | 7.3 [7.1–7.6] | 73% | 13.4 | 0.56 | 1.52% | 0.054 |
+| 30% | × 0.5 | 24.0 [22.7–25.7] | 8.3 [8.1–8.5] | 96% | 12.7 | 0.67 | 1.16% | 0.029 |
+| 30% | × 0.25 | 23.3 [22.6–23.6] | 9.1 [8.9–9.3] | 100% | 12.5 | 0.64 | 0.63% | 0.015 |
+| 50% | people | 50 | 14.3 [9.8–15.4] | 98% | 18.4 | 0.41 | | |
+| 50% | × 2 | 60.5 [57.4–62.4] | 6.7 [6.2–6.9] | 27% | 13.9 | 0.33 | 1.70% | 0.082 |
+| 50% | × 1 (A11) | 49.2 [48.7–50.6] | 6.9 [6.6–7.6] | 64% | 14.4 | 0.44 | 1.02% | 0.042 |
+| 50% | × 0.5 | 46.1 [45.1–48.0] | 7.8 [7.7–8.2] | 91% | 13.9 | 0.51 | 0.75% | 0.023 |
+| 50% | × 0.25 | 44.1 [42.4–44.5] | 8.6 [8.6–8.7] | 99% | 14.2 | 0.51 | 0.49% | 0.012 |
+
+- **The noisier the drive, the more units start with a pause, and the slower the others start.**
+  With a quarter of the noise the share is that of the people, and the start at 30% (9.1 Hz) is
+  inside their range.
+- **The same noise sets the variability of the plateau.** With half of it, the CV of the torque falls
+  by a quarter, and that of the intervals by half. A11 as published reproduces the variability of the
+  force of the tibialis anterior (sections 23 and 26), and in the triceps surae the intervals of
+  ReMoto are already more regular than those of the people (section 11). So a quieter tract would trade those rows for this
+  one.
+
+**The rise of the command.** The trapezoid with half its `WIDTH` rises at 10% MVC a second instead of
+5%. The start is 9.2 Hz [8.6–9.4] at 30%, with 97% of the units measured, and 8.5 Hz [8.3–9.4] at
+50%, with 91%. The plateau rate (13.3 and 14.6 Hz) and the CV of the intervals (0.052 and 0.043)
+stay those of A11. A unit that crosses its threshold faster spends less time firing on the
+fluctuations. But the people rise at 5% MVC a second, as A11 does (the protocol read from their
+force in issue #94): the rise is theirs, not a parameter of the model.
+
+**The units alone.** The same S units as in section 15.1, with a current in the soma.
+- **The same ramp in nA a second for every unit** (hypothesis 2 of section 15.1). From 0.9 of the
+  rheobase at 0.25 nA/s, the units 1 to 250 start at 7.7 to 9.7 Hz, against 7.8 to 11.0 Hz at 0.05
+  rheobase a second. The rise along the pool falls from 3.2 to 2.0 Hz; it does not vanish.
+- **A noise in the current** (hypothesis 1). An Ornstein–Uhlenbeck current, time constant 5 ms,
+  added to a ramp of 0.05 rheobase a second from 0.5 of the rheobase, 15 noise seeds. With a
+  standard deviation of 0.05 rheobase or 0.25 nA, 3 to 13 of the 15 seeds have no pause in their
+  first three intervals, and those start at 5.8 to 9.1 Hz (the median of each unit); with 0.1
+  rheobase, 2 of 15 or fewer.
+
+**What none of them does.** In no variant does a later unit start faster. By bins of 50 S units,
+the start stays within 0.3 Hz with a quarter of the noise (8.8 to 9.1 Hz at 30%, 8.4 to 8.7 Hz at
+50%) and with the fast rise (8.9 to 9.1 Hz and 8.4 to 8.6 Hz, units 1 to 200). In all of them the
+start in the window falls from 30% to 50%: 9.1 to 8.6 Hz with a quarter of the noise, 9.2 to 8.5
+Hz with the fast rise, 8.3 to 7.6 Hz with the best `gKQ`. In the people it rises, from 9.9 to 14.3
+Hz.
+
+**The levels with the choice of issue #159.** A11 with the keys of A19 (`tractSizeWeight` 1.75 for
+the tibialis anterior and its twitch tensions, the 674 N), its levels calibrated again: the method of
+issue #94, run by issue #159 with the maximal contraction of A19 (Poisson at 400 spikes/s, 26.49 N·m,
+seeds 1 to 3), gives the rate of each level from a grid of constant commands in the gamma process
+of the tract (10% 153.0, 30% 231.6, 50% 278.6, 70% 324.2 and 80% 357.7 spikes/s), with the rise,
+the plateau and the fall of issue #94. Seeds 1 to 5, step 0.05 ms, engine `...-spm1-xtk1-tsw1`, the
+torque in % of 26.49 N·m. A11 is that of section 15; at 10%, 70% and 80% the people are one subject.
+
+| level | rate at recruitment (Hz): people | A11 | keys of A19 | units measured: people | A11 | keys of A19 | plateau rate (Hz): people | A11 | keys of A19 |
+|---|---|---|---|---|---|---|---|---|---|
+| 10% | 10.2 | 7.9 [7.1–8.2] | 9.8 [9.2–10.1] | 96% | 95% | 99% | 12.4 | 8.6 | 10.9 |
+| 30% | 9.9 [8.3–13.2] | 7.3 [7.1–7.6] | 8.5 [8.4–8.8] | 98% | 73% | 92% | 14.2 [12.8–17.4] | 13.4 | 17.7 |
+| 50% | 14.3 [9.8–15.4] | 6.9 [6.6–7.6] | 8.1 [7.6–8.2] | 98% | 64% | 81% | 18.4 [15.9–21.7] | 14.4 | 16.9 |
+| 70% | 13.7 | 6.7 [6.2–7.0] | 7.6 [7.5–7.8] | 99% | 54% | 73% | 22.0 | 16.7 | 21.1 |
+| 80% | 16.8 | 7.2 [6.6–7.4] | 7.7 [7.0–8.6] | 97% | 51% | 74% | 27.0 | 17.3 | 24.4 |
+
+- **The start rises at every level, and more units start without a pause**, but from 30% on it stays
+  1.3 to 9.1 Hz below the people, and it still falls with the level: from 9.8 Hz at 10% to 7.6 and
+  7.7 Hz at 70 and 80%.
+- **The plateau rate comes near the people from 50 to 80%** (1.5, 0.9 and 2.6 Hz below them,
+  against 4.0, 5.4 and 9.7 Hz in A11), but at 30% it goes above every subject (17.7 Hz, against 12.8
+  to 17.4), and so does the rate–force slope (0.75, against 0.27 to 0.68).
+
+**Why issue #160 makes no correction.**
+- **`gKQ` cannot do it under the ceiling of issue #159.** It moves the start, the plateau rate and
+  the maximal rate together, and at 50% it gains under 1 Hz. The best point (`BETA` × 1.75, `GMAX`
+  × 5) is described here and is not an option.
+- **The noise of the tract and the rise of the command move the start, but they are not free.** The
+  noise also sets the variability of the force, which reproduces; the rise is that of the people.
+- **What the people show, and no variant gives,** is a unit that fires steadily from its first
+  spikes, at a rate that grows with its threshold. A hypothesis, not tested: the units of the people
+  start on a persistent inward current, which turns on at recruitment and carries the unit past the
+  stretch of sparse spikes. The dendritic one is off in A11 and A13 (`gammaCa` 0), and ΔF, its trace
+  in pairs of units, is −0.08 spikes/s in A13 against 4.23 in the people (section 17). Issue #162
+  takes it up, and with it the correction of the rate at recruitment.
+
+**What this does not show.** Except in the levels with the choice of issue #159, the levels are in
+% of the maximal torque of A11, from before issue #159. The variants were not calibrated to the level, so the window holds other units in each, and
+the noisier tract reaches more torque. The CV of the torque is not the measure of sections 23 and 26.
+The units alone are driven by a current, not by synapses, and their noise is not that of the tract.
+The fast rise was not compared with any data. The 10, 70 and 80% levels, the triceps surae and A13
+were not run with these variants.
 
 ## 16. Which parameter of a neuropathy each exam of the ankle sees
 

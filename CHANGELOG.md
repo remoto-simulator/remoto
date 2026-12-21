@@ -152,6 +152,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - A tract with half the noise raises the start by about 1 Hz.
 
   No default changes, no public scenario changes, and no result changes.
+- **Why issue #160 makes no correction to the rate at recruitment** (issue #160). Section 15.2 of
+  `MODEL-NOTES.md` tests the two hypotheses of section 15.1, and `gKQ` held under the ceiling of
+  issue #159, in A11 at 30% and 50%.
+  - With the S units at or below about 34 Hz at the maximal contraction, `gKQ` brings the start at
+    30% only to 8.3 Hz, against 9.9 in the people, and gains under 1 Hz at 50%.
+  - A quieter tract, or a faster rise, starts the units without the pause that keeps a third of them
+    out of the measure (in the people, 98% are measured). But the noise also sets the variability of
+    the force, which reproduces, and the rise is that of the people.
+  - None makes a later unit start faster, and in all of them the start falls from 30% to 50%. What
+    is left, not tested, is the persistent inward current, which is off in A11 and A13 (issue #162).
+  - The row of the validity matrix for the tibialis anterior is measured again with the keys of A19,
+    its levels calibrated again from 10 to 80%. The units start at 7.6 to 8.5 Hz from 30% on, against
+    9.9 to 16.8. The plateau rate comes within 1 to 3 Hz of the people from 50 to 80%, but is above
+    them at 30%.
+
+  No default changes, no public scenario changes, and no result changes.
 - **The coherence between groups of motor units as a measure of `remoto sweep`, and a `calibrate` that
   searches several tracts and a common modulation** (issue #153).
   `coherence(disparos-TA,2000,32000,1,5,12)` is the mean coherence from 1 to 5 Hz between the cumulative
