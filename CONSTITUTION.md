@@ -40,7 +40,8 @@ Three deliberate exceptions:
 
 **The same scenario, with the same seed and the same engine version, must produce byte-identical
 output on any architecture.** This is tested in CI on Linux and Windows on every push, and on
-macOS arm64 on every release tag and once a week.
+macOS arm64 on demand (on every release tag and once a week until 2026-12-21, when those runs were
+commented out in `macos.yml`).
 
 - **Use `StrictMath`, never `Math`, in the simulation core.** `Math.pow` and `Math.exp` are allowed
   1 to 2 ulp of error with a platform-specific implementation, and the JVM uses architecture
