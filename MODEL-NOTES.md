@@ -960,7 +960,7 @@ success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
 state of the database configurations. The public scenarios escape it because the conversions
-brought the order explicitly: every gamma tract that is on in the 106 of 2026-12-22 has one.
+brought the order explicitly: every gamma tract that is on in them has one (counted on 2026-12-22).
 `TractSpikeGeneratorTest` pins it so that it is not discovered by accident again.
 
 **An order that is not a whole number is a gamma process of that order since engine `gam1`.** The
@@ -1009,7 +1009,7 @@ Two notes on what the code does with that, both faithful to the original:
   with mean 5 Hz and standard deviation 0.5 Hz. The measured effect on irregularity is small next to
   the variability of the gamma threshold, but the term is per step and not per fibre.
 
-No public scenario overrides the afferent order (none of the 106 of 2026-12-22): the
+No public scenario overrides the afferent order (counted on 2026-12-22): the
 `afferentGammaOrder` setting exists and none of them has it.
 
 **The order does what the theory says.** With a stable muscle (engine `hill1`, section 7) and a
@@ -4842,7 +4842,7 @@ inhibitory, on the soma or on the dendrite) share one queue of the spikes receiv
 original takes them out in the order they were fired, not in that of their arrival: right only
 while all the synapses of the group have the same delay. Where they do not, a spike through the
 short delay waits for one fired before it through a longer delay, and starts when that one does.
-Of the 106 public scenarios, two have groups with different delays, all on the dendrite of the
+Two public scenarios (2026-12-22) have groups with different delays, all on the dendrite of the
 motoneurons: `modelo-completo` (synapses at 0.3 ms with those of the group II interneurons at 5 ms,
 4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). A group whose delays the option
 draws takes the spikes in the order of their arrival. The others were fixed later, by the authors'
@@ -4859,7 +4859,7 @@ no clone uses it. Whether a clone uses it, with which spread, and the `DUR_EMG` 
 **The defect** (section 21.4). The synapses of one compartment of a neuron share one queue of the
 spikes received, taken out in the order they were fired, and only the first one is looked at. Where
 the delays of a group differ, a spike through the short delay waits for one fired before it through
-the long one, and starts with it. Of the 106 public scenarios two have such groups, the twelve groups
+the long one, and starts with it. Two public scenarios (2026-12-22) have such groups, the twelve groups
 of excitatory synapses on the dendrite of the S, FR and FF motoneurons of the four muscles, where the
 group II interneurons (`IN gII-MN`, 5 ms; 4.3 ms in the TA) meet the Ia afferents, the noise and the
 tracts (0.3 ms): `modelo-completo` and `projectfr-postural-control`. In the second the group II

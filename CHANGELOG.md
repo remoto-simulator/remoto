@@ -84,8 +84,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     of the gastrocnemii have it.
   - The guide of the scenarios said 81 in its opening, and sent the reader of A28 to section 36 of
     `MODEL-NOTES.md`, which is section 38.
-  - The user manual, with the pages of the guide that it takes in, the template of pull requests and
-    the comments of the code no longer give the number of public scenarios, which grows.
+  - The site, the user manual, the README, `CONTRIBUTING.md`, the template of pull requests and the
+    comments of the code no longer give the number of public scenarios, which grows.
 
 ### Fixed
 

@@ -1,25 +1,26 @@
-# Violacoes de sanidade que os cenarios publicos cometem hoje — PublicScenariosTest.
+# Sanity violations that the public scenarios commit today — PublicScenariosTest.
 #
-# Formato: <id do cenario> | <tipo de violacao>
+# Format: <id of the scenario> | <type of violation>
 #
-# Esta lista NAO absolve nada. Ela registra o estado de hoje num lugar so, para que violacao nova
-# fique vermelha e para que consertar um cenario obrigue a apagar a linha dele daqui. Cada tipo
-# esta explicado no javadoc do metodo sanidade().
+# This list absolves NOTHING. It records the state of today in one place, so that a new violation goes
+# red and so that repairing a scenario forces its line to be removed from here. Each type is explained
+# in the Javadoc of the method sanidade().
 #
-# forca-negativa (22 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
-#   viscoso e negativo em encurtamento rapido. Com ativacao quase nula no inicio da corrida, a
-#   soma fica negativa — da ordem de -0,5 N contra centenas de N de forca maxima. Musculo
-#   traciona, nao empurra, mas grampear em zero mudaria a dinamica da articulacao, porque essa
-#   forca realimenta a aceleracao. PERGUNTA: o grampeamento e aceitavel para o modelo?
+# forca-negativa (negative force): the total force of the Hill muscle is the sum of four terms, and
+#   the viscous one is negative in fast shortening. With almost no activation at the start of the run,
+#   the sum becomes negative — of the order of -0.5 N against hundreds of N of maximal force. A muscle
+#   pulls, it does not push, but clamping at zero would change the dynamics of the joint, because that
+#   force feeds the acceleration back. QUESTION: is the clamping acceptable for the model?
 #
-# evento-fora-da-janela (49 cenarios): instante registrado alem da duracao simulada. Em parte e
-#   esperado: o instante dos trens de chegada na placa motora inclui o atraso de conducao a
-#   partir de um disparo ocorrido dentro da janela. O que NAO esta explicado e a magnitude em
-#   alguns tratos descendentes — projectfr-antidromic-stimulation tem evento em 218,9 ms numa
-#   corrida de 40 ms, muito alem de qualquer atraso de conducao. PERGUNTA: o trato descendente
-#   sorteia instantes futuros que nunca sao simulados e os exporta como resultado?
+# evento-fora-da-janela (event outside the window): an instant recorded beyond the simulated duration.
+#   In part it is expected: the instant of the trains that arrive at the motor endplate includes the
+#   conduction delay from a spike fired inside the window. What is NOT explained is the size in some
+#   descending tracts — projectfr-antidromic-stimulation has an event at 218.9 ms in a run of 40 ms,
+#   far beyond any conduction delay. QUESTION: does the descending tract draw future instants that are
+#   never simulated, and export them as a result?
 #
-# valor-nao-finito: nenhum cenario publico comete. E o que mais importa que continue assim.
+# valor-nao-finito (value not finite): no public scenario commits it. It is the one that matters most to
+# keep that way.
 
 aidp-force-task-s0 | forca-negativa
 aidp-force-task-s0-continuous | forca-negativa
