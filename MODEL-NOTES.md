@@ -5799,7 +5799,7 @@ other scenarios and the profile of section 37 keep the forces of Arnold et al.
 
 | item | choice | what would change it |
 |---|---|---|
-| share of the triceps surae in the torque of plantar flexion | 70 to 90%, 86% as the central value: 89 to 114 N·m, 109 in the middle | the full text of Klein et al. (1996), not read |
+| share of the triceps surae in the torque of plantar flexion | 70 to 90%, 86% as the central value: 89 to 114 N·m, 109 in the middle | a measurement of the share itself; the arms of Klein et al. (1996) give 88 to 90% (section 23.11) |
 | lengths of the triceps surae | those of configuration 24, kept | a source for them, or a torque–angle curve of people with the knee extended |
 | pennation in the SOCDS | the twitch tensions times the cosine of the pennation (0.880, 0.985 and 0.978 in the SOL, MG and LG) | — |
 | specific tension | 38 N/cm², in place of 61, on the areas of Arnold et al. | a better measurement in people |
@@ -5900,7 +5900,7 @@ its authors call it unrealistic.
   to 154 N·m at 20°, both near people, with forces of the soleus 1.4 to 1.5 times theirs. The two errors compensate.
 - **The people do not agree among themselves.** The soleus alone of Maganaris et al. (107 N·m) gives as
   much as the whole triceps surae estimated from Stafilidis and Sickinger (89 to 114 N·m), the target of
-  section 23.10. With the longer arm A41 would leave that target.
+  section 23.10.
 
 **What this does not say.**
 - That the arm of the model is wrong at 0°: the arms of people were measured in resonance images about
@@ -5913,15 +5913,29 @@ its authors call it unrealistic.
 arm of the triceps surae is a new question to the authors, and it comes before moving the 38 N/cm² to the
 profile of the ankle.
 
-**Klein et al. (1996), in part.** Of this article (J Biomech 29:21, doi 10.1016/0021-9290(95)00025-9, the
-tendon excursion in 10 anatomical preparations) only the abstract was read. It orders the arms of
-plantar flexion (the triceps surae, the flexor hallucis longus and, much shorter, the peronei and the
-tibialis posterior) without their values. A second-hand summary, not checked against the article, gives
-52.8 mm in the triceps surae, 26.6 in the flexor hallucis longus, 12.8 and 9.9 in the peronei and 8.0 in the
-tibialis posterior. If they hold:
-- with the forces of Arnold et al., the triceps surae gives 88 to 90% of the torque (the flexor digitorum
-  longus, not measured, between 8.0 and 26.6 mm), at the top of the 70 to 90% of section 23.10;
-- the 52.8 mm are a third measurement above the 41 to 44 mm of the model at 0°, by another method.
+**The arms of Klein et al.** (1996, J Biomech 29:21, doi 10.1016/0021-9290(95)00025-9, read in full: the
+tendon excursion at the talocrural joint alone, 10 embalmed preparations of donors over 60 years, from 25°
+of plantar flexion to 15° of dorsiflexion), means over the range with the deviation between specimens:
+
+| muscle | arm (mm) |
+|---|---|
+| triceps surae | 52.8 ± 5.1 |
+| flexor hallucis longus | 26.6 ± 4.4 |
+| peroneus longus; brevis | 12.8 ± 2.9; 9.9 ± 2.4 |
+| tibialis posterior | 8.0 ± 3.6 |
+
+- **The arm of the model is short by this method too:** 41 to 44 mm at 0°, more than one deviation below.
+  Its shape differs as well: in the preparations the arm changes little with the angle (0.7 mm of
+  deviation over the range), and in the soleus of the model it falls from 44 mm at 20° of plantar flexion
+  to 36 at 15° of dorsiflexion.
+- **The share of the triceps surae is 88 to 90%** with these arms and the forces of Arnold et al., the
+  flexor digitorum longus, which they did not measure, between 8.0 and 26.6 mm. It is a calculation, with
+  the areas of Arnold et al. and one specific tension for all, and not a measurement of the share. It
+  stays inside the 70 to 90% of section 23.10, at the top.
+- **What a constant arm of 52.8 mm would do to A41** (arithmetic, not a run), with the Hill muscle and the
+  SOCDS: 125 and 142 N·m at 0°, against 111 to 114 N·m (88 to 90% of 126.7 ± 29.4 N·m; one deviation, 86 to
+  140), and 139 and 142 N·m at 20° of dorsiflexion, against 151 to 154 (one deviation, 123 to 183). With the
+  Hill muscle both would be inside one deviation of people; as published, only the torque at 0° is.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 

@@ -24,8 +24,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   23.11 of `MODEL-NOTES.md`). The forces of the soleus (Maganaris et al., 2001) and of the lateral
   gastrocnemius (Morse et al., 2005), over the areas of the model, are 41 and 42 N/cm², near the 38
   chosen by the torque. The torque is below theirs, 71 N·m against 107 in the soleus alone at 0° and 96
-  against an estimated 120 to 154 at 20° of dorsiflexion: the moment arm of the model is shorter. Two
-  rows more in the validity matrix; no scenario, reference or default changes.
+  against an estimated 120 to 154 at 20° of dorsiflexion: the moment arm of the model is shorter,
+  41 to 44 mm at 0° against 52.8 ± 5.1 in Klein et al. (1996), whose arms give the triceps surae 88 to
+  90% of the torque. Two rows more in the validity matrix; no scenario, reference or default changes.
 - **Why a weaker noise of each motoneuron of its own does not give the irregularity, the coherence
   and the force of people together in every seed** (issue #178): section 40 of `MODEL-NOTES.md`
   measures the excitatory noise of 125 inputs/s with `GMAX` 3000 to 9000 at the level, with the
