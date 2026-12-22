@@ -15,19 +15,19 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Os cenários públicos reunidos por tema, para a lista da página inicial. Quarenta e cinco
- * cenários numa lista corrida são difíceis de percorrer, e quem procura um fenômeno quer ver
- * juntos os que tratam dele, mesmo vindos de origens diferentes: o reflexo H do banco antigo
- * fica ao lado do convertido do projectFR.
+ * The public scenarios grouped by theme, for the list of the home page. All of them in one long list
+ * are hard to go through, and whoever looks for a phenomenon wants to see together the ones that deal
+ * with it, even when they come from different origins: the H reflex of the old database is next to the
+ * one converted from projectFR.
  *
- * <p>O tema é só apresentação, e por isso mora aqui, e não no cenário, que é o que se exporta,
- * importa e roda na linha de comando. Cenário sem tema cai no último grupo, e o
- * {@code ScenarioGroupsTest} falha se algum cenário público ficar lá: acrescentar um cenário é
- * também classificá-lo.
+ * <p>The theme is presentation only, and so it lives here and not in the scenario, which is what is
+ * exported, imported and run on the command line. A scenario without a theme falls into the last
+ * group, and {@code ScenarioGroupsTest} fails if a public scenario is left there: to add a scenario is
+ * also to classify it.
  *
- * <p>Depois dos temas vem o grupo dos cenários de ensino (issue #23): os de uma disciplina, para a
- * turma achá-los juntos. Eles continuam também no seu tema, que é onde quem procura um fenômeno os
- * procura; um cenário pode estar, assim, em dois grupos.
+ * <p>After the themes comes the group of the teaching scenarios (issue #23): those of a course, for the
+ * class to find them together. They stay in their theme too, which is where whoever looks for a
+ * phenomenon looks for them; so a scenario can be in two groups.
  *
  * <p>The groups follow {@link #ORDER}, by scientific relevance, and each carries a fixed letter
  * from that order (request of 06/12/2026, replacing the alphabetical order of 03/12/2026): the

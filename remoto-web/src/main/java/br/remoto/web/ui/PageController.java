@@ -601,7 +601,7 @@ class PageController {
     /**
      * The public scenarios that name the rows of the runs, read again only when the folder changes
      * (issue #54): the list of runs comes back every 4 s, and each run of one's own scenario read
-     * the 46 files again, 6.5 MB of JSON, so that an area with a dozen such runs took more than a
+     * every file again, megabytes of JSON, so that an area with a dozen such runs took more than a
      * second a poll. Only the names of these are used: they are not handed to the engine. The
      * calibrated clones among them come along (issue #169), to say which runs are of legacy ones.
      */

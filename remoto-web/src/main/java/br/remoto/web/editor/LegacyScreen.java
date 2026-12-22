@@ -671,16 +671,16 @@ public final class LegacyScreen {
     }
 
     /**
-     * Última linha de um grupo na tela "Miscellaneous" ({@code MiscellaneousVO} com
+     * Last row of a group of the constants of {@code MISCELLANEOUS} ({@code MiscellaneousVO} with
      * {@code division = true}).
      *
-     * <p>A coluna {@code DIVISION} de {@code MISCELLANEOUS} marca <b>onde o grupo termina</b>,
-     * para que a tela desenhe um traço depois da linha. O ReMoto 4 a lia como "esta linha é um
-     * título" e trocava a linha inteira por um cabeçalho sem campo, o que escondia oito
-     * parâmetros nos 45 cenários públicos — entre eles o período refratário da célula de Renshaw,
-     * o fator de decaimento MN→RC e o coeficiente de variação da velocidade do axônio, nenhum
-     * deles editável em outra tela. E o texto em negrito era a descrição do próprio parâmetro,
-     * que aparecia acima do grupo seguinte como se fosse o título dele.
+     * <p>The column {@code DIVISION} of {@code MISCELLANEOUS} marks <b>where the group ends</b>, so
+     * that the screen draws a line after the row. ReMoto 4 used to read it as "this row is a title"
+     * and replaced the whole row with a heading without a field, which hid eight parameters in every
+     * public scenario — among them the refractory period of the Renshaw cell, the MN→RC decay factor
+     * and the coefficient of variation of the axon velocity, none of which could be edited in another
+     * screen then. And the text in bold was the description of the parameter itself, which appeared
+     * above the next group as if it were its title.
      */
     private static boolean isDivision(Object item) {
         return item instanceof br.remoto.core.simulation.setup.MiscellaneousVO m && m.isDivision();

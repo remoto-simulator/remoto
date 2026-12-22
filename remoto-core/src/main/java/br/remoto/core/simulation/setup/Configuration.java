@@ -814,11 +814,12 @@ public class Configuration implements Serializable
 
 		// Code added by Vitor Chaud in March 28th, 2014: a synapse without a row of dynamics has no
 		// dynamics. The original wrote that answer into the LAST row of the list (the loop variable
-		// still pointed at it), so the row of another synapse took this key and "N": in 34 of the 45
-		// public scenarios the table was rewritten while the network was built, and the editor saved
+		// still pointed at it), so the row of another synapse took this key and "N": in most of
+		// the public scenarios the table was rewritten while the network was built, and the editor saved
 		// the rewrite (a depressing synapse stored as one without dynamics). The answer is now a row of
-		// its own, outside the list. No synapse of the 45 changes dynamics: the row rewritten was
-		// always TA Ia->MN, which is "N" wherever it has synapses (DynamicTypeLookupTest).
+		// its own, outside the list. No synapse of the public scenarios of that time changed dynamics:
+		// the row rewritten was always TA Ia->MN, which was "N" wherever it had synapses
+		// (DynamicTypeLookupTest).
 		DynamicVO vo = new DynamicVO();
 		vo.setCdConductanceType(cdConductanceType);
 		vo.setCdNucleus(cdNucleus);

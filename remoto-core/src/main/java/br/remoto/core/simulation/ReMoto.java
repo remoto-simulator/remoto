@@ -313,13 +313,14 @@ public class ReMoto
 	// Miscellaneous properties
 
 	public static final String gammaCa = "gammaCa";
-	// Quatro propriedades cujo nome gravado diz "STD" e cujo valor é um COEFICIENTE DE VARIAÇÃO:
-	// o desvio-padrão usado é valor × coeficiente (ver Gradient.linearWithNoise e GradientTest).
-	// O identificador Java diz a verdade; a chave do banco e dos cenários fica como está, porque
-	// é dado gravado nos 45 cenários públicos e em todo cenário que alguém já salvou. A descrição
-	// na tabela MISCELLANEOUS, que é o rótulo que o editor mostra, também já diz "coefficient of
-	// variation" — e o asterisco que ela traz na frente parece ser o aviso dos próprios autores,
-	// já que marca exatamente estas quatro e não marca spontaneousRC_cv, de nome honesto.
+	// Four properties whose stored name says "STD" and whose value is a COEFFICIENT OF VARIATION: the
+	// standard deviation used is value × coefficient (see Gradient.linearWithNoise and GradientTest).
+	// The Java identifier tells the truth; the key of the database and of the scenarios stays as it
+	// is, because it is data stored in every public scenario and in every scenario that someone has
+	// saved. The description in the table MISCELLANEOUS, which is the label the editor shows, already
+	// says "coefficient of variation" too — and the asterisk before it seems to be the warning of the
+	// authors themselves, since it marks exactly these four and not spontaneousRC_cv, whose name is
+	// honest.
 	public static final String thresholdCv = "thresholdSTD";
 	public static final String thresholdCaCv = "thresholdCaSTD";
 	public static final String mnSomaRefractoryPeriod = "mnSomaRefractoryPeriod";

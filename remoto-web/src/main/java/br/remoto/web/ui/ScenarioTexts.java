@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The name and description of a public scenario in the language of the page.
  *
- * <p>The 45 public scenarios have their texts in English only, in the scenario files; a page in
+ * <p>The public scenarios have their texts in English only, in the scenario files; a page in
  * Portuguese listed them in English, and a search in Portuguese ("reflexo", "fuso") found nothing
  * (Phase 5, "bilingualism"). The texts of another language come from
  * {@code scenario-texts_<language>.properties} on the classpath, keys {@code <id>.name} and
