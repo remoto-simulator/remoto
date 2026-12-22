@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>The shape: a table of seven columns under the names the script knows; in every row, a measure,
  * code marks that close, a status that names one of the five at the start of a clause, and a record
- * that says where the numbers are (a section of MODEL-NOTES.md that exists, an issue, a test class
+ * that says where the numbers are (a section of the model notes that exists, an issue, a test class
  * that exists, a file). The opening of the section is the part of the page that is translated: each
  * paragraph and each item of it has its Portuguese in {@code scripts/validity-page-pt.json}, and so
  * has each column and each status.
@@ -117,7 +117,8 @@ class ValidityMatrixTest {
             }
         }
         assertThat(named).as("the matrix names sections").isNotEmpty();
-        assertThat(matrix.headings).as("every section the matrix names is a numbered heading of %s", NOTES)
+        assertThat(ModelNotesTest.sections().keySet())
+                .as("every section the matrix names is a numbered heading of a file of docs/model-notes/")
                 .containsAll(named);
     }
 
@@ -131,8 +132,8 @@ class ValidityMatrixTest {
                     || Pattern.compile("\\bissues? #\\d").matcher(record).find()
                     || Pattern.compile("`[^`]+`").matcher(record).find();
             assertThat(names)
-                    .as("%s (%s): the record names a section of %s, an issue, a test or a file, and it is \"%s\"",
-                            row.where, row.cells.get(MEASURE), NOTES, record)
+                    .as("%s (%s): the record names a section of the model notes, an issue, a test or a file, "
+                            + "and it is \"%s\"", row.where, row.cells.get(MEASURE), record)
                     .isTrue();
             Matcher named = test.matcher(record);
             while (named.find()) {
@@ -245,8 +246,8 @@ class ValidityMatrixTest {
     private record Row(String where, List<String> cells) {
     }
 
-    /** The section of the matrix: its opening by paragraph and item, its table, the numbered headings of the file. */
-    private record Matrix(List<String> opening, List<String> table, List<Row> rows, Set<String> headings) {
+    /** The section of the matrix: its opening by paragraph and item, and its table. */
+    private record Matrix(List<String> opening, List<String> table, List<Row> rows) {
 
         static Matrix read() throws IOException {
             List<String> notes = Files.readString(ROOT.resolve(NOTES), StandardCharsets.UTF_8).lines().toList();
@@ -274,21 +275,7 @@ class ValidityMatrixTest {
             }
             List<String> opening = blocks(section.subList(0, tableAt));
             opening.addAll(blocks(section.subList(tableEnd, section.size())));
-
-            Set<String> headings = new HashSet<>();
-            Pattern numbered = Pattern.compile("^#{1,6}\\s+(\\d+(?:\\.\\d+)*)\\.?\\s.*");
-            boolean fence = false;
-            for (String line : notes) {
-                if (line.matches("^\\s*(```|~~~).*")) {
-                    fence = !fence;
-                } else if (!fence) {
-                    Matcher heading = numbered.matcher(line);
-                    if (heading.matches()) {
-                        headings.add(heading.group(1));
-                    }
-                }
-            }
-            return new Matrix(opening, table, rows, headings);
+            return new Matrix(opening, table, rows);
         }
 
         /** The paragraphs and the items of the lists of a stretch of Markdown, line breaks made into spaces. */

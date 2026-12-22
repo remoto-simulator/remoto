@@ -37,7 +37,7 @@ remoto-cli/           command-line runner for scripts and clusters, and export o
 python/               pyremoto: run scenarios and read results from Python, export to Neo and NWB
 scenarios/            public scenarios (JSON)
 deploy/               systemd service, configuration template and the reverse-proxy examples (nginx, Caddy)
-docs/                 project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), in English and Portuguese, served from the root of the domain by the application itself, and the technical documentation of the new version (`current-version.md`, in English)
+docs/                 project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), in English and Portuguese, served from the root of the domain by the application itself, and, in English, the technical documentation of the new version (`current-version.md`) and the model notes (`model-notes/`)
 legacy-db/            original HSQLDB database (text script), read by export-legacy without HSQLDB
 ref.bib               BibTeX references
 ```
@@ -46,7 +46,7 @@ ref.bib               BibTeX references
 
 Detailed documentation, including the REST API and the data layout, is in [docs/current-version.md](docs/current-version.md).
 
-What the model does where it is likely to surprise you — bit-for-bit reproducibility, the integration step, how the public scenarios differ from the configurations of the old database, the gamma process of the descending command, the afferents, the muscle spindle, the muscle, and coincident synaptic events — is written down in [MODEL-NOTES.md](MODEL-NOTES.md). The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
+What the model does where it is likely to surprise you, and how it compares with data from people, is written down in the model notes. [MODEL-NOTES.md](MODEL-NOTES.md) has the validity matrix, with one row per measure, and leads to one file per theme in [docs/model-notes/](docs/model-notes/): the engine, the motoneurons, the descending command, the stimulation of the nerve, the reflexes, the muscle, the EMG, the neuropathies and the calibration. Each file opens with what was found and what it changes for who uses the model. The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
 
 The rules this repository holds itself to — language, the reproducibility contract, fidelity to the original model, what a test has to carry, and what belongs in a public repository — are in [CONSTITUTION.md](CONSTITUTION.md). For build, tests, invariants, commits and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md). Read both before a first contribution.
 

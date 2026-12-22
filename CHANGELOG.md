@@ -140,6 +140,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     `MODEL-NOTES.md`, which is section 38.
   - The site, the user manual, the README, `CONTRIBUTING.md`, the template of pull requests and the
     comments of the code no longer give the number of public scenarios, which grows.
+- **The model notes are one file per theme** (issue #177, step 3). The 40 sections of `MODEL-NOTES.md`,
+  9828 lines, are now nine files in `docs/model-notes/`, each opening with what was found and what it
+  changes for who uses the model. No text of a section and no number changed. `MODEL-NOTES.md` keeps
+  the validity matrix and has an index from each number to its file, so "section 15.2 of
+  `MODEL-NOTES.md`" in the code, in a scenario or in an older release still leads there, and so does a
+  link to the old address of a section. A test checks that every section the repository cites exists.
+  The page of the validity matrix links the new files from the next release on. No engine, scenario or
+  reference changes.
 - **The CI runs what a push can affect, on more machines at once.** No test was removed. A change of
   text only no longer runs the engine on two systems, nor the tests of `pyremoto`
   (`scripts/ci-scope.sh` has the rules, and compares with the last green run, so that a cancelled one

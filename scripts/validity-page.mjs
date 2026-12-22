@@ -5,8 +5,8 @@
 //
 // The matrix is written in one place, the section "The validity matrix" of MODEL-NOTES.md, and this
 // page is that section made readable: one block per row instead of a table of seven columns, a
-// filter by status and by text, and the record of each row linked to where it is (a section of
-// MODEL-NOTES.md, an issue, a file). Each row has an address of its own in the page (#row- and its
+// filter by status and by text, and the record of each row linked to where it is (a section of the
+// model notes, in the file of its theme in docs/model-notes/; an issue; a file). Each row has an address of its own in the page (#row- and its
 // measure), which is where the unified search sends who looks for it. Nothing of the matrix is typed
 // here; a page edited by hand is overwritten at the next release.
 //
@@ -27,6 +27,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FOLDER, NOTES, plain, sections, slug } from './model-notes.mjs';
 import { matrixRows, rowIds, rowsWritten } from './validity-rows.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -42,7 +43,6 @@ const check = args.includes('--check');
 const REPO = 'https://github.com/remoto-simulator/remoto';
 const REF = version ? 'v' + version : 'master';
 const BLOB = `${REPO}/blob/${REF}/`;
-const NOTES = 'MODEL-NOTES.md';
 const TITLE = 'The validity matrix';
 const COLUMNS = ['Measure', 'Scenario', 'Reference (licence)', 'Result: ReMoto against the reference',
   'Condition', 'Status', 'Record'];
@@ -188,10 +188,10 @@ const rows = table.slice(2).map((line, i) => {
   if (!statuses.length) {
     fail(`${where}: its status names none of ${STATUSES.join(', ')} at the start of a clause: ${cells[STATUS].slice(0, 90)}`);
   }
-  // the record says where the numbers are: a section of MODEL-NOTES.md, an issue, a test or a file
+  // the record says where the numbers are: a section of the model notes, an issue, a test or a file
   const record = cells[RECORD];
   if (!/\bsections? \d/.test(record) && !/\bissues? #\d/.test(record) && !/`[^`]+`/.test(record)) {
-    fail(`${where}: its record names no section of ${NOTES}, no issue, no test and no file: ${record.slice(0, 90) || '(empty)'}`);
+    fail(`${where}: its record names no section of the model notes, no issue, no test and no file: ${record.slice(0, 90) || '(empty)'}`);
   }
   for (const [, name] of record.matchAll(/`([A-Z][A-Za-z0-9]*Test)`/g)) {
     if (!tests().has(name)) fail(`${where}: its record names the test ${name}, which is not a test class of the repository`);
@@ -205,43 +205,13 @@ for (const [i, id] of rowIds(rows.map((row) => plain(row.cells[MEASURE]))).entri
   rows[i].id = id;
 }
 
-// ---------------------------------------------------------------- the headings, as GitHub links them
+// ---------------------------------------------------------------- the sections the records name
 
-/** The text of a heading as it is read: without the marks of code, of emphasis and of a link. */
-function plain(markdown) {
-  return markdown
-    .replace(/`([^`]*)`/g, '$1')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1');
+const anchors = new Map(); // the number of a section ("15", "15.2") to its file and its anchor there
+for (const { number, file, anchor } of sections()) {
+  if (!anchors.has(number)) anchors.set(number, `${file}#${anchor}`);
 }
-
-/** The anchor GitHub gives a heading: lower case, without what is not a letter, a digit, - or _. */
-function slug(title) {
-  return plain(title).toLowerCase().replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '').replace(/ /g, '-');
-}
-
-const anchors = new Map(); // the number of a section ("15", "15.2") to its anchor
 const anchorOfTheMatrix = slug(TITLE);
-{
-  const seen = new Map();
-  let fence = false;
-  for (const line of notes) {
-    if (/^\s*(```|~~~)/.test(line)) {
-      fence = !fence;
-      continue;
-    }
-    if (fence) continue;
-    const heading = line.match(/^#{1,6}\s+(.*?)\s*$/);
-    if (!heading) continue;
-    let anchor = slug(heading[1]);
-    const times = seen.get(anchor) || 0;
-    seen.set(anchor, times + 1);
-    if (times) anchor += '-' + times;
-    const number = heading[1].match(/^(\d+(?:\.\d+)*)\.?\s/);
-    if (number && !anchors.has(number[1])) anchors.set(number[1], anchor);
-  }
-}
 
 // ---------------------------------------------------------------- Markdown of a cell into HTML
 
@@ -253,14 +223,14 @@ const out = (href, html) => `<a href="${esc(href)}" target="_blank" rel="noopene
 const TOKEN = new RegExp([
   '\\[([^\\]]+)\\]\\(([^)\\s]+)\\)', // 1, 2: a Markdown link
   '\\*\\*([^*]+)\\*\\*', // 3: bold
-  '\\b(sections?) (\\d+(?:\\.\\d+)*(?:(?:, | and )\\d+(?:\\.\\d+)*)*)', // 4, 5: sections of MODEL-NOTES.md
+  '\\b(sections?) (\\d+(?:\\.\\d+)*(?:(?:, | and )\\d+(?:\\.\\d+)*)*)', // 4, 5: sections of the model notes
   '\\b(issues?) (#\\d+(?:(?:, | and )#\\d+)*)', // 6, 7: issues
 ].join('|'), 'g');
 
 function sectionUrl(number, where) {
-  const anchor = anchors.get(number);
-  if (!anchor) fail(`${where} names section ${number}, which is not a heading of ${NOTES}`);
-  return `${BLOB}${NOTES}#${anchor}`;
+  const place = anchors.get(number);
+  if (!place) fail(`${where} names section ${number}, which is not a heading of the files of ${FOLDER}/`);
+  return BLOB + place;
 }
 
 /** The text outside the code marks: escaped, with its links, and with the sections and the issues it names linked. */
@@ -337,7 +307,7 @@ const WORDS = {
           + 'built again at each release. Nothing in it is typed by hand.',
       `A comparison made after the release is already in ${branch}, where each one adds or updates a row `
         + `(${contributing}).`,
-      `The record of a row is where its numbers and its engine are: a section of <code>${NOTES}</code>, an issue or a test.`,
+      `The record of a row is where its numbers and its engine are: a section of the model notes, an issue or a test.`,
     ],
     theSection: 'The validity matrix',
     theBranch: 'the matrix of the development branch',
@@ -380,7 +350,7 @@ const WORDS = {
           + 'montada de novo a cada lançamento. Nada nela é digitado à mão.',
       `Uma comparação feita depois do lançamento já está na ${branch}, onde cada uma acrescenta ou atualiza uma `
         + `linha (${contributing}).`,
-      `O registro de uma linha é onde estão os números e o motor dela: uma seção do <code>${NOTES}</code>, uma issue `
+      `O registro de uma linha é onde estão os números e o motor dela: uma seção das notas do modelo, uma issue `
         + 'ou um teste.',
     ],
     theSection: 'The validity matrix',

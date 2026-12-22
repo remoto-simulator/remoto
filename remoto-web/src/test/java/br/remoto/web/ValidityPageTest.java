@@ -153,8 +153,8 @@ class ValidityPageTest {
                         assertThat(file.matches()).as("%s: the link %s", page, href).isTrue();
                         references.add(file.group(1));
                         assertThat(ROOT.resolve(file.group(2))).as("%s: the file of %s", page, href).exists();
-                        if (file.group(2).equals("MODEL-NOTES.md")) {
-                            assertThat(file.group(3)).as("%s: a link to MODEL-NOTES.md goes to a section: %s", page, href)
+                        if (file.group(2).equals("MODEL-NOTES.md") || file.group(2).startsWith("docs/model-notes/")) {
+                            assertThat(file.group(3)).as("%s: a link to the model notes goes to a section: %s", page, href)
                                     .isNotNull();
                         }
                     } else {
