@@ -5905,7 +5905,7 @@ its authors call it unrealistic.
 **What this does not say.**
 - That the arm of the model is wrong at 0°: the arms of people were measured in resonance images about
   the talocrural joint, by the method of Reuleaux, and those of the model come from polynomials of
-  another source. The two were not compared by the same method.
+  another source (Arnold et al., below). The two were not compared by the same method.
 - That the conditions are the same: the soleus was measured with the knee at 60°, by a stimulation that
   may not reach all its fibers, as its authors say.
 
@@ -5936,6 +5936,28 @@ of plantar flexion to 15° of dorsiflexion), means over the range with the devia
   SOCDS: 125 and 142 N·m at 0°, against 111 to 114 N·m (88 to 90% of 126.7 ± 29.4 N·m; one deviation, 86 to
   140), and 139 and 142 N·m at 20° of dorsiflexion, against 151 to 154 (one deviation, 123 to 183). With the
   Hill muscle both would be inside one deviation of people; as published, only the torque at 0° is.
+
+**Where the arms of the model come from.** The polynomials are fits to the leg model of Arnold et al.
+(2010, Ann Biomed Eng 38:269, doi 10.1007/s10439-009-9852-5), the source of the forces of the ankle profile too:
+
+- The Java source of 2014 (figshare 1029085) has the same coefficients under the comment "Polynomial fit
+  from the data reported in Arnold et al. (2010) -- [L.A.E. 31/05/2012]", which the current file lost. The
+  thesis of Elias prints them, rounded, in its table 6, as least-squares fits to the inverse kinematics of that
+  model with the knee extended, by a procedure similar to that of Menegaldo et al. (2004, J Biomech
+  37:1447). The thesis of Watanabe has the same coefficients (table A.4) and the same source.
+- The constant arms of Elias et al. (2012) and Watanabe et al. (2013), 4.13, 4.18 and 4.29 cm, are cited from
+  Menegaldo et al. itself, whose equations were fitted to an earlier model of the leg (IEEE Trans Biomed Eng
+  37:757, 1990). They are also those of a model, and not a measurement.
+- **Arnold et al. compare the arms of their model with measurements at the knee only** (their figure 4). For
+  the ankle the article shows no such comparison, and it says that the plantar flexion torque, with a peak of
+  215 N·m against 156 and 170 in people, is the one that departs most from the experiments.
+- **The arm and the length are one curve.** The arm is the derivative of the musculotendon length by the
+  angle, within 0.05 mm in the four muscles from −25° to 20°. A new arm needs a new length polynomial, or
+  the Hill muscle would not conserve energy. The arithmetic above leaves this out: with a longer arm the
+  muscle also stretches more per degree, which changes its force away from 0°.
+
+So the short arm is not a slip of ReMoto: it was carried faithfully from Arnold et al., and with it the
+61 N/cm² that make up for it. Taking the 38 N/cm² and keeping the arm uses half of that pair.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 
