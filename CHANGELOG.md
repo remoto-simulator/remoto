@@ -20,6 +20,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **Why the noise of each motoneuron of its own does not give the irregularity of people with their
+  coherence** (issue #174). Section 39 of `MODEL-NOTES.md`, on the commands of A28 and A29 at their
+  levels, with the excitatory noise of the engine (one Poisson train per motoneuron) and with an
+  excitatory and an inhibitory one together.
+  - An excitatory noise of 125 inputs/s per motoneuron, with a synapse twice that of the tables (`GMAX`
+    12000) and the rate of the tract lowered to keep the level, gives the irregularity of people: ISI
+    CV 0.13 to 0.14 in the triceps surae at 30% MVC and CoV 0.19 in the TA at 20% (seeds 1 to 3),
+    with slower units (10.8 to 10.9 and 15.6 spikes/s).
+  - With the command of the clones, the coherence then falls to chance (0.10 to 0.12 within a muscle,
+    0.06 to 0.07 in the TA), while the force keeps the slow input. The rate of each unit follows the
+    slow input as much as without the noise; a few trains no longer show it.
+  - A slow input three times as deep does not bring the coherence from 1 to 5 Hz to the people's
+    first quartile, and the force comes near that of the most variable person (triceps surae) or
+    passes it (TA).
+  - No default, no public scenario and no clone changes.
 - **Nine public clones of theme B with the calibrated profile of the ankle, not yet compared** (issue
   #170, B18 to B26). B2, B4 to B7, B9 and B15 to B17 have a clone each, whose diff names the profile
   of 4.8.0. Their task is a stimulus, brought to the same response where the profile changes it: with
