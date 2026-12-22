@@ -167,10 +167,11 @@
               contínua, e A28), dois em cima de <i>Contração em trapézio do tibial anterior</i>
               (A19 e A29), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
               de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
-              saudável)</i> (G13). Os outros vinte vêm com o perfil calibrado do tornozelo (issue
+              saudável)</i> (G13). Os outros trinta vêm com o perfil calibrado do tornozelo (issue
               #170, seção 37 do MODEL-NOTES.md): o A30 a A40 são o A1 a A11 com o comando reajustado para o mesmo
-              torque, e o B18 a B26 são o B2, o B4 a B7, o B9 e o B15 a B17 com o estímulo reajustado para a mesma
-              resposta onde o perfil a muda; nenhuma linha da <a href="../validity/">matriz de validade</a> os mede ainda, e eles vêm marcados
+              torque, o B18 a B26 são o B2, o B4 a B7, o B9 e o B15 a B17 com o estímulo reajustado para a mesma
+              resposta onde o perfil a muda, e o E11 a E20 são o E1 a E10, com o comando do E2, do E3 a E6 e do E8
+              reajustado para o mesmo torque ou o mesmo ângulo do tornozelo; nenhuma linha da <a href="../validity/">matriz de validade</a> os mede ainda, e eles vêm marcados
               <i>atualizado, não comparado</i>.</dd>
           </div>
         </dl>
@@ -183,7 +184,7 @@
             corretos que se sabe fazer hoje. Um cenário é calibrado quando tem o seu arquivo de diferenças em
             <code>scenarios/calibrated/</code>, com a fonte de cada mudança; um cenário novo escrito assim também é
             calibrado, e um escrito com os valores do modelo é legado, por mais novo que seja. Os códigos não mudam: o
-            A14 é o A14 onde quer que apareça. Os temas de C a F e o H ainda não têm cenário calibrado: a
+            A14 é o A14 onde quer que apareça. Os temas C, D, F e H ainda não têm cenário calibrado: a
             <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">issue
             #170</a> junta os valores recalibrados num perfil e dá a cada cenário legado um clone com ele,
             marcado <i>atualizado, não comparado</i> até que uma linha da <a href="../validity/">matriz de validade</a> o compare com pessoas.</p>
@@ -1383,9 +1384,121 @@
           <p class="lead">O fuso, o órgão de Golgi e a realimentação aferente, com o pé livre para girar: os cenários em
             que a mecânica fecha a alça.</p>
         </div>
+        <ol class="cat">
+          <li id="projectfr-muscle-spindle-calibrated">
+            <b>E11 &middot; Fuso muscular (calibrado)</b>
+            <i>20 s &middot; projectfr-muscle-spindle-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-muscle-spindle-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-muscle-spindle-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E1 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. Ele não tem comando nem estímulo: o ângulo do tornozelo é imposto e o fuso é a tarefa, e nenhum valor do perfil é do fuso, então não há o que reajustar. As aferentes Ia do tibial anterior dão 6146 disparos contra 6148 no E1, com as mesmas 280 fibras e o mesmo pico do receptor, e os poucos disparos que elas provocam nos motoneurônios são 408 contra 414 (semente 1). <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E1: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E1 e do arquivo <code>scenarios/calibrated/projectfr-muscle-spindle-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="projectfr-isometric-closed-loop-calibrated">
+            <b>E12 &middot; Malha fechada com realimentação Ia (calibrado)</b>
+            <i>5 s &middot; projectfr-isometric-closed-loop-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-isometric-closed-loop-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-isometric-closed-loop-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E2 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é reajustado para o mesmo torque. Com o perfil, o trato no intervalo de 12 ms dá um torque médio de -12,77 N·m de 1 a 5 s, contra -22,90 no E2, e o sóleo 351 N contra 634. O intervalo é um número inteiro de ms nas tabelas legadas, então o comando passa a uma taxa constante no mesmo processo gama de ordem 10: 103,8336 disparos/s em vez de 83,33 dão -22,76 N·m, com o sóleo em 629 N, 543 dos seus motoneurônios disparando contra 572, e uma faixa da força ao longo do ciclo de 467 N contra 560 (semente 1). <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E2: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E2 e do arquivo <code>scenarios/calibrated/projectfr-isometric-closed-loop-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="remoto-25-position-task-calibrated">
+            <b>E13 &middot; Tarefa de posição (calibrado)</b>
+            <i>30 s &middot; remoto-25-position-task-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-25-position-task-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-25-position-task-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E3 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é reajustado para a mesma posição, a tarefa do cenário: com o perfil o pé fica em -2,30° de 2 a 30 s, contra -5,07° no E3 (semente 25), porque o sóleo e os gastrocnêmios ficam mais fracos. O intervalo é um número inteiro de ms nas tabelas legadas, então o comando passa a uma taxa constante no mesmo processo de Poisson: 116,6625 disparos/s em vez de 100 seguram -5,05°, com desvio padrão de 0,15° contra 0,20°. Com as tensões do abalo do perfil a força se divide de outro modo: o sóleo 794 N contra 708, o gastrocnêmio medial 99 N contra 160 e o lateral 45 N contra 69. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E3: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E3 e do arquivo <code>scenarios/calibrated/remoto-25-position-task-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="remoto-26-position-task-iia-calibrated">
+            <b>E14 &middot; Tarefa de posição - IIa (calibrado)</b>
+            <i>30 s &middot; remoto-26-position-task-iia-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-26-position-task-iia-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-26-position-task-iia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E4 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é o do E13, 116,6625 disparos/s, para que o E13 a E16 difiram só nas aferentes, como o E3 a E6. O pé fica em -5,15° contra -5,09° no E4 (semente 26), e as aferentes do grupo II disparam como no E4, 8446 disparos das do sóleo contra 8409 de 2 a 30 s, ainda sem chegar aos motoneurônios. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E4: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E4 e do arquivo <code>scenarios/calibrated/remoto-26-position-task-iia-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="remoto-27-position-task-iia-no-ia-calibrated">
+            <b>E15 &middot; Tarefa de posição - IIa sem Ia (calibrado)</b>
+            <i>30 s &middot; remoto-27-position-task-iia-no-ia-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-27-position-task-iia-no-ia-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-27-position-task-iia-no-ia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E5 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é o do E13, 116,6625 disparos/s, para que o E13 a E16 difiram só nas aferentes, como o E3 a E6. Sem as aferentes Ia o pé fica em -4,89° contra -4,82° no E5 (semente 27): o que as aferentes Ia dão como excitação constante dos motoneurônios, com a depressão das suas sinapses no perfil, é 0,16° ao lado do E13 (-5,05°), contra 0,25° entre o E5 e o E3. As sementes diferem, e o E14, que só acrescenta aferentes do grupo II que não chegam a nenhum motoneurônio, fica a 0,10° do E13. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E5: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E5 e do arquivo <code>scenarios/calibrated/remoto-27-position-task-iia-no-ia-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="remoto-28-position-task-ib-calibrated">
+            <b>E16 &middot; Tarefa de posição - Ib (calibrado)</b>
+            <i>30 s &middot; remoto-28-position-task-ib-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-28-position-task-ib-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-28-position-task-ib-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E6 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é o do E13, 116,6625 disparos/s, para que o E13 a E16 difiram só nas aferentes, como o E3 a E6. Com as aferentes Ib e os seus interneurônios o pé fica em -3,10° contra -2,41° no E6 (semente 28): a inibição tira 1,95° do E13, contra 2,66° do E3, e os interneurônios Ib dão 146793 disparos contra 157064 de 2 a 30 s. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E6: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E6 e do arquivo <code>scenarios/calibrated/remoto-28-position-task-ib-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="spindle-passive-stretch-calibrated">
+            <b>E17 &middot; Fuso muscular no estiramento passivo (calibrado)</b>
+            <i>6,5 s &middot; spindle-passive-stretch-calibrated &middot; <a href="../../../simulator/pt/?scenario=spindle-passive-stretch-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/spindle-passive-stretch-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E7 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. Ele não tem comando nem estímulo: o ângulo do tornozelo é imposto, a malha está aberta e o fuso é a tarefa, e nenhum valor do perfil é do fuso, então não há o que reajustar. O receptor dá a mesma taxa, e as aferentes Ia do sóleo dão 6549 disparos contra 6517 no E7, com as mesmas 284 fibras e nenhum disparo de motoneurônio (semente 1). <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E7: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E7 e do arquivo <code>scenarios/calibrated/spindle-passive-stretch-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="ankle-position-perturbations-calibrated">
+            <b>E18 &middot; Perturbações de posição do tornozelo (calibrado)</b>
+            <i>22 s &middot; ankle-position-perturbations-calibrated &middot; <a href="../../../simulator/pt/?scenario=ankle-position-perturbations-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-position-perturbations-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E8 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é reajustado para o mesmo torque: com o perfil o trato a 53 disparos/s dá um torque médio de -3,29 N·m de 2 a 22 s, contra -7,03 no E8, e 69,0283 disparos/s dão -7,04 (semente 1). A mesma identificação do E8 dá uma rigidez intrínseca de 39,9 N·m/rad contra 37,1, e um ganho reflexo de 7,85 N·m·s/rad contra 25,5. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E8: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E8 e do arquivo <code>scenarios/calibrated/ankle-position-perturbations-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="ankle-clonus-calibrated">
+            <b>E19 &middot; Clônus do tornozelo (calibrado)</b>
+            <i>6 s &middot; ankle-clonus-calibrated &middot; <a href="../../../simulator/pt/?scenario=ankle-clonus-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E9 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O empurrão fica como no E9, e a condutância Ia→motoneurônio do tríceps sural continua o dobro da do E10, agora sobre o perfil: 660 nS nas 27 linhas, contra 330 no E20. Com o perfil o clônus some: o empurrão dá duas salvas do sóleo, de 455 disparos em 2,04 s e 84 em 2,49 s, e o pé para em 10,4°, seguro pelos 2 N·m, contra dez salvas a cada 0,41 s no E9 (semente 1). O que o tira é a depressão das sinapses Ia do perfil: uma cópia com as sinapses do E9 bate dez vezes, e uma com a condutância lenta de potássio ou as tensões do abalo do E9 não. Com a depressão, um ganho maior só dá um clônus que não se apaga a partir de 935 nS, quando o sóleo já dispara em repouso, antes do empurrão. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E9: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E9 e do arquivo <code>scenarios/calibrated/ankle-clonus-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+          <li id="ankle-clonus-healthy-calibrated">
+            <b>E20 &middot; Teste do clônus do tornozelo, ganho saudável (calibrado)</b>
+            <i>6 s &middot; ankle-clonus-healthy-calibrated &middot; <a href="../../../simulator/pt/?scenario=ankle-clonus-healthy-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus-healthy-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O E10 com o perfil calibrado do tornozelo (issue #170, seção 37.6 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O empurrão fica como no E10, e a condutância Ia→motoneurônio do tríceps sural é a do perfil, 330 nS em vez dos 300 do sujeito S0, o ganho saudável que o E19 dobra. Com o perfil o empurrão não dá nenhum disparo do sóleo, contra 29 no E10, e o pé para em 10,4° como no E10, seguro pelos 2 N·m (semente 1). <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o E10: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
+              E10 e do arquivo <code>scenarios/calibrated/ankle-clonus-healthy-calibrated.diff.json</code>, que dá a fonte de
+              cada mudança.</p>
+          </li>
+        </ol>
         <h3 id="proprioception-legacy">Legados</h3>
         <div class="prose">
-          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-muscle-spindle">

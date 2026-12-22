@@ -2118,11 +2118,11 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 106 public scenarios of 2026-12-22:
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 116 public scenarios of 2026-12-22:
 - 69 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
-- 22 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
+- 32 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
   `projectfr-h-reflex-m-wave-root-calibrated`, of configuration 24 (below, issue #151, and section
-  14.4), and the 20 clones with the calibrated profile of the ankle (section 37);
+  14.4), and the 30 clones with the calibrated profile of the ankle (section 37);
 - 15, of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44), have "D" in 3
   to 29 of those rows, never in that of the Ia afferents of the soleus on its own S units, 800 of its
   900 motoneurons (`HReflexDepressionTest`);
@@ -8588,7 +8588,8 @@ those the authors chose with the profile, which its `chosen` names (section 37.3
 names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies the profile to the
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
 the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
-public clones of theme A (section 37.4) and nine of theme B (section 37.5) use the profile.
+public clones of theme A (section 37.4), nine of theme B (section 37.5) and ten of theme E (section
+37.6) use the profile.
 
 ### 37.1 The inventory
 
@@ -8889,6 +8890,79 @@ where the curve is steep.
 - **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40. Their references
   are in `public-scenarios.properties` (40 ms) and `full-duration-scenarios.properties` (their
   whole duration).
+
+### 37.6 The public clones of theme E: E11 to E20
+
+Every legacy scenario of theme E gets a clone; the issue leaves none out. Each keeps the seed of its
+original (25 to 28 in the position task, 1 in the others), and what its text points at was measured
+in it, over its whole duration. Where a command holds the task, the command is found again for the
+same task by the secant, as for A30 to A40: the mean torque in E12 (1 to 5 s) and E18 (2 to 22 s),
+and the mean angle of the ankle in E13 (2 to 30 s), the position the foot holds against its load,
+which with the same load and the same joint is the same torque of the muscles. The interval of the
+tract is an integer number of ms in the legacy tables, so where the command is an interval (E12 to
+E16) it becomes a constant rate in the same process, as A30 to A33 did.
+
+| clone | original | protocol: original → clone | what is kept | clone / original (seed of the original) |
+|---|---|---|---|---|
+| E11 | E1 | none (the imposed angle) | (no command) | Ia of the TA 6146 / 6148 spikes, the same receptor |
+| E12 | E2 | interval 12 ms (gamma, order 10) → 103.8336 spikes/s | mean torque, 1 to 5 s | -22.76 / -22.90 N·m; -12.77 with the profile alone |
+| E13 | E3 | interval 10 ms (Poisson) → 116.6625 spikes/s | mean angle, 2 to 30 s | -5.05 / -5.07°; -2.30 with the profile alone |
+| E14 | E4 | as E13 | the command of E13 | -5.15 / -5.09° |
+| E15 | E5 | as E13 | the command of E13 | -4.89 / -4.82° |
+| E16 | E6 | as E13 | the command of E13 | -3.10 / -2.41° |
+| E17 | E7 | none (the imposed stretch) | (no command) | Ia of the SOL 6549 / 6517 spikes, the same receptor |
+| E18 | E8 | 53 → 69.0283 spikes/s | mean torque, 2 to 22 s | -7.04 / -7.03 N·m; -3.29 with the profile alone |
+| E19 | E9 | the Ia gain of the triceps surae 600 → 660 nS, double that of E20 | (the push is kept) | 2 / 10 volleys of the soleus after the push |
+| E20 | E10 | the Ia gain 300 → 330 nS, that of the profile | (the push is kept) | 0 / 29 spikes of the soleus after the push |
+
+- **E11 and E17: the spindle alone.** No value of the profile is of the spindle, so the receptor
+  gives the same rate (its peak, 382.7 in E11 and 84.1 in E17, the same in both). The spikes of the
+  Ia afferents move by a few, as do those of the motoneurons of the TA that they fire in E11, 408
+  against 414.
+- **E12: the closed loop.** For the same command the soleus gives 351 N against 634, with the
+  twitch tensions and the slow potassium conductance of the profile. At 103.8336 spikes/s it gives
+  629 N, with 543 motoneurons firing against 572, and its force ranges over 467 N in the cycle of
+  the sine against 560.
+- **E13 to E16: one command for four.** E4 to E6 are E3 with afferents switched on or off, and
+  their clones keep the command of E13, so that they still differ only in the afferents; a search
+  for each would put the effect of the afferents into the command. This choice is of issue #170,
+  not of the authors of the originals. With the same angle, the twitch tensions of the profile share
+  the force otherwise: the soleus 794 N against 708, the medial gastrocnemius 99 against 160 and the
+  lateral 45 against 69, and the standard deviation of the angle is 0.15° against 0.20°. The Ia
+  afferents give 0.16° of plantar flexion (E13 against E15), against 0.25° (E3 against E5), with the
+  depression of their synapses and the 330 nS of the profile; the seeds differ, and E14, whose group
+  II afferents reach no motoneuron, is 0.10° from E13. The Ib inhibition takes 1.95° from E13,
+  against 2.66° from E3.
+- **E18: stiffness and reflex gain.** The identification of section 25 (the last 18 s of the 20 of
+  perturbation, at 2048 Hz, seed 1) gives an intrinsic stiffness K of 39.9 N·m/rad and a reflex gain
+  G of 7.85 N·m·s/rad, against 37.1 and 25.5 in E8; the people of van 't Veld et al. (2021a) have
+  90.9 (75.9–105.2) and 10.94 (8.15–19.60) at −5 N·m. With the profile G falls to 0.31 of that of E8,
+  below the median of the people and just below their range, and K stays below it. This is one run
+  of one seed, and no row of the matrix measures the clone yet (step 5 of the issue).
+- **E19: the depression of the Ia synapses takes the clonus.** Copies of E9 with the 660 nS and one
+  value of the profile put back to that of E9 (seed 1):
+
+  | value put back | volleys of the soleus after the push | spikes of the soleus at rest, 1 to 2 s |
+  |---|---|---|
+  | none (E19) | 2 (455 and 84 spikes), the foot stops at 10.4° | 0 |
+  | the depression of the Ia synapses | 10, every 0.40 s | 0 |
+  | the slow potassium conductance | 2 (453 and 100 spikes) | 0 |
+  | the twitch tensions | as E19, spike by spike | 0 |
+  | all, with 600 nS | as E9, spike by spike (3332 spikes, 10 volleys) | 0 |
+
+  The twitch tensions do not reach E9, which has the twitches of Raikova of subject S0
+  (`motorUnitRaikova`). With the whole profile, a larger gain gives 3 volleys at 770 nS, 4 at 825
+  (5 spikes at rest) and 5 at 880 (241 at rest), and a clonus that does not die out from 935 nS, where
+  the soleus already fires at rest, 496 spikes from 1 to 2 s, and from 990 nS moves the foot before
+  the push. With the depression of the profile no gain leaves the foot at rest and keeps the clonus.
+  The depression keeps the rows of B13 and B14, and the clonus of E9 has none, so by the rule of the
+  issue the profile prevails; the clone is left to the authors.
+- **E20: the healthy gain.** The 300 nS of S0 give way to the 330 of the profile, by the same rule.
+  The single volley of E10, 29 spikes, goes, and the foot stops where it stops in E10, 10.44°, as
+  that volley did not move it.
+- **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40 and B18 to B26.
+  Their references are in `public-scenarios.properties` (40 ms) and
+  `full-duration-scenarios.properties` (their whole duration).
 
 ## 38. The descending command on the calibrated pools: the coherence of people
 

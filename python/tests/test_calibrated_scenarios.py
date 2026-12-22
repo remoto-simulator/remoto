@@ -30,6 +30,9 @@ def _text(path: Path) -> str:
 def test_there_are_the_clones_of_the_first_batch():
     assert [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS] == [
         "aidp-position-task-s0-ageing-calibrated",
+        "ankle-clonus-calibrated",
+        "ankle-clonus-healthy-calibrated",
+        "ankle-position-perturbations-calibrated",
         "bistability-spasticity-calibrated",
         "delta-f-ta-triangle-ageing-calibrated",
         "delta-f-ta-triangle-calibrated",
@@ -49,7 +52,9 @@ def test_there_are_the_clones_of_the_first_batch():
         "projectfr-h-reflex-m-wave-depression-calibrated",
         "projectfr-h-reflex-m-wave-ia-calibrated",
         "projectfr-h-reflex-m-wave-root-calibrated",
+        "projectfr-isometric-closed-loop-calibrated",
         "projectfr-motor-unit-pool-emg-calibrated",
+        "projectfr-muscle-spindle-calibrated",
         "projectfr-reciprocal-inhibition-calibrated",
         "recruitment-ta-coherence-20-calibrated",
         "recruitment-ta-maximal-calibrated",
@@ -68,8 +73,13 @@ def test_there_are_the_clones_of_the_first_batch():
         "remoto-17-default-soleus-contraction-calibrated",
         "remoto-18-neuroscience-meeting-2012-calibrated",
         "remoto-24-isb-2013-stretch-reflex-calibrated",
+        "remoto-25-position-task-calibrated",
+        "remoto-26-position-task-iia-calibrated",
+        "remoto-27-position-task-iia-no-ia-calibrated",
+        "remoto-28-position-task-ib-calibrated",
         "remoto-32-variability-gamma-calibrated",
         "remoto-39-isometrictaskam-calibrated",
+        "spindle-passive-stretch-calibrated",
     ]
 
 

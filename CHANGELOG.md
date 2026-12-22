@@ -48,6 +48,18 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   0.79 with the tensions of the profile (section 37.5 of `MODEL-NOTES.md`). Their diffs say
   `"compared": false`, and the tab of scenarios marks them *updated, not compared*. No other scenario
   or reference changes; the nine have references of their own. 106 public scenarios.
+- **Ten public clones of theme E with the calibrated profile of the ankle, not yet compared** (issue
+  #170, E11 to E20). Each of E1 to E10 has a clone whose diff names the profile. Where a command holds
+  the task it is found again for the same task: E2 at 103.8336 spikes/s for the same torque, E3 at
+  116.6625 spikes/s for the same angle of the ankle, with E4 to E6 on the command of E3 so that the four
+  still differ only in their afferents, and E8 at 69.0283 spikes/s, in place of 53, for the same torque.
+  The intervals of E2 to E6 become constant rates in the same process, because the interval is an
+  integer number of ms. E1 and E7, the spindle alone, have nothing to find again. E9 keeps its Ia gain
+  double that of E10, now over the profile, 660 nS, and E10 takes the 330 nS of the profile: with the
+  depression of the Ia synapses of the profile, the push gives two volleys of the soleus and no clonus
+  in the clone of E9, and none in that of E10 (section 37.6 of `MODEL-NOTES.md`). Their diffs say
+  `"compared": false`. No other scenario or reference changes; the ten have references of their own.
+  116 public scenarios.
 - **The validity matrix as a page of the site** (issue #175). What ReMoto reproduces and what it
   does not was only in `MODEL-NOTES.md`, as a table of seven columns at the top of a file of nine
   thousand lines. The guide now has the page *Validity matrix* (`guide/validity/`, in English and in

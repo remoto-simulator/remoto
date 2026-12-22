@@ -1,0 +1,7 @@
+{
+  "from": "ankle-clonus-healthy",
+  "name": "Ankle clonus test, healthy gain (calibrated)",
+  "description": "A calibrated clone of ankle-clonus-healthy (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its push stays as in ankle-clonus-healthy, and its Ia→motoneuron conductance of the triceps surae is that of the profile, 330 nS in place of the 300 of subject S0, the healthy gain that E19 doubles. With the profile the push gives no spike of the soleus, against 29 in ankle-clonus-healthy, and the foot stops at 10.4° as in ankle-clonus-healthy, held by the 2 N·m (seed 1). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is ankle-clonus-healthy.",
+  "profile": "ankle",
+  "compared": false
+}

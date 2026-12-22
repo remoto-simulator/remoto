@@ -194,7 +194,18 @@ final class ScenarioGroups {
                 "spindle-passive-stretch",
                 "ankle-position-perturbations",
                 "ankle-clonus",
-                "ankle-clonus-healthy");
+                "ankle-clonus-healthy",
+                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
+                "projectfr-muscle-spindle-calibrated",
+                "projectfr-isometric-closed-loop-calibrated",
+                "remoto-25-position-task-calibrated",
+                "remoto-26-position-task-iia-calibrated",
+                "remoto-27-position-task-iia-no-ia-calibrated",
+                "remoto-28-position-task-ib-calibrated",
+                "spindle-passive-stretch-calibrated",
+                "ankle-position-perturbations-calibrated",
+                "ankle-clonus-calibrated",
+                "ankle-clonus-healthy-calibrated");
 
         // a estatística do comando e a resposta do núcleo a ele
         group("command",

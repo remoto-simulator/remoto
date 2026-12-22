@@ -1,0 +1,7 @@
+{
+  "from": "spindle-passive-stretch",
+  "name": "Muscle spindle on passive stretch (calibrated)",
+  "description": "A calibrated clone of spindle-passive-stretch (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. It has no command and no stimulus: the angle of the ankle is imposed, the loop is open and the spindle is its task, and no value of the profile is of the spindle, so there is nothing to find again. The receptor gives the same rate, and the Ia afferents of the soleus fire 6549 spikes against 6517 in spindle-passive-stretch, with the same 284 fibres and no spike of a motoneuron (seed 1). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is spindle-passive-stretch.",
+  "profile": "ankle",
+  "compared": false
+}
