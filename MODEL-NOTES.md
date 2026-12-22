@@ -119,6 +119,8 @@ The status is what the comparison found, in its condition only:
 | Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool | A19 as published | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | all 350 units fire; median S unit 34 Hz, FR and FF units 32 to 35 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it. With the continuous membrane (issue #143), at 241 spikes/s for the same torque, the S units at 45.6 to 47.0 Hz | seeds 1 to 3, 1.5 to 2.5 s | reproduces; does not reproduce with the continuous membrane | sections 23.7 and 2.1 |
 | Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | A21 (`recruitment-triceps-maximal-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values) | 219.1 to 219.7 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010); at 70 to 90% of the torque, the triceps surae of the people alone gives 89 to 114 N·m | seeds 1 to 3, mean of 1.5 to 2.5 s | does not reproduce | sections 23.8 and 23.9 |
 | Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the specific tension calibrated to it | A41 (`recruitment-triceps-maximal-torque-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values), 70 to 90% of their torque for the triceps surae alone | 112.9 to 113.2 N·m (SOCDS) and 99.1 to 99.2 N·m (Hill), against an estimated 89 to 114 N·m; the specific tension is 38 N/cm², in place of 61 | seeds 1 to 3, mean of 1.5 to 2.5 s, step 0.05 ms | reproduces (by calibration: the specific tension was chosen for this torque, so the row is not a validation) | section 23.10 |
+| Maximal force and torque of the soleus alone with the ankle at 90°, in that clone | A41 as published, and with the Hill muscle | Maganaris et al. (2001), 6 men, the soleus stimulated at 100 Hz with the knee at 60° (published values) | force of the tendon 1721 N (SOCDS) and 1547 N (Hill), against 1783 ± 118 N; torque 71 and 64 N·m, against 107 ± 7 N·m: the moment arm is 4.1 cm, against 6.0 ± 0.3 cm in the contraction | seed 1, mean of 1.5 to 2.5 s, step 0.05 ms | reproduces (the force, SOCDS); does not reproduce (the force with the Hill muscle; the torque) | section 23.11 |
+| Maximal isometric torque of plantar flexion at 20° of dorsiflexion, knee extended, in that clone | A41 at 20°, with the muscle of the scenario and with the Hill muscle | Morse et al. (2005), 12 young men (published values), 70 to 90% of their torque for the triceps surae alone | 96 N·m (SOCDS) and 94 N·m (Hill), against an estimated 120 to 154 N·m (171.4 ± 31.7 N·m of all the plantar flexors) | seed 1, mean of 1.5 to 2.5 s, step 0.05 ms | does not reproduce | section 23.11 |
 | Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei | A21 as published; A21 with the `gKQ` of A22; A41 (`recruitment-triceps-maximal-torque-calibrated`) as published | Kallio et al. (2013), soleus, table 1 (published values) | all 1760 units fire; median S unit 36 to 37 Hz, FR and FF units 37 to 43 Hz, against 19.9 ± 7.3 Hz (8 units of 5 men). With the `gKQ` of A22: S 19 Hz, FR and FF 22 to 25 Hz; A41, which has it, the same | seeds 1 to 3, 1.5 to 2.5 s | does not reproduce (A21); reproduces (with the `gKQ` of A22, and A41) | sections 23.8, 15.3 and 23.10 |
 | Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) | the keys of A19 on A11, with the Hill muscle and `cdJointModel` "imposed" | Bradford et al. (2023), 6 people (CC0) | 0.81 at 30 °/s and 0.60 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.37 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.7 |
 | Maximal torque of the TA against the angle in the clone with the whole pool (force–length) | the keys of A19 on A11, with the Hill muscle | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (25.1 N·m), 0.85 of it at −25° and 0.83 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.7 |
@@ -5855,6 +5857,71 @@ torque falls toward dorsiflexion, so a study of the angle needs the Hill muscle.
   was not compared with people with the knee extended.
 - Anything about the levels of the other clones, which are fractions of maxima with the forces of
   Arnold et al.
+
+### 23.11 The forces of the triceps surae against two measurements in people (issue #176)
+
+**What is asked.** Section 23.10 chose 38 N/cm² by the torque of one group of men. Two articles measure
+the force of one muscle of the triceps surae with its area, both read in full: Maganaris et al. (2001, J
+Appl Physiol 90:865, doi 10.1152/jappl.2001.90.3.865), the soleus of 6 men, and Morse et al. (2005, J
+Appl Physiol 99:1050, doi 10.1152/japplphysiol.01186.2004), the lateral gastrocnemius of 12 young men.
+Nothing was run again: the numbers of the model are those of A41 in section 23.10 (seed 1).
+
+**The specific tension, on the area of the model.** Their 15.0 and 13.1 N/cm² go with areas of 161.7 and
+32.3 cm², from the volume in resonance images and the fascicles in contraction, against 58.8 and 9.9 cm²
+in Arnold et al. The force does not depend on that definition, so it can be divided by the area of the
+model:
+
+| muscle | force of the fibers in people (N) | over the area of Arnold et al. (N/cm²) | A41 |
+|---|---|---|---|
+| soleus (100 Hz stimulation) | 2427 ± 170 | 41 (38 to 44) | 38 |
+| lateral gastrocnemius (maximal contraction and doublet) | 416 ± 56 | 42 (36 to 48) | 38 |
+
+The range is one deviation of the force. **Both give about 41 to 42 N/cm², near the 38 chosen by the
+torque and far from the 61.** The force of the gastrocnemius is not a separate measurement: the authors
+share the force of the Achilles tendon by the areas of the muscles. The 10.4 N/cm² that the review of
+Persad et al. gives for the soleus in the same article comes from resting and cadaveric geometry, and
+its authors call it unrealistic.
+
+**The torque is another matter:**
+
+| measure | people | A41, SOCDS; Hill |
+|---|---|---|
+| soleus alone at 0°: force of the tendon (N) | 1783 ± 118 | 1721; 1547 |
+| soleus alone at 0°: torque (N·m) | 107 ± 7 | 71; 64 |
+| plantar flexion at 20° of dorsiflexion, knee extended (N·m) | 171.4 ± 31.7, so 120 to 154 at 70 to 90% | 96; 94 |
+
+- **The force of the soleus is near that of people, and its torque is 0.60 to 0.67 of theirs.** The
+  difference is the moment arm: 6.0 ± 0.3 cm in the contraction and 4.9 ± 0.4 at rest, against 4.14 in the
+  model. In Morse et al. the arm at rest is 5.2 ± 0.4 cm; the triceps surae of the model has 3.6 cm at 20° of
+  dorsiflexion (torque over the force of the tendons).
+- **At 20° of dorsiflexion A41 is below people.** With the arm of 5.2 cm the same forces would give 137
+  (Hill) and 140 N·m (SOCDS), inside 120 to 154. This is arithmetic, not a run.
+- **The 61 N/cm² make up for the short arm.** By proportion they give 103 to 114 N·m in the soleus and 151
+  to 154 N·m at 20°, both near people, with forces of the soleus 1.4 to 1.5 times theirs. The two errors compensate.
+- **The people do not agree among themselves.** The soleus alone of Maganaris et al. (107 N·m) gives as
+  much as the whole triceps surae estimated from Stafilidis and Sickinger (89 to 114 N·m), the target of
+  section 23.10. With the longer arm A41 would leave that target.
+
+**What this does not say.**
+- That the arm of the model is wrong at 0°: the arms of people were measured in resonance images about
+  the talocrural joint, by the method of Reuleaux, and those of the model come from polynomials of
+  another source. The two were not compared by the same method.
+- That the conditions are the same: the soleus was measured with the knee at 60°, by a stimulation that
+  may not reach all its fibers, as its authors say.
+
+**The choices of section 23.10 stay**, as provisional: these forces support the 38 N/cm². The moment
+arm of the triceps surae is a new question to the authors, and it comes before moving the 38 N/cm² to the
+profile of the ankle.
+
+**Klein et al. (1996), in part.** Of this article (J Biomech 29:21, doi 10.1016/0021-9290(95)00025-9, the
+tendon excursion in 10 anatomical preparations) only the abstract was read. It orders the arms of
+plantar flexion (the triceps surae, the flexor hallucis longus and, much shorter, the peronei and the
+tibialis posterior) without their values. A second-hand summary, not checked against the article, gives
+52.8 mm in the triceps surae, 26.6 in the flexor hallucis longus, 12.8 and 9.9 in the peronei and 8.0 in the
+tibialis posterior. If they hold:
+- with the forces of Arnold et al., the triceps surae gives 88 to 90% of the torque (the flexor digitorum
+  longus, not measured, between 8.0 and 26.6 mm), at the top of the 70 to 90% of section 23.10;
+- the 52.8 mm are a third measurement above the 41 to 44 mm of the model at 0°, by another method.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 
