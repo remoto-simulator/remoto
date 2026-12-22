@@ -63,6 +63,8 @@
 .vm-row:first-child { border-top: 2px solid var(--ink); }
 .vm-rows { border-bottom: 2px solid var(--ink); }
 .vm-row[hidden] { display: none; }
+/* the row the address names (#row-…), where the search of the site sends: marked like .cat li:target */
+.vm-row:target { background: var(--sheet); box-shadow: -1rem 0 0 var(--sheet), 1rem 0 0 var(--sheet); }
 .vm-measure { margin: 0 0 .6rem; font: 600 1.16rem/1.35 var(--display); color: var(--ink); text-wrap: pretty; }
 .vm-status { margin: 0 0 .7rem; font-size: .96rem; line-height: 1.6; color: var(--ink-2); }
 .vm-fields { margin: 0; }

@@ -9,6 +9,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -30,6 +31,7 @@ class SearchIndexTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Pattern SCREEN = Pattern.compile("^simulator/editor/\\{scenario}\\?screen=([^&]+)&lang=(en|pt)$");
     private static final Pattern SCENARIO = Pattern.compile("^simulator/(en|pt)/\\?scenario=(.+)$");
+    private static final Pattern ROW_OF_THE_MATRIX = Pattern.compile("<li class=\"vm-row\" id=\"([^\"]+)\"");
 
     @Test
     void theIndexOfEachLanguageHasTheFourSourcesAndItsLinksLeadSomewhere() throws Exception {
@@ -72,6 +74,44 @@ class SearchIndexTest {
             }
             assertThat(sources).as("sources of the index in %s", lang)
                     .containsExactlyInAnyOrder("site", "manual", "simulator", "api");
+        }
+    }
+
+    /**
+     * The validity matrix has more than a hundred rows, and as the text of one section the index
+     * would keep the first seven of them (an entry holds 6000 characters). So each row is an entry of
+     * its own, linked to the row in the page ({@code scripts/validity-rows.mjs} says how a row is
+     * written, for the script of the page and for that of the index).
+     *
+     * <p>The release builds the page and the index together, and the index in the repository is that
+     * of the last release: while it is older than the page of the matrix it has no row, and this
+     * says nothing. From the release that indexes the matrix on, a page built again without the
+     * index, or the index without the page, fails here: build both, or neither.
+     */
+    @Test
+    void fromTheReleaseThatIndexesTheMatrixEveryRowOfItHasItsEntry() throws Exception {
+        for (String lang : List.of("en", "pt")) {
+            String page = lang.equals("pt") ? "guide/pt/validity/" : "guide/validity/";
+            List<String> written = new ArrayList<>();
+            Matcher row = ROW_OF_THE_MATRIX.matcher(
+                    Files.readString(DOCS.resolve(page + "index.html"), StandardCharsets.UTF_8));
+            while (row.find()) {
+                written.add(page + "#" + row.group(1));
+            }
+            List<String> indexed = new ArrayList<>();
+            Path file = DOCS.resolve("assets/search/" + lang + ".json");
+            for (JsonNode e : JSON.readTree(Files.readString(file, StandardCharsets.UTF_8)).path("entries")) {
+                String url = e.path("u").asString();
+                if (url.startsWith(page + "#row-")) {
+                    assertThat(e.path("x").asString()).as("what the row %s says", url).isNotBlank();
+                    indexed.add(url);
+                }
+            }
+            if (indexed.isEmpty()) {
+                continue; // the index of a release older than the page of the matrix
+            }
+            assertThat(indexed).as("the rows of the matrix in the index in %s are those of %s, each once", lang, page)
+                    .containsExactlyElementsOf(written);
         }
     }
 

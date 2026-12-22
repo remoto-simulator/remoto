@@ -4,7 +4,8 @@
 //
 // One index per language, with four sources, each entry a title, where it is, a link and its text:
 //
-//   site       the pages of docs/, one entry per section (and per term of the glossary);
+//   site       the pages of docs/, one entry per section, per term of the glossary and per row of
+//              the validity matrix, each linked to its place in the page;
 //   manual     the user manual, one entry per entry of its contents, linked to the page of the PDF
 //              (scripts/docs-pdf/sections-<lang>.json, written by scripts/docs-pdf.py);
 //   simulator  the screens of the editor, their fields and the public scenarios;
@@ -20,6 +21,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matrixRows, rowsWritten } from './validity-rows.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DOCS = join(ROOT, 'docs');
@@ -89,7 +91,10 @@ function sitePages(lang) {
   return out.sort((a, b) => a.url.localeCompare(b.url));
 }
 
-/** One entry per section of a page (split again at each heading in it), and one per term of a glossary. */
+/**
+ * One entry per section of a page (split again at each heading in it), one per term of a glossary and
+ * one per row of the validity matrix.
+ */
 function siteEntries(lang) {
   const entries = [];
   for (const { url, html } of sitePages(lang)) {
@@ -120,8 +125,27 @@ function siteEntries(lang) {
           }
           continue;
         }
+        // The rows of the validity matrix, each its own entry, linked to the row in the page
+        // (scripts/validity-rows.mjs). As the text of their section they would be cut at LIMIT,
+        // which is the first seven rows of more than a hundred.
+        const rows = matrixRows(body);
+        if (rows.length !== rowsWritten(body)) {
+          throw new Error(`${url} has ${rowsWritten(body)} rows of the matrix and ${rows.length} are read from it (scripts/validity-rows.mjs)`);
+        }
+        for (const row of rows) {
+          if (!row.id || !text(row.measure)) {
+            throw new Error(`${url}: a row of the matrix has no address or no measure; build the page again (node scripts/validity-page.mjs)`);
+          }
+          // its statuses, what the matrix says of them, then each field under its name
+          const status = row.marks.map(text).join(', ') + (text(row.said) ? ': ' + text(row.said) : '');
+          const fields = row.fields.map(([name, value]) => `${text(name)}: ${text(value)}`);
+          entries.push({ s: 'site', t: text(row.measure), c: pageTitle + ' › ' + title, u: url + '#' + row.id,
+            x: [status, ...fields].filter(Boolean).join(' · ') });
+        }
+        // what the section says besides its rows
+        const around = rows.length ? body.replace(/<ul class="vm-rows"[^>]*>[\s\S]*?<\/ul>/g, ' ') : body;
         const ctx = heading[1] === '2' || !sectionTitle ? pageTitle : pageTitle + ' › ' + sectionTitle;
-        entries.push({ s: 'site', t: title, c: ctx, u: url + '#' + id, x: text(body) });
+        entries.push({ s: 'site', t: title, c: ctx, u: url + '#' + id, x: text(around) });
       }
     }
   }

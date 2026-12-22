@@ -29,6 +29,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 123 rows, a status alone (14 rows open), two statuses, a status with two words of text (5 rows),
  * the filter kept in the address and read from it, the button that clears it; and the anchors of the
  * 48 sections the page linked were among those GitHub gives the headings of MODEL-NOTES.md.
+ *
+ * <p>The address of each row, checked the same way and on the same day, with the index built from
+ * this tree and 125 rows: the search of the site finds a row by a word of its measure (rows 61, 122
+ * and 123, which as the text of one section were past what the index keeps), from another page and
+ * from the page itself, in both languages; the row opens just under the top bar and marked, at 1024
+ * and at 375 px; and a filter chosen after that takes the row out of the address.
  */
 class ValidityPageTest {
 
@@ -41,13 +47,14 @@ class ValidityPageTest {
     private static final String REPOSITORY = "https://github.com/remoto-simulator/remoto/";
 
     private static final Pattern ROW =
-            Pattern.compile("(?s)<li class=\"vm-row\" data-status=\"([^\"]*)\">(.*?)</li>");
+            Pattern.compile("(?s)<li class=\"vm-row\" id=\"([^\"]*)\" data-status=\"([^\"]*)\">(.*?)</li>");
+    private static final Pattern PLACE = Pattern.compile(" id=\"([^\"]*)\"");
     private static final Pattern MEASURE = Pattern.compile("(?s)<p class=\"vm-measure\"[^>]*>(.*?)</p>");
     private static final Pattern MARKS = Pattern.compile("(?s)<p class=\"vm-status\">(.*?)</p>");
     private static final Pattern MARK = Pattern.compile("class=\"vm-st vm-st-([a-z-]+)\"");
     private static final Pattern HREF = Pattern.compile("href=\"([^\"]*)\"");
 
-    private record Row(List<String> statuses, String measure) {
+    private record Row(String id, List<String> statuses, String measure) {
     }
 
     @Test
@@ -91,6 +98,40 @@ class ValidityPageTest {
         assertThat(js).as("the script reads what the page writes")
                 .contains("vm-filter").contains("vm-rows").contains("vm-count").contains("vm-none")
                 .contains("data-status");
+    }
+
+    /**
+     * Each row has an address of its own in the page, "row-" and its measure, the same in both
+     * languages: it is where the search of the site sends who looks for a measure, since each row is
+     * an entry of the index ({@code scripts/search-index.mjs}; {@link SearchIndexTest}). The two
+     * scripts read how a row is written from one place, {@code scripts/validity-rows.mjs}.
+     */
+    @Test
+    void everyRowHasAnAddressOfItsOwn() throws IOException {
+        for (String page : List.of(EN, PT)) {
+            String html = read(page);
+            List<Row> rows = rows(page);
+            assertThat((int) Pattern.compile("<li class=\"vm-row\"").matcher(html).results().count())
+                    .as("%s: every row is read with its address and its statuses", page).isEqualTo(rows.size());
+            for (Row row : rows) {
+                assertThat(row.id).as("%s: the address of the row \"%s\"", page, row.measure)
+                        .matches("row-[a-z0-9]+(-[a-z0-9]+)*");
+            }
+            List<String> places = new ArrayList<>();
+            Matcher place = PLACE.matcher(html);
+            while (place.find()) {
+                places.add(place.group(1));
+            }
+            assertThat(places).as("%s: no two places of the page have the same name", page).doesNotHaveDuplicates();
+        }
+        assertThat(Files.readString(DOCS.resolve("assets/validity.css"), StandardCharsets.UTF_8))
+                .as("the row the address names is marked").contains(".vm-row:target");
+        for (String script : List.of("scripts/validity-page.mjs", "scripts/search-index.mjs")) {
+            assertThat(Files.readString(ROOT.resolve(script), StandardCharsets.UTF_8))
+                    .as("%s reads how a row is written from scripts/validity-rows.mjs", script)
+                    .contains("from './validity-rows.mjs'").contains("matrixRows(");
+        }
+        assertThat(ROOT.resolve("scripts/validity-rows.mjs")).exists();
     }
 
     @Test
@@ -154,19 +195,19 @@ class ValidityPageTest {
         List<Row> rows = new ArrayList<>();
         Matcher row = ROW.matcher(read(page));
         while (row.find()) {
-            Matcher measure = MEASURE.matcher(row.group(2));
+            Matcher measure = MEASURE.matcher(row.group(3));
             assertThat(measure.find()).as("%s: a row has its measure", page).isTrue();
-            Matcher marks = MARKS.matcher(row.group(2));
+            Matcher marks = MARKS.matcher(row.group(3));
             assertThat(marks.find()).as("%s: the row \"%s\" has its status", page, measure.group(1)).isTrue();
             List<String> marked = new ArrayList<>();
             Matcher mark = MARK.matcher(marks.group(1));
             while (mark.find()) {
                 marked.add(mark.group(1));
             }
-            List<String> statuses = List.of(row.group(1).split(" "));
+            List<String> statuses = List.of(row.group(2).split(" "));
             assertThat(marked).as("%s: the marks of the row \"%s\" are its statuses", page, measure.group(1))
                     .isEqualTo(statuses);
-            rows.add(new Row(statuses, measure.group(1)));
+            rows.add(new Row(row.group(1), statuses, measure.group(1)));
         }
         return rows;
     }

@@ -49,7 +49,9 @@
     if (state.status.length) query.set('status', state.status.join(','));
     if (state.q) query.set('q', state.q);
     var search = query.toString();
-    history.replaceState(null, '', location.pathname + (search ? '?' + search : '') + location.hash);
+    // a row named in the address (#row-…) is left out: the filter may have just hidden it
+    var place = /^#row-/.test(location.hash) ? '' : location.hash;
+    history.replaceState(null, '', location.pathname + (search ? '?' + search : '') + place);
   }
 
   // the filter the address asks for

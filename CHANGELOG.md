@@ -61,6 +61,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   script with `--check` fail at the commit that leaves a row out of the shape the page is built
   from: seven columns, a status that names one of the five, a record that names a section that
   exists, an issue, a test or a file.
+  - **Each row is a result of the search of the site.** A row has an address of its own in the page
+    (`#row-` and its measure, the same in both languages) and an entry of its own in the unified
+    search, linked to it: the row opens just under the top bar, marked. As the text of one section
+    the index, which keeps 6000 characters per entry, held the first seven rows of 125. The index
+    of each language grows by about 105 KB. `scripts/validity-rows.mjs` says how a row is written,
+    for the script of the page and for that of the index, and the page is read back with it before
+    it is written.
 
 ### Changed
 
@@ -77,6 +84,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     of the gastrocnemii have it.
   - The guide of the scenarios said 81 in its opening, and sent the reader of A28 to section 36 of
     `MODEL-NOTES.md`, which is section 38.
+
+### Fixed
+
+- **A place of the site reached by its link, on a phone.** At 640 px and under, the search has a
+  line of its own in the top bar, which is then 138 px tall, and the pages left 74 px for it: a
+  section opened by its link, or by a result of the search, stopped with its first lines behind the
+  bar. The pages now leave room for the whole bar at that width.
 
 ## 4.8.0 (2026-12-22, 9:55 AM UTC-03:00)
 

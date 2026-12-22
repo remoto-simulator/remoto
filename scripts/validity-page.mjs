@@ -6,24 +6,28 @@
 // The matrix is written in one place, the section "The validity matrix" of MODEL-NOTES.md, and this
 // page is that section made readable: one block per row instead of a table of seven columns, a
 // filter by status and by text, and the record of each row linked to where it is (a section of
-// MODEL-NOTES.md, an issue, a file). Nothing of the matrix is typed here; a page edited by hand is
-// overwritten at the next release.
+// MODEL-NOTES.md, an issue, a file). Each row has an address of its own in the page (#row- and its
+// measure), which is where the unified search sends who looks for it. Nothing of the matrix is typed
+// here; a page edited by hand is overwritten at the next release.
 //
 //   --version  the release the page is built for: its links go to the tag vX.Y.Z, so the text they
 //              open is that of the version online. Without it they go to master.
 //   --check    builds the two pages and writes nothing: it fails where the release would (a row
 //              out of shape, a section or a test named that does not exist, a paragraph of the
-//              opening without its Portuguese). The CI runs it on every push; ValidityMatrixTest
-//              says the same rules in the Maven build.
+//              opening without its Portuguese, a row the search index would not read back). The CI
+//              runs it on every push; ValidityMatrixTest says the rules of the matrix in the Maven
+//              build.
 //
 // The release does this by itself (scripts/deploy.sh), before the search index, which reads the
-// page. The rows stay in English in both pages; the Portuguese of the opening and of the names of
+// page and gives each row its entry (scripts/validity-rows.mjs says how a row is written, for both).
+// The rows stay in English in both pages; the Portuguese of the opening and of the names of
 // the columns is in scripts/validity-page-pt.json. The top bar, the bar of the guide and the
 // footer are taken from the glossary of each language, so they follow the site.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matrixRows, rowIds, rowsWritten } from './validity-rows.mjs';
 
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const DOCS = join(ROOT, 'docs');
@@ -195,6 +199,11 @@ const rows = table.slice(2).map((line, i) => {
   return { cells, statuses, where };
 });
 if (!rows.length) fail('the matrix has no row');
+// the address of each row in the page, which the search links to
+for (const [i, id] of rowIds(rows.map((row) => plain(row.cells[MEASURE]))).entries()) {
+  if (!id) fail(`${rows[i].where}: its measure has no letter and no digit to make its address of`);
+  rows[i].id = id;
+}
 
 // ---------------------------------------------------------------- the headings, as GitHub links them
 
@@ -423,7 +432,7 @@ function rowHtml(row, lang, words) {
     return `              <div${result}><dt>${esc(words.column(name))}</dt><dd${english}>${cell(c)}</dd></div>`;
   }).filter(Boolean).join('\n');
   return [
-    `          <li class="vm-row" data-status="${row.statuses.map(key).join(' ')}">`,
+    `          <li class="vm-row" id="${row.id}" data-status="${row.statuses.map(key).join(' ')}">`,
     `            <p class="vm-measure"${english}>${cell(MEASURE)}</p>`,
     `            <p class="vm-status">${status}</p>`,
     '            <dl class="vm-fields">',
@@ -593,6 +602,23 @@ ${source}
 
 const pages = { en: join(DOCS, 'guide', 'validity', 'index.html'), pt: join(DOCS, 'guide', 'pt', 'validity', 'index.html') };
 const built = Object.fromEntries(Object.keys(pages).map((lang) => [lang, page(lang)]));
+// The search index reads the rows back from the page, each to its own entry: what it will find is
+// read here first, so a row it would lose stops this script and not the search of the release.
+for (const [lang, html] of Object.entries(built)) {
+  const name = relative(ROOT, pages[lang]).split(sep).join('/');
+  const read = matrixRows(html);
+  if (read.length !== rows.length || rowsWritten(html) !== rows.length) {
+    fail(`${name} was written with ${rows.length} rows and ${read.length} are read back from it (scripts/validity-rows.mjs)`);
+  }
+  for (const [i, row] of read.entries()) {
+    if (row.id !== rows[i].id || !row.measure.trim() || row.marks.length !== rows[i].statuses.length || !row.fields.length) {
+      fail(`${name}: ${rows[i].where} is not read back with its address, measure, statuses and fields (scripts/validity-rows.mjs)`);
+    }
+  }
+  const ids = [...html.matchAll(/ id="([^"]*)"/g)].map(([, id]) => id);
+  const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (twice !== undefined) fail(`${name} has two places called "${twice}"`);
+}
 const summary = STATUSES.map((s) => `${s} ${rows.filter((row) => row.statuses.includes(s)).length}`).join(', ');
 for (const [lang, file] of Object.entries(pages)) {
   if (!check) {

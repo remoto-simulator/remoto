@@ -109,6 +109,8 @@ The release script also builds the index of the unified search of the site, afte
 the release commit (`docs/assets/search/en.json` and `pt.json`): `SearchSourcesExportTest` exports
 the screens of the editor, the public scenarios and the operations of the API, and
 `node scripts/search-index.mjs` joins them to the pages of the site and the sections of the manual.
+Each row of the validity matrix is an entry of its own, linked to the row in the page, which is why
+the page is built first; the two are built together or not at all (`SearchIndexTest`).
 To build it by hand, for a look before the release:
 
 ```
