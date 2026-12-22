@@ -66,6 +66,11 @@ class PublicScenarioCatalogTest {
 
         assertThat(catalog.calibratedFrom()).as("only the lists of changes, by the id of their clone")
                 .containsExactly(java.util.Map.entry("a-calibrated", "a"));
+        assertThat(catalog.notCompared()).as("no list says it was not compared").isEmpty();
+        Files.writeString(calibrated.resolve("b-calibrated.diff.json"),
+                "{\"from\": \"a\", \"name\": \"B\", \"profile\": \"ankle\", \"compared\": false}");
+        assertThat(catalog.notCompared()).as("the clone not yet compared with people (issue #170)")
+                .containsExactly("b-calibrated");
         assertThat(catalog.signature()).as("a list of changes added").isNotEqualTo(before);
         assertThat(catalog.list()).as("the lists are not scenarios").hasSize(2);
     }

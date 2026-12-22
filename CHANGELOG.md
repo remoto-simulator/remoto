@@ -136,18 +136,36 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   into the clone whose row it measured; `scenarios/calibrated/profiles/ankle.profile.json` gathers
   those that hold for a muscle or a nucleus in any task (the MUAP, the conduction velocities drawn,
   the threshold by charge, the Ia afferents and their synapses and depression, the recurrent
-  discharge of the soleus, the weight of the tract by size, the twitch tensions of Arnold et al. and
-  the `gKQ` × 6 of the triceps surae), each copied from the diff of its clone with its source. A diff
-  names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies it before the
-  diff's own changes, so the diff wins where both give a value. No scenario uses it yet: no public
-  scenario and no reference changes.
+  discharge of the soleus and of the tibialis anterior, the weight of the tract by size, the twitch
+  tensions of Arnold et al. and the `gKQ` × 6 of the triceps surae), each copied from the diff of its
+  clone with its source, but for the values the authors chose with the profile, which its `chosen`
+  names. A diff names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies it
+  before the diff's own changes, so the diff wins where both give a value.
   - **The values together.** Copies of nine clones with the whole profile keep the rows of seven
     (A19, A20, A22, A24, B12, B13 and B14, whose pairs of pulses move at 50 and 100 ms but did not
     reproduce before either), give A21 the rate of the soleus of people (S units at 19 Hz), and take
     from B11 the persistence of the F wave of the soleus (0.99 against 0.86 and 0.83): the Ia
-    synapses of B12 leave more somas to the antidromic spike. What prevails is left to the authors.
-    The copies of A14 to A18 and A25 to A27, whose command has to be found again, are to come
-    (section 37 of `MODEL-NOTES.md`).
+    synapses of B12 leave more somas to the antidromic spike. With their command found again for the
+    same fraction of the maximum, the copies of A16 to A18 and A25 to A27 keep the median frequency
+    of the soleus and the lateral gastrocnemius, but the medial gastrocnemius goes out at 5% (149 and
+    151 Hz, against 122.9 ± 20.9), and A14 and A15 lose the SD of the force (0.122 and 0.233% of the
+    maximum, against 0.15 [0.14; 0.17] and 0.37 [0.30; 0.42]). Both are taken by the weight of the
+    tract by size, which stays: without it A14 gives 0.163 and the medial gastrocnemius of A16 140 Hz,
+    but the tract no longer recruits the pool whole, and the rows of A19 to A22 and A24 were measured
+    with it (section 37 of `MODEL-NOTES.md`).
+  - **The values chosen with the profile.** By the rule the authors chose (the value that keeps more
+    rows prevails, and one fit to a single row is fit again with the whole profile), the recurrent
+    discharge of the soleus goes from the 0.023 of B11 to 0.009, which gives back the persistence of
+    Fisher (1978), 0.86 from 20 µV; its amplitude stays under people's, as in B11 (175 µV, against
+    370 ± 169). The tibialis anterior takes 0.002, which B11 names and leaves out (0.33 against 0.32
+    and 0.33). B11 to B14 keep their 0.023, where the diff wins.
+  - **Eleven public clones with the profile, not yet compared** (A30 to A40). Each of A1 to A11 has
+    a clone, `<id>-calibrated`, whose diff names the profile and whose command is found again for
+    the mean torque of the original in seed 1; A12 and A13 have A22 and A20. A1, A2, A8 and A9 go
+    from a mean interval of whole milliseconds to a constant rate in the same Poisson process, and
+    A10 keeps its self-sustained firing. Their diffs say `"compared": false`, and the tab of
+    scenarios marks them *updated, not compared* until a row of the validity matrix measures them.
+    No other scenario or reference changes; the eleven have references of their own.
 
 - **A fast component of the depression of the synapses, as an option, and what the model has against
   the depression by a pair of pulses** (issue #163, engine suffix `fdp1`). Each switched on alone in

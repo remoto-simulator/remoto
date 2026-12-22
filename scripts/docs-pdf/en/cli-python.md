@@ -102,7 +102,7 @@ commas. If PowerShell refuses the profile because of the script execution policy
 
 ## The first simulation
 
-From the folder of the repository (where the folder `scenarios/` is, with the 86 public scenarios):
+From the folder of the repository (where the folder `scenarios/` is, with the 97 public scenarios):
 
 ```
 remoto run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 300 -o results/soleus

@@ -1,0 +1,22 @@
+{
+  "from": "recruitment-ta-trapezoid",
+  "name": "Trapezoidal contraction of the tibialis anterior (calibrated)",
+  "description": "A calibrated clone of recruitment-ta-trapezoid (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its command is found again for the profile, so that the task is the same: the trapezoid of the rate of the 400 axons of CM_flex rises 137.527 spikes/s above its base of 62.5, in place of 97.268, the value that gives the mean torque of recruitment-ta-trapezoid over 7 to 13 s in seed 1 (5.358 against 5.399 N·m). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is recruitment-ta-trapezoid.",
+  "profile": "ankle",
+  "compared": false,
+  "tables": [
+    {
+      "table": "DESCENDING_COMMANDS",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_flex",
+        "MOD_TYPE": "rate"
+      },
+      "set": {
+        "AMP": 137.527
+      },
+      "rows": 1,
+      "why": "the command found again for the calibrated profile of the ankle (issue #170): the value that gives the mean torque of recruitment-ta-trapezoid over 7 to 13 s in seed 1, 5.358 against 5.399 N·m, by the secant (MODEL-NOTES.md section 37.4)"
+    }
+  ]
+}

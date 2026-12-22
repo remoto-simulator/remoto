@@ -19,6 +19,8 @@ calibrated = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(calibrated)
 
 DIFFS = calibrated.diffs()
+# originals not written by the printer of the server: their clones are, from the same data
+WRITTEN_ELSEWHERE = {"bistability-spasticity"}
 
 
 def _text(path: Path) -> str:
@@ -28,17 +30,23 @@ def _text(path: Path) -> str:
 def test_there_are_the_clones_of_the_first_batch():
     assert [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS] == [
         "aidp-position-task-s0-ageing-calibrated",
+        "bistability-spasticity-calibrated",
         "delta-f-ta-triangle-ageing-calibrated",
         "delta-f-ta-triangle-calibrated",
+        "demo-2-ramp-mg-calibrated",
+        "projectfr-descending-command-calibrated",
         "projectfr-force-variability-10-calibrated",
         "projectfr-force-variability-30-calibrated",
         "projectfr-force-variability-ageing-calibrated",
+        "projectfr-force-variability-calibrated",
         "projectfr-h-reflex-m-wave-calibrated",
         "projectfr-h-reflex-m-wave-depression-calibrated",
         "projectfr-h-reflex-m-wave-ia-calibrated",
         "projectfr-h-reflex-m-wave-root-calibrated",
+        "projectfr-motor-unit-pool-emg-calibrated",
         "recruitment-ta-coherence-20-calibrated",
         "recruitment-ta-maximal-calibrated",
+        "recruitment-ta-trapezoid-calibrated",
         "recruitment-triceps-coherence-30-calibrated",
         "recruitment-triceps-constant-10-calibrated",
         "recruitment-triceps-constant-10-continuous-calibrated",
@@ -48,6 +56,11 @@ def test_there_are_the_clones_of_the_first_batch():
         "recruitment-triceps-constant-5-continuous-calibrated",
         "recruitment-triceps-maximal-calibrated",
         "recruitment-triceps-trapezoid-calibrated",
+        "remoto-14-isometric-contraction-calibrated",
+        "remoto-16-recruitment-calibrated",
+        "remoto-17-default-soleus-contraction-calibrated",
+        "remoto-32-variability-gamma-calibrated",
+        "remoto-39-isometrictaskam-calibrated",
     ]
 
 
@@ -76,9 +89,14 @@ def test_every_change_says_where_it_comes_from(diff):
 @pytest.mark.parametrize("original", sorted({json.loads(d.read_text(encoding="utf-8"))["from"] for d in DIFFS}))
 def test_the_writer_gives_back_the_original_as_the_server_wrote_it(original):
     # the clone is written as the other public scenarios are, by the printer of the server: the
-    # same writer gives back each original byte for byte
+    # same writer gives back each original byte for byte, but for the one written by another
+    # printer (bistability-spasticity, issue #17), whose data it gives back
     text = _text(SCENARIOS / f"{original}.json")
     written = calibrated.dumps(json.loads(text))
+    if original in WRITTEN_ELSEWHERE:
+        assert written + ("\n" if text.endswith("\n") else "") != text, f"{original} is now as the server writes it"
+        assert json.loads(written) == json.loads(text)
+        return
     assert written + ("\n" if text.endswith("\n") else "") == text
 
 
@@ -120,7 +138,8 @@ def test_every_value_of_a_profile_says_where_it_comes_from(profile):
 def test_every_value_of_the_ankle_profile_is_that_of_a_calibrated_clone():
     # the profile gathers the values of the clones (issue #170): each of its changes is one of a
     # diff, with the same where and set (the Ia afferents of the TA without their ACTIVE, which is
-    # the protocol of scenario B14), and each of its settings is merged from the diffs
+    # the protocol of scenario B14), and each of its settings is merged from the diffs, but for those
+    # the authors chose with the profile, which say so
     data = calibrated.profile("ankle")
     changes = [c for d in DIFFS for c in json.loads(d.read_text(encoding="utf-8")).get("tables", [])]
     for change in data["tables"]:
@@ -128,8 +147,12 @@ def test_every_value_of_the_ankle_profile_is_that_of_a_calibrated_clone():
                  and all(c["set"].get(k) == v for k, v in change["set"].items())]
         assert found, f"no clone has {change['table']} {change['where']} {change['set']}"
     settings = [json.loads(d.read_text(encoding="utf-8")).get("settings", {}) for d in DIFFS]
+    chosen = data.get("chosen", {})
     for key, value in data["settings"].items():
         for muscle, v in value.items():
+            if muscle in chosen.get(key, {}):
+                assert "MODEL-NOTES.md" in chosen[key][muscle] and "37." in chosen[key][muscle], f"{key} {muscle}: where"
+                continue
             assert any(s.get(key, {}).get(muscle) == v for s in settings), f"no clone has {key} {muscle} {v}"
 
 
@@ -153,4 +176,13 @@ def test_a_profile_that_counts_its_rows_is_refused(tmp_path, monkeypatch):
         "description": "x", "tables": [{"table": "CONFIGURATION", "where": {}, "set": {"TFIN": 1.0},
                                          "rows": 1, "why": "a test"}]}), encoding="utf-8")
     with pytest.raises(KeyError, match="does not count"):
+        calibrated.profile("x")
+
+
+def test_a_profile_chooses_only_values_it_has(tmp_path, monkeypatch):
+    monkeypatch.setattr(calibrated, "PROFILES", tmp_path)
+    (tmp_path / "x.profile.json").write_text(json.dumps({
+        "description": "x", "settings": {"recurrentDischarge": {"SOL": 0.01}},
+        "chosen": {"recurrentDischarge": {"TA": "a test"}}}), encoding="utf-8")
+    with pytest.raises(KeyError, match="not in its settings"):
         calibrated.profile("x")

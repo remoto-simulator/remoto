@@ -94,6 +94,22 @@ public final class PublicScenarioCatalog {
         return Collections.unmodifiableMap(from);
     }
 
+    /**
+     * The ids of the calibrated clones not yet compared with people (issue #170): those whose list
+     * of changes says {@code "compared": false}. They carry the calibrated profile and the protocol
+     * of their task, and the page marks them apart until a row of the validity matrix compares them.
+     */
+    public java.util.Set<String> notCompared() {
+        java.util.Set<String> ids = new java.util.TreeSet<>();
+        for (Path file : StorageFiles.filesEndingWith(layout.publicScenariosDir().resolve(CALIBRATED), DIFF)) {
+            String name = file.getFileName().toString();
+            if (Boolean.FALSE.equals(json.read(file, Map.class).get("compared"))) {
+                ids.add(name.substring(0, name.length() - DIFF.length()));
+            }
+        }
+        return Collections.unmodifiableSet(ids);
+    }
+
     private Scenario load(Path file) {
         String name = file.getFileName().toString();
         return json.read(file, Scenario.class).withId(name.substring(0, name.length() - ".json".length()));

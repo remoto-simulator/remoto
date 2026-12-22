@@ -58,7 +58,8 @@
       }
     },
     "recurrentDischarge": {
-      "SOL": 0.023
+      "SOL": 0.009,
+      "TA": 0.002
     },
     "nerveStimulus": {
       "PTN": {
@@ -76,7 +77,7 @@
   "why": {
     "muapModel": "B11 (projectfr-h-reflex-m-wave-calibrated): the MUAP curves of the Fortran ReMoto, as in the aidp-* scenarios (issue #82)",
     "axonVelocityDistribution": "B11 (projectfr-h-reflex-m-wave-calibrated): the Gaussian velocities of the aidp-* scenarios, part of the condition of the CMAP of issue #82",
-    "recurrentDischarge": "B11 (projectfr-h-reflex-m-wave-calibrated): the probability of the recurrent discharge of the soleus at which, in this clone, the persistence of the F wave from 20 µV is that of Fisher (1978): 0.84 in 180 stimuli, against 0.86 and 0.83 (issue #139; 0.03 in the scenario of section 20, with the default MUAP)",
+    "recurrentDischarge": "the two values are chosen with this profile (see chosen). B11 (projectfr-h-reflex-m-wave-calibrated) has 0.023 for the soleus: the probability of the recurrent discharge of the soleus at which, in this clone, the persistence of the F wave from 20 µV is that of Fisher (1978): 0.84 in 180 stimuli, against 0.86 and 0.83 (issue #139; 0.03 in the scenario of section 20, with the default MUAP)",
     "nerveStimulus": "B12 (projectfr-h-reflex-m-wave-ia-calibrated): the threshold by charge on the posterior tibial nerve (issue #98, MODEL-NOTES.md section 14), with the time constant of the sensory axons at 1.0 ms in place of 0.65 and that of the motor axons at its default of 0.45 ms: the set of issue #148 (section 14.2), which puts the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) inside the quartiles of their 12 people",
     "tractSizeWeight": "A19 (recruitment-ta-maximal-calibrated) and A22 (recruitment-triceps-trapezoid-calibrated): the exponent the authors chose for the tibialis anterior in issue #159 (MODEL-NOTES.md section 23.7), and for the three muscles of the triceps surae in issue #164: the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units of each nucleus, so the three nuclei fire whole with the S units near the rates of the tibialis anterior of issue #159; the same in recruitment-triceps-maximal-calibrated"
   },
@@ -401,5 +402,11 @@
       },
       "why": "A22 (recruitment-triceps-trapezoid-calibrated): the GMAX of the slow potassium conductance of the FF units of the three nuclei of the triceps surae, 6 times that of configuration 24 (8); the BETA does not change. The largest of the two values run in issue #161 (4 and 6 times): it halves the rate–force slope of an S unit alone and lowers the rate at which it starts by 1.8 Hz, and with the whole nuclei it keeps the S units at 19 Hz at the maximal contraction (MODEL-NOTES.md section 15.3)"
     }
-  ]
+  ],
+  "chosen": {
+    "recurrentDischarge": {
+      "TA": "the choice of the authors in issue #170: 0.002, the probability at which the persistence of the F wave of the tibialis anterior from 20 µV is that of Fisher (1978), 0.33 against 0.32 and 0.33, the source of the value of the soleus (MODEL-NOTES.md sections 20 and 37.3)",
+      "SOL": "re-fit with every value of this profile, by the rule of the authors in issue #170 (a value fit to a single row is fit again with the whole profile): 0.009, the probability at which the persistence of the F wave of the soleus from 20 µV is that of Fisher (1978), 0.86 in 180 stimuli against 0.86 and 0.83; with the Ia afferents of B12 the reflex leaves 248 somas to invade, against 67 or 68 in B11, and the 0.023 of B11 gives 0.99 (MODEL-NOTES.md sections 20 and 37.3)"
+    }
+  }
 }

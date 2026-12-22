@@ -119,8 +119,9 @@ class LegacyEngineTest {
 
     static Stream<String> publishedConfigurations() throws IOException {
         try (var files = Files.list(scenariosDir())) {
+            // the calibrated clones of a "remoto-<id>-..." (issue #170) are not exports of the database
             return files.map(p -> p.getFileName().toString())
-                    .filter(n -> n.matches("remoto-\\d+-.*\\.json"))
+                    .filter(n -> n.matches("remoto-\\d+-.*\\.json") && !n.endsWith("-calibrated.json"))
                     .sorted()
                     .toList()
                     .stream();

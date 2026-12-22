@@ -986,6 +986,17 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `m-wave-motoneuron-loss` | *Supramaximal M wave after motoneuron loss*: the one above with half the motoneurons of the soleus lost, from the largest (`motoneuronLoss` 0.5), and 0.65 of their fibres reinnervated by the units that stay (`reinnervation`) | 0.2 s |
 | `ankle-clonus-healthy` | *Ankle clonus test, healthy gain*: `ankle-clonus` with the Ia→motoneuron gain of the triceps surae of S0, 0.3 µS, half that of E9; the foot comes back to rest after the push (issue #113) | 6 s |
 | `h-reflex-spasticity` | *H-reflex and M-wave curve, doubled Ia gain (spasticity model)*: `projectfr-h-reflex-m-wave-ia-calibrated` with the Ia→motoneuron conductance of the triceps surae doubled, 330 to 660 nS, a teaching model of hyperreflexia, not fitted to patients (issue #113) | 0.05 s |
+| `remoto-17-default-soleus-contraction-calibrated` | *Soleus contraction (calibrated)*: `remoto-17-…` with the 100 axons at a constant 360.337 spikes/s in Poisson, in place of 3 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
+| `remoto-14-isometric-contraction-calibrated` | *Isometric contraction (calibrated)*: `remoto-14-…` with the 400 axons at a constant 102.165 spikes/s in Poisson, in place of 11 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
+| `remoto-16-recruitment-calibrated` | *Recruitment (calibrated)*: `remoto-16-…` with the interval falling as a ramp from 20 to 3.369 ms, in place of 4 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 20 s |
+| `demo-2-ramp-mg-calibrated` | *Ramp activation of Medial Gastrocnemius (calibrated)*: `demo-2-ramp-mg` with the ramp of current to 35.454 nA, in place of 20 nA, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 6 s |
+| `projectfr-descending-command-calibrated` | *Motor-unit pool with descending command (calibrated)*: `projectfr-descending-command` with the 400 axons at 61.832 spikes/s, in place of 60, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 1 s |
+| `projectfr-motor-unit-pool-emg-calibrated` | *Motor-unit pool EMG (calibrated)*: `projectfr-motor-unit-pool-emg` with 22.425 nA in the dendrite, in place of 20 nA, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
+| `projectfr-force-variability-calibrated` | *Force variability (calibrated)*: `projectfr-force-variability` with the 400 axons at 165.648 spikes/s, in place of 140, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 16 s |
+| `remoto-32-variability-gamma-calibrated` | *variability_gamma (calibrated)*: `remoto-32-…` with the 400 axons at a constant 374.127 spikes/s in Poisson, in place of 3 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
+| `remoto-39-isometrictaskam-calibrated` | *IsometricTaskAM (calibrated)*: `remoto-39-…` with the 400 axons at a constant 79.341 spikes/s in Poisson, in place of 15 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 8 s |
+| `bistability-spasticity-calibrated` | *Bistability and self-sustained firing (calibrated)*: `bistability-spasticity` with the two bursts of the tract at 463.371 spikes/s, in place of 250, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 8 s |
+| `recruitment-ta-trapezoid-calibrated` | *Trapezoidal contraction of the tibialis anterior (calibrated)*: `recruitment-ta-trapezoid` with the trapezoid 137.527 spikes/s above its base, in place of 97.268, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 20 s |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -1165,8 +1176,11 @@ A diff can also name a profile, `"profile": "<name>"`: the file
 `scenarios/calibrated/profiles/<name>.profile.json` holds the values that hold for a muscle or a
 nucleus in any task, as the changes of a diff with their sources but without the count of rows, and
 the script applies it to the original before the changes of the diff (issue #170). The one profile,
-`ankle`, gathers the calibration of issue #152; no clone uses it yet (section 37 of
-`MODEL-NOTES.md`).
+`ankle`, gathers the calibration of issue #152, and the clones A30 to A40 of the first eleven
+scenarios of theme A use it (section 37 of `MODEL-NOTES.md`). A diff that says `"compared": false`
+is a clone not yet compared with people, which the tab of scenarios marks *updated, not compared*. A value of a profile that no clone has, chosen by the authors with the whole
+profile, goes in its `chosen`, with its source: the recurrent discharge of the soleus and of the
+tibialis anterior in `ankle`.
 `recruitment-triceps-coherence-30-calibrated` and `recruitment-ta-coherence-20-calibrated` are the
 descending command of issue #167 (section 38 of `MODEL-NOTES.md`) on the pools of the third layer:
 the rate of each tract follows a series of points every 2 ms (`tractSeries`), r·(1 + d·s(t) + b·β(t)),

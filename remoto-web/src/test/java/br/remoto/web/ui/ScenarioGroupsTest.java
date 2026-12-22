@@ -198,7 +198,7 @@ class ScenarioGroupsTest {
             assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
         }
         assertThat(partes).as("calibrated/legacy in each group").containsExactly(
-                java.util.Map.entry("contraction", "16/13"), java.util.Map.entry("reflexes", "4/13"),
+                java.util.Map.entry("contraction", "27/13"), java.util.Map.entry("reflexes", "4/13"),
                 java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
                 java.util.Map.entry("proprioception", "0/10"), java.util.Map.entry("posture", "0/3"),
                 java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
@@ -207,18 +207,20 @@ class ScenarioGroupsTest {
         assertThat(grupos.get(0).legacy()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A1", "A2");
     }
 
-    /** "Calibrated versions: A14, A15, A23" on the card of A7, in the order of the codes. */
+    /** "Calibrated versions: A14, A15, A23, A36" on the card of A7, in the order of the codes. */
     @Test
     void eachOriginalNamesItsCalibratedVersions() {
         java.util.Map<String, List<String>> versions = ScenarioGroups.calibratedVersions(calibratedFrom());
 
-        assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A14", "A15", "A23");
+        assertThat(versions.get(idOf("A7"))).extracting(ScenarioGroups::codeOf).containsExactly("A14", "A15", "A23", "A36");
+        assertThat(versions.get(idOf("A1"))).as("the clone with the profile of the ankle (issue #170)")
+                .extracting(ScenarioGroups::codeOf).containsExactly("A30");
         assertThat(versions.get(idOf("B1"))).extracting(ScenarioGroups::codeOf).containsExactly("B11", "B12", "B13", "B14");
         assertThat(versions.get(idOf("G4"))).extracting(ScenarioGroups::codeOf).containsExactly("G13");
-        assertThat(versions).as("a scenario with no clone").doesNotContainKey(idOf("A1"));
+        assertThat(versions).as("a scenario with no clone").doesNotContainKey(idOf("C1"));
         assertThat(PageController.legacy(idOf("A7"), calibratedFrom())).as("the results of a run of A7")
-                .isEqualTo("A14, A15, A23");
-        assertThat(PageController.legacy(idOf("A1"), calibratedFrom())).as("legacy, with no clone").isEmpty();
+                .isEqualTo("A14, A15, A23, A36");
+        assertThat(PageController.legacy(idOf("C1"), calibratedFrom())).as("legacy, with no clone").isEmpty();
         assertThat(PageController.legacy(idOf("A14"), calibratedFrom())).as("calibrated").isNull();
     }
 

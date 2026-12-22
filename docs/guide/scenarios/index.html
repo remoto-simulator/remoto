@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 86 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 97 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 86 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 97 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 86 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 97 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -107,7 +107,7 @@
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 86 scenarios come from is part of what they are:</p>
+          <p>Where the 97 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -161,16 +161,19 @@
           </div>
           <div>
             <dt>Calibrated</dt>
-            <dd><b>21 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
+            <dd><b>32 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
-              two agree. Three on top of <i>Force variability</i> (A14, A15 and A23), nine on top of <i>Trapezoidal
+              two agree. Of the first twenty-one, three on top of <i>Force variability</i> (A14, A15 and A23), nine on top of <i>Trapezoidal
               contraction of the triceps surae</i> (A16 to A18, A21, A22, A25 to A27, which are A16 to A18
               with the continuous membrane, and A28), two on top of <i>Trapezoidal contraction of the tibialis
               anterior</i> (A19 and A29), two on top of <i>Triangular contraction of the
               tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
-              and one on top of <i>Position task (S0, healthy)</i> (G13).</dd>
+              and one on top of <i>Position task (S0, healthy)</i> (G13). The other eleven, A30 to A40, are A1 to A11
+              with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md) and their command
+              found again for the same torque; no row of the validity matrix measures them yet, and they are marked
+              <i>updated, not compared</i>.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -184,7 +187,8 @@
             calibrated too, while one written with the values of the model is legacy, however new. The codes do not
             change: A14 is A14 wherever it appears. The themes from C to F and H have no calibrated scenario yet:
             <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">issue
-            #170</a> gathers the recalibrated values in one profile and gives each legacy scenario a clone with it.</p>
+            #170</a> gathers the recalibrated values in one profile and gives each legacy scenario a clone with it,
+            marked <i>updated, not compared</i> until a row of the validity matrix compares it with people.</p>
           <p>Almost everything in the model starts switched off (<a href="../models/#read">see
               Models</a>): each entry below says what is switched on in that scenario.</p>
         </div>
@@ -520,6 +524,149 @@
             <p>The tibialis anterior with the keys of A19, held at 20% of their maximal torque, with a descending command that gives the coherence between the motor units of people (issue #167, section 38 of MODEL-NOTES.md). The rate of the tract, in the gamma process of order 4 of A11, is 197.506 spikes/s, the rate at which the keys of A19 give 20% of their 26.49 N&middot;m with a constant command, times 1 + 0.02&middot;s(t) + 0.05&middot;&beta;(t): s is Gaussian noise from 1 to 5 Hz and &beta; Gaussian noise from 15 to 30 Hz, both of unit SD. The depth of 2% is the choice of the authors, the coherence before the force; 5% of &beta; was chosen in the calibration, as the amplitude that puts the coherence from 15 to 30 Hz at the median of the people.</p>
             <p>From 2 to 32 s, seeds 1 to 3, the torque is 20.8 to 21.7% of 26.49 N&middot;m: the &beta; raises it. The coherence between the cumulative spike trains of two groups of units, at the median group size of the seven people of Zicher et al. (2025), is 0.55 to 0.57 from 1 to 5 Hz and 0.32 to 0.35 from 15 to 30 Hz (inside the quartiles of the people, whose medians are 0.62 and 0.32); with a constant command, 0.12 and 0.04 (seed 1). The coherence of &beta; with the trains, 0.65 to 0.66, is above that of the EEG of every person (0.25 at most), as it must be: &beta; is the command itself. What does not reproduce: the force CV, 2.62 to 3.12%, is above every person (2.57 at most); the units fire at 18.9 to 19.5 spikes/s, faster than the people (median 11.2), with a CoV of 0.060 to 0.065, below that of every person (0.134 at least).</p>
             <p><b>Look at</b> the spikes of the TA beside the force: the units speed up and slow down together, and the force with them. <b>Change</b> the seed: the series of the tract is that of seed 1, so another seed changes the spikes of the tract but not the slow input or the &beta;. Section 38 of MODEL-NOTES.md has the same command at 15, 25 and 30%. The clone is written from A11 and the file <code>scenarios/calibrated/recruitment-ta-coherence-20-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="remoto-17-default-soleus-contraction-calibrated">
+            <b>A30 &middot; Soleus contraction (calibrated)</b>
+            <i>5 s &middot; remoto-17-default-soleus-contraction-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A1 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the 100 axons of CM_ext fire at a constant 360.337 spikes/s in a Poisson process, in place of a mean interval of 3 ms, the value that gives the mean torque of A1 over
+              1 to 5 s in seed 1 (-14.891 against -14.930 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A1: the same torque with the calibrated values. The clone is written
+              from A1 and the file
+              <code>scenarios/calibrated/remoto-17-default-soleus-contraction-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="remoto-14-isometric-contraction-calibrated">
+            <b>A31 &middot; Isometric contraction (calibrated)</b>
+            <i>5 s &middot; remoto-14-isometric-contraction-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-14-isometric-contraction-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-14-isometric-contraction-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A2 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the 400 axons of CM_ext fire at a constant 102.165 spikes/s in a Poisson process, in place of a mean interval of 11 ms, the value that gives the mean torque of A2 over
+              1 to 5 s in seed 1 (-26.211 against -26.286 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A2: the same torque with the calibrated values. The clone is written
+              from A2 and the file
+              <code>scenarios/calibrated/remoto-14-isometric-contraction-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="remoto-16-recruitment-calibrated">
+            <b>A32 &middot; Recruitment (calibrated)</b>
+            <i>20 s &middot; remoto-16-recruitment-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-16-recruitment-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-16-recruitment-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A3 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the mean interval of the 400 axons of CM_ext falls as a ramp from 20 ms to 3.369 ms over the first 16 s, in place of 4 ms, the value that gives the mean torque of A3 over
+              0 to 20 s in seed 1 (-69.722 against -69.748 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A3: the same torque with the calibrated values. The clone is written
+              from A3 and the file
+              <code>scenarios/calibrated/remoto-16-recruitment-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="demo-2-ramp-mg-calibrated">
+            <b>A33 &middot; Ramp activation of Medial Gastrocnemius (calibrated)</b>
+            <i>6 s &middot; demo-2-ramp-mg-calibrated &middot; <a href="../../simulator/en/?scenario=demo-2-ramp-mg-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A4 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the current injected into the soma of every motoneuron of the medial gastrocnemius rises to 35.454 nA, in place of 20 nA, the value that gives the mean torque of A4 over
+              0 to 6 s in seed 1 (-22.814 against -22.926 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A4: the same torque with the calibrated values. The clone is written
+              from A4 and the file
+              <code>scenarios/calibrated/demo-2-ramp-mg-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="projectfr-descending-command-calibrated">
+            <b>A34 &middot; Motor-unit pool with descending command (calibrated)</b>
+            <i>1 s &middot; projectfr-descending-command-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-descending-command-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-descending-command-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A5 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the 400 axons of CM_ext fire at 61.832 spikes/s in the gamma process of order 10, in place of 60, the value that gives the mean torque of A5 over
+              0.2 to 1 s in seed 1 (-0.489 against -0.475 N·m). Near the threshold the torque does not follow the rate smoothly, so the search stops at 3% of it. <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A5: the same torque with the calibrated values. The clone is written
+              from A5 and the file
+              <code>scenarios/calibrated/projectfr-descending-command-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="projectfr-motor-unit-pool-emg-calibrated">
+            <b>A35 &middot; Motor-unit pool EMG (calibrated)</b>
+            <i>5 s &middot; projectfr-motor-unit-pool-emg-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-motor-unit-pool-emg-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-motor-unit-pool-emg-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A6 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the constant current in the dendrite of the 800 S motoneurons of the soleus is 22.425 nA, in place of 20 nA, the value that gives the mean torque of A6 over
+              1 to 5 s in seed 1 (-52.620 against -52.498 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A6: the same torque with the calibrated values. The clone is written
+              from A6 and the file
+              <code>scenarios/calibrated/projectfr-motor-unit-pool-emg-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="projectfr-force-variability-calibrated">
+            <b>A36 &middot; Force variability (calibrated)</b>
+            <i>16 s &middot; projectfr-force-variability-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-force-variability-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A7 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the 400 axons of CM_ext fire at 165.648 spikes/s in the gamma process of order 4, in place of 140, the value that gives the mean torque of A7 over
+              6 to 16 s in seed 1 (-84.175 against -84.474 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A7: the same torque with the calibrated values. The clone is written
+              from A7 and the file
+              <code>scenarios/calibrated/projectfr-force-variability-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="remoto-32-variability-gamma-calibrated">
+            <b>A37 &middot; Variability_gamma (calibrated)</b>
+            <i>5 s &middot; remoto-32-variability-gamma-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-32-variability-gamma-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-32-variability-gamma-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A8 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the 400 axons of CM_ext fire at a constant 374.127 spikes/s in a Poisson process, in place of a mean interval of 3 ms, the value that gives the mean torque of A8 over
+              1 to 5 s in seed 1 (-208.867 against -209.731 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A8: the same torque with the calibrated values. The clone is written
+              from A8 and the file
+              <code>scenarios/calibrated/remoto-32-variability-gamma-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="remoto-39-isometrictaskam-calibrated">
+            <b>A38 &middot; IsometricTaskAM (calibrated)</b>
+            <i>8 s &middot; remoto-39-isometrictaskam-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-39-isometrictaskam-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-39-isometrictaskam-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A9 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the 400 axons of CM_ext fire at a constant 79.341 spikes/s in a Poisson process, in place of a mean interval of 15 ms, the value that gives the mean torque of A9 over
+              2 to 8 s in seed 1 (-21.882 against -21.922 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A9: the same torque with the calibrated values. The clone is written
+              from A9 and the file
+              <code>scenarios/calibrated/remoto-39-isometrictaskam-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="bistability-spasticity-calibrated">
+            <b>A39 &middot; Bistability and self-sustained firing (calibrated)</b>
+            <i>8 s &middot; bistability-spasticity-calibrated &middot; <a href="../../simulator/en/?scenario=bistability-spasticity-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/bistability-spasticity-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A10 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the two bursts of the rate of the 100 axons of CM_ext peak at 463.371 spikes/s, in place of 250, the value that gives the mean torque of A10 over
+              0 to 8 s in seed 1 (-51.307 against -51.484 N·m). After the command ends the motoneurons keep firing, as in A10: the torque over 7 to 8 s is -10.9 N·m, against -14.4 N·m in A10, with the bursts at 250 or at 463 spikes/s. <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A10: the same torque with the calibrated values. The clone is written
+              from A10 and the file
+              <code>scenarios/calibrated/bistability-spasticity-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="recruitment-ta-trapezoid-calibrated">
+            <b>A40 &middot; Trapezoidal contraction of the tibialis anterior (calibrated)</b>
+            <i>20 s &middot; recruitment-ta-trapezoid-calibrated &middot; <a href="../../simulator/en/?scenario=recruitment-ta-trapezoid-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A11 with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md):
+              the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii
+              and the tibialis anterior, in any task. Its command is found again for the profile, so that the
+              task is the same: the trapezoid of the rate of the 400 axons of CM_flex rises 137.527 spikes/s above its base of 62.5, in place of 97.268, the value that gives the mean torque of A11 over
+              7 to 13 s in seed 1 (5.358 against 5.399 N·m). <b>Not yet compared with people:</b> no row of
+              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+            <p><b>Compare</b> with A11: the same torque with the calibrated values. The clone is written
+              from A11 and the file
+              <code>scenarios/calibrated/recruitment-ta-trapezoid-calibrated.diff.json</code>, which gives the source of each change.</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legacy</h3>

@@ -1,0 +1,40 @@
+{
+  "from": "bistability-spasticity",
+  "name": "Bistability and self-sustained firing (calibrated)",
+  "description": "A calibrated clone of bistability-spasticity (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its command is found again for the profile, so that the task is the same: the two bursts of the rate of the 100 axons of CM_ext peak at 463.371 spikes/s, in place of 250, the value that gives the mean torque of bistability-spasticity over 0 to 8 s in seed 1 (-51.307 against -51.484 N·m). After the command ends the motoneurons keep firing, as in A10: the torque over 7 to 8 s is -10.9 N·m, against -14.4 N·m in A10, with the bursts at 250 or at 463 spikes/s. Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is bistability-spasticity.",
+  "profile": "ankle",
+  "compared": false,
+  "settings": {
+    "tractSeries": {
+      "DT:CM_ext": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1000.0,
+          463.370968
+        ],
+        [
+          2000.0,
+          0.0
+        ],
+        [
+          3000.0,
+          463.370968
+        ],
+        [
+          4000.0,
+          0.0
+        ],
+        [
+          8000.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  "why": {
+    "tractSeries": "the command found again for the calibrated profile of the ankle (issue #170): the value that gives the mean torque of bistability-spasticity over 0 to 8 s in seed 1, -51.307 against -51.484 N·m, by the secant (MODEL-NOTES.md section 37.4)"
+  }
+}

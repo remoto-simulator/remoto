@@ -147,6 +147,12 @@ class LanguageIntegrationTest {
                 "data-mostrar-cenario=\"projectfr-force-variability\"");
         assertThat(card(contraction, "projectfr-force-variability")).contains("Versões calibradas:",
                 "data-mostrar-cenario=\"projectfr-force-variability-10-calibrated\"");
+        // a clone with the calibrated profile not yet compared with people says so (issue #170)
+        assertThat(card(contraction, "remoto-17-default-soleus-contraction-calibrated"))
+                .contains("class=\"selo-calibrado selo-atualizado\"", "atualizado, não comparado",
+                        "data-mostrar-cenario=\"remoto-17-default-soleus-contraction\"")
+                .as("a clone is not the configuration of the old database").doesNotContain("banco-original");
+        assertThat(a14).as("a compared clone keeps its mark").doesNotContain("selo-atualizado");
         String command = between(pt, "data-grupo=\"command\"", "data-grupo=\"recurrent\"");
         assertThat(command).as("a theme with no calibrated scenario: only Legados")
                 .contains("Legados (9)", "Este grupo ainda não tem cenário calibrado.");
@@ -160,7 +166,7 @@ class LanguageIntegrationTest {
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();
-        assertThat(en).contains("Legacy (13)", "Calibrated versions:");
+        assertThat(en).contains("Legacy (13)", "Calibrated versions:", "updated, not compared");
     }
 
     private static String between(String page, String from, String to) {

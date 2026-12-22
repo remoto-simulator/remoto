@@ -493,6 +493,8 @@ label.botao { cursor: pointer; }
   border: 1px solid var(--borda); border-radius: var(--raio-controle); font-size: .72rem; color: var(--suave);
 }
 .selo-calibrado { border-color: var(--ok); background: var(--ok-clara); color: var(--ok); }
+/* the calibrated profile, not yet compared with people (issue #170) */
+.selo-calibrado.selo-atualizado { border-color: var(--aviso-borda); background: var(--aviso); color: var(--texto); }
 .versoes-calibradas { display: inline-block; margin: 0 6px 4px 0; font-size: .72rem; color: var(--suave); }
 /* a code that shows its scenario in the list: as a <button> it would take the filled look of every button */
 button.link-codigo {

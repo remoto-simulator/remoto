@@ -26,12 +26,16 @@ A diff file holds:
 - ``why`` (optional): where each key of ``settings`` comes from;
 - ``profile`` (optional): the name of a profile of scenarios/calibrated/profiles/ (issue #170),
   applied to the original before the changes of the diff, so the diff holds only the protocol of
-  its task and the diff wins where both set a value.
+  its task and the diff wins where both set a value;
+- ``compared`` (optional): ``false`` for a clone not yet compared with people, which the page of
+  scenarios marks apart until a row of the validity matrix compares it (issue #170).
 
 A profile, ``profiles/<name>.profile.json``, gathers the values the calibration measured for a
 muscle or a nucleus in any task. It holds ``description``, ``settings``, ``why`` and ``tables``
 as a diff does, but its changes of tables carry no ``rows``: a profile meets scenarios with other
-rows, and changes every row that matches, none included.
+rows, and changes every row that matches, none included. Its values are copied from the diffs of the
+clones, but for those in ``chosen`` (optional): ``{setting: {key: why}}``, each a value of
+``settings`` that the authors chose with the profile, and not in a clone, with where it comes from.
 
 The script reads nothing else and needs only the standard library.
 """
@@ -143,9 +147,13 @@ def profile(name: str) -> dict:
     count of rows in its changes."""
     path = PROFILES / f"{name}{PROFILE_SUFFIX}"
     data = _read(path)
-    extra = set(data) - {"description", "settings", "tables", "why"}
+    extra = set(data) - {"description", "settings", "tables", "why", "chosen"}
     if extra:
         raise KeyError(f"{path.name}: unknown keys {sorted(extra)}")
+    for key, values in data.get("chosen", {}).items():
+        missing = [k for k in values if k not in data.get("settings", {}).get(key, {})]
+        if missing:
+            raise KeyError(f"{path.name}: chosen {key} {missing[0]!r} is not in its settings")
     counted = [k for k, change in enumerate(data.get("tables", [])) if "rows" in change]
     if counted:
         raise KeyError(f"{path.name}: tables[{counted[0]}] has rows, which a profile does not count")
@@ -157,7 +165,7 @@ def build_text(diff: dict, label: str) -> str:
     original_path = SCENARIOS / f"{diff['from']}.json"
     original_text = original_path.read_text(encoding="utf-8").replace("\r\n", "\n")
     scenario = json.loads(original_text)
-    known = {"from", "name", "description", "durationMs", "settings", "tables", "why", "profile"}
+    known = {"from", "name", "description", "durationMs", "settings", "tables", "why", "profile", "compared"}
     extra = set(diff) - known
     if extra:
         raise KeyError(f"{label}: unknown keys {sorted(extra)}")

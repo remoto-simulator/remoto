@@ -131,7 +131,19 @@ final class ScenarioGroups {
                 "recruitment-triceps-constant-20-continuous-calibrated",
                 // the descending command that gives the coherence of people (issue #167)
                 "recruitment-triceps-coherence-30-calibrated",
-                "recruitment-ta-coherence-20-calibrated");
+                "recruitment-ta-coherence-20-calibrated",
+                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
+                "remoto-17-default-soleus-contraction-calibrated",
+                "remoto-14-isometric-contraction-calibrated",
+                "remoto-16-recruitment-calibrated",
+                "demo-2-ramp-mg-calibrated",
+                "projectfr-descending-command-calibrated",
+                "projectfr-motor-unit-pool-emg-calibrated",
+                "projectfr-force-variability-calibrated",
+                "remoto-32-variability-gamma-calibrated",
+                "remoto-39-isometrictaskam-calibrated",
+                "bistability-spasticity-calibrated",
+                "recruitment-ta-trapezoid-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",

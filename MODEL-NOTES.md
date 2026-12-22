@@ -150,7 +150,8 @@ The status is what the comparison found, in its condition only:
 | Fasciculations, without the option | every public scenario | — | no motoneuron fires on its own | `fasciculationRate` absent or 0, the default | absent (by default) | `FasciculationTest`; issue #129 |
 | Area of an epoch of 300 ms of the surface EMG of the TA in its strongest contraction, which the index of the number of motor units (MUNIX) asks to be above 20 mV·ms | `recruitment-ta-trapezoid` with the tract constant at 250 spikes/s, the maximal contraction of the scenarios, and at 1000 | the criterion of Zhou, Li and Rymer (2012) (published value) | 10.4 to 11.8 mV·ms at 250 spikes/s, so no epoch passes; 34.3 at 1000, with the whole pool firing | subjects 1 to 3 at 250 and 1 at 1000, seed 1, step 0.05 ms, the EMG without noise | does not reproduce | section 31 |
 | Crosstalk of the surface EMG between muscles, without the option | every public scenario | De Luca and Merletti (1988), Germer et al. (2021) and others, section 32 (published values) | the EMG of each muscle has none of the others in it | `emgCrosstalk` absent or 0, the default | absent (by default) | `EmgCrosstalkTest`; issue #111 |
-| The rows of nine calibrated clones with every value of the profile of the ankle together | copies of A19 to A22, A24 and B11 to B14 whose diff names `"profile": "ankle"` (not public scenarios) | the references of the rows of each clone | the rows of A19, A20, A22, A24, B12, B13 and B14 as in the clones, but for the pairs of B14 (the soleus at 50 ms 0.01 of the first, against 0.43; still out at the other intervals); A21: S units at 19 Hz against 19.9 ± 7.3 Hz, torque 159.1 to 159.3 N·m (Hill) and 197.9 to 198.5 N·m (SOCDS) against 126.7 ± 29.4 N·m; B11: persistence of the F wave of the soleus 0.99 against 0.86 and 0.83, amplitude 342 µV against 370 ± 169 and 350 ± 120 µV | the protocol of each clone; seeds as in each row; A14 to A18 and A25 to A27, whose command has to be found again, still to come | reproduces (the rate of A21; the rows of seven); does not reproduce (the persistence of the F wave of the soleus in B11, taken by the Ia synapses of B12; the torque of A21) | section 37.2 |
+| The rows of the calibrated clones with every value of the profile of the ankle together | copies of A14 to A22, A24 to A27 and B11 to B14 whose diff names `"profile": "ankle"` (not public scenarios); the command of A14 to A18 and A25 to A27 found again for the same fraction of the maximal contraction of the copy | the references of the rows of each clone | the rows of A19, A20, A22, A24, B12, B13 and B14 as in the clones, but for the pairs of B14 (the soleus at 50 ms 0.01 of the first, against 0.43; still out at the other intervals); A21: S units at 19 Hz against 19.9 ± 7.3 Hz, torque 159.1 to 159.3 N·m (Hill) and 197.9 to 198.5 N·m (SOCDS) against 126.7 ± 29.4 N·m; B11: persistence of the F wave of the soleus 0.99 against 0.86 and 0.83, amplitude 342 µV against 370 ± 169 and 350 ± 120 µV; SD of the force 0.122 and 0.233% of the maximum in A14 and A15, against 0.15 [0.14; 0.17] and 0.37 [0.30; 0.42]; MDF of the medial gastrocnemius at 5% 149.2 and 150.8 Hz (A16, A25), against 122.9 ± 20.9 Hz; the other MDF as in the clones | the protocol of each clone; seeds as in each row | reproduces (the rate of A21; the rows of seven; the MDF of the soleus and the lateral gastrocnemius in A16 to A18 and A25 to A27); does not reproduce (the persistence of the F wave of the soleus in B11 at 0.023, taken by the Ia synapses of B12 and given back by 0.009, section 37.3; the torque of A21; the SD of the force in A14 and A15 and the MDF of the medial gastrocnemius at 5%, both taken by the weight of the tract by size) | section 37.2 |
+| F wave of the soleus with the profile of the ankle: persistence, amplitude and latency | copies of B11 whose diff names `"profile": "ankle"` (not public scenarios), 60 mA on the PTN; `recurrentDischarge` 0.0077 to 0.013 and 0.023 | Fisher (1978), Table 1 (published values) | persistence from 20 µV 0.79, 0.82, 0.86, 0.89 and 0.92 with 0.0077, 0.0085, 0.009, 0.010 and 0.013, 0.99 with 0.023, against 0.86 and 0.83; amplitude 175 µV with 0.009 (233 µV from 0.013), against 370 ± 169 and 350 ± 120 µV; onset 28.75 ms, against 30.2 ± 2.7 and 30.5 ± 2.3 ms | 60 stimuli for each of three seeds of the subject; the F wave on the EMG minus that of the same stimulus without the discharge; an F wave from 20 µV | reproduces (the persistence and the latency with 0.009, the value of the profile); does not reproduce (the amplitude, as in B11) | section 37.3 |
 
 ## 1. Bit-for-bit reproducibility
 
@@ -4839,7 +4840,7 @@ inhibitory, on the soma or on the dendrite) share one queue of the spikes receiv
 original takes them out in the order they were fired, not in that of their arrival: right only
 while all the synapses of the group have the same delay. Where they do not, a spike through the
 short delay waits for one fired before it through a longer delay, and starts when that one does.
-Of the 84 public scenarios, two have groups with different delays, all on the dendrite of the
+Of the 95 public scenarios, two have groups with different delays, all on the dendrite of the
 motoneurons: `modelo-completo` (synapses at 0.3 ms with those of the group II interneurons at 5 ms,
 4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). A group whose delays the option
 draws takes the spikes in the order of their arrival. The others were fixed later, by the authors'
@@ -4856,7 +4857,7 @@ no clone uses it. Whether a clone uses it, with which spread, and the `DUR_EMG` 
 **The defect** (section 21.4). The synapses of one compartment of a neuron share one queue of the
 spikes received, taken out in the order they were fired, and only the first one is looked at. Where
 the delays of a group differ, a spike through the short delay waits for one fired before it through
-the long one, and starts with it. Of the 84 public scenarios two have such groups, the twelve groups
+the long one, and starts with it. Of the 95 public scenarios two have such groups, the twelve groups
 of excitatory synapses on the dendrite of the S, FR and FF motoneurons of the four muscles, where the
 group II interneurons (`IN gII-MN`, 5 ms; 4.3 ms in the TA) meet the Ia afferents, the noise and the
 tracts (0.3 ms): `modelo-completo` and `projectfr-postural-control`. In the second the group II
@@ -8482,11 +8483,12 @@ them. Each value goes into one of three classes:
 - **out:** left out by a decision recorded in its section.
 
 The profile is `scenarios/calibrated/profiles/ankle.profile.json`. Each of its values is copied from
-the diff of the clone it comes from, with the source of that change in front of its own. A diff
+the diff of the clone it comes from, with the source of that change in front of its own, but for
+those the authors chose with the profile, which its `chosen` names (section 37.3). A diff
 names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies the profile to the
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
-the roots of B14 over the 1.0 ms of the nerve. No public scenario uses it yet, and the 19 clones are
-as published.
+the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
+public clones use the profile (section 37.4).
 
 ### 37.1 The inventory
 
@@ -8500,7 +8502,8 @@ as published.
 | the thresholds of the Ia afferents at 0.35 times those of configuration 24 (6.3 and 3.15 mA) | the four | B12 to B14 (the TA in B14) | #148, #110 |
 | the Ia synapses on the motoneurons at 0.55 times their `GMAX` (330) | SOL, MG, LG | B12 to B14 | #148 |
 | the depression of the Ia synapses on the motoneurons ("D", `TAU` 4500, `VARIATION` 1.7) | the four | B13, B14 | #151 |
-| the recurrent discharge, 0.023 | SOL | B11 to B14 | #139 |
+| the recurrent discharge, 0.009, fit again with the profile (section 37.3; 0.023 in B11 to B14) | SOL | — | #139, #170 |
+| the recurrent discharge, 0.002, chosen with the profile (section 37.3) | TA | — | #170 |
 | the weight of the tract by size, exponent 1.75 | the four | A19 to A22, A24 | #159, #164 |
 | the twitch tensions scaled to the forces of Arnold et al. (2010): 674 N in the TA, 3586, 1306 and 606 N in the SOL, MG and LG | the four | A19, A20, A24; A21, A22 | #159, #164 |
 | the `GMAX` of the slow potassium conductance × 6 (102, 225 and 48 in S, FR and FF) | SOL, MG, LG | A22 | #161 |
@@ -8525,9 +8528,8 @@ reinnervation and `persistentModulation`), a variant of the subject and not of t
 | the group II afferents on | the M2 of the gastrocnemii above every subject | 25.4 |
 | the `DUR_EMG` of the TA × 1.2 or × 1.4 | measured in section 21 and not chosen; it goes with the option above | 21, 21.3 |
 
-Not in the profile because nothing measured them: the threshold by charge on the common peroneal
-nerve outside the roots of B14, and the recurrent discharge of the TA (0.002 and 0.0085 give the
-persistence of Fisher and of Liu et al. in section 20, and no clone sets it).
+Not in the profile because nothing measured it: the threshold by charge on the common peroneal
+nerve outside the roots of B14.
 
 ### 37.2 The values together: copies of the clones (in part)
 
@@ -8537,9 +8539,8 @@ change no reference of a clone, at 40 ms or at full duration). Where the profile
 of the muscles and the row is taken at a level of the maximum, the command has to be found again for
 the same torque, as issue #143 did with the continuous membrane: A14, A15, A16 to A18 and A25 to A27
 (the maximum of the triceps surae with the profile is 198.4 N·m, against 180.4 in A14 and 180.7 in
-A16 to A18). Those runs are not finished, and this section gives the nine clones that keep their
-command. A23 and the ageing position task were not copied: the row of A23 is open (section 35), and
-the position task has none.
+A16 to A18); they come after the nine clones that keep their command. A23 and the ageing position
+task were not copied: the row of A23 is open (section 35), and the position task has none.
 
 | clone | the copy against the clone (seed of the scenario) | rows |
 |---|---|---|
@@ -8567,8 +8568,8 @@ soma that did not fire is open to the antidromic spike: the mechanism of section
 round, where the larger reflex of the continuous membrane left 49 or 50 somas to invade. With 248
 somas, `1 − (1 − p)^248` = 0.85 asks for p near 0.0077; with 0.0077 the soleus gives 0.79 from 20 µV
 (three seeds of the subject) and 162 µV, so the persistence of Fisher lies between 0.0077 and 0.023.
-No value was searched: what prevails when a value of the profile takes a row of another clone is a
-decision of the authors (issue #170).
+What prevails when a value of the profile takes a row of another clone is a decision of the
+authors (issue #170); with it the probability of the soleus was fit again (section 37.3).
 
 **Which value moves the pairs of B14.** With the `gKQ` of B14 the copy gives the pairs of the clone,
 interval for interval; the stronger afterhyperpolarization of A22 deepens the second reflex at 50
@@ -8576,7 +8577,137 @@ and 100 ms only.
 
 The profile keeps the rows of seven of the nine (A19, A20, A22, A24, B12, B13 and B14; the pairs of
 B14 move, but they did not reproduce before either), gives A21 its rate, and takes from B11 the
-persistence of the F wave of the soleus.
+persistence of the F wave of the soleus at 0.023, which the probability of section 37.3 gives back.
+
+**The clones whose command is found again.** The maximal contraction of each copy (the tract at 300
+spikes/s), the command of each level of it found by the secant in seed 1, as issue #143 did, and the
+seeds of the row with that command:
+- A14 and A15: a maximum of 198.361 N·m, and 109.369 and 153.982 spikes/s, in place of 95 and 125,
+  for 13.98 and 35.35% of it;
+- A16 to A18: a maximum of 198.345 N·m, and 83.98, 99.433 and 122.792 spikes/s for 5, 10 and 20% of
+  it;
+- A25 to A27: 72.959, 82.232 and 96.433 spikes/s for the torque of each copy with pulses in seed 1.
+
+| row | people | the clone | the copy |
+|---|---|---|---|
+| SD of the force, A14 (% of the maximum, seeds 1 to 4) | 0.15 [0.14; 0.17] | 0.156 | 0.122, 0.130, 0.110, 0.126 (0.122) |
+| SD of the force, A15 | 0.37 [0.30; 0.42] | 0.311 | 0.252, 0.274, 0.192, 0.214 (0.233) |
+| MDF, SOL at 5, 10 and 20% (Hz, seeds 1 to 5), pulses | 121.4 ± 18.6, 120.3 ± 21.2, 130.3 ± 23.0 | 126.9, 122.7, 121.8 | 128.4 ± 3.1, 127.9 ± 5.9, 132.2 ± 4.1 |
+| MDF, MG, pulses | 122.9 ± 20.9, 124.9 ± 20.4, 135.7 ± 28.0 | 134.1, 150.2, 151.9 | 149.2 ± 7.5, 154.3 ± 5.6, 151.2 ± 7.6 |
+| MDF, LG, pulses | 133.5 ± 23.0, 136.1 ± 25.9, 141.1 ± 35.5 | 149.5, 139.5, 140.1 | 140.0 ± 9.8, 144.8 ± 9.7, 150.4 ± 12.1 |
+| MDF, SOL, continuous membrane | as above | 131.5, 126.2, 126.3 | 128.2 ± 5.4, 127.2 ± 5.5, 126.6 ± 5.4 |
+| MDF, MG, continuous membrane | as above | 139.5, 150.9, 151.0 | 150.8 ± 10.6, 154.4 ± 5.5, 149.4 ± 6.1 |
+| MDF, LG, continuous membrane | as above | 148.1, 139.3, 143.8 | 138.2 ± 6.9, 141.6 ± 4.9, 148.7 ± 11.8 |
+
+- **The SD of the force is lost in A14 and A15**: both means fall under the first quartile of
+  people. The units fire slower and more regularly: the soleus at 11.0 and 13.3 spikes/s with a CV
+  of the interval of 0.030 and 0.025, against 14.3 and 18.4 spikes/s and 0.057 and 0.047 in the
+  clones. **It is the weight of the tract by size.** Copies of A14 with one value of the profile put
+  back to that of the clone (seeds 1 to 4):
+
+  | value put back | maximum (N·m) | SD of the force (% of it) | soleus: rate, CV of the interval |
+  |---|---|---|---|
+  | none (the profile) | 198.4 | 0.122, 0.130, 0.110, 0.126 (0.122) | 11.0 spikes/s, 0.030 |
+  | the `gKQ` of the clone | 219.6 | 0.096, 0.130, 0.116, 0.119 (0.115) | 16.5 spikes/s, 0.046 |
+  | the twitch tensions of the clone | 312.1 | 0.098, 0.126, 0.122, 0.114 (0.115) | 11.3 spikes/s, 0.029 |
+  | no weight of the tract by size | 128.3 | 0.175, 0.193, 0.137, 0.146 (0.163) | 10.1 spikes/s, 0.037 |
+
+  Without the weight the row reproduces, but the tract at 300 spikes/s no longer recruits the pool
+  whole, and the maximum falls to 128.3 N·m. With the `gKQ` of the clone A15 gives 0.240. By the rule
+  of section 37.3 the weight stays in the profile: the rows of A19 to A22 and A24 were measured with
+  it, and A14 and A15 lose theirs.
+- **The MDF keeps its rows** in the soleus and the lateral gastrocnemius at the three levels, with
+  either membrane, and the medial gastrocnemius at 10% stays out, as in the clones; **the medial
+  gastrocnemius at 5% goes out** (149.2 and 150.8 Hz, against 134.1 and 139.5 in the clones). The
+  soleus fires at 8.7 to 8.9, 10.2 to 10.3 and 11.7 to 11.8 spikes/s with pulses, against 9.8, 12.5
+  and 15.4 in the clones (seed 1). The weight of the tract by size takes this row too: without it
+  the copy of A16 (a maximum of 128.2 N·m, 77.329 spikes/s for 5% of it) gives 131.9 ± 10.2,
+  140.3 ± 7.5 and 141.9 ± 9.4 Hz in the soleus and the medial and lateral gastrocnemii (seeds 1 to
+  5), and the medial gastrocnemius comes back in. The weight stays, as for A14 and A15.
+
+### 37.3 The values chosen with the profile
+
+The authors chose the rule (issue #170): where two values of the profile meet, the one that keeps
+more rows prevails, and a value fit to one row alone is fit again with the whole profile. The
+profile names such values in `chosen`, with where they come from; every other value is that of a
+clone, and a test checks both.
+
+**The recurrent discharge of the soleus: 0.009.** B11 fit 0.023 to the persistence of the F wave of
+Fisher (1978) with its own Ia afferents (issue #139, section 20); with those of B12 the H reflex at 60
+mA leaves 248 somas to invade, against 67 or 68, and 0.023 gives 0.99 (section 37.2). Copies of B11
+with the profile, three seeds of the subject, 60 stimuli each (`python/examples/f_waves.py`, the F
+wave on the EMG minus that of the same stimulus without the discharge):
+
+| probability | persistence: units / from 20 µV | amplitude over 20 µV (µV) | first unit / onset (ms) |
+|---|---|---|---|
+| 0.0077 | 0.81 / 0.79 | 162 | 27.65 / 28.75 |
+| 0.008 | 0.81 / 0.79 | 172 | 27.65 / 28.75 |
+| 0.0085 | 0.84 / 0.82 | 175 | 27.65 / 28.75 |
+| **0.009** | **0.86 / 0.86** | 175 | 27.65 / 28.75 |
+| 0.010 | 0.89 / 0.89 | 195 | 27.65 / 28.75 |
+| 0.011 | 0.89 / 0.89 | 213 | 27.65 / 28.70 |
+| 0.012 | 0.91 / 0.91 | 228 | 27.65 / 28.70 |
+| 0.013 | 0.93 / 0.92 | 233 | 27.65 / 28.70 |
+| 0.023 | 1.00 / 0.99 | 342 | 27.50 / 28.40 |
+
+Fisher's people give 0.86 and 0.83, an amplitude of 370 ± 169 and 350 ± 120 µV and a latency of
+30.2 ± 2.7 and 30.5 ± 2.3 ms. With the rule of issue #139 (the persistence from 20 µV between the two
+sides), 0.009 gives 0.86 and 0.0085 gives 0.82: the profile takes 0.009.
+- **The persistence and the latency reproduce**, as in B11.
+- **The amplitude does not**: 175 µV, more than one standard deviation under both sides, as in B11
+  (224 µV). It reaches both from 0.013 (233 µV), where the persistence is 0.92. No probability
+  gives the two rows together, and 0.009 keeps the row the value was fit to, the one B11 reproduces.
+
+**The recurrent discharge of the tibialis anterior: 0.002.** No clone has it: B11 names it and ships
+without it (section 20). In B11 it is the probability at which the persistence of the F wave of the
+tibialis anterior from 20 µV is Fisher's, 0.33 against 0.32 and 0.33, the source of the soleus; the
+0.0085 of Liu et al. (2020), with their criterion of 0.1 mV, stays out. With the profile 0.002 gives
+the same, 0.33 from 20 µV, 78 µV against 143 ± 98 µV and 28.95 ms to the first unit (section 37.2),
+and 0.0085 gives 0.85.
+
+B11 to B14 keep 0.023 in their diffs, where the diff wins over the profile, so their rows do not
+move; a new clone with the profile takes 0.009 and 0.002.
+
+### 37.4 The public clones with the profile: A30 to A40
+
+Each legacy scenario of theme A has a clone whose diff names the profile and holds only the
+protocol of its task, `<id>-calibrated`. Where the profile changes the force of the muscles, the
+command is found again so that the task is the same: the value that gives the mean torque of the
+original over the window of its task in seed 1, by the secant on a factor of the command, to 1%,
+kept to four decimals, those the editor keeps (the outputs are the same as with the six of the
+secant, bit for bit). A12 and A13 have no such clone: A22 and A20 are their calibrated versions.
+
+| clone | original | command: original → clone | window | torque: clone / original (N·m) |
+|---|---|---|---|---|
+| A30 | A1 | 100 axons, a mean interval of 3 ms → 360.337 spikes/s | 1 to 5 s | −14.891 / −14.930 |
+| A31 | A2 | 400 axons, 11 ms → 102.165 spikes/s | 1 to 5 s | −26.211 / −26.286 |
+| A32 | A3 | the interval in a ramp from 20 to 4 ms → from 20 to 3.369 ms | 0 to 20 s | −69.722 / −69.748 |
+| A33 | A4 | a ramp of current to 20 nA in the soma → to 35.454 nA | 0 to 6 s | −22.814 / −22.926 |
+| A34 | A5 | 60 → 61.832 spikes/s, gamma of order 10 | 0.2 to 1 s | −0.489 / −0.475 |
+| A35 | A6 | 20 → 22.425 nA in the dendrite | 1 to 5 s | −52.620 / −52.498 |
+| A36 | A7 | 140 → 165.648 spikes/s, gamma of order 4 | 6 to 16 s | −84.175 / −84.474 |
+| A37 | A8 | 400 axons, 3 ms → 374.127 spikes/s | 1 to 5 s | −208.867 / −209.731 |
+| A38 | A9 | 400 axons, 15 ms → 79.341 spikes/s | 2 to 8 s | −21.882 / −21.922 |
+| A39 | A10 | two bursts of 250 → of 463.371 spikes/s | 0 to 8 s | −51.307 / −51.484 |
+| A40 | A11 | the trapezoid 97.268 → 137.527 spikes/s above its base of 62.5 | 7 to 13 s | 5.358 / 5.399 |
+
+- **The interval of a tract is a whole number of milliseconds.** The column `MEAN` of `NEURON_TYPE`
+  is an integer in the legacy schema, so a factor on it moves the torque by steps: 2 ms in A1 gives
+  −42.4 N·m, and 10 and 9 ms in A2 give −24.4 and −34.0. A30, A31, A37 and A38 take a constant
+  rate in the same Poisson process instead, as A19 does with A11. A32 keeps the interval and
+  deepens its ramp, which is not stored as an integer.
+- **A34 stops at 3%.** Near the threshold the torque does not follow the rate smoothly: 61.45, 61.59,
+  61.75 and 61.83 spikes/s give −0.423, −0.447, −0.490 and −0.489 N·m.
+- **A39 keeps the self-sustained firing.** After the command ends the torque over 7 to 8 s is
+  −10.9 N·m, with the bursts at 250 or at 463 spikes/s, against −14.4 N·m in A10.
+- **In the seed of the original.** Each clone keeps the seed of its original, and the torque in it
+  stays close to that of the original: A30 −14.098 against −14.397 N·m (seed 17), A31 −25.556
+  against −25.329 (14), A32 −69.678 against −70.173 (16), A37 −209.026 against −210.017 (32) and
+  A38 −22.207 against −21.625 (39); the others have seed 1.
+- **Not compared with people.** Their diffs say `"compared": false`, and the tab of scenarios marks
+  them *updated, not compared* until a row of the validity matrix measures them. Their references
+  are in `public-scenarios.properties` (40 ms) and `full-duration-scenarios.properties` (their
+  whole duration).
 
 ## 38. The descending command on the calibrated pools: the coherence of people
 

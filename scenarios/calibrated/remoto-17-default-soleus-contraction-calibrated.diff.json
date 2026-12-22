@@ -1,0 +1,38 @@
+{
+  "from": "remoto-17-default-soleus-contraction",
+  "name": "Soleus contraction (calibrated)",
+  "description": "A calibrated clone of remoto-17-default-soleus-contraction (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its command is found again for the profile, so that the task is the same: the 100 axons of CM_ext fire at a constant 360.337 spikes/s in a Poisson process, in place of a mean interval of 3 ms, the value that gives the mean torque of remoto-17-default-soleus-contraction over 1 to 5 s in seed 1 (-14.891 against -14.930 N·m). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is remoto-17-default-soleus-contraction.",
+  "profile": "ankle",
+  "compared": false,
+  "tables": [
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "MEAN": 0
+      },
+      "rows": 1,
+      "why": "no base interval under the constant rate: the command of the tract is the rate of DESCENDING_COMMANDS, in the Poisson process of the original, as recruitment-ta-maximal-calibrated does (issue #170)"
+    },
+    {
+      "table": "DESCENDING_COMMANDS",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "CD_SIGNAL": "constant",
+        "MOD_TYPE": "rate",
+        "TINI": 0,
+        "TFIN": 5000.0,
+        "AMP": 360.3374,
+        "WIDTH": 0
+      },
+      "rows": 1,
+      "why": "the command found again for the calibrated profile of the ankle (issue #170): the value that gives the mean torque of remoto-17-default-soleus-contraction over 1 to 5 s in seed 1, -14.891 against -14.930 N·m, by the secant; the mean interval of a tract is held in whole milliseconds, too coarse a step: 2 ms gives -42.4 N·m (MODEL-NOTES.md section 37.4)"
+    }
+  ]
+}

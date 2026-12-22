@@ -209,6 +209,7 @@ class PageController {
         java.util.Map<String, String> calibratedFrom = catalog.calibratedFrom();
         model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, calibratedFrom, texts::name));
         model.addAttribute("calibratedFrom", calibratedFrom);
+        model.addAttribute("notCompared", catalog.notCompared());
         model.addAttribute("calibratedVersions", ScenarioGroups.calibratedVersions(calibratedFrom));
         // the fixed short code of each public scenario (A1, B3...), shown before its name
         model.addAttribute("scenarioCodes", ScenarioGroups.codes());

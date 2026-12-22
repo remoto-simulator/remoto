@@ -150,9 +150,12 @@
   <code class="id-cenario" th:text="${s.id}">id</code>
   <!-- calibrated or legacy (issue #169): a calibrated scenario is written from a public one, with the
        source of each change, and names it; a legacy one names its calibrated versions. In the themes
-       the legacy ones are in "Legados", so only the teaching group marks them -->
-  <span th:if="${calibratedFrom[s.id] != null}" class="selo-calibrado" th:title="#{scenario.calibrated.title}"
-        th:with="original=${calibratedFrom[s.id]}"><th:block th:text="#{scenario.calibrated}">calibrado</th:block><th:block
+       the legacy ones are in "Legados", so only the teaching group marks them; a clone with the
+       calibrated profile not yet compared with people says so (issue #170) -->
+  <span th:if="${calibratedFrom[s.id] != null}" th:with="original=${calibratedFrom[s.id]}, novo=${notCompared.contains(s.id)}"
+        th:class="${novo} ? 'selo-calibrado selo-atualizado' : 'selo-calibrado'"
+        th:title="${novo} ? #{scenario.updated.title} : #{scenario.calibrated.title}"><th:block
+        th:text="${novo} ? #{scenario.updated} : #{scenario.calibrated}">calibrado</th:block><th:block
         th:if="${scenarioCodes.get(original) != null}"> &middot; <th:block th:text="#{scenario.calibrated.from}">a partir de</th:block>
       <button type="button" class="link-codigo" th:data-mostrar-cenario="${original}" th:text="${scenarioCodes.get(original)}"
               th:title="#{scenario.show.title}">A7</button></th:block></span>
@@ -164,7 +167,7 @@
       th:data-mostrar-cenario="${v}" th:text="${scenarioCodes.get(v)}" th:title="#{scenario.show.title}">A14</button><th:block
       th:unless="${it.last}">,</th:block></th:block></span>
   <!-- o número que os artigos citam: a configuração do banco antigo de onde o cenário veio -->
-  <span th:if="${s.id matches '^remoto-\d+-.*'}" class="banco-original"
+  <span th:if="${s.id matches '^remoto-\d+-.*' and calibratedFrom[s.id] == null}" class="banco-original"
         th:with="n=${#strings.substringBefore(#strings.substringAfter(s.id, 'remoto-'), '-')}"
         th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
   <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>

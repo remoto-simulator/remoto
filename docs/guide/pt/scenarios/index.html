@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 86 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 97 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 86 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 97 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 86 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 97 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -107,7 +107,7 @@
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 86 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 97 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -157,16 +157,18 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>21 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>32 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
-              batem. Três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), nove em cima de <i>Contração em
+              batem. Dos primeiros vinte e um, três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), nove em cima de <i>Contração em
               trapézio do tríceps sural</i> (A16 a A18, A21, A22, A25 a A27, que são o A16 a A18 com a membrana
               contínua, e A28), dois em cima de <i>Contração em trapézio do tibial anterior</i>
               (A19 e A29), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
               de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
-              saudável)</i> (G13).</dd>
+              saudável)</i> (G13). Os outros onze, A30 a A40, são o A1 a A11 com o perfil calibrado do tornozelo
+              (issue #170, seção 37 do MODEL-NOTES.md) e o comando reajustado para o mesmo torque; nenhuma linha da
+              matriz de validade os mede ainda, e eles vêm marcados <i>atualizado, não comparado</i>.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -180,7 +182,8 @@
             calibrado, e um escrito com os valores do modelo é legado, por mais novo que seja. Os códigos não mudam: o
             A14 é o A14 onde quer que apareça. Os temas de C a F e o H ainda não têm cenário calibrado: a
             <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">issue
-            #170</a> junta os valores recalibrados num perfil e dá a cada cenário legado um clone com ele.</p>
+            #170</a> junta os valores recalibrados num perfil e dá a cada cenário legado um clone com ele,
+            marcado <i>atualizado, não comparado</i> até que uma linha da matriz de validade o compare com pessoas.</p>
           <p>Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
         </div>
@@ -513,6 +516,149 @@
             <p>O tibial anterior com as chaves do A19, mantido a 20% do seu torque máximo, com um comando descendente que dá a coerência entre as unidades motoras das pessoas (issue #167, seção 38 do MODEL-NOTES.md). A taxa do trato, no processo gama de ordem 4 do A11, é 197,506 disparos/s, a taxa em que as chaves do A19 dão 20% dos seus 26,49 N&middot;m com um comando constante, vezes 1 + 0,02&middot;s(t) + 0,05&middot;&beta;(t): s é um ruído gaussiano de 1 a 5 Hz e &beta; um ruído gaussiano de 15 a 30 Hz, os dois de desvio-padrão 1. A profundidade de 2% é a escolha dos autores, a coerência antes da força; os 5% de &beta; foram escolhidos na calibração, como a amplitude que põe a coerência de 15 a 30 Hz na mediana das pessoas.</p>
             <p>De 2 a 32 s, sementes 1 a 3, o torque é 20,8 a 21,7% de 26,49 N&middot;m: o &beta; o aumenta. A coerência entre os trens de disparo somados de dois grupos de unidades, no tamanho mediano de grupo das sete pessoas de Zicher et al. (2025), é 0,55 a 0,57 de 1 a 5 Hz e 0,32 a 0,35 de 15 a 30 Hz (dentro dos quartis das pessoas, cujas medianas são 0,62 e 0,32); com um comando constante, 0,12 e 0,04 (semente 1). A coerência de &beta; com os trens, 0,65 a 0,66, fica acima da do EEG de todas as pessoas (0,25 no máximo), como deve: &beta; é o próprio comando. O que não se reproduz: o CV da força, 2,62 a 3,12%, fica acima de todas as pessoas (2,57 no máximo); as unidades disparam a 18,9 a 19,5 disparos/s, mais rápido que as pessoas (mediana de 11,2), com um CoV de 0,060 a 0,065, abaixo do de todas as pessoas (0,134 no mínimo).</p>
             <p><b>Olhe</b> os disparos do TA ao lado da força: as unidades aceleram e desaceleram juntas, e a força com elas. <b>Mude</b> a semente: a série do trato é a da semente 1, então outra semente muda os disparos do trato, mas não a entrada lenta nem o &beta;. A seção 38 do MODEL-NOTES.md tem o mesmo comando a 15, 25 e 30%. O clone é escrito a partir do A11 e do arquivo <code>scenarios/calibrated/recruitment-ta-coherence-20-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="remoto-17-default-soleus-contraction-calibrated">
+            <b>A30 &middot; Contração do sóleo (calibrado)</b>
+            <i>5 s &middot; remoto-17-default-soleus-contraction-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A1 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: os 100 axônios do CM_ext disparam a 360,337 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 3 ms, o valor que dá o torque médio do A1 de 1 a 5 s na semente 1
+              (-14,891 contra -14,930 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A1: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A1 e do arquivo
+              <code>scenarios/calibrated/remoto-17-default-soleus-contraction-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="remoto-14-isometric-contraction-calibrated">
+            <b>A31 &middot; Contração isométrica (calibrado)</b>
+            <i>5 s &middot; remoto-14-isometric-contraction-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-14-isometric-contraction-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-14-isometric-contraction-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A2 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: os 400 axônios do CM_ext disparam a 102,165 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 11 ms, o valor que dá o torque médio do A2 de 1 a 5 s na semente 1
+              (-26,211 contra -26,286 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A2: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A2 e do arquivo
+              <code>scenarios/calibrated/remoto-14-isometric-contraction-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="remoto-16-recruitment-calibrated">
+            <b>A32 &middot; Recrutamento (calibrado)</b>
+            <i>20 s &middot; remoto-16-recruitment-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-16-recruitment-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-16-recruitment-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A3 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: o intervalo médio dos 400 axônios do CM_ext cai em rampa de 20 ms para 3,369 ms nos primeiros 16 s, no lugar de 4 ms, o valor que dá o torque médio do A3 de 0 a 20 s na semente 1
+              (-69,722 contra -69,748 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A3: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A3 e do arquivo
+              <code>scenarios/calibrated/remoto-16-recruitment-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="demo-2-ramp-mg-calibrated">
+            <b>A33 &middot; Ativação em rampa do gastrocnêmio medial (calibrado)</b>
+            <i>6 s &middot; demo-2-ramp-mg-calibrated &middot; <a href="../../../simulator/pt/?scenario=demo-2-ramp-mg-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A4 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: a corrente injetada no soma de todos os motoneurônios do gastrocnêmio medial sobe até 35,454 nA, no lugar de 20 nA, o valor que dá o torque médio do A4 de 0 a 6 s na semente 1
+              (-22,814 contra -22,926 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A4: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A4 e do arquivo
+              <code>scenarios/calibrated/demo-2-ramp-mg-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="projectfr-descending-command-calibrated">
+            <b>A34 &middot; Conjunto de unidades motoras com comando descendente (calibrado)</b>
+            <i>1 s &middot; projectfr-descending-command-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-descending-command-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-descending-command-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A5 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: os 400 axônios do CM_ext disparam a 61,832 disparos/s no processo gama de ordem 10, no lugar de 60, o valor que dá o torque médio do A5 de 0,2 a 1 s na semente 1
+              (-0,489 contra -0,475 N·m). Perto do limiar o torque não acompanha a taxa de forma suave, e a busca para a 3% dele. <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A5: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A5 e do arquivo
+              <code>scenarios/calibrated/projectfr-descending-command-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="projectfr-motor-unit-pool-emg-calibrated">
+            <b>A35 &middot; EMG de um conjunto de unidades motoras (calibrado)</b>
+            <i>5 s &middot; projectfr-motor-unit-pool-emg-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-motor-unit-pool-emg-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-motor-unit-pool-emg-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A6 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: a corrente constante no dendrito dos 800 motoneurônios S do sóleo é de 22,425 nA, no lugar de 20 nA, o valor que dá o torque médio do A6 de 1 a 5 s na semente 1
+              (-52,620 contra -52,498 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A6: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A6 e do arquivo
+              <code>scenarios/calibrated/projectfr-motor-unit-pool-emg-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="projectfr-force-variability-calibrated">
+            <b>A36 &middot; Variabilidade da força (calibrado)</b>
+            <i>16 s &middot; projectfr-force-variability-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A7 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: os 400 axônios do CM_ext disparam a 165,648 disparos/s no processo gama de ordem 4, no lugar de 140, o valor que dá o torque médio do A7 de 6 a 16 s na semente 1
+              (-84,175 contra -84,474 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A7: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A7 e do arquivo
+              <code>scenarios/calibrated/projectfr-force-variability-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="remoto-32-variability-gamma-calibrated">
+            <b>A37 &middot; Variability_gamma (calibrado)</b>
+            <i>5 s &middot; remoto-32-variability-gamma-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-32-variability-gamma-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-32-variability-gamma-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A8 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: os 400 axônios do CM_ext disparam a 374,127 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 3 ms, o valor que dá o torque médio do A8 de 1 a 5 s na semente 1
+              (-208,867 contra -209,731 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A8: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A8 e do arquivo
+              <code>scenarios/calibrated/remoto-32-variability-gamma-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="remoto-39-isometrictaskam-calibrated">
+            <b>A38 &middot; IsometricTaskAM (calibrado)</b>
+            <i>8 s &middot; remoto-39-isometrictaskam-calibrated &middot; <a href="../../../simulator/pt/?scenario=remoto-39-isometrictaskam-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-39-isometrictaskam-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A9 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: os 400 axônios do CM_ext disparam a 79,341 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 15 ms, o valor que dá o torque médio do A9 de 2 a 8 s na semente 1
+              (-21,882 contra -21,922 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A9: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A9 e do arquivo
+              <code>scenarios/calibrated/remoto-39-isometrictaskam-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="bistability-spasticity-calibrated">
+            <b>A39 &middot; Biestabilidade e disparo autossustentado (calibrado)</b>
+            <i>8 s &middot; bistability-spasticity-calibrated &middot; <a href="../../../simulator/pt/?scenario=bistability-spasticity-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/bistability-spasticity-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A10 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: as duas salvas da taxa dos 100 axônios do CM_ext chegam a 463,371 disparos/s, no lugar de 250, o valor que dá o torque médio do A10 de 0 a 8 s na semente 1
+              (-51,307 contra -51,484 N·m). Depois que o comando acaba, os motoneurônios continuam disparando, como no A10: o torque de 7 a 8 s é -10,9 N·m, contra -14,4 N·m no A10, com as salvas a 250 ou a 463 disparos/s. <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A10: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A10 e do arquivo
+              <code>scenarios/calibrated/bistability-spasticity-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-ta-trapezoid-calibrated">
+            <b>A40 &middot; Contração em trapézio do tibial anterior (calibrado)</b>
+            <i>20 s &middot; recruitment-ta-trapezoid-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-trapezoid-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O A11 com o perfil calibrado do tornozelo (issue #170, seção 37 do MODEL-NOTES.md): os
+              valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
+              tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
+              mesma: o trapézio da taxa dos 400 axônios do CM_flex sobe 137,527 disparos/s acima da base de 62,5, no lugar de 97,268, o valor que dá o torque médio do A11 de 7 a 13 s na semente 1
+              (5,358 contra 5,399 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
+              validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p><b>Compare</b> com o A11: o mesmo torque com os valores calibrados. O clone é escrito a
+              partir do A11 e do arquivo
+              <code>scenarios/calibrated/recruitment-ta-trapezoid-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legados</h3>
