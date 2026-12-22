@@ -1,83 +1,85 @@
-# Assimetrias internas conhecidas nos 45 cenários públicos — ScenarioConsistencyTest.
+# Internal asymmetries known in the public scenarios — ScenarioConsistencyTest.
 #
-# Cada linha é um cenário discordando de si mesmo: ou um mecanismo ligado em parte das sinapses
-# com os parâmetros gravados iguais em todas (invariante A), ou um tipo de interneurônio com dois
-# limiares dentro do mesmo cenário (invariante B).
+# Each line is a scenario that disagrees with itself: either a mechanism on in part of the synapses
+# with the same parameters stored in all of them (invariant A), or a type of interneuron with two
+# thresholds in the same scenario (invariant B).
 #
-# Esta lista NÃO é uma lista de defeitos nem de aprovações. É o estado de hoje, escrito num lugar
-# em vez de espalhado por 45 arquivos JSON, e cada bloco abaixo é uma PERGUNTA EM ABERTO para quem
-# fez a modelagem. Várias devem ser decisões deliberadas; nenhuma está registrada em lugar nenhum.
+# This list is NOT a list of defects, nor of approvals. It is the state of today, written in one place
+# instead of spread over the scenario files, and each block below is an OPEN QUESTION to whoever did
+# the modelling. Several must be deliberate decisions; none is recorded anywhere.
 #
-# Mexer aqui é ato deliberado, como regerar um golden master:
-#   - cenário novo com assimetria nova  -> o teste falha, e a resposta certa quase sempre é
-#     corrigir o cenário, não acrescentar linha;
-#   - assimetria corrigida              -> o teste falha por linha morta, e a linha sai daqui
-#     junto com a pergunta que ela representava.
-# Para ver as linhas canônicas de hoje: -Dremoto.assimetrias.imprimir=true
+# Touching it is a deliberate act, as regenerating a golden master is:
+#   - a new scenario with a new asymmetry -> the test fails, and the right answer is almost always to
+#     correct the scenario, not to add a line;
+#   - an asymmetry corrected              -> the test fails for a dead line, and the line leaves this
+#     file together with the question it stood for.
+# To see the canonical lines of today, with the scenarios of each: -Dremoto.assimetrias.imprimir=true
 
 # ---------------------------------------------------------------------------------------------
-# 1. Depressão Ia ligada em todos os pares, menos no homônimo SOL<-SOL.
+# 1. Ia depression on in every pair but the homonymous SOL<-SOL.
 #
-# O par homônimo do sóleo é justamente o que se mede no reflexo H, e deixá-lo sem depressão muda
-# o que o protocolo enxerga. Tem cara de decisão deliberada — e é a hipótese mais provável —, mas
-# não está escrita, e quem repetir os cenários não tem como saber que foi escolha.
-# PERGUNTA: a depressão de Ia→MN está desligada em SOL<-SOL de propósito?
+# The homonymous pair of the soleus is exactly the one measured in the H reflex, and leaving it without
+# depression changes what the protocol sees. It looks like a deliberate decision — and that is the
+# likeliest hypothesis —, but it is not written down, and whoever repeats the scenarios cannot know
+# that it was a choice. In remoto-14 and remoto-16 it is so for the S units only.
+# QUESTION: is the depression of Ia→MN off in SOL<-SOL on purpose?
 A | AF Ia-MN FF | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,TA<-TA | N=SOL<-SOL
 A | AF Ia-MN FR | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,TA<-TA | N=SOL<-SOL
 A | AF Ia-MN S | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,TA<-TA | N=SOL<-SOL
-# remoto-38-identsol e remoto-44-identsolrenshaw: o mesmo padrão, sem o par do TA (núcleo reduzido)
+# remoto-38-identsol and remoto-44-identsolrenshaw: the same pattern, without the pair of TA (fewer nuclei)
 A | AF Ia-MN S | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG | N=SOL<-SOL
 
 # ---------------------------------------------------------------------------------------------
-# 2. remoto-39-isometrictaskam decide o OPOSTO do bloco 1.
+# 2. remoto-39-isometrictaskam decides the OPPOSITE of block 1.
 #
-# Neste cenário, e só neste, a depressão Ia está ligada apenas em TA<-TA e desligada em todos os
-# nove pares restantes, SOL<-SOL incluído. É a decisão do bloco 1 invertida, com os mesmos
-# tau=1500 e var=11. Das assimetrias desta lista, é a que mais parece engano: o mesmo mecanismo
-# resolvido em dois sentidos opostos dentro do mesmo repositório.
-# PERGUNTA: é intencional que remoto-39 seja o espelho dos outros onze?
+# In this scenario, and only in it, the Ia depression is on in TA<-TA alone and off in the nine other
+# pairs, SOL<-SOL included. It is the decision of block 1 inverted, with the same tau=1500 and var=11.
+# Of the asymmetries of this list, it is the one that looks most like a mistake: the same mechanism
+# settled in two opposite ways in the same repository.
+# QUESTION: is it intentional that remoto-39 mirrors the scenarios of block 1?
 A | AF Ia-MN FF | tau=1500 var=11 | D=TA<-TA | N=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,SOL<-SOL
 A | AF Ia-MN FR | tau=1500 var=11 | D=TA<-TA | N=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,SOL<-SOL
 A | AF Ia-MN S | tau=1500 var=11 | D=TA<-TA | N=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,SOL<-SOL
 
 # ---------------------------------------------------------------------------------------------
-# 3. Depressão de Renshaw ligada só no lado flexor (31 e 29 cenários).
+# 3. Renshaw depression on only on the flexor side, in most of the scenarios.
 #
-# MN→IN RC tem tau=200 e var=50 gravados nos dois lados do circuito, e DYNAMIC_TYPE = 'D' apenas
-# em IN_flex<-TA. O lado extensor carrega os parâmetros da depressão com ela desligada.
-# PERGUNTA: a depressão na célula de Renshaw vale só para o flexor, ou o lado extensor ficou para
-# trás numa edição?
+# MN→IN RC has tau=200 and var=50 stored on both sides of the circuit, and DYNAMIC_TYPE = 'D' only in
+# IN_flex<-TA. The extensor side carries the parameters of the depression with it off.
+# QUESTION: does the depression at the Renshaw cell hold only for the flexor, or was the extensor side
+# left behind in an edit?
 A | MN FF-IN RC | tau=200 var=50 | D=IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG,IN_ext<-SOL
 A | MN FR-IN RC | tau=200 var=50 | D=IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG,IN_ext<-SOL
 A | MN S-IN RC | tau=200 var=50 | D=IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG,IN_ext<-SOL
 
 # ---------------------------------------------------------------------------------------------
-# 4. remoto-41-ammodrenshaw e remoto-42-jn-watanabe-and-kohn-2015: LG e MG ligados, SOL não.
+# 4. remoto-41-ammodrenshaw and remoto-42-jn-watanabe-and-kohn-2015: LG and MG on, SOL off.
 #
-# Aqui a depressão de Renshaw está ligada em LG e MG do lado extensor e desligada só em SOL —
-# uma terceira configuração do mesmo mecanismo, num cenário que reproduz artigo publicado.
-# PERGUNTA: o SOL está de fora por exigência do protocolo de Watanabe & Kohn 2015?
+# Here the Renshaw depression is on in LG and MG of the extensor side and off only in SOL — a third
+# configuration of the same mechanism, in a scenario that reproduces a published paper.
+# QUESTION: is SOL left out because the protocol of Watanabe & Kohn 2015 requires it?
 A | MN FF-IN RC | tau=200 var=50 | D=IN_ext<-LG,IN_ext<-MG,IN_flex<-TA | N=IN_ext<-SOL
 A | MN FR-IN RC | tau=200 var=50 | D=IN_ext<-LG,IN_ext<-MG,IN_flex<-TA | N=IN_ext<-SOL
 A | MN S-IN RC | tau=200 var=50 | D=IN_ext<-LG,IN_ext<-MG,IN_flex<-TA | N=IN_ext<-SOL
 
 # ---------------------------------------------------------------------------------------------
-# 5. Os dois cenários do projectFR, cada um com a sua combinação.
+# 5. The two scenarios of projectFR, each with its own combination.
 #
-# projectfr-antidromic-stimulation liga SOL e desliga LG e MG — o inverso do bloco 4.
-# projectfr-mn-pool-renshaw desliga LG e MG e não tem SOL no circuito.
-# PERGUNTA: estas duas combinações são exigência das demonstrações que os cenários fazem?
+# projectfr-antidromic-stimulation turns SOL on and LG and MG off — the inverse of block 4.
+# projectfr-mn-pool-renshaw turns LG and MG off and has no SOL in the circuit.
+# QUESTION: do the demonstrations that these scenarios make require the two combinations?
 A | MN S-IN RC | tau=200 var=50 | D=IN_ext<-SOL,IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG
 A | MN S-IN RC | tau=200 var=50 | D=IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG
 
 # ---------------------------------------------------------------------------------------------
-# 6. Interneurônios com limiar 10–20 mV no extensor e 10–15 mV no flexor (31 cenários).
+# 6. Interneurons with a threshold of 10–20 mV in the extensor and 10–15 mV in the flexor, in most of
+# the scenarios.
 #
-# Vale para os três tipos ao mesmo tempo. Elias et al. 2014 publica 10 a 20 mV, então é o lado
-# extensor que carrega o valor mais novo e o flexor que ficou com o antigo. Interneurônios Ia, Ib
-# e de grupo II não são específicos de músculo como os motoneurônios são, e por isso esta
-# diferença pede motivo — ao contrário dos limiares de FF, FR e S, que o invariante B não olha.
-# PERGUNTA: há razão para o flexor manter 10–15, ou os 31 cenários devem ir para 10–20?
+# It holds for the three types at once. Elias et al. 2014 publishes 10 to 20 mV, so it is the extensor
+# side that carries the newer value and the flexor that kept the old one. Ia, Ib and group II
+# interneurons are not specific to a muscle as motoneurons are, and so this difference asks for a
+# reason — unlike the thresholds of FF, FR and S, which invariant B does not look at.
+# QUESTION: is there a reason for the flexor to keep 10–15, or should these scenarios go to 10–20?
 B | IaIn | 10-15@IN_flex | 10-20@IN_ext
 B | IbIn | 10-15@IN_flex | 10-20@IN_ext
 B | gII | 10-15@IN_flex | 10-20@IN_ext

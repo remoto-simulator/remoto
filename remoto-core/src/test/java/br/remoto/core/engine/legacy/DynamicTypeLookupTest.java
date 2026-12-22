@@ -27,12 +27,12 @@ import static org.assertj.core.api.Assertions.assertThat;
  * (the fallback added in March 2014 reused the loop variable), so the row of another synapse took
  * the key of the one asked for and the type "N".
  *
- * <p>Measured on the 45 public scenarios before the fix, by counting the dynamics every synapse
- * received while the network was built: the table was rewritten in 34 of them, always in its last
- * row, TA Ia->MN; no synapse received a type other than its row's, because that row is "N" in the
- * six scenarios where it has synapses and has none in the others. The engine output did not change
- * (the golden masters of the 45 scenarios and of the 30 configurations of the original database
- * pass unchanged). The editor did save the rewrite: a depressing row became "N"
+ * <p>Measured before the fix on the public scenarios there were then, 45, by counting the dynamics
+ * every synapse received while the network was built: the table was rewritten in 34 of them, always
+ * in its last row, TA Ia->MN; no synapse received a type other than its row's, because that row is
+ * "N" in the six scenarios where it has synapses and has none in the others. The engine output did
+ * not change (the golden masters of those scenarios and of the 30 configurations of the original
+ * database pass unchanged). The editor did save the rewrite: a depressing row became "N"
  * ({@code EditorSaveTruthTest} in remoto-web). The rewrite was harmless in these scenarios only by
  * the order of the rows; a scenario whose last row is depressing and has synapses would have lost
  * the depression of the synapses built after the first lookup that missed.

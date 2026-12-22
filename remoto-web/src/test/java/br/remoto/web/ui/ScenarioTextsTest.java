@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The Portuguese texts of the public scenarios (Phase 5, "bilingualism": the 45 scenarios were
+ * The Portuguese texts of the public scenarios (Phase 5, "bilingualism": the scenarios were
  * listed in English on a page in Portuguese, and a search in Portuguese found nothing).
  *
  * <p>The descriptions are the entries of the Portuguese scenario guide, so the two must not drift

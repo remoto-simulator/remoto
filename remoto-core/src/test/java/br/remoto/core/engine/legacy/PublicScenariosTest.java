@@ -24,34 +24,33 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Os 45 cenários públicos, que são os que as pessoas rodam.
+ * The public scenarios, which are the ones people run.
  *
- * <p>Até aqui o golden master do repositório cobria o cenário 17, o 24 e o 42 e as 30
- * configurações do banco legado — e <b>nenhum dos 45 cenários públicos</b>. Não é a mesma coisa:
- * para os cenários 24 e 42, a configuração do banco e o cenário público diferem em
- * {@code NEURON_TYPE.DISTRIBUTION} ({@code Gm} contra {@code P}), porque a ordem do processo gama
- * nunca foi gravada pelo {@code ConfigurationDAO} original e no banco o trato descendente só
- * dispara em t = 0. O efeito é enorme: a configuração 24 do banco não dispara em duração nenhuma,
- * enquanto o cenário público 24 dá 92.074 disparos no sóleo em 30 s. Ver
- * {@code MODEL-NOTES.md}, seção 2.
+ * <p>Until this test (2026-11-28), the golden master of the repository covered scenarios 17, 24 and
+ * 42 and the 30 configurations, all as the old database has them — and <b>no public scenario</b>. It
+ * is not the same thing: for scenarios 24 and 42, the configuration of the database and the public
+ * scenario differ in {@code NEURON_TYPE.DISTRIBUTION} ({@code Gm} against {@code P}), because the
+ * original {@code ConfigurationDAO} never stored the order of the gamma process, and with the
+ * database the descending tract fires only at t = 0. The effect is huge: configuration 24 of the
+ * database never fires, at any duration, while the public scenario 24 gives 92,074 spikes in the
+ * soleus over 30 s. See {@code MODEL-NOTES.md}, section 3.
  *
- * <p>Este teste fecha essa lacuna de duas formas, porque hash sozinho não basta — foi um golden
- * master de hash que deixou passar a regressão de 2016:
+ * <p>This test closes that gap in two ways, because a hash alone is not enough — it was a golden
+ * master of hashes that let the regression of 2016 through:
  *
  * <ol>
- * <li><b>Hash</b> das saídas de cada cenário, para pegar mudança não intencional.</li>
- * <li><b>Asserções de sanidade</b> que não dependem de referência: nada de NaN nem de infinito,
- * força nunca negativa, disparo nunca fora da janela simulada. Um hash novo passa a ser aceito só
- * se as saídas também forem sãs — um hash de lixo reproduzível continuaria verde sem isto.</li>
+ * <li><b>A hash</b> of the outputs of each scenario, to catch a change nobody intended.</li>
+ * <li><b>Sanity assertions</b> that depend on no reference: no NaN and no infinity, force never
+ * negative, no spike outside the simulated window. A new hash is accepted only if the outputs are
+ * sane too — without this, the hash of reproducible garbage would stay green.</li>
  * </ol>
  *
- * <p><b>Limite declarado:</b> a janela é de {@value #SHORT_RUN_MS} ms, escolhida pelo custo no CI,
- * e vários cenários não exercitam nada nela — o 42, por exemplo, só tem comando descendente a
- * partir de 3000 ms. O censo de quais cenários produzem atividade e em que janela está em
- * {@code MODEL-NOTES.md}, seção 3. Este teste é uma rede contra regressão de
- * configuração e de dinâmica inicial, e <b>não</b> prova que um cenário faça o que o nome dele diz.
+ * <p><b>Stated limit:</b> the window is {@value #SHORT_RUN_MS} ms, chosen for its cost in the CI, and
+ * several scenarios exercise nothing in it — scenario 42, for example, has a descending command only
+ * from 3000 ms on. This test is a net against regressions of configuration and of the initial
+ * dynamics, and does <b>not</b> prove that a scenario does what its name says.
  *
- * <p>Para gerar as referências: {@code -Dremoto.cenarios.imprimir=true}.
+ * <p>To print the references: {@code -Dremoto.cenarios.imprimir=true}.
  */
 class PublicScenariosTest {
 
@@ -80,12 +79,12 @@ class PublicScenariosTest {
     }
 
     /**
-     * Sanidade e hash na mesma execução, de propósito: dois testes paramétricos rodariam os 45
-     * cenários duas vezes, e o custo no CI dobraria sem ganhar cobertura.
+     * Sanity and hash in the same run, on purpose: two parameterized tests would run every scenario
+     * twice, and the cost in the CI would double without covering anything more.
      *
-     * <p>A sanidade é conferida <b>antes</b> do hash: se as saídas estão insanas, saber que o
-     * hash bate não interessa — é justamente o caso em que uma referência nunca deveria ter sido
-     * aceita.
+     * <p>The sanity is checked <b>before</b> the hash: if the outputs are insane, it does not matter
+     * that the hash matches — that is exactly the case in which a reference should never have been
+     * accepted.
      */
     @ParameterizedTest
     @MethodSource("cenariosPublicos")

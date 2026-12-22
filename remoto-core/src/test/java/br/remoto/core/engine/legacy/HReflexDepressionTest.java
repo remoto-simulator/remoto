@@ -12,44 +12,50 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Depressão do reflexo H por estimulação repetida — e o achado de que ela está <b>desligada para o
- * sóleo</b> em todos os cenários publicados que a ligam para os outros músculos.
+ * Depression of the H reflex by repeated stimulation — and the finding that the scenarios that turn it
+ * on with the values of the original (τ 1500 ms, variation 11%) leave it <b>off for the soleus</b>.
  *
- * <p>Quinto invariante fisiológico da Fase 3.
+ * <p>Fifth physiological invariant of Phase 3.
  *
- * <p><b>O achado.</b> A tabela `SYNAPTIC_DYNAMICS` guarda, por par de núcleos, se a sinapse é
- * deprimente (`D`), facilitadora ou nenhuma (`N`). Varrendo os 45 cenários públicos pela via
- * homônima Ia→MN — a que produz o reflexo H:
+ * <p><b>The finding.</b> The table {@code SYNAPTIC_DYNAMICS} says, for each pair of nuclei, whether
+ * the synapse is depressing ({@code D}), facilitating or neither ({@code N}). The homonymous Ia→MN
+ * pathway, the one that gives the H reflex, in the public scenarios of 2026-12-22:
  *
  * <ul>
- *   <li><b>31 cenários</b>: nenhuma via homônima com depressão;</li>
- *   <li><b>13 cenários</b>: LG, MG e TA com `D`, e <b>SOL com `N`</b>;</li>
- *   <li><b>1 cenário</b>: só TA com `D`.</li>
+ *   <li><b>most of them</b>: no homonymous pathway with depression;</li>
+ *   <li><b>those that turn it on with the values of the original</b>: LG, MG and TA with {@code D},
+ *       and <b>SOL with {@code N}</b> — for the three types of motor unit, but for the S units only in
+ *       {@code remoto-14} and {@code remoto-16};</li>
+ *   <li><b>{@code remoto-39}</b>, with the same values: only TA with {@code D};</li>
+ *   <li><b>calibrated clones</b> made for ReMoto 4, with the depression of issue #151 (τ 4500 ms,
+ *       variation 1.7%): all four muscles with {@code D}, the soleus too. This test does not run
+ *       them.</li>
  * </ul>
  *
- * <p>Em <b>13 de 13</b> cenários que ligam a depressão homônima, o sóleo é a <b>única</b> exceção.
- * Isso importa porque o reflexo H do sóleo é a preparação padrão da neurofisiologia humana: quem
- * tentar reproduzir depressão pós-ativação com ele não vê depressão nenhuma, e pode concluir que o
- * modelo não a reproduz.
+ * <p>In the second item, the soleus is the <b>only</b> exception. This matters because the H reflex of
+ * the soleus is the standard preparation of human neurophysiology: whoever tries to reproduce
+ * post-activation depression with a scenario such as {@code remoto-17} sees none, and may conclude that
+ * the model does not reproduce it.
  *
- * <p><b>O mecanismo funciona.</b> Medido com estímulo de 12 mA a 5 Hz no tibial posterior,
- * intensidade submáxima (315 das 900 unidades no primeiro reflexo):
+ * <p><b>The mechanism works.</b> Measured in {@code remoto-17} with a stimulus of 12 mA at 5 Hz on
+ * the posterior tibial nerve, a submaximal intensity (315 of the 900 units in the first reflex):
  *
  * <table border="1">
- * <caption>Fração de platô do reflexo H</caption>
- * <tr><th>SOL←SOL Ia→MN</th><th>primeiro</th><th>platô</th><th>fração</th></tr>
- * <tr><td>`N`, como publicado</td><td>315</td><td>315</td><td><b>1,000</b></td></tr>
- * <tr><td>`D`, τ 1500 ms, variação 11%</td><td>315</td><td>51</td><td><b>0,162</b></td></tr>
+ * <caption>Plateau of the H reflex as a fraction of the first</caption>
+ * <tr><th>SOL←SOL Ia→MN</th><th>first</th><th>plateau</th><th>fraction</th></tr>
+ * <tr><td>{@code N}, as published</td><td>315</td><td>315</td><td><b>1.000</b></td></tr>
+ * <tr><td>{@code D}, τ 1500 ms, variation 11%</td><td>315</td><td>51</td><td><b>0.162</b></td></tr>
  * </table>
  *
- * <p>A forma fechada do código prevê que a <b>condutância</b> caia a 0,564 nessas condições; o
- * <b>reflexo</b> cai a 0,162 porque a curva de recrutamento é íngreme — 0 unidades em 10 mA, 315
- * em 12, 898 em 14 —, então reduzir a condutância em 44% tira 84% das unidades. A amplificação é
- * esperada e fisiologicamente sensata.
+ * <p>The closed form of the code predicts that the <b>conductance</b> falls to 0.564 in these
+ * conditions; the <b>reflex</b> falls to 0.162 because the recruitment curve is steep — 0 units at
+ * 10 mA, 315 at 12, 898 at 14 —, so taking 44% off the conductance takes away 84% of the units. The
+ * amplification is expected and makes physiological sense.
  *
- * <p>Este teste guarda as duas metades: que o mecanismo deprime quando ligado, e que a
- * configuração publicada do sóleo não o liga. Se alguém ligar a depressão do sóleo nos cenários, a
- * segunda asserção falha — e é exatamente aí que se quer uma conversa, não um teste silencioso.
+ * <p>This test keeps the two halves in {@code remoto-17}: that the mechanism depresses when it is on,
+ * and that the published configuration does not turn it on for the soleus. If someone turns it on in
+ * that scenario, {@link #semDepressaoNoSoleoOReflexoHNaoDeprime} fails — and that is exactly where a
+ * conversation is wanted, not a silent test.
  */
 class HReflexDepressionTest {
 
@@ -77,11 +83,11 @@ class HReflexDepressionTest {
 
         double fracao = plato(reflexos) / (double) reflexos.get(0);
         assertThat(fracao)
-                .as("Como os cenários estão publicados, a via Ia→MN homônima do sóleo tem "
-                        + "DYNAMIC_TYPE = N e o reflexo H NÃO deprime: medido %.3f de fração de "
-                        + "platô. Se esta asserção falhar, alguém ligou a depressão do sóleo — o "
-                        + "que pode ser certo, mas muda todo cenário com reflexo H e precisa de "
-                        + "conversa, não de um teste atualizado em silêncio", fracao)
+                .as("As remoto-17 is published, the homonymous Ia→MN pathway of the soleus has "
+                        + "DYNAMIC_TYPE = N and the H reflex does NOT depress: plateau fraction "
+                        + "measured %.3f. If this assertion fails, someone turned on the depression "
+                        + "of the soleus in this scenario — which may be right, but changes its H "
+                        + "reflex and needs a conversation, not a test updated in silence", fracao)
                 .isGreaterThan(0.95);
     }
 
@@ -95,10 +101,10 @@ class HReflexDepressionTest {
 
         double fracao = plato(reflexos) / (double) reflexos.get(0);
         assertThat(fracao)
-                .as("ligada a depressão (τ 1500 ms, variação 11%%) e estimulando a 5 Hz, o reflexo "
-                        + "H tem de cair a uma fração estável bem abaixo do primeiro: medido "
-                        + "%.3f. O mecanismo existe e funciona; o que os cenários publicados não "
-                        + "fazem é ligá-lo para o sóleo", fracao)
+                .as("with the depression on (τ 1500 ms, variation 11%%) and the stimulus at 5 Hz, the "
+                        + "H reflex has to fall to a stable fraction well below the first: measured "
+                        + "%.3f. The mechanism exists and works; what remoto-17, as published, does "
+                        + "not do is turn it on for the soleus", fracao)
                 .isLessThan(0.5);
     }
 

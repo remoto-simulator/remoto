@@ -22,32 +22,33 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Coerência interna dos cenários públicos: um cenário não pode discordar de si mesmo.
+ * Internal consistency of the public scenarios: a scenario cannot disagree with itself.
  *
- * <p>Dois invariantes, os dois verificáveis sem simular e sem depender de artigo nenhum:
+ * <p>Two invariants, both checked without simulating and without depending on any paper:
  *
  * <ol>
- * <li><b>A — mecanismo ligado em algumas sinapses e desligado em outras, com os mesmos
- * parâmetros.</b> Quando {@code TAU} e {@code VARIATION} estão gravados iguais e só o
- * {@code DYNAMIC_TYPE} difere, o parâmetro foi escrito para todas e a chave virada em parte
- * delas. Pode ser deliberado — e às vezes é —, mas aí tem de estar escrito.</li>
- * <li><b>B — o mesmo tipo de interneurônio com dois limiares dentro do mesmo cenário.</b> Vale
- * só para interneurônios ({@code IaIn}, {@code IbIn}, {@code gII}, {@code RC}), que não são
- * específicos de músculo. <b>Não</b> vale para motoneurônios: SOL e TA são músculos diferentes,
- * e limiares diferentes entre eles são fisiologia, não defeito.</li>
+ * <li><b>A — a mechanism on in some synapses and off in others, with the same parameters.</b> When
+ * {@code TAU} and {@code VARIATION} are stored equal and only {@code DYNAMIC_TYPE} differs, the
+ * parameter was written for all of them and the switch turned in some. It may be deliberate — and
+ * sometimes it is —, but then it has to be written down.</li>
+ * <li><b>B — the same type of interneuron with two thresholds in the same scenario.</b> It holds only
+ * for interneurons ({@code IaIn}, {@code IbIn}, {@code gII}, {@code RC}), which are not specific to a
+ * muscle. It does <b>not</b> hold for motoneurons: SOL and TA are different muscles, and different
+ * thresholds between them are physiology, not a defect.</li>
  * </ol>
  *
- * <p>Os 45 cenários de hoje já violam os dois, então o teste nasce com uma lista do que é
- * conhecido ({@value #CONHECIDAS}). Cada linha de lá é uma pergunta em aberto para quem fez a
- * modelagem, com a diferença de estar escrita num lugar em vez de espalhada por 45 arquivos JSON.
+ * <p>The scenarios already broke both when this test was written (2026-11-28), and still do, so it
+ * comes with a list of what is known ({@value #CONHECIDAS}). Each line there is an open question to
+ * whoever did the modelling, written in one place instead of spread over the scenario files.
  *
- * <p>O teste falha nos dois sentidos: assimetria nova não entra, e assimetria corrigida deixa
- * linha morta na lista, que também falha — para que consertar um cenário obrigue a apagar a
- * pergunta correspondente.
+ * <p>The test fails both ways: a new asymmetry does not get in, and one that was corrected leaves a
+ * dead line in the list, which fails too — so that repairing a scenario forces the removal of the
+ * question that went with it.
  *
- * <p>Para ver as linhas canônicas de hoje: {@code -Dremoto.assimetrias.imprimir=true}. Elas são
- * impressas, e não gravadas, de propósito: o valor da lista está nos comentários que explicam
- * cada família, e um modo de regerar por cima os apagaria.
+ * <p>To see the canonical lines of today, with the scenarios of each:
+ * {@code -Dremoto.assimetrias.imprimir=true}. They are printed, and not written to the file, on
+ * purpose: the value of the list is in the comments that explain each family, and a mode that
+ * regenerated it would erase them.
  */
 class ScenarioConsistencyTest {
 
@@ -109,20 +110,21 @@ class ScenarioConsistencyTest {
     }
 
     /**
-     * C — num gradiente aferente, velocidade de condução e limiar elétrico correm em sentidos
-     * opostos.
+     * C — along an afferent gradient, conduction velocity and electrical threshold run in opposite
+     * directions.
      *
-     * <p>É a fisiologia do axônio: diâmetro maior significa condução mais rápida <b>e</b> menor
-     * limiar de excitação elétrica. A tabela guarda os dois como faixas interpoladas pela
-     * população, então a correlação é estrutural — basta que as pontas das duas faixas tenham
-     * inclinações de sinais opostos.
+     * <p>It is the physiology of the axon: a larger diameter means faster conduction <b>and</b> a lower
+     * threshold to electrical stimulation. The table keeps both as ranges interpolated along the
+     * population, so the correlation is structural — it is enough that the ends of the two ranges have
+     * slopes of opposite signs.
      *
-     * <p>Este invariante nasceu de uma dúvida que se mostrou infundada: a faixa de limiar do banco
-     * é decrescente onde a Tabela 4 de Cisi &amp; Kohn 2008 é crescente, o que parecia defeito. A
-     * medição mostrou que não é — a correlação velocidade × limiar medida numa simulação é −0,965,
-     * exatamente a fisiologia esperada, e o artigo apenas numera a população no sentido oposto.
-     * O que sobrou da investigação foi este invariante, que passa hoje nas 540 populações
-     * aferentes dos 45 cenários e pegaria na hora qualquer troca acidental de sinal.
+     * <p>This invariant came from a doubt that proved unfounded: the threshold range of the database
+     * decreases where Table 4 of Cisi &amp; Kohn 2008 increases, which looked like a defect. The
+     * measurement showed that it is not — the correlation of velocity and threshold measured in a
+     * simulation is −0.965, exactly the physiology expected, and the paper only numbers the population
+     * in the other direction. What was left of the investigation is this invariant, which holds for
+     * every afferent population of every public scenario and would catch at once a sign swapped by
+     * accident.
      */
     @Test
     void velocidadeEhLimiarAferenteCorremEmSentidosOpostos() throws IOException {

@@ -37,13 +37,13 @@ class IdleSaveTest {
     private static final Path SCENARIOS = Path.of("..", "scenarios");
 
     /**
-     * A data de modificação da configuração, única coisa que um salvamento sem digitação muda.
+     * The modification date of the configuration, the only thing that a save without typing changes.
      *
-     * <p>Medido nos 45 cenários públicos: exatamente uma diferença em cada um, sempre esta. O
-     * levantamento original descrevia o defeito como "o save escreve o que ninguém digitou", o que
-     * sugeria valores de modelagem; a medição mostrou que é um carimbo de data, e que o "Salvo."
-     * é verdade — o editor salvou mesmo, com carimbo novo. O que sobra de útil é este invariante:
-     * se algum dia o salvamento passar a reescrever parâmetro, o teste falha.
+     * <p>It holds for every public scenario: the test below runs them all and accepts no other
+     * difference. The original survey described the defect as "the save writes what nobody typed",
+     * which suggested modelling values; the measurement showed that it is a date stamp, and that
+     * "Saved." is true — the editor did save, with a new stamp. What is left of use is this invariant:
+     * if saving ever starts to rewrite a parameter, the test fails.
      */
     private static final String CARIMBO = "DT_CONFIGURATION";
 

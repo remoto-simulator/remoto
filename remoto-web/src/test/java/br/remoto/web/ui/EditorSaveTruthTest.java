@@ -30,8 +30,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>{@code IdleSaveTest} showed that loading and storing a scenario is an identity, but it never
  * called {@code apply(screen)}: the handlers of each screen, which repeat the {@code Action}
- * classes of the original site, were never exercised. Posting every screen of the 45 public
- * scenarios back untouched, exactly as the browser sends it, found four rewrites:
+ * classes of the original site, were never exercised. Posting every screen of every public
+ * scenario back untouched, exactly as the browser sends it, found four rewrites:
  * <ul>
  *   <li>Synapses: reading the synapses rewrote the last row of synaptic dynamics with the key of a
  *       synapse that has none (a depressing synapse saved as one without dynamics);</li>

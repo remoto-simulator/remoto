@@ -152,40 +152,41 @@ class TractSpikeGeneratorTest {
     }
 
     /**
-     * <b>Defeito do modelo original, caracterizado:</b> um trato gama com ordem 0 não dispara
-     * nunca, e o ReMoto 4 reproduz isso fielmente.
+     * <b>A defect of the original model, characterized:</b> a gamma tract of order 0 never fires, and
+     * ReMoto 4 reproduces that faithfully.
      *
-     * <p>O limiar do processo gama é {@code Draws.gamma(1/ordem, ordem)}, que multiplica
-     * {@code ordem} sorteios uniformes e devolve {@code -(1/ordem)·log(produto)}. Com
-     * <b>ordem 0</b> o laço não roda, o produto fica 1, o logaritmo dá 0, e o resultado é
-     * {@code -Infinity · 0 = NaN}. Como {@code yInt >= NaN} é sempre falso, o trato anota o disparo
-     * inicial do {@code reset()} e fica mudo pelo resto da simulação. (Com ordem entre 0 e 1 o
-     * limiar saía exatamente 0 e o trato disparava a cada passo; desde o motor {@code gam1} a ordem
-     * fracionária é um processo gama de verdade, ver
+     * <p>The threshold of the gamma process is {@code Draws.gamma(1/order, order)}, which multiplies
+     * {@code order} uniform draws and returns {@code -(1/order)·log(product)}. With <b>order 0</b> the
+     * loop does not run, the product stays 1, the logarithm is 0, and the result is
+     * {@code -Infinity · 0 = NaN}. Since {@code yInt >= NaN} is always false, the tract records the
+     * initial spike of {@code reset()} and is mute for the rest of the simulation. (With an order
+     * between 0 and 1 the threshold came out exactly 0 and the tract fired at every step; since engine
+     * {@code gam1} a fractional order is a true gamma process, see
      * {@link #aFractionalOrderFiresAtTheDeclaredRateWithItsOwnVariation}.)
      *
-     * <p><b>Isto não é borda teórica: é o estado do banco original.</b> As 18 linhas de
-     * {@code NEURON_TYPE} com distribuição {@code 'Gm'} do banco têm todas {@code STD = 0} e estão
-     * todas ativas, porque o DAO original nunca gravou a ordem do processo (ver {@code MODEL-NOTES.md},
-     * seção 4). O código original faz exatamente a mesma conta,
-     * em {@code remoto/src/br/remoto/model/Neuron/NeuralTract.java} linha 73, com
-     * {@code Distribution.gammaPoint} idêntico a {@code Draws.gamma}. Ou seja: <b>no ReMoto
-     * original, selecionar comando descendente gama resultava em nenhum comando descendente.</b>
+     * <p><b>This is not a theoretical edge: it is the state of the original database.</b> The 18 rows
+     * of {@code NEURON_TYPE} with distribution {@code 'Gm'} in the database all have {@code STD = 0}
+     * and are all active, because the original DAO never stored the order of the process (see
+     * {@code MODEL-NOTES.md}, section 4). The original code does exactly the same arithmetic, in
+     * {@code remoto/src/br/remoto/model/Neuron/NeuralTract.java} line 73, with a
+     * {@code Distribution.gammaPoint} identical to {@code Draws.gamma}. That is: <b>in the original
+     * ReMoto, choosing a gamma descending command gave no descending command.</b>
      *
-     * <p>Medido num cenário: {@code projectfr-descending-command} com a ordem removida deu
-     * <b>400 disparos</b> no trato — exatamente um por fibra, o do reset — e <b>0 disparos</b> no
-     * sóleo, contra 358 com a ordem 10. A simulação completou os 2000 ms e reportou sucesso.
+     * <p>Measured in a scenario: {@code projectfr-descending-command} with the order removed gave
+     * <b>400 spikes</b> in the tract — exactly one per fibre, that of the reset — and <b>0 spikes</b>
+     * in the soleus, against 358 with order 10. The simulation completed the 2000 ms and reported
+     * success.
      *
-     * <p>Os 45 cenários públicos escapam porque as conversões do {@code projectFR} e do
-     * {@code ReMoto_AIDP} trouxeram a ordem explícita, que o ReMoto 4 grava em
-     * {@code legacy.settings.tractStd}. Quem monta um trato gama na interface e deixa a ordem em
-     * zero, não.
+     * <p>The public scenarios escape it because every gamma tract that is on in them has its order in
+     * {@code legacy.settings.tractStd}, where ReMoto 4 stores it (counted on 2026-12-22); the
+     * conversions of {@code projectFR} and {@code ReMoto_AIDP} brought it explicitly. A gamma tract
+     * made in the interface with the order left at zero does not escape it.
      *
-     * <p><b>Por que não está corrigido:</b> corrigir exige escolher uma ordem, e a ordem não é
-     * constante do modelo — é função do nível de força (7 em 10% da CVM a 2 em 80%, Watanabe et al.
-     * 2013). Escolher por conta própria mudaria 17 referências e falsificaria o nível de força que
-     * cada configuração representa. É decisão dos autores. Este teste existe para que o
-     * comportamento esteja pinado e visível, e não descoberto outra vez por acidente.
+     * <p><b>Why it is not corrected:</b> correcting it means choosing an order, and the order is not a
+     * constant of the model — it is a function of the force level (7 at 10% of the MVC to 2 at 80%,
+     * Watanabe et al. 2013). Choosing one here would change 17 references and falsify the force level
+     * that each configuration stands for. It is a decision of the authors. This test exists so that the
+     * behaviour is pinned and visible, and not discovered by accident once more.
      */
     @Test
     void ordemZeroNoProcessoGamaDeixaOTratoMudo() {

@@ -114,7 +114,7 @@ class MiscellaneousPlacementTest {
         }
         Set<String> comLugar = new TreeSet<>(EM_OUTRA_TELA);
         TELAS.values().forEach(comLugar::addAll);
-        assertThat(comLugar).as("as constantes do cenário 24, que são as mesmas nos 45").isEqualTo(naTabela);
+        assertThat(comLugar).as("the constants of scenario 24, the same in every public scenario").isEqualTo(naTabela);
     }
 
     /**

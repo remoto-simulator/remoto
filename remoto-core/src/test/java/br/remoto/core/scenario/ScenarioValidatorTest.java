@@ -79,8 +79,8 @@ class ScenarioValidatorTest {
     /**
      * The field is optional: missing or blank, {@link Scenario#engineOrDefault()} returns
      * {@value Scenario#ENGINE_LEGACY}. Validating the identifier must not turn that omission into
-     * an error, because the 45 public scenarios and every scenario exported before this field
-     * existed depend on the default.
+     * an error: a scenario written by hand or by a script may leave it out and depends on the default.
+     * The public scenarios do not: all of them name their engine (counted on 2026-12-22).
      */
     @Test
     void aMissingOrBlankEngineFallsBackToTheDefaultWithoutError() {

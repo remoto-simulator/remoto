@@ -6,14 +6,14 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * O gradiente que distribui um parâmetro ao longo de um pool, e o ruído que se soma a ele.
+ * The gradient that spreads a parameter along a pool, and the noise added to it.
  *
- * <p>Estava sem teste nenhum, e o ruído é o caminho de um parâmetro que nenhum cenário público
- * exercita ({@code axonVelocitySTD}, zero nos 45). O ponto mais importante aqui é o <b>contrato de
- * unidades</b>: o quarto argumento de {@link Gradient#linearWithNoise} é um <b>coeficiente de
- * variação</b>, multiplicado pelo valor para dar o desvio-padrão — e não um desvio-padrão na
- * unidade do parâmetro, como o nome {@code axonVelocitySTD} sugere. Quem passar 3,3 esperando
- * "3,3 m/s" recebe desvio de 3,3 × 60 ≈ 198 m/s.
+ * <p>It had no test at all, and the noise is the path of a parameter that no public scenario turns on
+ * ({@code axonVelocitySTD}, zero in all of them on 2026-12-22). What matters most here is the
+ * <b>contract of units</b>: the fourth argument of {@link Gradient#linearWithNoise} is a
+ * <b>coefficient of variation</b>, multiplied by the value to give the standard deviation — and not a
+ * standard deviation in the unit of the parameter, as the name {@code axonVelocitySTD} suggests.
+ * Whoever passes 3.3 expecting "3.3 m/s" gets a deviation of 3.3 × 60 ≈ 198 m/s.
  */
 class GradientTest {
 

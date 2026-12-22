@@ -14,23 +14,24 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Dois mecanismos do modelo valem zero em todos os 45 cenários públicos, e por isso nenhum deles
- * é exercitado de ponta a ponta por nada:
+ * Two mechanisms that were zero in every public scenario when this test was written (2026-11-28), so
+ * that nothing exercised them from end to end:
  *
  * <ul>
- * <li>{@code gammaCa} — o nível de neuromodulação, que liga a corrente persistente de entrada
- * (PIC) no dendrito. É ele que produz a biestabilidade que o MyoGen demonstra, e é o que
- * Elias et al. 2012 e 2013 exigem. O modelo de membrana tem cobertura de unidade (0, 0,2, 0,5 e
- * 1), mas nenhum cenário público o liga.
- * Since 2026-12-05 one does: {@code bistability-spasticity}, with gammaCa = 0.3 and the
- * continuous-kinetics membrane (issue #17).</li>
- * <li>{@code axonVelocitySTD} — a dispersão da velocidade de condução. Além de valer zero nos 45,
- * <b>não é editável na interface</b>: existe no modelo e não há como chegar nele pelo editor.</li>
+ * <li>{@code gammaCa} — the level of neuromodulation, which turns on the persistent inward current
+ * (PIC) of the dendrite. It is what gives the bistability that MyoGen shows, and what Elias et al.
+ * 2012 and 2013 need. The membrane model has unit tests (0, 0.2, 0.5 and 1). Since 2026-12-05 a
+ * public scenario turns it on, {@code bistability-spasticity}, with gammaCa = 0.3 and the
+ * continuous-kinetics membrane (issue #17), and so does its calibrated clone.</li>
+ * <li>{@code axonVelocitySTD} — the spread of the conduction velocity. No public scenario turns it
+ * on (counted on 2026-12-22). The editor hid its field when this test was written; it is now with
+ * the nerve stimulation.</li>
  * </ul>
  *
- * <p>Estes testes não dizem que os valores dos cenários estão errados. Dizem que os dois
- * mecanismos <b>estão ligados ao motor</b> e mudam o que ele calcula — o que, enquanto nenhum
- * cenário público os exercitar, nada mais garante.
+ * <p>These tests do not say that the values of the scenarios are wrong. They say that the two
+ * mechanisms <b>are connected to the engine</b> and change what it computes — which nothing else
+ * assures for a mechanism that no public scenario uses. The scenario they run is configuration 17 of
+ * the old database, which leaves both at zero.
  */
 class InertMechanismsTest {
 

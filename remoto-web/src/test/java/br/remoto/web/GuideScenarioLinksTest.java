@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Each scenario of the guide opens in the simulator (Phase 5, "research loop": the guide described
- * the 45 public scenarios, and the reader then had to look each one up by name in the list of the
+ * the public scenarios, and the reader then had to look each one up by name in the list of the
  * simulator). The link is {@code simulator/<language>/?scenario=<id>}, which the page answers by
  * opening that scenario in the list, in view.
  *
