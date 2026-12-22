@@ -20,6 +20,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **Why a weaker noise of each motoneuron of its own does not give the irregularity, the coherence
+  and the force of people together in every seed** (issue #178): section 40 of `MODEL-NOTES.md`
+  measures the excitatory noise of 125 inputs/s with `GMAX` 3000 to 9000 at the level, with the
+  commands of the clones A28 and A29 and deeper slow inputs. In the triceps surae at 30% MVC, `GMAX`
+  9000 with a slow input of 7% puts the ten measures inside the range of people in one seed of
+  three; in the other two the coherence between the GM and the GL is below the lowest person (0.128
+  and 0.124, against 0.138), and with a deeper input the torque SD of one seed is above the most
+  variable person. In the TA at 20% the coherence of the lowest person comes with a force CV above
+  every person. Two new rows of the validity matrix. No default, no public scenario and no clone
+  changes.
 - **Public scenario A41, `recruitment-triceps-maximal-torque-calibrated`** (issue #176): the maximal
   contraction of the triceps surae of A21 with the calibrated profile of the ankle and the torque of
   people. The specific tension is 38 N/cm² in place of the 61 of Arnold et al. (2010), and the twitch

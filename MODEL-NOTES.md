@@ -58,6 +58,7 @@ The status is what the comparison found, in its condition only:
 | Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) and between two muscles, isometric plantarflexion at 10, 30 and 50% MVC, on the pool of A22 with the command of section 38 | A28 (`recruitment-triceps-coherence-30-calibrated`) at 30%; its command at the rates of A22 for 10 and 50% (not scenarios): one tract per muscle, a slow input from 1 to 5 Hz of 3% of the rate, half of it common | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | within, medians of the seeds 0.33, 0.51 and 0.20 at 10%, 0.37, 0.55 and 0.36 at 30%, 0.42, 0.43 and 0.27 at 50% (SOL, GM, GL), against medians of 0.38, 0.65 and 0.46, of 0.31, 0.60 and 0.29, and of 0.33, 0.55 and 0.36; between, 0.11 to 0.18, against 0.12 to 0.21. 15 of the 18 muscles, pairs and levels inside the range of the people, 10 inside their quartiles; the three outside are compared with one person (the GL and its two pairs at 10%) | seeds 1 to 3, 6 to 16 s, step 0.05 ms; seed 1 at 0.025 ms within 0.03 | reproduces (the depth of the slow input chosen to meet it) | section 38 |
 | Torque SD, ISI CV and discharge rate together with that coherence, isometric plantarflexion at 10, 30 and 50% MVC | as the row above | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | torque SD 0.27, 0.54 and 1.05% MVC (medians of the seeds), against medians of 0.15, 0.37 and 0.62: above every person at 10% (0.20 at most), above the third quartile at 30 and 50%; from 1 to 5 Hz, 2.4 to 3.2 times the people's. ISI CV 0.03 to 0.07, below every person at every level; 10.0 to 14.3 spikes/s, above every person in the SOL at every level and in the GM at 30%, at the fastest person in the GM at 10% and the GL at 10 and 30%, inside the range of the people at 50% | seeds 1 to 3, 6 to 16 s, step 0.05 ms | does not reproduce (the torque SD at 10%, the ISI CV, the rates); reproduces (the torque SD at 30 and 50%, above the third quartile) | section 38 |
 | ISI CV and coherence from 1 to 5 Hz together, with a noise of each motoneuron of its own, isometric plantarflexion at 30% MVC | the command of A28 with an excitatory noise of 125 inputs/s per motoneuron (`GMAX` 12000) and the rate of the tract at 99.5 spikes/s (not a scenario) | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | ISI CV 0.13 to 0.14 (medians of the seeds), against medians of 0.11 to 0.17; coherence within 0.10 to 0.12 and between 0.10, at chance, against medians of 0.29 to 0.60 and of 0.15 to 0.20. With a slow input of 9% of the rate, within 0.17 to 0.36, below the first quartile of the people in the three muscles, with a torque SD of 0.98% MVC (0.37 in the median person, 1.00 at most) | seeds 1 to 3, 6 to 16 s, step 0.05 ms; seed 1 at 0.025 ms within 0.02 | does not reproduce (the two together) | section 39 |
+| ISI CV, coherence from 1 to 5 Hz and torque SD together, with a weaker noise of each motoneuron of its own, isometric plantarflexion at 30% MVC | the command of A28 with an excitatory noise of 125 inputs/s per motoneuron (`GMAX` 9000), a slow input of 7% of the rate and the rate of the tract at 114 spikes/s (not a scenario) | Hug et al. (2021, JAP), the raw files (CC BY 4.0) | ISI CV 0.113 to 0.118 (medians of the seeds), against medians of 0.11 to 0.17; coherence within 0.22 to 0.42, at or below the first quartile of the people, and between 0.13 to 0.15; torque SD 0.89% MVC (0.37 in the median person, 1.00 at most). The coherence between the GM and the GL is 0.128 and 0.124 in two seeds of three, below the lowest person (0.138); with a slow input of 8%, the torque SD of seed 1 is 1.04% MVC | seeds 1 to 3, 6 to 16 s, step 0.05 ms; seed 1 at 0.025 ms within 0.025 | does not reproduce (the three together in every seed) | section 40 |
 | Slope of the torque SD against the mean torque, log-log, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | 0.38 (95% CI 0.26 to 0.50), against 0.80 (0.63 to 0.97); 0.62 (0.51 to 0.72) with the rate of each level calibrated on its torque | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
 | Torque SD and CV across the levels, 10 to 80% MVC | `projectfr-force-variability` with the commands of the 2013 study | Watanabe et al. (2013) (published values) | the SD rises up to 60% and falls at 70 and 80%, and the CV falls from 1.0 to 0.26%; in the people the SD rises to the end and the CV stays near 1.3% | ten seeds per level, 5 s simulated and the last 3 s analysed | does not reproduce | issue #25 |
 | CV of the torque at 5% of each one's own MVC in plantarflexion, older against young adults | A23 (`projectfr-force-variability-ageing-calibrated`) as published, against A14 with its command at 77.35 spikes/s | Tracy (2007), the abstract | 1.59 times the young (2.94 and 3.50%, against 1.82 and 2.24%), against 1.44 (1.78 and 1.24%). The depth of the slow input was fitted to that ratio, so only the part of the loss, 1.35 times, is a result | seeds 1 and 2, 8 s, 3 to 7.8 s, step 0.05 ms | open | section 35 |
@@ -136,6 +137,7 @@ The status is what the comparison found, in its condition only:
 | Coherence between two groups of units of the TA from 1 to 5 and from 15 to 30 Hz, and that of the β of the command with their trains, isometric dorsiflexion at 15 to 30% MVC, on the pool of A19 with the command of section 38 | A29 (`recruitment-ta-coherence-20-calibrated`) at 20%; its command at the rates of 15, 25 and 30% of A19 (not scenarios): a slow input from 1 to 5 Hz of 2% of the rate and a β from 15 to 30 Hz of 5% | Zicher et al. (2025), 7 people (CC BY 4.0) | from 1 to 5 Hz, medians of the seeds 0.55, 0.56, 0.57 and 0.49 at 15, 20, 25 and 30%, against medians of 0.61 to 0.66: inside the quartiles of the people at 15 to 25%, inside their range at 30%; from 15 to 30 Hz, 0.38, 0.34, 0.33 and 0.26, against 0.28, 0.32, 0.28 and 0.29: inside the quartiles at 20 and 30%, above them and inside the range at 15 and 25%. β with the trains, 0.58 to 0.68, above the EEG of every person (0.37 at most), one-sided as in section 26.3 | seeds 1 to 3, 2 to 32 s, step 0.05 ms; seed 1 at 0.025 ms within 0.04 | reproduces (the depths of the slow input and of β chosen to meet it) | section 38 |
 | Force CV, discharge rate and CoV together with those coherences, TA, 15 to 30% MVC | as the row above | Zicher et al. (2025), 7 people (CC BY 4.0) | force CV 2.68, 2.85, 3.39 and 3.63% (medians of the seeds), above the third quartile of the people at every level and above every person at 20% (2.57 at most); 17.8 to 21.8 spikes/s with a CoV of 0.054 to 0.069, against 10.0 to 16.1 and 0.134 at least: faster and more regular than every person. The β raises the mean torque 0.9 to 2.0 points above the level (medians of the seeds) | seeds 1 to 3, 2 to 32 s, step 0.05 ms | does not reproduce | section 38 |
 | CoV and coherence of the units of the TA together, with a noise of each motoneuron of its own, isometric dorsiflexion at 20% MVC | the command of A29 with an excitatory noise of 125 inputs/s per motoneuron (`GMAX` 12000) and the rate of the tract at 129 spikes/s (not a scenario) | Zicher et al. (2025), 7 people (CC BY 4.0) | CoV 0.189 (median of the seeds), against a median of 0.170; coherence between two groups of units 0.06 from 1 to 5 Hz and 0.07 from 15 to 30 Hz, at chance, against medians of 0.62 and 0.32. With the slow input and β three times as deep, 0.40 and 0.41, below the first quartile and above the third, with a force CV of 4.58% (2.57 at most in the people) | seeds 1 to 3, 2 to 32 s, step 0.05 ms; seed 1 at 0.025 ms within 0.02 | does not reproduce (the two together) | section 39 |
+| CoV, coherence of the units of the TA and force CV together, with a weaker noise of each motoneuron of its own, isometric dorsiflexion at 20% MVC | the command of A29 with an excitatory noise of 125 inputs/s per motoneuron (`GMAX` 9000), the slow input at 2.25% of the rate and β at 5.625%, and the rate of the tract at 149 spikes/s (not a scenario) | Zicher et al. (2025), 7 people (CC BY 4.0) | CoV 0.147 (median of the seeds), against a median of 0.170; coherence between two groups of units from 1 to 5 Hz 0.151, below the lowest person (0.155), with a force CV of 2.45% (2.57 at most in the people). With the slow input at 2.5% and β at 6.25%, 0.197, inside the range of people, with a force CV of 2.68%, above every person | seeds 1 to 3, 2 to 32 s, step 0.05 ms | does not reproduce (the three together) | section 40 |
 | Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m | `ankle-position-perturbations` as published (−4.30 N·m) and with no command (rest) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 37.1 N·m/rad at −4.30 N·m and 18.1 at rest, against medians of 90.9 (75.9–105.2) at −5 N·m and 51.6 (31.9–79.9) at 0 N·m; below the lowest period of every subject (45.7–90.3 and 20.1–55.6); 36.8 to 54.7 over seeds 1 to 3 and a point every 0.5 to 4 ms, with no trend in the spacing, every run below the median of every subject | seed 1 (seeds 1 to 3 in section 25.3), step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both | does not reproduce | section 25; the spacing of the points and the seeds, section 25.3 |
 | Reflex gain of the ankle against perturbations of its position, at rest and at −5 N·m | as above, and with the Ia→motoneuron conductances off | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | 25.5 N·m·s/rad at −4.30 N·m (22.4 to 26.3 over the runs of section 25.3), 2.3 times 10.94 (8.15–19.60) at −5 N·m; 1.87 at rest and with the conductances off, the floor of the method, against 6.11 (3.81–16.67) at 0 N·m | as above | does not reproduce | section 25; what sets it, sections 25.2 and 25.5 |
 | Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle | the variant of `ankle-position-perturbations` with a point every 1 ms, with `hillShortRangeStiffness` [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s) | van 't Veld et al. (2021a), 10 people (CC BY 4.0) | at −4.29 N·m K 89.7, 116.5 and 128.4 N·m/rad, against 90.9 (75.9–105.2) at −5 N·m: in the range with 30 ms, above it with 100 and 300; G 3.60, 5.88 and 8.05 N·m·s/rad, against 10.94 (8.15–19.60): below every subject; at rest unchanged (18.0) | seed 1, step 0.05 ms, the same identification, linear between two runs on either side of −4.29 N·m; τ has no source | open: K in the range for one τ of three, G below the range for all three | section 25.1 |
@@ -9491,13 +9493,153 @@ coherence from 1 to 5 Hz of three units drawn in that fifth (50 draws).
 
 **What this does not say.**
 
-- Four excitatory noises and two pairs of an excitatory and an inhibitory one; noises weaker than
-  these at the level, and a noise of many small synapses for each motoneuron, which the engine does
-  not have, were not tried. Between no noise and the people's irregularity, a part of each may be
-  reached together; the scans of section 39.2 move both at once, at other forces.
+- Four excitatory noises and two pairs of an excitatory and an inhibitory one; a noise of many small
+  synapses for each motoneuron, which the engine does not have, was not tried. Section 40 measures
+  the noises weaker than these at the level, between no noise and the people's irregularity.
 - Only the levels of the clones; the other levels of section 38.5 were not run with the noise. Three
   seeds for the rows of section 39.4, one for the scans and for section 39.5.
 - The noise was put on the command chosen in section 38; another command (a slow input of other
   bands, or shared by fewer units) was not tried with it.
 - No default, no public scenario and no clone changes: none of the noises tried gives the
   irregularity and the coherence of people together.
+
+## 40. Weaker noises of each motoneuron of its own, at the level
+
+Issue #178. Section 39 measured the two ends at the level. Without the noise, the coherence is that
+of people and the units are more regular than every person; with the noise that gives their
+irregularity, the coherence is at chance. Here the noises between the two are measured, with the
+commands of section 38.5, the measures and the people of section 38.1 and the engine of section 39
+(`…-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1`, which did not change from commit 89fcb588 to c8604920), at 0.05
+ms. The question is whether a weaker noise gives a part of the irregularity and a part of the
+coherence inside the range of people together, and with what force. The most regular person at 30%
+has an ISI CV of 0.092 in the soleus, 0.080 in the GM and 0.105 in the GL, and at 20% a CoV of 0.134
+in the TA.
+
+### 40.1 The runs
+
+- **The noise:** the excitatory noise of 125 inputs/s per motoneuron, with `GMAX` 3000, 6000 and
+  9000 (12000 in section 39).
+- **The level:** the rate of the tract is lowered by the torque each noise adds at the rate of the
+  clones, by linear interpolation between two runs as in section 39.1: 134.5, 124.5 and 114 spikes/s
+  in the triceps surae, 184, 168.5 and 149 in the TA. The torque came at 29.5 to 31.3% MVC in the
+  triceps surae and 20.0 to 20.8% in the TA.
+- **The seeds:** seed 1 for the scans; seeds 1 to 3 for the points at the edge of the range; seed 1
+  at 0.025 ms for one of them.
+- **The rule of the choice**, written before the last two scans: the point where every measure of
+  irregularity, coherence and force is inside the range of people, with the most of them inside
+  their quartiles; on a tie, the lower force. In the triceps surae the measures are ten (the torque
+  SD, the ISI CV and the coherence of each of the three muscles, and the coherence of each of the
+  three pairs); in the TA four (the force CV, the CoV, and the coherence from 1 to 5 Hz and from 15
+  to 30 Hz).
+
+### 40.2 The scans
+
+Seed 1; d is the depth of the slow input (3% in A28), b that of β (5% in A29).
+
+| triceps 30%, noise `GMAX` | d | torque (% MVC) | torque SD | ISI CV | coherence SOL / GM / GL | between |
+|---|---|---|---|---|---|---|
+| none (A28) | 3% | 30.7 | 0.559 | 0.035–0.037 | 0.35 / 0.56 / 0.36 | 0.17–0.20 |
+| 3000 | 3% | 29.5 | 0.487 | 0.041–0.042 | 0.28 / 0.47 / 0.27 | 0.14–0.17 |
+| 6000 | 3% | 29.9 | 0.483 | 0.058–0.062 | 0.15 / 0.25 / 0.15 | 0.12–0.13 |
+| 9000 | 3% | 30.8 | 0.441 | 0.089–0.095 | 0.11 / 0.16 / 0.12 | 0.10–0.11 |
+| 12000 (section 39) | 3% | 29.9 | 0.398 | 0.131–0.139 | 0.11 / 0.12 / 0.09 | 0.10–0.11 |
+| 6000 | 4.5% | 30.0 | 0.652 | 0.066–0.071 | 0.22 / 0.41 / 0.21 | 0.13–0.16 |
+| 6000 | 6% | 30.3 | 0.857 | 0.080–0.083 | 0.28 / 0.56 / 0.33 | 0.16–0.18 |
+| 9000 | 5% | 30.9 | 0.660 | 0.098–0.101 | 0.17 / 0.32 / 0.16 | 0.11–0.13 |
+| 9000 | 6% | 30.9 | 0.766 | 0.106–0.118 | 0.21 / 0.39 / 0.21 | 0.14–0.15 |
+| 9000 | 7% | 31.1 | 0.922 | 0.113–0.118 | 0.24 / 0.46 / 0.22 | 0.14–0.15 |
+| 9000 | 8% | 31.2 | 1.042 | 0.121–0.135 | 0.28 / 0.53 / 0.23 | 0.15–0.19 |
+| people, medians | | – | 0.370 | 0.113–0.165 | 0.31 / 0.60 / 0.29 | 0.15–0.20 |
+| people, lowest | | – | 0.209 | 0.080–0.105 | 0.08 / 0.24 / 0.15 | 0.10–0.14 |
+| people, highest | | – | 1.001 | 0.172–0.275 | 0.41 / 0.80 / 0.55 | 0.25–0.32 |
+
+| TA 20%, noise `GMAX` | d, b | torque (% MVC) | force CV (%) | their rate (spikes/s) | CoV | CST coh. 1–5 Hz | CST coh. 15–30 Hz |
+|---|---|---|---|---|---|---|---|
+| none (A29) | 2%, 5% | 20.8 | 2.85 | 19.5 | 0.060 | 0.56 | 0.32 |
+| 3000 | 2%, 5% | 20.1 | 2.67 | 19.0 | 0.068 | 0.44 | 0.28 |
+| 6000 | 2%, 5% | 20.2 | 2.21 | 18.3 | 0.096 | 0.27 | 0.20 |
+| 9000 | 2%, 5% | 20.0 | 2.29 | 17.1 | 0.137 | 0.13 | 0.11 |
+| 12000 (section 39) | 2%, 5% | 20.0 | 2.36 | 15.9 | 0.187 | 0.06 | 0.06 |
+| 6000 | 3%, 7.5% | 20.7 | 3.53 | 18.1 | 0.104 | 0.44 | 0.37 |
+| 9000 | 2.25%, 5.625% | 20.0 | 2.45 | 17.2 | 0.136 | 0.14 | 0.14 |
+| 9000 | 2.5%, 6.25% | 20.2 | 2.58 | 17.1 | 0.137 | 0.20 | 0.18 |
+| 9000 | 3%, 7.5% | 20.3 | 2.78 | 17.2 | 0.142 | 0.26 | 0.24 |
+| 9000 | 4%, 10% | 20.8 | 3.73 | 17.2 | 0.146 | 0.36 | 0.36 |
+| people, medians | | – | 1.36 | 11.2 | 0.170 | 0.62 | 0.32 |
+| people, lowest | | – | 1.16 | 10.4 | 0.134 | 0.155 | 0.06 |
+| people, highest | | – | 2.57 | 13.3 | 0.225 | 0.76 | 0.55 |
+
+- **The coherence falls faster than the irregularity rises.** With `GMAX` 6000 and the command of
+  the clones the ISI CV is 0.06, and the coherence is already 0.15, 0.25 and 0.15. Only `GMAX` 9000
+  brings the units to the most regular person: an ISI CV of 0.089 to 0.095, and a CoV of 0.137. Its
+  coherence is then at chance in the triceps surae, and below the lowest person in the TA.
+- **A deeper slow input brings the coherence back, makes the units less regular, and moves the force
+  more than either.** With `GMAX` 9000 in the triceps surae, d from 3 to 8% takes the ISI CV from
+  0.09 to 0.12–0.14, the coherence from 0.11–0.16 to 0.23–0.53, and the torque SD from 0.44 to 1.04%
+  MVC. The slow input moves the rate of every unit, and the ISI CV counts that too.
+- **In the triceps surae the rule takes `GMAX` 9000 with d = 7%.** With seed 1 its ten measures are
+  inside the range of people, five of them inside the quartiles. The ISI CV is inside the quartiles
+  in the soleus and the GM and below them in the GL; the coherence is below the first quartile in
+  the soleus and the GM and inside the quartiles in the GL; the torque SD is above the third
+  quartile (0.922% MVC, against 0.422, and 1.001 at most). With `GMAX` 9000 and d = 6% the ten are
+  inside too, three inside the quartiles.
+- **In the TA no scan meets the rule.** Where the coherence from 1 to 5 Hz is inside the range of
+  people, the force CV is above every person (2.58 to 3.73%).
+
+### 40.3 The edge, with seeds 1 to 3
+
+Seeds 1 to 3 at 0.05 ms (median [lowest–highest]), seed 1 at 0.025 ms, and the people (median
+[first–third quartile; lowest–highest]).
+
+| triceps 30%, `GMAX` 9000 | | torque SD | ISI CV SOL / GM / GL | coh. SOL | coh. GM | coh. GL | SOL–GM | SOL–GL | GM–GL |
+|---|---|---|---|---|---|---|---|---|---|
+| d 7% | seeds 1–3 | 0.887 [0.774–0.922] | 0.113 / 0.115 / 0.118 | 0.24 [0.23–0.25] | 0.42 [0.39–0.46] | 0.22 [0.21–0.22] | 0.141 [0.122–0.149] | 0.152 [0.125–0.168] | 0.128 [0.124–0.152] |
+| | seed 1, 0.025 ms | 0.912 | 0.113 / 0.113 / 0.127 | 0.23 | 0.43 | 0.24 | 0.149 | 0.153 | 0.159 |
+| d 8% | seeds 1–3 | 1.000 [0.890–1.042] | 0.124 / 0.129 / 0.135 | 0.27 [0.25–0.28] | 0.49 [0.44–0.53] | 0.23 [0.23–0.26] | 0.152 [0.124–0.154] | 0.171 [0.133–0.177] | 0.134 [0.117–0.191] |
+| people | | 0.370 [0.301–0.422; 0.209–1.001] | 0.123 / 0.113 / 0.165 | 0.31 [0.26–0.38; 0.08–0.41] | 0.60 [0.50–0.71; 0.24–0.80] | 0.29 [0.21–0.45; 0.15–0.55] | 0.185 [0.139–0.203; 0.104–0.275] | 0.148 [0.135–0.159; 0.115–0.253] | 0.196 [0.189–0.271; 0.138–0.319] |
+
+| TA 20%, `GMAX` 9000 | | force CV (%) | their rate (spikes/s) | CoV | CST coh. 1–5 Hz | CST coh. 15–30 Hz | β–CST coh. |
+|---|---|---|---|---|---|---|---|
+| d 2.25%, b 5.625% | seeds 1–3 | 2.45 [2.25–2.53] | 16.5 [16.4–17.2] | 0.147 [0.136–0.150] | 0.151 [0.141–0.152] | 0.15 [0.14–0.15] | 0.47 [0.47–0.49] |
+| d 2.5%, b 6.25% | seeds 1–3 | 2.68 [2.58–2.70] | 16.6 [16.4–17.1] | 0.146 [0.137–0.151] | 0.197 [0.187–0.202] | 0.18 [0.18–0.20] | 0.54 [0.52–0.54] |
+| people | | 1.36 [1.30–2.00; 1.16–2.57] | 11.2 [11.2–11.6; 10.4–13.3] | 0.170 [0.155–0.188; 0.134–0.225] | 0.62 [0.44–0.69; 0.155–0.76] | 0.32 [0.13–0.38; 0.06–0.55] | EEG 0.09 [0.02–0.15; 0.02–0.25] |
+
+- **In the triceps surae the point of the rule does not hold in the other seeds.** At d = 7%, seeds
+  2 and 3 give a coherence between the GM and the GL of 0.128 and 0.124, below the lowest person
+  (0.138); their other nine measures are inside the range of people.
+- **At d = 8% both edges fail.** That coherence is still below the lowest person in seeds 2 and 3
+  (0.134 and 0.117), and in seed 1 the torque SD, 1.042% MVC, is above the most variable person
+  (1.001). In that seed every other measure is inside the people's quartiles but the SOL–GL pair,
+  between the third quartile and the highest person.
+- **In the TA the window is empty in every seed.** At d = 2.25% with b = 5.625%, the coherence from
+  1 to 5 Hz is 0.141 to 0.152, below the lowest person (0.155), while the force CV is inside the
+  range. At d = 2.5% with b = 6.25%, the coherence is inside the range (0.187 to 0.202) and the
+  force CV above every person (2.58 to 2.70%, against 2.57).
+- **At 0.025 ms** (seed 1, triceps surae, d = 7%) the coherences move by 0.025 at most, the ISI CV
+  by 0.009 and the torque SD by 0.010% MVC.
+- **The rates stay above every person** in the soleus (11.5 to 11.7 spikes/s, against 10.3 at most)
+  and in the TA (16.4 to 17.2, against 13.3), with every noise here.
+
+### 40.4 The answer
+
+- **A weaker noise gives a part of each together only at the edges of the range of people, and not
+  in every seed:** an irregularity near or below the people's median, a coherence within each muscle
+  at or below their first quartile, and a force above their third quartile, at 0.77 to 0.92% MVC
+  against 1.00 in the most variable person.
+- **No point holds in every seed.** In the triceps surae one of the ten measures leaves the range in
+  two seeds of three: the coherence between the GM and the GL, or with a deeper slow input the
+  force. In the TA the coherence of the lowest person comes with a force CV above every person.
+- **That the force runs out first is a hypothesis, not tested here:** without the noise the force
+  for a coherence is already 2.4 to 3.2 times that of people (section 38.6), and the noise raises it
+  (section 39.5).
+- **No clone.** Since no point holds in every seed, the other levels of section 38.5 were not run.
+
+**What this does not say.**
+
+- One form of the noise was varied: 125 inputs/s, with its `GMAX`. A slower train with larger
+  synapses, or a faster one with smaller ones, was not tried at the level.
+- Only the levels of the clones. Three seeds for the rows of section 40.3, one for the scans.
+- The share of the slow input common to the three muscles (c = 0.5, section 38.4) and other commands
+  were not tried with the noise. The measure that fails in the triceps surae is a coherence between
+  two muscles, which a larger share might raise; that is untested.
+- No default, no public scenario and no clone changes.
