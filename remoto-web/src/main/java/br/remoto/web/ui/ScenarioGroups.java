@@ -128,7 +128,10 @@ final class ScenarioGroups {
                 // the clones of A16 to A18 with the continuous membrane (issue #143)
                 "recruitment-triceps-constant-5-continuous-calibrated",
                 "recruitment-triceps-constant-10-continuous-calibrated",
-                "recruitment-triceps-constant-20-continuous-calibrated");
+                "recruitment-triceps-constant-20-continuous-calibrated",
+                // the descending command that gives the coherence of people (issue #167)
+                "recruitment-triceps-coherence-30-calibrated",
+                "recruitment-ta-coherence-20-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",

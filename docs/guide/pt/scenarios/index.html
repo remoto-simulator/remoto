@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Os cenários do ReMoto, um por um</title>
   <meta name="description"
-    content="O que cada um dos 84 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 86 cenários públicos do ReMoto simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="Os cenários do ReMoto, um por um">
   <meta property="og:description"
-    content="O que cada um dos 84 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
+    content="O que cada um dos 86 cenários públicos simula, o que olhar nos resultados dele e o que mudar nele.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:locale:alternate" content="en">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guia &middot; </span><span>Cenários</span>
       </p>
-      <h1>Os 84 cenários públicos, <span class="hl">um por um</span>.</h1>
+      <h1>Os 86 cenários públicos, <span class="hl">um por um</span>.</h1>
       <p class="lede">Que experimento ou artigo cada um reproduz, o que olhar nos resultados e o que mudar nele. Esta
         página segue os grupos da barra lateral do simulador, identificados por letras em ordem de relevância
         científica: os oito temas, de A a H, e o I, os cenários de ensino, que também estão nos seus temas. Cada
@@ -107,7 +107,7 @@
             (<code>scenarios/&lt;id&gt;.json</code> na linha de comando), o link para abrir no simulador e o link para o
             arquivo JSON. Quanto tempo cada segundo simulado leva num computador pessoal está no
             <a href="../#run">guia rápido</a>.</p>
-          <p>De onde vêm os 84 cenários faz parte do que eles são:</p>
+          <p>De onde vêm os 86 cenários faz parte do que eles são:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -157,14 +157,14 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>19 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>21 cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
-              batem. Três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), oito em cima de <i>Contração em
-              trapézio do tríceps sural</i> (A16 a A18, A21, A22, e A25 a A27, que são o A16 a A18 com a membrana
-              contínua), um em cima de <i>Contração em trapézio do tibial anterior</i>
-              (A19), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
+              batem. Três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), nove em cima de <i>Contração em
+              trapézio do tríceps sural</i> (A16 a A18, A21, A22, A25 a A27, que são o A16 a A18 com a membrana
+              contínua, e A28), dois em cima de <i>Contração em trapézio do tibial anterior</i>
+              (A19 e A29), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
               de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
               saudável)</i> (G13).</dd>
           </div>
@@ -499,6 +499,20 @@
               rápidas. <b>Compare</b> com o A25 e o A26, o mesmo a 5% e a
               10%. O clone é escrito a partir do A12 e do arquivo
               <code>scenarios/calibrated/recruitment-triceps-constant-20-continuous-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-triceps-coherence-30-calibrated">
+            <b>A28 &middot; Tríceps sural a 30% da CVM com uma entrada lenta comum às suas unidades, um trato por músculo (calibrado)</b>
+            <i>16 s &middot; recruitment-triceps-coherence-30-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-coherence-30-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-coherence-30-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural do A22 mantido a 30% da CVM com um comando descendente que dá a coerência entre as unidades motoras das pessoas (issue #167, seção 38 do MODEL-NOTES.md). Cada músculo recebe um trato só seu de 400 axônios, o CM_ext o sóleo, o RBE_ext o gastrocnêmio medial e o RBI_ext o lateral, os três com as sinapses do CM_ext. A taxa de cada um, num processo gama de ordem 4, é 144,0 disparos/s, a taxa em que as chaves do A22 dão 30% dos seus 198,3 N&middot;m, vezes 1 + 0,03&middot;s(t): s é um ruído gaussiano de 1 a 5 Hz de desvio-padrão 1, metade da sua variância comum aos três tratos e metade de cada trato. A profundidade de 3% é a escolha dos autores, a coerência antes da força; a metade comum foi escolhida na calibração.</p>
+            <p>De 6 a 16 s, sementes 1 a 3, o torque é 29,9 a 30,8% de 198,3 N&middot;m. A coerência de 1 a 5 Hz entre os trens de disparo somados de dois grupos de unidades de um músculo, nos tamanhos de grupo das pessoas de Hug et al. (2021), é 0,35 a 0,38 no sóleo, 0,47 a 0,56 no gastrocnêmio medial e 0,36 a 0,40 no lateral (as medianas das sementes dentro dos quartis das pessoas, cujas medianas são 0,31, 0,60 e 0,29), e 0,12 a 0,21 entre dois músculos, contra medianas de 0,15 a 0,20; com um comando constante, 0,11 a 0,12 em todas (semente 1). O que não se reproduz: o desvio-padrão do torque, 0,45 a 0,56% do torque máximo, fica acima do terceiro quartil das pessoas (0,42); as unidades disparam a 12,7 a 12,9 disparos/s, mais rápido que as pessoas (medianas de 7,8 a 10,4); e o CV dos seus intervalos, 0,035 a 0,040, fica abaixo do de todas as pessoas (0,08 no mínimo).</p>
+            <p><b>Olhe</b> os disparos do sóleo e do gastrocnêmio medial ao lado do torque, contra os do A22: as unidades de um músculo agora aceleram e desaceleram juntas. <b>Mude</b> a semente: a série dos tratos é a da semente 1, então outra semente muda os disparos dos tratos, mas não a entrada lenta. A seção 38 do MODEL-NOTES.md tem o mesmo comando a 10 e a 50%. O clone é escrito a partir do A12 e do arquivo <code>scenarios/calibrated/recruitment-triceps-coherence-30-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-ta-coherence-20-calibrated">
+            <b>A29 &middot; Tibial anterior a 20% da CVM com uma entrada lenta e uma oscilação beta comuns às suas unidades (calibrado)</b>
+            <i>32 s &middot; recruitment-ta-coherence-20-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-coherence-20-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-coherence-20-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tibial anterior com as chaves do A19, mantido a 20% do seu torque máximo, com um comando descendente que dá a coerência entre as unidades motoras das pessoas (issue #167, seção 38 do MODEL-NOTES.md). A taxa do trato, no processo gama de ordem 4 do A11, é 197,506 disparos/s, a taxa em que as chaves do A19 dão 20% dos seus 26,49 N&middot;m com um comando constante, vezes 1 + 0,02&middot;s(t) + 0,05&middot;&beta;(t): s é um ruído gaussiano de 1 a 5 Hz e &beta; um ruído gaussiano de 15 a 30 Hz, os dois de desvio-padrão 1. A profundidade de 2% é a escolha dos autores, a coerência antes da força; os 5% de &beta; foram escolhidos na calibração, como a amplitude que põe a coerência de 15 a 30 Hz na mediana das pessoas.</p>
+            <p>De 2 a 32 s, sementes 1 a 3, o torque é 20,8 a 21,7% de 26,49 N&middot;m: o &beta; o aumenta. A coerência entre os trens de disparo somados de dois grupos de unidades, no tamanho mediano de grupo das sete pessoas de Zicher et al. (2025), é 0,55 a 0,57 de 1 a 5 Hz e 0,32 a 0,35 de 15 a 30 Hz (dentro dos quartis das pessoas, cujas medianas são 0,62 e 0,32); com um comando constante, 0,12 e 0,04 (semente 1). A coerência de &beta; com os trens, 0,65 a 0,66, fica acima da do EEG de todas as pessoas (0,25 no máximo), como deve: &beta; é o próprio comando. O que não se reproduz: o CV da força, 2,62 a 3,12%, fica acima de todas as pessoas (2,57 no máximo); as unidades disparam a 18,9 a 19,5 disparos/s, mais rápido que as pessoas (mediana de 11,2), com um CoV de 0,060 a 0,065, abaixo do de todas as pessoas (0,134 no mínimo).</p>
+            <p><b>Olhe</b> os disparos do TA ao lado da força: as unidades aceleram e desaceleram juntas, e a força com elas. <b>Mude</b> a semente: a série do trato é a da semente 1, então outra semente muda os disparos do trato, mas não a entrada lenta nem o &beta;. A seção 38 do MODEL-NOTES.md tem o mesmo comando a 15, 25 e 30%. O clone é escrito a partir do A11 e do arquivo <code>scenarios/calibrated/recruitment-ta-coherence-20-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legados</h3>

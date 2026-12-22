@@ -103,6 +103,35 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **The descending command that gives the coherence of people, in two calibrated clones** (issue #167,
+  the fourth layer of issue #152). On the pools of the third layer (A22 in the triceps surae, A11 with
+  the keys of A19 in the TA), each structure of the command the engine already has was measured alone
+  and together against the coherence between the units of people (section 38 of `MODEL-NOTES.md`): the
+  slow input is the only one that brings the coherence from 1 to 5 Hz to that of people, and the force
+  moves with it; β sets that from 15 to 30 Hz; the gamma order and a tract of fewer, larger synapses
+  make the units as irregular as the people's but, with the slow input, halve the coherence; one tract
+  per muscle alone changes nothing.
+  - **`recruitment-triceps-coherence-30-calibrated` (A28):** A22 at 30% with one tract per muscle and a
+    slow input from 1 to 5 Hz of 3% of the rate, half of it common to the three muscles. In seeds 1 to
+    3 the coherence within each muscle (0.35 to 0.56) and between two (0.12 to 0.21) is that of the
+    people of Hug et al. (2021); the torque SD, 0.45 to 0.56% MVC, is above their third quartile.
+    The same command at 10 and 50% keeps the coherence and puts the torque SD above every person at
+    10%.
+  - **`recruitment-ta-coherence-20-calibrated` (A29):** A11 with the keys of A19 at 20% and its tract at
+    197.506 spikes/s times 1 + 0.02·s(t) + 0.05·β(t), s from 1 to 5 Hz and β from 15 to 30 Hz. In
+    seeds 1 to 3 the coherence between groups of units from 1 to 5 Hz (0.55 to 0.57) and from 15 to 30
+    Hz (0.32 to 0.35) is inside the quartiles of the people of Zicher et al. (2025); the force CV,
+    2.62 to 3.12%, is above every person. The same command at 15, 25 and 30% keeps both coherences in
+    the range of the people.
+  - **What none of them gives:** the regularity of the units (ISI CV and CoV below every person), the
+    rates (above the people in the soleus and in the TA), and a force that fluctuates as little as
+    the people's for their coherence (2.4 to 3.2 times their torque SD from 1 to 5 Hz in the triceps
+    surae, a force CV above their third quartile at every level in the TA).
+  - **The choice of the authors:** the coherence before the force, a depth of 3% in the triceps surae
+    and 2% in the TA.
+  - No default changes, and the references of the other public scenarios are the same. 86 public
+    scenarios.
+
 - **The calibrated profile of the ankle** (issue #170). The calibration of issue #152 put each value
   into the clone whose row it measured; `scenarios/calibrated/profiles/ankle.profile.json` gathers
   those that hold for a muscle or a nucleus in any task (the MUAP, the conduction velocities drawn,

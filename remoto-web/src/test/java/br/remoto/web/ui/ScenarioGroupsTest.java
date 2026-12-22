@@ -198,7 +198,7 @@ class ScenarioGroupsTest {
             assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
         }
         assertThat(partes).as("calibrated/legacy in each group").containsExactly(
-                java.util.Map.entry("contraction", "14/13"), java.util.Map.entry("reflexes", "4/13"),
+                java.util.Map.entry("contraction", "16/13"), java.util.Map.entry("reflexes", "4/13"),
                 java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
                 java.util.Map.entry("proprioception", "0/10"), java.util.Map.entry("posture", "0/3"),
                 java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),

@@ -980,6 +980,8 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `recruitment-triceps-constant-5-continuous-calibrated` | *Triceps surae at 5% MVC with a constant command and the continuous membrane (calibrated)*: `recruitment-triceps-constant-5-calibrated` with the motoneurons of continuous kinetics and the rate of the tract at 67.386 spikes/s, which gives them its mean torque; the median frequency of the EMG reproduces as with pulses (issue #143) | 12 s |
 | `recruitment-triceps-constant-10-continuous-calibrated` | *Triceps surae at 10% MVC with a constant command and the continuous membrane (calibrated)*: the same from `recruitment-triceps-constant-10-calibrated`, at 75.219 spikes/s | 12 s |
 | `recruitment-triceps-constant-20-continuous-calibrated` | *Triceps surae at 20% MVC with a constant command and the continuous membrane (calibrated)*: the same from `recruitment-triceps-constant-20-calibrated`, at 86.354 spikes/s | 12 s |
+| `recruitment-triceps-coherence-30-calibrated` | *Triceps surae at 30% MVC with a slow input common to its units, one tract per muscle (calibrated)*: `recruitment-triceps-trapezoid` with the keys of `recruitment-triceps-trapezoid-calibrated`, one tract of 400 axons per muscle in a gamma process of order 4 at 144.0 spikes/s times 1 + 0.03·s(t), s Gaussian noise from 1 to 5 Hz, half of its variance common to the three muscles, at which the coherence between the units of one muscle and of two is that of people (issue #167) | 16 s |
+| `recruitment-ta-coherence-20-calibrated` | *Tibialis anterior at 20% MVC with a slow input and a beta oscillation common to its units (calibrated)*: `recruitment-ta-trapezoid` with the keys of `recruitment-ta-maximal-calibrated` and its tract at 197.506 spikes/s times 1 + 0.02·s(t) + 0.05·β(t), s Gaussian noise from 1 to 5 Hz and β from 15 to 30 Hz, at which the coherence between groups of its units in both bands is that of people (issue #167) | 32 s |
 | `m-wave-supramaximal` | *Supramaximal M wave, healthy*: `projectfr-h-reflex-m-wave-calibrated` with one pulse of 25 mA on the PTN, above every motor axon of the soleus, and 200 ms, so the twitch is seen whole; the healthy scenario of task 5 of the teaching guide (issue #113) | 0.2 s |
 | `m-wave-motoneuron-loss` | *Supramaximal M wave after motoneuron loss*: the one above with half the motoneurons of the soleus lost, from the largest (`motoneuronLoss` 0.5), and 0.65 of their fibres reinnervated by the units that stay (`reinnervation`) | 0.2 s |
 | `ankle-clonus-healthy` | *Ankle clonus test, healthy gain*: `ankle-clonus` with the Ia→motoneuron gain of the triceps surae of S0, 0.3 µS, half that of E9; the foot comes back to rest after the push (issue #113) | 6 s |
@@ -1165,6 +1167,15 @@ nucleus in any task, as the changes of a diff with their sources but without the
 the script applies it to the original before the changes of the diff (issue #170). The one profile,
 `ankle`, gathers the calibration of issue #152; no clone uses it yet (section 37 of
 `MODEL-NOTES.md`).
+`recruitment-triceps-coherence-30-calibrated` and `recruitment-ta-coherence-20-calibrated` are the
+descending command of issue #167 (section 38 of `MODEL-NOTES.md`) on the pools of the third layer:
+the rate of each tract follows a series of points every 2 ms (`tractSeries`), r·(1 + d·s(t) + b·β(t)),
+with s and β Gaussian noise filtered forward and backward and of unit SD. In the triceps surae each
+muscle has a tract of its own (`DT:RBE_ext` and `DT:RBI_ext`, with the synapses of `CM_ext`), d is
+3% and half of the variance of s is common to the three; in the TA d is 2% and b 5%. The depths are
+the choice of the authors (the coherence before the force); the share and b were chosen in the
+calibration. The same commands were measured at 10, 30 and 50% in the triceps surae and at 15 to
+30% in the TA, with seeds 1 to 3 and with seed 1 at step 0.025 ms.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`
