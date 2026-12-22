@@ -2,34 +2,83 @@ name: CI
 
 on:
   push:
-    branches: [master, "modernizacao/**"]
+    branches: [master]
     # A release tag is what deploys the server (see RELEASING.md). Pushing to master runs the tests.
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+  # Mondays: every part, whatever changed, and the parts that Windows does not run on a push.
+  schedule:
+    - cron: "0 6 * * 1"
 
 # A new push to a branch cancels the run still going for the previous one: only the latest commit
 # of a branch needs its tests, and stacked runs only wait for each other. Tags are never cancelled,
 # because their run is the server deploy, and the release script pushes master right after the tag
 # (the next SNAPSHOT); a single group for everything, as is often suggested, would let that push
-# cancel the deploy of the release.
+# cancel the deploy of the release. The event is in the name so that a push to master does not
+# cancel the weekly run, nor one started by hand.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
-  # The tests take about 20 min on one machine, most of them in remoto-core, where ten classes of
-  # long simulations make 70% of the time. So each system splits them in two jobs that run at the
-  # same time: "core" runs the tests of remoto-core in two JVMs at once (-DforkCount=2; the engine
-  # already uses every processor in the large runs, so this gains less than twice), and "resto" the
-  # tests of remoto-storage, remoto-web and remoto-cli, against remoto-core installed without its
-  # tests. Together they run exactly what ./mvnw -B verify runs.
+  # Which parts of the tests this run needs (scripts/ci-scope.sh has the rules). A push runs what
+  # the files changed since the last green run of the branch can affect: 47 of the last 150
+  # commits before 2026-12-22 changed only text, and ran the engine on two systems for it. It is the
+  # last green run, and not the commit before the push, because a run cancelled by the next push has
+  # tested nothing. A release tag, the weekly run and a run started by hand run everything.
+  scope:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      linux: ${{ steps.scope.outputs.linux }}
+      windows: ${{ steps.scope.outputs.windows }}
+      python: ${{ steps.scope.outputs.python }}
+    steps:
+      # the history, to compare with an earlier commit, without the contents of the old files
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - name: Choose the parts
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          case "$EVENT $GITHUB_REF" in
+            pull_request*) base=$PR_BASE ;;
+            "push refs/heads/"*)
+              base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=$GITHUB_REF_NAME&event=push&status=success&per_page=1" \
+                --jq '.workflow_runs[0].head_sha // ""') || base=
+              ;;
+            *) base=everything ;;
+          esac
+          if [ "$base" = everything ]; then
+            sh scripts/ci-scope.sh > scope.txt
+          else
+            echo "Compared with ${base:-no green run: every part of a push}"
+            sh scripts/ci-scope.sh "${base:-unknown}" > scope.txt
+          fi
+          cat scope.txt
+          cat scope.txt >> "$GITHUB_OUTPUT"
+
+  # The tests take about 35 min of machine time, three quarters of them in remoto-core. So each
+  # system splits them in parts that run at the same time (scripts/ci-tests.sh): three of
+  # remoto-core, each in two JVMs at once (-DforkCount=2; the engine already uses every processor in
+  # the large runs, so this gains less than twice); "editor", the two classes that sweep every
+  # screen of the editor over every scenario; and "resto", what is left of remoto-storage,
+  # remoto-web and remoto-cli. Together they run exactly what ./mvnw -B verify runs.
   build:
     name: build (${{ matrix.parte }})
+    needs: scope
     strategy:
       fail-fast: false
       matrix:
-        parte: [core, resto]
+        parte: ${{ fromJSON(needs.scope.outputs.linux) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -66,6 +115,8 @@ jobs:
   # The Python package (python/), against the runner built from this same commit: its tests read
   # a run written in the layout of the engine, and four of them run the engine itself.
   python:
+    needs: scope
+    if: needs.scope.outputs.python == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -92,9 +143,12 @@ jobs:
         run: ./mvnw -B -q -pl remoto-web -am test -Dtest=NwbExportPythonTest -Dsurefire.failIfNoSpecifiedTests=false
 
   # The same scenario with the same seed gives the same result, bit for bit, on any architecture
-  # (CONSTITUTION.md, section 2): this job runs the whole suite, golden masters generated on Linux
-  # included, on Windows (x86-64), split in the two parts of the build job. The deploy does not
-  # depend on it, so that a divergence stops nothing before someone decides what to do.
+  # (CONSTITUTION.md, section 2): this job runs the tests of remoto-core, golden masters generated on
+  # Linux included, on Windows (x86-64), in the same parts as the build job, whenever something that
+  # they depend on changed. The deploy does not depend on it, so that a divergence stops nothing
+  # before someone decides what to do. The parts "editor" and "resto", which do not test the engine,
+  # run on Windows on release tags, once a week and on demand: from the day the CI was split until
+  # 2026-12-22, they never failed there without failing on Linux too.
   #
   # macOS (arm64) runs in a workflow of its own, macos.yml, on release tags, once a week and on
   # demand. GitHub is often short of macOS machines, and a job that no machine picks up ends
@@ -102,14 +156,15 @@ jobs:
   # tag v4.2.0 and the scheduled run on d63f4b2 (run 47893840679) both ended in failure for that
   # reason alone. Apart, a missing macOS machine turns only the macOS run red; this run, which
   # deploys a release, and the release script, which refuses a commit whose CI is not green, no
-  # longer depend on it. The jobs are named "portabilidade (windows-latest, core)" and
-  # "portabilidade (windows-latest, resto)".
+  # longer depend on it. The jobs are named "portabilidade (windows-latest, core-1)" and so on.
   portabilidade:
+    needs: scope
+    if: needs.scope.outputs.windows != '[]'
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest]
-        parte: [core, resto]
+        parte: ${{ fromJSON(needs.scope.outputs.windows) }}
     runs-on: ${{ matrix.os }}
     defaults:
       run:

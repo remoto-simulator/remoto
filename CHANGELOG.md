@@ -86,6 +86,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     `MODEL-NOTES.md`, which is section 38.
   - The site, the user manual, the README, `CONTRIBUTING.md`, the template of pull requests and the
     comments of the code no longer give the number of public scenarios, which grows.
+- **The CI runs what a push can affect, on more machines at once.** No test was removed. A change of
+  text only no longer runs the engine on two systems, nor the tests of `pyremoto`
+  (`scripts/ci-scope.sh` has the rules, and compares with the last green run, so that a cancelled one
+  leaves nothing untested). The tests of `remoto-core`, 15 min on one machine, are split in three
+  jobs, and the two classes that sweep the screens of the editor have one of their own
+  (`scripts/ci-tests.sh`). On Windows a push runs the engine only; the interface and the command line
+  run there on release tags, once a week and on demand. A release tag runs everything, as before.
 
 ### Fixed
 

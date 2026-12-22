@@ -44,7 +44,8 @@ The CI refuses to deploy a tag whose version in the pom is not exactly the versi
 is the mistake of release 4.0.0, which was tagged while the pom still said `4.0.0-SNAPSHOT`.
 
 The tag is also the first test of the release on macOS arm64, in a workflow of its own
-(`.github/workflows/macos.yml`, which also runs once a week and on demand): pushes to `master` test
+(`.github/workflows/macos.yml`, which also runs once a week and on demand), and of the parts of the
+CI that Windows leaves out of a push (`editor` and `resto`): pushes to `master` test
 on Linux and Windows only, because GitHub is often short of macOS machines, and a job that no
 machine picks up ends cancelled and turns its run red. Apart, it turns only the macOS run red, and
 neither the deploy nor the release script waits for it. Look at that run after a release; if no

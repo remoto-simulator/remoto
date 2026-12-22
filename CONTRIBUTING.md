@@ -77,7 +77,7 @@ Additional rules from [CONSTITUTION.md](CONSTITUTION.md):
 - **Target branch:** open pull requests against `master`.
 - **Title and description in English:** explain the change, link the issue (`Closes #...` or `Refs #...`) and use the repository PR template (`.github/pull_request_template.md`).
 - **Keep scope focused:** follow the single-concern rule so reviewers can verify invariants easily.
-- **Green CI required:** `.github/workflows/ci.yml` runs `./mvnw -B verify` and `site-domain-test.mjs` on Linux, the `pyremoto` + `NwbExportPythonTest` suite, and the Windows portability check (`./mvnw -B verify` against the Linux-generated golden masters).
+- **Green CI required:** `.github/workflows/ci.yml` runs `./mvnw -B verify` and `site-domain-test.mjs` on Linux, the `pyremoto` + `NwbExportPythonTest` suite, and the Windows portability check (the tests of `remoto-core` against the Linux-generated golden masters). It runs the parts that your files can affect (section 6).
 - **Model or scenario changes:** explicitly note whether golden masters moved (and why) and confirm the new option defaults to off when not declared in a scenario.
 
 ## 5. Issues and pillar labels
@@ -107,13 +107,13 @@ Cross-cutting labels: `modelo` (touches numerical core and requires golden-maste
 
 ## 6. What the CI checks, and how to run each check yourself
 
-`.github/workflows/ci.yml` runs on every pull request and on every push to `master`. Each row is a job; the command is the one to run locally to reproduce a failure.
+`.github/workflows/ci.yml` runs on every pull request and on every push to `master`. The job `scope` first chooses the parts to run, by the files changed since the last green run of the branch (in a pull request, since its base): a change of text only runs `build (resto)`, whose tests read the documentation and the site; one of the interface also runs `build (editor)` and `python`; and one of the engine, the scenarios, the build or anything that no rule names runs everything below. The rules are in `scripts/ci-scope.sh`. A release tag, the weekly run (Mondays, 06:00 UTC) and *Run workflow* run every part on both systems. Each row is a job; the command is the one to run locally to reproduce a failure.
 
 | Job | Runs on | What it checks | Run it locally |
 |---|---|---|---|
-| `build` | Linux | Build and tests of the four modules, in two jobs that run at the same time: `build (core)`, the tests of `remoto-core` in two JVMs, and `build (resto)`, those of `remoto-storage`, `remoto-web` and `remoto-cli`; the site helper; and that the page of the validity matrix can be built | `./mvnw -B verify`, or the two parts as the CI runs them, `sh scripts/ci-tests.sh core` and `sh scripts/ci-tests.sh resto`; `node scripts/site-domain-test.mjs`; and `node scripts/validity-page.mjs --check` |
+| `build` | Linux | Build and tests of the four modules, in five jobs that run at the same time: `build (core-1)`, `(core-2)` and `(core-3)`, the tests of `remoto-core`; `build (editor)`, the two classes that sweep every screen of the editor; and `build (resto)`, the other tests of `remoto-storage`, `remoto-web` and `remoto-cli`; the site helper; and that the page of the validity matrix can be built | `./mvnw -B verify`, or a part as the CI runs it, such as `sh scripts/ci-tests.sh core-1`; `node scripts/site-domain-test.mjs`; and `node scripts/validity-page.mjs --check` |
 | `python` | Linux | `pyremoto` over the command-line runner, and the NWB export of the server | the commands under *Python* in section 1 |
-| `portabilidade` | Windows on every run; macOS arm64 in its own workflow, `macos.yml`, on release tags, once a week and on demand, so that a missing macOS machine does not turn the CI red | The same build and tests, in the same two parts, against the references generated on Linux: a difference is a break of bit-for-bit reproducibility | `./mvnw -B verify` on that system |
+| `portabilidade` | Windows: the three parts of `remoto-core` when the engine can be affected, and `editor` and `resto` only on release tags, once a week and on demand; macOS arm64 in its own workflow, `macos.yml`, on release tags, once a week and on demand, so that a missing macOS machine does not turn the CI red | The same build and tests, in the same parts, against the references generated on Linux: a difference is a break of bit-for-bit reproducibility | `./mvnw -B verify` on that system |
 
 The scientific reference scenarios are part of `./mvnw -B verify`, in `remoto-core`:
 
