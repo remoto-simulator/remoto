@@ -891,6 +891,31 @@ Ten seeds still estimate a standard deviation loosely: the 95% interval of the s
 itself goes from 0.69 to 1.83 times the estimate (chi-square with 9 degrees of freedom), that is,
 3.3 to 8.8% of the mean.
 
+**Release 4.8.0 gives the same numbers.** The same command, run on 22 December 2026 with engine
+`remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1`
+(tag `v4.8.0`), gave a mean of 314.0 N, a standard deviation of 15.1 N (4.8%) and runs from 291.9
+to 334.7 N: every number of the table above. The comparison is of those numbers, since the ten
+forces of the earlier run were not kept one by one. For the seed of the file there is more: the
+reference of this scenario at its declared 30 s (`full-duration-scenarios.properties`) is the same
+line in release 4.3.0 and in release 4.8.0, so none of the engine suffixes added in between changes
+its outputs.
+
+The fixed-realisation measurement of section 2 was repeated with the same release, on three seeds
+(17, 11 and 22) and five steps, from 0.05 to 0.003125 ms, on a variant of the default scenario in
+which the descending tract draws Gaussian intervals once per spike, not once per step, and the
+afferents are off. The mean force of the soleus moved, from each step to its half, by:
+
+| seed | 0.05 → 0.025 | → 0.0125 | → 0.00625 | → 0.003125 |
+|---|---|---|---|---|
+| 17 | −0.0827% | −0.0387% | −0.0175% | −0.0088% |
+| 11 | −0.0677% | −0.0429% | −0.0215% | −0.0074% |
+| 22 | −0.0736% | −0.0285% | −0.0124% | −0.0111% |
+
+The nine ratios between successive changes give an order of convergence of 1.02. The error that
+remains at 0.05 ms depends on how the remainder beyond the finest step is extrapolated: 0.14 to
+0.16% taking it as first order, 0.14 to 0.22% extrapolating each seed with its own last ratio,
+which is ill-conditioned for seed 22 (a last ratio of 1.12). The "around 0.15%" of section 2 stands.
+
 **The earlier numbers, kept as history.** With the engine of release 4.0.0 and four seeds (24, 11,
 22 and 33), in the same 5 s, step and measure: mean 271.6 N, standard deviation 11.6 N (**4.25%**),
 from 256.8 to 285.1 N (10.4% of the mean). After the correction of coincident synaptic events
