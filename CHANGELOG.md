@@ -16,10 +16,16 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.9.0. Software version on `master`: `4.9.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.
 
 ### Added
 
+- **The scale of the moment arm at the ankle, as an option** (issue #176, engine suffix `mas1`). The new
+  setting `momentArmScale`, per muscle, and the field *Scale of the moment arm* of the *Muscles and Tendons*
+  screen: the arm of the muscle times a factor, and the change of its length from 0° times the same factor.
+  With 1.25 the triceps surae has the mean arm of Klein et al. (1996). No scenario uses it: in A41 the
+  torque at 0° goes from 99 to 124 N·m (Hill) and from 113 to 141 (SOCDS), above the target of the clone, and
+  in E18 the reflex gain doubles (section 23.12 of the model notes). No reference changed.
 - **Public scenario A42, `recruitment-triceps-coherence-noise-30-calibrated`** (issue #179): the
   triceps surae of A28 at 30% MVC with a noise of each motoneuron of its own (125 inputs/s, `GMAX`
   9000) and a slow input of 7% of the rate, three quarters of it common to the three muscles. In

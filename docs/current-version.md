@@ -1256,6 +1256,15 @@ original:
   SD of the angle in the position task, 1.64 against 1.58 for S1/S0 and 2.19 against 2.07 for
   S2/S0 with the command of the article, move within the noise of the seeds (a ratio of 1.04,
   95% CI 0.96 to 1.13, and 1.06, 0.99 to 1.14, paired by seed). Those scenarios leave it off.
+- **Scale of the moment arm at the ankle** (the field of that name of the *Muscles and Tendons*
+  screen; `momentArmScale`: "nucleus" → a factor more than 0 and up to 3, issue #176, engine `mas1`):
+  the moment arm of the muscle times the factor, and the change of its musculotendon length from 0°
+  times the same factor, since the arm is the derivative of the length by the angle; the length at 0°
+  stays. It holds in every muscle and joint model. The arms of the original are fits to the leg model
+  of Arnold et al. (2010), 41 to 44 mm at 0° in the triceps surae; 1.25 gives the triceps a mean of
+  52.6 mm from −25° to 15°, against 52.8 ± 5.1 in Klein et al. (1996). No public scenario uses it: the
+  forces of the scenarios and the short arm come from the same model and make up for each other
+  (`MODEL-NOTES.md`, section 23.12). Without the key, or with 1, the arm of the original.
 - **MUAP of the Fortran ReMoto** (the *Curves of the MUAP* field of the *Muscles and EMG* screen;
   `muapModel`: "nucleus" → `"fortran"`, issue #87): the MUAP of
   `MotorUnit.f90` of ReMoto_AIDP. The original normalizes both curves of Hermite-Rodriguez to the

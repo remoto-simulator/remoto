@@ -937,6 +937,12 @@
               counted, so the
               reference length here is a choice of ReMoto, with a time constant of its own; what it changes in the
               stiffness of the ankle is in the model notes (section 25.1).</p>
+            <p id="moment-arm-scale">The torque of a muscle, in every muscle model, is its force times its
+              <b>moment arm</b>, which depends on the angle of the ankle as in the leg model of Arnold et al. (2010).
+              The key <code>momentArmScale</code> (new in ReMoto 4.9) multiplies the arm of a muscle by a factor and,
+              since the arm is the derivative of the length of the muscle with its tendon, also the change of that
+              length from 0&deg;. Without it the arm is that of the original (model notes, sections 23.11 and
+              23.12).</p>
           </li>
           <li>
             <b>Raikova</b>

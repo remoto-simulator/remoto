@@ -8,20 +8,43 @@ package br.remoto.core.model.joint;
  * outro valor, comprimento e braço ficam 0. Como no original, o ângulo do joelho chega aqui em
  * radianos e é comparado com 0 e com 90, de modo que só o joelho estendido (0) tem coeficientes.
  * Para um músculo desconhecido, os valores anteriores ficam.
+ *
+ * <p>The polynomials are fits to the leg model of Arnold et al. (2010, Ann Biomed Eng 38:269), made
+ * by L. A. Elias on 2012-05-31; they are not a measurement (MODEL-NOTES.md, section 23.11). The moment
+ * arm is the derivative of the length by the angle, so the scale of the moment arm (scenario setting
+ * "momentArmScale", issue #176) also scales the change of length from the neutral ankle; the length at
+ * 0 degrees stays. With a scale of 1 nothing is computed besides the polynomials.
  */
 public final class MusculotendonGeometry {
 
     private final String cdMuscle;
 
+    private final double momentArmScale;
+
     private double length;
     private double momentArm;
 
     public MusculotendonGeometry(String cdMuscle) {
+        this(cdMuscle, 1);
+    }
+
+    /** @param momentArmScale the factor of the moment arm and of the change of length from 0 degrees */
+    public MusculotendonGeometry(String cdMuscle, double momentArmScale) {
         this.cdMuscle = cdMuscle;
+        this.momentArmScale = momentArmScale;
     }
 
     /** Atualiza o comprimento (m) para os ângulos do tornozelo (graus) e do joelho. */
     public void updateLength(double ankleAngle, double kneeAngle) {
+        polynomialLength(ankleAngle, kneeAngle);
+        if (momentArmScale != 1) {
+            double atAngle = length;
+            polynomialLength(0, kneeAngle);
+            length = length + momentArmScale * (atAngle - length);
+        }
+    }
+
+    private void polynomialLength(double ankleAngle, double kneeAngle) {
                 
         if(cdMuscle.equals("SOL")){
 
@@ -79,6 +102,13 @@ public final class MusculotendonGeometry {
 
     /** Atualiza o braço de momento (m) para os ângulos do tornozelo (graus) e do joelho. */
     public void updateMomentArm(double ankleAngle, double kneeAngle) {
+        polynomialMomentArm(ankleAngle, kneeAngle);
+        if (momentArmScale != 1) {
+            momentArm = momentArmScale * momentArm;
+        }
+    }
+
+    private void polynomialMomentArm(double ankleAngle, double kneeAngle) {
         
         if(cdMuscle.equals("SOL")){
 

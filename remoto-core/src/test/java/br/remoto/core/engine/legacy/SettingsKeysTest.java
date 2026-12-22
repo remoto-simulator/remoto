@@ -121,6 +121,7 @@ class SettingsKeysTest {
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillActivation(MotorUnitVO.HILL_RAIKOVA);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillAcceleration(MotorUnitVO.HILL_ACCELERATION_FORTRAN);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setFatigability(0.0186);
+        ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setMomentArmScale(1.25);
         ((MotorUnitVO) conf.getMotorunitsTypes().get(0)).setHillShortRangeStiffness(new double[] {280, 0.0057, 100});
 
         LegacyConfig stored = LegacyConfigurations.store(conf, original);

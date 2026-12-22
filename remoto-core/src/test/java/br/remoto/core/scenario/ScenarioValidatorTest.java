@@ -207,6 +207,7 @@ class ScenarioValidatorTest {
         settings.put("muapFirstOrderFraction", Map.of("SOLL", 0.85));
         settings.put("hillActivation", Map.of("SOLL", "raikova"));
         settings.put("hillAcceleration", Map.of("SOLL", "fortran"));
+        settings.put("momentArmScale", Map.of("SOLL", 1.25));
         settings.put("hillShortRangeStiffness", Map.of("SOLL", List.of(280, 0.0057, 100)));
         settings.put("emgCrosstalk", Map.of("MG>SOL", 0.1, "SOL>SOL", 0.1));
         legacy.put("settings", settings);
@@ -230,6 +231,7 @@ class ScenarioValidatorTest {
                 "legacy.settings.muapFirstOrderFraction.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillActivation.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillAcceleration.SOLL: não existe neste cenário (quis dizer SOL?)",
+                "legacy.settings.momentArmScale.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.hillShortRangeStiffness.SOLL: não existe neste cenário (quis dizer SOL?)",
                 "legacy.settings.emgCrosstalk.SOL>SOL: não existe neste cenário",
                 "legacy.settings.tractStd.DT:CM_ex: não existe neste cenário (quis dizer DT:CM_ext?)",

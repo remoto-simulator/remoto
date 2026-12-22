@@ -186,6 +186,9 @@ public final class LegacyEngine implements SimulationEngine {
      *   reaches the neuron of its own nucleus with its index, as in the Fortran of the model, and no
      *   draw moves. With one nucleus and one noise nothing changes; the references of the public
      *   scenarios with more than one changed (see the CHANGELOG).</li>
+     *   <li>{@code mas1}: the moment arm of a muscle at the ankle times a factor, as an option (scenario
+     *   setting "momentArmScale", issue #176), with the change of the musculotendon length from 0° times
+     *   the same factor, since the arm is its derivative. Without the setting no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -194,7 +197,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

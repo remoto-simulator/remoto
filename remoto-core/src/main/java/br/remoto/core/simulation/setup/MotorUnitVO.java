@@ -54,6 +54,10 @@ public class MotorUnitVO implements Serializable
 	// "fortran" for that of ReMoto_AIDP; null = that of the original
 	protected String hillAcceleration;
 
+	// The scale of the moment arm of the muscle at the ankle (in the scenario settings,
+	// "momentArmScale", issue #176); null = 1, as in the original (1 is kept as null)
+	protected Double momentArmScale;
+
 	// The fatigability of the type (in the scenario settings, "muscleFatigue", issue #105): the
 	// fraction of the capacity of a unit lost in one second of full activation (1/s); 0 = the unit
 	// does not tire, as in the original
@@ -118,6 +122,18 @@ public class MotorUnitVO implements Serializable
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.hillAcceleration", "a aceleração do músculo de Hill é \"remoto\" (a do original) ou \"fortran\""));
 		this.hillAcceleration = HILL_ACCELERATION_REMOTO.equals(hillAcceleration) ? null : hillAcceleration;
 	}
+
+	public Double getMomentArmScale() {
+		return momentArmScale;
+	}
+	public void setMomentArmScale(Double scale) {
+		if( scale != null && !(scale > 0 && scale <= MOMENT_ARM_SCALE_MAX) )
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motorUnit.momentArmScale", "a escala do braço de momento é mais que 0 e no máximo 3 (1 é o braço do original)"));
+		this.momentArmScale = scale == null || scale == 1 ? null : scale;
+	}
+
+	/** The largest scale of the moment arm. */
+	public static final double MOMENT_ARM_SCALE_MAX = 3;
 
 	/** The acceleration of the Hill muscle of ReMoto_AIDP, (F_T − F·cos α)/(m·cos α). */
 	public static final String HILL_ACCELERATION_FORTRAN = "fortran";

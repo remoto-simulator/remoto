@@ -103,6 +103,8 @@ final class EditEverything {
                                         || cell.name().endsWith(".muapFirstOrderFraction")
                                         || cell.name().endsWith(".hillActivation")
                                         || cell.name().endsWith(".hillAcceleration")
+                                        // the scale of the moment arm at the ankle (issue #176)
+                                        || cell.name().endsWith(".momentArmScale")
                                         || cell.name().endsWith(".orderSeries")
                                         // the delays of the synapses of a tract drawn one by one (issue #166)
                                         || cell.name().endsWith(".synapticDelaySpread")

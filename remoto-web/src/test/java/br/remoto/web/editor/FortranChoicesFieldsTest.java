@@ -141,6 +141,22 @@ class FortranChoicesFieldsTest {
         assertThat(settings(back)).doesNotContainKeys("hillActivation", "hillAcceleration");
     }
 
+    /** Issue #176: the scale of the moment arm is one number for the muscle, and 1 leaves the settings as they were. */
+    @Test
+    void theScaleOfTheMomentArmIsOneNumberForTheMuscle() {
+        String muscle = pool("musculotendon");
+        String name = field(original(), "musculotendon", "momentArmScale");
+        assertThat(cell(original(), "musculotendon", "momentArmScale", null).value()).as("the original")
+                .isIn("1", "1.0");
+        LegacyConfig longer = saved(original(), "musculotendon", Map.of(name, "1.25"));
+        assertThat(settings(longer).get("momentArmScale")).as("only the muscle of the screen")
+                .hasToString("{" + muscle + "=1.25}");
+        assertThat(motorUnits(longer, muscle)).hasSize(3)
+                .allSatisfy(mu -> assertThat(mu.getMomentArmScale()).isEqualTo(1.25));
+        assertThat(settings(saved(longer, "musculotendon", Map.of(name, "1")))).doesNotContainKey("momentArmScale");
+        assertThat(settings(saved(original(), "musculotendon", Map.of()))).doesNotContainKey("momentArmScale");
+    }
+
     /** The Hill muscle with the activation of ReMoto_AIDP reads the Raikova-Aladjov twitch, so the screen does not dim it. */
     @Test
     void underTheHillMuscleTheRaikovaTwitchCountsOnlyWithTheRaikovaActivation() {

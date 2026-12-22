@@ -1997,17 +1997,30 @@ public final class LegacyScreens {
                                 MotorUnitVO.HILL_ACCELERATION_FORTRAN, "Of ReMoto_AIDP")
                                 .whenMissing(MotorUnitVO.HILL_ACCELERATION_REMOTO)))
                 .onlyWith(byMuscle(), ReMoto.Hill);
+        // one value for the muscle (issue #176), in every muscle model. Last, so the field names of the
+        // parts before it stay as they were
+        Part momentArm = new Part("Moment arm at the ankle (new in ReMoto 4.9)", Layout.MATRIX,
+                (conf, sel) -> firstOf(conf.getMotorUnitTypes(sel.get("pool"))),
+                item -> EditorTexts.t("Value"),
+                List.of(Field.number("Scale of the moment arm", null, "momentArmScale")
+                        .between(0.01, MotorUnitVO.MOMENT_ARM_SCALE_MAX).byDefault(1)));
         return new LegacyScreen("musculotendon", "Muscles and Tendons",
                 "The mechanics of the muscle and of its tendon, in the parameters of whichever muscle"
                         + " model is in use.",
                 List.of(new SelectorDef("pool", "Muscle", conf -> options(pools(conf, true, false)), ReMoto.SOL).marking((conf, sel) -> present(conf, ReMoto.MN), "editor.mark.mn")),
-                List.of(socds, raikova, hill, hillModels),
+                List.of(socds, raikova, hill, hillModels, momentArm),
                 (conf, sel, items) -> {
                     if (!items.get(3).isEmpty()) {
                         MotorUnitVO first = (MotorUnitVO) items.get(3).get(0);
                         for (Object o : conf.getMotorUnitTypes(sel.get("pool"))) {
                             ((MotorUnitVO) o).setHillActivation(first.getHillActivation());
                             ((MotorUnitVO) o).setHillAcceleration(first.getHillAcceleration());
+                        }
+                    }
+                    if (!items.get(4).isEmpty()) {
+                        Double scale = ((MotorUnitVO) items.get(4).get(0)).getMomentArmScale();
+                        for (Object o : conf.getMotorUnitTypes(sel.get("pool"))) {
+                            ((MotorUnitVO) o).setMomentArmScale(scale);
                         }
                     }
                     conf.setTwitchParameters(items.get(0));
@@ -2023,7 +2036,11 @@ public final class LegacyScreens {
                         "Acceleration of the Hill-type model: that of the original, (F_T\u00B7cos \u03B1 \u2212"
                                 + " F\u00B7cos\u00B2 \u03B1)/m, or that of ReMoto_AIDP, (F_T \u2212 F\u00B7cos \u03B1)/(m\u00B7cos"
                                 + " \u03B1), the first divided by cos\u00B2 \u03B1. The static equilibrium is the same; the"
-                                + " effective inertia is m\u00B7cos \u03B1 against m/cos \u03B1. One value for the muscle."));
+                                + " effective inertia is m\u00B7cos \u03B1 against m/cos \u03B1. One value for the muscle.",
+                        "Scale of the moment arm: a factor of the moment arm of the muscle at the ankle and of the"
+                                + " change of its length with the angle; the length at 0\u00B0 stays. 1 is the arm of the"
+                                + " original, a fit to the leg model of Arnold et al. (2010). One value for the muscle, in"
+                                + " every muscle model."));
     }
 
     // ------------------------------------------------------------------ apoio

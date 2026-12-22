@@ -937,6 +937,12 @@
               perturbação, comparada a 50 e 100&nbsp;ms, e não diz a partir de que comprimento o estiramento é contado; o comprimento de
               referência aqui é por isso uma escolha do ReMoto, com uma constante de tempo própria. O que ela muda na
               rigidez do tornozelo está nas notas do modelo (seção 25.1).</p>
+            <p id="moment-arm-scale">O torque de um músculo, em qualquer modelo de músculo, é a força dele vezes o seu
+              <b>braço de momento</b>, que depende do ângulo do tornozelo como no modelo de perna de Arnold et al.
+              (2010). A chave <code>momentArmScale</code> (nova no ReMoto 4.9) multiplica o braço de um músculo por um
+              fator e, como o braço é a derivada do comprimento do músculo com o tendão, também a mudança desse
+              comprimento a partir de 0&deg;. Sem ela o braço é o do original (notas do modelo, seções 23.11 e
+              23.12).</p>
           </li>
           <li>
             <b>Raikova</b>

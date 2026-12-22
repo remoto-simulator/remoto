@@ -17,7 +17,7 @@ notes, so a section cited here and not found here is in the
   anterior, A21 in the triceps surae (sections 23.7 and 23.8).
 - With the forces of the source, the triceps surae gives more torque than people. A41 takes a specific
   tension of 38 N/cm², chosen for their torque; the moment arm of the model is shorter than theirs, and
-  that is an open question (sections 23.9 to 23.11).
+  that is an open question (sections 23.9 to 23.12).
 - In the tibialis anterior the size of the fluctuations of the torque reproduces from 10 to 50% MVC, and
   their spectrum does not (section 23.1).
 - The fatigue is an option. Each type of unit stays in the class of the units of the cat, but the fast
@@ -954,7 +954,8 @@ of plantar flexion to 15° of dorsiflexion), means over the range with the devia
 - **What a constant arm of 52.8 mm would do to A41** (arithmetic, not a run), with the Hill muscle and the
   SOCDS: 125 and 142 N·m at 0°, against 111 to 114 N·m (88 to 90% of 126.7 ± 29.4 N·m; one deviation, 86 to
   140), and 139 and 142 N·m at 20° of dorsiflexion, against 151 to 154 (one deviation, 123 to 183). With the
-  Hill muscle both would be inside one deviation of people; as published, only the torque at 0° is.
+  Hill muscle both would be inside one deviation of people; as published, only the torque at 0° is. Section
+  23.12 changes the length with the arm, as it must: at 20° the torque is then 111 and 120 N·m, not 139 and 142.
 
 **Where the arms of the model come from.** The polynomials are fits to the leg model of Arnold et al.
 (2010, Ann Biomed Eng 38:269, doi 10.1007/s10439-009-9852-5), the source of the forces of the ankle profile too:
@@ -977,6 +978,71 @@ of plantar flexion to 15° of dorsiflexion), means over the range with the devia
 
 So the short arm is not a slip of ReMoto: it was carried faithfully from Arnold et al., and with it the
 61 N/cm² that make up for it. Taking the 38 N/cm² and keeping the arm uses half of that pair.
+
+### 23.12 The scale of the moment arm, and why no scenario uses it (issue #176)
+
+**The option.** `momentArmScale`, per muscle, off by default (engine `mas1`): the moment arm times a
+factor, and the change of the musculotendon length from 0° times the same factor, so that the arm stays
+the derivative of the length. The length at 0° stays. A factor of 1.25 in the soleus and the
+gastrocnemii gives the triceps surae a mean arm of 52.6 mm from −25° to 15°, weighed by the maximal
+forces, against 42.1 without it and 52.8 ± 5.1 in Klein et al. (1996). It does not change the shape of the
+curve, which still falls toward dorsiflexion.
+
+**A41 with 1.25 in the three muscles** (seed 1, the mean of 1.5 to 2.5 s, N·m):
+
+| angle (°) | −20 | −10 | 0 | 5 | 10 | 15 | 20 |
+|---|---|---|---|---|---|---|---|
+| Hill, as published | 68.9 | 86.0 | 99.2 | 103.1 | 104.2 | 100.9 | 93.8 |
+| Hill, with 1.25 | 75.6 | 102 | 124.1 | 131 | 132 | 124 | 111.0 |
+| SOCDS, as published | 118.1 | 117 | 113.2 | 110 | 105.9 | 101 | 96.0 |
+| SOCDS, with 1.25 | 148 | 147 | 141.5 | 137 | 132 | 127 | 120 |
+
+The numbers with one decimal are runs; the others are calculated, those of the Hill muscle by the static
+equilibrium of the fiber and the tendon with the activations of the run at 0°, which gives the seven runs as
+published within 0.1 N·m, and those of the SOCDS by the arms alone, since its force does not depend on the
+angle.
+
+- **At 0° the torque is exactly 1.25 times that without it**, above the 89 to 114 N·m of section 23.10.
+  With the arm, the same torque would ask for 30.4 N/cm², and the forces of people give 41 to 42 (section 23.11).
+- **At 20° of dorsiflexion it comes nearer people and does not reach them:** 111 and 120 N·m, against 123 to
+  183 (one deviation, 88 to 90% of 171.4 ± 31.7). With the Hill muscle the gain there is 1.18 and not 1.25,
+  since the muscle also stretches more per degree.
+- **The soleus alone at 0°** gives 80 N·m (Hill) and 89 N·m (SOCDS), against 107 ± 7 in Maganaris et al.
+
+**Against the perturbations of the ankle** (section 25). E18
+(`ankle-position-perturbations-calibrated`), seed 1, its command as published, cut at 12 s: the
+identification of section 25 over 10 s of perturbation, and not 18.
+
+| variant | mean torque (N·m) | G (N·m·s/rad) | G over five windows of 8 to 10 s |
+|---|---|---|---|
+| as published | −7.1 | 9.7 | 7.8 to 10.1 |
+| the arm × 1.25 | −9.9 | 20.5 | 18.7 to 22.7 |
+| the arm × 1.25 and the forces of A41 | −6.1 | 13.0 | 12.4 to 14.2 |
+| people at −5 N·m (van 't Veld et al., 2021a) | −4.91 | 10.94 (8.15–19.60) | |
+
+The arm alone about doubles the reflex gain (2.0 to 2.5 times, window by window), to the top of the range of the
+people or past it; with the forces of A41 it is 1.3 to 1.6 times and inside the range, where it already is
+without the option. The torque is not the same in the three, which also moves G, and it is one seed.
+**The stiffness K is not measured here:** over 10 s it depends on where the window starts, down to negative
+values, so these runs do not say whether the arm brings K, 39.9 N·m/rad over the 18 s as published, nearer the
+90.9 of the people. That asks for the whole 22 s, at the same torque.
+
+**Where it would be consistent to turn it on:**
+
+| scenarios | on? | why |
+|---|---|---|
+| A41 | no | with 38 N/cm² the torque at 0° leaves the range the tension was chosen for |
+| calibrated clones with the ankle fixed and the SOCDS muscle | no | the arm only multiplies the torque: spikes, forces, EMG and fractions of the maximum stay, and the absolute torque, already high with 61 N/cm², goes 25% further from people (A21) |
+| E18 | no | alone it doubles a reflex gain that is already in the range of the people; its effect on the stiffness, the one that is low, is not measured |
+| position task and clonus (E13 to E16, E19, E20, the ageing position task) | no | the muscles act on the joint by force times the square of the arm, 1.56 times with the 61 N/cm²; their commands and gains were found with the present arm (not run) |
+| imposed ankle with the Hill muscle (E11, E12, E17) | no | E17 sets the stretch of the muscle by the angle, so the option would change the stretch it is compared at; E11 is of the tibialis anterior; E12 holds a torque with a command found for the present arm (not run) |
+| the other public scenarios | no | they carry the arms of the works they come from |
+
+**What this leaves to the authors.** The arm and the specific tension have to be chosen together. With the
+arm of people, the torque of Stafilidis and Sickinger asks for about 30 N/cm², and the forces of Maganaris
+et al. and Morse et al. for about 41; no pair meets both, as those people do not agree among themselves
+(section 23.11). The tibialis anterior is a question of its own: 32.0 ± 6.3 mm in Klein et al., against 42.6
+at 0° in the model.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 

@@ -185,6 +185,17 @@ public final class LegacySettings {
     public static final String HILL_SHORT_RANGE_STIFFNESS = "hillShortRangeStiffness";
 
     /**
+     * The scale of the moment arm of a muscle at the ankle, which the original did not have:
+     * "nucleus" → a factor more than 0 and up to 3 (issue #176). The arm is the derivative of the
+     * musculotendon length by the angle, so the change of length from the neutral ankle (0°) takes the
+     * same factor and the length at 0° stays: the work of the muscle is that of its torque. It holds in
+     * every muscle model and every joint model; the arms of the original are fits to the leg model of
+     * Arnold et al. (2010), shorter in the triceps surae than those measured in people (MODEL-NOTES.md,
+     * section 23.11). Without a value, or with 1, the arm of the original.
+     */
+    public static final String MOMENT_ARM_SCALE = "momentArmScale";
+
+    /**
      * The conduction block of the motor axons, which the original did not have: "nucleus" → the
      * blocked fraction of the nucleus (from 0 to 1), counted from the slowest axon to the fastest.
      * It is the block of the Fortran version for demyelinating diseases (M. C. de Oliveira, R. N.
@@ -504,7 +515,7 @@ public final class LegacySettings {
     private static final Set<String> MAP_KEYS = Set.of(STORED_NEURONS, TRACT_STD, NERVE_STIMULUS,
             AFFERENT_GAMMA_ORDER, SYNAPSE_DISTANCE_DECAY, TRACT_SERIES, AXON_CONDUCTION_BLOCK, AXON_SEGMENT, MOTONEURON_LOSS, REINNERVATION,
             REINNERVATION_RULE, RECURRENT_DISCHARGE, FASCICULATION_RATE, FASCICULATION_ORIGIN, TRACT_SIZE_WEIGHT, TRACT_SYNAPTIC_DELAY, PERSISTENT_MODULATION, AFFERENT_LOSS, AXON_VELOCITY_DISTRIBUTION, TRACT_ORDER_SERIES, TRACT_SPIKE_TRAINS, MUAP_MODEL, MUAP_FIRST_ORDER_FRACTION, HILL_ACTIVATION,
-            HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
+            HILL_ACCELERATION, HILL_SHORT_RANGE_STIFFNESS, MOMENT_ARM_SCALE, MOTOR_UNIT_FORCE, MUSCLE_FATIGUE, MOTOR_UNIT_RAIKOVA, PERSISTENT_SODIUM, SLOW_POTASSIUM_ACTIVATION, PRESYNAPTIC_INHIBITION,
             EMG_CROSSTALK);
 
     /**
@@ -922,6 +933,13 @@ public final class LegacySettings {
                 }
             }
         }
+        if (settings.get(MOMENT_ARM_SCALE) instanceof Map<?, ?> scales && conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && scales.get(mu.getCdNucleus()) != null) {
+                    mu.setMomentArmScale(((Number) number(scales.get(mu.getCdNucleus()))).doubleValue());
+                }
+            }
+        }
         if (settings.get(HILL_SHORT_RANGE_STIFFNESS) instanceof Map<?, ?> stiffnesses && conf.getMotorunitsTypes() != null) {
             for (Object o : conf.getMotorunitsTypes()) {
                 if (o instanceof MotorUnitVO mu && stiffnesses.get(mu.getCdNucleus()) != null) {
@@ -994,7 +1012,7 @@ public final class LegacySettings {
      * {@link #TRACT_SPIKE_TRAINS} and {@link #TRACT_SYNAPTIC_DELAY}, of an afferent for
      * {@link #AFFERENT_GAMMA_ORDER} and {@link #AFFERENT_LOSS}, of a motoneuron for {@link #PERSISTENT_SODIUM}, of a motor unit
      * type for {@link #MOTOR_UNIT_FORCE} and {@link #MUSCLE_FATIGUE}; the muscle of a motor unit type for {@link #MUAP_MODEL}, {@link #MUAP_FIRST_ORDER_FRACTION}, {@link #HILL_ACTIVATION},
-     * {@link #HILL_ACCELERATION} and {@link #HILL_SHORT_RANGE_STIFFNESS}; the
+     * {@link #HILL_ACCELERATION}, {@link #HILL_SHORT_RANGE_STIFFNESS} and {@link #MOMENT_ARM_SCALE}; the
      * nucleus of a motoneuron pool for {@link #AXON_CONDUCTION_BLOCK}, {@link #AXON_SEGMENT}, {@link #MOTONEURON_LOSS}, {@link #REINNERVATION},
      * {@link #REINNERVATION_RULE}, {@link #RECURRENT_DISCHARGE}, {@link #FASCICULATION_RATE}, {@link #FASCICULATION_ORIGIN},
      * {@link #TRACT_SIZE_WEIGHT} and {@link #PERSISTENT_MODULATION}; the nucleus
@@ -1055,6 +1073,7 @@ public final class LegacySettings {
                     entries.get(HILL_ACTIVATION).add(mu.getCdNucleus());
                     entries.get(HILL_ACCELERATION).add(mu.getCdNucleus());
                     entries.get(HILL_SHORT_RANGE_STIFFNESS).add(mu.getCdNucleus());
+                    entries.get(MOMENT_ARM_SCALE).add(mu.getCdNucleus());
                 }
             }
         }
@@ -1395,6 +1414,17 @@ public final class LegacySettings {
         }
         if (!accelerations.isEmpty()) {
             settings.put(HILL_ACCELERATION, accelerations);
+        }
+        Map<String, Object> armScales = new LinkedHashMap<>();
+        if (conf.getMotorunitsTypes() != null) {
+            for (Object o : conf.getMotorunitsTypes()) {
+                if (o instanceof MotorUnitVO mu && mu.getMomentArmScale() != null) {
+                    armScales.put(mu.getCdNucleus(), mu.getMomentArmScale());
+                }
+            }
+        }
+        if (!armScales.isEmpty()) {
+            settings.put(MOMENT_ARM_SCALE, armScales);
         }
         Map<String, Object> stiffnesses = new LinkedHashMap<>();
         if (conf.getMotorunitsTypes() != null) {

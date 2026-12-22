@@ -522,6 +522,7 @@ public class Configuration implements Serializable
 					mu.setMuapFirstOrderFraction(muThis.getMuapFirstOrderFraction());
 					mu.setHillActivation(muThis.getHillActivation());
 					mu.setHillAcceleration(muThis.getHillAcceleration());
+					mu.setMomentArmScale(muThis.getMomentArmScale());
 					mu.setFatigability(muThis.getFatigability());
 					mu.setHillShortRangeStiffness(muThis.getHillShortRangeStiffness());
 

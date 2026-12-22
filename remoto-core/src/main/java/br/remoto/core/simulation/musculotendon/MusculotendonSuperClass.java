@@ -6,6 +6,7 @@ import java.util.Hashtable;
 
 import br.remoto.core.model.joint.MusculotendonGeometry;
 import br.remoto.core.simulation.setup.Configuration;
+import br.remoto.core.simulation.setup.MotorUnitVO;
 import br.remoto.core.simulation.MotorUnit;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.joint.AnkleIsometricModel;
@@ -60,7 +61,11 @@ public class MusculotendonSuperClass
 		this.gto = gto;
 		this.spindle = spindle;
 		this.cdMuscle = extrafusalMuscle.getCdMuscle();
-		this.geometry = new MusculotendonGeometry(this.cdMuscle);
+		// The scale of the moment arm (scenario settings "momentArmScale", issue #176); null = 1, the original
+		MotorUnitVO typeS = conf.getMotorUnitType(this.cdMuscle, ReMoto.S);
+		Double armScale = typeS == null ? null : typeS.getMomentArmScale();
+		this.geometry = armScale == null ? new MusculotendonGeometry(this.cdMuscle)
+				: new MusculotendonGeometry(this.cdMuscle, armScale);
 		this.conf = conf;
 		this.JointModel = conf.getCdJointModel();
 
