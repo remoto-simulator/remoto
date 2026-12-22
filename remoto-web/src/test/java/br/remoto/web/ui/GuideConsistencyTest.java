@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
@@ -19,12 +20,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Guards the guide and homepage against drifting back to removed 7-group editor menus, English
- * results-screen labels in the Portuguese guide (issue #40), and stale scenario counts (issue #42).
+ * results-screen labels in the Portuguese guide (issue #40), and stale scenario counts (issues #42 and
+ * #177).
  */
 class GuideConsistencyTest {
 
     private static final Path DOCS = Path.of("..", "docs");
-    private static final Path SCENARIOS = Path.of("..", "scenarios");
 
     private static final List<String> EN_GUIDE_PAGES = List.of(
             "guide/index.html",
@@ -106,41 +107,37 @@ class GuideConsistencyTest {
         }
     }
 
+    /**
+     * The number of public scenarios grows, and each new one made every text that gave it wrong. The
+     * texts had to give it, and this test compared it with the catalog; since issue #177 they do not,
+     * and a text that gives the total again fails here, even if the number is right today.
+     */
     @Test
-    void hardcodedScenarioCountsMatchThePublicCatalog() throws IOException {
-        long count;
-        try (Stream<Path> files = Files.list(SCENARIOS)) {
-            count = files.filter(p -> p.getFileName().toString().endsWith(".json")).count();
+    void noTextGivesTheNumberOfPublicScenarios() throws IOException {
+        Pattern total = Pattern.compile(
+                "\\b(?:(?:the|os|dos|from|all)\\s+\\d{2,3}\\s+(?:public\\s+|built-in\\s+)?(?:scenarios|cenários)"
+                        + "|\\d{2,3}\\s+(?:(?:built-in|public)\\s+scenarios|cenários\\s+(?:públicos|prontos)))\\b",
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS);
+        assertThat(total.matcher("starting from 106 built-in scenarios").find()
+                && total.matcher("a partir de 106 cenários prontos").find()
+                && total.matcher("the 106 scenarios").find()).as("the pattern finds the total").isTrue();
+
+        List<Path> texts = new ArrayList<>(List.of(
+                Path.of("..", "README.md"), Path.of("..", "CONTRIBUTING.md"),
+                Path.of("..", ".github", "pull_request_template.md"),
+                DOCS.resolve("index.html"), DOCS.resolve("pt/index.html")));
+        Stream.concat(EN_GUIDE_PAGES.stream(), PT_GUIDE_PAGES.stream()).map(DOCS::resolve).forEach(texts::add);
+        for (String lang : List.of("en", "pt")) {
+            try (Stream<Path> chapters = Files.list(Path.of("..", "scripts", "docs-pdf", lang))) {
+                chapters.sorted().forEach(texts::add);
+            }
         }
-        Pattern totalCountMention = Pattern.compile(
-                "(?:\\b(?:the|os|dos|from)\\s+(\\d{2,3})\\s+(?:public\\s+|públicos\\s+|built-in\\s+)?(?:scenarios|cenários)"
-                        + "|\\b(\\d{2,3})\\s+(?:built-in|public|públicos)\\s+(?:scenarios|cenários))\\b",
-                Pattern.CASE_INSENSITIVE);
-        for (String page : List.of(
-                "index.html", "pt/index.html",
-                "guide/index.html", "guide/pt/index.html",
-                "guide/scenarios/index.html", "guide/pt/scenarios/index.html",
-                "guide/teaching/index.html", "guide/pt/teaching/index.html",
-                "guide/simulation/index.html", "guide/pt/simulation/index.html",
-                "guide/models/index.html", "guide/pt/models/index.html",
-                "guide/scripting/index.html", "guide/pt/scripting/index.html",
-                "guide/glossary/index.html", "guide/pt/glossary/index.html")) {
-            String text = plainText(DOCS.resolve(page));
-            Matcher m = totalCountMention.matcher(text);
-            boolean matched = false;
-            while (m.find()) {
-                matched = true;
-                String num = m.group(1) != null ? m.group(1) : m.group(2);
-                int stated = Integer.parseInt(num);
-                assertThat(stated)
-                        .as("scenario count \"%s\" in %s should match scenarios/*.json (%d)",
-                                m.group(0), page, count)
-                        .isEqualTo((int) count);
-            }
-            if (page.equals("index.html") || page.endsWith("scenarios/index.html")
-                    || page.equals("guide/index.html") || page.equals("guide/pt/index.html")) {
-                assertThat(matched).as("%s should state the catalog count", page).isTrue();
-            }
+        for (Path text : texts) {
+            Matcher m = total.matcher(plainText(text));
+            assertThat(m.find())
+                    .as("%s gives the number of public scenarios, which the next one makes wrong: \"%s\"",
+                            text, m.hasMatch() ? m.group() : "")
+                    .isFalse();
         }
     }
 
