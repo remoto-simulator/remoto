@@ -112,6 +112,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of the train, no longer reaches the threshold by charge. D3, the Renshaw cells alone, has nothing of
   the profile (section 37.7 of `MODEL-NOTES.md`). Their diffs say `"compared": false`. No other
   scenario or reference changes; the four have references of their own.
+- **Three public clones of theme F with the calibrated profile of the ankle, not yet compared** (issue
+  #170, F4 to F6). Each of F1 to F3 has a clone whose diff names the profile. The command of F1 is found
+  again for the same time to fall, 72.6705 spikes/s in place of 50, and its clone lasts 3 s in place
+  of 12: with any command found again, the soleus of the Hill model has no finite value after about 3 s,
+  once the body has fallen. The command of F3 is found again for the same mean force of the soleus,
+  84.9683 spikes/s in place of 83.33. F2, the impedance of the ankle with the muscles passive, has
+  nothing of the profile (section 37.8 of `MODEL-NOTES.md`). Their diffs say `"compared": false`. No
+  other scenario or reference changes; the three have references of their own.
 - **The validity matrix as a page of the site** (issue #175). What ReMoto reproduces and what it
   does not was only in `MODEL-NOTES.md`, as a table of seven columns at the top of a file of nine
   thousand lines. The guide now has the page *Validity matrix* (`guide/validity/`, in English and in

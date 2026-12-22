@@ -191,15 +191,15 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 121 public scenarios of 2026-12-22:
-- 69 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
-- 37 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 125 public scenarios of 2026-12-22:
+- 70 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+- 40 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
   `projectfr-h-reflex-m-wave-root-calibrated`, of configuration 24 (below, issue #151, and section
-  14.4), and the 35 clones with the calibrated profile of the ankle (sections 37 and 23.10);
+  14.4), and the 38 clones with the calibrated profile of the ankle (sections 37 and 23.10);
 - 15, of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44), have "D" in 3
   to 29 of those rows, never in that of the Ia afferents of the soleus on its own S units, 800 of its
   900 motoneurons (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the 84 outside the second group has `TAU` = 1500 ms and `VARIATION` =
+- every Ia→motoneuron row of the 85 outside the second group has `TAU` = 1500 ms and `VARIATION` =
   11%, also where the type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of

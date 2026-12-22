@@ -232,7 +232,11 @@ final class ScenarioGroups {
         group("posture",
                 "projectfr-postural-control",
                 "projectfr-ankle-impedance",
-                "projectfr-hill-muscle");
+                "projectfr-hill-muscle",
+                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
+                "projectfr-postural-control-calibrated",
+                "projectfr-ankle-impedance-calibrated",
+                "projectfr-hill-muscle-calibrated");
 
         // as tarefas do ReMoto_AIDP, com os três sujeitos
         group("demyelination",

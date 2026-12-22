@@ -169,12 +169,13 @@
               contínua, A28 e A41), dois em cima de <i>Contração em trapézio do tibial anterior</i>
               (A19 e A29), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
               de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
-              saudável)</i> (G13). Os outros trinta e quatro vêm com o perfil calibrado do tornozelo (issue
+              saudável)</i> (G13). Os outros trinta e sete vêm com o perfil calibrado do tornozelo (issue
               #170, seção 37 do MODEL-NOTES.md): o A30 a A40 são o A1 a A11 com o comando reajustado para o mesmo
               torque, o B18 a B26 são o B2, o B4 a B7, o B9 e o B15 a B17 com o estímulo reajustado para a mesma
               resposta onde o perfil a muda, o E11 a E20 são o E1 a E10, com o comando do E2, do E3 a E6 e do E8
-              reajustado para o mesmo torque ou o mesmo ângulo do tornozelo, e o D5 a D8 são o D1 a D4, com o comando do D1 e do D4
-              reajustado para a mesma força; nenhuma linha da <a href="../validity/">matriz de validade</a> os mede ainda, e eles vêm marcados
+              reajustado para o mesmo torque ou o mesmo ângulo do tornozelo, o D5 a D8 são o D1 a D4, com o comando do D1 e do D4
+              reajustado para a mesma força, e o F4 a F6 são o F1 a F3, com o comando do F1 reajustado para o mesmo tempo até a queda,
+              em 3 s, e o do F3 para a mesma força; nenhuma linha da <a href="../validity/">matriz de validade</a> os mede ainda, e eles vêm marcados
               <i>atualizado, não comparado</i>.</dd>
           </div>
         </dl>
@@ -1941,9 +1942,47 @@
         <div class="prose">
           <p class="lead">O corpo, a articulação e o músculo de Hill: os cenários em que a mecânica é o assunto.</p>
         </div>
+        <ol class="cat">
+          <li id="projectfr-postural-control-calibrated">
+            <b>F4 &middot; Controle postural (calibrado)</b>
+            <i>3 s &middot; projectfr-postural-control-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-postural-control-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-postural-control-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Um corpo em pé, modelado como um pêndulo invertido sobre o tornozelo, é sustentado pelos músculos e reflexos da perna, com os parâmetros calibrados do tornozelo. <b>Olhe</b> o ângulo do tornozelo ao lado do F1: o corpo cai para trás no mesmo instante.</p>
+            <p>O F1 com o perfil calibrado do tornozelo (issue #170, seção 37.8 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é reajustado para o mesmo tempo até a queda, a medida do exemplo do projectFR. Com o perfil, os 400 axônios no intervalo de 20 ms seguram o tornozelo com -11,0 N·m de 0,5 a 1 s, contra -23,5 N·m no F1, e o corpo passa de -5° em 2066 ms, contra 1730 ms (semente 1). O intervalo é um número inteiro de ms nas tabelas legadas, então o comando passa a uma taxa constante no mesmo processo gama de ordem 25: 72,6705 disparos/s em vez de 50 passam de -5° em 1731 ms, segurando o tornozelo com -16,3 N·m. O comando reajustado para o mesmo torque segurado, 92,0 disparos/s, faz o corpo cair em 1538 ms. Com qualquer comando reajustado, depois que o corpo passa de -90° as fibras do sóleo encurtam até o ângulo de penação chegar a 90°, onde o modelo de Hill não dá número, depois de cerca de 3 s; por isso o clone dura 3 s, como o sweep do F1, em vez de 12 s. Nesses 3 s o corpo chega a -56°, contra -52° no F1. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p>O clone é escrito a partir do F1 e do arquivo
+              <code>scenarios/calibrated/projectfr-postural-control-calibrated.diff.json</code>, que dá a fonte de cada
+              mudança.</p>
+          </li>
+          <li id="projectfr-ankle-impedance-calibrated">
+            <b>F5 &middot; Impedância do tornozelo (calibrado)</b>
+            <i>2 s &middot; projectfr-ankle-impedance-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-ankle-impedance-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-ankle-impedance-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tornozelo é movido em muitas frequências ao mesmo tempo, com os músculos passivos, para medir a impedância da articulação com os parâmetros calibrados do tornozelo. <b>Olhe</b> o torque contra o ângulo ao lado do F2: é o mesmo, porque a calibração não muda os músculos passivos.</p>
+            <p>O F2 com o perfil calibrado do tornozelo (issue #170, seção 37.8 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. Ele não tem comando nem estímulo: o ângulo do tornozelo é imposto e os quatro músculos ficam passivos, como no F2, e nenhum valor do perfil age num músculo passivo, então não há o que reajustar. Nenhum motoneurônio dispara, e o torque, o ângulo, as forças e o EMG são os do F2, amostra por amostra (semente 1). <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p>O clone é escrito a partir do F2 e do arquivo
+              <code>scenarios/calibrated/projectfr-ankle-impedance-calibrated.diff.json</code>, que dá a fonte de cada
+              mudança.</p>
+          </li>
+          <li id="projectfr-hill-muscle-calibrated">
+            <b>F6 &middot; Músculo de Hill com ângulo imposto (calibrado)</b>
+            <i>1 s &middot; projectfr-hill-muscle-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-hill-muscle-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-hill-muscle-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O sóleo contrai enquanto o tornozelo vai e volta, sem reflexos, com os parâmetros calibrados do tornozelo. <b>Olhe</b> a força, o comprimento e a velocidade do músculo ao lado do F3: a mesma força média, de motoneurônios que disparam mais devagar.</p>
+            <p>O F3 com o perfil calibrado do tornozelo (issue #170, seção 37.8 do MODEL-NOTES.md): os valores que a
+              calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
+              em qualquer tarefa. O comando é reajustado para a mesma força: com o perfil, os 400 axônios no intervalo de 12 ms dão ao sóleo 225,6 N em média no segundo da corrida, um ciclo do ângulo, contra 246,9 N no F3. O intervalo é um número inteiro de ms nas tabelas legadas, então o comando passa a uma taxa constante no mesmo processo gama de ordem 10: 84,9683 disparos/s em vez de 83,33 dão 246,4 N, entre 209 e 440 N depois dos primeiros 0,2 s, contra 210 e 444 N. Para a mesma força, 276 dos 800 motoneurônios disparam, a 8,4 disparos/s em média de 0,2 a 1 s, contra 263 a 11,6 no F3 (semente 1). O comprimento e a velocidade do músculo seguem o ângulo imposto, como no F3. <b>Ainda não comparado com pessoas:</b>
+              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+            <p>O clone é escrito a partir do F3 e do arquivo
+              <code>scenarios/calibrated/projectfr-hill-muscle-calibrated.diff.json</code>, que dá a fonte de cada
+              mudança.</p>
+          </li>
+        </ol>
         <h3 id="posture-legacy">Legados</h3>
         <div class="prose">
-          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-postural-control">

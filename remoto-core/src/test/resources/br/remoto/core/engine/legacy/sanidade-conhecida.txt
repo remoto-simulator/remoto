@@ -61,6 +61,7 @@ estiramento-tornozelo-calibrated | forca-negativa
 modelo-completo | evento-fora-da-janela
 modelo-completo | forca-negativa
 projectfr-ankle-impedance | forca-negativa
+projectfr-ankle-impedance-calibrated | forca-negativa
 projectfr-antidromic-stimulation | evento-fora-da-janela
 projectfr-antidromic-stimulation-calibrated | evento-fora-da-janela
 projectfr-descending-command-calibrated | evento-fora-da-janela
@@ -70,6 +71,7 @@ projectfr-force-variability-30-calibrated | evento-fora-da-janela
 projectfr-force-variability-ageing-calibrated | evento-fora-da-janela
 projectfr-force-variability-calibrated | evento-fora-da-janela
 projectfr-hill-muscle | evento-fora-da-janela
+projectfr-hill-muscle-calibrated | evento-fora-da-janela
 projectfr-mn-pool-renshaw | evento-fora-da-janela
 projectfr-mn-pool-renshaw-calibrated | evento-fora-da-janela
 projectfr-motor-unit-pool-emg | evento-fora-da-janela
@@ -78,6 +80,8 @@ projectfr-muscle-spindle | forca-negativa
 projectfr-muscle-spindle-calibrated | forca-negativa
 projectfr-postural-control | evento-fora-da-janela
 projectfr-postural-control | forca-negativa
+projectfr-postural-control-calibrated | evento-fora-da-janela
+projectfr-postural-control-calibrated | forca-negativa
 projectfr-renshaw-injected-current | evento-fora-da-janela
 projectfr-renshaw-injected-current-calibrated | evento-fora-da-janela
 recruitment-ta-coherence-20-calibrated | evento-fora-da-janela

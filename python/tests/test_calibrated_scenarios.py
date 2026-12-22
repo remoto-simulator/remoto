@@ -20,7 +20,9 @@ _spec.loader.exec_module(calibrated)
 
 DIFFS = calibrated.diffs()
 # originals not written by the printer of the server: their clones are, from the same data
-WRITTEN_ELSEWHERE = {"bistability-spasticity"}
+# (projectfr-ankle-impedance, issue #170: one point of its imposed angle is -0.000254, which the printer
+# writes -2.54E-4)
+WRITTEN_ELSEWHERE = {"bistability-spasticity", "projectfr-ankle-impedance"}
 
 
 def _text(path: Path) -> str:
@@ -43,6 +45,7 @@ def test_there_are_the_clones_of_the_first_batch():
         "ia880-h-reflex-conditioning-calibrated",
         "m-wave-motoneuron-loss-calibrated",
         "m-wave-supramaximal-calibrated",
+        "projectfr-ankle-impedance-calibrated",
         "projectfr-antidromic-stimulation-calibrated",
         "projectfr-descending-command-calibrated",
         "projectfr-force-variability-10-calibrated",
@@ -53,10 +56,12 @@ def test_there_are_the_clones_of_the_first_batch():
         "projectfr-h-reflex-m-wave-depression-calibrated",
         "projectfr-h-reflex-m-wave-ia-calibrated",
         "projectfr-h-reflex-m-wave-root-calibrated",
+        "projectfr-hill-muscle-calibrated",
         "projectfr-isometric-closed-loop-calibrated",
         "projectfr-mn-pool-renshaw-calibrated",
         "projectfr-motor-unit-pool-emg-calibrated",
         "projectfr-muscle-spindle-calibrated",
+        "projectfr-postural-control-calibrated",
         "projectfr-reciprocal-inhibition-calibrated",
         "projectfr-renshaw-injected-current-calibrated",
         "recruitment-ta-coherence-20-calibrated",
@@ -114,8 +119,8 @@ def test_every_change_says_where_it_comes_from(diff):
 @pytest.mark.parametrize("original", sorted({json.loads(d.read_text(encoding="utf-8"))["from"] for d in DIFFS}))
 def test_the_writer_gives_back_the_original_as_the_server_wrote_it(original):
     # the clone is written as the other public scenarios are, by the printer of the server: the
-    # same writer gives back each original byte for byte, but for the one written by another
-    # printer (bistability-spasticity, issue #17), whose data it gives back
+    # same writer gives back each original byte for byte, but for those written by another
+    # printer (bistability-spasticity, issue #17, and projectfr-ankle-impedance), whose data it gives back
     text = _text(SCENARIOS / f"{original}.json")
     written = calibrated.dumps(json.loads(text))
     if original in WRITTEN_ELSEWHERE:

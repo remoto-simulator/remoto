@@ -173,12 +173,13 @@
               with the continuous membrane, A28 and A41), two on top of <i>Trapezoidal contraction of the tibialis
               anterior</i> (A19 and A29), two on top of <i>Triangular contraction of the
               tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
-              and one on top of <i>Position task (S0, healthy)</i> (G13). The other thirty-four come with the calibrated profile of the ankle
+              and one on top of <i>Position task (S0, healthy)</i> (G13). The other thirty-seven come with the calibrated profile of the ankle
               (issue #170, section 37 of MODEL-NOTES.md): A30 to A40 are A1 to A11 with their command found again
               for the same torque, B18 to B26 are B2, B4 to B7, B9 and B15 to B17 with their stimulus brought
               to the same response where the profile changes it, E11 to E20 are E1 to E10, with the command of
-              E2, E3 to E6 and E8 found again for the same torque or the same angle of the ankle, and D5 to D8 are D1 to D4, with the command of D1 and D4
-              found again for the same force; no row of the <a href="../validity/">validity matrix</a> measures them yet,
+              E2, E3 to E6 and E8 found again for the same torque or the same angle of the ankle, D5 to D8 are D1 to D4, with the command of D1 and D4
+              found again for the same force, and F4 to F6 are F1 to F3, with the command of F1 found again for the same time to fall, in 3 s,
+              and that of F3 for the same force; no row of the <a href="../validity/">validity matrix</a> measures them yet,
               and they are marked <i>updated, not compared</i>.</dd>
           </div>
         </dl>
@@ -1981,9 +1982,50 @@
           <p class="lead">The body, the joint and the Hill muscle: the scenarios where the mechanics is the
             subject.</p>
         </div>
+        <ol class="cat">
+          <li id="projectfr-postural-control-calibrated">
+            <b>F4 &middot; Postural control (calibrated)</b>
+            <i>3 s &middot; projectfr-postural-control-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-postural-control-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-postural-control-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A standing body, modelled as an inverted pendulum over the ankle, is held by the muscles and reflexes of the leg, with the calibrated parameters of the ankle. <b>Look at</b> the angle of the ankle beside F1: the body falls backwards at the same time.</p>
+            <p>F1 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.8): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its command is found again for the same time to fall, the measure of the example of projectFR. With the profile, the 400 axons at their interval of 20 ms hold the ankle with -11.0 N·m from 0.5 to 1 s, against -23.5 N·m in F1, and the body passes -5° at 2066 ms, against 1730 ms (seed 1). The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same gamma process of order 25: 72.6705 spikes/s in place of 50 pass -5° at 1731 ms, holding the ankle with -16.3 N·m. The command found again for the same torque held, 92.0 spikes/s, makes the body fall at 1538 ms. With any command found again, once the body has fallen past -90° the fibres of the soleus shorten until their pennation reaches 90°, where the Hill model gives no number, after about 3 s; so the clone lasts 3 s, as the sweep of F1 does, in place of 12 s. In those 3 s the body reaches -56°, against -52° in F1. <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p>The clone is written from F1 and the file
+              <code>scenarios/calibrated/projectfr-postural-control-calibrated.diff.json</code>, which gives the source
+              of each change.</p>
+          </li>
+          <li id="projectfr-ankle-impedance-calibrated">
+            <b>F5 &middot; Ankle impedance (calibrated)</b>
+            <i>2 s &middot; projectfr-ankle-impedance-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-ankle-impedance-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-ankle-impedance-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The ankle is moved at many frequencies at once, with the muscles passive, to measure the impedance of the joint with the calibrated parameters of the ankle. <b>Look at</b> the torque against the angle beside F2: it is the same, because the calibration does not change the passive muscles.</p>
+            <p>F2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.8): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. It has no command and no stimulus: the angle of the ankle is imposed and the four muscles stay passive, as in F2, and no value of the profile acts on a passive muscle, so there is nothing to find again. No motoneuron fires, and the torque, the angle, the forces and the EMG are those of F2, sample by sample (seed 1). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p>The clone is written from F2 and the file
+              <code>scenarios/calibrated/projectfr-ankle-impedance-calibrated.diff.json</code>, which gives the source
+              of each change.</p>
+          </li>
+          <li id="projectfr-hill-muscle-calibrated">
+            <b>F6 &middot; Hill muscle with imposed angle (calibrated)</b>
+            <i>1 s &middot; projectfr-hill-muscle-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-hill-muscle-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-hill-muscle-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The soleus contracts while the ankle moves back and forth, with no reflexes, with the calibrated parameters of the ankle. <b>Look at</b> the force, the length and the velocity of the muscle beside F3: the same mean force, from motoneurons that fire more slowly.</p>
+            <p>F3 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.8): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its command is found again for the same force: with the profile, the 400 axons at their interval of 12 ms give the soleus 225.6 N on average over the second of the run, one cycle of the angle, against 246.9 N in F3. The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same gamma process of order 10: 84.9683 spikes/s in place of 83.33 give 246.4 N, between 209 and 440 N after the first 0.2 s, against 210 and 444 N. For the same force, 276 of the 800 motoneurons fire, at 8.4 spikes/s on average from 0.2 to 1 s, against 263 at 11.6 in F3 (seed 1). The length and the velocity of the muscle follow the imposed angle, as in F3. <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p>The clone is written from F3 and the file
+              <code>scenarios/calibrated/projectfr-hill-muscle-calibrated.diff.json</code>, which gives the source
+              of each change.</p>
+          </li>
+        </ol>
         <h3 id="posture-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. This group has no calibrated scenario yet.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-postural-control">

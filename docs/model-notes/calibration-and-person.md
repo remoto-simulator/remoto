@@ -395,7 +395,8 @@ names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applie
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
 the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
 public clones of theme A (section 37.4), nine of theme B (section 37.5), ten of theme E (section
-37.6) and four of theme D (section 37.7) use the profile, and so does A41 (section 23.10), with forces of its own.
+37.6), four of theme D (section 37.7) and three of theme F (section 37.8) use the profile, and so does A41
+(section 23.10), with forces of its own.
 
 ### 37.1 The inventory
 
@@ -823,4 +824,48 @@ in E12 and E13.
   the clone fires as D3, spike by spike.
 - **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40, B18 to B26 and
   E11 to E20. Their references are in `public-scenarios.properties` (40 ms) and
+  `full-duration-scenarios.properties` (their whole duration).
+
+### 37.8 The public clones of theme F: F4 to F6
+
+The three legacy scenarios of theme F, posture and biomechanics, get a clone each, with the seed 1
+of their originals, and what their texts point at was measured in them. Where the command drives a
+contraction, it is found again by the secant, and the interval of the tract becomes a constant rate
+in the same gamma process, as in D5 and D8.
+
+| clone | original | protocol: original → clone | what is kept | clone / original (seed 1) |
+|---|---|---|---|---|
+| F4 | F1 | interval 20 ms (gamma, order 25) → 72.6705 spikes/s; 12 s → 3 s | time at which the ankle passes -5° | 1731 / 1730 ms; 2066 with the profile alone |
+| F5 | F2 | none (the angle is imposed, the muscles passive) | (no command) | the same torque, sample by sample |
+| F6 | F3 | interval 12 ms (gamma, order 10) → 84.9683 spikes/s | mean force of the soleus over the second of the run | 246.4 / 246.9 N; 225.6 with the profile alone |
+
+- **F4: the time to fall.** F1 holds the ankle still for the first second and then lets the body go,
+  and it falls backwards. The example of projectFR it comes from records the time to fall, and the
+  command is found again for it, chosen by the authors on 22/12/2026. The torque the muscles hold the
+  ankle with in that second would not keep the task: in F1 it falls from -60 N·m at 0.25 to 0.5 s to
+  -15 at 0.75 to 1 s, and with the profile it falls less, so the command that gives the same torque
+  from 0.5 to 1 s, 92.0 spikes/s, leaves more torque at the release, and the body passes -5° at 1538
+  ms. With 72.67 spikes/s the muscles hold -16.3 N·m from 0.5 to 1 s, against -23.5 in F1 and -11.0
+  with the profile alone, and the soleus fires 3356 spikes in that second, against 5288.
+- **F4: 3 s in place of 12.** With every command found again, from 1.45 to 2 times the rate of F1,
+  the run of 12 s has no finite value from 2.9 to 3.4 s on (from 7.4 s at 1.5 times): once the body
+  has fallen past -90°, the fibres of the soleus, more active, shorten to half their optimal length,
+  and their pennation reaches 90°, where the Hill model has no number. In F1 and in the copy with the
+  profile alone they stop at 0.56 and 0.57 of the optimal length, with a pennation of 57° at most, and
+  the 12 s end in numbers. The body has fallen long before, so the clone lasts 3 s, the duration of
+  the sweep in the text of F1; in them the pennation of the soleus reaches 70° and the body -56°,
+  against 39° and -52° in F1. The run of 3 s is not the start of that of 12 s (the angle differs by
+  up to 0.4°), and in it the body passes -5° at 1731 ms. The description in the file of F1 says that
+  the angle passes -5° at about 1.3 s; with the engine of this version it passes at 1730 ms in seed 1.
+- **F5: nothing of the profile.** The angle is imposed and the four muscles stay passive: no
+  motoneuron fires, and no value of the profile acts on a passive muscle. The torque, the angle, the
+  forces and the EMG are those of F2, sample by sample.
+- **F6: the same force from slower motoneurons.** The 800 motoneurons of the soleus are all of type S,
+  with the twitch tensions of the profile, 0.0238 to 1.5053 in place of 0.03 to 1.9. For the same mean
+  force, 276 fire at 8.4 spikes/s on average from 0.2 to 1 s, against 263 at 11.6 in F3, and the
+  force goes between 209 and 440 N after the first 0.2 s, against 210 and 444; the length and the
+  velocity of the muscle follow the imposed angle, as in F3. The force is steep in the rate here: from
+  0.99 to 1.02 times the rate of F3 the mean force goes from 219 to 246 N, and at 1.1 times to 330.
+- **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40, B18 to B26, E11 to
+  E20 and D5 to D8. Their references are in `public-scenarios.properties` (40 ms) and
   `full-duration-scenarios.properties` (their whole duration).

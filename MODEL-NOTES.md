@@ -276,6 +276,7 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="375-the-public-clones-of-theme-b-b18-to-b26"></a>[37.5 The public clones of theme B: B18 to B26](docs/model-notes/calibration-and-person.md#375-the-public-clones-of-theme-b-b18-to-b26)
   - <a name="376-the-public-clones-of-theme-e-e11-to-e20"></a>[37.6 The public clones of theme E: E11 to E20](docs/model-notes/calibration-and-person.md#376-the-public-clones-of-theme-e-e11-to-e20)
   - <a name="377-the-public-clones-of-theme-d-d5-to-d8"></a>[37.7 The public clones of theme D: D5 to D8](docs/model-notes/calibration-and-person.md#377-the-public-clones-of-theme-d-d5-to-d8)
+  - <a name="378-the-public-clones-of-theme-f-f4-to-f6"></a>[37.8 The public clones of theme F: F4 to F6](docs/model-notes/calibration-and-person.md#378-the-public-clones-of-theme-f-f4-to-f6)
 - <a name="38-the-descending-command-on-the-calibrated-pools-the-coherence-of-people"></a>[38. The descending command on the calibrated pools: the coherence of people](docs/model-notes/descending-command.md#38-the-descending-command-on-the-calibrated-pools-the-coherence-of-people)
   - <a name="381-the-runs-and-the-measures"></a>[38.1 The runs and the measures](docs/model-notes/descending-command.md#381-the-runs-and-the-measures)
   - <a name="382-the-pools-of-the-third-layer-with-a-constant-command"></a>[38.2 The pools of the third layer with a constant command](docs/model-notes/descending-command.md#382-the-pools-of-the-third-layer-with-a-constant-command)
