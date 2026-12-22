@@ -63,6 +63,7 @@ def test_there_are_the_clones_of_the_first_batch():
         "recruitment-ta-maximal-calibrated",
         "recruitment-ta-trapezoid-calibrated",
         "recruitment-triceps-coherence-30-calibrated",
+        "recruitment-triceps-coherence-noise-30-calibrated",
         "recruitment-triceps-constant-10-calibrated",
         "recruitment-triceps-constant-10-continuous-calibrated",
         "recruitment-triceps-constant-20-calibrated",

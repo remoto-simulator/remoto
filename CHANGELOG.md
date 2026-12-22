@@ -20,6 +20,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **Public scenario A42, `recruitment-triceps-coherence-noise-30-calibrated`** (issue #179): the
+  triceps surae of A28 at 30% MVC with a noise of each motoneuron of its own (125 inputs/s, `GMAX`
+  9000) and a slow input of 7% of the rate, three quarters of it common to the three muscles. In
+  seeds 1 to 3 the ISI CV (0.110 to 0.127), the coherence from 1 to 5 Hz within and between the
+  muscles and the torque SD (0.82 to 0.96% MVC) are all inside the range of the people of Hug et al.
+  (2021), where the units of A28 are more regular than every person. The noise, the depth and the
+  shared fraction were chosen for these measures by a rule written before the last runs: a
+  calibration, not a validation (section 41 of `MODEL-NOTES.md`). The same command does not
+  reproduce the people at 10 and 50%. A28 and every other scenario, reference and default stay as
+  they are.
 - **The forces of the triceps surae of A41 against two measurements in people** (issue #176, section
   23.11 of `MODEL-NOTES.md`). The forces of the soleus (Maganaris et al., 2001) and of the lateral
   gastrocnemius (Morse et al., 2005), over the areas of the model, are 41 and 42 N/cm², near the 38

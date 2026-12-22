@@ -16,7 +16,9 @@ notes, so a section cited here and not found here is in the
 - With those commands the units fire more regularly than those of every person (section 38.6). A
   noise of each motoneuron of its own gives the irregularity of people, but takes the coherence to
   chance (section 39). A weaker one gives a part of both only at the edges of the range of people, and
-  not in every seed (section 40).
+  not in every seed (section 40). With three quarters of the slow input common to the three muscles,
+  the triceps surae at 30% has the irregularity, the coherence and a force inside the range of people
+  in every seed; the same command does not at 10 and 50% (section 41).
 - The gamma order of the tract is inside the range of the pyramidal tract neurons of monkeys (section
   26.1).
 
@@ -24,6 +26,8 @@ notes, so a section cited here and not found here is in the
 
 - To study the common input, start from A28 (triceps surae) or A29 (tibialis anterior), knowing that
   the force fluctuates more than that of people and the units fire more regularly than theirs.
+- A42 is A28 with a noise of each motoneuron of its own and units as irregular as those of people, at
+  30% only; its force fluctuates near the most variable person (section 41).
 - The order of a gamma tract is in `legacy.settings.tractStd`, not in the column `STD`. With order 0
   the tract stays silent and the run reports success (section 4).
 - No descending spike train of a person is open: the command is judged by what it leaves in the motor
@@ -1359,7 +1363,125 @@ Seeds 1 to 3 at 0.05 ms (median [lowest–highest]), seed 1 at 0.025 ms, and the
 - One form of the noise was varied: 125 inputs/s, with its `GMAX`. A slower train with larger
   synapses, or a faster one with smaller ones, was not tried at the level.
 - Only the levels of the clones. Three seeds for the rows of section 40.3, one for the scans.
-- The share of the slow input common to the three muscles (c = 0.5, section 38.4) and other commands
-  were not tried with the noise. The measure that fails in the triceps surae is a coherence between
-  two muscles, which a larger share might raise; that is untested.
+- Other commands were not tried with the noise. The measure that fails in the triceps surae is a
+  coherence between two muscles; section 41 raises the share of the slow input common to the three.
 - No default, no public scenario and no clone changes.
+
+## 41. A slow input three quarters common, with the noise of each motoneuron of its own (A42)
+
+Issue #179. In section 40, the noise of 125 inputs/s with `GMAX` 9000 and a slow input of 7% put the
+ten measures of the triceps surae at 30% inside the range of people in seed 1; in seeds 2 and 3 the
+coherence between the GM and the GL was below the lowest person. The slow input of each muscle is
+s_m = √c · s_common + √(1 − c) · s_own,m, with c = 0.5 in A28 and in section 40 (sections 38.4 and
+38.5). Here c is raised, with the noise, the measures, the people and the rule of section 40.1, and
+the engine of section 39, which did not change from commit 89fcb588 to 49fac425.
+
+### 41.1 The runs
+
+- **The shared fraction:** c = 0.75 and 1, with d = 6 and 7%, the noise of 125 inputs/s with `GMAX`
+  9000 and the rate of the tract of section 40 (114 spikes/s), seed 1. The torque came at 30.9 to
+  31.1% MVC.
+- **The point the rule takes,** with seeds 1 to 3 and with seed 1 at 0.025 ms; c = 0.75 with d = 6%,
+  with seeds 2 and 3.
+- **The other levels of section 38.5,** 10 and 50%, with that command: the rate of the tract by
+  linear interpolation between two runs (69 and 79 spikes/s at 10%, 140 and 155 at 50%; 99.338 and
+  177.25 without the noise), then seeds 1 to 3.
+
+### 41.2 The shared fraction at 30%
+
+Seed 1; the torque SD from 1 to 5 Hz in brackets.
+
+| c | d | torque SD | ISI CV | coherence SOL / GM / GL | SOL–GM | SOL–GL | GM–GL |
+|---|---|---|---|---|---|---|---|
+| 0.5 (section 40) | 6% | 0.766 (0.747) | 0.106–0.118 | 0.21 / 0.39 / 0.21 | 0.135 | 0.151 | 0.142 |
+| 0.5 (section 40) | 7% | 0.922 (0.804) | 0.113–0.118 | 0.24 / 0.46 / 0.22 | 0.141 | 0.152 | 0.152 |
+| 0.75 | 6% | 0.755 (0.763) | 0.105–0.114 | 0.21 / 0.40 / 0.20 | 0.151 | 0.168 | 0.168 |
+| 0.75 | 7% | 0.868 (0.870) | 0.112–0.119 | 0.26 / 0.47 / 0.23 | 0.197 | 0.189 | 0.212 |
+| 1 | 6% | 0.757 (0.797) | 0.103–0.111 | 0.22 / 0.39 / 0.21 | 0.218 | 0.227 | 0.207 |
+| 1 | 7% | 0.931 (0.997) | 0.112–0.120 | 0.25 / 0.46 / 0.25 | 0.267 | 0.260 | 0.248 |
+| people, medians | | 0.370 (0.189) | 0.113–0.165 | 0.31 / 0.60 / 0.29 | 0.185 | 0.148 | 0.196 |
+| people, lowest | | 0.209 | 0.080–0.105 | 0.08 / 0.24 / 0.15 | 0.104 | 0.115 | 0.138 |
+| people, highest | | 1.001 | 0.172–0.275 | 0.41 / 0.80 / 0.55 | 0.275 | 0.253 | 0.319 |
+
+- **The shared fraction moves the coherence between the muscles, not that within them nor the
+  irregularity.** At d = 7%, from c = 0.5 to 1 the coherence between the GM and the GL goes from
+  0.152 to 0.248; within each muscle it moves by 0.032 at most, and the ISI CV by 0.003.
+- **It moves the force little.** The torque SD from 1 to 5 Hz rises with c (0.80, 0.87 and 1.00 at
+  d = 7%), as the issue supposed, but the whole torque SD does not follow it in seed 1 (0.92, 0.87
+  and 0.93), and it moves as much between seeds at the same c (0.77 to 0.92 at c = 0.5, section
+  40.3).
+- **c = 1 takes the coherence between the soleus and the GL above the highest person** at d = 7%
+  (0.260, against 0.253): in people the pairs differ (medians 0.148 to 0.196), and one c gives the
+  three the same.
+- **The rule takes c = 0.75 with d = 7%:** the ten measures inside the range of people, five inside
+  the quartiles, as c = 0.5 at d = 7% in this seed, with a lower force.
+
+### 41.3 Seeds 1 to 3, and 0.025 ms
+
+Seeds 1 to 3 at 0.05 ms (median [lowest–highest]), seed 1 at 0.025 ms, and the people (median
+[first–third quartile; lowest–highest]).
+
+| c 0.75 | | torque SD | ISI CV SOL / GM / GL | coh. SOL | coh. GM | coh. GL | SOL–GM | SOL–GL | GM–GL |
+|---|---|---|---|---|---|---|---|---|---|
+| d 7% | seeds 1–3 | 0.868 [0.815–0.956] | 0.114 / 0.116 / 0.119 | 0.24 [0.24–0.26] | 0.41 [0.41–0.47] | 0.23 [0.21–0.23] | 0.185 [0.159–0.197] | 0.189 [0.175–0.197] | 0.155 [0.146–0.212] |
+| | seed 1, 0.025 ms | 0.936 | 0.115 / 0.119 / 0.115 | 0.27 | 0.46 | 0.25 | 0.181 | 0.202 | 0.202 |
+| d 6% | seeds 1–3 | 0.755 [0.711–0.828] | 0.105 / 0.110 / 0.114 | 0.20 [0.19–0.21] | 0.38 [0.34–0.40] | 0.19 [0.18–0.20] | 0.151 [0.139–0.165] | 0.164 [0.138–0.168] | 0.144 [0.1375–0.168] |
+| people | | 0.370 [0.301–0.422; 0.209–1.001] | 0.123 / 0.113 / 0.165 | 0.31 [0.26–0.38; 0.08–0.41] | 0.60 [0.50–0.71; 0.24–0.80] | 0.29 [0.21–0.45; 0.15–0.55] | 0.185 [0.139–0.203; 0.104–0.275] | 0.148 [0.135–0.159; 0.115–0.253] | 0.196 [0.189–0.271; 0.1377–0.319] |
+
+- **With c = 0.75 and d = 7% the ten measures are inside the range of people in the three seeds,**
+  four or five of them inside the quartiles. The ISI CV of the soleus and the GM, and the coherence
+  between the soleus and the GM, are inside the quartiles in every seed; the coherence within the
+  soleus and the GM is below the first quartile in every seed.
+- **Two measures are near an edge.** The torque SD reaches 0.956% MVC in seed 3, against 1.001 in
+  the most variable person, and the coherence between the GM and the GL is 0.146 in seed 2, against
+  0.1377 in the lowest.
+- **At d = 6% the point does not hold:** the coherence between the GM and the GL is 0.1375 in seed
+  2, below the lowest person, and the ISI CV of the GL 0.101 in seed 3, below the most regular
+  person (0.105).
+- **At 0.025 ms** (seed 1, d = 7%) the coherences move by 0.023 at most, the ISI CV by 0.007 and the
+  torque SD by 0.068% MVC, to 0.936, still below the most variable person.
+- **The rates are those of section 40:** 11.6 to 11.7 spikes/s in the soleus, above every person
+  (10.3 at most), and 11.2 to 11.7 in the gastrocnemii, inside their range.
+
+### 41.4 The other levels
+
+Seeds 1 to 3 (median [lowest–highest]), with the rate of the tract at the level (66.2 spikes/s at
+10%, 155 at 50%), and the people (median [first–third quartile; lowest–highest], or one person).
+
+| level | | torque (% MVC) | torque SD | ISI CV SOL / GM / GL | coherence SOL / GM / GL | between | rate SOL / GM / GL (spikes/s) |
+|---|---|---|---|---|---|---|---|
+| 10% | seeds 1–3 | 10.1 [10.0–10.1] | 0.422 [0.376–0.428] | 0.284 / 0.280 / 0.269 | 0.16 / 0.25 / 0.11 | 0.10–0.13 | 7.4 / 7.4 / 7.7 |
+| | people | – | 0.151 [0.144–0.169; 0.092–0.200] | 0.105 / 0.104 / 0.179, at most 0.298 / 0.238 / 0.517 | 0.38 / 0.65 / 0.46 (one person), at least 0.21 / 0.30 | SOL–GM 0.21 [0.13–0.25; 0.08–0.26]; the others one person, 0.12 | 7.0 / 8.4 / 7.7 |
+| 50% | seeds 1–3 | 50.9 [50.3–51.4] | 1.490 [1.476–1.724] | 0.070 / 0.111 / 0.118 | 0.39 / 0.46 / 0.26 | 0.18–0.24 | 13.9 / 12.7 / 12.4 |
+| | people | – | 0.619 [0.479–0.694; 0.303–1.532] | 0.182 / 0.124 / 0.182, at least 0.126 / 0.102 / 0.125 | 0.33 / 0.55 / 0.36 | 0.14–0.21 (medians) | 8.0 / 13.0 / 11.6 |
+
+- **At 10% the units are more irregular than every person in the GM**, with the same noise and a
+  lower rate of the tract: an ISI CV of 0.27 to 0.29, against 0.238 at most in the GM and 0.298 in
+  the soleus. The coherence within the soleus and the GM is below every person (0.16, and 0.23 to
+  0.28, against 0.21 and 0.30 at least), and the torque SD above every person (0.38 to 0.43% MVC,
+  against 0.200). The rates are inside the range of people (7.0 to 8.1 spikes/s). That the same
+  noise weighs more on each unit where the tract is slower is a hypothesis, not tested here.
+- **At 50% the soleus is more regular than every person** (an ISI CV of 0.066 to 0.071, against
+  0.126 at least), and the GL in two seeds (0.107 and 0.118, against 0.125); the torque SD is above
+  the most variable person in seed 3 (1.724% MVC, against 1.532). The coherences, within and
+  between, are inside the range of people; the soleus fires at 13.8 to 13.9 spikes/s, above every
+  person (10.4 at most).
+- **The command holds at 30% only,** as that of A28, whose torque SD at 10% is above every person
+  too (section 38.5). The clone is at 30%.
+
+### 41.5 The clone A42
+
+`recruitment-triceps-coherence-noise-30-calibrated` (A42) is A28 with this command and this noise at
+30%, seed 1, written from recruitment-triceps-trapezoid by scripts/calibrated-scenarios.py from its
+diff: the rate of the tracts 114.0 spikes/s · (1 + 0.07 · s_m), c = 0.75, the excitatory noise of
+each motoneuron of the soleus and both gastrocnemii on at 125 inputs/s (`MEAN` 8 ms) with `GMAX`
+9000, and that of the TA off. Its row of the validity matrix says calibration: the noise, its
+`GMAX`, the depth and the shared fraction were chosen by the rule of section 40.1 for these ten
+measures. A28 does not change.
+
+**What this does not say.**
+
+- Two shared fractions above 0.5, and one for the three pairs: a slow input common to the two
+  gastrocnemii alone, which would let the pairs differ, was not needed at 30% and was not tried.
+- One form of the noise (section 40). The rates of the soleus are still above every person.
+- No default and no other public scenario changes.

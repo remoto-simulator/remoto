@@ -145,7 +145,9 @@ final class ScenarioGroups {
                 "bistability-spasticity-calibrated",
                 "recruitment-ta-trapezoid-calibrated",
                 // the maximal contraction of A21 at the torque of people (issue #176)
-                "recruitment-triceps-maximal-torque-calibrated");
+                "recruitment-triceps-maximal-torque-calibrated",
+                // A28 with a noise of each motoneuron and a slow input three quarters common (issue #179)
+                "recruitment-triceps-coherence-noise-30-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",

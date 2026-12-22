@@ -83,6 +83,7 @@ projectfr-renshaw-injected-current-calibrated | evento-fora-da-janela
 recruitment-ta-coherence-20-calibrated | evento-fora-da-janela
 recruitment-ta-maximal-calibrated | evento-fora-da-janela
 recruitment-triceps-coherence-30-calibrated | evento-fora-da-janela
+recruitment-triceps-coherence-noise-30-calibrated | evento-fora-da-janela
 recruitment-triceps-constant-10-calibrated | evento-fora-da-janela
 recruitment-triceps-constant-10-continuous-calibrated | evento-fora-da-janela
 recruitment-triceps-constant-20-calibrated | evento-fora-da-janela
