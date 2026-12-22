@@ -62,6 +62,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   from: seven columns, a status that names one of the five, a record that names a section that
   exists, an issue, a test or a file.
 
+### Changed
+
+- **Shorter technical documentation, and counts that no longer held** (issue #177, step 2). No engine,
+  scenario or reference changes.
+  - `docs/current-version.md` no longer repeats the scenario guide: its section of the public
+    scenarios keeps where the files come from, what writes them and what was changed on the way. The
+    record of the modernization moves to `docs/modernization.md`. The feature list of the README is
+    shorter, and its roadmap, all done but one item, gives way to a link to that record.
+  - `MODEL-NOTES.md` spoke of 81 and 95 public scenarios where there are 106. Each count was made
+    again: 22 scenarios, not 2, now have the depression of the Ia synapses on every row, those with
+    the calibrated profile of the ankle among them. That the older configurations never have it on the
+    S units of the soleus holds only for the Ia afferents of the soleus itself: in 14 of the 15, those
+    of the gastrocnemii have it.
+  - The guide of the scenarios said 81 in its opening, and sent the reader of A28 to section 36 of
+    `MODEL-NOTES.md`, which is section 38.
+
 ## 4.8.0 (2026-12-22, 9:55 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25527217](https://doi.org/10.5281/zenodo.25527217).

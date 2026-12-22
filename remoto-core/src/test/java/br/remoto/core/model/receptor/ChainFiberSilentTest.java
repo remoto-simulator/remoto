@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>É fidelidade ao original, e o próprio código diz: o Javadoc de {@link ChainFiber} registra que
  * "os ganhos das aferências dela nunca são atribuídos e ficam em 0", e
- * {@code docs/current-version.md} repete. Este teste mede a consequência, que não estava medida.
+ * {@code docs/modernization.md} repete. Este teste mede a consequência, que não estava medida.
  *
  * <p><b>O mecanismo.</b> {@code ChainFiber.calculatePrimaryAfferentActivity} calcula
  * {@code G_primary_bag2_and_chain * ((tensão/K_SR) − (L_SR_N − L_SR_0))}, e o construtor da chain

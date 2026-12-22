@@ -922,11 +922,11 @@ sequential generator, so the same seed at two values gives the same draws only w
 value leaves the number and the order of the draws alone, which a change of step, or of anything
 that changes the spikes of the afferents, does not.
 
-## 3. The 81 public scenarios and the old database configurations
+## 3. The public scenarios and the old database configurations
 
 They are **different** sets, and the difference is large. `LegacyEngineTest` runs the configurations
-exported from the legacy database; `PublicScenariosTest` runs the 81 public scenarios, which are the
-ones people open in the interface. Two measured examples:
+exported from the legacy database; `PublicScenariosTest` runs every public scenario, the files of
+`scenarios/`, which are the ones people open in the interface. Two measured examples:
 
 | scenario | old database | public | cause |
 |---|---|---|---|
@@ -959,9 +959,9 @@ exactly 400 spikes over a whole run, the pool stays silent, and the simulation c
 success.
 
 This is fidelity to the original, which does the same arithmetic with the same result, and it is the
-state of the database configurations. The 81 public scenarios escape it because the conversions
-brought the order explicitly. `TractSpikeGeneratorTest` pins it so that it is not discovered by
-accident again.
+state of the database configurations. The public scenarios escape it because the conversions
+brought the order explicitly: every gamma tract that is on in the 106 of 2026-12-22 has one.
+`TractSpikeGeneratorTest` pins it so that it is not discovered by accident again.
 
 **An order that is not a whole number is a gamma process of that order since engine `gam1`.** The
 loop of `Draws.gamma` runs as many times as the whole part of the order, and until `gam1` that was
@@ -1009,8 +1009,8 @@ Two notes on what the code does with that, both faithful to the original:
   with mean 5 Hz and standard deviation 0.5 Hz. The measured effect on irregularity is small next to
   the variability of the gamma threshold, but the term is per step and not per fibre.
 
-None of the 53 scenarios overrides the afferent order; the `afferentGammaOrder` setting exists and
-is empty in all of them.
+No public scenario overrides the afferent order (none of the 106 of 2026-12-22): the
+`afferentGammaOrder` setting exists and none of them has it.
 
 **The order does what the theory says.** With a stable muscle (engine `hill1`, section 7) and a
 fusimotor drive of 50 and 48 pps, so that the soleus Ia fire tonically, the local CV2 of the
@@ -1105,7 +1105,7 @@ both afferents is **exactly zero**, always. `ChainFiber.calculatePrimaryAfferent
 gains the spindle accepts go to bag1 and bag2; the chain keeps Java's default field value, 0. So the
 product is zero whatever the stretch, the velocity or the fusimotor drive. This is faithful to the
 original, which does the same, and the code has always said so — the class Javadoc and
-`docs/current-version.md` both record it. What was missing was the measurement of the consequence.
+`docs/modernization.md` both record it. What was missing was the measurement of the consequence.
 
 Measured: the chain's tension does move, so the integration cost is paid at every step, and both of
 its afferent contributions are identically zero over a 0.90 → 1.10 L0 ramp with the fusimotor drive
@@ -1380,9 +1380,9 @@ screen, issue #108) multiplies the gain of the calcium current of the dendrite, 
 multiplied by `gammaCa`, and, in the continuous kinetics, the maximal conductance of the persistent
 sodium of the soma. It stands for the serotonin and the noradrenaline of the brainstem, which act on
 both currents (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). At 1 every product is the
-same double as without the factor, and `PublicScenariosTest` holds the 47 public scenarios bit for
-bit; with the pulse membrane the factor scales only the calcium, so with `gammaCa` at 0, as in the
-scenarios of the original database, it does nothing.
+same double as without the factor, and `PublicScenariosTest` held the 47 public scenarios of the time
+bit for bit; with the pulse membrane the factor scales only the calcium, so with `gammaCa` at 0, as
+in the scenarios of the original database, it does nothing.
 
 **On isolated motoneurons.** Units 1 and 600 of the soleus of `bistability-spasticity` (the smallest
 S and an S two thirds of the way up the pool), built by the factory of the engine with the seed of
@@ -2118,16 +2118,16 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 81 public scenarios:
-- 64 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
-- `projectfr-h-reflex-m-wave-depression-calibrated` and `projectfr-h-reflex-m-wave-root-calibrated`,
-  of configuration 24, have "D" in all 30, with 4500 ms and 1.7% (below, issue #151, and section
-  14.4);
-- the 15 of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44) have "D" in
-  3 to 29 of those rows, never for the S units of the soleus, 800 of its 900
-  (`HReflexDepressionTest`);
-- every Ia→motoneuron row of the other 79 has `TAU` = 1500 ms and `VARIATION` = 11%, also where the
-  type is "N".
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 106 public scenarios of 2026-12-22:
+- 69 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
+- 22 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
+  `projectfr-h-reflex-m-wave-root-calibrated`, of configuration 24 (below, issue #151, and section
+  14.4), and the 20 clones with the calibrated profile of the ankle (section 37);
+- 15, of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44), have "D" in 3
+  to 29 of those rows, never in that of the Ia afferents of the soleus on its own S units, 800 of its
+  900 motoneurons (`HReflexDepressionTest`);
+- every Ia→motoneuron row of the 84 outside the second group has `TAU` = 1500 ms and `VARIATION` =
+  11%, also where the type is "N".
 
 **The simulation.** A train is a run of its own, starting from rest: 10 pulses on the nerve PTN of
 the public scenario, the first at 5 ms, at 12.65 mA. With seed 1, that intensity gives an H reflex
@@ -4842,7 +4842,7 @@ inhibitory, on the soma or on the dendrite) share one queue of the spikes receiv
 original takes them out in the order they were fired, not in that of their arrival: right only
 while all the synapses of the group have the same delay. Where they do not, a spike through the
 short delay waits for one fired before it through a longer delay, and starts when that one does.
-Of the 95 public scenarios, two have groups with different delays, all on the dendrite of the
+Of the 106 public scenarios, two have groups with different delays, all on the dendrite of the
 motoneurons: `modelo-completo` (synapses at 0.3 ms with those of the group II interneurons at 5 ms,
 4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). A group whose delays the option
 draws takes the spikes in the order of their arrival. The others were fixed later, by the authors'
@@ -4859,7 +4859,7 @@ no clone uses it. Whether a clone uses it, with which spread, and the `DUR_EMG` 
 **The defect** (section 21.4). The synapses of one compartment of a neuron share one queue of the
 spikes received, taken out in the order they were fired, and only the first one is looked at. Where
 the delays of a group differ, a spike through the short delay waits for one fired before it through
-the long one, and starts with it. Of the 95 public scenarios two have such groups, the twelve groups
+the long one, and starts with it. Of the 106 public scenarios two have such groups, the twelve groups
 of excitatory synapses on the dendrite of the S, FR and FF motoneurons of the four muscles, where the
 group II interneurons (`IN gII-MN`, 5 ms; 4.3 ms in the TA) meet the Ia afferents, the noise and the
 tracts (0.3 ms): `modelo-completo` and `projectfr-postural-control`. In the second the group II
@@ -6122,8 +6122,8 @@ configuration 24 with its tendon at 5% of activation (the fiber at 1.035 optimal
 force of 171 N): the tendon force held 100 ms after a stretch of the musculotendon of 0.1 mm in 5 ms
 rises by 5.6 N/mm without the option, 98.9 with γ = 280 and a reference that does not relax, and 87.6
 with τ = 100 ms. `HillShortRangeStiffnessOptionTest` checks that the key reaches its muscle and stays
-in the settings, and that γ = 0 gives E8 bit for bit. Without the key the 59 public scenarios print
-the 40 ms hashes they had.
+in the settings, and that γ = 0 gives E8 bit for bit. Without the key the 59 public scenarios of the
+time printed the 40 ms hashes they had.
 
 **The small stretch with the option.** The runs above, γ = 280 and δ = 0.0057 in the four muscles
 (the still runs at −6.15, −6.26 and −6.35 N·m with τ = 30, 100 and 300 ms):

@@ -737,8 +737,9 @@ changes), a value of the `settings` (`settings.nerveStimulus.PTN.pulseWidth`), t
 `[name=]function(output[,from,to])`, with the window in ms: `p2p`, `max`, `min`, `mean`, `sd` and
 `cv` on a series (force, EMG, angle...), and `count` and `units` on a spike train. The values come
 from `--values 5,10,20` or from `--range FROM:TO:STEP`; `--keep-runs` also stores the results of
-each simulation. The simulations run one after another, and the site does not have the batch
-protocols yet.
+each simulation. The simulations run one after another, or up to P at a time with `--parallel P`,
+which writes the same files. The site repeats a scenario over several seeds; it does not have the
+other batches yet.
 
 Two functions measure an **evoked response** on a series, with the definitions of the CMAP in
 Cardoso de Oliveira et al. (2022): `latency`, from the stimulus to the moment the response leaves
@@ -898,307 +899,40 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 
 ### Public scenarios
 
-| File | Scenario | Simulated |
+The public scenarios are the JSON files of `scenarios/`; the id of a scenario is the name of its
+file. What each one simulates, what to look at in its results and what to change in it are in the
+[scenario guide](guide/scenarios/index.html), in English and in Portuguese. The list of the simulator
+shows the same text: `ScenarioTextsTest` fails when a scenario has no entry, or when the two differ.
+What was compared with data from people is in the validity matrix, at the top of
+[MODEL-NOTES.md](../MODEL-NOTES.md).
+
+This section is for whoever maintains the files: where they come from, what writes them and what was
+changed on the way.
+
+| Files | Where they come from | Written by |
 |---|---|---|
-| `remoto-17-…` | *Soleus contraction*: the soleus driven by 100 descending axons (Poisson) | 5 s |
-| `remoto-24-…` | *ISB_2013 - Stretch Reflex*: the four muscles, with Ia afferents; the triceps surae receives the command (tract in Poisson) | 30 s |
-| `remoto-42-…` | *JN - Watanabe and Kohn (2015)*: the soleus, with the command modulated at 20 Hz from 3 s on (tract in Poisson) | 15 s |
-| `remoto-14-…` | *Isometric contraction*: the triceps surae (SOL, MG and LG) with 400 descending axons (Poisson, 11 ms) | 5 s |
-| `remoto-16-…` | *Recruitment*: the same, with the interval of the axons falling as a ramp from 20 to 4 ms | 20 s |
-| `remoto-18-…` | *Neuroscience Meeting 2012*: H reflex of the soleus and the pathway of reciprocal inhibition through the peroneal nerve | 0.2 s |
-| `remoto-19-…` | *Biceps Brachii - Stim Ia*: pulses at 5 Hz on the nerve during a contraction (in the SOL nucleus) | 30 s |
-| `remoto-25-…` | *Position Task*: ankle position task with the triceps surae and Ia afferents | 30 s |
-| `remoto-26-…` | *Position Task - IIa*: the same, with group II afferents | 30 s |
-| `remoto-27-…` | *Position Task - IIa no Ia*: the same, with the group II afferents only | 30 s |
-| `remoto-28-…` | *Position Task - Ib*: number 25 with Ib afferents and Ib interneurons | 30 s |
-| `remoto-32-…` | *variability_gamma*: isometric contraction of the triceps surae, interval of 3 ms | 5 s |
-| `remoto-34-…` | *Identification_SOL_MG*: the triceps surae with the command modulated at 20 Hz from 2 s on | 15 s |
-| `remoto-35-…` | *Identification_LG*: the two gastrocnemii, interval of 3 ms | 1.5 s |
-| `remoto-36-…` | *Identification SOL_MG*: number 34 with 1.5 s (the modulation does not get to start) | 1.5 s |
-| `remoto-38-…` | *IdentSOL*: the soleus, interval of 12 ms | 1.5 s |
-| `remoto-39-…` | *IsometricTaskAM*: isometric contraction of the triceps surae with Ia afferents | 8 s |
-| `remoto-41-…` | *AMmodRenshaw*: the soleus, with the command modulated at 20 Hz from 3 s on | 15 s |
-| `remoto-44-…` | *identSOLRenshaw*: the soleus with the Renshaw cells (recurrent inhibition) | 1.5 s |
-| `modelo-completo` | Every element of the model turned on, starting from number 24 (details in the scenario description) | 2 s |
-| `estiramento-tornozelo` | Stretch reflex: number 24 with the ankle at an imposed angle, a 5° trapezoid in dorsiflexion from 700 ms on | 1.5 s |
-| `demo-2-ramp-mg` | *Ramp activation of Medial Gastrocnemius*: a ramp of injected current, from 0 to 20 nA in 4 s, in the soma of every motoneuron of the MG | 6 s |
-| `ia880-h-reflex-conditioning` | *Conditioned H reflex*: the H reflex of the soleus (13 mA on the tibial nerve) conditioned by a 15 mA pulse on the common peroneal nerve, through the reciprocal Ia pathway | 0.1 s |
-| `bistability-spasticity` | *Bistability and self-sustained firing*: the 900 motoneurons of the soleus with the continuous-kinetics membrane and a neuromodulated persistent calcium current, under a cyclic ramp of the descending command that is then withdrawn; some keep firing after it ends (#17) | 8 s |
-| `h-reflex-afferent-loss` | *H reflex with loss of Ia afferents*: the H reflex of `projectfr-h-reflex-m-wave` at 14 mA, with 20% of the Ia afferents of the soleus lost, the largest; the M wave does not change | 0.05 s |
-| `descending-command-common-input` | *Descending command with common input (imported spike trains)*: `projectfr-descending-command` with the 400 axons given trains made by `python/examples/tract_trains.py`, about 60 spikes/s each, 5% of them from a common source | 1 s |
-| `projectfr-antidromic-stimulation` | *AntidromicSimulationofMNandRC*: Antidromic stimulation of 5 soleus motoneurons connected to 2 Renshaw cells | 0.6 s |
-| `projectfr-force-variability` | *ForceVariability*: Isometric force of the triceps surae with 400 axons in a gamma process, at 140 spikes/s | 16 s |
-| `projectfr-h-reflex-m-wave` | *H-ReflexM-WaveCurve*: H reflex and M wave of the soleus with a 12 mA pulse; the curve comes from `remoto sweep` | 0.05 s |
-| `projectfr-ankle-impedance` | *ImpedanceAnkle*: The ankle disturbed by a sum of 200 sinusoids, with the four muscles passive | 2 s |
-| `projectfr-renshaw-injected-current` | *InjectedCurrentRenshawCellPool*: 350 Renshaw cells with injected current, without motoneurons | 0.1 s |
-| `projectfr-isometric-closed-loop` | *IsometricClosedLoop*: The soleus with a descending command and Ia feedback, and the ankle on a 1 Hz sinusoid | 5 s |
-| `projectfr-mn-pool-renshaw` | *MNPoolWithRenshawCells*: The soleus with recurrent inhibition by the Renshaw cells | 5 s |
-| `projectfr-motor-unit-pool-emg` | *MotorUnitPoolEMG*: 800 motor units with constant current in the dendrite: the force and the EMG | 5 s |
-| `projectfr-descending-command` | *MotorUnitWithDescendingCommand*: The soleus driven by 400 descending axons at 60 spikes/s | 1 s |
-| `projectfr-node-axons` | *MotorUnitWithNodeAxonsAndDescendingCommand*: 3 motoneurons with a node of Ranvier at the stimulus point, step of 0.005 ms | 0.1 s |
-| `projectfr-hill-muscle` | *MuscleHillExample*: The Hill muscle of the soleus, with the ankle on a 1 Hz sinusoid | 1 s |
-| `projectfr-muscle-spindle` | *MuscleSpindleExample*: The spindle of the tibialis anterior on a 0.25 Hz sinusoidal stretch | 20 s |
-| `projectfr-neural-tract` | *NeuralTractExample*: 400 descending axons on their own, at 83 spikes/s | 10 s |
-| `projectfr-neural-tract-unit` | *NeuralTractUnitExample*: One descending axon with intervals of 4 ms and their statistics | 10 s |
-| `projectfr-postural-control` | *PosturalControl*: Upright stance with the four muscles, Ia, II and Ib afferents and interneurons; the body falls in about 1.3 s | 12 s |
-| `projectfr-reciprocal-inhibition` | *reciprocalInhibition*: Reciprocal inhibition of the soleus by a pulse on the common peroneal nerve | 1.1 s |
-| `aidp-force-task-s0` | *ForceTask*, S0: Isometric triceps surae, with the descending command rising from 40 to 250 spikes/s in 2 s and the motor axons from 44 to 53 m/s, drawn around 48.5 | 12 s |
-| `aidp-force-task-s1` | *ForceTask*, S1: The same task with the demyelinated velocities (from 5 to 40 m/s, drawn around 18) | 12 s |
-| `aidp-force-task-s2` | *ForceTask*, S2: Velocities from 5 to 40 m/s drawn around 13, and the conduction block of 65% of each motor nucleus | 12 s |
-| `aidp-position-task-s0` | *PositionTask*, S0: The foot free to rotate from 5° on, against 1.2 N·m (10% of the 12 N·m of the program), with the four muscles and the Ia afferents | 12 s |
-| `aidp-position-task-s1` | *PositionTask*, S1: The same task with the demyelinated velocities | 12 s |
-| `aidp-position-task-s2` | *PositionTask*, S2: The velocities of S2 and the 65% block, with the command of the article (7.6 ms; the program has 13.8 ms) | 12 s |
-| `aidp-position-task-s0-continuous` | *Position task (S0) with the continuous membrane*: S0 of the position task with the continuous-kinetics motoneurons and the command recalibrated for them, 61.4 spikes/s instead of 72.5, which gives the mean angle of the pulse membrane (issue #81) | 12 s |
-| `aidp-position-task-s1-continuous` | *Position task (S1) with the continuous membrane*: S1 of the position task with the continuous-kinetics motoneurons and the command of `aidp-position-task-s0-continuous`, 61.4 spikes/s, since S1 has the command of S0 (issue #119) | 12 s |
-| `aidp-position-task-s2-continuous` | *Position task (S2) with the continuous membrane*: S2 of the position task with the continuous-kinetics motoneurons and a command found for them by a search, 96.66 spikes/s, which gives the mean angle of the pulse membrane (issue #119) | 12 s |
-| `aidp-force-task-s0-continuous` | *Force task (S0) with the continuous membrane*: S0 of the force task with the continuous-kinetics motoneurons and the command recalibrated for them, 180.5 spikes/s instead of 250, which gives the mean torque of the pulse membrane (issues #81 and #137) | 12 s |
-| `aidp-force-task-s1-continuous` | *Force task (S1) with the continuous membrane*: S1 of the force task with the continuous-kinetics motoneurons and the command of `aidp-force-task-s0-continuous`, 180.5 spikes/s, since the three force tasks have the same command (issue #137) | 12 s |
-| `aidp-force-task-s2-continuous` | *Force task (S2) with the continuous membrane*: S2 of the force task with the continuous-kinetics motoneurons and the command of `aidp-force-task-s0-continuous`, 180.5 spikes/s; the block leaves the gastrocnemii almost silent, as in `aidp-force-task-s2` (issue #137) | 12 s |
-| `recruitment-ta-trapezoid` | *Trapezoidal contraction of the tibialis anterior*: the 350 motoneurons of the tibialis anterior under a trapezoid of the rate of the 400 axons of the tract, from 62.5 to 159.8 spikes/s and back, 6 s per phase, the plateau at 30% of the maximal torque of the model: the protocol of the decompositions of high-density EMG that report the recruitment threshold of each unit (issue #94) | 20 s |
-| `recruitment-triceps-trapezoid` | *Trapezoidal contraction of the triceps surae*: the soleus and the gastrocnemii under a trapezoid of the rate of the 400 axons of the tract, from 40 to 117.9 spikes/s and back, 5 s per phase, the plateau at 30% of the maximal torque of the model (issue #94) | 17 s |
-| `delta-f-ta-triangle` | *Triangular contraction of the tibialis anterior*: the 350 motoneurons of the tibialis anterior and the tract of `recruitment-ta-trapezoid`, the rate following a series through its calibration so that the torque rises to 20% of the maximal one in 10 s and comes back down in 10 s: the protocol of the paired-unit estimate of the persistent inward currents (ΔF) (issue #96) | 22 s |
-| `spindle-passive-stretch` | *Muscle spindle on passive stretch*: the spindle of the soleus with no fusimotor drive, the ankle imposed so that its fascicle follows two stretches of the cat of Blum et al. (2017), a ramp held for 1 s and five triangles, with the loop open | 6.5 s |
-| `fatigue-mg-stimulation` | *Fatigue of the medial gastrocnemius under stimulation*: the fatigue test of Burke et al. (1973), trains of 13 pulses at 40 Hz on the posterior tibial nerve, one a second, on a pool of 20 units of the medial gastrocnemius with the fatigue of the motor units on (issue #105) | 60 s |
-| `ankle-position-perturbations` | *Ankle position perturbations*: the four muscles of the ankle holding 4.3 N·m of plantar flexion beyond rest, with the Ia afferents on and no fusimotor drive, the ankle following 20 s of the pulse-step perturbations of 2° measured in a subject of van 't Veld et al. (2021), a point every 2 ms | 22 s |
-| `projectfr-force-variability-10-calibrated` | *Force variability with the 10% MVC command of 2013 (calibrated)*: `projectfr-force-variability` with the command of Watanabe et al. (2013) for 10% MVC, 95 spikes/s in a gamma process of order 7, at which the standard deviation of the torque reproduces (issues #95 and #139) | 16 s |
-| `projectfr-force-variability-30-calibrated` | *Force variability with the 30% MVC command of 2013 (calibrated)*: the same with the command for 30%, 125 spikes/s of order 4 | 16 s |
-| `recruitment-triceps-constant-5-calibrated` | *Triceps surae at 5% MVC with a constant command (calibrated)*: `recruitment-triceps-trapezoid` with the rate of the tract held at 74.863 spikes/s for 12 s and the MUAP of the `aidp-*`, at which the median frequency of the EMG reproduces (issues #97 and #139) | 12 s |
-| `recruitment-triceps-constant-10-calibrated` | *Triceps surae at 10% MVC with a constant command (calibrated)*: the same at 86.43 spikes/s | 12 s |
-| `recruitment-triceps-constant-20-calibrated` | *Triceps surae at 20% MVC with a constant command (calibrated)*: the same at 103.807 spikes/s | 12 s |
-| `projectfr-h-reflex-m-wave-calibrated` | *H-reflex and M-wave curve (calibrated)*: `projectfr-h-reflex-m-wave` with the pools of the TA and the gastrocnemii on, the MUAP keys of the `aidp-*`, the threshold by charge on the PTN and the recurrent discharge of the soleus at 0.023 | 50 ms |
-| `projectfr-h-reflex-m-wave-ia-calibrated` | *H-reflex and M-wave curve, Ia afferents (calibrated)*: the keys of the one above and the set of section 14.2 of `MODEL-NOTES.md`, the thresholds of the Ia of the PTN times 0.35, `tauSensory` 1.0 ms and the Ia synapses on the motoneurons of the triceps surae times 0.55, at which the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) reproduce (issue #148) | 50 ms |
-| `ankle-clonus` | *Ankle clonus*: the position task of S0 at rest, with a joint of 20 N·m/rad and 0.02 kg·m² and the Ia→motoneuron gain of the triceps surae doubled, the foot pushed into dorsiflexion by 6 N·m for 40 ms at 2 s and held by 2 N·m afterwards: the clinical test of clonus | 6 s |
-| `projectfr-h-reflex-m-wave-depression-calibrated` | *H-reflex depression at 1 Hz (calibrated)*: the keys of the one above, "D" in the 30 Ia→motoneuron rows with 4500 ms and 1.7%, and a train of 10 pulses of 5.55 mA at 1 Hz, at which the depression of the H reflex against the rate of the pulses of Ceñal Cisneros et al. (2026) reproduces (issue #151) | 9.1 s |
-| `projectfr-h-reflex-m-wave-root-calibrated` | *Posterior root reflexes (calibrated)*: the keys of the one above with the stimulus of the posterior roots, the Ia afferents of the four muscles of the ankle 2 cm from the cord, `tauSensory` 0.3 ms and the motor axons out of reach, and a pair of pulses of 5.8 mA 50 ms apart, at which the latency, the size and the strength-duration curve of the posterior root reflexes of Krenn et al. (2026) reproduce and their depression by a second pulse does not (issue #110) | 0.105 s |
-| `recruitment-ta-maximal-calibrated` | *Maximal contraction of the tibialis anterior with the whole pool (calibrated)*: `recruitment-ta-trapezoid` with the tract in a Poisson process at a constant 400 spikes/s, the synapses of the tract weighed by the size of the motoneuron (`tractSizeWeight` 1.75) and the twitch tensions of the pool scaled to a sum of 674 N, at which the whole pool fires with the median S unit at 34 Hz (issue #159) | 2.5 s |
-| `delta-f-ta-triangle-calibrated` | *Triangular contraction of the tibialis anterior with the whole pool (calibrated)*: `delta-f-ta-triangle` with the keys of `recruitment-ta-maximal-calibrated` (`tractSizeWeight` 1.75 and the twitch tensions scaled to a sum of 674 N) and the series of the tract calibrated again to the triangle of 20% of its maximal torque, 26.49 N·m (issue #160) | 22 s |
-| `recruitment-triceps-maximal-calibrated` | *Maximal contraction of the triceps surae with the whole nuclei (calibrated)*: `recruitment-triceps-trapezoid` with the tract in a Poisson process at a constant 300 spikes/s, `tractSizeWeight` 1.75 in the soleus and in both gastrocnemii, and the twitch tensions of each muscle scaled to the forces of the Hill muscle, 3586, 1306 and 606 N, at which the three nuclei fire whole with the median S unit at 36 to 37 Hz (issue #164) | 2.5 s |
-| `recruitment-triceps-trapezoid-calibrated` | *Trapezoidal contraction of the triceps surae with a stronger afterhyperpolarization (calibrated)*: `recruitment-triceps-trapezoid` with the keys of `recruitment-triceps-maximal-calibrated`, six times the `GMAX` of `gKQ` in the S, FR and FF units of the soleus and both gastrocnemii, and its trapezoid rising to 144.0 spikes/s, 30% of its maximal torque of 198.3 N·m (issue #161) | 17 s |
-| `projectfr-force-variability-ageing-calibrated` | *Force variability at 5% MVC of the ageing ankle (calibrated)*: `projectfr-force-variability` with the command of `projectfr-force-variability-10-calibrated` (gamma order 7) at 71.69 spikes/s, 5% of the maximal torque of the variant, and the four changes of an ankle of about 70 years in the triceps surae: `motoneuronLoss` 0.4, `reinnervation` 0.1202, 0.1467 and 0.1466 (the units that stay 1.32 times stronger), `persistentModulation` 0.54 and a slow common input of depth 0.0055 on the tract (issue #114) | 8 s |
-| `delta-f-ta-triangle-ageing-calibrated` | *Triangular contraction of the tibialis anterior of the ageing ankle (calibrated)*: `delta-f-ta-triangle` with the keys of `delta-f-ta-triangle-calibrated` and the same four changes in the TA (`reinnervation` 0.1245), its triangle scaled to 20% of the maximal torque of the variant, 10.60 N·m (issue #114) | 22 s |
-| `aidp-position-task-s0-ageing-calibrated` | *Position task of the ageing ankle (calibrated)*: `aidp-position-task-s0` with the same four changes in the triceps surae (`reinnervation` 0.1346, 0.0801 and 0.0799 with the twitches of Raikova of this task), the TA left as it is, and the plateau of the command lowered to 67.06 spikes/s, which holds about the mean angle of the original (issue #114) | 10.5 s |
-| `recruitment-triceps-constant-5-continuous-calibrated` | *Triceps surae at 5% MVC with a constant command and the continuous membrane (calibrated)*: `recruitment-triceps-constant-5-calibrated` with the motoneurons of continuous kinetics and the rate of the tract at 67.386 spikes/s, which gives them its mean torque; the median frequency of the EMG reproduces as with pulses (issue #143) | 12 s |
-| `recruitment-triceps-constant-10-continuous-calibrated` | *Triceps surae at 10% MVC with a constant command and the continuous membrane (calibrated)*: the same from `recruitment-triceps-constant-10-calibrated`, at 75.219 spikes/s | 12 s |
-| `recruitment-triceps-constant-20-continuous-calibrated` | *Triceps surae at 20% MVC with a constant command and the continuous membrane (calibrated)*: the same from `recruitment-triceps-constant-20-calibrated`, at 86.354 spikes/s | 12 s |
-| `recruitment-triceps-coherence-30-calibrated` | *Triceps surae at 30% MVC with a slow input common to its units, one tract per muscle (calibrated)*: `recruitment-triceps-trapezoid` with the keys of `recruitment-triceps-trapezoid-calibrated`, one tract of 400 axons per muscle in a gamma process of order 4 at 144.0 spikes/s times 1 + 0.03·s(t), s Gaussian noise from 1 to 5 Hz, half of its variance common to the three muscles, at which the coherence between the units of one muscle and of two is that of people (issue #167) | 16 s |
-| `recruitment-ta-coherence-20-calibrated` | *Tibialis anterior at 20% MVC with a slow input and a beta oscillation common to its units (calibrated)*: `recruitment-ta-trapezoid` with the keys of `recruitment-ta-maximal-calibrated` and its tract at 197.506 spikes/s times 1 + 0.02·s(t) + 0.05·β(t), s Gaussian noise from 1 to 5 Hz and β from 15 to 30 Hz, at which the coherence between groups of its units in both bands is that of people (issue #167) | 32 s |
-| `m-wave-supramaximal` | *Supramaximal M wave, healthy*: `projectfr-h-reflex-m-wave-calibrated` with one pulse of 25 mA on the PTN, above every motor axon of the soleus, and 200 ms, so the twitch is seen whole; the healthy scenario of task 5 of the teaching guide (issue #113) | 0.2 s |
-| `m-wave-motoneuron-loss` | *Supramaximal M wave after motoneuron loss*: the one above with half the motoneurons of the soleus lost, from the largest (`motoneuronLoss` 0.5), and 0.65 of their fibres reinnervated by the units that stay (`reinnervation`) | 0.2 s |
-| `ankle-clonus-healthy` | *Ankle clonus test, healthy gain*: `ankle-clonus` with the Ia→motoneuron gain of the triceps surae of S0, 0.3 µS, half that of E9; the foot comes back to rest after the push (issue #113) | 6 s |
-| `h-reflex-spasticity` | *H-reflex and M-wave curve, doubled Ia gain (spasticity model)*: `projectfr-h-reflex-m-wave-ia-calibrated` with the Ia→motoneuron conductance of the triceps surae doubled, 330 to 660 nS, a teaching model of hyperreflexia, not fitted to patients (issue #113) | 0.05 s |
-| `remoto-17-default-soleus-contraction-calibrated` | *Soleus contraction (calibrated)*: `remoto-17-…` with the 100 axons at a constant 360.337 spikes/s in Poisson, in place of 3 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
-| `remoto-14-isometric-contraction-calibrated` | *Isometric contraction (calibrated)*: `remoto-14-…` with the 400 axons at a constant 102.165 spikes/s in Poisson, in place of 11 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
-| `remoto-16-recruitment-calibrated` | *Recruitment (calibrated)*: `remoto-16-…` with the interval falling as a ramp from 20 to 3.369 ms, in place of 4 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 20 s |
-| `demo-2-ramp-mg-calibrated` | *Ramp activation of Medial Gastrocnemius (calibrated)*: `demo-2-ramp-mg` with the ramp of current to 35.454 nA, in place of 20 nA, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 6 s |
-| `projectfr-descending-command-calibrated` | *Motor-unit pool with descending command (calibrated)*: `projectfr-descending-command` with the 400 axons at 61.832 spikes/s, in place of 60, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 1 s |
-| `projectfr-motor-unit-pool-emg-calibrated` | *Motor-unit pool EMG (calibrated)*: `projectfr-motor-unit-pool-emg` with 22.425 nA in the dendrite, in place of 20 nA, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
-| `projectfr-force-variability-calibrated` | *Force variability (calibrated)*: `projectfr-force-variability` with the 400 axons at 165.648 spikes/s, in place of 140, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 16 s |
-| `remoto-32-variability-gamma-calibrated` | *variability_gamma (calibrated)*: `remoto-32-…` with the 400 axons at a constant 374.127 spikes/s in Poisson, in place of 3 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 5 s |
-| `remoto-39-isometrictaskam-calibrated` | *IsometricTaskAM (calibrated)*: `remoto-39-…` with the 400 axons at a constant 79.341 spikes/s in Poisson, in place of 15 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 8 s |
-| `bistability-spasticity-calibrated` | *Bistability and self-sustained firing (calibrated)*: `bistability-spasticity` with the two bursts of the tract at 463.371 spikes/s, in place of 250, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 8 s |
-| `recruitment-ta-trapezoid-calibrated` | *Trapezoidal contraction of the tibialis anterior (calibrated)*: `recruitment-ta-trapezoid` with the trapezoid 137.527 spikes/s above its base, in place of 97.268, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 20 s |
-| `remoto-18-neuroscience-meeting-2012-calibrated` | *Neuroscience Meeting 2012 (calibrated)*: `remoto-18-…` with its pulse of 50 mA, still above every motor axon of the soleus, with the calibrated profile of the ankle; not yet compared with people (issue #170) | 200 ms |
-| `remoto-24-isb-2013-stretch-reflex-calibrated` | *ISB_2013 - Stretch Reflex (calibrated)*: `remoto-24-…` with the calibrated profile of the ankle; it has no command and no stimulus to find again; not yet compared with people (issue #170) | 30 s |
-| `estiramento-tornozelo-calibrated` | *Ankle stretch reflex (calibrated)*: `estiramento-tornozelo` with the calibrated profile of the ankle; it has no command, and the imposed stretch is the same; not yet compared with people (issue #170) | 1.5 s |
-| `projectfr-reciprocal-inhibition-calibrated` | *Reciprocal inhibition (calibrated)*: `projectfr-reciprocal-inhibition` with the test pulses at 5.85 mA, in place of 13, and the conditioning pulse at 6.65 mA, in place of 19, with the calibrated profile of the ankle and the same response in seed 1 (the H reflex over the maximal M wave, the Ia afferents of the TA fired); not yet compared with people (issue #170) | 1.1 s |
-| `ia880-h-reflex-conditioning-calibrated` | *Conditioned H reflex (reciprocal inhibition) (calibrated)*: `ia880-h-reflex-conditioning` with the test pulse at 5.8 mA, in place of 13, and the conditioning pulse at 5.25 mA, in place of 15, with the calibrated profile of the ankle and the same response in seed 1; not yet compared with people (issue #170) | 100 ms |
-| `h-reflex-afferent-loss-calibrated` | *H reflex with loss of Ia afferents (calibrated)*: `h-reflex-afferent-loss` with its pulse at 9 mA, in place of 14, where the H reflex with every afferent is largest with the calibrated profile of the ankle; not yet compared with people (issue #170) | 50 ms |
-| `m-wave-supramaximal-calibrated` | *Supramaximal M wave, healthy (calibrated)*: `m-wave-supramaximal` with its pulse of 25 mA, still supramaximal, with the calibrated profile of the ankle; not yet compared with people (issue #170) | 200 ms |
-| `m-wave-motoneuron-loss-calibrated` | *Supramaximal M wave after motoneuron loss (calibrated)*: `m-wave-motoneuron-loss` with its pulse of 25 mA, still supramaximal, with the calibrated profile of the ankle; not yet compared with people (issue #170) | 200 ms |
-| `h-reflex-spasticity-calibrated` | *H-reflex and M-wave curve, doubled Ia gain (spasticity model) (calibrated)*: `h-reflex-spasticity` with its pulse of 12 mA and its Ia gain of 660 nS over the calibrated profile of the ankle; its curve is the same; not yet compared with people (issue #170) | 50 ms |
+| `remoto-NN-…` | the configurations of the old database, with their numbers there | [`export-legacy`](#exporting-configurations-from-the-old-database), then changed by hand (below) |
+| `projectfr-*` | the examples of [projectFR](https://github.com/rnwatanabe/projectFR) | `ProjectFrExamples` |
+| `aidp-force-task-s0` to `-s2`, `aidp-position-task-s0` to `-s2` | the tasks of [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP) | `AidpExamples` |
+| `demo-2-ramp-mg`, `ia880-h-reflex-conditioning` | a computational teaching assignment | `Ia880Examples` |
+| `recruitment-ta-trapezoid`, `recruitment-triceps-trapezoid` | the contractions of issue #94 | `RecruitmentExamples` |
+| `delta-f-ta-triangle` | the contraction of issue #96 | `DeltaFExamples` |
+| `*-calibrated` | a public scenario and a file of differences | `scripts/calibrated-scenarios.py` |
+| the others | built for this version on top of one of the above; the guide says which | no generator: the file is edited directly |
 
-The first three are the public ones of the old site (user `guest`). The following are
-configurations of other users of the database, published with a description written from what each
-one turns on; the tables are those of the database, with two exceptions: the gamma tracts became
-Poisson (see below), and the *Position Task* ones (25 to 28) carry the ankle in position task in
-their `settings`. The database did not store the joint model, and with the ankle isometric and the
-default muscle the spindle is not integrated and the afferents do not fire; with the position one,
-the foot moves against a load of 15% of the maximum voluntary torque and the spindle is integrated,
-but it does not see the movement: the default muscle keeps its normalized length at 1, so the
-afferents fire without responding to the angle of the ankle.
-`modelo-completo` starts from number 24 and turns on the II and Ib afferents, the interneurons
-(reciprocal Ia, Ib, group II and Renshaw) of the extensors and of the flexors, the six descending
-tracts with Poisson and a pulse on the tibial nerve, and chooses, in the `settings`, the Hill
-muscle and the ankle as an inverted pendulum; the rates and the pulse were chosen to show every
-element, not to reproduce an experiment. `estiramento-tornozelo` also starts from number 24 and
-chooses, in the `settings`, the Hill muscle and the ankle at an imposed angle: at 700 ms the foot
-is taken 5° into dorsiflexion in 100 ms, stays for 100 ms and comes back in 100 ms; the spindles
-of the triceps surae respond, and the Ia afferents excite the motoneurons. It shows the feature; it
-does not reproduce an experiment.
+The `…Examples` generators are in the tests of `remoto-cli`. The `…ExamplesTest` of each one checks
+that the files are what it produces and runs them, and `-Dremoto.gerar.cenarios=<folder>` writes them
+again. A file with a generator is not edited by hand.
 
-The 2 scenarios of the teaching assignment (`demo-2-ramp-mg` and `ia880-h-reflex-conditioning`) are
-the two experiments a computational teaching assignment needs and the database does not have. The
-assignment, written for the applet site, starts its first task from a demonstration of that site,
-the ramp activation of the medial gastrocnemius, which was a configuration of the server that went
-off the air and is not in the database that was kept; `demo-2-ramp-mg` rebuilds that experiment
-from what the assignment describes: the same ramp of current in the soma of every motoneuron of
-the MG, with the peak of 20 nA the assignment asks to lower to 8 nA, and the signals of MN S 1
-stored, which is the cell the questions are about. The fourth task asks for the H reflex of the soleus conditioned by a pulse on
-the common peroneal nerve, at a point of the recruitment curve where the reflex is still growing;
-`ia880-h-reflex-conditioning` is that system ready to run, with the conditioning-test interval at
-zero, which is the one thing the task asks the student to find (`remoto sweep --protocol ct`, the
-[conditioning-test protocol](#batch-protocols), sweeps it in one command). The two are not copies of
-the old demonstrations: they are the same experiments, remounted on configuration 24 with the model
-parameters of ReMoto in Java, as the `projectfr-*` ones are. They come from a generator
-(`Ia880Examples`, in the tests of `remoto-cli`), with the same `Ia880ExamplesTest` and the same
-`-Dremoto.gerar.cenarios=<folder>` option.
-
-The 16 `projectfr-*` convert the examples of the `Examples` folder of
-[projectFR](https://github.com/rnwatanabe/projectFR), the Fortran version of ReMoto (R. N.
-Watanabe). Each one has the design of the example (what is simulated, for how long, with what
-command, stimulus, mechanics and fusimotor drive) on top of configuration 24, which has the four
-muscles and every table; the parameters of the models are those of ReMoto in Java, and when the
-example changes a connectivity, a conductance or the dynamics of a synapse (projectFR uses the same
-structure, in µS instead of nS), the scenario changes too. The batches of the examples become one
-scenario and the `remoto sweep` command in the description (the H/M curve, force variability, the
-trials of postural control), and what has no equivalent is also in the description: the chain of 50
-nodes of Ranvier becomes one node at the stimulus point, and the isolated spindle receives its
-length from the ankle, calibrated for the range of the example. The rates that do not give a whole
-mean interval (the MEAN column of the database is an integer) use the interval 0 and a constant
-signal with the *rate* target. The files come from a generator (`ProjectFrExamples`, in the tests
-of `remoto-cli`); `ProjectFrExamplesTest` checks that the files are what it produces and runs each
-one, and `-Dremoto.gerar.cenarios=<folder>` writes them again. projectFR is GPL-3: from the
-examples come the design of the experiments and some values, not code.
-
-The 6 `aidp-*` convert the force and position tasks of
-[ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP), the Fortran version adapted to
-demyelinating diseases (M. C. de Oliveira, R. N. Watanabe and A. F. Kohn, 2022; the last commit is
-from September 2022, and projectFR stopped in December 2019). Each task has the three subjects from
-there, which in the files `confForceTask_S*.rmto` and `confPositionTask_S*.rmto` differ only in the
-conduction velocities of the motor axons and, in S2, in the block. The velocities are drawn from a
-Gaussian truncated to the range from the S units to the FF ones, and given in order of size, the
-slowest to the smallest unit: mean 48.5 m/s and SD 3.3 between 44 and 53 m/s in the healthy S0,
-18 and 7.4 between 5 and 40 m/s in S1, and 13 and 7.6 (7.5 in the position task) in S2, which also
-blocks 65% of each nucleus, counting from the slowest. In the force task, the triceps surae stays
-isometric and the 400 descending axons go from 40 to 250 spikes/s in 2 s, the maximum voluntary
-contraction of the program; in the position one, the foot rotates freely from 5° on against
-1.2 N·m, the 10% of the maximum voluntary torque of 12 N·m of the program, the tibialis anterior
-comes in, and the command goes from 40 to 72.5 spikes/s (131.6 in S2).
-
-Since issue #85 the six take the parameters of the program wherever a scenario has a place for
-them, on top of configuration 24: the Ia→MN gain (0.1 µS in the force task, 0.3 µS in the
-position one, none from the Ia of the tibialis anterior to its own motoneurons), the twitches, the
-MUAP factors of Table 6 of the dissertation of Cardoso de Oliveira (2021), the mass and the tendon
-of the Hill muscles, and the four mechanisms of the program that ReMoto 4 has as options: the
-velocities drawn from the Gaussian (`axonVelocityDistribution`, issue #86), the MUAP of the Fortran
-(`muapModel`, #87), the activation of Raikova with the saturation of the program (`hillActivation`
-and `motorUnitRaikova`, #88) and the order of the command, 10 in the rest and 1 (force) or 7
-(position) afterwards (`tractOrderSeries`, #89). The motor units sit at random positions in the
-cross-section of each muscle (`muDistribution` 2), as in the program, so that the thickness of
-18.4 mm counts in the EMG: at the positions of the database, the default, it does not. The
-maximum voluntary torque of the position task is that of ReMoto in Java, 79 N·m, so the load is
-written as the fraction 1.2/79. Where the article
-of 2022 and the program differ and the authors have not answered, the program decides, and the
-force task stays the maximum voluntary contraction. S2 of the position task is the exception:
-with the 13.8 ms of the program every unit the command recruits is blocked and no spike reaches a
-muscle, so it has the 7.6 ms the article reports. What the code does differently and no scenario can
-change is listed in issue #85. The files come from a generator (`AidpExamples`, in the tests of
-`remoto-cli`), with the same `AidpExamplesTest` and the same `-Dremoto.gerar.cenarios=<folder>`
-option. ReMoto_AIDP is GPL-3 and comes from the same research group: the design of the experiments,
-the velocity ranges and the formulas of the options of issue #85 come from its sources.
-
-The 6 `*-calibrated` (issue #139) are clones of public scenarios with what the calibration of this
-version already reproduces: a row of the validity matrix of `MODEL-NOTES.md` that reproduces only
-with keys its original does not turn on gets a scenario that turns them on, and the original stays
-as it is, with its references. Each clone is written by `scripts/calibrated-scenarios.py` from its
-original and a file of differences, `scenarios/calibrated/<id>.diff.json`, which names the original
-and the settings and the rows of the tables it changes, each change with its source;
-`python/tests/test_calibrated_scenarios.py` builds every clone again and fails when the file in
-`scenarios/` differs, so a clone is not edited by hand, and a correction of its original reaches it
-when the script runs again. The two of force variability take the commands of 2013 for 10 and 30%
-(section 11 of `MODEL-NOTES.md`), the three of the triceps surae the constant command of the
-calibration of issue #94 and the MUAP keys of the `aidp-*` (section 21); each is the scenario of the
-measure of its row, key for key. The clone of the H reflex, `projectfr-h-reflex-m-wave-calibrated`, puts
-together keys measured one by one: the pools of the tibialis anterior and of the gastrocnemii on,
-with the MUAP keys of the `aidp-*` (issue #82), the threshold by charge on the posterior tibial
-nerve (issue #98) and the recurrent discharge of the soleus (issue #125), so its rows were measured
-again in it. The persistence of the F wave of the soleus reproduces that of Fisher (1978) with a
-probability of 0.023, not with the 0.03 of the scenario of section 20: with the larger MUAP nearly
-every F wave of one unit passes the 20 µV of the criterion. The rows it reproduces and those it does
-not are in its description and in the matrix.
-`projectfr-h-reflex-m-wave-ia-calibrated` writes the same keys again from the original, since a clone
-is not made from a clone, and adds the set that issue #148 found for the H reflex (section 14.2):
-the thresholds of the Ia afferents of the posterior tibial nerve times 0.35, `tauSensory` 1.0 ms
-and the Ia synapses on the motoneurons of the triceps surae times 0.55. Its curves over eight
-widths were measured again in it, seeds 1 to 3. The F wave was not: in section 20 of
-`MODEL-NOTES.md` the reflex decides how many somas the antidromic spikes invade, and this clone
-changes the reflex, so the probability of 0.023 measured in the clone above is not a measure of
-this one.
-`projectfr-h-reflex-m-wave-depression-calibrated` writes the keys of that one again from the
-original and switches on the depression of the Ia synapses on the motoneurons (issue #151, section
-14.1): "D" in the 30 Ia→motoneuron rows, with 4500 ms and 1.7% in place of the 1500 ms and 11% the
-rows store. It stores a train of 10 pulses of 5.55 mA at 1 Hz, so the run lasts 9.1 s. The pair was
-fitted on its base and checked in trains from 0.1 to 5 Hz, seeds 1 to 3; the F wave was not measured
-in it.
-`projectfr-h-reflex-m-wave-root-calibrated` writes the keys of that one again from the original and
-stimulates the posterior roots in place of the nerve (issue #110, section 14.4): the PTN and the CPN
-together, 2 cm from the entry of the afferents into the cord, with the Ia afferents of the MG and of
-the TA switched on, the thresholds of the motor axons at 100 times those of configuration 24 and
-`tauSensory` 0.3 ms on both nerves. It stores a pair of pulses of 5.8 mA, 50 ms apart, so the run
-lasts 105 ms. It was measured at eight widths and in pairs from 25 to 400 ms, seeds 1 to 3.
-`recruitment-ta-maximal-calibrated` is the maximal contraction of the tibialis anterior of sections
-23.3 to 23.6 with the whole pool recruited (issue #159, section 23.7): A11 with the tract in a
-Poisson process at a constant 400 spikes/s for 2.5 s, `tractSizeWeight` 1.75 on the TA, and the
-twitch tensions of the pool times 674/1269.54, so that its sum of `gpeak · twTet` is the 674 N of
-the Hill muscle. It keeps the muscle of A11, the SOCDS, and its angle, 0°. It was measured at 375,
-400 and 425 spikes/s with both muscles, seeds 1 to 3, and with the Hill muscle at the nine angles
-and the three speeds of sections 23.3 and 23.4, seed 1.
-`delta-f-ta-triangle-calibrated` is the triangle of `delta-f-ta-triangle` in the pool of
-`recruitment-ta-maximal-calibrated` (issue #160, section 17): the same keys, and the series of the
-tract calibrated again as that of the original, on constant commands of 5 s from 80 to 400 spikes/s
-and a maximal torque of 26.49 N·m (the tract in a Poisson process at 400 spikes/s), from 62.5 to
-197.5 spikes/s. It was measured with seeds 1 to 5.
-`recruitment-triceps-maximal-calibrated` is the maximal contraction of the triceps surae with the
-three nuclei recruited whole (issue #164, section 23.8): A12 with the tract in a Poisson process at
-a constant 300 spikes/s for 2.5 s, `tractSizeWeight` 1.75 on the soleus and both gastrocnemii, and
-the twitch tensions of each muscle times 3586/4526.20, 1306/2890.27 and 606/1252.55, so that the
-sums of `gpeak · twTet` are the forces of the Hill muscle. It keeps the muscle of A12, the SOCDS,
-and its angle, 0°. It was measured at 275, 300 and 325 spikes/s with both muscles, seeds 1 to 3,
-and with the exponents 1.5 and 2 from 200 to 400 spikes/s, seed 1.
-`recruitment-triceps-trapezoid-calibrated` is the trapezoid of A12 with the keys of
-`recruitment-triceps-maximal-calibrated` and a stronger afterhyperpolarization in the triceps surae
-(issue #161, section 15.3): the `GMAX` of the `gKQ-S`, `gKQ-FR` and `gKQ-FF` rows of the soleus and
-both gastrocnemii is 6 times that of configuration 24, and the trapezoid rises from 40 to 144.0
-spikes/s, the rate that gives 30% of 198.3 N·m, the torque of the same keys with the tract in a
-Poisson process at 300 spikes/s (seeds 1 to 3). It was measured at 10, 30 and 50% with seeds 1 to
-5, against the keys of the maximal clone alone and four times the `GMAX`.
-`projectfr-force-variability-ageing-calibrated`, `delta-f-ta-triangle-ageing-calibrated` and
-`aidp-position-task-s0-ageing-calibrated` are the ageing ankle of issue #114 (section 35 of
-`MODEL-NOTES.md`): 40% of each pool lost from the largest down, the units that stay 1.32 times
-stronger and larger, `persistentModulation` 0.54 and the rate of the tract times 1 + 0.0055·s(t), s
-the slow input of section 26.3 at seed 1. The fraction R of each pool was read from the engine: the
-factor is 1 + R·lost/kept with the sums of `gpeak · twTet` (Raikova's in the position task). The
-force clone runs at 5% of its own maximal torque, 137.41 N·m (the tract in a Poisson process at 250
-spikes/s), and was measured with seeds 1 and 2 against the young model at 77.35 spikes/s; the TA
-clone at 20% of its own, 10.60 N·m (Poisson at 400 spikes/s), with seed 1 against A20. The
-position clone keeps the TA as it is (it does not fire in that task) and lowers the plateau of the
-command from 72.46 to 67.06 spikes/s, the fourth step of a secant on the mean angle of G4 at seed 1,
-and was measured from 4 to 10 s with the angle low-passed at 20 Hz.
-`recruitment-triceps-constant-5-continuous-calibrated`, `-10-continuous-calibrated` and
-`-20-continuous-calibrated` are the three triceps clones at 5, 10 and 20% with the motoneurons of
-continuous kinetics (issue #143, section 2.1 of `MODEL-NOTES.md`): `cdMotoneuronModel`
-"mnModelContinuous" and the rate of the tract bisected until the mean torque from 2 to 12 s at
-seed 1 is that of the clone with pulses, 67.386, 75.219 and 86.354 spikes/s. They were measured
-with seeds 1 to 5, and at step 0.025 ms with seeds 1 to 3. The other clones of the first batch,
-measured the same way with this membrane, lose rows of the validity matrix and have no such copy.
-A diff can also name a profile, `"profile": "<name>"`: the file
-`scenarios/calibrated/profiles/<name>.profile.json` holds the values that hold for a muscle or a
-nucleus in any task, as the changes of a diff with their sources but without the count of rows, and
-the script applies it to the original before the changes of the diff (issue #170). The one profile,
-`ankle`, gathers the calibration of issue #152, and the clones A30 to A40 of the first eleven
-scenarios of theme A and B18 to B26 of nine of theme B use it (section 37 of `MODEL-NOTES.md`). A diff that says `"compared": false`
-is a clone not yet compared with people, which the tab of scenarios marks *updated, not compared*. A value of a profile that no clone has, chosen by the authors with the whole
-profile, goes in its `chosen`, with its source: the recurrent discharge of the soleus and of the
-tibialis anterior in `ankle`.
-`recruitment-triceps-coherence-30-calibrated` and `recruitment-ta-coherence-20-calibrated` are the
-descending command of issue #167 (section 38 of `MODEL-NOTES.md`) on the pools of the third layer:
-the rate of each tract follows a series of points every 2 ms (`tractSeries`), r·(1 + d·s(t) + b·β(t)),
-with s and β Gaussian noise filtered forward and backward and of unit SD. In the triceps surae each
-muscle has a tract of its own (`DT:RBE_ext` and `DT:RBI_ext`, with the synapses of `CM_ext`), d is
-3% and half of the variance of s is common to the three; in the TA d is 2% and b 5%. The depths are
-the choice of the authors (the coherence before the force); the share and b were chosen in the
-calibration. The same commands were measured at 10, 30 and 50% in the triceps surae and at 15 to
-30% in the TA, with seeds 1 to 3 and with seed 1 at step 0.025 ms.
+**From the old database.** Numbers 17, 24 and 42 were the public ones of the old site (user `guest`);
+the others belonged to other users and are published with a description written from what each one
+turns on. The tables are those of the database, with two exceptions: the gamma tracts became Poisson
+(below), and the *Position Task* ones (25 to 28) carry the ankle in position task in their
+`settings`. The database did not store the joint model, and with the ankle isometric and the default
+muscle the spindle is not integrated and the afferents do not fire. With the position one, the foot
+moves against a load of 15% of the maximum voluntary torque and the spindle is integrated, but it does
+not see the movement: the default muscle keeps its normalized length at 1, so the afferents fire
+without responding to the angle of the ankle.
 
 **Tracts with a gamma process.** The gamma process of the descending tracts uses as its order the
 `std` of the `NeuronVO`, which the original `ConfigurationDAO` did not store: it wrote the `order`
@@ -1213,10 +947,55 @@ commands screen in every session. In the configurations published with gamma tra
 and 21 (with no descending command, the pulses on the nerve do not make the motoneurons fire) and
 their variations (22 and 23), the variations close to 14 (30 and 31) and the 100 s one (43).
 
+**From the teaching assignment.** The first task of the assignment started from a demonstration of the
+applet site, a configuration of a server that went off the air and is not in the database that was
+kept. The two scenarios rebuild its experiments on configuration 24, with the model parameters of
+ReMoto in Java; they are not copies of the old demonstrations.
+
+**From projectFR** (the Fortran version of ReMoto, by R. N. Watanabe). Each scenario has the design of
+the example (what is simulated, for how long, with what command, stimulus, mechanics and fusimotor
+drive) on top of configuration 24; the parameters of the models are those of ReMoto in Java, and a
+connectivity, a conductance or the dynamics of a synapse changes when the example changes it. The
+batches of the examples became one scenario and the `remoto sweep` command in its description, which
+also says what has no equivalent. A rate that does not give a whole mean interval (the `MEAN` column
+of the database is an integer) uses the interval 0 and a constant signal with the *rate* target.
+projectFR is GPL-3: from the examples come the design of the experiments and some values, not code.
+
+**From ReMoto_AIDP** (the Fortran version for demyelinating diseases, by M. C. de Oliveira,
+R. N. Watanabe and A. F. Kohn, 2022). Each task has the three subjects of its files
+`confForceTask_S*.rmto` and `confPositionTask_S*.rmto`, on top of configuration 24. Since issue #85
+the six take the parameters of the program wherever a scenario has a place for them. Where the
+article of 2022 and the program differ and the authors have not answered, the program decides; S2 of
+the position task is the exception, with the 7.6 ms of the article, because with the 13.8 ms of the
+program no spike reaches a muscle. The values, their sources and the reasons are in `AidpExamples`;
+what the code does differently and no scenario can change is listed in issue #85. ReMoto_AIDP is
+GPL-3 and comes from the same research group: the design of the experiments, the velocity ranges and
+the formulas of the options of issue #85 come from its sources.
+
+**The calibrated clones** (issue #139). A row of the validity matrix that reproduces only with keys
+its original does not turn on gets a clone that turns them on, and the original stays as it is, with
+its references. The script applies `scenarios/calibrated/<id>.diff.json` to the original; that file
+names the original and holds each change with its source, and the script says what else it can hold.
+`python/tests/test_calibrated_scenarios.py` builds every clone again and fails when the file in
+`scenarios/` differs, so a clone is not edited by hand, and a correction of its original reaches it
+when the script runs again. A clone is not made from a clone: it writes the keys again from the
+original. Two keys of the diff matter to whoever reads the list:
+- `"profile"` names a file of `scenarios/calibrated/profiles/` with the values that hold for a muscle
+  or a nucleus in any task (issue #170). The one profile, `ankle`, gathers the calibration of issue
+  #152;
+- `"compared": false` marks a clone not yet compared with people, which the list shows as *updated,
+  not compared*.
+
+What each clone reproduces, what it does not, and the seeds and steps it was measured with are in its
+entry of the guide and in `MODEL-NOTES.md`: section 2.1 (the clones with the continuous membrane), 11
+(force variability), 14 and 20 (H reflex, posterior roots and F wave), 15.3 and 23.8 (triceps surae),
+17 and 23.7 (tibialis anterior), 21 (EMG), 35 (the ageing ankle), 37 (the profile of the ankle) and 38
+(the command with the coherence of people).
+
 ### Performance
 
-The original engine is heavy: one simulated second of the public scenarios takes 17 to 30 s with 4
-threads. The long scenarios (5 to 30 simulated seconds) take minutes; the progress appears live and
+The original engine is heavy: one simulated second of scenarios 17, 24 and 42 took 17 to 30 s with 4
+threads (the table below), and the scenarios with more neurons on take longer. The long scenarios (5 to 30 simulated seconds) take minutes; the progress appears live and
 the CLI accepts `--duration-ms` for quick tests.
 
 The result is the same, bit for bit, before and after what follows.
@@ -1238,7 +1017,8 @@ at every spike, and to the muscle force. It now goes like this:
   `ParallelUpdateTest` requires identical outputs with 1 and 4 threads, and the golden master did
   not change.
 
-Total time (1 simulated second, a machine with 4 physical cores; the outputs match byte for byte):
+Total time (1 simulated second, a machine with 4 physical cores; the outputs match byte for byte),
+measured on 2026-11-20, before `StrictMath`, which costs 11.8% more time (measured on scenario 17):
 
 | Scenario | Before | 1 thread | 4 threads |
 |---|---|---|---|
@@ -1332,8 +1112,8 @@ another field in the `STD` column (`order`, which nothing reads), and the Std wa
 leaving the gamma tracts mute after t = 0. The tables are still the same as the DAO's; without
 `tractStd`, the DAO's value holds (0).
 
-The features the old site did not have (and the Fortran versions do; see *What the Fortran versions have*, in
-[State at the end of the modernization](#state-at-the-end-of-the-modernization)) also live in the `settings`, and without them everything is as in the
+The features the old site did not have (and the Fortran versions do; see *What the Fortran versions
+have*, in the [record of the modernization](modernization.md#what-was-done)) also live in the `settings`, and without them everything is as in the
 original:
 
 - **Angle imposed on the ankle** (the *Joint* screen, with the *Imposed angle* joint model,
@@ -1875,255 +1655,6 @@ pointed at the noises; the stimulus rate × force paired up lists that were out 
 here it is the phase plane of the soma, Vs against dVs/dt. The input resistance of the motoneurons
 always uses both compartments (there, only in "All MNs").
 
-## State at the end of the modernization
+## The record of the modernization
 
-This section was the plan of the modernization, *Next steps*, and is now its closing record: what
-was done, what stays open and whose decision each open thing is. The work is closed by issue #49
-of the repository. Closed does not mean that every decision was taken: it means that each one that
-is still pending is written down with what holds until it comes.
-
-### What was done
-
-1. **The models, ported and cleaned up** into `remoto-core` (records, a `sealed interface` for the
-   families of models), in phases, each one with outputs identical bit for bit to the original
-   engine:
-   1. **Typed configuration, with no HSQLDB at run time.** Done: `br.remoto.core.model.config`.
-   2. **The numerical core, slice by slice**: each family of models goes into `remoto-core` and the
-      original engine starts using it at once, instead of a new engine in parallel that would only
-      be comparable at the end (the three public scenarios load the same 83 classes). At each
-      slice, the golden master, 1 × 4 threads and 1 s of the three scenarios check bit for bit.
-      Done: pulse ion channels (`br.remoto.core.model.channel`: `SodiumChannel` m³h and
-      `GatedChannel` for fast K n⁴, slow K q² and persistent Ca p) and synapses
-      (`br.remoto.core.model.synapse`: `SynapseGroup`, Lytton's aggregation, `Synapse` and
-      `SynapticDynamics`); randomness (`br.remoto.core.model.random`: `Rng`, `Draws` with the
-      Gaussian draw from 12 uniforms, the gamma and the uniform ones, and `Gradient`, the
-      interpolation of a parameter along the pool); the twitch of the motor unit
-      (`muscle.AlphaTwitch`, the alpha function as a 2nd-order IIR, used by SOCDS and by Hill); and
-      the EMG band-pass (`emg.BandPassFilter`). The original filter zeroed the first two samples of
-      the raw EMG it received; that is now explicit in `LegacyOutputs`. The
-      `ButterworthBilinear`, built in the joint models and never used, left them. And the membrane
-      of the spinal neurons (`br.remoto.core.model.neuron`: `MotoneuronMembrane`, two compartments
-      with the PIC in the dendrite, and `InterneuronMembrane`, one compartment): potentials,
-      channels, synapses, leaks and the Runge-Kutta. The `Motoneuron` and `Interneuron` classes of
-      the original were left as a shell, with the identity, the spike trains and the axon
-      (latencies and antidromic collision). Two asymmetries of the original were kept: the order of
-      the sum of the currents and the refractory test (`t − last > refractory` in the motoneuron,
-      `t > last + refractory` in the interneuron), which in floating point are not equivalent. The
-      "VsxVdot" recording at every stage of the Runge-Kutta is gone, a leftover of debugging that
-      stored the injected current and reached no output. The modulating signals
-      (`br.remoto.core.model.signal.Modulation`: constant, sinusoid, AM, square, ramp, triangle,
-      trapezoid, random, gamma and `custom`) and the spikes of the descending tracts and of the
-      noises (`br.remoto.core.model.tract.TractSpikeGenerator`: Poisson, gamma of whole order and
-      Gaussian intervals, with the mean modulated on the interval or on the rate) went too.
-      `ModulatingSignal` remains as the object the editor fills in and saves, and computes the
-      values through `Modulation`; `NeuralTract` was left as a shell. The particularities of the
-      original were kept: the sinusoid loses 7 after 120 s, the threshold of the gamma process is
-      drawn at every reset, the reset records in the train an initial spike that reaches no
-      synapse, and the integral of the rate of the gamma process does not go back to zero. The
-      `custom` shape no longer stores in the signal the amplitude it uses (12.35 and then 13.75);
-      the computed value is the same. The signal's `isActive(t)` and the tract's `setSignal`, which
-      nobody called, are gone. The injected current
-      (`br.remoto.core.model.stimulus.InjectedCurrent`, the fixed amplitude plus the signal) and
-      the nerve stimulation (`stimulus.NerveStimulation`: 1 ms pulses with the period modulated by
-      the signal, which adds to the frequency, and the paired train) went too. `Current` and
-      `Nerve` were left as a shell; from `Nerve` went the test fields and methods nothing used. The
-      nerve's signal is assembled with the start, the end, the amplitude and the frequency of the
-      stimulus itself, and the paired train always uses the nerve's frequency (that of the paired
-      one is not copied from the configuration): both things are the original's and were kept. None
-      of the three public scenarios turns on a nerve or a current; the equivalence was checked with
-      variants of 17 that do.
-   3. **Afferents, motor units, muscles, proprioceptors and joint.** Done, with the same checking
-      and eight more variants of 17 that swap the models through the scenario's `settings` field
-      (Hill, Raikova, *DistributionMoments*, pendulum, position task, Prochazka spindle, linear and
-      pre-defined distribution of the units). The models are fixed by the `ConfigurationDAO`
-      (SOCDS, isometric ankle, Mileusnic spindle, Crago GTO), but the editor swaps them through the
-      `settings`; with SOCDS and the isometric ankle the spindle is not even integrated.
-      - `br.remoto.core.model.neuron.AfferentFiber`: the Ia, II and Ib fibers (nerve stimulus,
-        firing from the receptor in a gamma process, conduction). The reset draws the thresholds of
-        the three types, and the II fiber starts drawing with the order of the Ia after the first
-        spike, as in the original.
-      - `muscle.MotorUnit` (twitch parameters, the state the muscles advance, the
-        Hermite-Rodriguez MUAP of the EMG and the position in the cross-section),
-        `CriticallyDampedMuscle` (SOCDS), `HillMuscle` and `Tendon`, `RaikovaMuscle` and
-        `DistributionMomentsMuscle` (which never computed force: it stays at 0). Hill computes the
-        four stages of the Runge-Kutta and advances by Euler, and creates at every step a derived
-        generator it does not use; both were kept, because they change the force and the sequence
-        of randomness.
-      - `receptor.MileusnicSpindle` (bag1, bag2 and chain fibers, with the bodies copied from the
-        original by script; the chain gains are never assigned and stay at 0), `ProchazkaSpindle`
-        and `CragoTendonOrgan`.
-      - `joint.IsometricAnkle`, `InvertedPendulumAnkle`, `PositionTaskAnkle` and
-        `MusculotendonGeometry` (the polynomials of length and moment arm, copied by script). In the
-        isometric ankle the knee arrives in radians and is compared with 0 and 90, so that MG and LG
-        only have coefficients with the knee extended; in the pendulum and in the position task it
-        is in degrees. The last two compute the torques of the Runge-Kutta stages with the angle at
-        the start of the step and draw the disturbance at every stage.
-
-      Gone, unused: `Vestibular`, the spindle simulator of the old servlets
-      (`br.remoto.servlet`, `br.remoto.spindle_simulator`) and the `javax.servlet` dependency. The
-      classes of the original that remain in those packages keep only the sampling of the signals.
-   4. **The engine runs on `remoto-core` alone, the editor saves without a database and
-      `remoto-legacy-model` ceases to exist.** Done. What was left of the original (the
-      `Simulation`, the `NeuronUpdater`, the factories, the classes of each element, the
-      `Configuration` and the VOs) went to `br.remoto.core.simulation`, in UTF-8 and without the
-      commented-out and dead code (the writing of the `.sim`, the static registry of simulations,
-      the configuration of the old results screen, the `BasicDAO` and the `User`). Of the
-      `ConfigurationDAO`, the reading was kept as `ConfigurationAssembler` and the writing as
-      `ConfigurationTables`; the export of the old database reads `remoto.script` as text. HSQLDB
-      left the dependencies. Before taking the original code out, the three public scenarios with
-      1 s, the 30 configurations of the database with 100 ms and 18 variants of 17 (the muscle,
-      joint and spindle models, the distribution of the units, the nerve, the injected current and
-      the signals and distributions of the tracts) gave outputs identical, bit for bit, to those of
-      the original code; the editor's saves (without editing, editing every screen and reopening)
-      gave the same tables in the 33 configurations; and the export without HSQLDB gave identical
-      files in the 30. The tests that compared with the DAO through HSQLDB became golden masters
-      generated by it. The UML diagrams of the original code are in `docs/uml-original/`.
-
-      Afterwards, the `remoto-legacy` module, which had been left as an adaptation only, was
-      dissolved: the engine (`LegacyEngine` and the conversion of the scenario) and the reading of
-      the old database (`LegacyDatabase`) went to `br.remoto.core.engine.legacy`, and the editor to
-      `br.remoto.web.editor`, its only user. The conversion of the scenario's `legacy` field
-      stopped using Jackson, and `remoto-core` is still free of dependencies. The names recorded in
-      the scenarios (`"engine": "legacy"`, the `remoto-legacy-db/1` format and the engine version)
-      did not change, and the result is still the same, bit for bit.
-2. **Performance of the original engine.** Done: see "Performance" in
-   [Original engine](#original-engine-legacy).
-3. **Python client, export to Neo and NWB.** Done: the package `pyremoto`, in `python/` (see its
-   README).
-4. **License of the project.** Done: MIT, in `LICENSE`.
-5. **A results screen with everything the old site's had.** Done: see
-   [Results screen](#results-screen).
-6. **A single engine and more experiment scenarios.** Done: the provisional engine left, and
-   `scenarios/` gained four experiments from the old database (14, 16, 18 and 19) and
-   `modelo-completo`; 24 and 42 now have their tracts in Poisson. See
-   [Public scenarios](#public-scenarios).
-7. **No login, with export and import of scenarios.** Done: see
-   [No login and no database](#no-login-and-no-database). Gone are the OIDC login (ORCID, GitHub),
-   the test users, the profiles, account deletion and the sharing links (the exported file plays
-   that part); and in came the limit of simulations per origin address and the ceiling of the
-   queue.
-8. **Order of the gamma process of the tracts.** Done: the editor stores the *Std* of the tracts in
-   the `settings` (`tractStd`), and a gamma tract with an order fires; see
-   [Scenario editor](#scenario-editor).
-9. **More configurations from the old database.** Done: those that had gamma tracts (25 to 28, 32,
-   34 to 36, 38, 39, 41 and 44) were published with Poisson, and the *Position Task* ones with the
-   ankle in position task; see [Public scenarios](#public-scenarios).
-10. **Data that survives restarts.** Done: the area stopped depending on the session (which lived
-    only in the server's memory and, on stopping, erased the areas) and came to be identified by a
-    30-day cookie; see [Areas and the cookie](#areas-and-the-cookie).
-11. **A site in two languages.** Done: English and Portuguese in the application and in the
-    presentation, from the browser's language and with a selector on every page; see
-    [Languages](#languages).
-12. **What the Fortran versions have, brought here.**
-    [projectFR](https://github.com/rnwatanabe/projectFR) (R. N. Watanabe, last commit in December
-    2019) is a version of ReMoto in Fortran. The core of the models coincides with that of this
-    version (the Hill muscle of *Virtual Muscle* with type I and II fibers, SOCDS with saturation,
-    the Mileusnic spindle, the GTO of Lin and Crago, the Hermite-Rodriguez EMG with attenuation and
-    widening, synapses with dynamics, gamma tracts, antidromic collision, interneurons, inverted
-    pendulum); here there is, in addition, the active dendrite with the PIC (there it is passive),
-    the Raikova and distribution-moments muscles, the Prochazka spindle and the position task.
-
-    [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP) (M. C. de Oliveira, with R. N.
-    Watanabe and A. F. Kohn, last commit in September 2022) starts from projectFR and adapts it to
-    the study of demyelinating diseases (Oliveira, Watanabe and Kohn, 2022, *Journal of Neural
-    Engineering* 19:056022). It takes to Fortran precisely three things this version already had —
-    the position task (`jointAnklePositionTask.f90`, with the same inertia of the foot, (4/3)·m·d²,
-    as `PositionTaskAnkle.java`), the twitch of Raikova and Aladjov (2002) as an activation model
-    and the fix of the force-velocity of the Hill muscle, in which projectFR had lost the
-    multiplication of the numerator by the velocity and its unit — and adds two things that were
-    not here: the conduction velocity of each axon drawn from a truncated Gaussian (here the
-    distribution along the nucleus is the original's ramp, with an optional coefficient of
-    variation; the draw from there became an option, `axonVelocityDistribution`, issue #86) and the
-    conduction block of a fraction of the motor nucleus. The force and position
-    tasks from there, with the three subjects, are the `aidp-*` scenarios. What was missing here:
-    - [x] **Imposed ankle angle**: the angle follows a given trajectory (a perturbation), and the
-      length of the muscles and the spindles follow it (the *ImpedanceAnkle* example from there).
-      Done: the *Imposed angle* joint model and the signal of the *Joint* screen; an example in the
-      `estiramento-tornozelo` scenario.
-    - [x] **Fusimotor drive varying over time**: the dynamic and static γ firing as signals, and
-      not constants (the *PosturalControl* example from there varies them as a ramp). Done: the
-      signals of the *Proprioceptors* screen (the old *Muscle Spindle*).
-    - [x] **Nerve stimulus with a configurable pulse width** and a leaky-charge threshold (the
-      intensity-duration curve), as an option; the default is still the original's (a 1 ms pulse, a
-      current threshold). Done: the new part of the *Nerve Stimulation* screen.
-    - [x] **Configurable gamma order of the afferents** per type (Ia, Ib, II) and muscle; here it
-      was fixed in the code (25, 30 and 400). Done: the new part of the sensory fibers screen.
-    - [x] **Axon with nodes of Ranvier** for motoneurons and afferents: internodes and nodes with
-      fast and persistent sodium, fast and slow potassium, h current and an ionic pump; here the
-      axon was a conduction delay with a threshold. Done at the stimulus point, with Bostock's
-      model and the parameters of Howells et al. (2012): the *Node of Ranvier* threshold option, on
-      the *Nerve Stimulation* screen. Conduction is still a delay (there, a chain of nodes can
-      replace it), and the spikes from the soma and from the receptor do not pass through the node.
-    - [x] **Connections that weaken with distance** in any pathway (the weight
-      `dec / (dec + distance²)`); here it was only between motoneurons and Renshaw cells. Done: the
-      *Distance decay* column of the *Synapses - connections* screen, with positions for afferents and
-      tracts.
-    - [x] **Batch protocols**: sweeping a parameter over several simulations, such as the
-      recruitment curve of the H reflex and the M wave (stimulus intensity), the conditioning of
-      the H reflex (conditioning-test interval) and force variability (descending command). Done on
-      the command line: `remoto sweep`, with the three ready protocols
-      and arbitrary batches (see [Batch protocols](#batch-protocols)); the site does not have them
-      yet.
-    - [x] **Tract command as an arbitrary rate series**, besides the ready-made shapes (sinusoid,
-      AM, ramp...). Done: the *series* modulation of the *Descending Commands* screen.
-    - [x] **Conduction block** of a fraction of the motor axons of the nucleus, counting from the
-      slowest (ReMoto_AIDP sets the velocity of the blocked ones to zero, and subject S2 of the
-      tasks blocks 65%). Done: the *Conduction block* part of the motoneuron screen
-      (`axonConductionBlock`), with the `aidp-force-task-s2` and `aidp-position-task-s2` scenarios.
-
-    Those that change the model live in the `settings` (see *Fields the original DAO did not store*,
-    in the Editor), and without them the simulations are the same as before. Two things those
-    versions have were not brought: see *What stays open*, below.
-
-    projectFR and ReMoto_AIDP are GPL-3 and this version is MIT. Both come from the same research
-    group as this version, and on 2026-12-12 Rogerio decided that their code may be brought here
-    when needed; the formulas of the options of issue #85 come from the sources of ReMoto_AIDP.
-13. **The scientific additions of ReMoto 4**, each one an option that the published scenarios do
-    not turn on, so that none of them changed:
-    - the motoneuron with continuous channel kinetics, and the neuromodulation level that scales
-      its persistent calcium current (issues #10 to #13), with the scenario of bistability and
-      self-sustained discharge built on it (#17);
-    - the calibration of the descending command for a target force (#24) and the script of the
-      recruitment and variability curves per level of maximal contraction (#25);
-    - the EMG noise in layers, the measures CV₂ and geometric coverage, and the guide page on using
-      ReMoto outside the browser (#21 to #23).
-14. **The checks that hold all of it**, besides the golden masters of
-    [Guarantees](#guarantees-tests-in-brremotocoreenginelegacy-those-of-the-editor-in-remoto-web):
-    every public scenario for 40 ms on each push, with sanity checks (#45), and for its whole
-    duration once a week, with the two documented conditions of the bistability (#46); the two
-    membranes of the motoneuron against the integration step (#47, `MODEL-NOTES.md`, section 2.1);
-    and the editor marking, checked against the engine, each parameter that the model choices of
-    the scenario leave unread (#48).
-
-### What stays open
-
-Not done, and nobody's decision but the maintainers'. None of these was started:
-
-- **Parameter sweeps in the web application.** The command line has them (`remoto sweep`, see
-  [Batch protocols](#batch-protocols)); the site does not.
-- **The muscle force off the simulation's thread**, separating what draws at random (spindle,
-  disturbances) from what does not: the next gain in [Performance](#performance).
-- **An integrate-and-fire motoneuron** (without ion channels), for fast simulations, as projectFR
-  has.
-- **Requiring pull requests on `master`**, which is what lets the project receive outside
-  contributors. Issue #5 closed on 2026-12-07 with a lighter protection: repository rules forbid
-  force pushes to `master` and its deletion, and moving or deleting a `v*` tag. Work still goes
-  straight to `master` while there is a single developer; pull requests become required with the
-  first outside contributor. Each release is made by tag when the maintainers decide
-  ([RELEASING.md](../RELEASING.md)).
-
-### What waits for other people
-
-No option is preferred here and there is no deadline. Each line says what holds until the decision
-comes, and nothing changes in the code without it.
-
-| Subject | Where | What holds meanwhile |
-|---|---|---|
-| A second owner of the GitHub organization | issue #3 | The repository moved on 2026-12-09 to the organization [remoto-simulator](https://github.com/remoto-simulator), which has one owner so far. |
-| A second machine, to separate test from production | issue #8 | There is one instance, production, updated by tag. |
-| The final address of the site | issue #8 | The repository is at its final address, `github.com/remoto-simulator/remoto`; the address of the site is still provisional, and a paper should not fix it before that decision. |
-| Gamma process orders of the original works | the publications | The scenarios that had gamma tracts are published with Poisson. If the orders are recovered, they can go back to gamma, with the `tractStd` (see [Scenario editor](#scenario-editor)). |
-| Constants and defaults of the EMG noise in layers | issue #21 | They are choices of the implementation, documented, waiting for the review of the authors of the model. |
-| The two choices of the geometric coverage (Scott's rule for the band; each density divided by its own peak) | issue #22 | They stay as they are, described in the CHANGELOG, until the authors of the measure confirm them. |
-| Modeling questions: every behavior of the engine that was measured and left as a question | [MODEL-NOTES.md](../MODEL-NOTES.md) | The engine stays as it is, each number with the condition it was measured under, and no published scenario changes without an answer. |
-| The first scientific review recorded in a pull request | [CONTRIBUTING.md](../CONTRIBUTING.md), section 7 | The protocol exists; no pull request had a recorded scientific review so far. |
+What was done, what stays open and what waits for a decision is in [modernization.md](modernization.md).

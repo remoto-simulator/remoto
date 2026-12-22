@@ -163,7 +163,8 @@ class ScenarioTextsTest {
                 docs.resolve(Path.of("guide", "pt", "glossary", "index.html")),
                 docs.resolve(Path.of("guide", "teaching", "index.html")),
                 docs.resolve(Path.of("guide", "pt", "teaching", "index.html")),
-                docs.resolve("current-version.md"), Path.of("..", "README.md"), Path.of("..", "CHANGELOG.md"))) {
+                docs.resolve("current-version.md"), docs.resolve("modernization.md"),
+                Path.of("..", "README.md"), Path.of("..", "CHANGELOG.md"))) {
             assertThat(Files.readString(file, StandardCharsets.UTF_8)).as("%s", file)
                     .doesNotContainPattern(course.pattern());
         }
