@@ -8586,7 +8586,7 @@ those the authors chose with the profile, which its `chosen` names (section 37.3
 names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies the profile to the
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
 the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
-public clones use the profile (section 37.4).
+public clones of theme A (section 37.4) and nine of theme B (section 37.5) use the profile.
 
 ### 37.1 The inventory
 
@@ -8804,6 +8804,87 @@ secant, bit for bit). A12 and A13 have no such clone: A22 and A20 are their cali
   A38 −22.207 against −21.625 (39); the others have seed 1.
 - **Not compared with people.** Their diffs say `"compared": false`, and the tab of scenarios marks
   them *updated, not compared* until a row of the validity matrix measures them. Their references
+  are in `public-scenarios.properties` (40 ms) and `full-duration-scenarios.properties` (their
+  whole duration).
+
+### 37.5 The public clones of theme B: B18 to B26
+
+The legacy scenarios of theme B get the same kind of clone, but for B1, whose calibrated version is
+B11, and B3, B8 and B10, which the issue leaves out (the biceps, three motoneurons with nodes of
+Ranvier, the fatigue of twenty units of the medial gastrocnemius). Their task is a stimulus, not a
+command, and the rule of the issue is that the stimulus is brought to the same response where the
+profile changes it. Each clone keeps the seed of its original (18 in B18, 24 in B19, 1 in the
+others), and the response was measured in it.
+
+**What the profile does to the curve.** The recruitment curves of the original and of a copy with
+the profile (`remoto sweep --protocol hm`, the M wave from 0 to 23 ms after the pulse and the H
+reflex from 23 to 45, seed 1, 0.5 mA steps from 1 to 30 mA), in B6:
+
+| | B6 | copy with the profile |
+|---|---|---|
+| first H reflex (0.5 mV) | 12 mA | 5 mA |
+| first M wave (5% of the maximum) | 11.5 mA | 11 mA |
+| maximal M wave | 7.67 mV | 16.02 mV |
+| maximal H reflex | 3.19 mV at 14 mA | 7.59 mV, 7.4 to 7.6 from 6.5 to 12 mA |
+| Ia afferents of the TA on the CPN (of 280) | from 8.5 mA, all at 20 | from 3 mA, all at 7 |
+
+The threshold by charge and the Ia afferents of the profile (an axon threshold of 6.3 in the PTN
+and in the TA, against 18) bring the Ia afferents far below the motor axons, as in people, and its
+MUAP doubles the M wave (B15 to B17 have both already, from B11 and B12).
+
+**The rule, clone by clone.** For a test reflex, the response kept is its fraction of the maximal
+M wave, on the rising limb, as conditioning experiments keep it, because what a test reflex shows
+of an inhibition or a facilitation depends on its size (Crone et al. 1990, Exp Brain Res 81:35);
+this choice is of issue #170, not of the authors of the originals. For a conditioning volley, the
+number of Ia afferents of the TA it fires, counted at the point of the stimulus. For B9, the rule
+its own text gives: the intensity where the H reflex with every afferent is largest. A pulse above
+every motor axon stays where it is still above them. The intensities are found in 0.05 mA steps
+where the curve is steep.
+
+| clone | original | stimulus: original → clone | response kept | clone / original (seed of the original) |
+|---|---|---|---|---|
+| B18 | B2 | PTN 50 mA, kept | every motor axon (900) | M 15.12 / 7.66 mV, H 0.62 / 0.09 mV |
+| B19 | B4 | none | (no command either) | SOL 2502 / 3457 spikes/s, torque -11.92 / -18.48 N·m (1 to 30 s) |
+| B20 | B5 | none (the imposed stretch) | (no command either) | SOL 2880 / 4043 spikes/s before the stretch, 3910 / 7070 from 700 to 800 ms |
+| B21 | B6 | PTN 13 → 5.85 mA, CPN 19 → 6.65 mA | H/Mmax 0.329 / 0.327; 277 Ia of the TA | first H 5.26 / 2.48 mV, conditioned 0.15 / 0.01 mV |
+| B22 | B7 | PTN 13 → 5.8 mA, CPN 15 → 5.25 mA | H/Mmax 0.320 / 0.323; 191 Ia of the TA | H at the interval of 0 ms: 0 / 0.84 of the test reflex |
+| B23 | B9 | PTN 14 → 9 mA | the largest H with every afferent | H 3.59 / 1.03 mV, Ia fired 320 / 144 |
+| B24 | B15 | PTN 25 mA, kept | every motor axon | CMAP 11.43 / 11.43 mV, twitch 816 / 1027 N |
+| B25 | B16 | PTN 25 mA, kept | every motor axon left | CMAP 9.86 / 9.86 mV, twitch 776 / 979 N |
+| B26 | B17 | PTN 12 mA and the Ia gain of 660 nS, kept | (the curve is the same) | the hm curve the same, value by value, 1 to 30 mA |
+
+- **The H reflex without the M wave.** At their new intensities the test reflexes of B21 and B22
+  come with no motor axon fired (an M wave of 0.01 mV), and 546 and 535 motoneurons in the reflex,
+  against 475 in B6 and B7, where 48% of the motor axons fired at 13 mA and their antidromic spikes
+  took part of the reflex.
+- **B21 keeps the abolition, nearly.** The conditioned reflex is 0.15 mV, with 76 motoneurons:
+  0.03 of the test reflex, against 0.004 in B6.
+- **B22: the inhibition 1 ms earlier.** The curve of the conditioning-test interval
+  (`--protocol ct`, -5 to 20 ms, seed 1), as a fraction of the test reflex alone (2.47 mV in B7,
+  5.14 in the clone):
+
+  | interval (ms) | -1 | 0 | 1 | 2 | 3 | 4 | 6 | 10 | 20 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | B7 | 1.00 | 0.84 | 0.01 | 0.01 | 0.02 | 0.21 | 0.49 | 0.63 | 0.85 |
+  | B22 | 0.96 | 0 | 0 | 0.02 | 0.17 | 0.41 | 0.64 | 0.70 | 0.94 |
+
+  The course is the same, one millisecond earlier, so at the interval the scenario keeps, 0 ms,
+  the reflex of the clone is abolished. Which value of the profile moves it was not looked for.
+- **B23: a plateau.** With every afferent the reflex of the copy is within 7.18 and 7.29 mV from 7
+  to 12 mA; the rule takes the largest of the grid, 9 mA. There every Ia afferent fires, so the 80
+  lost take the reflex to 0.49 of the whole one (3.59 of 7.29 mV), against 0.33 in B9 (1.03 of
+  3.13 mV at 14 mA, where 224 of the 400 fire).
+- **B24 and B25: the twitch.** The tensions of the profile (Arnold et al. 2010) take the twitch of
+  the soleus to 0.79 in both, with the time of its peak and the CMAP the same (135.5 and 160.5 ms
+  after the pulse), so the pair keeps its ratio, 0.95.
+- **B19 and B20: the spindles alone.** With no command, the motoneurons fire by the Ia afferents of
+  the spindles, whose synapses go from the 600 nS of configuration 24 to the 330 of B12: the same
+  392 motoneurons of the soleus fire in B19, more slowly, and in B20 the stretch raises the firing
+  by 36%, against 75% in B5.
+- **B26.** B17 is B12 with the Ia gain doubled, and B12 already had the Ia afferents of the
+  profile; the clone differs from B17 only in what the curve does not see (the recurrent discharge,
+  the tensions, the `gKQ` and the Ia afferents of the TA).
+- **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40. Their references
   are in `public-scenarios.properties` (40 ms) and `full-duration-scenarios.properties` (their
   whole duration).
 

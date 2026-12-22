@@ -1,0 +1,20 @@
+{
+  "from": "h-reflex-afferent-loss",
+  "name": "H reflex with loss of Ia afferents (calibrated)",
+  "description": "A calibrated clone of h-reflex-afferent-loss (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its pulse follows the rule of h-reflex-afferent-loss, the intensity where the H reflex with every Ia afferent is largest, found again for the profile: 9 mA in place of 14, with 7.29 mV on a plateau from 7 to 12 mA (protocol hm, 0.5 mA steps, seed 1). There the Ia afferents left all fire: with the 80 lost, 320 fire and the H reflex is 3.59 mV with 453 motoneurons, against 1.03 mV and 144 afferents in h-reflex-afferent-loss. Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is h-reflex-afferent-loss.",
+  "profile": "ankle",
+  "compared": false,
+  "tables": [
+    {
+      "table": "NERVE",
+      "where": {
+        "CD_NERVE": "PTN"
+      },
+      "set": {
+        "PEAK": 9.0
+      },
+      "rows": 1,
+      "why": "the rule of h-reflex-afferent-loss, the intensity where the H reflex with every Ia afferent is largest, found again for the calibrated profile of the ankle (issue #170): 7.29 mV, on a plateau from 7 to 12 mA, against 3.13 mV at 14 mA in the original (protocol hm, 0.5 mA steps from 1 to 30, seed 1; MODEL-NOTES.md section 37.5)"
+    }
+  ]
+}

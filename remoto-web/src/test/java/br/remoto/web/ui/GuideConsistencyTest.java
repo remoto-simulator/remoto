@@ -113,8 +113,8 @@ class GuideConsistencyTest {
             count = files.filter(p -> p.getFileName().toString().endsWith(".json")).count();
         }
         Pattern totalCountMention = Pattern.compile(
-                "(?:\\b(?:the|os|dos|from)\\s+(\\d{2})\\s+(?:public\\s+|públicos\\s+|built-in\\s+)?(?:scenarios|cenários)"
-                        + "|\\b(\\d{2})\\s+(?:built-in|public|públicos)\\s+(?:scenarios|cenários))\\b",
+                "(?:\\b(?:the|os|dos|from)\\s+(\\d{2,3})\\s+(?:public\\s+|públicos\\s+|built-in\\s+)?(?:scenarios|cenários)"
+                        + "|\\b(\\d{2,3})\\s+(?:built-in|public|públicos)\\s+(?:scenarios|cenários))\\b",
                 Pattern.CASE_INSENSITIVE);
         for (String page : List.of(
                 "index.html", "pt/index.html",

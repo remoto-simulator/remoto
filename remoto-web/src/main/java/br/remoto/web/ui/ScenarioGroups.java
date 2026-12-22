@@ -164,7 +164,17 @@ final class ScenarioGroups {
                 // the healthy and the diseased scenarios of the teaching tasks of issue #113
                 "m-wave-supramaximal",
                 "m-wave-motoneuron-loss",
-                "h-reflex-spasticity");
+                "h-reflex-spasticity",
+                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
+                "remoto-18-neuroscience-meeting-2012-calibrated",
+                "remoto-24-isb-2013-stretch-reflex-calibrated",
+                "estiramento-tornozelo-calibrated",
+                "projectfr-reciprocal-inhibition-calibrated",
+                "ia880-h-reflex-conditioning-calibrated",
+                "h-reflex-afferent-loss-calibrated",
+                "m-wave-supramaximal-calibrated",
+                "m-wave-motoneuron-loss-calibrated",
+                "h-reflex-spasticity-calibrated");
 
         // motoneurônios e células de Renshaw
         group("recurrent",

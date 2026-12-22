@@ -1,0 +1,7 @@
+{
+  "from": "remoto-18-neuroscience-meeting-2012",
+  "name": "Neuroscience Meeting 2012 (calibrated)",
+  "description": "A calibrated clone of remoto-18-neuroscience-meeting-2012 (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its pulse stays at 50 mA: with the profile it is still above the threshold of every motor axon of the soleus, so the task is the same. All 900 fire, the M wave is maximal, 15.12 mV peak to peak against 7.66 mV in remoto-18-neuroscience-meeting-2012, with the MUAP of the profile, and the H reflex almost vanishes, 0.62 mV with 3 motoneurons against 0.09 mV with 1 (seed 18, the M wave from 2 to 20 ms after the pulse and the H reflex from 20 to 50). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is remoto-18-neuroscience-meeting-2012.",
+  "profile": "ankle",
+  "compared": false
+}

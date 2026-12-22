@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReMoto scenarios, one by one</title>
   <meta name="description"
-    content="What each of the 97 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
+    content="What each of the 106 public scenarios of ReMoto simulates, what to look at in its results and what to change in it.">
   <meta name="theme-color" content="#1f5f99">
   <meta property="og:title" content="ReMoto scenarios, one by one">
   <meta property="og:description"
-    content="What each of the 97 public scenarios simulates, what to look at in its results and what to change in it.">
+    content="What each of the 106 public scenarios simulates, what to look at in its results and what to change in it.">
   <meta property="og:type" content="article">
   <meta property="og:locale" content="en">
   <meta property="og:locale:alternate" content="pt_BR">
@@ -67,7 +67,7 @@
         </svg>
         <span>Guide &middot; </span><span>Scenarios</span>
       </p>
-      <h1>The 97 public scenarios, <span class="hl">one by one</span>.</h1>
+      <h1>The 106 public scenarios, <span class="hl">one by one</span>.</h1>
       <p class="lede">Which experiment or paper each scenario reproduces, what to look at in its results and what to
         change in it. This page follows the groups of the simulator sidebar, lettered by scientific relevance: the eight
         themes, A to H, and I, the teaching scenarios, which are also in their themes. Each scenario has a fixed
@@ -107,7 +107,7 @@
             (<code>scenarios/&lt;id&gt;.json</code> on the command line), a link to open it in the simulator and a link
             to its JSON file. How long each simulated second takes on a laptop CPU is in the
             <a href="../#run">quick guide</a>.</p>
-          <p>Where the 97 scenarios come from is part of what they are:</p>
+          <p>Where the 106 scenarios come from is part of what they are:</p>
         </div>
         <dl class="sheet">
           <div>
@@ -161,7 +161,7 @@
           </div>
           <div>
             <dt>Calibrated</dt>
-            <dd><b>32 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
+            <dd><b>41 scenarios</b> whose id ends in <code>-calibrated</code>: clones of public scenarios with what the
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
@@ -170,10 +170,11 @@
               with the continuous membrane, and A28), two on top of <i>Trapezoidal contraction of the tibialis
               anterior</i> (A19 and A29), two on top of <i>Triangular contraction of the
               tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
-              and one on top of <i>Position task (S0, healthy)</i> (G13). The other eleven, A30 to A40, are A1 to A11
-              with the calibrated profile of the ankle (issue #170, section 37 of MODEL-NOTES.md) and their command
-              found again for the same torque; no row of the validity matrix measures them yet, and they are marked
-              <i>updated, not compared</i>.</dd>
+              and one on top of <i>Position task (S0, healthy)</i> (G13). The other twenty come with the calibrated profile of the ankle
+              (issue #170, section 37 of MODEL-NOTES.md): A30 to A40 are A1 to A11 with their command found again
+              for the same torque, and B18 to B26 are B2, B4 to B7, B9 and B15 to B17 with their stimulus brought
+              to the same response where the profile changes it; no row of the validity matrix measures them yet,
+              and they are marked <i>updated, not compared</i>.</dd>
           </div>
         </dl>
         <div class="prose">
@@ -957,6 +958,114 @@
               the second pulse by one step. The clone is written from B1 and the file
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, which gives the
               source of each change (issues #139, #148, #151 and #110).</p>
+          </li>
+          <li id="remoto-18-neuroscience-meeting-2012-calibrated">
+            <b>B18 &middot; Neuroscience Meeting 2012 (calibrated)</b>
+            <i>200 ms &middot; remoto-18-neuroscience-meeting-2012-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-18-neuroscience-meeting-2012-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-18-neuroscience-meeting-2012-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its pulse stays at 50 mA: with the profile it is still above the threshold of every motor axon of the soleus, so the task is the same. All 900 fire, the M wave is maximal, 15.12 mV peak to peak against 7.66 mV in B2, with the MUAP of the profile, and the H reflex almost vanishes, 0.62 mV with 3 motoneurons against 0.09 mV with 1 (seed 18, the M wave from 2 to 20 ms after the pulse and the H reflex from 20 to 50). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B2: the same stimulus with the calibrated values. The clone is written from
+              B2 and the file <code>scenarios/calibrated/remoto-18-neuroscience-meeting-2012-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="remoto-24-isb-2013-stretch-reflex-calibrated">
+            <b>B19 &middot; ISB_2013 - Stretch Reflex (calibrated)</b>
+            <i>30 s &middot; remoto-24-isb-2013-stretch-reflex-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-24-isb-2013-stretch-reflex-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-24-isb-2013-stretch-reflex-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B4 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. It has no command and no stimulus, so there is nothing to find again: its motoneurons fire by the Ia afferents of the spindles alone. With the Ia synapses of the profile, 330 nS in place of 600, the soleus fires 2502 spikes/s against 3457 in B4, with the same 392 motoneurons, and the mean torque from 1 to 30 s is -11.92 N·m against -18.48 (seed 24). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B4: the same task with the calibrated values. The clone is written from
+              B4 and the file <code>scenarios/calibrated/remoto-24-isb-2013-stretch-reflex-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="estiramento-tornozelo-calibrated">
+            <b>B20 &middot; Ankle stretch reflex (calibrated)</b>
+            <i>1.5 s &middot; estiramento-tornozelo-calibrated &middot; <a href="../../simulator/en/?scenario=estiramento-tornozelo-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/estiramento-tornozelo-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B5 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. It has no command, and the stretch is its task, so there is nothing to find again: before the stretch its motoneurons fire by the Ia afferents of the spindles alone. With the Ia synapses of the profile, 330 nS in place of 600, the soleus fires 2880 spikes/s from 350 to 700 ms against 4043 in B5, and the stretch takes it to 3910 from 700 to 800 ms, against 7070 (seed 1). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B5: the same task with the calibrated values. The clone is written from
+              B5 and the file <code>scenarios/calibrated/estiramento-tornozelo-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="projectfr-reciprocal-inhibition-calibrated">
+            <b>B21 &middot; Reciprocal inhibition (calibrated)</b>
+            <i>1.1 s &middot; projectfr-reciprocal-inhibition-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-reciprocal-inhibition-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-reciprocal-inhibition-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B6 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its pulses are brought to the same response: the test pulses on the posterior tibial nerve are of 5.85 mA in place of 13, the intensity whose H reflex is the same fraction of the maximal M wave as in B6, 0.329 against 0.327, on the rising limb of the curve, and the conditioning pulse on the common peroneal nerve is of 6.65 mA in place of 19, the intensity that fires the same 277 of the 280 Ia afferents of the tibialis anterior. With the profile the H reflex comes before the M wave, as in people: the first test pulse gives an H reflex of 5.26 mV with no M wave (0.01 mV), and the conditioned one 0.15 mV, with 76 motoneurons, against 2.48 and 0.01 mV in B6 (seed 1). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B6: the same response with the calibrated values. The clone is written from
+              B6 and the file <code>scenarios/calibrated/projectfr-reciprocal-inhibition-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="ia880-h-reflex-conditioning-calibrated">
+            <b>B22 &middot; Conditioned H reflex (reciprocal inhibition) (calibrated)</b>
+            <i>100 ms &middot; ia880-h-reflex-conditioning-calibrated &middot; <a href="../../simulator/en/?scenario=ia880-h-reflex-conditioning-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ia880-h-reflex-conditioning-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B7 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its pulses are brought to the same response: the test pulse on the posterior tibial nerve is of 5.8 mA in place of 13, the intensity whose H reflex alone is the same fraction of the maximal M wave as in B7, 0.320 against 0.323, on the rising limb of the curve, and the conditioning pulse on the common peroneal nerve is of 5.25 mA in place of 15, the intensity that fires the same 191 of the 280 Ia afferents of the tibialis anterior. The inhibition keeps its course about 1 ms earlier: with the two pulses together, the interval of the scenario, the H reflex is abolished, against 0.84 of the test reflex in B7, and from 4 to 20 ms it comes back from 0.41 to 0.94 of it, against 0.21 to 0.85 (protocol ct, seed 1). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B7: the same response with the calibrated values. The clone is written from
+              B7 and the file <code>scenarios/calibrated/ia880-h-reflex-conditioning-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="h-reflex-afferent-loss-calibrated">
+            <b>B23 &middot; H reflex with loss of Ia afferents (calibrated)</b>
+            <i>50 ms &middot; h-reflex-afferent-loss-calibrated &middot; <a href="../../simulator/en/?scenario=h-reflex-afferent-loss-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-afferent-loss-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B9 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its pulse follows the rule of B9, the intensity where the H reflex with every Ia afferent is largest, found again for the profile: 9 mA in place of 14, with 7.29 mV on a plateau from 7 to 12 mA (protocol hm, 0.5 mA steps, seed 1). There the Ia afferents left all fire: with the 80 lost, 320 fire and the H reflex is 3.59 mV with 453 motoneurons, against 1.03 mV and 144 afferents in B9. <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B9: the same response with the calibrated values. The clone is written from
+              B9 and the file <code>scenarios/calibrated/h-reflex-afferent-loss-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="m-wave-supramaximal-calibrated">
+            <b>B24 &middot; Supramaximal M wave, healthy (calibrated)</b>
+            <i>200 ms &middot; m-wave-supramaximal-calibrated &middot; <a href="../../simulator/en/?scenario=m-wave-supramaximal-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-supramaximal-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B15 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its pulse stays at 25 mA: with the profile it is still above the threshold of every motor axon of the soleus. The CMAP is that of B15, 11.43 mV from the baseline to the negative peak in seed 1, because B15 already has the MUAP of the profile, and the twitch, with the tensions of the profile, peaks at 816 N 135.5 ms after the pulse, against 1027 N at 135.4 ms in B15. <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B15: the same stimulus with the calibrated values. The clone is written from
+              B15 and the file <code>scenarios/calibrated/m-wave-supramaximal-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="m-wave-motoneuron-loss-calibrated">
+            <b>B25 &middot; Supramaximal M wave after motoneuron loss (calibrated)</b>
+            <i>200 ms &middot; m-wave-motoneuron-loss-calibrated &middot; <a href="../../simulator/en/?scenario=m-wave-motoneuron-loss-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/m-wave-motoneuron-loss-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B16 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its pulse stays at 25 mA, above the threshold of every motor axon left. The CMAP is that of B16, 9.86 mV in seed 1, and the twitch peaks at 776 N 160.5 ms after the pulse, against 979 N in B16: 0.95 of B24, as B16 is 0.95 of B15. <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B16: the same stimulus with the calibrated values. The clone is written from
+              B16 and the file <code>scenarios/calibrated/m-wave-motoneuron-loss-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
+          </li>
+          <li id="h-reflex-spasticity-calibrated">
+            <b>B26 &middot; H-reflex and M-wave curve, doubled Ia gain (spasticity model) (calibrated)</b>
+            <i>50 ms &middot; h-reflex-spasticity-calibrated &middot; <a href="../../simulator/en/?scenario=h-reflex-spasticity-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-spasticity-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>B17 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its pulse stays at 12 mA, and its Ia→motoneuron conductance of the triceps surae stays doubled over the profile, 660 nS in the 27 rows. B17 is B12 with that conductance, and B12 already has the Ia afferents of the profile, so the curve of the H reflex and the M wave is that of B17, value by value, from 1 to 30 mA (protocol hm, 0.5 mA steps, seed 1). What the profile adds is outside that curve: the recurrent discharge, the twitch tensions, the slow potassium conductance and the Ia afferents of the tibialis anterior. <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p><b>Compare</b> with B17: the same stimulus with the calibrated values. The clone is written from
+              B17 and the file <code>scenarios/calibrated/h-reflex-spasticity-calibrated.diff.json</code>, which gives the
+              source of each change.</p>
           </li>
         </ol>
         <h3 id="reflexes-legacy">Legacy</h3>

@@ -18,6 +18,22 @@ identifiers below are those of `master`.
 To be released as 4.9.0. Software version on `master`: `4.9.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1`.
 
+### Added
+
+- **Nine public clones of theme B with the calibrated profile of the ankle, not yet compared** (issue
+  #170, B18 to B26). B2, B4 to B7, B9 and B15 to B17 have a clone each, whose diff names the profile
+  of 4.8.0. Their task is a stimulus, brought to the same response where the profile changes it: with
+  the profile the H reflex of the soleus comes from 5 mA, before the M wave (11 mA), and the M wave
+  doubles. The test pulses of B6 and B7 go from 13 to 5.85 and 5.8 mA, for the same fraction of the
+  maximal M wave on the rising limb, and their conditioning pulses from 19 and 15 to 6.65 and 5.25 mA,
+  for the same number of Ia afferents of the tibialis anterior; B9 goes from 14 to 9 mA, where its own
+  rule puts it. The supramaximal pulses of B2, B15 and B16 stay, and so do B4 and B5, which have no
+  command, and B17, whose curve is the same value by value. The inhibition of B7 keeps its course 1 ms
+  earlier, so the reflex at its interval of 0 ms is abolished, and the twitch of B15 and B16 falls to
+  0.79 with the tensions of the profile (section 37.5 of `MODEL-NOTES.md`). Their diffs say
+  `"compared": false`, and the tab of scenarios marks them *updated, not compared*. No other scenario
+  or reference changes; the nine have references of their own. 106 public scenarios.
+
 ## 4.8.0 (2026-12-22, 9:55 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25527217](https://doi.org/10.5281/zenodo.25527217).

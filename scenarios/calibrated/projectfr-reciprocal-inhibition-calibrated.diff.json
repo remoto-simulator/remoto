@@ -1,0 +1,31 @@
+{
+  "from": "projectfr-reciprocal-inhibition",
+  "name": "Reciprocal inhibition (calibrated)",
+  "description": "A calibrated clone of projectfr-reciprocal-inhibition (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its pulses are brought to the same response: the test pulses on the posterior tibial nerve are of 5.85 mA in place of 13, the intensity whose H reflex is the same fraction of the maximal M wave as in projectfr-reciprocal-inhibition, 0.329 against 0.327, on the rising limb of the curve, and the conditioning pulse on the common peroneal nerve is of 6.65 mA in place of 19, the intensity that fires the same 277 of the 280 Ia afferents of the tibialis anterior. With the profile the H reflex comes before the M wave, as in people: the first test pulse gives an H reflex of 5.26 mV with no M wave (0.01 mV), and the conditioned one 0.15 mV, with 76 motoneurons, against 2.48 and 0.01 mV in projectfr-reciprocal-inhibition (seed 1). Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is projectfr-reciprocal-inhibition.",
+  "profile": "ankle",
+  "compared": false,
+  "tables": [
+    {
+      "table": "NERVE",
+      "where": {
+        "CD_NERVE": "CPN"
+      },
+      "set": {
+        "PEAK": 6.65
+      },
+      "rows": 1,
+      "why": "the stimulus brought to the same response for the calibrated profile of the ankle (issue #170): the intensity that fires the same 277 of the 280 Ia afferents of the tibialis anterior as the 19 mA of projectfr-reciprocal-inhibition, with their threshold in the profile (0.05 mA steps, seed 1; MODEL-NOTES.md section 37.5)"
+    },
+    {
+      "table": "NERVE",
+      "where": {
+        "CD_NERVE": "PTN"
+      },
+      "set": {
+        "PEAK": 5.85
+      },
+      "rows": 1,
+      "why": "the stimulus brought to the same response for the calibrated profile of the ankle (issue #170): the intensity whose H reflex is the same fraction of the maximal M wave as at the 13 mA of projectfr-reciprocal-inhibition, 0.329 against 0.327, on the rising limb of the curve (protocol hm, 0.05 mA steps, seed 1; MODEL-NOTES.md section 37.5)"
+    }
+  ]
+}

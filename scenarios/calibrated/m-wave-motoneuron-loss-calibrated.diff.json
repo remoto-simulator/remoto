@@ -1,0 +1,7 @@
+{
+  "from": "m-wave-motoneuron-loss",
+  "name": "Supramaximal M wave after motoneuron loss (calibrated)",
+  "description": "A calibrated clone of m-wave-motoneuron-loss (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its pulse stays at 25 mA, above the threshold of every motor axon left. The CMAP is that of m-wave-motoneuron-loss, 9.86 mV in seed 1, and the twitch peaks at 776 N 160.5 ms after the pulse, against 979 N in m-wave-motoneuron-loss: 0.95 of m-wave-supramaximal-calibrated, as m-wave-motoneuron-loss is 0.95 of m-wave-supramaximal. Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is m-wave-motoneuron-loss.",
+  "profile": "ankle",
+  "compared": false
+}

@@ -198,7 +198,7 @@ class ScenarioGroupsTest {
             assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
         }
         assertThat(partes).as("calibrated/legacy in each group").containsExactly(
-                java.util.Map.entry("contraction", "27/13"), java.util.Map.entry("reflexes", "4/13"),
+                java.util.Map.entry("contraction", "27/13"), java.util.Map.entry("reflexes", "13/13"),
                 java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
                 java.util.Map.entry("proprioception", "0/10"), java.util.Map.entry("posture", "0/3"),
                 java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
@@ -216,6 +216,8 @@ class ScenarioGroupsTest {
         assertThat(versions.get(idOf("A1"))).as("the clone with the profile of the ankle (issue #170)")
                 .extracting(ScenarioGroups::codeOf).containsExactly("A30");
         assertThat(versions.get(idOf("B1"))).extracting(ScenarioGroups::codeOf).containsExactly("B11", "B12", "B13", "B14");
+        assertThat(versions.get(idOf("B6"))).as("a clone of theme B with the profile of the ankle (issue #170)")
+                .extracting(ScenarioGroups::codeOf).containsExactly("B21");
         assertThat(versions.get(idOf("G4"))).extracting(ScenarioGroups::codeOf).containsExactly("G13");
         assertThat(versions).as("a scenario with no clone").doesNotContainKey(idOf("C1"));
         assertThat(PageController.legacy(idOf("A7"), calibratedFrom())).as("the results of a run of A7")

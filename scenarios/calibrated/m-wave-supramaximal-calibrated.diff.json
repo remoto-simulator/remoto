@@ -1,0 +1,7 @@
+{
+  "from": "m-wave-supramaximal",
+  "name": "Supramaximal M wave, healthy (calibrated)",
+  "description": "A calibrated clone of m-wave-supramaximal (issue #170) with the calibrated profile of the ankle (scenarios/calibrated/profiles/ankle.profile.json, MODEL-NOTES.md section 37): the values the calibration of issue #152 measured against people for the soleus, the gastrocnemii and the tibialis anterior in any task, that is, the MUAP and the conduction velocities of the reflex clones, the threshold by charge and the Ia afferents of the posterior tibial nerve with their synapses and their depression, the recurrent discharge, the weight of the tract by size, the twitch tensions scaled to the forces of Arnold et al. (2010) and the slow potassium conductance of the triceps surae. Its pulse stays at 25 mA: with the profile it is still above the threshold of every motor axon of the soleus. The CMAP is that of m-wave-supramaximal, 11.43 mV from the baseline to the negative peak in seed 1, because m-wave-supramaximal already has the MUAP of the profile, and the twitch, with the tensions of the profile, peaks at 816 N 135.5 ms after the pulse, against 1027 N at 135.4 ms in m-wave-supramaximal. Not yet compared with people: no row of the validity matrix measures this clone, and the page of scenarios marks it so. Everything else is m-wave-supramaximal.",
+  "profile": "ankle",
+  "compared": false
+}

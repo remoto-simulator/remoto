@@ -6,13 +6,13 @@
 # fique vermelha e para que consertar um cenario obrigue a apagar a linha dele daqui. Cada tipo
 # esta explicado no javadoc do metodo sanidade().
 #
-# forca-negativa (21 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
+# forca-negativa (22 cenarios): a forca total do musculo de Hill e a soma de quatro termos, e o
 #   viscoso e negativo em encurtamento rapido. Com ativacao quase nula no inicio da corrida, a
 #   soma fica negativa — da ordem de -0,5 N contra centenas de N de forca maxima. Musculo
 #   traciona, nao empurra, mas grampear em zero mudaria a dinamica da articulacao, porque essa
 #   forca realimenta a aceleracao. PERGUNTA: o grampeamento e aceitavel para o modelo?
 #
-# evento-fora-da-janela (47 cenarios): instante registrado alem da duracao simulada. Em parte e
+# evento-fora-da-janela (49 cenarios): instante registrado alem da duracao simulada. Em parte e
 #   esperado: o instante dos trens de chegada na placa motora inclui o atraso de conducao a
 #   partir de um disparo ocorrido dentro da janela. O que NAO esta explicado e a magnitude em
 #   alguns tratos descendentes — projectfr-antidromic-stimulation tem evento em 218,9 ms numa
@@ -49,6 +49,8 @@ ankle-position-perturbations | evento-fora-da-janela
 ankle-position-perturbations | forca-negativa
 estiramento-tornozelo | evento-fora-da-janela
 estiramento-tornozelo | forca-negativa
+estiramento-tornozelo-calibrated | evento-fora-da-janela
+estiramento-tornozelo-calibrated | forca-negativa
 modelo-completo | evento-fora-da-janela
 modelo-completo | forca-negativa
 projectfr-ankle-impedance | forca-negativa
@@ -83,6 +85,7 @@ remoto-17-default-soleus-contraction | evento-fora-da-janela
 remoto-17-default-soleus-contraction-calibrated | evento-fora-da-janela
 remoto-19-biceps-brachii-stim-ia | evento-fora-da-janela
 remoto-24-isb-2013-stretch-reflex | evento-fora-da-janela
+remoto-24-isb-2013-stretch-reflex-calibrated | evento-fora-da-janela
 remoto-25-position-task | evento-fora-da-janela
 remoto-26-position-task-iia | evento-fora-da-janela
 remoto-27-position-task-iia-no-ia | evento-fora-da-janela

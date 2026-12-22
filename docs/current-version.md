@@ -997,6 +997,15 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 | `remoto-39-isometrictaskam-calibrated` | *IsometricTaskAM (calibrated)*: `remoto-39-…` with the 400 axons at a constant 79.341 spikes/s in Poisson, in place of 15 ms, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 8 s |
 | `bistability-spasticity-calibrated` | *Bistability and self-sustained firing (calibrated)*: `bistability-spasticity` with the two bursts of the tract at 463.371 spikes/s, in place of 250, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 8 s |
 | `recruitment-ta-trapezoid-calibrated` | *Trapezoidal contraction of the tibialis anterior (calibrated)*: `recruitment-ta-trapezoid` with the trapezoid 137.527 spikes/s above its base, in place of 97.268, with the calibrated profile of the ankle and the same torque in seed 1; not yet compared with people (issue #170) | 20 s |
+| `remoto-18-neuroscience-meeting-2012-calibrated` | *Neuroscience Meeting 2012 (calibrated)*: `remoto-18-…` with its pulse of 50 mA, still above every motor axon of the soleus, with the calibrated profile of the ankle; not yet compared with people (issue #170) | 200 ms |
+| `remoto-24-isb-2013-stretch-reflex-calibrated` | *ISB_2013 - Stretch Reflex (calibrated)*: `remoto-24-…` with the calibrated profile of the ankle; it has no command and no stimulus to find again; not yet compared with people (issue #170) | 30 s |
+| `estiramento-tornozelo-calibrated` | *Ankle stretch reflex (calibrated)*: `estiramento-tornozelo` with the calibrated profile of the ankle; it has no command, and the imposed stretch is the same; not yet compared with people (issue #170) | 1.5 s |
+| `projectfr-reciprocal-inhibition-calibrated` | *Reciprocal inhibition (calibrated)*: `projectfr-reciprocal-inhibition` with the test pulses at 5.85 mA, in place of 13, and the conditioning pulse at 6.65 mA, in place of 19, with the calibrated profile of the ankle and the same response in seed 1 (the H reflex over the maximal M wave, the Ia afferents of the TA fired); not yet compared with people (issue #170) | 1.1 s |
+| `ia880-h-reflex-conditioning-calibrated` | *Conditioned H reflex (reciprocal inhibition) (calibrated)*: `ia880-h-reflex-conditioning` with the test pulse at 5.8 mA, in place of 13, and the conditioning pulse at 5.25 mA, in place of 15, with the calibrated profile of the ankle and the same response in seed 1; not yet compared with people (issue #170) | 100 ms |
+| `h-reflex-afferent-loss-calibrated` | *H reflex with loss of Ia afferents (calibrated)*: `h-reflex-afferent-loss` with its pulse at 9 mA, in place of 14, where the H reflex with every afferent is largest with the calibrated profile of the ankle; not yet compared with people (issue #170) | 50 ms |
+| `m-wave-supramaximal-calibrated` | *Supramaximal M wave, healthy (calibrated)*: `m-wave-supramaximal` with its pulse of 25 mA, still supramaximal, with the calibrated profile of the ankle; not yet compared with people (issue #170) | 200 ms |
+| `m-wave-motoneuron-loss-calibrated` | *Supramaximal M wave after motoneuron loss (calibrated)*: `m-wave-motoneuron-loss` with its pulse of 25 mA, still supramaximal, with the calibrated profile of the ankle; not yet compared with people (issue #170) | 200 ms |
+| `h-reflex-spasticity-calibrated` | *H-reflex and M-wave curve, doubled Ia gain (spasticity model) (calibrated)*: `h-reflex-spasticity` with its pulse of 12 mA and its Ia gain of 660 nS over the calibrated profile of the ankle; its curve is the same; not yet compared with people (issue #170) | 50 ms |
 
 The first three are the public ones of the old site (user `guest`). The following are
 configurations of other users of the database, published with a description written from what each
@@ -1177,7 +1186,7 @@ A diff can also name a profile, `"profile": "<name>"`: the file
 nucleus in any task, as the changes of a diff with their sources but without the count of rows, and
 the script applies it to the original before the changes of the diff (issue #170). The one profile,
 `ankle`, gathers the calibration of issue #152, and the clones A30 to A40 of the first eleven
-scenarios of theme A use it (section 37 of `MODEL-NOTES.md`). A diff that says `"compared": false`
+scenarios of theme A and B18 to B26 of nine of theme B use it (section 37 of `MODEL-NOTES.md`). A diff that says `"compared": false`
 is a clone not yet compared with people, which the tab of scenarios marks *updated, not compared*. A value of a profile that no clone has, chosen by the authors with the whole
 profile, goes in its `chosen`, with its source: the recurrent discharge of the soleus and of the
 tibialis anterior in `ankle`.
