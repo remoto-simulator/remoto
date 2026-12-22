@@ -784,6 +784,36 @@ remains at 0.05 ms depends on how the remainder beyond the finest step is extrap
 0.16% taking it as first order, 0.14 to 0.22% extrapolating each seed with its own last ratio,
 which is ill-conditioned for seed 22 (a last ratio of 1.12). The "around 0.15%" of section 2 stands.
 
+**Half the step, in the same ten seeds.** The ten seeds were run again with release 4.8.0 at a step
+of 0.025 ms (the scenario of the file with `stepMs` changed and nothing else), for the same 5 s and
+with the same measure:
+
+| seed | 0.05 ms | 0.025 ms | change |
+|---|---|---|---|
+| 24 | 321.696 N | 311.147 N | −3.28% |
+| 25 | 293.571 N | 292.476 N | −0.37% |
+| 26 | 334.747 N | 333.062 N | −0.50% |
+| 27 | 313.525 N | 311.359 N | −0.69% |
+| 28 | 326.126 N | 319.344 N | −2.08% |
+| 29 | 313.235 N | 317.758 N | +1.44% |
+| 30 | 291.939 N | 293.644 N | +0.58% |
+| 31 | 301.032 N | 298.460 N | −0.85% |
+| 32 | 311.839 N | 306.630 N | −1.67% |
+| 33 | 332.529 N | 328.270 N | −1.28% |
+
+Paired by seed, the force changed by −0.87% on average, with a standard deviation of 1.33%. The
+95% confidence interval of the mean change goes from −1.82 to +0.08% (Student's t, 9 degrees of
+freedom, p = 0.07), and eight of the ten changes are downward. Ten seeds therefore do not tell the
+mean change from zero, and do not exclude one of up to 1.8%. A change of step changes the draws of
+the input (the last paragraph of this section), so a pair shares its seed and not its input: the
+forces at the two steps correlate at 0.96, and at 0.025 ms the ten give 311.2 N with a standard
+deviation of 13.8 N (4.4%). **What this does not say** is how much of the change belongs to the
+step and how much to the redrawn input. The −0.075% of the first halving with the realisation
+fixed was measured on another scenario, without afferents, and does not bound it; that would take
+this scenario with a fixed realisation, which was not run. With the engine that followed the
+correction of coincident synaptic events (section 8), four seeds had given −1.71 ± 1.20% for the
+same halving, which is inside that interval.
+
 **The earlier numbers, kept as history.** With the engine of release 4.0.0 and four seeds (24, 11,
 22 and 33), in the same 5 s, step and measure: mean 271.6 N, standard deviation 11.6 N (**4.25%**),
 from 256.8 to 285.1 N (10.4% of the mean). After the correction of coincident synaptic events
@@ -796,7 +826,9 @@ ten-seed number replaces them as the current one.
 step is around 0.15%, measured on a variant of the default scenario with the random input fixed
 (section 2 above). The scenarios differ, and the comparison is one of order of magnitude: in the
 stretch-reflex scenario the seed of one run moves its mean force about thirty times as much as the
-step does.
+step does. Measured in this scenario itself, with the input redrawn, the 95% interval of the mean
+change at the first halving of the step ends at 1.8% (above), less than half the spread between
+seeds.
 
 **How many seeds.** The standard error of the mean of *n* seeds is the standard deviation over
 √*n*. With the 4.8% above:
