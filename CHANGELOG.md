@@ -86,6 +86,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   in the clone of E9, and none in that of E10 (section 37.6 of `MODEL-NOTES.md`). Their diffs say
   `"compared": false`. No other scenario or reference changes; the ten have references of their own.
   116 public scenarios.
+- **Four public clones of theme D with the calibrated profile of the ankle, not yet compared** (issue
+  #170, D5 to D8). Each of D1 to D4 has a clone whose diff names the profile. The command of D1 and of
+  D4 is found again for the same force of the soleus, 89.2419 spikes/s for D1 and 186.9331 for D4, as
+  constant rates in the same process, because the interval is an integer number of ms: for the same
+  force more motoneurons fire, each slower, and the Renshaw cells fire as before. Without the Renshaw
+  cells the force of the clone of D4 is still higher and less smooth, but its ripple grows by 3%,
+  against 22% in D4. The pulses of D2 stay supramaximal; its last pulse, cut to one step at the end
+  of the train, no longer reaches the threshold by charge. D3, the Renshaw cells alone, has nothing of
+  the profile (section 37.7 of `MODEL-NOTES.md`). Their diffs say `"compared": false`. No other
+  scenario or reference changes; the four have references of their own.
 - **The validity matrix as a page of the site** (issue #175). What ReMoto reproduces and what it
   does not was only in `MODEL-NOTES.md`, as a table of seven columns at the top of a file of nine
   thousand lines. The guide now has the page *Validity matrix* (`guide/validity/`, in English and in

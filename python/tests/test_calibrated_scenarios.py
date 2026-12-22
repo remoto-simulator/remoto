@@ -43,6 +43,7 @@ def test_there_are_the_clones_of_the_first_batch():
         "ia880-h-reflex-conditioning-calibrated",
         "m-wave-motoneuron-loss-calibrated",
         "m-wave-supramaximal-calibrated",
+        "projectfr-antidromic-stimulation-calibrated",
         "projectfr-descending-command-calibrated",
         "projectfr-force-variability-10-calibrated",
         "projectfr-force-variability-30-calibrated",
@@ -53,9 +54,11 @@ def test_there_are_the_clones_of_the_first_batch():
         "projectfr-h-reflex-m-wave-ia-calibrated",
         "projectfr-h-reflex-m-wave-root-calibrated",
         "projectfr-isometric-closed-loop-calibrated",
+        "projectfr-mn-pool-renshaw-calibrated",
         "projectfr-motor-unit-pool-emg-calibrated",
         "projectfr-muscle-spindle-calibrated",
         "projectfr-reciprocal-inhibition-calibrated",
+        "projectfr-renshaw-injected-current-calibrated",
         "recruitment-ta-coherence-20-calibrated",
         "recruitment-ta-maximal-calibrated",
         "recruitment-ta-trapezoid-calibrated",
@@ -80,6 +83,7 @@ def test_there_are_the_clones_of_the_first_batch():
         "remoto-28-position-task-ib-calibrated",
         "remoto-32-variability-gamma-calibrated",
         "remoto-39-isometrictaskam-calibrated",
+        "remoto-44-identsolrenshaw-calibrated",
         "spindle-passive-stretch-calibrated",
     ]
 

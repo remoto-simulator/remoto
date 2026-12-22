@@ -183,7 +183,12 @@ final class ScenarioGroups {
                 "projectfr-mn-pool-renshaw",
                 "projectfr-antidromic-stimulation",
                 "projectfr-renshaw-injected-current",
-                "remoto-44-identsolrenshaw");
+                "remoto-44-identsolrenshaw",
+                // the clones with the calibrated profile of the ankle (issue #170), not yet compared
+                "projectfr-mn-pool-renshaw-calibrated",
+                "projectfr-antidromic-stimulation-calibrated",
+                "projectfr-renshaw-injected-current-calibrated",
+                "remoto-44-identsolrenshaw-calibrated");
 
         // fuso, OTG e a realimentação aferente, com o pé livre para girar
         group("proprioception",

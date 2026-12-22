@@ -173,11 +173,12 @@
               with the continuous membrane, A28 and A41), two on top of <i>Trapezoidal contraction of the tibialis
               anterior</i> (A19 and A29), two on top of <i>Triangular contraction of the
               tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
-              and one on top of <i>Position task (S0, healthy)</i> (G13). The other thirty come with the calibrated profile of the ankle
+              and one on top of <i>Position task (S0, healthy)</i> (G13). The other thirty-four come with the calibrated profile of the ankle
               (issue #170, section 37 of MODEL-NOTES.md): A30 to A40 are A1 to A11 with their command found again
               for the same torque, B18 to B26 are B2, B4 to B7, B9 and B15 to B17 with their stimulus brought
-              to the same response where the profile changes it, and E11 to E20 are E1 to E10, with the command of
-              E2, E3 to E6 and E8 found again for the same torque or the same angle of the ankle; no row of the <a href="../validity/">validity matrix</a> measures them yet,
+              to the same response where the profile changes it, E11 to E20 are E1 to E10, with the command of
+              E2, E3 to E6 and E8 found again for the same torque or the same angle of the ankle, and D5 to D8 are D1 to D4, with the command of D1 and D4
+              found again for the same force; no row of the <a href="../validity/">validity matrix</a> measures them yet,
               and they are marked <i>updated, not compared</i>.</dd>
           </div>
         </dl>
@@ -1568,9 +1569,63 @@
           <p class="lead">Motoneurons and Renshaw cells: the only loop of the model that is entirely inside the spinal
             cord.</p>
         </div>
+        <ol class="cat">
+          <li id="projectfr-mn-pool-renshaw-calibrated">
+            <b>D5 &middot; MN pool with Renshaw cells (calibrated)</b>
+            <i>5 s &middot; projectfr-mn-pool-renshaw-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-mn-pool-renshaw-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-mn-pool-renshaw-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Motoneurons excite Renshaw cells, which inhibit them back, with the calibrated parameters of the ankle. <b>Look at</b> the firing rate of the Renshaw cells against that of the motoneurons, beside D1: the force is the same, with more motoneurons firing slower.</p>
+            <p>D1 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its command is found again for the same force. With the profile, the tract at its interval of 12 ms gives the soleus 169 N from 1 to 5 s, against 234 N in D1. The interval is an integer number of ms in the legacy tables, so the command becomes a constant rate in the same gamma process of order 10: 89.2419 spikes/s in place of 83.33 give 235 N. For the same force, 321 motoneurons fire at 8.2 spikes/s on average, against 275 at 10.4 in D1, and the Renshaw cells fire at 91.5 spikes/s, against 92.5 (seed 1). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p>The clone is written from D1 and the file
+              <code>scenarios/calibrated/projectfr-mn-pool-renshaw-calibrated.diff.json</code>, which gives the source
+              of each change.</p>
+          </li>
+          <li id="projectfr-antidromic-stimulation-calibrated">
+            <b>D6 &middot; Antidromic stimulation of MN and RC (calibrated)</b>
+            <i>0.6 s &middot; projectfr-antidromic-stimulation-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-antidromic-stimulation-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-antidromic-stimulation-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Pulses on the nerve send spikes backwards along the motor axons to the Renshaw cells, with the calibrated parameters of the ankle. <b>Look at</b> the spikes at the soma and at the terminal beside D2: the same collisions, with one spike fewer at the end of the train.</p>
+            <p>D2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its train of pulses stays as in D2: 20 mA is still above the threshold by charge of the profile for the five motor axons at every pulse at 60 and at 120 Hz, and during the train the motoneurons fire as in D2, 30 and 55 spikes in the soma and 30 and 60 at the terminals, with the Renshaw cells at 31 and 15 spikes, against 32 and 14. The pulse that starts at the end of the train, cut to one step of 0.05 ms, no longer reaches the threshold by charge, so each motoneuron gets 18 antidromic spikes in place of 19. With the conduction velocities of the profile they reach the soma 0.8 to 2 ms later (seed 1). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p>The clone is written from D2 and the file
+              <code>scenarios/calibrated/projectfr-antidromic-stimulation-calibrated.diff.json</code>, which gives the source
+              of each change.</p>
+          </li>
+          <li id="projectfr-renshaw-injected-current-calibrated">
+            <b>D7 &middot; Renshaw cells with injected current (calibrated)</b>
+            <i>0.1 s &middot; projectfr-renshaw-injected-current-calibrated &middot; <a href="../../simulator/en/?scenario=projectfr-renshaw-injected-current-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-renshaw-injected-current-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The Renshaw cells alone receive a constant current, with no motoneurons and the calibrated parameters of the ankle. <b>Look at</b> the histogram of the intervals between their spikes beside D3: it is the same, because the calibration does not change the Renshaw cells.</p>
+            <p>D3 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. It has neither motoneurons nor afferents: the Renshaw cells are on their own with their current, and no value of the profile is of them, so there is nothing to find again, and they fire as in D3, 6333 spikes with the same intervals (seed 1). <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p>The clone is written from D3 and the file
+              <code>scenarios/calibrated/projectfr-renshaw-injected-current-calibrated.diff.json</code>, which gives the source
+              of each change.</p>
+          </li>
+          <li id="remoto-44-identsolrenshaw-calibrated">
+            <b>D8 &middot; IdentSOLRenshaw (calibrated)</b>
+            <i>1.5 s &middot; remoto-44-identsolrenshaw-calibrated &middot; <a href="../../simulator/en/?scenario=remoto-44-identsolrenshaw-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-44-identsolrenshaw-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The soleus contracts under a descending command, with the Renshaw cells that inhibit its motoneurons and the calibrated parameters of the ankle. <b>Look at</b> the spikes of the Renshaw cells and of the motoneurons, and the force, beside D4: the same force, with more motoneurons firing slower.</p>
+            <p>D4 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.7): the values the
+              calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
+              tibialis anterior, in any task. Its command is found again for the same force: with the profile, the tract at its interval of 6 ms gives the soleus 1490 N from 0.5 to 1.5 s, against 1968 N in D4, and 186.9331 spikes/s in place of 166.67, in the same Poisson process, give 1971 N. For the same force, 839 motoneurons of the soleus fire at 13.1 spikes/s on average, against 737 at 19.8 in D4, and the Renshaw cells at 407 spikes/s, against 425 (seed 44). Without the Renshaw cells the force is higher, by 4.1% against 3.1% in D4, and less smooth, but by less: its ripple, the force less its mean over 50 ms, grows by 3% against 22% in D4, and with the cells it is double that of D4, 1.29 N against 0.66. <b>Not yet compared with
+              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              so.</p>
+            <p>The clone is written from D4 and the file
+              <code>scenarios/calibrated/remoto-44-identsolrenshaw-calibrated.diff.json</code>, which gives the source
+              of each change.</p>
+          </li>
+        </ol>
         <h3 id="recurrent-legacy">Legacy</h3>
         <div class="prose">
-          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. This group has no calibrated scenario yet.</p>
+          <p>With the parameters of the model as published, before the recalibration against data from people: they validate the published work that used them. For a new study, use the calibrated scenarios above.</p>
         </div>
         <ol class="cat">
           <li id="projectfr-mn-pool-renshaw">

@@ -2123,11 +2123,11 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 117 public scenarios of 2026-12-22:
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 121 public scenarios of 2026-12-22:
 - 69 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
-- 33 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
+- 37 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
   `projectfr-h-reflex-m-wave-root-calibrated`, of configuration 24 (below, issue #151, and section
-  14.4), and the 31 clones with the calibrated profile of the ankle (sections 37 and 23.10);
+  14.4), and the 35 clones with the calibrated profile of the ankle (sections 37 and 23.10);
 - 15, of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44), have "D" in 3
   to 29 of those rows, never in that of the Ia afferents of the soleus on its own S units, 800 of its
   900 motoneurons (`HReflexDepressionTest`);
@@ -8764,8 +8764,8 @@ those the authors chose with the profile, which its `chosen` names (section 37.3
 names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applies the profile to the
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
 the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
-public clones of theme A (section 37.4), nine of theme B (section 37.5) and ten of theme E (section
-37.6) use the profile, and so does A41 (section 23.10), with forces of its own.
+public clones of theme A (section 37.4), nine of theme B (section 37.5), ten of theme E (section
+37.6) and four of theme D (section 37.7) use the profile, and so does A41 (section 23.10), with forces of its own.
 
 ### 37.1 The inventory
 
@@ -9142,6 +9142,57 @@ E16) it becomes a constant rate in the same process, as A30 to A33 did.
   that volley did not move it.
 - **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40 and B18 to B26.
   Their references are in `public-scenarios.properties` (40 ms) and
+  `full-duration-scenarios.properties` (their whole duration).
+
+### 37.7 The public clones of theme D: D5 to D8
+
+The four legacy scenarios of theme D, recurrent inhibition, get a clone each. Each keeps the seed of
+its original (44 in D4, 1 in the others), and what its text points at was measured in it, over its
+whole duration. Where the command holds a contraction, it is found again by the secant for the same
+mean force of the soleus, the rule of the issue, in place of the rate of the motoneurons that the
+text of D1 looks at: the force is what the command of both is set by. The interval of the tract is
+an integer number of ms in the legacy tables, so it becomes a constant rate in the same process, as
+in E12 and E13.
+
+| clone | original | protocol: original → clone | what is kept | clone / original (seed of the original) |
+|---|---|---|---|---|
+| D5 | D1 | interval 12 ms (gamma, order 10) → 89.2419 spikes/s | mean force of the soleus, 1 to 5 s | 235 / 234 N; 169 with the profile alone |
+| D6 | D2 | none (the pulses of 20 mA) | (the train is kept) | 18 / 19 antidromic spikes per motoneuron |
+| D7 | D3 | none (the current of the Renshaw cells) | (no motoneuron) | the same 6333 spikes of the Renshaw cells |
+| D8 | D4 | interval 6 ms (Poisson) → 186.9331 spikes/s | mean force of the soleus, 0.5 to 1.5 s | 1971 / 1968 N; 1490 with the profile alone |
+
+- **D5 and D8: more motoneurons, slower.** For the same force, with the profile, more motoneurons
+  fire, each less: 321 at 8.2 spikes/s on average against 275 at 10.4 in D5, and 839 of the soleus at 13.1
+  against 737 at 19.8 in D8. The Renshaw cells change little: 91.5 spikes/s against 92.5 in D5, 407
+  against 425 in D8. Their rate follows their noise more than the motoneurons: in the copy of D1
+  with the profile alone, with the motoneurons at 7.5 spikes/s, they fire at 89.9.
+- **D8: the recurrent pathway still smooths, by less.** The text of D4 says that without the Renshaw
+  cells the force is higher and less smooth. Switched off in the original and in the clone (seed 44):
+
+  | | force, 0.5 to 1.5 s (N) | ripple (N) |
+  |---|---|---|
+  | D4 | 1968 | 0.66 |
+  | D4 without the Renshaw cells | 2030 (+3.1%) | 0.81 (+22%) |
+  | D8 | 1971 | 1.29 |
+  | D8 without the Renshaw cells | 2051 (+4.1%) | 1.33 (+3%) |
+
+  The ripple is the standard deviation of the force less its mean over 50 ms. The standard deviation
+  of the force itself is larger with the cells in both, 16.5 N against 12.3 in D4, because the force
+  still rises over that second, and rises more with them. With the profile the force is higher without
+  the cells, as in D4, and less smooth, but only just, and its ripple is double that of D4 with them:
+  each motoneuron fires slower, and the train of its twitches is less fused.
+- **D6: the last pulse of the train.** The threshold by charge of the profile keeps 20 mA above the
+  threshold of the five motor axons at every pulse at 60 and 120 Hz, and during the train the soma and
+  the terminals fire as in D2 (30 and 55, 30 and 60 spikes), with the Renshaw cells at 31 and 15
+  spikes against 32 and 14. The pulse that starts at the end of the train lasts one step of 0.05 ms
+  (section 14.3), enough for the threshold by current of D2 and not for that by charge, so each
+  motoneuron gets 18 antidromic spikes in place of 19. With the conduction velocities of the profile
+  the antidromic spikes reach the soma 0.8 to 2 ms later. With the recurrent discharge of the profile
+  the terminals still fire once per pulse, no more.
+- **D7: nothing of the profile.** The Renshaw cells are alone, and no value of the profile is of them:
+  the clone fires as D3, spike by spike.
+- **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40, B18 to B26 and
+  E11 to E20. Their references are in `public-scenarios.properties` (40 ms) and
   `full-duration-scenarios.properties` (their whole duration).
 
 ## 38. The descending command on the calibrated pools: the coherence of people
