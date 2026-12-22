@@ -115,7 +115,7 @@ The status is what the comparison found, in its condition only:
 | Maximal torque of the TA against the angle with the whole pool recruited (force–length) | A11 with the Hill muscle, Poisson 1000 spikes/s | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (26.6 N·m), 0.86 of it at −25° and 0.82 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.6 |
 | Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA | A19 (`recruitment-ta-maximal-calibrated`) at −15°, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 24.10 to 24.54 N·m (Hill) and 24.31 to 24.76 N·m (SOCDS), against an estimated 17.4 to 29.9 N·m for the TA (57% of the 30.5 to 52.5 N·m of all the dorsiflexors). With the continuous membrane not measured again (issue #143: the rate already fails) | seeds 1 to 3, mean of 1.5 to 2.5 s | against the share of the TA, the comparison the authors chose (an estimate): reproduces with both muscles | sections 23.7 and 2.1 |
 | Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool | A19 as published | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | all 350 units fire; median S unit 34 Hz, FR and FF units 32 to 35 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it. With the continuous membrane (issue #143), at 241 spikes/s for the same torque, the S units at 45.6 to 47.0 Hz | seeds 1 to 3, 1.5 to 2.5 s | reproduces; does not reproduce with the continuous membrane | sections 23.7 and 2.1 |
-| Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | A21 (`recruitment-triceps-maximal-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values) | 219.1 to 219.7 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010) | seeds 1 to 3, mean of 1.5 to 2.5 s | does not reproduce | section 23.8 |
+| Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | A21 (`recruitment-triceps-maximal-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values) | 219.1 to 219.7 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010); at 70 to 90% of the torque, the triceps surae of the people alone gives 89 to 114 N·m | seeds 1 to 3, mean of 1.5 to 2.5 s | does not reproduce | sections 23.8 and 23.9 |
 | Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei | A21 as published; A21 with the `gKQ` of A22 | Kallio et al. (2013), soleus, table 1 (published values) | all 1760 units fire; median S unit 36 to 37 Hz, FR and FF units 37 to 43 Hz, against 19.9 ± 7.3 Hz (8 units of 5 men). With the `gKQ` of A22: S 19 Hz, FR and FF 22 to 25 Hz | seeds 1 to 3, 1.5 to 2.5 s | does not reproduce (A21); reproduces (with the `gKQ` of A22) | sections 23.8 and 15.3 |
 | Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) | the keys of A19 on A11, with the Hill muscle and `cdJointModel` "imposed" | Bradford et al. (2023), 6 people (CC0) | 0.81 at 30 °/s and 0.60 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.37 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.7 |
 | Maximal torque of the TA against the angle in the clone with the whole pool (force–length) | the keys of A19 on A11, with the Hill muscle | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (25.1 N·m), 0.85 of it at −25° and 0.83 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.7 |
@@ -5646,7 +5646,8 @@ forces of configuration 24 the same command gives 347.6 N·m (seed 1, the SOCDS)
   0.79 of that of the SOCDS. In the TA the force over 674 N and the activation agreed within 0.001 at
   −15° (section 23.7). Why was not tested; the length of each muscle at 0° in the Hill muscle and
   the moment arms of the two muscle models are the candidates (section 23.4 has the triceps highest
-  at 5°).
+  at 5°). Section 23.9 tests them: the moment arms are the same, and the length and the pennation
+  make the difference.
 
 **Against people:**
 - **The torque.** In 14 men seated with the knee extended and the ankle at 90°, the maximal
@@ -5659,7 +5660,7 @@ forces of configuration 24 the same command gives 347.6 N·m (seed 1, the SOCDS)
   Arnold et al. the tibialis posterior, the long flexors of the toes and the peronei hold 32% of the
   peak force of the plantar flexors (2576 of 8076 N). The triceps of ReMoto alone gives more than the
   whole of those men. Why was not tested: the moment arm of the model, the 61 N/cm² of Arnold et al.
-  and the knee, which the model does not have, are candidates.
+  and the knee, which the model does not have, are candidates. Section 23.9 takes it up.
 - **The rates.** The S units fire at 36 to 37 Hz and the FF units at 39 to 43 Hz. In the soleus of
   people, 8 units of 5 of 11 men fired at 19.9 ± 7.3 Hz at the MVC, the knee extended (Kallio et al.,
   2013, PLoS ONE 8:e53425, doi 10.1371/journal.pone.0053425, table 1, read in full). Hali, Zero and
@@ -5682,6 +5683,103 @@ Section 15.3 calibrates the levels of A12 again with the keys of this clone, for
   stores the maximal contraction, not the levels of those sections.
 
 No default of the model was changed. The public scenarios keep their references; the clone is new.
+
+### 23.9 Why the two muscles differ, and what the torque of people is to be compared with (issue #173)
+
+**What is asked.** Section 23.8 left two differences without a cause: the Hill muscle gives 0.79 of
+the torque of the SOCDS with the same command, and both give more than people.
+
+**The measure.** A21 at 0°, seed 1, the mean of 1.5 to 2.5 s, step 0.05 ms, engine
+`…-tsd1-sqo2-nsw1`, with the muscle of the scenario and with `cdMuscleModel` "hill". The two runs give
+the torques of section 23.8 (219.60 and 173.28 N·m). The torque below is the sum of force times moment
+arm over the three muscles.
+
+**The moment arm is not the cause.** Both muscles read it from the same polynomials
+(`MusculotendonGeometry`): 4.14 cm in the soleus, 4.29 in the medial and 4.37 in the lateral
+gastrocnemius at 0°, the slope of the polynomials of the musculotendon length within 0.01 mm. The
+3.71 cm of section 23.8 is not a moment arm: it divides the torque, which takes the force of the
+*tendon*, by the sum of the forces of the *fibers*.
+
+**The cause is the length of the fibers and their pennation, about half each:**
+
+| step | torque (N·m) | what it takes |
+|---|---|---|
+| SOCDS | 219.6 | |
+| Hill: activation × maximal force | 219.6 | the activation is the same (0.955, 0.945 and 0.948) |
+| Hill: force of the fibers | 195.9 | 23.7: the fibers are shorter than their optimal length |
+| Hill: force of the tendons | 173.3 | 22.6: the cosine of the pennation |
+
+| muscle | fiber over its optimal length | force over activation × maximal | pennation (°) | tendon over fiber |
+|---|---|---|---|---|
+| soleus | 0.879 | 0.928 | 32.6 | 0.842 |
+| medial gastrocnemius | 0.781 | 0.841 | 12.7 | 0.975 |
+| lateral gastrocnemius | 0.748 | 0.800 | 16.1 | 0.961 |
+
+The SOCDS has neither: it puts the whole force of the fibers on the tendon, at any length. Its maximal
+force from Arnold et al. is a force along the fibers (the cross-sectional area times 61 N/cm²), so with
+these forces the SOCDS leaves the pennation out.
+
+**The lengths of the triceps surae in the scenario are not those of Arnold et al.** The maximal
+forces and the pennations are those of their table 1, and so are the lengths of the TA; the lengths of
+the three muscles of the triceps surae are others, and no source is recorded for them:
+
+| muscle | optimal length, scenario; Arnold (cm) | slack length of the tendon, scenario; Arnold (cm) |
+|---|---|---|
+| soleus | 4.9; 4.4 | 28.0; 28.2 |
+| medial gastrocnemius | 5.7; 5.1 | 41.0; 40.1 |
+| lateral gastrocnemius | 6.4; 5.9 | 40.0; 38.2 |
+
+With the lengths of their table the fibers work at 0.905, 1.000 and 1.066 of the optimal length, and
+the Hill muscle gives 191.4 to 191.7 N·m (seeds 1 to 3), 0.87 of the SOCDS. The loss from the length falls from 23.7
+to 6.7 N·m, and that of the pennation stays (21.3 N·m). With the profile of the ankle (section 37, seed 1)
+the torque goes from 159.3 to 173.9 N·m. So the lengths of the source bring the two muscles closer and
+take the torque farther from people.
+
+**The excess over people is already in the source.** The model of Arnold et al. has a peak of 215 N·m
+of plantar flexion, at 7° of dorsiflexion with the knee at 80° and all the muscles at full activation,
+against peaks of 156 and 170 N·m in the measurements they cite; they call it the largest deviation of
+all the muscle groups. Their 61 N/cm² is, in their words, above the 11 to 47 N/cm² reported before, and
+was kept because it is the value of the earlier model of Delp. The torque of ReMoto, with either
+muscle, is proportional to it.
+
+**What the triceps surae alone gives in people.** The share of force (68%) is not a share of torque,
+since the other plantar flexors have shorter moment arms. Two published figures, neither a direct
+measurement that was checked here:
+- about 70% of the plantar flexion torque, as Avancini et al. (2015, PLoS ONE 10:e0126888, doi
+  10.1371/journal.pone.0126888) state after Cresswell et al. (1995, Exp Brain Res 105:283, doi
+  10.1007/BF00240964). Only the abstract of the latter was read, and it gives the share of the
+  gastrocnemius (at least 40% with the knee extended), not the 70%;
+- about 90% (592 of 656 N·m, summed here) in the table 1 of Dygut and Piwowar (2024, Sci Rep 14:7525,
+  doi 10.1038/s41598-024-57698-4), a model with nominal moment arms. Those arms (1.0 to 2.5 cm) with the
+  forces of Arnold et al. for the other five muscles and the arms of ReMoto for the triceps surae give 86%.
+
+With 70 to 90%, the 126.7 N·m of Stafilidis and Sickinger are 89 to 114 N·m of the triceps surae, and
+one deviation above their mean is 109 to 140 N·m. Every configuration measured is above it. The
+specific tension that would give the mean, everything else as it is, is:
+
+| configuration | torque (N·m) | specific tension for 89 to 114 N·m (N/cm²) |
+|---|---|---|
+| A21, SOCDS | 219.6 | 25 to 32 |
+| A21, Hill | 173.3 | 31 to 40 |
+| A21 with the profile, SOCDS | 198.3 | 27 to 35 |
+| A21 with the profile, Hill | 159.3 | 34 to 44 |
+
+All are inside the 11 to 47 N/cm² that Arnold et al. report from others. This is arithmetic on the
+proportion above, not a fit, and it blames the specific tension alone.
+
+**What this does not say.**
+- That the specific tension is the cause. The people may not reach full activation, their
+  antagonists take from the torque measured, and their muscles are not those of the 21 cadavers of the
+  source. None was measured here.
+- Anything about the moment arm of people. The mean arm of the Achilles tendon in five feet was 5.3 cm
+  (McCullough et al., 2011, Foot Ankle Int 32:300, doi 10.3113/FAI.2011.0300, abstract only), longer than
+  the 4.1 to 4.4 cm of the model, so a longer arm would raise the torque, not lower it.
+- Anything about the knee. The gastrocnemii have the lengths of the extended knee, as the people of
+  Stafilidis and Sickinger.
+
+**The choices are of the authors** (CONSTITUTION, section 3), and none was made: the specific tension
+of the triceps surae, the source of its lengths in the Hill muscle, and whether the SOCDS should take
+the pennation. No default, no scenario and no reference changed.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 
