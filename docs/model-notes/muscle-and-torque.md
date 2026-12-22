@@ -17,7 +17,7 @@ notes, so a section cited here and not found here is in the
   anterior, A21 in the triceps surae (sections 23.7 and 23.8).
 - With the forces of the source, the triceps surae gives more torque than people. A41 takes a specific
   tension of 38 N/cm², chosen for their torque; the moment arm of the model is shorter than theirs, and
-  that is an open question (sections 23.9 to 23.12).
+  the 61 N/cm² of the other scenarios make up for it (sections 23.9 to 23.12).
 - In the tibialis anterior the size of the fluctuations of the torque reproduces from 10 to 50% MVC, and
   their spectrum does not (section 23.1).
 - The fatigue is an option. Each type of unit stays in the class of the units of the cat, but the fast
@@ -1009,23 +1009,30 @@ angle.
   since the muscle also stretches more per degree.
 - **The soleus alone at 0°** gives 80 N·m (Hill) and 89 N·m (SOCDS), against 107 ± 7 in Maganaris et al.
 
-**Against the perturbations of the ankle** (section 25). E18
-(`ankle-position-perturbations-calibrated`), seed 1, its command as published, cut at 12 s: the
-identification of section 25 over 10 s of perturbation, and not 18.
+**Against the perturbations of the ankle.** E18 (`ankle-position-perturbations-calibrated`) over its whole
+22 s, seeds 1 and 2, with the command changed so that the torque stays near that of the clone: 69.0283,
+62 and 70.3 spikes/s. The identification is that of section 25, whose first line gives again the 39.9 and
+7.85 of section 37.6.
 
-| variant | mean torque (N·m) | G (N·m·s/rad) | G over five windows of 8 to 10 s |
-|---|---|---|---|
-| as published | −7.1 | 9.7 | 7.8 to 10.1 |
-| the arm × 1.25 | −9.9 | 20.5 | 18.7 to 22.7 |
-| the arm × 1.25 and the forces of A41 | −6.1 | 13.0 | 12.4 to 14.2 |
-| people at −5 N·m (van 't Veld et al., 2021a) | −4.91 | 10.94 (8.15–19.60) | |
+| variant | mean torque (N·m) | K (N·m/rad) | G (N·m·s/rad) | K and G with the means taken out |
+|---|---|---|---|---|
+| as published | −7.04; −6.77 | 39.9; 32.9 | 7.8; 8.4 | 34.4; 27.9 and 2.2; 2.9 |
+| the arm × 1.25 | −7.06; −6.77 | 38.6; 38.5 | 15.2; 14.5 | 32.8; 34.1 and 9.6; 8.9 |
+| the arm × 1.25 and the forces of A41 | −6.46; −6.24 | 29.4; 31.1 | 11.2; 10.6 | 24.2; 26.1 and 6.0; 5.6 |
+| people at −5 N·m (van 't Veld et al., 2021a) | −4.91 | 90.9 (75.9–105.2) | 10.94 (8.15–19.60) | — |
 
-The arm alone about doubles the reflex gain (2.0 to 2.5 times, window by window), to the top of the range of the
-people or past it; with the forces of A41 it is 1.3 to 1.6 times and inside the range, where it already is
-without the option. The torque is not the same in the three, which also moves G, and it is one seed.
-**The stiffness K is not measured here:** over 10 s it depends on where the window starts, down to negative
-values, so these runs do not say whether the arm brings K, 39.9 N·m/rad over the 18 s as published, nearer the
-90.9 of the people. That asks for the whole 22 s, at the same torque.
+- **The longer arm does not bring the stiffness to people.** At the same torque K is as without it, within
+  the difference between the two seeds, and less than half of theirs. The same torque asks the muscle for
+  less force, and with less force it is less stiff.
+- **It nearly doubles the reflex gain**, which stays inside the range of the people, where that of the clone is at the
+  lower edge. The muscle stretches 1.25 times as much per degree.
+- **These two numbers depend on where the window starts.** The torque enters the high-pass filter of 0.033 Hz
+  with its mean, whose transient outlasts the 2 s left to the filters: starting at 4 s in place of 2, the first
+  line gives a K of 17.8 and a G of 10.9. With the means of the position and of the torque over the window taken
+  out before the identification, K moves over six windows by 2 (seed 1) and 5 (seed 2) in the published variant, and
+  G by 0.5 and 1.3. The comparison between the variants points the same way in both, with G then 3 to 4 times
+  as large with the arm. That with the people uses the method as published; theirs come
+  from windows of 60 s, and the effect of the transient on them was not measured.
 
 **Where it would be consistent to turn it on:**
 
@@ -1033,16 +1040,22 @@ values, so these runs do not say whether the arm brings K, 39.9 N·m/rad over th
 |---|---|---|
 | A41 | no | with 38 N/cm² the torque at 0° leaves the range the tension was chosen for |
 | calibrated clones with the ankle fixed and the SOCDS muscle | no | the arm only multiplies the torque: spikes, forces, EMG and fractions of the maximum stay, and the absolute torque, already high with 61 N/cm², goes 25% further from people (A21) |
-| E18 | no | alone it doubles a reflex gain that is already in the range of the people; its effect on the stiffness, the one that is low, is not measured |
+| E18 | no | at the same torque it does not raise the stiffness, the measure that is low, and it nearly doubles the reflex gain |
 | position task and clonus (E13 to E16, E19, E20, the ageing position task) | no | the muscles act on the joint by force times the square of the arm, 1.56 times with the 61 N/cm²; their commands and gains were found with the present arm (not run) |
 | imposed ankle with the Hill muscle (E11, E12, E17) | no | E17 sets the stretch of the muscle by the angle, so the option would change the stretch it is compared at; E11 is of the tibialis anterior; E12 holds a torque with a command found for the present arm (not run) |
 | the other public scenarios | no | they carry the arms of the works they come from |
 
-**What this leaves to the authors.** The arm and the specific tension have to be chosen together. With the
-arm of people, the torque of Stafilidis and Sickinger asks for about 30 N/cm², and the forces of Maganaris
-et al. and Morse et al. for about 41; no pair meets both, as those people do not agree among themselves
-(section 23.11). The tibialis anterior is a question of its own: 32.0 ± 6.3 mm in Klein et al., against 42.6
-at 0° in the model.
+**The choices that close the issue**, provisional as those of section 23.10 and open to revision by the
+authors:
+
+| item | choice | why | what would change it |
+|---|---|---|---|
+| arm and specific tension of the triceps surae | the pair of Arnold et al. stays: their arms with 61 N/cm² | the two errors make up for each other in the torque, and no pair meets every measurement: with the arm of people the torque of Stafilidis and Sickinger asks for about 30 N/cm², and the forces of Maganaris et al. and Morse et al. for 41 to 42 | the arm, the force and the torque measured in the same people |
+| the 38 N/cm² | in A41 only, not in the profile of the ankle | alone they take half of the pair; in the profile they would move the force of every clone that uses it, and each command would be found again, with no measure known to come nearer people | the same |
+| moment arm of the tibialis anterior | stays | Klein et al. measured 32.0 ± 6.3 mm, against a mean of 41.2 mm in the model over the same angles; the torque does not tell them apart, 26.0 to 26.3 N·m now and about 20 with their arm, both inside the 17.4 to 29.9 of people (section 23.6) | as above |
+
+Since the forces of the profile do not change, the position tasks and the loops with afferents have
+nothing to measure again.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 
