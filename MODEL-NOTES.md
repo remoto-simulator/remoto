@@ -1228,6 +1228,67 @@ increments out of eight, to zero out of eight. The fix **changed references of b
 the public scenarios**, regenerated in a single commit with the reason written into the reference
 file. `SynapseCoincidenceTest` pins the corrected behaviour.
 
+### 8.1 The H-reflex recruitment curve, before and after the correction
+
+The 17% above is of a maintained contraction. In a reflex the afferent volley reaches the
+motoneurons almost together, which is where events in the same step are most frequent, so the
+correction was also measured on a published protocol: the recruitment curves of the H reflex and of
+the M wave of the soleus (Cisi and Kohn, 2008, Fig. 14) — pulses of 1 ms on the posterior tibial
+nerve, from 10 to 20 mA, and the peak-to-peak amplitude of each response.
+
+**What was compared.** The commit of the correction (`889a890a`) and its parent (`6f64652c`):
+between the two, the main code differs only in `SynapseGroup`. Both ran the same scenario
+(`remoto-18-neuroscience-meeting-2012`: 900 motoneurons of the soleus and 400 Ia afferents that
+contact all of them) with the same ten seeds (1 to 10), through
+`remoto sweep --protocol hm --range 10:20:0.5` and its default windows (M wave from 2 to 20 ms
+after the stimulus, H reflex from 20 to 50 ms). A seed repeats its numbers exactly, and it draws
+the network and the thresholds, not only the noise; the difference of a seed between the two
+commits is therefore the correction. The intervals are those of 95% of the mean paired difference
+(Student's t, 9 degrees of freedom).
+
+**The configuration is not that of the 2008 article**, which is not among the scenarios: the
+protocol is the published one, the scenario is a configuration of 2012 of the original database.
+The numbers below say what the correction does to this curve, not how much the published figure
+would change.
+
+| At the step of 0.05 ms | Before | After | Paired difference (95% interval) |
+|---|---|---|---|
+| Hmax | 4.57 mV | 5.07 mV | +0.50 mV (+0.40 to +0.61), **+11.1%** (+8.6 to +13.5%); higher in the ten seeds |
+| Intensity of Hmax | 14.5 mA | 14.0 mA | −0.5 mA in the ten seeds (grid of 0.5 mA) |
+| Hmax over the largest M of the range (that of 20 mA) | 0.602 | 0.668 | +0.066 (+0.052 to +0.081) |
+| Motoneurons in Hmax, of 900 | 707.8 | 755.9 | +48.1 (+42.4 to +53.8) |
+| Half height of the ascending limb | 12.86 mA | 12.56 mA | −0.31 mA (−0.35 to −0.27) |
+| Largest M of the range | 7.596 mV | 7.596 mV | none |
+
+The correction acts on the **ascending limb**. From 11.5 to 13.5 mA the reflex gains 96 to 110
+motoneurons at each intensity (intervals of 1 to 3 motoneurons to each side): at 13 mA the H goes
+from 2.64 to 3.84 mV (+1.20 mV, +1.12 to +1.28). From 15 mA on, the same motoneurons answer in both
+commits (mean difference of one motoneuron at most): there the M wave and the reflex add up to the
+900 of the pool in both (898 on average at 15 mA, 900 from 16 mA on), so the reflex is limited by
+the collision with the antidromic volley and not by the synaptic current. With the same
+motoneurons, the H from 15 to 16 mA is 0.02 to 0.06 mV smaller after the correction; the cause was
+not investigated. The M wave has the same number of motoneurons in every seed and every intensity,
+and its amplitude does not differ by more than 0.006 mV.
+
+**At half the step** the picture is the same: Hmax goes from 4.61 to 5.11 mV, +0.49 mV (+0.37 to
++0.61), +10.7%. Halving the step does not undo the loss in a volley, and it shows the step bias the
+loss carried: from 11.5 to 14 mA, the run at 0.025 ms recruits **4.5 motoneurons more** per
+intensity than the run at 0.05 ms before the correction (+4.0 to +5.0), and 0.1 more after it
+(−0.04 to +0.24).
+
+**What the article concluded** is that the two curves stay within the range found in experiments,
+without numbers in the text. In this configuration the shape of both curves is the same before and
+after: the H grows, passes through a maximum and falls while the M wave grows. The ratio between
+Hmax and the largest M goes from 0.60 to 0.67; neither was compared here with the experimental
+sources the article cites.
+
+**Not measured:** the configuration and the code of 2008 (the engine of `6f64652c` is the code of
+2016 ported, with the corrections of release 4.0.0); the other reflex protocols of the article (the
+depression of the H reflex in a train of pulses) and of later studies (reciprocal inhibition,
+conditioning); force variability in the measure of Watanabe et al. (2013); other configurations and
+muscles; and the charge a volley loses in each motoneuron, since what was measured is the output
+(how many fire, and the EMG).
+
 ## 9. Parameters that a model choice leaves unread
 
 A scenario stores the parameters of every model it could choose, and the engine reads those of the
