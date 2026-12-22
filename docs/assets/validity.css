@@ -1,0 +1,84 @@
+/* The page of the validity matrix (guide/validity/): the marks of the statuses, the filter and the
+   rows. The page is written by scripts/validity-page.mjs from MODEL-NOTES.md; the colours, the type
+   and the shapes are those of site.css (2px on what is pressed, 4px on what frames). */
+
+/* ---- the mark of a status: a word, never the colour alone ---- */
+.vm-st {
+  display: inline-block; vertical-align: .1em; white-space: nowrap;
+  font: 600 .7rem/1 var(--mono); letter-spacing: .07em; text-transform: uppercase;
+  padding: .34rem .5rem; margin: 0 .4rem .25rem 0;
+  border: 1px solid transparent; border-radius: 2px;
+}
+.vm-st-reproduces { background: var(--blue); color: #fff; }
+.vm-st-does-not-reproduce { background: var(--red); color: #fff; }
+.vm-st-open { background: var(--amber); color: var(--ink); }
+.vm-st-absent { background: var(--paper-2); color: var(--ink); border-color: var(--ink-3); }
+.vm-st-not-checked { background: transparent; color: var(--ink-2); border: 1px dashed var(--ink-3); }
+.vm-en { color: var(--ink-3); font-size: .9em; }
+
+/* the five statuses, defined: the list of the opening */
+.vm-legend { list-style: none; margin: 0 0 1em; padding: 0; }
+.vm-legend li { padding: .5rem 0; border-top: 1px solid var(--rule); color: var(--ink-2); }
+.vm-legend li:last-child { border-bottom: 1px solid var(--rule); }
+
+/* ---- the filter (shown by assets/validity.js; without the script every row is on the page) ---- */
+.vm-filter {
+  display: grid; gap: 1.1rem; max-width: 58rem; margin: 1.6rem 0 0; padding: 1.1rem 1.3rem 1.2rem;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px;
+}
+.vm-filter[hidden] { display: none; }
+.vm-filter fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.vm-filter legend, .vm-text label {
+  display: block; padding: 0; margin: 0 0 .55rem;
+  font: 600 .72rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink);
+}
+.vm-statuses { display: flex; flex-wrap: wrap; gap: .5rem .6rem; }
+.vm-statuses label {
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  padding: .38rem .6rem .38rem .5rem; background: #fff; border: 1px solid var(--rule); border-radius: 2px;
+}
+.vm-statuses label:hover { border-color: var(--ink-3); }
+.vm-statuses label:has(input:checked) { border-color: var(--ink); box-shadow: 3px 3px 0 var(--amber); }
+.vm-statuses input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--blue); }
+.vm-statuses .vm-st { margin: 0; vertical-align: 0; }
+.vm-n { font: 500 .8rem/1 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.vm-hint { margin: .55rem 0 0; font-size: .9rem; line-height: 1.5; color: var(--ink-3); }
+.vm-text input {
+  display: block; width: 100%; max-width: 30rem; padding: .5rem .7rem;
+  font: inherit; font-size: 1rem; color: var(--ink); background: #fff;
+  border: 1px solid var(--ink-3); border-radius: 2px;
+}
+.vm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; }
+.vm-count { margin: 0; font: 600 .84rem/1.5 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.vm-clear {
+  font: 600 .74rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer;
+  padding: .55rem .8rem; color: var(--ink); background: transparent; border: 1px solid var(--ink); border-radius: 2px;
+}
+.vm-clear:hover { background: var(--ink); color: var(--paper); }
+.vm-none { max-width: 58rem; margin: 1.6rem 0 0; padding: 1rem 1.3rem; border-left: 3px solid var(--amber); background: var(--sheet); color: var(--ink-2); }
+
+/* ---- the rows: one block per measure, ruled like the tables of the site ---- */
+.vm-rows { list-style: none; max-width: 58rem; margin: 1.8rem 0 0; padding: 0; }
+.vm-row { padding: 1.4rem 0 1.5rem; border-top: 1px solid var(--ink-3); }
+.vm-row:first-child { border-top: 2px solid var(--ink); }
+.vm-rows { border-bottom: 2px solid var(--ink); }
+.vm-row[hidden] { display: none; }
+.vm-measure { margin: 0 0 .6rem; font: 600 1.16rem/1.35 var(--display); color: var(--ink); text-wrap: pretty; }
+.vm-status { margin: 0 0 .7rem; font-size: .96rem; line-height: 1.6; color: var(--ink-2); }
+.vm-fields { margin: 0; }
+.vm-fields > div { display: grid; grid-template-columns: 9.4rem minmax(0, 1fr); gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--grid); }
+.vm-fields dt { padding-top: .22rem; font: 600 .7rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.vm-fields dd { margin: 0; font-size: .96rem; line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; }
+.vm-fields .vm-result dd { color: var(--ink); }
+.vm-measure code, .vm-status code { overflow-wrap: anywhere; }
+
+@media (max-width: 640px) {
+  .vm-fields > div { grid-template-columns: 1fr; gap: .1rem; }
+  .vm-fields dt { padding-top: 0; }
+  .vm-filter { padding: 1rem; }
+}
+@media print {
+  .vm-filter, .vm-none { display: none !important; }
+  .vm-row { break-inside: avoid; }
+  .vm-row[hidden] { display: block; }
+}

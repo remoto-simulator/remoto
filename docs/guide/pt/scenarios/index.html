@@ -53,6 +53,7 @@
     <a href="../scenarios/" aria-current="page">Os cenários</a>
     <a href="../simulation/">Por dentro da simulação</a>
     <a href="../models/">Os modelos</a>
+    <a href="../validity/">Matriz de validade</a>
     <a href="../scripting/">Fora do navegador</a>
     <a href="../glossary/">Glossário</a>
     <a href="../teaching/">Roteiro didático</a>
@@ -169,7 +170,7 @@
               saudável)</i> (G13). Os outros vinte vêm com o perfil calibrado do tornozelo (issue
               #170, seção 37 do MODEL-NOTES.md): o A30 a A40 são o A1 a A11 com o comando reajustado para o mesmo
               torque, e o B18 a B26 são o B2, o B4 a B7, o B9 e o B15 a B17 com o estímulo reajustado para a mesma
-              resposta onde o perfil a muda; nenhuma linha da matriz de validade os mede ainda, e eles vêm marcados
+              resposta onde o perfil a muda; nenhuma linha da <a href="../validity/">matriz de validade</a> os mede ainda, e eles vêm marcados
               <i>atualizado, não comparado</i>.</dd>
           </div>
         </dl>
@@ -177,7 +178,7 @@
           <p class="mt-14"><b>Calibrados e legados.</b> Em cada tema abaixo, como na lista do simulador, os cenários
             calibrados vêm primeiro. Os demais ficam em <i>Legados</i>: mantêm os parâmetros do modelo como foram
             publicados, e a recalibração contra dados de pessoas achou que esses valores não reproduzem as pessoas em
-            várias linhas da matriz de validade. Eles continuam aqui, sem mudança, para validar as pesquisas publicadas
+            várias linhas da <a href="../validity/">matriz de validade</a>. Eles continuam aqui, sem mudança, para validar as pesquisas publicadas
             que os usaram. <b>Uma pesquisa nova parte dos cenários calibrados</b>, cujos parâmetros estão todos o mais
             corretos que se sabe fazer hoje. Um cenário é calibrado quando tem o seu arquivo de diferenças em
             <code>scenarios/calibrated/</code>, com a fonte de cada mudança; um cenário novo escrito assim também é
@@ -185,7 +186,7 @@
             A14 é o A14 onde quer que apareça. Os temas de C a F e o H ainda não têm cenário calibrado: a
             <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">issue
             #170</a> junta os valores recalibrados num perfil e dá a cada cenário legado um clone com ele,
-            marcado <i>atualizado, não comparado</i> até que uma linha da matriz de validade o compare com pessoas.</p>
+            marcado <i>atualizado, não comparado</i> até que uma linha da <a href="../validity/">matriz de validade</a> o compare com pessoas.</p>
           <p>Quase tudo no modelo começa desligado (<a href="../models/#read">ver Modelos</a>): cada
             verbete abaixo diz o que está ligado naquele cenário.</p>
         </div>
@@ -526,8 +527,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: os 100 axônios do CM_ext disparam a 360,337 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 3 ms, o valor que dá o torque médio do A1 de 1 a 5 s na semente 1
-              (-14,891 contra -14,930 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-14,891 contra -14,930 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A1: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A1 e do arquivo
               <code>scenarios/calibrated/remoto-17-default-soleus-contraction-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -539,8 +540,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: os 400 axônios do CM_ext disparam a 102,165 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 11 ms, o valor que dá o torque médio do A2 de 1 a 5 s na semente 1
-              (-26,211 contra -26,286 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-26,211 contra -26,286 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A2: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A2 e do arquivo
               <code>scenarios/calibrated/remoto-14-isometric-contraction-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -552,8 +553,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: o intervalo médio dos 400 axônios do CM_ext cai em rampa de 20 ms para 3,369 ms nos primeiros 16 s, no lugar de 4 ms, o valor que dá o torque médio do A3 de 0 a 20 s na semente 1
-              (-69,722 contra -69,748 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-69,722 contra -69,748 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A3: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A3 e do arquivo
               <code>scenarios/calibrated/remoto-16-recruitment-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -565,8 +566,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: a corrente injetada no soma de todos os motoneurônios do gastrocnêmio medial sobe até 35,454 nA, no lugar de 20 nA, o valor que dá o torque médio do A4 de 0 a 6 s na semente 1
-              (-22,814 contra -22,926 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-22,814 contra -22,926 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A4: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A4 e do arquivo
               <code>scenarios/calibrated/demo-2-ramp-mg-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -578,8 +579,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: os 400 axônios do CM_ext disparam a 61,832 disparos/s no processo gama de ordem 10, no lugar de 60, o valor que dá o torque médio do A5 de 0,2 a 1 s na semente 1
-              (-0,489 contra -0,475 N·m). Perto do limiar o torque não acompanha a taxa de forma suave, e a busca para a 3% dele. <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-0,489 contra -0,475 N·m). Perto do limiar o torque não acompanha a taxa de forma suave, e a busca para a 3% dele. <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A5: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A5 e do arquivo
               <code>scenarios/calibrated/projectfr-descending-command-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -591,8 +592,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: a corrente constante no dendrito dos 800 motoneurônios S do sóleo é de 22,425 nA, no lugar de 20 nA, o valor que dá o torque médio do A6 de 1 a 5 s na semente 1
-              (-52,620 contra -52,498 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-52,620 contra -52,498 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A6: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A6 e do arquivo
               <code>scenarios/calibrated/projectfr-motor-unit-pool-emg-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -604,8 +605,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: os 400 axônios do CM_ext disparam a 165,648 disparos/s no processo gama de ordem 4, no lugar de 140, o valor que dá o torque médio do A7 de 6 a 16 s na semente 1
-              (-84,175 contra -84,474 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-84,175 contra -84,474 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A7: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A7 e do arquivo
               <code>scenarios/calibrated/projectfr-force-variability-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -617,8 +618,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: os 400 axônios do CM_ext disparam a 374,127 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 3 ms, o valor que dá o torque médio do A8 de 1 a 5 s na semente 1
-              (-208,867 contra -209,731 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-208,867 contra -209,731 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A8: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A8 e do arquivo
               <code>scenarios/calibrated/remoto-32-variability-gamma-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -630,8 +631,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: os 400 axônios do CM_ext disparam a 79,341 disparos/s constantes num processo de Poisson, no lugar do intervalo médio de 15 ms, o valor que dá o torque médio do A9 de 2 a 8 s na semente 1
-              (-21,882 contra -21,922 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-21,882 contra -21,922 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A9: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A9 e do arquivo
               <code>scenarios/calibrated/remoto-39-isometrictaskam-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -643,8 +644,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: as duas salvas da taxa dos 100 axônios do CM_ext chegam a 463,371 disparos/s, no lugar de 250, o valor que dá o torque médio do A10 de 0 a 8 s na semente 1
-              (-51,307 contra -51,484 N·m). Depois que o comando acaba, os motoneurônios continuam disparando, como no A10: o torque de 7 a 8 s é -10,9 N·m, contra -14,4 N·m no A10, com as salvas a 250 ou a 463 disparos/s. <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (-51,307 contra -51,484 N·m). Depois que o comando acaba, os motoneurônios continuam disparando, como no A10: o torque de 7 a 8 s é -10,9 N·m, contra -14,4 N·m no A10, com as salvas a 250 ou a 463 disparos/s. <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A10: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A10 e do arquivo
               <code>scenarios/calibrated/bistability-spasticity-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -656,8 +657,8 @@
               valores que a calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o
               tibial anterior, em qualquer tarefa. O comando é reajustado para o perfil, para que a tarefa seja a
               mesma: o trapézio da taxa dos 400 axônios do CM_flex sobe 137,527 disparos/s acima da base de 62,5, no lugar de 97,268, o valor que dá o torque médio do A11 de 7 a 13 s na semente 1
-              (5,358 contra 5,399 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da matriz de
-              validade mede este clone, e a aba de cenários o marca assim.</p>
+              (5,358 contra 5,399 N·m). <b>Ainda não comparado com pessoas:</b> nenhuma linha da <a href="../validity/">matriz de
+              validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o A11: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A11 e do arquivo
               <code>scenarios/calibrated/recruitment-ta-trapezoid-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
@@ -953,7 +954,7 @@
             <p>O B2 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. O pulso fica em 50 mA: com o perfil ele continua acima do limiar de todos os axônios motores do sóleo, e a tarefa é a mesma. Os 900 disparam, a onda M é máxima, 15,12 mV pico a pico contra 7,66 mV no B2, com o MUAP do perfil, e o reflexo H quase some, 0,62 mV com 3 motoneurônios contra 0,09 mV com 1 (semente 18, a onda M de 2 a 20 ms depois do pulso e o reflexo H de 20 a 50). <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B2: o mesmo estímulo com os valores calibrados. O clone é escrito a partir do
               B2 e do arquivo <code>scenarios/calibrated/remoto-18-neuroscience-meeting-2012-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -964,7 +965,7 @@
             <p>O B4 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. Ele não tem comando nem estímulo, e não há o que reajustar: os motoneurônios disparam só pelas aferentes Ia dos fusos. Com as sinapses Ia do perfil, 330 nS em vez de 600, o sóleo dá 2502 disparos/s contra 3457 no B4, com os mesmos 392 motoneurônios, e o torque médio de 1 a 30 s é de -11,92 N·m contra -18,48 (semente 24). <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B4: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
               B4 e do arquivo <code>scenarios/calibrated/remoto-24-isb-2013-stretch-reflex-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -975,7 +976,7 @@
             <p>O B5 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. Ele não tem comando, e o estiramento é a tarefa, e não há o que reajustar: antes do estiramento os motoneurônios disparam só pelas aferentes Ia dos fusos. Com as sinapses Ia do perfil, 330 nS em vez de 600, o sóleo dá 2880 disparos/s de 350 a 700 ms contra 4043 no B5, e o estiramento o leva a 3910 de 700 a 800 ms, contra 7070 (semente 1). <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B5: a mesma tarefa com os valores calibrados. O clone é escrito a partir do
               B5 e do arquivo <code>scenarios/calibrated/estiramento-tornozelo-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -986,7 +987,7 @@
             <p>O B6 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. Os pulsos são reajustados para a mesma resposta: os pulsos teste no nervo tibial posterior são de 5,85 mA em vez de 13, a intensidade cujo reflexo H é a mesma fração da onda M máxima que no B6, 0,329 contra 0,327, no ramo ascendente da curva, e o pulso condicionante no fibular comum é de 6,65 mA em vez de 19, a intensidade que dispara as mesmas 277 das 280 aferentes Ia do tibial anterior. Com o perfil o reflexo H vem antes da onda M, como nas pessoas: o primeiro pulso teste dá um reflexo H de 5,26 mV sem onda M (0,01 mV), e o condicionado 0,15 mV, com 76 motoneurônios, contra 2,48 e 0,01 mV no B6 (semente 1). <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B6: a mesma resposta com os valores calibrados. O clone é escrito a partir do
               B6 e do arquivo <code>scenarios/calibrated/projectfr-reciprocal-inhibition-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -997,7 +998,7 @@
             <p>O B7 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. Os pulsos são reajustados para a mesma resposta: o pulso teste no nervo tibial posterior é de 5,8 mA em vez de 13, a intensidade cujo reflexo H sozinho é a mesma fração da onda M máxima que no B7, 0,320 contra 0,323, no ramo ascendente da curva, e o pulso condicionante no fibular comum é de 5,25 mA em vez de 15, a intensidade que dispara as mesmas 191 das 280 aferentes Ia do tibial anterior. A inibição mantém o curso cerca de 1 ms antes: com os dois pulsos juntos, o intervalo do cenário, o reflexo H é abolido, contra 0,84 do reflexo teste no B7, e de 4 a 20 ms ele volta de 0,41 a 0,94 dele, contra 0,21 a 0,85 (protocolo ct, semente 1). <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B7: a mesma resposta com os valores calibrados. O clone é escrito a partir do
               B7 e do arquivo <code>scenarios/calibrated/ia880-h-reflex-conditioning-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -1008,7 +1009,7 @@
             <p>O B9 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. O pulso segue a regra do B9, a intensidade em que o reflexo H com todas as aferentes Ia é maior, achada de novo para o perfil: 9 mA em vez de 14, com 7,29 mV num platô de 7 a 12 mA (protocolo hm, passos de 0,5 mA, semente 1). Nela as aferentes Ia que ficam disparam todas: com as 80 perdidas, disparam 320 e o reflexo H tem 3,59 mV com 453 motoneurônios, contra 1,03 mV e 144 aferentes no B9. <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B9: a mesma resposta com os valores calibrados. O clone é escrito a partir do
               B9 e do arquivo <code>scenarios/calibrated/h-reflex-afferent-loss-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -1019,7 +1020,7 @@
             <p>O B15 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. O pulso fica em 25 mA: com o perfil ele continua acima do limiar de todos os axônios motores do sóleo. O CMAP é o do B15, 11,43 mV da linha de base ao pico negativo na semente 1, porque o B15 já tem o MUAP do perfil, e o abalo, com as tensões do perfil, chega ao pico de 816 N 135,5 ms depois do pulso, contra 1027 N em 135,4 ms no B15. <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B15: o mesmo estímulo com os valores calibrados. O clone é escrito a partir do
               B15 e do arquivo <code>scenarios/calibrated/m-wave-supramaximal-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -1030,7 +1031,7 @@
             <p>O B16 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. O pulso fica em 25 mA, acima do limiar de todos os axônios motores que ficam. O CMAP é o do B16, 9,86 mV na semente 1, e o abalo chega ao pico de 776 N 160,5 ms depois do pulso, contra 979 N no B16: 0,95 do B24, como o B16 é 0,95 do B15. <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B16: o mesmo estímulo com os valores calibrados. O clone é escrito a partir do
               B16 e do arquivo <code>scenarios/calibrated/m-wave-motoneuron-loss-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>
@@ -1041,7 +1042,7 @@
             <p>O B17 com o perfil calibrado do tornozelo (issue #170, seção 37.5 do MODEL-NOTES.md): os valores que a
               calibração da issue #152 mediu contra pessoas para o sóleo, os gastrocnêmios e o tibial anterior,
               em qualquer tarefa. O pulso fica em 12 mA, e a condutância Ia→motoneurônio do tríceps sural continua dobrada por cima do perfil, 660 nS nas 27 linhas. O B17 é o B12 com essa condutância, e o B12 já tem as aferentes Ia do perfil, então a curva do reflexo H e da onda M é a do B17, valor a valor, de 1 a 30 mA (protocolo hm, passos de 0,5 mA, semente 1). O que o perfil acrescenta fica fora dessa curva: a descarga recorrente, as tensões do abalo, a condutância lenta de potássio e as aferentes Ia do tibial anterior. <b>Ainda não comparado com pessoas:</b>
-              nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
+              nenhuma linha da <a href="../validity/">matriz de validade</a> mede este clone, e a aba de cenários o marca assim.</p>
             <p><b>Compare</b> com o B17: o mesmo estímulo com os valores calibrados. O clone é escrito a partir do
               B17 e do arquivo <code>scenarios/calibrated/h-reflex-spasticity-calibrated.diff.json</code>, que dá a fonte de
               cada mudança.</p>

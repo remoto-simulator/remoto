@@ -355,6 +355,10 @@ IFS=. read -r RMAJ RMIN RPAT <<< "$RELEASE"
 if [ -n "$RESULT_COMMITS" ] && [ "$RMAJ.$RMIN" = "$LMAJ.$LMIN" ]; then
   problem "results changed since $LAST_TAG, so $RELEASE cannot be a patch release: use -minor"
 fi
+# The page of the validity matrix is built in step 0 from MODEL-NOTES.md; a row out of shape is
+# found here, where a dry run sees it too.
+node scripts/validity-page.mjs --check > /dev/null \
+  || problem "the page of the validity matrix cannot be built (node scripts/validity-page.mjs --check)"
 NEXT_BASE="$RMAJ.$((RMIN + 1)).0"
 NEXT="$NEXT_BASE-SNAPSHOT"
 # When the release is cut, for its heading in CHANGELOG.md: the ISO date, then the hour in the English
@@ -381,23 +385,33 @@ if $DRY_RUN; then
   exit 0
 fi
 
-# 0. The index of the unified search of the site (docs/assets/search), for this release: the
+# 0. What the release builds for the site and puts in the release commit. Before anything else
+#    changes, so a failure here leaves the checkout as it was.
+#
+#    The page of the validity matrix (docs/guide/validity and docs/guide/pt/validity), from the
+#    section of MODEL-NOTES.md as it is in this release, its links going to the tag. Before the
+#    search index, which reads the pages of docs/.
+VALIDITY_PAGES="docs/guide/validity docs/guide/pt/validity"
+if ! node scripts/validity-page.mjs --version "$RELEASE"; then
+  git checkout -q -- $VALIDITY_PAGES 2>/dev/null || true
+  die "the page of the validity matrix could not be built; nothing was changed"
+fi
+#    The index of the unified search of the site (docs/assets/search), for this release: the
 #    simulator and the API exported by SearchSourcesExportTest, the site and the manual read from
-#    docs/ and scripts/docs-pdf/sections-*.json. It goes in the release commit. Before anything
-#    else changes, so a failure here leaves the checkout as it was.
+#    docs/ and scripts/docs-pdf/sections-*.json.
 SEARCH_SOURCES="$(pwd)/target/search-sources"
 mkdir -p target
 if ! ./mvnw -B -q -pl remoto-web -am test -Dtest=SearchSourcesExportTest -Dsurefire.failIfNoSpecifiedTests=false \
        -Dremoto.search.out="$SEARCH_SOURCES" > target/search-sources.log 2>&1 \
    || ! node scripts/search-index.mjs --sources "$SEARCH_SOURCES" --version "$RELEASE"; then
-  git checkout -q -- docs/assets/search 2>/dev/null || true
+  git checkout -q -- docs/assets/search $VALIDITY_PAGES 2>/dev/null || true
   die "the search index could not be built (target/search-sources.log); nothing was changed"
 fi
 
 # 1. The release commit.
 ./mvnw -B -q versions:set -DnewVersion="$RELEASE" -DprocessAllModules=true -DgenerateBackupPoms=false
 js release "$RELEASE" "$RELEASED_AT"
-git add pom.xml '*/pom.xml' CHANGELOG.md docs/assets/search
+git add pom.xml '*/pom.xml' CHANGELOG.md docs/assets/search $VALIDITY_PAGES
 git commit -q -F - <<EOF
 Release $RELEASE
 

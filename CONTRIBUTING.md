@@ -15,6 +15,9 @@ cd remoto
 
 # Check the project site contact-domain helper (requires Node 18+)
 node scripts/site-domain-test.mjs
+
+# Check that the page of the validity matrix can be built from MODEL-NOTES.md (Node 20+)
+node scripts/validity-page.mjs --check
 ```
 
 On Windows PowerShell, use `.\mvnw.cmd -B verify`.
@@ -57,7 +60,7 @@ Additional rules from [CONSTITUTION.md](CONSTITUTION.md):
 
 - **Language:** code identifiers, Javadoc, code comments, commit messages, documentation (`README.md`, `CONTRIBUTING.md`, `MODEL-NOTES.md`), issues and pull requests are written in **English** (issues #2 to #75 were written in Portuguese and are kept as they are). Existing Portuguese Javadoc in untouched legacy files is translated only in dedicated commits. The user interface and guide pages (`docs/`) are bilingual (English and Portuguese).
 - **Tests explain why:** characterization tests document the measured numbers and link to [MODEL-NOTES.md](MODEL-NOTES.md); assertion messages explain what a failure means.
-- **Every comparison with data has a row:** a change or a note that compares a measure of ReMoto with data from people or animals, or with published values, adds a row to [the validity matrix](MODEL-NOTES.md#the-validity-matrix) at the top of `MODEL-NOTES.md`, or updates the row of that measure: the scenario, the reference and its licence, the result, the condition of the measure, the status and where the comparison is recorded. A measure that has no row, or whose status is not *reproduces*, is not a target for an inference.
+- **Every comparison with data has a row:** a change or a note that compares a measure of ReMoto with data from people or animals, or with published values, adds a row to [the validity matrix](MODEL-NOTES.md#the-validity-matrix) at the top of `MODEL-NOTES.md`, or updates the row of that measure: the scenario, the reference and its licence, the result, the condition of the measure, the status and where the comparison is recorded. A measure that has no row, or whose status is not *reproduces*, is not a target for an inference. The matrix is written only there: the page of the site ([`docs/guide/validity/`](docs/guide/validity/) and `docs/guide/pt/validity/`) is built from that section at each release by `scripts/validity-page.mjs` and is never edited by hand. So a row keeps the shape the page is built from, which `ValidityMatrixTest` and `node scripts/validity-page.mjs --check` guard: the seven columns; a status that starts, or has a clause after `;` or `:` that starts, with one of *reproduces*, *does not reproduce*, *open*, *absent* and *not checked*; and a record that names a section of `MODEL-NOTES.md` ("section 15.2"), an issue ("issue #112"), a test class or a file. The rows are in English in both languages; a paragraph of the opening of the section that changes needs its Portuguese under the new text in `scripts/validity-page-pt.json`.
 - **Data from public datasets follow their licence:** what may enter the repository from a public dataset, and with which citation, is in [section 8](#8-data-from-public-datasets-and-their-licences).
 - **Public repo hygiene:** never commit secrets, correspondence, manuscripts, course materials or internal review notes (see [CONSTITUTION.md](CONSTITUTION.md#7-what-belongs-in-this-repository)).
 
@@ -108,7 +111,7 @@ Cross-cutting labels: `modelo` (touches numerical core and requires golden-maste
 
 | Job | Runs on | What it checks | Run it locally |
 |---|---|---|---|
-| `build` | Linux | Build and tests of the four modules, in two jobs that run at the same time: `build (core)`, the tests of `remoto-core` in two JVMs, and `build (resto)`, those of `remoto-storage`, `remoto-web` and `remoto-cli`; and the site helper | `./mvnw -B verify`, or the two parts as the CI runs them, `sh scripts/ci-tests.sh core` and `sh scripts/ci-tests.sh resto`; and `node scripts/site-domain-test.mjs` |
+| `build` | Linux | Build and tests of the four modules, in two jobs that run at the same time: `build (core)`, the tests of `remoto-core` in two JVMs, and `build (resto)`, those of `remoto-storage`, `remoto-web` and `remoto-cli`; the site helper; and that the page of the validity matrix can be built | `./mvnw -B verify`, or the two parts as the CI runs them, `sh scripts/ci-tests.sh core` and `sh scripts/ci-tests.sh resto`; `node scripts/site-domain-test.mjs`; and `node scripts/validity-page.mjs --check` |
 | `python` | Linux | `pyremoto` over the command-line runner, and the NWB export of the server | the commands under *Python* in section 1 |
 | `portabilidade` | Windows on every run; macOS arm64 in its own workflow, `macos.yml`, on release tags, once a week and on demand, so that a missing macOS machine does not turn the CI red | The same build and tests, in the same two parts, against the references generated on Linux: a difference is a break of bit-for-bit reproducibility | `./mvnw -B verify` on that system |
 

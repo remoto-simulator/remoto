@@ -1,0 +1,324 @@
+package br.remoto.web;
+
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The validity matrix of MODEL-NOTES.md in the shape the page of the site is built from (issue
+ * #175): {@code scripts/validity-page.mjs} reads the section "The validity matrix" at each release
+ * and writes docs/guide/validity/ and docs/guide/pt/validity/. A row out of this shape would stop
+ * the release, so it stops here, at the commit that writes it.
+ *
+ * <p>The shape: a table of seven columns under the names the script knows; in every row, a measure,
+ * code marks that close, a status that names one of the five at the start of a clause, and a record
+ * that says where the numbers are (a section of MODEL-NOTES.md that exists, an issue, a test class
+ * that exists, a file). The opening of the section is the part of the page that is translated: each
+ * paragraph and each item of it has its Portuguese in {@code scripts/validity-page-pt.json}, and so
+ * has each column and each status.
+ *
+ * <p>The rules are those of the script, said again in Java so that {@code ./mvnw test} sees them
+ * without Node; the CI also runs the script itself ({@code node scripts/validity-page.mjs --check}),
+ * which is what the release runs.
+ */
+class ValidityMatrixTest {
+
+    private static final Path ROOT = Path.of("..");
+    private static final String NOTES = "MODEL-NOTES.md";
+    private static final String TITLE = "## The validity matrix";
+    private static final List<String> COLUMNS = List.of("Measure", "Scenario", "Reference (licence)",
+            "Result: ReMoto against the reference", "Condition", "Status", "Record");
+    private static final List<String> STATUSES =
+            List.of("reproduces", "does not reproduce", "open", "absent", "not checked");
+    private static final int MEASURE = 0;
+    private static final int STATUS = 5;
+    private static final int RECORD = 6;
+
+    private static final Pattern SECTIONS =
+            Pattern.compile("\\bsections? (\\d+(?:\\.\\d+)*(?:(?:, | and )\\d+(?:\\.\\d+)*)*)");
+    private static final Pattern NUMBER = Pattern.compile("\\d+(?:\\.\\d+)*");
+    private static final Pattern DEFINITION = Pattern.compile("^\\*\\*([^*]+)\\*\\*: .*");
+
+    @Test
+    void theTableHasTheSevenColumnsThePageIsBuiltFrom() throws IOException {
+        Matrix matrix = Matrix.read();
+        assertThat(cells(matrix.table.get(0))).as("the header of the matrix").isEqualTo(COLUMNS);
+        assertThat(matrix.table.get(1).trim()).as("the rule under the header").matches("\\|(\\s*:?-+:?\\s*\\|)+");
+        assertThat(matrix.rows).as("the rows of the matrix").isNotEmpty();
+        for (Row row : matrix.rows) {
+            assertThat(row.cells).as("%s has the seven columns: %s", row.where, row.cells.get(0)).hasSize(COLUMNS.size());
+            assertThat(row.cells.get(MEASURE)).as("%s has a measure", row.where).isNotBlank();
+            for (int c = 0; c < COLUMNS.size(); c++) {
+                assertThat(row.cells.get(c).chars().filter(ch -> ch == '`').count() % 2)
+                        .as("%s, column %s: a code mark is not closed", row.where, COLUMNS.get(c)).isZero();
+            }
+        }
+    }
+
+    @Test
+    void theStatusOfEveryRowNamesOneOfTheFive() throws IOException {
+        for (Row row : Matrix.read().rows) {
+            assertThat(statusesOf(row.cells.get(STATUS)))
+                    .as("%s (%s): the status starts, or a clause of it after ; or : starts, with one of %s",
+                            row.where, row.cells.get(MEASURE), STATUSES)
+                    .isNotEmpty();
+        }
+    }
+
+    /** The rule itself: where one of the five words is a status and where it is a word of the sentence. */
+    @Test
+    void aStatusIsNamedAtTheStartOfAClause() {
+        assertThat(statusesOf("reproduces")).containsExactly("reproduces");
+        assertThat(statusesOf("reproduces (10 and 30% MVC); does not reproduce (50%)"))
+                .containsExactly("reproduces", "does not reproduce");
+        assertThat(statusesOf("does not reproduce as published; reproduces with the option"))
+                .containsExactly("does not reproduce", "reproduces");
+        assertThat(statusesOf("share of the TA: reproduces")).containsExactly("reproduces");
+        assertThat(statusesOf("open: the noise of the grids was not compared")).containsExactly("open");
+        assertThat(statusesOf("absent (as published); does not reproduce (stored depression)"))
+                .containsExactly("absent", "does not reproduce");
+        assertThat(statusesOf("not checked")).containsExactly("not checked");
+        assertThat(statusesOf("open data exist for it")).as("a word of the sentence, not a status").isEmpty();
+        assertThat(statusesOf("the model reproduces it")).as("not at the start of a clause").isEmpty();
+        assertThat(statusesOf("unknown (it reproduces; open)")).as("inside parentheses is not a clause").isEmpty();
+        assertThat(statusesOf("`open`: reproduces")).as("code is not read").containsExactly("reproduces");
+    }
+
+    /** The page links every "section N" it reads, in any column and in the opening, to that heading. */
+    @Test
+    void theSectionsTheMatrixNamesAreHeadingsOfTheNotes() throws IOException {
+        Matrix matrix = Matrix.read();
+        List<String> texts = new ArrayList<>(matrix.opening);
+        for (Row row : matrix.rows) {
+            texts.addAll(row.cells);
+        }
+        Set<String> named = new HashSet<>();
+        for (String text : texts) {
+            Matcher sections = SECTIONS.matcher(text.replaceAll("`[^`]*`", "x"));
+            while (sections.find()) {
+                Matcher number = NUMBER.matcher(sections.group(1));
+                while (number.find()) {
+                    named.add(number.group());
+                }
+            }
+        }
+        assertThat(named).as("the matrix names sections").isNotEmpty();
+        assertThat(matrix.headings).as("every section the matrix names is a numbered heading of %s", NOTES)
+                .containsAll(named);
+    }
+
+    @Test
+    void theRecordOfEveryRowSaysWhereItIs() throws IOException {
+        Set<String> tests = testClasses();
+        Pattern test = Pattern.compile("`([A-Z][A-Za-z0-9]*Test)`");
+        for (Row row : Matrix.read().rows) {
+            String record = row.cells.get(RECORD);
+            boolean names = Pattern.compile("\\bsections? \\d").matcher(record).find()
+                    || Pattern.compile("\\bissues? #\\d").matcher(record).find()
+                    || Pattern.compile("`[^`]+`").matcher(record).find();
+            assertThat(names)
+                    .as("%s (%s): the record names a section of %s, an issue, a test or a file, and it is \"%s\"",
+                            row.where, row.cells.get(MEASURE), NOTES, record)
+                    .isTrue();
+            Matcher named = test.matcher(record);
+            while (named.find()) {
+                assertThat(tests).as("%s: the test its record names", row.where).contains(named.group(1));
+            }
+        }
+    }
+
+    /**
+     * The opening is translated by hand, paragraph by paragraph, under its English as the key. A
+     * paragraph changed in MODEL-NOTES.md is a key that no longer matches, and the release would stop
+     * at it; a key left behind is Portuguese nobody reads any more.
+     */
+    @Test
+    void theOpeningTheColumnsAndTheStatusesHaveTheirPortuguese() throws IOException {
+        JsonNode pt = JsonMapper.builder().build().readTree(
+                Files.readString(ROOT.resolve("scripts/validity-page-pt.json"), StandardCharsets.UTF_8));
+        Matrix matrix = Matrix.read();
+        assertThat(matrix.opening).as("the opening of the matrix").isNotEmpty();
+        assertThat(pt.get("opening").propertyNames())
+                .as("the keys of \"opening\" in scripts/validity-page-pt.json are the paragraphs and the items "
+                        + "of the section, each with its line breaks made into spaces")
+                .containsExactlyInAnyOrderElementsOf(matrix.opening);
+        for (String english : matrix.opening) {
+            String portuguese = pt.get("opening").get(english).asString();
+            assertThat(portuguese).as("the Portuguese of: %s", english).isNotBlank();
+            Matcher definition = DEFINITION.matcher(english);
+            if (definition.matches() && STATUSES.contains(definition.group(1))) {
+                assertThat(portuguese).as("the item that defines a status keeps its English key, which the page "
+                        + "turns into the mark of the status").startsWith("**" + definition.group(1) + "**: ");
+            }
+        }
+        assertThat(pt.get("columns").propertyNames()).as("the columns in Portuguese")
+                .containsExactlyInAnyOrderElementsOf(COLUMNS);
+        assertThat(pt.get("statuses").propertyNames()).as("the statuses in Portuguese")
+                .containsExactlyInAnyOrderElementsOf(STATUSES);
+    }
+
+    // ------------------------------------------------------------------ the rules of the script
+
+    /** The statuses a cell names: one of the five at the start of the cell or of a clause of it. */
+    static List<String> statusesOf(String cell) {
+        String text = cell.replaceAll("`[^`]*`", "x");
+        List<String> found = new ArrayList<>();
+        int depth = 0;
+        boolean start = true;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (start) {
+                if (c == ' ') {
+                    continue;
+                }
+                String rest = text.substring(i);
+                for (String status : STATUSES) {
+                    if (rest.startsWith(status) && named(status, rest.substring(status.length()))) {
+                        if (!found.contains(status)) {
+                            found.add(status);
+                        }
+                        break;
+                    }
+                }
+                start = false;
+            }
+            if (c == '(') {
+                depth++;
+            } else if (c == ')') {
+                depth = Math.max(0, depth - 1);
+            } else if (depth == 0 && (c == ';' || c == ':')) {
+                start = true;
+            }
+        }
+        return found;
+    }
+
+    /** "open" and "absent" are words of a sentence too, so they count only when they end the clause. */
+    private static boolean named(String status, String after) {
+        if (status.equals("open") || status.equals("absent")) {
+            return after.isEmpty() || ":;,".indexOf(after.charAt(0)) >= 0 || after.startsWith(" (");
+        }
+        return after.isEmpty() || !Character.isLetter(after.charAt(0));
+    }
+
+    private static List<String> cells(String line) {
+        String text = line.trim();
+        assertThat(text).as("a line of the table starts and ends with |").startsWith("|").endsWith("|");
+        List<String> cells = new ArrayList<>();
+        for (String cell : text.substring(1, text.length() - 1).split("\\|", -1)) {
+            cells.add(cell.trim());
+        }
+        return cells;
+    }
+
+    private static Set<String> testClasses() throws IOException {
+        Set<String> names = new HashSet<>();
+        try (Stream<Path> modules = Files.list(ROOT)) {
+            for (Path module : modules.toList()) {
+                Path tests = module.resolve("src/test/java");
+                if (!Files.isDirectory(tests)) {
+                    continue;
+                }
+                try (Stream<Path> files = Files.walk(tests)) {
+                    files.map(file -> file.getFileName().toString()).filter(name -> name.endsWith(".java"))
+                            .forEach(name -> names.add(name.substring(0, name.length() - ".java".length())));
+                }
+            }
+        }
+        return names;
+    }
+
+    private record Row(String where, List<String> cells) {
+    }
+
+    /** The section of the matrix: its opening by paragraph and item, its table, the numbered headings of the file. */
+    private record Matrix(List<String> opening, List<String> table, List<Row> rows, Set<String> headings) {
+
+        static Matrix read() throws IOException {
+            List<String> notes = Files.readString(ROOT.resolve(NOTES), StandardCharsets.UTF_8).lines().toList();
+            int first = notes.indexOf(TITLE);
+            assertThat(first).as("%s has the section \"%s\"", NOTES, TITLE).isNotNegative();
+            int last = first + 1;
+            while (last < notes.size() && !notes.get(last).startsWith("## ")) {
+                last++;
+            }
+            List<String> section = notes.subList(first + 1, last);
+            int tableAt = 0;
+            while (tableAt < section.size() && !section.get(tableAt).startsWith("|")) {
+                tableAt++;
+            }
+            assertThat(tableAt).as("the section of the matrix has a table").isLessThan(section.size());
+            int tableEnd = tableAt;
+            while (tableEnd < section.size() && section.get(tableEnd).startsWith("|")) {
+                tableEnd++;
+            }
+            List<String> table = section.subList(tableAt, tableEnd);
+            assertThat(table.size()).as("the table has a header, a rule and rows").isGreaterThan(2);
+            List<Row> rows = new ArrayList<>();
+            for (int i = 2; i < table.size(); i++) {
+                rows.add(new Row("row " + (i - 1) + " of the matrix", cells(table.get(i))));
+            }
+            List<String> opening = blocks(section.subList(0, tableAt));
+            opening.addAll(blocks(section.subList(tableEnd, section.size())));
+
+            Set<String> headings = new HashSet<>();
+            Pattern numbered = Pattern.compile("^#{1,6}\\s+(\\d+(?:\\.\\d+)*)\\.?\\s.*");
+            boolean fence = false;
+            for (String line : notes) {
+                if (line.matches("^\\s*(```|~~~).*")) {
+                    fence = !fence;
+                } else if (!fence) {
+                    Matcher heading = numbered.matcher(line);
+                    if (heading.matches()) {
+                        headings.add(heading.group(1));
+                    }
+                }
+            }
+            return new Matrix(opening, table, rows, headings);
+        }
+
+        /** The paragraphs and the items of the lists of a stretch of Markdown, line breaks made into spaces. */
+        private static List<String> blocks(List<String> lines) {
+            List<String> out = new ArrayList<>();
+            StringBuilder open = null;
+            boolean item = false;
+            for (String raw : lines) {
+                String line = raw.stripTrailing();
+                if (line.isBlank()) {
+                    open = null;
+                    item = false;
+                } else if (line.startsWith("- ")) {
+                    open = new StringBuilder(line.substring(2).trim());
+                    out.add("");
+                    item = true;
+                } else if (item && line.matches("^\\s+\\S.*")) {
+                    open.append(' ').append(line.trim());
+                } else if (open != null && !item) {
+                    open.append(' ').append(line.trim());
+                } else {
+                    open = new StringBuilder(line.trim());
+                    out.add("");
+                    item = false;
+                }
+                if (open != null) {
+                    out.set(out.size() - 1, open.toString());
+                }
+            }
+            return out;
+        }
+    }
+}

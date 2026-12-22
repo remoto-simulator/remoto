@@ -53,6 +53,7 @@
     <a href="../scenarios/" aria-current="page">The scenarios</a>
     <a href="../simulation/">Inside a simulation</a>
     <a href="../models/">The models</a>
+    <a href="../validity/">Validity matrix</a>
     <a href="../scripting/">Outside the browser</a>
     <a href="../glossary/">Glossary</a>
     <a href="../teaching/">Teaching guide</a>
@@ -173,7 +174,7 @@
               and one on top of <i>Position task (S0, healthy)</i> (G13). The other twenty come with the calibrated profile of the ankle
               (issue #170, section 37 of MODEL-NOTES.md): A30 to A40 are A1 to A11 with their command found again
               for the same torque, and B18 to B26 are B2, B4 to B7, B9 and B15 to B17 with their stimulus brought
-              to the same response where the profile changes it; no row of the validity matrix measures them yet,
+              to the same response where the profile changes it; no row of the <a href="../validity/">validity matrix</a> measures them yet,
               and they are marked <i>updated, not compared</i>.</dd>
           </div>
         </dl>
@@ -181,7 +182,7 @@
           <p class="mt-14"><b>Calibrated and legacy.</b> In each theme below, as in the list of the simulator, the
             calibrated scenarios come first. The others are under <i>Legacy</i>: they keep the parameters of the model
             as published, and the recalibration against data from people found that those values do not reproduce
-            people in several rows of the validity matrix. They are kept, unchanged, to validate the published work
+            people in several rows of the <a href="../validity/">validity matrix</a>. They are kept, unchanged, to validate the published work
             that used them. <b>A new study starts from the calibrated scenarios</b>, whose parameters are all as
             correct as they can be made today. A scenario is calibrated when it has its file of differences in
             <code>scenarios/calibrated/</code>, with the source of each change; a new scenario written that way is
@@ -189,7 +190,7 @@
             change: A14 is A14 wherever it appears. The themes from C to F and H have no calibrated scenario yet:
             <a href="https://github.com/remoto-simulator/remoto/issues/170" target="_blank" rel="noopener">issue
             #170</a> gathers the recalibrated values in one profile and gives each legacy scenario a clone with it,
-            marked <i>updated, not compared</i> until a row of the validity matrix compares it with people.</p>
+            marked <i>updated, not compared</i> until a row of the <a href="../validity/">validity matrix</a> compares it with people.</p>
           <p>Almost everything in the model starts switched off (<a href="../models/#read">see
               Models</a>): each entry below says what is switched on in that scenario.</p>
         </div>
@@ -534,7 +535,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the 100 axons of CM_ext fire at a constant 360.337 spikes/s in a Poisson process, in place of a mean interval of 3 ms, the value that gives the mean torque of A1 over
               1 to 5 s in seed 1 (-14.891 against -14.930 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A1: the same torque with the calibrated values. The clone is written
               from A1 and the file
               <code>scenarios/calibrated/remoto-17-default-soleus-contraction-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -547,7 +548,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the 400 axons of CM_ext fire at a constant 102.165 spikes/s in a Poisson process, in place of a mean interval of 11 ms, the value that gives the mean torque of A2 over
               1 to 5 s in seed 1 (-26.211 against -26.286 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A2: the same torque with the calibrated values. The clone is written
               from A2 and the file
               <code>scenarios/calibrated/remoto-14-isometric-contraction-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -560,7 +561,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the mean interval of the 400 axons of CM_ext falls as a ramp from 20 ms to 3.369 ms over the first 16 s, in place of 4 ms, the value that gives the mean torque of A3 over
               0 to 20 s in seed 1 (-69.722 against -69.748 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A3: the same torque with the calibrated values. The clone is written
               from A3 and the file
               <code>scenarios/calibrated/remoto-16-recruitment-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -573,7 +574,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the current injected into the soma of every motoneuron of the medial gastrocnemius rises to 35.454 nA, in place of 20 nA, the value that gives the mean torque of A4 over
               0 to 6 s in seed 1 (-22.814 against -22.926 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A4: the same torque with the calibrated values. The clone is written
               from A4 and the file
               <code>scenarios/calibrated/demo-2-ramp-mg-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -586,7 +587,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the 400 axons of CM_ext fire at 61.832 spikes/s in the gamma process of order 10, in place of 60, the value that gives the mean torque of A5 over
               0.2 to 1 s in seed 1 (-0.489 against -0.475 N·m). Near the threshold the torque does not follow the rate smoothly, so the search stops at 3% of it. <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A5: the same torque with the calibrated values. The clone is written
               from A5 and the file
               <code>scenarios/calibrated/projectfr-descending-command-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -599,7 +600,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the constant current in the dendrite of the 800 S motoneurons of the soleus is 22.425 nA, in place of 20 nA, the value that gives the mean torque of A6 over
               1 to 5 s in seed 1 (-52.620 against -52.498 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A6: the same torque with the calibrated values. The clone is written
               from A6 and the file
               <code>scenarios/calibrated/projectfr-motor-unit-pool-emg-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -612,7 +613,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the 400 axons of CM_ext fire at 165.648 spikes/s in the gamma process of order 4, in place of 140, the value that gives the mean torque of A7 over
               6 to 16 s in seed 1 (-84.175 against -84.474 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A7: the same torque with the calibrated values. The clone is written
               from A7 and the file
               <code>scenarios/calibrated/projectfr-force-variability-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -625,7 +626,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the 400 axons of CM_ext fire at a constant 374.127 spikes/s in a Poisson process, in place of a mean interval of 3 ms, the value that gives the mean torque of A8 over
               1 to 5 s in seed 1 (-208.867 against -209.731 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A8: the same torque with the calibrated values. The clone is written
               from A8 and the file
               <code>scenarios/calibrated/remoto-32-variability-gamma-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -638,7 +639,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the 400 axons of CM_ext fire at a constant 79.341 spikes/s in a Poisson process, in place of a mean interval of 15 ms, the value that gives the mean torque of A9 over
               2 to 8 s in seed 1 (-21.882 against -21.922 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A9: the same torque with the calibrated values. The clone is written
               from A9 and the file
               <code>scenarios/calibrated/remoto-39-isometrictaskam-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -651,7 +652,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the two bursts of the rate of the 100 axons of CM_ext peak at 463.371 spikes/s, in place of 250, the value that gives the mean torque of A10 over
               0 to 8 s in seed 1 (-51.307 against -51.484 N·m). After the command ends the motoneurons keep firing, as in A10: the torque over 7 to 8 s is -10.9 N·m, against -14.4 N·m in A10, with the bursts at 250 or at 463 spikes/s. <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A10: the same torque with the calibrated values. The clone is written
               from A10 and the file
               <code>scenarios/calibrated/bistability-spasticity-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -664,7 +665,7 @@
               and the tibialis anterior, in any task. Its command is found again for the profile, so that the
               task is the same: the trapezoid of the rate of the 400 axons of CM_flex rises 137.527 spikes/s above its base of 62.5, in place of 97.268, the value that gives the mean torque of A11 over
               7 to 13 s in seed 1 (5.358 against 5.399 N·m). <b>Not yet compared with people:</b> no row of
-              the validity matrix measures this clone, and the tab of scenarios marks it so.</p>
+              the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it so.</p>
             <p><b>Compare</b> with A11: the same torque with the calibrated values. The clone is written
               from A11 and the file
               <code>scenarios/calibrated/recruitment-ta-trapezoid-calibrated.diff.json</code>, which gives the source of each change.</p>
@@ -965,7 +966,7 @@
             <p>B2 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. Its pulse stays at 50 mA: with the profile it is still above the threshold of every motor axon of the soleus, so the task is the same. All 900 fire, the M wave is maximal, 15.12 mV peak to peak against 7.66 mV in B2, with the MUAP of the profile, and the H reflex almost vanishes, 0.62 mV with 3 motoneurons against 0.09 mV with 1 (seed 18, the M wave from 2 to 20 ms after the pulse and the H reflex from 20 to 50). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B2: the same stimulus with the calibrated values. The clone is written from
               B2 and the file <code>scenarios/calibrated/remoto-18-neuroscience-meeting-2012-calibrated.diff.json</code>, which gives the
@@ -977,7 +978,7 @@
             <p>B4 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. It has no command and no stimulus, so there is nothing to find again: its motoneurons fire by the Ia afferents of the spindles alone. With the Ia synapses of the profile, 330 nS in place of 600, the soleus fires 2502 spikes/s against 3457 in B4, with the same 392 motoneurons, and the mean torque from 1 to 30 s is -11.92 N·m against -18.48 (seed 24). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B4: the same task with the calibrated values. The clone is written from
               B4 and the file <code>scenarios/calibrated/remoto-24-isb-2013-stretch-reflex-calibrated.diff.json</code>, which gives the
@@ -989,7 +990,7 @@
             <p>B5 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. It has no command, and the stretch is its task, so there is nothing to find again: before the stretch its motoneurons fire by the Ia afferents of the spindles alone. With the Ia synapses of the profile, 330 nS in place of 600, the soleus fires 2880 spikes/s from 350 to 700 ms against 4043 in B5, and the stretch takes it to 3910 from 700 to 800 ms, against 7070 (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B5: the same task with the calibrated values. The clone is written from
               B5 and the file <code>scenarios/calibrated/estiramento-tornozelo-calibrated.diff.json</code>, which gives the
@@ -1001,7 +1002,7 @@
             <p>B6 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. Its pulses are brought to the same response: the test pulses on the posterior tibial nerve are of 5.85 mA in place of 13, the intensity whose H reflex is the same fraction of the maximal M wave as in B6, 0.329 against 0.327, on the rising limb of the curve, and the conditioning pulse on the common peroneal nerve is of 6.65 mA in place of 19, the intensity that fires the same 277 of the 280 Ia afferents of the tibialis anterior. With the profile the H reflex comes before the M wave, as in people: the first test pulse gives an H reflex of 5.26 mV with no M wave (0.01 mV), and the conditioned one 0.15 mV, with 76 motoneurons, against 2.48 and 0.01 mV in B6 (seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B6: the same response with the calibrated values. The clone is written from
               B6 and the file <code>scenarios/calibrated/projectfr-reciprocal-inhibition-calibrated.diff.json</code>, which gives the
@@ -1013,7 +1014,7 @@
             <p>B7 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. Its pulses are brought to the same response: the test pulse on the posterior tibial nerve is of 5.8 mA in place of 13, the intensity whose H reflex alone is the same fraction of the maximal M wave as in B7, 0.320 against 0.323, on the rising limb of the curve, and the conditioning pulse on the common peroneal nerve is of 5.25 mA in place of 15, the intensity that fires the same 191 of the 280 Ia afferents of the tibialis anterior. The inhibition keeps its course about 1 ms earlier: with the two pulses together, the interval of the scenario, the H reflex is abolished, against 0.84 of the test reflex in B7, and from 4 to 20 ms it comes back from 0.41 to 0.94 of it, against 0.21 to 0.85 (protocol ct, seed 1). <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B7: the same response with the calibrated values. The clone is written from
               B7 and the file <code>scenarios/calibrated/ia880-h-reflex-conditioning-calibrated.diff.json</code>, which gives the
@@ -1025,7 +1026,7 @@
             <p>B9 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. Its pulse follows the rule of B9, the intensity where the H reflex with every Ia afferent is largest, found again for the profile: 9 mA in place of 14, with 7.29 mV on a plateau from 7 to 12 mA (protocol hm, 0.5 mA steps, seed 1). There the Ia afferents left all fire: with the 80 lost, 320 fire and the H reflex is 3.59 mV with 453 motoneurons, against 1.03 mV and 144 afferents in B9. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B9: the same response with the calibrated values. The clone is written from
               B9 and the file <code>scenarios/calibrated/h-reflex-afferent-loss-calibrated.diff.json</code>, which gives the
@@ -1037,7 +1038,7 @@
             <p>B15 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. Its pulse stays at 25 mA: with the profile it is still above the threshold of every motor axon of the soleus. The CMAP is that of B15, 11.43 mV from the baseline to the negative peak in seed 1, because B15 already has the MUAP of the profile, and the twitch, with the tensions of the profile, peaks at 816 N 135.5 ms after the pulse, against 1027 N at 135.4 ms in B15. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B15: the same stimulus with the calibrated values. The clone is written from
               B15 and the file <code>scenarios/calibrated/m-wave-supramaximal-calibrated.diff.json</code>, which gives the
@@ -1049,7 +1050,7 @@
             <p>B16 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. Its pulse stays at 25 mA, above the threshold of every motor axon left. The CMAP is that of B16, 9.86 mV in seed 1, and the twitch peaks at 776 N 160.5 ms after the pulse, against 979 N in B16: 0.95 of B24, as B16 is 0.95 of B15. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B16: the same stimulus with the calibrated values. The clone is written from
               B16 and the file <code>scenarios/calibrated/m-wave-motoneuron-loss-calibrated.diff.json</code>, which gives the
@@ -1061,7 +1062,7 @@
             <p>B17 with the calibrated profile of the ankle (issue #170, MODEL-NOTES.md section 37.5): the values the
               calibration of issue #152 measured against people for the soleus, the gastrocnemii and the
               tibialis anterior, in any task. Its pulse stays at 12 mA, and its Ia→motoneuron conductance of the triceps surae stays doubled over the profile, 660 nS in the 27 rows. B17 is B12 with that conductance, and B12 already has the Ia afferents of the profile, so the curve of the H reflex and the M wave is that of B17, value by value, from 1 to 30 mA (protocol hm, 0.5 mA steps, seed 1). What the profile adds is outside that curve: the recurrent discharge, the twitch tensions, the slow potassium conductance and the Ia afferents of the tibialis anterior. <b>Not yet compared with
-              people:</b> no row of the validity matrix measures this clone, and the tab of scenarios marks it
+              people:</b> no row of the <a href="../validity/">validity matrix</a> measures this clone, and the tab of scenarios marks it
               so.</p>
             <p><b>Compare</b> with B17: the same stimulus with the calibrated values. The clone is written from
               B17 and the file <code>scenarios/calibrated/h-reflex-spasticity-calibrated.diff.json</code>, which gives the

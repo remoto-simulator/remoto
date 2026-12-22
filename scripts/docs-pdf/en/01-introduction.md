@@ -27,6 +27,21 @@ to start.
 The chapters *Inside a simulation* and *The models* explain each of these elements, with the equations and
 the papers they come from.
 
+## What ReMoto reproduces, and what it does not
+
+Every comparison of ReMoto with data from people or animals, or with published values, is a row of the
+*validity matrix*: the measure, the scenario, the reference, the result, the condition of the measure and
+a status. The status is what the comparison found, in that condition only: *reproduces* (inside the spread
+of the people, or of the published values), *does not reproduce* (outside it), *open* (the comparison
+depends on something the model does not represent), *absent* (the model has no mechanism for the measure)
+or *not checked* (open data exist, but no comparison was made). The measures that do not reproduce are
+listed with the others.
+
+Look for the row of a measure before using it as the target of an inference: a measure that does not
+reproduce, or was not checked, is not one. The matrix is not printed in this manual, because every new
+comparison changes it. The one of the version online is at {{site}}guide/validity/, where it can be
+filtered by status and by text.
+
 ## What you can do
 
 The table sums up the kinds of experiment ReMoto runs and where to start for each one. The codes (A1,

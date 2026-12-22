@@ -27,6 +27,20 @@ começar.
 Os capítulos *Por dentro de uma simulação* e *Os modelos* explicam cada um desses elementos, com as
 equações e os artigos de origem.
 
+## O que o ReMoto reproduz, e o que não reproduz
+
+Toda comparação do ReMoto com dados de pessoas ou de animais, ou com valores publicados, é uma linha da
+*matriz de validade*: a medida, o cenário, a referência, o resultado, a condição da medida e um status. O
+status é o que a comparação achou, só naquela condição: *reproduz* (dentro da dispersão das pessoas, ou dos
+valores publicados), *não reproduz* (fora dela), *em aberto* (a comparação depende de algo que o modelo não
+representa), *ausente* (o modelo não tem mecanismo para a medida) ou *não conferida* (existem dados
+abertos, mas nenhuma comparação foi feita). As medidas que não reproduzem estão listadas com as outras.
+
+Procure a linha de uma medida antes de usá-la como alvo de uma inferência: uma medida que não reproduz, ou
+que não foi conferida, não pode ser. A matriz não está impressa neste manual, porque cada comparação nova
+a muda. A da versão no ar está em {{site}}guide/pt/validity/, onde dá para filtrar por status e por texto;
+as linhas dela estão em inglês.
+
 ## O que dá para fazer
 
 A tabela resume os tipos de experimento que o ReMoto roda e de onde partir para cada um. Os códigos (A1,

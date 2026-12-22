@@ -33,6 +33,19 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   0.79 with the tensions of the profile (section 37.5 of `MODEL-NOTES.md`). Their diffs say
   `"compared": false`, and the tab of scenarios marks them *updated, not compared*. No other scenario
   or reference changes; the nine have references of their own. 106 public scenarios.
+- **The validity matrix as a page of the site** (issue #175). What ReMoto reproduces and what it
+  does not was only in `MODEL-NOTES.md`, as a table of seven columns at the top of a file of nine
+  thousand lines. The guide now has the page *Validity matrix* (`guide/validity/`, in English and in
+  Portuguese): one block per row, a filter by status and by text that is kept in the address, and
+  the record of each row linked to its section of `MODEL-NOTES.md`, its issue or its file. The home,
+  the guide of the scenarios and the first chapter of the manual point to it. The page is not
+  written by hand: `scripts/validity-page.mjs` builds it from that section at each release, with the
+  links going to the tag, so the matrix is still written in one place. Its rows stay in English in
+  both languages; the opening, the names of the columns and of the statuses are translated
+  (`scripts/validity-page-pt.json`). `ValidityMatrixTest` and the step of the CI that runs the
+  script with `--check` fail at the commit that leaves a row out of the shape the page is built
+  from: seven columns, a status that names one of the five, a record that names a section that
+  exists, an issue, a test or a file.
 
 ## 4.8.0 (2026-12-22, 9:55 AM UTC-03:00)
 
