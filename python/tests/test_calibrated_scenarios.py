@@ -67,6 +67,7 @@ def test_there_are_the_clones_of_the_first_batch():
         "recruitment-triceps-constant-5-calibrated",
         "recruitment-triceps-constant-5-continuous-calibrated",
         "recruitment-triceps-maximal-calibrated",
+        "recruitment-triceps-maximal-torque-calibrated",
         "recruitment-triceps-trapezoid-calibrated",
         "remoto-14-isometric-contraction-calibrated",
         "remoto-16-recruitment-calibrated",

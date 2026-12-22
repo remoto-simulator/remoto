@@ -20,6 +20,14 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **Public scenario A41, `recruitment-triceps-maximal-torque-calibrated`** (issue #176): the maximal
+  contraction of the triceps surae of A21 with the calibrated profile of the ankle and the torque of
+  people. The specific tension is 38 N/cm² in place of the 61 of Arnold et al. (2010), and the twitch
+  tensions take the cosine of the pennation, which the SOCDS muscle does not have. At 0° it gives 112.9
+  to 113.2 N·m, and 99.1 to 99.2 N·m with the Hill muscle (seeds 1 to 3), against 219 and 173 in A21 and an
+  estimated 89 to 114 N·m of the triceps surae in people. The tension was chosen for that torque: a
+  calibration, not a validation, and a provisional choice (section 23.10 of `MODEL-NOTES.md`). No other
+  scenario, reference or default changes, the profile included.
 - **Why the noise of each motoneuron of its own does not give the irregularity of people with their
   coherence** (issue #174). Section 39 of `MODEL-NOTES.md`, on the commands of A28 and A29 at their
   levels, with the excitatory noise of the engine (one Poisson train per motoneuron) and with an

@@ -143,7 +143,9 @@ final class ScenarioGroups {
                 "remoto-32-variability-gamma-calibrated",
                 "remoto-39-isometrictaskam-calibrated",
                 "bistability-spasticity-calibrated",
-                "recruitment-ta-trapezoid-calibrated");
+                "recruitment-ta-trapezoid-calibrated",
+                // the maximal contraction of A21 at the torque of people (issue #176)
+                "recruitment-triceps-maximal-torque-calibrated");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",

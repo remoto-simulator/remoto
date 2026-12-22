@@ -162,9 +162,9 @@
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
-              batem. Dos primeiros vinte e um, três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), nove em cima de <i>Contração em
+              batem. Dos primeiros vinte e um e do A41, três em cima de <i>Variabilidade da força</i> (A14, A15 e A23), dez em cima de <i>Contração em
               trapézio do tríceps sural</i> (A16 a A18, A21, A22, A25 a A27, que são o A16 a A18 com a membrana
-              contínua, e A28), dois em cima de <i>Contração em trapézio do tibial anterior</i>
+              contínua, A28 e A41), dois em cima de <i>Contração em trapézio do tibial anterior</i>
               (A19 e A29), dois em cima de <i>Contração em triângulo do tibial anterior</i> (A20 e A24), quatro em cima
               de <i>Curva do reflexo H e da onda M</i> (B11 a B14) e um em cima de <i>Tarefa de posição (S0,
               saudável)</i> (G13). Os outros trinta vêm com o perfil calibrado do tornozelo (issue
@@ -663,6 +663,28 @@
             <p><b>Compare</b> com o A11: o mesmo torque com os valores calibrados. O clone é escrito a
               partir do A11 e do arquivo
               <code>scenarios/calibrated/recruitment-ta-trapezoid-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+          </li>
+          <li id="recruitment-triceps-maximal-torque-calibrated">
+            <b>A41 &middot; Contração máxima do tríceps sural no torque das pessoas (calibrado)</b>
+            <i>2,5 s &middot; recruitment-triceps-maximal-torque-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-maximal-torque-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-maximal-torque-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A contração máxima do A21 com o perfil calibrado do tornozelo (seção 37 do MODEL-NOTES.md) e as
+              forças do tríceps sural levadas ao torque das pessoas (issue #176). Os 400 axônios do
+              trato disparam num processo de Poisson a 300 disparos/s constantes por 2,5 s. A força
+              máxima de cada músculo usa uma tensão específica de 38 N/cm², no lugar dos 61 N/cm² de
+              Arnold et al. (2010), e as tensões de abalo levam também o cosseno da penação, que o
+              músculo do cenário não tem.</p>
+            <p>A 0°, como está gravado, o torque é de 112,9 a 113,2 N·m, e de 99,1 a 99,2 N·m com o músculo de Hill
+              (sementes 1 a 3), dentro dos 89 a 114 N·m estimados para o tríceps sural sozinho em 14
+              homens (Stafilidis e Sickinger, 2019); o A21 dá 219 e 173. Os 38 N/cm² foram
+              escolhidos para esse torque: é uma calibração, não uma validação, e uma escolha
+              provisória (seção 23.10 do MODEL-NOTES.md). Os 1760 motoneurônios disparam, a unidade
+              S mediana a 19 Hz, como no sóleo das pessoas na contração máxima (19,9 ± 7,3 Hz,
+              Kallio et al., 2013).</p>
+            <p><b>Olhe</b> o torque ao lado do A21. <b>Mude</b> o modelo de músculo para Hill e o ângulo do
+              tornozelo para ver o pico do torque em 10° de dorsiflexão; com o músculo do cenário,
+              ele segue só os braços de momento. O clone é escrito a partir do A12 e do arquivo
+              <code>scenarios/calibrated/recruitment-triceps-maximal-torque-calibrated.diff.json</code>,
+              que dá a fonte de cada mudança.</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legados</h3>

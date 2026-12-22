@@ -117,7 +117,8 @@ The status is what the comparison found, in its condition only:
 | Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA | A19 (`recruitment-ta-maximal-calibrated`) at −15°, with the Hill muscle and with that of the scenario | Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009) | 24.10 to 24.54 N·m (Hill) and 24.31 to 24.76 N·m (SOCDS), against an estimated 17.4 to 29.9 N·m for the TA (57% of the 30.5 to 52.5 N·m of all the dorsiflexors). With the continuous membrane not measured again (issue #143: the rate already fails) | seeds 1 to 3, mean of 1.5 to 2.5 s | against the share of the TA, the comparison the authors chose (an estimate): reproduces with both muscles | sections 23.7 and 2.1 |
 | Discharge rate of the TA units at the maximal contraction of the clone, with the whole pool | A19 as published | Rubinstein and Kamen (2005); Van Cutsem et al. (1997) (published values) | all 350 units fire; median S unit 34 Hz, FR and FF units 32 to 35 Hz, against 28.1 ± 5.8 Hz at the MVC and at most 33.2 ± 14.7 Hz in a ramp to it. With the continuous membrane (issue #143), at 241 spikes/s for the same torque, the S units at 45.6 to 47.0 Hz | seeds 1 to 3, 1.5 to 2.5 s | reproduces; does not reproduce with the continuous membrane | sections 23.7 and 2.1 |
 | Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae | A21 (`recruitment-triceps-maximal-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values) | 219.1 to 219.7 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010); at 70 to 90% of the torque, the triceps surae of the people alone gives 89 to 114 N·m | seeds 1 to 3, mean of 1.5 to 2.5 s | does not reproduce | sections 23.8 and 23.9 |
-| Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei | A21 as published; A21 with the `gKQ` of A22 | Kallio et al. (2013), soleus, table 1 (published values) | all 1760 units fire; median S unit 36 to 37 Hz, FR and FF units 37 to 43 Hz, against 19.9 ± 7.3 Hz (8 units of 5 men). With the `gKQ` of A22: S 19 Hz, FR and FF 22 to 25 Hz | seeds 1 to 3, 1.5 to 2.5 s | does not reproduce (A21); reproduces (with the `gKQ` of A22) | sections 23.8 and 15.3 |
+| Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the specific tension calibrated to it | A41 (`recruitment-triceps-maximal-torque-calibrated`) at 0°, with the muscle of the scenario and with the Hill muscle | Stafilidis and Sickinger (2019), 14 men with the knee extended (published values), 70 to 90% of their torque for the triceps surae alone | 112.9 to 113.2 N·m (SOCDS) and 99.1 to 99.2 N·m (Hill), against an estimated 89 to 114 N·m; the specific tension is 38 N/cm², in place of 61 | seeds 1 to 3, mean of 1.5 to 2.5 s, step 0.05 ms | reproduces (by calibration: the specific tension was chosen for this torque, so the row is not a validation) | section 23.10 |
+| Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei | A21 as published; A21 with the `gKQ` of A22; A41 (`recruitment-triceps-maximal-torque-calibrated`) as published | Kallio et al. (2013), soleus, table 1 (published values) | all 1760 units fire; median S unit 36 to 37 Hz, FR and FF units 37 to 43 Hz, against 19.9 ± 7.3 Hz (8 units of 5 men). With the `gKQ` of A22: S 19 Hz, FR and FF 22 to 25 Hz; A41, which has it, the same | seeds 1 to 3, 1.5 to 2.5 s | does not reproduce (A21); reproduces (with the `gKQ` of A22, and A41) | sections 23.8, 15.3 and 23.10 |
 | Isokinetic dorsiflexion in the clone with the whole pool (force–velocity) | the keys of A19 on A11, with the Hill muscle and `cdJointModel` "imposed" | Bradford et al. (2023), 6 people (CC0) | 0.81 at 30 °/s and 0.60 at 90 °/s, above every person (0.52–0.75 and 0.39–0.57); 0.37 at 300 °/s, against 0.40 [0.31–0.47] at a speed the files do not give | seed 1, 10° after the start of the movement | does not reproduce (30 and 90 °/s); open (300 °/s) | section 23.7 |
 | Maximal torque of the TA against the angle in the clone with the whole pool (force–length) | the keys of A19 on A11, with the Hill muscle | AnkleImage (Zhang et al., 2024) (CC BY 4.0): no maximal contractions in its files | highest at −10° (25.1 N·m), 0.85 of it at −25° and 0.83 at 15° | seed 1, mean of 1.5 to 2.5 s | not checked | section 23.7 |
 | Force–length with the muscle of the scenarios | A11 and A12 as published (SOCDS) | — | the force does not depend on the angle; the torque follows the moment arms alone (TA 16.10 N·m at −25° to 19.39 N·m at 15°; triceps surae 188.5 N·m at −20° to 160.5 N·m at 15°) | as above | absent | section 23 |
@@ -2118,11 +2119,11 @@ pulse they are close: in the run at 1 Hz with 1500 ms below, 52.3% and 52.1%.
 its pulse with the maximal conductance of the last spike, lowered by `VARIATION` percent and then
 recovered towards the full value with the time constant `TAU`. In a train of period T, the fraction
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
-`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 116 public scenarios of 2026-12-22:
+`a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 117 public scenarios of 2026-12-22:
 - 69 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
-- 32 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
+- 33 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
   `projectfr-h-reflex-m-wave-root-calibrated`, of configuration 24 (below, issue #151, and section
-  14.4), and the 30 clones with the calibrated profile of the ankle (section 37);
+  14.4), and the 31 clones with the calibrated profile of the ankle (sections 37 and 23.10);
 - 15, of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44), have "D" in 3
   to 29 of those rows, never in that of the Ia afferents of the soleus on its own S units, 800 of its
   900 motoneurons (`HReflexDepressionTest`);
@@ -5781,7 +5782,77 @@ proportion above, not a fit, and it blames the specific tension alone.
 
 **The choices are of the authors** (CONSTITUTION, section 3), and none was made: the specific tension
 of the triceps surae, the source of its lengths in the Hill muscle, and whether the SOCDS should take
-the pennation. No default, no scenario and no reference changed.
+the pennation. No default, no scenario and no reference changed. Section 23.10 records provisional
+choices, in a clone of their own.
+
+### 23.10 The triceps surae at the torque of people (issue #176)
+
+**What is asked.** Section 23.9 left three choices to the authors: the specific tension of the triceps
+surae, the source of its lengths in the Hill muscle, and whether the SOCDS should take the pennation.
+This section records provisional choices, made by one of the authors on 2026-12-22 and open to
+revision by the others, and the clone that carries them. They hold in this clone only: the engine, the
+other scenarios and the profile of section 37 keep the forces of Arnold et al.
+
+| item | choice | what would change it |
+|---|---|---|
+| share of the triceps surae in the torque of plantar flexion | 70 to 90%, 86% as the central value: 89 to 114 N·m, 109 in the middle | the full text of Klein et al. (1996), not read |
+| lengths of the triceps surae | those of configuration 24, kept | a source for them, or a torque–angle curve of people with the knee extended |
+| pennation in the SOCDS | the twitch tensions times the cosine of the pennation (0.880, 0.985 and 0.978 in the SOL, MG and LG) | — |
+| specific tension | 38 N/cm², in place of 61, on the areas of Arnold et al. | a better measurement in people |
+
+**Why the lengths stay.** The old database has rows of the soleus with exactly the lengths of Arnold
+et al. (17) and more with the present ones (165), and two configurations hold both. The change looks
+deliberate; its reason is not recorded.
+
+**Why 38 N/cm², and what it is.** The systematic review of Persad et al. (2024, J Appl Physiol 137:945,
+doi 10.1152/japplphysiol.00296.2024, read in full) gives a weighted median of 26.8 N/cm² in people,
+with an interquartile range of 20 to 43, over muscles, sexes and ages. In the plantar flexors the
+median is 10.4. None can simply take the place of the 61: a specific tension holds with the area it was
+computed with, there from the volume in resonance images and here from cadavers with a mean age of 82
+years. With 26.8 the proportion gives 70 N·m (Hill) and 80 N·m (SOCDS), below people. So the tension
+was **calibrated to the torque**: 38 N/cm² is a whole number that leaves the two muscles inside 89 to
+114 N·m. Those tensions of people come mostly from the torque of the maximal contraction too, so taking
+one from there would not have made the comparison independent.
+
+**The clone** `recruitment-triceps-maximal-torque-calibrated` (A41) is A12 with the command of A21, the
+profile of the ankle (section 37, which brings the weight of the tract by size and the `gKQ` × 6), and:
+- the maximal forces of the Hill muscle at 2233.9, 813.6 and 377.5 N (3586, 1306 and 606 times 38/61);
+- the twitch tensions, with 4 places, scaled so that each muscle sums that force times the cosine of
+  its pennation.
+
+**The measure.** The mean of 1.5 to 2.5 s, step 0.05 ms, engine `…-tsd1-sqo2-nsw1`, at 0°:
+
+| muscle model | torque, seeds 1 to 3 (N·m) | over the 109 N·m |
+|---|---|---|
+| SOCDS (that of the scenario) | 113.16; 113.22; 112.88 | 1.04 |
+| Hill | 99.24; 99.24; 99.14 | 0.91 |
+
+- **The two muscles are closer:** the Hill gives 0.88 of the SOCDS, against 0.79 in A21. What is left
+  is the length of the fibers (0.89, 0.80 and 0.76 of the optimal length at 0°) and their pennation,
+  larger in the contraction than at the optimal length (32° against 28.3° in the soleus).
+- **The rates are those of the profile.** All 1760 motoneurons fire in every seed, the median S unit at
+  19 Hz, the FR at 22 to 23 and the FF at 24 to 25 Hz, against 19.9 ± 7.3 Hz in the soleus of people
+  (Kallio et al., 2013). They do not depend on the forces, and were already so in section 15.3.
+
+**The torque against the angle** (seed 1, dorsiflexion positive, N·m):
+
+| angle (°) | −20 | −10 | 0 | 5 | 10 | 15 | 20 |
+|---|---|---|---|---|---|---|---|
+| Hill | 68.9 | 86.0 | 99.2 | 103.1 | 104.2 | 100.9 | 93.8 |
+| Hill, over the highest | 0.66 | 0.83 | 0.95 | 0.99 | 1.00 | 0.97 | 0.90 |
+| SOCDS | 118.1 | — | 113.2 | — | 105.9 | — | 96.0 |
+
+With the Hill muscle the torque is highest at 10° of dorsiflexion, where the static calculation of
+the choice of the lengths had it. The SOCDS follows the moment arms alone, as in section 23.4: its
+torque falls toward dorsiflexion, so a study of the angle needs the Hill muscle.
+
+**What this does not say.**
+- That the specific tension is the cause of the excess of A21. It carries here whatever the model
+  leaves out: an incomplete activation, the antagonists, the size of the muscles.
+- That the torque was validated: it was the target. The curve against the angle was not a target, and
+  was not compared with people with the knee extended.
+- Anything about the levels of the other clones, which are fractions of maxima with the forces of
+  Arnold et al.
 
 ## 24. The fatigue of the motor units against the units of the cat of Burke et al. (1973)
 
@@ -8589,7 +8660,7 @@ names it with `"profile": "ankle"`, and `scripts/calibrated-scenarios.py` applie
 original before the changes of the diff, so where both give a value the diff wins: the 0.3 ms of
 the roots of B14 over the 1.0 ms of the nerve. The 19 clones of issue #152 are as published; eleven
 public clones of theme A (section 37.4), nine of theme B (section 37.5) and ten of theme E (section
-37.6) use the profile.
+37.6) use the profile, and so does A41 (section 23.10), with forces of its own.
 
 ### 37.1 The inventory
 

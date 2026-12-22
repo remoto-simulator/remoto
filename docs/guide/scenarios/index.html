@@ -166,9 +166,9 @@
               calibration of this version already reproduces, the original left as it is. Each is written by
               <code>scripts/calibrated-scenarios.py</code> from its original and a file of differences in
               <code>scenarios/calibrated/</code>, which gives the source of each change, and a test checks that the
-              two agree. Of the first twenty-one, three on top of <i>Force variability</i> (A14, A15 and A23), nine on top of <i>Trapezoidal
+              two agree. Of the first twenty-one and A41, three on top of <i>Force variability</i> (A14, A15 and A23), ten on top of <i>Trapezoidal
               contraction of the triceps surae</i> (A16 to A18, A21, A22, A25 to A27, which are A16 to A18
-              with the continuous membrane, and A28), two on top of <i>Trapezoidal contraction of the tibialis
+              with the continuous membrane, A28 and A41), two on top of <i>Trapezoidal contraction of the tibialis
               anterior</i> (A19 and A29), two on top of <i>Triangular contraction of the
               tibialis anterior</i> (A20 and A24), four on top of <i>H-reflex and M-wave curve</i> (B11 to B14)
               and one on top of <i>Position task (S0, healthy)</i> (G13). The other thirty come with the calibrated profile of the ankle
@@ -670,6 +670,27 @@
             <p><b>Compare</b> with A11: the same torque with the calibrated values. The clone is written
               from A11 and the file
               <code>scenarios/calibrated/recruitment-ta-trapezoid-calibrated.diff.json</code>, which gives the source of each change.</p>
+          </li>
+          <li id="recruitment-triceps-maximal-torque-calibrated">
+            <b>A41 &middot; Maximal contraction of the triceps surae at the torque of people (calibrated)</b>
+            <i>2.5 s &middot; recruitment-triceps-maximal-torque-calibrated &middot; <a href="../../simulator/en/?scenario=recruitment-triceps-maximal-torque-calibrated">open in the simulator</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-maximal-torque-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>The maximal contraction of A21 with the calibrated profile of the ankle (section 37 of
+              MODEL-NOTES.md) and the forces of the triceps surae brought to the torque of people
+              (issue #176). The 400 axons of the tract fire in a Poisson process at a constant 300
+              spikes/s for 2.5 s. The maximal force of each muscle takes a specific tension of 38
+              N/cm², in place of the 61 N/cm² of Arnold et al. (2010), and the twitch tensions also
+              take the cosine of the pennation, which the muscle of the scenario does not have.</p>
+            <p>At 0°, as stored, the torque is 112.9 to 113.2 N·m, and 99.1 to 99.2 N·m with the Hill muscle (seeds 1 to
+              3), inside the 89 to 114 N·m estimated for the triceps surae alone in 14 men
+              (Stafilidis and Sickinger, 2019); A21 gives 219 and 173. The 38 N/cm² were chosen for
+              that torque: it is a calibration, not a validation, and a provisional choice (section
+              23.10 of MODEL-NOTES.md). All 1760 motoneurons fire, the median S unit at 19 Hz, as in
+              the soleus of people at the maximal contraction (19.9 ± 7.3 Hz, Kallio et al., 2013).</p>
+            <p><b>Look at</b> the torque beside that of A21. <b>Change</b> the muscle model to Hill and the angle
+              of the ankle to see the torque peak at 10° of dorsiflexion; with the muscle of the
+              scenario it follows the moment arms alone. The clone is written from A12 and the file
+              <code>scenarios/calibrated/recruitment-triceps-maximal-torque-calibrated.diff.json</code>,
+              which gives the source of each change.</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legacy</h3>
