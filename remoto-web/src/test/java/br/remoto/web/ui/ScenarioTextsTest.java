@@ -75,6 +75,37 @@ class ScenarioTextsTest {
     }
 
     /**
+     * The text of every entry of the scenario guide opens with two sentences, in both languages (issue
+     * #177): what the scenario shows, and what to look at in the results. The entries used to open with
+     * issue numbers and calibration details, and a reader could not tell what a scenario was for. The
+     * list of the simulator shows only the first lines of the same text. Fifty words is the limit the
+     * user chose (22/12/2026). A failure names the entry and shows its opening: shorten it, or move the
+     * detail to the paragraphs after it.
+     */
+    @Test
+    void everyEntryOpensWithWhatItShowsAndWhatToLookAt() throws IOException {
+        for (var guide : Map.of(GUIDE_EN, "<b>Look at</b> ", GUIDE, "<b>Olhe</b> ").entrySet()) {
+            Map<String, String> openings = guideOpenings(guide.getKey());
+            assertThat(openings.keySet()).as("one opening per public scenario in %s", guide.getKey())
+                    .isEqualTo(publicIds());
+            for (var entry : openings.entrySet()) {
+                String opening = entry.getValue();
+                String[] sentences = opening.split("(?<=[.?!]) (?=<b>|\\p{Lu})");
+                assertThat(sentences).as("the opening of %s in %s has two sentences: %s", entry.getKey(),
+                        guide.getKey(), opening).hasSize(2);
+                assertThat(sentences[1]).as("the second sentence of %s in %s says what to look at", entry.getKey(),
+                        guide.getKey()).startsWith(guide.getValue());
+                assertThat(opening.replaceAll("<[^>]+>", "").split(" ").length)
+                        .as("words in the opening of %s in %s: %s", entry.getKey(), guide.getKey(), opening)
+                        .isLessThanOrEqualTo(50);
+                assertThat(opening).as("the opening of %s in %s sends the reader to no issue or note",
+                        entry.getKey(), guide.getKey()).doesNotContainIgnoringCase("issue")
+                        .doesNotContain("MODEL-NOTES");
+            }
+        }
+    }
+
+    /**
      * Each entry of the scenario guide opens with the code and the name "as they appear in the
      * simulator", and they do, in both languages (issue #68: the Portuguese guide named the
      * scenarios in English, where the list in Portuguese shows their Portuguese names). The name
@@ -251,6 +282,19 @@ class ScenarioTextsTest {
                 text.append(p.group(1).replaceAll("<[^>]+>", "")).append(' ');
             }
             out.put(item.group(1), HtmlUtils.htmlUnescape(text.toString()).replaceAll("\\s+", " ").strip());
+        }
+        return out;
+    }
+
+    /** The first paragraph of each {@code <li id="...">} of the guide, with its tags, spaces collapsed. */
+    private static Map<String, String> guideOpenings(Path guide) throws IOException {
+        String html = Files.readString(guide, StandardCharsets.UTF_8);
+        Map<String, String> out = new java.util.TreeMap<>();
+        Matcher item = Pattern.compile("<li id=\"([a-z0-9-]+)\">(.*?)</li>", Pattern.DOTALL).matcher(html);
+        while (item.find()) {
+            Matcher p = Pattern.compile("<p>(.*?)</p>", Pattern.DOTALL).matcher(item.group(2));
+            assertThat(p.find()).as("a paragraph in %s of %s", item.group(1), guide).isTrue();
+            out.put(item.group(1), HtmlUtils.htmlUnescape(p.group(1)).replaceAll("\\s+", " ").strip());
         }
         return out;
     }

@@ -109,6 +109,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **Every scenario opens with what it shows and what to look at** (issue #177, step 1). The text of
+  each public scenario, in the guide and in the list of the simulator, in English and in Portuguese,
+  now opens with two sentences of at most 50 words together, for a reader who does not follow the
+  issues. The parameters, the measurements, the comparisons and the sources come after them. The
+  calibrated clones say the task they simulate, where they opened with the scenario they were copied
+  from. A test refuses an entry without this opening. No engine, scenario or reference changes.
 - **Shorter technical documentation, and counts that no longer held** (issue #177, step 2). No engine,
   scenario or reference changes.
   - `docs/current-version.md` no longer repeats the scenario guide: its section of the public
@@ -134,6 +140,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **B19 and B20 have a descending command.** The guide, the list of the simulator and section 37.5 of
+  `MODEL-NOTES.md` said that these two calibrated clones have none and that their motoneurons fire by
+  the spindles alone. They keep the command of B4 and B5, 400 axons with a mean interval of 12 ms:
+  without it the soleus does not fire in B19, and fires a third of its spikes in B20 (700 ms). The
+  files of the scenarios, their descriptions included, did not change.
 - **A place of the site reached by its link, on a phone.** At 640 px and under, the search has a
   line of its own in the top bar, which is then 138 px tall, and the pages left 74 px for it: a
   section opened by its link, or by a result of the search, stopped with its first lines behind the

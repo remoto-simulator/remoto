@@ -347,6 +347,8 @@ pre.term .c { color: #8fa0b1; }
 .cat > li > i { display: block; font: 500 .73rem/1.7 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-style: normal; }
 .cat p { margin: .5rem 0 0; font-size: .96rem; line-height: 1.55; color: var(--ink-2); }
 .cat p b { color: var(--ink); font-weight: 600; }
+/* the opening of an entry: what the scenario shows and what to look at (issue #177) */
+.cat > li > i + p { font-size: 1.02rem; color: var(--ink); }
 
 /* screenshots in the guide */
 .shot { margin: 2rem 0 0; max-width: 50rem; }

@@ -9023,8 +9023,8 @@ where the curve is steep.
 | clone | original | stimulus: original → clone | response kept | clone / original (seed of the original) |
 |---|---|---|---|---|
 | B18 | B2 | PTN 50 mA, kept | every motor axon (900) | M 15.12 / 7.66 mV, H 0.62 / 0.09 mV |
-| B19 | B4 | none | (no command either) | SOL 2502 / 3457 spikes/s, torque -11.92 / -18.48 N·m (1 to 30 s) |
-| B20 | B5 | none (the imposed stretch) | (no command either) | SOL 2880 / 4043 spikes/s before the stretch, 3910 / 7070 from 700 to 800 ms |
+| B19 | B4 | none | (the command of B4, kept) | SOL 2502 / 3457 spikes/s, torque -11.92 / -18.48 N·m (1 to 30 s) |
+| B20 | B5 | none (the imposed stretch) | (the command of B5, kept) | SOL 2880 / 4043 spikes/s before the stretch, 3910 / 7070 from 700 to 800 ms |
 | B21 | B6 | PTN 13 → 5.85 mA, CPN 19 → 6.65 mA | H/Mmax 0.329 / 0.327; 277 Ia of the TA | first H 5.26 / 2.48 mV, conditioned 0.15 / 0.01 mV |
 | B22 | B7 | PTN 13 → 5.8 mA, CPN 15 → 5.25 mA | H/Mmax 0.320 / 0.323; 191 Ia of the TA | H at the interval of 0 ms: 0 / 0.84 of the test reflex |
 | B23 | B9 | PTN 14 → 9 mA | the largest H with every afferent | H 3.59 / 1.03 mV, Ia fired 320 / 144 |
@@ -9056,10 +9056,14 @@ where the curve is steep.
 - **B24 and B25: the twitch.** The tensions of the profile (Arnold et al. 2010) take the twitch of
   the soleus to 0.79 in both, with the time of its peak and the CMAP the same (135.5 and 160.5 ms
   after the pulse), so the pair keeps its ratio, 0.95.
-- **B19 and B20: the spindles alone.** With no command, the motoneurons fire by the Ia afferents of
-  the spindles, whose synapses go from the 600 nS of configuration 24 to the 330 of B12: the same
-  392 motoneurons of the soleus fire in B19, more slowly, and in B20 the stretch raises the firing
-  by 36%, against 75% in B5.
+- **B19 and B20: the command of the originals, kept.** Both keep the tract of configuration 24, 400
+  axons with a mean interval of 12 ms, and it was not found again for the profile. (This note said
+  until 22/12/2026 that they have no command and fire by the spindles alone. Without the synapses of
+  the tract, in 700 ms, the spikes of the soleus go from 1813 to none in B19 and from 3321 to 1077 in
+  B20.) In B19 the ankle is still and the Ia afferents do not fire: the same 392 motoneurons of the
+  soleus fire by the command, more slowly than in B4. In B20 they fire by the command and by the Ia
+  afferents, whose synapses go from the 600 nS of configuration 24 to the 330 of B12, and the stretch
+  raises the firing by 36%, against 75% in B5.
 - **B26.** B17 is B12 with the Ia gain doubled, and B12 already had the Ia afferents of the
   profile; the clone differs from B17 only in what the curve does not see (the recurrent discharge,
   the tensions, the `gKQ` and the Ia afferents of the TA).
