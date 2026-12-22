@@ -102,8 +102,7 @@ O capítulo *Glossário* tem todos os termos.
 - **Parte II, o simulador no navegador:** cada tela (a lista de cenários, as simulações, os resultados, as
   análises, os lotes de repetições, o editor), receitas para montar cada tipo de experimento e como guardar
   o trabalho.
-- **Parte III, os cenários públicos:** os 106 cenários, um por um: o que cada um simula, o que olhar e o que
-  mudar.
+- **Parte III, os cenários públicos:** um por um, o que cada um simula, o que olhar e o que mudar.
 - **Parte IV, fora do navegador:** a linha de comando e o Python, do zero, com a referência de todas as
   opções; depois, a fundo; e a API REST.
 - **Parte V, analisar os resultados:** os arquivos que uma simulação grava, o catálogo de todas as saídas,
