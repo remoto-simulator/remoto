@@ -1036,7 +1036,7 @@
   }
 
   // "Use in Python": the commands of pyremoto for this run, installing the package of the version
-  // on line (the tag of a release; master for a SNAPSHOT, which has no tag)
+  // on line: from PyPI for a release, and from master for a SNAPSHOT, which is not there
   function pythonHelp(runId) {
     const box = document.createElement('details');
     box.className = 'em-python';
@@ -1048,10 +1048,11 @@
     const tag = /^\d+\.\d+\.\d+$/.test(version) ? `v${version}` : '';
     const repo = (document.body.dataset.repository || '').replace(/\/$/, '');
     const zip = `remoto-${runId}.zip`;
+    const source = tag ? `==${version}` : ` @ git+${repo}.git#subdirectory=python`;
     const paragraph = (text) => { const p = document.createElement('p'); p.textContent = text; return p; };
     const code = (text) => { const pre = document.createElement('pre'); pre.textContent = text; return pre; };
     box.append(summary, paragraph(T('python.intro')),
-      code(`pip install "pyremoto[neo,nwb] @ git+${repo}.git${tag ? '@' + tag : ''}#subdirectory=python"\n`
+      code(`pip install "pyremoto[neo,nwb]${source}"\n`
         + `python -m pyremoto nwb ${zip} remoto-${runId}.nwb`),
       paragraph(T('python.neo')),
       code(`from pyremoto import Run, to_neo\nblock = to_neo(Run("${zip}"))`));

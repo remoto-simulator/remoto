@@ -18,6 +18,12 @@ identifiers below are those of `master`.
 To be released as 4.11.0. Software version on `master`: `4.11.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1`.
 
+### Changed
+
+- **"Use in Python", in the results of a simulation, installs pyremoto from PyPI** (issue #182):
+  `pip install "pyremoto[neo,nwb]==X.Y.Z"`, with the version of the site, in the place of the address of the
+  repository.
+
 ## 4.10.0 (2026-12-23, 6:33 PM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25582249](https://doi.org/10.5281/zenodo.25582249).
