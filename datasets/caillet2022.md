@@ -34,8 +34,9 @@ this repository, and its data serve only for comparison.
   raw EMG, apart from the structures of `TA_50`.
 - Force or torque: `ref_signal` in the `.mat` files and `exp_force` in the `.npy` files, with no
   declared unit (probably %MVC).
-- Used for: issue #94, to compare the reconstructed discharges of a whole pool with those of the
-  simulator.
+- Used for: nothing yet. Downloaded for issue #94 (the reconstructed discharges of a whole pool against those of
+  the simulator); no comparison was made. Three of its recordings may be of people of `hug2021jap`, which was used
+  (`MODEL-NOTES.md`, section 42.1).
 - Problems: no licence. The main results are pickled (`dtype=object`), which calls for a conversion
   in an isolated environment. The `.mat` of `TA_50` holds path names from the authors' computer
   (`SIGFilePath`, `SIGFileName`).

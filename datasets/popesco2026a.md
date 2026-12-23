@@ -22,8 +22,9 @@ the files that were read.
   voluntary activation, potentiated doublet, and H/M of SOL and GM.
 - Force or torque: the MVC and the torque–time integrals per participant and per WPHF train; there
   is no signal.
-- Used for: issue #96, ΔF, brace height and peak discharge rate of the soleus, as values for
-  comparison.
+- Used for: nothing yet. Downloaded for issue #96 (ΔF, brace height and peak discharge rate of the soleus); no
+  comparison with ReMoto was made. **Do not compare ReMoto with it:** it is a reserve of the gate of the ankle
+  (`MODEL-NOTES.md`, section 42.2).
 - Problems:
   - the names of the CSV files do not match their contents: `Data_caffeine_MUpair.csv` holds the
     `MU_analysis` sheet (per unit), and `Data_caffeine_MUpair_analysis.csv` holds the pairs;

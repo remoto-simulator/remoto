@@ -18,6 +18,19 @@ identifiers below are those of `master`.
 To be released as 4.10.0. Software version on `master`: `4.10.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.
 
+### Added
+
+- **The protocol of the gate of the ankle model, and the inventory of the data already used** (issue #190;
+  `MODEL-NOTES.md`, section 42). On 2027-03-26 one frozen model of the ankle is compared with people who took no
+  part in its tuning (issue #187). The section says beforehand which sources the project has already used, each one
+  tuned, compared or never used; which twelve measures are compared, all of sources never used: six of the motor
+  pool, two of the nerve, three of the H reflex and one of the stretch reflex; and what counts as a hit. Five
+  decisions are marked as provisional. The sources of the list and its reserves are not compared with ReMoto until
+  the gate. A test of pyremoto fails when a source of the validity matrix, of `datasets/`, of the profile or of a
+  calibrated scenario is not in the inventory. No parameter, result, reference or default changes.
+  - The records of `popesco2026a`, `popesco2026b`, `grison2025`, `caillet2022` and `takahashi2024` in `datasets/`
+    said what the data were downloaded for as if they had been used. They say now that no comparison was made.
+
 ### Changed
 
 - **87 of the 90 public scenarios have a new name, which says what they do** (issue #193). The name says the task,

@@ -19,6 +19,8 @@ notes, so a section cited here and not found here is in the
 - The values the calibration measured one at a time are gathered in one profile of the ankle. With all
   of them together most of the comparisons with people hold, and some are lost (sections 37.1 to
   37.3).
+- The sources the project has already used, and twelve measures of sources it never used, reserved for the gate
+  of 2027-03-26 (section 42).
 
 **What it changes for who uses the model**
 
@@ -28,6 +30,7 @@ notes, so a section cited here and not found here is in the
   `scenarios/calibrated/`) or from a public clone that has it: E18, E19 (section 37.6) or A41
   (section 23.10).
 - Section 37.1 says which values the profile leaves out, and why.
+- Until the gate, do not compare ReMoto with a source of the list or of the reserves of section 42.2.
 
 ## 12. The subject and the trial: the seed of the subject
 
@@ -891,3 +894,356 @@ in the same gamma process, as in D5 and D8.
 - **Not compared with people.** Their diffs say `"compared": false`, as A30 to A40, B18 to B26, E11 to
   E20 and D5 to D8. Their references are in `public-scenarios.properties` (40 ms) and
   `full-duration-scenarios.properties` (their whole duration).
+
+## 42. The protocol of the gate of the ankle, and the data already used (issue #190)
+
+On 2027-03-26 one frozen model of the ankle is compared with data that took no part in its tuning (issue
+#187). This section says beforehand which data are still new, what is measured, against which people, and
+what counts as a hit. Its date is that of the commit that put it on `master`. No number of ReMoto was
+computed for it, and none is given here.
+
+### 42.1 The data already used
+
+One row per source, a public dataset or an article, with its class:
+
+- **tuned:** a value of a scenario, of the profile or of the original program was chosen with it, or it
+  guides a calibration that is planned (issues #186 and #188);
+- **compared:** the validity matrix, these notes or an issue compares the model with a number of it;
+- **never used:** neither of the two. The fourth column says when it was only downloaded and described.
+
+The class belongs to the whole source, and the strongest one wins. A source that has, or may have, the
+same people as a used one takes the class of that one. Other people from the same laboratory are allowed,
+and the row says it. "Matrix" is [the validity matrix](../../MODEL-NOTES.md#the-validity-matrix), the
+names in code letters are the records of `datasets/`, and A19, B12 and the like are the codes of the
+scenarios.
+
+| Source | People, or animals, and muscle | Measures | Where the project used it | Class |
+|---|---|---|---|---|
+| OSF 3maut (2026), `osf-3maut` | 79 people, 29 young, 26 old and 24 very old; TA | ΔF, peak rate, rate at recruitment, maximal torque | matrix; section 17; A24; it guides #186 | tuned |
+| Hug et al. (2021, J Appl Physiol), `hug2021jap` | 17 people; SOL, MG, LG | recruitment thresholds, rates, ISI CV, coherence, force SD, surface MUAPs | matrix; sections 11, 15, 21.3 and 38 to 41; the `gKQ` of A22 (#161); the commands of A28 and A42 | tuned |
+| Zicher et al. (2025), `zicher2025` | 7 men; TA | coherence of the units and with the EEG, force CV, rate, CoV | matrix; section 26; the command of A29 | tuned |
+| Watanabe et al. (2013) | people of its experiment; plantar flexors | torque SD and CV at 10 to 80% MVC, slope | matrix; section 16; the commands of the 2013 study, from the model of the same article, in A14 and A15 | tuned |
+| Caillet et al. (2023), `caillet2023` | 6 people; TA | recruitment thresholds, rates, surface MUAPs | matrix; sections 15 and 21.3; tests of the decomposition | compared |
+| Avrillon et al. (2024), `avrillon2024` | 8 people; TA (and vastus lateralis) | recruitment thresholds, rates; the raw EMG of S1 | matrix; sections 15 and 33; tests of the decomposition | compared |
+| Orssatto et al. (2021), `orssatto2021` | 42 people, 17 young and 25 old; SOL, TA | ΔF, peak rate, maximal torque | the criteria of ΔF in pyremoto; section 2.1 names its ΔF and rates beside A20 | compared |
+| Kallio et al. (2013) | people; SOL | rates up to the maximal contraction | matrix; sections 2.1, 15.3, 23.8 and 23.10; A21, A22 and A41 | compared |
+| Rubinstein and Kamen (2005) | people; TA | rate at the maximal contraction | matrix; sections 23.6 and 23.7; A19 | compared |
+| Van Cutsem et al. (1997) | people; TA | rates in a ramp to the maximal contraction | matrix; sections 23.6 and 23.7 | compared |
+| Hali, Zero and Rice (2020) | people; SOL and the gastrocnemii | rates at the maximal contraction | section 23.8 | compared |
+| De Luca and Hostage (2010) | people; TA | recruitment range | section 23.6 | compared |
+| Datta, Farmer and Stephens (1991) | people; MG and others | short-term synchrony | section 21.4 | compared |
+| Caillet et al. (2022), `caillet2022` | 4 recordings of GM and TA, three of them from Hug | discharges, a rebuilt pool | only downloaded and described; the three recordings may be of people of `hug2021jap`, so it takes the class of that source | tuned |
+| Grison et al. (2025), `grison2025` | 1 person; TA | raw EMG at 10 levels of force | only downloaded and described; section 33 names it as an open dataset | never used |
+| Popesco et al. (2026), caffeine, `popesco2026a` | 24 people, 20 with units of the soleus; SOL, GM, TA | ΔF, brace height, peak rate | only downloaded and described; no comparison was found in the notes, the changelog, the code or #96. A reserve of the gate (section 42.2) | never used |
+| Popesco et al. (2026), cramps, `popesco2026b` | 26 people; SOL, GM | ΔF, sustained discharges | only downloaded and described; people may be those of `popesco2026a`, so the two count as one study | never used |
+| McNeil et al. (2005) | young, old and very old men; TA | number of motor units, strength | matrix; section 35; the loss of 40% of A23, A24 and `position-task-ageing` | tuned |
+| Dalton et al. (2008) | people of about 75 years; SOL | number of motor units | section 35; the reason of the loss in the soleus of the same three | tuned |
+| Tracy (2007) | young and old adults; plantar flexors and dorsiflexors | CV of the torque | matrix; section 35; the slow input of the ageing variant | tuned |
+| Castronovo et al. (2018) | young and old adults; TA | common input, steadiness | section 35; the same slow input | tuned |
+| Krenn, Gordineer and Stokic (2026), `krenn2026` | 12 people; SOL and others | H and M waves and posterior root reflexes against the width of the pulse | matrix; sections 14 and 14.2 to 14.4; the thresholds and the Ia gain of B12 and of the profile | tuned |
+| Krenn et al., OSF ykhmj, `osf-ykhmj` | the same 12 people; SOL, TA | posterior root reflexes by pairs of pulses | matrix; sections 14.4 and 14.5; B14 | tuned |
+| Ceñal Cisneros et al. (2026) | 21 people; SOL | depression of the H reflex from 0.1 to 5 Hz | matrix; section 14.1; the synaptic depression of B13 and of the profile | tuned |
+| Floeter and Kohn (1997) | people; SOL | depression of the H reflex by trains | matrix; section 14.1; through the thesis that described the original program | tuned |
+| Lagerquist and Collins (2008) | 12 people; SOL | Hmax/Mmax against the width | section 14.2 | compared |
+| Mogyoros, Kiernan and Burke (1996) | people; median nerve | strength–duration time constants | section 14.2, the two time constants of `nerveStimulus` | tuned |
+| Fisher (1978) | people; SOL, TA | persistence, amplitude and latency of the F wave | matrix; sections 20 and 37.3; `recurrentDischarge` of B11 and of the profile | tuned |
+| Liu et al. (2020) | healthy controls; SOL, TA | persistence, amplitude and latency of the F wave | matrix; sections 20 and 37.3; `recurrentDischarge` of the TA | tuned |
+| Kimura et al. (1984); Thomas et al. (2002); Guiloff and Modarres-Sadeghi (1991); Espiritu, Lin and Burke (2003); Schiller and Stålberg (1978) | people; mostly muscles of the hand | share of the units that back-fire, F responses | section 20, for the order of magnitude of `recurrentDischarge` | compared |
+| Simon et al. (2015) | 22 controls; SOL, TA | maximal M wave | matrix; B11 | compared |
+| Howells et al. (2012) and (2013) | 10 people; median nerve | excitability of the axon, temperature | matrix; sections 13 and 29; the parameters of the node of Ranvier | tuned |
+| Kiernan et al. (2000) and (2001) | people; median nerve | threshold tracking, refractory period, temperature | sections 13 and 29 | compared |
+| Hales, Lin and Bostock (2004) | 9 people; motor axons | variation of the threshold of an axon | section 31.1; the option `thresholdFluctuation` is off in every scenario | compared |
+| Halar et al. (1980) | people; tibial and sural nerves | velocity against temperature | section 13; the slopes of `Temperature` | tuned |
+| Todnem et al. (1989) | people; median nerve and others | velocity against temperature | section 13 | compared |
+| Kong, Lesser and Gozani (2009) | 29 people; nerves of the leg | variation between sessions | section 18, the error of an exam in the inference | compared |
+| van 't Veld et al. (2021a), `vantveld2021a` | 10 people; ankle | intrinsic stiffness, reflex gain | matrix; section 25; the angle of `legacy-ankle-perturbations`; it guides #188 | tuned |
+| van 't Veld et al. (2021b), `vantveld2021b` | 10 people, which may be those of the row above; SOL, MG, LG | M1 and M2 on ramp-and-hold stretches | matrix; section 25; it guides #188 | tuned |
+| Wallace, Ross and Thomas (2012) | 14 people with a spinal cord injury; SOL | frequency of the clonus | matrix; sections 28 and 28.1 | compared |
+| Hidler and Rymer (1999) and (2000); Beres-Jones et al. (2003) | people with a spinal cord injury; SOL | clonus against the load, its mechanism | section 28 | compared |
+| Vandervoort and McComas (1983); Sale et al. (1982) | people; SOL, gastrocnemius | evoked twitch: contraction and relaxation times | sections 28 and 28.1, for the twitches of the clonus | compared |
+| Shields (2002) | people with a spinal cord injury; SOL | evoked twitch | section 28.1 | compared |
+| Takahashi et al. (2024), `takahashi2024` | 22 people; quiet standing | co-activation, sway | only downloaded and described; section 25 says that it was not compared | never used |
+| Bradford et al. (2023), `bradford2023` | 6 people; TA | maximal and isokinetic torque, torque CV, EMG by fine wires | matrix; sections 23 to 23.7; A19 | compared |
+| Stafilidis and Sickinger (2019) | 14 men; plantar flexors | maximal torque at two angles | matrix; sections 23.8 to 23.12 and 37.2; the 38 N/cm² of A41 were chosen for it | tuned |
+| Maganaris et al. (2001) | 6 men; SOL, TA | maximal torque and force of the soleus | matrix; sections 23.11 and 23.12 | compared |
+| Maganaris et al. (1999); Maganaris (2000) | men; TA | moment arm at rest and at the maximal contraction | sections 23.6 and 23.11 | compared |
+| Morse et al. (2005) | 12 young men; plantar flexors | maximal torque at 20° of dorsiflexion | matrix; sections 23.11 and 23.12 | compared |
+| Klein et al. (1996) | cadavers; muscles of the ankle | moment arms | sections 23.10 to 23.12, the share of the triceps surae in the torque that chose the 38 N/cm² | tuned |
+| Cresswell et al. (1995); Avancini et al. (2015) | people; plantar flexors | share of the triceps surae in the torque | section 23.9 | compared |
+| McCullough et al. (2011) | 5 cadaver feet | moment arm of the Achilles tendon | section 23.9 | compared |
+| Persad et al. (2024) | a systematic review; human muscles | specific tension | sections 23.10 and 23.11; the range around the 38 N/cm² of A41 | tuned |
+| Arnold et al. (2010); Ward et al. (2009) | a model of the leg made from 21 cadavers; the same cadavers | maximal forces, architecture | matrix; sections 23.6 to 23.12; the forces of the Hill muscle and the twitches of A19, A22 and the profile | tuned |
+| Delp et al. (1990); Rajagopal et al. (2016); Dygut and Piwowar (2024) | models of the leg | shares of the maximal force | sections 23.6 and 23.9 | compared |
+| AnkleImage (Zhang et al., 2024), `ankleimage2024` | 10 people; TA, SOL, MG, LG | torque and EMG against the angle | matrix; section 23.6: the files do not hold the maximal contractions, so no number was compared | compared |
+| Crouzier et al., `crouzier` | 20 people; SOL, MG, LG | EMG of each muscle in % of the maximum | matrix; sections 23 and 23.5 | compared |
+| de Freitas and Kohn (2024), `defreitas2024` | 20 people; SOL, MG, LG, TA | median frequency, surface MUAPs | matrix; section 21; the variant of `DUR_EMG` × 1.4 in the TA, not a scenario | compared |
+| Cardoso de Oliveira (2021); Cardoso de Oliveira et al. (2022) | people of the dissertation and of the article; ankle | MUAP factors, frequency of the EMG, demyelination | matrix; sections 16 and 21; the MUAPs of the ReMoto_AIDP scenarios, of B11 and of the profile | tuned |
+| De Luca and Merletti (1988); De Luca et al. (2012); Germer et al. (2021); Koh and Grabiner (1993); Perry et al. (1981); Raiteri et al. (2015); Vieira et al. (2017); Farina et al. (2004) | people; muscles of the leg | crosstalk | matrix; section 32; the crosstalk option takes no default from them | compared |
+| Bashford et al. (2020); Kleine et al. (2008) and (2012) | people with ALS or with benign fasciculations; gastrocnemius and others | rate of the fasciculations, their F response | matrix; section 30 | compared |
+| Tamborska et al. (2020); Conradi et al. (1982); Roth (1982) and (1984) | people with ALS and controls | fasciculations and where they start | section 30 | compared |
+| Zhou, Li and Rymer (2012); Boulay et al. (2025) | people; muscles of the hand and the TA | the area of an epoch that the MUNIX asks for | matrix; section 31.2 | compared |
+| Carleton and Brown (1979); Hansen and Ballantyne (1978); Wang and Delwaide (1998) | people with ALS and controls | size of the units after a loss | section 19 | compared |
+| Mercan et al. (2025), with the guidelines of 2010 and 2021 | people with a neuropathy | criteria of a conduction block | section 27 | compared |
+| Zengel et al. (1985) | cat, motoneurons of the MG | membrane time constant, input resistance | matrix; the motoneurons of the original program | tuned |
+| Burke et al. (1973) | cat, units of the MG | twitch, fatigue | matrix; section 24; the fatigue option and `legacy-fatigue-mg` | tuned |
+| Rafuse, Gordon and Orozco (1992) | cat | size of the units after a partial denervation | section 19, the rule of the reinnervation | tuned |
+| Getz, Cooke and Lehman (1998) | muscle fibres of animals | short-range stiffness | section 25.1, the values of `hillShortRangeStiffness` | tuned |
+| Gogan et al. (1984) | cat motoneurons | delay of the recurrent discharge | section 20 | tuned |
+| Varela et al. (1997) | rat cortex | two depressions of a synapse | section 14.5, the form of the fast depression | tuned |
+| Blum et al. (2017), `blum2017` | cat, 12 Ia afferents | rate against length, velocity and force | matrix; section 22; `legacy-spindle-ramp-stretch` | compared |
+| Blum et al. (2020), `blum2020` | rat, 20 Ia afferents | history of the stretch | matrix; section 22 | compared |
+| Turner, Pasquereau and DeLong (2026), `turner2026` | two macaques, 97 pyramidal tract neurons | order of the gamma process of the intervals | matrix; section 26 | compared |
+| Cisi (2007); Cisi and Kohn (2008); Watanabe and Kohn (2015); Elias et al. (2012) and (2014) | — | the original program, its configurations and its later versions | the equations and the parameters of the original program and of the options of the engine | tuned |
+| Fleshman, Segev and Burke (1988); Destexhe et al. (1994); Destexhe (1997); Lytton (1996); Capek and Esplin (1977); Kohn et al. (1995); Heckman et al. (2009) | — | motoneurons and synapses | the equations and the parameters of the original program and of the options of the engine | tuned |
+| Mileusnic et al. (2006); Prochazka (1999); Crago (1982); Cheng (2000) | — | spindle, tendon organ and muscle | the equations and the parameters of the original program and of the options of the engine | tuned |
+| Raikova and Aladjov (2002); Menegaldo et al. (2004); Maurer and Peterka (2005); Potvin and Fuglevand (2017); De Groote et al. (2017) | — | twitches, geometry, joint, fatigue and short-range stiffness | the equations and the parameters of the original program and of the options of the engine | tuned |
+| Fuglevand et al. (1992) and (1993); Farina and Merletti (2001); Farina et al. (2008); Rosenfalck (1969); Halatsis et al. (2026); Armstrong et al. (1988); Feinstein et al. (1955); Lo Conte et al. (1994); Zhou and Rymer (2004); Hermens et al. (1992) | — | surface EMG and its MUAPs | the equations and the parameters of the original program and of the options of the engine | tuned |
+| Sleutjes et al. (2023) | — | loss of motoneurons and reinnervation | the equations and the parameters of the original program and of the options of the engine | tuned |
+| Goreau et al. (2024) | 37 men; SOL, MG, TA and two muscles of the thigh | ΔF, peak rate, recruitment threshold | section 42.2, the list of the gate. The laboratory of `hug2021jap`; nothing says that people are shared | never used |
+| Fernandes et al. (2023) | 13 runners with no injury; SOL, MG, LG | rate and its variation, torque CV | section 42.2, the list of the gate. Two authors of `orssatto2021`; nothing says that people are shared | never used |
+| Ugliara et al. (2026) | 21 people; TA | ΔF, peak rate, recruitment threshold, brace height | section 42.2, the list of the gate, and a reserve. Two authors of `orssatto2021`; nothing says that people are shared | never used |
+| Raiteri et al. (2026), Sci Rep | 13 and 14 people; dorsiflexors | torque CV | section 42.2, the list of the gate | never used |
+| Raiteri et al. (2026), Exp Physiol | 17 people; TA | rate and its variation | found for the list and not chosen: only means with the three kinds of contraction together, and files of 16 GB, not downloaded | never used |
+| Mazzocchio et al. (2001) | 40 people; SOL | sizes of the M wave and of the H reflex against the current | section 42.2, the list of the gate | never used |
+| Ota and Sasaki (2023) | 10 men; plantar flexors | twitch | section 42.2, the list of the gate. The university of `takahashi2024`, another group | never used |
+| Hofstoetter et al. (2019) | 10 people; SOL | H reflex by pairs of pulses | section 42.2, the list of the gate | never used |
+| Pandey et al. (2024) | 784 people, 305 of 18 to 35 years; SOL | latency of the H reflex | section 42.2, the list of the gate | never used |
+| Fujio et al. (2016) | 12 men; SOL, TA | latency of the stretch reflex | section 42.2, the list of the gate. The laboratory of `takahashi2024`, eight years before | never used |
+| Hamard et al. (2023) | 21 men; MG, LG | rate, common input | section 42.2, a reserve of the gate. The laboratory of `hug2021jap`, and none of the codes of its participants | never used |
+| Contreras-Hernandez et al. (2024) | 25 people; SOL, MG, LG | rate and variation of the intervals | section 42.2, a reserve of the gate | never used |
+| Inglis et al. (2017) | 20 men and 18 women; TA | twitch | section 42.2, a reserve of the gate | never used |
+| Almokdad et al. (2023) | 37 people; TA | number of motor units, CMAP | section 42.2, a reserve of the gate | never used |
+| Brietzke et al. (2026) | 30 people; SOL | V wave, Hmax/Mmax | section 42.2, a reserve of the gate. One author worked with the laboratory of the original program; nothing says that people are shared | never used |
+| Unger et al. (2019) | 18 people; TA | Hmax/Mmax | section 42.2, a reserve of the gate | never used |
+| Reynolds et al. (2024) | 40 people; ankle | intrinsic stiffness, standing | section 42.2, a reserve of the gate | never used |
+| Thompson et al. (2019) | 9 people; SOL | size of the stretch reflex, standing | section 42.2, a reserve of the gate | never used |
+| Brownson-Smith et al. (2025); Bontemps et al., figshare 30385303 | 25 women; 18 people | H reflex; rates of the TA | candidates of issue #190 that did not enter the list | never used |
+| Rossato et al. (2021), figshare 15273906 | 14 people in plantar flexion; SOL, MG, LG | trains of the motor units | never used by itself, but two of its people have the codes of two of `hug2021jap`, so it takes the class of that source | tuned |
+| Orssatto et al. (2022) | the people of `orssatto2021`, by the article; SOL, TA | ΔF with a handgrip | never used by itself; it takes the class of `orssatto2021` | compared |
+
+**Used only for their method, or only named**, so never used by the definition above: the paired units of
+the ΔF (Gorassini et al., 2002); the measures of spike trains (Rosenberg et al., 1989; Holt et al., 1996;
+Yao, Fuglevand and Enoka, 2000; Shinomoto et al., 2003; Negro et al., 2016); the estimates of the number of
+motor units (McComas et al., 1971; Rashidipour and Chan, 2008; Nandedkar et al., 2010; Li, Rymer and Zhou,
+2012; Bostock, 2016; Peng et al., 2016; Chen et al., 2023); the identification of the ankle (Ludvig and
+Kearney, 2007); the effect of the size of a test reflex (Crone et al., 1990); two reviews of the F wave
+(Burke, 2016; Fisher, 2007); the calibration of MyoGen (Sîmpetru et al., 2026); datasets that were only
+named or looked at, with no comparison (Knikou and Murray, 2019; Dimitrov et al., 2023; Van Criekinge et
+al., 2023; Skiadopoulos and Knikou, 2025); and the methods of statistics and of sensitivity (Morris, 1991;
+Jansen, 1999; Saltelli et al., 2010; Talts et al., 2018; Schad et al., 2021).
+
+A new comparison adds its row here or raises the class of the one that exists. `test_gate_protocol.py`, in
+the tests of pyremoto, fails when a record of `datasets/`, a source of the matrix or a source named in the
+profile or in a calibrated scenario has no row.
+
+### 42.2 The list of measures
+
+Twelve measures, of twelve phenomena, from nine studies that were never used: six of the motor pool, two of
+the nerve, three of the H reflex and one of the stretch reflex. A measure entered only if its source gives
+the condition, the calculation and the spread between the participants, so that both can be repeated. The
+values in people were read in the articles. Those of 1 to 6 were calculated on 2026-12-23 from the tables of the
+sources: the median over the units of each person, then the quartiles over the people, by linear interpolation;
+in 6 the source has one value per person. The files, by the start of their SHA-256: `data_open.csv` 35e1643f (1
+and 2), `Data.xlsx` 4977b707 (3), `SOL_10-20.xlsx` 50c10f43 (4), `GM_10-20.xlsx` efe4654f (5) and `HiLo.xlsx`
+383bad1b (6). None is in this repository.
+
+| # | Group | Phenomenon | Source | People | First quartile | Median | Third quartile |
+|---|---|---|---|---|---|---|---|
+| 1 | motor pool | ΔF, SOL | Goreau et al. (2024) | 36 men | 2.11 | 2.79 | 3.20 pps |
+| 2 | motor pool | peak rate, TA | Goreau et al. (2024) | 36 men | 14.1 | 15.3 | 16.3 pps |
+| 3 | motor pool | recruitment threshold, TA | Ugliara et al. (2026) | 21, 6 of them women | 6.1 | 8.6 | 9.7% of the maximum |
+| 4 | motor pool | variation of the rate, SOL | Fernandes et al. (2023) | 13, 6 of them women | 6.9 | 8.9 | 10.4% |
+| 5 | motor pool | rate on the plateau, MG | Fernandes et al. (2023) | 12 of the same 13 | 7.7 | 8.8 | 9.9 pps |
+| 6 | motor pool | CV of the torque, dorsiflexion | Raiteri et al. (2026) | 14, 5 of them women | 1.56 | 1.76 | 2.13% |
+| 7 | nerve | M wave at 1.5 times its threshold, SOL | Mazzocchio et al. (2001) | 40 | 41.6 ᵃ | 53 ᵇ | 64.4% of Mmax ᵃ |
+| 8 | nerve | time to the peak of the twitch, plantar flexors | Ota and Sasaki (2023) | 10 men | 107.7 ᵃ | 116.1 ᵇ | 124.5 ms ᵃ |
+| 9 | H reflex | H reflex at 1.5 times the motor threshold, SOL | Mazzocchio et al. (2001) | 40 | 16.3 ᵃ | 25 ᵇ | 33.7% of Mmax ᵃ |
+| 10 | H reflex | second H reflex over the first, 100 ms apart, SOL | Hofstoetter et al. (2019) | 10, 6 of them women | 0.20 ᵃ | 0.32 ᵇ | 0.44 ᵃ |
+| 11 | H reflex | latency of the H reflex, SOL | Pandey et al. (2024) | 305 | 26.0 ᵃ | 27.5 ᵇ | 28.9 ms ᵃ |
+| 12 | stretch reflex | latency of the first response, SOL | Fujio et al. (2016) | 12 men | 41.8 ᵃ | 43.2 ᵇ | 44.6 ms ᵃ |
+
+ᵃ The mean ± 0.67 SD between participants (section 42.3). In 10 and 12 the source gives the standard error,
+and the SD is the standard error times √n (0.180, and 2.1 ms). ᵇ The mean, in the place of the median.
+
+**The condition of each one, how ReMoto measures it, and the scenario.** The changes to a scenario stay with
+the code of the analysis and do not enter the catalogue. K is the number of units of the rule of section
+42.3. All the voluntary contractions are isometric.
+
+- **1, ΔF of the soleus** ([doi:10.1152/jn.00278.2023](https://doi.org/10.1152/jn.00278.2023); data
+  [figshare 23715783](https://doi.org/10.6084/m9.figshare.23715783), CC BY 4.0). 37 men of 18 to 35 years, 12
+  trained in endurance, 12 in strength and 13 inactive, whose ΔF did not differ. Seated, the hip at 80°, the
+  knee extended, the ankle at 10° of plantar flexion; a triangle to 20% of the maximal torque, 10 s up and 10
+  s down. The rates are smoothed by support vector regression. A test unit fires for 2 s or more, starts at
+  least 1 s after the control unit and stops at least 1.5 s before it, with r² of 0.7 or more; the ΔF of a unit
+  is the mean over its control units, and that of a person the median over the units.
+  - *ReMoto:* the paired units of `delta_f` in pyremoto, with those limits and that smoothing, which it does
+    not have yet; K = 12.
+  - *Scenario:* `trapezoid-triceps`, with the triangle in place of the trapezoid.
+- **2, peak rate of the tibialis anterior** (the same source, people and contraction, in dorsiflexion). The
+  largest value of the smoothed rate of each unit, then the median over the units.
+  - *ReMoto:* the same calculation; K = 17.
+  - *Scenario:* `delta-f-ta`, the same triangle, as it is.
+- **3, recruitment threshold of the tibialis anterior**
+  ([doi:10.1113/EP092961](https://doi.org/10.1113/EP092961), CC BY 4.0; the table per unit is in the
+  repository the article names, which states no licence, so only the values are here). 21 people of 18 to 40
+  years, before the handgrip that the study tests. Seated, the hip at 70°, the knee extended, the ankle in the
+  anatomical position; the triangle of 1 and 2. The torque at the first spike of each unit, in % of the
+  maximum, then the median over the units.
+  - *ReMoto:* `recruitment` in pyremoto; K = 18.
+  - *Scenario:* `delta-f-ta`, as it is.
+- **4, variation of the rate of the soleus**
+  ([doi:10.1007/s00421-022-05089-w](https://doi.org/10.1007/s00421-022-05089-w), free to read; the repository
+  it names states no licence, so only the values are here). The 13 runners with no injury of a study of the
+  Achilles tendon, 34 years. Seated, the hip at 75°, the knee extended, the ankle at 90°; a hold of 10 s at 10%
+  of the maximal torque, reached at 10% per second. The coefficient of variation of the rate of each unit in
+  the middle 6 s, then the median over the units.
+  - *ReMoto:* the SD over the mean of the instantaneous rate, 1 over each interval, in the same 6 s; K = 9. The
+    article says "discharge rate" and not "interval", and the two do not give the same number.
+  - *Scenario:* `coherence-triceps-30-mvc-noise`, at 10% and with that ramp.
+- **5, rate on the plateau of the medial gastrocnemius** (the same source, people and contraction; one person
+  had no unit in this muscle). The mean rate of each unit in the middle 6 s, then the median over the units.
+  - *ReMoto:* the same calculation in the run of 4; K = 9.
+- **6, CV of the torque in dorsiflexion**
+  ([doi:10.1038/s41598-026-52001-z](https://doi.org/10.1038/s41598-026-52001-z), CC BY 4.0; data
+  [Zenodo 19376065](https://doi.org/10.5281/zenodo.19376065), CC BY 4.0). 14 people, 26 ± 3 years, the
+  reference contraction at 30% of the maximal torque. Prone, the knees extended, the ankle at 10° of plantar
+  flexion; 20% per second up, then the hold. The torque without the passive one, low-pass at 20 Hz
+  (Butterworth, second order, forwards and backwards), its SD over its mean from 11 to 14 s, the mean over the
+  trials.
+  - *ReMoto:* the same filter and window, and the mean with the two windows of 3 s that follow, in the place of
+    the trials. The tibialis anterior is the only dorsiflexor of the model.
+  - *Scenario:* `coherence-ta-20-mvc`, at 30% and with that ramp.
+- **7, M wave of the soleus at 1.5 times its threshold**
+  ([doi:10.1186/1471-2474-2-4](https://doi.org/10.1186/1471-2474-2-4), free to copy whole with its notice). The
+  40 people with no back pain, 40 ± 10 years, sex not given. Prone, at rest; pulses of 1 ms on the tibial nerve
+  at the knee, one every 5 to 10 s. The threshold is the smallest current that gives an M wave of 0.2 mV, and the
+  sizes are peak to peak, in % of the largest M wave. Both legs were recorded, and the article does not say
+  whether the SD is over people or over legs.
+  - *ReMoto:* the same threshold, in steps of 0.25 mA, and the same sizes on the surface EMG.
+  - *Scenario:* `h-reflex-m-wave`, with only the current changed.
+- **8, time to the peak of the twitch of the plantar flexors**
+  ([doi:10.14814/phy2.15802](https://doi.org/10.14814/phy2.15802), CC BY 4.0). 10 men, 25.7 ± 7.2 years, in the
+  neutral temperature (muscle at 33 °C). Prone, the knee extended, the ankle at 90°; a pulse of 0.5 ms on the
+  tibial nerve, 10% above the plateau of the twitch. From the pulse to the peak of the torque, low-pass at 25
+  Hz (fourth order, forwards and backwards), the mean of three twitches.
+  - *ReMoto:* the same calculation on the torque of the soleus and the two gastrocnemii; one twitch, because at
+    rest the three are the same.
+  - *Scenario:* `h-reflex-m-wave`, with that pulse, above the threshold of every motor axon, and 500 ms long.
+- **9, H reflex at 1.5 times the motor threshold** (the source, the people and the runs of 7): the size of the H
+  reflex, peak to peak, in % of the largest M wave.
+- **10, second H reflex over the first**
+  ([doi:10.1371/journal.pone.0227057](https://doi.org/10.1371/journal.pone.0227057), CC BY 4.0, its table S1).
+  The 10 people with no injury, 28.6 ± 5.1 years. Supine, at rest; two equal pulses of 1 ms on the tibial nerve,
+  100 ms apart, at the current of the ascending limb that gives an H reflex of 25% of Mmax; 10 pairs, 15 s
+  apart. The mean size of the second over that of the first. The depression of the Ia synapses was tuned with
+  trains of 0.1 to 5 Hz: this interval is outside them.
+  - *ReMoto:* the same pairs and the same ratio.
+  - *Scenario:* `h-reflex-depression`, with the pairs in place of the train.
+- **11, latency of the H reflex** ([doi:10.7759/cureus.59083](https://doi.org/10.7759/cureus.59083), CC BY 4.0).
+  The 305 healthy people of 18 to 35 years, the right leg; the sex of this group is not given. Prone, the knee
+  at 20° of flexion; pulses of 1 ms on the tibial nerve at the knee, at the current of the largest H reflex.
+  From the start of the pulse to the point where the H wave leaves the baseline, marked by eye. These people
+  are short (166 ± 7 cm in the whole sample of 784), and samples of taller ones give 2 to 3 ms more.
+  - *ReMoto:* `latency` of `evoked_response` in pyremoto, which starts the response at 5% of its first peak.
+  - *Scenario:* `h-reflex-m-wave`, at the current of its largest H reflex.
+- **12, latency of the first response of the soleus to a stretch**
+  ([doi:10.1371/journal.pone.0158721](https://doi.org/10.1371/journal.pone.0158721), CC BY 4.0). 12 men, 25.8 ±
+  3.8 years, with no cue of the perturbation. Standing; the two footplates turn 10° toes up at about 200°/s, 20
+  times, 10 to 20 s apart. The first time that the mean of the rectified EMG passes that of the 100 ms before
+  the stretch by 3 SD.
+  - *ReMoto:* the same calculation over 20 stretches in one run.
+  - *Scenario:* `legacy-stretch-reflex` with the profile: the imposed angle, 10° at a constant 200°/s, and a
+    torque of plantar flexion of 10% of the maximum. The article gives neither the torque nor the acceleration.
+    Six of its people had the same latency lying supine (43.3 ± 0.9 ms, mean ± standard error), so the torque is
+    not expected to decide it.
+
+**What the list does not test.** The size of the stretch reflex is not in it: no source that was never used
+gives it with the condition and the calculation. The common input is not there either, for the reason given
+below. Some of these measures already have a value of the model, in the description of a scenario or in these
+notes, such as the latency of the H reflex and the time to the peak of the force of the soleus alone. None was
+compared with people, and the choice was made by the criteria above, not by those values.
+
+**The reserves.** If a source of the list is lost before the tag, its place goes to the first reserve of the
+same group that is still unused and repeats no phenomenon left in the list.
+
+| Group | Phenomenon | Source | Value in people | Why it is a reserve |
+|---|---|---|---|---|
+| motor pool | brace height, TA | Ugliara et al. (2026) | 34.6, 39.5, 44.1% (quartiles, 21 people) | like the ΔF, it measures the persistent inward current |
+| motor pool | variation of the intervals, SOL, at 10% | Contreras-Hernandez et al. (2024), CC BY 4.0 | 13.4 ± 3.6% (mean ± SD, 25 people) | the number of people behind the value is not clear; in the place of 4 |
+| motor pool | peak rate and brace height, SOL | Popesco et al. (2026), caffeine | 9.3, 10.2, 11.1 pps (17 people); 35.9, 43.1, 51.1% (15) | placebo before the stimulation; the article could not be read |
+| motor pool | common input, MG | Hamard et al. (2023), data CC BY 4.0 | z of the coherence 3.56, 4.04, 5.22 (18 men) | the level of force, 20 to 40%, is not given per person, and the z grows with the length of the recording, which is not given |
+| nerve | time to the peak of the twitch, TA | Inglis et al. (2017), CC BY 4.0 | 68.7 ± 7.5 ms (20 men) | the same phenomenon as 8; the width of the pulse is not given |
+| nerve | number of motor units, TA | Almokdad et al. (2023), data CC BY 4.0 | 123, 152, 166 units (37 people) | almost an input of the model; only the abstract was read |
+| H reflex | V wave in the maximal contraction, SOL | Brietzke et al. (2026), CC BY 4.0 | 0.44 ± 0.18 of the M wave (30 people) | missing points were filled with averages |
+| H reflex | Hmax/Mmax, TA, at 10% | Unger et al. (2019), CC BY 4.0 | 11.2 ± 8.0% (18 people) | 10 people with no reflex to measure were left out |
+| stretch reflex | intrinsic stiffness, standing | Reynolds et al. (2024), CC BY 4.0 | 4.36, 5.04, 5.87 N·m/° for the two legs (16 people) | mechanical, not a reflex; the torque is not given |
+| stretch reflex | size of M1, SOL, standing | Thompson et al. (2019), CC BY 4.0 | 1.7 ± 0.6% of Mmax (9 people) | the window of the measure is not given |
+
+**Candidates of issue #190 that did not enter.** The article of Bontemps et al. gives only the means of a
+statistical model, and its files, 7.3 GB, were not downloaded. Two of the participants of Rossato et al. have
+the codes of two of `hug2021jap`, which was used. The files of Brownson-Smith et al. (2025) could not be opened
+on 2026-12-23, and the SD of its latency, 6.5 ms, is about three times that of the other samples.
+
+### 42.3 The rules
+
+- **The value of the model.** For each seed, the same calculation as for one participant, such as the
+  median over the units. `subjectSeed` is not set, so each seed is another person of the model
+  (section 12).
+- **A hit.** The median over seeds 1 to 5 falls between the first and the third quartile of the people,
+  limits included, at the step of the scenario and also at half that step, with the same seeds and the
+  same command.
+- **The quartiles** are of the people, never of the pooled units: first one value per participant, then
+  the quartiles. Where the source gives only the mean and the SD between participants, they are the mean
+  ± 0.67 SD, and the table of section 42.2 marks it; a standard error between participants gives the SD by
+  √n. An SD or a standard error between units does not serve.
+- **The level of force** is the same fraction of the maximal torque as in the people. The maximal torque
+  of the model is measured once, in the frozen version, in the posture of the experiment.
+- **The stimulus** is set as in the people, as a multiple of the motor threshold or a fraction of Mmax
+  or Hmax, with the same background contraction.
+- **The units.** One rule for each measure, which a program can apply. By default, in each seed, the K
+  largest units that fire, by the force of the twitch, K being the median number of units per person in the recording. The result
+  with all the units is published too, and does not count.
+- **Reserved.** From the day this section is on `master`, nobody compares ReMoto with a measure of the
+  list, nor with another number of a source of the list or of the reserves, in any issue. If it happens,
+  the source becomes *compared* and is replaced. The code of the analysis is tested only with synthetic
+  data or with sources already used.
+- **Frozen.** One tag holds the profile, the configurations, the code of the analysis and the version of
+  the engine, before the first run against the data.
+- **Changes.** Before the tag, only by a dated note in section 42.5 with the reason, and never because of
+  a result of the model. After the tag nothing changes. A measure that cannot be run, or for which the
+  model gives no value, is a miss. If a defect of the analysis is found after the run, both results are
+  published.
+- **Published with the count:** how far the model is from the median of the people in each measure, in
+  interquartile ranges.
+
+### 42.4 The provisional decisions
+
+These are recommendations that were adopted to have a complete protocol. They are provisional: the
+authors can change them until the tag, by a dated note.
+
+- **The descending command.** For each level of force the command is found again by the torque alone, to
+  within 1% of the maximal torque, before any other output is read. A person in the experiment does the
+  same: follows a target of force. Everything else in the command (its distribution, its slow input, the
+  noise of each motoneuron) stays as in the profile. Today the profile has no command (section 37.1), so it
+  is that of the scenario of each measure in section 42.2; if version 2 of the profile fixes one for each
+  muscle (issue #186), that one takes its place in every measure of the muscle, by a dated note.
+- **Who the model stands for:** the median person. The spread of the people is already in the rule of the
+  hit.
+- **How many hits are enough:** in each of the four groups, at least half of its own measures: 3 of the 6 of
+  the motor pool, 1 of the 2 of the nerve, 2 of the 3 of the H reflex and the one of the stretch reflex. Each
+  group has its own verdict. It is a low bar. A person taken at random hits each measure about half of the
+  time, so it asks the model to be a plausible person, not the median one. A model with a chance of one in four
+  in each measure, and independent ones, still passes the motor pool 17% of the time, the nerve 44%, the H
+  reflex 16% and the stretch reflex 25%: a pass of the nerve or of the stretch reflex says little by itself.
+- **If data are missing.** The list has enough for the four groups today. If the motor pool falls below five
+  measures, first a reserve, then the same phenomenon in a second muscle, from another study; with fewer than
+  five even so, the gate gives the hits of the motor pool with no verdict, and what replaces it is decided
+  here before the tag. If the stretch reflex loses its measure and its reserves, the loop is declared outside
+  the validity (issue #187). Until then the pass of that group covers the latency only, not the size of the
+  reflex.
+- **The torque of measure 12**, 10% of the maximum, which its source does not give.
+
+### 42.5 The dated notes
+
+None yet. A change to the list or to the rules before the tag is written here, with its date and its
+reason.

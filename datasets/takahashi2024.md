@@ -20,8 +20,8 @@ this repository, and its data serve only for comparison.
   co-activation index. COP: SD, ellipse, mean frequency and mean velocity, AP and ML. Also the heart
   rate and the SAM scales (arousal and valence). There is no raw EMG and no COP signal.
 - Force or torque: none.
-- Used for: issue #102, for comparison only, of the orders of magnitude of the co-activation and of
-  the postural sway.
+- Used for: nothing yet. Downloaded for issue #102 (the orders of magnitude of the co-activation and of the
+  postural sway); no comparison with ReMoto was made (`MODEL-NOTES.md`, sections 25 and 42.1).
 - Problems: issue #102 expected EMG of SOL and TA at 1 kHz; the OSF project holds only the final
   variables. The raw data, if they exist, are elsewhere. No file describes the 6 conditions.
 

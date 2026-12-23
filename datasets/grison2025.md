@@ -30,8 +30,9 @@ the files that were read.
   - No intramuscular channel.
 - Force or torque: yes: the voltage of the load cell (V, with no calibration factor in the metadata)
   and the performed torque, in %MVC.
-- Used for: issue #94, decomposed discharges of the TA at 10 levels of force. The discharges are not
-  in this copy: the EMG has to be decomposed.
+- Used for: nothing yet. Downloaded for issue #94 (discharges of the TA at 10 levels of force); no comparison
+  with ReMoto was made (`MODEL-NOTES.md`, section 42.1). The discharges are not in this copy: the EMG has to be
+  decomposed.
 - Problems:
   - no run has a label of intramuscular EMG; the Dataverse copy is surface only;
   - the grids are called `Grid8` and `Grid9` in `_channels.tab`, and `Grid1` and `Grid2` in

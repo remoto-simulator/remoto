@@ -19,8 +19,8 @@ the files that were read.
   participant: the extra and the mean torque of the WPHF, sustained EMG, MVC, voluntary activation,
   H and M of SOL and GM, cramp threshold frequency and force-tracking error.
 - Force or torque: values per participant; there is no signal.
-- Used for: issue #96, ΔF and SSD of the soleus, controls against participants susceptible to
-  cramps.
+- Used for: nothing yet. Downloaded for issue #96 (ΔF and SSD of the soleus, controls against participants
+  susceptible to cramps); no comparison with ReMoto was made (`MODEL-NOTES.md`, section 42.1).
 - Problems:
   - there is no CSV of the `Data` sheet: `Data_cramp_data.csv` holds the `MU_analysis` sheet;
   - `Data_cramp_MU.csv` and `Data_cramp_MUpair.csv` are the same file, the pairs;
