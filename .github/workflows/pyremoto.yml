@@ -46,11 +46,12 @@ jobs:
           python-version: "3.12"
       - name: Build the runner
         run: ./mvnw -B -q -pl remoto-cli -am package -DskipTests
-      - name: Check that the runner says what the tag says
+      - name: Check that the runner and pyremoto say what the tag says
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           says=$(java -jar remoto-cli/target/remoto-cli.jar --version | sed -n 1p)
           [ "$says" = "ReMoto ${GITHUB_REF_NAME#v}" ] || { echo "::error::the runner says '$says' on ${GITHUB_REF_NAME}"; exit 1; }
+          grep -q "^__version__ = \"${GITHUB_REF_NAME#v}\"" python/src/pyremoto/__init__.py || { echo "::error::pyremoto has another version than ${GITHUB_REF_NAME}"; exit 1; }
       - name: Build the package
         run: python scripts/pyremoto-wheel.py -o out/dist
       - name: Run the runner alone, to compare with

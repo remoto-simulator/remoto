@@ -22,6 +22,10 @@ pip install "pyremoto[analysis]"    # + filters and the measures of a steady con
 pip install "pyremoto[datasets]"    # + the readers of the public datasets (SciPy, h5py)
 ```
 
+The package has the version of ReMoto: `pip install pyremoto==4.10.0` installs ReMoto 4.10.0, so a
+script can name the version that made its results. The Python interface may still change in a minor
+release (4.10 to 4.11), and the [changelog](https://github.com/remoto-simulator/remoto/blob/master/CHANGELOG.md) says so.
+
 `python -m pyremoto version` says which runner and which Java it uses, and the version of the engine.
 jdk4py has Java for Linux and macOS (x86-64 and arm64) and for Windows (x86-64). On another machine,
 such as Windows on ARM, install Java 25 apart.
@@ -309,7 +313,7 @@ run["force-SOL"]                           # any output by its name, in the form
 (`forca-SOL`, `disparos-soma-SOL`), and they do not change. pyremoto takes each output by an English
 name too (`force-SOL`, `spikes-soma-SOL`), in `run[...]`, in every reader, in the exports and in the
 measures of a sweep, a calibration or a batch: `"mean(force-SOL,1000,5000)"`. Both give the same
-data, so a script written with the names of the files runs as it is (before pyremoto 0.14.0 they
+data, so a script written with the names of the files runs as it is (before 4.10.0 they
 were the only ones), and an unknown name is an error that says the closest ones. The kinds are
 `"series"`, `"spikes"` and `"table"` (`serie`, `disparos` and `tabela` in the files).
 `run.outputs()` and `python -m pyremoto info` show the two names; the whole table is in [the

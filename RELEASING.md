@@ -69,17 +69,19 @@ the version online. `.github/workflows/pyremoto.yml` builds it, installs it on L
 Java and no copy of the repository, runs a scenario, compares the results with those of the command line,
 bit for bit, and, on a tag, publishes it.
 
-- **pyremoto has a version of its own**, in `python/src/pyremoto/__init__.py`, and PyPI takes each version
-  once. Raise it at least once between two releases, even if only the engine changed. The release
-  script refuses to go on otherwise. `python -m pyremoto version` shows the two versions.
+- **pyremoto has the version of ReMoto**, in `python/src/pyremoto/__init__.py`, so `pip install
+  pyremoto==X.Y.Z` installs ReMoto X.Y.Z. The release script sets it with that of the poms; between
+  releases it is `X.Y.Z.dev0`, the `X.Y.Z-SNAPSHOT` of Python. A test fails if the two do not agree. A
+  correction that is only in pyremoto is a PATCH release of ReMoto.
 - **Before the first time**, the maintainer, with an account on PyPI:
   1. In *Your projects → Publishing*, adds a pending publisher of GitHub: project `pyremoto`, owner
      `remoto-simulator`, repository `remoto`, workflow `pyremoto.yml`, environment `pypi`. No token is
      created or stored.
   2. Does the same on TestPyPI, a separate site with a separate account, with the environment `testpypi`,
      and rehearses: *Actions → pyremoto → Run workflow*, with *Publish on TestPyPI* ticked. Then, in a new
-     virtual environment, `pip install -i https://test.pypi.org/simple/ --extra-index-url
-     https://pypi.org/simple/ pyremoto`.
+     virtual environment, `pip install numpy requests jdk4py` and
+     `pip install --no-deps --pre -i https://test.pypi.org/simple/ pyremoto`. In two steps, because
+     anyone can put a package with the name of another one on TestPyPI. Each version goes there once.
   3. Creates the variable that turns the publication on: `gh variable set PYPI_PUBLISH --body true`.
 - **While the variable is not `true`**, the tag builds and checks the package and does not publish it, and
   the release script stops, because the guide says `pip install pyremoto`. `-no-pypi` releases anyway.
@@ -170,6 +172,8 @@ node scripts/search-index.mjs
    ./mvnw versions:set -DnewVersion=X.Y.Z -DprocessAllModules=true -DgenerateBackupPoms=false
    ```
 
+   - In `python/src/pyremoto/__init__.py`, set `__version__` to `X.Y.Z`.
+
    - In `CHANGELOG.md`, rename *Unreleased* to `X.Y.Z (YYYY-MM-DD, h:mm AM|PM UTC±hh:mm)`, with the
      hour in the English way, keep its engine version line, and open a new, empty *Unreleased* above
      it.
@@ -219,6 +223,8 @@ node scripts/search-index.mjs
    ```bash
    ./mvnw versions:set -DnewVersion=X.(Y+1).0-SNAPSHOT -DprocessAllModules=true -DgenerateBackupPoms=false
    ```
+
+   In `python/src/pyremoto/__init__.py`, `__version__` is then `X.(Y+1).0.dev0`.
 
    Commit as `Start X.(Y+1).0-SNAPSHOT` and push. A `master` that still says `X.Y.Z` after the
    release would claim to be the release.

@@ -157,6 +157,14 @@ def test_version_says_what_is_missing(monkeypatch, tmp_path, capsys):
     assert said.out.startswith("pyremoto ") and "remoto-cli.jar not found" in said.err
 
 
+def test_the_version_is_that_of_remoto():
+    """pip install pyremoto==X.Y.Z installs ReMoto X.Y.Z, and a -SNAPSHOT is the .dev0 of Python."""
+    pom = (Path(__file__).resolve().parents[2] / "pom.xml").read_text(encoding="utf-8")
+    remoto = re.search(r"<artifactId>remoto-parent</artifactId>\s*<version>([^<]+)</version>", pom)[1]
+    init = Path(__file__).resolve().parents[1] / "src/pyremoto/__init__.py"
+    assert f'__version__ = "{remoto.replace("-SNAPSHOT", ".dev0")}"' in init.read_text(encoding="utf-8")
+
+
 # ---------------------------------------------------------------- the documentation
 
 

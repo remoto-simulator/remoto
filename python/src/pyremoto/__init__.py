@@ -14,7 +14,8 @@ a muscle of a run, whose true discharges are known.
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.15.0"
+# The version of ReMoto, which scripts/deploy.sh sets with that of the poms: 4.10.0.dev0 is 4.10.0-SNAPSHOT.
+__version__ = "4.10.0.dev0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402

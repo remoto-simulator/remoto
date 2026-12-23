@@ -192,7 +192,13 @@ JS
 # ------------------------------------------------------------------------------------------------
 version_of_pom() { ./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout 2>/dev/null; }
 engine_at() { git show "$1:$ENGINE_SOURCE" 2>/dev/null | sed -n 's/.*String VERSION = "\([^"]*\)".*/\1/p'; }
-pyremoto_at() { git show "$1:$PYREMOTO" 2>/dev/null | sed -n 's/^__version__ = "\([^"]*\)".*/\1/p'; }
+# set_version <X.Y.Z or X.Y.Z-SNAPSHOT>: in the poms, and in pyremoto, where a SNAPSHOT is a .dev0
+set_version() {
+  ./mvnw -B -q versions:set -DnewVersion="$1" -DprocessAllModules=true -DgenerateBackupPoms=false
+  sed "s/^__version__ = \"[^\"]*\"/__version__ = \"${1/-SNAPSHOT/.dev0}\"/" "$PYREMOTO" > "$PYREMOTO.new"
+  mv "$PYREMOTO.new" "$PYREMOTO"
+  grep -q "^__version__ = \"${1/-SNAPSHOT/.dev0}\"" "$PYREMOTO" || die "could not set the version of $PYREMOTO"
+}
 semver_ok() { [[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
 # 0 if $1 > $2, both X.Y.Z
 semver_gt() {
@@ -374,10 +380,6 @@ if [ -n "$RESULT_COMMITS" ]; then
 fi
 [ "$ENGINE_LOGGED" = "$ENGINE_NOW" ] || problem "CHANGELOG.md says engine ${ENGINE_LOGGED:-(none)} under Unreleased, the code says $ENGINE_NOW"
 
-# pyremoto carries the runner, so each release is another package, and PyPI takes each version once.
-PY_NOW=$(pyremoto_at HEAD)
-[ "$PY_NOW" != "$(pyremoto_at "$PREV")" ] \
-  || problem "pyremoto is still $PY_NOW, its version in $LAST_TAG: raise __version__ in $PYREMOTO"
 if $PYPI && [ "$(gh variable get PYPI_PUBLISH 2>/dev/null || true)" != true ]; then
   problem "pyremoto does not go to PyPI, and the guide says pip install pyremoto: see RELEASING.md, or use -no-pypi"
 fi
@@ -413,7 +415,7 @@ RELEASED_AT="$(LC_ALL=C date '+%F, %-I:%M %p') UTC$(date '+%:z')"
 echo
 echo "  release           $RELEASE   (tag v$RELEASE, previous $LAST_TAG)"
 echo "  engine version    $ENGINE_NOW"
-echo "  pyremoto          $PY_NOW$($PYPI || echo '   (not on PyPI)')"
+echo "  pyremoto          $RELEASE$($PYPI && echo '   (on PyPI, and a version there cannot be replaced)' || echo '   (not on PyPI)')"
 echo "  then master is    $NEXT"
 echo "  DOI on Zenodo     $($DOI && echo yes || echo 'no (add later with -doi-only v'"$RELEASE"')')"
 if [ -n "$RESULT_COMMITS" ]; then
@@ -456,9 +458,9 @@ if ! ./mvnw -B -q -pl remoto-web -am test -Dtest=SearchSourcesExportTest -Dsuref
 fi
 
 # 1. The release commit.
-./mvnw -B -q versions:set -DnewVersion="$RELEASE" -DprocessAllModules=true -DgenerateBackupPoms=false
+set_version "$RELEASE"
 js release "$RELEASE" "$RELEASED_AT"
-git add pom.xml '*/pom.xml' CHANGELOG.md docs/assets/search $VALIDITY_PAGES
+git add pom.xml '*/pom.xml' "$PYREMOTO" CHANGELOG.md docs/assets/search $VALIDITY_PAGES
 git commit -q -F - <<EOF
 Release $RELEASE
 
@@ -481,9 +483,9 @@ git push -q --atomic origin master "v$RELEASE"
 say "pushed v$RELEASE: the CI tests it and deploys it to production"
 
 # 4. Open the next version on the same day.
-./mvnw -B -q versions:set -DnewVersion="$NEXT" -DprocessAllModules=true -DgenerateBackupPoms=false
+set_version "$NEXT"
 js next "$NEXT_BASE" "$NEXT" "$ENGINE_NOW"
-git add pom.xml '*/pom.xml' CHANGELOG.md
+git add pom.xml '*/pom.xml' "$PYREMOTO" CHANGELOG.md
 git commit -q -F - <<EOF
 Start $NEXT
 

@@ -178,6 +178,10 @@ print(f"{force.values[force.times_ms &gt;= 250].mean():.1f} {force.unit}")   <sp
           <p class="mt-11">Section <a href="#python">8</a> has the rest of the package. Java comes this way on Linux and
             macOS (x86-64 and arm64) and on Windows (x86-64); on another machine, such as Windows on ARM, install Java
             25 apart.</p>
+          <p>The package has the version of ReMoto: <code>pip install pyremoto==4.10.0</code> installs ReMoto 4.10.0, so
+            a script can name the version that made its results. The Python interface may still change in a minor
+            release, and the <a href="https://github.com/remoto-simulator/remoto/blob/master/CHANGELOG.md">changelog</a>
+            says so.</p>
           <p>The command line is a JAR built from the repository. It needs <b>JDK 25</b>; Maven comes through the
             wrapper in the repository.</p>
         </div>

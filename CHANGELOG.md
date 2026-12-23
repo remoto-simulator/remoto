@@ -31,7 +31,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - The runner of the package is the last one looked for, after `jar=`, `REMOTO_JAR` and `remoto-cli/target/`, so a
     build of one's own is still used; and Java the same, after `java=`, `REMOTO_JAVA`, `JAVA_HOME` and the `PATH`.
   - `python -m pyremoto version` shows the versions of pyremoto and of the engine, and which runner and Java it uses.
-  - pyremoto 0.15.0. It keeps a version of its own, which goes up at each release of ReMoto.
+  - **pyremoto has the version of ReMoto from now on**: after 0.13.0, which was in the repository at 4.9.0, comes
+    4.10.0, and `pip install pyremoto==4.10.0` installs ReMoto 4.10.0. The Python interface may still change in a
+    minor release, and this file says so.
 - **The files of a release on GitHub** (issue #182): the web program, the command line, the package of pyremoto, the
   licences of the libraries with the source code of JFreeChart, and the SHA-256 of each file. It is for the releases
   that get a DOI, which are the ones published there.
@@ -57,7 +59,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 - **The outputs of a run have English names in pyremoto** (issue #199). `run["force-SOL"]` is `run["forca-SOL"]`,
   `run["spikes-SOL"]` is `run["disparos-SOL"]`, and so on for every output the engine writes; the table is in the
-  guide, in both languages, and in `output_names.json`. pyremoto 0.14.0 takes either name in `run[...]` (new, it
+  guide, in both languages, and in `output_names.json`. pyremoto takes either name in `run[...]` (new, it
   opens an output of any kind), in the readers, in the exports to Neo and NWB and in the measures of `sweep_local`,
   `calibrate`, `cmap_scan` and the batches of a server; the kinds are `series`, `spikes` and `table`. The lists show
   the English name with that of the file beside it, and an unknown name is an error that says the closest ones. The
