@@ -2,8 +2,11 @@ package br.remoto.web;
 
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
+import br.remoto.web.sim.SimulationService;
 import com.jayway.jsonpath.JsonPath;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,7 +22,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -57,6 +62,20 @@ class FormerScenarioIntegrationTest {
 
     @Autowired
     MockMvc mvc;
+
+    @Autowired
+    SimulationService simulations;
+
+    private final List<String> runs = new ArrayList<>();
+
+    /** The runs leave before the temporary folder is deleted: Windows does not delete an open file. */
+    @AfterEach
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+    void theRunsLeave() throws InterruptedException {
+        while (runs.stream().anyMatch(simulations::isActive)) {
+            Thread.sleep(50);
+        }
+    }
 
     @Test
     void theApiSaysWhatToUseInstead() throws Exception {
@@ -144,8 +163,7 @@ class FormerScenarioIntegrationTest {
         String id = JsonPath.<List<String>>read(imported, "$.created[*].id").getFirst();
         assertThat(id).as("a copy has an id of its own").isNotEqualTo(FORMER);
 
-        mvc.perform(post("/api/runs").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"scenarioId\":\"" + id + "\"}")).andExpect(status().is2xxSuccessful());
+        submit("{\"scenarioId\":\"" + id + "\"}", session);
     }
 
     /** A run made with the scenario while it was public: the results do not call it deleted. */
@@ -161,10 +179,16 @@ class FormerScenarioIntegrationTest {
     private String runUnder(String id, MockHttpSession session) throws Exception {
         Scenario before = new JsonCodec().read(Path.of("..", "scenarios", USE + ".json"), Scenario.class)
                 .withDuration(5).withId(id);
+        return submit("{\"scenario\":" + new String(new JsonCodec().toBytes(before),
+                java.nio.charset.StandardCharsets.UTF_8) + "}", session);
+    }
+
+    private String submit(String body, MockHttpSession session) throws Exception {
         String run = mvc.perform(post("/api/runs").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"scenario\":" + new String(new JsonCodec().toBytes(before),
-                                java.nio.charset.StandardCharsets.UTF_8) + "}"))
+                        .content(body))
                 .andExpect(status().is2xxSuccessful()).andReturn().getResponse().getContentAsString();
-        return JsonPath.read(run, "$.runId");
+        String id = JsonPath.read(run, "$.runId");
+        runs.add(id);
+        return id;
     }
 }

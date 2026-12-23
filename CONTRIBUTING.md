@@ -151,6 +151,17 @@ Without `-Dremoto.full=true` both tests are skipped, so `./mvnw -B verify` does 
 
 The full-duration references follow the rule of the 40 ms ones. They are generated on Linux (the workflow, with *print* ticked, writes `references.properties` in the artifact `full-duration-hashes-ubuntu-latest-*`) and checked on Linux and Windows. A line of `full-duration-scenarios.properties` changes only in the commit of an engine correction that changes results on purpose, the one that changes the engine version and adds the line under *Results changed* in the CHANGELOG; a new public scenario gets its line in the commit that adds it.
 
+### The weekly look at the security advisories
+
+`.github/workflows/advisories.yml` runs once a week (Mondays, 06:30 UTC) and on demand. It lists the libraries of the JARs and of the pages, and looks each one up in [osv.dev](https://osv.dev). The run is red when one of them has an advisory, and the log says which one, what it is about and the version with the fix. No push or release waits for it. To run it locally:
+
+```bash
+./mvnw -B compile dependency:list -DincludeScope=runtime -DappendOutput=true -DoutputFile="$PWD/target/libraries.txt"
+python scripts/advisories.py target/libraries.txt
+```
+
+`-DappendOutput=true` adds to the file, so delete it before running again. The way out is a newer version of the library; Spring Boot sets the version of most of them. When no release has the fix and the advisory does not reach ReMoto, it goes in `ACCEPTED`, in the script, with the reason. A folder new in `static/vendor` needs its npm name in the same script.
+
 When this workflow is red:
 
 1. Read the assertion message of the job: it names the scenario and says what the failure means.

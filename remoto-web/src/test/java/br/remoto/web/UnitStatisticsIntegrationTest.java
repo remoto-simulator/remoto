@@ -4,6 +4,7 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.JsonCodec;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -14,9 +15,12 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
@@ -54,7 +58,17 @@ class UnitStatisticsIntegrationTest {
     @Autowired
     MockMvc mvc;
 
+    /**
+     * The address that reads and then writes. The simulation is asked from another one: the limit
+     * gives a write back every 30 s, and a run slower than that would let the third write through.
+     */
+    private static final RequestPostProcessor READER = request -> {
+        request.setRemoteAddr("10.1.0.1");
+        return request;
+    };
+
     @Test
+    @Timeout(value = 10, unit = TimeUnit.MINUTES)
     void aViewWithAReferenceIsAskedByPostAndIsARead() throws Exception {
         JsonCodec codec = new JsonCodec();
         Scenario base = codec.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
@@ -62,7 +76,6 @@ class UnitStatisticsIntegrationTest {
         String scenario = new String(codec.toBytes(new Scenario(null, "units", "", Scenario.CURRENT_SCHEMA_VERSION,
                 base.seed(), 700, base.stepMs(), base.engine(), base.legacy())), StandardCharsets.UTF_8);
         MockHttpSession session = new MockHttpSession();
-        // the first of the two writes this address may make in a minute
         String body = mvc.perform(post("/api/runs").session(session).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"scenario\":" + scenario + "}"))
                 .andExpect(status().isAccepted()).andReturn().getResponse().getContentAsString();
@@ -87,7 +100,8 @@ class UnitStatisticsIntegrationTest {
         // More reads by POST than the two writes a minute this address has: each change of a menu
         // asks for one, and none of them writes.
         for (int i = 0; i < 5; i++) {
-            mvc.perform(post(view).session(session).with(csrf()).param("type", "neural").param("element", "mns")
+            mvc.perform(post(view).session(session).with(csrf()).with(READER)
+                            .param("type", "neural").param("element", "mns")
                             .param("nucleus", "SOL").param("neuron", "todos").param("graphic", "unitRate")
                             .param("unitFrom", "200").param("reference", "6.5,7.2,8,8.8,9.5,10.4,11.6,13"))
                     .andExpect(status().isOk())
@@ -97,7 +111,8 @@ class UnitStatisticsIntegrationTest {
                     .andExpect(jsonPath("$.numbers.coverage", greaterThan(0.0)));
         }
 
-        mvc.perform(post(view + ".csv").session(session).with(csrf()).param("type", "neural").param("element", "mns")
+        mvc.perform(post(view + ".csv").session(session).with(csrf()).with(READER)
+                        .param("type", "neural").param("element", "mns")
                         .param("nucleus", "SOL").param("neuron", "todos").param("graphic", "unitRate")
                         .param("unitFrom", "200").param("reference", "6.5,7.2,8,8.8,9.5,10.4,11.6,13"))
                 .andExpect(status().isOk())
@@ -117,24 +132,25 @@ class UnitStatisticsIntegrationTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail", containsString("two different values")));
 
-        // the writes of the address are still two: the second passes, the third does not
-        mvc.perform(post("/api/scenarios").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                .content(scenario)).andExpect(status().isCreated());
-        mvc.perform(post("/api/scenarios").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
-                .content(scenario)).andExpect(status().isTooManyRequests());
+        // the writes of the address are still two: the third one does not pass
+        for (int i = 0; i < 2; i++) {
+            mvc.perform(post("/api/scenarios").session(session).with(csrf()).with(READER)
+                    .contentType(MediaType.APPLICATION_JSON).content(scenario)).andExpect(status().isCreated());
+        }
+        mvc.perform(post("/api/scenarios").session(session).with(csrf()).with(READER)
+                .contentType(MediaType.APPLICATION_JSON).content(scenario)).andExpect(status().isTooManyRequests());
     }
 
+    /** Waits as long as the simulation takes: only the time limit of the test cuts it. */
     private String waitUntilFinished(MockHttpSession session, String runId) throws Exception {
-        String status = "";
-        for (int i = 0; i < 1200; i++) {
+        while (true) {
             String body = mvc.perform(get("/api/runs/" + runId).session(session)).andReturn().getResponse()
                     .getContentAsString();
-            status = JsonPath.read(body, "$.run.status");
-            if (status.equals("DONE") || status.equals("FAILED") || status.equals("CANCELED")) {
+            String status = JsonPath.read(body, "$.run.status");
+            if (Set.of("DONE", "FAILED", "CANCELED").contains(status)) {
                 return status;
             }
             Thread.sleep(50);
         }
-        return status;
     }
 }

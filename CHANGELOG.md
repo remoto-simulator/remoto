@@ -109,6 +109,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - `remoto converge` wrote its numbers with a comma on a system in Portuguese (`1,900 ms`), and the files, the options and
   the other commands have the point: the point is the decimal mark of the command line on any system (issue #181).
 
+### Security
+
+- **Spring Boot 4.1.4, from 4.1.2** (issue #203). Two libraries of 4.9.0 have a critical advisory, and ReMoto uses
+  neither of the affected parts: CVE-2026-59414 is about the matchers of `EndpointRequest` and `PathRequest` of Spring
+  Boot, and CVE-2026-118028 about the `RewriteValve` of Tomcat. With the new version, no library of ReMoto has a known
+  advisory (2026-12-23, osv.dev). A job looks them up every week from now on. No result, page or option changes.
+
 ## 4.9.0 (2026-12-23, 10:52 AM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.

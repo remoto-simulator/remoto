@@ -83,7 +83,7 @@ jobs:
       # long enough to compare one weekly run with the four before it.
       - name: Keep the hashes and the cost table
         if: always() && matrix.part != 'bistability'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: full-duration-hashes-${{ env.name }}
           path: |
@@ -101,7 +101,7 @@ jobs:
       # differs; what has to last is the hashes artifact above, which is small.
       - name: Keep the outputs of the runs that differ
         if: always() && matrix.part != 'bistability'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: full-duration-outputs-${{ env.name }}
           path: remoto-core/target/full-duration/csv/

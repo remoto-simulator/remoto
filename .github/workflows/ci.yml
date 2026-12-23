@@ -247,7 +247,7 @@ jobs:
       # de 0,5 GB, e um dia de dois pushes chegava a dez cópias.
       - name: Guardar o JAR desta versão
         if: steps.config.outputs.pronto == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: remoto-web-jar
           path: remoto-web/target/remoto-web-*.jar

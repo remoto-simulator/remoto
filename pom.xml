@@ -14,7 +14,7 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version>
+    <version>4.1.4</version>
     <relativePath/>
   </parent>
 
@@ -45,8 +45,8 @@
     <picocli.version>4.7.7</picocli.version>
     <jfreechart.version>1.5.6</jfreechart.version>
     <!--
-      A linha 3.x do springdoc é a feita para o Spring Boot 4; a 3.2.0 é construída sobre o
-      Boot 4.1.2, a versão do parent acima. A 3.2.1 já é Boot 4.2 (swagger-core 3 / Jackson 3).
+      The 3.x line of springdoc is the one for Spring Boot 4. 3.2.0 is built on Boot 4.1, the
+      line of the parent above; 3.2.1 is already Boot 4.2.
     -->
     <springdoc.version>3.2.0</springdoc.version>
     <!--
