@@ -67,6 +67,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   calibrated scenario is not in the inventory. No parameter, result, reference or default changes.
   - The records of `popesco2026a`, `popesco2026b`, `grison2025`, `caillet2022` and `takahashi2024` in `datasets/`
     said what the data were downloaded for as if they had been used. They say now that no comparison was made.
+  - Two public datasets and seventeen articles on the ankle were added to the inventory (issue #205), read for the
+    calibration of version 2 of the profile: rates, ΔF and thresholds of the motor units, velocities of the axons,
+    maximal M waves and one measure of the reciprocal inhibition. The datasets are `luu2021` and `mesquita2022` in
+    `datasets/`. One article could be read only in its abstract. No value of them is used yet.
 
 - **The model of the ankle has a name, a version and a page: "ReMoto ankle model, version 1, under test"** (issue
   #189, first stage). The page (`/guide/ankle-model/`, in English and Portuguese) has every value of the profile of

@@ -907,7 +907,7 @@ computed for it, and none is given here.
 One row per source, a public dataset or an article, with its class:
 
 - **tuned:** a value of a scenario, of the profile or of the original program was chosen with it, or it
-  guides a calibration that is planned (issues #186 and #188);
+  guides a calibration that is planned (issues #186, #188, #200, #201 and #202);
 - **compared:** the validity matrix, these notes or an issue compares the model with a number of it;
 - **never used:** neither of the two. The fourth column says when it was only downloaded and described.
 
@@ -929,7 +929,7 @@ scenarios.
 | Kallio et al. (2013) | people; SOL | rates up to the maximal contraction | matrix; sections 2.1, 15.3, 23.8 and 23.10; A21, A22 and A41 | compared |
 | Rubinstein and Kamen (2005) | people; TA | rate at the maximal contraction | matrix; sections 23.6 and 23.7; A19 | compared |
 | Van Cutsem et al. (1997) | people; TA | rates in a ramp to the maximal contraction | matrix; sections 23.6 and 23.7 | compared |
-| Hali, Zero and Rice (2020) | people; SOL and the gastrocnemii | rates at the maximal contraction | section 23.8 | compared |
+| Hali, Zero and Rice (2020) | 10 men; SOL and the gastrocnemii | rates at the maximal contraction; variation of the intervals at 25 to 100% MVC | section 23.8; the variation guides #202, and no value of it was used yet | tuned |
 | De Luca and Hostage (2010) | people; TA | recruitment range | section 23.6 | compared |
 | Datta, Farmer and Stephens (1991) | people; MG and others | short-term synchrony | section 21.4 | compared |
 | Caillet et al. (2022), `caillet2022` | 4 recordings of GM and TA, three of them from Hug | discharges, a rebuilt pool | only downloaded and described; the three recordings may be of people of `hug2021jap`, so it takes the class of that source | tuned |
@@ -1020,6 +1020,24 @@ scenarios.
 | Brownson-Smith et al. (2025); Bontemps et al., figshare 30385303 | 25 women; 18 people | H reflex; rates of the TA | candidates of issue #190 that did not enter the list | never used |
 | Rossato et al. (2021), figshare 15273906 | 14 people in plantar flexion; SOL, MG, LG | trains of the motor units | never used by itself, but two of its people have the codes of two of `hug2021jap`, so it takes the class of that source | tuned |
 | Orssatto et al. (2022) | the people of `orssatto2021`, by the article; SOL, TA | ΔF with a handgrip | never used by itself; it takes the class of `orssatto2021` | compared |
+| Luu, Jones and Collins (2021), `luu2021` | 8 people, 7 of them men; TA | current for 30% of the maximal M wave, maximal M wave, maximal torque | read for the calibration of #202 and #200 (#205); no value used yet. One author of Almokdad et al. (2023), a reserve of the gate that counts motor units; the file with these values is from June 2017, and nothing says that people are shared | tuned |
+| Mesquita et al. (2022), `mesquita2022` | 21 people; MG, SOL | ΔF, peak rate and thresholds of the MG, unit by unit; reciprocal inhibition in the EMG of the SOL | read for the calibration of #202 and for #201 (#205); no value used yet. Two authors of `orssatto2021`, one of them in two sources of the list; nothing says that people are shared | tuned |
+| Inglis and Gabriel (2020) and (2021) | 24 women and 24 men, the same in both; TA | rate and variation of the intervals at 20 to 100% MVC, force CV | read for the calibration of #202 and #200 (#205); no value used yet. The laboratory of Inglis et al. (2017), a reserve of the gate, with another sample | tuned |
+| Jenz et al. (2023) | 10 women and 10 men; TA, SOL, MG | rates at recruitment, peak and derecruitment, ΔF, to 30% MVC | read for the calibration of #202 (#205); no value used yet. One author of `popesco2026a`; nothing says that people are shared | tuned |
+| Jenz et al. (2026), preprint | 40 women; TA | ΔF and peak rate at 30, 50 and 70% MVC | read for the calibration of #202 (#205); no value used yet. One author of `popesco2026a`; nothing says that people are shared | tuned |
+| Lapole et al. (2024) | 20 men, those of an article of the same group of 2023; TA | ΔF, peak rate and thresholds at 20 and 50% MVC | read for the calibration of #202 (#205), in the preprint; no value used yet. One author of `popesco2026a` and one of `mesquita2022`; nothing says that people are shared | tuned |
+| Dalton et al. (2009) | 6 young men; SOL | rates at 25 to 100% MVC | not reached: only the abstract was read (#205). Kept for #202, so not for the gate | never used |
+| Graham (2014), thesis | 9 men; MG, LG | rate and torque at the maximal contraction, per person | read for the calibration of #200 and #202 (#205); no value used yet. The university of Hali, Zero and Rice (2020) | tuned |
+| Oya et al. (2009) | 4 men; SOL | recruitment range, rates at recruitment and derecruitment | read for the calibration of #202 and #200 (#205); no value used yet | tuned |
+| Jesunathadas et al. (2012) | 10 people, 44 units; TA | threshold, rate and variation of the intervals, unit by unit | read for the calibration of #202 (#205); no value used yet | tuned |
+| Gassel and Trojaborg (1964) | 24 people of 19 to 67 years; TA, SOL, gastrocnemius | velocity of the motor axons in the thigh, its slope with the temperature | read for the calibration of #202 (#205); no value used yet | tuned |
+| Abbruzzese et al. (1985) | 32 people, the leg warmed; SOL | velocity of the Ia and of the motor axons, by segment | read for the calibration of #202 and #188 (#205); no value used yet | tuned |
+| Zhu et al. (1992) | 7 of 10 people; SOL | velocity of the Ia and of the motor axons, per person | read for the calibration of #202 and #188 (#205); no value used yet | tuned |
+| Borg et al. (1978) | 13 people, 120 units; short extensor of the toes | velocity of the axon by type of unit | read for the calibration of #202 (#205); no value used yet | tuned |
+| Burke, Gandevia and McKeon (1983) | 10 people; SOL, tibial nerve | velocities of the Ia afferents, afferent volley of the tap and of the shock | read for the calibration of #202 and #188 (#205); no value used yet | tuned |
+| Lin et al. (2002) | 11 people; SOL | strength–duration of the Ia and motor axons | read for the calibration of #202 (#205); no value used yet | tuned |
+| Lanfranchi et al. (2026) | 13 men, those of Neyroud et al. (2013); SOL, MG, LG | maximal M wave | read for the calibration of #202 (#205); no value used yet. The laboratory of `popesco2026a`, with data of 2013 | tuned |
+| Fidancı et al. (2023) | 30 people; TA | maximal M wave | read for the calibration of #202 (#205); no value used yet | tuned |
 
 **Used only for their method, or only named**, so never used by the definition above: the paired units of
 the ΔF (Gorassini et al., 2002); the measures of spike trains (Rosenberg et al., 1989; Holt et al., 1996;
