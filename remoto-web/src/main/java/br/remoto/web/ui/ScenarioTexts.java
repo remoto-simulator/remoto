@@ -47,8 +47,13 @@ public class ScenarioTexts {
         this.catalog = catalog;
     }
 
-    /** The texts of a scenario as the list shows them. */
+    /** The texts of a scenario as the page shows them. */
     public record Texts(String name, String description, String search) {
+
+        /** The description in the parts the page shows it in. */
+        public ScenarioReading reading() {
+            return ScenarioReading.of(description);
+        }
     }
 
     /** The texts of each scenario, by id, in the language of this request. */

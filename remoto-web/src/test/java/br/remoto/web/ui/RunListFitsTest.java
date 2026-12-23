@@ -56,8 +56,7 @@ class RunListFitsTest {
 
     /**
      * Below the width of the table each run is a card that wraps. A failure means the cards are gone,
-     * or no longer wrap, or the sidebar is now wider than the width where the table comes back (the
-     * table did not fit in the sidebar: status, date, time and buttons alone take some 370 px).
+     * or no longer wrap (seed, status, date, time and buttons alone take some 450 px).
      */
     @Test
     void belowTheWidthOfTheTableEachRunIsACardThatWraps() throws IOException {
@@ -67,12 +66,7 @@ class RunListFitsTest {
         double breakPx = Double.parseDouble(query.group(1)) * 16;
         String cards = block(css, query.start());
 
-        Matcher sidebar = Pattern.compile("grid-template-columns: minmax\\((\\d+)px, (\\d+)px\\)")
-                .matcher(rule(css, ".area"));
-        assertThat(sidebar.find()).as("the sidebar of the page has a width between two limits").isTrue();
-        assertThat(Integer.parseInt(sidebar.group(2))).as("in the sidebar, at its widest, the list is cards")
-                .isLessThan((int) breakPx);
-        assertThat(breakPx).as("the table comes back only where status, date, time, buttons and a name fit")
+        assertThat(breakPx).as("the table comes back only where seed, status, date, time, buttons and a name fit")
                 .isGreaterThanOrEqualTo(560);
 
         assertThat(rule(cards, ".tabela-simulacoes .linha-execucao"))
@@ -132,7 +126,8 @@ class RunListFitsTest {
                 texts.load(in);
             }
             for (String key : List.of("runs.open.done", "runs.open.active", "runs.open.failed", "runs.open.other",
-                    "runs.pin", "runs.export", "runs.delete", "runs.cancel", "runs.col.time", "runs.card.time")) {
+                    "runs.pin", "runs.export", "runs.delete", "runs.cancel", "runs.col.time", "runs.card.time",
+                    "runs.col.seed", "runs.card.seed")) {
                 assertThat(texts.getProperty(key, "")).as("%s in %s", key, file).isNotBlank();
             }
         }
@@ -227,9 +222,9 @@ class RunListFitsTest {
                 .contains("#{runs.open.failed}").contains("#{runs.open.other}").contains("th:title=\"${label}\"")
                 .as("and, for a screen reader, which run it opens").contains("th:aria-label=\"|${label}: ${r.scenarioName}|\"");
         String app = read(RESOURCES.resolve(Path.of("static", "js", "app.js")));
-        int handler = app.indexOf("if (event.target.closest('[data-abrir-execucao]')) showRun(row.dataset.runId);");
+        int handler = app.indexOf("if (event.target.closest('[data-abrir-execucao]')) openRun(row.dataset.runId);");
         assertThat(handler).as("app.js opens the run from the button").isNotNegative();
-        assertThat(app.indexOf("else if (!event.target.closest('a, button, form, input, label')) showRun(row.dataset.runId);"))
+        assertThat(app.indexOf("else if (!event.target.closest('a, button, form, input, label')) openRun(row.dataset.runId);"))
                 .as("before it leaves the other buttons of the row alone").isGreaterThan(handler);
     }
 

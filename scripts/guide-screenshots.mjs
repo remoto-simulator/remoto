@@ -216,10 +216,10 @@ async function captureLanguage(lang) {
     await cdp.eval('document.querySelector("form.exemplo button[type=submit]").click()');
     await cdp.waitFor('Boolean(document.querySelector("#detalhe .uplot, #detalhe canvas"))');
     await sleep(400);
-    // the results start below the fold: the panel scrolls to them, so the menus, the EMG options
+    // the options start below the fold: the panel scrolls to them, so the menus, the EMG options
     // and the plot with the M wave and the H reflex are on the image, as the guide describes
     await cdp.eval(`(() => {
-      const pane = document.querySelector(".trabalho"), res = document.querySelector("#detalhe .resultados");
+      const pane = document.querySelector("#painel-resultados"), res = document.querySelector("#detalhe .resultados");
       pane.scrollTop += res.getBoundingClientRect().top - pane.getBoundingClientRect().top - 8;
     })()`);
     await sleep(300);
@@ -238,14 +238,13 @@ async function captureLanguage(lang) {
     await sleep(300);
     await captureJpeg(cdp, join(outDir, `editor-${lang}.jpg`));
 
-    // 3. Início: volta ao simulador com 1 simulação recente, na aba Cenários, com o primeiro grupo
-    // de cenários aberto
+    // 3. Início: volta ao simulador com 1 simulação recente, com o primeiro tema de cenários aberto
     await cdp.call('Page.navigate', { url: simUrl });
     await cdp.waitFor('Boolean(document.querySelector(".recentes"))');
     await cdp.waitFor('Boolean(document.querySelector("#cenarios details"))');
     await cdp.eval('document.querySelector("#aba-cenarios").click()');
     await cdp.waitFor('document.querySelector("#aba-cenarios").getAttribute("aria-selected") === "true"');
-    await cdp.eval('document.querySelector("#cenarios details").open = true');
+    await cdp.eval('document.querySelector("#cenarios details:not(.grupo-meus)").open = true');
     await sleep(250);
     await captureJpeg(cdp, join(outDir, `inicio-${lang}.jpg`));
   } finally {

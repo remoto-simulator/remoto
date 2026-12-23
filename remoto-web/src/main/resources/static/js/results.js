@@ -34,10 +34,11 @@
   // order keeps red and green apart, and each series after the first also has its own dash, so
   // series are told apart without telling colours apart.
   const COLORS = { red: '#c62828', blue: '#1f5f99', green: '#2e7d32', yellow: '#857800', black: '#222222', cyan: '#00838f' };
-  const DARK = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const PALETTE = DARK
-    ? ['#5aa2e6', '#f0883e', '#c297e6', '#3fb8a5', '#ff7b72', '#a5b1bd', '#d2a06d', '#6cc070']
-    : ['#1f5f99', '#b35900', '#7b3fa0', '#00796b', '#c0392b', '#5d6d7e', '#8c564b', '#2e7d32'];
+  const DARK_SCREEN = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const DARK = () => DARK_SCREEN && !document.documentElement.classList.contains('imprimindo');
+  const ON_DARK = ['#5aa2e6', '#f0883e', '#c297e6', '#3fb8a5', '#ff7b72', '#a5b1bd', '#d2a06d', '#6cc070'];
+  const ON_LIGHT = ['#1f5f99', '#b35900', '#7b3fa0', '#00796b', '#c0392b', '#5d6d7e', '#8c564b', '#2e7d32'];
+  const palette = () => (DARK() ? ON_DARK : ON_LIGHT);   // paper is light, whatever the screen is
   const DASHES = [undefined, [8, 4], [2, 3], [10, 3, 2, 3], [4, 4], [1, 3], [12, 4, 4, 4], [6, 2, 2, 2]];
   const NUMBERS = ['fcLow', 'fcHigh', 'emgDecimation', 'fftPoints', 'xmin', 'xmax', 'ymin', 'ymax',
     'fftXmin', 'fftXmax', 'fftYmin', 'fftYmax', 'unitFrom', 'unitTo', 'unitMaxIsi'];
@@ -108,12 +109,14 @@
     return el('label', { class: 'campo-resultado' }, el('span', { text }), control);
   }
 
-  function input(name, value, attrs = {}) {
-    return el('input', Object.assign({ name, value: value ?? '', size: 6 }, attrs));
+  // a check box beside its label, on one line, and the boxes of a kind side by side in one row (asked
+  // by the user, 23/12/2026): each was under its label, in the box of its own options
+  function check(text, name, checked) {
+    return el('label', { class: 'caixa-resultado' }, el('input', { type: 'checkbox', name, checked: !!checked }), el('span', { text }));
   }
 
-  function checkbox(name, checked) {
-    return el('input', { type: 'checkbox', name, checked: !!checked });
+  function input(name, value, attrs = {}) {
+    return el('input', Object.assign({ name, value: value ?? '', size: 6 }, attrs));
   }
 
   // ---- montagem ----------------------------------------------------------------------------
@@ -125,10 +128,9 @@
     // superseded: null, not false, which means a run of another engine and draws the plain graphics
     if (ticket !== showing) return null;
     if (!menu.types || menu.types.length === 0) return false;
-    state = { runId, menu, root, subplots: [], current: 0, manifest: manifest || {}, tableGen: 0, tableController: null };
+    state = { runId, menu, root, subplots: [], current: 0, manifest: manifest || {}, tableGen: 0, tableController: null, compare: null };
     root.replaceChildren();
     root.hidden = false;
-    root.append(el('h3', { text: T('r.heading') }));
     if (!menu.complete) {
       root.append(el('p', { class: 'vazio',
         text: T('oldRun') }));
@@ -173,6 +175,8 @@
     f.replaceChildren();
     const type = v.type ?? first.type ?? m.types[0].value;
     const row = el('div', { class: 'linha-resultado' });
+    const checks = el('div', { class: 'linha-caixas' });
+    const boxes = [];
     row.append(labeled(T('r.type'), select('type', m.types, type)));
     f.append(row);
 
@@ -190,7 +194,7 @@
           ? !/^(S|FR|FF)$/.test(u.value) : !u.value.includes(':'));
         row.append(labeled(T('r.motorUnits'), select('neuron', units, pick(v.neuron, units))));
       }
-      if (graphic === 'EMG') f.append(emgOptions(v));
+      if (graphic === 'EMG') boxes.push(emgOptions(v, checks));
       current = g;
     } else if (type === 'neural') {
       const elements = m.neural.map((e) => ({ value: e.value, label: e.label }));
@@ -209,15 +213,15 @@
         select('neuron', neurons, pick(v.neuron, neurons))));
       row.append(labeled(T('r.graphic'), select('graphic', graphics, graphic)));
       if (g && g.specs.length) row.append(labeled(T('r.spec'), select('spec', g.specs, pick(v.spec, g.specs))));
-      if (UNIT_GRAPHICS[graphic]) f.append(unitOptions(v, graphic));
+      if (UNIT_GRAPHICS[graphic]) boxes.push(unitOptions(v, graphic));
       current = g;
     } else if (type === 'properties') {
       const tables = m.properties;
       row.append(labeled(T('r.table'), select('table', tables, pick(v.table, tables))));
     }
     if (type === 'neural' || type === 'biomechanical') {
-      f.append(analysisOptions(v, current));
-      f.append(advancedOptions(v));
+      boxes.push(analysisOptions(v, current, checks), advancedOptions(v, checks));
+      f.append(checks, ...boxes.filter(Boolean));
     }
     const csv = el('a', { href: '#', class: 'botao secundario', text: T('r.csv'), onclick: (ev) => { ev.preventDefault(); download(); } });
     const png = el('a', { href: '#', class: 'botao secundario', text: T('r.png'), onclick: (ev) => { ev.preventDefault(); downloadPng(); } });
@@ -234,8 +238,10 @@
         });
       }
     }
+    // the box just clicked is drawn again: the keyboard stays on it
+    const same = changed && f.elements.namedItem(changed);
+    if (same && same.focus) same.focus({ preventScroll: true });
     markCurrent();
-    void changed;
   }
 
   function pick(value, options) {
@@ -243,23 +249,22 @@
     return options.some((o) => o.value === value) ? value : options[0].value;
   }
 
-  function emgOptions(v) {
-    const box = el('fieldset', { class: 'opcoes-resultado' }, el('legend', { text: 'EMG' }));
+  function emgOptions(v, checks) {
+    const box = el('fieldset', { class: 'opcoes-resultado opcoes-emg' }, el('legend', { text: 'EMG' }));
     const filtering = v.emgFiltering ?? true;
     box.append(labeled(T('r.sampling'), select('emgDecimation',
       [{ value: '1', label: T('r.allSamples') }, { value: '2', label: T('r.oneOf', 2) }, { value: '5', label: T('r.oneOf', 5) }],
       v.emgDecimation ?? '1')));
-    box.append(labeled(T('r.emgFiltering'), checkbox('emgFiltering', filtering)));
+    checks.append(check(T('r.emgFiltering'), 'emgFiltering', filtering));
     if (filtering) {
       box.append(labeled(T('r.fromHz'), input('fcLow', v.fcLow ?? '50', { inputmode: 'decimal' })),
-        labeled(T('r.toHz'), input('fcHigh', v.fcHigh ?? '1000', { inputmode: 'decimal' })),
-        el('p', { class: 'nota-campo', text: T('r.band.hint') }));
+        labeled(T('r.toHz'), input('fcHigh', v.fcHigh ?? '1000', { inputmode: 'decimal' })));
       box.append(labeled(T('r.filter'), select('emgFilter', [
         { value: '1st2nd', label: T('r.filter.1st2nd') },
         { value: '3rd3rd', label: T('r.filter.3rd3rd') }], v.emgFilter ?? '1st2nd')));
     }
     const noise = v.emgNoise ?? true;
-    box.append(labeled(T('r.emgNoise'), checkbox('emgNoise', noise)));
+    checks.append(check(T('r.emgNoise'), 'emgNoise', noise));
     if (noise) {
       const model = v.emgNoiseModel === 'layered' ? 'layered' : 'white';
       box.append(labeled(T('r.emgNoiseModel'), select('emgNoiseModel', [
@@ -276,7 +281,9 @@
         box.append(el('p', { class: 'nota-campo', text: T('r.emgLayers.hint') }));
       }
     }
-    box.append(labeled(T('r.emgAttenuation'), checkbox('emgAttenuation', v.emgAttenuation ?? true)));
+    checks.append(check(T('r.emgAttenuation'), 'emgAttenuation', v.emgAttenuation ?? true));
+    checks.querySelectorAll('.caixa-resultado').forEach((l) => l.classList.add('caixa-emg'));
+    if (filtering) box.append(el('p', { class: 'nota-campo', text: T('r.band.hint') }));
     return box;
   }
 
@@ -363,47 +370,44 @@
   // The FFT is offered only for series sampled at a constant time step (graphic.uniform, from the
   // server): on spike times, rates, intervals or phase plots it shows frequencies that are not in
   // the signal (interface risk 8).
-  function analysisOptions(v, graphic) {
-    const box = el('fieldset', { class: 'opcoes-resultado' });
-    box.append(labeled(T('r.analysis'), checkbox('analysisOn', v.analysisOn)));
-    if (v.analysisOn) {
-      const fft = !!(graphic && graphic.uniform);
-      const kinds = [{ value: 'parameters', label: T('r.basicStats') }];
-      if (fft) kinds.push({ value: 'fft', label: 'FFT' });
-      const kind = fft && v.analysis === 'fft' ? 'fft' : 'parameters';
-      box.append(labeled(T('r.analysisKind'), select('analysis', kinds, kind)));
-      if (kind === 'parameters') {
-        for (const [name, key] of STATS) {
-          box.append(labeled(T(key), checkbox(name, v[name] ?? true)));
-        }
-      } else {
-        box.append(labeled(T('r.fftPoints'), input('fftPoints', v.fftPoints ?? '')),
-          labeled(T('r.periodic'), checkbox('periodic', v.periodic)),
-          labeled(T('r.xAxis'), input('fftXmin', v.fftXmin)), labeled(T('r.to'), input('fftXmax', v.fftXmax)),
-          labeled(T('r.yAxis'), input('fftYmin', v.fftYmin)), labeled(T('r.to'), input('fftYmax', v.fftYmax)));
-      }
+  function analysisOptions(v, graphic, checks) {
+    checks.append(check(T('r.analysis'), 'analysisOn', v.analysisOn));
+    if (!v.analysisOn) return null;
+    const box = el('fieldset', { class: 'opcoes-resultado' }, el('legend', { text: T('r.analysis') }));
+    const fft = !!(graphic && graphic.uniform);
+    const kinds = [{ value: 'parameters', label: T('r.basicStats') }];
+    if (fft) kinds.push({ value: 'fft', label: 'FFT' });
+    const kind = fft && v.analysis === 'fft' ? 'fft' : 'parameters';
+    box.append(labeled(T('r.analysisKind'), select('analysis', kinds, kind)));
+    if (kind === 'parameters') {
+      box.append(el('div', { class: 'linha-caixas' }, ...STATS.map(([name, key]) => check(T(key), name, v[name] ?? true))));
+    } else {
+      box.append(labeled(T('r.fftPoints'), input('fftPoints', v.fftPoints ?? '')),
+        check(T('r.periodic'), 'periodic', v.periodic),
+        labeled(T('r.xAxis'), input('fftXmin', v.fftXmin)), labeled(T('r.to'), input('fftXmax', v.fftXmax)),
+        labeled(T('r.yAxis'), input('fftYmin', v.fftYmin)), labeled(T('r.to'), input('fftYmax', v.fftYmax)));
     }
     return box;
   }
 
-  function advancedOptions(v) {
-    const box = el('fieldset', { class: 'opcoes-resultado' });
-    box.append(labeled(T('r.advanced'), checkbox('advanced', v.advanced)));
-    if (!v.advanced) return box;
+  function advancedOptions(v, checks) {
+    checks.append(check(T('r.advanced'), 'advanced', v.advanced));
+    if (!v.advanced) return null;
+    const box = el('fieldset', { class: 'opcoes-resultado' }, el('legend', { text: T('r.advanced') }));
     const n = Number(v.numSubplots || 1);
     const subplots = Array.from({ length: n }, (_, i) => ({ value: String(i), label: String(i + 1) }));
     box.append(labeled(T('r.numSubplots'), select('numSubplots', [1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ value: String(i), label: String(i) })), String(n))),
       labeled(T('r.subplot'), select('cdSubplot', subplots, pick(v.cdSubplot, subplots))),
-      labeled(T('r.holdOn'), checkbox('holdOn', v.holdOn)),
+      check(T('r.holdOn'), 'holdOn', v.holdOn),
       labeled(T('r.xAxis'), input('xmin', v.xmin)), labeled(T('r.to'), input('xmax', v.xmax)),
       labeled(T('r.yAxis'), input('ymin', v.ymin)), labeled(T('r.to'), input('ymax', v.ymax)),
       labeled(T('r.title'), input('titleLabel', v.titleLabel, { size: 24 })),
       labeled(T('r.xLabel'), input('xLabel', v.xLabel, { size: 16 })),
       labeled(T('r.yLabel'), input('yLabel', v.yLabel, { size: 16 })),
       labeled(T('r.legend'), input('legendLabel', v.legendLabel, { size: 16 })),
-      labeled(T('r.randomColors'), checkbox('randomColors', v.randomColors)),
+      check(T('r.randomColors'), 'randomColors', v.randomColors),
       labeled(T('r.plotColor'), select('graphColor', Object.keys(COLORS).map((c) => ({ value: c, label: T(`r.color.${c}`) })), v.graphColor ?? 'blue')),
-      labeled(T('r.darker'), checkbox('darker', v.darker)),
+      check(T('r.darker'), 'darker', v.darker),
       labeled(T('r.chartHeight'), input('chartHeight', v.chartHeight ?? '300')),
       labeled(T('r.fontSize'), input('fontSize', v.fontSize ?? '12')));
     return box;
@@ -451,18 +455,18 @@
   // A reference distribution may be longer than a URL can be: a view with one is asked by POST,
   // with the same fields in the body. It reads all the same, and the CSRF token goes with it as
   // with every POST of the page.
-  function request(path, params, signal) {
-    const url = `${API}/runs/${state.runId}/${path}`;
+  function request(path, params, signal, runId = state.runId) {
+    const url = `${API}/runs/${runId}/${path}`;
     if (!params.has('reference')) return send(`${url}?${params}`, { signal });
     const token = document.cookie.split('; ').find((c) => c.startsWith('XSRF-TOKEN='));
     return send(url, { method: 'POST', body: new URLSearchParams(params), signal,
       headers: { 'X-XSRF-TOKEN': token ? decodeURIComponent(token.substring('XSRF-TOKEN='.length)) : '' } });
   }
 
-  async function fetchView(params, signal) {
+  async function fetchView(params, signal, runId) {
     let r;
     try {
-      r = await request('view', params, signal);
+      r = await request('view', params, signal, runId);
     } catch (e) {
       return e.name === 'AbortError' ? { aborted: true } : { error: T('sseOffline') };
     }
@@ -473,14 +477,92 @@
     return r.json().catch((e) => (e.name === 'AbortError' ? { aborted: true } : { error: T('sseOffline') }));
   }
 
+  // ---- another run on the same axes ----
+  // The run chosen in "Comparar com" is asked for the same graphic with the same options, and drawn
+  // over the open one, each curve named by its run. Only on the same axes: a run without that
+  // muscle, or whose graphic has other units, is left out, and the page says so.
+  const compareFetch = (params, signal) => {
+    if (!state.compare) return Promise.resolve(null);
+    const p = new URLSearchParams(params);
+    p.delete('reference');   // the values read from a file are drawn once, with the open run
+    return fetchView(p, signal, state.compare.runId);
+  };
+
+  // the view of the other run after that of the open one, in the same subplot
+  function withCompared(view, other, overlay) {
+    if (!other || other.aborted) return [];
+    if (other.error || !(other.series || []).some((s) => s.x.length) || !sameAxes(overlay || view, other)) {
+      state.root.querySelector('[data-r="aviso"]').textContent = T('r.compare.missing', state.compare.name);
+      return [];
+    }
+    view.run = state.compare.openName;
+    other.run = state.compare.name;
+    return [other];
+  }
+
+  // Each graphic again, with the run now chosen or without the one that was: the graphics on screen,
+  // and those asked for that have not arrived, or the choice of a menu would be lost. A table is not
+  // compared, so one on its way goes on.
+  function compare(other) {
+    if (!state || (!other && !state.compare)) return;
+    state.compare = other || null;
+    if (state.tableController) return;
+    const aviso = state.root.querySelector('[data-r="aviso"]');
+    aviso.textContent = '';
+    const v = values();
+    state.subplots.forEach(async (slot) => {
+      const want = slot.want || (slot.params && { layers: slot.layers, words: slot.words, title: slot.title });
+      if (!want) return;
+      const ticket = claim(slot, want);
+      // every graphic of the subplot: with Hold On there are more than one
+      let pairs = await Promise.all(want.layers.map((params) => Promise.all(
+        [fetchView(params, ticket.controller.signal), compareFetch(params, ticket.controller.signal), params])));
+      if (pairs.some(([view]) => view.aborted) || !holds(slot, ticket)) return;
+      settle(slot);
+      const failed = pairs.find(([view]) => view.error);
+      if (failed) {
+        aviso.textContent = failed[0].error;
+        if (want.layers.length > 1) return;
+        Object.assign(slot, { views: [], layers: [], error: failed[0].error, params: null });
+      } else {
+        // a graphic asked for with Hold On whose units are others stays out, as in plot()
+        const first = pairs[0][0];
+        if (first.message) aviso.textContent = first.message;
+        const others = pairs.filter(([view]) => !sameAxes(first, view));
+        if (others.length) {
+          const view = others[0][0];
+          aviso.textContent = T('holdOn.otherUnits', `${view.xLabel} × ${view.yLabel}`, `${first.xLabel} × ${first.yLabel}`);
+          pairs = pairs.filter((pair) => !others.includes(pair));
+        }
+        const layers = pairs.map(([, , params]) => params);
+        Object.assign(slot, { views: pairs.flatMap(([view, second]) => [view, ...withCompared(view, second)]),
+          layers, words: want.words, title: want.title, error: null, params: layers[layers.length - 1] });
+      }
+      render(slot, v, want.title);
+      syncAxes();
+    });
+  }
+
+  // the options a graphic was drawn with, for the sheet that is printed, where the menus are not
+  function wordsOfOptions() {
+    return [...state.form.querySelectorAll('.linha-resultado label, .opcoes-emg label, .linha-caixas .caixa-emg')].map((l) => {
+      const e = l.querySelector('select, input');
+      const name = l.querySelector('span').textContent;
+      if (e.type === 'checkbox') return `${name}: ${T(e.checked ? 'r.yes' : 'r.no')}`;
+      const value = e.tagName === 'SELECT' ? (e.selectedOptions[0] || {}).textContent : e.value;
+      return value ? `${name}: ${value}` : '';
+    }).filter(Boolean).join(' · ');
+  }
+
   // ---- the last request asked for wins -------------------------------------------------------
   // Interface risk 14: every change of a menu sent a request, with no way to cancel it nor to tell
   // an old answer from a new one. A slow answer that arrived last was drawn under menus that
   // already showed another choice, and a figure saved then had the legend of one choice and the
   // data of another. Now a request for a subplot cancels the one it was still waiting for, an
   // answer that is no longer the last one asked for is dropped, and a subplot waiting says so.
-  function claim(slot) {
+  function claim(slot, want) {
     dropTable();
+    slot.want = want;   // what it waits for, which compare() asks for again
     if (slot.controller) slot.controller.abort();
     const ticket = { state, n: ++slot.gen, controller: new AbortController() };
     slot.controller = ticket.controller;
@@ -495,6 +577,7 @@
 
   function settle(slot) {
     slot.controller = null;
+    slot.want = null;
     slot.div.classList.remove('carregando');
     slot.div.removeAttribute('aria-busy');
   }
@@ -563,8 +646,11 @@
     const slot = state.subplots[index];
     selectSubplot(index);
     const params = query(v);
-    const ticket = claim(slot);
-    const view = await fetchView(params, ticket.controller.signal);
+    const adding = v.advanced && v.holdOn && slot.views.length > 0;
+    const words = adding ? `${slot.words} + ${wordsOfOptions()}` : wordsOfOptions();
+    const layers = adding ? slot.layers.concat([params]) : [params];
+    const ticket = claim(slot, { layers, words, title: null });
+    const [view, second] = await Promise.all([fetchView(params, ticket.controller.signal), compareFetch(params, ticket.controller.signal)]);
     if (view.aborted || !holds(slot, ticket)) return;
     settle(slot);
     const overlay = v.advanced && v.holdOn && slot.views.length > 0;
@@ -593,6 +679,10 @@
       return;
     }
     slot.views = overlay ? slot.views.concat([view]) : [view];
+    slot.views.push(...withCompared(view, second, slot.views[0]));
+    slot.words = words;
+    slot.layers = layers;
+    slot.title = null;
     slot.error = null;
     slot.params = params;
     render(slot, v);
@@ -612,13 +702,15 @@
       const p = new URLSearchParams();
       for (const k of ['type', 'element', 'nucleus', 'neuron', 'graphic', 'spec']) if (s[k]) p.set(k, s[k]);
       const slot = state.subplots[i];
-      const ticket = claim(slot);
-      const view = await fetchView(p, ticket.controller.signal);
+      const ticket = claim(slot, { layers: [p], words: '', title: s.label });
+      const [view, second] = await Promise.all([fetchView(p, ticket.controller.signal), compareFetch(p, ticket.controller.signal)]);
       if (view.aborted || !holds(slot, ticket)) return;
       settle(slot);
-      slot.views = view.error ? [] : [view];
+      slot.views = view.error ? [] : [view, ...withCompared(view, second)];
+      slot.words = '';
       slot.error = view.error || null;
       slot.params = view.error ? null : p;
+      slot.layers = [p];
       slot.title = s.label;
       render(slot, v, s.label);
       syncAxes();
@@ -635,7 +727,7 @@
       const body = el('div', { class: 'corpo-subgrafico' });
       const div = el('div', { class: 'grafico' }, head, body);
       box.append(div);
-      state.subplots.push({ div, head, body, views: [], chart: null, params: null, error: null, gen: 0, controller: null });
+      state.subplots.push({ div, head, body, views: [], layers: [], chart: null, params: null, error: null, gen: 0, controller: null });
     }
     while (state.subplots.length > n) {
       const s = state.subplots.pop();
@@ -735,10 +827,10 @@
   // ---- desenho -----------------------------------------------------------------------------
 
   function color(v, i) {
-    if (v.advanced && v.randomColors) return PALETTE[Math.floor(Math.random() * PALETTE.length)];
+    if (v.advanced && v.randomColors) return palette()[Math.floor(Math.random() * palette().length)];
     const base = v.advanced && v.graphColor ? COLORS[v.graphColor] : null;
     if (i === 0 && base) return v.darker ? shade(base) : base;
-    const c = PALETTE[i % PALETTE.length];
+    const c = palette()[i % palette().length];
     return v.advanced && v.darker ? shade(c) : c;
   }
 
@@ -762,6 +854,9 @@
     }
     const first = views[0];
     const adv = !!v.advanced;
+    // with two runs, each curve is named by its run
+    const many = (view) => view.series.length > 1 || views.filter((x) => x.run === view.run).length > 1;
+    const named = (view, label) => (!view.run ? label : many(view) ? `${view.run}: ${label}` : view.run);
     const title = (adv && v.titleLabel) || presetTitle || first.title;
     const xLabel = (adv && v.xLabel) || first.xLabel;
     const yLabel = (adv && v.yLabel) || first.yLabel;
@@ -774,20 +869,25 @@
       const points = view.kind === 'pontos';
       const bars = view.kind === 'histograma';
       for (const s of view.series) {
-        const c = color(v, k);
         const isStat = /^Mean/.test(s.label);
+        // of the run compared, the curves; its mean and its deviation are in the table
+        if (isStat && view.run && state.compare && view.run === state.compare.name) continue;
+        const c = color(v, k);
         series.push({
-          label: (adv && v.legendLabel && k === 0) ? v.legendLabel : STAT_SERIES[s.label] ? T(STAT_SERIES[s.label]) : s.label,
+          label: (adv && v.legendLabel && k === 0) ? v.legendLabel : named(view, STAT_SERIES[s.label] ? T(STAT_SERIES[s.label]) : s.label),
           stroke: isStat ? '#888' : c,
           fill: bars ? c + '99' : undefined,
           width: isStat ? 1 : 1.5,
-          dash: isStat ? (s.label !== 'Mean' ? [4, 4] : undefined) : bars || points ? undefined : DASHES[k % DASHES.length],
+          // with two runs the lines of the one compared are dashed, and those of the open one are not
+          dash: isStat ? (s.label !== 'Mean' ? [4, 4] : undefined) : bars || points ? undefined
+            : view.run ? (view.run === state.compare.name ? DASHES[1] : undefined) : DASHES[k % DASHES.length],
           // dispersão: o construtor de pontos do uPlot desenha todos os pontos, sem esconder os densos
           paths: points && !isStat ? uPlot.paths.points() : bars ? uPlot.paths.bars({ size: [0.95, Infinity], align: 0 }) : uPlot.paths.linear(),
           points: points && !isStat ? { show: false, size: 3, fill: c, stroke: c } : { show: false },
         });
         data.push([s.x, s.y]);
-        k++;
+        // the lines of the statistics are grey: they take no colour from the next curve
+        if (!isStat) k++;
       }
     }
     const axis = { font, labelFont: font, stroke: getComputedStyle(document.documentElement).getPropertyValue('--texto').trim() || '#222',
@@ -847,22 +947,28 @@
       opts.hooks = { setScale: [(u, key) => { if (key === 'x') followZoom(slot, u); }] };
     }
     slot.chart = new uPlot(opts, data, slot.body);
-    const stats = first.stats;
-    if (stats && v.analysisOn && (v.analysis || 'parameters') === 'parameters') {
+    // for the PNG, where the legend of the page is not
+    slot.legend = views.some((x) => x.run) ? series.slice(1).map((x) => ({ label: x.label, color: x.stroke, dash: x.dash })) : null;
+    if (slot.words) slot.body.append(el('p', { class: 'opcoes-impressas', text: slot.words }));
+    const second = first.run && views.find((x) => x.run && x.run !== first.run);
+    const measured = [first, second].filter((x) => x && x.stats);
+    if (measured.length && v.analysisOn && (v.analysis || 'parameters') === 'parameters') {
       // Interface risk 15: "Mean: 12.3456" had no unit, and went into the notebook without a
-      // dimension. The quantity heads the list, and each number carries the unit of the y axis
+      // dimension. The quantity heads the table, and each number carries the unit of the y axis
       // (the variance its square; the coefficient of variation has none).
       const unit = /\[([^\]]+)\]\s*$/.exec(first.yLabel || '');
       const u = unit ? ` [${unit[1]}]` : '';
-      const items = [];
       // NaN arrives as the string "NaN" (no points, or a CV with a mean of zero): undefined, a dash
       const fmt = (x) => (Number.isFinite(x) ? decimal(Number(x.toPrecision(6))) : '—');
-      const value = { sPoints: stats.points, sMean: `${fmt(stats.mean)}${u}`,
+      const value = (stats) => ({ sPoints: stats.points, sMean: `${fmt(stats.mean)}${u}`,
         sVariance: `${fmt(stats.variance)}${unit ? `${u}²` : ''}`, sStd: `${fmt(stats.std)}${u}`,
-        sCv: `${fmt(stats.cv)} ${T('r.stat.cv.unit')}`, sMin: `${fmt(stats.min)}${u}`, sMax: `${fmt(stats.max)}${u}` };
-      for (const [name, key] of STATS) if (v[name] ?? true) items.push(`${T(key)}: ${value[name]}`);
+        sCv: `${fmt(stats.cv)} ${T('r.stat.cv.unit')}`, sMin: `${fmt(stats.min)}${u}`, sMax: `${fmt(stats.max)}${u}` });
+      const shown = STATS.filter(([name]) => v[name] ?? true);
+      const head = el('tr', {}, el('td'), ...measured.map((x) => el('th', { scope: 'col', text: x.run || first.title })));
+      const rows = shown.map(([name, key]) => el('tr', {}, el('th', { scope: 'row', text: T(key) }),
+        ...measured.map((x) => el('td', { text: value(x.stats)[name] }))));
       slot.body.append(el('p', { class: 'estatisticas-de', text: T('r.statsOf', `${first.title} — ${first.yLabel}`) }),
-        el('ul', { class: 'estatisticas' }, ...items.map((t) => el('li', { text: t }))));
+        el('div', { class: 'tabela-rolavel' }, el('table', { class: 'tabela estatisticas' }, el('thead', {}, head), el('tbody', {}, ...rows))));
     }
   }
 
@@ -949,6 +1055,10 @@
     const m = state.manifest || {};
     const parts = [`ReMoto run ${state.runId}`, `seed ${m.seed ?? '?'}`, `engine ${m.engineVersion ?? '?'}`];
     if (m.scenarioSha256) parts.push(`scenario sha256 ${m.scenarioSha256.slice(0, 12)}`);
+    // a figure with the curves of another run says which, and has the legend drawn (downloadPng)
+    if (state.subplots[state.current] && state.subplots[state.current].views.some((x) => x.run)) {
+      parts.push(`compared with run ${state.compare.runId}`);
+    }
     return parts.join(' · ');
   }
 
@@ -963,8 +1073,21 @@
     const band = Math.round(size * 2);
     const out = document.createElement('canvas');
     out.width = plotArea.width;
-    out.height = plotArea.height + 2 * band;
     const g = out.getContext('2d');
+    // with two runs, the legend: which colour is which run, in as many lines as it takes
+    const legendFont = `${size}px system-ui, sans-serif`;
+    g.font = legendFont;
+    const legend = [];
+    let left = size;
+    let line = 0;
+    for (const entry of slot.legend || []) {
+      const width = 3 * size + g.measureText(entry.label).width + 2 * size;
+      if (left > size && left + width > out.width) { left = size; line++; }
+      legend.push({ ...entry, x: left, line });
+      left += width;
+    }
+    const legendHeight = legend.length ? (line + 1) * band : 0;
+    out.height = plotArea.height + 2 * band + legendHeight;
     g.fillStyle = '#ffffff';
     g.fillRect(0, 0, out.width, out.height);
     g.drawImage(plotArea, 0, band);
@@ -981,7 +1104,20 @@
       g.fillText(text, size, y);
     };
     if (title) write(title, band / 2, true, '#222222');
-    write(provenanceLine(), plotArea.height + band + band / 2, false, '#444444');
+    for (const entry of legend) {
+      const y = plotArea.height + band + entry.line * band + band / 2;
+      g.strokeStyle = entry.color;
+      g.lineWidth = 2 * ratio;
+      g.setLineDash((entry.dash || []).map((x) => x * ratio));
+      g.beginPath();
+      g.moveTo(entry.x, y);
+      g.lineTo(entry.x + 2.5 * size, y);
+      g.stroke();
+      g.font = legendFont;
+      g.fillStyle = '#222222';
+      g.fillText(entry.label, entry.x + 3 * size, y);
+    }
+    write(provenanceLine(), plotArea.height + band + legendHeight + band / 2, false, '#444444');
     const a = el('a', { href: out.toDataURL('image/png'), download: pngName(slot.params, state.runId) });
     document.body.append(a);
     a.click();
@@ -995,6 +1131,16 @@
       const width = Math.max(320, s.body.clientWidth || s.div.clientWidth || 600);
       if (s.chart && s.chart.width !== width) s.chart.setSize({ width, height: s.chart.height });
     }
+  }
+
+  // the sheet to print, or back from it: another width and, on a dark screen, the colours of paper
+  function redraw() {
+    if (!state) return;
+    if (DARK_SCREEN) {
+      const v = values();
+      for (const s of state.subplots) if (s.chart) render(s, v, s.title);
+    }
+    syncAxes();
   }
 
   function clear() {
@@ -1012,5 +1158,5 @@
     state = null;
   }
 
-  window.ReMotoResults = { show, clear };
+  window.ReMotoResults = { show, clear, compare, redraw, fit: syncAxes };
 })();

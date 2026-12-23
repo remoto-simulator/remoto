@@ -103,28 +103,27 @@
             <a href="../../simulator/pt/">demonstração pública</a> ou <code>http://localhost:8081/simulator/</code>
             depois de <a href="#local">subir o servidor na sua máquina</a>.
           </p>
-          <p>A tela tem duas colunas. À esquerda, um painel com duas abas: <b>Cenários</b>, onde o trabalho começa, e
-            <b>Minhas simulações</b>, com o que você já rodou. Em Cenários, a busca filtra por nome, código, id ou
-            descrição (nos dois idiomas) numa lista só: primeiro o grupo <i>Meus cenários</i>, com as suas cópias e
-            os cenários que você importou (<b>Importar…</b> fica no alto da lista, <b>Exportar todos</b> no pé do
-            grupo), e depois os cenários públicos que vêm com o simulador, reunidos por tema e identificados por
+          <p>A página tem três abas, cada uma com a largura toda: <b>Cenários</b>, onde o trabalho começa,
+            <b>Minhas simulações</b>, com o que você já rodou, e <b>Resultados</b>, com a simulação aberta. Em
+            Cenários, a lista fica à esquerda e o texto do cenário escolhido, à direita; enquanto você não escolhe
+            nenhum, a página mostra <b>Abrir um exemplo</b>, os quatro passos e as suas simulações recentes. A busca
+            filtra por nome, código, id ou descrição (nos dois idiomas), e os botões debaixo dela mostram todos os
+            cenários, só os calibrados ou só os legados. A lista começa pelo grupo <i>Meus cenários</i>, com as suas
+            cópias e os cenários que você importou (<b>Importar…</b> fica no alto da lista, <b>Exportar todos</b> no pé
+            do grupo), e segue com os cenários públicos que vêm com o simulador, reunidos por tema e identificados por
             letras de A a I, em ordem de relevância científica (o último grupo é <i>Cenários de ensino</i>). Uma
             cópia de um cenário público aparece com o nome dele e o selo <i>cópia de B1</i>, enquanto você não a
-            renomear. No rodapé do painel lateral,
-            <b>Meus dados</b> permite exportar tudo ou apagar a área deste navegador. À direita fica a simulação aberta;
-            enquanto não há nenhuma, a página mostra <b>Abrir um exemplo</b>, os quatro passos e as suas simulações
-            recentes.</p>
-          <p>Cada cartão de cenário traz o nome, a duração simulada, o id e as primeiras linhas da descrição &mdash; um
-            clique mostra o resto, que diz o que aquele cenário simula e de onde ele veio. Os botões são <b>Rodar</b>
-            (inicia o cenário público direto), <b>Editar</b> (cria uma cópia em <i>Meus cenários</i> e abre o editor;
-            se você já tiver cópias daquele cenário, pergunta se quer reabrir uma existente ou criar outra com data e
-            hora) e <b>Guia</b> (abre em outra aba, aqui no guia, a explicação daquele cenário); <b>Copiar</b> e
-            <b>Exportar</b> ficam no menu <b>&#8943;</b> do cartão. Ao clicar em <b>Rodar</b>, a simulação abre à
-            direita e o painel lateral passa para <i>Minhas simulações</i>, com ela selecionada; enquanto ela roda
-            ou espera na fila, <b>Cancelar</b>, ao lado da barra de progresso, a interrompe. De volta a
-            <i>Cenários</i>, o cartão de um cenário que você já rodou mostra as suas últimas três simulações, cada uma com a hora e o estado (&#10003; concluída); um clique
-            abre os resultados, e o cartão da simulação aberta fica marcado. Com mais de três, <b>+n</b> mostra
-            todas em <i>Minhas simulações</i>.</p>
+            renomear. No rodapé da página, <b>Meus dados</b> permite exportar tudo ou apagar a área deste
+            navegador.</p>
+          <p>O texto de um cenário diz o que ele simula, o que observar e o que mudar; os números e as fontes ficam em
+            <b>Detalhes e fontes</b>. Os botões ficam acima dele: <b>Rodar</b> (roda o cenário como está),
+            <b>Editar</b> (cria uma cópia em <i>Meus cenários</i> e abre o editor; se você já tiver cópias daquele
+            cenário, pergunta se quer reabrir uma existente ou criar outra com data e hora), <b>Guia</b> (abre em outra
+            aba, aqui no guia, a explicação daquele cenário), <b>Copiar</b> e <b>Exportar</b>. Ao lado do texto ficam
+            as suas últimas simulações daquele cenário, cada uma com a hora, a semente e o estado (&#10003; concluída);
+            um clique abre os resultados. Ao clicar em <b>Rodar</b>, a simulação abre em <i>Resultados</i>; enquanto
+            ela roda ou espera na fila, <b>Cancelar</b>, ao lado da barra de progresso, a interrompe, e a aba mostra
+            quanto já andou enquanto você lê outro cenário.</p>
           <p>Para começar, três boas portas de entrada: <i>Contração do sóleo</i>, um só núcleo motor
             movido por um comando descendente (o cenário padrão do ReMoto original); <i>Curva do reflexo H e da onda M, aferentes Ia (calibrada)</i>, que em 50 ms simulados mostra a onda M e o
             reflexo H; e <i>Modelo completo</i>, com todos os elementos ligados, para passear pela tela de
@@ -139,16 +138,16 @@
             <li><b>2. Troque de gráfico:</b> na barra de Resultados, mude <i>Gráfico</i> para <i>Força do músculo</i>, ou
               mude <i>Tipo</i> para <i>Elementos neurais &rarr; Motoneurônios &rarr; Instantes dos disparos</i> para ver
               os mesmos disparos em formato raster.</li>
-            <li><b>3. Edite e rode:</b> clique em <b>Editar uma cópia</b> logo acima dos resultados (ou em <b>Editar</b> no cartão do cenário), abra
+            <li><b>3. Edite e rode:</b> clique em <b>Editar uma cópia</b> logo acima dos resultados (ou em <b>Editar</b> no cenário), abra
               <i>Estimulação &rarr; Estimulação do nervo</i>, altere a intensidade do pulso, clique em <b>Salvar</b> e
               depois em <b>Rodar este cenário</b>.</li>
           </ul>
         </div>
         <figure class="shot">
           <img src="../../assets/guia/inicio-pt.jpg" width="800" height="579"
-            alt="A tela inicial do ReMoto: à esquerda, o painel com as abas Cenários e Minhas simulações, aberto nos cenários; no rodapé, Meus dados; à direita, Abrir um exemplo, Escolher um cenário, a ilustração do exemplo e os passos.">
-          <figcaption><b>Figura 1</b>A tela inicial. À esquerda, os cenários, as simulações e <i>Meus dados</i>; à
-            direita, enquanto nenhuma simulação está aberta, o ponto de partida.</figcaption>
+            alt="A tela inicial do ReMoto: as abas Cenários, Minhas simulações e Resultados; à esquerda, a lista de cenários; à direita, Abrir um exemplo, Escolher um cenário, a ilustração do exemplo e os passos; no rodapé, Meus dados.">
+          <figcaption><b>Figura 1</b>A tela inicial. À esquerda, a lista de cenários; à
+            direita, enquanto nenhum está escolhido, o ponto de partida.</figcaption>
         </figure>
         <div class="tbl-wrap mw-50">
           <table>
@@ -213,13 +212,13 @@
       <div class="sec-body">
         <h2>Clique em Rodar e acompanhe</h2>
         <div class="prose">
-          <p class="lead">O botão <b>Rodar</b> do cartão abre a simulação na coluna da direita e mostra o progresso ao
+          <p class="lead">O botão <b>Rodar</b> de um cenário abre a simulação na aba <i>Resultados</i> e mostra o progresso ao
             vivo, com estimativa do tempo restante assim que a execução engrena. Ela também aparece em <i>Minhas
               simulações</i>, com estado, tempo de execução e ícones para abrir, <b>Guardar</b> (alfinete), baixar em
             <code>.zip</code> ou cancelar/apagar (<b>&times;</b>).</p>
           <p>Os modelos são detalhados e, por isso, lentos: um segundo simulado dos cenários públicos leva de 19 a 42
             segundos com quatro threads num notebook comum (Tabela 2), e os cenários vão de 50 ms a 30 s simulados
-            &mdash; a duração aparece no cartão. Num servidor público compartilhado, as simulações entram numa fila em
+            &mdash; a duração de cada um aparece na lista. Num servidor público compartilhado, as simulações entram numa fila em
             rodízio e o painel informa sua posição na espera; <a href="#local">na sua máquina</a>, não há fila.</p>
           <p>Em servidores com limite de memória, um protetor interrompe simulações que estourariam a RAM e informa o
             quanto foi estimado frente ao limite: encurte a <i>Duração</i> em <i>Simulação &rarr; Duração e passo</i> ou
@@ -276,8 +275,8 @@
             configuração com a semente mais um: outra amostra, como as repetições de <code>remoto sweep --seeds</code>),
             <b>Várias sementes</b> (um lote de repetições, descrito logo abaixo),
             <b>Editar uma cópia</b> (num cenário público; copia a configuração exata
-            daquela corrida) ou <b>Editar</b> (num cenário seu), <b>Mostrar o cenário</b> (o cartão dele na lista,
-            aberto e marcado) e <b>Simulações deste cenário</b> (a lista só com as dele). Quando o cenário não está
+            daquela corrida) ou <b>Editar</b> (num cenário seu), <b>Mostrar o cenário</b> (o texto dele, e o lugar
+            dele na lista) e <b>Simulações deste cenário</b> (a lista só com as dele). Quando o cenário não está
             mais na sua lista, o botão de edição é <b>Cenário apagado - editar uma cópia</b>, e numa simulação importada
             de um .zip, <b>Simulação importada - editar uma cópia do cenário</b>: os dois criam uma cópia do cenário como
             ele rodou naquela simulação e a abrem no editor, ou abrem de novo uma cópia já feita e ainda não editada. A
@@ -285,6 +284,10 @@
             códigos da simulação e do cenário, o SHA-256 do cenário, a semente e a versão do motor. Debaixo de uma
             simulação concluída, uma nota curta diz que uma simulação é uma amostra: outra semente dá outros números,
             então condições se comparam com várias sementes.</p>
+          <p><b>Comparar e imprimir.</b> No alto da aba, <b>Simulação aberta</b> troca a simulação que está na tela, e
+            <b>Comparar com</b> desenha outra, de mesma duração, nos mesmos eixos e com as mesmas opções: as curvas
+            levam o nome de cada simulação, e as estatísticas têm uma coluna para cada uma. <b>Imprimir</b> mostra a
+            folha antes de imprimir: os gráficos, as opções com que foram feitos e a origem do resultado.</p>
           <p><b>Lotes de repetições.</b> <b>Várias sementes</b> pede quantas simulações rodar e roda a configuração
             daquela simulação com a semente dela mais 0, 1, 2…, a regra de <code>remoto sweep --seeds</code>; o campo
             <b>Repetições</b>, ao lado de <b>Rodar este cenário</b> no editor, faz o mesmo com o cenário salvo. Cada
@@ -535,12 +538,12 @@
             30 dias, a menos que você clique no alfinete <b>Guardar</b> em <i>Minhas simulações</i>. Nenhum dado pessoal
             é guardado.</p>
           <p>Para guardar para sempre, levar a outro computador ou limpar tudo, use os botões de exportação e <b>Meus
-              dados</b> no rodapé da barra lateral:</p>
+              dados</b> no rodapé da página:</p>
         </div>
         <dl class="sheet">
           <div>
             <dt>Um cenário</dt>
-            <dd><b>Exportar</b> no cartão baixa o cenário em JSON: a configuração inteira, a duração, o passo e a
+            <dd><b>Exportar</b>, num cenário, baixa o cenário em JSON: a configuração inteira, a duração, o passo e a
               semente, num arquivo de texto que roda também na linha de comando.</dd>
           </div>
           <div>
@@ -557,7 +560,7 @@
           </div>
           <div>
             <dt>Tudo junto</dt>
-            <dd><b>Meus dados</b>, no rodapé da barra lateral, oferece <b>Exportar tudo</b> (um <code>.zip</code> com
+            <dd><b>Meus dados</b>, no rodapé da página, oferece <b>Exportar tudo</b> (um <code>.zip</code> com
               todos os seus cenários e simulações) e <b>Apagar tudo</b>.</dd>
           </div>
         </dl>

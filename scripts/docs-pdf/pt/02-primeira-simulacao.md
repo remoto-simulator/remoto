@@ -11,8 +11,8 @@ navegador. O seletor **EN · PT**, no alto da página, troca o idioma das telas.
 
 <figure>
 <img src="../../../docs/assets/guia/inicio-pt.jpg" alt="A tela inicial do simulador">
-<figcaption><b>Figura 1.</b> A tela inicial. À esquerda, os cenários, as simulações e <i>Meus dados</i>; à
-direita, enquanto nenhuma simulação está aberta, o ponto de partida.</figcaption>
+<figcaption><b>Figura 1.</b> A tela inicial, na aba <i>Cenários</i>: à esquerda, a lista; à direita,
+enquanto nenhum cenário está escolhido, o ponto de partida.</figcaption>
 </figure>
 
 ## Passo 1: abrir um resultado pronto
@@ -57,8 +57,8 @@ Na barra **Resultados**, logo acima do gráfico, estão os menus que escolhem o 
 
 ## O que aconteceu
 
-Você usou as três telas do simulador: a **lista** (cenários e simulações, à esquerda), os **resultados** (à
-direita) e o **editor**. Toda simulação fica em **Minhas simulações**, com o cenário exato que rodou, a
+Você usou as três telas do simulador: as **listas** (cenários e simulações), os **resultados**
+e o **editor**. Toda simulação fica em **Minhas simulações**, com o cenário exato que rodou, a
 semente dos sorteios e a versão do motor, de modo que pode ser aberta de novo, exportada num arquivo e
 repetida com os mesmos números.
 

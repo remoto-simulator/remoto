@@ -11,7 +11,7 @@ Tudo o que o ReMoto guarda cabe em três tipos de arquivo:
 
 | Arquivo | O que contém | De onde sai | Onde entra |
 |---|---|---|---|
-| **Cenário** (`.json`) | A configuração inteira de uma simulação: estrutura, parâmetros, duração, passo e semente | *⋯ → Exportar* no cartão do cenário; *Configuração (JSON)* na tela de resultados | *Importar…* em *Meus cenários*; `remoto run` na linha de comando; `Scenario.load` em Python |
+| **Cenário** (`.json`) | A configuração inteira de uma simulação: estrutura, parâmetros, duração, passo e semente | *Exportar*, no cenário; *Configuração (JSON)* na tela de resultados | *Importar…* em *Meus cenários*; `remoto run` na linha de comando; `Scenario.load` em Python |
 | **Vários cenários** (`.zip`) | Um `.json` por cenário | *Exportar todos*, em *Meus cenários* | *Importar…* em *Meus cenários* |
 | **Simulação** (`.zip`) | O manifesto (semente, versão do motor, datas), a configuração usada e todos os resultados em CSV | *Exportar* na lista de simulações; *Exportar (ZIP)* na tela de resultados | *Importar…* em *Minhas simulações*; `Run("arquivo.zip")` em Python |
 

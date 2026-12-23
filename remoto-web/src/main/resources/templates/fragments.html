@@ -14,10 +14,23 @@
     th:text="${ms >= 1000} ? #{duration.seconds(${#numbers.formatDecimal(ms / 1000, 1, 1)})}
                            : #{duration.ms(${#numbers.formatInteger(ms, 1)})}">5,0 s simulados</th:block></th:block>
 
+<!-- the same, short, for a row of the list: "50 ms" -->
+<th:block th:fragment="duracaoCurta(ms)"><th:block
+    th:text="${ms >= 1000} ? #{duration.short.seconds(${#numbers.formatDecimal(ms / 1000, 1, 1)})}
+                           : #{duration.short.ms(${#numbers.formatInteger(ms, 1)})}">5,0 s</th:block></th:block>
+
+<!-- The tab "Cenários" (approved from a mock-up, 23/12/2026): the list at the left, one line for each
+     scenario, and at the right the text of the one chosen, in a column wide enough to read. The cards
+     had the whole description inside a list of 400 px. The two are columns of the panel (app.css:
+     #cenarios and .cenarios have display: contents), and #boas-vindas (index.html) is in the place of
+     the text while no scenario is chosen -->
 <th:block th:fragment="scenarios">
   <!-- data-abrir-meus: the list comes back after a copy, an import or a delete, and shows "Meus
-       cenários"; data-revelar: the copy just made, marked and in view (app.js) -->
-  <div class="cenarios" th:data-abrir-meus="${aba == 'meus'} ? 'true' : null" th:data-revelar="${revelar}">
+       cenários"; data-revelar: the scenario to choose, a copy just made or the one whose "Editar" asks
+       about the copies there are (app.js) -->
+  <div class="cenarios" th:data-abrir-meus="${aba == 'meus'} ? 'true' : null"
+       th:data-revelar="${askScenario != null} ? ${askScenario.id} : ${revelar}">
+   <div class="lista" role="region" th:aria-label="#{scenarios.list.aria}">
     <!-- the search first, since it looks in all the list; then a line with what to do at the left
          and "Importar…" at the right, where "Minhas simulações" has its own -->
     <label class="campo-busca">
@@ -25,8 +38,13 @@
       <input type="search" class="busca" th:placeholder="#{scenarios.search.placeholder}"
              th:aria-label="#{scenarios.search.aria}">
     </label>
+    <div class="filtro-tipo" role="group" th:aria-label="#{scenarios.filter.aria}">
+      <button type="button" class="opcao-filtro" data-tipo="" aria-pressed="true" th:text="#{scenarios.filter.all}">Todos</button>
+      <button type="button" class="opcao-filtro" data-tipo="calibrado" aria-pressed="false" th:text="#{scenarios.filter.calibrated}">Calibrados</button>
+      <button type="button" class="opcao-filtro" data-tipo="legado" aria-pressed="false" th:text="#{scenarios.filter.legacy}">Legados</button>
+    </div>
     <div class="barra-lista">
-      <span class="notas" th:text="#{scenarios.hint}">Abra um tema e rode um cenário.</span>
+      <span class="notas" th:text="#{scenarios.hint}">Abra um tema e escolha um cenário.</span>
       <form th:hx-post="@{/ui/scenarios/import}" hx-target="#cenarios" hx-encoding="multipart/form-data"
             hx-trigger="change from:find input" class="inline">
         <label class="botao-texto" th:title="#{scenarios.import.title}">
@@ -59,36 +77,12 @@
              is, while it keeps the name it was copied with (PageController.OwnLabel) -->
         <li th:each="s : ${mine}" class="cenario" th:data-scenario-id="${s.id}"
             th:with="l=${ownLabels[s.id]}" th:data-busca="${l.search}">
-          <div class="cenario-topo">
-            <strong><th:block th:text="${l.name}">nome</th:block><span th:if="${l.copyOf != null}"
+          <a class="linha-cenario" th:href="@{/(scenario=${s.id})}" data-escolher>
+            <span class="nome-cenario"><th:block th:text="${l.name}">nome</th:block><span th:if="${l.copyOf != null}"
                 class="selo-copia" th:text="#{scenario.copyOf(${l.copyOf})}"
-                th:title="#{scenario.copyOf.title(${l.copyOf}, ${l.originalName})}">cópia de B1</span></strong>
-            <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
-          </div>
-          <code class="id-cenario" th:text="${s.id}">id</code>
-          <p class="descricao" th:text="${l.description}" th:title="#{scenario.description.title}">descrição</p>
-          <div class="acoes">
-            <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
-              <input type="hidden" name="scenarioId" th:value="${s.id}">
-              <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
-                  class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
-                  th:text="#{scenario.run}">Rodar</span></button>
-            </form>
-            <a th:href="@{/editor/{id}(id=${s.id},lang=${lang})}" class="botao secundario pequeno"
-               th:text="#{scenario.edit}">Editar</a>
-            <details class="mais">
-              <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
-                  viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
-              <div class="menu">
-                <a th:href="@{/api/scenarios/{id}/export(id=${s.id})}" class="item-menu" download
-                   th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
-                <form th:hx-post="@{/ui/scenarios/{id}/delete(id=${s.id})}" hx-target="#cenarios"
-                      th:hx-confirm="#{scenario.delete.confirm}">
-                  <button type="submit" class="item-menu perigo" th:text="#{scenario.delete}">Apagar</button>
-                </form>
-              </div>
-            </details>
-          </div>
+                th:title="#{scenario.copyOf.title(${l.copyOf}, ${l.originalName})}">cópia de B1</span></span>
+            <span class="meta"><th:block th:replace="~{fragments :: duracaoCurta(${s.durationMs})}"></th:block></span>
+          </a>
         </li>
       </ul>
       <div class="acoes acoes-grupo" th:unless="${#lists.isEmpty(mine)}">
@@ -97,133 +91,163 @@
       </div>
     </details>
 
-      <!-- Os cenários públicos vêm reunidos por tema (ScenarioGroups): são 45, e quem procura um
-           fenômeno quer ver juntos os que tratam dele, venham de onde vierem. Os grupos começam
-           fechados, para a lista inteira caber na tela; a busca procura em todos, abre os que têm
-           resultado e esconde os que ficarem sem nenhum.
-           The first group is the scenarios of a course (issue #23), which are also in their
-           themes: a scenario can be in two groups, so the groups no longer show how many they
-           have (the counts would add up to more than the scenarios). -->
-      <!-- o grupo do cenário que está perguntando abre, para a pergunta ficar à vista -->
-      <details th:each="g : ${publicGroups}" class="grupo" th:data-grupo="${g.key}"
-               th:open="${askGroup != null and askGroup == g.key}">
-        <!-- the name of the group and, under it, its purpose, always in view: it was a tip shown by
-             the mouse, which a phone never saw (01/12/2026). Two lines while the group is closed,
-             the whole text when it is open (app.css) -->
-        <summary>
-          <span class="nome-grupo" th:text="${g.label}">tema</span>
-          <span class="proposito" th:text="${g.purpose}">propósito</span>
-        </summary>
-        <ul class="lista-cenarios" th:unless="${#lists.isEmpty(g.scenarios)}">
-          <th:block th:each="s : ${g.scenarios}"><li th:replace="~{fragments :: cartaoCenario(${s}, ${g})}"></li></th:block>
-        </ul>
+    <!-- Os cenários públicos vêm reunidos por tema (ScenarioGroups): quem procura um fenômeno quer ver
+         juntos os que tratam dele, venham de onde vierem. Os grupos começam fechados, para a lista
+         inteira caber na tela; a busca procura em todos, abre os que têm resultado e esconde os que
+         ficarem sem nenhum. The last group is the scenarios of a course (issue #23), which are also in
+         their themes, and it is split by the tasks of the teaching guide -->
+    <details th:each="g : ${publicGroups}" class="grupo" th:data-grupo="${g.key}">
+      <!-- the name of the group and, under it, its purpose, always in view: it was a tip shown by
+           the mouse, which a phone never saw (01/12/2026). Two lines while the group is closed,
+           the whole text when it is open (app.css) -->
+      <summary>
+        <span class="nome-grupo" th:text="${g.label}">tema</span>
+        <span class="proposito" th:text="${g.purpose}">propósito</span>
+      </summary>
+      <th:block th:if="${g.key != 'teaching'}">
+        <section class="parte" th:unless="${#lists.isEmpty(g.scenarios)}">
+          <h3 class="nome-parte" th:unless="${#lists.isEmpty(g.legacy)}"
+              th:text="#{scenarios.calibrated(${#lists.size(g.scenarios)})}">Calibrados (12)</h3>
+          <ul class="lista-cenarios">
+            <th:block th:each="s : ${g.scenarios}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
+          </ul>
+        </section>
         <!-- the others of the theme, with the values of the model as published: they validate the
              published work that used them, and a new study starts from the calibrated ones above
-             (issue #169, 21/12/2026). Closed, with how many there are; the search opens it (app.js) -->
-        <details th:unless="${#lists.isEmpty(g.legacy)}" class="legados"
-                 th:open="${askScenario != null and askGroup == g.key and #lists.contains(g.legacy.![id], askScenario.id)}">
-          <summary>
-            <span class="nome-legados" th:text="#{scenarios.legacy(${#lists.size(g.legacy)})}">Legados (13)</span>
-            <span class="proposito" th:text="${#lists.isEmpty(g.scenarios)} ? #{scenarios.legacy.purpose.none}
-                  : #{scenarios.legacy.purpose}">para que servem</span>
-          </summary>
+             (issue #169, 21/12/2026) -->
+        <section class="parte legados" th:unless="${#lists.isEmpty(g.legacy)}">
+          <h3 class="nome-parte" th:text="#{scenarios.legacy(${#lists.size(g.legacy)})}">Legados (13)</h3>
+          <p class="proposito-parte" th:text="${#lists.isEmpty(g.scenarios)} ? #{scenarios.legacy.purpose.none}
+                : #{scenarios.legacy.purpose}">para que servem</p>
           <ul class="lista-cenarios">
-            <th:block th:each="s : ${g.legacy}"><li th:replace="~{fragments :: cartaoCenario(${s}, ${g})}"></li></th:block>
+            <th:block th:each="s : ${g.legacy}"><li th:replace="~{fragments :: linhaCenario(${s}, false)}"></li></th:block>
           </ul>
-        </details>
-      </details>
+        </section>
+      </th:block>
+      <th:block th:if="${g.key == 'teaching'}">
+        <section class="parte" th:each="t : ${tasks}">
+          <h3 class="nome-parte" th:text="${t.label}">Tarefa 1: rampa de corrente</h3>
+          <ul class="lista-cenarios">
+            <th:block th:each="s : ${t.scenarios}"><li th:replace="~{fragments :: linhaCenario(${s}, true)}"></li></th:block>
+          </ul>
+        </section>
+      </th:block>
+    </details>
     <p class="vazio sem-resultado" hidden th:text="#{scenarios.none.search}">Nenhum cenário com esse texto.</p>
+   </div>
+
+   <!-- the text of each scenario, one in view at a time (app.js): hidden until it is chosen -->
+   <div class="fichas" hidden>
+    <article th:each="s : ${mine}" class="ficha" th:data-ficha="${s.id}" th:with="l=${ownLabels[s.id]}" hidden>
+      <button type="button" class="secundario voltar-lista" data-voltar-lista th:text="#{scenario.back}">Voltar à lista</button>
+      <p class="linha-ficha"><span th:text="#{scenarios.tab.mine}">Meus cenários</span>
+        <span><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
+        <span th:if="${l.copyOf != null}" class="selo-copia" th:text="#{scenario.copyOf(${l.copyOf})}"
+              th:title="#{scenario.copyOf.title(${l.copyOf}, ${l.originalName})}">cópia de B1</span></p>
+      <h2 class="titulo-ficha" tabindex="-1" th:text="${l.name}">nome</h2>
+      <div class="acoes acoes-ficha">
+        <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
+          <input type="hidden" name="scenarioId" th:value="${s.id}">
+          <button type="submit" class="rodar" th:title="#{scenario.run.title}"><svg
+              class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
+              th:text="#{scenario.run}">Rodar</span></button>
+        </form>
+        <a th:href="@{/editor/{id}(id=${s.id},lang=${lang})}" class="botao secundario"
+           th:text="#{scenario.edit}">Editar</a>
+        <a th:href="@{/api/scenarios/{id}/export(id=${s.id})}" class="botao secundario" download
+           th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
+        <form th:hx-post="@{/ui/scenarios/{id}/delete(id=${s.id})}" hx-target="#cenarios"
+              th:hx-confirm="#{scenario.delete.confirm}">
+          <button type="submit" class="secundario perigo" th:text="#{scenario.delete}">Apagar</button>
+        </form>
+      </div>
+      <div class="corpo-ficha">
+        <div th:replace="~{fragments :: textoCenario(${l.reading()})}"></div>
+        <aside class="margem-ficha">
+          <th:block th:replace="~{fragments :: simulacoesDoCenario}"></th:block>
+          <h3 th:text="#{scenario.id}">Identificador</h3>
+          <code class="id-cenario" th:text="${s.id}">id</code>
+        </aside>
+      </div>
+    </article>
+    <th:block th:each="s : ${publicScenarios}"><article th:replace="~{fragments :: fichaCenario(${s})}"></article></th:block>
+   </div>
   </div>
 </th:block>
 
-<!-- the card of a public scenario, in view at the top of its theme or inside "Legados" (issue #169).
-     Name and description in the language of the page (ScenarioTexts); the search matches both
-     languages. The code (A1, B3...) is fixed per scenario and found by the search too -->
-<li th:fragment="cartaoCenario(s, g)" class="cenario" th:data-scenario-id="${s.id}"
-    th:with="code=${scenarioCodes[s.id]}"
+<!-- the line of a public scenario in the list: its code, its name and how much time it simulates. The
+     search matches both languages, and the code (A1, B3...), which is fixed per scenario. In the
+     teaching group, which has both kinds, the legacy ones say so -->
+<li th:fragment="linhaCenario(s, marca)" class="cenario" th:data-scenario-id="${s.id}"
+    th:with="code=${scenarioCodes[s.id]}, legado=${#strings.startsWith(s.id, 'legacy-')}"
+    th:data-tipo="${legado} ? 'legado' : 'calibrado'"
     th:data-busca="${code != null ? #strings.toLowerCase(code) + ' ' + texts.get(s.id).search : texts.get(s.id).search}">
-  <div class="cenario-topo">
-    <strong><span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span><th:block
-        th:text="${texts.get(s.id).name}">nome</th:block></strong>
-    <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
-  </div>
-  <code class="id-cenario" th:text="${s.id}">id</code>
-  <!-- calibrated or legacy (issue #169): a calibrated scenario written from a public one, with the
+  <a class="linha-cenario" th:href="@{/(scenario=${s.id})}" data-escolher>
+    <span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span>
+    <span class="nome-cenario"><th:block th:text="${texts.get(s.id).name}">nome</th:block><span
+        th:if="${marca and legado}" class="selo-legado" th:text="#{scenario.legacy}">legado</span></span>
+    <span class="meta"><th:block th:replace="~{fragments :: duracaoCurta(${s.durationMs})}"></th:block></span>
+  </a>
+</li>
+
+<!-- The text of a public scenario. Name and description in the language of the page (ScenarioTexts) -->
+<article th:fragment="fichaCenario(s)" class="ficha" th:data-ficha="${s.id}" hidden
+         th:with="code=${scenarioCodes[s.id]}, legado=${#strings.startsWith(s.id, 'legacy-')}">
+  <button type="button" class="secundario voltar-lista" data-voltar-lista th:text="#{scenario.back}">Voltar à lista</button>
+  <!--/* calibrated or legacy (issue #169): a calibrated scenario written from a public one, with the
        source of each change, names it; a legacy one, by its id (issue #193), names its calibrated
-       versions. In the themes the legacy ones are in "Legados", so only the teaching group marks them; a clone with the
-       calibrated profile not yet compared with people says so (issue #170) -->
-  <span th:if="${calibratedFrom[s.id] != null}" th:with="original=${calibratedFrom[s.id]}, novo=${notCompared.contains(s.id)}"
-        th:class="${novo} ? 'selo-calibrado selo-atualizado' : 'selo-calibrado'"
-        th:title="${novo} ? #{scenario.updated.title} : #{scenario.calibrated.title}"><th:block
-        th:text="${novo} ? #{scenario.updated} : #{scenario.calibrated}">calibrado</th:block><th:block
-        th:if="${scenarioCodes.get(original) != null}"> &middot; <th:block th:text="#{scenario.calibrated.from}">a partir de</th:block>
-      <button type="button" class="link-codigo" th:data-mostrar-cenario="${original}" th:text="${scenarioCodes.get(original)}"
-              th:title="#{scenario.show.title}">A7</button></th:block></span>
-  <span th:if="${calibratedFrom[s.id] == null and !#strings.startsWith(s.id, 'legacy-')}" class="selo-calibrado"
-        th:title="#{scenario.calibrated.title.own}" th:text="#{scenario.calibrated}">calibrado</span>
-  <span th:if="${g.key == 'teaching' and #strings.startsWith(s.id, 'legacy-')}" class="selo-legado"
-        th:title="#{scenario.legacy.title}" th:text="#{scenario.legacy}">legado</span>
-  <span th:if="${calibratedVersions[s.id] != null}" class="versoes-calibradas"><th:block
-      th:text="#{scenario.calibrated.versions}">Versões calibradas:</th:block><th:block
-      th:each="v, it : ${calibratedVersions[s.id]}"> <button type="button" class="link-codigo"
-      th:data-mostrar-cenario="${v}" th:text="${scenarioCodes.get(v)}" th:title="#{scenario.show.title}">A14</button><th:block
-      th:unless="${it.last}">,</th:block></th:block></span>
-  <!-- o número que os artigos citam: a configuração do banco antigo de onde o cenário veio -->
-  <th:block th:with="o=${origins[s.id]}" th:if="${origins[s.id] != null}">
-    <span th:if="${o.number != null}" class="banco-original" th:with="n=${#strings.toString(o.number)}"
-          th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
-    <!-- the rest of the origin (issue #193): the program it came from, and the name and the title it had -->
-    <span class="origem-cenario"><th:block th:if="${o.number == null and o.from == null}"
-        th:text="#{scenario.origin(${o.source})}">Origem: projectFR.</th:block> <th:block
-        th:if="${o.name != null and o.name != s.id}" th:text="${o.title == null} ? #{scenario.origin.name(${o.name})}
-              : #{scenario.origin.nameAndTitle(${o.name}, ${o.title})}">Nome antigo: modelo-completo.</th:block></span>
-    <!-- the model whose parameters it takes, with its version, and the page of that model (issue #189) -->
-    <a th:if="${o.model != null}" class="modelo-cenario" th:href="${#messages.msg('scenario.model.url')}" target="_blank" rel="noopener"
-       th:title="#{scenario.model.title}"
-       th:text="#{scenario.model(${#strings.toString(o.model.version)})}">Modelo do tornozelo do ReMoto, versão 1, em teste</a>
-  </th:block>
-  <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
-  <!-- "Rodar" is the action of the card, "Editar" the second, and the guide a link; what is
-       used less (copy, export) is behind "⋯", a menu that opens without JavaScript -->
-  <div class="acoes">
+       versions; a clone with the calibrated profile not yet compared with people says so (issue #170) */-->
+  <p class="linha-ficha"><span th:if="${themes[s.id] != null}" th:text="${themes[s.id]}">B. Reflexos</span>
+    <span><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
+    <span th:if="${calibratedFrom[s.id] != null}" th:with="original=${calibratedFrom[s.id]}, novo=${notCompared.contains(s.id)}"
+          th:class="${novo} ? 'selo-calibrado selo-atualizado' : 'selo-calibrado'"
+          th:title="${novo} ? #{scenario.updated.title} : #{scenario.calibrated.title}"><th:block
+          th:text="${novo} ? #{scenario.updated} : #{scenario.calibrated}">calibrado</th:block><th:block
+          th:if="${scenarioCodes.get(original) != null}"> &middot; <th:block th:text="#{scenario.calibrated.from}">a partir de</th:block>
+        <button type="button" class="link-codigo" th:data-mostrar-cenario="${original}" th:text="${scenarioCodes.get(original)}"
+                th:title="#{scenario.show.title}">A7</button></th:block></span>
+    <span th:if="${calibratedFrom[s.id] == null and !legado}" class="selo-calibrado"
+          th:title="#{scenario.calibrated.title.own}" th:text="#{scenario.calibrated}">calibrado</span>
+    <span th:if="${legado}" class="selo-legado"
+          th:title="#{scenario.legacy.title}" th:text="#{scenario.legacy}">legado</span>
+    <span th:if="${calibratedVersions[s.id] != null}" class="versoes-calibradas"><th:block
+        th:text="#{scenario.calibrated.versions}">Versões calibradas:</th:block><th:block
+        th:each="v, it : ${calibratedVersions[s.id]}"> <button type="button" class="link-codigo"
+        th:data-mostrar-cenario="${v}" th:text="${scenarioCodes.get(v)}" th:title="#{scenario.show.title}">A14</button><th:block
+        th:unless="${it.last}">,</th:block></th:block></span></p>
+  <h2 class="titulo-ficha" tabindex="-1"><span class="codigo-cenario" th:if="${code != null}" th:text="${code}">A1</span><th:block
+      th:text="${texts.get(s.id).name}">nome</th:block></h2>
+  <div class="acoes acoes-ficha">
     <form th:hx-post="@{/ui/runs}" hx-target="#execucoes">
       <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-      <button type="submit" class="pequeno rodar" th:title="#{scenario.run.title}"><svg
+      <button type="submit" class="rodar" th:title="#{scenario.run.title}"><svg
           class="icone-botao" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span
           th:text="#{scenario.run}">Rodar</span></button>
     </form>
-    <!-- o servidor cria a cópia e leva ao editor dela (HX-Redirect), ou devolve a lista
-         com a pergunta, quando já existem cópias deste cenário -->
+    <!--/* o servidor cria a cópia e leva ao editor dela (HX-Redirect), ou devolve a lista
+         com a pergunta, quando já existem cópias deste cenário */-->
     <form th:action="@{/ui/scenarios/edit-copy}" method="post"
           th:hx-post="@{/ui/scenarios/edit-copy}" hx-target="#cenarios">
       <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-      <!-- the group of this card: a scenario can be in two, and the question goes back to this one -->
-      <input type="hidden" name="grupo" th:value="${g.key}">
-      <button type="submit" class="secundario pequeno" th:title="#{scenario.edit.copy.title}"
+      <button type="submit" class="secundario" th:title="#{scenario.edit.copy.title}"
               th:text="#{scenario.edit}">Editar</button>
     </form>
-    <!-- a seção do guia que explica este cenário: o endereço vem da mensagem, e não de
+    <!--/* a seção do guia que explica este cenário: o endereço vem da mensagem, e não de
          @{}, que prefixaria o context-path /simulator; o id é a âncora. Em outra aba:
-         é uma consulta no meio do trabalho, e a página aberta aqui não se perde -->
+         é uma consulta no meio do trabalho, e a página aberta aqui não se perde */-->
     <a th:href="${#messages.msg('scenario.guide.url') + '#' + s.id}" target="_blank"
-       rel="noopener" class="link-acao" th:title="#{scenario.guide.title}"
+       rel="noopener" class="botao secundario" th:title="#{scenario.guide.title}"
        th:text="#{scenario.guide}">Guia</a>
-    <details class="mais">
-      <summary th:aria-label="#{scenario.more}" th:title="#{scenario.more}"><svg aria-hidden="true"
-          viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
-      <div class="menu">
-        <form th:hx-post="@{/ui/scenarios/copy}" hx-target="#cenarios">
-          <input type="hidden" name="publicScenarioId" th:value="${s.id}">
-          <button type="submit" class="item-menu" th:title="#{scenario.copy.title}"
-                  th:text="#{scenario.copy}">Copiar</button>
-        </form>
-        <a th:href="@{/api/scenarios/public/{id}/export(id=${s.id})}" class="item-menu" download
-           th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
-      </div>
-    </details>
+    <form th:hx-post="@{/ui/scenarios/copy}" hx-target="#cenarios">
+      <input type="hidden" name="publicScenarioId" th:value="${s.id}">
+      <button type="submit" class="secundario" th:title="#{scenario.copy.title}"
+              th:text="#{scenario.copy}">Copiar</button>
+    </form>
+    <a th:href="@{/api/scenarios/public/{id}/export(id=${s.id})}" class="botao secundario" download
+       th:title="#{scenario.export.title}" th:text="#{scenario.export}">Exportar</a>
   </div>
-  <!-- "Editar" com cópias já feitas: continuar numa delas ou começar outra -->
-  <div th:if="${askScenario != null and askScenario.id == s.id and askGroup == g.key}" class="pergunta-copia">
+  <!--/* "Editar" com cópias já feitas: continuar numa delas ou começar outra */-->
+  <div th:if="${askScenario != null and askScenario.id == s.id}" class="pergunta-copia">
     <p th:if="${askRun == null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one}
               : #{scenario.edit.exists.many(${#lists.size(askCopies)})}">Você já tem uma cópia.</p>
     <p th:if="${askRun != null}" th:text="${#lists.size(askCopies) == 1} ? #{scenario.edit.exists.one.run}
@@ -243,7 +267,53 @@
       </form>
     </div>
   </div>
-</li>
+  <div class="corpo-ficha">
+    <div th:replace="~{fragments :: textoCenario(${texts.get(s.id).reading()})}"></div>
+    <aside class="margem-ficha">
+      <th:block th:replace="~{fragments :: simulacoesDoCenario}"></th:block>
+      <h3 th:text="#{scenario.id}">Identificador</h3>
+      <code class="id-cenario" th:text="${s.id}">id</code>
+      <th:block th:with="o=${origins[s.id]}" th:if="${origins[s.id] != null}">
+        <h3 th:text="#{scenario.origin.heading}">Origem</h3>
+        <!--/* o número que os artigos citam: a configuração do banco antigo de onde o cenário veio */-->
+        <span th:if="${o.number != null}" class="banco-original" th:with="n=${#strings.toString(o.number)}"
+              th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
+        <!--/* the rest of the origin (issue #193): the program it came from, and the name and the title it had */-->
+        <span class="origem-cenario"><th:block th:if="${o.number == null and o.from == null}"
+            th:text="#{scenario.origin(${o.source})}">Origem: projectFR.</th:block> <th:block
+            th:if="${o.name != null and o.name != s.id}" th:text="${o.title == null} ? #{scenario.origin.name(${o.name})}
+                  : #{scenario.origin.nameAndTitle(${o.name}, ${o.title})}">Nome antigo: modelo-completo.</th:block></span>
+        <!--/* the model whose parameters it takes, with its version, and the page of that model (issue #189) */-->
+        <a th:if="${o.model != null}" class="modelo-cenario" th:href="${#messages.msg('scenario.model.url')}" target="_blank" rel="noopener"
+           th:title="#{scenario.model.title}"
+           th:text="#{scenario.model(${#strings.toString(o.model.version)})}">Modelo do tornozelo do ReMoto, versão 1, em teste</a>
+      </th:block>
+    </aside>
+  </div>
+</article>
+
+<!--/* the description of a scenario in its parts (ScenarioReading): what it is, what to look at, what to
+     change, and the numbers and sources, closed */-->
+<div th:fragment="textoCenario(t)" class="texto-ficha">
+  <p class="descricao" th:text="${t.summary}">descrição</p>
+  <div class="observar" th:if="${t.look != null or t.change != null}">
+    <th:block th:if="${t.look != null}"><h3 th:text="#{scenario.look}">O que observar</h3>
+    <p th:text="${t.look}">Olhe a força.</p></th:block>
+    <th:block th:if="${t.change != null}"><h3 th:text="#{scenario.change}">O que mudar</h3>
+    <p th:text="${t.change}">Mude a intensidade.</p></th:block>
+  </div>
+  <details class="recolhido" th:unless="${#lists.isEmpty(t.details)}">
+    <summary th:text="#{scenario.details}">Detalhes e fontes</summary>
+    <p th:each="p : ${t.details}" th:text="${p}">detalhe</p>
+  </details>
+</div>
+
+<!-- the last runs of the scenario, drawn by app.js from the list of runs -->
+<th:block th:fragment="simulacoesDoCenario">
+  <h3 th:text="#{scenario.runs}">Suas simulações deste cenário</h3>
+  <p class="vazio sem-simulacoes" th:text="#{scenario.runs.none}">Nenhuma ainda.</p>
+  <div class="ultimas" hidden></div>
+</th:block>
 
 <!-- erro num pedido do htmx: a página mostra este texto num aviso (PageExceptionHandler) -->
 <th:block th:fragment="erroHtmx"><th:block
@@ -287,6 +357,7 @@
     <table class="tabela tabela-simulacoes" role="table">
       <thead role="rowgroup">
       <tr role="row"><th scope="col" role="columnheader" th:text="#{runs.col.scenario}">Cenário</th>
+        <th scope="col" role="columnheader" th:text="#{runs.col.seed}">Semente</th>
         <th scope="col" role="columnheader" th:text="#{runs.col.status}">Status</th>
         <th scope="col" role="columnheader" th:text="#{runs.col.created}">Criada</th>
         <th scope="col" role="columnheader" th:title="#{runs.col.time.title}" th:text="#{runs.col.time}">Tempo</th>
@@ -302,7 +373,8 @@
           th:id="|execucao-${r.runId}|"
           th:title="#{runs.open.title}" th:data-scenario="${r.scenarioCode}" th:data-status="${r.status}"
           th:data-origem="${r.scenarioOrigin}" th:data-codigo="${r.code}" th:data-copia="${r.copyOf}"
-          th:data-tema="${r.theme}"
+          th:data-tema="${r.theme}" th:data-duracao="${r.durationMs}" th:data-semente="${r.seed}"
+          th:data-guardada="${r.pinned ? 'true' : null}"
           th:data-legado="${r.legacy != null ? 'true' : null}" th:data-calibradas="${r.legacy}">
         <!-- the run is named by its scenario, with the code a public scenario has (B1) or whose copy
              one's own is; the ids of the run and of the scenario were two lines of every run, and
@@ -315,6 +387,8 @@
             th:text="#{scenario.copyOf(${r.copyOf})}">cópia de B1</span></span>
           <span th:if="${r.durationMs != null}" class="meta duracao-simulada"
                 th:insert="~{fragments :: duracao(${r.durationMs})}">6,0 s simulados</span></td>
+        <!-- the seed tells apart the runs of one scenario: on a card it says what it is -->
+        <td class="sem-quebra semente-execucao" role="cell" th:attr="data-rotulo=#{runs.card.seed}" th:text="${r.seed}">1</td>
         <td class="sem-quebra" role="cell">
           <span th:class="|status ${r.status}|" th:text="${r.statusLabel}">concluída</span>
           <small th:if="${r.percent != null}" th:text="|${r.percent}%|">50%</small>

@@ -61,11 +61,13 @@ class PageController {
      * @param code         the short code of a public scenario (B1), shown before the name, or null
      * @param copyOf       the code of the public scenario that one's own was copied from, or null
      * @param theme        the group of a public scenario ("B. Reflexos..."), for the results, or null
+     * @param legacy       for a legacy scenario, the codes of its calibrated versions, or empty; or null
+     * @param seed         what tells apart the runs of one scenario
      */
     record RunRow(String runId, String scenarioName, Double durationMs, RunStatus status, String statusLabel,
                   Integer percent, String createdDate, String createdTime, String createdIso, String elapsed,
                   boolean active, boolean pinned, String scenarioCode, String scenarioOrigin,
-                  String code, String copyOf, String theme, String legacy) {
+                  String code, String copyOf, String theme, String legacy, long seed) {
     }
 
     /**
@@ -99,6 +101,11 @@ class PageController {
      * @param description  the description to show ({@link ScenarioTexts#ownDescription})
      */
     record OwnLabel(String name, String copyOf, String originalName, String search, String description) {
+
+        /** The description in the parts the page shows it in. */
+        public ScenarioReading reading() {
+            return ScenarioReading.of(description);
+        }
     }
 
     /** How many runs the home page offers to go back to ("Continue de onde parou"). */
@@ -205,10 +212,12 @@ class PageController {
         List<Scenario> publicScenarios = catalog.list();
         model.addAttribute("publicScenarios", publicScenarios);
         // a lista pública sai reunida por tema; a contagem da aba continua sendo o total. In each
-        // theme the calibrated scenarios come first and the legacy ones go in "Legacy" (issue #169); each
-        // calibrated card names its original, and each original its calibrated versions
+        // theme the calibrated scenarios come first and the legacy ones after them (issue #169); each
+        // calibrated one names its original, and each original its calibrated versions
         java.util.Map<String, String> calibratedFrom = catalog.calibratedFrom();
         model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name));
+        model.addAttribute("tasks", ScenarioGroups.tasks(publicScenarios));
+        model.addAttribute("themes", ScenarioGroups.themeLabels());
         model.addAttribute("calibratedFrom", calibratedFrom);
         // where each came from: the name and the title it had, and the program or the number in the
         // original database (issue #193)
@@ -288,7 +297,6 @@ class PageController {
     @PostMapping("/ui/scenarios/edit-copy")
     String editCopy(Caller caller, @RequestParam String publicScenarioId,
                     @RequestParam(defaultValue = "false") boolean novo,
-                    @RequestParam(required = false) String grupo,
                     @RequestParam(required = false) String runId, Model model,
                     HttpServletRequest request, HttpServletResponse response) {
         Optional<Scenario> original = catalog.find(publicScenarioId);
@@ -305,12 +313,9 @@ class PageController {
         if (!novo && !copies.isEmpty()) {
             model.addAttribute("askRun", ran.isPresent() ? runId : null);
             model.addAttribute("askScenario", original.get());
-            // the group the "Edit" came from: a scenario of a course is in its theme too, and the
-            // question opens where the click was, once
-            model.addAttribute("askGroup", ScenarioGroups.groupOf(publicScenarioId, grupo));
             model.addAttribute("askCopies", copies);
             model.addAttribute("aba", "publicos");
-            return scenarios(caller, model); // a lista volta com a pergunta no cartão do cenário
+            return scenarios(caller, model); // a lista volta com a pergunta no texto do cenário
         }
         Scenario copy = copies.isEmpty() ? base
                 : withName(base, newCopyName(caller, original.get().name()));
@@ -643,7 +648,7 @@ class PageController {
                 id, origin,
                 code.isEmpty() ? null : code, own == null ? null : own.copyOf(),
                 isPublic ? ScenarioGroups.themeLabel(id) : null,
-                isPublic && !code.isEmpty() ? legacy(id, read.calibratedFrom()) : null);
+                isPublic && !code.isEmpty() ? legacy(id, read.calibratedFrom()) : null, m.seed());
     }
 
     /**

@@ -1,9 +1,17 @@
 # A tela de resultados
 
-Abrir uma simulação terminada mostra, à direita, o painel de resultados: no alto, o que a simulação é e o
+Abrir uma simulação terminada a mostra na aba **Resultados**: no alto, o que a simulação é e o
 que fazer com ela; abaixo, os menus que escolhem um gráfico; e o gráfico. Este capítulo percorre o painel de
 cima para baixo e lista todos os gráficos que existem. As ferramentas de análise que ficam na mesma tela
 (filtro do EMG, estatísticas, FFT, subgráficos) estão no capítulo seguinte.
+
+## Qual simulação, e comparada com qual
+
+Dois menus vêm primeiro. **Simulação aberta** lista todas as suas, pelo cenário e pela semente, e troca a que
+está na tela. **Comparar com** lista as outras que já terminaram e simulam o mesmo tempo, e desenha a
+escolhida nos mesmos eixos, com as mesmas opções: cada curva leva o nome da simulação dela, as linhas da
+segunda saem tracejadas, e as estatísticas têm uma coluna para cada uma. Um gráfico que a segunda não tem nos mesmos eixos
+fica só com a aberta, e a página avisa. *Baixar CSV* e *Exportar* levam só a simulação aberta.
 
 ## O cabeçalho: o que é esta simulação
 
@@ -19,21 +27,23 @@ quando a simulação foi feita e quanto tempo ela simula.
 | **Ver o lote** | Aparece quando a simulação faz parte de um lote: abre a página dele |
 | **Editar uma cópia** | Num cenário público: cria uma cópia sua do cenário, exatamente como rodou nesta simulação, e a abre no editor |
 | **Editar** | Num cenário seu: abre-o no editor |
-| **Mostrar o cenário** | Mostra o cartão do cenário na lista, aberto e marcado |
+| **Mostrar o cenário** | Mostra o texto do cenário, e o lugar dele na lista |
 | **Simulações deste cenário (n)** | Abre *Minhas simulações* só com as deste cenário |
+| **Imprimir** | Mostra a folha antes de imprimir: os gráficos, as opções com que foram feitos, as estatísticas e a proveniência, sem botões. A janela de impressão do navegador também a salva em PDF |
 
 Quando o cenário não está mais na sua lista, o botão de edição vira *Cenário apagado - editar uma cópia*; numa
 simulação importada, *Simulação importada - editar uma cópia do cenário*. Os dois recriam o cenário como ele
 rodou naquela simulação. Ou seja: **uma simulação guardada sempre permite recuperar o cenário que a
 produziu**.
 
-Debaixo de uma simulação concluída, uma nota lembra que **uma simulação é uma amostra**: o que o cenário
+Debaixo dos gráficos de uma simulação concluída, uma nota lembra que **uma simulação é uma amostra**: o que o cenário
 sorteia (os disparos dos tratos descendentes, das aferentes, o ruído) vem da semente, e outra semente dá
 outros números. Para comparar duas condições, rode cada uma com várias sementes.
 
 ### Proveniência e exportação
 
-A proveniência identifica a simulação sem ambiguidade: o código da **simulação** e o do **cenário**, o
+Debaixo dos gráficos, *Origem do resultado e arquivos* abre a proveniência e os arquivos; as exportações ficam
+entre os botões do alto. A proveniência identifica a simulação sem ambiguidade: o código da **simulação** e o do **cenário**, o
 **SHA-256 do cenário** (a impressão digital do arquivo de configuração), a **semente**, a **versão do
 motor** e o instante em que terminou. Anote a versão do motor junto com qualquer número que for publicar
 (capítulo *Reprodutibilidade*).
@@ -49,7 +59,7 @@ motor** e o instante em que terminou. Anote a versão do motor junto com qualque
 ## Os menus: escolher um gráfico
 
 Cada cenário abre direto no gráfico próprio do experimento (o EMG num cenário de reflexo, a força numa
-contração). Para ver outro, escolha nos menus da barra **Resultados** e clique em **Plotar**. O primeiro
+contração). Para ver outro, escolha nos menus acima do gráfico e clique em **Plotar**. O primeiro
 menu, **Tipo**, decide quais são os seguintes:
 
 | Tipo | Menus seguintes | O que mostra |

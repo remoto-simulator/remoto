@@ -25,7 +25,7 @@
 </header>
 
 <main class="pagina-lote">
-  <p><a th:href="@{/}" class="voltar" th:text="#{batch.back}">Minhas simulações</a></p>
+  <p><a th:href="@{/(view=runs)}" class="voltar" th:text="#{batch.back}">Minhas simulações</a></p>
   <h1 th:text="#{batch.heading(${total}, ${scenarioName})}">Lote de 10 repetições: Contração do sóleo</h1>
   <p class="lote-sobre" th:text="#{batch.about(${firstSeed}, ${lastSeed})}">As sementes vão de 17 a 26.</p>
   <p class="lote-codigos">

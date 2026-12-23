@@ -160,9 +160,7 @@ class GuideConsistencyTest {
             String html = Files.readString(DOCS.resolve(lang[1]), StandardCharsets.UTF_8);
             int previousIndex = -1;
             for (String id : teachingIds) {
-                assertThat(ScenarioGroups.groupOf(id, ScenarioGroups.TEACHING))
-                        .as("%s belongs to ScenarioGroups.TEACHING", id)
-                        .isEqualTo(ScenarioGroups.TEACHING);
+                assertThat(ScenarioGroups.TEACHING_IDS).as("%s belongs to ScenarioGroups.TEACHING", id).contains(id);
                 // with the closing quote, so legacy-clonus is not found in the link of legacy-clonus-healthy-gain
                 String marker = "simulator/" + lang[0] + "/?scenario=" + id + "\"";
                 int at = html.indexOf(marker);

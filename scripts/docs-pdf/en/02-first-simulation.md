@@ -11,8 +11,8 @@ machine). There is no sign-up and no password: what you do is kept in an area ti
 
 <figure>
 <img src="../../../docs/assets/guia/inicio-en.jpg" alt="The home screen of the simulator">
-<figcaption><b>Figure 1.</b> The home screen. On the left, the scenarios, the simulations and <i>My
-data</i>; on the right, while no simulation is open, the place to start.</figcaption>
+<figcaption><b>Figure 1.</b> The home screen, on the <i>Scenarios</i> tab: on the left, the list; on
+the right, until you choose a scenario, the place to start.</figcaption>
 </figure>
 
 ## Step 1: open a ready-made result
@@ -58,8 +58,8 @@ On the **Results** bar, right above the plot, are the menus that choose what is 
 
 ## What happened
 
-You used the three screens of the simulator: the **list** (scenarios and simulations, on the left), the
-**results** (on the right) and the **editor**. Every simulation stays under **My simulations**, with the
+You used the three screens of the simulator: the **lists** (scenarios and simulations), the
+**results** and the **editor**. Every simulation stays under **My simulations**, with the
 exact scenario that ran, the seed of the random draws and the engine version, so that it can be opened
 again, exported to a file and repeated with the same numbers.
 

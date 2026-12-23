@@ -159,7 +159,7 @@ class EditorIntegrationTest {
         Scenario guardado = scenario("fabio", id);
         String cartao = mvc.perform(get("/ui/scenarios").session(quem).header("Accept-Language", "pt-BR"))
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
-        assertThat(cartao).contains("<p class=\"descricao\" title=").contains(inicio);
+        assertThat(cartao).contains("<p class=\"descricao\">" + inicio);
 
         String editor = mvc.perform(get("/editor/" + id).session(quem).header("Accept-Language", "pt-BR"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);

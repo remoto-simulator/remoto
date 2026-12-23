@@ -128,50 +128,49 @@ class LanguageIntegrationTest {
     }
 
     /**
-     * In each theme the calibrated scenarios come first and the others are in "Legados", closed
-     * (issue #169): each calibrated card names its original, each original its calibrated versions,
-     * and the teaching group marks each card instead.
+     * In each theme the calibrated scenarios come first and the others are in "Legados" (issue #169):
+     * the text of each calibrated one names its original, that of each original its calibrated versions,
+     * and the teaching group, split by the tasks of the guide, marks the lines of the legacy ones instead.
      */
     @Test
     void theCalibratedScenariosComeFirstAndTheOthersAreInLegacy() throws Exception {
         String pt = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         String contraction = between(pt, "data-grupo=\"contraction\"", "data-grupo=\"reflexes\"");
-        int legados = contraction.indexOf("<details class=\"legados\">");
-        assertThat(legados).as("A has its legacy ones, closed").isPositive();
+        int legados = contraction.indexOf("class=\"parte legados\"");
+        assertThat(legados).as("A has its legacy ones").isPositive();
         assertThat(contraction.indexOf(">A14</span>")).as("A14 above Legados").isBetween(0, legados);
         assertThat(contraction.indexOf(">A1</span>")).as("A1 inside Legados").isGreaterThan(legados);
         assertThat(contraction).contains("Legados (13)", "Para uma pesquisa nova, use os calibrados acima.");
-        String a14 = card(contraction, "force-variability-10-mvc");
+        String a14 = card(pt, "force-variability-10-mvc");
         assertThat(a14).contains("class=\"selo-calibrado\"", "a partir de",
                 "data-mostrar-cenario=\"legacy-force-variability\"");
-        assertThat(card(contraction, "legacy-force-variability")).contains("Versões calibradas:",
+        assertThat(card(pt, "legacy-force-variability")).contains("Versões calibradas:",
                 "data-mostrar-cenario=\"force-variability-10-mvc\"");
         // a clone with the calibrated profile not yet compared with people says so (issue #170)
-        String proprioception = between(pt, "data-grupo=\"proprioception\"", "data-grupo=\"posture\"");
-        assertThat(card(proprioception, "clonus"))
+        assertThat(card(pt, "clonus"))
                 .contains("class=\"selo-calibrado selo-atualizado\"", "atualizado, não comparado",
                         "data-mostrar-cenario=\"legacy-clonus\"")
                 .as("a clone is not the configuration of the old database").doesNotContain("banco-original");
         assertThat(a14).as("a compared clone keeps its mark").doesNotContain("selo-atualizado");
         // where each came from, and the name and the title it had (issue #193)
         assertThat(a14).contains("Nome até a 4.9.0: projectfr-force-variability-10-calibrated.").doesNotContain("Origem:");
-        assertThat(card(contraction, "legacy-force-variability")).contains("Origem: projectFR, ForceVariability.");
-        assertThat(card(contraction, "legacy-isometric-contraction-noise")).contains("banco original nº 39",
+        assertThat(card(pt, "legacy-force-variability")).contains("Origem: projectFR, ForceVariability.");
+        assertThat(card(pt, "legacy-isometric-contraction-noise")).contains("banco original nº 39",
                 "Nome até a 4.9.0: remoto-39-isometrictaskam (IsometricTaskAM).");
-        String reflexes = between(pt, "data-grupo=\"reflexes\"", "data-grupo=\"command\"");
-        assertThat(card(reflexes, "m-wave-supramaximal")).as("calibrated, and not written from a legacy one")
+        assertThat(card(pt, "m-wave-supramaximal")).as("calibrated, and not written from a legacy one")
                 .contains("class=\"selo-calibrado\"").doesNotContain("a partir de", "Nome até a 4.9.0");
         String command = between(pt, "data-grupo=\"command\"", "data-grupo=\"recurrent\"");
         assertThat(command).as("a theme with no calibrated scenario: only Legados")
                 .contains("Legados (9)", "Este grupo ainda não tem cenário calibrado.");
         assertThat(command.indexOf("lista-cenarios")).as("no list above Legados")
-                .isGreaterThan(command.indexOf("<details class=\"legados\">"));
-        String teaching = pt.substring(pt.indexOf("data-grupo=\"teaching\""));
-        assertThat(teaching).as("the teaching group has no subdivision").doesNotContain("class=\"legados\"");
+                .isGreaterThan(command.indexOf("class=\"parte legados\""));
+        String teaching = between(pt, "data-grupo=\"teaching\"", "class=\"fichas\"");
+        assertThat(teaching).as("the teaching group has no subdivision").doesNotContain("class=\"parte legados\"")
+                .contains("Tarefa 1: rampa de corrente", "Tarefa 7: desmielinização, 3 cenários para comparar");
         assertThat(card(teaching, "legacy-soleus-contraction")).contains("class=\"selo-legado\"");
-        assertThat(card(teaching, "h-reflex-m-wave")).contains("class=\"selo-calibrado\"")
-                .doesNotContain("selo-legado");
+        assertThat(card(teaching, "h-reflex-m-wave")).doesNotContain("selo-legado");
+        assertThat(card(pt, "h-reflex-m-wave")).contains("class=\"selo-calibrado\"").doesNotContain("selo-legado");
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
                 .andReturn().getResponse().getContentAsString();
@@ -183,11 +182,14 @@ class LanguageIntegrationTest {
         return page.substring(start, page.indexOf(to, start));
     }
 
-    /** The card of a scenario in a part of the page, up to the next card. */
+    /** A scenario in a part of the page: its text, when the part is the whole page, or its line in a list. */
     private static String card(String part, String id) {
-        int start = part.indexOf("data-scenario-id=\"" + id + "\"");
-        assertThat(start).as("the card of %s", id).isNotNegative();
-        int next = part.indexOf("data-scenario-id=", start + 1);
+        String text = "data-ficha=\"" + id + "\"";
+        String line = "data-scenario-id=\"" + id + "\"";
+        boolean hasText = part.contains(text);
+        int start = part.indexOf(hasText ? text : line);
+        assertThat(start).as("the scenario %s", id).isNotNegative();
+        int next = part.indexOf(hasText ? "data-ficha=" : "data-scenario-id=", start + 1);
         return part.substring(start, next < 0 ? part.length() : next);
     }
 

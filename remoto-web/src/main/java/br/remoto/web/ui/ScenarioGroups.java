@@ -37,8 +37,8 @@ import java.util.function.Function;
  * each scenario has a fixed code, the letter and its place in the theme (A1, A2...), and the
  * scenarios follow it.
  *
- * <p>Inside a theme, the calibrated scenarios come first, and the legacy ones go in "Legacy", closed
- * (issue #169, 21/12/2026). A scenario is legacy when its id says so
+ * <p>Inside a theme, the calibrated scenarios come first and the legacy ones after them, under a
+ * heading of their own (issue #169, 21/12/2026). A scenario is legacy when its id says so
  * ({@link PublicScenarioCatalog#LEGACY}, issue #193). The legacy ones keep the values of the
  * model as published, which the recalibration of issue #152 found not to reproduce people in several
  * rows of the validity matrix: they are there to validate the published work that used them, and a
@@ -65,19 +65,17 @@ final class ScenarioGroups {
      * e depois da perda de motoneurônios, o clônus e o reflexo H com o ganho Ia saudável e o dobrado, e
      * a tarefa de força dos três sujeitos do ReMoto_AIDP.
      */
-    private static final List<String> TEACHING_IDS = List.of(
-            "legacy-current-ramp-mg",
-            "legacy-soleus-contraction",
-            "h-reflex-m-wave",
-            "legacy-h-reflex-conditioned",
-            "m-wave-supramaximal",
-            "m-wave-motoneuron-loss",
-            "legacy-clonus-healthy-gain",
-            "legacy-clonus",
-            "h-reflex-spasticity",
-            "legacy-force-task",
-            "legacy-force-task-demyelinated",
-            "legacy-force-task-conduction-block");
+    private static final List<List<String>> TASKS = List.of(
+            List.of("legacy-current-ramp-mg"),
+            List.of("legacy-soleus-contraction"),
+            List.of("h-reflex-m-wave"),
+            List.of("legacy-h-reflex-conditioned"),
+            List.of("m-wave-supramaximal", "m-wave-motoneuron-loss"),
+            List.of("legacy-clonus-healthy-gain", "legacy-clonus", "h-reflex-m-wave", "h-reflex-spasticity"),
+            List.of("legacy-force-task", "legacy-force-task-demyelinated", "legacy-force-task-conduction-block"));
+
+    /** The scenarios of the tasks, each once, in the order of the tasks. */
+    static final List<String> TEACHING_IDS = TASKS.stream().flatMap(List::stream).distinct().toList();
 
     /**
      * The order of the groups on the page, by scientific relevance, and the source of their
@@ -297,12 +295,31 @@ final class ScenarioGroups {
         return THEME.getOrDefault(id, UNCLASSIFIED);
     }
 
+    /** A task of the teaching guide: what it is about, and the scenarios it runs and compares. */
+    record Task(String label, List<Scenario> scenarios) {
+    }
+
     /**
-     * O grupo em que se pediu algo de um cenário (o "Editar" diz de onde veio): {@code asked}, se
-     * o cenário está nele, senão o tema dele.
+     * The teaching scenarios by task, in the order of the teaching guide. A scenario that two tasks
+     * use (the H reflex) is in both.
      */
-    static String groupOf(String id, String asked) {
-        return TEACHING.equals(asked) && TEACHING_IDS.contains(id) ? TEACHING : themeOf(id);
+    static List<Task> tasks(List<Scenario> scenarios) {
+        List<Task> tasks = new ArrayList<>();
+        for (int i = 0; i < TASKS.size(); i++) {
+            List<Scenario> list = TASKS.get(i).stream()
+                    .flatMap(id -> scenarios.stream().filter(s -> id.equals(s.id()))).toList();
+            if (!list.isEmpty()) {
+                tasks.add(new Task(Messages.msg("scenarios.task." + (i + 1)), list));
+            }
+        }
+        return tasks;
+    }
+
+    /** The label of the theme of each public scenario ({@link #themeLabel}), by id. */
+    static Map<String, String> themeLabels() {
+        Map<String, String> labels = new java.util.HashMap<>();
+        THEME.keySet().forEach(id -> labels.put(id, themeLabel(id)));
+        return labels;
     }
 
     /** Os ids classificados aqui, para o teste conferir que todos existem em scenarios/. */
@@ -317,8 +334,7 @@ final class ScenarioGroups {
      * scenario does not appear. Each scenario is in exactly one theme. Inside a theme, the
      * calibrated scenarios are in view and the legacy ones ({@link PublicScenarioCatalog#isLegacy}) in
      * {@link Group#legacy()}, each part in the order of the codes (A1, A2...), the same in
-     * every language. The teaching group keeps the order of the tasks, with no subdivision: each card
-     * says which it is. A scenario not classified goes to the last group, in alphabetical order of
+     * every language. The teaching group keeps the order of the tasks ({@link #tasks}). A scenario not classified goes to the last group, in alphabetical order of
      * the title the page shows ({@code title}, in its language).
      */
     static List<Group> of(List<Scenario> scenarios, Function<Scenario, String> title) {

@@ -50,6 +50,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     with it.
   - Section 6 of the notes no longer says that the peak of the spindle, about 100 pps, is that of the article for the
     same stretch: the article gives 125 to 290 pps there, with gains about 2.6 times those of ReMoto.
+- **Two simulations on the same axes, and the results on paper.** In the *Results* tab, *Compare with* draws another
+  simulation of the same duration with the same options, and the statistics have a column for each. *Print* shows the
+  sheet before printing it: the charts, the options they were drawn with and where the result came from.
 
 ### Fixed
 
@@ -80,6 +83,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **"Use in Python", in the results of a simulation, installs pyremoto from PyPI** (issue #182):
   `pip install "pyremoto[neo,nwb]==X.Y.Z"`, with the version of the site, in the place of the address of the
   repository.
+- **The page of the simulator has three tabs, each with the whole width**: *Scenarios*, *My simulations* and
+  *Results*. The text of a scenario is beside the list, in its parts: what it simulates, what to look at, what to
+  change, and the details and sources, closed. The list shows all the scenarios, only the calibrated or only the
+  legacy ones, and the teaching scenarios are under their tasks. The address says what is open, so the *Back* button
+  of the browser works. In the options of a graphic each check box is beside its label, all in one row.
 
 ## 4.10.0 (2026-12-23, 6:33 PM UTC-03:00)
 

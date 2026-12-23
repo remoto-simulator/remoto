@@ -108,11 +108,16 @@ class ScenarioGroupsTest {
         assertThat(ensino.scenarios()).extracting(Scenario::id).containsExactlyElementsOf(tarefas);
         for (String id : tarefas) {
             assertThat(ScenarioGroups.themeOf(id)).as("o tema de %s", id).isNotEqualTo(ScenarioGroups.UNCLASSIFIED);
-            assertThat(ScenarioGroups.groupOf(id, "teaching")).as("o Editar no grupo de ensino").isEqualTo("teaching");
-            assertThat(ScenarioGroups.groupOf(id, null)).as("o Editar sem grupo").isEqualTo(ScenarioGroups.themeOf(id));
         }
-        assertThat(ScenarioGroups.groupOf("legacy-full-model", "teaching"))
-                .as("um grupo pedido em que o cenário não está não vale").isEqualTo("complete");
+        // the list splits the group by the tasks of the guide: a scenario can be in more than one
+        List<ScenarioGroups.Task> partes = ScenarioGroups.tasks(todos);
+        assertThat(partes).as("uma parte para cada tarefa").hasSize(7);
+        assertThat(partes).allSatisfy(t -> {
+            assertThat(t.label()).isNotBlank().doesNotContain("scenarios.task");
+            assertThat(t.scenarios()).as(t.label()).isNotEmpty();
+        });
+        assertThat(partes.stream().flatMap(t -> t.scenarios().stream()).map(Scenario::id).distinct())
+                .as("as tarefas têm os cenários do grupo, e nenhum outro").containsExactlyInAnyOrderElementsOf(tarefas);
     }
 
     /**

@@ -137,44 +137,60 @@ a { color: var(--primaria); }
   .marca .versao { font-size: .6rem; padding: .18rem .3rem; }
 }
 
-/* ---- layout da página principal: barra lateral + área de trabalho, cada uma rolando sozinha ---- */
-/* On a very wide screen the page stops growing at 1560 px and stays in the middle: a line of text
-   that crossed 1900 px could not be read, and the charts gain nothing past that. */
-.area {
-  display: grid;
-  grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
-  gap: 24px;
-  width: 100%;
-  max-width: 1560px;
-  margin: 0 auto;
-  padding: 20px 24px 0;
-  height: calc(100vh - var(--topo));
+/* ---- layout da página principal: três abas, cada uma com a largura toda (23/12/2026) ----------- */
+/* The page has the height of the window: the bar, the tabs, the panel of the tab, which scrolls, and
+   the foot. In "Cenários" the list and the text of the scenario scroll each on its own. */
+body.app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+body.app > .topo { flex: none; }
+.area { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.abas { display: flex; flex: none; padding: 0 12px; border-bottom: 1px solid var(--borda); background: var(--cartao); }
+.aba {
+  gap: 9px; min-height: 48px; padding: 0 20px;
+  border: 0; border-bottom: 3px solid transparent; border-radius: 0;
+  background: none; color: var(--suave); font-weight: 600;
 }
-.lateral, .trabalho {
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-bottom: 20px;
+.aba:hover { filter: none; color: var(--texto); }
+.aba[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
+.aba:focus-visible { outline-offset: -3px; }
+/* a run is running or waiting: the tab of the simulations says so, from the others too */
+.aba .rodando-agora { width: 8px; height: 8px; border-radius: var(--raio-controle); background: var(--rodando); flex: none; }
+.aba .rodando-agora[hidden] { display: none; }
+/* which run is open, on the tab of the results, and how far it is while it runs */
+.simulacao-aberta {
+  padding: 1px 8px; border-radius: var(--raio-controle); background: var(--primaria-clara); color: var(--primaria);
+  font-size: .82rem; font-variant-numeric: tabular-nums;
 }
-.trabalho { overflow-y: auto; }
-/* The sidebar is one panel, as tall as the window: the tabs at its top, the open list scrolling in
-   the middle, and what is kept in this browser at its foot. One list scrolls, never two. */
-.cartao.painel-lateral { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
-.abas-lado { display: flex; flex: none; border-bottom: 1px solid var(--borda); }
-.aba-lado {
-  flex: 1; justify-content: center; gap: 8px; min-height: 46px; padding: 0 10px;
-  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-  background: none; color: var(--suave); font-weight: 600; white-space: normal;
+.simulacao-aberta.em-andamento { background: var(--rodando-clara); color: var(--rodando); }
+.simulacao-aberta[hidden] { display: none; }
+.painel { flex: 1; min-height: 0; overflow-y: auto; padding: 20px 32px 32px; }
+.painel[hidden] { display: none; }
+/* On a very wide screen the lists and the results stop growing and stay in the middle: the charts gain
+   nothing past that */
+.folha-larga { width: 100%; max-width: 1480px; margin: 0 auto; }
+/* the list at the left, the text of the scenario at the right. #cenarios and .cenarios, which htmx
+   draws, have no box of their own, so what is in them are columns of the panel, beside #boas-vindas */
+.painel-cenarios { display: grid; grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding: 0; overflow: hidden; }
+#cenarios, .cenarios { display: contents; }
+.lista { grid-column: 1; grid-row: 1; overflow-y: auto; padding: 16px 14px 24px; border-right: 1px solid var(--borda); background: var(--cartao); scrollbar-gutter: stable; }
+.fichas, .painel-cenarios > .boas-vindas { grid-column: 2; grid-row: 1; min-width: 0; overflow-y: auto; padding: 28px 40px 48px; }
+.fichas[hidden], .ficha[hidden] { display: none; }
+/* One column, on a phone or a narrow window: the page scrolls, not the panels. While no scenario is
+   chosen the top of the home page comes first, or a phone would show ten themes before saying what
+   this is; the text of a scenario takes the place of both, with the way back to the list on top. */
+.voltar-lista { display: none; margin-bottom: 16px; }
+@media (max-width: 900px) {
+  body.app { display: block; height: auto; }
+  .area { display: block; }
+  .painel { overflow: visible; padding: 16px 14px 24px; }
+  .painel-cenarios { display: flex; flex-direction: column; padding: 0; }
+  .painel-cenarios > .boas-vindas { order: -1; }
+  .lista { border-right: 0; border-top: 1px solid var(--borda); overflow: visible; }
+  .fichas, .painel-cenarios > .boas-vindas { overflow: visible; padding: 16px 14px 28px; }
+  .painel-cenarios.com-ficha .lista { display: none; }
+  .voltar-lista { display: inline-flex; }
+  .abas { padding: 0; }
+  .aba { flex: 1; justify-content: center; padding: 4px 8px; white-space: normal; line-height: 1.2; font-size: .92rem; }
 }
-.aba-lado:hover { filter: none; color: var(--texto); }
-.aba-lado[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primaria); }
-.aba-lado:focus-visible { outline-offset: -2px; }
-/* a run is running or waiting: the count of the tab says so, even with the other list open */
-.aba-lado .rodando-agora { width: 8px; height: 8px; border-radius: var(--raio-controle); background: var(--rodando); flex: none; }
-.aba-lado .rodando-agora[hidden] { display: none; }
-.painel-lado { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; scrollbar-gutter: stable; }
-.painel-lado[hidden] { display: none; }
 /* the first line of a list: what it shows at the left, "Importar…" at the right, in both lists */
 .barra-lista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 12px; }
 .barra-lista .notas { flex: 1 1 0; min-width: 0; margin: 0; }
@@ -188,26 +204,13 @@ button.botao-texto { border: 0; background: none; white-space: normal; text-alig
 button.botao-texto:hover { filter: none; }
 .botao-texto:hover { text-decoration-thickness: 2px; }
 .botao-texto:focus-within { outline: 2px solid var(--primaria); outline-offset: 2px; }
-/* what is kept in this browser, at the foot of the panel, closed until asked for */
-.meus-dados { flex: none; border-top: 1px solid var(--borda); background: var(--barra); font-size: .88rem; }
-.meus-dados > summary {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
-  min-height: 44px; padding: 6px 16px; cursor: pointer; color: var(--suave); list-style: none;
-}
+/* what is kept in this browser, at the foot of the page, closed until asked for */
+.meus-dados[open] { flex-basis: 100%; }
+.meus-dados > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 32px; cursor: pointer; list-style: none; }
 .meus-dados > summary::-webkit-details-marker { display: none; }
 .meus-dados .abre { color: var(--primaria); text-decoration: underline; text-underline-offset: 2px; }
-.meus-dados .notas { margin: 0; padding: 0 16px; }
-.meus-dados .acoes { padding: 10px 16px 14px; }
-/* One column: the lists first and the results under them, as before; but while no run is open the
-   top of the home page comes first, or a phone would show ten themes before saying what this is. */
-@media (max-width: 1000px) {
-  .area { display: flex; flex-direction: column; gap: 16px; height: auto; padding: 12px; }
-  .trabalho { overflow: visible; }
-  .area:has(#boas-vindas:not([hidden])) .trabalho { order: -1; }
-  .cartao.painel-lateral { overflow: visible; }
-  .painel-lado { overflow: visible; }
-}
-
+.meus-dados .notas { margin: 0; max-width: 90ch; }
+.meus-dados .acoes { padding: 8px 0 10px; }
 .cartao {
   background: var(--cartao);
   border: 1px solid var(--borda);
@@ -220,9 +223,6 @@ h2 { margin: 0 0 8px; font: 600 1.2rem/1.25 var(--display); letter-spacing: -.00
 h3 { margin: 12px 0 4px; font-size: .95rem; color: var(--suave); }
 .titulo-bloco { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .titulo-bloco h2 { margin: 0; }
-/* the panel the top of the page pointed to ("Escolher um cenário"), for a moment */
-.cartao.em-foco { border-color: var(--primaria); box-shadow: 0 0 0 3px var(--primaria-clara), var(--sombra); }
-.cartao { transition: border-color .3s, box-shadow .3s; }
 .mensagem:empty { display: none; }
 .mensagem { margin-bottom: 6px; font-size: .9rem; }
 
@@ -316,11 +316,12 @@ label.botao { cursor: pointer; }
 .status.FAILED, .status.CANCELED, .status.GONE { color: var(--erro); background: var(--erro-clara); }
 
 /* simulações: a linha inteira abre os resultados */
-/* The list is measured, not the window: it sits in a sidebar of 360 to 440 px on a wide screen and
-   takes the whole width on a narrow one. Five columns did not fit in the sidebar: the table was
-   wider than the panel and the buttons were cut at its right edge, or hid behind a scroll. */
+/* The list is measured, not the window: below the width of the table each run is a card, or the
+   buttons would be cut at the right edge, or hide behind a scroll. */
 .lista-execucoes { container: execucoes / inline-size; }
-.tabela-simulacoes { font-size: .88rem; }
+.tabela-simulacoes { font-size: .95rem; background: var(--cartao); }
+.tabela-simulacoes th, .tabela-simulacoes td { padding: 9px 12px; }
+.semente-execucao { font-variant-numeric: tabular-nums; }
 .tabela-simulacoes td { vertical-align: middle; }
 /* the buttons (open, keep, export, delete) side by side, so a row is as tall as one button */
 .tabela-simulacoes .acoes { flex-wrap: nowrap; justify-content: flex-end; gap: 4px; }
@@ -336,8 +337,8 @@ label.botao { cursor: pointer; }
 .nome-execucao { font-weight: 600; min-width: 8em; overflow-wrap: anywhere; }
 /* how much time the run simulates, on its own line under the name, as on the card of a scenario */
 .nome-execucao .duracao-simulada { display: block; font-weight: 400; }
-/* a run of the list filtered to one scenario ("Simulações deste cenário"): the display of a card
-   would show it in spite of the attribute */
+/* a run hidden by a filter of the list ("Simulações deste cenário", "Só as guardadas"): the display of
+   a card would show it in spite of the attribute */
 .linha-execucao[hidden] { display: none !important; }
 /* the batches of repetitions, above the runs: each a link to the page of its batch */
 .lista-lotes { list-style: none; margin: 0 0 10px; padding: 0; font-size: .88rem; }
@@ -372,11 +373,14 @@ label.botao { cursor: pointer; }
      simulated time */
   .tabela-simulacoes .linha-execucao > .nome-execucao { display: contents; }
   .tabela-simulacoes .nome-execucao > .nome { order: 0; flex-basis: 100%; min-width: 0; font-size: .95rem; }
-  .tabela-simulacoes .linha-execucao::after { content: ""; order: 2; flex-basis: 100%; height: 0; }
+  /* the seed after the date, with its name, since the heads of the columns are not in view */
+  .tabela-simulacoes .linha-execucao > td.semente-execucao { order: 2; }
+  .tabela-simulacoes .semente-execucao::before { content: attr(data-rotulo) " "; color: var(--suave); }
+  .tabela-simulacoes .linha-execucao::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
   /* the run time never shrinks under its words: with the button that opens the run (04/12/2026)
      the buttons may not fit beside it, and then they go to a line of their own, on the right */
-  .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 3; flex: 1 0 auto; }
-  .tabela-simulacoes .linha-execucao > .celula-acoes { order: 4; width: auto; margin-left: auto; }
+  .tabela-simulacoes .linha-execucao > td.tempo-execucao { order: 4; flex: 1 0 auto; }
+  .tabela-simulacoes .linha-execucao > .celula-acoes { order: 5; width: auto; margin-left: auto; }
   /* the four icons close together, so that they fit beside the time: "Executado em 12 min 05 s"
      on a phone of 375 px, and anything in the sidebar. Narrower than that (320 px), they still go
      to a line of their own */
@@ -426,100 +430,85 @@ label.botao { cursor: pointer; }
 }
 .grupo[open] > summary .proposito { display: block; }
 .grupo[open] > .lista-cenarios { padding-bottom: 14px; }
-/* "Legados", inside a theme, under its calibrated scenarios (issue #169): closed, with an arrow like
-   that of the theme, and its purpose under the name; a dashed line parts it from the calibrated ones */
-.legados { margin-bottom: 14px; }
-.lista-cenarios + .legados { margin-top: -4px; border-top: 1px dashed var(--borda); }
-.legados > summary {
-  display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 10px;
-  padding: 10px 0; cursor: pointer; list-style: none;
+/* the parts of a theme, each under its heading: the calibrated scenarios, then the legacy ones (issue
+   #169); in the teaching group, the tasks of the guide */
+.parte[hidden] { display: none; }
+.nome-parte { margin: 10px 12px 4px; font: 600 .85rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--suave); }
+.proposito-parte { margin: 0 12px 6px; color: var(--suave); font-size: .82rem; line-height: 1.45; }
+.lista-cenarios { list-style: none; margin: 0; padding: 0; }
+.cenario[hidden] { display: none; }
+/* a scenario in the list: its code, its name and how much time it simulates, 44 px tall for a finger */
+.linha-cenario {
+  display: flex; align-items: baseline; gap: 10px; min-height: 44px; padding: 10px 12px;
+  border-radius: var(--raio-controle); color: var(--texto); text-decoration: none;
 }
-.legados > summary::-webkit-details-marker { display: none; }
-.legados > summary::before {
-  content: ""; grid-row: span 2; align-self: start; width: 6px; height: 6px; margin: 6px 0 0 3px;
-  border-right: 2px solid var(--suave); border-bottom: 2px solid var(--suave);
-  transform: rotate(-45deg); transition: transform .15s;
-}
-.legados[open] > summary::before { transform: rotate(45deg); }
-.legados > summary:hover .nome-legados { color: var(--primaria); }
-.legados > summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
-.nome-legados { font-weight: 600; font-size: .9rem; color: var(--suave); }
-.legados[open] > summary .proposito { display: block; }
+.linha-cenario .codigo-cenario { flex: none; min-width: 2.2em; margin: 0; font-weight: 700; }
+.nome-cenario { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.linha-cenario:hover { background: var(--fundo); }
+.linha-cenario:focus-visible { outline: 2px solid var(--primaria); outline-offset: -2px; }
+.escolhido .linha-cenario { background: var(--primaria-clara); box-shadow: inset 0 0 0 1px var(--primaria); }
+/* which scenarios the list shows: all, the calibrated, the legacy */
+.filtro-tipo { display: flex; gap: 6px; margin-bottom: 10px; }
+.opcao-filtro { min-height: 34px; padding: 0 12px; border-color: var(--borda-forte); background: var(--cartao); color: var(--texto); font-size: .9rem; }
+.opcao-filtro:hover { filter: none; border-color: var(--texto); }
+.opcao-filtro[aria-pressed="true"] { border-color: var(--texto); background: var(--texto); color: var(--cartao); font-weight: 600; }
 
-.lista-cenarios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.cenario {
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  padding: 12px;
-  background: var(--cartao);
+/* ---- o texto de um cenário --------------------------------------------------------------------- */
+/* a line of the text stops near 660 px, wherever the screen ends; beside it, what is about the scenario */
+.linha-ficha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 6px; color: var(--suave); font-size: .92rem; }
+.titulo-ficha { margin: 0; max-width: 30em; font-size: 1.9rem; line-height: 1.2; font-weight: 700; text-wrap: balance; }
+.titulo-ficha:focus { outline: 0; }
+.acoes-ficha { gap: 10px; margin: 18px 0 26px; }
+.acoes-ficha button, .acoes-ficha .botao { min-height: 40px; padding: 0 16px; }
+.ficha .pergunta-copia { max-width: 660px; margin: -10px 0 24px; padding: 14px 16px; }
+.corpo-ficha { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px 48px; }
+.texto-ficha { flex: 999 1 480px; min-width: min(100%, 300px); max-width: 660px; overflow-wrap: break-word; }
+.margem-ficha { flex: 1 1 230px; max-width: 320px; font-size: .92rem; }
+.margem-ficha h3 { margin: 20px 0 4px; font-size: .92rem; color: var(--texto); }
+.margem-ficha h3:first-child { margin-top: 0; }
+.margem-ficha .vazio { margin: 0; }
+.descricao { margin: 0 0 20px; font-size: 1.22rem; line-height: 1.5; }
+.descricao:empty { display: none; }
+.observar { margin-bottom: 20px; padding: 16px 20px; border-radius: var(--raio); background: var(--primaria-clara); font-size: 1.04rem; line-height: 1.55; }
+.observar h3 { margin: 14px 0 4px; font-size: .96rem; color: var(--texto); }
+.observar h3:first-child { margin-top: 0; }
+.observar p { margin: 0; }
+/* what is closed until asked for: the details of a scenario, where a result came from */
+.recolhido > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; color: var(--primaria); font-weight: 600; }
+.recolhido > summary::-webkit-details-marker { display: none; }
+.recolhido > summary::before {
+  content: ""; flex: none; width: 7px; height: 7px; margin-left: 2px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s;
 }
-.cenario:hover { border-color: var(--primaria); }
-.cenario .acoes { gap: 8px; }
-.link-acao { font-size: .85rem; padding: 2px 4px; }
-/* "⋯": what is used less on a card (copy, export, delete), in a menu that <details> opens */
-.mais { position: relative; margin-left: auto; }
-.mais > summary {
-  display: flex; align-items: center; justify-content: center; width: 30px; height: 30px;
-  border: 1px solid transparent; border-radius: var(--raio-controle); cursor: pointer; color: var(--suave); list-style: none;
-}
-.mais > summary::-webkit-details-marker { display: none; }
-.mais > summary:hover, .mais[open] > summary { border-color: var(--borda-forte); color: var(--texto); }
-.mais > summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
-.mais > summary svg { width: 16px; height: 16px; fill: currentColor; }
-.mais .menu {
-  position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; min-width: 10rem; padding: 4px;
-  display: flex; flex-direction: column;
-  border: 1px solid var(--borda-forte); border-radius: var(--raio); background: var(--cartao);
-  box-shadow: 0 10px 24px -12px rgba(23, 33, 43, .5);
-}
-.mais .menu form { margin: 0; }
-.item-menu {
-  display: flex; width: 100%; padding: 7px 10px; border: 0; border-radius: var(--raio-controle);
-  background: none; color: var(--texto); font: inherit; font-size: .88rem; text-align: left; text-decoration: none; cursor: pointer;
-}
-.item-menu:hover { background: var(--primaria-clara); filter: none; }
-.item-menu.perigo { color: var(--erro); }
-.item-menu.perigo:hover { background: var(--erro-clara); }
-.cenario-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.cenario-topo strong { font-size: .95rem; }
+.recolhido[open] > summary::before { transform: rotate(45deg); }
+.recolhido > summary:focus-visible { outline: 2px solid var(--primaria); outline-offset: 2px; }
+.texto-ficha .recolhido p { margin: 6px 0 14px; font-size: 1.02rem; line-height: 1.65; text-wrap: pretty; }
 .codigo-cenario { color: var(--primaria); font-variant-numeric: tabular-nums; margin-right: .4em; }
 .meta { color: var(--suave); font-size: .78rem; white-space: nowrap; }
-.id-cenario { display: block; font-size: .75rem; color: var(--suave); margin: 2px 0 4px; }
-.banco-original { display: inline-block; font-size: .72rem; color: var(--suave); border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 0 5px; margin: 0 0 4px; }
+.id-cenario { display: block; font-size: .82rem; color: var(--suave); overflow-wrap: anywhere; }
+.banco-original { display: inline-block; font-size: .82rem; color: var(--suave); border: 1px solid var(--borda); border-radius: var(--raio-controle); padding: 0 5px; margin: 0 0 4px; }
 /* calibrated or legacy (issue #169): the mark of a calibrated scenario, with the code of its
    original, the mark of a legacy one in the teaching group, and the calibrated versions of an original */
 .selo-calibrado, .selo-legado {
-  display: inline-flex; align-items: baseline; gap: .3em; margin: 0 6px 4px 0; padding: 0 5px;
-  border: 1px solid var(--borda); border-radius: var(--raio-controle); font-size: .72rem; color: var(--suave);
+  display: inline-flex; align-items: baseline; gap: .3em; padding: 0 6px;
+  border: 1px solid var(--borda); border-radius: var(--raio-controle); font-size: .8rem; color: var(--suave);
 }
+.nome-cenario .selo-legado { margin-left: .5em; font-size: .72rem; }
 .selo-calibrado { border-color: var(--ok); background: var(--ok-clara); color: var(--ok); }
 /* the calibrated profile, not yet compared with people (issue #170) */
 .selo-calibrado.selo-atualizado { border-color: var(--aviso-borda); background: var(--aviso); color: var(--texto); }
-.origem-cenario { display: block; margin: 0 0 4px; font-size: .72rem; color: var(--suave); overflow-wrap: anywhere; }
-.modelo-cenario { display: block; margin: 0 0 4px; font-size: .76rem; overflow-wrap: anywhere; }
-.versoes-calibradas { display: inline-block; margin: 0 6px 4px 0; font-size: .72rem; color: var(--suave); }
+.origem-cenario { display: block; margin: 0 0 4px; font-size: .85rem; color: var(--suave); overflow-wrap: anywhere; }
+.modelo-cenario { display: block; margin: 0 0 4px; font-size: .85rem; overflow-wrap: anywhere; }
+.versoes-calibradas { font-size: .88rem; color: var(--suave); }
 /* a code that shows its scenario in the list: as a <button> it would take the filled look of every button */
 button.link-codigo {
   display: inline; padding: 0; border: 0; background: none; font: inherit; line-height: inherit;
   color: var(--primaria); text-decoration: underline; text-underline-offset: 2px; font-variant-numeric: tabular-nums;
 }
 button.link-codigo:hover { filter: none; text-decoration-thickness: 2px; }
-.descricao {
-  margin: 0 0 8px;
-  color: var(--suave);
-  font-size: .85rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  cursor: pointer;
-}
-.descricao.aberta { display: block; }
-.descricao:empty { display: none; }
 
-/* ---- área de trabalho -------------------------------------------------------------------------- */
-/* The home page while no run is open (approved from a mock-up, 01/12/2026): the top, with the main
+/* ---- o começo, enquanto nenhum cenário foi escolhido -------------------------------------------------------------------------- */
+/* The home page while no scenario is chosen (approved from a mock-up, 01/12/2026): the top, with the main
    action and a drawing of a result; the four steps side by side; and the last runs. */
 .boas-vindas { display: flex; flex-direction: column; gap: 20px; }
 .boas-vindas[hidden] { display: none; }
@@ -730,7 +719,7 @@ kbd {
 .ponto.FAILED, .ponto.CANCELED { background: var(--erro); }
 .recente time { color: var(--suave); font-size: .85rem; }
 /* the foot of the page: the version, which left the top, and the papers */
-.rodape { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: auto; padding-top: 4px; color: var(--suave); font-size: .85rem; }
+.rodape { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 20px; padding: 3px 24px; border-top: 1px solid var(--borda); background: var(--barra); color: var(--suave); font-size: .85rem; }
 .cabecalho-detalhe {
   display: flex;
   flex-wrap: wrap;
@@ -1016,7 +1005,13 @@ kbd {
 .linha-resultado { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
 .campo-resultado { display: inline-flex; flex-direction: column; gap: 2px; font-size: .9rem; }
 .campo-resultado > span { color: var(--suave); }
-.campo-resultado input[type="checkbox"] { align-self: flex-start; }
+.campo-resultado select, .campo-resultado input { min-height: 34px; padding: 0 8px; }
+/* the check boxes, each beside its label and all of them in one row, which wraps on a narrow screen */
+.linha-caixas { display: flex; flex-wrap: wrap; gap: 2px 26px; }
+.form-resultados > .linha-caixas { padding: 4px 0; border-top: 1px solid var(--borda); border-bottom: 1px solid var(--borda); }
+.opcoes-resultado .linha-caixas { flex-basis: 100%; }
+.caixa-resultado { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; white-space: nowrap; font-size: .95rem; }
+.caixa-resultado input { flex: none; width: 17px; height: 17px; margin: 0; accent-color: var(--primaria); }
 /* min-width 0: a fieldset is as wide as its widest content by default, and on a phone of 375 px
    the box of the EMG went past the card and the page scrolled sideways (issue #72, S13) */
 .opcoes-resultado {
@@ -1029,7 +1024,9 @@ kbd {
 .acoes-resultado { flex-wrap: wrap; }
 .aviso-resultado { color: var(--suave); font-size: .9rem; min-height: 1.2em; margin: 6px 0; }
 .subgraficos { display: flex; flex-direction: column; gap: 12px; }
-.estatisticas { margin: 4px 0 0; padding-left: 18px; font-size: .9rem; }
+.estatisticas { width: auto; margin: 4px 0 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.estatisticas th, .estatisticas td { padding-right: 24px; }
+.estatisticas tbody th { font-weight: 400; color: var(--suave); }
 .estatisticas-de, .nota-subgraficos, .nota-campo { color: var(--suave); font-size: .85rem; margin: 4px 0 0; }
 .nota-campo { flex-basis: 100%; }
 /* the current subplot, the one the downloads take; and a subplot waiting for its answer (risks 13, 14) */
@@ -1043,7 +1040,21 @@ kbd {
 .grafico.atual .cabeca-subgrafico { color: var(--texto); }
 .grafico.carregando .corpo-subgrafico { opacity: .45; transition: opacity .15s; }
 .tabela-resultados td, .tabela-resultados th { white-space: nowrap; font-size: .85rem; }
+/* which run is open and which is drawn with it, side by side */
+.seletores-simulacao { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 16px; }
+.seletores-simulacao label { flex: 1 1 320px; min-width: 0; }
+.seletores-simulacao span { display: block; margin-bottom: 3px; color: var(--suave); font-size: .85rem; }
+.seletores-simulacao select { width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid var(--borda-forte);
+  border-radius: var(--raio-controle); background: var(--cartao); color: var(--texto); font: inherit; }
+.seletores-simulacao select:disabled { color: var(--suave); }
+.nota-comparar { margin: -8px 0 12px; }
+.sem-resultado-aberto { max-width: 620px; margin: 40px auto; padding: 28px 32px; }
+.sem-resultado-aberto[hidden] { display: none; }
+.icone-linha { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.origem-arquivos { margin-top: 4px; }
+.origem-arquivos[hidden] { display: none; }
 .proveniencia { display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; margin: 0 0 10px; font-size: .85rem; }
+.proveniencia[hidden] { display: none; }
 .proveniencia dt { color: var(--suave); }
 .proveniencia dd { margin: 0; overflow-wrap: anywhere; }
 .links details { margin-top: 6px; }
@@ -1078,7 +1089,6 @@ kbd {
 .guardar { color: var(--suave); }
 .guardar.guardada { color: var(--primaria); background: var(--primaria-clara); }
 .guardar.guardada svg { fill: currentColor; }
-.cenario.destacado { border-color: var(--primaria); box-shadow: 0 0 0 2px var(--primaria-clara); }
 
 /* ---- from the scenario to its runs and back (06/12/2026, from a mock-up approved by the user) ---- */
 /* "Meus cenários", the first group of the list: a line under it parts one's own from the themes */
@@ -1092,13 +1102,13 @@ kbd {
   border: 1px solid var(--borda-forte); border-radius: var(--raio-controle);
   color: var(--suave); font-size: .72rem; font-weight: 400; white-space: nowrap;
 }
-/* the last runs of a scenario, on its card: each a click from its results */
-.ultimas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--borda); }
-.rotulo-ultimas { color: var(--suave); font-size: .78rem; margin-right: 2px; }
+/* the last runs of a scenario, beside its text: each a click from its results */
+.ultimas { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.ultimas[hidden] { display: none; }
 .chip-execucao {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 0 8px;
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px;
   border: 1px solid var(--borda-forte); border-radius: var(--raio-controle); background: var(--cartao);
-  color: var(--texto); font-size: .78rem; font-weight: 400; font-variant-numeric: tabular-nums;
+  color: var(--texto); font-size: .85rem; font-weight: 400; font-variant-numeric: tabular-nums;
 }
 .chip-execucao:hover { border-color: var(--primaria); color: var(--primaria); filter: none; }
 .chip-execucao .marca-status { font-weight: 600; }
@@ -1107,9 +1117,6 @@ kbd {
 .chip-execucao.FAILED .marca-status, .chip-execucao.CANCELED .marca-status { color: var(--erro); }
 .chip-execucao[aria-current="true"] { border-color: var(--primaria); background: var(--primaria-clara); color: var(--primaria); }
 .mais-execucoes { font-size: .78rem; }
-/* the card whose run is open in the results */
-.cenario.aberto { border-color: var(--primaria); background: var(--primaria-clara); }
-.cenario.aberto .chip-execucao:not([aria-current]) { background: var(--cartao); }
 /* the results say what the run is: where its scenario is, its code and name, when and how long */
 .titulo-execucao { min-width: 0; }
 .contexto-execucao { margin: 0 0 2px; color: var(--suave); font-size: .85rem; }
@@ -1118,9 +1125,11 @@ kbd {
 .meta-execucao { margin: 4px 0 0; color: var(--suave); font-size: .85rem; }
 .nota-legado { margin: 4px 0 0; color: var(--suave); font-size: .82rem; font-style: italic; }
 .acoes-execucao { gap: 8px; margin: 0 0 10px; }
-.acoes-execucao:empty { display: none; }
-/* a run is a sample (issue #76): under the buttons of the run, one short paragraph */
-.amostra { margin: 0 0 10px; max-width: 75ch; }
+.acoes-execucao [data-campo]:empty { display: none; }
+.acoes-execucao [data-imprimir] { gap: 6px; }
+.acoes-execucao [hidden] { display: none; }
+/* a run is a sample (issue #76): under the charts, one short paragraph */
+.amostra { margin: 12px 0 0; max-width: 75ch; }
 /* "Simulações deste cenário": which scenario the list shows, and the way back to all of them */
 .filtro-simulacoes {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px;
@@ -1147,3 +1156,42 @@ kbd {
 .repeticoes { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: 0.5rem; }
 .repeticoes input, .repeticoes-lote input { width: 4.5rem; }
 .repeticoes-lote { display: inline-flex; align-items: center; gap: 0.3rem; }
+
+/* ---- a folha impressa (23/12/2026, asked by the user) ---- */
+/* "Imprimir" shows the results as they go to the paper: 700 px, the width of an A4 or Letter sheet
+   between its margins, in the light colours, with the options in words and without a control. */
+.opcoes-impressas { display: none; margin: 4px 0 0; color: var(--suave); font-size: .85rem; }
+.barra-impressao { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; max-width: 772px; margin: 0 auto 16px; }
+.barra-impressao[hidden] { display: none; }
+.barra-impressao .notas { flex: 1 1 240px; }
+:root.imprimindo {
+  color-scheme: light;
+  --cartao: #ffffff; --texto: #17212b; --suave: #4f5a65; --borda: #ddd8ca; --borda-forte: #c9c3b2;
+  --primaria: #1f5f99; --primaria-clara: #e8f0f8; --primaria-texto: #ffffff; --barra: #fcfaf5; --fundo: #f6f3ea;
+}
+.imprimindo #detalhe > :not(.barra-impressao) { max-width: 772px; margin-left: auto; margin-right: auto; padding-left: 36px; padding-right: 36px; background: #fff; }
+.imprimindo #detalhe > :is(.seletores-simulacao, .nota-comparar, .acoes-execucao, .fila, .amostra) { display: none; }
+.imprimindo #detalhe > .cabecalho-detalhe { margin-bottom: 0; padding-top: 28px; border-bottom: 0; }
+.imprimindo #detalhe > .origem-arquivos { margin-top: 0; padding-bottom: 32px; }
+.imprimindo #detalhe :is(.estado-execucao, .form-resultados, .links, .cabeca-subgrafico, .nota-subgraficos, .origem-arquivos > summary) { display: none; }
+.imprimindo #detalhe .resultados { margin-top: 0; margin-bottom: 0; border: 0; box-shadow: none; }
+.imprimindo #detalhe .grafico.atual { outline: 0; }
+.imprimindo .opcoes-impressas { display: block; }
+.imprimindo .aviso-resultado:empty { display: none; }
+/* the value under the mouse has no place on paper, and the rows closer keep one chart to one page */
+.imprimindo .u-legend .u-value, .imprimindo .u-legend .u-label::after { display: none; }
+.imprimindo .estatisticas :is(th, td) { padding-top: 3px; padding-bottom: 3px; }
+.imprimindo .proveniencia { padding-top: 10px; border-top: 1px solid var(--borda); }
+@media print {
+  @page { margin: 12mm; }
+  html, body, body.app { display: block; height: auto; background: #fff; }
+  .topo, .abas, .rodape, .barra-impressao, .avisos, .aviso-offline, .lista, .acoes, .voltar-lista { display: none !important; }
+  .area, .painel { display: block; overflow: visible; padding: 0; }
+  .painel[hidden] { display: none; }
+  .fichas, .painel-cenarios > .boas-vindas { overflow: visible; padding: 0; }
+  .imprimindo #detalhe > :not(.barra-impressao) { max-width: 700px; margin-left: 0; padding-left: 0; padding-right: 0; }
+  .imprimindo #detalhe > .cabecalho-detalhe { padding-top: 0; }
+  .imprimindo #detalhe .resultados { padding-top: 0; padding-bottom: 0; }
+  .imprimindo #detalhe > .origem-arquivos { padding-bottom: 0; }
+  .grafico, .estatisticas, .proveniencia { break-inside: avoid; }
+}

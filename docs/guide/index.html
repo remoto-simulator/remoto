@@ -103,26 +103,26 @@
             <a href="../simulator/en/">public demo</a>, or <code>http://localhost:8081/simulator/</code> after
             <a href="#local">starting ReMoto on your own machine</a>.
           </p>
-          <p>The page has two columns. On the left, a panel with two tabs: <b>Scenarios</b>, where the work starts,
-            and <b>My simulations</b>, with what you have already run. Under Scenarios, the search box filters by
-            name, code, id or description (matching both English and Portuguese) in a single list: first the group
+          <p>The page has three tabs, each with the whole width: <b>Scenarios</b>, where the work starts,
+            <b>My simulations</b>, with what you have already run, and <b>Results</b>, with the simulation you have
+            open. Under Scenarios, the list is on the left and the text of the scenario you choose on the right; until
+            you choose one, the page shows <b>Open an example</b>, the four steps and your recent simulations. The
+            search box filters by name, code, id or description (matching both English and Portuguese), and the buttons
+            under it show all the scenarios, only the calibrated or only the legacy ones. The list starts with the group
             <i>My scenarios</i>, with your copies and the scenarios you imported (<b>Import…</b> is at the top of the
-            list, <b>Export all</b> at the foot of the group), then the public scenarios that ship with the
+            list, <b>Export all</b> at the foot of the group), and goes on with the public scenarios that ship with the
             simulator, grouped by theme and lettered A to I by scientific relevance, the last group being
             <i>Teaching scenarios</i>. A copy of a public scenario shows that scenario's name and the label
-            <i>copy of B1</i> until you rename it. At the very foot of the sidebar, <b>My data</b> exports everything at once or erases the
-            browser workspace. The right column holds the simulation you have open; while there is none, the page
-            shows <b>Open an example</b>, the four steps and your recent simulations.</p>
-          <p>Each scenario card shows the name, the simulated duration, the id and the first lines of the description
-            &mdash; one click shows the rest, which says what that scenario simulates and where it came from. The
-            buttons are <b>Run</b> (starts the public scenario directly), <b>Edit</b> (creates a copy in <i>My
-              scenarios</i> and opens the editor; if you already have copies, it asks whether to resume one or create
-            a new dated copy) and <b>Guide</b> (opens that scenario's section here in another tab); <b>Copy</b> and
-            <b>Export</b> are in the <b>&#8943;</b> menu of the card. A click on <b>Run</b> opens the run on the right
-            and turns the sidebar to <i>My simulations</i>, with the run selected; while it runs or waits,
-            <b>Cancel</b>, beside the progress bar, stops it. Back in <i>Scenarios</i>, the card of a scenario you
-            have run shows your last three runs, each with its time and state (&#10003; done); a click opens the results, and the card of
-            the open run is marked. With more than three, <b>+n</b> shows them all in <i>My simulations</i>.</p>
+            <i>copy of B1</i> until you rename it. At the foot of the page, <b>My data</b> exports everything at once or
+            erases the browser workspace.</p>
+          <p>The text of a scenario says what it simulates, what to look at and what to change; the numbers and the
+            sources are under <b>Details and sources</b>. The buttons are above it: <b>Run</b> (starts the scenario as
+            it is), <b>Edit</b> (creates a copy in <i>My scenarios</i> and opens the editor; if you already have copies,
+            it asks whether to resume one or create a new dated copy), <b>Guide</b> (opens that scenario's section here
+            in another tab), <b>Copy</b> and <b>Export</b>. Beside the text are your last simulations of that scenario,
+            each with its time, seed and state (&#10003; done); a click opens the results. A click on <b>Run</b> opens
+            the simulation in <i>Results</i>; while it runs or waits, <b>Cancel</b>, beside the progress bar, stops it,
+            and the tab shows how far it is while you read another scenario.</p>
           <p>Three good ways in: <i>Soleus contraction</i>, a single motor nucleus driven by a descending command
             (the default scenario of the original ReMoto);
             <i>H-reflex and M-wave curve, Ia afferents (calibrated)</i>, which shows the M wave and the H reflex in
@@ -139,16 +139,16 @@
             <li><b>2. Switch views:</b> in the Results menus, change <i>Graphic</i> to <i>Muscle Force</i>, or switch
               <i>Type</i> to <i>Neural Elements &rarr; Motoneurons &rarr; Spike Times</i> to see the same discharges as a
               raster plot.</li>
-            <li><b>3. Make it yours:</b> click <b>Edit a copy</b> right above the results (or <b>Edit</b> on the scenario card), open
+            <li><b>3. Make it yours:</b> click <b>Edit a copy</b> right above the results (or <b>Edit</b> on the scenario), open
               <i>Stimulation &rarr; Nerve Stimulation</i>, change the pulse intensity, click <b>Save</b> and then
               <b>Run this scenario</b>.</li>
           </ul>
         </div>
         <figure class="shot">
           <img src="../assets/guia/inicio-en.jpg" width="800" height="579"
-            alt="The ReMoto home screen: on the left, the panel with the tabs Scenarios and My simulations, open on the scenarios; at the foot, My data; on the right, Open an example, Choose a scenario, the illustration of the example and the steps.">
-          <figcaption><b>Figure 1</b>The home screen. Scenarios, simulations and <i>My data</i> on the left; on the
-            right, while no simulation is open, the place to start.</figcaption>
+            alt="The ReMoto home screen: the tabs Scenarios, My simulations and Results; on the left, the list of scenarios; on the right, Open an example, Choose a scenario, the illustration of the example and the steps; at the foot, My data.">
+          <figcaption><b>Figure 1</b>The home screen. The list of scenarios on the left; on the
+            right, until you choose one, the place to start.</figcaption>
         </figure>
         <div class="tbl-wrap mw-50">
           <table>
@@ -215,13 +215,13 @@
       <div class="sec-body">
         <h2>Click Run and watch it go</h2>
         <div class="prose">
-          <p class="lead">The card's <b>Run</b> button opens the simulation in the right column and shows the progress
+          <p class="lead">The <b>Run</b> button of a scenario opens the simulation in the <i>Results</i> tab and shows the progress
             live, with an estimate of the time left once the run gets going. Every run also appears under <i>My
               simulations</i>, with its status, run time and actions to view, <b>Keep</b> (pin), export as <code>.zip</code>
             or cancel/delete (<b>&times;</b>).</p>
           <p>The models are detailed, and therefore slow: one simulated second of the public scenarios takes 19 to 42
             seconds with four threads on a laptop CPU (Table 2), and scenarios range from 50 ms to 30 s of simulated time
-            &mdash; the card says which. On a shared public server, runs share CPU slots in a fair round-robin queue and
+            &mdash; the list says how much each one takes. On a shared public server, runs share CPU slots in a fair round-robin queue and
             the panel shows your position while waiting; <a href="#local">on your own machine</a> there is no queue.</p>
           <p>On a memory-constrained server, a built-in memory guard stops simulations that would exhaust RAM and tells
             you how much memory was needed vs. allowed: shorten <i>Duration</i> under <i>Simulation &rarr; Duration and
@@ -277,14 +277,19 @@
             <b>Run again</b> (same seed, so the same results, bit for bit), <b>Next seed</b> (the same configuration with
             the seed plus one: another sample, as the repetitions of <code>remoto sweep --seeds</code>), <b>Several
             seeds</b> (a batch of repetitions, described just below), <b>Edit a copy</b> (for a public scenario; copies the exact configuration of
-            that run) or <b>Edit</b> (for one of yours), <b>Show the scenario</b> (its card in the list, open and
-            marked) and <b>Runs of this scenario</b> (the list with only its runs). When the scenario is no longer in
+            that run) or <b>Edit</b> (for one of yours), <b>Show the scenario</b> (its text, and its place in the
+            list) and <b>Runs of this scenario</b> (the list with only its runs). When the scenario is no longer in
             your list, the edit button is <b>Deleted scenario - edit a copy</b>, and for a run imported from a .zip it
             is <b>Imported run - edit a copy of the scenario</b>: both make a copy of the scenario as that run ran it
             and open it in the editor, or open again a copy made before and not edited since. The provenance lists
             the codes of the run and of the scenario, the SHA-256 of the scenario, the seed and the engine version.
             Under a run that has ended, a short note says that a run is a sample: another seed gives other numbers,
             so conditions are compared over several seeds.</p>
+          <p><b>Comparing and printing.</b> At the top of the tab, <b>Open simulation</b> changes the simulation in view, and
+            <b>Compare with</b> draws another one, of the same duration, on the same axes and with the same options:
+            the curves carry the name of each simulation, and the statistics have a column for each. <b>Print</b> shows
+            the sheet before printing it: the charts, the options they were drawn with and where the result came
+            from.</p>
           <p><b>Batches of repetitions.</b> <b>Several seeds</b> asks how many runs and runs the configuration of
             that run with its seed plus 0, 1, 2…, the rule of <code>remoto sweep --seeds</code>; the
             <b>Repetitions</b> field, beside <b>Run this scenario</b> in the editor, does the same with the saved
@@ -530,12 +535,12 @@
             least once every 30 days. Finished simulations are cleaned up after 30 days unless you mark them with the
             <b>Keep</b> pin in <i>My simulations</i>. No personal data is stored.</p>
           <p>To keep your work permanently, move it to another computer or wipe the browser workspace, use the export
-            controls and <b>My data</b> at the bottom of the sidebar:</p>
+            controls and <b>My data</b> at the foot of the page:</p>
         </div>
         <dl class="sheet">
           <div>
             <dt>One scenario</dt>
-            <dd><b>Export</b> on the card downloads the scenario as JSON: the whole configuration, the duration, the
+            <dd><b>Export</b> on a scenario downloads the scenario as JSON: the whole configuration, the duration, the
               step and the seed, in a text file that also runs on the command line.</dd>
           </div>
           <div>
@@ -551,7 +556,7 @@
           </div>
           <div>
             <dt>Everything</dt>
-            <dd><b>My data</b> at the foot of the sidebar has <b>Export all</b> (one <code>.zip</code> with every
+            <dd><b>My data</b> at the foot of the page has <b>Export all</b> (one <code>.zip</code> with every
               scenario and simulation in your workspace) and <b>Erase all</b>.</dd>
           </div>
         </dl>

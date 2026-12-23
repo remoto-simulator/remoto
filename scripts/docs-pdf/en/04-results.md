@@ -1,9 +1,18 @@
 # The results screen
 
-Opening a finished simulation shows, on the right, the results panel: at the top, what the simulation is
+Opening a finished simulation shows it in the **Results** tab: at the top, what the simulation is
 and what to do with it; below, the menus that choose a graphic; and the graphic. This chapter goes through
 the panel from top to bottom and lists every graphic there is. The analysis tools on the same screen (EMG
 filter, statistics, FFT, subplots) are in the next chapter.
+
+## Which simulation, and compared with which
+
+Two menus come first. **Open simulation** lists all of yours, by scenario and seed, and changes the one in
+view. **Compare with** lists the others that have ended and simulate the same time, and draws the one you
+choose on the same axes, with the same options: each curve carries the name of its simulation, the lines of
+the second one are dashed, and the statistics have a column for each. A graphic that the second simulation does not have on
+the same axes stays with the open one only, and the page says so. *Download CSV* and *Export* take only the
+open simulation.
 
 ## The header: what this simulation is
 
@@ -19,21 +28,23 @@ simulation was made and how much time it simulates.
 | **See the batch** | Appears when the simulation belongs to a batch: opens the page of the batch |
 | **Edit a copy** | On a public scenario: creates a copy of your own of the scenario, exactly as it ran in this simulation, and opens it in the editor |
 | **Edit** | On a scenario of yours: opens it in the editor |
-| **Show the scenario** | Shows the card of the scenario in the list, open and marked |
+| **Show the scenario** | Shows the text of the scenario, and its place in the list |
 | **Runs of this scenario (n)** | Opens *My simulations* with only the runs of this scenario |
+| **Print** | Shows the sheet before printing it: the charts, the options they were drawn with, the statistics and the provenance, with no buttons. The print window of the browser also saves it as PDF |
 
 When the scenario is no longer in your list, the edit button becomes *Deleted scenario - edit a copy*; on
 an imported simulation, *Imported run - edit a copy of the scenario*. Both recreate the scenario as it ran
 in that simulation. In other words: **a simulation you kept always lets you recover the scenario that
 produced it**.
 
-Under a finished simulation, a note reminds you that **a run is a sample**: what the scenario draws (the
+Under the graphics of a finished simulation, a note reminds you that **a run is a sample**: what the scenario draws (the
 spikes of the descending tracts, of the afferents, the noise) comes from the seed, and another seed gives
 other numbers. To compare two conditions, run each one with several seeds.
 
 ### Provenance and export
 
-The provenance identifies the simulation without ambiguity: the code of the **run** and that of the
+Under the graphics, *Where the result came from, and files* opens the provenance and the files; the exports are
+among the buttons at the top. The provenance identifies the simulation without ambiguity: the code of the **run** and that of the
 **scenario**, the **Scenario SHA-256** (the fingerprint of the configuration file), the **seed**, the
 **engine version** and the instant it finished. Write down the engine version together with any number you
 are going to publish (chapter *Reproducibility*).
@@ -49,7 +60,7 @@ are going to publish (chapter *Reproducibility*).
 ## The menus: choosing a graphic
 
 Each scenario opens directly on the graphic that suits its experiment (the EMG in a reflex scenario, the
-force in a contraction). To see another, choose in the menus of the **Results** bar and click **Plot**. The
+force in a contraction). To see another, choose in the menus above the graphic and click **Plot**. The
 first menu, **Type**, decides which ones follow:
 
 | Type | Menus that follow | What it shows |

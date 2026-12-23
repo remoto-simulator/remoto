@@ -1,16 +1,16 @@
 # The home screen: scenarios and simulations
 
-The page of the simulator has two columns. On the left, a panel with two tabs: **Scenarios**, where the
-work starts, and **My simulations**, with what you have already run. On the right is the open simulation;
-while there is none, the page shows *Open an example*, the four steps and your recent simulations (*Pick up
-where you left off*). At the foot of the left panel, **My data** exports or erases everything this browser
-has kept.
+The page of the simulator has three tabs, each with the whole width: **Scenarios**, where the work starts,
+**My simulations**, with what you have already run, and **Results**, with the simulation that is open. At
+the foot of the page, **My data** exports or erases everything this browser has kept.
 
 ## The Scenarios tab
 
 A **scenario** is the whole configuration of a simulation: which cells exist, how they connect, what
 stimulates them, the parameters of each model, the duration, the integration step and the seed of the
-random draws. The list has two parts.
+random draws. The list is on the left and the text of the scenario you choose, on the right; until you
+choose one, the page shows *Open an example*, the four steps and your recent simulations (*Pick up where you
+left off*). The list has two parts.
 
 **My scenarios** comes first: your copies of public scenarios and the scenarios you imported. They are the
 only ones that can be edited. **Import…**, at the top of the list, brings in scenarios exported before (a
@@ -29,36 +29,39 @@ only ones that can be edited. **Import…**, at the top of the list, brings in s
 | F | Posture and biomechanics | Inverted pendulum, ankle impedance, Hill muscle |
 | G | Demyelinating diseases | Force and position tasks in a reference subject and in two patients |
 | H | The whole model | Everything switched on at the same time |
-| I | Teaching scenarios | Four of the scenarios above, in the order of a course |
+| I | Teaching scenarios | Scenarios of the themes above, by the tasks of a course |
 
-The **search** box, at the top, filters the whole list by name, code, id or description, in both languages.
+In each theme the **calibrated** scenarios come first, and are the ones to start a new study from; the
+**legacy** ones, under them, have the values of the model as published. The **search** box, at the top,
+filters the whole list by name, code, id or description, in both languages, and the buttons under it show
+all the scenarios, only the calibrated or only the legacy ones.
 
-### The card of a scenario
+### The text of a scenario
 
-Each card shows the name, the simulated duration, the id (the name of the scenario file) and the first
-lines of the description; a click on the description shows the rest, which says what the scenario simulates
-and where it came from. The scenarios recovered from the database of the original ReMoto also show
-*original database no. N*, the number by which the papers cite that configuration.
+A click on a scenario shows its text: what it simulates, **what to look at** in the results and **what to
+change** in the editor. The numbers and where they came from are under *Details and sources*. Beside the text
+are the id (the name of the scenario file) and the origin; the scenarios recovered from the database of the
+original ReMoto also show *original database no. N*, the number by which the papers cite that configuration.
 
 | Button | What it does |
 |---|---|
-| **Run** | Runs the scenario and opens the simulation alongside |
+| **Run** | Runs the scenario and opens the simulation in the *Results* tab |
 | **Edit** | On a public scenario, creates a copy under *My scenarios* and opens the editor on it. If you already have copies of it, it asks whether you want to open one of them, with the changes you made, or to create a new one (its name carries the date and the time). On a scenario of yours, it opens the editor directly |
 | **Guide** | Opens, in another tab, the explanation of that scenario (the same as in the chapter *The public scenarios*) |
-| **⋯ → Copy** | Only creates the copy under *My scenarios* |
-| **⋯ → Export** | Downloads the scenario as JSON, to keep, import later or run on the command line |
-| **⋯ → Delete** | Only on your scenarios |
+| **Copy** | Only creates the copy under *My scenarios* |
+| **Export** | Downloads the scenario as JSON, to keep, import later or run on the command line |
+| **Delete** | Only on your scenarios |
 
 A copy of a public scenario shows that scenario's name and the label *copy of B1* until you rename it (on
-the *Scenario* screen of the editor). After you run a scenario, its card shows your last three simulations,
-each with its time and state (✓ done, … running or queued, ✕ failed, – canceled); a click opens the
-results, and *+n* shows them all.
+the *Scenario* screen of the editor). After you run a scenario, your last six simulations of it are beside its
+text, each with its time, seed and state (✓ done, … running or queued, ✕ failed, – canceled); a click opens
+the results, and *+n* shows them all.
 
 ## Running and following
 
-**Run** opens the simulation in the right column, with a progress bar and, as soon as the run gets going,
-the estimate of the time left. The left panel turns to *My simulations*, with it selected. **Cancel**,
-beside the bar, stops it.
+**Run** opens the simulation in the *Results* tab, with a progress bar and, as soon as the run gets going,
+the estimate of the time left. The tab shows the code of the scenario and how far the simulation is, so you
+can go back to *Scenarios* meanwhile. **Cancel**, beside the bar, stops it.
 
 A simulation goes through these states:
 
@@ -76,7 +79,7 @@ you come back.
 ### How long it takes
 
 The models are detailed and, therefore, slow. The run time grows with the simulated duration and with the
-number of neurons; the duration of each scenario is on the card, and goes from 50 ms to 30 s of simulated
+number of neurons; the duration of each scenario is in the list, and goes from 50 ms to 30 s of simulated
 time.
 
 | Scenario | 1 thread | 4 threads |
@@ -111,8 +114,8 @@ memory is that of the machine itself (chapter *Keeping, moving and running on yo
 
 ## The My simulations tab
 
-It lists everything you have run, from the most recent to the oldest: the scenario, the state, when it was
-created and how long it took to run. A click on a row opens the results on the right.
+It lists everything you have run, from the most recent to the oldest: the scenario, the seed, the state,
+when it was created and how long it took to run. A click on a row opens the results.
 
 | Action | What it does |
 |---|---|
@@ -125,7 +128,7 @@ created and how long it took to run. A click on a row opens the results on the r
 The **batches of repetitions** (chapter *Repetitions with several seeds*) have an entry of their own at the
 top of the list, *Batch of N repetitions*, which opens the page of the batch. When the list is opened from
 a scenario (*Runs of this scenario*), it shows only the runs of that scenario; *Show all* undoes the
-filter.
+filter. *Only the kept ones* leaves in the list the simulations with the pin.
 
 ## No login: how long things last
 
