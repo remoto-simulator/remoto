@@ -82,11 +82,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: ./.github/actions/maven
+        id: maven
         with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
+          libraries: ${{ startsWith(matrix.parte, 'core') && 'core' || 'all' }}
       # Release 4.0.0 was tagged while the pom still said 4.0.0-SNAPSHOT, and the archive on Zenodo
       # carries that label for good. A tag whose version is not exactly the one in the pom stops
       # here, before the tests and before anything is deployed.
@@ -114,6 +113,13 @@ jobs:
       - name: Conferir que a página do modelo do tornozelo pode ser gerada
         if: matrix.parte == 'resto'
         run: node scripts/model-page.mjs --check
+      # core-3 uses every library of remoto-core, and resto those of every module. Only after the tests
+      # passed: a set with something missing would be kept as if it were complete.
+      - name: Keep the libraries of Maven for the next runs
+        if: (matrix.parte == 'core-3' || matrix.parte == 'resto') && steps.maven.outputs.complete != 'true'
+        uses: ./.github/actions/maven-save
+        with:
+          key: ${{ steps.maven.outputs.key }}
 
   # The Python package (python/), against the runner built from this same commit: its tests read
   # a run written in the layout of the engine, and four of them run the engine itself.
@@ -123,11 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
+      - uses: ./.github/actions/maven
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -174,13 +176,17 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: ./.github/actions/maven
+        id: maven
         with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
+          libraries: ${{ startsWith(matrix.parte, 'core') && 'core' || 'all' }}
       - name: Compilar e testar (${{ matrix.parte }}), com os golden masters gerados no Linux
         run: sh scripts/ci-tests.sh ${{ matrix.parte }}
+      - name: Keep the libraries of Maven for the next runs
+        if: (matrix.parte == 'core-3' || matrix.parte == 'resto') && steps.maven.outputs.complete != 'true'
+        uses: ./.github/actions/maven-save
+        with:
+          key: ${{ steps.maven.outputs.key }}
 
   # Toda tag de lançamento (vX.Y.Z) que passa nos testes vai para produção: o site e o simulador.
   # Onde é "produção" não está no repositório — vem dos Secrets e Variables do GitHub (README,
@@ -228,12 +234,8 @@ jobs:
       - uses: actions/checkout@v5
         if: steps.config.outputs.pronto == 'true'
 
-      - uses: actions/setup-java@v5
+      - uses: ./.github/actions/maven
         if: steps.config.outputs.pronto == 'true'
-        with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
 
       - name: Gerar o JAR
         if: steps.config.outputs.pronto == 'true'

@@ -1,0 +1,57 @@
+name: Java and the libraries of Maven
+description: >
+  Java 25, the libraries that earlier runs of the CI already downloaded, and a second address to download
+  from when Maven Central refuses.
+
+# Why not "cache: maven" of setup-java: it keeps what the first job to end had downloaded, under a key that
+# all the jobs share and nobody writes again. The fast parts of remoto-core won, with 15 MB of the 74 that
+# remoto-web needs, and "resto" downloaded the rest from Maven Central in every run. On 2026-12-23 one of
+# those downloads was refused (403) and stopped the CI of a commit with nothing wrong. Here the libraries of
+# remoto-core and those of everything are kept apart, and each set is saved by one part that uses all of it
+# (.github/actions/maven-save).
+inputs:
+  libraries:
+    description: '"core", those of remoto-core, or "all", those of every module'
+    default: all
+
+outputs:
+  key:
+    description: The key of the set, for maven-save
+    value: ${{ steps.restore.outputs.cache-primary-key }}
+  complete:
+    description: '"true" when the set of these very pom.xml was there, with nothing to save'
+    value: ${{ steps.restore.outputs.cache-hit }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: "25"
+    # The last lines find the set of an earlier pom.xml: a new version of one library downloads that library,
+    # and not all of them. The old versions stay in the set; to start again without them, raise v1.
+    - id: restore
+      uses: actions/cache/restore@v6
+      with:
+        # the same two lines as in maven-save, or the set is not found
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper/dists
+        key: maven-v1-${{ runner.os }}-${{ inputs.libraries }}-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+        restore-keys: |
+          maven-v1-${{ runner.os }}-${{ inputs.libraries }}-
+          maven-v1-${{ runner.os }}-
+    # after setup-java, which writes a settings.xml of its own
+    - name: A second address for the downloads of Maven
+      shell: bash
+      run: cp "$GITHUB_ACTION_PATH/settings.xml" ~/.m2/settings.xml
+    # Maven itself is downloaded by the wrapper, which reads no settings.xml. It looks for what it downloaded
+    # by the address, so the steps that follow need the same one
+    - name: Maven, from the second address when Maven Central refuses
+      shell: bash
+      run: |
+        ./mvnw --version && exit 0
+        second=https://maven-central.storage-download.googleapis.com/maven2
+        MVNW_REPOURL=$second ./mvnw --version
+        echo "MVNW_REPOURL=$second" >> "$GITHUB_ENV"

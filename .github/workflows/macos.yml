@@ -28,13 +28,15 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
+      - uses: ./.github/actions/maven
+        id: maven
       - name: Compilar e testar, com os golden masters gerados no Linux
         run: ./mvnw -B verify
+      - name: Keep the libraries of Maven for the next runs
+        if: steps.maven.outputs.complete != 'true'
+        uses: ./.github/actions/maven-save
+        with:
+          key: ${{ steps.maven.outputs.key }}
 
   pyremoto:
     name: pyremoto (macos-latest)
@@ -44,11 +46,7 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
+      - uses: ./.github/actions/maven
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"

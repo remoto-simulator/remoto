@@ -58,11 +58,9 @@ jobs:
       KEEP: ${{ inputs.keep || false }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
+      - uses: ./.github/actions/maven
         with:
-          distribution: temurin
-          java-version: "25"
-          cache: maven
+          libraries: core
       - name: Run the scenarios at their declared duration
         run: |
           if [ "$PART" = bistability ]; then

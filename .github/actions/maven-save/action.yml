@@ -1,0 +1,25 @@
+name: Keep the libraries of Maven
+description: >
+  Saves what .github/actions/maven restores. To be the last step of a part that uses the whole set, and only
+  when every step before it passed: a set with something missing would be kept as if it were complete.
+
+inputs:
+  key:
+    description: The output "key" of .github/actions/maven
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # the modules of ReMoto itself, which "resto" and "editor" install and each run builds again, and the
+    # notes of Maven about a file it did not find, which would keep it from asking again
+    - shell: bash
+      run: |
+        rm -rf ~/.m2/repository/br/remoto
+        find ~/.m2/repository -name '*.lastUpdated' -delete
+    - uses: actions/cache/save@v6
+      with:
+        path: |
+          ~/.m2/repository
+          ~/.m2/wrapper/dists
+        key: ${{ inputs.key }}

@@ -138,6 +138,10 @@ diff -r out-a/results out-b/results
 
 Each `manifest.json` records the engine version and the seed, and `diff` prints nothing: the result files are identical byte for byte, whatever the number of threads. Leave `--duration-ms` out to run the scenario at its full length.
 
+### The libraries of Maven in the CI
+
+Every workflow takes Java and the libraries from one action, `.github/actions/maven`. It restores what earlier runs downloaded, and tells Maven to ask the copy of Maven Central that Google keeps for a file that Maven Central refused; Maven itself is downloaded in the same way. The parts `core-3` and `resto` save the set after their tests pass, when a `pom.xml` changed. A new workflow uses this action, and not `cache: maven` of `setup-java`, which keeps an incomplete set (issue #206). None of this applies to a build on your computer.
+
 ### The weekly check at full duration
 
 `.github/workflows/full-duration.yml` runs once a week (Mondays, 07:00 UTC) and on demand (*Run workflow*), apart from the CI: it does not run on a push, on a pull request or on a release tag, and the release script does not read it.

@@ -144,6 +144,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   gives no source for the constants. The entry of release 4.8.0 on the EMG by MyoGen (issue #133) says that nothing of
   MyoGen is in the repository: what holds is that no file of it is. No equation, result, reference or default changes.
 
+- **The CI keeps all the libraries of Maven between runs, and has a second address for them** (issue #206). It kept 15
+  MB of 74 and downloaded the rest every time, and one download that Maven Central refused stopped the run. The
+  second address is the copy of Maven Central that Google keeps. No result, page or option changes, nor the build on
+  one's own computer.
+
 ### Removed
 
 - **35 calibrated clones that were never compared with people** (issue #195). The original of each is what to use
