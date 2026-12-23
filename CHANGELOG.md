@@ -148,6 +148,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The example of the home screen and task 3 of the teaching guide are now a calibrated scenario**
+  (issues #180 and #185): B12, `projectfr-h-reflex-m-wave-ia-calibrated`, in place of B1. In B1 the H
+  reflex needs more current than the M wave, the opposite of most people with a pulse of 1 ms; in B12
+  the H reflex appears at about 5 mA and the M wave at 11 mA. At the 12 mA of the example the soleus
+  shows an M wave of 3.1 mV and an H reflex of 7.6 mV (peak to peak, `emg-SOL`, seed 1), where B1 shows
+  1.6 and 0.6 mV. The drawing of the home screen, the quick guide, the teaching guide and the manual follow
+  the new scenario, and the curve of task 3 starts at 4 mA. A server that sets
+  `REMOTO_EXAMPLE_SCENARIO_ID` keeps its own example. A test refuses a legacy scenario as the default
+  example. B1 stays among the public scenarios, and no engine, scenario or reference changes.
 - **Every scenario opens with what it shows and what to look at** (issue #177, step 1). The text of
   each public scenario, in the guide and in the list of the simulator, in English and in Portuguese,
   now opens with two sentences of at most 50 words together, for a reader who does not follow the

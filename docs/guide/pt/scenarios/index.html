@@ -1040,7 +1040,8 @@
               foi ajustado às pessoas de um estudo, no passo de 0,05 ms.</p>
             <p>Nos 12 mA gravados, o reflexo H do sóleo tem 8,13 mV de pico a pico, contra 1,37 mV no B11, com a
               mesma onda M de 3,31 mV. <b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 8
-              mA: o reflexo vem sozinho, 8,15 mV sem onda M. O clone é escrito a partir do B1 e do arquivo
+              mA: o reflexo vem sozinho, 8,15 mV sem onda M. É o exemplo da tela inicial e o cenário da tarefa 3 do
+              <a href="../teaching/#task-3">roteiro didático</a>. O clone é escrito a partir do B1 e do arquivo
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, que dá a fonte de
               cada mudança (issues #139 e #148).</p>
           </li>
@@ -1253,8 +1254,9 @@
               reflexo H, cerca de 0,6 mV.</p>
             <p><b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) e a curva inteira aparece, uma
               simulação por vez; na linha de comando o lote é um comando: <code>remoto sweep
-              scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. É a terceira tarefa de
-              um trabalho computacional de ensino.</p>
+              scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. Na maioria das
+              pessoas, com um pulso de 1 ms, a ordem é a contrária: o reflexo H aparece a uma corrente menor que a da
+              onda M, como no B12, o cenário da tarefa 3 do <a href="../teaching/#task-3">roteiro didático</a>.</p>
           </li>
           <li id="remoto-18-neuroscience-meeting-2012">
             <b>B2 &middot; Neuroscience Meeting 2012</b>
@@ -2293,8 +2295,9 @@
             <li><b>2. Comando descendente e variabilidade da força:</b> A1 &middot; <a
                 href="#remoto-17-default-soleus-contraction">Contração do sóleo</a> (5 s) &mdash; os 900 motoneurônios do
               sóleo movidos por 100 axônios de Poisson.</li>
-            <li><b>3. Arco reflexo em 50 ms:</b> B1 &middot; <a href="#projectfr-h-reflex-m-wave">Curva do reflexo H e da onda M</a>
-              (50 ms) &mdash; onda M direta seguida pelo reflexo H mediado pelas fibras Ia.</li>
+            <li><b>3. Arco reflexo em 50 ms:</b> B12 &middot; <a href="#projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo
+                H e da onda M, aferentes Ia (calibrada)</a> (50 ms) &mdash; onda M direta seguida pelo reflexo H mediado
+              pelas fibras Ia, que aparece a uma corrente menor.</li>
             <li><b>4. Condicionamento medular:</b> B7 &middot; <a href="#ia880-h-reflex-conditioning">Reflexo H condicionado
                 (inibição recíproca)</a> (100 ms) &mdash; pulso condicionante no CPN inibindo o reflexo H do PTN.</li>
             <li><b>5. Perda de motoneurônios:</b> B15 &middot; <a href="#m-wave-supramaximal">Onda M supramáxima,

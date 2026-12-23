@@ -58,7 +58,7 @@ class ScenarioGroupsTest {
      */
     @Test
     void osGruposReunemTodosOsCenarios() {
-        List<Scenario> cenarios = List.of(cenario("projectfr-h-reflex-m-wave"),
+        List<Scenario> cenarios = List.of(cenario("projectfr-h-reflex-m-wave-ia-calibrated"),
                 cenario("remoto-17-default-soleus-contraction"), cenario("aidp-force-task-s0"),
                 cenario("modelo-completo"));
 
@@ -82,7 +82,8 @@ class ScenarioGroupsTest {
                 .as("cada cenário em exatamente um tema").isEqualTo(cenarios.size());
         assertThat(grupos.get(grupos.size() - 1).scenarios()).extracting(Scenario::id)
                 .as("os de ensino na ordem das tarefas, e não na do catálogo")
-                .containsExactly("remoto-17-default-soleus-contraction", "projectfr-h-reflex-m-wave",
+                .containsExactly("remoto-17-default-soleus-contraction",
+                        "projectfr-h-reflex-m-wave-ia-calibrated",
                         "aidp-force-task-s0");
     }
 
@@ -94,9 +95,9 @@ class ScenarioGroupsTest {
     @Test
     void osCenariosDeEnsinoSaoOsDasTarefas() throws IOException {
         List<String> tarefas = List.of("demo-2-ramp-mg", "remoto-17-default-soleus-contraction",
-                "projectfr-h-reflex-m-wave", "ia880-h-reflex-conditioning",
+                "projectfr-h-reflex-m-wave-ia-calibrated", "ia880-h-reflex-conditioning",
                 "m-wave-supramaximal", "m-wave-motoneuron-loss",
-                "ankle-clonus-healthy", "ankle-clonus", "projectfr-h-reflex-m-wave-ia-calibrated",
+                "ankle-clonus-healthy", "ankle-clonus",
                 "h-reflex-spasticity", "aidp-force-task-s0", "aidp-force-task-s1", "aidp-force-task-s2");
         List<Scenario> todos = publicIds().stream().sorted().map(ScenarioGroupsTest::cenario).toList();
 
@@ -141,6 +142,23 @@ class ScenarioGroupsTest {
         return new br.remoto.storage.scenario.PublicScenarioCatalog(
                 new br.remoto.storage.DataLayout(Path.of("target"), SCENARIOS), new br.remoto.storage.JsonCodec())
                 .calibratedFrom();
+    }
+
+    /**
+     * "Open an example" is the first result a visitor sees. It was a legacy scenario, in which the H
+     * reflex needs more current than the M wave, the opposite of most people (issue #180). A failure
+     * means the default went back to one, or that the two places that declare it differ.
+     */
+    @Test
+    void theDefaultExampleIsACalibratedScenario() throws Exception {
+        var yaml = new org.springframework.beans.factory.config.YamlPropertiesFactoryBean();
+        yaml.setResources(new org.springframework.core.io.FileSystemResource("src/main/resources/application.yml"));
+        String example = String.valueOf(yaml.getObject().get("remoto.example.scenario-id"));
+
+        assertThat(calibratedFrom()).as("the scenario of the example, %s, is calibrated", example).containsKey(example);
+        assertThat(Files.readString(Path.of("src/main/java/br/remoto/web/sim/ExampleRun.java")))
+                .as("the default of the class is the one of application.yml")
+                .contains("${remoto.example.scenario-id:" + example + "}");
     }
 
     /** The id of the public scenario with this code. */
@@ -202,7 +220,7 @@ class ScenarioGroupsTest {
                 java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "4/4"),
                 java.util.Map.entry("proprioception", "10/10"), java.util.Map.entry("posture", "3/3"),
                 java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
-                java.util.Map.entry(ScenarioGroups.TEACHING, "13/0"));
+                java.util.Map.entry(ScenarioGroups.TEACHING, "12/0"));
         assertThat(grupos.get(0).scenarios()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A14", "A15");
         assertThat(grupos.get(0).legacy()).extracting(s -> ScenarioGroups.codeOf(s.id())).startsWith("A1", "A2");
     }
@@ -277,13 +295,12 @@ class ScenarioGroupsTest {
                     .as("the teaching ones in the order of the tasks")
                     .containsExactly("Ativação em rampa do gastrocnêmio medial",
                             "Contração do sóleo",
-                            "Curva do reflexo H e da onda M",
+                            "Curva do reflexo H e da onda M, aferentes Ia (calibrada)",
                             "Reflexo H condicionado (inibição recíproca)",
                             "Onda M supramáxima, saudável",
                             "Onda M supramáxima após perda de motoneurônios",
                             "Teste do clônus do tornozelo, ganho saudável",
                             "Clônus do tornozelo",
-                            "Curva do reflexo H e da onda M, aferentes Ia (calibrada)",
                             "Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)",
                             "Tarefa de força (S0, saudável)",
                             "Tarefa de força (S1, desmielinizado)",

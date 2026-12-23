@@ -68,7 +68,7 @@ remoto:
     # roda o cenário público uma vez, em segundo plano, logo depois de subir, e guarda a
     # simulação em <data-dir>/examples, com o nome da versão do motor e do hash do cenário; motor
     # novo ou cenário alterado, ela é refeita. Quem clica recebe uma cópia na própria lista.
-    scenario-id: projectfr-h-reflex-m-wave   # REMOTO_EXAMPLE_SCENARIO_ID; vazio = sem exemplo
+    scenario-id: projectfr-h-reflex-m-wave-ia-calibrated   # REMOTO_EXAMPLE_SCENARIO_ID; vazio = sem exemplo
     warm-up: true            # calcular ao subir; sem isso, só no primeiro clique (que roda o cenário)
   storage:
     # Teto do disco. Zero é sem limite, que é o certo num computador pessoal. Num servidor

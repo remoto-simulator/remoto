@@ -51,7 +51,7 @@ capítulo *Os cenários públicos*; o capítulo *Como montar cada tipo de simula
 |---|---|---|
 | Recrutamento e força numa contração isométrica | A1, A2, A3 | Força, EMG, disparos e taxa de cada unidade motora |
 | Variabilidade da força e estatística do comando | A7, A8, C1 | Média, desvio-padrão e CV da força; CV dos intervalos entre disparos |
-| Reflexo H e onda M, e a curva de recrutamento | B1 | Pico a pico da onda M e do reflexo H no EMG |
+| Reflexo H e onda M, e a curva de recrutamento | B12 | Pico a pico da onda M e do reflexo H no EMG |
 | Condicionamento do reflexo H, inibição recíproca | B6, B7 | A amplitude do H contra o intervalo condicionamento-teste |
 | Reflexo de estiramento | B4, B5 | EMG, disparos das aferentes Ia, força, ângulo |
 | Inibição recorrente (células de Renshaw) | D1 a D4 | Disparos dos motoneurônios com e sem a alça |

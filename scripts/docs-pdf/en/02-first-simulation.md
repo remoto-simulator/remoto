@@ -18,16 +18,16 @@ data</i>; on the right, while no simulation is open, the place to start.</figcap
 ## Step 1: open a ready-made result
 
 Click **Open an example**. The server shows, with no wait, a finished simulation of the scenario *H-reflex
-and M-wave curve*: an electrical pulse of 1 ms on the posterior tibial nerve and, in the electromyogram of
+and M-wave curve, Ia afferents (calibrated)*: an electrical pulse of 1 ms on the posterior tibial nerve and, in the electromyogram of
 the soleus, the two classic responses. The **M wave** appears a few milliseconds after the pulse (about
-11 ms on the plot): it is the direct response, through the motor axons the pulse excited. The **H reflex**
-comes about 25 ms later (near 36 ms): it is the way round through the spinal cord, by the Ia sensory
+13 ms on the plot): it is the direct response, through the motor axons the pulse excited. The **H reflex**,
+the larger of the two at this current, comes about 23 ms later (near 36 ms): it is the way round through the spinal cord, by the Ia sensory
 fibers that the same pulse excited and that excite the motoneurons.
 
 <figure>
 <img src="../../../docs/assets/guia/resultados-en.jpg" alt="The results screen with the EMG of the soleus">
 <figcaption><b>Figure 2.</b> The results screen, with the EMG of the soleus in the H-reflex scenario: the
-M wave, just after the pulse, and the H reflex, about 25 ms later.</figcaption>
+M wave, just after the pulse, and the H reflex, larger, about 23 ms later.</figcaption>
 </figure>
 
 ## Step 2: switch to another graphic
@@ -67,6 +67,6 @@ Three good ways in to keep exploring:
 
 - **A1 · Soleus contraction:** one motor nucleus driven by a descending command, the default scenario of
   ReMoto. It shows force, EMG and the firing of 900 motoneurons.
-- **B1 · H-reflex and M-wave curve:** the one you have just run, the fastest of all.
+- **B12 · H-reflex and M-wave curve, Ia afferents (calibrated):** the one you have just run, 50 ms.
 - **H1 · Full model:** every element switched on at the same time. It is not an experiment, but it has
   data in every graphic, and it is good for walking around the results screen.

@@ -55,21 +55,21 @@ final class ScenarioGroups {
      * Os cenários do trabalho computacional da IA880 (Estudo Quantitativo do Sistema Neuromuscular,
      * FEEC-UNICAMP), na ordem das quatro tarefas: a rampa de corrente no gastrocnêmio medial, a
      * variabilidade da força, a curva de recrutamento do reflexo H e da onda M, e o reflexo H
-     * condicionado pela via Ia recíproca. Depois deles, os das três tarefas da issue #113, cada uma com
-     * o cenário saudável ao lado do doente: a onda M antes e depois da perda de motoneurônios, o
-     * clônus e o reflexo H com o ganho Ia saudável e o dobrado, e a tarefa de força dos três sujeitos
-     * do ReMoto_AIDP.
+     * condicionado pela via Ia recíproca. A curva é a do cenário calibrado, em que o reflexo H aparece
+     * a uma corrente menor que a da onda M (issue #185); ele serve também à tarefa 6. Depois deles, os
+     * das três tarefas da issue #113, cada uma com o cenário saudável ao lado do doente: a onda M antes
+     * e depois da perda de motoneurônios, o clônus e o reflexo H com o ganho Ia saudável e o dobrado, e
+     * a tarefa de força dos três sujeitos do ReMoto_AIDP.
      */
     private static final List<String> TEACHING_IDS = List.of(
             "demo-2-ramp-mg",
             "remoto-17-default-soleus-contraction",
-            "projectfr-h-reflex-m-wave",
+            "projectfr-h-reflex-m-wave-ia-calibrated",
             "ia880-h-reflex-conditioning",
             "m-wave-supramaximal",
             "m-wave-motoneuron-loss",
             "ankle-clonus-healthy",
             "ankle-clonus",
-            "projectfr-h-reflex-m-wave-ia-calibrated",
             "h-reflex-spasticity",
             "aidp-force-task-s0",
             "aidp-force-task-s1",

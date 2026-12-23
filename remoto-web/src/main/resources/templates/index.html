@@ -154,20 +154,20 @@
             Curva do reflexo H e da onda M: um resultado pronto, sem esperar.</p>
         </div>
         <!-- a drawing of a result, not a result: it says so. It is drawn after the EMG of the
-             example (the stimulus at 5 ms, the M wave near 11 ms, the H reflex, smaller, near 36 ms),
+             example (the stimulus at 5 ms, the M wave near 13 ms, the H reflex, larger, near 36 ms),
              so what the button opens looks like what the page showed -->
         <figure class="ilustracao">
           <svg role="img" th:aria-label="#{index.hero.figure.aria}" viewBox="0 0 420 200">
             <path class="grade" d="M40 30H400M40 70H400M40 110H400M40 150H400"/>
             <path class="eixo" d="M40 180H400M40 180v5M112 180v5M184 180v5M256 180v5M328 180v5M400 180v5"/>
             <path class="estimulo" d="M76 20V180"/>
-            <path class="traco" d="M40 110L104 110C110 110 112 152 118 152C125 152 125 60 132 60C139 60 141 110 150 110L272 110C282 110 290 128 298 128C305 128 305 96 312 96C320 96 326 110 338 110L400 110"/>
+            <path class="traco" d="M40 110C63 110 86 110 108 110C112 110 116 110 119 111C122 111 124 116 126 118C129 121 131 129 134 129C136 129 139 121 141 116C142 112 144 102 146 98C148 94 150 89 152 89C155 89 159 97 162 100C166 104 170 108 173 109C178 111 183 114 188 114C192 114 197 113 202 112C210 111 219 110 227 110C240 110 254 110 267 110C270 110 274 110 278 111C280 111 282 114 285 118C287 121 289 134 291 141C293 148 295 162 297 162C299 162 301 145 304 133C305 121 307 93 309 85C311 74 314 64 316 64C318 64 321 70 324 74C327 78 329 83 332 87C335 92 338 97 341 101C344 105 347 110 350 112C353 116 357 119 360 119C365 119 370 118 375 118C380 117 384 115 389 114C393 113 396 111 400 111"/>
             <text class="rotulo" x="40" y="197" text-anchor="middle">0</text>
             <text class="rotulo" x="184" y="197" text-anchor="middle">20</text>
             <text class="rotulo" x="328" y="197" text-anchor="middle">40 ms</text>
             <text class="rotulo estimulo-rotulo" x="82" y="30" th:text="#{index.hero.figure.stimulus}">estímulo</text>
-            <text class="rotulo forte" x="144" y="52" th:text="#{index.hero.figure.m}">onda M</text>
-            <text class="rotulo forte" x="312" y="86" text-anchor="middle" th:text="#{index.hero.figure.h}">reflexo H</text>
+            <text class="rotulo forte" x="152" y="80" text-anchor="middle" th:text="#{index.hero.figure.m}">onda M</text>
+            <text class="rotulo forte" x="316" y="54" text-anchor="middle" th:text="#{index.hero.figure.h}">reflexo H</text>
           </svg>
           <figcaption th:text="#{index.hero.figure}">EMG do sóleo depois de um estímulo no nervo (ilustração)</figcaption>
         </figure>

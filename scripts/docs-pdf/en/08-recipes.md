@@ -78,37 +78,42 @@ Motoneurons*.
 
 ## H reflex and M wave: the recruitment curve
 
-**Start from** B1 · H-reflex and M-wave curve (one 1 ms pulse on the posterior tibial nerve, 50 ms).
+**Start from** B12 · H-reflex and M-wave curve, Ia afferents (calibrated) (one 1 ms pulse on the posterior
+tibial nerve, 50 ms).
 
 **Change** the **Intensity [mA]** of the PTN in *Stimulation → Nerve Stimulation*. One simulation for each
-intensity. In this scenario, below about 11 mA nothing responds; from there on the M wave and the H reflex
-appear and grow; the H reflex goes through a maximum and then decreases, while the M wave keeps growing
-until it saturates, when every motor axon fires. At that point the H reflex is gone: the spikes that go up
-the motor axons toward the spinal cord collide with those of the reflex, which come down.
+intensity. In this scenario the H reflex appears first, at about 5 mA, because the Ia sensory fibers need less
+current than the motor axons, and is near its maximum from 7 to 12 mA. The M wave appears at 11 mA and grows
+until it saturates, when every motor axon fires. As it grows the H reflex decreases, until almost nothing is
+left: the spikes that go up the motor axons toward the spinal cord collide with those of the reflex, which
+come down.
 
 | Intensity | M wave, peak to peak | H reflex, peak to peak | MNs in the M wave | MNs in the H reflex |
 |---|---|---|---|---|
-| 10 mA | 0 | 0 | 0 | 0 |
-| 12 mA | 1.44 mV | 0.46 mV | 54 | 181 |
-| 14 mA | 5.01 mV | 3.18 mV | 333 | 558 |
-| 16 mA | 7.08 mV | 0.84 mV | 621 | 279 |
-| 20 mA | 7.67 mV | 0.13 mV | 899 | 1 |
+| 4 mA | 0 | 0 | 0 | 0 |
+| 6 mA | 0.16 mV | 6.02 mV | 0 | 588 |
+| 10 mA | 0.18 mV | 7.19 mV | 0 | 649 |
+| 12 mA | 3.23 mV | 7.40 mV | 70 | 651 |
+| 14 mA | 9.75 mV | 5.05 mV | 364 | 535 |
+| 16 mA | 12.90 mV | 1.61 mV | 652 | 254 |
+| 20 mA | 14.13 mV | 0.80 mV | 900 | 7 |
 
-*Scenario B1 as it is, mean of three seeds (1 to 3), windows from 2 to 20 ms (M) and from 20 to 50 ms (H)
+*At 6 and 10 mA no motor axon fires: what the window of the M wave shows there is not an M wave. Scenario B12
+as it is, mean of three seeds (1 to 3), windows from 2 to 20 ms (M) and from 20 to 50 ms (H)
 after the pulse; engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1. The soleus has 900
 motoneurons.*
 
 **Look at** the EMG of the soleus. The latency of each response depends on the distances from the electrode
 to the spinal cord and to the end plate and on the conduction velocities.
 
-**Measure** the peak to peak of each response in its window. In scenario B1 the pulse comes at 5 ms; the M
+**Measure** the peak to peak of each response in its window. In scenario B12 the pulse comes at 5 ms; the M
 wave is between 7 and 25 ms and the H reflex between 25 and 50 ms. In a batch: `p2p(emg-SOL,7,25)` and
 `p2p(emg-SOL,25,50)`.
 
-**The whole curve,** from 9 to 25 mA in steps of 0.5:
+**The whole curve,** from 4 to 25 mA in steps of 0.5:
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5
+remoto sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5
 ```
 
 The file `sweep.csv` comes out with one line per intensity and the columns of the M wave and of the H

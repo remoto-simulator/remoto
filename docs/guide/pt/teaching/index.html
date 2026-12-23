@@ -142,8 +142,8 @@
               </tr>
               <tr>
                 <th scope="row"><a href="#task-3">3. Curva H e M</a></th>
-                <td><a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave">Curva do reflexo H e da onda
-                    M</a></td>
+                <td><a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo H
+                    e da onda M, aferentes Ia (calibrada)</a></td>
                 <td>Recrutamento aferente vs. motor, onda M direta, reflexo H e colisão antidrômica</td>
                 <td class="num">50 ms</td>
               </tr>
@@ -294,14 +294,15 @@
       <div class="sec-body">
         <h2>Tarefa 3: arco reflexo e curva de recrutamento M/H</h2>
         <div class="prose">
-          <p class="lead"><b>Cenário:</b> <i>Curva do reflexo H e da onda M</i>
-            (<code>projectfr-h-reflex-m-wave</code>, 50 ms simulados &mdash; roda em menos de 1 s). Um pulso de 1 ms e
-            12 mA no nervo tibial posterior (PTN) em 5 ms excita simultaneamente axônios motores do sóleo (onda M) e
+          <p class="lead"><b>Cenário:</b> <i>Curva do reflexo H e da onda M, aferentes Ia (calibrada)</i>
+            (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>, 50 ms simulados &mdash; roda em alguns segundos). Um
+            pulso de 1 ms e 12 mA no nervo tibial posterior (PTN) em 5 ms excita simultaneamente axônios motores do sóleo (onda M) e
             aferentes Ia (reflexo H).</p>
           <p><b>O que observar nos resultados:</b></p>
           <ul>
             <li>No <i>EMG</i> do sóleo (já aberto por padrão, ou via <b>Abrir um exemplo</b> na tela inicial), meça a
-              latência e a amplitude pico a pico da <b>onda M</b> (~11 ms) e do <b>reflexo H</b> (~36 ms).</li>
+              latência e a amplitude pico a pico da <b>onda M</b> (~13 ms no gráfico, ~3,1 mV) e do <b>reflexo H</b>
+              (~36 ms, ~7,6 mV). A latência se conta a partir do pulso, em 5 ms.</li>
             <li>Em <i>Elementos neurais &rarr; Fibras aferentes</i> e <i>Motoneurônios</i>, abra <i>Instantes dos
                 disparos</i> (especificação <i>no soma</i> e <i>no terminal</i>) para visualizar os disparos
               ortodrômicos,
@@ -310,22 +311,27 @@
           <p><b>Variações para os alunos explorarem:</b></p>
           <ul>
             <li><b>Levantar a curva de recrutamento:</b> clique em <b>Editar</b> e, em <i>Estimulação &rarr; Estimulação
-                do nervo</i> (PTN), rode o cenário para intensidades crescentes entre <b>6 mA e 25 mA</b> (por exemplo,
-              6, 9, 12, 15, 18, 22 e 25 mA), anotando as amplitudes da onda M e do reflexo H em cada corrida.</li>
-            <li><b>Identificar os limiares e a colisão:</b> explique por que o reflexo H aparece antes da onda M em
-              intensidades baixas (limiar menor das fibras Ia), atinge um máximo e depois cai até desaparecer quando a
-              onda M satura (aniquilamento por colisão antidrômica nos axônios motores).</li>
-            <li><b>Lote pela linha de comando (opcional):</b> reproduza a curva inteira com 33 pontos num único comando:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o resultados/curva-hm</code>.
+                do nervo</i> (PTN), rode o cenário para intensidades crescentes entre <b>4 mA e 25 mA</b> (por exemplo,
+              4, 5, 6, 8, 10, 12, 13, 15, 18, 22 e 25 mA), anotando as amplitudes da onda M e do reflexo H em cada
+              corrida. Abaixo de 11 mA a janela da onda M mostra até 0,18 mV, que não é onda M: nenhum axônio motor
+              disparou.</li>
+            <li><b>Identificar os limiares e a colisão:</b> explique por que, conforme a corrente sobe, o reflexo H
+              aparece primeiro, perto de 5 mA, e a onda M só em 11 mA (limiar menor das fibras Ia); e por que o reflexo
+              fica perto do máximo, 7,6 mV, até uns 12 mA e depois cai enquanto a onda M cresce (aniquilamento por
+              colisão antidrômica nos axônios motores). Neste cenário ele não chega a zero: em 25 mA os 900 axônios
+              motores disparam na onda M, sete motoneurônios ainda disparam pelo reflexo, e sobra cerca de 0,8 mV na
+              janela dele.</li>
+            <li><b>Lote pela linha de comando (opcional):</b> reproduza a curva inteira com 43 pontos num único comando:
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5 -o resultados/curva-hm</code>.
             </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave">Abrir no
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Abrir no
               simulador</a></li>
-          <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave">Verbete nos Cenários</a></li>
+          <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave-ia-calibrated">Verbete nos Cenários</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>

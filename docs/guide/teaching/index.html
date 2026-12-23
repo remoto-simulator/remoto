@@ -140,7 +140,8 @@
               </tr>
               <tr>
                 <th scope="row"><a href="#task-3">3. H and M curve</a></th>
-                <td><a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave">H-reflex and M-wave curve</a></td>
+                <td><a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">H-reflex and M-wave
+                    curve, Ia afferents (calibrated)</a></td>
                 <td>Afferent vs. motor axon thresholds, direct M wave, H reflex and antidromic collision</td>
                 <td class="num">50 ms</td>
               </tr>
@@ -289,15 +290,15 @@
       <div class="sec-body">
         <h2>Task 3: reflex arc and M/H recruitment curve</h2>
         <div class="prose">
-          <p class="lead"><b>Scenario:</b> <i>H-reflex and M-wave curve</i>
-            (<code>projectfr-h-reflex-m-wave</code>, 50 ms simulated &mdash; runs in under 1 s). A 1 ms, 12 mA pulse on
-            the posterior tibial nerve (PTN) at 5 ms excites soleus motor axons (direct M wave) and Ia afferents (H
-            reflex).</p>
+          <p class="lead"><b>Scenario:</b> <i>H-reflex and M-wave curve, Ia afferents (calibrated)</i>
+            (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>, 50 ms simulated &mdash; runs in a few seconds). A
+            1 ms, 12 mA pulse on the posterior tibial nerve (PTN) at 5 ms excites soleus motor axons (direct M wave)
+            and Ia afferents (H reflex).</p>
           <p><b>What to inspect in the results:</b></p>
           <ul>
             <li>On the soleus <i>EMG</i> plot (shown by default, or via <b>Open an example</b> on the welcome screen),
-              measure the latency and peak-to-peak amplitude of the <b>M wave</b> (~11 ms) and the <b>H reflex</b> (~36
-              ms).</li>
+              measure the latency and peak-to-peak amplitude of the <b>M wave</b> (~13 ms on the plot, ~3.1 mV) and the
+              <b>H reflex</b> (~36 ms, ~7.6 mV). The latency is counted from the pulse, at 5 ms.</li>
             <li>Under <i>Neural Elements &rarr; Afferent Fibers</i> and <i>Motoneurons</i>, view <i>Spike Times</i>
               (<i>at terminal</i> vs. <i>at soma</i>) to observe orthodromic spikes, antidromic spikes and axonal
               collision.</li>
@@ -305,22 +306,26 @@
           <p><b>Variations for students to explore:</b></p>
           <ul>
             <li><b>Build the recruitment curve:</b> click <b>Edit</b>, open <i>Stimulation &rarr; Nerve Stimulation</i>
-              (PTN), run the scenario across increasing intensities from <b>6 mA to 25 mA</b> (for example, 6, 9, 12,
-              15, 18, 22 and 25 mA), and tabulate M-wave and H-reflex peak-to-peak amplitudes.</li>
-            <li><b>Explain thresholds and collision:</b> explain why the H reflex appears before the M wave at low
-              intensities (lower Ia afferent threshold), peaks, and then declines to zero as the M wave saturates
-              (antidromic collision in motor axons).</li>
-            <li><b>Command-line sweep (optional):</b> generate all 33 intensities at once:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve</code>.
+              (PTN), run the scenario across increasing intensities from <b>4 mA to 25 mA</b> (for example, 4, 5, 6,
+              8, 10, 12, 13, 15, 18, 22 and 25 mA), and tabulate M-wave and H-reflex peak-to-peak amplitudes. Below
+              11 mA the window of the M wave shows up to 0.18 mV, which is not an M wave: no motor axon has fired.</li>
+            <li><b>Explain thresholds and collision:</b> explain why, as the current rises, the H reflex appears
+              first, at about 5 mA, and the M wave only at 11 mA (lower Ia afferent threshold); and why the reflex
+              stays near its maximum, 7.6 mV, up to about 12 mA and then declines as the M wave grows (antidromic
+              collision in motor axons). It does not reach zero in this scenario: at 25 mA all 900 motor axons fire
+              in the M wave, seven motoneurons still discharge by the reflex, and about 0.8 mV is left in its
+              window.</li>
+            <li><b>Command-line sweep (optional):</b> generate all 43 intensities at once:
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5 -o results/hm-curve</code>.
             </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave">Open in the
+          <li><a class="btn primary" href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Open in the
               simulator</a></li>
-          <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave">Entry in Scenarios</a></li>
+          <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave-ia-calibrated">Entry in Scenarios</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>

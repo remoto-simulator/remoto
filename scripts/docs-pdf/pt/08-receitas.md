@@ -75,36 +75,41 @@ mostra a ordem de recrutamento, e *Reobase* e *Limiar de recrutamento* mostram p
 
 ## Reflexo H e onda M: a curva de recrutamento
 
-**Parta de** B1 · Curva do reflexo H e da onda M (um pulso de 1 ms no nervo tibial posterior, 50 ms).
+**Parta de** B12 · Curva do reflexo H e da onda M, aferentes Ia (calibrada) (um pulso de 1 ms no nervo tibial
+posterior, 50 ms).
 
 **Mude** a **Intensidade [mA]** do PTN em *Estimulação → Estimulação do nervo*. A cada intensidade, uma
-simulação. Neste cenário, abaixo de cerca de 11 mA nada responde; a partir daí a onda M e o reflexo H
-aparecem e crescem; o reflexo H passa por um máximo e depois diminui, enquanto a onda M continua crescendo
-até saturar, quando todos os axônios motores disparam. Nesse ponto o reflexo H some: os disparos que sobem
-pelos axônios motores em direção à medula colidem com os do reflexo, que descem.
+simulação. Neste cenário o reflexo H aparece primeiro, perto de 5 mA, porque as fibras sensoriais Ia
+precisam de menos corrente que os axônios motores, e fica perto do máximo de 7 a 12 mA. A onda M aparece em
+11 mA e cresce até saturar, quando todos os axônios motores disparam. Enquanto ela cresce o reflexo H diminui,
+até quase nada sobrar: os disparos que sobem pelos axônios motores em direção à medula colidem com os do
+reflexo, que descem.
 
 | Intensidade | Onda M, pico a pico | Reflexo H, pico a pico | MNs na onda M | MNs no reflexo H |
 |---|---|---|---|---|
-| 10 mA | 0 | 0 | 0 | 0 |
-| 12 mA | 1,44 mV | 0,46 mV | 54 | 181 |
-| 14 mA | 5,01 mV | 3,18 mV | 333 | 558 |
-| 16 mA | 7,08 mV | 0,84 mV | 621 | 279 |
-| 20 mA | 7,67 mV | 0,13 mV | 899 | 1 |
+| 4 mA | 0 | 0 | 0 | 0 |
+| 6 mA | 0,16 mV | 6,02 mV | 0 | 588 |
+| 10 mA | 0,18 mV | 7,19 mV | 0 | 649 |
+| 12 mA | 3,23 mV | 7,40 mV | 70 | 651 |
+| 14 mA | 9,75 mV | 5,05 mV | 364 | 535 |
+| 16 mA | 12,90 mV | 1,61 mV | 652 | 254 |
+| 20 mA | 14,13 mV | 0,80 mV | 900 | 7 |
 
-*Cenário B1 como está, média de três sementes (1 a 3), janelas de 2 a 20 ms (M) e de 20 a 50 ms (H) depois
+*Em 6 e 10 mA nenhum axônio motor dispara: o que a janela da onda M mostra ali não é onda M. Cenário B12 como
+está, média de três sementes (1 a 3), janelas de 2 a 20 ms (M) e de 20 a 50 ms (H) depois
 do pulso; motor remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1. O sóleo tem 900
 motoneurônios.*
 
 **Olhe** o EMG do sóleo. A latência de cada resposta depende das distâncias do eletrodo à medula e à placa
 motora e das velocidades de condução.
 
-**Meça** o pico a pico de cada resposta em sua janela. No cenário B1 o pulso sai em 5 ms; a onda M fica
+**Meça** o pico a pico de cada resposta em sua janela. No cenário B12 o pulso sai em 5 ms; a onda M fica
 entre 7 e 25 ms e o reflexo H entre 25 e 50 ms. Num lote: `p2p(emg-SOL,7,25)` e `p2p(emg-SOL,25,50)`.
 
-**A curva inteira,** de 9 a 25 mA de 0,5 em 0,5:
+**A curva inteira,** de 4 a 25 mA de 0,5 em 0,5:
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5
+remoto sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5
 ```
 
 O arquivo `sweep.csv` sai com uma linha por intensidade e as colunas da onda M e do reflexo H; a razão

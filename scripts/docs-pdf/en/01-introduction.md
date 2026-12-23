@@ -53,7 +53,7 @@ change in each one.
 |---|---|---|
 | Recruitment and force in an isometric contraction | A1, A2, A3 | Force, EMG, spikes and rate of each motor unit |
 | Force variability and the statistics of the command | A7, A8, C1 | Mean, standard deviation and CV of the force; CV of the interspike intervals |
-| H reflex and M wave, and the recruitment curve | B1 | Peak-to-peak of the M wave and of the H reflex in the EMG |
+| H reflex and M wave, and the recruitment curve | B12 | Peak-to-peak of the M wave and of the H reflex in the EMG |
 | H-reflex conditioning, reciprocal inhibition | B6, B7 | The amplitude of the H reflex against the conditioning-test interval |
 | Stretch reflex | B4, B5 | EMG, spikes of the Ia afferents, force, angle |
 | Recurrent inhibition (Renshaw cells) | D1 to D4 | Spikes of the motoneurons with and without the loop |

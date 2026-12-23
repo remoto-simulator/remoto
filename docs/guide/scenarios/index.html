@@ -1048,7 +1048,8 @@
               was not measured in this clone, and the set is fitted to the people of one study, at a step of 0.05 ms.</p>
             <p>At the stored 12 mA the H reflex of the soleus has 8.13 mV from peak to peak, against 1.37 mV in B11,
               with the same M wave of 3.31 mV. <b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) to
-              8 mA: the reflex comes alone, 8.15 mV with no M wave. The clone is written from B1 and the file
+              8 mA: the reflex comes alone, 8.15 mV with no M wave. It is the example of the home screen and the scenario
+              of task 3 of the <a href="../teaching/#task-3">teaching guide</a>. The clone is written from B1 and the file
               <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, which gives the
               source of each change (issues #139 and #148).</p>
           </li>
@@ -1271,8 +1272,9 @@
               reflex, about 0.6 mV.</p>
             <p><b>Change</b> the intensity (Stimulation &rarr; Nerve Stimulation) and the whole curve appears, one
               run at a time; on the command line the batch is one command: <code>remoto sweep
-              scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. It is the third task
-              of a computational teaching assignment.</p>
+              scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. In most people,
+              with a pulse of 1 ms, the order is the opposite: the H reflex appears at a lower current than the M wave,
+              as in B12, the scenario of task 3 of the <a href="../teaching/#task-3">teaching guide</a>.</p>
           </li>
           <li id="remoto-18-neuroscience-meeting-2012">
             <b>B2 &middot; Neuroscience Meeting 2012</b>
@@ -2335,8 +2337,9 @@
           <ul>
             <li><b>1. Current ramp without synapses:</b> A4 &middot; <a href="#demo-2-ramp-mg">Ramp activation of Medial Gastrocnemius</a> (6 s) &mdash; pure recruitment and firing rate by somatic current injection.</li>
             <li><b>2. Descending command &amp; force variability:</b> A1 &middot; <a href="#remoto-17-default-soleus-contraction">Soleus contraction</a> (5 s) &mdash; 900 soleus motoneurons driven by 100 Poisson descending axons.</li>
-            <li><b>3. Reflex arc in 50 ms:</b> B1 &middot; <a href="#projectfr-h-reflex-m-wave">H-reflex and M-wave curve</a>
-              (50 ms) &mdash; direct M wave followed by the Ia-mediated H reflex.</li>
+            <li><b>3. Reflex arc in 50 ms:</b> B12 &middot; <a href="#projectfr-h-reflex-m-wave-ia-calibrated">H-reflex and
+                M-wave curve, Ia afferents (calibrated)</a> (50 ms) &mdash; direct M wave followed by the Ia-mediated H
+              reflex, which appears at a lower current.</li>
             <li><b>4. Spinal conditioning:</b> B7 &middot; <a href="#ia880-h-reflex-conditioning">Conditioned H reflex
                 (reciprocal inhibition)</a> (100 ms) &mdash; CPN conditioning pulse inhibiting the PTN test
               reflex.</li>

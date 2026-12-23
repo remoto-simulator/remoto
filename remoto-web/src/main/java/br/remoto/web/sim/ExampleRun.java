@@ -70,7 +70,7 @@ public class ExampleRun {
 
     ExampleRun(PublicScenarioCatalog catalog, RunRepository runs, AreaRepository areas, Engines engines,
                JsonCodec json, DataLayout layout,
-               @Value("${remoto.example.scenario-id:projectfr-h-reflex-m-wave}") String scenarioId,
+               @Value("${remoto.example.scenario-id:projectfr-h-reflex-m-wave-ia-calibrated}") String scenarioId,
                @Value("${remoto.example.warm-up:true}") boolean warmUp) {
         this.catalog = catalog;
         this.runs = runs;
