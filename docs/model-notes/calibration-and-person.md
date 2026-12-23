@@ -1361,7 +1361,12 @@ ReMoto was compared with any of them, and no note comes from a result of the mod
 - **Measures 3 and the brace height of the TA:** the values are those of the first contraction of the control
   condition.
 - **Measure 4:** the article prints a mean of 10.2%, near the third quartile of section 42.2, which is of
-  medians over the units. The calculation is repeated once from the table of the source before the tag.
+  medians over the units. The calculation was repeated on the same day from the table of the source
+  (`SOL_10-20.xlsx`, commit 3d925314 of its repository), and the values hold: 6.9, 8.9 and 10.4%, from 13 people
+  and 120 units, with a median of 9 units per person. The 10.2% is the mean of a mixed model with the threshold
+  of the units as a random slope. That model, fitted again on the table, gives the four printed means of the
+  soleus (10.2 and 10.0% in the controls, 10.3 and 9.3% in the patients), so the table is the one of the article.
+  Three of the 13 people have two units only; without them the quartiles are 7.4, 8.8 and 9.9%. They stay in.
 - **Measures 7 and 9:** the SD seems to be over the 80 legs and not the 40 people. The regression of Fig. 1 uses
   both legs, and the printed *t* values fit only with the legs pooled. It is an inference, and the intervals stay.
   The two measures come from the same people and runs, so they are not independent.
