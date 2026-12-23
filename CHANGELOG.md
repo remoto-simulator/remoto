@@ -16,9 +16,28 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.10.0. Software version on `master`: `4.10.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1`.
 
 ### Added
+
+- **The persistent calcium current of the pulse membrane by the rule of its article, as an option of the
+  scenario** (issue #186; `MODEL-NOTES.md`, section 17.2). With `persistentCalcium` at `"sustained"`, the
+  threshold of the calcium of each motoneuron is that of its spike less 5.2 to 4 mV, as in Elias, Chaud and
+  Kohn (2012), in every type and nucleus, and the current stays on while the soma is above it. In the tables of
+  almost every scenario the current starts at 0.2 to 0.4 of the threshold of the spike, and above it the
+  original inverts the channel at every step or two. The choice is on the motoneuron screen of the editor. It is
+  off by default (`"original"`) and has no effect with `gammaCa` 0. The engine version gains `pca1`; without the
+  setting no result changes, bit for bit.
+  - Against the article: the largest current of its Fig. 2 is 14.9 nA here and 15.04 there, and a motoneuron of the
+    soleus keeps firing with no injected current, as there.
+  - In the triangle of the tibialis anterior, with `gammaCa` 0.30, ΔF is 2.7 spikes/s in A13 and 3.1 in A20, against
+    4.2 in young adults and −0.1 to 0 without the current, and in A20 the units are recruited, peak and leave at the
+    rates of people. With 0.60 ΔF is 3.2 to 3.3 and the units start too fast. 0.30 is the value chosen for the
+    calibrated scenarios; none has it yet (issue #194).
+  - In the triceps surae at 30% MVC, with 0.30, the rates fall from 12.8 to 10.3 spikes/s and the SD of the torque from
+    0.54 to 0.24% MVC. The units stay more regular than those of people.
+  - Section 17.1 of the notes said that the original tables do not give the distance between the thresholds of the
+    calcium and of the spike. The article does, and two public scenarios follow it: corrected.
 
 - **`pip install pyremoto` is enough to run a simulation** (issue #182). The package carries the command line of
   ReMoto, the 90 public scenarios and the licences of the libraries, and brings Java 25 through `jdk4py`: neither a
@@ -37,6 +56,7 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 - **The files of a release on GitHub** (issue #182): the web program, the command line, the package of pyremoto, the
   licences of the libraries with the source code of JFreeChart, and the SHA-256 of each file. It is for the releases
   that get a DOI, which are the ones published there.
+
 - **The protocol of the gate of the ankle model, and the inventory of the data already used** (issue #190;
   `MODEL-NOTES.md`, section 42). On 2027-03-26 one frozen model of the ankle is compared with people who took no
   part in its tuning (issue #187). The section says beforehand which sources the project has already used, each one

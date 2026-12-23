@@ -1,5 +1,6 @@
 package br.remoto.core.simulation.setup;
 
+import br.remoto.core.model.neuron.PersistentCalcium;
 import br.remoto.core.model.receptor.MileusnicSpindle;
 import br.remoto.core.simulation.BiomechanicalInput;
 import br.remoto.core.simulation.Current;
@@ -112,6 +113,8 @@ public class Configuration implements Serializable
 	private Double positionJointInertia;
 	// The mass of the intrafusal fibers of the Mileusnic spindle: "original" or "none" (issue #154)
 	private String spindleMass = MileusnicSpindle.Mass.ORIGINAL.code();
+	// The persistent calcium of the pulse membrane: "original" or "sustained" (issue #186)
+	private String persistentCalcium = PersistentCalcium.ORIGINAL.code();
 	// the fast component of the depression of the depressing synapses (issue #163): off at 0
 	private double fastDepressionTau = 0;
 	private double fastDepressionVariation = 0;
@@ -1370,6 +1373,18 @@ public class Configuration implements Serializable
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("spindle.mass.unknown",
 					"unknown mass of the intrafusal fibers: {0} (\"original\" or \"none\")", spindleMass));
 		this.spindleMass = spindleMass == null ? MileusnicSpindle.Mass.ORIGINAL.code() : spindleMass;
+	}
+
+	public String getPersistentCalcium() {
+		return persistentCalcium;
+	}
+
+	/** @param persistentCalcium "original" or "sustained"; null is "original" */
+	public void setPersistentCalcium(String persistentCalcium) {
+		if (persistentCalcium != null && PersistentCalcium.of(persistentCalcium) == null)
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("motoneuron.persistentCalcium",
+					"unknown persistent calcium current: {0} (\"original\" or \"sustained\")", persistentCalcium));
+		this.persistentCalcium = persistentCalcium == null ? PersistentCalcium.ORIGINAL.code() : persistentCalcium;
 	}
 
 	/** The time constant of the fast component of the depression (ms), issue #163; 0 without it. */

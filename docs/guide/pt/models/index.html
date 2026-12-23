@@ -142,6 +142,18 @@
             comportas vêm do simulador <a href="#ref-simpetru-2026">MyoGen</a>. A diferença prática: na
             primeira, a corrente persistente de entrada é um evento; na segunda é um estado da membrana, que é o que
             produz platôs de despolarização e disparo autossustentado.</p>
+          <p id="persistent-calcium">Na membrana de pulsos, o cenário também escolhe como é esse evento (a
+            <i>Corrente persistente de cálcio</i> da tela <i>Motoneurônios</i>, <code>persistentCalcium</code>, nova no
+            ReMoto 4.10). No original, a corrente começa num limiar das tabelas, de 2,5 a 8,5&nbsp;mV acima do repouso,
+            bem abaixo dos 12 a 21&nbsp;mV do disparo, e acima dele o canal é invertido a cada passo ou dois, em vez de
+            ficar aberto. Com <code>"sustained"</code> a corrente segue <a href="#ref-elias-2012">Elias, Chaud e Kohn (2012)</a>:
+            começa de 5,2 a 4&nbsp;mV abaixo do disparo de cada motoneurônio, da primeira unidade S à última FF, e fica
+            ligada enquanto o soma está acima disso. Com os limiares e o &gamma; do artigo, 0,60, um motoneurônio do
+            sóleo continua disparando quando a corrente injetada volta a zero, e a maior corrente que chega ao soma é de
+            14,9&nbsp;nA, contra 15,04 lá. Numa contração do tibial anterior, &gamma; em 0,30 dá um &Delta;F de cerca de
+            3 disparos/s, contra 4,2 em adultos jovens, com as unidades entrando e saindo nas taxas das pessoas; em 0,60
+            o &Delta;F quase não cresce e as unidades começam rápido demais (notas do modelo, seção 17.2). A escolha
+            precisa de &gamma; acima de zero e de um comando que parta de zero; o padrão é o original.</p>
           <p id="pic-modulation">As correntes persistentes não são fixas: a serotonina e a noradrenalina que o tronco
             encefálico libera sobre os motoneurônios as escalam, e essa neuromodulação pesa mais na excitabilidade de
             um motoneurônio do que a entrada sináptica (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). O
@@ -1172,6 +1184,9 @@
           </li>
           <li id="ref-destexhe-1997"><a class="t" href="https://doi.org/10.1162/neco.1997.9.3.503" target="_blank" rel="noopener">Conductance-based integrate-and-fire models</a>
             <span>Destexhe, A. <em>Neural Computation</em>, 9(3), 503&ndash;514, 1997.</span>
+          </li>
+          <li id="ref-elias-2012"><a class="t" href="https://doi.org/10.1007/s10827-012-0398-4" target="_blank" rel="noopener">Models of passive and active dendrite motoneuron pools and their differences in muscle force control</a>
+            <span>Elias, L. A.; Chaud, V. M.; Kohn, A. F. <em>Journal of Computational Neuroscience</em>, 33(3), 515&ndash;531, 2012.</span>
           </li>
           <li id="ref-germer-2021"><a class="t" href="https://doi.org/10.1152/japplphysiol.01041.2020" target="_blank" rel="noopener">Surface EMG cross talk quantified at the motor unit population level for muscles of the hand, thigh, and calf</a>
             <span>Germer, C. M.; Farina, D.; Elias, L. A.; Nuccio, S.; Hug, F.; Del Vecchio, A. <em>Journal of Applied Physiology</em>, 131(2), 808&ndash;820, 2021.</span>

@@ -189,6 +189,11 @@ public final class LegacyEngine implements SimulationEngine {
      *   <li>{@code mas1}: the moment arm of a muscle at the ankle times a factor, as an option (scenario
      *   setting "momentArmScale", issue #176), with the change of the musculotendon length from 0° times
      *   the same factor, since the arm is its derivative. Without the setting no reference changed.</li>
+     *   <li>{@code pca1}: the persistent calcium current of the pulse membrane that starts 5.2 to 4 mV
+     *   below the threshold of the spike and stays on while the soma is above that, as an option
+     *   (scenario setting "persistentCalcium", issue #186). In the original it starts at the thresholds
+     *   of the tables, and above them the channel is inverted at every step or two. Without the setting
+     *   no reference changed.</li>
      * </ul>
      *
      * <p><b>Whoever changes the behaviour of the engine adds the suffix in the same commit.</b>
@@ -197,7 +202,7 @@ public final class LegacyEngine implements SimulationEngine {
      * and into the provenance of the exported CSV files. The suffix is what makes one number
      * comparable to another.
      */
-    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1";
+    public static final String VERSION = "remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1";
 
     private static final long PROGRESS_INTERVAL_MS = 250;
 

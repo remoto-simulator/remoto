@@ -14,6 +14,8 @@ import br.remoto.core.model.synapse.SynapseGroup;
 import br.remoto.core.model.channel.GatedChannel;
 import br.remoto.core.model.channel.SodiumChannel;
 import br.remoto.core.model.neuron.ContinuousMotoneuronMembrane;
+import br.remoto.core.model.neuron.MotoneuronMembrane;
+import br.remoto.core.model.neuron.PersistentCalcium;
 import br.remoto.core.simulation.neuron.Interneuron;
 import br.remoto.core.simulation.neuron.Motoneuron;
 import br.remoto.core.simulation.neuron.SensoryFiber;
@@ -178,10 +180,16 @@ public class NeuronFactory
 				// Draws of the subject (scenario settings "subjectSeed", issue #123)
 				double threshold;
 				double thresholdCa;
+				// The threshold of the calcium current: that of the tables or, with the setting
+				// "persistentCalcium" (issue #186), that of the spike less 5.2 to 4 mV. The draws are the same
+				boolean sustained = PersistentCalcium.SUSTAINED.code().equals( conf.getPersistentCalcium() );
+				double calciumMean = sustained
+						? PersistentCalcium.threshold( pattern.getThreshold1(), reference.getType(), bias )
+						: pattern.getThresholdCa1();
 				try( Rng.Scope subject = Rng.subject() )
 				{
 					threshold = Draws.gaussian(pattern.getThreshold1(), pattern.getThreshold1() * conf.getMiscellaneous( ReMoto.thresholdCv ));
-					thresholdCa = Draws.gaussian(pattern.getThresholdCa1(), pattern.getThresholdCa1() * conf.getMiscellaneous( ReMoto.thresholdCaCv ) );
+					thresholdCa = Draws.gaussian(calciumMean, calciumMean * conf.getMiscellaneous( ReMoto.thresholdCaCv ) );
 				}
 
 				// Set capacitances - converted to nF
@@ -279,6 +287,9 @@ public class NeuronFactory
 				// maximal conductances and reversal potentials directly
 				if( ((Motoneuron)neu).membrane() instanceof ContinuousMotoneuronMembrane c )
 					continuousConductances( c, pattern, reference, indexCategory - 1 - index, poolSize, bias, areaSoma );
+
+				if( sustained && ((Motoneuron)neu).membrane() instanceof MotoneuronMembrane pulses )
+					pulses.setCalciumSustained( true );
 
 				// the modulation of the persistent currents of the pool (issue #108), 1 by default
 				((Motoneuron)neu).membrane().setPersistentModulation( reference.getPersistentModulation() );

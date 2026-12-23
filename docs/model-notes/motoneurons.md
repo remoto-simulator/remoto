@@ -18,15 +18,18 @@ notes, so a section cited here and not found here is in the
   rate rises too steeply with the force. A stronger afterhyperpolarization lowers that slope: it is
   in the clone A22 (section 15.3).
 - With `gammaCa` 0, the default, the pulse membrane has no persistent current and the pool shows no
-  ΔF. The ΔF of young people comes only when the calcium current turns on near the threshold of the
-  spike, and it does not converge in the step, so no clone has it (sections 17 and 17.1).
+  ΔF (section 17). In the tables the calcium current turns on far below the spike, and no `gammaCa` gives a
+  ΔF with them (section 17.1).
+- With the current by the rule of its article (`persistentCalcium` `"sustained"`) and `gammaCa` 0.30, ΔF is
+  about 3 spikes/s, against 4.2 in young people, and the units come in and leave at the rates of people. No
+  scenario has it yet (section 17.2).
 - The equations of the continuous membrane come from the MyoGen simulator, and the source of their
   constants is not known (section 43).
 
 **What it changes for who uses the model**
 
-- Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. With the
-  current on, check the result at half the step.
+- Do not read ΔF, or an effect of `persistentModulation`, from a scenario with `gammaCa` 0. To have the
+  current, use `persistentCalcium` `"sustained"`, `gammaCa` 0.30 and a command that starts from 0.
 - For the rate coding of the triceps surae, start from A22 and not from A12.
 - A recruitment threshold in % of the maximum depends on what the maximum is: see section 23.6, in
   [Muscle and torque](muscle-and-torque.md).
@@ -941,14 +944,157 @@ the soma and 3.5 to 5.7 in the dendrite, against 5.0 to 6.8 and 5.3 to 6.5.
   above the recruitment threshold, 5.4%, where the people leave at 4.8% and come in at 6.4%. The
   people steer their force onto the target. Here the command is fixed, and it would have to come
   down faster than it went up.
-- **`THRESHOLDCA` as a fraction of the threshold of the spike is a value the original tables do not
-  give.** Section 3 of `CONSTITUTION.md` leaves such a choice to the authors of the model. The values
-  stay here for that decision, and no scenario, default or result changes.
+- **`THRESHOLDCA` as a fraction of the threshold of the spike was taken for a value without a source.**
+  Section 3 of `CONSTITUTION.md` leaves such a choice to the authors of the model, and no scenario,
+  default or result changed.
+
+**Corrected by issue #186.** This section said that the original tables do not give the distance between
+the two thresholds. They do. The article the current comes from, Elias, Chaud and Kohn (2012,
+doi:10.1007/s10827-012-0398-4), puts the threshold of the calcium 5.20 mV below that of the spike in the
+first motoneuron and 4.00 mV in the last (note b of its Table 1), and the soleus of two public scenarios,
+`legacy-command-20-hz` and `legacy-command-20-hz-modulated`, follows it. The factors of 0.75 and 0.9 above
+are not needed: section 17.2 has the rule of the article and its results.
 
 **What this does not show.** One seed for each condition of the pool except the chosen one, which
 has five. The secant fits the peak only. `THRESHOLDCA` is scaled per type through the tables, so each
 unit draws its own about the merged value (CV 0.01) and the threshold of the spike draws apart from
 it. The isolated units are S units of seed 1.
+
+### 17.2 The calcium current by the rule of its article (issue #186)
+
+**The option.** The setting `persistentCalcium` of a scenario, `"original"` by default, takes the value
+`"sustained"`. It changes two things in the pulse membrane, in every type of motoneuron and every nucleus:
+
+- **where the current starts.** The threshold of the calcium of each motoneuron is that of its spike less 5.2 mV
+  in the first S unit and 4.0 mV in the last FF unit, as in Elias, Chaud and Kohn (2012,
+  doi:10.1007/s10827-012-0398-4; note b of its Table 1): linear within each type, from 5.2 to 4.4 (S), from 4.4
+  to 4.2 (FR) and from 4.2 to 4.0 mV (FF). `THRESHOLDCA` of `NEURON_TYPE` is not read. The draws of the
+  thresholds are the same;
+- **how long it lasts.** The channel stays open while the soma is above that threshold and closes below it, with
+  the rates of the `gCaP` rows of `MARKOV_TYPE`. In the original, each step above the threshold inverts the
+  channel, which goes on and off once per step or two, and the current stays near half of what it would be.
+
+The two go together. With the thresholds of the tables, a current that stays on keeps 253 of 269 units firing.
+The tables have the thresholds of the calcium of the article with those of the spike raised in Watanabe et al.
+(2013), so the distance between the two grew from 4 to 5 mV to 10 mV or more.
+
+**Against the article, in isolation** (`PersistentCalciumOptionTest`; the soleus of `legacy-command-20-hz`, step
+0.05 ms). In its Fig. 2 the soma is held on a triangle from −7.5 to 40 mV in 6 s and back, with `gammaCa` 0.60,
+and the current that reaches it from the dendrite, less the leak, is 15.04 nA at most. The article does not say
+which motoneuron it is.
+
+| channel | thresholds of the spike | largest current of the pool (nA) |
+|---|---|---:|
+| article | article | 15.04 |
+| `"sustained"` | article (its Table 3) | 14.9, in the last S unit |
+| `"sustained"` | tables | 14.4 |
+| `"original"` | tables | 5.7 |
+
+What is left, 0.1 nA (1%), is within what one unit differs from the next. With the thresholds of the tables the
+current starts at a higher potential, where the driving force is smaller. In the same figure a ramp of current
+to the soma goes from 0 to 12 nA in 5 s and comes down at the same pace. An S unit of the middle of the pool, with the
+threshold (7.8 mV) and the leak (0.44 nA/mV) of the figure:
+
+| | `gammaCa` | recruited at (nA) | stops at (nA) |
+|---|---:|---:|---:|
+| article | 0.60 | 1.9 | −0.25 |
+| `"sustained"` | 0.60 | 2.0 | −0.5 |
+| `"sustained"` | 0.40 | 2.1 | 0.0 |
+| `"sustained"` | 0.30 | 2.1 | 0.2 |
+| `"sustained"` | 0 | 4.9 | 5.0 |
+
+At 0.60 it goes on firing with no current, as in the article: it is bistable. At 0.30 it has the hysteresis and
+is not bistable. With the thresholds of the tables, the same unit at 0.60 is recruited at 6.0 nA and stops at
+4.3.
+
+**In the pool**, the triangle of section 17 to 20% of the maximal torque, in A13 and in the clone with the whole
+pool of the TA, A20 (`delta-f-ta`). The command starts from 0 and not from its base, as in section 17.1, and is
+multiplied by k, found at seed 1 so that the torque peaks within 0.5 points of 20%. Seeds 1 to 5, medians
+[quartiles] over the units with 10 spikes or more, engine `…-mas1-pca1`. No unit fires after the triangle in any
+row.
+
+| scenario, `gammaCa` | k | with ΔF | ΔF (spikes/s) | at recruitment | peak | at derecruitment | recruited / leaves at (% MVT) |
+|---|---:|---:|---|---|---|---|---|
+| young adults of OSF 3maut | – | 244 | 4.23 [3.36, 4.98] | 8.6 [7.4, 10.2] | 15.3 [13.8, 16.9] | 6.1 [4.9, 7.2] | 6.4 / 4.8 |
+| A13 as published | – | 382 | −0.08 [−0.59, 0.43] | 5.5 [3.2, 7.4] | 14.3 [11.8, 16.2] | 5.1 [2.9, 6.9] | 4.2 / 4.5 |
+| A13, 0, command from 0 | 1.820 | 473 | −0.18 [−0.63, 0.44] | 5.2 [2.8, 6.9] | 14.5 [12.4, 16.3] | 5.1 [3.5, 6.5] | 4.2 / 5.1 |
+| A13, 0.60, `"original"` | 0.776 | 278 | −0.49 [−1.33, 0.16] | 5.4 [3.4, 7.0] | 12.2 [10.3, 13.5] | 4.0 [2.6, 5.4] | 3.6 / 4.3 |
+| **A13, 0.30, `"sustained"`** | 1.078 | 464 | 2.74 [2.41, 3.03] | 8.3 [7.9, 8.6] | 11.3 [9.5, 12.6] | 5.3 [4.9, 5.7] | 5.1 / 5.3 |
+| A13, 0.60, `"sustained"` | 1.002 | 402 | 3.22 [2.87, 3.51] | 12.1 [11.9, 12.4] | 14.4 [13.2, 15.4] | 8.6 [8.2, 9.1] | 4.9 / 6.2 |
+| A20 as published | – | 574 | −0.03 [−0.45, 0.41] | 7.3 [4.8, 9.1] | 18.9 [16.1, 21.0] | 6.8 [4.8, 8.8] | 4.0 / 4.8 |
+| **A20, 0.30, `"sustained"`** | 0.949 | 696 | 3.06 [2.66, 3.50] | 8.9 [8.4, 9.2] | 14.6 [11.7, 16.9] | 5.3 [4.7, 6.1] | 4.6 / 5.1 |
+| A20, 0.60, `"sustained"` | 0.917 | 678 | 3.33 [2.93, 3.73] | 12.8 [12.5, 13.1] | 17.5 [15.3, 19.2] | 8.9 [8.3, 9.5] | 4.9 / 6.1 |
+
+- **The pool shows ΔF, and at 0.30 it does so at the rates of people.** In A20 at 0.30 the medians of the three
+  rates are inside the quartiles of the young adults. In A13 the peak rate, 11.3 spikes/s, is below them.
+- **ΔF stays below that of the young adults.** The median, 2.7 to 3.3 spikes/s, is under their first quartile,
+  3.36, in the four conditions, and above the median of the older adults (2.5).
+- **More gain does not close the difference.** From 0.30 to 0.60 ΔF rises by 0.3 to 0.5 spikes/s, and the rate at
+  recruitment by 3.8 to 3.9 and that at derecruitment by 3.3 to 3.5, out of the quartiles of the people.
+- **The units are too much alike.** The quartiles of the rate at recruitment are 0.5 to 0.8 spikes/s apart,
+  against 2.8 in people.
+- **The torque does not follow the triangle.** In means over 500 ms it runs up to 5.0 points below it on the way up
+  and up to 7.4 above it on the way down in A13 at 0.30, 5.6 and 11.1 at 0.60, and 3.6 and 4.1 in A20 at 0.30. On
+  the way up the command that starts from 0 does it by itself (6.4 below in A13 at 0). On the way down it is the
+  current. The people steer their force, and the command here is fixed.
+
+**The step.** Halved, with the same k:
+
+| `gammaCa` (A13) | step (ms) | ΔF | medians of the seeds, mean ± SD [lowest, highest] | at recruitment / peak / at derecruitment |
+|---:|---:|---|---|---|
+| 0.30 | 0.05 | 2.74 [2.41, 3.03] | 2.73 ± 0.06 [2.66, 2.79] | 8.3 / 11.3 / 5.3 |
+| 0.30 | 0.025 | 2.63 [2.35, 2.93] | 2.64 ± 0.05 [2.56, 2.70] | 8.3 / 11.2 / 5.3 |
+| 0.30 | 0.0125 | 2.74 [2.42, 3.00] | 2.73 ± 0.11 [2.56, 2.81] | 8.3 / 11.2 / 5.3 |
+| 0.60 | 0.05 | 3.22 [2.87, 3.51] | 3.22 ± 0.02 [3.19, 3.24] | 12.1 / 14.4 / 8.6 |
+| 0.60 | 0.025 | 3.10 [2.80, 3.40] | 3.11 ± 0.04 [3.09, 3.18] | 12.1 / 14.3 / 8.7 |
+
+At 0.30, halving the step moves ΔF by 0.11 spikes/s, less than the seeds differ from each other (0.13), and halving it
+again brings it back: there is no trend with the step. At 0.60 the seeds are closer together, 0.05, and the
+step moves ΔF by more than that, 0.12 (4%); a third step was not run there. In section 17.1 the same halving took away
+0.9 of 3.9 spikes/s, with the channel inverted at each step or two; that this is the reason was not tested
+apart.
+
+**In a sustained contraction of the triceps surae at 30% MVC.** The command of A28 (`coherence-triceps-30-mvc`, section 38.5: one tract
+per muscle, a slow input from 1 to 5 Hz of 3% of the rate), multiplied as a whole by k so that the mean torque from 6
+to 16 s is within 0.5 points of 30% of 198.35 N·m. Seeds 1 to 3, median [lowest–highest]; the slow input of seed 1 is
+that of A28, those of seeds 2 and 3 were drawn again by the recipe of section 38.1, the same in the three columns.
+The people are those of section 38.5 (Hug et al., 2021, JAP), median [first–third quartile; lowest–highest].
+
+| | 0, `"original"` (A28) | 0.30, `"sustained"` | 0.60, `"sustained"` | people |
+|---|---|---|---|---|
+| k | 1 | 0.6746 | 0.6212 | – |
+| torque SD (% MVC) | 0.54 [0.54–0.56] | 0.24 [0.23–0.26] | 0.17 [0.13–0.21] | 0.37 [0.30–0.42; 0.21–1.00] |
+| rate SOL (spikes/s) | 12.8 [12.8–12.9] | 10.3 [10.3–10.4] | 10.9 [10.9–11.0] | 7.8 [7.4–8.5; 5.5–10.3] |
+| rate GM | 12.8 [12.8–12.9] | 10.3 [10.2–10.4] | 10.9 [10.9–11.1] | 10.4 [9.0–11.2; 8.8–12.2] |
+| rate GL | 12.8 [12.7–12.8] | 10.3 [9.9–10.5] | 10.9 [10.7–10.9] | 10.4 [9.2–10.8; 7.6–12.7] |
+| ISI CV SOL | 0.036 [0.035–0.036] | 0.046 [0.043–0.047] | 0.034 [0.033–0.035] | 0.123 [0.102–0.155; 0.092–0.275] |
+| ISI CV GM | 0.035 [0.035–0.036] | 0.045 [0.045–0.047] | 0.034 [0.034–0.034] | 0.113 [0.100–0.127; 0.080–0.172] |
+| ISI CV GL | 0.037 [0.034–0.038] | 0.046 [0.045–0.046] | 0.034 [0.032–0.034] | 0.165 [0.130–0.181; 0.105–0.235] |
+| coherence 1–5 Hz SOL | 0.34 [0.33–0.35] | 0.26 [0.24–0.28] | 0.29 [0.28–0.31] | 0.31 [0.26–0.38; 0.08–0.41] |
+| coherence GM | 0.56 [0.46–0.56] | 0.38 [0.36–0.41] | 0.53 [0.46–0.54] | 0.60 [0.50–0.71; 0.24–0.80] |
+| coherence GL | 0.32 [0.31–0.36] | 0.27 [0.24–0.27] | 0.28 [0.27–0.29] | 0.29 [0.21–0.45; 0.15–0.55] |
+| coherence SOL–GM | 0.14 [0.14–0.17] | 0.13 [0.13–0.14] | 0.14 [0.13–0.15] | 0.18 [0.14–0.20; 0.10–0.28] |
+| coherence SOL–GL | 0.13 [0.11–0.18] | 0.13 [0.11–0.14] | 0.12 [0.12–0.15] | 0.15 [0.13–0.16; 0.11–0.25] |
+| coherence GM–GL | 0.16 [0.14–0.20] | 0.12 [0.12–0.19] | 0.14 [0.13–0.16] | 0.20 [0.19–0.27; 0.14–0.32] |
+
+- **The rates fall**, by 2.5 spikes/s at 0.30: into the quartiles of the people in the GM and the GL, and to the
+  fastest person in the SOL.
+- **The torque varies half as much.** At 0.30 its SD goes from above the third quartile of the people to below the
+  first, inside their range; at 0.60 it is below every person.
+- **The units stay too regular.** The ISI CV rises by 0.01 at 0.30 and falls at 0.60, and is below every person in
+  every muscle and condition. The option does not answer the regularity of section 38.6.
+- **The coherence within a muscle falls** at 0.30, with the same relative depth of the slow input: it stays inside
+  the range of the people in the three muscles, below their first quartile in the GM. Between the GM and the GL it is
+  below every person. The depth of the slow input was not calibrated again: there is room for a deeper one, since the
+  torque SD is below that of people.
+
+**What was chosen** (issue #186): `gammaCa` 0.30 with `"sustained"` for the calibrated scenarios, by ΔF and the
+rates together. No scenario has it yet: making the clones again is issue #194. The legacy scenarios keep
+`gammaCa` 0 and `"original"`.
+
+**What this does not show.** The rule of the article is for the soleus, and was taken for every nucleus. k fits the
+peak of the torque only. The persistent sodium is not part of it: the pulse membrane has none. The older adults
+were not simulated with the option.
 
 ## 43. Where the continuous membrane comes from (issue #191)
 

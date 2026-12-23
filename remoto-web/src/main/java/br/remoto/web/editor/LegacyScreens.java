@@ -8,6 +8,7 @@ import br.remoto.web.editor.LegacyScreen.SelectorDef;
 import br.remoto.web.editor.ScreenView.Layout;
 import br.remoto.web.i18n.Messages;
 import br.remoto.core.model.neuron.Temperature;
+import br.remoto.core.model.neuron.PersistentCalcium;
 import br.remoto.core.model.receptor.MileusnicSpindle;
 import br.remoto.core.model.stimulus.NerveStimulation;
 import br.remoto.core.simulation.setup.Configuration;
@@ -693,9 +694,18 @@ public final class LegacyScreens {
                 ReMoto.mnModelContinuous, "Continuous kinetics (persistent Na and Ca)");
     }
 
+    /** How the calcium current of the dendrite starts and ends in the pulse membrane (issue #186). */
+    private static Field persistentCalcium() {
+        return Field.choice("Persistent calcium current", "persistentCalcium",
+                PersistentCalcium.ORIGINAL.code(), "At the threshold of the table (original)",
+                PersistentCalcium.SUSTAINED.code(), "A little below the spike, sustained (Elias et al., 2012)");
+    }
+
     /** motoneuron.jsp / NeuronAction (task=MN). */
     private static LegacyScreen motoneurons() {
-        Part membrane = confPart("Membrane (new in ReMoto 4)", List.of(motoneuronModel()));
+        Part membrane = confPart("Membrane (new in ReMoto 4)", List.of(motoneuronModel(),
+                persistentCalcium().onlyWith(byMotoneuron(), ReMoto.mnModelPulse)
+                        .because("editor.why.mn.persistentCalcium")));
         Part electrotonic = new Part("General electrotonic parameters", Layout.MATRIX,
                 (conf, sel) -> conf.getNeuronTypes(sel.get("pool"), ReMoto.MN),
                 item -> ((NeuronVO) item).getType(),
@@ -704,7 +714,9 @@ public final class LegacyScreens {
                         // continuous one the calcium current and the action potential come from the
                         // kinetics, and a spike is the action potential itself (engine ap1)
                         Field.number("Dendrite Ca⁺⁺ channel threshold", "mV", "thresholdCa1", "thresholdCa2")
-                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse).because("editor.why.mn.threshold"),
+                                .onlyWith(byMotoneuron(), ReMoto.mnModelPulse).because("editor.why.mn.threshold")
+                                .onlyWith(byPersistentCalcium(), PersistentCalcium.ORIGINAL.code())
+                                .because("editor.why.mn.thresholdCa"),
                         Field.number("Soma threshold", "mV", "threshold1", "threshold2")
                                 .onlyWith(byMotoneuron(), ReMoto.mnModelPulse).because("editor.why.mn.threshold"),
                         Field.number("Soma specific resistance", "Ωcm²", "rmSoma1", "rmSoma2"),
@@ -907,6 +919,12 @@ public final class LegacyScreens {
                                 + " at the end of this screen. What is marked \"new in ReMoto 4\", here and on the"
                                 + " other screens, is an addition of this version, and its default is always the"
                                 + " original behavior.",
+                        "Persistent calcium current: how the calcium current of the dendrite starts in the pulse"
+                                + " channels. In the original it starts at the threshold of the table below, and above it"
+                                + " the channel is inverted at every step or two. The other choice follows Elias, Chaud and"
+                                + " Kohn (2012): the threshold of each motoneuron is that of its spike less 5.2 to 4 mV,"
+                                + " from the first S to the last FF unit, and the current stays on while the soma is above"
+                                + " it. It has no effect with a neuromodulation level of 0 (issue #186).",
                         "Refractory periods, spread of the thresholds and neuromodulation: one value for every"
                                 + " pool. The refractory periods are at least " + ReMoto.minRefractoryPeriod
                                 + " ms, and the neuromodulation level stays in [0, 1]. The properties marked with an"
@@ -1348,6 +1366,11 @@ public final class LegacyScreens {
         return ModelChoice.ofScenario(motoneuronModel());
     }
 
+    /** The persistent calcium of the pulse membrane: the threshold of the table and the pulse of the original. */
+    static ModelChoice byPersistentCalcium() {
+        return ModelChoice.ofScenario(persistentCalcium());
+    }
+
     /** The joint model: the load of the position task, the imposed angle. */
     static ModelChoice byJoint() {
         return ModelChoice.ofScenario(jointModel());
@@ -1449,6 +1472,11 @@ public final class LegacyScreens {
 
     private static boolean motoneuronSlowPotassium(Object item) {
         return motoneuronChannel(item) && ((ConductanceVO) item).getCdConductanceType().startsWith(ReMoto.gKQ + "-");
+    }
+
+    /** The calcium of the dendrite of a motoneuron, whose pulse only the current of the original has. */
+    private static boolean motoneuronCalcium(Object item) {
+        return motoneuronChannel(item) && ((ConductanceVO) item).getCdConductanceType().startsWith(ReMoto.gCaP + "-");
     }
 
     /** O piso dos períodos refratários, que a tela "Miscellaneous" do original aplicava ao salvar. */
@@ -1712,7 +1740,10 @@ public final class LegacyScreens {
                         Field.number("Time-to-peak", "ms", "tpeak")
                                 .neverReadFor(LegacyScreens::sodiumInactivation, "editor.why.sodiumInactivation")
                                 .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronChannel), ReMoto.mnModelPulse)
-                                .because("editor.why.mn.rates"),
+                                .because("editor.why.mn.rates")
+                                .onlyWith(byPersistentCalcium().forItems(LegacyScreens::motoneuronCalcium),
+                                        PersistentCalcium.ORIGINAL.code())
+                                .because("editor.why.mn.calciumPulse"),
                         Field.number("Peak value of alpha", "1/ms", "alpha")
                                 .onlyWith(byMotoneuron().forItems(LegacyScreens::motoneuronChannel), ReMoto.mnModelPulse)
                                 .because("editor.why.mn.rates"),

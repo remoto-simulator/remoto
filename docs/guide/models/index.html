@@ -144,6 +144,19 @@
             equations of its gates come from the <a href="#ref-simpetru-2026">MyoGen</a> simulator. The
             practical difference: in the first, the persistent inward current is an event; in the second it is a
             state of the membrane, which is what produces plateau potentials and self-sustained firing.</p>
+          <p id="persistent-calcium">In the pulse membrane the scenario also chooses how that event goes (the
+            <i>Persistent calcium current</i> of the <i>Motoneurons</i> screen, <code>persistentCalcium</code>, new in
+            ReMoto 4.10). In the original, the current starts at a threshold of the tables, 2.5 to 8.5&nbsp;mV above
+            rest, far below the 12 to 21&nbsp;mV of the spike, and above it the channel is inverted at every step or two
+            instead of staying open. With <code>"sustained"</code> the current follows <a href="#ref-elias-2012">Elias, Chaud and Kohn
+            (2012)</a>: it starts 5.2 to 4&nbsp;mV below the spike of each motoneuron, from the first S to the last FF
+            unit, and stays on while the soma is above that. With the thresholds and the &gamma; of the article, 0.60, a
+            motoneuron of the soleus keeps firing when the injected current is back at zero, and the largest current
+            that reaches the soma is 14.9&nbsp;nA, against 15.04 there. In a contraction of the tibialis anterior,
+            &gamma; at 0.30 gives a &Delta;F of about 3 spikes/s, against 4.2 in young adults, with units recruited and
+            derecruited at the rates of people; at 0.60 &Delta;F hardly grows and the units start too fast (model notes,
+            section 17.2). The choice needs &gamma; above zero, and a command that starts from zero; the default is the
+            original.</p>
           <p id="pic-modulation">The persistent currents are not fixed: the serotonin and the noradrenaline that the
             brainstem releases on the motoneurons scale them, and this neuromodulation weighs more on the excitability
             of a motoneuron than its synaptic input does (Heckman et al., 2009, doi:10.1016/j.clinph.2009.08.009). The
@@ -1173,6 +1186,9 @@
           </li>
           <li id="ref-destexhe-1997"><a class="t" href="https://doi.org/10.1162/neco.1997.9.3.503" target="_blank" rel="noopener">Conductance-based integrate-and-fire models</a>
             <span>Destexhe, A. <em>Neural Computation</em>, 9(3), 503&ndash;514, 1997.</span>
+          </li>
+          <li id="ref-elias-2012"><a class="t" href="https://doi.org/10.1007/s10827-012-0398-4" target="_blank" rel="noopener">Models of passive and active dendrite motoneuron pools and their differences in muscle force control</a>
+            <span>Elias, L. A.; Chaud, V. M.; Kohn, A. F. <em>Journal of Computational Neuroscience</em>, 33(3), 515&ndash;531, 2012.</span>
           </li>
           <li id="ref-germer-2021"><a class="t" href="https://doi.org/10.1152/japplphysiol.01041.2020" target="_blank" rel="noopener">Surface EMG cross talk quantified at the motor unit population level for muscles of the hand, thigh, and calf</a>
             <span>Germer, C. M.; Farina, D.; Elias, L. A.; Nuccio, S.; Hug, F.; Del Vecchio, A. <em>Journal of Applied Physiology</em>, 131(2), 808&ndash;820, 2021.</span>

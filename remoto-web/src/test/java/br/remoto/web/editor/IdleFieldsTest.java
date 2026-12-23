@@ -73,6 +73,7 @@ class IdleFieldsTest {
             new Context("joint=imposed", conf -> conf.setCdJointModel(ReMoto.imposedAngle)),
             new Context("threshold=charge", conf -> nerves(conf, NerveVO.CHARGE_THRESHOLD)),
             new Context("threshold=node", conf -> nerves(conf, NerveVO.NODE_THRESHOLD)),
+            new Context("calcium=sustained", conf -> conf.setPersistentCalcium("sustained")),
             new Context("motoneuron=continuous", conf -> conf.setCdMotoneuronModel(ReMoto.mnModelContinuous)));
 
     private static void nerves(Configuration conf, String thresholdModel) {

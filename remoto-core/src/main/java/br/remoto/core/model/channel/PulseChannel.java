@@ -18,6 +18,8 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
     private final double pulseDuration;
 
     private boolean inPulse;
+    /** While true, the pulse does not end by its duration: see {@link #hold}. */
+    private boolean held;
     private double t0;
     private double value;
 
@@ -36,7 +38,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
     public final double value(double t) {
         boolean rising = false;
         if (inPulse) {
-            if (t - t0 > pulseDuration) {
+            if (!held && t - t0 > pulseDuration) {
                 changeState(t);
             } else {
                 rising = true;
@@ -62,6 +64,22 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
         changeState(t);
     }
 
+    /**
+     * Keeps the channel open while {@code open} and closed otherwise, whatever the duration of its
+     * pulse: the gates rise from where they are when it opens, and decay when it closes. A call that
+     * does not change the state does nothing, unlike {@link #start}, which inverts it.
+     *
+     * @return whether the channel opened in this call
+     */
+    public final boolean hold(double t, boolean open) {
+        boolean opens = open && !inPulse;
+        if (open != inPulse) {
+            changeState(t);
+        }
+        held = open;
+        return opens;
+    }
+
     /** The last conductance computed (µS). */
     public final double lastValue() {
         return value;
@@ -70,6 +88,7 @@ public abstract sealed class PulseChannel permits SodiumChannel, GatedChannel {
     public final void reset() {
         value = 0.0;
         inPulse = false;
+        held = false;
         resetGates();
     }
 

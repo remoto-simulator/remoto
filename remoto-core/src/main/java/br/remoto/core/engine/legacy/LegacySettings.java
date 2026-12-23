@@ -1,6 +1,7 @@
 package br.remoto.core.engine.legacy;
 
 import br.remoto.core.model.neuron.AxonSegment;
+import br.remoto.core.model.neuron.PersistentCalcium;
 import br.remoto.core.model.neuron.Temperature;
 import br.remoto.core.model.receptor.MileusnicSpindle;
 import br.remoto.core.model.stimulus.NerveStimulation;
@@ -41,7 +42,7 @@ public final class LegacySettings {
             "cdMotoneuronModel",
             "muDistribution", "recruitmentOrderFES", "jointAngle", "kneeAngle",
             "gammaDynamic", "gammaStatic", "primaryBag1Gain", "primaryBag2AndChainGain",
-            "secondaryBag2AndChainGain", "spindleMass", "fastDepressionTau", "fastDepressionVariation");
+            "secondaryBag2AndChainGain", "spindleMass", "persistentCalcium", "fastDepressionTau", "fastDepressionVariation");
 
     /**
      * The neurons that store signals, chosen on the motoneuron and interneuron screens ("Index of
@@ -1128,6 +1129,7 @@ public final class LegacySettings {
      */
     private static final Map<String, Object> ADDED_DEFAULTS =
             Map.of("cdMotoneuronModel", ReMoto.mnModelPulse, "spindleMass", MileusnicSpindle.Mass.ORIGINAL.code(),
+                    "persistentCalcium", PersistentCalcium.ORIGINAL.code(),
                     "fastDepressionTau", 0.0, "fastDepressionVariation", 0.0);
 
     /**

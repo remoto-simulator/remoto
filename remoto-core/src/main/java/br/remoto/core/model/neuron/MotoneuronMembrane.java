@@ -26,6 +26,8 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
     private double tDendritePIC;
     /** Scales the gain γ of the calcium current (issue #108); 1 leaves it as it is. */
     private double persistentModulation = 1.0;
+    /** The calcium current stays on while the soma is above its threshold (issue #186). */
+    private boolean calciumSustained;
     private PulseChannel ca;
     private DoubleUnaryOperator somaInjection;
     private DoubleUnaryOperator dendriteInjection;
@@ -79,9 +81,25 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
         return true;
     }
 
-    /** Depois do soma: com γCa > 0, o soma acima do limiar do cálcio inicia a PIC no dendrito. */
+    /**
+     * After the soma: with γCa above 0, the soma above the calcium threshold starts the persistent
+     * current of the dendrite.
+     *
+     * <p>As in the original, each call with the soma above the threshold, more than
+     * {@link #PIC_INTERVAL} after the last one, <em>inverts</em> the channel
+     * ({@link PulseChannel#start}): above the threshold the current goes on and off, once per step
+     * or two. With {@link #setCalciumSustained} it stays on while the soma is above the threshold and
+     * decays below it (issue #186). There the change of state is at the end of the step, where the
+     * potential of the soma and the gate of the channel already are.
+     */
     public void checkPersistentInwardCurrent(double t) {
         if (settings.gammaCa() * persistentModulation > 0) {
+            if (calciumSustained) {
+                if (ca.hold(t + settings.step(), vs > thresholdCa)) {
+                    tDendritePIC = t;
+                }
+                return;
+            }
             if (vs > thresholdCa && t - tDendritePIC > PIC_INTERVAL) {
                 startPersistentInwardCurrent(t);
             }
@@ -91,6 +109,14 @@ public final class MotoneuronMembrane extends SpinalMembrane implements Motoneur
     public void startPersistentInwardCurrent(double t) {
         tDendritePIC = t;
         ca.start(t);
+    }
+
+    /**
+     * Whether the calcium current stays on while the soma is above its threshold (scenario setting
+     * "persistentCalcium", issue #186); false, the default, is the channel of the original.
+     */
+    public void setCalciumSustained(boolean sustained) {
+        this.calciumSustained = sustained;
     }
 
     private double dVdDt(double t, double v) {
