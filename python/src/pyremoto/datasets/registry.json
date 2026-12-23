@@ -3293,6 +3293,36 @@
    ]
   ]
  },
+ "luu2021": {
+  "title": "Luu, Jones and Collins 2021 (excitability of the motor axons of the tibialis anterior)",
+  "licence": "CC BY 4.0",
+  "files": [
+   [
+    "SPSSdata.zip",
+    41755,
+    "c49f3fbd1243f45279f332acfe4ba730",
+    "ab117c7a6efbd6f72ee67b9d9f308b48fcd9270f9f53644bd032718d968248c4"
+   ]
+  ]
+ },
+ "mesquita2022": {
+  "title": "Mesquita et al. 2022 (ΔF of the gastrocnemius medialis with inhibition)",
+  "licence": "CC BY 4.0",
+  "files": [
+   [
+    "TJP-600-2765-s002.xlsx",
+    56531,
+    "45a48594d637554b050bc16387823db3",
+    "889b3c3397d0250fc093d4f8490a74e48f658380ccc0a68f39186faa37e15037"
+   ],
+   [
+    "TJP-600-2765-s003.xlsx",
+    118278,
+    "d929409389d8c50785bd79ba3e353017",
+    "e731bf9ee789a03b7a79b5978efbdf12bcb4602f7dc01b87c7caa94cf5a3e6b4"
+   ]
+  ]
+ },
  "orssatto2021": {
   "title": "Orssatto et al. 2021, PICs-ageing",
   "licence": null,
