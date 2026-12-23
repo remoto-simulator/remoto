@@ -1325,6 +1325,13 @@ public final class LegacyScreens {
                 MileusnicSpindle.Mass.NONE.code(), "No mass");
     }
 
+    /** What the chain fiber of the Mileusnic spindle gives to the afferents (issue #197). */
+    static Field spindleChain() {
+        return Field.choice("Chain fiber", "spindleChain",
+                MileusnicSpindle.Chain.ORIGINAL.code(), "Gives nothing to the afferents (original)",
+                MileusnicSpindle.Chain.SOURCE.code(), "With the gains of bag 2 (Mileusnic et al., 2006)");
+    }
+
     /** How many steps each pulse of a train lasts (issue #156). */
     static Field pulseSteps() {
         return Field.choice("Steps of each pulse", "pulseSteps",
@@ -1891,6 +1898,7 @@ public final class LegacyScreens {
                         .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
                 Field.number("Gain of bag 2 and chain fibers secondary afferent activity", null, "secondaryBag2AndChainGain")
                         .onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
+                spindleChain().onlyWith(bySpindle(), ReMoto.spindleModelMileusnic),
                 spindleMass().onlyWith(bySpindle(), ReMoto.spindleModelMileusnic))));
         Part fusimotor = integrated(signalPart("Fusimotor drive over time (added to the values above)",
                 conf -> List.of(conf.getGammaDynamicSignal(), conf.getGammaStaticSignal()))
@@ -1908,6 +1916,11 @@ public final class LegacyScreens {
                                 + " total counts as 0); with \"none\", the rate stays constant. Only the Mileusnic"
                                 + " spindle uses it. The spindle is integrated with the Hill muscle model, or with"
                                 + " any muscle model when the joint is the inverted pendulum or the position task.",
+                        "Chain fiber: the original program never sets the gains of this fiber, so the two"
+                                + " gains \"of bag 2 and chain\" above reach bag 2 only. \"With the gains of bag 2\","
+                                + " the chain fiber adds its own part to the Ia and to the II, as in Mileusnic et al."
+                                + " (2006): the rate of the II about doubles, and so does the part of the Ia that"
+                                + " follows the length and the static drive.",
                         "Mass of the intrafusal fibers: Mileusnic et al. (2006) added it after fitting the model, so"
                                 + " that it is numerically stable, and saw no effect of it on their ramps. On the fast"
                                 + " stretches of a reflex it has one: the acceleration of the muscle raises the firing"

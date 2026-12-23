@@ -874,6 +874,13 @@
             alternative, named after Prochazka in the code, replaces the whole thing with a direct relation from length
             and velocity to firing rate &mdash; much cheaper, and enough when the spindle is an input rather than an
             object of study.</p>
+          <p>The chain fiber is silent by default. The two gains labeled <i>bag 2 and chain</i> reach the static bag
+            only, as in the original program, although in the article the chain adds a part of its own to both
+            afferents. The field <i>Chain fiber</i> of the <i>Proprioceptors</i> screen, <code>spindleChain</code>, new
+            in ReMoto 4.11, gives it the same two gains. The group II rate then about doubles, and the Ia responds more
+            to the length and to the static gamma drive, in the proportion of the article (<a href="https://github.com/remoto-simulator/remoto/blob/master/docs/model-notes/afferents-and-reflexes.md#61-the-chain-fibre-silent-in-the-original-as-an-option" target="_blank" rel="noopener">model
+            notes, section 6.1</a>). Change the gains or turn the chain on, but not both for the same purpose: at a
+            constant drive, twice the two gains gives almost the same rates.</p>
           <p>The <b>Golgi tendon organ</b> is lumped in both senses: a single model by <b>Lin and Crago</b> (labeled
             <i>Crago</i> in the editor), turning tendon force into the Ib afferent rate. It is a tension sensor, so what
             it reports is what the muscle is actually pulling with &mdash; which is not the same as how hard the pool is

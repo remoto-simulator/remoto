@@ -113,6 +113,8 @@ public class Configuration implements Serializable
 	private Double positionJointInertia;
 	// The mass of the intrafusal fibers of the Mileusnic spindle: "original" or "none" (issue #154)
 	private String spindleMass = MileusnicSpindle.Mass.ORIGINAL.code();
+	// What the chain fiber of the Mileusnic spindle gives to the afferents: "original" or "source" (issue #197)
+	private String spindleChain = MileusnicSpindle.Chain.ORIGINAL.code();
 	// The persistent calcium of the pulse membrane: "original" or "sustained" (issue #186)
 	private String persistentCalcium = PersistentCalcium.ORIGINAL.code();
 	// the fast component of the depression of the depressing synapses (issue #163): off at 0
@@ -1373,6 +1375,18 @@ public class Configuration implements Serializable
 			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("spindle.mass.unknown",
 					"unknown mass of the intrafusal fibers: {0} (\"original\" or \"none\")", spindleMass));
 		this.spindleMass = spindleMass == null ? MileusnicSpindle.Mass.ORIGINAL.code() : spindleMass;
+	}
+
+	public String getSpindleChain() {
+		return spindleChain;
+	}
+
+	/** @param spindleChain "original" or "source"; null is "original" */
+	public void setSpindleChain(String spindleChain) {
+		if (spindleChain != null && MileusnicSpindle.Chain.of(spindleChain) == null)
+			throw new IllegalArgumentException(br.remoto.core.text.Texts.text("spindle.chain.unknown",
+					"unknown chain fiber of the spindle: {0} (\"original\" or \"source\")", spindleChain));
+		this.spindleChain = spindleChain == null ? MileusnicSpindle.Chain.ORIGINAL.code() : spindleChain;
 	}
 
 	public String getPersistentCalcium() {

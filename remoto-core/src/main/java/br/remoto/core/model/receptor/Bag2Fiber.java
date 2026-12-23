@@ -1,10 +1,11 @@
 package br.remoto.core.model.receptor;
 
 /**
- * Fibra bag2 (fusimotor estático) do fuso de Mileusnic et al. (2006).
+ * Bag2 fiber (static fusimotor drive) of the spindle of Mileusnic et al. (2006).
  *
- * <p>O corpo é o do ReMoto original, sem alteração nas expressões: integração de Euler da tensão
- * e da ativação fusimotora (o Runge-Kutta ficou comentado no original), com o passo em segundos.
+ * <p>The body is that of the original ReMoto, with no change in the expressions: Euler integration
+ * of the tension and of the fusimotor activation (the original has the Runge-Kutta commented out),
+ * with the step in seconds.
  */
 @SuppressWarnings("unused")
 final class Bag2Fiber extends IntrafusalFiber {
@@ -42,6 +43,16 @@ final class Bag2Fiber extends IntrafusalFiber {
             this.G_secondary_bag2_and_chain = secondaryBag2AndChainGain;
         } else
             this.G_primary_bag2_and_chain = 0;
+    }
+
+    /** The gain of the primary afferent (spikes/s over L0): 0 out of the ankle muscles. */
+    double primaryGain() {
+        return G_primary_bag2_and_chain;
+    }
+
+    /** The gain of the secondary afferent (spikes/s over L0): 0 out of the ankle muscles. */
+    double secondaryGain() {
+        return G_secondary_bag2_and_chain;
     }
 
 

@@ -1151,6 +1151,14 @@ original:
   brings the size of the M1 of the soleus from 33 to 9 times the background (people: 3.3 to 24.7), and
   the reflex gain of the ankle from 25.5 to 11.7 N·m·s/rad (people: 8.2 to 19.6), but M1 still starts
   later than in them. Measures in `MODEL-NOTES.md`, sections 6.2 and 25.5.
+- **The chain fiber of the spindle** (the *Proprioceptors* screen; `spindleChain`, issue #197, engine
+  `chn1`). The original program integrates the chain fiber of Mileusnic et al. (2006) and never sets the
+  gains of its afferents, so `primaryBag2AndChainGain` and `secondaryBag2AndChainGain` reach bag2 only.
+  `"original"`, the default, keeps it so. `"source"` gives the chain the same two gains, as in the
+  article: it adds its own part to the Ia, together with bag2, and to the II. The II about doubles, and
+  the Ia responds more to the length and to the static fusimotor drive. With the gains of the article
+  the spindle then gives the curves of its figures, and with the chain silent the response to the static
+  drive is about half of theirs. Measures in `MODEL-NOTES.md`, section 6.1.
 - **A fast component of the depression of the synapses** (`fastDepressionTau` and
   `fastDepressionVariation`, issue #163; no field in the editor). A synapse with `"D"` in
   `SYNAPTIC_DYNAMICS` loses a share of its conductance at each spike and gets it back with one time

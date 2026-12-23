@@ -67,6 +67,7 @@ class SettingsKeysTest {
         conf.setPositionJointViscosity(0.5);
         conf.setPositionJointInertia(0.02);
         conf.setSpindleMass("none");
+        conf.setSpindleChain("source");
         conf.setPersistentCalcium("sustained");
         conf.setFastDepressionTau(300.0);
         conf.setFastDepressionVariation(15.0);

@@ -113,6 +113,8 @@ final class EditEverything {
                                         || cell.name().endsWith(".fatigability")
                                         // the mass of the intrafusal fibers (issue #154)
                                         || cell.name().endsWith(".spindleMass")
+                                        // the chain fiber of the spindle (issue #197)
+                                        || cell.name().endsWith(".spindleChain")
                                         // the persistent calcium of the pulse membrane (issue #186)
                                         || cell.name().endsWith(".persistentCalcium")
                                         // the crosstalk of the EMG at the electrode (issue #111)

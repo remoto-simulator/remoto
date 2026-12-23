@@ -8,7 +8,8 @@ notes, so a section cited here and not found here is in the
 
 **What was found**
 
-- In open loop the spindle reproduces the validation of its source (section 6). Against Ia afferents
+- In open loop the spindle pauses and keeps firing as its source says (section 6), but half of the response
+  to the static drive is missing unless the chain fibre, an option, is on (section 6.1). Against Ia afferents
   of the cat and the rat, the shape of the ramp, the plateau and the release reproduces; the effect of
   the history of the stretch is absent (section 22).
 - Under perturbations of the position of the ankle, the intrinsic stiffness is less than half that of
@@ -24,8 +25,9 @@ notes, so a section cited here and not found here is in the
 
 **What it changes for who uses the model**
 
-- `hillShortRangeStiffness` and `spindleMass` are off by default. A study of perturbations has to say
-  which it used, since each one moves the stiffness, the gain and the M1 together.
+- `hillShortRangeStiffness`, `spindleMass` and `spindleChain` are off by default. A study of perturbations
+  has to say which it used, since each one moves the reflex.
+- The gains "of bag 2 and chain" reach bag2 only, unless `spindleChain` is `"source"` (section 6.1).
 - To identify the stiffness and the reflex gain in a window cut out of a contraction, use
   `parallel_cascade` with `center=True`: without it the mean of the torque adds to both (section 25.6).
 - Do not use the spindle for an effect of the previous stretch: the model has none.
@@ -77,27 +79,36 @@ the H reflex falls from 0.61 to 0.001 mV. The 14 mA, which fire 224, leave room 
 
 ## 6. The muscle spindle
 
-The Mileusnic model is the default, and it is **faithful to its source**: in open loop it reproduces
-the validation figure of the original paper.
+The Mileusnic model is the default, and its equations are those of its source. In open loop the pause and
+the maintained firing of the validation figure of the original paper are there. The size of the response
+to the static fusimotor drive is that of the figure only with the chain fibre on, an option (section 6.1).
 
 **What was measured.** With an *imposed* triangular stretch from 0.90 to 1.08 L0 at ±0.18 L0/s, on
 an isolated spindle with no afferent feedback, the Ia firing rate (pps; the shortening phase ignores
-the first 50 ms, which is the corner of the triangle):
+the first 50 ms, which is the corner of the triangle). First as every published scenario runs, with the
+chain fibre silent, and then with it on:
 
-| condition | peak while lengthening | mean while shortening | minimum while shortening |
-|---|---|---|---|
-| no fusimotor drive | 27.76 | 0.86 | 0.00 |
-| dynamic only, 35 pps | 47.25 | 0.54 | 0.00 |
-| dynamic only, 70 pps | 71.76 | 0.21 | 0.00 |
-| dynamic only, 200 pps | 97.36 | 0.38 | 0.00 |
-| static only, 35 pps | 28.44 | 4.09 | 0.00 |
-| static only, 70 pps | 30.11 | 12.08 | 7.78 |
-| static only, 200 pps | 35.96 | 20.53 | 16.11 |
+| condition | peak while lengthening | mean while shortening | minimum while shortening | the three with the chain on |
+|---|---|---|---|---|
+| no fusimotor drive | 27.8 | 0.9 | 0.0 | 36.6, 0.9, 0.0 |
+| dynamic only, 35 pps | 47.2 | 0.5 | 0.0 | 49.8, 0.6, 0.0 |
+| dynamic only, 70 pps | 71.8 | 0.2 | 0.0 | 74.3, 0.4, 0.0 |
+| dynamic only, 200 pps | 97.4 | 0.4 | 0.0 | 99.9, 0.5, 0.0 |
+| static only, 35 pps | 28.4 | 4.1 | 0.0 | 44.3, 6.8, 0.0 |
+| static only, 70 pps | 30.1 | 12.1 | 7.8 | 56.1, 23.8, 15.3 |
+| static only, 200 pps | 36.0 | 20.5 | 16.1 | 73.7, 49.1, 40.3 |
 
-All three criteria of the paper hold: **without static drive the activity ceases during
-shortening** — the mechanism is the viscosity of the bag1 fibre, which leaves its transduction zone
-slack; **with static drive the activity is maintained** and does not reach zero; and the **peak
-stays around 100 pps**, which is the range in which the paper's validation was done.
+What the paper says of the shortening holds in both: **without static drive the activity ceases** — the
+mechanism is the viscosity of the bag1 fibre, which leaves its transduction zone slack — and **with static
+drive the activity is maintained** and does not reach zero.
+
+**The sizes are not those of the figure, by the gains.** In Fig. 4 of the paper the model peaks at 142, 218
+and 290 pps with the dynamic drive at 35, 70 and 200 pps, and at 125, 156 and 206 with the static one, read
+from the figure to 3 pps. The gains of a scenario that sets none, 7000 for bag1 and 3800 and 3000 for the
+other two, are 0.35, 0.38 and 0.41 of the 20,000, 10,000 and 7250 of its Table 1: they were lowered so that
+the mean rates are those of people. Up to release 4.10.0 this section said that the peak of about 100 pps
+was that of the paper. It is not: the paper gives "around 100 pps" for its small sinusoids (Fig. 6), and
+not for this stretch.
 
 **The practical consequence.** When a **closed-loop** scenario produced a spindle output far above
 that — hundreds or more than a thousand hertz — the spindle model was not what changed. **The main
@@ -123,8 +134,8 @@ recruitment range of the afferents was designed for rates on the order of tens o
 output far above that puts the fibres outside the range for which the rate → spike conversion was
 parameterised — the observable effect is synchrony between fibres.
 
-`SpindleShorteningPauseTest` pins the reproduction of the figure, with the table above and the
-paper's criterion; `SpindleResponseTest` pins the behaviour inside the scenarios — the pause on
+`SpindleShorteningPauseTest` pins what the paper says of the shortening, with and without the chain
+fibre, and the six peaks of the figure with the gains of the paper; `SpindleResponseTest` pins the behaviour inside the scenarios — the pause on
 shortening, the physiological range, and the dynamic response, which shows in the spindle output
 (1.15 times the plateau) but not in the afferent firing, with no fusimotor drive. Together they
 separate two questions that are easily confused: whether the spindle model is wrong, and whether
@@ -139,31 +150,109 @@ the velocity of the fibre rises, which the output of the spindle follows (sectio
 Without the mass of its intrafusal fibres (section 6.2) the size of the M1 and its dependence on the
 velocity come inside the range of the people, and its latency does not (section 25.5).
 
-### 6.1 The chain fibre is integrated and contributes nothing
+### 6.1 The chain fibre: silent in the original, as an option
 
-The spindle has three intrafusal fibres — bag1, bag2 and chain — and the chain's contribution to
-both afferents is **exactly zero**, always. `ChainFiber.calculatePrimaryAfferentActivity` computes
-`G_primary_bag2_and_chain * ((tension/K_SR) − (L_SR_N − L_SR_0))`, and the chain's constructor,
-`ChainFiber(cdMuscle, step, gamma_dyn, gamma_static)`, **takes no gain argument at all**. The three
-gains the spindle accepts go to bag1 and bag2; the chain keeps Java's default field value, 0. So the
-product is zero whatever the stretch, the velocity or the fusimotor drive. This is faithful to the
-original, which does the same, and the code has always said so — the class Javadoc and
-`docs/modernization.md` both record it. What was missing was the measurement of the consequence.
+**What the original does.** The spindle has three intrafusal fibres — bag1, bag2 and chain — and the
+chain's contribution to both afferents is **exactly zero**, always. The chain's constructor takes no gain,
+so the gains of its afferents keep Java's default, 0. The settings `primaryBag2AndChainGain` and
+`secondaryBag2AndChainGain` reach only bag2, although their names promise both. The chain's tension is
+integrated all the same.
 
-Measured: the chain's tension does move, so the integration cost is paid at every step, and both of
-its afferent contributions are identically zero over a 0.90 → 1.10 L0 ramp with the fusimotor drive
-on. `ChainFiberSilentTest` pins this.
+**What the source does.** In Mileusnic et al. (2006) the chain enters the Ia summed with bag2, before the
+occlusion with bag1, and the II is the sum of bag2 and chain. The two were first fitted to the recordings as
+one fibre, since a constant drive cannot tell them apart, with a gain of about 20,000 pps/L0 for the Ia, and
+then separated: each has half of that gain in Table 1, 10,000. They differ in the drive. The chain saturates
+at a higher rate, and it follows a change of the drive at once, where bag2 has a time constant of 205 ms.
 
-It matters for two reasons. First, in Mileusnic et al. (2006) the chain **does** contribute: it
-enters the Ia occlusion summed with bag2, and the II is the sum of bag2 and chain. Here the Ia is
-the occlusion between bag1 and bag2 alone, and the II is bag2 alone — a divergence from the source,
-not a rounding difference. Second, it makes the agreement with the paper's validation figure above
-**more** remarkable rather than less: the model reproduces the figure with one of its three fibres
-mute. Whether the chain was meant to contribute and the gain was left out, or whether it is in the
-model only for its tension, is a question for the authors.
+**The option (issue #197, engine suffix `chn1`).** The setting `spindleChain`, and the field *Chain fiber*
+of the *Proprioceptors* screen, take `"original"`, the default, or `"source"`, which gives the chain the two
+gains of bag2. As with bag2, only the muscles of the ankle have them. Without the setting every result is
+the same, bit for bit (`ChainFiberTest`).
 
-Note also that the parameter is named `primaryBag2AndChainGain` and reaches only bag2, which is how
-this stayed invisible: the name promises a fibre the value never reaches.
+**Against the figures of the paper.** The recordings in its Figs. 3, 4 and 6 are of Ia afferents of the
+cat: ramps at 0.11 and 0.66 L0/s, the triangles above and sinusoids at 1 Hz, with no drive, the dynamic one,
+the static one or both. The dots of 16 panels were read from the images and compared with the spindle on the
+same stretches. The error is the root mean square over the panels, each with the same weight:
+
+| gains | chain | error as it is, pps | one scale for every panel | error with it, pps |
+|---|---|---|---|---|
+| of the source | silent | 45.8 | × 1.18 | 42.1 |
+| of the source | on | **19.4** | × 1.04 | 18.6 |
+| of ReMoto | silent | — | × 3.36 | 39.7 |
+| of ReMoto | on | — | × 2.89 | **17.2** |
+
+- **With the gains of the source and the chain on, the spindle of ReMoto is the model of the paper.** Its six
+  peaks in the triangles are 141, 211, 284, 117, 148 and 194 pps, within 7% of those of the figure. With
+  the chain silent the three of the static drive are 80, 83 and 95.
+- **The gains of ReMoto are those of the source per fibre, at about 0.38 of the size.** So the same holds for
+  them: with the chain silent, no scale gives the dynamic and the static drive together. With the scale that
+  fits best the rate with the static one alone is 35 to 70 pps below the recordings of the triangles.
+- The step does not matter: at 0.025 ms the errors are 45.8, 42.1, 19.3, 18.6, 39.7 and 17.1 pps.
+- **What stays wrong with the chain on** is what the paper says of its own model: the start of the triangle
+  with the dynamic drive at 70 and 200 pps is too high.
+- Reading the figures is good to a pixel: 2.4 pps in Fig. 4, 5.2 in Fig. 3 and 1.2 in Fig. 6. The ramps at
+  1.55 L0/s are out, as they were out of the fit of the paper.
+- The II (Figs. 3 and 5) says less: with no drive the bag2 and the chain are the same fibre, so the chain
+  only doubles the rate. With the gains of the source the II peaks at 96 pps in the slower triangle
+  (2 mm/s, 0.045 L0/s) with the static drive at 70 pps, against 101 in the line of the paper, and at 48 with
+  the chain silent.
+
+**What it does to the scenarios.** The rate of the spindle, in spikes/s, with the chain silent → on, at seed
+1. The first scenario is `legacy-spindle-sinusoidal-stretch` (E1, once `projectfr-muscle-spindle`), which is
+published with the drive at 10 and 10 spikes/s; the second is `legacy-spindle-ramp-stretch` (none):
+
+| spindle | dynamic and static drive | Ia | II |
+|---|---|---|---|
+| tibialis anterior, sinusoid of 0.25 Hz, mean of a cycle | none | 4.7 → 5.9 | 4.3 → 8.7 |
+| | 10 spikes/s | 5.4 → 6.9 | 4.7 → 9.2 |
+| | 50 spikes/s | 17.2 → 24.3 | 9.3 → 17.9 |
+| soleus, ramp of 0.10 L0 in 0.17 s, before it | none | 4.7 → 5.8 | 4.6 → 9.3 |
+| | 50 spikes/s | 15.3 → 23.8 | 9.3 → 18.2 |
+| the same, peak in the ramp | none | 36.9 → 49.7 | 19.7 → 39.3 |
+| | 50 spikes/s | 81.4 → 85.6 | 22.8 → 45.1 |
+| the same, plateau | none | 15.7 → 19.5 | 12.6 → 25.2 |
+| | 50 spikes/s | 31.0 → 37.8 | 17.3 → 33.9 |
+
+In the loop of the stretch reflex, the median of seeds 1 to 3, silent → on. `legacy-stretch-reflex` (B5) takes
+the ankle 5° into dorsiflexion in 100 ms, holds it and brings it back, with no fusimotor drive;
+`legacy-ia-feedback` imposes a sinusoid of 5.7° at 1 Hz, with the drive at 32 and 32 spikes/s:
+
+| scenario | measure | no drive | with drive |
+|---|---|---|---|
+| `legacy-stretch-reflex`, drive at 50 spikes/s | Ia of the soleus before the stretch, spikes/s | 9.6 → 14.1 | 33.8 → 35.1 |
+| | Ia, peak in the stretch | 28.4 → 37.3 | 58.2 → 59.7 |
+| | Ia in the return | 0.5 → 0.5 | 7.5 → 13.2 |
+| | II before the stretch; peak | 4.2 → 8.1; 14.3 → 27.3 | 8.6 → 15.7; 14.8 → 28.1 |
+| | soleus motoneurons, spikes/ms before the stretch | 4.0 → 4.6 | 8.8 → 9.0 |
+| | the same, 20 to 150 ms after its start | 7.0 → 8.6 | 14.4 → 14.9 |
+| `legacy-ia-feedback`, drive at 32 spikes/s | soleus motoneurons, spikes/s of the pool | 4376 → 4969 | 5923 → 6194 |
+| | force of the soleus, mean, N | 393 → 485 | 634 → 679 |
+
+In every seed the soleus fires more in the stretch with the chain on, by 23% with no drive and by 4% with it,
+and with no drive the Ia still pauses in the return.
+
+- **The II about doubles, always.** The Ia gains 4 to 56% at rest and on the plateau, and 3 to 5% at the peak of a
+  stretch with the dynamic drive, where bag1 is the larger part and the occlusion takes 0.156 of the rest.
+- **With a constant drive the chain is almost twice the two gains:** 7600 and 6000 with the chain silent
+  give rates within 1.3 spikes/s of those of the chain on, from 0.90 to 1.10 L0 with the drives at 0 to
+  50 spikes/s, and the same error against the figures (17.1 pps). A scenario should use one or the other.
+- **With a drive that changes it is not:** 50 ms after a step of the static drive from 0 to 70 spikes/s, at
+  1.0 L0, the II has made 60% of its change with the chain on, and 7% with it silent.
+
+**The choice.** The default of the engine stays with the chain silent, so that the published scenarios do
+not change. **Version 2 of the ankle profile has the chain on**, `spindleChain` `"source"`: it is the one
+that agrees with the figures of the paper, and it is also what the source says. Its two gains stay at 3800
+and 3000 until the reflex gain is calibrated (issue #188), which has to start from the chain on, since the
+gain of the loop changes with it.
+
+- **The rates of people do not decide it.** The spindles of relaxed people fire at 9.6 ± 1.0 spikes/s
+  (primary, 18 afferents) and 10.5 ± 0.8 (secondary, 15) in Macefield et al. (2003), in the dorsiflexors and
+  other muscles of the leg, with neither the length nor the drive measured. With no drive, from 1.00 to
+  1.05 L0, the Ia gives 4.5 to 9.9 with the chain silent and 5.4 to 11.7 with it on, and the II 4.5 to 8.3 and
+  9.0 to 16.7: the range of the people is within reach of both.
+- **Whether the chain was meant to be silent** is not written anywhere in the original program. The ratio of
+  the gains suggests not: each is 0.35 to 0.41 of the value per fibre in the source, as if the chain had its
+  own.
 
 ### 6.2 The mass of the intrafusal fibres, as an option
 

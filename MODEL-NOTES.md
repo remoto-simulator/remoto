@@ -196,7 +196,7 @@ changes. A new section takes the next number, in the file of its theme.
 - <a name="4-the-gamma-process-of-the-descending-command"></a>[4. The gamma process of the descending command](docs/model-notes/descending-command.md#4-the-gamma-process-of-the-descending-command)
 - <a name="5-the-afferents"></a>[5. The afferents](docs/model-notes/afferents-and-reflexes.md#5-the-afferents)
 - <a name="6-the-muscle-spindle"></a>[6. The muscle spindle](docs/model-notes/afferents-and-reflexes.md#6-the-muscle-spindle)
-  - <a name="61-the-chain-fibre-is-integrated-and-contributes-nothing"></a>[6.1 The chain fibre is integrated and contributes nothing](docs/model-notes/afferents-and-reflexes.md#61-the-chain-fibre-is-integrated-and-contributes-nothing)
+  - <a name="61-the-chain-fibre-silent-in-the-original-as-an-option"></a>[6.1 The chain fibre: silent in the original, as an option](docs/model-notes/afferents-and-reflexes.md#61-the-chain-fibre-silent-in-the-original-as-an-option)
   - <a name="62-the-mass-of-the-intrafusal-fibres-as-an-option"></a>[6.2 The mass of the intrafusal fibres, as an option](docs/model-notes/afferents-and-reflexes.md#62-the-mass-of-the-intrafusal-fibres-as-an-option)
 - <a name="7-the-muscle-and-the-motor-unit"></a>[7. The muscle and the motor unit](docs/model-notes/muscle-and-torque.md#7-the-muscle-and-the-motor-unit)
 - <a name="8-coincident-synaptic-events"></a>[8. Coincident synaptic events](docs/model-notes/engine.md#8-coincident-synaptic-events)

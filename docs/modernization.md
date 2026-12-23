@@ -73,7 +73,8 @@ is still pending is written down with what holds until it comes.
         generator it does not use; both were kept, because they change the force and the sequence
         of randomness.
       - `receptor.MileusnicSpindle` (bag1, bag2 and chain fibers, with the bodies copied from the
-        original by script; the chain gains are never assigned and stay at 0), `ProchazkaSpindle`
+        original by script; the chain gains are never assigned and stay at 0, unless the scenario asks
+        for them with `spindleChain`, issue #197), `ProchazkaSpindle`
         and `CragoTendonOrgan`.
       - `joint.IsometricAnkle`, `InvertedPendulumAnkle`, `PositionTaskAnkle` and
         `MusculotendonGeometry` (the polynomials of length and moment arm, copied by script). In the

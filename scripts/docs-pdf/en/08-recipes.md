@@ -100,7 +100,7 @@ come down.
 
 *At 6 and 10 mA no motor axon fires: what the window of the M wave shows there is not an M wave. Scenario B12
 as it is, mean of three seeds (1 to 3), windows from 2 to 20 ms (M) and from 20 to 50 ms (H)
-after the pulse; engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1. The soleus has 900
+after the pulse; engine remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1. The soleus has 900
 motoneurons.*
 
 **Look at** the EMG of the soleus. The latency of each response depends on the distances from the electrode

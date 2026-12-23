@@ -65,6 +65,7 @@ final class LegacyChoices {
         choices.put("cdMotoneuronModel", ReMoto.MOTONEURON_MODELS);
         choices.put("recruitmentOrderFES", List.of("linear"));
         choices.put("spindleMass", Arrays.stream(MileusnicSpindle.Mass.values()).map(MileusnicSpindle.Mass::code).toList());
+        choices.put("spindleChain", Arrays.stream(MileusnicSpindle.Chain.values()).map(MileusnicSpindle.Chain::code).toList());
         choices.put("persistentCalcium", Arrays.stream(PersistentCalcium.values()).map(PersistentCalcium::code).toList());
         for (String signal : LegacySettings.SIGNALS) {
             choices.put(signal + ".shape", SHAPES);

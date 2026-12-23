@@ -16,7 +16,7 @@ identifiers below are those of `master`.
 ## Unreleased
 
 To be released as 4.11.0. Software version on `master`: `4.11.0-SNAPSHOT`.
-Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1`.
+Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1-pca1-gto1-chn1`.
 
 ### Results changed
 
@@ -33,6 +33,23 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     to 10% less, and the body falls 14 to 17 ms later (three seeds). In `legacy-full-model` those of the MG
     fire less in every seed, and the others change in both directions.
   - A measure of the steady Ib rate should leave out the first 5 to 10 s: a run starts with the organ at rest.
+
+### Added
+
+- **The chain fiber of the spindle can contribute to the Ia and II afferents, as an option of the scenario** (issue
+  #197; `MODEL-NOTES.md`, section 6.1). The original program never sets the gains of this fiber, so the gains "of
+  bag 2 and chain" reach bag2 only. With `spindleChain` at `"source"`, or *Chain fiber* on the *Proprioceptors*
+  screen of the editor, the chain has the same two gains, as in Mileusnic et al. (2006). It is off by default
+  (`"original"`), and only the Mileusnic spindle uses it. The engine version gains `chn1`; without the setting no
+  result changes, bit for bit.
+  - Against the figures of the article, with its gains, the error over 16 panels goes from 46 to 19 pps, and the six
+    peaks of the triangular stretches come within 7% of its own. With the gains of ReMoto and one scale for every
+    panel, it goes from 40 to 17 pps.
+  - In the scenarios the rate of the II about doubles, the Ia gains 4 to 56% at rest and on a plateau,
+    and in the stretch of `legacy-stretch-reflex` the soleus fires 23% more with no fusimotor drive and 4% more
+    with it.
+  - Section 6 of the notes no longer says that the peak of the spindle, about 100 pps, is that of the article for the
+    same stretch: the article gives 142 to 290 pps there, with gains about 2.6 times those of ReMoto.
 
 ### Changed
 

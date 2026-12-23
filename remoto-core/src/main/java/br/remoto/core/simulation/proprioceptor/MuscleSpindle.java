@@ -59,6 +59,7 @@ public class MuscleSpindle {
 			this.mileusnic = new MileusnicSpindle(cdNucleus, conf.getStep(), gammaDynamicMNFiringRate, gammaStaticMNFiringRate,
 					conf.getPrimaryBag1Gain(), conf.getPrimaryBag2AndChainGain(), conf.getSecondaryBag2AndChainGain());
 			this.mileusnic.setMass(MileusnicSpindle.Mass.of(conf.getSpindleMass()));
+			this.mileusnic.setChain(MileusnicSpindle.Chain.of(conf.getSpindleChain()));
 		}
 		else{
 			throw ReMoto.unknownModel("cdSpindleModel", spindle_model, ReMoto.SPINDLE_MODELS);

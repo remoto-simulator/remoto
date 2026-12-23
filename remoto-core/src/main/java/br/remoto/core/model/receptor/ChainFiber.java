@@ -1,11 +1,13 @@
 package br.remoto.core.model.receptor;
 
 /**
- * Fibra chain (fusimotor estático) do fuso de Mileusnic et al. (2006). Como no original, os
- * ganhos das aferências dela nunca são atribuídos e ficam em 0.
+ * Chain fiber (static fusimotor drive) of the spindle of Mileusnic et al. (2006). In the original
+ * program its afferent gains are never set and stay at 0, so the fiber is integrated and gives
+ * nothing to the afferents; {@link #setGains} gives it the gains of the source (issue #197).
  *
- * <p>O corpo é o do ReMoto original, sem alteração nas expressões: integração de Euler da tensão
- * e da ativação fusimotora (o Runge-Kutta ficou comentado no original), com o passo em segundos.
+ * <p>The body is that of the original ReMoto, with no change in the expressions: Euler integration
+ * of the tension (the original has the Runge-Kutta commented out), with the step in seconds. The
+ * fusimotor activation has no delay, as in the source.
  */
 @SuppressWarnings("unused")
 final class ChainFiber extends IntrafusalFiber {
@@ -39,6 +41,11 @@ final class ChainFiber extends IntrafusalFiber {
         this.time_step = step / 1000;
     }
 
+    /** Sets the gains of the primary and of the secondary afferent (spikes/s over L0), 0 without this call. */
+    void setGains(double primary, double secondary) {
+        G_primary_bag2_and_chain = primary;
+        G_secondary_bag2_and_chain = secondary;
+    }
 
     protected void betaAndGammaFuncs(double t){
         double f_static = fusimotorActivation;
