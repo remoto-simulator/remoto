@@ -196,6 +196,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   `DYNAMIC_TYPE`), and answers with the accepted names. It holds in the site, the API, the import,
   `remoto run`, `sweep` and `validate`, and the engine refuses the settings too. No public scenario
   had a wrong name, and no result changes (issue #183).
+- **The page of scenarios no longer promises a clone for every legacy scenario.** It also said that
+  themes D and F have no calibrated scenario, and they do. Only C and H have none (issue #194).
 - **B19 and B20 have a descending command.** The guide, the list of the simulator and section 37.5 of
   `MODEL-NOTES.md` said that these two calibrated clones have none and that their motoneurons fire by
   the spindles alone. They keep the command of B4 and B5, 400 axons with a mean interval of 12 ms:
