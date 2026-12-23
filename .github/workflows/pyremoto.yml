@@ -1,0 +1,120 @@
+name: pyremoto
+
+# The package of pyremoto for PyPI: the Python code with the runner, the public scenarios and the licences
+# (scripts/pyremoto-wheel.py, issue #182). Built when something of the package changes, on release tags and on demand,
+# and then installed on Linux and Windows with no copy of the repository: a short script has to run a public scenario
+# with the Java that came with the installation, and give the results of the runner alone, bit for bit. The same check on
+# macOS is in macos.yml, on tags, weekly and on demand, because GitHub is often short of macOS machines: here it would
+# hold the publication.
+#
+# A release tag publishes it on PyPI, by trusted publishing (no token is stored), once the variable PYPI_PUBLISH of
+# the repository is "true"; RELEASING.md says what the maintainer registers on PyPI before that. "Run workflow" with
+# testpypi ticked is the rehearsal, on TestPyPI.
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+    paths:
+      - "python/pyproject.toml"
+      - "python/src/**"
+      - "scripts/pyremoto-*.py"
+      - "scripts/third-party.py"
+      - "scripts/third-party/**"
+      - ".github/workflows/pyremoto.yml"
+  workflow_dispatch:
+    inputs:
+      testpypi:
+        description: "Publish on TestPyPI (a rehearsal; each version goes there once)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build the runner
+        run: ./mvnw -B -q -pl remoto-cli -am package -DskipTests
+      - name: Check that the runner says what the tag says
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          says=$(java -jar remoto-cli/target/remoto-cli.jar --version | sed -n 1p)
+          [ "$says" = "ReMoto ${GITHUB_REF_NAME#v}" ] || { echo "::error::the runner says '$says' on ${GITHUB_REF_NAME}"; exit 1; }
+      - name: Build the package
+        run: python scripts/pyremoto-wheel.py -o out/dist
+      - name: Run the runner alone, to compare with
+        run: |
+          java -jar remoto-cli/target/remoto-cli.jar run scenarios/legacy-soleus-contraction.json --duration-ms 500 -o alone
+          python scripts/pyremoto-check.py --record out/hashes.json alone
+          cp remoto-cli/target/remoto-cli.jar scripts/pyremoto-check.py out/
+      # 7 days: long enough for scripts/release-files.sh, which attaches the runner and the package to the release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pyremoto
+          path: out/
+          if-no-files-found: error
+          retention-days: 7
+
+  check:
+    needs: wheel
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" } # the oldest that pyproject.toml accepts
+          - { os: windows-latest, python: "3.13" }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: pyremoto
+      - name: Install it as anyone would, and run a scenario
+        run: |
+          python -m pip install dist/*.whl
+          python pyremoto-check.py hashes.json
+          python -m pyremoto version
+
+  testpypi:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.testpypi
+    runs-on: ubuntu-latest
+    environment: testpypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pyremoto
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: check
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && vars.PYPI_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pyremoto
+      - uses: pypa/gh-action-pypi-publish@release/v1

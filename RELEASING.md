@@ -43,8 +43,8 @@ named, cited and rebuilt.
 The CI refuses to deploy a tag whose version in the pom is not exactly the version of the tag. That
 is the mistake of release 4.0.0, which was tagged while the pom still said `4.0.0-SNAPSHOT`.
 
-The tag is also the first test of the release on macOS arm64, in a workflow of its own
-(`.github/workflows/macos.yml`, which also runs once a week and on demand), and of the parts of the
+The tag is also the first test of the release, and of the package of pyremoto, on macOS arm64, in a
+workflow of its own (`.github/workflows/macos.yml`, which also runs once a week and on demand), and of the parts of the
 CI that Windows leaves out of a push (`editor` and `resto`): pushes to `master` test
 on Linux and Windows only, because GitHub is often short of macOS machines, and a job that no
 machine picks up ends cancelled and turns its run red. Apart, it turns only the macOS run red, and
@@ -60,6 +60,31 @@ number. **A fix after a release, even a cosmetic one, is a new PATCH release** (
 which can go out without a DOI. Do not move a tag to take in a fix: the version that someone used
 must keep naming a single commit. Running the workflow again on the same tag deploys the same
 commit, and nothing newer.
+
+## pyremoto on PyPI
+
+The package on PyPI carries the command line of ReMoto (`remoto-cli.jar`), the public scenarios and the
+licences of the libraries, so every release of ReMoto is a new package, and `pip install pyremoto` gives
+the version online. `.github/workflows/pyremoto.yml` builds it, installs it on Linux and Windows with no
+Java and no copy of the repository, runs a scenario, compares the results with those of the command line,
+bit for bit, and, on a tag, publishes it.
+
+- **pyremoto has a version of its own**, in `python/src/pyremoto/__init__.py`, and PyPI takes each version
+  once. Raise it at least once between two releases, even if only the engine changed. The release
+  script refuses to go on otherwise. `python -m pyremoto version` shows the two versions.
+- **Before the first time**, the maintainer, with an account on PyPI:
+  1. In *Your projects → Publishing*, adds a pending publisher of GitHub: project `pyremoto`, owner
+     `remoto-simulator`, repository `remoto`, workflow `pyremoto.yml`, environment `pypi`. No token is
+     created or stored.
+  2. Does the same on TestPyPI, a separate site with a separate account, with the environment `testpypi`,
+     and rehearses: *Actions → pyremoto → Run workflow*, with *Publish on TestPyPI* ticked. Then, in a new
+     virtual environment, `pip install -i https://test.pypi.org/simple/ --extra-index-url
+     https://pypi.org/simple/ pyremoto`.
+  3. Creates the variable that turns the publication on: `gh variable set PYPI_PUBLISH --body true`.
+- **While the variable is not `true`**, the tag builds and checks the package and does not publish it, and
+  the release script stops, because the guide says `pip install pyremoto`. `-no-pypi` releases anyway.
+- **If the publication fails**, run the failed job again. The deploy of the site does not depend on it. A
+  version on PyPI cannot be replaced: a wrong one is yanked there, and the fix is a new release.
 
 ## A DOI, or not
 
@@ -169,11 +194,21 @@ node scripts/search-index.mjs
 
    Follow the run in *Actions*. The deploy ends by waiting for the health endpoint of the server.
 
-6. **Only for a DOI: publish the release on GitHub.** Zenodo archives it and mints its DOI:
+   The same push builds the package of pyremoto and sends it to PyPI (see *pyremoto on PyPI*).
+
+6. **Only for a DOI: publish the release on GitHub**, with its files. Zenodo archives it and mints its
+   DOI:
 
    ```bash
-   gh release create vX.Y.Z --title "ReMoto X.Y.Z" --notes "<the X.Y.Z section of CHANGELOG.md>"
+   scripts/release-files.sh vX.Y.Z target/release-X.Y.Z
+   gh release create vX.Y.Z --title "ReMoto X.Y.Z" --notes "<the X.Y.Z section of CHANGELOG.md>" target/release-X.Y.Z/*
    ```
+
+   The files are the two programs, `remoto-web-X.Y.Z.jar` and `remoto-cli-X.Y.Z.jar`; the package of
+   pyremoto; `THIRD-PARTY-X.Y.Z.zip`, with the licences of the libraries inside the programs and the
+   source code of JFreeChart, which its licence asks for; and `SHA256SUMS.txt`. The script waits for the
+   two workflows of the tag and takes the files from them, so it takes as long as the CI. GitHub keeps
+   them for three days (web program) and seven (the others): for an older tag, see the top of the script.
 
 7. **Only for a DOI: record it** in `CHANGELOG.md`, under the release, and in `CITATION.cff`: `doi`,
    `version`, `date-released` and the description of the concept DOI. Commit and push. Zenodo

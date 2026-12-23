@@ -8,16 +8,17 @@ of a grid of electrodes into the discharges of its motor units, and make the EMG
 a muscle of a run, whose true discharges are known.
 
 >>> from pyremoto import Scenario, run_local, to_neo, write_nwb
->>> scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+>>> scenario = Scenario.load("legacy-soleus-contraction")    # a public scenario, or the path of a file
 >>> run = run_local(scenario, "results/s17", duration_ms=500)
 >>> block = to_neo(run)                  # needs the extra "neo"
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"
 """
 
-__version__ = "0.14.0"
+__version__ = "0.15.0"
 
 from .run import Neuron, Output, Run, Series, Signals, SpikeOutput  # noqa: E402
 from .scenario import Scenario, Table  # noqa: E402
+from .bundled import public_scenario_ids  # noqa: E402
 from .execute import Client, RunFailed, run_local  # noqa: E402
 from .sweep import sweep_local  # noqa: E402
 from .calibrate import (Calibration, Trial, calibrate, common_modulation, rate_targets,  # noqa: E402
@@ -40,7 +41,7 @@ from .subject import DISEASE_SETTINGS, ExamProtocol, Subject, Visit, VisitRecord
 
 __all__ = [
     "Run", "Output", "Neuron", "SpikeOutput", "Series", "Signals",
-    "Scenario", "Table", "run_local", "Client", "RunFailed",
+    "Scenario", "Table", "public_scenario_ids", "run_local", "Client", "RunFailed",
     "sweep_local", "calibrate", "Calibration", "Trial", "rate_targets", "relative_error",
     "set_descending_command", "common_modulation",
     "steady", "Steady", "emg_spectrum", "emg_periodogram", "DE_FREITAS_NOTCHES_HZ", "Spectrum", "evoked_response", "EvokedResponse",

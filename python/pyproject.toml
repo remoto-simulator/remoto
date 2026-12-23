@@ -9,7 +9,10 @@ description = "ReMoto from Python: run scenarios, read results, export to Neo an
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.24", "requests>=2.28"]
+# jdk4py is the Java that the runner needs, for who has none. It has wheels for Linux, macOS and Windows on x86-64, and
+# for Linux and macOS on arm64: on other machines, such as Windows on ARM ("ARM64"), Java 25 is installed apart.
+dependencies = ["numpy>=1.24", "requests>=2.28",
+                "jdk4py>=25.0.5,<26; platform_machine in 'x86_64 aarch64 arm64 AMD64'"]
 
 [project.optional-dependencies]
 neo = ["neo>=0.13", "quantities>=0.15"]
@@ -20,6 +23,12 @@ datasets = ["scipy>=1.9", "h5py>=3.8"]
 test = ["pytest>=7", "neo>=0.13", "quantities>=0.15", "pynwb>=2.8", "nwbinspector>=0.5", "optuna>=3.2", "scipy>=1.9",
         "h5py>=3.8"]
 
+[project.urls]
+Homepage = "https://remoto-simulator.github.io/remoto/"
+Documentation = "https://remoto-simulator.github.io/remoto/guide/scripting/"
+Source = "https://github.com/remoto-simulator/remoto"
+Changelog = "https://github.com/remoto-simulator/remoto/blob/master/CHANGELOG.md"
+
 [tool.setuptools.dynamic]
 version = { attr = "pyremoto.__version__" }
 
@@ -27,7 +36,7 @@ version = { attr = "pyremoto.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-"pyremoto" = ["former_scenarios.json", "output_names.json"]
+"pyremoto" = ["former_scenarios.json", "output_names.json", "bundle/**/*"]
 "pyremoto.datasets" = ["registry.json"]
 
 [tool.pytest.ini_options]

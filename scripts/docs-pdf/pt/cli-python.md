@@ -17,8 +17,9 @@ memória e do disco, e dá os mesmos números, bit a bit. Há três maneiras, e 
 | **Python** (`pyremoto`) | Um pacote Python que edita cenários, chama a linha de comando e lê os resultados como arrays do numpy | Análise, gráficos, calibração, exportar para Neo e NWB |
 | **API REST** | Pedidos HTTP a um servidor do ReMoto | Integrar com outra linguagem ou usar a máquina de um servidor |
 
-O pacote Python **não tem um motor próprio**: para simular, ele chama o mesmo `remoto-cli.jar`. Por isso,
-mesmo quem só vai usar Python precisa do Java e do JAR (as duas seções seguintes).
+O pacote Python **não tem um segundo motor**: para simular, ele chama o mesmo `remoto-cli.jar`, que vem
+dentro dele, assim como o Java. Quem só vai usar Python pode ir direto para *Python: instalar o pyremoto*;
+as duas seções seguintes são para a linha de comando.
 
 ## O que instalar
 
@@ -348,13 +349,14 @@ clusters com SLURM.
 
 ## Python: instalar o pyremoto
 
-O pacote fica na pasta `python/` do repositório. Use um ambiente virtual, para não misturar com outros
-projetos. Da pasta do repositório, no bash:
+O `pip install pyremoto` instala tudo de que uma simulação precisa: o pacote, o motor, os cenários públicos e
+o Java 25. Basta ter o Python 3.10 ou mais novo; não é preciso o repositório nem um JDK. Use um ambiente
+virtual, para não misturar com outros projetos. No bash:
 
 ```
 python -m venv .venv
 source .venv/bin/activate
-pip install "./python[neo,nwb]"
+pip install "pyremoto[neo,nwb]"
 ```
 
 ou no PowerShell:
@@ -362,11 +364,11 @@ ou no PowerShell:
 ```
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install "./python[neo,nwb]"
+pip install "pyremoto[neo,nwb]"
 ```
 
-Os colchetes são os **extras**, as partes opcionais. Sem nenhum, o pacote lê resultados, edita cenários,
-roda simulações e fala com um servidor (precisa só do numpy e do requests).
+Os colchetes são os **extras**, as partes opcionais. Sem nenhum, o pacote roda simulações, edita
+cenários, lê resultados e fala com um servidor.
 
 | Extra | Acrescenta | Para |
 |---|---|---|
@@ -376,28 +378,34 @@ roda simulações e fala com um servidor (precisa só do numpy e do requests).
 | `analysis` | scipy | `steady`, `emg_spectrum` e `emg_periodogram`: os filtros e o espectro para medir uma contração como num experimento |
 | `datasets` | scipy, h5py | `pyremoto.datasets`: os leitores dos conjuntos públicos (arquivos MAT, inclusive a versão 7.3) |
 
-Para instalar sem clonar o repositório:
-`pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"`.
+Confira com `python -m pyremoto version`, que mostra as versões do pacote e do motor, e quais JAR e Java ele
+usa.
 
-Confira com `python -c "import pyremoto; print(pyremoto.__version__)"`.
+O Java vem com o pacote no Linux e no macOS (x86-64 e arm64) e no Windows (x86-64). Em outra máquina, como um
+Windows em ARM, instale o JDK 25 à parte. Para usar o código de um clone do repositório, rode
+`pip install "./python[neo,nwb]"` na pasta dele e compile o JAR como no começo deste capítulo.
 
 ### Onde o pyremoto acha o Java e o JAR
 
 Para simular, o `pyremoto` chama o `remoto-cli.jar`. Ele procura o JAR, nesta ordem: no argumento `jar=`
-da função; na variável de ambiente `REMOTO_JAR`; e em `remoto-cli/target/remoto-cli.jar` a partir da
-pasta atual. Ou seja: rodando o script da pasta do repositório, não é preciso dizer nada. De outra pasta,
-defina a variável (no bash, `export REMOTO_JAR=~/remoto/remoto-cli/target/remoto-cli.jar`; no
-PowerShell, `$env:REMOTO_JAR = "C:\remoto\remoto-cli\target\remoto-cli.jar"`, ou `setx REMOTO_JAR ...`
-para que fique gravada). O Java vem de `java=`, de `REMOTO_JAVA`, de `JAVA_HOME` ou do `PATH`, nessa ordem.
+da função; na variável de ambiente `REMOTO_JAR`; em `remoto-cli/target/remoto-cli.jar` a partir da pasta
+atual; e dentro do pacote. Ou seja: quem instalou com `pip install pyremoto` não precisa dizer nada, e um
+script que roda na pasta do repositório usa o JAR compilado ali. Para usar esse JAR de outra pasta, defina a
+variável (no bash, `export REMOTO_JAR=~/remoto/remoto-cli/target/remoto-cli.jar`; no PowerShell,
+`$env:REMOTO_JAR = "C:\remoto\remoto-cli\target\remoto-cli.jar"`, ou `setx REMOTO_JAR ...` para que fique
+gravada).
+
+O Java vem de `java=`, de `REMOTO_JAVA`, de `JAVA_HOME`, do `PATH` ou do pacote, nessa ordem. Em `JAVA_HOME` e
+no `PATH`, um mais velho que o 25 é pulado.
 
 ## Python: o primeiro script
 
-Salve como `primeiro.py`, na pasta do repositório, e rode com `python primeiro.py`:
+Salve como `primeiro.py`, em qualquer pasta, e rode com `python primeiro.py`:
 
 ```
 from pyremoto import Scenario, run_local
 
-cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+cenario = Scenario.load("legacy-soleus-contraction")
 cenario.seed = 3                                   # muda a semente, só nesta cópia na memória
 
 run = run_local(cenario, "resultados/py-soleus", duration_ms=300)
@@ -411,7 +419,8 @@ ativos = sum(1 for trem in mns.trains if len(trem) > 0)
 print(ativos, "de", len(mns.trains), "motoneurônios dispararam")
 ```
 
-Linha a linha: `Scenario.load` lê o cenário; mudar `cenario.seed` não altera o arquivo, só a cópia na
+Linha a linha: `Scenario.load` lê o cenário, pelo id de um público ou pelo caminho de um arquivo
+(`public_scenario_ids()` lista os públicos); mudar `cenario.seed` não altera o arquivo, só a cópia na
 memória. `run_local` grava essa cópia num arquivo temporário, roda `remoto run` com ele, espera o fim e
 devolve o resultado já aberto (um `Run`). `run.series` devolve uma série com dois arrays do numpy,
 `times_ms` e `values`, e a unidade; `run.spikes` devolve os trens de disparo, um por neurônio, inclusive
@@ -435,7 +444,8 @@ lista as saídas de cada tipo; `python -m pyremoto nwb resultados/soleus soleus.
 
 | Nome | O que é |
 |---|---|
-| `Scenario.load(caminho)` | lê um cenário; `.seed`, `.duration_ms`, `.step_ms` e `.name` leem e mudam; `.tables` lista as tabelas; `.table(nome)` dá uma `Table`; `.settings` é um dict; `.copy()` e `.save(caminho)` |
+| `public_scenario_ids()` | os ids dos cenários públicos, que `Scenario.load`, `run_local` e `sweep_local` aceitam no lugar de um caminho |
+| `Scenario.load(caminho)` | lê um cenário, pelo caminho de um arquivo ou pelo id de um público; `.seed`, `.duration_ms`, `.step_ms` e `.name` leem e mudam; `.tables` lista as tabelas; `.table(nome)` dá uma `Table`; `.settings` é um dict; `.copy()` e `.save(caminho)` |
 | `Table` | `.rows(CHAVE=valor)` lê as linhas que casam; `.set({"COLUNA": valor}, CHAVE=valor)` muda essas linhas e diz quantas mudou |
 | `run_local(cenário, pasta, duration_ms=, seed=, threads=, jar=, java=)` | roda com a linha de comando e devolve um `Run`; sem pasta, usa uma temporária |
 | `Run(pasta ou zip)` | um resultado: `.provenance()`, `.outputs(tipo)` (com o que o catálogo diz de cada saída), `run["force-SOL"]` (qualquer saída pelo nome, em inglês ou o do arquivo), `.series(nome)`, `.spikes(nome)`, `.signals(nome)`, `.table(nome)`, `.neurons` |
@@ -470,6 +480,6 @@ varredura, calibração, servidor e exportação.
 | `the output folder already exists and is not empty` (a pasta de saída já existe e não está vazia) | Use outra pasta em `-o`, ou apague a anterior |
 | Um `--values 5,15,30` vira três argumentos (PowerShell) | Use a função `remoto` de *Um atalho*, ou ponha o valor entre aspas: `--values "5,15,30"` |
 | A simulação para dizendo quanta memória precisaria | Dê mais memória ao Java com `-Xmx`, antes do `-jar`, com o valor que a mensagem sugere |
-| `FileNotFoundError: remoto-cli.jar not found` no Python | Rode o script da pasta do repositório ou defina `REMOTO_JAR` (veja *Onde o pyremoto acha o Java e o JAR*) |
+| `FileNotFoundError: remoto-cli.jar not found` no Python | O pacote foi instalado de um clone, que não tem o JAR dentro. Compile-o, ou instale com `pip install pyremoto` (veja *Onde o pyremoto acha o Java e o JAR*) |
 | `ModuleNotFoundError: No module named 'pyremoto'` | O ambiente virtual não está ativo, ou o pacote foi instalado noutro Python. Ative o `.venv` e rode o `pip install` de novo |
 | Acentos trocados no console do Windows | Só a exibição: os arquivos são gravados certos. `chcp 65001` muda o console para UTF-8 |

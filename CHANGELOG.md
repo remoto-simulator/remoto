@@ -20,6 +20,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **`pip install pyremoto` is enough to run a simulation** (issue #182). The package carries the command line of
+  ReMoto, the 90 public scenarios and the licences of the libraries, and brings Java 25 through `jdk4py`: neither a
+  copy of the repository nor a JDK is needed. It works on Linux and macOS (x86-64 and arm64) and on Windows (x86-64);
+  on another machine, Java 25 is installed apart. The results are those of the command line of the same version, bit
+  for bit, and the CI checks it on a machine with no Java, for one scenario of 500 ms. The package is on PyPI from
+  4.10.0 on.
+  - A public scenario goes by its id: `run_local("legacy-soleus-contraction")`. The path of a file works as before, and
+    a file with that name comes first. `public_scenario_ids()` lists them.
+  - The runner of the package is the last one looked for, after `jar=`, `REMOTO_JAR` and `remoto-cli/target/`, so a
+    build of one's own is still used; and Java the same, after `java=`, `REMOTO_JAVA`, `JAVA_HOME` and the `PATH`.
+  - `python -m pyremoto version` shows the versions of pyremoto and of the engine, and which runner and Java it uses.
+  - pyremoto 0.15.0. It keeps a version of its own, which goes up at each release of ReMoto.
+- **The files of a release on GitHub** (issue #182): the web program, the command line, the package of pyremoto, the
+  licences of the libraries with the source code of JFreeChart, and the SHA-256 of each file. It is for the releases
+  that get a DOI, which are the ones published there.
 - **The protocol of the gate of the ankle model, and the inventory of the data already used** (issue #190;
   `MODEL-NOTES.md`, section 42). On 2027-03-26 one frozen model of the ankle is compared with people who took no
   part in its tuning (issue #187). The section says beforehand which sources the project has already used, each one
@@ -52,6 +67,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **pyremoto no longer goes on with another runner or Java when the one asked for is not there** (issue #182). A
+  `jar=` or `REMOTO_JAR` that does not exist, and a `java=` or `REMOTO_JAVA` that does not run or is older than 25, are
+  errors that say so. A Java older than 25 in `JAVA_HOME` or on the `PATH` is passed over.
 - **87 of the 90 public scenarios have a new name, which says what they do** (issue #193). The name says the task,
   then the muscle or the level when there is more than one, then the condition when it is not a healthy person; the
   origin, the number in the original database and `-calibrated` are not in it any more. `legacy-` at the start marks

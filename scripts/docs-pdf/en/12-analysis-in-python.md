@@ -10,7 +10,7 @@ Installing `pyremoto` and the first script are in the chapter *The command line 
 step*. For the recipes here, install also:
 
 ```
-pip install "./python[analysis]" matplotlib pandas
+pip install "pyremoto[analysis]" matplotlib pandas
 ```
 
 The numbers shown are those of real simulations: the soleus contraction (scenario A1) with 2 s simulated
@@ -446,7 +446,7 @@ Running the same scenario with several seeds and summarizing one measure:
 from pyremoto import Scenario, run_local
 from scipy import stats
 
-scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+scenario = Scenario.load("legacy-soleus-contraction")
 values = []
 for seed in range(1, 6):
     run = run_local(scenario, duration_ms=2000, seed=seed)

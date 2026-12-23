@@ -17,8 +17,9 @@ memory and disk, and gives the same numbers, bit for bit. There are three ways, 
 | **Python** (`pyremoto`) | A Python package that edits scenarios, calls the command line and reads the results as numpy arrays | Analysis, plots, calibration, export to Neo and NWB |
 | **REST API** | HTTP requests to a ReMoto server | Integrating with another language, or using the machine of a server |
 
-The Python package **has no engine of its own**: to simulate, it calls the same `remoto-cli.jar`. So
-even someone who will only use Python needs Java and the JAR (the next two sections).
+The Python package **has no second engine**: to simulate, it calls the same `remoto-cli.jar`, which comes
+inside it, as does Java. Someone who will only use Python can go straight to *Python: installing pyremoto*;
+the next two sections are for the command line.
 
 ## What to install
 
@@ -350,13 +351,14 @@ clusters with SLURM.
 
 ## Python: installing pyremoto
 
-The package is in the folder `python/` of the repository. Use a virtual environment, so as not to mix it
-with other projects. From the folder of the repository, in bash:
+`pip install pyremoto` installs all that a simulation needs: the package, the engine, the public scenarios
+and Java 25. It asks for Python 3.10 or newer, and neither the repository nor a JDK. Use a virtual
+environment, so as not to mix it with other projects. In bash:
 
 ```
 python -m venv .venv
 source .venv/bin/activate
-pip install "./python[neo,nwb]"
+pip install "pyremoto[neo,nwb]"
 ```
 
 or in PowerShell:
@@ -364,11 +366,11 @@ or in PowerShell:
 ```
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install "./python[neo,nwb]"
+pip install "pyremoto[neo,nwb]"
 ```
 
-The brackets are the **extras**, the optional parts. With none, the package reads results, edits
-scenarios, runs simulations and talks to a server (it needs only numpy and requests).
+The brackets are the **extras**, the optional parts. With none, the package runs simulations,
+edits scenarios, reads results and talks to a server.
 
 | Extra | Adds | For |
 |---|---|---|
@@ -378,29 +380,34 @@ scenarios, runs simulations and talks to a server (it needs only numpy and reque
 | `analysis` | scipy | `steady`, `emg_spectrum` and `emg_periodogram`: the filters and the spectrum to measure a contraction as an experiment does |
 | `datasets` | scipy, h5py | `pyremoto.datasets`: the readers of the public datasets (MAT files, version 7.3 included) |
 
-To install without cloning the repository:
-`pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"`.
+Check it with `python -m pyremoto version`, which shows the versions of the package and of the engine, and
+which JAR and which Java it uses.
 
-Check it with `python -c "import pyremoto; print(pyremoto.__version__)"`.
+Java comes with the package on Linux and macOS (x86-64 and arm64) and on Windows (x86-64). On another
+machine, such as Windows on ARM, install the JDK 25 apart. To use the code of a clone of the repository,
+run `pip install "./python[neo,nwb]"` in its folder, and build the JAR as in the beginning of this chapter.
 
 ### Where pyremoto finds Java and the JAR
 
 To simulate, `pyremoto` calls `remoto-cli.jar`. It looks for the JAR in this order: in the argument
-`jar=` of the function; in the environment variable `REMOTO_JAR`; and at `remoto-cli/target/remoto-cli.jar`
-under the current folder. So, running the script from the folder of the repository, nothing needs to be
-said. From another folder, set the variable (in bash, `export
+`jar=` of the function; in the environment variable `REMOTO_JAR`; at `remoto-cli/target/remoto-cli.jar`
+under the current folder; and inside the package. So whoever installed it with `pip install pyremoto` has
+nothing to say, and a script that runs in the folder of the repository uses the JAR built there. To use
+that JAR from another folder, set the variable (in bash, `export
 REMOTO_JAR=~/remoto/remoto-cli/target/remoto-cli.jar`; in PowerShell, `$env:REMOTO_JAR =
-"C:\remoto\remoto-cli\target\remoto-cli.jar"`, or `setx REMOTO_JAR ...` to keep it). Java comes from
-`java=`, `REMOTO_JAVA`, `JAVA_HOME` or the `PATH`, in that order.
+"C:\remoto\remoto-cli\target\remoto-cli.jar"`, or `setx REMOTO_JAR ...` to keep it).
+
+Java comes from `java=`, `REMOTO_JAVA`, `JAVA_HOME`, the `PATH` or the package, in that order. In
+`JAVA_HOME` and on the `PATH`, one older than 25 is passed over.
 
 ## Python: the first script
 
-Save it as `first.py`, in the folder of the repository, and run it with `python first.py`:
+Save it as `first.py`, in any folder, and run it with `python first.py`:
 
 ```
 from pyremoto import Scenario, run_local
 
-scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+scenario = Scenario.load("legacy-soleus-contraction")
 scenario.seed = 3                                  # changes the seed, only in this copy in memory
 
 run = run_local(scenario, "results/py-soleus", duration_ms=300)
@@ -414,7 +421,8 @@ active = sum(1 for train in mns.trains if len(train) > 0)
 print(active, "of", len(mns.trains), "motoneurons fired")
 ```
 
-Line by line: `Scenario.load` reads the scenario; changing `scenario.seed` does not change the file, only
+Line by line: `Scenario.load` reads the scenario, by the id of a public one or by the path of a file
+(`public_scenario_ids()` lists the public ones); changing `scenario.seed` does not change the file, only
 the copy in memory. `run_local` writes that copy to a temporary file, runs `remoto run` with it, waits for
 the end and returns the result already open (a `Run`). `run.series` returns a series with two numpy
 arrays, `times_ms` and `values`, and the unit; `run.spikes` returns the spike trains, one per neuron,
@@ -439,7 +447,8 @@ lists the outputs of each kind; `python -m pyremoto nwb results/soleus soleus.nw
 
 | Name | What it is |
 |---|---|
-| `Scenario.load(path)` | reads a scenario; `.seed`, `.duration_ms`, `.step_ms` and `.name` read and change; `.tables` lists the tables; `.table(name)` gives a `Table`; `.settings` is a dict; `.copy()` and `.save(path)` |
+| `public_scenario_ids()` | the ids of the public scenarios, which `Scenario.load`, `run_local` and `sweep_local` take in place of a path |
+| `Scenario.load(path)` | reads a scenario, by the path of a file or the id of a public one; `.seed`, `.duration_ms`, `.step_ms` and `.name` read and change; `.tables` lists the tables; `.table(name)` gives a `Table`; `.settings` is a dict; `.copy()` and `.save(path)` |
 | `Table` | `.rows(KEY=value)` reads the matching rows; `.set({"COLUMN": value}, KEY=value)` changes those rows and says how many it changed |
 | `run_local(scenario, folder, duration_ms=, seed=, threads=, jar=, java=)` | runs with the command line and returns a `Run`; without a folder, uses a temporary one |
 | `Run(folder or zip)` | a result: `.provenance()`, `.outputs(kind)` (with what the catalog says of each output), `run["force-SOL"]` (any output by its name, in English or that of the file), `.series(name)`, `.spikes(name)`, `.signals(name)`, `.table(name)`, `.neurons` |
@@ -474,6 +483,6 @@ examples of sweeps, calibration, servers and export.
 | `the output folder already exists and is not empty` | Use another folder in `-o`, or delete the old one |
 | `--values 5,15,30` becomes three arguments (PowerShell) | Use the `remoto` function of *A shortcut*, or quote the value: `--values "5,15,30"` |
 | The simulation stops saying how much memory it would need | Give Java more memory with `-Xmx`, before `-jar`, with the value the message suggests |
-| `FileNotFoundError: remoto-cli.jar not found` in Python | Run the script from the folder of the repository or set `REMOTO_JAR` (see *Where pyremoto finds Java and the JAR*) |
+| `FileNotFoundError: remoto-cli.jar not found` in Python | The package was installed from a clone, which has no JAR inside. Build it, or install with `pip install pyremoto` (see *Where pyremoto finds Java and the JAR*) |
 | `ModuleNotFoundError: No module named 'pyremoto'` | The virtual environment is not active, or the package was installed in another Python. Activate `.venv` and run `pip install` again |
 | Wrong accents in the Windows console | Only the display: the files are written correctly. `chcp 65001` switches the console to UTF-8 |

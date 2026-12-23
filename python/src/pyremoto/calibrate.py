@@ -18,7 +18,7 @@ eq. 1). Each measure is a measure of ``remoto sweep``, written as on its command
 the runner.
 
 >>> from pyremoto import Scenario, calibrate, rate_targets
->>> scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+>>> scenario = Scenario.load("legacy-soleus-contraction")
 >>> targets = rate_targets("spikes-SOL", mean_hz=12.0, sd_hz=3.0, from_ms=1000, to_ms=3000)
 >>> found = calibrate(scenario, targets, duration_ms=3000, n_trials=40)
 >>> found.params, found.cost

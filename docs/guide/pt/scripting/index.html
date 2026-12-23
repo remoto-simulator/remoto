@@ -130,7 +130,7 @@
               <tr>
                 <th scope="row">Python (<code>pyremoto</code>)</th>
                 <td>Editar cenários em código, rodar, ler os resultados, exportar para NWB e Neo</td>
-                <td>Python 3.10 ou mais novo; para rodar na sua máquina, também o JDK 25</td>
+                <td>Python 3.10 ou mais novo; o motor e o Java vêm com o pacote</td>
               </tr>
               <tr>
                 <th scope="row">A API REST</th>
@@ -143,7 +143,8 @@
         <div class="prose">
           <p class="mt-14">O JSON vem do simulador (o <b>Exportar</b> do cartão de um cenário baixa o arquivo, e a
             tela de resultados tem a <b>Configuração (JSON)</b> exata de uma simulação) ou da pasta
-            <code>scenarios/</code> do repositório, que tem os cenários públicos. A ajuda e as mensagens dos
+            <code>scenarios/</code> do repositório, que tem os cenários públicos; o pacote Python os traz dentro, pelo
+            id. A ajuda e as mensagens dos
             comandos são em inglês; os nomes das saídas, em português (<code>forca</code>, <code>disparos</code>), e um
             catálogo em cada resultado os descreve em inglês. No Python, cada saída tem também
             <a href="#output-names">um nome em inglês</a>. Num
@@ -156,10 +157,29 @@
     <section class="sec" id="install">
       <div class="sec-no"><b>1</b>Instalar</div>
       <div class="sec-body">
-        <h2>Uma compilação, e o Python se quiser</h2>
+        <h2>Um comando para o Python, uma compilação para a linha de comando</h2>
         <div class="prose">
-          <p class="lead">A linha de comando é um JAR compilado a partir do repositório. É preciso o <b>JDK 25</b>; o
-            Maven vem pelo wrapper incluído.</p>
+          <p class="lead">No Python, um comando instala tudo de que uma simulação precisa: o pacote, o motor, os
+            cenários públicos e o Java 25. Basta ter o Python 3.10 ou mais novo.</p>
+        </div>
+        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb]"
+<span class="c"># os extras são opcionais: [neo] acrescenta neo e quantities, [nwb] acrescenta pynwb;
+# sem eles, o pyremoto roda cenários, lê os resultados e fala com a API</span>
+<span class="p">$</span> python -m pyremoto version      <span class="c"># as versões, e o arquivo do motor e o Java que ele usa</span></pre>
+        <div class="prose">
+          <p class="mt-11">Uma primeira simulação, meio segundo de contração do sóleo, pelo id do cenário:</p>
+        </div>
+        <pre class="term">from pyremoto import run_local
+
+run = run_local("legacy-soleus-contraction", duration_ms=500)
+force = run.series("force-SOL")
+print(f"{force.values[force.times_ms &gt;= 250].mean():.1f} {force.unit}")   <span class="c"># 288.0 N</span></pre>
+        <div class="prose">
+          <p class="mt-11">A seção <a href="#python">8</a> tem o resto do pacote. O Java vem assim no Linux e no macOS
+            (x86-64 e arm64) e no Windows (x86-64); em outra máquina, como um Windows em ARM, instale o Java 25 à
+            parte.</p>
+          <p>A linha de comando é um JAR compilado a partir do repositório. É preciso o <b>JDK 25</b>; o Maven vem pelo
+            wrapper incluído.</p>
         </div>
         <pre class="term"><span class="p">$</span> git clone https://github.com/remoto-simulator/remoto.git
 <span class="p">$</span> cd remoto
@@ -188,13 +208,10 @@ function remoto {
             grave (<code>`</code>) ou escreva tudo numa linha. A função mantém inteiro o que tem vírgulas fora de
             aspas (<code>--values 5,15,30</code>, <code>--id 17,24</code>, as chaves de um <code>--param</code>): o
             PowerShell o lê como lista, e um <code>@args</code> simples passaria cada item ao Java como um argumento
-            separado. O pacote Python é instalado à parte, com os extras de
-            cada formato:</p>
+            separado.</p>
+          <p>Num clone, <code>pip install "./python[neo,nwb]"</code> instala o pacote daquele código, que usa o JAR
+            compilado ali.</p>
         </div>
-        <pre class="term"><span class="p">$</span> pip install "pyremoto[neo,nwb] @ git+https://github.com/remoto-simulator/remoto.git#subdirectory=python"
-<span class="c"># ou, dentro do clone: pip install "./python[neo,nwb]"
-# sem extras, ele lê resultados, edita cenários e fala com a API (numpy e requests);
-# [neo] acrescenta neo e quantities, [nwb] acrescenta pynwb</span></pre>
       </div>
     </section>
 
@@ -934,7 +951,7 @@ java -Xmx2g -jar remoto-cli.jar run cenario.json --seed $SLURM_ARRAY_TASK_ID \
         </div>
         <pre class="term">from pyremoto import Scenario
 
-s = Scenario.load("scenarios/legacy-soleus-contraction.json")
+s = Scenario.load("legacy-soleus-contraction")
 s.seed = 3
 s.duration_ms = 2000                       <span class="c"># também s.step_ms e s.name</span>
 s.tables                                   <span class="c"># os nomes das tabelas do cenário</span>
@@ -944,17 +961,20 @@ s.settings                                 <span class="c"># as escolhas fora da
 s.set_tract_trains("DT:CM_ext", "trens.csv")    <span class="c"># trens de disparo no lugar do processo gama de um trato; linhas axônio,instante_ms</span>
 s.save("meu-cenario.json")</pre>
         <div class="prose">
-          <p class="mt-11"><code>run_local</code> roda um cenário (um <code>Scenario</code> ou o caminho de um
-            arquivo) com <code>remoto run</code> e devolve o resultado aberto. Ele acha o JAR em <code>jar=</code>, na
-            variável <code>REMOTO_JAR</code> ou em <code>remoto-cli/target/remoto-cli.jar</code> a partir da pasta
-            atual, e o Java em <code>java=</code>, <code>REMOTO_JAVA</code>, <code>JAVA_HOME</code> ou no
-            <code>PATH</code>. <code>duration_ms</code>, <code>seed</code> e <code>threads</code> fazem o mesmo que
+          <p class="mt-11"><code>run_local</code> roda um cenário (um <code>Scenario</code>, o caminho de um arquivo
+            ou o id de um cenário público, que <code>public_scenario_ids()</code> lista) com <code>remoto run</code> e
+            devolve o resultado aberto. Ele acha o JAR em <code>jar=</code>, na variável <code>REMOTO_JAR</code> ou em
+            <code>remoto-cli/target/remoto-cli.jar</code> a partir da pasta atual, e depois usa o do pacote. O Java vem
+            de <code>java=</code>, <code>REMOTO_JAVA</code>, <code>JAVA_HOME</code>, do <code>PATH</code> e depois do
+            pacote; em <code>JAVA_HOME</code> e no <code>PATH</code>, um mais velho que o 25 é pulado. O
+            <code>python -m pyremoto version</code> diz quais ele usa.
+            <code>duration_ms</code>, <code>seed</code> e <code>threads</code> fazem o mesmo que
             as opções do <code>run</code>, e a pasta, como no <code>-o</code>, tem de ser nova ou estar vazia; uma
             simulação que falha levanta <code>RunFailed</code>, com a mensagem do comando. Três sementes da contração do sóleo:</p>
         </div>
         <pre class="term">from pyremoto import Scenario, run_local
 
-base = Scenario.load("scenarios/legacy-soleus-contraction.json")
+base = Scenario.load("legacy-soleus-contraction")
 for seed in (1, 2, 3):
     s = base.copy()
     s.seed = seed
@@ -1279,7 +1299,7 @@ table (11): table-motor-units-SOL (tabela-unidades-motoras-SOL), ...
             <code>reference</code>, <code>size</code> é uma altura em m comparada a ela, e outra medida, o
             comprimento da perna, pede a sua própria <code>reference</code>.</p>
         </div>
-        <pre class="term">s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
+        <pre class="term">s = Scenario.load("legacy-h-reflex-m-wave")
 s.scale_nerves(size=1.87)                   <span class="c"># 10% mais alto que 1,70 m: {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154}, "PTN": {...}}</span>
 <span class="c"># ou um fator, com a placa motora medida com a fita:</span>
 <span class="c"># s.scale_nerves(1.1, measured={"PTN": {"end_plate": 0.25}})</span>
@@ -1318,7 +1338,7 @@ s.settings["nerveStimulus"] = {"PTN": {"thresholdModel": "node", "temperature": 
         </div>
         <pre class="term">from pyremoto import Scenario, evoked_response, run_local, two_point_conduction
 
-s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
+s = Scenario.load("legacy-h-reflex-m-wave")
 s.duration_ms = 30
 s.table("NERVE").set({"PEAK": 40.0}, CD_NERVE="PTN")            <span class="c"># todos os axônios motores do sóleo</span>
 s.settings["axonConductionBlock"] = {"SOL": 0.5}                <span class="c"># metade do núcleo, a partir do axônio mais lento</span>
@@ -1354,7 +1374,7 @@ c.amplitude_drop, c.area_drop, c.duration_increase, c.velocity_m_s</pre>
         </div>
         <pre class="term">from pyremoto import ExamProtocol, Subject, verify_visit
 
-sujeito = Subject("scenarios/h-reflex-m-wave-published-ia.json", "S01", subject_seed=7, height_m=1.80)
+sujeito = Subject("h-reflex-m-wave-published-ia", "S01", subject_seed=7, height_m=1.80)
 exames = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", [14, 16, 18, 20, 24]), ExamProtocol.f_wave("SOL", 10)]
 sujeito.add_visit("2026-01-15", exams=exames)
 sujeito.add_visit("2026-07-15", exams=exames, disease={"motoneuronLoss": {"SOL": 0.4},  <span class="c"># 40% do núcleo,</span>
@@ -1398,12 +1418,12 @@ Subject.load("S01")                              <span class="c"># o mesmo sujei
         </div>
         <pre class="term">from pyremoto import sweep_local
 
-linhas = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
+linhas = sweep_local("legacy-soleus-contraction", "seed", [1, 2, 3],
                      {"unidades": "units(spikes-SOL,300,1000)", "taxa": "rate(spikes-SOL,300,1000)"},
                      duration_ms=1000)
 linhas[0]                                  <span class="c"># {'seed': 1.0, 'unidades': 331.0, 'taxa': 12.9565}</span>
 
-linhas = sweep_local("scenarios/legacy-soleus-contraction.json",
+linhas = sweep_local("legacy-soleus-contraction",
                      "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN", [3, 4],
                      {"forca": "mean(force-SOL,500,1000)"}, duration_ms=1000, seeds=5)
 linhas[0]["seed"], linhas[0]["forca"]      <span class="c"># (17, 338.344): dez linhas, cinco sementes de cada valor</span>
@@ -1411,7 +1431,7 @@ linhas.summary[0]["forca"]                 <span class="c"># {'n': 5, 'mean': 34
                                            <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span>
 
 trato = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
-linhas = sweep_local("scenarios/legacy-soleus-contraction.json",
+linhas = sweep_local("legacy-soleus-contraction",
                      measures={"forca": "mean(force-SOL)", "disparos": "count(spikes-SOL)"},
                      design=[{trato: 4, "durationMs": 60, "seed": 17}, {trato: 5, "durationMs": 80, "seed": 5}])
 linhas[1]                                  <span class="c"># {trato: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
@@ -1435,7 +1455,7 @@ from pyremoto.sensitivity import sobol_design, sobol
 
 bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
 design = sobol_design(bounds, 256, seed=1)       <span class="c"># 256 × (2 parâmetros + semente + 2) corridas</span>
-linhas = sweep_local("scenarios/legacy-h-reflex-m-wave.json", design=design.rows,
+linhas = sweep_local("legacy-h-reflex-m-wave", design=design.rows,
                      measures={"M": "p2p(emg-raw-SOL,5,28)"})
 indices = sobol(design, [row["M"] for row in linhas])
 indices["settings.motoneuronLoss.SOL"].total     <span class="c"># e .first, .total_ci, .first_ci</span>
@@ -1477,7 +1497,7 @@ posterior.draw(10, seed=1)                      <span class="c"># linhas para ro
             <b>axônios</b>, a probabilidade de <b>conexão</b> de um axônio com cada motoneurônio, a <b>taxa</b> média
             de cada axônio e, se você pedir, a <b>ordem</b> do processo gama, que é um número contínuo. Os
             motoneurônios não são tocados. O Optuna é um extra do pacote, com o SciPy da modulação comum, mais abaixo:
-            <code>pip install "./python[calibrate]"</code>.</p>
+            <code>pip install "pyremoto[calibrate]"</code>.</p>
           <p class="mt-11">Os alvos são medidas do <code>remoto sweep</code> com o valor que cada uma deve ter.
             <code>rate_targets</code> escreve as duas de costume, a média e o desvio-padrão entre as unidades da taxa
             de disparo (<code>rate_mean</code> e <code>rate_sd</code>); com uma força é igual,
@@ -1489,7 +1509,7 @@ posterior.draw(10, seed=1)                      <span class="c"># linhas para ro
         </div>
         <pre class="term">from pyremoto import Scenario, calibrate, rate_targets
 
-cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+cenario = Scenario.load("legacy-soleus-contraction")
 alvos = rate_targets("spikes-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
 achado = calibrate(cenario, alvos, duration_ms=1500, n_trials=25,
                    space={"axons": (100, 1000), "connectivity": (0, 1),
@@ -1531,12 +1551,12 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
           <p>O <code>remoto sweep</code> mede uma série como o motor a gravou. Um experimento de variabilidade da
             força mede o torque depois de um filtro passa-baixas e de retirar a deriva. O <code>steady</code> faz o
             mesmo com uma execução, para que o número simulado e o publicado sejam a mesma medida. Os filtros
-            precisam do SciPy, um extra do pacote: <code>pip install "./python[analysis]"</code>.</p>
+            precisam do SciPy, um extra do pacote: <code>pip install "pyremoto[analysis]"</code>.</p>
         </div>
         <pre class="term">from pyremoto import (Scenario, discharge_statistics, power_law, run_local, set_descending_command,
                       steady)
 
-cenario = Scenario.load("scenarios/legacy-force-variability.json")
+cenario = Scenario.load("legacy-force-variability")
 run = run_local(cenario, "resultados/contracao", duration_ms=5000)   <span class="c"># ou Run(...) de uma execução que você tem</span>
 torque = steady(run.series("torque"), 2000, 5000)   <span class="c"># 25 Hz, fase zero, sem a reta de regressão</span>
 torque.mean, torque.sd, torque.cv                   <span class="c"># um Steady</span>
@@ -1547,7 +1567,7 @@ units.rate_hz, units.isi_cv, units.cv2              <span class="c"># um UnitSta
 
 torques = []                                        <span class="c"># uma execução por nível do comando descendente</span>
 for taxa in (50, 100, 150):
-    nivel = set_descending_command(Scenario.load("scenarios/legacy-force-variability.json"), rate_hz=taxa)
+    nivel = set_descending_command(Scenario.load("legacy-force-variability"), rate_hz=taxa)
     torques.append(steady(run_local(nivel, duration_ms=5000).series("torque"), 2000, 5000))
 law = power_law([abs(t.mean) for t in torques], [t.sd for t in torques])   <span class="c"># o torque aqui é negativo</span>
 law.slope, law.low, law.high                        <span class="c"># um PowerLaw: inclinação em log-log, com o intervalo</span></pre>
@@ -1666,7 +1686,7 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             arrumada como a fonte a arruma; confere os arquivos que lê contra o registro, o tamanho e o hash, e diz
             qual falta ou mudou; e devolve as gravações nos objetos de uma execução, para que as medidas acima leiam
             as pessoas e uma execução com o mesmo código. Nada é baixado e nada é extraído: os zips são lidos no
-            lugar. Precisa do extra <code>datasets</code>: <code>pip install "./python[datasets]"</code>.</p>
+            lugar. Precisa do extra <code>datasets</code>: <code>pip install "pyremoto[datasets]"</code>.</p>
         </div>
         <pre class="term">from pyremoto import cumulative_coherence, datasets
 

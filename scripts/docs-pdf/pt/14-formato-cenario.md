@@ -142,7 +142,7 @@ Em Python, `Scenario` abre o arquivo e `table` dá acesso a cada tabela:
 ```python
 from pyremoto import Scenario
 
-s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
+s = Scenario.load("legacy-h-reflex-m-wave")
 print(s.name, s.seed, s.duration_ms, s.step_ms)
 print(s.tables)                                        # os nomes das tabelas
 

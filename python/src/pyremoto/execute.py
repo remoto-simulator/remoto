@@ -7,13 +7,16 @@ Both give the same result for the same scenario, seed and engine version, and bo
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
+from .bundled import bundled_jar
 from .output_names import file_measure
 from .run import Run
 from .scenario import Scenario, scenario_file
@@ -33,21 +36,22 @@ def run_local(scenario: Scenario | str | Path, out: str | Path | None = None, *,
               jar: str | Path | None = None, java: str | Path | None = None) -> Run:
     """Runs a scenario with ``remoto run`` and returns the run.
 
-    ``jar`` is ``remoto-cli.jar`` (``mvnw -pl remoto-cli -am package`` builds it in
-    ``remoto-cli/target``); without it, the environment variable ``REMOTO_JAR`` is used, then
-    ``remoto-cli/target/remoto-cli.jar`` under the current folder. ``java`` must be Java 25 or
-    newer; without it, ``REMOTO_JAVA``, then ``JAVA_HOME``, then ``java`` on the PATH.
+    ``scenario`` is a :class:`Scenario`, the path of a file, or the id of a public scenario.
+    ``jar`` is the runner, ``remoto-cli.jar``; without it, the environment variable ``REMOTO_JAR`` is
+    used, then ``remoto-cli/target/remoto-cli.jar`` under the current folder, where
+    ``mvnw -pl remoto-cli -am package`` builds it, and then the one that came with the package.
+    ``java`` must be Java 25 or newer; without it, ``REMOTO_JAVA``, then ``JAVA_HOME``, then ``java`` on
+    the PATH, and then the one of the package ``jdk4py``. An older one in the last two places is passed over.
     ``duration_ms``, ``seed`` and ``threads`` override the scenario without changing the file;
     the number of threads never changes the result.
     """
+    scenario_path = None if isinstance(scenario, Scenario) else scenario_file(scenario)
     jar_path = _find_jar(jar)
     java_exe = _find_java(java)
     out_dir = Path(out) if out is not None else Path(tempfile.mkdtemp(prefix="remoto-run-"))
     with tempfile.TemporaryDirectory(prefix="remoto-scenario-") as tmp:
-        if isinstance(scenario, Scenario):
+        if scenario_path is None:
             scenario_path = scenario.save(Path(tmp) / "scenario.json")
-        else:
-            scenario_path = scenario_file(scenario)
         cmd = [str(java_exe), "-jar", str(jar_path), "run", str(scenario_path), "-o", str(out_dir)]
         if duration_ms is not None:
             cmd.append(f"--duration-ms={duration_ms}")
@@ -65,26 +69,66 @@ def run_local(scenario: Scenario | str | Path, out: str | Path | None = None, *,
 
 
 def _find_jar(jar: str | Path | None) -> Path:
-    for candidate in (jar, os.environ.get("REMOTO_JAR"), Path("remoto-cli/target/remoto-cli.jar")):
-        if candidate and Path(candidate).is_file():
-            return Path(candidate)
+    # one that was asked for and is not there is an error: another one could be of another version of the engine
+    for candidate, where in ((jar, "jar"), (os.environ.get("REMOTO_JAR"), "REMOTO_JAR")):
+        if candidate:
+            if Path(candidate).is_file():
+                return Path(candidate)
+            raise FileNotFoundError(f"remoto-cli.jar not found: {where} is {candidate}, and there is no such file")
+    built = Path("remoto-cli/target/remoto-cli.jar")
+    found = built if built.is_file() else bundled_jar()
+    if found:
+        return found
     raise FileNotFoundError(
-        "remoto-cli.jar not found: pass jar=..., set REMOTO_JAR, or build it with "
-        "'mvnw -pl remoto-cli -am package' from the root of the ReMoto repository")
+        "remoto-cli.jar not found: install pyremoto from PyPI, which brings it, pass jar=..., set REMOTO_JAR, or "
+        "build it with 'mvnw -pl remoto-cli -am package' from the root of the ReMoto repository")
+
+
+#: The oldest Java that runs the runner.
+MIN_JAVA = 25
+
+
+@lru_cache(maxsize=None)
+def _java_version(java: str) -> int | None:
+    """The first number of the version of a Java (17, 25), or None when it does not run."""
+    try:
+        said = subprocess.run([java, "-version"], capture_output=True, text=True, errors="replace", timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    found = re.search(r'version "(?:1\.)?(\d+)', said.stderr + said.stdout)
+    return int(found[1]) if found and said.returncode == 0 else None
 
 
 def _find_java(java: str | Path | None) -> Path:
-    candidates = [java, os.environ.get("REMOTO_JAVA")]
+    for candidate, where in ((java, "java"), (os.environ.get("REMOTO_JAVA"), "REMOTO_JAVA")):
+        if candidate:
+            version = _java_version(str(candidate))
+            if version is None:
+                raise FileNotFoundError(f"Java not found: {where} is {candidate}, which does not run")
+            if version < MIN_JAVA:
+                raise FileNotFoundError(f"ReMoto needs Java {MIN_JAVA} or newer: {where} is {candidate}, Java {version}")
+            return Path(candidate)
+    installed = []
     home = os.environ.get("JAVA_HOME")
     if home:
-        candidates += [Path(home) / "bin" / "java.exe", Path(home) / "bin" / "java"]
-    for candidate in candidates:
-        if candidate and Path(candidate).is_file():
-            return Path(candidate)
-    found = shutil.which("java")
-    if found:
-        return Path(found)
-    raise FileNotFoundError("Java not found: pass java=..., or set REMOTO_JAVA or JAVA_HOME (Java 25 or newer)")
+        installed += [f for f in (Path(home) / "bin" / "java.exe", Path(home) / "bin" / "java") if f.is_file()][:1]
+    on_path = shutil.which("java")
+    if on_path:
+        installed.append(Path(on_path))
+    older = []
+    for candidate in installed:
+        version = _java_version(str(candidate))
+        if version is not None and version >= MIN_JAVA:
+            return candidate
+        if version is not None:
+            older.append(f"{candidate} is Java {version}")
+    try:
+        from jdk4py import JAVA
+    except ImportError:
+        raise FileNotFoundError(
+            f"Java {MIN_JAVA} or newer not found: install it with 'pip install jdk4py', pass java=..., or set "
+            "REMOTO_JAVA or JAVA_HOME" + (f" ({'; '.join(older)})" if older else "")) from None
+    return Path(JAVA)
 
 
 # ---------------------------------------------------------------------------- server

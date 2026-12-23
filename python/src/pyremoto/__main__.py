@@ -1,10 +1,13 @@
-"""Command line: ``python -m pyremoto nwb <run> <file.nwb>`` and ``python -m pyremoto info <run>``."""
+"""Command line: ``python -m pyremoto nwb <run> <file.nwb>``, ``info <run>`` and ``version``."""
 
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 
+from . import __version__
+from .execute import _find_jar, _find_java
 from .output_names import KINDS
 from .run import Run
 
@@ -17,8 +20,11 @@ def main(argv: list[str] | None = None) -> int:
     nwb = sub.add_parser("nwb", help="export a run to Neurodata Without Borders")
     nwb.add_argument("run", help="run folder (remoto run) or exported .zip")
     nwb.add_argument("out", help="the .nwb file to write")
+    sub.add_parser("version", help="the versions of pyremoto and of the engine, and where the runner and Java are")
     args = parser.parse_args(argv)
 
+    if args.command == "version":
+        return _version()
     with Run(args.run) as run:
         if args.command == "info":
             for key, value in run.provenance().items():
@@ -33,6 +39,20 @@ def main(argv: list[str] | None = None) -> int:
 
             print(write_nwb(run, args.out))
     return 0
+
+
+def _version() -> int:
+    print(f"pyremoto {__version__}")
+    try:
+        jar, java = _find_jar(None), _find_java(None)
+    except FileNotFoundError as missing:
+        print(missing, file=sys.stderr)
+        return 1
+    said = subprocess.run([str(java), "-jar", str(jar), "--version"], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    print(said.stdout.strip() or said.stderr.strip())
+    print(f"runner: {jar}\nJava: {java}")
+    return said.returncode
 
 
 if __name__ == "__main__":

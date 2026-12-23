@@ -130,10 +130,20 @@ A run needs little memory: while it lasts, the stored series go to a temporary f
 
 `python/` holds **pyremoto**, which runs scenarios (with the runner above or on a server, through the API), reads the results into NumPy arrays and exports them to [Neo](https://neo.readthedocs.io) and to [Neurodata Without Borders](https://nwb.org), so that simulated spike trains, EMG and force go through the tools used for recordings. Each export carries the seed, the engine version and the scenario that ran. See [python/README.md](python/README.md).
 
+From 4.10.0 on it is on PyPI, and the package brings the runner, Java 25 and the public scenarios, so running from Python needs neither this repository nor a JDK:
+
 ```bash
-pip install "./python[neo,nwb]"
-python -m pyremoto nwb results/soleus soleus.nwb
+pip install "pyremoto[neo,nwb]"
 ```
+
+```python
+from pyremoto import run_local
+
+run = run_local("legacy-soleus-contraction", "results/soleus", duration_ms=500)
+run.spikes("spikes-SOL").trains        # one array of times (ms) per motoneuron
+```
+
+`python -m pyremoto nwb results/soleus soleus.nwb` then writes the NWB file. From a clone, `pip install "./python[neo,nwb]"` installs the code of the clone, which uses the runner built there.
 
 A server given a Python with this package (`REMOTO_PYTHON_COMMAND`, see `deploy/remoto.env.example`) also makes the NWB file itself: the results screen gets **Export (NWB)**, and the API `GET /api/runs/{id}/export.nwb`. Without it, the screen shows **Use in Python**, with the commands for that run.
 

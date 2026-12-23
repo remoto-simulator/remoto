@@ -10,7 +10,7 @@ A instalação do `pyremoto` e o primeiro script estão no capítulo *Linha de c
 passo*. Para as receitas daqui, instale também:
 
 ```
-pip install "./python[analysis]" matplotlib pandas
+pip install "pyremoto[analysis]" matplotlib pandas
 ```
 
 Os números mostrados são os de simulações reais: a contração do sóleo (cenário A1) com 2 s simulados e a
@@ -444,7 +444,7 @@ Rodar o mesmo cenário com várias sementes e resumir uma medida:
 from pyremoto import Scenario, run_local
 from scipy import stats
 
-cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+cenario = Scenario.load("legacy-soleus-contraction")
 valores = []
 for semente in range(1, 6):
     run = run_local(cenario, duration_ms=2000, seed=semente)

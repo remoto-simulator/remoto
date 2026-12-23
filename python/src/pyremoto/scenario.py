@@ -11,10 +11,13 @@ from __future__ import annotations
 
 import copy
 import csv
+import difflib
 import json
 import math
 from pathlib import Path
 from typing import Any, Iterator, Mapping
+
+from .bundled import public_scenario, public_scenario_ids
 
 __all__ = ["Scenario", "Table"]
 
@@ -65,11 +68,16 @@ class Table:
 
 
 def scenario_file(path: str | Path) -> Path:
-    """The path of a scenario file. One that is not there and has the name of a public scenario that left
-    (issue #195) or was renamed (issue #193) says what to use now and the last release that has it, as the
-    server and the command line do. ``former_scenarios.json`` is a copy of the table they read."""
-    path = Path(path)
-    if not path.exists():
+    """The path of a scenario file, or of the public scenario with that id (``legacy-soleus-contraction``).
+
+    A file with that name in the current folder comes first. One that is not there and has the name of a public
+    scenario that left (issue #195) or was renamed (issue #193) says what to use now and the last release that has
+    it, as the server and the command line do. ``former_scenarios.json`` is a copy of the table they read."""
+    given, path = str(path), Path(path)
+    if not path.exists() or path.is_dir():  # a folder of results may have the name of its scenario
+        public = public_scenario(given)
+        if public:
+            return public
         table = json.loads(Path(__file__).with_name("former_scenarios.json").read_text(encoding="utf-8"))
         name = path.name.removesuffix(".json")
         for former in table["scenarios"]:
@@ -78,13 +86,18 @@ def scenario_file(path: str | Path) -> Path:
                         if former["reason"] == "renamed" else
                         f"was withdrawn. Use {former['use']} instead. The last release that has it is")
                 raise FileNotFoundError(f"{path}: the scenario {name} ({former['code']}) {said} {former['lastRelease']}.")
+        if public_scenario(name):
+            raise FileNotFoundError(f"{path}: no such file. For the public scenario, give only its id, {name!r}.")
+        close = difflib.get_close_matches(name, public_scenario_ids(), 3)
+        raise FileNotFoundError(f"{path}: no such file" + (
+            f", and no public scenario has this id. The closest ones: {', '.join(close)}." if close else "."))
     return path
 
 
 class Scenario:
     """A scenario file, loaded to be read, changed and run.
 
-    >>> s = Scenario.load("scenarios/legacy-soleus-contraction.json")
+    >>> s = Scenario.load("legacy-soleus-contraction")    # a public scenario, or the path of a file
     >>> s.duration_ms = 500
     >>> s.seed = 3
     >>> s.table("NEURON_TYPE").rows(CD_NUCLEUS="SOL")

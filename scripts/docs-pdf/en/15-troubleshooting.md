@@ -52,7 +52,7 @@ simulation; the second, with the simulator in the browser; the third, with the c
 | `--values 5,15,30` becomes three arguments (PowerShell) | Quote the value: `--values "5,15,30"` |
 | The simulation stops saying how much memory it would need (exit code 3) | Give Java more memory with `-Xmx`, before `-jar`, with the value the message suggests: `java -Xmx6g -jar ...` |
 | A measure of the sweep comes out empty (`nan`, in Python) | The output does not exist in that simulation, the window is outside the duration, or no unit has three intervals |
-| `FileNotFoundError: remoto-cli.jar not found` (Python) | Run the script from the ReMoto folder or set the variable `REMOTO_JAR` to the path of the JAR |
+| `FileNotFoundError: remoto-cli.jar not found` (Python) | The package was installed from a clone, which has no JAR inside. Install it with `pip install pyremoto`, or build the JAR and set the variable `REMOTO_JAR` to its path |
 | `ModuleNotFoundError: No module named 'pyremoto'` | The virtual environment is not active, or the package was installed in another Python. Activate the environment and run `pip install` again |
 | Wrong accents in the Windows console | Only the display: the files are written correctly. `chcp 65001` switches the console to UTF-8 |
 

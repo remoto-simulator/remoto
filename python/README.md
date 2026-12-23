@@ -10,20 +10,27 @@ or from the `.zip` of **Export** on the results screen of the site.
 
 ## Install
 
-From the root of the repository:
+From ReMoto 4.10.0 on, the package is on PyPI. It needs Python 3.10 or newer, and brings the rest: the
+runner of ReMoto, the public scenarios and, through [jdk4py](https://pypi.org/project/jdk4py/), Java 25.
 
 ```bash
-pip install ./python              # reading runs, scenarios, the API client
-pip install "./python[neo]"       # + export to Neo
-pip install "./python[nwb]"       # + export to NWB
-pip install "./python[calibrate]" # + calibration of a descending command (Optuna, SciPy)
-pip install "./python[analysis]"  # + filters and the measures of a steady contraction (SciPy)
-pip install "./python[datasets]"  # + the readers of the public datasets (SciPy, h5py)
+pip install pyremoto                # running scenarios, reading runs, the API client
+pip install "pyremoto[neo]"         # + export to Neo
+pip install "pyremoto[nwb]"         # + export to NWB
+pip install "pyremoto[calibrate]"   # + calibration of a descending command (Optuna, SciPy)
+pip install "pyremoto[analysis]"    # + filters and the measures of a steady contraction (SciPy)
+pip install "pyremoto[datasets]"    # + the readers of the public datasets (SciPy, h5py)
 ```
 
-Python 3.10 or newer. Running locally also needs Java 25 and the runner, built once:
+`python -m pyremoto version` says which runner and which Java it uses, and the version of the engine.
+jdk4py has Java for Linux and macOS (x86-64 and arm64) and for Windows (x86-64). On another machine,
+such as Windows on ARM, install Java 25 apart.
+
+To work on ReMoto itself, install from a clone of the repository, and build the runner. This needs a
+JDK 25:
 
 ```bash
+pip install -e "./python[test]"
 ./mvnw -pl remoto-cli -am package -DskipTests    # remoto-cli/target/remoto-cli.jar
 ```
 
@@ -32,16 +39,21 @@ Python 3.10 or newer. Running locally also needs Java 25 and the runner, built o
 ```python
 from pyremoto import Scenario, run_local
 
-scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+scenario = Scenario.load("legacy-soleus-contraction")
 scenario.seed = 3
 scenario.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")
 
 run = run_local(scenario, "results/soleus-400", duration_ms=500, threads=4)
 ```
 
+A public scenario goes by its id, as above; `public_scenario_ids()` lists them. `Scenario.load` and
+`run_local` also take the path of a file, and a file with that name comes first.
+
 `run_local` finds the runner in `jar=`, then in `REMOTO_JAR`, then in
-`remoto-cli/target/remoto-cli.jar` under the current folder, and Java in `java=`, `REMOTO_JAVA`,
-`JAVA_HOME` or the `PATH`. The number of threads never changes the result. The folder has to be
+`remoto-cli/target/remoto-cli.jar` under the current folder, and then in the package. Java comes from
+`java=`, `REMOTO_JAVA`, `JAVA_HOME`, the `PATH` and then jdk4py: in `JAVA_HOME` and on the `PATH`, one
+older than 25 is passed over; in the first two, it is an error. The number of threads never changes the
+result. The folder has to be
 new or empty: the runner refuses one that already has files (exit code 2, raised as `RunFailed`),
 so that the files of two runs do not mix; run the example again with another folder, or delete
 this one. Without a folder, the run goes to a new temporary one.
@@ -80,7 +92,7 @@ measures are written as on the command line (`remoto sweep --help`).
 ```python
 from pyremoto import sweep_local
 
-rows = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
+rows = sweep_local("legacy-soleus-contraction", "seed", [1, 2, 3],
                    {"units": "units(spikes-SOL,300,1000)", "rate": "rate(spikes-SOL,300,1000)"},
                    duration_ms=1000)
 rows[0]                                    # {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}
@@ -98,7 +110,7 @@ design, with its seed and the engine that ran it (`"engineVersion"`).
 
 ```python
 tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
-rows = sweep_local("scenarios/legacy-soleus-contraction.json",
+rows = sweep_local("legacy-soleus-contraction",
                    measures={"force": "mean(force-SOL)", "spikes": "count(spikes-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
 rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-rate1',
@@ -126,7 +138,7 @@ from pyremoto.sensitivity import sobol_design, sobol
 
 bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
 design = sobol_design(bounds, 256, seed=1)          # 256 × (2 parameters + seed + 2) runs
-rows = sweep_local("scenarios/legacy-h-reflex-m-wave.json", design=design.rows,
+rows = sweep_local("legacy-h-reflex-m-wave", design=design.rows,
                    measures={"M": "p2p(emg-raw-SOL,5,28)"})
 indices = sobol(design, [row["M"] for row in rows])
 indices["settings.motoneuronLoss.SOL"].total        # and .first, .total_ci, .first_ci
@@ -194,7 +206,7 @@ It returns a `Calibration`, and each candidate it tried is a `Trial`.
 ```python
 from pyremoto import Scenario, calibrate, rate_targets
 
-scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
+scenario = Scenario.load("legacy-soleus-contraction")
 targets = rate_targets("spikes-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
 found = calibrate(scenario, targets, duration_ms=1500, n_trials=25,
                   space={"axons": (100, 1000), "connectivity": (0, 1),
@@ -453,7 +465,7 @@ from pyremoto import (DE_FREITAS_NOTCHES_HZ, Scenario, cumulative_coherence, dis
                       emg_periodogram, emg_spectrum, population_synchrony, power_law, run_local,
                       set_descending_command, steady)
 
-scenario = Scenario.load("scenarios/legacy-force-variability.json")
+scenario = Scenario.load("legacy-force-variability")
 run = run_local(scenario, "results/contraction", duration_ms=5000)   # or Run(...) of a run you have
 torque = steady(run.series("torque"), 2000, 5000)        # 25 Hz, zero phase, detrended
 torque.mean, torque.sd, torque.cv                        # in the unit of the series; cv = sd / |mean|
@@ -474,7 +486,7 @@ cumulative_coherence(run.spikes("spikes-SOL"), 0, 5000, other=run.spikes("spikes
 
 torques = []                                             # one run per level of the descending command
 for rate in (50, 100, 150):
-    level = set_descending_command(Scenario.load("scenarios/legacy-force-variability.json"), rate_hz=rate)
+    level = set_descending_command(Scenario.load("legacy-force-variability"), rate_hz=rate)
     torques.append(steady(run_local(level, duration_ms=5000).series("torque"), 2000, 5000))
 law = power_law([abs(t.mean) for t in torques], [t.sd for t in torques])  # the torque is negative here
 law.slope, law.low, law.high                             # the slope in log-log, with its 95 % interval
@@ -652,7 +664,7 @@ takes minutes: `--help` has the options to run less.
 ```python
 from pyremoto import Scenario, evoked_response, run_local
 
-run = run_local(Scenario.load("scenarios/legacy-h-reflex-m-wave.json"), "results/h-reflex")
+run = run_local(Scenario.load("legacy-h-reflex-m-wave"), "results/h-reflex")
 m = evoked_response(run.series("emg-raw-SOL"), 5, 28, stimulus_ms=5)      # the M wave of a pulse at 5 ms
 m.latency_ms, m.duration_ms, m.amplitude, m.area                         # ms, ms, mV and mV·ms
 h = evoked_response(run.series("emg-raw-SOL"), 28, 50, stimulus_ms=5)     # the H reflex
@@ -679,7 +691,7 @@ the points:
 ```python
 from pyremoto import two_point_conduction
 
-s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
+s = Scenario.load("legacy-h-reflex-m-wave")
 distal = s.copy()
 distal.move_stimulus("PTN", end_plate=0.08)                          # 0.12 m below the popliteal fossa
 d, p = (evoked_response(run_local(x, f"results/{n}").series("emg-raw-SOL"), 5, 25, stimulus_ms=5)
@@ -696,7 +708,7 @@ A block between the points is `settings["axonSegment"]`, a stretch in m from the
 ```python
 from pyremoto import ExamProtocol, Subject, verify_visit
 
-subject = Subject("scenarios/h-reflex-m-wave-published-ia.json", "S01", subject_seed=7, height_m=1.80)
+subject = Subject("h-reflex-m-wave-published-ia", "S01", subject_seed=7, height_m=1.80)
 exams = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", [14, 16, 18, 20, 24]), ExamProtocol.f_wave("SOL", 10)]
 subject.add_visit("2026-01-15", exams=exams)
 subject.add_visit("2026-07-15", exams=exams, disease={"motoneuronLoss": {"SOL": 0.4},
@@ -749,7 +761,7 @@ the stimulus alternate.
 import numpy as np
 from pyremoto import Scenario, cmap_scan, incremental_mune, munix, staircase_mune
 
-s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")          # one pulse at 5 ms
+s = Scenario.load("legacy-h-reflex-m-wave")                            # one pulse at 5 ms
 s.settings["subjectSeed"] = 1                                          # one person in every run
 s.settings["nerveStimulus"] = {"PTN": {"thresholdFluctuation": 0.0165}}
 scan = cmap_scan(s, "PTN", "emg-raw-SOL", np.linspace(10, 22, 500), window_ms=(5, 25))
@@ -780,7 +792,7 @@ reinnervation, and sets each estimate against the units that stay (section 31 of
 import numpy as np
 from pyremoto import Scenario, parallel_cascade, run_local
 
-run = run_local(Scenario.load("scenarios/legacy-ankle-perturbations.json"), "results/e8")
+run = run_local(Scenario.load("legacy-ankle-perturbations"), "results/e8")
 angle, torque = run.series("joint-angle"), run.series("torque")
 t_ms = np.arange(2000.0, 22000.0, 1000 / 2048)                 # 2048 Hz, after the 2 s at rest
 pos = np.radians(np.interp(t_ms, angle.times_ms, angle.values))
@@ -864,7 +876,7 @@ for the 27 runs; one of `group2` takes a few per cent longer than one of `ramps`
 ```python
 from pyremoto import Scenario, delta_f, recruitment, run_local, trapezoid_phases
 
-run = run_local(Scenario.load("scenarios/legacy-trapezoid-ta.json"), "results/trapezoid")
+run = run_local(Scenario.load("legacy-trapezoid-ta"), "results/trapezoid")
 torque = run.series("torque")
 percent = (torque.times_ms, 100 * torque.values / 18.97)     # in % of the maximal torque of the model
 phases = trapezoid_phases(percent)                           # a Trapezoid: rise, plateau, fall, level
@@ -873,7 +885,7 @@ units.recruitment, units.derecruitment                       # one threshold per
 units.recruitment_rate_hz, units.plateau_rate_hz, units.rate_slope
 units.summary()                                              # quartiles of the thresholds, rate against threshold
 
-run = run_local(Scenario.load("scenarios/legacy-delta-f-ta.json"), "results/triangle")
+run = run_local(Scenario.load("legacy-delta-f-ta"), "results/triangle")
 found = delta_f(run.spikes("spikes-TA"))                     # a DeltaF
 found.delta_f, found.pairs                                   # per test unit: the mean over its pairs, how many
 found.summary()["delta_f_median"]

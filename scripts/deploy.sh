@@ -15,13 +15,15 @@
 #                                     the DOI. Safe to run again if Zenodo was slow.
 #   scripts/deploy.sh -print-doi vX.Y.Z
 #                                     print the DOI of an archived release and stop.
+#   scripts/deploy.sh -no-pypi        release although pyremoto does not go to PyPI: the variable PYPI_PUBLISH of
+#                                     the repository is not "true" (RELEASING.md, "pyremoto on PyPI").
 #   scripts/deploy.sh -dry-run        run every check and say what would be done; change nothing.
 #
 # There is no confirmation prompt: the checks below are what stops a bad release. Use -dry-run to
 # see a release before making it. On Windows, scripts\deploy.ps1 and scripts\deploy.cmd run this
 # file through the bash that comes with Git for Windows.
 #
-# Needs git, gh (authenticated), node, and a JDK 25 for ./mvnw.
+# Needs git, gh (authenticated), node, and a JDK 25 for ./mvnw; with -doi, also Python 3 and curl.
 
 set -euo pipefail
 
@@ -33,10 +35,12 @@ REFERENCES=(
   remoto-core/src/test/resources/br/remoto/core/engine/legacy/public-scenarios.properties
 )
 ENGINE_SOURCE=remoto-core/src/main/java/br/remoto/core/engine/legacy/LegacyEngine.java
+PYREMOTO=python/src/pyremoto/__init__.py
 ZENODO_WAIT_SECONDS=600
 
 DOI=false
 DRY_RUN=false
+PYPI=true
 BUMP=""
 SINCE=""
 MODE=release
@@ -49,13 +53,14 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -doi|--doi) DOI=true ;;
     -dry-run|-dryrun|--dry-run) DRY_RUN=true ;;
+    -no-pypi|--no-pypi) PYPI=false ;;
     -patch|--patch) BUMP=patch ;;
     -minor|--minor) BUMP=minor ;;
     -major|--major) BUMP=major ;;
     -since|--since) shift; [ $# -gt 0 ] || die "-since needs a commit"; SINCE=$1 ;;
     -doi-only|--doi-only) shift; [ $# -gt 0 ] || die "-doi-only needs a tag, like v4.1.0"; MODE=archive; TAG_ARG=$1 ;;
     -print-doi|--print-doi) shift; [ $# -gt 0 ] || die "-print-doi needs a tag, like v4.0.0"; MODE=print; TAG_ARG=$1 ;;
-    -h|-help|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|-help|--help) sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die "unknown option: $1 (see -help)" ;;
   esac
   shift
@@ -187,6 +192,7 @@ JS
 # ------------------------------------------------------------------------------------------------
 version_of_pom() { ./mvnw -B -q help:evaluate -Dexpression=project.version -DforceStdout 2>/dev/null; }
 engine_at() { git show "$1:$ENGINE_SOURCE" 2>/dev/null | sed -n 's/.*String VERSION = "\([^"]*\)".*/\1/p'; }
+pyremoto_at() { git show "$1:$PYREMOTO" 2>/dev/null | sed -n 's/^__version__ = "\([^"]*\)".*/\1/p'; }
 semver_ok() { [[ $1 =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; }
 # 0 if $1 > $2, both X.Y.Z
 semver_gt() {
@@ -221,18 +227,46 @@ wait_for_doi() {
   return 1
 }
 
+# What the notes of the release say about its files.
+run_without_building() {
+  cat <<EOF
+
+## Run it without building
+
+- **From Python:** \`pip install pyremoto\` brings the runner, Java and the public scenarios. Without PyPI, download
+  the \`.whl\` below and give its name to \`pip install\`.
+- **The simulator and the command line** need Java 25. Download the source code of this release, extract it, put the two
+  \`.jar\` files in the extracted folder, and run them there:
+
+\`\`\`bash
+java -jar remoto-web-$1.jar     # the simulator, at http://localhost:8081/simulator/
+java -jar remoto-cli-$1.jar run scenarios/legacy-soleus-contraction.json --duration-ms 500 -o results/soleus
+\`\`\`
+
+\`THIRD-PARTY-$1.zip\` has the libraries inside the two programs, their licences and the source code of JFreeChart.
+\`sha256sum -c SHA256SUMS.txt\` checks the files.
+EOF
+}
+
 # Publish the GitHub release of a tag (Zenodo archives it), wait for the DOI and record it.
 archive() {
-  local tag=$1 version=${1#v} notes doi date
+  local tag=$1 version=${1#v} notes doi date files
   git rev-parse -q --verify "refs/tags/$tag" >/dev/null || die "there is no tag $tag"
   if gh release view "$tag" >/dev/null 2>&1; then
     say "the GitHub release $tag already exists; waiting for its DOI"
   else
+    files=target/release-$version
     notes=$(mktemp)
-    js section "$version" > "$notes"
-    gh release create "$tag" --verify-tag --title "ReMoto $version" --notes-file "$notes"
-    rm -f "$notes"
-    say "published the GitHub release $tag; Zenodo archives it from there"
+    if ! scripts/release-files.sh "$tag" "$files"; then
+      say "the GitHub release $tag was not published, because its files are not complete. The missing ones can be put in"
+      say "$files by hand (see the top of scripts/release-files.sh). Then run"
+      say "    scripts/deploy.sh -doi-only $tag"
+      return 1
+    fi
+    { js section "$version"; run_without_building "$version"; } > "$notes"
+    gh release create "$tag" --verify-tag --title "ReMoto $version" --notes-file "$notes" "$files"/*
+    rm -rf "$notes" "$files"
+    say "published the GitHub release $tag, with its files; Zenodo archives it from there"
   fi
   if ! doi=$(wait_for_doi "$tag"); then
     say "Zenodo has not published a DOI for $tag yet. Nothing is lost: run"
@@ -340,6 +374,14 @@ if [ -n "$RESULT_COMMITS" ]; then
 fi
 [ "$ENGINE_LOGGED" = "$ENGINE_NOW" ] || problem "CHANGELOG.md says engine ${ENGINE_LOGGED:-(none)} under Unreleased, the code says $ENGINE_NOW"
 
+# pyremoto carries the runner, so each release is another package, and PyPI takes each version once.
+PY_NOW=$(pyremoto_at HEAD)
+[ "$PY_NOW" != "$(pyremoto_at "$PREV")" ] \
+  || problem "pyremoto is still $PY_NOW, its version in $LAST_TAG: raise __version__ in $PYREMOTO"
+if $PYPI && [ "$(gh variable get PYPI_PUBLISH 2>/dev/null || true)" != true ]; then
+  problem "pyremoto does not go to PyPI, and the guide says pip install pyremoto: see RELEASING.md, or use -no-pypi"
+fi
+
 # The number.
 IFS=. read -r LMAJ LMIN LPAT <<< "$LAST_VERSION"
 case "$BUMP" in
@@ -371,6 +413,7 @@ RELEASED_AT="$(LC_ALL=C date '+%F, %-I:%M %p') UTC$(date '+%:z')"
 echo
 echo "  release           $RELEASE   (tag v$RELEASE, previous $LAST_TAG)"
 echo "  engine version    $ENGINE_NOW"
+echo "  pyremoto          $PY_NOW$($PYPI || echo '   (not on PyPI)')"
 echo "  then master is    $NEXT"
 echo "  DOI on Zenodo     $($DOI && echo yes || echo 'no (add later with -doi-only v'"$RELEASE"')')"
 if [ -n "$RESULT_COMMITS" ]; then

@@ -81,10 +81,10 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     ``param`` itself. ``out`` keeps ``sweep.csv`` (and ``sweep-summary.csv``, and with
     ``keep_runs`` each run); without it a temporary folder is used and removed.
 
-    >>> rows = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
+    >>> rows = sweep_local("legacy-soleus-contraction", "seed", [1, 2, 3],
     ...                    {"rate": "rate_mean(spikes-SOL,300,1000)"}, duration_ms=1000)
     >>> [row["rate"] for row in rows]
-    >>> rows = sweep_local("scenarios/legacy-soleus-contraction.json",
+    >>> rows = sweep_local("legacy-soleus-contraction",
     ...                    measures={"force": "mean(force-SOL)"},
     ...                    design=[{"durationMs": 60, "seed": 1}, {"durationMs": 80, "seed": 2}])
     """
@@ -124,16 +124,15 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
                              " already the seeds")
         if "seed" in named:
             raise ValueError("with seeds, 'seed' is the column of the seed of each run, not a measure")
+    scenario_path = None if isinstance(scenario, Scenario) else scenario_file(scenario)
     jar_path = _find_jar(jar)
     java_exe = _find_java(java)
     # the runner names each column m0, m1...: a measure written without a name would be named by
     # its own text, commas and all
     columns = {f"m{i}": name for i, name in enumerate(named)}
     with tempfile.TemporaryDirectory(prefix="remoto-sweep-") as tmp:
-        if isinstance(scenario, Scenario):
+        if scenario_path is None:
             scenario_path = scenario.save(Path(tmp) / "scenario.json")
-        else:
-            scenario_path = scenario_file(scenario)
         out_dir = Path(out) if out is not None else Path(tmp) / "sweep"
         cmd = [str(java_exe), "-jar", str(jar_path), "sweep", str(scenario_path)]
         if design is None:
