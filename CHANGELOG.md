@@ -65,6 +65,11 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     so do `Scenario.load`, `run_local`, `sweep_local` and `Client` in pyremoto, and the page, for a link to one.
   - A clone that someone saved, copied or imported has its own configuration and keeps running.
 
+### Fixed
+
+- `remoto converge` wrote its numbers with a comma on a system in Portuguese (`1,900 ms`), and the files, the options and
+  the other commands have the point: the point is the decimal mark of the command line on any system (issue #181).
+
 ## 4.9.0 (2026-12-23, 10:52 AM UTC-03:00)
 
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.

@@ -11,6 +11,7 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -100,7 +101,7 @@ class CliEntryTest {
                 List.of("converge", file), List.of("validate", file))) {
             java.io.PrintStream out = System.out;
             java.io.PrintStream err = System.err;
-            java.io.ByteArrayOutputStream said = new java.io.ByteArrayOutputStream();
+            ByteArrayOutputStream said = new ByteArrayOutputStream();
             int exit;
             try (var stream = new java.io.PrintStream(said, true, StandardCharsets.UTF_8)) {
                 System.setOut(stream);
@@ -128,24 +129,46 @@ class CliEntryTest {
     }
 
     /**
-     * Through a pipe, as pyremoto and Git Bash read it, the accents arrive in UTF-8. On Windows they
-     * arrived in cp1252 and were read as '?' (G24); on Linux and macOS this held already.
+     * Through a pipe, as pyremoto and Git Bash read it, what is not ASCII arrives in UTF-8. On Windows
+     * it arrived in cp1252 and was read as '?' (G24); on Linux and macOS this held already.
      */
     @Test
     void throughAPipeTheOutputIsUtf8() throws Exception {
-        Path bad = tmp.resolve("ruim.json");
-        Files.writeString(bad, "{\"name\":\"\",\"schemaVersion\":1,\"durationMs\":-1,\"stepMs\":0.05}");
-        Path java = Path.of(System.getProperty("java.home"), "bin", "java");
-        Process p = new ProcessBuilder(java.toString(), "-cp", System.getProperty("java.class.path"),
-                RemotoCli.class.getName(), "validate", bad.toString())
-                .redirectErrorStream(true).start();
-        byte[] out;
+        Path bad = tmp.resolve("bad.json");
+        Files.writeString(bad, "{\"name\":\"x\",\"schemaVersion\":1,\"seed\":1,\"durationMs\":10,\"stepMs\":0.05,"
+                + "\"engine\":\"µ\"}");
+        Output r = remoto(List.of(), "validate", bad.toString());
+        assertThat(r.code()).isEqualTo(2);
+        assertThat(r.text()).contains("invalid").contains("unknown engine \"µ\"");
+    }
+
+    /**
+     * On a system in Portuguese {@code converge} wrote "0,1 s" in the middle of English text, and the
+     * decimal mark of the files and of the options is the point (issue #181).
+     */
+    @Test
+    void onASystemInPortugueseTheDecimalMarkIsThePoint() throws Exception {
+        Output r = remoto(List.of("-Duser.language=pt", "-Duser.country=BR"), "converge",
+                Path.of("..", "scenarios", "legacy-soleus-contraction.json").toString(), "--duration-ms", "5",
+                "--refinements", "2", "--seeds", "1", "--threads", "1");
+        assertThat(r.code()).as(r.text()).isIn(0, 3);
+        assertThat(r.text()).containsPattern("step 0\\.05 +\\d+\\.\\d s of wall clock").doesNotContainPattern("\\d,\\d");
+    }
+
+    private record Output(int code, String text) {
+    }
+
+    /** The command line as a program, in a JVM of its own, with what it writes read through a pipe. */
+    private static Output remoto(List<String> jvm, String... args) throws Exception {
+        List<String> command = new ArrayList<>();
+        command.add(Path.of(System.getProperty("java.home"), "bin", "java").toString());
+        command.addAll(jvm);
+        command.addAll(List.of("-cp", System.getProperty("java.class.path"), RemotoCli.class.getName()));
+        command.addAll(List.of(args));
+        Process p = new ProcessBuilder(command).redirectErrorStream(true).start();
         try (InputStream in = p.getInputStream()) {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            in.transferTo(bytes);
-            out = bytes.toByteArray();
+            String text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            return new Output(p.waitFor(), text);
         }
-        assertThat(p.waitFor()).isEqualTo(2);
-        assertThat(new String(out, StandardCharsets.UTF_8)).contains("invalid");
     }
 }

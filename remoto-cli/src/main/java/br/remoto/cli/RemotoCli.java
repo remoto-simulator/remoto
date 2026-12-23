@@ -19,6 +19,7 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * ReMoto without a server: it runs the same JSON scenarios of the site, for scripts, a cluster or HPC.
@@ -41,6 +42,9 @@ public final class RemotoCli implements Runnable {
         Charset errCharset = charset(System.getProperty("stderr.encoding"), System.getProperty("native.encoding"));
         System.setOut(new PrintStream(new BufferedOutputStream(new FileOutputStream(FileDescriptor.out)), true, outCharset));
         System.setErr(new PrintStream(new BufferedOutputStream(new FileOutputStream(FileDescriptor.err)), true, errCharset));
+        // the point as the decimal mark on a system in any language: the texts are in English, and the
+        // files and the options have it already (issue #181)
+        Locale.setDefault(Locale.Category.FORMAT, Locale.ROOT);
         CommandLine cli = commandLine();
         cli.setOut(new PrintWriter(new OutputStreamWriter(System.out, outCharset), true));
         cli.setErr(new PrintWriter(new OutputStreamWriter(System.err, errCharset), true));
