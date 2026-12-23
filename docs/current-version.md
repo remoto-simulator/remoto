@@ -1188,7 +1188,9 @@ original:
   discharges of a run of A11 and the twitch of each unit go to MyoGen 0.13.0, which simulates the surface
   EMG of a grid of 64 electrodes over a cylindrical tibialis anterior; the example decomposes that EMG and
   measures the decomposition against the true discharges (`MODEL-NOTES.md`, section 34). MyoGen is
-  AGPL-3.0-or-later: it is not a dependency of pyremoto, and nothing of it is in the repository.
+  AGPL-3.0-or-later: it is not a dependency of pyremoto, and no file of it is in the repository. The
+  equations of the continuous-kinetics membrane came from two of its mechanisms, whose use the NER
+  Lab authorized (issue #11; `MODEL-NOTES.md`, section 43).
 - **The EMG of a grid of electrodes from a run** (`grid_emg` and `GridEMG` of pyremoto, issue #165):
   the monopolar EMG of a grid of 13 × 5 electrodes over a muscle of a finished run, made from the
   discharges of its units and their places in the section of the muscle, through the planar volume
@@ -1597,8 +1599,8 @@ original:
   "nucleus:type" → `from` and `to`, in mS/cm², from the first to the last motoneuron of the type).
   It is the maximal conductance of the somatic persistent sodium current, the one the pulse
   membrane does not have, interpolated linearly over the type like the other per-unit parameters.
-  The range is that of the published parameter set the membrane transcribes, 0.00043 to
-  0.00067 S/cm², which grades it along the whole pool, and the engine had it fixed in the code.
+  The range is that of the parameter set that the MyoGen simulator calls NERLab, 0.00043 to
+  0.00067 S/cm² (`MODEL-NOTES.md`, section 43), which grades it along the whole pool, and the engine had it fixed in the code.
   **Without the key it runs along the pool**, from 0.43 mS/cm² at the first motoneuron to 0.67 at
   the last, linear in the position (the S, then the FR, then the FF), and the screen shows the
   values of each type, those of where it starts and ends in the pool: in `legacy-bistability`
@@ -1613,7 +1615,7 @@ original:
   motoneuron of the type). The slow potassium gate of that membrane opens at the rate
   3.5 / (exp((V½ − v) / 4) + 1), with v measured from rest, and this is V½: the potential at which
   the opening rate is half its maximum. The engine had it fixed in the code at 55 mV, the value of
-  the parameter set the membrane transcribes, and that is the default in every type, so a scenario
+  MyoGen, where the equations of the membrane come from, and that is the default in every type, so a scenario
   without the key gives the same result, bit for bit. A lower value makes the conductance behind
   the afterhyperpolarization open at lower potentials. The slope and the closing rate are not
   editable. The key is written only for a type whose values are not the default (issue #90).

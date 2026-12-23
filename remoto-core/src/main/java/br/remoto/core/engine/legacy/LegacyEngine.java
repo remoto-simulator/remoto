@@ -82,7 +82,7 @@ public final class LegacyEngine implements SimulationEngine {
      *   them.</li>
      *   <li>{@code gnp1}: the persistent sodium of the continuous-kinetics membrane runs along the
      *   pool by default, from 0.43 mS/cm² at its first motoneuron to 0.67 at its last, as in the
-     *   published parameter set the membrane transcribes (issue #79). It ran over that whole range
+     *   parameter set that the MyoGen simulator calls NERLab (issue #79). It ran over that whole range
      *   in each type, from the first to the last of the S, then again in the FR and in the FF, so
      *   the largest S had 0.67 and the smallest FR, with the same soma, 0.43. Only the
      *   continuous membrane reads it; of the public scenarios, only {@code legacy-bistability}

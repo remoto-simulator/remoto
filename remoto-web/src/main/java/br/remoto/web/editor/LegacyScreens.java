@@ -922,16 +922,16 @@ public final class LegacyScreens {
                         "Columns \"from\"/\"to\": values for the first and the last motoneuron of each type.",
                         "Soma persistent sodium conductance: only the continuous kinetics have this current. By default"
                                 + " it runs along the pool, from " + NeuronVO.PERSISTENT_SODIUM_FIRST + " mS/cm² at its first"
-                                + " motoneuron to " + NeuronVO.PERSISTENT_SODIUM_LAST + " at its last, as in the published"
-                                + " parameter set of that membrane, so the values of each type are those of where it starts"
-                                + " and ends in the pool. Up to ReMoto 4.4 they were " + NeuronVO.PERSISTENT_SODIUM_FIRST
+                                + " motoneuron to " + NeuronVO.PERSISTENT_SODIUM_LAST + " at its last, as in the NERLab"
+                                + " parameter set of the MyoGen simulator, so the values of each type are those of where"
+                                + " it starts and ends in the pool. Up to ReMoto 4.4 they were " + NeuronVO.PERSISTENT_SODIUM_FIRST
                                 + " to " + NeuronVO.PERSISTENT_SODIUM_LAST + " in each type (issue #79).",
                         "Slow potassium activation potential: only the continuous kinetics read it. It is the potential,"
                                 + " measured from rest, at which the opening rate of the slow potassium gate, the"
                                 + " conductance behind the afterhyperpolarization, is half its maximum. The default, "
-                                + NeuronVO.SLOW_POTASSIUM_ACTIVATION + " mV in every type, is the value of the published"
-                                + " parameter set of that membrane; a lower value makes the conductance open at lower"
-                                + " potentials (issue #90).",
+                                + NeuronVO.SLOW_POTASSIUM_ACTIVATION + " mV in every type, is the value of the MyoGen"
+                                + " simulator, where the equations of that membrane come from; a lower value makes the"
+                                + " conductance open at lower potentials (issue #90).",
                         "Signals stored (membrane potentials, conductances, injected current) appear in the results;"
                                 + " by default, the first and the middle motoneuron of each type.",
                         "Blocked fraction of the pool: a fraction from 0 (none, as in the original) to 1 of the"

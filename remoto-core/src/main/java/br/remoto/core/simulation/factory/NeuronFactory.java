@@ -362,9 +362,9 @@ public class NeuronFactory
 	 * channels share come from the same values (already scaled by area, in nS here), and the
 	 * persistent sodium, which the original model does not have, from its own gradient.
 	 *
-	 * <p>The persistent sodium comes from the published parameter set of the model this membrane
-	 * transcribes: it has a gradient of its own, which is why it is not a fraction of the fast
-	 * sodium. The source grades it along a curve; here the interpolation is linear, like every other
+	 * <p>The persistent sodium comes from the parameter set that the MyoGen simulator calls NERLab
+	 * (section 43 of the model notes): it has a gradient of its own, which is why it is not a fraction
+	 * of the fast sodium. MyoGen grades it along a curve; here the interpolation is linear, like every other
 	 * per-unit parameter of the ReMoto, until the comparison of the f-I curve says whether the curve
 	 * shape matters. Its two ends are those of the type, in mS/cm² ({@link NeuronVO#getPersistentSodium1},
 	 * scenario settings "persistentSodium"); divided by 1000 they are S/cm². An end the type does not

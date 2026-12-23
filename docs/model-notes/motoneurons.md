@@ -20,6 +20,8 @@ notes, so a section cited here and not found here is in the
 - With `gammaCa` 0, the default, the pulse membrane has no persistent current and the pool shows no
   ΔF. The ΔF of young people comes only when the calcium current turns on near the threshold of the
   spike, and it does not converge in the step, so no clone has it (sections 17 and 17.1).
+- The equations of the continuous membrane come from the MyoGen simulator, and the source of their
+  constants is not known (section 43).
 
 **What it changes for who uses the model**
 
@@ -947,3 +949,64 @@ the soma and 3.5 to 5.7 in the dendrite, against 5.0 to 6.8 and 5.3 to 6.5.
 has five. The secant fits the peak only. `THRESHOLDCA` is scaled per type through the tables, so each
 unit draws its own about the merged value (CV 0.01) and the threshold of the spike draws apart from
 it. The isolated units are S units of seed 1.
+
+## 43. Where the continuous membrane comes from (issue #191)
+
+**Its equations come from two mechanisms of the MyoGen simulator, and some of its values from the
+parameter set that MyoGen calls NERLab.** MyoGen (Sîmpetru et al., 2026,
+doi:10.1038/s41467-026-79273-3; https://github.com/NsquaredLab/MyoGen) models the motoneuron in NEURON.
+The class `ContinuousMotoneuronMembrane` has the equations of `napp.mod` and of `caL.mod`, whose use the
+NER Lab authorized (issue #11). No file of MyoGen is in this repository.
+
+**What was compared,** on 23/12/2026, line by line, each file at the last commit that had changed it:
+
+| File of MyoGen | Commit | What ReMoto has of it |
+|---|---|---|
+| `myogen/simulator/nmodl_files/napp.mod` | ab3016750a (27/11/2025) | the gates of the soma (m, h, p, n and r), their rates and the powers in the conductances; the 27 constants of the rates, all equal; the closing rate of the slow potassium, 0.05 per ms |
+| `myogen/simulator/nmodl_files/caL.mod` | 9ce9398819 (30/08/2025) | the gate L of the dendrite: its steady state, a time constant that does not depend on the potential, and the gain that multiplies the conductance (`gama` there, `gammaCa` here) |
+| `myogen/config/alpha_mn_default.yaml`, the block `nerlab` | 30f9b9a363 (07/11/2026) | the ends of the persistent sodium, 0.00043 and 0.00067 S/cm²; the potentials measured from rest; the defaults of the class: E_Na 120, E_K −10 and E_Ca 140 mV, and the shift of the potential of the rates, 0 in the soma and 35 mV in the dendrite, the first value of its range |
+
+The defaults of the two `.mod` files for the conductances and for the potentials are others, and ReMoto
+does not use them. The constants of the rates, and the ends of the ranges of the block, are the same in
+every version of the three files.
+
+**What ReMoto changed.**
+
+- *The integration.* The gates advance as with the method `cnexp` of the two mechanisms. The potentials
+  advance by 4th-order Runge-Kutta, as in the pulse membrane, with the gates frozen in the step, the
+  dendrite first and then the soma, and are kept between −16 and 120 mV.
+- *The cell.* The two compartments, their capacitances, their leaks and the conductance between them are
+  those of the pulse membrane, from the geometry of the scenario. The leaks of the two mechanisms are not
+  used.
+- *The spike.* It is the upward crossing of 40 mV, outside the refractory period, and there is no other
+  until the soma falls below 20 mV (engine `ap1`). MyoGen counts a spike at 50 mV by default.
+- *Three values that MyoGen grades along the pool are the same in every motoneuron here:*
+
+  | Value | MyoGen, from the first to the last | ReMoto |
+  |---|---|---|
+  | closing rate of the slow potassium | 0.018 to 0.063 per ms | 0.05 per ms |
+  | time constant of the gate L | 90 to 47 ms | 60 ms |
+  | shift of the potential of the gate L | 35 to 34 mV | 35 mV |
+
+- *The persistent sodium* runs in a straight line along the pool (issue #79). In MyoGen, by default, it
+  runs between the same ends along an exponential, which at the middle of the pool is 0.556 mS/cm²,
+  against 0.550.
+- *The other maximal conductances and the three equilibrium potentials* come from the tables of the
+  scenario. In the ten public scenarios with this membrane the potentials are those of the block.
+- *Two controls were added:* the potential of activation of the slow potassium can be edited, per type of
+  motoneuron (issue #90), and one factor scales the persistent currents of a pool (issue #108, section 10).
+
+The block also has a range for the activation of the fast sodium (`mact`, 13 to 20 mV), but the rates of
+`napp.mod` do not read it: they take 15 mV for every motoneuron, as ReMoto does.
+
+**What is not known.**
+
+- *Where the constants come from.* The header of `napp.mod` is that of the mechanism `hh.mod` of NEURON,
+  about the giant axon of the squid; the comment of `caL.mod` is empty; and the block `nerlab` gives no
+  source. The list of sources of MyoGen (`docs/literature.md`) names the set only to give its ΔF, 0.2
+  spikes/s, next to the 4.80 of people in Beauchamp et al. (2023, doi:10.1088/1741-2552/acb1d7).
+- *Which version was read* when the class was written, on 26/11/2026. It was not recorded.
+- *Where the 60 ms of the gate L come from.* It is a value inside the range of MyoGen, and it is in none
+  of the three files. It was not recorded either.
+
+No equation, constant, result or default changes with this section.

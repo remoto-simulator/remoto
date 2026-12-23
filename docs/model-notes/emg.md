@@ -1037,10 +1037,11 @@ muscle, fat and skin (the volume conductor of Farina, Mesin, Martina and Merlett
 Biomed Eng 51:415, doi:10.1109/TBME.2003.820998, as its documentation cites it), its fibres given to
 motor units by territories whose areas grow with the recruitment threshold given to each unit. It
 declares the license AGPL-3.0-or-later; ReMoto and pyremoto are MIT. So, as with MUedit in section 33,
-nothing of MyoGen is in the repository: pyremoto neither imports it nor lists it among its dependencies
+no file of MyoGen is in the repository: pyremoto neither imports it nor lists it among its dependencies
 (a test checks both), and only the example `python/examples/myogen_hdemg.py` imports it, from an
 environment where it was installed apart. Whoever distributes the two together distributes a work under
-the AGPL.
+the AGPL. This is about the EMG: the equations of the continuous membrane of the motoneuron came from two
+mechanisms of MyoGen, whose use the NER Lab authorized (issue #11; section 43).
 
 **Installing it.** Its wheels on PyPI are for Linux and macOS; the source builds extensions in Cython and
 the NMODL mechanisms of NEURON, and on Windows its README asks for the C++ build tools of Microsoft and

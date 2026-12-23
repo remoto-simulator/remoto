@@ -5,31 +5,40 @@ import br.remoto.core.model.synapse.SynapseGroup;
 import java.util.function.DoubleUnaryOperator;
 
 /**
- * Motoneurônio de dois compartimentos com cinética contínua: a mesma topologia de
- * {@link MotoneuronMembrane} — soma e dendrito acoplados —, com as condutâncias iônicas descritas
- * por comportas de Hodgkin-Huxley integradas a cada passo, em vez dos pulsos de duração fixa de
- * Destexhe (1997).
+ * A motoneuron of two compartments with continuous kinetics: the topology of {@link MotoneuronMembrane},
+ * a soma and a dendrite that are coupled, with the ionic conductances given by Hodgkin-Huxley gates
+ * integrated at each step, instead of the pulses of fixed duration of Destexhe (1997).
  *
- * <p>No soma são cinco comportas: sódio rápido (m³h), sódio persistente (p³), potássio rápido
- * (n⁴) e potássio lento (r²). No dendrito, a comporta L do cálcio tipo L, cuja condutância é
- * escalada pelo ganho de neuromodulação γ. A diferença que importa em relação ao modelo de pulso
- * é que a corrente persistente passa a ser um estado da membrana, e não um evento disparado pelo
- * limiar do soma: é daí que vêm os platôs de despolarização e a biestabilidade.
+ * <p>The soma has five gates: the activation and the inactivation of the fast sodium (m³h), the
+ * persistent sodium (p³), the fast potassium (n⁴) and the slow potassium (r²). The dendrite has the gate
+ * L of the L-type calcium, whose conductance is scaled by the gain of neuromodulation γ. What sets it
+ * apart from the pulse model is that the persistent current is a state of the membrane, and not an event
+ * started by the threshold of the soma: the plateau potentials and the bistability come from it.
  *
- * <p><b>Unidades.</b> As mesmas do resto do ReMoto: potenciais medidos a partir do repouso (mV),
- * condutâncias em µS, capacitâncias em nF e correntes em nA. É também a convenção em que o
- * conjunto de parâmetros de origem está escrito, com E_Na = 120, E_K = −10 e a fuga revertendo no
- * repouso.
+ * <p><b>Where the equations come from.</b> From two mechanisms of the MyoGen simulator (Sîmpetru et al.,
+ * 2026, doi:10.1038/s41467-026-79273-3; https://github.com/NsquaredLab/MyoGen), whose use the NER Lab
+ * authorized (issue #11): {@code napp.mod}, the five gates of the soma, and {@code caL.mod}, the gate of
+ * the dendrite, both in {@code myogen/simulator/nmodl_files}. The constants of the rates are the ones of
+ * those files. The default potentials of this class, and the range of the persistent sodium, are the
+ * ones of the parameter set that MyoGen calls NERLab, the block {@code nerlab} of
+ * {@code myogen/config/alpha_mn_default.yaml}. The three files were compared with this class on
+ * 2026-12-23, at the last commit that had changed each one: {@code napp.mod} at ab3016750a,
+ * {@code caL.mod} at 9ce9398819 and {@code alpha_mn_default.yaml} at 30f9b9a363. Section 43 of the model
+ * notes has what ReMoto changed and what is not known.
  *
- * <p><b>Integração.</b> As comportas avançam por Euler exponencial, que é a solução exata de
- * x' = (x∞ − x)/τ com v congelado no passo — o mesmo que o método {@code cnexp} das formulações
- * de origem. Os potenciais avançam por Runge-Kutta de 4ª ordem, como no modelo de pulso, com as
- * comportas congeladas dentro do passo. O dendrito é integrado primeiro, com o potencial do soma
- * do passo anterior, e depois o soma, com o dendrito já atualizado.
+ * <p><b>Units.</b> Those of the rest of ReMoto: potentials measured from rest (mV), conductances in µS,
+ * capacitances in nF and currents in nA. The NERLab set measures the potentials from rest too, with E_Na
+ * 120, E_K −10 and the leak reversing at rest.
  *
- * <p><b>Disparo.</b> Aqui o potencial de ação é produzido pela própria dinâmica, então
- * {@link #fireSoma(double)} apenas registra o instante, para quem cuida do axônio e das colisões,
- * e {@link #checkPersistentInwardCurrent(double)} não faz nada: a PIC é contínua.
+ * <p><b>Integration.</b> The gates advance by exponential Euler, the exact solution of x' = (x∞ − x)/τ
+ * with v frozen in the step, which is what the method {@code cnexp} of the two mechanisms does. The
+ * potentials advance by 4th-order Runge-Kutta, as in the pulse model, with the gates frozen inside the
+ * step. The dendrite is integrated first, with the potential of the soma of the step before, and then the
+ * soma, with the dendrite already updated.
+ *
+ * <p><b>Firing.</b> Here the dynamics make the action potential, so {@link #fireSoma(double)} only keeps
+ * the instant, for what looks after the axon and the collisions, and
+ * {@link #checkPersistentInwardCurrent(double)} does nothing: the PIC is continuous.
  *
  * <p><b>A spike is an action potential</b> (engine {@code ap1}). The soma reports one when its
  * potential crosses {@link #SPIKE_LEVEL} upwards, outside the refractory period, and not again
@@ -68,7 +77,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
      */
     static final double REARM_LEVEL = SPIKE_LEVEL / 2;
 
-    // Coeficientes das taxas α e β, na convenção de potencial relativo ao repouso.
+    // The constants of the rates α and β, those of napp.mod of MyoGen; the potentials are from rest.
     private static final double M_ALPHA_A = 0.64, M_ALPHA_V = 15.0, M_ALPHA_K = 4.0;
     private static final double M_BETA_A = 0.56, M_BETA_V = 40.0, M_BETA_K = 5.0;
     private static final double H_ALPHA_A = 0.928, H_ALPHA_V = 17.0, H_ALPHA_TAU = 18.0;
@@ -80,7 +89,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
     private static final double R_ALPHA_A = 3.5, R_ALPHA_K = 4.0;
     /** Default half-activation of the opening rate of the slow potassium gate (mV). */
     public static final double R_ALPHA_V = 55.0;
-    /** Meia-ativação da comporta L, relativa a {@link #vTraubDend} (mV). */
+    /** Half-activation of the gate L, above {@link #vTraubDend} (mV), as in caL.mod of MyoGen. */
     private static final double L_HALF = -30.0;
 
     private final MembraneSettings settings;
@@ -297,7 +306,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         return (iIonic + iSynaptic + iDendrite + iLeak + iInjected) / capacitanceSoma;
     }
 
-    // --- taxas, na forma das equações de origem -------------------------------------------
+    // --- the rates, in the form of napp.mod and caL.mod of MyoGen ---------------------------
 
     private double alphaM(double v) {
         return M_ALPHA_A * vtrap(M_ALPHA_V - (v - vTraubSoma), M_ALPHA_K);
@@ -339,7 +348,7 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
         return 1 / (StrictMath.exp(-((v - vTraubDend) - L_HALF)) + 1);
     }
 
-    /** Evita o 0 no denominador das taxas, como na formulação de origem. */
+    /** Keeps the 0 out of the denominator of the rates, as the function of the same name of napp.mod. */
     static double vtrap(double x, double y) {
         if (Math.abs(x / y) < 1e-6) {
             return y * (1 - x / y / 2);
@@ -628,9 +637,9 @@ public final class ContinuousMotoneuronMembrane implements MotoneuronMembraneMod
 
     /**
      * The potential, above the reference of the gates, at which the opening rate of the slow
-     * potassium gate is half its maximum (mV); {@value #R_ALPHA_V} in the parameter set this membrane
-     * transcribes. A lower value makes the conductance behind the afterhyperpolarization open at
-     * lower potentials (issue #90).
+     * potassium gate is half its maximum (mV); {@value #R_ALPHA_V} in MyoGen, where the equations of
+     * this membrane come from. A lower value makes the conductance behind the afterhyperpolarization
+     * open at lower potentials (issue #90).
      */
     public double slowPotassiumActivation() {
         return rAlphaV;

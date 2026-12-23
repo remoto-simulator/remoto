@@ -309,5 +309,6 @@ changes. A new section takes the next number, in the file of its theme.
   - <a name="423-the-rules"></a>[42.3 The rules](docs/model-notes/calibration-and-person.md#423-the-rules)
   - <a name="424-the-provisional-decisions"></a>[42.4 The provisional decisions](docs/model-notes/calibration-and-person.md#424-the-provisional-decisions)
   - <a name="425-the-dated-notes"></a>[42.5 The dated notes](docs/model-notes/calibration-and-person.md#425-the-dated-notes)
+- <a name="43-where-the-continuous-membrane-comes-from-issue-191"></a>[43. Where the continuous membrane comes from (issue #191)](docs/model-notes/motoneurons.md#43-where-the-continuous-membrane-comes-from-issue-191)
 
 <!-- end of the index -->

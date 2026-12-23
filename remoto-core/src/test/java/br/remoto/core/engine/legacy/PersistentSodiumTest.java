@@ -38,7 +38,7 @@ class PersistentSodiumTest {
     private static final int POOL = 900;
 
     /**
-     * The default runs along the pool, as in the published parameter set (engine gnp1): from the
+     * The default runs along the pool, as in the NERLab set of MyoGen (engine gnp1): from the
      * largest S to the smallest FR it goes one position further, and the values of each type are
      * those of where it starts and ends in the pool.
      */

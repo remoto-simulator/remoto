@@ -934,9 +934,11 @@ measures the agreement with the edited and with the automatic discharges of MUed
 
 MyoGen (https://github.com/NsquaredLab/MyoGen) simulates the surface EMG of a grid of electrodes over
 a cylindrical muscle from the discharges of its motor units. It is licensed AGPL-3.0-or-later, so it is
-not a dependency of pyremoto and nothing of it is in this repository:
+not a dependency of pyremoto and no file of it is in this repository:
 `python/examples/myogen_hdemg.py` imports it from an environment where it was installed apart
-(`pip install myogen==0.13.0`). The example gives MyoGen the discharges of a run of A11 and the twitch
+(`pip install myogen==0.13.0`). The equations of the continuous membrane of the motoneuron came from
+two mechanisms of MyoGen, whose use the NER Lab authorized (issue #11; section 43 of
+`MODEL-NOTES.md`). The example gives MyoGen the discharges of a run of A11 and the twitch
 of each unit (the territory of a unit grows with it), makes the EMG of a grid of 64 electrodes over the
 tibialis anterior, decomposes it with `decompose` and pairs the units found with the true ones:
 

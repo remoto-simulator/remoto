@@ -73,6 +73,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   some that were always in Portuguese follow it now: a measure written wrong on the page of a batch, and a value of the
   tables or of the settings that an imported file has wrong.
 
+- **The continuous membrane says where its equations come from** (issue #191; `MODEL-NOTES.md`, section 43). They came
+  from two mechanisms of the MyoGen simulator, `napp.mod` and `caL.mod`, whose use the NER Lab authorized (issue #11),
+  and some of the values from the parameter set that MyoGen calls NERLab. Only a comment of issue #11 said so. Now the
+  code, the editor, the guide and the notes do, and the notes list what ReMoto changed and what is not known: MyoGen
+  gives no source for the constants. The entry of release 4.8.0 on the EMG by MyoGen (issue #133) says that nothing of
+  MyoGen is in the repository: what holds is that no file of it is. No equation, result, reference or default changes.
+
 ### Removed
 
 - **35 calibrated clones that were never compared with people** (issue #195). The original of each is what to use

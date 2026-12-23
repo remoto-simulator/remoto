@@ -5,9 +5,11 @@ discharges that made it (issue #133; section 34 of ``MODEL-NOTES.md``).
 version 0.13.0 on PyPI) simulates the surface EMG of a muscle as a cylinder of layers (bone, muscle,
 fat and skin; the volume conductor of Farina, Mesin, Martina and Merletti, 2004), its fibres given to
 motor units by territories that grow with the threshold of each unit. It is licensed AGPL-3.0-or-later;
-ReMoto and pyremoto are MIT. So nothing of MyoGen is in this repository, and pyremoto neither imports it
+ReMoto and pyremoto are MIT. So no file of MyoGen is in this repository, and pyremoto neither imports it
 nor lists it among its dependencies: this file imports it when it runs, in an environment where it was
-installed apart, and anyone who distributes the two together distributes a work under the AGPL.
+installed apart, and anyone who distributes the two together distributes a work under the AGPL. The
+equations of the continuous membrane of the motoneuron came from two mechanisms of MyoGen, whose use
+the NER Lab authorized (issue #11; section 43 of ``MODEL-NOTES.md``).
 
 **The interface.** MyoGen takes spike trains from outside: ``SurfaceEMG.simulate_surface_emg`` reads a
 ``neo.Block`` with one ``Segment`` per pool and one ``SpikeTrain`` per motor unit, in the order of the

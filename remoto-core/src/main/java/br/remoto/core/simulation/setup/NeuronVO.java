@@ -141,8 +141,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	/**
 	 * Motoneurons, continuous-kinetics membrane: the maximal conductance of the somatic persistent
 	 * sodium at the first and at the last motoneuron of the pool (mS/cm²). It is the range of the
-	 * published parameter set the membrane transcribes, 0.00043 to 0.00067 S/cm², which grades it
-	 * along the whole pool; by default it runs along the pool here too
+	 * parameter set that the MyoGen simulator calls NERLab, 0.00043 to 0.00067 S/cm² (section 43 of
+	 * the model notes), which grades it along the whole pool; by default it runs along the pool here too
 	 * ({@link #persistentSodiumAlongThePool}). Until engine {@code gnp1} each type ran over the whole
 	 * range, so it started over at the first motoneuron of each type (issue #79).
 	 */
@@ -158,7 +158,8 @@ public class NeuronVO extends NeuronProperties implements Comparable
 	/**
 	 * Motoneurons, continuous-kinetics membrane: the default potential at which the opening rate of
 	 * the slow potassium gate is half its maximum (mV above the reference of the gates), the value
-	 * of the parameter set the membrane transcribes, which the engine had fixed in the code (issue #90).
+	 * of the MyoGen simulator, where the equations of the membrane come from (section 43 of the model
+	 * notes), which the engine had fixed in the code (issue #90).
 	 */
 	public static final double SLOW_POTASSIUM_ACTIVATION = 55.0;
 
