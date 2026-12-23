@@ -103,7 +103,8 @@ function title(id, guide) {
 
 /** The rows of the matrix whose scenario is one of the model, or a copy with its profile. */
 function rowsOf(lang) {
-  const html = read(`docs/guide/${lang === 'pt' ? 'pt/' : ''}validity/index.html`);
+  // a row links to its references in its own page, which is another one from here
+  const html = read(`docs/guide/${lang === 'pt' ? 'pt/' : ''}validity/index.html`).replaceAll('href="#', 'href="../validity/#');
   const all = matrixRows(html);
   if (!all.length || all.length !== rowsWritten(html)) fail('the rows of the page of the matrix are not read back');
   const mine = all.filter((row) => {

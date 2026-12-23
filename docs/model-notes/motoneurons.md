@@ -679,7 +679,7 @@ at a lower input than the one that brought it in, and ΔF is positive.
   `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`. A seed draws
   another subject and another trial (section 12).
 - **The measure**: `delta_f` of pyremoto with its defaults, the criteria of Orssatto et al. (2021,
-  doi:10.1007/s11357-021-00415-3): the rate of each unit with 10 spikes or more smoothed by a
+  doi:10.1007/s11357-021-00478-z): the rate of each unit with 10 spikes or more smoothed by a
   polynomial of degree 5; a pair counts when the test unit is recruited 1 s or more after the control
   and derecruited before it, the two smoothed rates correlate with r ≥ 0.7 and the control still
   speeds up by more than 0.5 spikes/s after the test unit comes in; the ΔF of a test unit is the mean

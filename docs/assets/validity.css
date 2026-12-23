@@ -74,6 +74,15 @@
 .vm-fields .vm-result dd { color: var(--ink); }
 .vm-measure code, .vm-status code { overflow-wrap: anywhere; }
 
+/* ---- the references: the name the rows cite, and the work in full under it ---- */
+.vm-refs { list-style: none; max-width: 58rem; margin: 1.6rem 0 0; padding: 0; border-bottom: 2px solid var(--ink); }
+.vm-refs li { padding: .75rem 0 .8rem; border-top: 1px solid var(--rule); font-size: .96rem; line-height: 1.55; color: var(--ink-2); }
+.vm-refs li:first-child { border-top: 2px solid var(--ink); }
+.vm-refs li:target { background: var(--sheet); box-shadow: -1rem 0 0 var(--sheet), 1rem 0 0 var(--sheet); }
+.vm-refs b { color: var(--ink); }
+.vm-ref-as { margin-left: .5rem; font-size: .9em; color: var(--ink-3); }
+.vm-ref { display: block; overflow-wrap: anywhere; }
+
 @media (max-width: 640px) {
   .vm-fields > div { grid-template-columns: 1fr; gap: .1rem; }
   .vm-fields dt { padding-top: 0; }

@@ -1,5 +1,5 @@
 {
-  "about": "The Portuguese of what the page of the validity matrix takes from MODEL-NOTES.md besides the rows: the opening of the section and the names of the columns (scripts/validity-page.mjs). Each key is the English of MODEL-NOTES.md, a paragraph or an item of a list with its line breaks made into spaces. A paragraph that changes there needs its key and its text changed here: the script refuses to build the page without it, and ValidityMatrixTest says so first. The rows stay in English in both pages.",
+  "about": "The Portuguese of what the page of the validity matrix takes from MODEL-NOTES.md besides the rows: the opening of the section, the names of the columns and the few words of the references that are not names or titles (scripts/validity-page.mjs). Each key is the English of MODEL-NOTES.md, a paragraph or an item of a list with its line breaks made into spaces. A paragraph that changes there needs its key and its text changed here: the script refuses to build the page without it, and ValidityMatrixTest says so first. The rows stay in English in both pages.",
   "opening": {
     "What ReMoto reproduces and what it does not, one row per measure: the data it was checked against, the result, the condition of the measure and where the comparison is recorded, with its numbers and its engine. This table decides which measures can be the target of an inference (issue #112). A measure that does not reproduce, or was not checked, is not one. Every new comparison adds or updates a row ([CONTRIBUTING.md](CONTRIBUTING.md)).": "O que o ReMoto reproduz e o que não reproduz, uma linha por medida: os dados com que foi conferido, o resultado, a condição da medida e onde a comparação está registrada, com os seus números e o seu motor. Esta tabela decide quais medidas podem ser alvo de uma inferência (issue #112). Uma medida que não reproduz, ou que não foi conferida, não pode ser. Toda comparação nova acrescenta ou atualiza uma linha ([CONTRIBUTING.md](CONTRIBUTING.md)).",
     "The status is what the comparison found, in its condition only:": "O status é o que a comparação achou, só na condição dela:",
@@ -9,6 +9,12 @@
     "**absent**: the model has no mechanism for the measure;": "**absent**: o modelo não tem mecanismo para a medida;",
     "**not checked**: open data exist and an issue names them, but no comparison has been made.": "**not checked**: existem dados abertos e uma issue os nomeia, mas nenhuma comparação foi feita.",
     "\"As published\" is the public scenario unchanged; a row of a variant names what was changed.": "\"As published\" (como publicado) é o cenário público sem mudança; a linha de uma variante diz o que foi mudado."
+  },
+  "references": {
+    "Data: [": "Dados: [",
+    "Data set, version": "Conjunto de dados, versão",
+    "Data set, ": "Conjunto de dados, ",
+    "Doctoral thesis, ": "Tese de doutorado, "
   },
   "columns": {
     "Measure": "Medida",

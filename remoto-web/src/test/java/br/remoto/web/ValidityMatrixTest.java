@@ -9,9 +9,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -29,7 +31,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * that says where the numbers are (a section of the model notes that exists, an issue, a test class
  * that exists, a file). The opening of the section is the part of the page that is translated: each
  * paragraph and each item of it has its Portuguese in {@code scripts/validity-page-pt.json}, and so
- * has each column and each status.
+ * has each column and each status. After the table comes the list of the works the rows cite, each in
+ * full: a work cited is in the list, and a work of the list is cited.
  *
  * <p>The rules are those of the script, said again in Java so that {@code ./mvnw test} sees them
  * without Node; the CI also runs the script itself ({@code node scripts/validity-page.mjs --check}),
@@ -40,6 +43,7 @@ class ValidityMatrixTest {
     private static final Path ROOT = Path.of("..");
     private static final String NOTES = "MODEL-NOTES.md";
     private static final String TITLE = "## The validity matrix";
+    private static final String REFERENCES = "### References of the matrix";
     private static final List<String> COLUMNS = List.of("Measure", "Scenario", "Reference (licence)",
             "Result: ReMoto against the reference", "Condition", "Status", "Record");
     private static final List<String> STATUSES =
@@ -51,6 +55,10 @@ class ValidityMatrixTest {
     private static final Pattern SECTIONS =
             Pattern.compile("\\bsections? (\\d+(?:\\.\\d+)*(?:(?:, | and )\\d+(?:\\.\\d+)*)*)");
     private static final Pattern NUMBER = Pattern.compile("\\d+(?:\\.\\d+)*");
+    /** A name and a year, as the rows cite a work: "Tracy (2007)", "Farina et al., 2008". */
+    private static final Pattern CITATION =
+            Pattern.compile("\\p{Lu}[\\p{L}'’-]+(?: et al\\.)?(?:, | \\()(?:19|20)\\d\\d(?![\\d-])");
+    private static final Pattern ET_AL = Pattern.compile("\\p{Lu}[\\p{L}'’-]+ et al\\b");
     private static final Pattern DEFINITION = Pattern.compile("^\\*\\*([^*]+)\\*\\*: .*");
 
     @Test
@@ -120,6 +128,40 @@ class ValidityMatrixTest {
         assertThat(ModelNotesTest.sections().keySet())
                 .as("every section the matrix names is a numbered heading of a file of docs/model-notes/")
                 .containsAll(named);
+    }
+
+    @Test
+    void everyWorkTheRowsCiteIsInFullInTheReferences() throws IOException {
+        Matrix matrix = Matrix.read();
+        List<Reference> references = matrix.references;
+        assertThat(references).as("the works under \"%s\"", REFERENCES).isNotEmpty();
+        assertThat(references.stream().map(Reference::name)).as("each work is in the list once").doesNotHaveDuplicates();
+        for (Reference reference : references) {
+            assertThat(reference.full).as("%s: the authors, the year, the title and a link to the work", reference.name)
+                    .matches(".+ \\((19|20)\\d\\d\\)\\. .+\\]\\([a-z]+:.+\\).*");
+        }
+        // a work is cited by its name and by what the rows call it; the longest first: "Crouzier et al. (2018)"
+        // before the "Crouzier et al." it starts with
+        List<String> longestFirst = references.stream().flatMap(r -> Stream.of(r.name, r.called)).distinct()
+                .sorted(Comparator.comparingInt(String::length).reversed()).toList();
+        Set<String> cited = new HashSet<>();
+        for (Row row : matrix.rows) {
+            String text = String.join(" | ", row.cells).replaceAll("`[^`]*`", "x");
+            for (String words : longestFirst) {
+                String without = Reference.citation(words).matcher(text).replaceAll("x");
+                if (!without.equals(text)) {
+                    // more than one work may be under the same words ("others, section 32")
+                    references.stream().filter(r -> words.equals(r.name) || words.equals(r.called)).forEach(r -> cited.add(r.name));
+                }
+                text = without;
+            }
+            // a name and a year, or an "et al." of no work of the list
+            assertThat(Stream.concat(CITATION.matcher(text).results().map(MatchResult::group),
+                    ET_AL.matcher(text).results().map(MatchResult::group)
+                            .filter(name -> references.stream().noneMatch(r -> r.name.contains(name)))).toList())
+                    .as("%s cites a work that is not under \"%s\" of %s", row.where, REFERENCES, NOTES).isEmpty();
+        }
+        assertThat(references.stream().map(Reference::name)).as("no row cites it: it leaves the list").allMatch(cited::contains);
     }
 
     @Test
@@ -246,8 +288,29 @@ class ValidityMatrixTest {
     private record Row(String where, List<String> cells) {
     }
 
-    /** The section of the matrix: its opening by paragraph and item, and its table. */
-    private record Matrix(List<String> opening, List<String> table, List<Row> rows) {
+    /** A work of the list: its name, what the rows call it (the name, most times) and the reference in full. */
+    private record Reference(String name, String called, String full) {
+
+        private static final Pattern ITEM = Pattern.compile("^\\*\\*([^*]+)\\*\\*(?: \\((.+?)\\))?: (.+)$");
+        private static final Pattern NAME_AND_YEAR = Pattern.compile("^(.+) \\((\\d{4}[a-z]?(?:, [A-Z]+)?)\\)$");
+
+        static Reference of(String item) {
+            Matcher parts = ITEM.matcher(item);
+            assertThat(parts.matches()).as("a reference is \"- **Author (year)**: ...\": %s", item).isTrue();
+            return new Reference(parts.group(1), parts.group(2) == null ? parts.group(1) : parts.group(2), parts.group(3));
+        }
+
+        /** "Blum et al. (2017)" is cited as "Blum et al. (2017" and as "Blum et al., 2017"; the others as they are written. */
+        static Pattern citation(String words) {
+            Matcher parts = NAME_AND_YEAR.matcher(words);
+            return Pattern.compile(parts.matches()
+                    ? Pattern.quote(parts.group(1)) + "(?: \\(|, )" + Pattern.quote(parts.group(2)) + "(?![a-z0-9])"
+                    : Pattern.quote(words));
+        }
+    }
+
+    /** The section of the matrix: its opening by paragraph and item, its table and the works it cites. */
+    private record Matrix(List<String> opening, List<String> table, List<Row> rows, List<Reference> references) {
 
         static Matrix read() throws IOException {
             List<String> notes = Files.readString(ROOT.resolve(NOTES), StandardCharsets.UTF_8).lines().toList();
@@ -274,8 +337,14 @@ class ValidityMatrixTest {
                 rows.add(new Row("row " + (i - 1) + " of the matrix", cells(table.get(i))));
             }
             List<String> opening = blocks(section.subList(0, tableAt));
-            opening.addAll(blocks(section.subList(tableEnd, section.size())));
-            return new Matrix(opening, table, rows);
+            int referencesAt = section.indexOf(REFERENCES);
+            assertThat(referencesAt).as("the section of the matrix has \"%s\" after its table", REFERENCES)
+                    .isGreaterThanOrEqualTo(tableEnd);
+            opening.addAll(blocks(section.subList(tableEnd, referencesAt)));
+            // the paragraph before the list is for who edits it, and the page has its own
+            List<Reference> references = blocks(section.subList(referencesAt + 1, section.size())).stream()
+                    .filter(block -> block.startsWith("**")).map(Reference::of).toList();
+            return new Matrix(opening, table, rows, references);
         }
 
         /** The paragraphs and the items of the lists of a stretch of Markdown, line breaks made into spaces. */

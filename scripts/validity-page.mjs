@@ -7,14 +7,17 @@
 // page is that section made readable: one block per row instead of a table of seven columns, a
 // filter by status and by text, and the record of each row linked to where it is (a section of the
 // model notes, in the file of its theme in docs/model-notes/; an issue; a file). Each row has an address of its own in the page (#row- and its
-// measure), which is where the unified search sends who looks for it. Nothing of the matrix is typed
-// here; a page edited by hand is overwritten at the next release.
+// measure), which is where the unified search sends who looks for it. After the rows come the works
+// they cite, in full, from the list "References of the matrix" of the same section, and each citation
+// of a row is a link to its reference. Nothing of the matrix is typed here; a page edited by hand is
+// overwritten at the next release.
 //
 //   --version  the release the page is built for: its links go to the tag vX.Y.Z, so the text they
 //              open is that of the version online. Without it they go to master.
 //   --check    builds the two pages and writes nothing: it fails where the release would (a row
 //              out of shape, a section or a test named that does not exist, a paragraph of the
-//              opening without its Portuguese, a row the search index would not read back). The CI
+//              opening without its Portuguese, a row the search index would not read back, a work
+//              cited without its reference or a reference that no row cites). The CI
 //              runs it on every push; ValidityMatrixTest says the rules of the matrix in the Maven
 //              build.
 //
@@ -105,8 +108,11 @@ function blocks(lines) {
   return out;
 }
 
+const REFERENCES = '### References of the matrix';
+const referencesAt = section.indexOf(REFERENCES);
+if (referencesAt < tableEnd) fail(`the section of the matrix has no "${REFERENCES}" after its table`);
 const opening = blocks(section.slice(0, tableAt));
-const closing = blocks(section.slice(tableEnd));
+const closing = blocks(section.slice(tableEnd, referencesAt));
 
 function cellsOf(line, where) {
   const text = line.trim();
@@ -205,6 +211,55 @@ for (const [i, id] of rowIds(rows.map((row) => plain(row.cells[MEASURE]))).entri
   rows[i].id = id;
 }
 
+// ---------------------------------------------------------------- the works the rows cite
+
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * How the rows cite a work: "Blum et al. (2017)" is also "Blum et al., 2017" and "Blum et al. (2017;".
+ * A name with no year in parentheses at its end is cited as it is written.
+ */
+function citation(name) {
+  const m = name.match(/^(.+) \((\d{4}[a-z]?)((?:, [A-Z]+)?)\)$/);
+  return m ? `${escaped(m[1])}(?: \\(${m[2]}${m[3]}(?![a-z0-9])\\)?|, ${m[2]}${m[3]}(?![a-z0-9]))` : escaped(name);
+}
+
+// An item of the list: **the work** (what the rows call it, where it is not that): the reference in full
+const works = blocks(section.slice(referencesAt + 1)).filter((block) => block.type === 'ul').flatMap((block) => block.items)
+  .map((text) => {
+    const m = text.match(/^\*\*([^*]+)\*\*(?: \((.+?)\))?: (.+)$/) ?? fail(`a reference of the matrix is not "- **Author (year)**: ...": ${text.slice(0, 90)}`);
+    const [, name, called, full] = m;
+    if (!/\]\([a-z]+:/.test(full)) fail(`the reference ${name} of the matrix has no link to the work`);
+    const id = 'ref-' + rowIds([name])[0].slice('row-'.length);
+    return { id, name, called, full, cited: 0 };
+  });
+if (!works.length) fail(`"${REFERENCES}" has no reference`);
+
+// a work is cited by its name and, where it has them, by the words the list gives in parentheses
+const bySize = [...new Set(works.flatMap((work) => [work.name, work.called ?? work.name]))].sort((a, b) => b.length - a.length);
+const CITED = new RegExp(`(${bySize.map(citation).join('|')})`);
+const calledBy = bySize.map((name) => ({
+  pattern: new RegExp(`^${citation(name)}$`), found: works.filter((work) => work.name === name || work.called === name),
+}));
+
+/** The works a piece of a row cites, when all of it is a citation: more than one where the words stand for several. */
+const worksOf = (piece) => calledBy.find(({ pattern }) => pattern.test(piece))?.found ?? [];
+
+for (const { cells, where } of rows) {
+  const left = cells.join(' | ').replace(/`[^`]*`/g, 'x').split(CITED).map((piece) => {
+    const found = worksOf(piece);
+    for (const work of found) work.cited++;
+    return found.length ? 'x' : piece;
+  }).join('');
+  // what is left that reads as a citation: a name and a year, or an "et al." of no work of the list
+  const missing = left.match(/\p{Lu}[\p{L}'’-]+(?: et al\.)?(?:, | \()(?:19|20)\d\d(?![\d-])/u)?.[0]
+    ?? [...left.matchAll(/\p{Lu}[\p{L}'’-]+ et al\b/gu)].map(([name]) => name).find((name) => !works.some((work) => work.name.includes(name)));
+  if (missing) fail(`${where} cites "${missing}", which is not in "${REFERENCES}" of ${NOTES}`);
+}
+for (const { name, called, cited } of works) {
+  if (!cited) fail(`no row of the matrix cites the reference ${name}${called ? ` as "${called}"` : ''}: take it out of "${REFERENCES}"`);
+}
+
 // ---------------------------------------------------------------- the sections the records name
 
 const anchors = new Map(); // the number of a section ("15", "15.2") to its file and its anchor there
@@ -265,6 +320,15 @@ function inline(markdown, where) {
   }).join('');
 }
 
+/** A cell of a row: as inline(), and each citation of one work linked to its reference in the page. */
+function cited(markdown, where) {
+  return markdown.split(/(`[^`]*`)/).map((part) => (part.startsWith('`') ? inline(part, where)
+    : part.split(CITED).map((piece) => {
+      const found = worksOf(piece);
+      return found.length === 1 ? `<a class="vm-cite" href="#${found[0].id}">${esc(piece)}</a>` : prose(piece, where);
+    }).join(''))).join('');
+}
+
 // ---------------------------------------------------------------- the words of each language
 
 const pt = JSON.parse(read(join(ROOT, 'scripts', 'validity-page-pt.json')));
@@ -285,10 +349,17 @@ const WORDS = {
     toMatrix: 'Go to the matrix', scenarios: 'The scenarios', models: 'The models inside',
     simulator: 'Open the simulator', simulatorHref: 'simulator/en/',
     onThisPage: 'On this page',
-    index: { reading: 'How to read it', matrix: 'The matrix', source: 'Where it is written' },
-    rail: { reading: 'Reading', matrix: 'Matrix', source: 'Source' },
-    h2: { reading: 'How to read a row', matrix: 'The matrix, row by row', source: 'Written in one place' },
+    index: { reading: 'How to read it', matrix: 'The matrix', references: 'References', source: 'Where it is written' },
+    rail: { reading: 'Reading', matrix: 'Matrix', references: 'References', source: 'Source' },
+    h2: {
+      reading: 'How to read a row', matrix: 'The matrix, row by row', references: 'The works the rows cite, in full',
+      source: 'Written in one place',
+    },
     rowsInEnglish: '',
+    references: (n) => `The ${n} works the rows cite, in the order of their authors. A citation in a row is a link to its `
+      + 'reference here, and <i>Data</i> is the open data set the comparison used.',
+    called: 'In the rows:',
+    reference: (text) => text,
     filter: 'Filter the matrix',
     statusLegend: 'Status',
     statusHint: 'A row with more than one status is under each of them.',
@@ -327,9 +398,16 @@ const WORDS = {
     toMatrix: 'Ir para a matriz', scenarios: 'Os cenários', models: 'Os modelos por dentro',
     simulator: 'Abrir o simulador', simulatorHref: 'simulator/pt/',
     onThisPage: 'Nesta página',
-    index: { reading: 'Como ler', matrix: 'A matriz', source: 'Onde ela é escrita' },
-    rail: { reading: 'Leitura', matrix: 'Matriz', source: 'Fonte' },
-    h2: { reading: 'Como ler uma linha', matrix: 'A matriz, linha por linha', source: 'Escrita num lugar só' },
+    index: { reading: 'Como ler', matrix: 'A matriz', references: 'Referências', source: 'Onde ela é escrita' },
+    rail: { reading: 'Leitura', matrix: 'Matriz', references: 'Referências', source: 'Fonte' },
+    h2: {
+      reading: 'Como ler uma linha', matrix: 'A matriz, linha por linha', references: 'Os trabalhos que as linhas citam, por extenso',
+      source: 'Escrita num lugar só',
+    },
+    references: (n) => `Os ${n} trabalhos que as linhas citam, na ordem dos autores. Cada citação de uma linha é um link para a `
+      + 'referência dela aqui, e <i>Dados</i> é o conjunto de dados abertos que a comparação usou.',
+    called: 'Nas linhas:',
+    reference: (text) => Object.entries(pt.references).reduce((all, [english, mine]) => all.replace(english, mine), text),
     rowsInEnglish: `As linhas da matriz estão em inglês, como no <code>${NOTES}</code>, onde ela é escrita. Os nomes `
       + 'dos campos e dos status estão em português; o texto do status, em inglês, vem ao lado.',
     filter: 'Filtrar a matriz',
@@ -392,7 +470,7 @@ function prosed(list, lang, words, pad) {
 
 function rowHtml(row, lang, words) {
   const english = lang === 'en' ? '' : ' lang="en"';
-  const cell = (c) => inline(row.cells[c], row.where);
+  const cell = (c) => cited(row.cells[c], row.where);
   const bare = row.statuses.length === 1 && row.cells[STATUS] === row.statuses[0];
   const status = row.statuses.map((s) => badge(s, words)).join('')
     + (bare && lang === 'en' ? '' : ` <span class="vm-st-text"${english}>${cell(STATUS)}</span>`);
@@ -410,6 +488,13 @@ function rowHtml(row, lang, words) {
     '            </dl>',
     '          </li>',
   ].join('\n');
+}
+
+/** A reference: the name the rows cite, then the work in full, with the title of the journal in italics. */
+function workHtml({ id, name, called, full }, words) {
+  const text = words.reference(full).split(/\*([^*]+)\*/).map((part, i) => (i % 2 ? `<i>${esc(part)}</i>` : prose(part, name))).join('');
+  const as = called ? ` <span class="vm-ref-as">${esc(words.called)} <span lang="en">${esc(called)}</span></span>` : '';
+  return `          <li id="${id}"><b>${esc(name)}</b>${as} <span class="vm-ref">${text}</span></li>`;
 }
 
 /** The top bar, the bar of the guide and the footer of the glossary of the language, made this page's. */
@@ -518,6 +603,7 @@ ${body}
     <span>
       <a href="#reading">${esc(words.index.reading)}</a>
       <a href="#matrix">${esc(words.index.matrix)}</a>
+      <a href="#references">${esc(words.index.references)}</a>
       <a href="#source">${esc(words.index.source)}</a>
     </span>
   </nav>
@@ -550,7 +636,14 @@ ${boxes}
 ${rows.map((row) => rowHtml(row, lang, words)).join('\n')}
         </ul>${closing.length ? `\n        <div class="prose mt-16">\n${prosed(closing, lang, words, '          ')}\n        </div>` : ''}`)}
 
-${part('source', 3, `        <div class="prose">
+${part('references', 3, `        <div class="prose">
+          <p>${words.references(works.length)}</p>
+        </div>
+        <ul class="vm-refs">
+${works.map((work) => workHtml(work, words)).join('\n')}
+        </ul>`)}
+
+${part('source', 4, `        <div class="prose">
 ${source}
         </div>
         <ul class="links mt-16">
@@ -588,6 +681,8 @@ for (const [lang, html] of Object.entries(built)) {
   const ids = [...html.matchAll(/ id="([^"]*)"/g)].map(([, id]) => id);
   const twice = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twice !== undefined) fail(`${name} has two places called "${twice}"`);
+  const nowhere = [...html.matchAll(/ href="#([^"]*)"/g)].map(([, id]) => id).find((id) => !ids.includes(id));
+  if (nowhere !== undefined) fail(`${name} links to "#${nowhere}", which is not in it`);
 }
 const summary = STATUSES.map((s) => `${s} ${rows.filter((row) => row.statuses.includes(s)).length}`).join(', ');
 for (const [lang, file] of Object.entries(pages)) {
@@ -596,5 +691,5 @@ for (const [lang, file] of Object.entries(pages)) {
     writeFileSync(file, built[lang]);
   }
   const size = Math.round(Buffer.byteLength(built[lang]) / 1024);
-  console.log(`${relative(ROOT, file)}: ${rows.length} rows (${summary}), ${size} KB, links to ${REF}${check ? ', not written' : ''}`);
+  console.log(`${relative(ROOT, file)}: ${rows.length} rows (${summary}), ${works.length} references, ${size} KB, links to ${REF}${check ? ', not written' : ''}`);
 }

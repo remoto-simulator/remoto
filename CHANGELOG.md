@@ -92,6 +92,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - Section 17.1 of the notes said that the original tables do not give the distance between the thresholds of the
     calcium and of the spike. The article does, and two public scenarios follow it: corrected.
 
+- **The page of the validity matrix ends with the works its rows cite, in full**: authors, year, title, journal,
+  volume, pages and DOI, with the open data set where the comparison used one. Each citation of a row leads to its
+  reference. The list is in `MODEL-NOTES.md`, after the table, and a row that cites a work without its reference does
+  not pass the tests. No value, comparison or status of the matrix changes. The paired-unit criteria in section 17 of
+  the model notes had the wrong DOI for Orssatto et al. (2021), which is corrected.
+
 - **For teachers: how to run the tasks with a class** (issue #204). The teaching guide, in both languages, gives the time
   of one run of each task and of one run for each of 30 students, on 2 processors of a notebook, and says what fits in
   a lesson, how to hand out a ready result, how to shorten a run and how to use a computer of the room as the server.

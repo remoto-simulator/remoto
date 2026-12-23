@@ -128,7 +128,8 @@ each section, which the search index reads; commit them with the PDFs.
 The release script builds the page of the validity matrix by itself, and puts it in the release
 commit (`docs/guide/validity/` and `docs/guide/pt/validity/`): `node scripts/validity-page.mjs`
 reads the section *The validity matrix* of `MODEL-NOTES.md` as it is in the release and writes one
-block per row, with the links of each record going to the tag. Nobody edits that page by hand, and
+block per row, with the links of each record going to the tag, and then the works the rows cite, in
+full. Nobody edits that page by hand, and
 between releases it stays as the last one left it, like the rest of the site. To see the page of
 the matrix as it is now, `node scripts/validity-page.mjs` writes it with its links going to
 `master`; `--check` builds it without writing, which is what the CI does on every push.
