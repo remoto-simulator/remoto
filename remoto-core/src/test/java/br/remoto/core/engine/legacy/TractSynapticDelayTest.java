@@ -59,9 +59,9 @@ class TractSynapticDelayTest {
     void aSpreadOutOfItsRangeIsRefused() throws Exception {
         LegacyConfig base = config(TA);
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of(TRACT, 25.0))))
-                .hasStackTraceContaining("a dispersão dos atrasos das sinapses do trato vai de 0");
+                .hasStackTraceContaining("the spread of the delays of the synapses of the tract goes from 0");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of(TRACT, -1.0))))
-                .hasStackTraceContaining("a dispersão dos atrasos das sinapses do trato vai de 0");
+                .hasStackTraceContaining("the spread of the delays of the synapses of the tract goes from 0");
     }
 
     @Test

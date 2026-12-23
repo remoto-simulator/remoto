@@ -61,9 +61,9 @@ class TractSizeWeightTest {
     void anExponentOutOfItsRangeIsRefused() throws Exception {
         LegacyConfig base = config(TA);
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("TA", 5.0))))
-                .hasStackTraceContaining("o expoente do peso do trato pelo tamanho vai de 0");
+                .hasStackTraceContaining("the exponent of the weight of the tract by size goes from 0");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, Map.of("TA", -1.0))))
-                .hasStackTraceContaining("o expoente do peso do trato pelo tamanho vai de 0");
+                .hasStackTraceContaining("the exponent of the weight of the tract by size goes from 0");
     }
 
     @Test

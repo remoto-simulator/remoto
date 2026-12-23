@@ -46,9 +46,9 @@ class FastDepressionOptionTest {
     void aValueOutOfRangeIsRefused() throws Exception {
         LegacyConfig base = base();
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, 300.0, 100.0)))
-                .hasStackTraceContaining("queda da depressão rápida inválida");
+                .hasStackTraceContaining("invalid fall of the fast depression");
         assertThatThrownBy(() -> LegacyConfigurations.load(with(base, -1.0, 15.0)))
-                .hasStackTraceContaining("constante de tempo da depressão rápida inválida");
+                .hasStackTraceContaining("invalid time constant of the fast depression");
     }
 
     @Test
