@@ -149,6 +149,7 @@ The site and the simulator are one system on one domain, and one service serves 
 | `/guide/simulation/`, `/guide/pt/simulation/` | how time advances and what each iteration computes |
 | `/guide/models/`, `/guide/pt/models/` | scientific reference and equations of each model |
 | `/guide/validity/`, `/guide/pt/validity/` | the validity matrix: what the model reproduces and what it does not, one row per measure, with a filter by status; built at each release from `MODEL-NOTES.md` by `scripts/validity-page.mjs` |
+| `/guide/ankle-model/`, `/guide/pt/ankle-model/` | the ankle model, version 1, under test: every value with its source, the scenarios that use it, what it reproduces and what it does not; built at each release from its profile by `scripts/model-page.mjs` |
 | `/guide/scripting/`, `/guide/pt/scripting/` | outside the browser: every command of the CLI, batches on a cluster, pyremoto, the REST API, NWB and Neo |
 | `/guide/glossary/`, `/guide/pt/glossary/` | quick-reference glossary of abbreviations and terms |
 | `/guide/teaching/`, `/guide/pt/teaching/` | seven-task teaching guide, the last three in health and disease, with questions, expected answers and guided variations for students |

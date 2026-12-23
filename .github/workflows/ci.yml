@@ -111,6 +111,9 @@ jobs:
       - name: Conferir que a página da matriz de validade pode ser gerada
         if: matrix.parte == 'resto'
         run: node scripts/validity-page.mjs --check
+      - name: Conferir que a página do modelo do tornozelo pode ser gerada
+        if: matrix.parte == 'resto'
+        run: node scripts/model-page.mjs --check
 
   # The Python package (python/), against the runner built from this same commit: its tests read
   # a run written in the layout of the engine, and four of them run the engine itself.

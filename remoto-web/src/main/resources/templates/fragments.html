@@ -177,6 +177,10 @@
         th:text="#{scenario.origin(${o.source})}">Origem: projectFR.</th:block> <th:block
         th:if="${o.name != null and o.name != s.id}" th:text="${o.title == null} ? #{scenario.origin.name(${o.name})}
               : #{scenario.origin.nameAndTitle(${o.name}, ${o.title})}">Nome antigo: modelo-completo.</th:block></span>
+    <!-- the model whose parameters it takes, with its version, and the page of that model (issue #189) -->
+    <a th:if="${o.model != null}" class="modelo-cenario" th:href="${#messages.msg('scenario.model.url')}" target="_blank" rel="noopener"
+       th:title="#{scenario.model.title}"
+       th:text="#{scenario.model(${#strings.toString(o.model.version)})}">Modelo do tornozelo do ReMoto, versão 1, em teste</a>
   </th:block>
   <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
   <!-- "Rodar" is the action of the card, "Editar" the second, and the guide a link; what is

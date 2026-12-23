@@ -1,4 +1,13 @@
 {
+  "name": "ReMoto ankle model",
+  "version": 1,
+  "status": "under test",
+  "gate": {
+    "motor pool": null,
+    "nerve": null,
+    "H reflex": null,
+    "stretch reflex": null
+  },
   "description": "The values the calibration of issue #152 measured against people for the four muscles of the ankle (SOL, MG, LG and TA), in any task, gathered from the calibrated clones (issue #170). The protocol of a task (its command, its stimulus, its duration, the nuclei that are on) and the variants of a subject (ageing) stay in the diff of each scenario.",
   "settings": {
     "muapModel": {

@@ -5,7 +5,12 @@
   "origin" : {
     "name" : "ankle-position-perturbations-calibrated",
     "source" : "ReMoto 4",
-    "from" : "legacy-ankle-perturbations"
+    "from" : "legacy-ankle-perturbations",
+    "model" : {
+      "name" : "ReMoto ankle model",
+      "version" : 1,
+      "status" : "under test"
+    }
   },
   "schemaVersion" : 1,
   "seed" : 1,

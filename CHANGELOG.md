@@ -31,6 +31,15 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - The records of `popesco2026a`, `popesco2026b`, `grison2025`, `caillet2022` and `takahashi2024` in `datasets/`
     said what the data were downloaded for as if they had been used. They say now that no comparison was made.
 
+- **The model of the ankle has a name, a version and a page: "ReMoto ankle model, version 1, under test"** (issue
+  #189, first stage). The page (`/guide/ankle-model/`, in English and Portuguese) has every value of the profile of
+  the ankle with its source, the scenarios that use it, the rows of the validity matrix measured with it and the
+  verdict of each group of measures of the gate, none run yet. `scripts/model-page.mjs` builds it from the profile
+  and from the page of the matrix, and the release runs it. The three public scenarios that use the model
+  (`ankle-perturbations`, `clonus` and `maximal-contraction-triceps`) say so in `origin.model` of the file, in the
+  list of the simulator and in the guide. A test fails if a value of the model changes and the version does not. No
+  parameter or result changes.
+
 ### Changed
 
 - **87 of the 90 public scenarios have a new name, which says what they do** (issue #193). The name says the task,

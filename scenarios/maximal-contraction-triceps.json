@@ -5,7 +5,12 @@
   "origin" : {
     "name" : "recruitment-triceps-maximal-torque-calibrated",
     "source" : "ReMoto 4",
-    "from" : "legacy-trapezoid-triceps"
+    "from" : "legacy-trapezoid-triceps",
+    "model" : {
+      "name" : "ReMoto ankle model",
+      "version" : 1,
+      "status" : "under test"
+    }
   },
   "schemaVersion" : 1,
   "seed" : 1,

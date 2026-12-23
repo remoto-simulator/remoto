@@ -18,6 +18,9 @@ node scripts/site-domain-test.mjs
 
 # Check that the page of the validity matrix can be built from MODEL-NOTES.md (Node 20+)
 node scripts/validity-page.mjs --check
+
+# Check that the page of the ankle model can be built from its profile (Node 20+)
+node scripts/model-page.mjs --check
 ```
 
 On Windows PowerShell, use `.\mvnw.cmd -B verify`.

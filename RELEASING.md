@@ -106,6 +106,11 @@ between releases it stays as the last one left it, like the rest of the site. To
 the matrix as it is now, `node scripts/validity-page.mjs` writes it with its links going to
 `master`; `--check` builds it without writing, which is what the CI does on every push.
 
+Right after it, the script builds the page of the ankle model (`docs/guide/ankle-model/` and
+`docs/guide/pt/ankle-model/`): `node scripts/model-page.mjs` writes it from
+`scenarios/calibrated/profiles/ankle.profile.json` and from the rows of the page of the matrix. After a change of
+the profile, run it by hand and commit the two pages.
+
 The release script also builds the index of the unified search of the site, after that page, and puts it in
 the release commit (`docs/assets/search/en.json` and `pt.json`): `SearchSourcesExportTest` exports
 the screens of the editor, the public scenarios and the operations of the API, and

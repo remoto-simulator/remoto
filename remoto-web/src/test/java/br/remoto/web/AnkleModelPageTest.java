@@ -1,0 +1,131 @@
+package br.remoto.web;
+
+import br.remoto.storage.DataLayout;
+import br.remoto.storage.JsonCodec;
+import br.remoto.storage.scenario.PublicScenarioCatalog;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.Properties;
+import java.util.regex.Pattern;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * The page of the ankle model (docs/guide/ankle-model/ and docs/guide/pt/ankle-model/, issue #189),
+ * which {@code scripts/model-page.mjs} writes from the profile and from the page of the validity
+ * matrix, and the mark of the scenarios that use the model: in the file, in the card and in the guide.
+ */
+class AnkleModelPageTest {
+
+    private static final Path ROOT = Path.of("..");
+    private static final Path DOCS = ROOT.resolve("docs");
+    private static final String EN = "guide/ankle-model/index.html";
+    private static final String PT = "guide/pt/ankle-model/index.html";
+    private static final Map<?, ?> PROFILE = new JsonCodec()
+            .read(ROOT.resolve("scenarios/calibrated/profiles/ankle.profile.json"), Map.class);
+
+    /** The page in the repository is that of the profile as it is: who changes a value builds it again. */
+    @Test
+    void everyValueOfTheProfileIsInTheTwoPages() throws IOException {
+        for (String page : List.of(EN, PT)) {
+            String html = read(page);
+            assertThat(html).as("%s says it is built, not written", page).contains("built by scripts/model-page.mjs");
+            assertThat(html).as("%s: no \"reference model\" before the gate passes", page)
+                    .doesNotContain("reference model").doesNotContain("modelo de referência");
+            for (Object change : (List<?>) PROFILE.get("tables")) {
+                Map<?, ?> set = (Map<?, ?>) ((Map<?, ?>) change).get("set");
+                String shown = String.join(", ", set.entrySet().stream()
+                        .map(e -> e.getKey() + " " + number(e.getValue())).toList());
+                assertThat(html).as("%s: the value %s (run node scripts/model-page.mjs)", page, shown)
+                        .contains("<td>" + shown + "</td>");
+            }
+            for (Object key : ((Map<?, ?>) PROFILE.get("settings")).keySet()) {
+                assertThat(html).as("%s: the setting %s", page, key).contains("<code>" + key + "</code>");
+            }
+            for (Object group : ((Map<?, ?>) PROFILE.get("gate")).keySet()) {
+                assertThat(page.equals(PT) || html.contains("<td>" + group + "</td>")).as("%s: %s", page, group).isTrue();
+            }
+        }
+    }
+
+    @Test
+    void theNameTheVersionAndTheStatusAreTheSameEverywhere() throws IOException {
+        String version = String.valueOf(((Number) PROFILE.get("version")).intValue());
+        String english = PROFILE.get("name") + ", version " + version + ", " + PROFILE.get("status");
+        String portuguese = "Modelo do tornozelo do ReMoto, versão " + version + ", em teste";
+        assertThat(PROFILE.get("status")).as("what the Portuguese says").isEqualTo("under test");
+        assertThat(read(EN)).contains("<title>" + english + "</title>");
+        assertThat(read(PT)).contains("<title>" + portuguese + "</title>");
+        assertThat(bundle("messages.properties").getProperty("scenario.model").replace("{0}", version)).isEqualTo(english);
+        assertThat(bundle("messages_pt.properties").getProperty("scenario.model").replace("{0}", version))
+                .isEqualTo(portuguese);
+        assertThat(read("index.html").replaceAll("\\s+", " ")).as("the home")
+                .contains("<a href=\"guide/ankle-model/\">" + english + "</a>");
+        assertThat(read("pt/index.html").replaceAll("\\s+", " ")).as("the home in Portuguese")
+                .contains("<a href=\"../guide/pt/ankle-model/\">m" + portuguese.substring(1) + "</a>");
+
+        // the scenarios: those of the catalog, those of the page and those marked in the guide are the same
+        Map<String, PublicScenarioCatalog.Origin> origins =
+                new PublicScenarioCatalog(new DataLayout(ROOT.resolve("data"), ROOT.resolve("scenarios")), new JsonCodec())
+                        .origins();
+        List<String> using = origins.entrySet().stream().filter(e -> e.getValue().model() != null)
+                .map(Map.Entry::getKey).sorted().toList();
+        assertThat(using).as("the scenarios that use the model").isNotEmpty();
+        for (String id : using) {
+            PublicScenarioCatalog.Model model = origins.get(id).model();
+            assertThat(model.name() + ", version " + model.version() + ", " + model.status()).as(id).isEqualTo(english);
+        }
+        for (String[] page : new String[][] {{EN, "guide/scenarios/index.html", english},
+                {PT, "guide/pt/scenarios/index.html", portuguese}}) {
+            assertThat(found("<b><a href=\"\\.\\./scenarios/#([^\"]+)\">", read(page[0]))).as(page[0]).isEqualTo(using);
+            assertThat(found("(?s)<li id=\"([^\"]+)\">\\s*<b>[^\\n]*</b>\\s*<i>[^\\n]*<a href=\"\\.\\./ankle-model/\">"
+                    + Pattern.quote(page[2]) + "</a></i>", read(page[1]))).as(page[1]).isEqualTo(using);
+        }
+    }
+
+    @Test
+    void everyLinkInsideTheSiteLeadsSomewhere() throws IOException {
+        for (String page : List.of(EN, PT)) {
+            Path folder = DOCS.resolve(page).getParent();
+            for (String href : found("href=\"([^\"#:]*(?:#[^\"]*)?)\"", read(page))) {
+                String[] parts = href.split("#", 2);
+                Path target = parts[0].isEmpty() ? DOCS.resolve(page) : folder.resolve(parts[0]).normalize();
+                if (DOCS.normalize().relativize(target.normalize()).startsWith("simulator")) {
+                    continue; // served by the application, not by docs/
+                }
+                Path file = Files.isDirectory(target) ? target.resolve("index.html") : target;
+                assertThat(file).as("%s: the link %s", page, href).exists();
+                if (parts.length == 2) {
+                    assertThat(Files.readString(file, StandardCharsets.UTF_8)).as("%s: the place %s", page, href)
+                            .contains(" id=\"" + parts[1] + "\"");
+                }
+            }
+        }
+    }
+
+    private static String number(Object value) {
+        return value instanceof Double d && d == Math.rint(d) ? String.valueOf(d.longValue()) : String.valueOf(value);
+    }
+
+    private static List<String> found(String pattern, String html) {
+        return Pattern.compile(pattern).matcher(html).results().map(r -> r.group(1)).sorted().distinct().toList();
+    }
+
+    private static Properties bundle(String name) throws IOException {
+        Properties p = new Properties();
+        try (var in = Files.newBufferedReader(Path.of("src/main/resources", name), StandardCharsets.UTF_8)) {
+            p.load(in);
+        }
+        return p;
+    }
+
+    private static String read(String page) throws IOException {
+        return Files.readString(DOCS.resolve(page), StandardCharsets.UTF_8).replace("\r\n", "\n");
+    }
+}

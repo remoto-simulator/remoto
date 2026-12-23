@@ -39,10 +39,18 @@ rows, and changes every row that matches, none included. Its values are copied f
 clones, but for those in ``chosen`` (optional): ``{setting: {key: why}}``, each a value of
 ``settings`` that the authors chose with the profile, and not in a clone, with where it comes from.
 
+A profile is a model with a version (issue #189): ``name``, ``version`` (a whole number, from 1) and
+``status`` say which, and each clone that takes the profile gets them in ``origin.model``. **A change
+of any value asks for the next version**: python/tests/test_calibrated_scenarios.py keeps the digest
+of the values of each version. ``gate`` names the groups of measures of the gate (docs/model-notes/,
+section 42) and the verdict of each, ``null`` until the gate runs. scripts/model-page.mjs builds the
+page of the model from this file.
+
 The script reads nothing else and needs only the standard library.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import sys
@@ -144,14 +152,38 @@ def _apply(legacy: dict, changes: dict, label: str, counted: bool = True) -> Non
         _change_table(legacy["tables"], change, f"{label} tables[{k}]", counted)
 
 
+def digest(data: dict) -> str:
+    """The SHA-256 of the values of a profile: its settings and what its tables change, and not the
+    texts that say where they come from. Numbers count by value (225 is 225.0), and the order of the
+    keys does not count."""
+    def plain(value):
+        if isinstance(value, dict):
+            return {k: plain(v) for k, v in value.items()}
+        if isinstance(value, list):
+            return [plain(v) for v in value]
+        return float(value) if isinstance(value, int) and not isinstance(value, bool) else value
+
+    values = {"settings": data.get("settings", {}),
+              "tables": [{k: change[k] for k in ("table", "where", "set")} for change in data.get("tables", [])]}
+    return hashlib.sha256(json.dumps(plain(values), sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def model(data: dict) -> dict:
+    """What a clone says of the model it uses, in its ``origin``."""
+    return {"name": data["name"], "version": data["version"], "status": data["status"]}
+
+
 def profile(name: str) -> dict:
     """A profile of scenarios/calibrated/profiles/, checked: no key a profile does not have, and no
     count of rows in its changes."""
     path = PROFILES / f"{name}{PROFILE_SUFFIX}"
     data = _read(path)
-    extra = set(data) - {"description", "settings", "tables", "why", "chosen"}
+    extra = set(data) - {"name", "version", "status", "gate", "description", "settings", "tables", "why", "chosen"}
     if extra:
         raise KeyError(f"{path.name}: unknown keys {sorted(extra)}")
+    unnamed = [k for k in ("name", "version", "status") if not data.get(k)]
+    if unnamed:
+        raise KeyError(f"{path.name}: no {unnamed[0]}: a profile is a model with a name, a version and a status")
     for key, values in data.get("chosen", {}).items():
         missing = [k for k in values if k not in data.get("settings", {}).get(key, {})]
         if missing:
@@ -181,7 +213,9 @@ def build_text(diff: dict, label: str) -> str:
         scenario["durationMs"] = float(diff["durationMs"])
     legacy = scenario["legacy"]
     if "profile" in diff:
-        _apply(legacy, profile(diff["profile"]), f"{label} profile {diff['profile']}", counted=False)
+        taken = profile(diff["profile"])
+        _apply(legacy, taken, f"{label} profile {diff['profile']}", counted=False)
+        scenario["origin"]["model"] = model(taken)
     _apply(legacy, diff, label)
     return dumps(scenario) + ("\n" if original_text.endswith("\n") else "")
 

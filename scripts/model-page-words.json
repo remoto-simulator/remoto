@@ -1,0 +1,29 @@
+{
+  "status": { "under test": "em teste" },
+  "verdict": { "none": { "en": "not run yet", "pt": "ainda não rodou" } },
+  "groups": {
+    "motor pool": "núcleo motor", "nerve": "nervo", "H reflex": "reflexo H", "stretch reflex": "reflexo de estiramento"
+  },
+  "parts": [
+    { "en": "Muscles and EMG", "pt": "Músculos e EMG", "values": {
+      "MOTORUNIT_TYPE TWITCH_TENSION1 TWITCH_TENSION2": { "en": "Twitch tension of the motor units, from the first to the last of the type", "pt": "Tensão do abalo das unidades motoras, da primeira à última do tipo" },
+      "muapModel": { "en": "Curves of the motor unit action potential (MUAP)", "pt": "Curvas do potencial de ação da unidade motora (MUAP)" },
+      "MOTORUNIT_TYPE AMP_EMG1 AMP_EMG2 DUR_EMG1 DUR_EMG2": { "en": "Amplitude and duration of the MUAP, from the first to the last unit of the type", "pt": "Amplitude e duração do MUAP, da primeira à última unidade do tipo" },
+      "MISCELLANEOUS VALUE": { "en": "Thickness of the tissue between the muscle and the electrode (mm)", "pt": "Espessura do tecido entre o músculo e o eletrodo (mm)" }
+    } },
+    { "en": "Motoneurons and descending command", "pt": "Motoneurônios e comando descendente", "values": {
+      "MARKOV_TYPE GMAX": { "en": "Maximal conductance of the slow potassium of the motoneurons", "pt": "Condutância máxima do potássio lento dos motoneurônios" },
+      "tractSizeWeight": { "en": "Exponent of the weight of the descending tract by the size of the motoneuron", "pt": "Expoente do peso do trato descendente pelo tamanho do motoneurônio" },
+      "recurrentDischarge": { "en": "Probability of the recurrent discharge, which makes the F wave", "pt": "Probabilidade da descarga recorrente, que faz a onda F" }
+    } },
+    { "en": "Nerve", "pt": "Nervo", "values": {
+      "axonVelocityDistribution": { "en": "Conduction velocities of the axons, a Gaussian cut at both ends (m/s)", "pt": "Velocidades de condução dos axônios, uma gaussiana cortada nas duas pontas (m/s)" },
+      "nerveStimulus": { "en": "Threshold of the axons to the stimulus of the nerve", "pt": "Limiar dos axônios ao estímulo do nervo" },
+      "NEURON_TYPE AXON_THRESHOLD1 AXON_THRESHOLD2": { "en": "Threshold of the Ia afferents, from the first to the last (mA, pulse of 1 ms)", "pt": "Limiar dos aferentes Ia, do primeiro ao último (mA, pulso de 1 ms)" }
+    } },
+    { "en": "Ia synapses", "pt": "Sinapses Ia", "values": {
+      "CONDUCTANCE_TYPE GMAX": { "en": "Maximal conductance of the Ia synapses on the motoneurons (nS)", "pt": "Condutância máxima das sinapses Ia nos motoneurônios (nS)" },
+      "SYNAPTIC_DYNAMICS DYNAMIC_TYPE TAU VARIATION": { "en": "Depression of the Ia synapses with repeated use", "pt": "Depressão das sinapses Ia com o uso repetido" }
+    } }
+  ]
+}

@@ -84,10 +84,12 @@ class PublicScenarioCatalogTest {
         json.writeAtomically(folder.resolve("a.json"), scenario("A"));
         String text = Files.readString(folder.resolve("a.json"));
         Files.writeString(folder.resolve("legacy-b.json"), text.replaceFirst("\\{",
-                "{ \"origin\" : { \"name\" : \"old-b\", \"title\" : \"Old B\", \"source\" : \"ReMoto\", \"number\" : 17 },"));
+                "{ \"origin\" : { \"name\" : \"old-b\", \"title\" : \"Old B\", \"source\" : \"ReMoto\", \"number\" : 17, "
+                        + "\"model\" : { \"name\" : \"M\", \"version\" : 2, \"status\" : \"under test\" } },"));
 
         assertThat(catalog.origins()).containsExactly(java.util.Map.entry("legacy-b",
-                new PublicScenarioCatalog.Origin("old-b", "Old B", "ReMoto", 17, null)));
+                new PublicScenarioCatalog.Origin("old-b", "Old B", "ReMoto", 17, null,
+                        new PublicScenarioCatalog.Model("M", 2, "under test"))));
         assertThat(catalog.find("legacy-b").orElseThrow().withId("a")).isEqualTo(catalog.find("a").orElseThrow());
         assertThat(PublicScenarioCatalog.isLegacy("legacy-b")).isTrue();
         assertThat(PublicScenarioCatalog.isLegacy("a")).isFalse();

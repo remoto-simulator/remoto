@@ -43,8 +43,19 @@ public final class PublicScenarioCatalog {
      * @param source "ReMoto" for the original database, or the program, with the example, subject or issue
      * @param number the number of its configuration in the original database, which papers cite, or null
      * @param from   the public scenario a calibrated one is written from, or null
+     * @param model  the model whose parameters it takes, with its version (issue #189), or null
      */
-    public record Origin(String name, String title, String source, Integer number, String from) {
+    public record Origin(String name, String title, String source, Integer number, String from, Model model) {
+    }
+
+    /**
+     * A set of parameters with a name and a version, that of a profile of {@code calibrated/profiles/}.
+     *
+     * @param name    as the profile writes it, in English
+     * @param version a whole number, from 1: any change of a value makes the next one
+     * @param status  "under test" until the model passes its gate
+     */
+    public record Model(String name, int version, String status) {
     }
 
     /** The file of a scenario, read only for its origin. */

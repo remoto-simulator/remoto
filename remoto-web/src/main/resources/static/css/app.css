@@ -496,6 +496,7 @@ label.botao { cursor: pointer; }
 /* the calibrated profile, not yet compared with people (issue #170) */
 .selo-calibrado.selo-atualizado { border-color: var(--aviso-borda); background: var(--aviso); color: var(--texto); }
 .origem-cenario { display: block; margin: 0 0 4px; font-size: .72rem; color: var(--suave); overflow-wrap: anywhere; }
+.modelo-cenario { display: block; margin: 0 0 4px; font-size: .76rem; overflow-wrap: anywhere; }
 .versoes-calibradas { display: inline-block; margin: 0 6px 4px 0; font-size: .72rem; color: var(--suave); }
 /* a code that shows its scenario in the list: as a <button> it would take the filled look of every button */
 button.link-codigo {

@@ -359,6 +359,8 @@ fi
 # found here, where a dry run sees it too.
 node scripts/validity-page.mjs --check > /dev/null \
   || problem "the page of the validity matrix cannot be built (node scripts/validity-page.mjs --check)"
+node scripts/model-page.mjs --check > /dev/null \
+  || problem "the page of the ankle model cannot be built (node scripts/model-page.mjs --check)"
 NEXT_BASE="$RMAJ.$((RMIN + 1)).0"
 NEXT="$NEXT_BASE-SNAPSHOT"
 # When the release is cut, for its heading in CHANGELOG.md: the ISO date, then the hour in the English
@@ -391,10 +393,12 @@ fi
 #    The page of the validity matrix (docs/guide/validity and docs/guide/pt/validity), from the
 #    section of MODEL-NOTES.md as it is in this release, its links going to the tag. Before the
 #    search index, which reads the pages of docs/.
-VALIDITY_PAGES="docs/guide/validity docs/guide/pt/validity"
-if ! node scripts/validity-page.mjs --version "$RELEASE"; then
+#    After it, the page of the ankle model (docs/guide/ankle-model and docs/guide/pt/ankle-model),
+#    which reads the rows about the model from the page of the matrix.
+VALIDITY_PAGES="docs/guide/validity docs/guide/pt/validity docs/guide/ankle-model docs/guide/pt/ankle-model"
+if ! node scripts/validity-page.mjs --version "$RELEASE" || ! node scripts/model-page.mjs --version "$RELEASE"; then
   git checkout -q -- $VALIDITY_PAGES 2>/dev/null || true
-  die "the page of the validity matrix could not be built; nothing was changed"
+  die "the page of the validity matrix or that of the ankle model could not be built; nothing was changed"
 fi
 #    The index of the unified search of the site (docs/assets/search), for this release: the
 #    simulator and the API exported by SearchSourcesExportTest, the site and the manual read from

@@ -156,6 +156,48 @@ def test_every_value_of_the_ankle_profile_is_that_of_a_calibrated_clone():
             assert any(s.get(key, {}).get(muscle) == v for s in settings), f"no clone has {key} {muscle} {v}"
 
 
+# The values of each version of each model (issue #189). A change of a value is a new version: raise
+# "version" in the profile and add its digest here; the digest of a version never changes.
+VERSIONS = {"ankle": {1: "2644b09a1b080ca6d751faf3e99f37b6c68bc119aa110f1f332e1115121abe8f"}}
+
+
+@pytest.mark.parametrize("path", PROFILES, ids=lambda p: p.name)
+def test_a_value_does_not_change_without_the_version(path):
+    name = path.name[: -len(calibrated.PROFILE_SUFFIX)]
+    data = calibrated.profile(name)
+    versions = VERSIONS[name]
+    assert data["version"] == max(versions), f"{path.name}: the digest of version {data['version']} goes in VERSIONS"
+    assert calibrated.digest(data) == versions[data["version"]], (
+        f"{path.name}: a value changed, so the model is version {data['version'] + 1}: "
+        f"its digest is {calibrated.digest(data)}")
+
+
+def test_the_digest_sees_the_values_and_not_the_texts():
+    data = calibrated.profile("ankle")
+    digest = calibrated.digest(data)
+    assert calibrated.digest(dict(data, description="x", why={}, status="x")) == digest
+    changed = json.loads(json.dumps(data))
+    changed["settings"]["recurrentDischarge"]["SOL"] = 0.01
+    assert calibrated.digest(changed) != digest
+    changed = json.loads(json.dumps(data))
+    changed["tables"][0]["set"]["AMP_EMG1"] = 0.02
+    assert calibrated.digest(changed) != digest
+
+
+def test_a_scenario_says_which_version_of_the_model_it_uses():
+    using = []
+    for path in DIFFS:
+        diff = json.loads(path.read_text(encoding="utf-8"))
+        origin = json.loads(calibrated.build(path)[1])["origin"]
+        if "profile" in diff:
+            data = calibrated.profile(diff["profile"])
+            assert origin["model"] == {k: data[k] for k in ("name", "version", "status")}, path.name
+            using.append(path.name)
+        else:
+            assert "model" not in origin, path.name
+    assert using
+
+
 def test_a_diff_with_a_profile_takes_the_profile_and_then_its_own_changes():
     diff = json.loads((calibrated.DIFFS / "posterior-root-reflexes.diff.json").read_text(encoding="utf-8"))
     alone = json.loads(calibrated.build_text(diff, "root"))["legacy"]
@@ -173,7 +215,7 @@ def test_a_diff_with_a_profile_takes_the_profile_and_then_its_own_changes():
 def test_a_profile_that_counts_its_rows_is_refused(tmp_path, monkeypatch):
     monkeypatch.setattr(calibrated, "PROFILES", tmp_path)
     (tmp_path / "x.profile.json").write_text(json.dumps({
-        "description": "x", "tables": [{"table": "CONFIGURATION", "where": {}, "set": {"TFIN": 1.0},
+        "name": "x", "version": 1, "status": "x", "description": "x", "tables": [{"table": "CONFIGURATION", "where": {}, "set": {"TFIN": 1.0},
                                          "rows": 1, "why": "a test"}]}), encoding="utf-8")
     with pytest.raises(KeyError, match="does not count"):
         calibrated.profile("x")
@@ -182,7 +224,7 @@ def test_a_profile_that_counts_its_rows_is_refused(tmp_path, monkeypatch):
 def test_a_profile_chooses_only_values_it_has(tmp_path, monkeypatch):
     monkeypatch.setattr(calibrated, "PROFILES", tmp_path)
     (tmp_path / "x.profile.json").write_text(json.dumps({
-        "description": "x", "settings": {"recurrentDischarge": {"SOL": 0.01}},
+        "name": "x", "version": 1, "status": "x", "description": "x", "settings": {"recurrentDischarge": {"SOL": 0.01}},
         "chosen": {"recurrentDischarge": {"TA": "a test"}}}), encoding="utf-8")
     with pytest.raises(KeyError, match="not in its settings"):
         calibrated.profile("x")
