@@ -20,6 +20,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **Release 4.8.0 has the programs ready to run** (issue #192): the simulator, the same file that runs on
+  the public server, the command line, the licences of the libraries inside them, and the SHA-256 of
+  each file. The text of the release and the README say how to run them with Java 25, without building.
 - **pyremoto: `parallel_cascade(..., center=True)`** takes the mean of the torque out before the high-pass of
   0.033 Hz, whose start added to the stiffness and to the reflex gain an amount proportional to that mean. The
   default keeps the numbers of before. Section 25.6 of the model notes measures the people of van 't Veld et

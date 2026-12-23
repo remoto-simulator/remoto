@@ -63,6 +63,17 @@ The rules this repository holds itself to — language, the reproducibility cont
 - **The papers** behind the models, each with its DOI, in the publications section of the project site.
 - Live progress, interactive charts and a REST API.
 
+### Run a release without building
+
+[Release 4.8.0](https://github.com/remoto-simulator/remoto/releases/tag/v4.8.0) has the programs ready to run. Install Java 25 (`java -version` must say 25), extract the source code (zip) of the release, copy `remoto-web-4.8.0.jar` and `remoto-cli-4.8.0.jar` into the extracted folder and, inside it:
+
+```bash
+java -jar remoto-web-4.8.0.jar
+java -jar remoto-cli-4.8.0.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 -o results/soleus
+```
+
+The first command is the simulator, at http://localhost:8081/simulator/; it keeps its data in the folder `data`, and Ctrl+C stops it. The folder matters: the programs read the public scenarios and the site from it. The rest of this section is for building from the source.
+
 ### Requirements
 
 JDK 25. Maven is downloaded automatically by the Maven Wrapper (`./mvnw`, or `mvnw.cmd` on Windows).
