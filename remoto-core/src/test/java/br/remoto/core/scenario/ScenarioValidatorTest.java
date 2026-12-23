@@ -244,6 +244,28 @@ class ScenarioValidatorTest {
     }
 
     /** {@code LegacySettings.apply} reads these only when they are objects, and skips anything else. */
+    /**
+     * A table that cannot be read was reported only when the run started, or not at all: an empty name
+     * in the descending commands left the network with no neurons (issue #208).
+     */
+    @Test
+    void aTableThatCannotBeReadIsReported() {
+        Map<String, Object> legacy = publicLegacy("legacy-stretch-reflex");
+        setCell(legacy, "DESCENDING_COMMANDS", "CD_NEURON_TYPE", null);
+        assertThat(ScenarioValidator.validate(legacyScenario(legacy)))
+                .containsExactly("legacy.tables: DESCENDING_COMMANDS.CD_NEURON_TYPE cannot be empty");
+
+        legacy = publicLegacy("legacy-stretch-reflex");
+        setCell(legacy, "MOTORUNIT_TYPE", "TAU_FORCE1", "fast");
+        assertThat(ScenarioValidator.validate(legacyScenario(legacy)))
+                .containsExactly("legacy.tables: not a number in MOTORUNIT_TYPE.TAU_FORCE1: fast");
+    }
+
+    private static void setCell(Map<String, Object> legacy, String table, String column, Object value) {
+        Map<String, Object> t = map(map(legacy.get("tables")).get(table));
+        list(list(t.get("rows")).get(1)).set(list(t.get("columns")).indexOf(column), value);
+    }
+
     @Test
     void aSettingThatShouldBeAnObjectAndIsNotIsReported() {
         Map<String, Object> legacy = new LinkedHashMap<>(CONFIG);

@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
@@ -103,6 +104,35 @@ class MisspelledScenarioIntegrationTest {
                         "legacy.settings.cdJointModle: campo desconhecido (quis dizer cdJointModel?)",
                         "legacy.settings.cdMuscleModel: valor desconhecido \"Hill\" (aceitos: SOCDS, raikova, hill, "
                                 + "distributionMoments) (quis dizer hill?)")));
+    }
+
+    /**
+     * An empty name in a table left the network with no neurons, and the run ended as done (issue
+     * #208).
+     */
+    @Test
+    void runningATableWithAnEmptyNameIsRefused() throws Exception {
+        for (String[] language : new String[][] {{"en", "cannot be empty"}, {"pt-BR", "não pode ficar vazio"}}) {
+            mvc.perform(post("/api/runs").session(session).with(csrf())
+                            .header(HttpHeaders.ACCEPT_LANGUAGE, language[0])
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"scenario\":" + withAnEmptyName() + "}"))
+                    .andExpect(status().isUnprocessableContent())
+                    .andExpect(jsonPath("$.errors", contains(
+                            "legacy.tables: DESCENDING_COMMANDS.CD_NEURON_TYPE " + language[1])));
+        }
+    }
+
+    /** A public scenario with the type of neuron of one descending command empty. */
+    @SuppressWarnings("unchecked")
+    private static String withAnEmptyName() throws Exception {
+        Map<String, Object> scenario = CODEC.fromBytes(Files.readAllBytes(
+                Path.of("..", "scenarios", "legacy-stretch-reflex.json")), Map.class);
+        scenario.put("durationMs", 20);
+        Map<String, Object> tables = (Map<String, Object>) ((Map<String, Object>) scenario.get("legacy")).get("tables");
+        Map<String, Object> commands = (Map<String, Object>) tables.get("DESCENDING_COMMANDS");
+        int column = ((List<Object>) commands.get("columns")).indexOf("CD_NEURON_TYPE");
+        ((List<List<Object>>) commands.get("rows")).get(1).set(column, null);
+        return new String(CODEC.toBytes(scenario), StandardCharsets.UTF_8);
     }
 
     /**

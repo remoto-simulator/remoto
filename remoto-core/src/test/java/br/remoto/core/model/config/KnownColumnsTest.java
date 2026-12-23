@@ -34,11 +34,15 @@ class KnownColumnsTest {
         }
     }
 
-    /** Every known column is one the reader reads without complaint, even with a row of nulls. */
+    /** Every known column is one the reader reads without complaint, with nulls out of the primary key. */
     @Test
     void theReaderAcceptsEveryKnownColumn() {
-        LegacyTablesReader.knownColumns().forEach((name, columns) ->
-                LegacyTablesReader.read(1, Map.of(name, withOneRow(columns))));
+        LegacyTablesReader.knownColumns().forEach((name, columns) -> {
+            List<String> key = LegacySchema.table(name).orElseThrow().primaryKey();
+            List<Object> row = new ArrayList<>();
+            columns.forEach(column -> row.add(key.contains(column) ? 1 : null));
+            LegacyTablesReader.read(1, Map.of(name, new TableData(columns, List.of(row))));
+        });
     }
 
     /**

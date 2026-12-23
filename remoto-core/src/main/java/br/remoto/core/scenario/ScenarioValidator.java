@@ -51,7 +51,7 @@ public final class ScenarioValidator {
             try {
                 LegacySignalShapes.problems(s).forEach(p -> errors.add("legacy: " + p));
             } catch (RuntimeException e) {
-                // tables this check cannot read are reported where the scenario is loaded
+                // tables this check cannot read are already in the list, from LegacyJson.problems
             }
         }
         return List.copyOf(errors);

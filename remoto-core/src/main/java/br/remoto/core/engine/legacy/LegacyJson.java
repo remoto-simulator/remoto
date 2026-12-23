@@ -1,6 +1,7 @@
 package br.remoto.core.engine.legacy;
 
 import br.remoto.core.model.config.LegacyTablesReader;
+import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.setup.ConfigurationAssembler;
 import br.remoto.core.text.Texts;
 
@@ -68,8 +69,8 @@ public final class LegacyJson {
      * <p>{@link #toConfig} stays lenient with these names, so that a saved scenario with a
      * misspelled setting still opens in the editor, whose save writes back only the keys
      * {@link LegacySettings} reads; the validator, which every run goes through, is what refuses
-     * it. (An unknown table with rows is refused by the table reader whenever the scenario is
-     * loaded, as before.)
+     * it. (An unknown table with rows, or a table that cannot be read, is also refused by the table
+     * reader whenever the scenario is loaded.)
      */
     public static List<String> problems(Map<String, Object> legacy) {
         List<String> problems = new ArrayList<>();
@@ -87,34 +88,36 @@ public final class LegacyJson {
         if (object(legacy.get("tables"), "legacy.tables", problems) instanceof Map<?, ?> tables) {
             tableProblems(tables, problems);
         }
-        if (object(legacy.get("settings"), "legacy.settings", problems) instanceof Map<?, ?> settings) {
+        Map<?, ?> settings = Map.of();
+        if (object(legacy.get("settings"), "legacy.settings", problems) instanceof Map<?, ?> s) {
+            settings = s;
             settingsProblems(settings, new ArrayList<>(), "legacy.settings", problems);
             problems.addAll(LegacyChoices.problems(settings));
-            if (problems.isEmpty()) {
-                entryProblems(legacy, settings, problems);
-            }
+        }
+        if (problems.isEmpty()) {
+            assemblyProblems(legacy, settings, problems);
         }
         return problems;
     }
 
     /**
-     * The entries of the maps of the settings ("nucleus:type", a nerve...) that match nothing in the
-     * tables of this scenario. It assembles the configuration as the engine does, so it runs only
-     * when the names are right and some map has entries; tables the engine cannot read are
-     * reported where the scenario is loaded, as before.
+     * What only shows when the network is assembled as the engine does, so it runs only when the names
+     * are right: a table that cannot be read, such as one with an empty cell in its primary key
+     * (issue #208), and the entries of the maps of the settings ("nucleus:type", a nerve...) that
+     * match nothing in the tables of this scenario.
      */
-    private static void entryProblems(Map<String, Object> legacy, Map<?, ?> settings, List<String> problems) {
+    private static void assemblyProblems(Map<String, Object> legacy, Map<?, ?> settings, List<String> problems) {
+        Configuration assembled;
+        try {
+            assembled = ConfigurationAssembler.assemble(LegacyConfigurations.modelConfig(toConfig(legacy)));
+        } catch (RuntimeException e) {
+            problems.add("legacy.tables: " + (e.getMessage() == null ? e.toString() : e.getMessage()));
+            return;
+        }
         if (settings.values().stream().noneMatch(v -> v instanceof Map<?, ?> m && !m.isEmpty())) {
             return;
         }
-        Map<String, Set<String>> entries;
-        try {
-            entries = LegacySettings.entries(
-                    ConfigurationAssembler.assemble(LegacyConfigurations.modelConfig(toConfig(legacy))));
-        } catch (RuntimeException e) {
-            return;
-        }
-        entries.forEach((key, known) -> {
+        LegacySettings.entries(assembled).forEach((key, known) -> {
             if (settings.get(key) instanceof Map<?, ?> map) {
                 for (Object entry : map.keySet()) {
                     String name = String.valueOf(entry);

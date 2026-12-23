@@ -49,7 +49,16 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     and in the stretch of `legacy-stretch-reflex` the soleus fires 23% more with no fusimotor drive and 4% more
     with it.
   - Section 6 of the notes no longer says that the peak of the spindle, about 100 pps, is that of the article for the
-    same stretch: the article gives 142 to 290 pps there, with gains about 2.6 times those of ReMoto.
+    same stretch: the article gives 125 to 290 pps there, with gains about 2.6 times those of ReMoto.
+
+### Fixed
+
+- **An error in a table of the scenario stops the run, and no longer shortens the network** (issue #208). The assembly
+  of the network wrote the error to the terminal and went on with the rows read before it. With an empty name in one
+  row of the descending commands, a scenario ran with no neurons and ended as done. An empty cell in the primary key
+  of a table is now refused, as the original database did, and so is an integer with more than 32 bits. The validation
+  says it before the run, with the table and the column, and also any other table that cannot be read. An empty cell
+  anywhere else is still read as 0 or as no name. No public scenario changes, bit for bit.
 
 ### Changed
 

@@ -32,7 +32,7 @@ class LegacyTablesReaderTest {
         assertThat(c.miscellaneous().get(1).index()).isEqualTo(2);
         assertThat(c.miscellaneous().get(1).division()).isTrue();
         assertThat(c.miscellaneous().get(2).value()).isEqualTo(0.1235);
-        // nulo vira 0 e false, e vem primeiro no ORDER BY
+        // null becomes 0 and false, and comes first in the ORDER BY
         assertThat(c.miscellaneous().get(0)).isEqualTo(new MiscellaneousParam("c", null, 0, 0, false));
     }
 
@@ -57,6 +57,16 @@ class LegacyTablesReaderTest {
         assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("TABELA_NOVA", table(
                 List.of("X"), row(1)))))
                 .hasMessageContaining("unknown table");
+        assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
+                List.of("PROPERTY", "ID_CONFIGURATION"), row("a", 1), row(null, 1)))))
+                .hasMessage("MISCELLANEOUS.PROPERTY cannot be empty");
+        // a column of the primary key that is not there is empty in every row
+        assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
+                List.of("PROPERTY"), row("a")))))
+                .hasMessage("MISCELLANEOUS.ID_CONFIGURATION cannot be empty");
+        assertThatThrownBy(() -> LegacyTablesReader.read(1, Map.of("MISCELLANEOUS", table(
+                List.of("PROPERTY", "ID_CONFIGURATION", "INDEX"), row("a", 1, 3_000_000_000L)))))
+                .hasMessage("invalid value in MISCELLANEOUS.INDEX: 3000000000");
 
         // an unknown table that is empty and the tables that the DAO does not read are accepted
         assertThat(LegacyTablesReader.read(1, Map.of(
@@ -75,7 +85,7 @@ class LegacyTablesReaderTest {
 
         assertThat(rows).containsExactlyInAnyOrderElementsOf(range(40)).isNotEqualTo(range(40));
 
-        // e ordena de fato
+        // and it does sort
         List<Integer> shuffled = new ArrayList<>(List.of(5, 3, 9, 1, 7, 2, 8, 0, 6, 4, 15, 12, 19, 11, 17, 13, 18,
                 10, 16, 14, 25, 22, 29, 21, 27, 23, 28, 20, 26, 24));
         LegacyTablesReader.hsqldbSort(shuffled, Comparator.naturalOrder());

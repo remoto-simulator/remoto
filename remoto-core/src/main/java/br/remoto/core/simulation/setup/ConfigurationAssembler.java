@@ -12,14 +12,19 @@ import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.util.Point;
 
 /**
- * Monta a {@link Configuration} do ReMoto original a partir dos parâmetros tipados
- * ({@link ModelConfig}, lidos das tabelas do cenário pelo {@link LegacyTablesReader}).
+ * Assembles the {@link Configuration} of the original ReMoto from the typed parameters
+ * ({@link ModelConfig}, read from the tables of the scenario by the {@link LegacyTablesReader}).
  *
- * <p>É a leitura do {@code ConfigurationDAO} original sem o banco: cada método {@code load*}
- * percorre as linhas de uma tabela, na ordem do {@code ORDER BY} da consulta original, e preenche
- * os mesmos objetos com os mesmos valores. No fim vêm os padrões que o DAO fixava (SOCDS, tornozelo
- * isométrico, fuso de Mileusnic, OTG de Crago, ganhos do fuso, distribuição predefinida das
- * unidades motoras), que o campo {@code settings} do cenário pode trocar depois.
+ * <p>It is the reading of the original {@code ConfigurationDAO} without the database: each
+ * {@code load*} method goes through the rows of a table, in the order of the {@code ORDER BY} of the
+ * original query, and fills the same objects with the same values. At the end come the defaults that
+ * the DAO fixed (SOCDS, isometric ankle, spindle of Mileusnic, tendon organ of Crago, gains of the
+ * spindle, preset distribution of the motor units), which the {@code settings} field of the scenario
+ * can change afterwards.
+ *
+ * <p>A row that cannot be read stops the assembly ({@link Rows#read}). The original wrote the error to
+ * the terminal and went on with the rows read before it, so one empty cell could leave a network with
+ * no neurons and a run that ended as if nothing had happened (issue #208).
  */
 public final class ConfigurationAssembler
 {
@@ -92,31 +97,19 @@ public final class ConfigurationAssembler
 	{
 		GeneralVO general = new GeneralVO();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.simulation(), (SimulationParams r) -> new Object[] {
-        			r.id(), r.name(), r.description(), r.tFin(), r.step(), r.merge(), r.user(), r.keepProperties(), r.storeResults(), r.storeSignals() });
-
-        	if( rs.next() )
-        	{
-        		general.setId( rs.getInt(1) );
-        		general.setName( rs.getString(2) );
-        		general.setDescription( rs.getString(3) );
-        		general.setTFin( rs.getDouble(4) );
-        		general.setStep( rs.getDouble(5) );
-        		general.setMerge( rs.getBoolean(6) );
-        		general.setCdUser( rs.getString(7) );
-        		general.setKeepProperties( rs.getBoolean(8) );
-        		general.setStoreResults( rs.getBoolean(9) );
-        		general.setStoreSignals( rs.getBoolean(10) );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    	Rows.read("CONFIGURATION", source.simulation().stream().limit(1).toList(), (SimulationParams r) -> new Object[] {
+    			r.id(), r.name(), r.description(), r.tFin(), r.step(), r.merge(), r.user(), r.keepProperties(), r.storeResults(), r.storeSignals() }, rs -> {
+    		general.setId( rs.getInt(1) );
+    		general.setName( rs.getString(2) );
+    		general.setDescription( rs.getString(3) );
+    		general.setTFin( rs.getDouble(4) );
+    		general.setStep( rs.getDouble(5) );
+    		general.setMerge( rs.getBoolean(6) );
+    		general.setCdUser( rs.getString(7) );
+    		general.setKeepProperties( rs.getBoolean(8) );
+    		general.setStoreResults( rs.getBoolean(9) );
+    		general.setStoreSignals( rs.getBoolean(10) );
+    	});
 
     	return general;
 	}
@@ -125,29 +118,17 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.joints(), (JointParams r) -> new Object[] {
-        			r.cd(), r.name(), r.numNuclei(), r.index() });
+    	Rows.read("JOINTS", source.joints(), (JointParams r) -> new Object[] {
+    			r.cd(), r.name(), r.numNuclei(), r.index() }, rs -> {
+        	JointVO vo = new JointVO();
 
-        	while( rs.next() )
-        	{
-            	JointVO vo = new JointVO();
+        	vo.setCd( rs.getString(1) );
+        	vo.setName( rs.getString(2) );
+        	vo.setNumNuclei( rs.getInt(3) );
+        	vo.setInd( rs.getInt(4) );
 
-            	vo.setCd( rs.getString(1) );
-            	vo.setName( rs.getString(2) );
-            	vo.setNumNuclei( rs.getInt(3) );
-            	vo.setInd( rs.getInt(4) );
-
-        		list.add( vo );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( vo );
+    	});
 
     	return list;
 	}
@@ -156,30 +137,18 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.nuclei(), (NucleusParams r) -> new Object[] {
-        			r.cd(), r.name(), r.layer(), r.index(), r.joint() });
+    	Rows.read("NUCLEUS", source.nuclei(), (NucleusParams r) -> new Object[] {
+    			r.cd(), r.name(), r.layer(), r.index(), r.joint() }, rs -> {
+        	Nucleus nucleus = new Nucleus();
 
-        	while( rs.next() )
-        	{
-            	Nucleus nucleus = new Nucleus();
+        	nucleus.setCd( rs.getString(1) );
+        	nucleus.setName( rs.getString(2) );
+        	nucleus.setLayer( rs.getString(3) );
+        	nucleus.setInd( rs.getInt(4) );
+        	nucleus.setJoint( rs.getString(5) );
 
-            	nucleus.setCd( rs.getString(1) );
-            	nucleus.setName( rs.getString(2) );
-            	nucleus.setLayer( rs.getString(3) );
-            	nucleus.setInd( rs.getInt(4) );
-            	nucleus.setJoint( rs.getString(5) );
-
-        		list.add( nucleus );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( nucleus );
+    	});
 
     	return list;
 	}
@@ -188,27 +157,15 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.categories(), (CategoryParams r) -> new Object[] {
-        			r.cd(), r.name() });
+    	Rows.read("CATEGORY", source.categories(), (CategoryParams r) -> new Object[] {
+    			r.cd(), r.name() }, rs -> {
+        	Category category = new Category();
 
-        	while( rs.next() )
-        	{
-            	Category category = new Category();
+        	category.setCdCategory( rs.getString(1) );
+        	category.setName( rs.getString(2) );
 
-            	category.setCdCategory( rs.getString(1) );
-            	category.setName( rs.getString(2) );
-
-        		list.add( category );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( category );
+    	});
 
     	return list;
 	}
@@ -217,56 +174,44 @@ public final class ConfigurationAssembler
 	{
 		List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.injectedCurrents(), (InjectedCurrentParams r) -> new Object[] {
-        			r.imax(), r.nucleus(), r.neuronType(), r.signal(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.compartment(), r.active(), r.index(), r.delay() });
+    	Rows.read("INJECTED_CURRENT", source.injectedCurrents(), (InjectedCurrentParams r) -> new Object[] {
+    			r.imax(), r.nucleus(), r.neuronType(), r.signal(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.compartment(), r.active(), r.index(), r.delay() }, rs -> {
+    		Current inj = new Current();
 
-        	while( rs.next() )
-        	{
-        		Current inj = new Current();
+    		inj.setImax( rs.getDouble(1) );
+    		inj.setCdNucleus( rs.getString(2) );
+    		inj.setCdNeuronType( rs.getString(3) );
 
-        		inj.setImax( rs.getDouble(1) );
-        		inj.setCdNucleus( rs.getString(2) );
-        		inj.setCdNeuronType( rs.getString(3) );
+			inj.setCdSignal( rs.getString(4) );
+			inj.setIni( rs.getDouble(5) );
+			inj.setFin( rs.getDouble(6) );
+			inj.setAmp( rs.getDouble(7) );
+			inj.setFreq( rs.getDouble(8) );
+			inj.setWidth( rs.getDouble(9) );
 
-				inj.setCdSignal( rs.getString(4) );
-				inj.setIni( rs.getDouble(5) );
-				inj.setFin( rs.getDouble(6) );
-				inj.setAmp( rs.getDouble(7) );
-				inj.setFreq( rs.getDouble(8) );
-				inj.setWidth( rs.getDouble(9) );
+    		inj.setCompartment( rs.getString(10) );
+    		inj.setActive( rs.getBoolean(11) );
+    		inj.setIndex( rs.getInt(12) );
+    		inj.setDelay( rs.getDouble(13));
+    		inj.setModFreq( 1);
+    		inj.setModFactor( 1);
 
-        		inj.setCompartment( rs.getString(10) );
-        		inj.setActive( rs.getBoolean(11) );
-        		inj.setIndex( rs.getInt(12) );
-        		inj.setDelay( rs.getDouble(13));
-        		inj.setModFreq( 1);
-        		inj.setModFactor( 1);
+    		ModulatingSignal signal = new ModulatingSignal();
 
-        		ModulatingSignal signal = new ModulatingSignal();
+    		signal.setCdSignal(inj.getCdSignal());
+    		signal.setTini(inj.getIni());
+    		signal.setTfin(inj.getFin());
+    		signal.setAmp(inj.getAmp());
+    		signal.setFreq(inj.getFreq());
+    		signal.setWidth(inj.getWidth());
+    		signal.setDelay(inj.getDelay());
+    		signal.setModFreq(inj.getModFreq());
+    		signal.setModFactor(inj.getModFactor());
 
-        		signal.setCdSignal(inj.getCdSignal());
-        		signal.setTini(inj.getIni());
-        		signal.setTfin(inj.getFin());
-        		signal.setAmp(inj.getAmp());
-        		signal.setFreq(inj.getFreq());
-        		signal.setWidth(inj.getWidth());
-        		signal.setDelay(inj.getDelay());
-        		signal.setModFreq(inj.getModFreq());
-        		signal.setModFactor(inj.getModFactor());
+    		inj.setSignal(signal);
 
-        		inj.setSignal(signal);
-
-        		list.add( inj );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( inj );
+    	});
 
     	return list;
 	}
@@ -275,37 +220,25 @@ public final class ConfigurationAssembler
 	{
 		List list = new ArrayList();
 
-        try
-    	{
-        	Rows rs = Rows.of(source.descendingCommands(), (DescendingCommandParams r) -> new Object[] {
-        			r.signal(), r.nucleus(), r.neuronType(), r.modType(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.delay() });
+    	Rows.read("DESCENDING_COMMANDS", source.descendingCommands(), (DescendingCommandParams r) -> new Object[] {
+    			r.signal(), r.nucleus(), r.neuronType(), r.modType(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.delay() }, rs -> {
+    		ModulatingSignal signal = new ModulatingSignal();
 
-        	while( rs.next() )
-        	{
-        		ModulatingSignal signal = new ModulatingSignal();
+    		signal.setCdSignal( rs.getString(1) );
+    		signal.setCdNucleus( rs.getString(2) );
+    		signal.setCdNeuronType( rs.getString(3) );
+    		signal.setModType( rs.getString(4) );
+    		signal.setTini( rs.getDouble(5) );
+    		signal.setTfin( rs.getDouble(6) );
+    		signal.setAmp( rs.getDouble(7) );
+    		signal.setFreq( rs.getDouble(8) );
+    		signal.setWidth( rs.getDouble(9) );
+    		signal.setDelay( rs.getDouble(10) );
+    		signal.setModFreq( 1);
+    		signal.setModFactor( 0.5);
 
-        		signal.setCdSignal( rs.getString(1) );
-        		signal.setCdNucleus( rs.getString(2) );
-        		signal.setCdNeuronType( rs.getString(3) );
-        		signal.setModType( rs.getString(4) );
-        		signal.setTini( rs.getDouble(5) );
-        		signal.setTfin( rs.getDouble(6) );
-        		signal.setAmp( rs.getDouble(7) );
-        		signal.setFreq( rs.getDouble(8) );
-        		signal.setWidth( rs.getDouble(9) );
-        		signal.setDelay( rs.getDouble(10) );
-        		signal.setModFreq( 1);
-        		signal.setModFactor( 0.5);
-
-        		list.add( signal );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( signal );
+    	});
 
     	return list;
 	}
@@ -314,35 +247,23 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.synapses(), (SynapseParams r) -> new Object[] {
-        			r.conductanceType(), r.nucleus(), r.nucleusPre(), r.e(), r.gmax(), r.connectivity(), r.compartment(), r.active(), r.delay(), r.index() });
+    	Rows.read("CONDUCTANCE_TYPE", source.synapses(), (SynapseParams r) -> new Object[] {
+    			r.conductanceType(), r.nucleus(), r.nucleusPre(), r.e(), r.gmax(), r.connectivity(), r.compartment(), r.active(), r.delay(), r.index() }, rs -> {
+        	ConductanceVO g = new ConductanceVO();
 
-        	while( rs.next() )
-        	{
-            	ConductanceVO g = new ConductanceVO();
+        	g.setCdConductanceType( rs.getString(1) );
+        	g.setCdNucleus( rs.getString(2) );
+        	g.setCdNucleusPre( rs.getString(3) );
+        	g.setE( rs.getDouble(4) );
+        	g.setGmax( rs.getDouble(5) );
+        	g.setConnectivity( rs.getDouble(6) );
+        	g.setCompartment( rs.getString(7) );
+        	g.setActive( rs.getBoolean(8) );
+        	g.setDelay( rs.getDouble(9) );
+        	g.setIndex( rs.getInt(10) );
 
-            	g.setCdConductanceType( rs.getString(1) );
-            	g.setCdNucleus( rs.getString(2) );
-            	g.setCdNucleusPre( rs.getString(3) );
-            	g.setE( rs.getDouble(4) );
-            	g.setGmax( rs.getDouble(5) );
-            	g.setConnectivity( rs.getDouble(6) );
-            	g.setCompartment( rs.getString(7) );
-            	g.setActive( rs.getBoolean(8) );
-            	g.setDelay( rs.getDouble(9) );
-            	g.setIndex( rs.getInt(10) );
-
-        		list.add( g );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( g );
+    	});
 
     	return list;
 	}
@@ -351,34 +272,22 @@ public final class ConfigurationAssembler
 	{
     	Hashtable hash = new Hashtable();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.ionicChannels(), (IonicChannelParams r) -> new Object[] {
-        			r.type(), r.nucleus(), r.e(), r.gmax(), r.tpeak(), r.tmax(), r.alpha(), r.beta(), r.index() });
+    	Rows.read("MARKOV_TYPE", source.ionicChannels(), (IonicChannelParams r) -> new Object[] {
+    			r.type(), r.nucleus(), r.e(), r.gmax(), r.tpeak(), r.tmax(), r.alpha(), r.beta(), r.index() }, rs -> {
+    		ConductanceVO g = new ConductanceVO();
 
-        	while( rs.next() )
-        	{
-        		ConductanceVO g = new ConductanceVO();
+        	g.setCdConductanceType( rs.getString(1) );
+        	g.setCdNucleus( rs.getString(2) );
+        	g.setE( rs.getDouble(3) );
+        	g.setGmax( rs.getDouble(4) );
+        	g.setTpeak( rs.getDouble(5) );
+        	g.setTmax( rs.getDouble(6) );
+        	g.setAlpha( rs.getDouble(7) );
+        	g.setBeta( rs.getDouble(8) );
+        	g.setIndex( rs.getInt(9) );
 
-            	g.setCdConductanceType( rs.getString(1) );
-            	g.setCdNucleus( rs.getString(2) );
-            	g.setE( rs.getDouble(3) );
-            	g.setGmax( rs.getDouble(4) );
-            	g.setTpeak( rs.getDouble(5) );
-            	g.setTmax( rs.getDouble(6) );
-            	g.setAlpha( rs.getDouble(7) );
-            	g.setBeta( rs.getDouble(8) );
-            	g.setIndex( rs.getInt(9) );
-
-        		hash.put( g.getCdNucleus() + g.getCdConductanceType() + g.getPolarity(), g);
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		hash.put( g.getCdNucleus() + g.getCdConductanceType() + g.getPolarity(), g);
+    	});
 
     	return hash;
 	}
@@ -387,31 +296,19 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.synapticDynamics(), (SynapticDynamicsParams r) -> new Object[] {
-        			r.nucleus(), r.nucleusPre(), r.conductanceType(), r.dynamicType(), r.tau(), r.variation() });
+    	Rows.read("SYNAPTIC_DYNAMICS", source.synapticDynamics(), (SynapticDynamicsParams r) -> new Object[] {
+    			r.nucleus(), r.nucleusPre(), r.conductanceType(), r.dynamicType(), r.tau(), r.variation() }, rs -> {
+    		DynamicVO vo = new DynamicVO();
 
-        	while( rs.next() )
-        	{
-        		DynamicVO vo = new DynamicVO();
+    		vo.setCdNucleus( rs.getString(1) );
+    		vo.setCdNucleusPre( rs.getString(2) );
+    		vo.setCdConductanceType( rs.getString(3) );
+    		vo.setDynamicType( rs.getString(4) );
+    		vo.setTau( rs.getDouble(5) );
+    		vo.setVariation( rs.getDouble(6) );
 
-        		vo.setCdNucleus( rs.getString(1) );
-        		vo.setCdNucleusPre( rs.getString(2) );
-        		vo.setCdConductanceType( rs.getString(3) );
-        		vo.setDynamicType( rs.getString(4) );
-        		vo.setTau( rs.getDouble(5) );
-        		vo.setVariation( rs.getDouble(6) );
-
-        		list.add( vo );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( vo );
+    	});
 
     	return list;
 	}
@@ -420,35 +317,30 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.neuronTypes(), (NeuronTypeParams r) -> new Object[] {
-        			r.type(), r.category(), r.nucleus(), r.threshold1(), r.threshold2(), r.cm(), r.ri(), r.rmDend1(), r.rmDend2(), r.rmSoma1(), r.rmSoma2(), r.dDend1(), r.dDend2(), r.lDend1(), r.lDend2(), r.dSoma1(), r.dSoma2(), r.lSoma1(), r.lSoma2(), r.totalArea(), r.distribution(), r.mean(), r.std(), r.axonVelocity1(), r.axonVelocity2(), r.axonThreshold1(), r.axonThreshold2(), r.quantity(), r.nerve(), r.active(), r.index(), r.thresholdCa1(), r.thresholdCa2() });
+    	Rows.read("NEURON_TYPE", source.neuronTypes(), (NeuronTypeParams r) -> new Object[] {
+    			r.type(), r.category(), r.nucleus(), r.threshold1(), r.threshold2(), r.cm(), r.ri(), r.rmDend1(), r.rmDend2(), r.rmSoma1(), r.rmSoma2(), r.dDend1(), r.dDend2(), r.lDend1(), r.lDend2(), r.dSoma1(), r.dSoma2(), r.lSoma1(), r.lSoma2(), r.totalArea(), r.distribution(), r.mean(), r.std(), r.axonVelocity1(), r.axonVelocity2(), r.axonThreshold1(), r.axonThreshold2(), r.quantity(), r.nerve(), r.active(), r.index(), r.thresholdCa1(), r.thresholdCa2() }, rs -> {
+    		NeuronVO neu = new NeuronVO();
 
-        	while( rs.next() )
-        	{
-        		NeuronVO neu = new NeuronVO();
-
-        		neu.setType( rs.getString(1) );
-        		neu.setCategory( rs.getString(2) );
-        		neu.setCdNucleus( rs.getString(3) );
-        		neu.setThreshold1( rs.getDouble(4) );
-        		neu.setThreshold2( rs.getDouble(5) );
-        		neu.setCm( rs.getDouble(6) );
-        		neu.setRi( rs.getDouble(7) );
-        		neu.setRmDend1( rs.getDouble(8) );
-        		neu.setRmDend2( rs.getDouble(9) );
-        		neu.setRmSoma1( rs.getDouble(10) );
-        		neu.setRmSoma2( rs.getDouble(11) );
+    		neu.setType( rs.getString(1) );
+    		neu.setCategory( rs.getString(2) );
+    		neu.setCdNucleus( rs.getString(3) );
+    		neu.setThreshold1( rs.getDouble(4) );
+    		neu.setThreshold2( rs.getDouble(5) );
+    		neu.setCm( rs.getDouble(6) );
+    		neu.setRi( rs.getDouble(7) );
+    		neu.setRmDend1( rs.getDouble(8) );
+    		neu.setRmDend2( rs.getDouble(9) );
+    		neu.setRmSoma1( rs.getDouble(10) );
+    		neu.setRmSoma2( rs.getDouble(11) );
     			neu.setDdend1( rs.getDouble(12) );
     			neu.setDdend2( rs.getDouble(13) );
     			neu.setLdend1( rs.getDouble(14) );
     			neu.setLdend2( rs.getDouble(15) );
     			neu.setDsoma1( rs.getDouble(16) );
     			neu.setDsoma2( rs.getDouble(17) );
-        		neu.setLsoma1( rs.getDouble(18) );
-        		neu.setLsoma2( rs.getDouble(19) );
-        		neu.setTotalArea( rs.getDouble(20) );
+    		neu.setLsoma1( rs.getDouble(18) );
+    		neu.setLsoma2( rs.getDouble(19) );
+    		neu.setTotalArea( rs.getDouble(20) );
 
     			neu.setDistribution( rs.getString(21) );
     			neu.setMean( rs.getDouble(22) );
@@ -469,26 +361,19 @@ public final class ConfigurationAssembler
 
     			if( signal != null )
     			{
-        			neu.setCdSignal( signal.getCdSignal() );
-        			neu.setAmp( signal.getAmp() );
-        			neu.setFreq( signal.getFreq() );
-        			neu.setIni( signal.getTini() );
-        			neu.setFin( signal.getTfin() );
-        			neu.setModType( signal.getModType() );
-        			neu.setWidth( signal.getWidth() );
-        			neu.setModFreq( signal.getModFreq() );
-        			neu.setModFactor( signal.getModFactor() );
+    			neu.setCdSignal( signal.getCdSignal() );
+    			neu.setAmp( signal.getAmp() );
+    			neu.setFreq( signal.getFreq() );
+    			neu.setIni( signal.getTini() );
+    			neu.setFin( signal.getTfin() );
+    			neu.setModType( signal.getModType() );
+    			neu.setWidth( signal.getWidth() );
+    			neu.setModFreq( signal.getModFreq() );
+    			neu.setModFactor( signal.getModFactor() );
     			}
 
     			list.add( neu );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    	});
 
     	return list;
 	}
@@ -497,164 +382,152 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.motorUnitTypes(), (MotorUnitTypeParams r) -> new Object[] {
-        			r.type(), r.nucleus(), r.twitchTension1(), r.twitchTension2(), r.tetanicTension1(), r.tetanicTension2(), r.tauForce1(), r.tauForce2(), r.ampEmg1(), r.ampEmg2(), r.durEmg1(), r.durEmg2() });
+    	Rows.read("MOTORUNIT_TYPE", source.motorUnitTypes(), (MotorUnitTypeParams r) -> new Object[] {
+    			r.type(), r.nucleus(), r.twitchTension1(), r.twitchTension2(), r.tetanicTension1(), r.tetanicTension2(), r.tauForce1(), r.tauForce2(), r.ampEmg1(), r.ampEmg2(), r.durEmg1(), r.durEmg2() }, rs -> {
+        	MotorUnitVO mu = new MotorUnitVO();
 
-        	while( rs.next() )
-        	{
-            	MotorUnitVO mu = new MotorUnitVO();
+        	mu.setType( rs.getString(1) );
+        	mu.setCdNucleus( rs.getString(2) );
+        	mu.setTwitchTension1( rs.getDouble(3) );
+        	mu.setTwitchTension2( rs.getDouble(4) );
+        	mu.setMaxTension1( rs.getDouble(5) );
+        	mu.setMaxTension2( rs.getDouble(6) );
+    		mu.setContractionTime1( rs.getDouble(7) );
+    		mu.setContractionTime2( rs.getDouble(8) );
+    		mu.setAmpEMG1( rs.getDouble(9) );
+    		mu.setAmpEMG2( rs.getDouble(10) );
+    		mu.setLambdaEMG1( rs.getDouble(11) );
+    		mu.setLambdaEMG2( rs.getDouble(12) );
 
-            	mu.setType( rs.getString(1) );
-            	mu.setCdNucleus( rs.getString(2) );
-            	mu.setTwitchTension1( rs.getDouble(3) );
-            	mu.setTwitchTension2( rs.getDouble(4) );
-            	mu.setMaxTension1( rs.getDouble(5) );
-            	mu.setMaxTension2( rs.getDouble(6) );
-        		mu.setContractionTime1( rs.getDouble(7) );
-        		mu.setContractionTime2( rs.getDouble(8) );
-        		mu.setAmpEMG1( rs.getDouble(9) );
-        		mu.setAmpEMG2( rs.getDouble(10) );
-        		mu.setLambdaEMG1( rs.getDouble(11) );
-        		mu.setLambdaEMG2( rs.getDouble(12) );
-
-        		mu.setTwitchTension1Raikova(rs.getDouble(3));
-        		mu.setTwitchTension2Raikova(rs.getDouble(4));
+    		mu.setTwitchTension1Raikova(rs.getDouble(3));
+    		mu.setTwitchTension2Raikova(rs.getDouble(4));
     			mu.setContractionTime1Raikova(rs.getDouble(7));
-        		mu.setContractionTime2Raikova(rs.getDouble(8));
+    		mu.setContractionTime2Raikova(rs.getDouble(8));
 
-        		if(mu.getCdNucleus().equals(ReMoto.SOL)){
-                    if(mu.getType().equals("S")){
-                        mu.setHalfRelaxationTimeRaikova1(310);
-                        mu.setHalfRelaxationTimeRaikova2(260);
-                        mu.setb1(0.7);
-                        mu.setb2(0.5);
-                        mu.settwTet1(2.97);
-                        mu.settwTet2(4.08);
-                        mu.setbRaikova1(1.5);
-                        mu.setbRaikova2(1);
-                        mu.settwTetRaikova1(1.5746);
-                        mu.settwTetRaikova2(2.164);
-                    }
-                    else if(mu.getType().equals("FR")){
-                        mu.setHalfRelaxationTimeRaikova1(245);
-                        mu.setHalfRelaxationTimeRaikova2(180);
-                        mu.setb1(0.5);
-                        mu.setb2(0.3);
-                        mu.settwTet1(4.08);
-                        mu.settwTet2(6.71);
-                        mu.setbRaikova1(1);
-                        mu.setbRaikova2(0.7);
-                        mu.settwTetRaikova1(2.164);
-                        mu.settwTetRaikova2(2.973);
-                    }
-                    else if(mu.getType().equals("FF")){
-                        mu.setContractionTime1Raikova(96);
-                        mu.setContractionTime2Raikova(84);
-                        mu.setHalfRelaxationTimeRaikova1(170);
-                        mu.setHalfRelaxationTimeRaikova2(125);
-                        mu.setb1(0.3);
-                        mu.setb2(0.23);
-                        mu.settwTet1(6.71);
-                        mu.settwTet2(8.73);
-                        mu.setbRaikova1(0.7);
-                        mu.setbRaikova2(0.69);
-                        mu.settwTetRaikova1(2.973);
-                        mu.settwTetRaikova2(3.013);
-                    }
+    		if(mu.getCdNucleus().equals(ReMoto.SOL)){
+                if(mu.getType().equals("S")){
+                    mu.setHalfRelaxationTimeRaikova1(310);
+                    mu.setHalfRelaxationTimeRaikova2(260);
+                    mu.setb1(0.7);
+                    mu.setb2(0.5);
+                    mu.settwTet1(2.97);
+                    mu.settwTet2(4.08);
+                    mu.setbRaikova1(1.5);
+                    mu.setbRaikova2(1);
+                    mu.settwTetRaikova1(1.5746);
+                    mu.settwTetRaikova2(2.164);
                 }
-                else if(mu.getCdNucleus().equals(ReMoto.TA)) {
-                    if(mu.getType().equals("S")){
-                        mu.setHalfRelaxationTimeRaikova1(202);
-                        mu.setHalfRelaxationTimeRaikova2(182);
-                        mu.setb1(1);
-                        mu.setb2(0.85);
-                        mu.settwTet1(2.16);
-                        mu.settwTet2(2.49);
-                        mu.setbRaikova1(1.3);
-                        mu.setbRaikova2(1.25);
-                        mu.settwTetRaikova1(1.75);
-                        mu.settwTetRaikova2(1.8);
-                    }
-                    else if(mu.getType().equals("FR")){
-                        mu.setHalfRelaxationTimeRaikova1(133.5);
-                        mu.setHalfRelaxationTimeRaikova2(95.5);
-                        mu.setb1(0.85);
-                        mu.setb2(0.48);
-                        mu.settwTet1(2.49);
-                        mu.settwTet2(4.25);
-                        mu.setbRaikova1(1.25);
-                        mu.setbRaikova2(0.5);
-                        mu.settwTetRaikova1(1.8);
-                        mu.settwTetRaikova2(4.08);
-                    }
-                    else if(mu.getType().equals("FF")){
-                        mu.setContractionTime1Raikova(55);
-                        mu.setContractionTime2Raikova(25);
-                        mu.setHalfRelaxationTimeRaikova1(115);
-                        mu.setHalfRelaxationTimeRaikova2(65);
-                        mu.setb1(0.48);
-                        mu.setb2(0.43);
-                        mu.settwTet1(4.25);
-                        mu.settwTet2(4.72);
-
-                        mu.setbRaikova1(0.25);
-                        mu.setbRaikova2(0.25);
-                        mu.settwTetRaikova1(8.0386);
-                        mu.settwTetRaikova2(8.0386);
-                    }
+                else if(mu.getType().equals("FR")){
+                    mu.setHalfRelaxationTimeRaikova1(245);
+                    mu.setHalfRelaxationTimeRaikova2(180);
+                    mu.setb1(0.5);
+                    mu.setb2(0.3);
+                    mu.settwTet1(4.08);
+                    mu.settwTet2(6.71);
+                    mu.setbRaikova1(1);
+                    mu.setbRaikova2(0.7);
+                    mu.settwTetRaikova1(2.164);
+                    mu.settwTetRaikova2(2.973);
                 }
-                else{
-                    if(mu.getType().equals("S")){
-                        mu.setHalfRelaxationTimeRaikova1(202);
-                        mu.setHalfRelaxationTimeRaikova2(182);
-                        mu.setb1(1);
-                        mu.setb2(0.85);
-                        mu.settwTet1(2.16);
-                        mu.settwTet2(2.49);
-                        mu.setbRaikova1(2);
-                        mu.setbRaikova2(1.7);
-                        mu.settwTetRaikova1(1.313);
-                        mu.settwTetRaikova2(1.447);
-                    }
-                    else if(mu.getType().equals("FR")){
-                        mu.setHalfRelaxationTimeRaikova1(133.5);
-                        mu.setHalfRelaxationTimeRaikova2(95.5);
-                        mu.setb1(0.85);
-                        mu.setb2(0.48);
-                        mu.settwTet1(2.49);
-                        mu.settwTet2(4.25);
-                        mu.setbRaikova1(1.7);
-                        mu.setbRaikova2(1.1);
-                        mu.settwTetRaikova1(1.447);
-                        mu.settwTetRaikova2(1.998);
-                    }
-                    else if(mu.getType().equals("FF")){
-                        mu.setContractionTime1Raikova(55);
-                        mu.setContractionTime2Raikova(25);
-                        mu.setHalfRelaxationTimeRaikova1(115);
-                        mu.setHalfRelaxationTimeRaikova2(65);
-                        mu.setb1(0.48);
-                        mu.setb2(0.43);
-                        mu.settwTet1(4.25);
-                        mu.settwTet2(4.72);
-                        mu.setbRaikova1(1.1);
-                        mu.setbRaikova2(1);
-                        mu.settwTetRaikova1(1.998);
-                        mu.settwTetRaikova2(2.164);
-                    }
+                else if(mu.getType().equals("FF")){
+                    mu.setContractionTime1Raikova(96);
+                    mu.setContractionTime2Raikova(84);
+                    mu.setHalfRelaxationTimeRaikova1(170);
+                    mu.setHalfRelaxationTimeRaikova2(125);
+                    mu.setb1(0.3);
+                    mu.setb2(0.23);
+                    mu.settwTet1(6.71);
+                    mu.settwTet2(8.73);
+                    mu.setbRaikova1(0.7);
+                    mu.setbRaikova2(0.69);
+                    mu.settwTetRaikova1(2.973);
+                    mu.settwTetRaikova2(3.013);
                 }
+            }
+            else if(mu.getCdNucleus().equals(ReMoto.TA)) {
+                if(mu.getType().equals("S")){
+                    mu.setHalfRelaxationTimeRaikova1(202);
+                    mu.setHalfRelaxationTimeRaikova2(182);
+                    mu.setb1(1);
+                    mu.setb2(0.85);
+                    mu.settwTet1(2.16);
+                    mu.settwTet2(2.49);
+                    mu.setbRaikova1(1.3);
+                    mu.setbRaikova2(1.25);
+                    mu.settwTetRaikova1(1.75);
+                    mu.settwTetRaikova2(1.8);
+                }
+                else if(mu.getType().equals("FR")){
+                    mu.setHalfRelaxationTimeRaikova1(133.5);
+                    mu.setHalfRelaxationTimeRaikova2(95.5);
+                    mu.setb1(0.85);
+                    mu.setb2(0.48);
+                    mu.settwTet1(2.49);
+                    mu.settwTet2(4.25);
+                    mu.setbRaikova1(1.25);
+                    mu.setbRaikova2(0.5);
+                    mu.settwTetRaikova1(1.8);
+                    mu.settwTetRaikova2(4.08);
+                }
+                else if(mu.getType().equals("FF")){
+                    mu.setContractionTime1Raikova(55);
+                    mu.setContractionTime2Raikova(25);
+                    mu.setHalfRelaxationTimeRaikova1(115);
+                    mu.setHalfRelaxationTimeRaikova2(65);
+                    mu.setb1(0.48);
+                    mu.setb2(0.43);
+                    mu.settwTet1(4.25);
+                    mu.settwTet2(4.72);
 
-        		list.add( mu );
-        	}
+                    mu.setbRaikova1(0.25);
+                    mu.setbRaikova2(0.25);
+                    mu.settwTetRaikova1(8.0386);
+                    mu.settwTetRaikova2(8.0386);
+                }
+            }
+            else{
+                if(mu.getType().equals("S")){
+                    mu.setHalfRelaxationTimeRaikova1(202);
+                    mu.setHalfRelaxationTimeRaikova2(182);
+                    mu.setb1(1);
+                    mu.setb2(0.85);
+                    mu.settwTet1(2.16);
+                    mu.settwTet2(2.49);
+                    mu.setbRaikova1(2);
+                    mu.setbRaikova2(1.7);
+                    mu.settwTetRaikova1(1.313);
+                    mu.settwTetRaikova2(1.447);
+                }
+                else if(mu.getType().equals("FR")){
+                    mu.setHalfRelaxationTimeRaikova1(133.5);
+                    mu.setHalfRelaxationTimeRaikova2(95.5);
+                    mu.setb1(0.85);
+                    mu.setb2(0.48);
+                    mu.settwTet1(2.49);
+                    mu.settwTet2(4.25);
+                    mu.setbRaikova1(1.7);
+                    mu.setbRaikova2(1.1);
+                    mu.settwTetRaikova1(1.447);
+                    mu.settwTetRaikova2(1.998);
+                }
+                else if(mu.getType().equals("FF")){
+                    mu.setContractionTime1Raikova(55);
+                    mu.setContractionTime2Raikova(25);
+                    mu.setHalfRelaxationTimeRaikova1(115);
+                    mu.setHalfRelaxationTimeRaikova2(65);
+                    mu.setb1(0.48);
+                    mu.setb2(0.43);
+                    mu.settwTet1(4.25);
+                    mu.settwTet2(4.72);
+                    mu.setbRaikova1(1.1);
+                    mu.setbRaikova2(1);
+                    mu.settwTetRaikova1(1.998);
+                    mu.settwTetRaikova2(2.164);
+                }
+            }
 
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( mu );
+    	});
 
     	return list;
 	}
@@ -663,66 +536,54 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.nerves(), (NerveParams r) -> new Object[] {
-        			r.cd(), r.joint(), r.active(), r.stimulusSpinalEntry(), r.stimulusEndPlate(), r.index(), r.start(), r.stop(), r.peak(), r.frequency(), r.signal(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.delay() });
+    	Rows.read("NERVE", source.nerves(), (NerveParams r) -> new Object[] {
+    			r.cd(), r.joint(), r.active(), r.stimulusSpinalEntry(), r.stimulusEndPlate(), r.index(), r.start(), r.stop(), r.peak(), r.frequency(), r.signal(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.delay() }, rs -> {
+    		NerveVO nerve = new NerveVO();
 
-        	while( rs.next() )
-        	{
-        		NerveVO nerve = new NerveVO();
+        	nerve.setCdNerve( rs.getString(1) );
+        	nerve.setCdJoint( rs.getString(2) );
+    		nerve.setActive( rs.getBoolean(3) );
+    		nerve.setStimulusSpinalEntry( rs.getDouble(4) );
+    		nerve.setStimulusEndPlate( rs.getDouble(5) );
+    		nerve.setIndex( rs.getInt(6) );
 
-            	nerve.setCdNerve( rs.getString(1) );
-            	nerve.setCdJoint( rs.getString(2) );
-        		nerve.setActive( rs.getBoolean(3) );
-        		nerve.setStimulusSpinalEntry( rs.getDouble(4) );
-        		nerve.setStimulusEndPlate( rs.getDouble(5) );
-        		nerve.setIndex( rs.getInt(6) );
+    		nerve.setTini( rs.getDouble(7) );
+    		nerve.setTfin( rs.getDouble(8) );
+    		nerve.setAmp( rs.getDouble(9) );
+    		nerve.setFreq( rs.getDouble(10) );
 
-        		nerve.setTini( rs.getDouble(7) );
-        		nerve.setTfin( rs.getDouble(8) );
-        		nerve.setAmp( rs.getDouble(9) );
-        		nerve.setFreq( rs.getDouble(10) );
+    		nerve.setCdSignal( rs.getString(11) );
+    		nerve.setModulating_tini( rs.getDouble(12) );
+    		nerve.setModulating_tfin( rs.getDouble(13) );
+    		nerve.setModulating_amp( rs.getDouble(14) );
+    		nerve.setModulating_freq( rs.getDouble(15) );
+    		nerve.setWidth( rs.getDouble(16) );
+    		nerve.setDelay( rs.getDouble(17));
+    		nerve.setModFreq( 1);
+    		nerve.setModFactor(0.5);
 
-        		nerve.setCdSignal( rs.getString(11) );
-        		nerve.setModulating_tini( rs.getDouble(12) );
-        		nerve.setModulating_tfin( rs.getDouble(13) );
-        		nerve.setModulating_amp( rs.getDouble(14) );
-        		nerve.setModulating_freq( rs.getDouble(15) );
-        		nerve.setWidth( rs.getDouble(16) );
-        		nerve.setDelay( rs.getDouble(17));
-        		nerve.setModFreq( 1);
-        		nerve.setModFactor(0.5);
+    		ModulatingSignal signal = new ModulatingSignal();
 
-        		ModulatingSignal signal = new ModulatingSignal();
+    		// The signal that modulates the frequency of the train takes the modulating columns
+    		// (TINI, TFIN, AMP, FREQ), not those of the stimulus itself (START, STOP, PEAK,
+    		// FREQUENCY). The original built it from the stimulus: the train then ran at its
+    		// frequency plus its amplitude in mA, over its whole window, and the modulation the
+    		// configuration declared never acted (legacy-antidromic-stimulation, 60 Hz and
+    		// 20 mA, stimulated at 80 Hz). Engine suffix nrv1.
+    		signal.setCdSignal(nerve.getCdSignal());
+    		signal.setTini(nerve.getModulating_tini());
+    		signal.setTfin(nerve.getModulating_tfin());
+    		signal.setAmp(nerve.getModulating_amp());
+    		signal.setFreq(nerve.getModulating_freq());
+    		signal.setWidth(nerve.getWidth());
+    		signal.setDelay(nerve.getDelay());
+    		signal.setModFreq(nerve.getModFreq());
+    		signal.setModFactor(nerve.getModFactor());
 
-        		// The signal that modulates the frequency of the train takes the modulating columns
-        		// (TINI, TFIN, AMP, FREQ), not those of the stimulus itself (START, STOP, PEAK,
-        		// FREQUENCY). The original built it from the stimulus: the train then ran at its
-        		// frequency plus its amplitude in mA, over its whole window, and the modulation the
-        		// configuration declared never acted (legacy-antidromic-stimulation, 60 Hz and
-        		// 20 mA, stimulated at 80 Hz). Engine suffix nrv1.
-        		signal.setCdSignal(nerve.getCdSignal());
-        		signal.setTini(nerve.getModulating_tini());
-        		signal.setTfin(nerve.getModulating_tfin());
-        		signal.setAmp(nerve.getModulating_amp());
-        		signal.setFreq(nerve.getModulating_freq());
-        		signal.setWidth(nerve.getWidth());
-        		signal.setDelay(nerve.getDelay());
-        		signal.setModFreq(nerve.getModFreq());
-        		signal.setModFactor(nerve.getModFactor());
+    		nerve.setSignal(signal);
 
-        		nerve.setSignal(signal);
-
-        		list.add( nerve );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( nerve );
+    	});
 
     	return list;
 	}
@@ -731,37 +592,25 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.muscles(), (HillMuscleParams r) -> new Object[] {
-        			r.muscle(), r.optimalLength(), r.viscosityCoefficient(), r.elasticCoefParallel(), r.cT(), r.kT(), r.lrT(), r.pennationAngle(), r.slackTendonLength(), r.maximumMuscleForce(), r.muscleMass(), r.index() });
+    	Rows.read("HILL_TYPE_MUSCULOTENDON_PARAMETERS", source.muscles(), (HillMuscleParams r) -> new Object[] {
+    			r.muscle(), r.optimalLength(), r.viscosityCoefficient(), r.elasticCoefParallel(), r.cT(), r.kT(), r.lrT(), r.pennationAngle(), r.slackTendonLength(), r.maximumMuscleForce(), r.muscleMass(), r.index() }, rs -> {
+    		MuscleVO vo = new MuscleVO();
 
-        	while( rs.next() )
-        	{
-        		MuscleVO vo = new MuscleVO();
+    		vo.setCdMuscle(rs.getString(1));
+    		vo.setOptimalLength(rs.getDouble(2));
+    		vo.setViscosityCoeficient(rs.getDouble(3));
+    		vo.setElasticCoeficientOfParallelElement(rs.getDouble(4));
+    		vo.setC_T(rs.getDouble(5));
+    		vo.setK_T(rs.getDouble(6));
+    		vo.setLR_T(rs.getDouble(7));
+    		vo.setPennationAngle(rs.getDouble(8));
+    		vo.setSlackTendonLength(rs.getDouble(9));
+    		vo.setMaximumMuscleForce(rs.getDouble(10));
+    		vo.setMuscleMass(rs.getDouble(11));
+    		vo.setIndex(rs.getInt(12));
 
-        		vo.setCdMuscle(rs.getString(1));
-        		vo.setOptimalLength(rs.getDouble(2));
-        		vo.setViscosityCoeficient(rs.getDouble(3));
-        		vo.setElasticCoeficientOfParallelElement(rs.getDouble(4));
-        		vo.setC_T(rs.getDouble(5));
-        		vo.setK_T(rs.getDouble(6));
-        		vo.setLR_T(rs.getDouble(7));
-        		vo.setPennationAngle(rs.getDouble(8));
-        		vo.setSlackTendonLength(rs.getDouble(9));
-        		vo.setMaximumMuscleForce(rs.getDouble(10));
-        		vo.setMuscleMass(rs.getDouble(11));
-        		vo.setIndex(rs.getInt(12));
-
-        		list.add( vo );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( vo );
+    	});
 
     	return list;
 	}
@@ -770,56 +619,44 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.injectedCurrents(), (InjectedCurrentParams r) -> new Object[] {
-        			r.imax(), r.nucleus(), r.neuronType(), r.signal(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.compartment(), r.active(), r.index(), r.delay() });
+    	Rows.read("INJECTED_CURRENT", source.injectedCurrents(), (InjectedCurrentParams r) -> new Object[] {
+    			r.imax(), r.nucleus(), r.neuronType(), r.signal(), r.tIni(), r.tFin(), r.amp(), r.freq(), r.width(), r.compartment(), r.active(), r.index(), r.delay() }, rs -> {
+    		BiomechanicalInput biomechanicalInput = new BiomechanicalInput();
 
-        	while( rs.next() )
-        	{
-        		BiomechanicalInput biomechanicalInput = new BiomechanicalInput();
+    		biomechanicalInput.setImax( rs.getDouble(1) );
+    		biomechanicalInput.setCdNucleus( rs.getString(2) );
+    		biomechanicalInput.setCdNeuronType( rs.getString(3) );
 
-        		biomechanicalInput.setImax( rs.getDouble(1) );
-        		biomechanicalInput.setCdNucleus( rs.getString(2) );
-        		biomechanicalInput.setCdNeuronType( rs.getString(3) );
+    		biomechanicalInput.setCdSignal( rs.getString(4) );
+    		biomechanicalInput.setIni( rs.getDouble(5) );
+    		biomechanicalInput.setFin( rs.getDouble(6) );
+    		biomechanicalInput.setAmp( rs.getDouble(7) );
+    		biomechanicalInput.setFreq( rs.getDouble(8) );
+    		biomechanicalInput.setWidth( rs.getDouble(9) );
 
-        		biomechanicalInput.setCdSignal( rs.getString(4) );
-        		biomechanicalInput.setIni( rs.getDouble(5) );
-        		biomechanicalInput.setFin( rs.getDouble(6) );
-        		biomechanicalInput.setAmp( rs.getDouble(7) );
-        		biomechanicalInput.setFreq( rs.getDouble(8) );
-        		biomechanicalInput.setWidth( rs.getDouble(9) );
+    		biomechanicalInput.setCompartment( rs.getString(10) );
+    		biomechanicalInput.setActive( rs.getBoolean(11) );
+    		biomechanicalInput.setIndex( rs.getInt(12) );
+    		biomechanicalInput.setDelay( rs.getDouble(13));
+    		biomechanicalInput.setModFreq( 1);
+    		biomechanicalInput.setModFactor( 0.5);
 
-        		biomechanicalInput.setCompartment( rs.getString(10) );
-        		biomechanicalInput.setActive( rs.getBoolean(11) );
-        		biomechanicalInput.setIndex( rs.getInt(12) );
-        		biomechanicalInput.setDelay( rs.getDouble(13));
-        		biomechanicalInput.setModFreq( 1);
-        		biomechanicalInput.setModFactor( 0.5);
+    		ModulatingSignal signal = new ModulatingSignal();
 
-        		ModulatingSignal signal = new ModulatingSignal();
+    		signal.setCdSignal(biomechanicalInput.getCdSignal());
+    		signal.setTini(biomechanicalInput.getIni());
+    		signal.setTfin(biomechanicalInput.getFin());
+    		signal.setAmp(biomechanicalInput.getAmp());
+    		signal.setFreq(biomechanicalInput.getFreq());
+    		signal.setWidth(biomechanicalInput.getWidth());
+    		signal.setDelay(biomechanicalInput.getDelay());
+    		signal.setModFreq(biomechanicalInput.getModFreq());
+    		signal.setModFactor(biomechanicalInput.getModFactor());
 
-        		signal.setCdSignal(biomechanicalInput.getCdSignal());
-        		signal.setTini(biomechanicalInput.getIni());
-        		signal.setTfin(biomechanicalInput.getFin());
-        		signal.setAmp(biomechanicalInput.getAmp());
-        		signal.setFreq(biomechanicalInput.getFreq());
-        		signal.setWidth(biomechanicalInput.getWidth());
-        		signal.setDelay(biomechanicalInput.getDelay());
-        		signal.setModFreq(biomechanicalInput.getModFreq());
-        		signal.setModFactor(biomechanicalInput.getModFactor());
+    		biomechanicalInput.setSignal(signal);
 
-        		biomechanicalInput.setSignal(signal);
-
-        		list.add( biomechanicalInput );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( biomechanicalInput );
+    	});
 
     	return list;
 	}
@@ -828,30 +665,18 @@ public final class ConfigurationAssembler
 	{
     	List list = new ArrayList();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.miscellaneous(), (MiscellaneousParam r) -> new Object[] {
-        			r.property(), r.description(), r.value(), r.index(), r.division() });
+    	Rows.read("MISCELLANEOUS", source.miscellaneous(), (MiscellaneousParam r) -> new Object[] {
+    			r.property(), r.description(), r.value(), r.index(), r.division() }, rs -> {
+    		MiscellaneousVO vo = new MiscellaneousVO();
 
-        	while( rs.next() )
-        	{
-        		MiscellaneousVO vo = new MiscellaneousVO();
+    		vo.setProperty( rs.getString(1) );
+    		vo.setDescription( rs.getString(2) );
+    		vo.setValue( rs.getDouble(3) );
+    		vo.setIndex( rs.getInt(4) );
+    		vo.setDivision( rs.getBoolean(5) );
 
-        		vo.setProperty( rs.getString(1) );
-        		vo.setDescription( rs.getString(2) );
-        		vo.setValue( rs.getDouble(3) );
-        		vo.setIndex( rs.getInt(4) );
-        		vo.setDivision( rs.getBoolean(5) );
-
-        		list.add( vo );
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		list.add( vo );
+    	});
 
     	return list;
 	}
@@ -860,53 +685,27 @@ public final class ConfigurationAssembler
 	{
     	Hashtable hash = new Hashtable();
 
-    	try
-    	{
-        	Rows rs = Rows.of(source.motorUnitPositions(), (MotorUnitPosition r) -> new Object[] {
-        			r.nucleus(), r.mu(), r.y(), r.z() });
+    	Rows.read("MU_POSITION", source.motorUnitPositions(), (MotorUnitPosition r) -> new Object[] {
+    			r.nucleus(), r.mu(), r.y(), r.z() }, rs -> {
+    		Point point = new Point();
 
-        	while( rs.next() )
-        	{
-        		Point point = new Point();
+    		String cdNucleus = rs.getString(1);
+    		String cd = rs.getString(2);
 
-        		String cdNucleus = rs.getString(1);
-        		String cd = rs.getString(2);
+    		point.setY( rs.getDouble(3) );
+    		point.setZ( rs.getDouble(4) );
 
-        		point.setY( rs.getDouble(3) );
-        		point.setZ( rs.getDouble(4) );
-
-        		hash.put( cdNucleus + cd, point);
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    		hash.put( cdNucleus + cd, point);
+    	});
 
     	return hash;
 	}
 
     private void loadInterfaceParameters(int idConfiguration)
 	{
-    	List list = new ArrayList();
-
-    	try
-    	{
-        	Rows rs = Rows.of(source.interfaces(), (InterfaceParams r) -> new Object[] {
-        			r.nucleus() });
-
-        	while( rs.next() )
-        	{
-            	conf.setCdNucleus(rs.getString(1));
-        	}
-
-        	rs.close();
-    	}
-    	catch(Exception e)
-    	{
-    		System.err.println("ConfigurationAssembler: " + e.getMessage());
-    	}
+    	Rows.read("INTERFACE_PARAMETERS", source.interfaces(), (InterfaceParams r) -> new Object[] {
+    			r.nucleus() }, rs -> {
+        	conf.setCdNucleus(rs.getString(1));
+    	});
 	}
 }

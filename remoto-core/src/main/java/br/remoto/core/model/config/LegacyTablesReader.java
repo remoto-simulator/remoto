@@ -32,7 +32,8 @@ import java.util.function.Function;
  * <li>The order is that of the {@code ORDER BY} of each query of the DAO, nulls first; ties stay in
  * the order of the primary key, which is the order in which the database walks the table, or in
  * the order of the rows when the table has no key. Text compares by character code.</li>
- * <li>An unknown column or a repeated primary key is an error, as it was in the {@code INSERT}.</li>
+ * <li>An unknown column, a repeated primary key or an empty cell in a primary key is an error, as it was
+ * in the {@code INSERT}.</li>
  * </ul>
  */
 public final class LegacyTablesReader {
@@ -277,6 +278,13 @@ public final class LegacyTablesReader {
                 Object value = i < raw.size() ? raw.get(i) : null;
                 row.put(column, convert(spec.columns.get(column), value, spec.name, column));
             }
+            for (String column : spec.primaryKey) {
+                if (row.get(column) == null) {
+                    // the engine finds the rows by these names: without one, the network came out incomplete
+                    throw new IllegalArgumentException(Texts.text("tables.null", "{0}.{1} cannot be empty",
+                            spec.name, column));
+                }
+            }
             if (!spec.primaryKey.isEmpty()) {
                 List<Object> key = spec.primaryKey.stream().map(row::get).toList();
                 if (!keys.add(key)) {
@@ -411,10 +419,20 @@ public final class LegacyTablesReader {
         }
         return switch (type) {
             case TEXT -> value instanceof BigDecimal d ? d.toPlainString() : value.toString();
-            case INTEGER -> decimal(value, table, column).setScale(0, RoundingMode.DOWN).longValueExact();
+            case INTEGER -> integer(value, table, column);
             case NUMERIC -> decimal(value, table, column).setScale(4, RoundingMode.HALF_DOWN);
             case OTHER -> value;
         };
+    }
+
+    /** An INTEGER column has 32 bits: a larger number is refused, as in the {@code INSERT}. */
+    private static long integer(Object value, String table, String column) {
+        try {
+            return decimal(value, table, column).setScale(0, RoundingMode.DOWN).intValueExact();
+        } catch (ArithmeticException e) {
+            throw new IllegalArgumentException(Texts.text("tables.value", "invalid value in {0}.{1}: {2}",
+                    table, column, String.valueOf(value)), e);
+        }
     }
 
     private static BigDecimal decimal(Object value, String table, String column) {
