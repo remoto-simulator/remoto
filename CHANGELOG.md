@@ -99,6 +99,8 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **The README starts with who uses ReMoto** (issue #207): five ways to start, a first result in Python and the same
+  one in MATLAB, where the model fails, and how to cite. The part for who works on the code is the same, further down.
 - **A server accepts 60 simulations from one address, and not 20** (issue #204; `remoto.simulation.max-per-origin`).
   A class in a computer room reaches the server from one address: with 20, in a rehearsal with 30 browsers that
   pressed *Run* on task 3 within 10 seconds, 22 were refused at least once; with 60, none. It is the default, for who

@@ -2,19 +2,145 @@
 
 # ReMoto
 
-**Website:** <https://remoto.psigama.com/>
+**Website and simulator:** <https://remoto-simulator.github.io/remoto/>
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24488862.svg)](https://doi.org/10.5281/zenodo.24488862)
+
+ReMoto simulates the networks of the human spinal cord that control the muscles of the ankle, from the ionic channels of a motoneuron to the force, the EMG and the reflexes. It is for researchers and teachers of neurophysiology: to interpret an experiment, to test a hypothesis about the spinal cord, or to check a protocol before running it.
+
+## Start here
+
+| To | Do this | You need |
+|---|---|---|
+| see a simulation now | open [the simulator](https://remoto-simulator.github.io/remoto/simulator/) and press **Run** on a scenario | a browser; no account |
+| use it from Python | `pip install pyremoto`, then [the example below](#a-first-result-in-python) | Python 3.10 or newer; Java comes with the package |
+| read the results in MATLAB | [the example below](#the-same-result-in-matlab) | MATLAB |
+| run the simulator on your computer | [the programs of a release](#run-a-release-without-building) | Java 25 |
+| teach with it | [the teaching guide](https://remoto-simulator.github.io/remoto/guide/teaching/), with seven tasks and a section for the teacher | a browser |
+
+The [guide](https://remoto-simulator.github.io/remoto/guide/) explains the screens, the scenarios and the models, in English and Portuguese.
+
+## A first result in Python
+
+With `pip install pyremoto` (on PyPI from 4.10.0 on), this runs a contraction of the soleus for 2 s of simulated time and measures it:
+
+```python
+from pyremoto import run_local
+
+run = run_local("legacy-soleus-contraction", "results/soleus", duration_ms=2000)
+
+force = run["force-SOL"]                     # every output has its times in ms
+steady = force.times_ms >= 1000
+print(f"mean force of the soleus from 1 to 2 s: {force.values[steady].mean():.1f} {force.unit}")
+
+spikes = run["spikes-SOL"]                   # one array of times per motor unit
+rates = [1000 * (len(t) - 1) / (t[-1] - t[0]) for t in spikes.trains if len(t) > 1]
+print(f"{len(rates)} motor units firing, at {sum(rates) / len(rates):.1f} spikes/s on average")
+```
+
+```
+mean force of the soleus from 1 to 2 s: 345.0 N
+321 motor units firing, at 11.2 spikes/s on average
+```
+
+It takes less than a minute on a notebook, and the numbers are the same on any computer: the same scenario, seed and version of the engine give the same result, bit for bit. `run.outputs()` lists everything the run recorded, and `public_scenario_ids()` the scenarios. Changing a parameter, repeating over seeds, sweeps, calibration and the export to Neo and NWB are in [python/README.md](python/README.md).
+
+## The same result in MATLAB
+
+A run is a folder of CSV files, so MATLAB reads it with functions of its own. This reads the folder that the example above wrote:
+
+```matlab
+folder = fullfile('results', 'soleus', 'results');
+gunzip(fullfile(folder, '*.csv.gz'));
+
+force = readmatrix(fullfile(folder, 'forca-SOL.csv'));       % time (ms), force (N)
+steady = force(:, 1) >= 1000;
+fprintf('mean force of the soleus from 1 to 2 s: %.1f N\n', mean(force(steady, 2)));
+
+spikes = readtable(fullfile(folder, 'disparos-SOL.csv'));    % time (ms), motor unit
+[~, ~, unit] = unique(spikes{:, 2});
+count = accumarray(unit, 1);
+span = accumarray(unit, spikes{:, 1}, [], @(t) max(t) - min(t));
+rates = 1000 * (count(count > 1) - 1) ./ span(count > 1);
+fprintf('%d motor units firing, at %.1f spikes/s on average\n', numel(rates), mean(rates));
+```
+
+It prints the same two lines. The **Export (ZIP)** of a result in the simulator has the same files, already decompressed: extract it into `results/soleus` and leave out the `gunzip`. The files have the names the engine writes, in Portuguese (`forca` is force, `disparos` are spikes); [the table of names](https://remoto-simulator.github.io/remoto/guide/scripting/#output-names) has them all.
+
+## What it can answer, and where it fails
+
+The system includes motoneurons, muscle fibers (electrical activity and force generation), Renshaw cells, Ia reciprocal, Ib and group II interneurons, Ia, II and Ib afferents with muscle spindles and Golgi tendon organs, descending tracts and the ankle joint. Neurons are connected by chemical synapses, which can show depression or facilitation. The simulated nuclei control flexion and extension of the human ankle: Medial Gastrocnemius (MG), Lateral Gastrocnemius (LG), Soleus (SOL) and Tibialis Anterior (TA).
+
+Every measure compared with data from people is a row of the [validity matrix](https://remoto-simulator.github.io/remoto/guide/validity/), with the condition of the measure and the result. More rows fail than pass, and the matrix says which: **look for your measure there before you draw a conclusion from a run**. The reasons are in the [model notes](MODEL-NOTES.md).
+
+## How to cite
+
+To cite the software itself, use its DOI: [10.5281/zenodo.24488862](https://doi.org/10.5281/zenodo.24488862). That is the concept
+DOI, which always resolves to the latest version; each release also gets its own DOI.
+
+If you use ReMoto, please cite the following papers:
+
+- CISI, R. R. L.; KOHN, A. F. Simulation system of spinal cord motor nuclei and associated nerves and muscles, in a Web-based architecture. *Journal of Computational Neuroscience*, v. 25, n. 3, p. 520–542, 2008. DOI: [10.1007/s10827-008-0092-8](https://doi.org/10.1007/s10827-008-0092-8).
+- ELIAS, L. A.; CHAUD, V. M.; KOHN, A. F. Models of passive and active dendrite motoneuron pools and their differences in muscle force control. *Journal of Computational Neuroscience*, v. 33, n. 3, p. 515–531, 2012. DOI: [10.1007/s10827-012-0398-4](https://doi.org/10.1007/s10827-012-0398-4).
+- ELIAS, L. A.; KOHN, A. F. Individual and collective properties of computationally efficient motoneuron models of types S and F with active dendrites. *Neurocomputing*, v. 99, p. 521–533, 2013. DOI: [10.1016/j.neucom.2012.06.038](https://doi.org/10.1016/j.neucom.2012.06.038).
+- WATANABE, R. N. et al. Influences of premotoneuronal command statistics on the scaling of motor output variability during isometric plantar flexion. *Journal of Neurophysiology*, v. 110, n. 11, p. 2592–2606, 2013. DOI: [10.1152/jn.00073.2013](https://doi.org/10.1152/jn.00073.2013).
+- ELIAS, L. A.; WATANABE, R. N.; KOHN, A. F. Spinal mechanisms may provide a combination of intermittent and continuous control of human posture: predictions from a biologically based neuromusculoskeletal model. *PLoS Computational Biology*, v. 10, n. 11, p. e1003944, 2014. DOI: [10.1371/journal.pcbi.1003944](https://doi.org/10.1371/journal.pcbi.1003944).
+- WATANABE, R. N.; KOHN, A. F. Fast oscillatory commands from the motor cortex can be decoded by the spinal cord for force control. *Journal of Neuroscience*, v. 35, n. 40, p. 13687–13697, 2015. DOI: [10.1523/JNEUROSCI.1950-15.2015](https://doi.org/10.1523/JNEUROSCI.1950-15.2015).
+- OLIVEIRA, M. C.; WATANABE, R. N.; KOHN, A. F. Electrophysiological and functional signs of Guillain–Barré syndrome predicted by a multiscale neuromuscular computational model. *Journal of Neural Engineering*, v. 19, n. 5, p. 056022, 2022. DOI: [10.1088/1741-2552/ac91f8](https://doi.org/10.1088/1741-2552/ac91f8).
+
+The BibTeX entries of these papers, and of the other journal papers listed on the website (Publications), are in [ref.bib](ref.bib), with their DOIs.
+
+Which scenarios to use: the papers above used the parameters of the model as they were then, and the scenarios that keep them are under *Legacy* in each theme of the simulator, to validate that published work; a new study starts from the calibrated scenarios (at the top of each theme), whose parameters were recalibrated against data from people (see [Reading the list](docs/guide/scenarios/index.html#read) in the scenario guide).
+
+## Run a release without building
+
+From 4.10.0 on, each [release](https://github.com/remoto-simulator/remoto/releases) has the programs ready to run; [4.8.0](https://github.com/remoto-simulator/remoto/releases/tag/v4.8.0) has them too. Install Java 25 (`java -version` must say 25), extract the source code (zip) of the release, copy `remoto-web-X.Y.Z.jar` and `remoto-cli-X.Y.Z.jar` into the extracted folder and, inside it:
+
+```bash
+java -jar remoto-web-X.Y.Z.jar
+java -jar remoto-cli-X.Y.Z.jar run scenarios/legacy-soleus-contraction.json --duration-ms 500 -o results/soleus
+```
+
+The first command is the simulator, at http://localhost:8081/simulator/; it keeps its data in the folder `data`, and Ctrl+C stops it. The folder matters: the programs read the public scenarios and the site from it.
+
+## Features
+
+- **No login, no database:** each browser has its own area for scenarios, runs and results, kept by a cookie and deleted after 30 days without use. Scenarios are exported and imported as JSON, and runs are downloaded as a ZIP with every result in CSV. No personal data is stored.
+- **In English and Portuguese:** the pages, the editor, the results, and the names and descriptions of the public scenarios.
+- **Public scenarios ready to run,** each one explained in the [scenario guide](docs/guide/scenarios/index.html): those of the old site and of its database, the examples of the Fortran versions ([projectFR](https://github.com/rnwatanabe/projectFR) and [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP), for demyelinating diseases), experiments built for this version, and clones calibrated against data from people. Those of the old site gave results identical to the original in release 4.0.0; the later releases corrected defects (see [CHANGELOG.md](CHANGELOG.md)).
+- **Scenario editor and results screen modeled on the original site:** the same fields, limits, menus and graphics, regrouped, with statistics, FFT, multiple subplots, and CSV and PNG downloads.
+- **Model options that the original did not have,** all off by default: from the Fortran versions, an imposed ankle angle, a time-varying fusimotor drive, nerve stimulation with a chosen pulse width and threshold model, synaptic weights that fall with distance, tract commands that follow any rate series and a conduction block; new in ReMoto 4, a motoneuron membrane with continuous channel kinetics and a neuromodulation level. The [page of the models](docs/guide/models/index.html) describes them.
+- **Batch protocols:** `remoto sweep` runs a scenario once for each value of a parameter and writes the measures of every run to a table (see [Command line](#command-line)). On the site, a scenario can be repeated over several seeds.
+- **Fair simulation queue:** a large batch from one browser does not block the others, and there are limits per address and for the whole queue.
+- **Reproducible runs:** every run stores the exact scenario, the random seed and the engine version.
+- **The papers** behind the models, each with its DOI, in the publications section of the project site.
+- Live progress, interactive charts and a REST API.
+
+## About ReMoto
 
 ReMoto is a neuronal simulation system for studying the spinal cord networks responsible for muscle control. These networks are driven by descending commands, afferent feedback and electrical nerve stimulation. The simulator can be used to investigate phenomena at several levels of organization, from the neuronal membrane to whole-muscle behavior such as force generation. This is possible because each element (neurons, synapses, muscle fibers) has its own mathematical model, usually involving voltage- or neurotransmitter-dependent ionic channels.
 
 ReMoto is a research instrument. It is built to interpret neurophysiological experiments in humans, to propose and test hypotheses about neuronal dynamics and spinal network processing, and to check an experimental protocol before running it. For that, a run is reproducible bit for bit (the same scenario, seed and engine version give the same result on any platform), can be repeated over seeds and parameters (`remoto sweep`, `remoto converge`), measured the way an experiment measures it (discharge statistics per motor unit, CV₂ of the interspike interval, coverage against a recorded distribution), calibrated against targets from Python (`pyremoto.calibrate`) and exported to Neo and NWB for the analysis tools of the field. The same models are also used to teach neurophysiology, with a group of teaching scenarios and a guide for the classroom.
 
-The system includes motoneurons, muscle fibers (electrical activity and force generation), Renshaw cells, Ia reciprocal, Ib and group II interneurons, Ia, II and Ib afferents with muscle spindles and Golgi tendon organs, descending tracts and the ankle joint. Neurons are connected by chemical synapses, which can show depression or facilitation. The simulated nuclei control flexion and extension of the human ankle: Medial Gastrocnemius (MG), Lateral Gastrocnemius (LG), Soleus (SOL) and Tibialis Anterior (TA).
-
 ReMoto was developed over more than a decade at the Biomedical Engineering Laboratory (LEB) of the University of São Paulo, by the authors of the papers listed in [How to cite](#how-to-cite).
 
-## Repository status
+## License
+
+ReMoto is released under the [MIT License](LICENSE).
+
+## Support
+
+To report problems or ask questions, open an issue in this repository.
+
+## Working on the code
+
+Detailed documentation, including the REST API and the data layout, is in [docs/current-version.md](docs/current-version.md).
+
+What the model does where it is likely to surprise you, and how it compares with data from people, is written down in the model notes. [MODEL-NOTES.md](MODEL-NOTES.md) has the validity matrix, with one row per measure, and leads to one file per theme in [docs/model-notes/](docs/model-notes/): the engine, the motoneurons, the descending command, the stimulation of the nerve, the reflexes, the muscle, the EMG, the neuropathies and the calibration. Each file opens with what was found and what it changes for who uses the model. The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
+
+The rules this repository holds itself to — language, the reproducibility contract, fidelity to the original model, what a test has to carry, and what belongs in a public repository — are in [CONSTITUTION.md](CONSTITUTION.md). For build, tests, invariants, commits and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md). Read both before a first contribution.
+
+### Repository status
 
 This repository contains the new version of ReMoto. Of the legacy version, only the parts the new one still uses are kept; the rest (the Struts/JSP site, applets and classes outside the build) was removed and remains in the Git history and in the parent repository, [rnwatanabe/remoto](https://github.com/rnwatanabe/remoto). This repository started as a fork of it; the fork link was detached on GitHub so that the project shows up in search (issue #4), and the lineage is kept here and in [CITATION.cff](CITATION.cff).
 
@@ -41,38 +167,6 @@ docs/                 project website (`/`, `/pt/`, `/guide/`, `/guide/pt/`), in
 legacy-db/            original HSQLDB database (text script), read by export-legacy without HSQLDB
 ref.bib               BibTeX references
 ```
-
-## New version
-
-Detailed documentation, including the REST API and the data layout, is in [docs/current-version.md](docs/current-version.md).
-
-What the model does where it is likely to surprise you, and how it compares with data from people, is written down in the model notes. [MODEL-NOTES.md](MODEL-NOTES.md) has the validity matrix, with one row per measure, and leads to one file per theme in [docs/model-notes/](docs/model-notes/): the engine, the motoneurons, the descending command, the stimulation of the nerve, the reflexes, the muscle, the EMG, the neuropathies and the calibration. Each file opens with what was found and what it changes for who uses the model. The test suite points at it: each characterization test says in its Javadoc which behaviour it pins and why, so a change that breaks an assertion is a conversation and not a surprise.
-
-The rules this repository holds itself to — language, the reproducibility contract, fidelity to the original model, what a test has to carry, and what belongs in a public repository — are in [CONSTITUTION.md](CONSTITUTION.md). For build, tests, invariants, commits and pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md). Read both before a first contribution.
-
-### Features
-
-- **No login, no database:** each browser has its own area for scenarios, runs and results, kept by a cookie and deleted after 30 days without use. Scenarios are exported and imported as JSON, and runs are downloaded as a ZIP with every result in CSV. No personal data is stored.
-- **In English and Portuguese:** the pages, the editor, the results, and the names and descriptions of the public scenarios.
-- **Public scenarios ready to run,** each one explained in the [scenario guide](docs/guide/scenarios/index.html): those of the old site and of its database, the examples of the Fortran versions ([projectFR](https://github.com/rnwatanabe/projectFR) and [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP), for demyelinating diseases), experiments built for this version, and clones calibrated against data from people. Those of the old site gave results identical to the original in release 4.0.0; the later releases corrected defects (see [CHANGELOG.md](CHANGELOG.md)).
-- **Scenario editor and results screen modeled on the original site:** the same fields, limits, menus and graphics, regrouped, with statistics, FFT, multiple subplots, and CSV and PNG downloads.
-- **Model options that the original did not have,** all off by default: from the Fortran versions, an imposed ankle angle, a time-varying fusimotor drive, nerve stimulation with a chosen pulse width and threshold model, synaptic weights that fall with distance, tract commands that follow any rate series and a conduction block; new in ReMoto 4, a motoneuron membrane with continuous channel kinetics and a neuromodulation level. The [page of the models](docs/guide/models/index.html) describes them.
-- **Batch protocols:** `remoto sweep` runs a scenario once for each value of a parameter and writes the measures of every run to a table (see [Command line](#command-line)). On the site, a scenario can be repeated over several seeds.
-- **Fair simulation queue:** a large batch from one browser does not block the others, and there are limits per address and for the whole queue.
-- **Reproducible runs:** every run stores the exact scenario, the random seed and the engine version.
-- **The papers** behind the models, each with its DOI, in the publications section of the project site.
-- Live progress, interactive charts and a REST API.
-
-### Run a release without building
-
-[Release 4.8.0](https://github.com/remoto-simulator/remoto/releases/tag/v4.8.0) has the programs ready to run. Install Java 25 (`java -version` must say 25), extract the source code (zip) of the release, copy `remoto-web-4.8.0.jar` and `remoto-cli-4.8.0.jar` into the extracted folder and, inside it:
-
-```bash
-java -jar remoto-web-4.8.0.jar
-java -jar remoto-cli-4.8.0.jar run scenarios/legacy-soleus-contraction.json --duration-ms 500 -o results/soleus
-```
-
-The first command is the simulator, at http://localhost:8081/simulator/; it keeps its data in the folder `data`, and Ctrl+C stops it. The folder matters: the programs read the public scenarios and the site from it. The rest of this section is for building from the source.
 
 ### Requirements
 
@@ -256,34 +350,7 @@ The four dictionaries in `remoto-web/src/main/resources` — a complete `message
 
 The modernization of the original site is done. Its record, with what was done, what stays open (such as parameter sweeps in the web application) and what waits for a decision, is in [docs/modernization.md](docs/modernization.md).
 
-## Legacy version
+### Legacy version
 
 > [!WARNING]
 > The legacy web application is no longer in this repository. It depends on software that no longer receives security updates (Struts 1, Tomcat 7) and on Java applets, which no current browser runs. To run it for reference, use the parent repository, [rnwatanabe/remoto](https://github.com/rnwatanabe/remoto).
-
-## License
-
-ReMoto is released under the [MIT License](LICENSE).
-
-## Support
-
-To report problems or ask questions, open an issue in this repository.
-
-## How to cite
-
-To cite the software itself, use its DOI: [10.5281/zenodo.24488862](https://doi.org/10.5281/zenodo.24488862). That is the concept
-DOI, which always resolves to the latest version; each release also gets its own DOI.
-
-If you use ReMoto, please cite the following papers:
-
-- CISI, R. R. L.; KOHN, A. F. Simulation system of spinal cord motor nuclei and associated nerves and muscles, in a Web-based architecture. *Journal of Computational Neuroscience*, v. 25, n. 3, p. 520–542, 2008. DOI: [10.1007/s10827-008-0092-8](https://doi.org/10.1007/s10827-008-0092-8).
-- ELIAS, L. A.; CHAUD, V. M.; KOHN, A. F. Models of passive and active dendrite motoneuron pools and their differences in muscle force control. *Journal of Computational Neuroscience*, v. 33, n. 3, p. 515–531, 2012. DOI: [10.1007/s10827-012-0398-4](https://doi.org/10.1007/s10827-012-0398-4).
-- ELIAS, L. A.; KOHN, A. F. Individual and collective properties of computationally efficient motoneuron models of types S and F with active dendrites. *Neurocomputing*, v. 99, p. 521–533, 2013. DOI: [10.1016/j.neucom.2012.06.038](https://doi.org/10.1016/j.neucom.2012.06.038).
-- WATANABE, R. N. et al. Influences of premotoneuronal command statistics on the scaling of motor output variability during isometric plantar flexion. *Journal of Neurophysiology*, v. 110, n. 11, p. 2592–2606, 2013. DOI: [10.1152/jn.00073.2013](https://doi.org/10.1152/jn.00073.2013).
-- ELIAS, L. A.; WATANABE, R. N.; KOHN, A. F. Spinal mechanisms may provide a combination of intermittent and continuous control of human posture: predictions from a biologically based neuromusculoskeletal model. *PLoS Computational Biology*, v. 10, n. 11, p. e1003944, 2014. DOI: [10.1371/journal.pcbi.1003944](https://doi.org/10.1371/journal.pcbi.1003944).
-- WATANABE, R. N.; KOHN, A. F. Fast oscillatory commands from the motor cortex can be decoded by the spinal cord for force control. *Journal of Neuroscience*, v. 35, n. 40, p. 13687–13697, 2015. DOI: [10.1523/JNEUROSCI.1950-15.2015](https://doi.org/10.1523/JNEUROSCI.1950-15.2015).
-- OLIVEIRA, M. C.; WATANABE, R. N.; KOHN, A. F. Electrophysiological and functional signs of Guillain–Barré syndrome predicted by a multiscale neuromuscular computational model. *Journal of Neural Engineering*, v. 19, n. 5, p. 056022, 2022. DOI: [10.1088/1741-2552/ac91f8](https://doi.org/10.1088/1741-2552/ac91f8).
-
-The BibTeX entries of these papers, and of the other journal papers listed on the website (Publications), are in [ref.bib](ref.bib), with their DOIs.
-
-Which scenarios to use: the papers above used the parameters of the model as they were then, and the scenarios that keep them are under *Legacy* in each theme of the simulator, to validate that published work; a new study starts from the calibrated scenarios (at the top of each theme), whose parameters were recalibrated against data from people (see [Reading the list](docs/guide/scenarios/index.html#read) in the scenario guide).
