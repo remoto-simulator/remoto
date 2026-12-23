@@ -1,6 +1,6 @@
 """Spike trains made outside ReMoto as the descending command: the public scenario C9.
 
-The scenario ``projectfr-descending-command`` drives the motoneurons of the soleus with 400 axons
+The scenario ``legacy-motor-unit-pool`` drives the motoneurons of the soleus with 400 axons
 of the tract CM_ext, each an independent gamma process of order 10 at 60 spikes/s. This script
 gives the same 400 axons about the same mean rate with a statistic the generator of ReMoto cannot
 make: part of the spikes is shared. Each axon fires an independent gamma process of order 10 at
@@ -12,7 +12,7 @@ The trains go into the settings of the scenario (key ``tractSpikeTrains``, issue
 ``Scenario.set_tract_trains``, and the scenario is written where ``--out`` says, laid out as the other
 public scenarios, with one train per line:
 
-    python python/examples/tract_trains.py --out scenarios/descending-command-common-input.json
+    python python/examples/tract_trains.py --out scenarios/legacy-imported-spike-trains.json
     python python/examples/tract_trains.py --csv trains.csv     # also the trains, as axon,time_ms
 
 The numbers come from NumPy's ``default_rng`` with the seed ``--seed`` (106), so the file is the
@@ -34,7 +34,7 @@ sys.path.insert(0, str(HERE.parent / "src"))
 
 from pyremoto import Scenario  # noqa: E402
 
-BASE = HERE.parent.parent / "scenarios" / "projectfr-descending-command.json"
+BASE = HERE.parent.parent / "scenarios" / "legacy-motor-unit-pool.json"
 TRACT = "DT:CM_ext"
 AXONS = 400
 DURATION_MS = 1000.0

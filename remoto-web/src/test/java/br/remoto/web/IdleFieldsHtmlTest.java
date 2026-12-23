@@ -144,7 +144,7 @@ class IdleFieldsHtmlTest {
 
     private String scenario(MockHttpSession session) throws Exception {
         Scenario base = new JsonCodec()
-                .read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"), Scenario.class);
+                .read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"), Scenario.class);
         String body = new String(new JsonCodec().toBytes(base), StandardCharsets.UTF_8);
         String response = mvc.perform(post("/api/scenarios").session(session).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(body))

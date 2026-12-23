@@ -115,7 +115,7 @@ class MisspelledScenarioIntegrationTest {
         mvc.perform(get("/api/scenarios").session(session)).andExpect(status().isOk());
         UserId owner = new UserId((String) session.getAttribute(CallerResolver.AREA_ATTRIBUTE));
         Scenario stored = CODEC.fromBytes(Files.readAllBytes(
-                Path.of("..", "scenarios", "aidp-force-task-s0.json")), Scenario.class);
+                Path.of("..", "scenarios", "legacy-force-task.json")), Scenario.class);
         Map<String, Object> legacy = new LinkedHashMap<>(stored.legacy());
         legacy.put("settings", Map.of("cdMuscleModel", "Hill"));
         String id = scenarios.create(owner, new Scenario(null, "old", "", stored.schemaVersion(), stored.seed(),
@@ -134,7 +134,7 @@ class MisspelledScenarioIntegrationTest {
     @SuppressWarnings("unchecked")
     private static String misspelled() throws Exception {
         Map<String, Object> scenario = CODEC.fromBytes(Files.readAllBytes(
-                Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json")), Map.class);
+                Path.of("..", "scenarios", "legacy-soleus-contraction.json")), Map.class);
         scenario.put("durationMs", 20);
         Map<String, Object> legacy = (Map<String, Object>) scenario.get("legacy");
         Map<String, Object> tables = (Map<String, Object>) legacy.get("tables");

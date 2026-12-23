@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class LimbFieldsTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "projectfr-h-reflex-m-wave.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-h-reflex-m-wave.json");
 
     private static final Scenario H_REFLEX = new JsonCodec().read(SCENARIO, Scenario.class);
 

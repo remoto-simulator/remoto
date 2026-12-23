@@ -90,7 +90,7 @@ class SynapseCompartmentTest {
      */
     private static double condutanciaExcitatoriaNosInterneuronios(boolean somaNosInterneuronios) throws Exception {
         Scenario base = new JsonCodec().fromBytes(
-                Files.readAllBytes(scenariosDir().resolve("modelo-completo.json")), Scenario.class);
+                Files.readAllBytes(scenariosDir().resolve("legacy-full-model.json")), Scenario.class);
         LegacyConfig original = LegacyJson.toConfig(base.legacy());
         LegacyConfig config = !somaNosInterneuronios ? original
                 : comCompartimento(original, "S",

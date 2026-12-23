@@ -24,7 +24,7 @@ import java.util.Locale;
  * points. Between the points the rate is linear. The base, 62.5 spikes/s, is the rate at which the
  * pool is silent. The torque is that of a steady command at each instant; in a ramp it lags.
  *
- * <p>The file is scenarios/delta-f-ta-triangle.json; {@code DeltaFExamplesTest} checks that it is
+ * <p>The file is scenarios/legacy-delta-f-ta.json; {@code DeltaFExamplesTest} checks that it is
  * what this generator produces, and writes it with {@code -Dremoto.gerar.cenarios=<folder>}.
  */
 final class DeltaFExamples {
@@ -71,7 +71,7 @@ final class DeltaFExamples {
     }
 
     static List<ScenarioEdit.Example> build(Path scenariosDir) {
-        Scenario base = new JsonCodec().read(scenariosDir.resolve("remoto-24-isb-2013-stretch-reflex.json"),
+        Scenario base = new JsonCodec().read(scenariosDir.resolve("legacy-isometric-contraction-four-muscles.json"),
                 Scenario.class);
         ScenarioEdit c = new ScenarioEdit(base);
         c.active("TA:S=250", "TA:FR=50", "TA:FF=50", "DT:CM_flex=400");
@@ -83,7 +83,7 @@ final class DeltaFExamples {
                 + " %.0f s and comes back down in %.0f s, after %.0f s of rest and before %.0f s more (Orssatto et"
                 + " al. 2021; the open dataset OSF 3maut). The 350 motoneurons of the tibialis anterior (250 S, 50"
                 + " FR and 50 FF) receive the 400 axons of the CM_flex tract, in a gamma process of order %d, as"
-                + " in recruitment-ta-trapezoid. The rate of each axon follows a series from %.1f spikes/s, at"
+                + " in legacy-trapezoid-ta. The rate of each axon follows a series from %.1f spikes/s, at"
                 + " which the pool is silent, to %.4g spikes/s at the peak: the rate and the torque are not"
                 + " proportional, so each point of the series is a rate of the calibration of that scenario"
                 + " (constant commands of 5 s, the torque averaged from 2 to 5 s over seeds 1 to 3) placed when a"
@@ -92,7 +92,7 @@ final class DeltaFExamples {
                 + " spikes/s). ΔF of each unit is delta_f(run.spikes(\"disparos-TA\")) of pyremoto (issue #96).",
                 PEAK_PERCENT, RAMP_MS / 1000, RAMP_MS / 1000, REST_MS / 1000, REST_MS / 1000,
                 RecruitmentExamples.ORDER, CALIBRATION[0][0], CALIBRATION[CALIBRATION.length - 1][0]);
-        return List.of(c.example("delta-f-ta-triangle", "Triangular contraction of the tibialis anterior",
+        return List.of(c.example("legacy-delta-f-ta", "Triangular contraction of the tibialis anterior",
                 durationMs(), 0.05, description));
     }
 }

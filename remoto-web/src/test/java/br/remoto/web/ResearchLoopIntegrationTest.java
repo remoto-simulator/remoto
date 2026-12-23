@@ -33,7 +33,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ActiveProfiles("dev")
 class ResearchLoopIntegrationTest {
 
-    private static final String SCENARIO = "projectfr-h-reflex-m-wave";
+    private static final String SCENARIO = "legacy-h-reflex-m-wave";
 
     @TempDir
     static Path data;
@@ -102,7 +102,7 @@ class ResearchLoopIntegrationTest {
                         + "\\s*<span class=\"meta duracao-simulada\">50 ms simulados</span>");
         // the row says which scenario made the run, so that its card shows the run (06/12/2026)
         assertThat(ptList.getContentAsString()).as("the run names its scenario, its origin, its code and its group")
-                .contains("data-scenario=\"projectfr-h-reflex-m-wave\"").contains("data-origem=\"public\"")
+                .contains("data-scenario=\"legacy-h-reflex-m-wave\"").contains("data-origem=\"public\"")
                 .contains("data-codigo=\"B1\"").contains("data-tema=\"B. Reflexos e estimulação do nervo\"")
                 .doesNotContain("data-copia=");
         // B1 is legacy, with four calibrated versions: its results say so (issue #169)
@@ -269,7 +269,7 @@ class ResearchLoopIntegrationTest {
         // a run of five simulated seconds, long enough to be cancelled while it runs or waits
         br.remoto.storage.JsonCodec codec = new br.remoto.storage.JsonCodec();
         br.remoto.core.scenario.Scenario soleus = codec.read(Path.of("..", "scenarios",
-                "remoto-17-default-soleus-contraction.json"), br.remoto.core.scenario.Scenario.class).withDuration(5000);
+                "legacy-soleus-contraction.json"), br.remoto.core.scenario.Scenario.class).withDuration(5000);
         String created = mvc.perform(post("/api/runs").session(session).with(csrf())
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content("{\"scenario\":" + new String(codec.toBytes(soleus), java.nio.charset.StandardCharsets.UTF_8) + "}"))

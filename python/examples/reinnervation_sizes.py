@@ -9,7 +9,7 @@ largest to the smallest, which take 0.35, 0.35, 0.1, 0.1, 0.03, 0.03, 0.02 and 0
 rule of the model of Sleutjes et al. (2023, J Neural Eng 20:056039). The fibers adopted in all are
 the same.
 
-**The runs.** The soleus of ``projectfr-h-reflex-m-wave`` (900 motoneurons), a run of 1 ms for
+**The runs.** The soleus of ``legacy-h-reflex-m-wave`` (900 motoneurons), a run of 1 ms for
 the table of its motor units, with each seed of the subject (``--subjects``, settings
 ``subjectSeed``), which draws the positions of the units and the neighbors. For each seed, the
 healthy pool and every combination of the loss (``--losses``, from the largest motoneuron down),
@@ -51,7 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pyremoto import Scenario, run_local  # noqa: E402
 
-BASE = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave.json"
+BASE = Path(__file__).resolve().parents[2] / "scenarios" / "legacy-h-reflex-m-wave.json"
 POOL = "SOL"
 TABLE = f"tabela-unidades-motoras-{POOL}"
 RULES = ("uniform", "neighbors")

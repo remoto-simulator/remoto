@@ -26,21 +26,21 @@ those that ``people`` computes from the published data with the processing of th
 they equal those of the paper apart from four standard deviations that the paper misprints
 (section 21), and the durations measured by hand are those of the paper.
 
-**The runs.** The public scenarios A11 and A12 (``recruitment-ta-trapezoid`` and
-``recruitment-triceps-trapezoid``) with the rate of the descending tract held constant for 12 s at
+**The runs.** The public scenarios A11 and A12 (``legacy-trapezoid-ta`` and
+``legacy-trapezoid-triceps``) with the rate of the descending tract held constant for 12 s at
 the value that gives 5, 10 and 20% of the maximal torque of the model (the calibration of section 15
 of ``MODEL-NOTES.md``), seeds 1 to 5. Each level and seed is one run of ``remoto run``.
 
 **The MUAPs** (``--muaps``):
 
 - ``default``: the MUAP of the scenarios (configuration 24), the same in the four muscles;
-- ``aidp``: the MUAP keys of the ``aidp-*`` scenarios in the four muscles (issue #82): the
-  ``AMP_EMG`` and ``DUR_EMG`` of the soleus of ``aidp-position-task-s0``, a thickness of 18.4 mm and
+- ``aidp``: the MUAP keys of the ReMoto_AIDP scenarios in the four muscles (issue #82): the
+  ``AMP_EMG`` and ``DUR_EMG`` of the soleus of ``legacy-position-task``, a thickness of 18.4 mm and
   ``muapModel`` "fortran";
 - ``aidp-ta-1.2`` and ``aidp-ta-1.4``: these with the ``DUR_EMG`` of the tibialis anterior alone
   multiplied by 1.2 and by 1.4 (run in the tibialis anterior only);
 - ``aidp-drawn``: the keys of ``aidp`` with the positions of the units drawn again in each seed
-  (``muDistribution`` 2, as the ``aidp-*`` scenarios do), in place of the preset points of A11 and
+  (``muDistribution`` 2, as the ReMoto_AIDP scenarios do), in place of the preset points of A11 and
   A12 (issue #149; not in the defaults).
 
 **What it replicates, and what it does not.** With ``aidp`` the soleus and the lateral
@@ -106,9 +106,9 @@ AIDP_THICKNESS_MM = 18.4
 
 # group: base scenario, descending tract, muscles, maximal torque (N·m), tract rate (spikes/s) per level
 GROUPS = {
-    "ta": ("recruitment-ta-trapezoid", "CM_flex", ("TA",), 18.97,
+    "ta": ("legacy-trapezoid-ta", "CM_flex", ("TA",), 18.97,
            {5: 107.568, 10: 121.894, 20: 141.579}),
-    "triceps": ("recruitment-triceps-trapezoid", "CM_ext", ("SOL", "MG", "LG"), 180.7,
+    "triceps": ("legacy-trapezoid-triceps", "CM_ext", ("SOL", "MG", "LG"), 180.7,
                 {5: 74.863, 10: 86.43, 20: 103.807}),
 }
 MUAPS = {"default": None, "aidp": 1.0, "aidp-ta-1.2": 1.2, "aidp-ta-1.4": 1.4, "aidp-drawn": 1.0}
@@ -152,8 +152,8 @@ def scenario(group: str, muap: str, level: int) -> Scenario:
 
 
 def aidp_keys(s: Scenario, muscles: tuple[str, ...], ta_factor: float) -> None:
-    """The MUAP keys of the aidp-* scenarios (issue #82), the DUR_EMG of the TA times ``ta_factor``."""
-    aidp = Scenario.load(SCENARIOS / "aidp-position-task-s0.json")
+    """The MUAP keys of the ReMoto_AIDP scenarios (issue #82), the DUR_EMG of the TA times ``ta_factor``."""
+    aidp = Scenario.load(SCENARIOS / "legacy-position-task.json")
     for row in aidp.table("MOTORUNIT_TYPE").rows(CD_NUCLEUS="SOL"):
         for m in muscles:
             k = ta_factor if m == "TA" else 1.0

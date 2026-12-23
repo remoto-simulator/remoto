@@ -97,7 +97,7 @@ class Client:
     tied to a cookie, which this client keeps for as long as it lives: there are no accounts.
 
     >>> client = Client("http://localhost:8081/simulator")
-    >>> run = client.run(public_scenario_id="remoto-17-default-soleus-contraction")
+    >>> run = client.run(public_scenario_id="legacy-soleus-contraction")
     """
 
     TERMINAL = {"DONE", "FAILED", "CANCELED"}

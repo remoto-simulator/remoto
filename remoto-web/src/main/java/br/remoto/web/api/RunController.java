@@ -5,6 +5,7 @@ import br.remoto.storage.run.ResultFiles;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.storage.run.RunStatus;
+import br.remoto.storage.scenario.FormerScenarios;
 import br.remoto.web.i18n.Messages;
 import br.remoto.web.security.Caller;
 import br.remoto.web.sim.NwbExport;
@@ -55,9 +56,11 @@ class RunController {
      *                       language of the request, when it ran under that scenario's name
      *                       ({@link ScenarioTexts#runName}); {@code run.scenarioName} keeps the
      *                       name it ran under
+     * @param scenarioId     the id its scenario has now, which is not that of {@code run} when the
+     *                       public scenario was renamed after the run (issue #193)
      */
     record RunView(RunManifest run, Double progress, List<String> results, String scenarioOrigin,
-                   SimulationService.QueuePlace queue, String displayName) {
+                   SimulationService.QueuePlace queue, String displayName, String scenarioId) {
     }
 
     private final SimulationService simulations;
@@ -92,7 +95,8 @@ class RunController {
     List<RunView> list(Caller caller) {
         return runs.list(caller.id()).stream()
                 .map(m -> new RunView(m, simulations.liveProgress(m.runId()).orElse(null), null, null,
-                        simulations.queuePlace(caller.id(), m.runId()).orElse(null), texts.runName(m)))
+                        simulations.queuePlace(caller.id(), m.runId()).orElse(null), texts.runName(m),
+                        FormerScenarios.current(m.scenarioId())))
                 .toList();
     }
 
@@ -102,7 +106,7 @@ class RunController {
         RunManifest m = find(caller, id);
         return new RunView(m, simulations.liveProgress(id).orElse(null), runs.resultNames(caller.id(), id),
                 sources.origin(caller, m), simulations.queuePlace(caller.id(), id).orElse(null),
-                texts.runName(m));
+                texts.runName(m), FormerScenarios.current(m.scenarioId()));
     }
 
     @Operation(summary = "Follow a run as it goes (server-sent events)",

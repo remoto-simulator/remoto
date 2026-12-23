@@ -42,7 +42,7 @@ profile: `0 0; 2000 100; 4000 100; 6000 0`.
 
 ## Force × command curve and force variability
 
-**Start from** A7 · Force variability (gamma command of order 4) or A8 · Variability_gamma.
+**Start from** A7 · Force variability (gamma command of order 4) or A8 · Isometric contraction with a stronger command.
 
 **Change,** in *Descending Commands*: the **ISI mean** (the level of force), the **Distribution** (Poisson
 or Gamma) and, in the gamma, the order, in the field **Std**. With the same mean rate, a more regular
@@ -56,7 +56,7 @@ the middle to the end, or, in a batch, `mean(forca-SOL,8000,16000)`, `sd(forca-S
 **The whole curve,** on the command line, with one value of mean interval for each level of force:
 
 ```
-remoto sweep scenarios/projectfr-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4 --seeds 5
+remoto sweep scenarios/legacy-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4 --seeds 5
 ```
 
 ## Injected current: f-I curve and recruitment without synapses
@@ -113,7 +113,7 @@ wave is between 7 and 25 ms and the H reflex between 25 and 50 ms. In a batch: `
 **The whole curve,** from 4 to 25 mA in steps of 0.5:
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5
+remoto sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:25:0.5
 ```
 
 The file `sweep.csv` comes out with one line per intensity and the columns of the M wave and of the H
@@ -141,7 +141,7 @@ shows.
 **The conditioning curve,** with the interval from 0 to 20 ms:
 
 ```
-remoto sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1
+remoto sweep scenarios/legacy-h-reflex-conditioned.json --protocol ct --range 0:20:1
 ```
 
 **To set up another conditioning pathway,** see in *Synapses - connections* which synapses reach the
@@ -179,7 +179,7 @@ and with the Ia fibers on (*Neural Elements*).
 
 ## Recurrent inhibition: Renshaw cells
 
-**Start from** D4 · IdentSOLRenshaw (the soleus with the loop), D1 (the parameters of projectFR, with decay
+**Start from** D4 · Identification: soleus with Renshaw cells (the soleus with the loop), D1 (the parameters of projectFR, with decay
 with distance) or D2 (the loop driven by antidromic stimulation).
 
 **Change,** to compare with and without the loop: uncheck **RC** in *Structure → Neural Elements*
@@ -233,7 +233,7 @@ depends on the fine tuning between the command and the feedback.
 **In a batch,** varying the gamma dynamic and measuring how far the body fell:
 
 ```
-remoto sweep scenarios/projectfr-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000
+remoto sweep scenarios/legacy-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000
 ```
 
 ## Ankle impedance and muscle mechanics
@@ -249,7 +249,7 @@ muscle, *Muscle Force*, *Muscle Length* and *Muscle Velocity* together, or *Musc
 
 ## Oscillatory commands and frequency response
 
-**Start from** C1 · JN - Watanabe and Kohn (2015) (a command with a 20 Hz sine amplitude-modulated at
+**Start from** C1 · 20 Hz command modulated at 1 Hz (a command with a 20 Hz sine amplitude-modulated at
 1 Hz), C4 (20 Hz sine) or C8.
 
 **Change,** in *Descending Commands*, line of CM_ext: *Modulation* sine or AM, **Frequency**, **Peak** (the
@@ -334,7 +334,7 @@ the **structure**, not by the experiment:
 
 - **H1 · Full model** has everything turned on. Turn off what you do not need in *Neural Elements* and in
   *Descending Commands*.
-- **B4 · ISB_2013 - Stretch Reflex** has the four muscles, the Ia afferents and the command, with the
+- **B4 · Isometric contraction with the four ankle muscles** has the four muscles, the Ia afferents and the command, with the
   isometric ankle, and no table missing.
 - **A1** has only the soleus with a command: the simplest one to add a pathway to.
 

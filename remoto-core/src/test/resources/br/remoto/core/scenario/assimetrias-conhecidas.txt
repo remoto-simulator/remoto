@@ -21,22 +21,22 @@
 # The homonymous pair of the soleus is exactly the one measured in the H reflex, and leaving it without
 # depression changes what the protocol sees. It looks like a deliberate decision — and that is the
 # likeliest hypothesis —, but it is not written down, and whoever repeats the scenarios cannot know
-# that it was a choice. In remoto-14 and remoto-16 it is so for the S units only.
+# that it was a choice. In A2 and A3 it is so for the S units only.
 # QUESTION: is the depression of Ia→MN off in SOL<-SOL on purpose?
 A | AF Ia-MN FF | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,TA<-TA | N=SOL<-SOL
 A | AF Ia-MN FR | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,TA<-TA | N=SOL<-SOL
 A | AF Ia-MN S | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,TA<-TA | N=SOL<-SOL
-# remoto-38-identsol and remoto-44-identsolrenshaw: the same pattern, without the pair of TA (fewer nuclei)
+# legacy-identification-soleus and legacy-identification-soleus-renshaw: the same pattern, without the pair of TA (fewer nuclei)
 A | AF Ia-MN S | tau=1500 var=11 | D=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG | N=SOL<-SOL
 
 # ---------------------------------------------------------------------------------------------
-# 2. remoto-39-isometrictaskam decides the OPPOSITE of block 1.
+# 2. legacy-isometric-contraction-noise decides the OPPOSITE of block 1.
 #
 # In this scenario, and only in it, the Ia depression is on in TA<-TA alone and off in the nine other
 # pairs, SOL<-SOL included. It is the decision of block 1 inverted, with the same tau=1500 and var=11.
 # Of the asymmetries of this list, it is the one that looks most like a mistake: the same mechanism
 # settled in two opposite ways in the same repository.
-# QUESTION: is it intentional that remoto-39 mirrors the scenarios of block 1?
+# QUESTION: is it intentional that A9 mirrors the scenarios of block 1?
 A | AF Ia-MN FF | tau=1500 var=11 | D=TA<-TA | N=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,SOL<-SOL
 A | AF Ia-MN FR | tau=1500 var=11 | D=TA<-TA | N=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,SOL<-SOL
 A | AF Ia-MN S | tau=1500 var=11 | D=TA<-TA | N=LG<-LG,LG<-MG,LG<-SOL,MG<-LG,MG<-MG,MG<-SOL,SOL<-LG,SOL<-MG,SOL<-SOL
@@ -53,7 +53,7 @@ A | MN FR-IN RC | tau=200 var=50 | D=IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG,IN_ex
 A | MN S-IN RC | tau=200 var=50 | D=IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG,IN_ext<-SOL
 
 # ---------------------------------------------------------------------------------------------
-# 4. remoto-41-ammodrenshaw and remoto-42-jn-watanabe-and-kohn-2015: LG and MG on, SOL off.
+# 4. legacy-command-20-hz and legacy-command-20-hz-modulated: LG and MG on, SOL off.
 #
 # Here the Renshaw depression is on in LG and MG of the extensor side and off only in SOL — a third
 # configuration of the same mechanism, in a scenario that reproduces a published paper.
@@ -65,8 +65,8 @@ A | MN S-IN RC | tau=200 var=50 | D=IN_ext<-LG,IN_ext<-MG,IN_flex<-TA | N=IN_ext
 # ---------------------------------------------------------------------------------------------
 # 5. The two scenarios of projectFR, each with its own combination.
 #
-# projectfr-antidromic-stimulation turns SOL on and LG and MG off — the inverse of block 4.
-# projectfr-mn-pool-renshaw turns LG and MG off and has no SOL in the circuit.
+# legacy-antidromic-stimulation turns SOL on and LG and MG off — the inverse of block 4.
+# legacy-recurrent-inhibition turns LG and MG off and has no SOL in the circuit.
 # QUESTION: do the demonstrations that these scenarios make require the two combinations?
 A | MN S-IN RC | tau=200 var=50 | D=IN_ext<-SOL,IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG
 A | MN S-IN RC | tau=200 var=50 | D=IN_flex<-TA | N=IN_ext<-LG,IN_ext<-MG

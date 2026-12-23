@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class RealFieldsTest {
 
-    private static final Path H_REFLEX = Path.of("..", "scenarios", "projectfr-h-reflex-m-wave.json");
+    private static final Path H_REFLEX = Path.of("..", "scenarios", "legacy-h-reflex-m-wave.json");
 
     @AfterEach
     void resetLocale() {

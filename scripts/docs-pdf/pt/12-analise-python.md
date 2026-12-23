@@ -14,7 +14,7 @@ pip install "./python[analysis]" matplotlib pandas
 ```
 
 Os números mostrados são os de simulações reais: a contração do sóleo (cenário A1) com 2 s simulados e a
-semente do cenário, o reflexo H (cenário B1) e a tarefa de força do `aidp-force-task-s0`, com a versão do
+semente do cenário, o reflexo H (cenário B1) e a tarefa de força do `legacy-force-task`, com a versão do
 motor
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`. Com outra versão do motor ou outra semente,
 os seus serão outros.
@@ -224,11 +224,11 @@ ou a modulação de um comando oscilatório (cenários C1, C4), use janelas de v
 
 ## A tarefa de força: frequências média e mediana do EMG, e sincronia
 
-Cardoso de Oliveira, Watanabe e Kohn (2022), o estudo dos cenários `aidp-*`, mediram o sóleo na tarefa de
+Cardoso de Oliveira, Watanabe e Kohn (2022), o estudo dos cenários do ReMoto_AIDP, mediram o sóleo na tarefa de
 força de 4 a 10 s: as frequências média (MNF) e mediana (MDF) do espectro do EMG e o índice de sincronia
 da população (PSI) de Yao, Fuglevand e Enoka (2000). `emg_spectrum` e `population_synchrony` fazem essas
-contas com as definições desses artigos. A simulação é a do cenário `aidp-force-task-s0`, com os 12 s e a
-semente dele (`remoto run scenarios/aidp-force-task-s0.json -o resultados/tarefa-forca`).
+contas com as definições desses artigos. A simulação é a do cenário `legacy-force-task`, com os 12 s e a
+semente dele (`remoto run scenarios/legacy-force-task.json -o resultados/tarefa-forca`).
 
 ```python
 from pyremoto import Run, emg_spectrum, population_synchrony
@@ -292,8 +292,8 @@ frequência por frequência: de 0 a 5 Hz, o drive comum que a força segue; de 1
 ao córtex. `cumulative_coherence` divide as unidades ativas de um músculo ao acaso em duas metades, ou
 toma o mesmo número de cada um de dois músculos com `other=`, e tira a média de 100 sorteios; os padrões
 são o processamento de Negro, Yavuz e Farina (2016), janelas de 1 s sem sobreposição. A simulação é a do
-cenário `projectfr-force-variability`, o tríceps sural acionado por 400 axônios descendentes, com os 16 s
-e a semente dele (`remoto run scenarios/projectfr-force-variability.json -o resultados/variabilidade`).
+cenário `legacy-force-variability`, o tríceps sural acionado por 400 axônios descendentes, com os 16 s
+e a semente dele (`remoto run scenarios/legacy-force-variability.json -o resultados/variabilidade`).
 
 ```python
 from pyremoto import Run, cumulative_coherence
@@ -364,7 +364,7 @@ A varredura grava dois arquivos: `sweep.csv`, com uma linha por simulação, e, 
 `sweep-summary.csv`, com a média e o intervalo de confiança de cada medida para cada valor.
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --values 10,12,14,16,20 --seeds 3 -o resultados/hm
+remoto sweep scenarios/legacy-h-reflex-m-wave.json --protocol hm --values 10,12,14,16,20 --seeds 3 -o resultados/hm
 ```
 
 ```python
@@ -442,7 +442,7 @@ Rodar o mesmo cenário com várias sementes e resumir uma medida:
 from pyremoto import Scenario, run_local
 from scipy import stats
 
-cenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 valores = []
 for semente in range(1, 6):
     run = run_local(cenario, duration_ms=2000, seed=semente)

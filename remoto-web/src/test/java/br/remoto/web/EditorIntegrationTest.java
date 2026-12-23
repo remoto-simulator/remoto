@@ -139,7 +139,7 @@ class EditorIntegrationTest {
     @Test
     void aCopyShowsTheTextsOfItsPublicScenarioInTheLanguageOfThePage() throws Exception {
         MockHttpSession quem = session("fabio");
-        String publico = "remoto-17-default-soleus-contraction";
+        String publico = "legacy-soleus-contraction";
         mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf()).param("publicScenarioId", publico))
                 .andExpect(redirectedUrlPattern("/editor/*"));
         String pergunta = mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
@@ -285,7 +285,7 @@ class EditorIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(">Muscle (2nd order)</text>")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("Muscle (Hill)"))));
-        MvcResult r = mvc.perform(post("/api/scenarios/public/projectfr-hill-muscle/copy")
+        MvcResult r = mvc.perform(post("/api/scenarios/public/legacy-hill-muscle/copy")
                         .session(session("ana")).with(csrf()))
                 .andExpect(status().isCreated()).andReturn();
         String hill = JsonPath.read(r.getResponse().getContentAsString(), "$.id");
@@ -313,7 +313,7 @@ class EditorIntegrationTest {
                 .andExpect(content().string(containsString("name=\"_csrf\"")));
 
         MvcResult r = mvc.perform(post("/ui/scenarios/edit-copy").session(session("bruno")).with(csrf())
-                        .param("publicScenarioId", "remoto-17-default-soleus-contraction"))
+                        .param("publicScenarioId", "legacy-soleus-contraction"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrlPattern("/editor/*"))
                 .andReturn();
@@ -341,19 +341,19 @@ class EditorIntegrationTest {
         MockHttpSession quem = session("carla");
 
         mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
-                        .param("publicScenarioId", "remoto-17-default-soleus-contraction"))
+                        .param("publicScenarioId", "legacy-soleus-contraction"))
                 .andExpect(redirectedUrlPattern("/editor/*"));
 
         // de novo: a página volta com a pergunta, e nenhuma cópia nova foi criada
         mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
-                        .param("publicScenarioId", "remoto-17-default-soleus-contraction"))
+                        .param("publicScenarioId", "legacy-soleus-contraction"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("pergunta-copia")));
         assertThat(nomesDe(quem)).hasSize(1);
 
         // escolhendo começar outra, ela vem com a data e a hora no nome
         mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
-                        .param("publicScenarioId", "remoto-17-default-soleus-contraction")
+                        .param("publicScenarioId", "legacy-soleus-contraction")
                         .param("novo", "true"))
                 .andExpect(redirectedUrlPattern("/editor/*"));
         List<String> nomes = new java.util.ArrayList<>(nomesDe(quem));
@@ -374,7 +374,7 @@ class EditorIntegrationTest {
         mvc.perform(get("/api/scenarios").session(quem)).andExpect(status().isOk());
         br.remoto.storage.UserId dono = new br.remoto.storage.UserId(
                 (String) quem.getAttribute(br.remoto.web.security.CallerResolver.AREA_ATTRIBUTE));
-        Scenario publico = catalog.find("remoto-17-default-soleus-contraction").orElseThrow();
+        Scenario publico = catalog.find("legacy-soleus-contraction").orElseThrow();
         Scenario comoRodou = new Scenario(publico.id(), publico.name(), publico.description(),
                 publico.schemaVersion(), 4242, 123, publico.stepMs(), publico.engine(), publico.legacy());
         String runId = runs.create(dono, comoRodou, "teste").runId();
@@ -395,7 +395,7 @@ class EditorIntegrationTest {
 
         // a simulação de outro cenário não serve de base: a cópia é a do público
         mvc.perform(post("/ui/scenarios/edit-copy").session(quem).with(csrf())
-                        .param("publicScenarioId", "projectfr-h-reflex-m-wave").param("runId", runId))
+                        .param("publicScenarioId", "legacy-h-reflex-m-wave").param("runId", runId))
                 .andExpect(redirectedUrlPattern("/editor/*"));
         assertThat(scenarios.list(dono)).filteredOn(x -> x.durationMs() == 123).hasSize(1);
     }
@@ -414,7 +414,7 @@ class EditorIntegrationTest {
     void peloNavegadorEditarLevaAoEditorPeloCabecalho() throws Exception {
         mvc.perform(post("/ui/scenarios/edit-copy").session(session("davi")).with(csrf())
                         .header("HX-Request", "true")
-                        .param("publicScenarioId", "remoto-17-default-soleus-contraction"))
+                        .param("publicScenarioId", "legacy-soleus-contraction"))
                 .andExpect(status().isOk())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
                         .header().string("HX-Redirect", containsString("/editor/")));
@@ -478,7 +478,7 @@ class EditorIntegrationTest {
     }
 
     private String copyAs(String username) throws Exception {
-        MvcResult r = mvc.perform(post("/api/scenarios/public/remoto-17-default-soleus-contraction/copy")
+        MvcResult r = mvc.perform(post("/api/scenarios/public/legacy-soleus-contraction/copy")
                         .session(session(username)).with(csrf()))
                 .andExpect(status().isCreated()).andReturn();
         return JsonPath.read(r.getResponse().getContentAsString(), "$.id");

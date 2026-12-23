@@ -2,6 +2,7 @@ package br.remoto.web.ui;
 
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.scenario.FormerScenarios;
+import br.remoto.storage.scenario.PublicScenarioCatalog;
 import br.remoto.web.i18n.Messages;
 
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -36,10 +37,9 @@ import java.util.function.Function;
  * each scenario has a fixed code, the letter and its place in the theme (A1, A2...), and the
  * scenarios follow it.
  *
- * <p>Inside a theme, the calibrated scenarios come first, and the others go in "Legacy", closed
- * (issue #169, 21/12/2026). A scenario is calibrated when it has its list of changes in
- * {@code scenarios/calibrated/}, written from a public scenario with the source of each change; a
- * new one written that way goes up by itself, however it starts. The others keep the values of the
+ * <p>Inside a theme, the calibrated scenarios come first, and the legacy ones go in "Legacy", closed
+ * (issue #169, 21/12/2026). A scenario is legacy when its id says so
+ * ({@link PublicScenarioCatalog#LEGACY}, issue #193). The legacy ones keep the values of the
  * model as published, which the recalibration of issue #152 found not to reproduce people in several
  * rows of the validity matrix: they are there to validate the published work that used them, and a
  * new study starts from the calibrated ones. The codes do not change; only the order on the page.
@@ -66,18 +66,18 @@ final class ScenarioGroups {
      * a tarefa de força dos três sujeitos do ReMoto_AIDP.
      */
     private static final List<String> TEACHING_IDS = List.of(
-            "demo-2-ramp-mg",
-            "remoto-17-default-soleus-contraction",
-            "projectfr-h-reflex-m-wave-ia-calibrated",
-            "ia880-h-reflex-conditioning",
+            "legacy-current-ramp-mg",
+            "legacy-soleus-contraction",
+            "h-reflex-m-wave",
+            "legacy-h-reflex-conditioned",
             "m-wave-supramaximal",
             "m-wave-motoneuron-loss",
-            "ankle-clonus-healthy",
-            "ankle-clonus",
+            "legacy-clonus-healthy-gain",
+            "legacy-clonus",
             "h-reflex-spasticity",
-            "aidp-force-task-s0",
-            "aidp-force-task-s1",
-            "aidp-force-task-s2");
+            "legacy-force-task",
+            "legacy-force-task-demyelinated",
+            "legacy-force-task-conduction-block");
 
     /**
      * The order of the groups on the page, by scientific relevance, and the source of their
@@ -105,60 +105,60 @@ final class ScenarioGroups {
     static {
         // o núcleo motor movido por um comando descendente, com o tornozelo parado
         group("contraction",
-                "remoto-17-default-soleus-contraction",
-                "remoto-14-isometric-contraction",
-                "remoto-16-recruitment",
-                "demo-2-ramp-mg",
-                "projectfr-descending-command",
-                "projectfr-motor-unit-pool-emg",
-                "projectfr-force-variability",
-                "remoto-32-variability-gamma",
-                "remoto-39-isometrictaskam",
-                "bistability-spasticity",
-                "recruitment-ta-trapezoid",
-                "recruitment-triceps-trapezoid",
-                "delta-f-ta-triangle",
+                "legacy-soleus-contraction",
+                "legacy-isometric-contraction",
+                "legacy-recruitment-ramp",
+                "legacy-current-ramp-mg",
+                "legacy-motor-unit-pool",
+                "legacy-motor-unit-pool-emg",
+                "legacy-force-variability",
+                "legacy-isometric-contraction-3-ms",
+                "legacy-isometric-contraction-noise",
+                "legacy-bistability",
+                "legacy-trapezoid-ta",
+                "legacy-trapezoid-triceps",
+                "legacy-delta-f-ta",
                 // the calibrated clones (issue #139) take the next codes: no scenario is renumbered
-                "projectfr-force-variability-10-calibrated",
-                "projectfr-force-variability-30-calibrated",
-                "recruitment-triceps-constant-5-calibrated",
-                "recruitment-triceps-constant-10-calibrated",
-                "recruitment-triceps-constant-20-calibrated",
-                "recruitment-ta-maximal-calibrated",
-                "delta-f-ta-triangle-calibrated",
-                "recruitment-triceps-maximal-calibrated",
-                "recruitment-triceps-trapezoid-calibrated",
-                "projectfr-force-variability-ageing-calibrated",
-                "delta-f-ta-triangle-ageing-calibrated",
+                "force-variability-10-mvc",
+                "force-variability-30-mvc",
+                "constant-command-triceps-5-mvc",
+                "constant-command-triceps-10-mvc",
+                "constant-command-triceps-20-mvc",
+                "maximal-contraction-ta",
+                "delta-f-ta",
+                "maximal-contraction-triceps-high-tension",
+                "trapezoid-triceps",
+                "force-variability-5-mvc-ageing",
+                "delta-f-ta-ageing",
                 // the clones of A16 to A18 with the continuous membrane (issue #143)
-                "recruitment-triceps-constant-5-continuous-calibrated",
-                "recruitment-triceps-constant-10-continuous-calibrated",
-                "recruitment-triceps-constant-20-continuous-calibrated",
+                "constant-command-triceps-5-mvc-continuous",
+                "constant-command-triceps-10-mvc-continuous",
+                "constant-command-triceps-20-mvc-continuous",
                 // the descending command that gives the coherence of people (issue #167)
-                "recruitment-triceps-coherence-30-calibrated",
-                "recruitment-ta-coherence-20-calibrated",
+                "coherence-triceps-30-mvc",
+                "coherence-ta-20-mvc",
                 // A30 to A40 were withdrawn (issue #195)
                 // the maximal contraction of A21 at the torque of people (issue #176)
-                "recruitment-triceps-maximal-torque-calibrated",
+                "maximal-contraction-triceps",
                 // A28 with a noise of each motoneuron and a slow input three quarters common (issue #179)
-                "recruitment-triceps-coherence-noise-30-calibrated");
+                "coherence-triceps-30-mvc-noise");
 
         // o que um estímulo no nervo, ou um estiramento, provoca de volta
         group("reflexes",
-                "projectfr-h-reflex-m-wave",
-                "remoto-18-neuroscience-meeting-2012",
-                "remoto-19-biceps-brachii-stim-ia",
-                "remoto-24-isb-2013-stretch-reflex",
-                "estiramento-tornozelo",
-                "projectfr-reciprocal-inhibition",
-                "ia880-h-reflex-conditioning",
-                "projectfr-node-axons",
-                "h-reflex-afferent-loss",
-                "fatigue-mg-stimulation",
-                "projectfr-h-reflex-m-wave-calibrated",
-                "projectfr-h-reflex-m-wave-ia-calibrated",
-                "projectfr-h-reflex-m-wave-depression-calibrated",
-                "projectfr-h-reflex-m-wave-root-calibrated",
+                "legacy-h-reflex-m-wave",
+                "legacy-h-reflex",
+                "legacy-ia-stimulation",
+                "legacy-isometric-contraction-four-muscles",
+                "legacy-stretch-reflex",
+                "legacy-reciprocal-inhibition",
+                "legacy-h-reflex-conditioned",
+                "legacy-node-axons",
+                "legacy-h-reflex-ia-loss",
+                "legacy-fatigue-mg",
+                "h-reflex-m-wave-published-ia",
+                "h-reflex-m-wave",
+                "h-reflex-depression",
+                "posterior-root-reflexes",
                 // the healthy and the diseased scenarios of the teaching tasks of issue #113
                 "m-wave-supramaximal",
                 "m-wave-motoneuron-loss",
@@ -167,66 +167,66 @@ final class ScenarioGroups {
 
         // motoneurônios e células de Renshaw
         group("recurrent",
-                "projectfr-mn-pool-renshaw",
-                "projectfr-antidromic-stimulation",
-                "projectfr-renshaw-injected-current",
+                "legacy-recurrent-inhibition",
+                "legacy-antidromic-stimulation",
+                "legacy-renshaw-current",
                 // D5 to D8 were withdrawn (issue #195): a new scenario takes the number after them
-                "remoto-44-identsolrenshaw");
+                "legacy-identification-soleus-renshaw");
 
         // fuso, OTG e a realimentação aferente, com o pé livre para girar
         group("proprioception",
-                "projectfr-muscle-spindle",
-                "projectfr-isometric-closed-loop",
-                "remoto-25-position-task",
-                "remoto-26-position-task-iia",
-                "remoto-27-position-task-iia-no-ia",
-                "remoto-28-position-task-ib",
-                "spindle-passive-stretch",
-                "ankle-position-perturbations",
-                "ankle-clonus",
-                "ankle-clonus-healthy",
+                "legacy-spindle-sinusoidal-stretch",
+                "legacy-ia-feedback",
+                "legacy-position-task-ia",
+                "legacy-position-task-ia-ii",
+                "legacy-position-task-ii",
+                "legacy-position-task-ia-ib",
+                "legacy-spindle-ramp-stretch",
+                "legacy-ankle-perturbations",
+                "legacy-clonus",
+                "legacy-clonus-healthy-gain",
                 // two clones with the calibrated profile of the ankle (issue #170), not yet compared, which issue
                 // #188 uses: E18 and E19. E11 to E17 and E20 were withdrawn (issue #195)
-                "ankle-position-perturbations-calibrated",
-                "ankle-clonus-calibrated");
+                "ankle-perturbations",
+                "clonus");
 
         // a estatística do comando e a resposta do núcleo a ele
         group("command",
-                "remoto-42-jn-watanabe-and-kohn-2015",
-                "projectfr-neural-tract",
-                "projectfr-neural-tract-unit",
-                "remoto-34-identification-sol-mg",
-                "remoto-36-identification-sol-mg",
-                "remoto-35-identification-lg",
-                "remoto-38-identsol",
-                "remoto-41-ammodrenshaw",
-                "descending-command-common-input");
+                "legacy-command-20-hz-modulated",
+                "legacy-descending-tract",
+                "legacy-descending-axon",
+                "legacy-identification-triceps-20-hz",
+                "legacy-identification-triceps",
+                "legacy-identification-gastrocnemii",
+                "legacy-identification-soleus",
+                "legacy-command-20-hz",
+                "legacy-imported-spike-trains");
 
         // o corpo e a articulação, com o músculo de Hill
         group("posture",
-                "projectfr-postural-control",
-                "projectfr-ankle-impedance",
+                "legacy-postural-control",
+                "legacy-ankle-impedance",
                 // F4 to F6 were withdrawn (issue #195): a new scenario takes the number after them
-                "projectfr-hill-muscle");
+                "legacy-hill-muscle");
 
         // as tarefas do ReMoto_AIDP, com os três sujeitos
         group("demyelination",
-                "aidp-force-task-s0",
-                "aidp-force-task-s1",
-                "aidp-force-task-s2",
-                "aidp-position-task-s0",
-                "aidp-position-task-s1",
-                "aidp-position-task-s2",
-                "aidp-position-task-s0-continuous",
-                "aidp-position-task-s1-continuous",
-                "aidp-position-task-s2-continuous",
-                "aidp-force-task-s0-continuous",
-                "aidp-force-task-s1-continuous",
-                "aidp-force-task-s2-continuous",
-                "aidp-position-task-s0-ageing-calibrated");
+                "legacy-force-task",
+                "legacy-force-task-demyelinated",
+                "legacy-force-task-conduction-block",
+                "legacy-position-task",
+                "legacy-position-task-demyelinated",
+                "legacy-position-task-conduction-block",
+                "legacy-position-task-continuous",
+                "legacy-position-task-demyelinated-continuous",
+                "legacy-position-task-conduction-block-continuous",
+                "legacy-force-task-continuous",
+                "legacy-force-task-demyelinated-continuous",
+                "legacy-force-task-conduction-block-continuous",
+                "position-task-ageing");
 
         group("complete",
-                "modelo-completo");
+                "legacy-full-model");
     }
 
     private ScenarioGroups() {
@@ -315,14 +315,13 @@ final class ScenarioGroups {
     /**
      * The groups in the order of {@link #ORDER}, each label preceded by its letter; a group with no
      * scenario does not appear. Each scenario is in exactly one theme. Inside a theme, the
-     * calibrated scenarios ({@code calibratedFrom}, by the id of each clone) are in view and the
-     * others in {@link Group#legacy()}, each part in the order of the codes (A1, A2...), the same in
+     * calibrated scenarios are in view and the legacy ones ({@link PublicScenarioCatalog#isLegacy}) in
+     * {@link Group#legacy()}, each part in the order of the codes (A1, A2...), the same in
      * every language. The teaching group keeps the order of the tasks, with no subdivision: each card
      * says which it is. A scenario not classified goes to the last group, in alphabetical order of
      * the title the page shows ({@code title}, in its language).
      */
-    static List<Group> of(List<Scenario> scenarios, Map<String, String> calibratedFrom,
-                          Function<Scenario, String> title) {
+    static List<Group> of(List<Scenario> scenarios, Function<Scenario, String> title) {
         Collator collator = Collator.getInstance(LocaleContextHolder.getLocale());
         collator.setStrength(Collator.SECONDARY);
         List<String> declared = List.copyOf(CODE.keySet());
@@ -334,8 +333,8 @@ final class ScenarioGroups {
             } else if (!TEACHING.equals(g.key())) {
                 list.sort(Comparator.comparingInt(s -> declared.indexOf(s.id())));
                 sorted.add(new Group(g.key(), g.label(), g.purpose(),
-                        list.stream().filter(s -> calibratedFrom.containsKey(s.id())).toList(),
-                        list.stream().filter(s -> !calibratedFrom.containsKey(s.id())).toList()));
+                        list.stream().filter(s -> !PublicScenarioCatalog.isLegacy(s.id())).toList(),
+                        list.stream().filter(s -> PublicScenarioCatalog.isLegacy(s.id())).toList()));
                 continue;
             }
             sorted.add(new Group(g.key(), g.label(), g.purpose(), List.copyOf(list)));
@@ -357,7 +356,7 @@ final class ScenarioGroups {
 
     /**
      * The groups in the order of {@link #ORDER}, with the scenarios in the order they arrive (the
-     * teaching ones in the order of the tasks); the page uses {@link #of(List, Map, Function)}, which
+     * teaching ones in the order of the tasks); the page uses {@link #of(List, Function)}, which
      * puts the scenarios of each group in the order of the codes, the calibrated ones first.
      */
     static List<Group> of(List<Scenario> scenarios) {

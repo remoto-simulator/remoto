@@ -114,7 +114,7 @@ taken as `reference` when none is given, so that `size` alone is a height in m. 
 the length of the leg, needs its own reference. Distances measured in the exam take the place of the
 scaled ones, per nerve. The rule is a proportion: a person 10% taller gets nerves 10% longer, which
 is what a uniform scaling of the limb gives, and not more than that. The test against the engine
-(`test_scaled_nerves_give_the_expected_latencies`, `projectfr-h-reflex-m-wave`, its seed and
+(`test_scaled_nerves_give_the_expected_latencies`, `legacy-h-reflex-m-wave`, its seed and
 duration, step 0.05 ms, distances × 1.25) found, when it was written: 54 motor units in the M wave,
 each later by exactly `latency(1.25 d, v) − latency(d, v)` to the step (the largest difference
 1.3e-15 ms); 218 in the H reflex, later by 6.55 to 6.85 ms (median 6.70), of which the motor axon
@@ -137,7 +137,7 @@ fibres, which are cutaneous; and the rule is linear, as the corrections of the l
 while Todnem et al. (1989, *J Neurol Neurosurg Psychiatry* 52:497–501) found the relation in the
 median nerve non-linear, stronger at low skin temperatures. Far from 32 °C the rule is an
 approximation. The velocities change in `NeuronFactory` after every draw and after the conduction
-block, so the subject is the same: at 28 °C of skin, on `projectfr-h-reflex-m-wave`, every motor
+block, so the subject is the same: at 28 °C of skin, on `legacy-h-reflex-m-wave`, every motor
 velocity is 4.4 m/s lower and every afferent one 6.8 m/s, and the thresholds, the positions and
 the central neurons are as they were (`TemperatureOptionTest`). A blocked axon stays blocked, and a
 velocity that would cross zero becomes a block. The temperature is one for the whole limb; the
@@ -168,7 +168,7 @@ interval at which a second such pulse fires again is 2.57, 1.40 and 0.84 ms. Kie
 Bostock (2001, *Brain* 124:816–825) measured, in the median nerve with the wrist at 35, 32 and
 29 °C, a relative refractory period 7.8% longer per °C of cooling. The interval here grows by about
 11% per °C from 36 to 30 °C; it is not the same measure (theirs is by threshold tracking), so only
-the direction and the order of magnitude compare. On `projectfr-h-reflex-m-wave` with the nodes of
+the direction and the order of magnitude compare. On `legacy-h-reflex-m-wave` with the nodes of
 the tibial nerve at 30 °C the same stimulus recruits at least as many Ia as at 36 °C, and the run
 changes.
 
@@ -186,7 +186,7 @@ the abstract of a study:
 | change | value | from |
 |---|---|---|
 | loss | 40% of each pool, the largest units first | the tibialis anterior of men: a MUNE of 91 at about 65 years against 150 in the young (McNeil et al. 2005, doi:10.1002/mus.20276, the abstract). Dalton et al. (2008, doi:10.1002/mus.20984, the abstract) found no significant loss in the soleus at about 75, so in the soleus 40% is an upper bound |
-| reinnervation (uniform rule) | the fraction that makes every unit that stays 1.32 times stronger and larger: R = 0.1202 (SOL), 0.1467 (MG), 0.1466 (LG), 0.1245 (TA) with the twitches of the force task and of the TA of A20 (`delta-f-ta-triangle-calibrated`, whose tensions are those of A13 scaled, so lost/kept is the same); 0.1346 (SOL), 0.0801 (MG) and 0.0799 (LG) with the twitches of Raikova of the position task, where the TA does not fire and is left as it is | the ratio of the median MUAP amplitudes of the old (61 to 79 years) and the young adults of OSF 3maut, 0.168 and 0.127 mV (`datasets/osf-3maut.md`) |
+| reinnervation (uniform rule) | the fraction that makes every unit that stays 1.32 times stronger and larger: R = 0.1202 (SOL), 0.1467 (MG), 0.1466 (LG), 0.1245 (TA) with the twitches of the force task and of the TA of A20 (`delta-f-ta`, whose tensions are those of A13 scaled, so lost/kept is the same); 0.1346 (SOL), 0.0801 (MG) and 0.0799 (LG) with the twitches of Raikova of the position task, where the TA does not fire and is left as it is | the ratio of the median MUAP amplitudes of the old (61 to 79 years) and the young adults of OSF 3maut, 0.168 and 0.127 mV (`datasets/osf-3maut.md`) |
 | neuromodulation | `persistentModulation` 0.54 | the ratio of the medians of ΔF per participant, old and young of OSF 3maut, 2.29 and 4.24 spikes/s |
 | command | the rate of the tract times 1 + d·s(t), s the slow input of section 26.3 (seed 1); d = 0.0055 | d is the depth that brings the coefficient of variation of the torque at 5% MVC to 1.44 times that of the young model, the ratio of the old (73 ± 6 years) and the young of Tracy (2007, doi:10.1007/s00421-007-0538-0, the abstract) in plantarflexion, 1.78 and 1.24%; Castronovo et al. (2018, doi:10.1152/jn.00093.2018, the abstract) tie the loss of steadiness with age (R² 0.6, the TA at 20% MVC, 24 to 75 years) to more common synaptic input at low frequencies |
 
@@ -194,15 +194,15 @@ the abstract of a study:
 of the peak of the twitch times its twitch–tetanus ratio (Raikova's in a muscle that uses them).
 The sums were read from the engine, not computed: with the same loss and the spikes the same, the
 force of each muscle with R divided by that without is the factor, constant to the last digit. In
-the triceps of `projectfr-force-variability`, lost/kept is 2.662 in the soleus, 2.181 in the medial
-and 2.183 in the lateral gastrocnemius; in the TA of `delta-f-ta-triangle-calibrated`, 2.571; with the
-twitches of Raikova of `aidp-position-task-s0`, 2.377, 3.995 and 4.003, read from the activation of
+the triceps of `legacy-force-variability`, lost/kept is 2.662 in the soleus, 2.181 in the medial
+and 2.183 in the lateral gastrocnemius; in the TA of `delta-f-ta`, 2.571; with the
+twitches of Raikova of `legacy-position-task`, 2.377, 3.995 and 4.003, read from the activation of
 each muscle in its first 10 ms (its force has a passive part), with the command at 150 spikes/s from
 the start so that all three fire before the feedback parts the two runs. A first try with
 R = 0.17 and 0.25, from the peaks of the twitches alone, gave factors of 1.45 to 1.55; its runs were
 converted exactly (below), not repeated.
 
-**The runs.** The triceps of `projectfr-force-variability-10-calibrated` (isometric, the command of
+**The runs.** The triceps of `force-variability-10-mvc` (isometric, the command of
 Watanabe et al. 2013 in a gamma process of order 7), seed 1 unless said, step 0.05 ms. The runs at
 constant commands, and those of the young model and of the first try at 5% MVC, used the engine
 `remoto-legacy-2b5-…-spm1-xtk1` (master 8a17bfa0); the rest used `…-xtk1-tsw1` (729658ac, issue #159,
@@ -282,7 +282,7 @@ at 2.5 and 5% (1.54 and 1.44) and not at 10% (the CVs alike) or above; the model
 dependence on the level. Whether the slow input, proportional to the rate, changes that was not
 measured at 10%.
 
-**The position task.** `aidp-position-task-s0` (G4): the foot free from 5° on against 1.2 N·m, the
+**The position task.** `legacy-position-task` (G4): the foot free from 5° on against 1.2 N·m, the
 tract at 72.46 spikes/s from 2 s on, with the feedback of the task. Runs of 10.5 s, seed 1, the angle
 low-passed at 20 Hz and its mean and SD from 4 to 10 s (`steady`). The TA does not fire in this task,
 so the changes are put in the triceps only, with the R of the twitches of Raikova. The load is a
@@ -325,7 +325,7 @@ that of all changes at 67.06: the share of the slow input, a third, is inside th
 No open data give the SD of the angle of older adults at the ankle (issue #117), so G13 is a prediction
 of the model.
 
-**The triangle of the TA.** The pool of A20 (`delta-f-ta-triangle-calibrated`, issue #160: the
+**The triangle of the TA.** The pool of A20 (`delta-f-ta`, issue #160: the
 whole pool at the rates of people) with all changes: lost/kept is 2.571 there too (the twitch
 tensions of A20 are those of A13 scaled), so R = 0.1245. **The old TA keeps 40% of its strength**:
 10.60 N·m against 26.49 (the tract in a Poisson process at 400 spikes/s, 5 s, 2 to 4.9 s, seed 1). In
@@ -409,7 +409,7 @@ on 2026-12-23. Release 4.9.0 is the last one that has them, and the sections bel
 
 | value | muscles | from | issues |
 |---|---|---|---|
-| the MUAP: the curves of the Fortran ReMoto (`muapModel` "fortran"), `AMP_EMG` and `DUR_EMG` of the soleus of `aidp-position-task-s0` for S, FR and FF, 18.4 mm of subcutaneous tissue | the four | B11 to B14; A16 to A18 and A25 to A27 in the triceps surae | #82, #139 |
+| the MUAP: the curves of the Fortran ReMoto (`muapModel` "fortran"), `AMP_EMG` and `DUR_EMG` of the soleus of `legacy-position-task` for S, FR and FF, 18.4 mm of subcutaneous tissue | the four | B11 to B14; A16 to A18 and A25 to A27 in the triceps surae | #82, #139 |
 | the conduction velocities drawn from a Gaussian: motor axons 48.5 ± 3.3 m/s (44 to 53), Ia afferents 64.5 ± 3.3 (62 to 67) | the four | B11 to B14 | #82 |
 | the threshold by charge on the posterior tibial nerve, with `tauSensory` 1.0 ms | the nerve | B12, B13 | #98, #148 |
 | the thresholds of the Ia afferents at 0.35 times those of configuration 24 (6.3 and 3.15 mA) | the four | B12 to B14 (the TA in B14) | #148, #110 |
@@ -587,7 +587,7 @@ move; a new clone with the profile takes 0.009 and 0.002.
 one that has them. What follows is the record of how they were made and of what was measured.
 
 Each legacy scenario of theme A has a clone whose diff names the profile and holds only the
-protocol of its task, `<id>-calibrated`. Where the profile changes the force of the muscles, the
+protocol of its task, named `<id>-calibrated` until release 4.9.0. Where the profile changes the force of the muscles, the
 command is found again so that the task is the same: the value that gives the mean torque of the
 original over the window of its task in seed 1, by the secant on a factor of the command, to 1%,
 kept to four decimals, those the editor keeps (the outputs are the same as with the six of the

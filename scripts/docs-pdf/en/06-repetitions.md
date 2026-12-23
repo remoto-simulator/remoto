@@ -108,7 +108,7 @@ units, from 1 to 11 s. It needs the window, of 2 s or more, and the band in Hz; 
 is optional (half of those that fire, without it). `disparos-SOL+disparos-MG` takes one group from each
 nucleus. It grows with the number of units per group: compare it with a recording at the same number.
 
-`latency` and `duration` are the measures of the CMAP in the study of the `aidp-*` scenarios (Cardoso de
+`latency` and `duration` are the measures of the CMAP in the study of the ReMoto_AIDP scenarios (Cardoso de
 Oliveira et al., 2022): the response begins when it leaves the baseline, the mean of the series before the
 stimulus, by 5 % of its largest excursion in the window, and its first phase ends at the first crossing of
 the baseline after that. They need the window of the response, and take a fourth argument, the instant of

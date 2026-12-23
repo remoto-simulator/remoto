@@ -2,6 +2,7 @@ package br.remoto.web.ui;
 
 import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
+import br.remoto.storage.scenario.FormerScenarios;
 import br.remoto.storage.scenario.PublicScenarioCatalog;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
@@ -62,29 +63,65 @@ public class ScenarioTexts {
     /**
      * What the titles of public scenarios had in front until 01/12/2026: where they came from, not
      * what they are (removed as asked by the user). A copy or a run made before keeps its name with
-     * it, and is still recognized as of its scenario: see {@link #withoutFormerPrefix}.
+     * it, and is still recognized as of its scenario: see {@link #withPresentTitle}.
      */
     private static final java.util.List<String> FORMER_PREFIXES =
             java.util.List.of("projectFR - ", "ReMoto_AIDP - ", "Demo 2 - ", "Default - ", "IA880 - ");
 
     /**
-     * {@code name} without a prefix the titles no longer have ("projectFR - Neural tract" →
-     * "Neural tract"); any other name as it is.
+     * The titles that issue #193 changed, because they said where the scenario came from and not what it
+     * does, and what each is now. The former one is in the origin of the scenario too
+     * ({@link PublicScenarioCatalog.Origin#title()}), and a test compares the two.
      */
-    static String withoutFormerPrefix(String name) {
-        if (name != null) {
-            for (String prefix : FORMER_PREFIXES) {
-                if (name.startsWith(prefix)) {
-                    return name.substring(prefix.length());
-                }
+    static final Map<String, String> FORMER_TITLES = Map.ofEntries(
+            Map.entry("variability_gamma", "Isometric contraction with a stronger command"),
+            Map.entry("IsometricTaskAM", "Isometric contraction with synaptic noise"),
+            Map.entry("Neuroscience Meeting 2012", "H reflex of the soleus"),
+            Map.entry("Biceps Brachii - Stim Ia", "Ia stimulation during a contraction"),
+            Map.entry("ISB_2013 - Stretch Reflex", "Isometric contraction with the four ankle muscles"),
+            Map.entry("JN - Watanabe and Kohn (2015)", "20 Hz command modulated at 1 Hz"),
+            Map.entry("Identification_SOL_MG", "Identification: triceps surae, 20 Hz command"),
+            Map.entry("Identification SOL_MG", "Identification: triceps surae, constant command"),
+            Map.entry("Identification_LG", "Identification: gastrocnemii"),
+            Map.entry("IdentSOL", "Identification: soleus"),
+            Map.entry("AMmodRenshaw", "20 Hz command"),
+            Map.entry("identSOLRenshaw", "Identification: soleus with Renshaw cells"));
+
+    /** What follows the title in the name of a later copy: the date and the time, a number, or both. */
+    private static final java.util.regex.Pattern COPY = java.util.regex.Pattern.compile(
+            "(\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2} )?[(][0-9]+[)]|\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
+
+    /** Whether {@code name} is {@code title}, or the name of a later copy of a scenario of that title. */
+    static boolean isNameOrCopy(String title, String name) {
+        return name.equals(title)
+                || name.startsWith(title + " ") && COPY.matcher(name.substring(title.length() + 1)).matches();
+    }
+
+    /**
+     * {@code name} with the title the scenario has now: without a prefix the titles no longer have
+     * ("projectFR - Neural tract" → "Neural tract"), and with the new title instead of a former one
+     * ("IdentSOL" → "Identification: soleus"); any other name as it is.
+     */
+    static String withPresentTitle(String name) {
+        if (name == null) {
+            return null;
+        }
+        for (String prefix : FORMER_PREFIXES) {
+            if (name.startsWith(prefix)) {
+                return name.substring(prefix.length());
+            }
+        }
+        for (Map.Entry<String, String> title : FORMER_TITLES.entrySet()) {
+            if (isNameOrCopy(title.getKey(), name)) {
+                return title.getValue() + name.substring(title.getKey().length());
             }
         }
         return name;
     }
 
     /**
-     * The name as the page shows it, with a capital first letter (01/12/2026: "variability_gamma"
-     * and "identSOLRenshaw" started with a lower case, among names that all start with a capital).
+     * The name as the page shows it, with a capital first letter (01/12/2026: two of the names of the
+     * original database started with a lower case, among names that all start with a capital).
      * Only what is shown changes: the scenario file keeps its name, which is how a copy and a run of
      * it are recognized.
      */
@@ -117,7 +154,7 @@ public class ScenarioTexts {
         if (run.scenarioId() == null) {
             return run.scenarioName();
         }
-        return runName(run, catalog.find(run.scenarioId()));
+        return runName(run, catalog.find(FormerScenarios.current(run.scenarioId())));
     }
 
     /** {@link #runName(RunManifest)}, with the public scenarios already read by the caller. */
@@ -125,12 +162,13 @@ public class ScenarioTexts {
         if (run.scenarioId() == null) {
             return run.scenarioName();
         }
-        return runName(run, publicScenarios.stream().filter(s -> run.scenarioId().equals(s.id())).findFirst());
+        String id = FormerScenarios.current(run.scenarioId());
+        return runName(run, publicScenarios.stream().filter(s -> id.equals(s.id())).findFirst());
     }
 
     private String runName(RunManifest run, Optional<Scenario> scenario) {
         return scenario
-                .filter(s -> s.name() != null && s.name().equals(withoutFormerPrefix(run.scenarioName())))
+                .filter(s -> s.name() != null && s.name().equals(withPresentTitle(run.scenarioName())))
                 .map(this::name)
                 .orElse(run.scenarioName());
     }
@@ -146,7 +184,7 @@ public class ScenarioTexts {
         if (name != null) {
             for (Scenario p : catalog.list()) {
                 if (p.name() != null && PageController.isCopyName(p.name(), name)) {
-                    return name(p) + withoutFormerPrefix(name).substring(p.name().length());
+                    return name(p) + withPresentTitle(name).substring(p.name().length());
                 }
             }
         }
@@ -176,12 +214,16 @@ public class ScenarioTexts {
         return own.description();
     }
 
-    /** What the search box of the list matches: id, and name and description in English and in the page language. */
+    /** What the search box of the list matches: id, the id and the title it had (issue #193), and name and description in English and in the page language. */
     public String search(Scenario s) {
         String local = name(s) + ' ' + description(s);
         String original = s.name() + ' ' + (s.description() == null ? "" : s.description());
         String all = local.equals(original) ? original : local + ' ' + original;
-        return (s.id() + ' ' + all).toLowerCase(LocaleContextHolder.getLocale());
+        String former = FormerScenarios.all().values().stream().filter(f -> f.renamed() && f.use().equals(s.id()))
+                .map(f -> f.id() + ' ').findFirst().orElse("");
+        String title = FORMER_TITLES.entrySet().stream().filter(t -> t.getValue().equals(s.name()))
+                .map(t -> t.getKey() + ' ').findFirst().orElse("");
+        return (s.id() + ' ' + former + title + all).toLowerCase(LocaleContextHolder.getLocale());
     }
 
     private String text(Scenario s, String field, String fallback) {

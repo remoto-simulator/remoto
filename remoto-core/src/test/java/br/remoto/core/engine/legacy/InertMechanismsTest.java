@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <li>{@code gammaCa} — the level of neuromodulation, which turns on the persistent inward current
  * (PIC) of the dendrite. It is what gives the bistability that MyoGen shows, and what Elias et al.
  * 2012 and 2013 need. The membrane model has unit tests (0, 0.2, 0.5 and 1). Since 2026-12-05 a
- * public scenario turns it on, {@code bistability-spasticity}, with gammaCa = 0.3 and the
+ * public scenario turns it on, {@code legacy-bistability}, with gammaCa = 0.3 and the
  * continuous-kinetics membrane (issue #17), and so does its calibrated clone.</li>
  * <li>{@code axonVelocitySTD} — the spread of the conduction velocity. No public scenario turns it
  * on (counted on 2026-12-22). The editor hid its field when this test was written; it is now with

@@ -153,7 +153,7 @@
             database, no value changes anything. In people these currents are estimated by &Delta;F (Gorassini et al.,
             2002, doi:10.1152/jn.00024.2001): of two motor units that share their input, the rate of the first when
             the second is recruited minus its rate when the second is derecruited. On units 1 and 600 of
-            <code>bistability-spasticity</code> in isolation, under the same ramp of current in the soma (0 to
+            <code>legacy-bistability</code> in isolation, under the same ramp of current in the soma (0 to
             30&nbsp;nA and back in 10&nbsp;s), &Delta;F is &minus;0.2&nbsp;spikes/s with the factor at 0, 0.4 at 0.5,
             6.9 at 0.75 and 12.7 at 1, and the current that recruits unit 600 falls from 9.0 to 4.0&nbsp;nA. In the
             scenario itself, whose input is the descending command, the discharge that outlasts the command
@@ -691,11 +691,11 @@
             the original database stored it (7.06 runs as 7&nbsp;ms, 142.9 spikes/s), so a plateau of the mean
             interval is 1000/<i>n</i> spikes/s; any other plateau goes into the signal, with <code>MEAN</code> 0.
             A plateau with an oscillation on it is therefore a mean interval
-            and a <i>sine</i> or <i>AM</i> signal, as in scenarios <code>remoto-34</code>, <code>-36</code>,
-            <code>-41</code> and <code>-42</code> (a plateau of 58.8 or 66.7 spikes/s and a sine of 20&nbsp;Hz). A
+            and a <i>sine</i> or <i>AM</i> signal, as in scenarios C4, C5,
+            C8 and C1 (a plateau of 58.8 or 66.7 spikes/s and a sine of 20&nbsp;Hz). A
             sum below zero gets the interval of a rate of zero, 2000&nbsp;ms (engine <code>rate1</code>). A tract has
             <b>one signal</b>, and the plateau holds from the start of the run: to put an oscillation on a ramp or
-            on a series, as in the <code>aidp-*</code> scenarios, write it into the series itself
+            on a series, as in the ReMoto_AIDP scenarios, write it into the series itself
             (<code>tractSeries</code>), with points dense enough for its frequency, since the series is
             interpolated linearly between them.</p>
           <p>A tract can also take <b>spike trains made outside ReMoto</b>, one per axon: measured, decomposed from
@@ -704,13 +704,13 @@
             which read the file by the same rules (both write <code>tractSpikeTrains</code>). They reach the synapses in place of the point process, which still takes its draws, so the
             rest of the run stays the same realization of the seed. With them a command can carry what independent
             axons cannot, such as spikes shared by part of the axons
-            (<a href="../scenarios/#descending-command-common-input">scenario C9</a>).</p>
+            (<a href="../scenarios/#legacy-imported-spike-trains">scenario C9</a>).</p>
           <p><b>How a tract reaches the motoneurons.</b> Each pathway from a tract to one type of motoneuron (S,
             FR or FF) of one pool is a line of <i>Structure &rarr; Synapses - connections</i>, with its maximal
             conductance, connectivity, delay and compartment. The connectivity is a probability: for each pair of
             axon and motoneuron, a draw from the seed of the subject decides whether the synapse exists. Each
             motoneuron thus receives its own share of the axons, and two motoneurons have in common the axons that
-            both drew. In <a href="../scenarios/#projectfr-descending-command">scenario A5</a> the tract CM_ext
+            both drew. In <a href="../scenarios/#legacy-motor-unit-pool">scenario A5</a> the tract CM_ext
             reaches the soleus and the two gastrocnemii with a connectivity of 30%: each motoneuron receives about
             120 of the 400 axons (from about 102 to 138 in 95% of them), and any two share about 9% of the axons,
             which is the input common to the pool. Each spike of an axon reaches every motoneuron it contacts after
@@ -733,7 +733,7 @@
             and k the exponent; the S units keep the conductance of the line. Without it, the command that recruits
             the whole pool of the tibialis anterior makes its S units fire at two to three times the rates of people
             at the maximal contraction. With 1.75, the exponent of
-            <a href="../scenarios/#recruitment-ta-maximal-calibrated">scenario A19</a>, the whole pool fires at 400
+            <a href="../scenarios/#maximal-contraction-ta">scenario A19</a>, the whole pool fires at 400
             spikes/s with the median S unit at 34&nbsp;Hz. No measurement gives the exponent. 0, the default, is the
             original.</p>
         </div>
@@ -839,7 +839,7 @@
             lost fiber never fires, from its receptor or from the stimulus, and so reaches no motoneuron and no
             interneuron; the fibers that stay are the same as in the whole type. On the H reflex of the soleus, the
             reflex falls and disappears as the Ia afferents go, and the M wave does not change
-            (<a href="../scenarios/#h-reflex-afferent-loss">scenario B9</a>). To slow the fibers down without losing
+            (<a href="../scenarios/#legacy-h-reflex-ia-loss">scenario B9</a>). To slow the fibers down without losing
             them, lower their axon conduction velocity (<i>Sensory Fibers</i> screen).</p>
         </div>
       </div>
@@ -998,7 +998,7 @@
             The baseline is the mean of the series before the stimulus. Neither that study nor the clinical
             definition, the first deflection of the response, gives a number for leaving the baseline; here the
             response begins where it first moves 5&nbsp;% of its largest excursion in the window away from it,
-            interpolated between samples. The threshold moves the result: in <code>projectfr-h-reflex-m-wave</code>
+            interpolated between samples. The threshold moves the result: in <code>legacy-h-reflex-m-wave</code>
             (seed 1, step 0.05&nbsp;ms, raw soleus EMG, pulse at 5&nbsp;ms), the M wave has a latency of
             4.47&nbsp;ms and a first phase of 2.22&nbsp;ms, and the H reflex 28.91&nbsp;ms and 2.70&nbsp;ms; from 1 to
             10&nbsp;% of the excursion the latencies go from 4.13 to 4.64&nbsp;ms and from 28.46 to 29.14&nbsp;ms, and

@@ -23,7 +23,7 @@ import java.util.Map;
 /**
  * The measurement behind the step table of the two motoneuron membranes in {@code MODEL-NOTES.md},
  * section 2 (issue #47): the isolated motoneurons of the soleus of the public scenario
- * {@code bistability-spasticity}, built by the factory of the engine, characterised at five
+ * {@code legacy-bistability}, built by the factory of the engine, characterised at five
  * integration steps with each membrane.
  *
  * <p>It asserts nothing: it writes the table to the file named by {@code -Dremoto.step.survey=FILE}
@@ -101,7 +101,7 @@ class MotoneuronStepSurveyTest {
     /** One motoneuron of the soleus of the scenario, with the membrane and the step given. */
     static Motoneuron motoneuron(String model, double gammaCa, int unit, double stepMs) throws Exception {
         Scenario scenario = new JsonCodec().fromBytes(
-                Files.readAllBytes(Path.of("..", "scenarios", "bistability-spasticity.json")), Scenario.class);
+                Files.readAllBytes(Path.of("..", "scenarios", "legacy-bistability.json")), Scenario.class);
         Configuration conf = LegacyConfigurations.load(LegacyJson.toConfig(scenario.legacy()));
         conf.setCdMotoneuronModel(model);
         conf.setMiscellaneous(ReMoto.gammaCa, gammaCa);

@@ -8,7 +8,7 @@ of a grid of electrodes into the discharges of its motor units, and make the EMG
 a muscle of a run, whose true discharges are known.
 
 >>> from pyremoto import Scenario, run_local, to_neo, write_nwb
->>> scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+>>> scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 >>> run = run_local(scenario, "results/s17", duration_ms=500)
 >>> block = to_neo(run)                  # needs the extra "neo"
 >>> write_nwb(run, "s17.nwb")            # needs the extra "nwb"

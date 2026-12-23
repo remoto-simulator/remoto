@@ -82,8 +82,8 @@ time.
 | Scenario | 1 thread | 4 threads |
 |---|---|---|
 | Soleus contraction | 29 s | 19 s |
-| ISB_2013 - Stretch Reflex | 71 s | 42 s |
-| JN - Watanabe and Kohn (2015) | 30 s | 20 s |
+| Isometric contraction with the four ankle muscles | 71 s | 42 s |
+| 20 Hz command modulated at 1 Hz | 30 s | 20 s |
 
 *Wall-clock time for one simulated second, from the command line, including the start of Java and the
 writing of the results: median of three measurements on a laptop with an Intel Core i5-10210U (4 cores, 8

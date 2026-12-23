@@ -49,7 +49,7 @@ synchronized by a common trigger.
   fewer than 5 pair has no EEG measure). If the EEG of a file does not pair, that of the other
   contraction at the same level is tried: in four files the EEG of the two contractions is swapped.
 
-**The runs**: the public scenario A11 (``recruitment-ta-trapezoid``), its tract ``CM_flex`` (400
+**The runs**: the public scenario A11 (``legacy-trapezoid-ta``), its tract ``CM_flex`` (400
 gamma axons, order 4) at the rate that gives the level by the calibration of section 15, as a
 ``series`` signal on the rate (``MOD_TYPE`` ``rate``, ``MEAN`` 0) of points every 2 ms:
 ``rate · (1 + d · s(t) + b · β(t))``, where ``s`` is Gaussian noise low-pass filtered at 5 Hz and
@@ -493,7 +493,7 @@ def drive(seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 
 def scenario(rate: float, d: float, b: float, order: float, seed: int, duration_ms: float) -> Scenario:
-    s = Scenario.load(SCENARIOS / "recruitment-ta-trapezoid.json")
+    s = Scenario.load(SCENARIOS / "legacy-trapezoid-ta.json")
     s.duration_ms = duration_ms
     s.table("CONFIGURATION").set({"TFIN": duration_ms})
     # MEAN is read as a whole number of ms, as the original database stored it (7.06 runs as 7 ms,
@@ -665,7 +665,7 @@ def search(args) -> None:
             shutil.rmtree(out, ignore_errors=True)
         return json.loads(kept.read_text(encoding="utf-8"))
 
-    base = Scenario.load(SCENARIOS / "recruitment-ta-trapezoid.json")
+    base = Scenario.load(SCENARIOS / "legacy-trapezoid-ta.json")
     base.duration_ms, base.seed = RUN_MS, 1
     base.table("CONFIGURATION").set({"TFIN": RUN_MS})
     # the trapezoid of the scenario goes out: the tract gets a constant rate, as in the grid

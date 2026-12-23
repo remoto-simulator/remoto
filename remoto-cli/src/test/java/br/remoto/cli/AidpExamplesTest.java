@@ -5,10 +5,8 @@ import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.legacy.LegacyEngine;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
-import br.remoto.storage.JsonCodec;
 import org.junit.jupiter.api.Test;
 
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
@@ -28,9 +26,8 @@ class AidpExamplesTest {
     @Test
     void osArquivosSaoOQueOGeradorProduz() throws Exception {
         String out = System.getProperty("remoto.gerar.cenarios");
-        JsonCodec json = new JsonCodec();
         for (ScenarioEdit.Example e : AidpExamples.build(SCENARIOS)) {
-            String generated = new String(json.toBytes(e.scenario()), StandardCharsets.UTF_8);
+            String generated = e.text(SCENARIOS);
             if (out != null) {
                 Files.writeString(Path.of(out).resolve(e.file()), generated);
                 continue;

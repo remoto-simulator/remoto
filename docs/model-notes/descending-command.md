@@ -68,8 +68,8 @@ each force level still is one (below).
 **A rate that goes negative gets the interval of a rate of zero since engine `rate1`.** With
 `MOD_TYPE = 'rate'`, the rate of the tract is `1000 / MEAN` (the plateau, in Hz) plus the value of
 the signal, and the interval is its reciprocal, held between 0.5 and 2000 ms. A plateau with an
-oscillation on it is therefore a `MEAN` and a `sine` or `AM` signal, as in `remoto-34`, `-36`, `-41`
-and `-42`; a tract has one signal, so the plateau holds from the start of the run. The original took
+oscillation on it is therefore a `MEAN` and a `sine` or `AM` signal, as in C4, C5, C8
+and C1; a tract has one signal, so the plateau holds from the start of the run. The original took
 the reciprocal also when the sum went below zero, a negative interval that the 0.5 ms floor turned
 into 2 kHz: one fibre, a plateau of 20 Hz and a sine of 20 Hz with an amplitude of 40 Hz fired 681
 times in 1 s, against 25 with an amplitude of 10 Hz. A rate within one step of zero already got
@@ -92,7 +92,7 @@ count of their spikes in bins of 1 ms, and the coherence between those of two gr
 measures the input the groups share (`cumulative_coherence` of pyremoto, issue #95). The people are
 the trains that Hug et al. (2021) published for their coherence within each muscle
 (`datasets/hug2021jap.md`): the standing heel raise, 2 to 16 units per group. ReMoto is one run of
-`projectfr-force-variability`, seed 1, step 0.05 ms, engine
+`legacy-force-variability`, seed 1, step 0.05 ms, engine
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1`, from 6 to 16 s, with
 the spikes at the muscle (`disparos-<M>`) and, for each subject, the same number of units per group
 as that subject. Both sides: two groups of half of the active units, 100 draws, windows of 1 s with a
@@ -305,7 +305,7 @@ the 10 s centred on the plateau (the force low-passed at 1 Hz above rest plus ha
 units that discharge in each of those ten seconds, half in each group; the force low-passed at 25 Hz
 and detrended (`steady`), its SD in % MVC taking the mean of the window above rest as the level of
 the file; each subject the mean of its contractions, then the median over subjects. ReMoto:
-`projectfr-force-variability` without modulation and with the gamma command of Watanabe et al.
+`legacy-force-variability` without modulation and with the gamma command of Watanabe et al.
 (2013) for the level (`COMMANDS_2013` of `python/examples/force_variability.py`: 95 spikes/s of
 order 7 at 10%, 125 and 155 spikes/s of order 4 at 30 and 50%), seeds 1 to 4, from 6 to 16 s, with
 the median number of units per group of the people and with all the units; the mean of the four
@@ -407,10 +407,10 @@ only, made for another. In the Fortran of the model each pool has its own noise 
 reaches unit i of its own pool (`SynapsesFactory.f90` of projectFR and of ReMoto_AIDP), and the
 noise goes only to interneurons. The engine now gives each generator to the neuron of its own
 nucleus with its index; no draw moves, and with one nucleus and one noise nothing changes
-(`NoiseWiringTest`). Of the public scenarios, `remoto-34`, `-36` and `-39` have the excitatory noise
-on the three nuclei of the triceps surae, and `modelo-completo` the Renshaw cells of both sides;
-`remoto-41` and `-42` have the noise on the soleus alone. No other public scenario has a noise on
-more than one nucleus, so the coherence of this section, measured in `projectfr-force-variability`
+(`NoiseWiringTest`). Of the public scenarios, C4, C5 and A9 have the excitatory noise
+on the three nuclei of the triceps surae, and `legacy-full-model` the Renshaw cells of both sides;
+C8 and C1 have the noise on the soleus alone. No other public scenario has a noise on
+more than one nucleus, so the coherence of this section, measured in `legacy-force-variability`
 and its calibrated clones, and the rows of the validity matrix do not change.
 
 Seeds 1 to 3, step 0.05 ms, the engine before (that of `187ff33e`) and `nsw1`, on Windows with 12
@@ -421,31 +421,31 @@ pairs where both units fire:
 
 | scenario, window | muscles | active pairs | shared, before | shared, `nsw1` | neighbours, before | neighbours, `nsw1` |
 |---|---|---:|---:|---:|---:|---:|
-| `remoto-39-isometrictaskam`, 1 to 8 s | SOL–MG | 109–113 | 3.6–3.9 | 1.1–1.4 | 1.1–1.4 | 1.2–1.3 |
+| `legacy-isometric-contraction-noise`, 1 to 8 s | SOL–MG | 109–113 | 3.6–3.9 | 1.1–1.4 | 1.1–1.4 | 1.2–1.3 |
 | | SOL–LG | 17–23 | 4.0–4.5 | 0.8–1.7 | 0.8–2.2 | 0.9–1.7 |
 | | MG–LG | 67–73 | 5.5–6.3 | 1.1–1.4 | 1.1–1.5 | 1.2–1.3 |
-| `remoto-34-identification-sol-mg`, 2 to 15 s | SOL–MG | 142–150 | 3.1 | 1.8–1.9 | 1.8 | 1.8 |
+| `legacy-identification-triceps-20-hz`, 2 to 15 s | SOL–MG | 142–150 | 3.1 | 1.8–1.9 | 1.8 | 1.8 |
 | | SOL–LG | 160–162 | 1.4–1.5 | 1.3 | 1.3 | 1.3–1.4 |
 | | MG–LG | 127–129 | 1.0–1.1 | 0.9 | 0.8–0.9 | 0.9 |
 
 - **The soleus is the same** in every seed of both scenarios, to the last spike: its wiring did
   not change, and nothing of the MG and of the LG reaches it there.
-- **The shared generator synchronised the pairs** 3.6 to 6.3 times above chance in `remoto-39`,
-  and now they are where the neighbours are. In `remoto-34` the excess was smaller: 3.1 between SOL
+- **The shared generator synchronised the pairs** 3.6 to 6.3 times above chance in A9,
+  and now they are where the neighbours are. In C4 the excess was smaller: 3.1 between SOL
   and MG, and 1.0 to 1.1 between MG and LG against 0.8 to 0.9 for neighbours. A hypothesis, not
   tested: there the descending command drives the units harder (the soleus at 18.6 spikes/s and the
-  LG at 21.5 to 21.7, against 9.7 to 9.9 and 7.3 to 7.8 in `remoto-39`), so one generator weighs
+  LG at 21.5 to 21.7, against 9.7 to 9.9 and 7.3 to 7.8 in A9), so one generator weighs
   less in when they fire.
 - **The coherence between the cumulative spike trains of two muscles** (all the active units of
   the smaller, 50 draws, windows of 1 s) moves by −0.15 to +0.09 in a seed in the bands from 1 to
-  200 Hz in `remoto-39`, where one estimate of its 7 windows exceeds 0.39 by chance with
-  probability 0.05, and by −0.08 to +0.07 in `remoto-34` (13 windows, 0.22), where it stays at
+  200 Hz in A9, where one estimate of its 7 windows exceeds 0.39 by chance with
+  probability 0.05, and by −0.08 to +0.07 in C4 (13 windows, 0.22), where it stays at
   0.995 to 0.999 at 20 Hz. A hypothesis, not tested: a generator joined one pair of units, while
   the command joins them all.
 - **The forces.** In a seed the active units of the MG and of the LG move by at most 4, their mean
   rates by at most 0.43 spikes/s and the mean torque by at most 0.04 N·m; the amplitude of the torque
-  at 20 Hz in `remoto-34` stays at 0.32 N·m.
-- **The Renshaw cells of `modelo-completo`**, with a spontaneous firing of 7 Hz each, fired at 157
+  at 20 Hz in C4 stays at 0.32 N·m.
+- **The Renshaw cells of `legacy-full-model`**, with a spontaneous firing of 7 Hz each, fired at 157
   to 159 spikes/s from 0.2 to 1 s, and now at 80 to 83. With less recurrent inhibition, after the
   pulse at 1 s, 94 to 241 units of the soleus fire against 54 to 62, and its mean force from 1 to
   2 s goes from 68 to 71 N to 74 to 102 N.
@@ -594,7 +594,7 @@ quartile; range]. The chance level of one contraction is 0.053 or 0.054.
 
 ### 26.3 ReMoto: a beta oscillation and a slow modulation added to the command
 
-- **The runs.** A11 (`recruitment-ta-trapezoid`; 350 units of the TA, its tract `CM_flex` of 400
+- **The runs.** A11 (`legacy-trapezoid-ta`; 350 units of the TA, its tract `CM_flex` of 400
   axons, gamma of order 4), with the tract at a constant rate r, the one that gives the level by the
   calibration of section 15 (141.6 spikes/s at 20%; 18.97 N·m is 100%), and a common modulation on
   it, all of it a `series` signal on the rate (`MOD_TYPE` `rate`, `MEAN` 0) of points every 2 ms:
@@ -771,7 +771,7 @@ that coherence, at what cost in the other measures, and what none of them gives.
 
 ### 38.1 The runs and the measures
 
-- **The triceps surae:** the keys of A22 (`recruitment-triceps-trapezoid-calibrated`: the tract
+- **The triceps surae:** the keys of A22 (`trapezoid-triceps`: the tract
   weighted by size, the twitches of Arnold et al. (2010) and gKQ × 6), with the trapezoid replaced by
   a constant rate from the start, 16 s, measured from 6 to 16 s as in section 11. The rate of each
   level is that of the calibration of issue #161: 99.338, 144.0 and 177.25 spikes/s for 10, 30 and
@@ -781,7 +781,7 @@ that coherence, at what cost in the other measures, and what none of them gives.
   people (1 to 8 units), the discharge rate and the ISI CV. The people are the 151 contractions of
   section 11, averaged per person and then summarised over the people (median [first–third quartile;
   lowest–highest]).
-- **The tibialis anterior:** A11 (`recruitment-ta-trapezoid`) with the keys of A19 (the tract
+- **The tibialis anterior:** A11 (`legacy-trapezoid-ta`) with the keys of A19 (the tract
   weighted by size, 1.75, and the twitches × 674/1269.54), the rate constant from the start, 32 s,
   measured from 2 to 32 s as in section 26.3, the rate of each level from the calibration of issue
   #160 with those keys (26.49 N·m is 100%). The measures are those of section 26.3 against the seven
@@ -1032,11 +1032,11 @@ the coherences move by 0.04 at most and the force CV by 0.10.
 
 ### 38.7 The clones
 
-- **A28, `recruitment-triceps-coherence-30-calibrated`:** A12 with the keys of A22 and the command
+- **A28, `coherence-triceps-30-mvc`:** A12 with the keys of A22 and the command
   of section 38.5 at 30% for 16 s. One tract per muscle is `QUANTITY` 400 and the synapses of
   `CM_ext` in the rows of `RBE_ext` and `RBI_ext`, the gamma order 4 of the three in `tractStd`, and
   the rates of the three in `tractSeries`.
-- **A29, `recruitment-ta-coherence-20-calibrated`:** A11 with the keys of A19 and the command of
+- **A29, `coherence-ta-20-mvc`:** A11 with the keys of A19 and the command of
   section 38.5 at 20% for 32 s.
 
 Each carries the series of seed 1: another seed changes the trains of the tracts, not the slow input
@@ -1471,8 +1471,8 @@ Seeds 1 to 3 (median [lowest–highest]), with the rate of the tract at the leve
 
 ### 41.5 The clone A42
 
-`recruitment-triceps-coherence-noise-30-calibrated` (A42) is A28 with this command and this noise at
-30%, seed 1, written from recruitment-triceps-trapezoid by scripts/calibrated-scenarios.py from its
+`coherence-triceps-30-mvc-noise` (A42) is A28 with this command and this noise at
+30%, seed 1, written from legacy-trapezoid-triceps by scripts/calibrated-scenarios.py from its
 diff: the rate of the tracts 114.0 spikes/s · (1 + 0.07 · s_m), c = 0.75, the excitatory noise of
 each motoneuron of the soleus and both gastrocnemii on at 125 inputs/s (`MEAN` 8 ms) with `GMAX`
 9000, and that of the TA off. Its row of the validity matrix says calibration: the noise, its

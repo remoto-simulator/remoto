@@ -178,7 +178,7 @@ class NerveStimulationTest {
         }
     }
 
-    /** The trains of fatigue-mg-stimulation: 13 pulses at 40 Hz a second, silent in between. */
+    /** The trains of legacy-fatigue-mg: 13 pulses at 40 Hz a second, silent in between. */
     @Test
     void aTrainThatResumesAfterASilence() {
         Modulation silence = new Modulation(Shape.SQUARE, 310, 60000, -40, 1, 690, 0, 0, 0);

@@ -22,15 +22,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * The loss of motoneurons (scenario settings "motoneuronLoss", issue #80): a fraction of the pool,
  * counted from the largest motoneuron down, that never fires and leaves the others as they were.
  *
- * <p>The M wave of {@code projectfr-h-reflex-m-wave} shows it: at 12 mA the pulse on the tibial
+ * <p>The M wave of {@code legacy-h-reflex-m-wave} shows it: at 12 mA the pulse on the tibial
  * nerve excites about 54 of the 900 motor axons of the soleus, most of them of fast units, the
- * largest. The Renshaw cells of {@code projectfr-antidromic-stimulation} show the recurrent
+ * largest. The Renshaw cells of {@code legacy-antidromic-stimulation} show the recurrent
  * pathway: 5 motoneurons, fired antidromically, excite 2 Renshaw cells.
  */
 class MotoneuronLossTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
-    private static final String ANTIDROMIC = "projectfr-antidromic-stimulation";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
+    private static final String ANTIDROMIC = "legacy-antidromic-stimulation";
 
     /** 10% of the 900 motoneurons of the soleus: units 811 to 900. */
     private static final double FRACTION = 0.1;

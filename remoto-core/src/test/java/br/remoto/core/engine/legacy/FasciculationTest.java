@@ -24,14 +24,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * whole axon to the soma; one that starts at the soma end of the axon fires the soma and goes down the
  * whole axon to the muscle.
  *
- * <p>The runs are those of {@code projectfr-h-reflex-m-wave} with the nerve off: the 900 motoneurons
+ * <p>The runs are those of {@code legacy-h-reflex-m-wave} with the nerve off: the 900 motoneurons
  * of the soleus at rest, which never fire without the option, so the EMG is 0 and every spike is a
  * fasciculation. The axon goes 0.2 m from the end plate to the point of the stimulus and 0.6 m from
  * there to the spinal cord, and its absolute refractory period, like that of the soma, is 5 ms.
  */
 class FasciculationTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
 
     /** The distances of the posterior tibial nerve, in m: from the stimulus to the spinal cord and to the end plate. */
     private static final double STIMULUS_SPINAL_M = 0.6;
@@ -398,7 +398,7 @@ class FasciculationTest {
         return new LegacyConfig(original.format(), original.idConfiguration(), original.tables(), settings);
     }
 
-    /** The soleus at rest: {@code projectfr-h-reflex-m-wave} with the nerve off, these settings, seed, duration and threads. */
+    /** The soleus at rest: {@code legacy-h-reflex-m-wave} with the nerve off, these settings, seed, duration and threads. */
     private static Recorder rest(Map<String, Object> added, long seed, double durationMs, int threads) throws Exception {
         return run(added, seed, durationMs, threads, false);
     }

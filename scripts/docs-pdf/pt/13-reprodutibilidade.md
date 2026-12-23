@@ -71,7 +71,7 @@ do ReMoto com o *Importar…* de *Minhas simulações*.
 
 1. **O programa e a versão do motor:** "ReMoto, motor `remoto-legacy-…`", com o DOI do programa.
 2. **O cenário:** o cenário público de que partiu (pelo código e pelo id, como *B1,
-   projectfr-h-reflex-m-wave*) e **cada alteração** feita nele, com o nome do campo e os valores. Melhor
+   legacy-h-reflex-m-wave*) e **cada alteração** feita nele, com o nome do campo e os valores. Melhor
    ainda: o arquivo `.json` como material suplementar.
 3. **A duração simulada e o passo de integração.**
 4. **As sementes:** quantas e quais.

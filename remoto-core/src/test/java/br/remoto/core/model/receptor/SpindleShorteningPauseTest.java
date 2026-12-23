@@ -46,7 +46,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * a zero</b>; e o pico alongando cresce com o acionamento dinâmico até 97,4 pps, que é o "around
  * 100 pps" do artigo.
  *
- * <p><b>A consequência, que a seção 6 do {@code MODEL-NOTES.md} registra.</b> O cenário {@code estiramento-tornozelo} roda com
+ * <p><b>A consequência, que a seção 6 do {@code MODEL-NOTES.md} registra.</b> O cenário {@code legacy-stretch-reflex} roda com
  * acionamento fusimotor dinâmico e estático em <b>zero</b> (os campos não têm inicializador no
  * {@code Configuration}), isto é, na primeira linha da tabela — onde o modelo prevê silêncio e
  * entrega silêncio. Mas naquele cenário a Ia dá <b>69,38 Hz</b> na fase de encurtamento, e a saída

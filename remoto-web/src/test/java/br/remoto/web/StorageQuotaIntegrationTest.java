@@ -85,13 +85,13 @@ class StorageQuotaIntegrationTest {
 
         mvc.perform(post("/ui/scenarios/copy").session(carla).with(csrf()).header("HX-Request", "true")
                         .header("Accept-Language", "en-US")
-                        .param("publicScenarioId", "remoto-17-default-soleus-contraction"))
+                        .param("publicScenarioId", "legacy-soleus-contraction"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("16 KB")));
         // another public scenario: of this one the area already has a copy, and Edit would ask
         mvc.perform(post("/ui/scenarios/edit-copy").session(carla).with(csrf())
                         .header("Accept-Language", "en-US")
-                        .param("publicScenarioId", "projectfr-h-reflex-m-wave"))
+                        .param("publicScenarioId", "legacy-h-reflex-m-wave"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("16 KB")));
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/ui/scenarios/import")
@@ -118,7 +118,7 @@ class StorageQuotaIntegrationTest {
 
     private static String scenario() throws Exception {
         JsonCodec codec = new JsonCodec();
-        Scenario scenario = codec.read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+        Scenario scenario = codec.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
                 Scenario.class).withDuration(5000);
         return new String(codec.toBytes(scenario), StandardCharsets.UTF_8);
     }

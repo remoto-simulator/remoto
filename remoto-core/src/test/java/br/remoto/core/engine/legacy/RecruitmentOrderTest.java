@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>É o primeiro invariante fisiológico da suíte e, até 29/11/2026, <b>nunca tinha
  * sido medido</b> — embora a tabela que o ReMoto já exporta, {@code tabela-motoneuronios-MG},
  * traga a coluna {@code reobase[nA]} de cada unidade, e o cenário que o exercita,
- * {@code demo-2-ramp-mg}, esteja publicado desde sempre.
+ * {@code legacy-current-ramp-mg}, esteja publicado desde sempre.
  *
  * <p><b>O que foi medido na rodada completa de 6000 ms:</b> 377 das 600 unidades do gastrocnêmio
  * medial recrutadas, correlação de postos entre reobase e instante do primeiro disparo de
@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * FR em 2734 ms), e mesmo assim a ordem por <i>reobase</i> é exata: o recrutamento segue a
  * reobase, não o rótulo do tipo.
  *
- * <p><b>O que este teste NÃO prova, e isto importa.</b> Em {@code demo-2-ramp-mg} a mesma corrente
+ * <p><b>O que este teste NÃO prova, e isto importa.</b> Em {@code legacy-current-ramp-mg} a mesma corrente
  * é injetada no soma de <i>todas</i> as unidades, sem sinapse e sem ruído. Nessas condições a
  * ordem de recrutamento é determinada pela reobase <b>por construção</b>, e uma correlação
  * perfeita é o esperado — não é evidência de que o modelo reproduza recrutamento fisiológico sob
@@ -44,7 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RecruitmentOrderTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "demo-2-ramp-mg.json");
+            Path.of("..", "scenarios", "legacy-current-ramp-mg.json");
 
     /** A rampa sobe de 0 a 20 nA em 4 s; em 4000 ms as 377 unidades recrutáveis já entraram. */
     private static final double DURACAO_MS = 4000;

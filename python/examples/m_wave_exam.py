@@ -16,7 +16,7 @@ the amplitude and the area of the first phase, as the CMAP is measured.
   tibial nerve in the popliteal fossa, the one whose response from 4.5 to 22 ms has the largest
   peak to peak, the maximal M wave. The file has the sweeps already cut, from −10 to 100 ms, the
   stimulus at 0.
-- **ReMoto**: ``projectfr-h-reflex-m-wave-calibrated``, one pulse of 1 ms on the posterior tibial
+- **ReMoto**: ``h-reflex-m-wave-published-ia``, one pulse of 1 ms on the posterior tibial
   nerve at 5 ms and 40 mA, supramaximal there (its description: 20 to 40 mA give the same CMAP),
   seeds 1 to 3, the EMG without noise of the soleus (``emg-bruto-SOL``).
 - **An exam**, with ``--exam``: read by :func:`pyremoto.read_exam`, the channel ``--channel``,
@@ -49,7 +49,7 @@ from pyremoto import Scenario, evoked_response, read_exam, run_local  # noqa: E4
 from pyremoto.datasets.krenn2026 import load_krenn2026  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
-SCENARIO = REPO / "scenarios" / "projectfr-h-reflex-m-wave-calibrated.json"
+SCENARIO = REPO / "scenarios" / "h-reflex-m-wave-published-ia.json"
 WINDOW_MS = (4.0, 22.0)  # after the stimulus
 LARGEST_MS = (4.5, 22.0)  # where the largest M wave of a participant is looked for
 WIDTH_US = 1000
@@ -191,7 +191,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.krenn:
         results["people (Krenn et al. 2026, 1000 µs)"] = people(args.krenn, args.check)
     if not args.skip_remoto:
-        results["ReMoto (projectfr-h-reflex-m-wave-calibrated, 1 ms at 40 mA)"] = remoto(out, args.jar, args.java)
+        results["ReMoto (h-reflex-m-wave-published-ia, 1 ms at 40 mA)"] = remoto(out, args.jar, args.java)
     if args.exam:
         results[f"exam ({Path(args.exam).name}, {args.channel})"] = exam(args)
     lines = ["# The M wave of the soleus, measured by evoked_response", "",

@@ -1,0 +1,210 @@
+{
+  "from": "legacy-h-reflex-m-wave",
+  "origin": {"name": "projectfr-h-reflex-m-wave-ia-calibrated", "source": "ReMoto 4"},
+  "name": "H-reflex and M-wave curve, Ia afferents (calibrated)",
+  "description": "A calibrated clone of legacy-h-reflex-m-wave that adds to the keys of h-reflex-m-wave-published-ia (issue #139: the pools of the tibialis anterior and of the two gastrocnemii on, the MUAP of the ReMoto_AIDP scenarios in the four muscles, the threshold by charge on the posterior tibial nerve and the recurrent discharge of the soleus at 0.023) the set of section 14.2 of MODEL-NOTES.md for the H reflex (issue #148): the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (6.3 to 3.15 mA at 1 ms), the time constant of the sensory axons at 1.0 ms in place of 0.65, and the Ia synapses on the motoneurons of the triceps surae at 0.55 times their conductance. Over eight widths from 50 to 2000 µs, in seeds 1 to 3, the H reflex comes before the M wave at every width, as in people: its threshold is 0.69 to 0.72 times that of the M wave at 50 µs and 0.37 to 0.38 at 2000 µs, against medians of 0.80 and 0.39 in the 12 people of Krenn et al. (2026); Hmax/Mmax is 0.48 to 0.58 and changes by at most 0.03 with the width, against medians of 0.47 to 0.54; the chronaxies are 512 to 518 µs for the M wave and 1023 to 1029 µs for the H reflex, against medians of 575 and 1116 µs with the same processing; and the maximal M wave is 11.8 to 16.0 mV. All of these are inside the quartiles of those people. It does not reproduce the M wave at Hmax at 11 of the 24 widths and seeds: the H reflex is flat from the last Ia afferent to the first motor axon, so its maximum comes either before the M wave or where it starts (0 to 24% of Mmax, against medians of 7 to 22%). The chronaxie of the H reflex is above the interval of the article, 874 µs (759 to 990), which comes from another processing. The F wave was not measured in this clone. The set is fitted to the people of one study, at a step of 0.05 ms. Everything else is legacy-h-reflex-m-wave.",
+  "settings": {
+    "muapModel": {
+      "SOL": "fortran",
+      "MG": "fortran",
+      "LG": "fortran",
+      "TA": "fortran"
+    },
+    "axonVelocityDistribution": {
+      "SOL": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "MG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "LG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "TA": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "SOL:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "MG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "LG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "TA:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      }
+    },
+    "nerveStimulus": {
+      "PTN": {
+        "thresholdModel": "charge",
+        "tauSensory": 1.0
+      }
+    },
+    "recurrentDischarge": {
+      "SOL": 0.023
+    }
+  },
+  "why": {
+    "muapModel": "the MUAP curves of the Fortran ReMoto, as in the ReMoto_AIDP scenarios (issue #82)",
+    "axonVelocityDistribution": "the Gaussian velocities of the ReMoto_AIDP scenarios, part of the condition of the CMAP of issue #82",
+    "nerveStimulus": "the threshold by charge on the posterior tibial nerve (issue #98, MODEL-NOTES.md section 14), with the time constant of the sensory axons at 1.0 ms in place of 0.65 and that of the motor axons at its default of 0.45 ms: the set of issue #148 (section 14.2), which puts the threshold of the H reflex over that of the M wave, Hmax/Mmax and the two chronaxies of Krenn et al. (2026) inside the quartiles of their 12 people",
+    "recurrentDischarge": "the probability of the recurrent discharge of the soleus of h-reflex-m-wave-published-ia (issue #139), at which the persistence of the F wave there is that of Fisher (1978); it was measured with the Ia synapses at their default, and the F wave was not measured in this clone"
+  },
+  "tables": [
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_NEURON_TYPE": [
+          "S",
+          "FR",
+          "FF"
+        ]
+      },
+      "set": {
+        "ACTIVE": 1
+      },
+      "rows": 9,
+      "why": "the motoneurons of the gastrocnemii and of the tibialis anterior on, as in issue #82"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "AMP_EMG1": 0.01,
+        "AMP_EMG2": 0.61,
+        "DUR_EMG1": 1.2,
+        "DUR_EMG2": 1.1
+      },
+      "rows": 4,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "AMP_EMG1": 0.61,
+        "AMP_EMG2": 0.81,
+        "DUR_EMG1": 1.1,
+        "DUR_EMG2": 1.0
+      },
+      "rows": 4,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "AMP_EMG1": 0.81,
+        "AMP_EMG2": 1.0,
+        "DUR_EMG1": 1.0,
+        "DUR_EMG2": 0.9
+      },
+      "rows": 4,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MISCELLANEOUS",
+      "where": {
+        "PROPERTY": [
+          "thicknessSOL",
+          "thicknessMG",
+          "thicknessLG",
+          "thicknessTA"
+        ]
+      },
+      "set": {
+        "VALUE": 18.4
+      },
+      "rows": 4,
+      "why": "the thickness of the subcutaneous tissue of the ReMoto_AIDP scenarios, 18.4 mm (issue #82)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NEURON_TYPE": "Ia",
+        "CD_NERVE": "PTN"
+      },
+      "set": {
+        "AXON_THRESHOLD1": 6.3,
+        "AXON_THRESHOLD2": 3.15
+      },
+      "rows": 3,
+      "why": "the thresholds of the Ia afferents of the posterior tibial nerve at 0.35 times those of configuration 24 (18 and 9 mA at 1 ms): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+    },
+    {
+      "table": "CONDUCTANCE_TYPE",
+      "where": {
+        "CD_CONDUCTANCE_TYPE": [
+          "AF Ia-MN S",
+          "AF Ia-MN FR",
+          "AF Ia-MN FF"
+        ],
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ]
+      },
+      "set": {
+        "GMAX": 330
+      },
+      "rows": 27,
+      "why": "the Ia synapses on the motoneurons of the triceps surae at 0.55 times their conductance (600): the set of issue #148 (MODEL-NOTES.md section 14.2)"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.within;
 
 /**
  * Invariant 10 of Phase 3, conduction block, pinned on the three public scenarios of Cardoso de
- * Oliveira, Watanabe and Kohn (2022): {@code aidp-force-task-s0} (healthy), {@code -s1}
+ * Oliveira, Watanabe and Kohn (2022): {@code legacy-force-task} (healthy), {@code -s1}
  * (demyelinated, no block) and {@code -s2} (demyelinated, 65% of the motor axons blocked).
  *
  * <p><b>What is pinned: the declared lesion reaches the units.</b> The scenarios differ only in
@@ -71,9 +71,9 @@ class ConductionBlockScenariosTest {
 
     @BeforeAll
     static void runTheThreeScenarios() throws Exception {
-        s0 = load("s0");
-        s1 = load("s1");
-        s2 = load("s2");
+        s0 = load("legacy-force-task");
+        s1 = load("legacy-force-task-demyelinated");
+        s2 = load("legacy-force-task-conduction-block");
         r0 = run(s0);
         r1 = run(s1);
         r2 = run(s2);
@@ -196,9 +196,9 @@ class ConductionBlockScenariosTest {
      * the first 400 ms of the rest at 40 spikes/s; at 250 spikes/s they do. The lesion under test
      * is in the axons, not in the command.
      */
-    private static Scenario load(String which) throws Exception {
+    private static Scenario load(String id) throws Exception {
         Scenario s = new JsonCodec().fromBytes(
-                Files.readAllBytes(Path.of("..", "scenarios", "aidp-force-task-" + which + ".json")),
+                Files.readAllBytes(Path.of("..", "scenarios", id + ".json")),
                 Scenario.class);
         settings(s).put("tractSeries", Map.of("DT:CM_ext", List.of(List.of(0.0, 250.0), List.of(DURATION_MS, 250.0))));
         return s;

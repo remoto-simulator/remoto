@@ -700,7 +700,7 @@ public final class ConfigurationAssembler
         		// (TINI, TFIN, AMP, FREQ), not those of the stimulus itself (START, STOP, PEAK,
         		// FREQUENCY). The original built it from the stimulus: the train then ran at its
         		// frequency plus its amplitude in mA, over its whole window, and the modulation the
-        		// configuration declared never acted (projectfr-antidromic-stimulation, 60 Hz and
+        		// configuration declared never acted (legacy-antidromic-stimulation, 60 Hz and
         		// 20 mA, stimulated at 80 Hz). Engine suffix nrv1.
         		signal.setCdSignal(nerve.getCdSignal());
         		signal.setTini(nerve.getModulating_tini());

@@ -51,7 +51,7 @@ public final class LegacyEngine implements SimulationEngine {
      *   modulating columns of the configuration, not the window, amplitude and frequency of the
      *   stimulus. Before it, a nerve with a modulation shape stimulated at its frequency plus its
      *   amplitude in mA, and the declared modulation never acted. Of the public scenarios, only
-     *   {@code projectfr-antidromic-stimulation} has one: 80 Hz before, now 60 Hz and 120 Hz from
+     *   {@code legacy-antidromic-stimulation} has one: 80 Hz before, now 60 Hz and 120 Hz from
      *   200 ms, as its description says.</li>
      *   <li>{@code hill1}: the Hill muscle advances by semi-implicit Euler, with the slope of the
      *   force-velocity relation taken implicitly. It advanced by explicit Euler, which is unstable
@@ -71,7 +71,7 @@ public final class LegacyEngine implements SimulationEngine {
      *   potential, the upward crossing of 40 mV above rest. It was any step with the soma above
      *   the threshold of the pulse model and outside the refractory period, so a soma held above
      *   that threshold by a plateau reported 200 spikes per second with no action potential: 45%
-     *   of the spikes of {@code bistability-spasticity}, the only public scenario with that
+     *   of the spikes of {@code legacy-bistability}, the only public scenario with that
      *   membrane and the only reference that changed. The pulse membrane is untouched.</li>
      *   <li>{@code trc1}: a synapse from a descending tract to the Renshaw cells is built when its
      *   line in the table of synapses is on (issue #78). The original built none, whatever the line
@@ -85,7 +85,7 @@ public final class LegacyEngine implements SimulationEngine {
      *   published parameter set the membrane transcribes (issue #79). It ran over that whole range
      *   in each type, from the first to the last of the S, then again in the FR and in the FF, so
      *   the largest S had 0.67 and the smallest FR, with the same soma, 0.43. Only the
-     *   continuous membrane reads it; of the public scenarios, only {@code bistability-spasticity}
+     *   continuous membrane reads it; of the public scenarios, only {@code legacy-bistability}
      *   has it, and its references changed (one unit fewer firing at the trough, 325 instead of
      *   326). The ends of the old default, written in the settings ("persistentSodium", 0.43 to
      *   0.67 in each type), give the results of before, bit for bit.</li>
@@ -174,7 +174,7 @@ public final class LegacyEngine implements SimulationEngine {
      *   compartment (0.3 ms of the afferents and the tracts, 4.3 to 5 ms of the group II interneurons
      *   on the dendrites of the motoneurons); now it waits only for those of its own delay. A group with
      *   one delay keeps the queue of the original. The two public scenarios with such groups,
-     *   modelo-completo and projectfr-postural-control, changed their references; the others did not.
+     *   legacy-full-model and legacy-postural-control, changed their references; the others did not.
      *   ({@code sqo1}, the same queues as an option of the scenario, was never released.)</li>
      *   <li>{@code nsw1}: each synaptic noise reaches the neuron it was made for (issue #168). The
      *   original gave the motoneuron at each place of a nucleus the noise at that place among the

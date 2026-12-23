@@ -69,7 +69,7 @@ The rules this repository holds itself to — language, the reproducibility cont
 
 ```bash
 java -jar remoto-web-4.8.0.jar
-java -jar remoto-cli-4.8.0.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 -o results/soleus
+java -jar remoto-cli-4.8.0.jar run scenarios/legacy-soleus-contraction.json --duration-ms 500 -o results/soleus
 ```
 
 The first command is the simulator, at http://localhost:8081/simulator/; it keeps its data in the folder `data`, and Ctrl+C stops it. The folder matters: the programs read the public scenarios and the site from it. The rest of this section is for building from the source.
@@ -114,8 +114,8 @@ The folder is `remoto.site-dir` (`REMOTO_SITE_DIR`), `./docs` by default, which 
 
 ```bash
 ./mvnw -pl remoto-cli -am package -DskipTests
-java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 --threads 4 -o results/soleus
-java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/legacy-soleus-contraction.json --duration-ms 500 --threads 4 -o results/soleus
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve
 java -jar remoto-cli/target/remoto-cli.jar validate scenarios/*.json
 java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --list
 java -jar remoto-cli/target/remoto-cli.jar emg-noise recording.csv --fs 2048 --rest 0:3 --rest 20:23
@@ -124,7 +124,7 @@ java -jar remoto-cli/target/remoto-cli.jar threshold-tracking --axon motor --tem
 
 `sweep` runs a scenario once for each value of a parameter and writes one row of measures per run to `sweep.csv`: `--protocol hm` is the H-reflex and M-wave recruitment curve (stimulus intensity), `--protocol ct` the conditioning of the H reflex (the interval between the conditioning pulse on one nerve and the test pulse on the other), `--protocol force` the force variability (ISI mean of a descending tract), and `--param` with `--measure` any other batch, whose measures include the discharge statistics of each unit (mean rate, ISI CV and ISI CV₂) and the geometric coverage of a reference distribution of recorded units, given with `--reference` (see `sweep --help`, and the page [Outside the browser](docs/guide/scripting/index.html) of the guide, which covers every command and option, the output folder, the exit codes and batches on a cluster). `export-legacy` converts configurations from the old HSQLDB database file into JSON scenarios (it reads the file directly; HSQLDB is not needed). `emg-noise` measures the noise of a real EMG recording on its rest segments and writes the levels of the layered noise of the EMG screen (floor, spectral slope, mains, baseline drift), ready for the screen and for the API. `--threads` sets how many threads update the neurons (default: CPU cores); the results are identical, bit for bit, with any value.
 
-A run needs little memory: while it lasts, the stored series go to a temporary file, deleted at the end, and are read back when the results are written. `run` puts the file in its output folder, `sweep` and `converge` in the system's temporary directory (`-Djava.io.tmpdir=...`, before `-jar`, changes it). On `remoto-25-position-task`, 30 s, the heap stays below 500 MB during the simulation and peaks at about 850 MB while the results are written, so the run finishes with `-Xmx1g` (about 30 minutes with 4 threads); the cost moves to disk, about 3.6 GB while the run lasts (measured for 4.1.0, in the CHANGELOG). A run that still will not fit in the heap is stopped as soon as the projection of its memory crosses the limit, instead of failing near the end, with exit code 3 and a message saying how much it needs, which `-Xmx` to use, at which fraction of the simulation it stopped and after how long. The projection is redone as the run goes: a run whose activity is steady stops in its first few percent, one whose activity grows stops later.
+A run needs little memory: while it lasts, the stored series go to a temporary file, deleted at the end, and are read back when the results are written. `run` puts the file in its output folder, `sweep` and `converge` in the system's temporary directory (`-Djava.io.tmpdir=...`, before `-jar`, changes it). On `legacy-position-task-ia`, 30 s, the heap stays below 500 MB during the simulation and peaks at about 850 MB while the results are written, so the run finishes with `-Xmx1g` (about 30 minutes with 4 threads); the cost moves to disk, about 3.6 GB while the run lasts (measured for 4.1.0, in the CHANGELOG). A run that still will not fit in the heap is stopped as soon as the projection of its memory crosses the limit, instead of failing near the end, with exit code 3 and a message saying how much it needs, which `-Xmx` to use, at which fraction of the simulation it stopped and after how long. The projection is redone as the run goes: a run whose activity is steady stops in its first few percent, one whose activity grows stops later.
 
 ### Python
 
@@ -275,4 +275,4 @@ If you use ReMoto, please cite the following papers:
 
 The BibTeX entries of these papers, and of the other journal papers listed on the website (Publications), are in [ref.bib](ref.bib), with their DOIs.
 
-Which scenarios to use: the papers above used the parameters of the model as they were then, and the scenarios that keep them are under *Legacy* in each theme of the simulator, to validate that published work; a new study starts from the calibrated scenarios (`*-calibrated`, at the top of each theme), whose parameters were recalibrated against data from people (see [Reading the list](docs/guide/scenarios/index.html#read) in the scenario guide).
+Which scenarios to use: the papers above used the parameters of the model as they were then, and the scenarios that keep them are under *Legacy* in each theme of the simulator, to validate that published work; a new study starts from the calibrated scenarios (at the top of each theme), whose parameters were recalibrated against data from people (see [Reading the list](docs/guide/scenarios/index.html#read) in the scenario guide).

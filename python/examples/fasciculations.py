@@ -1,6 +1,6 @@
 """Fasciculations at rest on the surface EMG, the ectopic discharges of issue #129.
 
-The soleus at rest, ``projectfr-h-reflex-m-wave`` with the nerve off, whose 900 motoneurons never
+The soleus at rest, ``legacy-h-reflex-m-wave`` with the nerve off, whose 900 motoneurons never
 fire without the option, with the fasciculations of its pool (settings ``fasciculationRate``) at
 ``--rate`` Hz per motoneuron, from ``--origin`` (settings ``fasciculationOrigin``). Each run lasts
 ``--seconds`` s, with the seed of the run numbered and the seed of the subject fixed
@@ -45,7 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pyremoto import Run, Scenario, run_local  # noqa: E402
 
-BASE = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave.json"
+BASE = Path(__file__).resolve().parents[2] / "scenarios" / "legacy-h-reflex-m-wave.json"
 POOL = "SOL"
 UNITS = 900  # the motoneurons of the soleus in the scenario
 

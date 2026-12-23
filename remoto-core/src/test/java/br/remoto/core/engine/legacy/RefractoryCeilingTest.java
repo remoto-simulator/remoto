@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>Segundo invariante fisiológico da suíte.
  *
  * <p><b>Por que o cenário é forçado.</b> Nos cenários publicados o refratário <b>nunca vigora</b>:
- * em {@code demo-2-ramp-mg}, com a rampa original de 0 a 20 nA, o menor intervalo medido é de
+ * em {@code legacy-current-ramp-mg}, com a rampa original de 0 a 20 nA, o menor intervalo medido é de
  * <b>23,26 ms</b> contra um refratário de 5 ms — quem limita a taxa é a pós-hiperpolarização, não
  * o refratário. Um teste sobre os cenários como estão passaria por vacuidade, sem nunca tocar o
  * mecanismo que diz guardar. Por isso este leva a rampa a 300 nA, muito acima da maior reobase do
@@ -41,7 +41,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class RefractoryCeilingTest {
 
-    private static final Path CENARIO = Path.of("..", "scenarios", "demo-2-ramp-mg.json");
+    private static final Path CENARIO = Path.of("..", "scenarios", "legacy-current-ramp-mg.json");
 
     /** Bem acima da maior reobase do pool (41 nA), para levar as unidades ao teto. */
     private static final double CORRENTE_NA = 300;

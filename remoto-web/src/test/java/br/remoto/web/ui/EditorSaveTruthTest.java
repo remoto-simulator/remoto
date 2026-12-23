@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class EditorSaveTruthTest {
 
     private static final Path SCENARIOS = Path.of("..", "scenarios");
-    private static final Path SOLEUS = SCENARIOS.resolve("remoto-17-default-soleus-contraction.json");
+    private static final Path SOLEUS = SCENARIOS.resolve("legacy-soleus-contraction.json");
 
     static Stream<Path> scenarios() throws IOException {
         try (Stream<Path> files = Files.list(SCENARIOS)) {

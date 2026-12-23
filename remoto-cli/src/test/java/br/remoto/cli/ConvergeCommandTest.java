@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ConvergeCommandTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+            Path.of("..", "scenarios", "legacy-soleus-contraction.json");
 
     @Test
     void comparaOsPassosEDaUmVeredito() throws Exception {
@@ -81,8 +81,8 @@ class ConvergeCommandTest {
 
     // ----------------------------------------------------------------- the measurement window
 
-    private static final Path H_REFLEX = Path.of("..", "scenarios", "ia880-h-reflex-conditioning.json");
-    private static final Path WATANABE = Path.of("..", "scenarios", "remoto-42-jn-watanabe-and-kohn-2015.json");
+    private static final Path H_REFLEX = Path.of("..", "scenarios", "legacy-h-reflex-conditioned.json");
+    private static final Path WATANABE = Path.of("..", "scenarios", "legacy-command-20-hz-modulated.json");
 
     /**
      * The measures are taken in the scenario's own window: from the start of its first timed input

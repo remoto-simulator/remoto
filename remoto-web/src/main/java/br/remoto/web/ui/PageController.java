@@ -4,6 +4,7 @@ import br.remoto.core.scenario.Scenario;
 import br.remoto.storage.run.RunManifest;
 import br.remoto.storage.run.RunRepository;
 import br.remoto.storage.run.RunStatus;
+import br.remoto.storage.scenario.FormerScenarios;
 import br.remoto.storage.scenario.PublicScenarioCatalog;
 import br.remoto.storage.scenario.ScenarioRepository;
 import br.remoto.web.api.ScenarioFiles;
@@ -54,7 +55,7 @@ class PageController {
      * @param durationMs how much time it simulates, as the card of its scenario shows it; {@code null}
      *                   when its configuration cannot be read
      * @param pinned     kept: the retention does not remove it
-     * @param scenarioCode the id of the scenario the run came from: the cards of the scenarios find
+     * @param scenarioCode the id, as it is now, of the scenario the run came from: the cards of the scenarios find
      *                     their runs by it (app.js)
      * @param scenarioOrigin where that scenario is now: "mine", "public", "former", "imported" or null (gone)
      * @param code         the short code of a public scenario (B1), shown before the name, or null
@@ -204,11 +205,14 @@ class PageController {
         List<Scenario> publicScenarios = catalog.list();
         model.addAttribute("publicScenarios", publicScenarios);
         // a lista pública sai reunida por tema; a contagem da aba continua sendo o total. In each
-        // theme the calibrated scenarios come first and the others go in "Legacy" (issue #169); each
+        // theme the calibrated scenarios come first and the legacy ones go in "Legacy" (issue #169); each
         // calibrated card names its original, and each original its calibrated versions
         java.util.Map<String, String> calibratedFrom = catalog.calibratedFrom();
-        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, calibratedFrom, texts::name));
+        model.addAttribute("publicGroups", ScenarioGroups.of(publicScenarios, texts::name));
         model.addAttribute("calibratedFrom", calibratedFrom);
+        // where each came from: the name and the title it had, and the program or the number in the
+        // original database (issue #193)
+        model.addAttribute("origins", publicRead().origins());
         model.addAttribute("notCompared", catalog.notCompared());
         model.addAttribute("calibratedVersions", ScenarioGroups.calibratedVersions(calibratedFrom));
         // the fixed short code of each public scenario (A1, B3...), shown before its name
@@ -250,7 +254,7 @@ class PageController {
                 if (p.name() != null && isCopyName(p.name(), name)) {
                     String code = ScenarioGroups.codeOf(p.id());
                     String original = texts.name(p);
-                    String date = ScenarioTexts.withoutFormerPrefix(name).substring(p.name().length());
+                    String date = ScenarioTexts.withPresentTitle(name).substring(p.name().length());
                     return new OwnLabel(original + date, code.isEmpty() ? null : code, original, null, null);
                 }
             }
@@ -294,7 +298,7 @@ class PageController {
         }
         // the scenario as the run ran it, when the Edit came from a run of this public scenario
         Optional<Scenario> ran = runId == null || runId.isBlank() ? Optional.empty()
-                : runs.find(caller.id(), runId).filter(m -> publicScenarioId.equals(m.scenarioId()))
+                : runs.find(caller.id(), runId).filter(m -> publicScenarioId.equals(FormerScenarios.current(m.scenarioId())))
                         .flatMap(m -> runs.config(caller.id(), m.runId()));
         Scenario base = ran.map(s -> withName(s, original.get().name())).orElse(original.get());
         List<Scenario> copies = copiesOf(caller, original.get());
@@ -338,10 +342,8 @@ class PageController {
 
     /** A copy made before the titles lost the prefix of their origin keeps it, and is still a copy. */
     static boolean isCopyName(String original, String name) {
-        String n = ScenarioTexts.withoutFormerPrefix(name);
-        return n.equals(original)
-                || n.startsWith(original + " ")
-                && n.substring(original.length() + 1).matches("(\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2} )?[(][0-9]+[)]|\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}");
+        String n = ScenarioTexts.withPresentTitle(name);
+        return ScenarioTexts.isNameOrCopy(original, n);
     }
 
     /** O nome de mais uma cópia: o do cenário com a data e a hora, para não repetir o anterior. */
@@ -594,8 +596,9 @@ class PageController {
         return runs(caller, model);
     }
 
-    /** The public scenarios as last read, and the {@link PublicScenarioCatalog#signature()} of that reading. */
-    private record PublicScenarios(long signature, List<Scenario> scenarios, java.util.Map<String, String> calibratedFrom) {
+    /** The public scenarios as last read, with their origins, and the {@link PublicScenarioCatalog#signature()} of that reading. */
+    private record PublicScenarios(long signature, List<Scenario> scenarios, java.util.Map<String, String> calibratedFrom,
+                                   java.util.Map<String, PublicScenarioCatalog.Origin> origins) {
     }
 
     private volatile PublicScenarios lastPublicRead;
@@ -611,7 +614,7 @@ class PageController {
         long signature = catalog.signature();
         PublicScenarios read = lastPublicRead;
         if (read == null || read.signature() != signature) {
-            read = new PublicScenarios(signature, catalog.list(), catalog.calibratedFrom());
+            read = new PublicScenarios(signature, catalog.list(), catalog.calibratedFrom(), catalog.origins());
             lastPublicRead = read;
         }
         return read;
@@ -628,7 +631,8 @@ class PageController {
         Integer percent = simulations.liveProgress(m.runId()).map(f -> (int) Math.round(f * 100)).orElse(null);
         String origin = sources.origin(caller, m);
         boolean isPublic = "public".equals(origin);
-        String code = isPublic ? ScenarioGroups.codeOf(m.scenarioId()) : "";
+        String id = FormerScenarios.current(m.scenarioId()); // a run made before the scenario was renamed
+        String code = isPublic ? ScenarioGroups.codeOf(id) : "";
         OwnLabel own = isPublic ? null : ownLabel(m.scenarioName(), publicScenarios);
         String name = own != null && own.copyOf() != null ? own.name() : texts.runName(m, publicScenarios);
         return new RunRow(m.runId(), name, durations.of(caller.id(), m), m.status(), label(m.status()),
@@ -636,19 +640,19 @@ class PageController {
                 created("date").format(m.createdAt()), created("time").format(m.createdAt()),
                 m.createdAt().toString(), elapsed(m),
                 simulations.isActive(m.runId()), m.pinned(),
-                m.scenarioId(), origin,
+                id, origin,
                 code.isEmpty() ? null : code, own == null ? null : own.copyOf(),
-                isPublic ? ScenarioGroups.themeLabel(m.scenarioId()) : null,
-                isPublic && !code.isEmpty() ? legacy(m.scenarioId(), read.calibratedFrom()) : null);
+                isPublic ? ScenarioGroups.themeLabel(id) : null,
+                isPublic && !code.isEmpty() ? legacy(id, read.calibratedFrom()) : null);
     }
 
     /**
-     * For a public scenario that is not calibrated, the codes of its calibrated versions, or the
-     * empty string when it has none; {@code null} for a calibrated one (issue #169). The results of a
+     * For a legacy public scenario, the codes of its calibrated versions, or the
+     * empty string when it has none; {@code null} for one that is not legacy (issue #169). The results of a
      * run of a legacy scenario say that it validates published work, and which to use for a new one.
      */
     static String legacy(String id, java.util.Map<String, String> calibratedFrom) {
-        if (calibratedFrom.containsKey(id)) {
+        if (!PublicScenarioCatalog.isLegacy(id)) {
             return null;
         }
         return String.join(", ", ScenarioGroups.calibratedVersions(calibratedFrom).getOrDefault(id, List.of())

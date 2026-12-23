@@ -156,7 +156,7 @@ class MemoryLimitTest {
     void aRunThatDoesNotFitStopsWithAMessageAndAFailedManifest() throws Exception {
         Path out = tmp.resolve("out");
         RunCommand cmd = new RunCommand();
-        cmd.scenarioFile = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        cmd.scenarioFile = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
         cmd.out = out;
         cmd.threads = 1;
         cmd.cancellation = Cancellation.onShutdown();
@@ -193,7 +193,7 @@ class MemoryLimitTest {
     void aRunThatFitsIsNotTouched() throws Exception {
         Path out = tmp.resolve("fits");
         RunCommand cmd = new RunCommand();
-        cmd.scenarioFile = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        cmd.scenarioFile = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
         cmd.out = out;
         cmd.threads = 1;
         cmd.durationMs = 40.0;

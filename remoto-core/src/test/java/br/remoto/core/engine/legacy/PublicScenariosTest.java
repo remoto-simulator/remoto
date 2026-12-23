@@ -159,7 +159,7 @@ class PublicScenariosTest {
      * chegada na placa motora isso e esperado em parte, porque o instante registrado e o da
      * chegada e inclui o atraso de conducao a partir de um disparo ocorrido dentro da janela.
      * O que <b>nao</b> esta explicado e a magnitude em alguns tratos descendentes: em
-     * {@code projectfr-antidromic-stimulation} ha evento em 218,9 ms numa corrida de 40 ms, muito
+     * {@code legacy-antidromic-stimulation} ha evento em 218,9 ms numa corrida de 40 ms, muito
      * alem de qualquer atraso de conducao.</li>
      * </ul>
      */

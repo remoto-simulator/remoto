@@ -24,12 +24,12 @@ import static org.assertj.core.api.Assertions.within;
  * <p>The distribution is that of the soleus in S1 of the Fortran program
  * ({@code confForceTasK_S1.rmto}): mean 18 m/s, standard deviation 7.4 m/s, from 5 to 40 m/s. Cut
  * there, a Gaussian has mean 18.62 m/s and standard deviation 6.86 m/s (computed below by
- * integration). The 900 motoneurons of {@code projectfr-h-reflex-m-wave} give a sample mean with a
+ * integration). The 900 motoneurons of {@code legacy-h-reflex-m-wave} give a sample mean with a
  * standard error of about 0.23 m/s.
  */
 class AxonVelocityDistributionTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
     private static final Map<String, Object> S1 = Map.of("mean", 18.0, "sd", 7.4, "min", 5.0, "max", 40.0);
     private static final String VELOCITY = "velocidade_axonio[m/s]";
 

@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The long-latency response is transcortical, and the model has nothing above the spinal cord: it
  * cannot exist by construction, and a test for it would only pin its absence.
  *
- * <p><b>The fast ramp, built here.</b> The public scenario {@code estiramento-tornozelo} ramps over
+ * <p><b>The fast ramp, built here.</b> The public scenario {@code legacy-stretch-reflex} ramps over
  * 100 ms, and with that ramp the spindle reaches threshold about 37 ms after the start: the latency
  * would measure the ramp, not the conduction and synapses. The variant changes the trapezoid of
  * {@code jointAngleSignal} to width 10 ms <b>and</b> its window to 700–730 ms. The two go together:
@@ -55,7 +55,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class StretchReflexLatencyTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "estiramento-tornozelo.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-stretch-reflex.json");
 
     private static final double RAMP_TINI_MS = 700;
     private static final double RAMP_WIDTH_MS = 10;

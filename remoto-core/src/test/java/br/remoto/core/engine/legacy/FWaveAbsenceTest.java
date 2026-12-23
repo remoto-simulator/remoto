@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p><b>What is pinned.</b> Every stimulus pulse produces one spike at the terminal (the M wave)
  * and one invasion at the soma, so with no recurrent discharge the two counts are equal; with an F
- * wave the terminal would carry about twice the soma. In {@code projectfr-antidromic-stimulation},
+ * wave the terminal would carry about twice the soma. In {@code legacy-antidromic-stimulation},
  * whose 80 Hz train overlaps all responses in time, the count is the only robust reading: the
  * campaign measured 95 spikes at the terminal and 95 at the soma with engine {@code nrv1}. A
  * single-pulse variant, built here by changing only the STOP column of the PTN nerve, leaves the F
@@ -50,7 +50,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class FWaveAbsenceTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "projectfr-antidromic-stimulation.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-antidromic-stimulation.json");
 
     /** The nerve stimulus of the single-pulse variant: one pulse at START = 100 ms. */
     private static final double SINGLE_PULSE_STOP_MS = 100.5;

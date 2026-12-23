@@ -40,7 +40,7 @@ import static org.assertj.core.api.Assertions.within;
 class TractSynapticDelayTest {
 
     /** The trapezoid of the TA: 350 motoneurons that receive the 400 axons of the tract CM_flex. */
-    private static final String TA = "recruitment-ta-trapezoid";
+    private static final String TA = "legacy-trapezoid-ta";
 
     private static final String TRACT = "DT:CM_flex";
 

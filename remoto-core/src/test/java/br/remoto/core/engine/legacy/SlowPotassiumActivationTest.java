@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class SlowPotassiumActivationTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "bistability-spasticity.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-bistability.json");
 
     /** Without the key every motoneuron has the 55 mV the engine had in the code. */
     @Test

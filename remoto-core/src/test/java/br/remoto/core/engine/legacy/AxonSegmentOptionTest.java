@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class AxonSegmentOptionTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
     private static final double DISTAL = 0.08;
     private static final double PROXIMAL = 0.2;
     private static final Map<String, Object> HALF_BLOCKED = Map.of("axonConductionBlock", Map.of("SOL", 0.5));

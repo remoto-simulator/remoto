@@ -16,7 +16,7 @@ class RemotoCliTest {
 
     @Test
     void rodaUmCenarioPublicoEGravaResultados() {
-        Path scenario = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        Path scenario = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
         Path out = tmp.resolve("saida");
 
         int exit = new CommandLine(new RemotoCli()).execute("run", scenario.toString(), "-o", out.toString(),
@@ -51,7 +51,7 @@ class RemotoCliTest {
     /** A curva H/M em lote, com duas intensidades: uma linha por simulação em sweep.csv. */
     @Test
     void varreduraGravaUmaLinhaPorSimulacao() throws Exception {
-        Path scenario = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        Path scenario = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
         Path out = tmp.resolve("lote");
 
         int exit = new CommandLine(new RemotoCli()).execute("sweep", scenario.toString(), "--protocol", "hm",
@@ -76,7 +76,7 @@ class RemotoCliTest {
 
     @Test
     void varreduraComParametroOuMedidaInvalidaRetornaCodigoDeErro() {
-        Path scenario = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        Path scenario = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
         CommandLine cli = new CommandLine(new RemotoCli());
         assertThat(cli.execute("sweep", scenario.toString(), "--param", "NERVE:CD_NERVE=XX:PEAK", "--values", "1",
                 "--measure", "p2p(emg-SOL)", "-o", tmp.toString())).isEqualTo(2);
@@ -118,10 +118,10 @@ class RemotoCliTest {
     void aParamOnANerveThatIsOffIsWarnedAbout() throws Exception {
         br.remoto.storage.JsonCodec json = new br.remoto.storage.JsonCodec();
         br.remoto.core.scenario.Scenario off = json.read(
-                Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+                Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
                 br.remoto.core.scenario.Scenario.class);
         br.remoto.core.scenario.Scenario on = json.read(
-                Path.of("..", "scenarios", "projectfr-h-reflex-m-wave.json"), br.remoto.core.scenario.Scenario.class);
+                Path.of("..", "scenarios", "legacy-h-reflex-m-wave.json"), br.remoto.core.scenario.Scenario.class);
 
         assertThat(SweepCommand.inactiveNerve("NERVE:CD_NERVE=PTN:PEAK", off))
                 .hasValueSatisfying(w -> assertThat(w).contains("ACTIVE=0", "--protocol hm"));
@@ -135,7 +135,7 @@ class RemotoCliTest {
         // O motor consulta isCancelled() na thread do vigia de progresso, não nesta. Enquanto a CLI
         // respondia Thread.currentThread().isInterrupted(), lia a flag da thread errada e nunca
         // cancelava; e, sem capturar a exceção, o manifesto ficava preso em RUNNING.
-        Path scenario = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        Path scenario = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
         Path out = tmp.resolve("cancelada");
 
         RunCommand cmd = new RunCommand();

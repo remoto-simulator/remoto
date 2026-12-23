@@ -103,7 +103,7 @@ vírgulas. Se o PowerShell recusar o perfil por causa da política de execução
 Da pasta do repositório (onde está a pasta `scenarios/`, com os cenários públicos):
 
 ```
-remoto run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 300 -o resultados/soleus
+remoto run scenarios/legacy-soleus-contraction.json --duration-ms 300 -o resultados/soleus
 ```
 
 Em palavras: rode (`run`) o cenário da contração do sóleo, por 300 ms de tempo simulado
@@ -315,7 +315,7 @@ PowerShell):
 **A curva de recrutamento do reflexo H e da onda M**, com três intensidades:
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --values 12,13,20 -o resultados/curva-hm
+remoto sweep scenarios/legacy-h-reflex-m-wave.json --protocol hm --values 12,13,20 -o resultados/curva-hm
 ```
 
 A tabela sai na tela e em `resultados/curva-hm/sweep.csv`.
@@ -323,13 +323,13 @@ A tabela sai na tela e em `resultados/curva-hm/sweep.csv`.
 **Uma medida própria em cada intensidade**, de 5 a 40 mA:
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave.json --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" -o resultados/lote
+remoto sweep scenarios/legacy-h-reflex-m-wave.json --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" -o resultados/lote
 ```
 
 **Cinco sementes de cada nível do comando descendente**, com a média e o intervalo de confiança:
 
 ```
-remoto sweep scenarios/remoto-17-default-soleus-contraction.json --protocol force --values 3,4 --seeds 5 --duration-ms 1000 -o resultados/forca-sementes
+remoto sweep scenarios/legacy-soleus-contraction.json --protocol force --values 3,4 --seeds 5 --duration-ms 1000 -o resultados/forca-sementes
 ```
 
 O resumo fica em `resultados/forca-sementes/sweep-summary.csv`.
@@ -398,7 +398,7 @@ Salve como `primeiro.py`, na pasta do repositório, e rode com `python primeiro.
 ```
 from pyremoto import Scenario, run_local
 
-cenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 cenario.seed = 3                                   # muda a semente, só nesta cópia na memória
 
 run = run_local(cenario, "resultados/py-soleus", duration_ms=300)

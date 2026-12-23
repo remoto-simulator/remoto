@@ -82,7 +82,7 @@ class IdleSaveTest {
 
     @Test
     void oCicloEhIdentidadeNaDuracaoEnoPasso() throws IOException {
-        Path arquivo = SCENARIOS.resolve("remoto-17-default-soleus-contraction.json");
+        Path arquivo = SCENARIOS.resolve("legacy-soleus-contraction.json");
         Scenario antes = new JsonCodec().read(arquivo, Scenario.class);
 
         LegacyEditor.Saved salvo = LegacyEditor.open(LegacyJson.toConfig(antes.legacy()),

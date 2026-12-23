@@ -1,7 +1,7 @@
 """The F wave of the soleus and of the tibialis anterior, with the recurrent discharge of issue #125.
 
 A series of supramaximal stimuli, one pulse of 1 ms at 60 mA, on the posterior tibial nerve for
-the soleus (``projectfr-h-reflex-m-wave``) and on the common peroneal nerve for the tibialis
+the soleus (``legacy-h-reflex-m-wave``) and on the common peroneal nerve for the tibialis
 anterior (the same scenario with the pool of the tibialis anterior on and the stimulus on that
 nerve instead), with each probability of the recurrent discharge (settings ``recurrentDischarge``).
 Each stimulus is a run of its own, with the seed of the run numbered by the stimulus and the seed
@@ -20,13 +20,13 @@ one unit or more, and with a peak to peak of ``--criterion-uv`` µV or more), th
 the F waves over the criterion, the mean amplitude of the F waves over the M wave, and the mean
 number of units per F wave. Writes ``stimuli.csv`` and ``report.md`` under ``--out``; with
 ``--summarize`` it only writes ``report.md`` again from the ``stimuli.csv`` already there. With
-``--base`` the series starts from another scenario, such as ``projectfr-h-reflex-m-wave-calibrated``
+``--base`` the series starts from another scenario, such as ``h-reflex-m-wave-published-ia``
 (issue #139); a probability of 0 then takes out the recurrent discharge that scenario has.
 
 With ``--subtract`` the F wave is measured on the EMG of each stimulus minus that of the same
 stimulus without the recurrent discharge (a run with the probability 0, the same seeds): the draws
 of the discharge change nothing else, so the difference is the F wave alone. It is needed where the
-M wave lasts into the window of the F wave, as with the MUAP keys of the ``aidp-*`` scenarios, whose
+M wave lasts into the window of the F wave, as with the MUAP keys of the ReMoto_AIDP scenarios, whose
 M wave of the soleus passes 20 µV at the start of the window in every stimulus. With ``--reuse`` a
 run already under ``--out``/runs, finished, is read instead of run again.
 
@@ -46,7 +46,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pyremoto import Run, Scenario, run_local  # noqa: E402
 
-BASE = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave.json"
+BASE = Path(__file__).resolve().parents[2] / "scenarios" / "legacy-h-reflex-m-wave.json"
 NERVE = {"SOL": "PTN", "TA": "CPN"}
 SPINAL_M = {"PTN": 0.6, "CPN": 0.66}  # STIMULUS_SPINAL_ENTRY of the two nerves in the scenario
 STIMULUS_MS = 5.0

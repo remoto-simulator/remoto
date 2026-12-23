@@ -114,7 +114,7 @@ class ScenarioValidatorTest {
      */
     @Test
     void misspelledTableColumnAndSettingAreReportedWithTheirPaths() throws Exception {
-        Map<String, Object> legacy = publicLegacy("remoto-17-default-soleus-contraction");
+        Map<String, Object> legacy = publicLegacy("legacy-soleus-contraction");
         Map<String, Object> tables = map(legacy.get("tables"));
         tables.put("NEURON_TYP", tables.remove("NEURON_TYPE"));
         List<Object> columns = list(map(tables.get("CONDUCTANCE_TYPE")).get("columns"));
@@ -178,7 +178,7 @@ class ScenarioValidatorTest {
      */
     @Test
     void entriesOfTheSettingsThatMatchNothingInTheTablesAreReported() {
-        Map<String, Object> legacy = publicLegacy("remoto-17-default-soleus-contraction");
+        Map<String, Object> legacy = publicLegacy("legacy-soleus-contraction");
         Map<String, Object> settings = new LinkedHashMap<>();
         settings.put("tractStd", Map.of("DT:CM_ex", 2));
         settings.put("tractSeries", Map.of("MG:S", List.of(List.of(0, 0), List.of(10, 1))));

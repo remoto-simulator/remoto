@@ -977,7 +977,7 @@ public final class LegacyScreens {
                                 + " for the whole pool.",
                         "Reference of the probability: Fisher (1978) or Liu et al. (2020) writes the probability at"
                                 + " which the persistence of the F wave, the share of supramaximal stimuli with an F wave, is"
-                                + " that of the reference, measured in the scenario projectfr-h-reflex-m-wave-calibrated: from"
+                                + " that of the reference, measured in the scenario h-reflex-m-wave-published-ia: from"
                                 + " 20 µV in Fisher (1978), 0.86 and 0.83 in the soleus and 0.32 and 0.33 in the tibialis"
                                 + " anterior, and from 0.1 mV in Liu et al. (2020), 0.417 in the tibialis anterior. They are"
                                 + " 0.023 in the soleus and 0.002 in the tibialis anterior for Fisher (1978), and 0.0085 in the"
@@ -1007,7 +1007,7 @@ public final class LegacyScreens {
                                 + " units fire at two to three times the rates of people. With an exponent k, a synapse of a tract"
                                 + " on an FR or FF unit weighs (Rn of the last S unit / Rn)^k, Rn the input resistance of the"
                                 + " unit, and the S units keep the weight of the original. 0, the default, is the original. The"
-                                + " clone recruitment-ta-maximal-calibrated uses 1.75 in the tibialis anterior, chosen by the"
+                                + " clone maximal-contraction-ta uses 1.75 in the tibialis anterior, chosen by the"
                                 + " authors. Only the synapses of the tracts change. One value for the whole pool."));
     }
 

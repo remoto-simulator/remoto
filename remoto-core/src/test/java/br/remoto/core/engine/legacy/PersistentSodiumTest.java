@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class PersistentSodiumTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "bistability-spasticity.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-bistability.json");
     private static final int POOL = 900;
 
     /**

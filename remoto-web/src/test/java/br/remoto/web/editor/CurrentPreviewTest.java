@@ -22,7 +22,7 @@ class CurrentPreviewTest {
     @Test
     void thePreviewDrawsEveryShapeTheScreenOffers() throws Exception {
         String preview = Files.readString(Path.of("src", "main", "resources", "static", "js", "sinal.js"));
-        Scenario s = new JsonCodec().read(Path.of("..", "scenarios", "demo-2-ramp-mg.json"), Scenario.class);
+        Scenario s = new JsonCodec().read(Path.of("..", "scenarios", "legacy-current-ramp-mg.json"), Scenario.class);
         LegacyEditor editor = LegacyEditor.open(LegacyJson.toConfig(s.legacy()), s.durationMs(), s.stepMs());
         for (String screen : new String[] {"injectedCurrent", "joint"}) {
             ScreenView view = editor.view(screen, screen.equals("joint") ? Map.of() : Map.of("pool", "MG"));

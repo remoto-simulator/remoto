@@ -25,8 +25,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  *   <li><b>most of them</b>: no homonymous pathway with depression;</li>
  *   <li><b>those that turn it on with the values of the original</b>: LG, MG and TA with {@code D},
  *       and <b>SOL with {@code N}</b> — for the three types of motor unit, but for the S units only in
- *       {@code remoto-14} and {@code remoto-16};</li>
- *   <li><b>{@code remoto-39}</b>, with the same values: only TA with {@code D};</li>
+ *       A2 and A3;</li>
+ *   <li><b>A9</b>, with the same values: only TA with {@code D};</li>
  *   <li><b>calibrated clones</b> made for ReMoto 4, with the depression of issue #151 (τ 4500 ms,
  *       variation 1.7%): all four muscles with {@code D}, the soleus too. This test does not run
  *       them.</li>
@@ -34,10 +34,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  *
  * <p>In the second item, the soleus is the <b>only</b> exception. This matters because the H reflex of
  * the soleus is the standard preparation of human neurophysiology: whoever tries to reproduce
- * post-activation depression with a scenario such as {@code remoto-17} sees none, and may conclude that
+ * post-activation depression with a scenario such as A1 sees none, and may conclude that
  * the model does not reproduce it.
  *
- * <p><b>The mechanism works.</b> Measured in {@code remoto-17} with a stimulus of 12 mA at 5 Hz on
+ * <p><b>The mechanism works.</b> Measured in A1 with a stimulus of 12 mA at 5 Hz on
  * the posterior tibial nerve, a submaximal intensity (315 of the 900 units in the first reflex):
  *
  * <table border="1">
@@ -52,7 +52,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 10 mA, 315 at 12, 898 at 14 —, so taking 44% off the conductance takes away 84% of the units. The
  * amplification is expected and makes physiological sense.
  *
- * <p>This test keeps the two halves in {@code remoto-17}: that the mechanism depresses when it is on,
+ * <p>This test keeps the two halves in A1: that the mechanism depresses when it is on,
  * and that the published configuration does not turn it on for the soleus. If someone turns it on in
  * that scenario, {@link #semDepressaoNoSoleoOReflexoHNaoDeprime} fails — and that is exactly where a
  * conversation is wanted, not a silent test.
@@ -60,7 +60,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class HReflexDepressionTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+            Path.of("..", "scenarios", "legacy-soleus-contraction.json");
 
     /** Submáximo: 0 unidades em 10 mA, 315 em 12, 898 em 14. */
     private static final double ESTIMULO_MA = 12.0;
@@ -83,7 +83,7 @@ class HReflexDepressionTest {
 
         double fracao = plato(reflexos) / (double) reflexos.get(0);
         assertThat(fracao)
-                .as("As remoto-17 is published, the homonymous Ia→MN pathway of the soleus has "
+                .as("As A1 is published, the homonymous Ia→MN pathway of the soleus has "
                         + "DYNAMIC_TYPE = N and the H reflex does NOT depress: plateau fraction "
                         + "measured %.3f. If this assertion fails, someone turned on the depression "
                         + "of the soleus in this scenario — which may be right, but changes its H "
@@ -103,7 +103,7 @@ class HReflexDepressionTest {
         assertThat(fracao)
                 .as("with the depression on (τ 1500 ms, variation 11%%) and the stimulus at 5 Hz, the "
                         + "H reflex has to fall to a stable fraction well below the first: measured "
-                        + "%.3f. The mechanism exists and works; what remoto-17, as published, does "
+                        + "%.3f. The mechanism exists and works; what A1, as published, does "
                         + "not do is turn it on for the soleus", fracao)
                 .isLessThan(0.5);
     }

@@ -3,7 +3,7 @@
 // "Soleus contraction". Só usa o Node (18 ou mais novo), sem dependências.
 //
 //   java -jar remoto-cli/target/remoto-cli.jar run \
-//        scenarios/remoto-17-default-soleus-contraction.json --threads 4 -o resultados/soleus
+//        scenarios/legacy-soleus-contraction.json --threads 4 -o resultados/soleus
 //   node scripts/pages-figure.mjs resultados/soleus
 //
 // Grava docs/assets/raster-soleus.png e troca, nas duas páginas do site (docs/index.html em inglês

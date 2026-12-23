@@ -7,7 +7,7 @@ Running this file simulates steady contractions of the tibialis anterior, makes 
 
     python python/examples/grid_emg_decomposition.py --out results/grid-emg
 
-The contraction is A19 (``recruitment-ta-maximal-calibrated``, the tibialis anterior with the keys of
+The contraction is A19 (``maximal-contraction-ta``, the tibialis anterior with the keys of
 issue #159) with its tract at the constant rate of each level of section 15.2 (10% 153.0, 30% 231.6
 and 50% 278.6 spikes/s), for ``--seconds`` (12 by default); the EMG is decomposed from 2 s to the end,
 at 2048 Hz, with the settings of MUedit that the files of Avrillon et al. (2024) give (those of
@@ -44,7 +44,7 @@ FROM_MS = 2000.0
 
 
 def scenario(level: int, seconds: float) -> Scenario:
-    s = Scenario.load(SCENARIOS / "recruitment-ta-maximal-calibrated.json")
+    s = Scenario.load(SCENARIOS / "maximal-contraction-ta.json")
     ms = seconds * 1000.0
     s.duration_ms = ms
     s.table("CONFIGURATION").set({"TFIN": ms})

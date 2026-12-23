@@ -65,7 +65,7 @@ counted from the largest down: the highest index, which in the gradients of the 
 fastest fibre and the one with the lowest threshold to the stimulus (in the soleus Ia of
 configuration 24, 62 to 67 m/s and 18 to 9 mA). The lost fibre is built and updated like the others,
 so the draws of the fibres that stay are those of the whole type, and its spikes are dropped before
-they reach a synapse or the results. On `projectfr-h-reflex-m-wave` with the pulse at 14 mA instead
+they reach a synapse or the results. On `legacy-h-reflex-m-wave` with the pulse at 14 mA instead
 of 12 (seed 1, 50 ms at 0.05 ms), losing 0, 10, 20, 30 and 40% of the 400 soleus Ia leaves the pulse
 firing 224, 184, 144, 104 and 64 of them, and the H reflex (peak to peak of the soleus EMG from 28
 to 50 ms) is 3.31, 2.72, 1.11, 0.08 and 0 mV, while the M wave (from 5 to 28 ms) is 5.47 mV in all
@@ -103,7 +103,7 @@ cause turned out to be the muscle, not the spindle:** up to engine `nrv1` the Hi
 integrated by explicit Euler, which is unstable above about 43% activation at the 0.05 ms step
 (section 7). Above that the muscle oscillated with a period of two steps, its acceleration
 alternating by hundreds of m/s², and the spindle takes the acceleration through the `M·L̈` term of
-the intrafusal fibre. In `estiramento-tornozelo` the spindle output averaged 577 Hz while the muscle
+the intrafusal fibre. In `legacy-stretch-reflex` the spindle output averaged 577 Hz while the muscle
 shortened, with peaks of 2425 Hz; with the muscle stable it is 2.9 Hz, against 20.3 Hz on the
 plateau — the Ia pauses — and it stays under 29 Hz once the model has settled. Three facts about the
 formulation remain true, and make the model sensitive to a disturbed input, though none of them is a
@@ -190,7 +190,7 @@ scenario keeps the mass.
 | the ramps of the fit, 0.11, 0.66 and 1.55 L0/s, reached in 2 ms | burst, change without the mass | | −2, −34 and −48% |
 | the same, reached in 30 ms | burst, change without the mass | | −4, −9 and −14% |
 | the same, reached in 2 ms | middle of the ramp, change without the mass | | 0, 0 and −10% |
-| `spindle-passive-stretch` as published | burst at the start over the middle of the ramp | 1.02 | 0.73 |
+| `legacy-spindle-ramp-stretch` as published | burst at the start over the middle of the ramp | 1.02 | 0.73 |
 | the same | background, middle, end and plateau, spikes/s | 4.5, 31.7, 34.2 and 16.0 | 4.9, 32.0, 36.1 and 16.6 |
 | the same | end over plateau; release over plateau | 2.13; 0.16 | 2.17; 0.15 |
 | the same | first triangle over the other four | 1.008 | 1.03 |
@@ -215,7 +215,7 @@ series of triangles (161 trials of 7 afferents) and pairs of triangles of 3 mm 0
 (`timetri`, 3 afferents). Neither has group II afferents or fusimotor drive, so what is compared is
 the Ia output of the spindle of Mileusnic et al. (2006, section 6) with `gammaDynamic` and
 `gammaStatic` at 0, and only its shape: the species, the muscle and its size change the scale.
-**ReMoto.** The public scenario E7, `spindle-passive-stretch`: the spindle of the soleus, the Hill
+**ReMoto.** The public scenario E7, `legacy-spindle-ramp-stretch`: the spindle of the soleus, the Hill
 muscle, and the ankle angle imposed as a series of points every 5 ms (630 points) so that the
 fascicle of the soleus follows the length of the cat. The angle comes from the relation between the
 angle and the length of the fascicle of this muscle in ReMoto, measured with a slow ramp of the
@@ -354,7 +354,7 @@ maximal acceleration of 140 or 175 rad/s², a maximal velocity of 2 to 3 rad/s a
 to 75 ms; the surface EMG of the soleus and the gastrocnemii shows the M1 and M2 stretch reflexes.
 Of both datasets, only the position of the public scenario below is in this repository.
 
-**ReMoto.** The public scenario E8, `ankle-position-perturbations`: `projectfr-ankle-impedance`
+**ReMoto.** The public scenario E8, `legacy-ankle-perturbations`: `legacy-ankle-impedance`
 (configuration 24; the soleus, the two gastrocnemii and the tibialis anterior as Hill muscles, the
 angle imposed) with the Ia afferents of the four muscles on (400, 160, 160 and 280; off in that
 scenario) and no fusimotor drive (`gammaDynamic` and `gammaStatic` 0, as there), the CM_ext tract at
@@ -525,7 +525,7 @@ every 1 ms gives the same 198 outputs, bit for bit, and the same K of 41.0 N·m/
   tendons 211.6), against the 41.0 identified. At rest the stiffness identified is that of the
   parallel elements and the tendons; under a command the static elements give less than a third of
   it, and the tendons alone would allow five times as much.
-- **A small fast stretch with no reflex.** `projectfr-ankle-impedance` (the Ia afferents off, as
+- **A small fast stretch with no reflex.** `legacy-ankle-impedance` (the Ia afferents off, as
   there), CM_ext at a constant 70 spikes/s (−6.04 N·m, −3.25 from rest), the ankle at 0° and, from
   2 s, a stretch of 2° into dorsiflexion in 40 ms and its return, a stretch of 2° in 1 s and its
   return, a stretch of 0.5° in 10 ms and its return, each held 2.46 s (19 s in all), minus a run with
@@ -618,7 +618,7 @@ muscles:
 | CM_ext 56 spikes/s | 300 | 87.4 | 7.33 | 0.55 | −2.96 | 969 |
 | CM_ext 59 spikes/s | 300 | 110.9 | 7.53 | 0.49 | −3.69 | 1,188 |
 | CM_ext 62 spikes/s | 300 | 146.2 | 8.58 | 0.49 | −4.90 | 1,480 |
-| `ankle-position-perturbations` as published | without | 37.1 | 25.5 | 0.87 | −4.30 | 1,208 |
+| `legacy-ankle-perturbations` as published | without | 37.1 | 25.5 | 0.87 | −4.30 | 1,208 |
 | the same | 100 | 64.0 | 6.15 | 0.60 | −2.12 | 833 |
 | rest, no command | 100 | 18.0 | 1.86 | 0.40 | +0.37 | 1 |
 | the Ia→motoneuron conductances off, CM_ext 53 spikes/s | 100 | 20.4 | 1.79 | 0.44 | +0.19 | 109 |
@@ -718,7 +718,7 @@ In the first row, 53 spikes/s with the rows off give +0.23 N·m from rest (the s
   - The identification is linear and the model is not, so path b does not isolate the part of the
     command. Why K rises as the perturbation shrinks, with no short-range stiffness, was not tested.
 - **The factor 0.55 is that of section 14.2.** It is the factor at which the H reflex of section 14.2
-  comes before the M wave at every width, and the clone `projectfr-h-reflex-m-wave-ia-calibrated`
+  comes before the M wave at every width, and the clone `h-reflex-m-wave`
   carries it on the 27 `AF Ia-MN *` rows of the triceps surae. Here it scales the rows of the four
   muscles, but the tibialis anterior fires no spike in any of these runs. Two comparisons now place
   the strength of these synapses near half of that of configuration 24: the H reflex there, and
@@ -1003,7 +1003,7 @@ section 25.3: CM_ext at 61 spikes/s, the seed the number of the trial. `II` and 
 
 The other inputs of the interneurons (the Ia afferents, the tracts) stay off, as in configuration 24,
 and there is no fusimotor drive, as in E8. A second set, in the first trial only (`Trial4C1R1`, seed
-1), takes the synapses of the triceps surae from the public scenario `projectfr-postural-control`:
+1), takes the synapses of the triceps surae from the public scenario `legacy-postural-control`:
 `GMAX` 450 on the interneurons, and 300 with a connectivity of 20% on the motoneurons.
 
 Everything but the stages below is measured as in section 25.3, by
@@ -1407,7 +1407,7 @@ of the position task is that of Maurer and Peterka (2005) in the original: a sti
 320 N·m/rad, a viscosity of 1.1 N·m·s/rad and an inertia of 0.0072 kg·m² (the foot, 2.01 kg at
 0.052 m), and nothing but the muscles and the load can move the foot. Two keys of the settings change
 that, and without them the joint is the original, bit for bit (the 40 ms of the public scenarios and
-the 12 s of `aidp-position-task-s0`, `PositionTaskAnkleTest` and `PositionJointOptionTest`):
+the 12 s of `legacy-position-task`, `PositionTaskAnkleTest` and `PositionJointOptionTest`):
 
 - `jointTorqueSignal`, an external torque on the foot in N·m, positive into dorsiflexion, with the
   shapes of the other signals. It enters the equation of the foot from 1 s on, when the angle starts
@@ -1423,7 +1423,7 @@ as that of people. The scenario takes 20 N·m/rad for the joint, which with the 
 order of people at rest (the muscles of S0 were not identified here; the static torque below gives
 them about 16 N·m/rad), and the inertia of people. The viscosity stays at 1.1 N·m·s/rad.
 
-**The scenario (E9, `ankle-clonus`).** It is `aidp-position-task-s0` with five changes:
+**The scenario (E9, `legacy-clonus`).** It is `legacy-position-task` with five changes:
 
 - **At rest.** The CM_ext tract is off, so there is no descending command; the fusimotor drive stays
   at 50 and 48 spikes/s.
@@ -1436,7 +1436,7 @@ them about 16 N·m/rad), and the inertia of people. The viscosity stays at 1.1 N
 - **The gain of the reflex.** The Ia afferents of the triceps reach its motoneurons with 0.6 µS:
   the GMAX of the `AF Ia-MN *` rows from SOL, MG and LG to SOL, MG and LG is 600 in place of 300. That
   is twice the gain of S0 in ReMoto_AIDP, and the gain of configuration 24 (E8 and
-  `remoto-25-position-task`).
+  `legacy-position-task-ia`).
 - **The duration** is 6 s.
 
 **The measures.** They are taken on the angle (`articulacao-angulo`) and on the spikes of the somas

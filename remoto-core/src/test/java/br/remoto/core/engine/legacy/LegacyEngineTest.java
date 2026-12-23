@@ -86,7 +86,7 @@ class LegacyEngineTest {
             17, new String[] {"Default - Soleus contraction", "Soleus contraction"});
 
     /**
-     * O export lê o arquivo do banco sem o HSQLDB; os cenários públicos "remoto-&lt;id&gt;-..." foram
+     * O export lê o arquivo do banco sem o HSQLDB; os cenários públicos com um número na origem foram
      * exportados por ele. Depois, só a descrição pode ter sido escrita à mão; nos
      * {@link #GAMMA_AS_POISSON}, os tratos gama passaram a Poisson; nos {@link #SETTINGS_ADDED}
      * entrou um settings; e nos {@link #TITLE_RENAMED} o título mudou.
@@ -94,8 +94,9 @@ class LegacyEngineTest {
     @ParameterizedTest
     @MethodSource("publishedConfigurations")
     void exportDoBancoReproduzOsCenariosPublicos(String fileName) throws Exception {
-        int id = Integer.parseInt(fileName.split("-")[1]);
         Map<?, ?> published = MAPPER.readValue(Files.readAllBytes(scenariosDir().resolve(fileName)), Map.class);
+        Map<?, ?> origin = (Map<?, ?>) published.remove("origin");
+        int id = (Integer) origin.get("number");
         String exportedText = new String(json.toBytes(db.exportScenario(id)), StandardCharsets.UTF_8);
         if (TITLE_RENAMED.containsKey(id)) {
             String[] title = TITLE_RENAMED.get(id);
@@ -105,6 +106,11 @@ class LegacyEngineTest {
         Map<?, ?> exported = MAPPER.readValue(exportedText.getBytes(StandardCharsets.UTF_8), Map.class);
         published.remove("description");
         exported.remove("description");
+        if (origin.get("title") != null) {
+            // the title says what the scenario does since issue #193; the tables keep that of the database
+            assertThat(exported.remove("name")).as("the title in the origin is that of the database").isEqualTo(origin.get("title"));
+            published.remove("name");
+        }
         if (GAMMA_AS_POISSON.contains(id)) {
             assertThat(gammaTractsAsPoisson(exported)).isNotEmpty();
         }
@@ -119,13 +125,17 @@ class LegacyEngineTest {
 
     static Stream<String> publishedConfigurations() throws IOException {
         try (var files = Files.list(scenariosDir())) {
-            // the calibrated clones of a "remoto-<id>-..." (issue #170) are not exports of the database
-            return files.map(p -> p.getFileName().toString())
-                    .filter(n -> n.matches("remoto-\\d+-.*\\.json") && !n.endsWith("-calibrated.json"))
-                    .sorted()
-                    .toList()
-                    .stream();
+            // those that say in their origin which configuration of the database they are (issue #193)
+            List<String> names = files.map(p -> p.getFileName().toString()).filter(n -> n.endsWith(".json"))
+                    .filter(n -> fromTheDatabase(scenariosDir().resolve(n))).sorted().toList();
+            assertThat(names).as("the configurations of the database that are published").hasSize(19);
+            return names.stream();
         }
+    }
+
+    /** Whether the origin of a public scenario has a number, that of its configuration in the original database. */
+    private static boolean fromTheDatabase(Path scenario) {
+        return MAPPER.readTree(scenario.toFile()).path("origin").has("number");
     }
 
     /** Troca a distribuição dos tratos gama por Poisson; devolve os tipos trocados. */
@@ -255,7 +265,7 @@ class LegacyEngineTest {
      */
     @Test
     void resumoSemFrequenciaInfinita() throws Exception {
-        Scenario scenario = json.fromBytes(Files.readAllBytes(scenariosDir().resolve("projectfr-neural-tract.json")),
+        Scenario scenario = json.fromBytes(Files.readAllBytes(scenariosDir().resolve("legacy-descending-tract.json")),
                 Scenario.class);
         Recorder r = run(scenario.withDuration(200));
 
@@ -288,7 +298,7 @@ class LegacyEngineTest {
     /** O "Modelo completo" de scenarios/ liga todos os elementos: cada um aparece nas saídas. */
     @Test
     void modeloCompletoLigaTodosOsElementos() throws Exception {
-        Scenario scenario = json.fromBytes(Files.readAllBytes(scenariosDir().resolve("modelo-completo.json")),
+        Scenario scenario = json.fromBytes(Files.readAllBytes(scenariosDir().resolve("legacy-full-model.json")),
                 Scenario.class);
         assertThat(ScenarioValidator.validate(scenario)).isEmpty();
 
@@ -313,7 +323,7 @@ class LegacyEngineTest {
     @Test
     @SuppressWarnings("unchecked")
     void estiramentoDoTornozeloImpoeOTrapezioAoAngulo() throws Exception {
-        Scenario scenario = json.fromBytes(Files.readAllBytes(scenariosDir().resolve("estiramento-tornozelo.json")),
+        Scenario scenario = json.fromBytes(Files.readAllBytes(scenariosDir().resolve("legacy-stretch-reflex.json")),
                 Scenario.class);
         assertThat(ScenarioValidator.validate(scenario)).isEmpty();
         LegacyConfig config = LegacyJson.toConfig(scenario.legacy());

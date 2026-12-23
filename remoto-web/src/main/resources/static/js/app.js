@@ -553,18 +553,19 @@
       }).dataset.abrirLote = m.batchId;
     }
     field('amostra').hidden = !(!view.queue && m.status === 'DONE');
+    // view.scenarioId is the id its scenario has now: m.scenarioId is the one it ran under (issue #193)
     if (view.scenarioOrigin === 'mine') {
       button(T('run.edit'), T('run.scenario.mine.title'), () => {
-        location.href = `${window.ReMotoBase || '/'}editor/${encodeURIComponent(m.scenarioId)}`;
+        location.href = `${window.ReMotoBase || '/'}editor/${encodeURIComponent(view.scenarioId)}`;
       });
     } else if (view.scenarioOrigin === 'public') {
       // a public scenario is read only: "Edit" makes a copy, and the button says so
       // data-editar-copia: the hook of scripts/guide-screenshots.mjs, which opens the editor from here
-      button(T('run.edit.copy'), T('run.edit.public.title'), () => editPublic(m.scenarioId, m.runId))
+      button(T('run.edit.copy'), T('run.edit.public.title'), () => editPublic(view.scenarioId, m.runId))
         .dataset.editarCopia = '';
     }
     if (view.scenarioOrigin === 'mine' || view.scenarioOrigin === 'public') {
-      button(T('run.show'), T('run.show.title')).dataset.mostrarCenario = m.scenarioId;
+      button(T('run.show'), T('run.show.title')).dataset.mostrarCenario = view.scenarioId;
     } else if (view.scenarioOrigin === 'imported') {
       // a run brought back from a .zip of another area: its scenario was never in this list, so it
       // is not called deleted (issue #72, S37); the copy is made the same way
@@ -577,8 +578,8 @@
       // "Meus cenários" and to the editor (07/12/2026)
       button(T('run.edit.gone'), T('run.edit.gone.title'), (b) => editRunCopy(m.runId, b));
     }
-    const list = button(T('run.list', runsOf(m.scenarioId).length || 1), T('run.list.title'));
-    list.dataset.filtrarCenario = m.scenarioId;
+    const list = button(T('run.list', runsOf(view.scenarioId).length || 1), T('run.list.title'));
+    list.dataset.filtrarCenario = view.scenarioId;
     list.dataset.contarSimulacoes = '';
     showContext();
   }
@@ -708,8 +709,8 @@
   // ?scenario=<id>: the scenario in the list, open and in view (a link to a scenario can be sent)
   let pendingScenario = new URLSearchParams(location.search).get('scenario');
 
-  // the link is of a public scenario that is not in this version any more: the page opened on the
-  // list and said nothing; the API says what to use instead (issue #195)
+  // the link is of a public scenario that is not in this version any more, or that has another name: the
+  // page opened on the list and said nothing; the API says what to use now (issues #195 and #193)
   async function sayFormer(id) {
     try {
       const r = await send(`${window.ReMotoBase || '/'}api/scenarios/public/${encodeURIComponent(id)}`);

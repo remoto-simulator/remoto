@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class SweepParallelTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
     private static final String TRACT = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN";
     private static final long MB = 1024L * 1024;
 

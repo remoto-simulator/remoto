@@ -29,6 +29,7 @@ fica cada coisa.
 | Campo | O que é |
 |---|---|
 | `name`, `description` | O nome e a descrição, como aparecem na lista |
+| `origin` | Só nos cenários públicos: de onde cada um veio e o nome que tinha até a versão 4.9.0. A simulação não o lê |
 | `schemaVersion` | A versão do formato: 1 |
 | `seed` | A semente dos sorteios, um inteiro |
 | `durationMs` | A duração simulada, em ms |
@@ -74,10 +75,10 @@ Com `MOD_TYPE` `rate`, a taxa de cada axônio de um trato é `1000/MEAN` (o `MEA
 guardava (7,06 roda como 7 ms, 142,9 disparos/s), e o platô de `MEAN` é então 1000/n disparos/s;
 qualquer outro platô vai no sinal, com `MEAN` 0. Um platô com uma oscilação é, portanto, um `MEAN`
 e um sinal `sine` ou `AM`,
-como em `remoto-34`, `-36`, `-41` e `-42`; uma soma abaixo de zero recebe o intervalo de uma taxa
+como em C4, C5, C8 e C1; uma soma abaixo de zero recebe o intervalo de uma taxa
 nula, 2000 ms (motor `rate1`). Um trato tem uma linha em `DESCENDING_COMMANDS`, portanto um sinal, e
-o platô vale desde o início da simulação: uma oscilação sobre uma rampa ou uma série (os cenários
-`aidp-*`) tem de ser escrita na série (`tractSeries`), com pontos densos o bastante para a sua
+o platô vale desde o início da simulação: uma oscilação sobre uma rampa ou uma série (os cenários do
+ReMoto_AIDP) tem de ser escrita na série (`tractSeries`), com pontos densos o bastante para a sua
 frequência, já que a série é interpolada linearmente entre eles.
 
 Nos arquivos, os tratos indiretos têm os nomes internos: `RBE_ext` e `RBE_flex` (na tela, ExcINs) e
@@ -141,7 +142,7 @@ Em Python, `Scenario` abre o arquivo e `table` dá acesso a cada tabela:
 ```python
 from pyremoto import Scenario
 
-s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
 print(s.name, s.seed, s.duration_ms, s.step_ms)
 print(s.tables)                                        # os nomes das tabelas
 

@@ -127,8 +127,8 @@ To run one deterministic scenario by hand and compare two runs:
 
 ```bash
 ./mvnw -B -q -pl remoto-cli -am package -DskipTests
-java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json -o out-a --duration-ms 200
-java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json -o out-b --duration-ms 200 --threads 1
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/legacy-soleus-contraction.json -o out-a --duration-ms 200
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/legacy-soleus-contraction.json -o out-b --duration-ms 200 --threads 1
 diff -r out-a/results out-b/results
 ```
 
@@ -141,7 +141,7 @@ Each `manifest.json` records the engine version and the seed, and `diff` prints 
 | Job | Runs on | What it checks | Run it locally |
 |---|---|---|---|
 | `scenarios`, parts `1/4` to `4/4` | Linux and Windows | **`FullDurationScenariosTest`**: every scenario in `scenarios/` at the duration it declares (453 simulated seconds in all), and the SHA-256 of its outputs against `full-duration-scenarios.properties` | `./mvnw -B -pl remoto-core test -Dtest=FullDurationScenariosTest -Dremoto.full=true -Dremoto.full.shard=1/4` (leave the shard out for the whole catalog, or give `-Dremoto.full.only=<id>,<id>` for some scenarios) |
-| `scenarios`, part `bistability` | Linux and Windows | **`BistabilityFullDurationTest`**: what the documentation claims about `bistability-spasticity` over its 8 s. With `gammaCa` = 0.3, motoneurons fire at the trough between the two cycles and in the last second, with no command; with 0.05, nobody fires at the trough nor after the command ends | `./mvnw -B -pl remoto-core test -Dtest=BistabilityFullDurationTest -Dremoto.full=true` |
+| `scenarios`, part `bistability` | Linux and Windows | **`BistabilityFullDurationTest`**: what the documentation claims about `legacy-bistability` over its 8 s. With `gammaCa` = 0.3, motoneurons fire at the trough between the two cycles and in the last second, with no command; with 0.05, nobody fires at the trough nor after the command ends | `./mvnw -B -pl remoto-core test -Dtest=BistabilityFullDurationTest -Dremoto.full=true` |
 
 Without `-Dremoto.full=true` both tests are skipped, so `./mvnw -B verify` does not pay for them. The time and the memory of each run are in the summary of each job of the workflow, and in `remoto-core/target/full-duration/cost.csv` of a local run; a run needs little memory (the stored series go to disk while it lasts) and a few gigabytes of temporary disk for the longest scenarios.
 
@@ -176,7 +176,7 @@ The scientific reviewer records the outcome as an approving review or a comment 
 ReMoto is compared with public datasets of people and animals (the plan is issue #103). What enters this repository from them depends on the licence of each dataset:
 
 - **Every dataset a comparison uses has a record in [`datasets/`](datasets/):** where it comes from, what was read, the licence as checked, and the hashes of the files that were read. No file of a dataset is committed here; the record says where to download it.
-- **Derived data enter the repository only from datasets under CC0 or CC BY 4.0, and with the citation.** Derived data are what is computed from the files of a dataset and kept as data: a series a scenario imposes, a curve, a table of targets. The citation (the authors, the year, the DOI or the address of the deposit, and the licence) goes with the data, in the description of the scenario or the comment of the table, as well as in the record of the dataset. Examples: the series of the ankle that `spindle-passive-stretch` imposes (Blum et al., 2017, CC0) and that of `ankle-position-perturbations` (van 't Veld et al., 2021a, CC BY 4.0), and the table `PEOPLE` of `python/examples/ankle_emg_spectrum.py` (de Freitas and Kohn, 2024, CC BY 4.0).
+- **Derived data enter the repository only from datasets under CC0 or CC BY 4.0, and with the citation.** Derived data are what is computed from the files of a dataset and kept as data: a series a scenario imposes, a curve, a table of targets. The citation (the authors, the year, the DOI or the address of the deposit, and the licence) goes with the data, in the description of the scenario or the comment of the table, as well as in the record of the dataset. Examples: the series of the ankle that `legacy-spindle-ramp-stretch` imposes (Blum et al., 2017, CC0) and that of `legacy-ankle-perturbations` (van 't Veld et al., 2021a, CC BY 4.0), and the table `PEOPLE` of `python/examples/ankle_emg_spectrum.py` (de Freitas and Kohn, 2024, CC BY 4.0).
 - **A dataset that declares no licence serves only for comparison.** Neither its files nor data derived from them are redistributed without the permission of its authors: the model notes may give the result of a comparison and the summary numbers it rests on, never a series, a curve or a table drawn from the files. Its record says *Not redistributed*; today that is Orssatto et al. (2021), Takahashi et al. (2024) and Caillet et al. (2022).
 - **The licence is the one in the DataCite record of the DOI**, read from the record or from the page of the deposit, not the licence field of the figshare API, which comes back null for some records that declare CC BY 4.0 (Krenn et al., 2026). When the record of a collection is empty and its files declare a licence, the licence of the files read counts, and the record of the dataset says where it was read (van 't Veld et al., 2021a).
 - **A row of the validity matrix names the licence of its reference**, in its column *Reference (licence)*.

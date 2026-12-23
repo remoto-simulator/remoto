@@ -2,7 +2,7 @@
 the global sensitivity analysis of issue #131, with the screening of Morris and the indices of Sobol
 of ``pyremoto.sensitivity``.
 
-**The exams.** Two scenarios are built from ``projectfr-h-reflex-m-wave`` (seed, step of 0.05 ms and
+**The exams.** Two scenarios are built from ``legacy-h-reflex-m-wave`` (seed, step of 0.05 ms and
 model parameters as published):
 
 - ``cmap``: a supramaximal pulse (25 mA, 1 ms) at 5 ms on the posterior tibial nerve (PTN) and on the
@@ -30,18 +30,18 @@ nerves), with the source of each range:
   of issue #91; the loss stops at 90 %, so that every run keeps units to measure.
 - ``velocity_mean`` and ``velocity_sd``, the truncated Gaussian of the conduction velocities of the
   motor axons (``axonVelocityDistribution``, issue #86): from the healthy subject to the slowest one
-  of the three of the ``aidp-*`` scenarios (Cardoso de Oliveira, Watanabe and Kohn, 2022): mean 13
+  of the three of the ReMoto_AIDP scenarios (Cardoso de Oliveira, Watanabe and Kohn, 2022): mean 13
   to 48.5 m/s and standard deviation 3.3 to 7.5 m/s, truncated at 5 and 53 m/s, the lowest and the
   highest bound of the three.
 - ``block``, the fraction of the axons that stay that is blocked, from the slowest one: 0 to 0.65,
-  that of the subject with the block (``aidp-*-s2``) of the same study. It is the block as an exam
+  that of the subject with the block (`S2`) of the same study. It is the block as an exam
   measures it, the share of the M wave lost between a distal and a proximal stimulus, so the run
   gets ``axonConductionBlock`` = ``block`` × (1 − ``loss``): the block of the scenario counts over
   the whole pool from the slowest axon, which is that of the smallest unit, and the loss takes the
   largest ones, so over the whole pool a loss and a block that together reach 1 leave no unit (48 of
   the 120 runs of a first screening of Morris had no response).
 
-The Ia afferents keep their velocities, as in the ``aidp-*`` scenarios.
+The Ia afferents keep their velocities, as in the ReMoto_AIDP scenarios.
 
 **The seed.** In the Sobol design the seed of each run is a factor (``pyremoto.sensitivity``), so
 its total index is the share of the variance that comes from the draws of the run. In the Morris
@@ -76,7 +76,7 @@ from pyremoto import Scenario, sweep_local
 from pyremoto.sensitivity import SEED, Design, morris, morris_design, sobol, sobol_design
 
 ROOT = Path(__file__).resolve().parents[2]
-BASE = ROOT / "scenarios" / "projectfr-h-reflex-m-wave.json"
+BASE = ROOT / "scenarios" / "legacy-h-reflex-m-wave.json"
 POOLS = ("SOL", "TA")
 
 #: The parameters of the disease: their range and the addresses each one sets, in both pools.
@@ -88,7 +88,7 @@ PARAMETERS = {
     "block": ((0.0, 0.65), [f"settings.axonConductionBlock.{p}" for p in POOLS]),
 }
 
-#: The velocities of a healthy subject (``aidp-*-s0``), with the truncation of the study's ranges.
+#: The velocities of a healthy subject (S0), with the truncation of the study's ranges.
 HEALTHY_VELOCITIES = {"mean": 48.5, "sd": 3.3, "min": 5.0, "max": 53.0}
 
 PULSE_MS = 5.0

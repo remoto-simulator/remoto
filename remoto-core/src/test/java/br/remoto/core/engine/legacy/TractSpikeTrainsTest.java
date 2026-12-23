@@ -21,13 +21,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Spike trains given to a descending tract in place of its gamma process (scenario settings
- * "tractSpikeTrains", issue #106). The scenario is {@code projectfr-descending-command}, cut to
+ * "tractSpikeTrains", issue #106). The scenario is {@code legacy-motor-unit-pool}, cut to
  * {@link #DURATION_MS}: 400 axons of the tract CM_ext, a gamma process of order 10 at 60 Hz from 0 ms,
  * drive the motoneurons of the soleus.
  */
 class TractSpikeTrainsTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "projectfr-descending-command.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-motor-unit-pool.json");
     private static final String TRACT = "DT:CM_ext";
     private static final String TRACT_SPIKES = "disparos-DT-CM_ext";
     private static final String TRACT_MEAN = "trato-isi-medio-CM_ext";

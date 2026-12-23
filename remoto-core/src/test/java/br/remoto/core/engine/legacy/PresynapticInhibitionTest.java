@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.within;
 /**
  * Presynaptic inhibition of the Ia terminals (scenario settings "presynapticInhibition", issue #92).
  *
- * <p>The scenario is {@code ia880-h-reflex-conditioning}: a test pulse on the tibial nerve at 20 ms
+ * <p>The scenario is {@code legacy-h-reflex-conditioned}: a test pulse on the tibial nerve at 20 ms
  * gives the M wave and the H reflex of the soleus, and a conditioning pulse on the common peroneal
  * nerve fires 191 of the Ia afferents of the tibialis anterior. Here the conditioning pulse comes
  * 10 ms before the test pulse, as in the D1 inhibition, and those afferents also inhibit the Ia
@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class PresynapticInhibitionTest {
 
-    private static final String SCENARIO = "ia880-h-reflex-conditioning";
+    private static final String SCENARIO = "legacy-h-reflex-conditioned";
 
     /** How long (ms) the conditioning pulse comes before the test pulse. */
     private static final double CONDITIONING_MS = 10;

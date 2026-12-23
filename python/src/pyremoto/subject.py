@@ -8,7 +8,7 @@ file of an exam of a person). Running a visit writes one folder for it, one run 
 run and the measures of every exam::
 
     >>> from pyremoto import ExamProtocol, Subject
-    >>> subject = Subject("scenarios/projectfr-h-reflex-m-wave-calibrated.json", "S01",
+    >>> subject = Subject("scenarios/h-reflex-m-wave-published-ia.json", "S01",
     ...                   subject_seed=7, height_m=1.80)
     >>> exams = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", amplitudes_ma=[14, 16, 18, 20])]
     >>> subject.add_visit("2026-01-15", exams=exams)

@@ -33,7 +33,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SynapseQueuePerDelayTest {
 
     /** A public scenario with groups of two delays: the group II interneurons on the motoneurons. */
-    private static final String FULL = "modelo-completo";
+    private static final String FULL = "legacy-full-model";
 
     @Test
     void onlyTheGroupsWithTwoDelaysKeepAQueuePerDelay() throws Exception {

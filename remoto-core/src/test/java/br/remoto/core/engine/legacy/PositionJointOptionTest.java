@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class PositionJointOptionTest {
 
     /** A public scenario with the position task. */
-    private static final String POSITION = "aidp-position-task-s0";
+    private static final String POSITION = "legacy-position-task";
 
     private static final Map<String, Object> PUSH = Map.of("shape", "series", "tini", 0.0, "tfin", 5000.0,
             "points", List.of(List.of(0.0, 0.0), List.of(2500.0, 0.0), List.of(2500.05, 6.0),

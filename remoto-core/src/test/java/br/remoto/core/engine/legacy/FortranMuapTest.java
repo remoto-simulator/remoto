@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class FortranMuapTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
     private static final String AMPLITUDE = "amplitude_muap[mV]";
 
     /** The two curves of one unit, with one spike at 0 ms, A = 1 mV and λ = 1 ms. */

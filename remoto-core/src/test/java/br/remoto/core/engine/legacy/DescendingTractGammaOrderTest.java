@@ -44,13 +44,13 @@ import static org.assertj.core.api.Assertions.within;
  * pooled spikes comes out near 1 for any order, and would "confirm" a defect that does not exist.
  *
  * <p>The tracts are built by {@link NeuralTractFactory}, the same call the engine makes, from the
- * public scenario {@code aidp-force-task-s0} with only the order changed, and stepped on the
+ * public scenario {@code legacy-force-task} with only the order changed, and stepped on the
  * engine's time grid. The rest of the network is not needed: a tract is feedforward, and its
  * spikes do not depend on anything downstream. That keeps the test at about a second.
  */
 class DescendingTractGammaOrderTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "aidp-force-task-s0.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-force-task.json");
 
     /** The tract whose order {@code tractStd} sets, as nucleus:type. */
     private static final String TRACT = "DT:CM_ext";

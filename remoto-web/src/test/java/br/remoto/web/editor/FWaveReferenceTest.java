@@ -28,7 +28,7 @@ class FWaveReferenceTest {
         return new JsonCodec().read(SCENARIOS.resolve(id + ".json"), Scenario.class);
     }
 
-    private static final Scenario H_REFLEX = scenario("projectfr-h-reflex-m-wave");
+    private static final Scenario H_REFLEX = scenario("legacy-h-reflex-m-wave");
 
     private static LegacyEditor editor(LegacyConfig config) {
         return LegacyEditor.open(config, H_REFLEX.durationMs(), H_REFLEX.stepMs());
@@ -140,7 +140,7 @@ class FWaveReferenceTest {
     /** The calibrated clone of the H reflex has the value of Fisher in the soleus, and keeps it on an untouched save. */
     @Test
     void theCalibratedCloneShowsFisherInTheSoleus() {
-        Scenario clone = scenario("projectfr-h-reflex-m-wave-calibrated");
+        Scenario clone = scenario("h-reflex-m-wave-published-ia");
         LegacyConfig config = LegacyJson.toConfig(clone.legacy());
         assertThat(cell(config, "SOL", "recurrentReference").selected()).isEqualTo(ConfAdapters.FWave.FISHER);
         assertThat(discharge(saved(config, "SOL", Map.of()))).isEqualTo(discharge(config));

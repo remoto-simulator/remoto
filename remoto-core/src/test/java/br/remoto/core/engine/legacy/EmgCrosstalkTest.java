@@ -26,13 +26,13 @@ import static org.assertj.core.api.Assertions.within;
  * of each other muscle, in the outputs {@code emg-eletrodo-bruto-<muscle>} and
  * {@code emg-eletrodo-<muscle>}.
  *
- * <p>The runs are those of {@code projectfr-h-reflex-m-wave}, with the two gastrocnemii turned on
+ * <p>The runs are those of {@code legacy-h-reflex-m-wave}, with the two gastrocnemii turned on
  * besides the soleus and a pulse of 60 mA on the posterior tibial nerve, which gives an M wave in
  * the three, 30 ms.
  */
 class EmgCrosstalkTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
 
     private static final Map<String, Object> CROSSTALK = Map.of("emgCrosstalk",
             Map.of("MG>SOL", 0.1, "LG>SOL", 0.2, "SOL>LG", 0.05));

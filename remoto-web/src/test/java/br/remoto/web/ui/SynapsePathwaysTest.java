@@ -32,7 +32,7 @@ class SynapsePathwaysTest {
      */
     @Test
     void theConditionedHReflexIsTheReciprocalInhibition() throws Exception {
-        SynapsePathways.Figure f = figure("ia880-h-reflex-conditioning");
+        SynapsePathways.Figure f = figure("legacy-h-reflex-conditioned");
         assertThat(f.nodes()).extracting(SynapsePathways.Node::id)
                 .containsExactly("AF Ia SOL", "AF Ia LG", "AF Ia TA", "IN IaIn IN_ext", "MN SOL");
         assertThat(on(f)).containsExactlyInAnyOrder("AF Ia SOL > MN SOL", "AF Ia LG > MN SOL",
@@ -44,7 +44,7 @@ class SynapsePathwaysTest {
     /** The group II afferents of the position task 26 reach nothing: no arrow leaves them. */
     @Test
     void theGroupIIOfThePositionTaskHasNoArrow() throws Exception {
-        SynapsePathways.Figure f = figure("remoto-26-position-task-iia");
+        SynapsePathways.Figure f = figure("legacy-position-task-ia-ii");
         assertThat(f.nodes()).extracting(SynapsePathways.Node::id).contains("AF II SOL", "AF II MG", "AF II LG");
         assertThat(f.edges()).noneMatch(e -> e.pre().startsWith("AF II "));
         assertThat(on(f)).contains("TR CM_ext > MN SOL", "AF Ia SOL > MN SOL");
@@ -58,7 +58,7 @@ class SynapsePathwaysTest {
      */
     @Test
     void theCompleteModelDrawsWhatTheEngineReads() throws Exception {
-        SynapsePathways.Figure f = figure("modelo-completo");
+        SynapsePathways.Figure f = figure("legacy-full-model");
         assertThat(f.edges()).filteredOn(e -> e.pre().equals("MN SOL") && e.post().equals("IN RC IN_ext"))
                 .singleElement().satisfies(e -> assertThat(e.excitatory()).isTrue());
         assertThat(f.edges()).filteredOn(e -> e.pre().equals("IN RC IN_ext") && e.post().equals("MN SOL"))
@@ -86,7 +86,7 @@ class SynapsePathwaysTest {
         org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.ENGLISH);
         SynapsePathways.Figure f;
         try {
-            f = figure("modelo-completo");
+            f = figure("legacy-full-model");
         } finally {
             org.springframework.context.i18n.LocaleContextHolder.setLocaleContext(before);
         }
@@ -103,7 +103,7 @@ class SynapsePathwaysTest {
     /** A tract alone: its box, and no arrow. */
     @Test
     void aTractAloneHasNoArrow() throws Exception {
-        SynapsePathways.Figure f = figure("projectfr-neural-tract");
+        SynapsePathways.Figure f = figure("legacy-descending-tract");
         assertThat(f.nodes()).extracting(SynapsePathways.Node::id).containsExactly("TR CM_ext");
         assertThat(f.edges()).isEmpty();
     }

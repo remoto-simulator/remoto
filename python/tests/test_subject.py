@@ -13,7 +13,7 @@ import pytest
 
 from pyremoto import ExamProtocol, Run, Scenario, Subject, VisitRecord, run_seed, verify_visit
 
-BASE = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave-calibrated.json"
+BASE = Path(__file__).resolve().parents[2] / "scenarios" / "h-reflex-m-wave-published-ia.json"
 DISEASE = {"motoneuronLoss": {"SOL": 0.4}, "reinnervation": {"SOL": 0.5}}
 
 

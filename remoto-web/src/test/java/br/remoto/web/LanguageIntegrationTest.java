@@ -113,7 +113,7 @@ class LanguageIntegrationTest {
         String pt = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(pt).as("the Portuguese name of the H reflex scenario").contains("Curva do reflexo H e da onda M");
-        String search = pt.substring(pt.indexOf("data-scenario-id=\"projectfr-h-reflex-m-wave\""));
+        String search = pt.substring(pt.indexOf("data-scenario-id=\"legacy-h-reflex-m-wave\""));
         search = search.substring(0, search.indexOf('>'));
         assertThat(search).as("its search text holds the Portuguese words and the English ones")
                 .contains("reflexo", "h-reflex and m-wave curve");
@@ -142,18 +142,26 @@ class LanguageIntegrationTest {
         assertThat(contraction.indexOf(">A14</span>")).as("A14 above Legados").isBetween(0, legados);
         assertThat(contraction.indexOf(">A1</span>")).as("A1 inside Legados").isGreaterThan(legados);
         assertThat(contraction).contains("Legados (13)", "Para uma pesquisa nova, use os calibrados acima.");
-        String a14 = card(contraction, "projectfr-force-variability-10-calibrated");
+        String a14 = card(contraction, "force-variability-10-mvc");
         assertThat(a14).contains("class=\"selo-calibrado\"", "a partir de",
-                "data-mostrar-cenario=\"projectfr-force-variability\"");
-        assertThat(card(contraction, "projectfr-force-variability")).contains("Versões calibradas:",
-                "data-mostrar-cenario=\"projectfr-force-variability-10-calibrated\"");
+                "data-mostrar-cenario=\"legacy-force-variability\"");
+        assertThat(card(contraction, "legacy-force-variability")).contains("Versões calibradas:",
+                "data-mostrar-cenario=\"force-variability-10-mvc\"");
         // a clone with the calibrated profile not yet compared with people says so (issue #170)
         String proprioception = between(pt, "data-grupo=\"proprioception\"", "data-grupo=\"posture\"");
-        assertThat(card(proprioception, "ankle-clonus-calibrated"))
+        assertThat(card(proprioception, "clonus"))
                 .contains("class=\"selo-calibrado selo-atualizado\"", "atualizado, não comparado",
-                        "data-mostrar-cenario=\"ankle-clonus\"")
+                        "data-mostrar-cenario=\"legacy-clonus\"")
                 .as("a clone is not the configuration of the old database").doesNotContain("banco-original");
         assertThat(a14).as("a compared clone keeps its mark").doesNotContain("selo-atualizado");
+        // where each came from, and the name and the title it had (issue #193)
+        assertThat(a14).contains("Nome até a 4.9.0: projectfr-force-variability-10-calibrated.").doesNotContain("Origem:");
+        assertThat(card(contraction, "legacy-force-variability")).contains("Origem: projectFR, ForceVariability.");
+        assertThat(card(contraction, "legacy-isometric-contraction-noise")).contains("banco original nº 39",
+                "Nome até a 4.9.0: remoto-39-isometrictaskam (IsometricTaskAM).");
+        String reflexes = between(pt, "data-grupo=\"reflexes\"", "data-grupo=\"command\"");
+        assertThat(card(reflexes, "m-wave-supramaximal")).as("calibrated, and not written from a legacy one")
+                .contains("class=\"selo-calibrado\"").doesNotContain("a partir de", "Nome até a 4.9.0");
         String command = between(pt, "data-grupo=\"command\"", "data-grupo=\"recurrent\"");
         assertThat(command).as("a theme with no calibrated scenario: only Legados")
                 .contains("Legados (9)", "Este grupo ainda não tem cenário calibrado.");
@@ -161,8 +169,8 @@ class LanguageIntegrationTest {
                 .isGreaterThan(command.indexOf("<details class=\"legados\">"));
         String teaching = pt.substring(pt.indexOf("data-grupo=\"teaching\""));
         assertThat(teaching).as("the teaching group has no subdivision").doesNotContain("class=\"legados\"");
-        assertThat(card(teaching, "remoto-17-default-soleus-contraction")).contains("class=\"selo-legado\"");
-        assertThat(card(teaching, "projectfr-h-reflex-m-wave-ia-calibrated")).contains("class=\"selo-calibrado\"")
+        assertThat(card(teaching, "legacy-soleus-contraction")).contains("class=\"selo-legado\"");
+        assertThat(card(teaching, "h-reflex-m-wave")).contains("class=\"selo-calibrado\"")
                 .doesNotContain("selo-legado");
 
         String en = mvc.perform(get("/ui/scenarios").header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))

@@ -26,7 +26,7 @@ class DurationCheckTest {
     @Test
     void warnsWhenTheRunOutlastsATaskThatFilledTheFile() {
         // the trap the test campaign fell into: a task that filled the file, run for longer
-        Scenario s = scenario("remoto-42-jn-watanabe-and-kohn-2015.json");   // command until 15000 ms, run 15000 ms
+        Scenario s = scenario("legacy-command-20-hz-modulated.json");   // command until 15000 ms, run 15000 ms
 
         assertThat(DurationCheck.warning(s.withDuration(30000), s.durationMs()))
                 .hasValueSatisfying(w -> assertThat(w).contains("30000 ms").contains("15000 ms").contains("TFIN"));
@@ -34,7 +34,7 @@ class DurationCheckTest {
 
     @Test
     void staysQuietWhileTheRunFitsInTheTask() {
-        Scenario s = scenario("remoto-42-jn-watanabe-and-kohn-2015.json");
+        Scenario s = scenario("legacy-command-20-hz-modulated.json");
 
         assertThat(DurationCheck.warning(s.withDuration(15000), s.durationMs())).isEmpty();
         assertThat(DurationCheck.warning(s.withDuration(500), s.durationMs())).isEmpty();
@@ -43,21 +43,21 @@ class DurationCheckTest {
     @Test
     void staysQuietWhenTheFileAlreadyEndedTheCommandsEarly() {
         // the H reflex stimulates for 25 ms and records for 100: the gap is the author's choice
-        Scenario s = scenario("ia880-h-reflex-conditioning.json");
+        Scenario s = scenario("legacy-h-reflex-conditioned.json");
 
         assertThat(DurationCheck.warning(s.withDuration(1000), s.durationMs())).isEmpty();
     }
 
     @Test
     void staysQuietWithoutTimeLimitedCommands() {
-        Scenario s = scenario("remoto-17-default-soleus-contraction.json");
+        Scenario s = scenario("legacy-soleus-contraction.json");
 
         assertThat(DurationCheck.warning(s.withDuration(60000), s.durationMs())).isEmpty();
     }
 
     @Test
     void theRunPrintsTheWarningAndStillCompletes() {
-        Scenario s = scenario("projectfr-h-reflex-m-wave.json");   // nerve until 50 ms, run 50 ms
+        Scenario s = scenario("legacy-h-reflex-m-wave.json");   // nerve until 50 ms, run 50 ms
         assertThat(s.durationMs()).isEqualTo(50);
         Path out = tmp.resolve("out");
 
@@ -66,7 +66,7 @@ class DurationCheckTest {
         int exit;
         try {
             System.setErr(new PrintStream(captured, true, StandardCharsets.UTF_8));
-            exit = new picocli.CommandLine(new RemotoCli()).execute("run", SCENARIOS.resolve("projectfr-h-reflex-m-wave.json")
+            exit = new picocli.CommandLine(new RemotoCli()).execute("run", SCENARIOS.resolve("legacy-h-reflex-m-wave.json")
                     .toString(), "-o", out.toString(), "--duration-ms", "60", "--threads", "1");
         } finally {
             System.setErr(err);

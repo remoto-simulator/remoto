@@ -41,7 +41,7 @@ same double as without the factor, and `PublicScenariosTest` held the 47 public 
 bit for bit; with the pulse membrane the factor scales only the calcium, so with `gammaCa` at 0, as
 in the scenarios of the original database, it does nothing.
 
-**On isolated motoneurons.** Units 1 and 600 of the soleus of `bistability-spasticity` (the smallest
+**On isolated motoneurons.** Units 1 and 600 of the soleus of `legacy-bistability` (the smallest
 S and an S two thirds of the way up the pool), built by the factory of the engine with the seed of
 the scenario, `gammaCa` 0.3 and step 0.05 ms, under the same triangular ramp of current in the soma,
 0 to 30 nA and back in 10 s. ΔF is the paired-unit estimate of Gorassini et al. (2002,
@@ -71,7 +71,7 @@ its rate when unit 600 is derecruited, each rate the mean over the 500 ms around
   current of unit 1 still growing. Since both units get the same current, the rate of unit 1 stands
   for the input as the method assumes.
 
-**On the scenario.** `bistability-spasticity` as stored (seed 17, 8 s at 0.05 ms, `gammaCa` 0.3, the
+**On the scenario.** `legacy-bistability` as stored (seed 17, 8 s at 0.05 ms, `gammaCa` 0.3, the
 cyclic ramp of the descending command and its withdrawal at 4 s), with `"persistentModulation":
 {"SOL": f}` added and nothing else, run by `remoto run` with the jar built from this change (the
 same engine version), Java 25.0.2, 5 threads. Counted on the spikes of the soma of the 900
@@ -118,8 +118,8 @@ whose first spike falls on the plateau has no threshold and is counted apart).
   gastrocnemius of 6 subjects at 10, 30 and 50% MVC, three contractions each. Ramps of 5% MVC/s in
   the tibialis anterior and of 5 s in the triceps surae; plateaus of 15 to 20 s (about 10 s at 70 and
   80%).
-- **ReMoto**, the public scenarios A11 and A12 (`recruitment-ta-trapezoid` and
-  `recruitment-triceps-trapezoid`) at 10, 30 and 50% of the maximal torque of the model, and the
+- **ReMoto**, the public scenarios A11 and A12 (`legacy-trapezoid-ta` and
+  `legacy-trapezoid-triceps`) at 10, 30 and 50% of the maximal torque of the model, and the
   tibialis anterior also at 70 and 80% (the tract
   in a Poisson process at 250 spikes/s: 18.97 N·m in the tibialis anterior, 180.7 N·m in the triceps
   surae), seeds 1 to 5, step 0.05 ms, engine
@@ -629,7 +629,7 @@ the values run reaches the plateau of the soleus of people under the ceiling. In
 soleus raises its rate by 0.4 to 1.6 Hz from recruitment to the plateau (the medians of the table);
 with six times the `GMAX`, ReMoto raises it by 3.4 to 3.7 Hz.
 
-**The clone** `recruitment-triceps-trapezoid-calibrated` (A22) is A12 with the keys of A21 and six
+**The clone** `trapezoid-triceps` (A22) is A12 with the keys of A21 and six
 times the `GMAX` of `gKQ` in the three nuclei, its trapezoid rising to 144.0 spikes/s, 30% of 198.3
 N·m. The 10 and 50% of the table are the same scenario rising to 99.3 and 177.3 spikes/s. The factor
 is the larger of the two run, and the closer to the people in every measure; no measurement of the
@@ -666,7 +666,7 @@ at a lower input than the one that brought it in, and ΔF is positive.
   unit, not its spikes, so `delta_f` cannot be run on it.
   `python/examples/persistent_inward_currents.py people` summarises those values from the published
   file, with the reader of `pyremoto.datasets`.
-- **ReMoto**, the public scenario A13 (`delta-f-ta-triangle`): the 350 motoneurons of the tibialis
+- **ReMoto**, the public scenario A13 (`legacy-delta-f-ta`): the 350 motoneurons of the tibialis
   anterior and the tract of A11, its rate following a series through the calibration of A11 so that
   the torque rises to 20% of the maximal torque of the model (18.97 N·m) in 10 s and comes back down
   in 10 s, after 1 s of rest. Seeds 1 to 5, as stored otherwise (`remoto sweep --design` with a
@@ -773,7 +773,7 @@ The rates in spikes/s, medians over the units.
 - **So the hypothesis is not confirmed, and in this form it cannot be tested**: at no `gammaCa`
   where the triangle recruits and derecruits the pool does the model reach a ΔF like that of the
   young, from which less neuromodulation could lead to that of the older adults. One seed per
-  condition. In section 10, isolated units of another scenario (`bistability-spasticity`, current
+  condition. In section 10, isolated units of another scenario (`legacy-bistability`, current
   injected into the soma, `gammaCa` 0.3) show hysteresis once the factor reaches 0.75; the units of
   this scenario were not tested in isolation, and why the pool driven by the tract shows no ΔF was
   not tested either. A hypothesis: the control unit has the same current, so its rate on the way
@@ -782,7 +782,7 @@ The rates in spikes/s, medians over the units.
   (section 10), and a command with a lower base. Section 17.1 (issue #162) tests the three, and
   finds why the pool shows no ΔF.
 
-**The clone with the whole pool (A20, issue #160).** `delta-f-ta-triangle-calibrated` is A13 with the
+**The clone with the whole pool (A20, issue #160).** `delta-f-ta` is A13 with the
 keys of A19 (section 23.7): `tractSizeWeight` 1.75 in the TA and the twitch tensions times 0.5309, so
 that the maximal contraction recruits the whole pool at the rates of people. Its maximal torque, in
 the protocol of the calibration of A13 (the tract in a Poisson process at 400 spikes/s, the command

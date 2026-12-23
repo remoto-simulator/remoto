@@ -87,8 +87,21 @@ class ScenarioCopyNameTest {
         assertThat(PageController.isCopyName("Conditioned H reflex (reciprocal inhibition)",
                 "IA880 - Conditioned H reflex (reciprocal inhibition)")).isTrue();
         assertThat(PageController.isCopyName("Soleus contraction", "Meu - Soleus contraction")).isFalse();
-        assertThat(ScenarioTexts.withoutFormerPrefix("Demo 2 - Ramp activation of Medial Gastrocnemius"))
+        assertThat(ScenarioTexts.withPresentTitle("Demo 2 - Ramp activation of Medial Gastrocnemius"))
                 .isEqualTo("Ramp activation of Medial Gastrocnemius");
-        assertThat(ScenarioTexts.withoutFormerPrefix("Position Task - Ib")).isEqualTo("Position Task - Ib");
+        assertThat(ScenarioTexts.withPresentTitle("Position Task - Ib")).isEqualTo("Position Task - Ib");
+    }
+
+    /** The titles of issue #193: a copy named after the former one is still a copy of the scenario. */
+    @Test
+    void aCopyMadeUnderAFormerTitleIsStillACopy() {
+        assertThat(PageController.isCopyName("Identification: soleus", "IdentSOL")).isTrue();
+        assertThat(PageController.isCopyName("Identification: soleus", "IdentSOL 2026-12-08-10-00 (2)")).isTrue();
+        assertThat(PageController.isCopyName("Identification: soleus", "identSOLRenshaw")).isFalse();
+        assertThat(PageController.isCopyName("20 Hz command", "20 Hz command modulated at 1 Hz")).isFalse();
+        assertThat(ScenarioTexts.withPresentTitle("IdentSOL 2026-12-08-10-00"))
+                .isEqualTo("Identification: soleus 2026-12-08-10-00");
+        assertThat(ScenarioTexts.withPresentTitle("IdentSOL with more noise")).isEqualTo("IdentSOL with more noise");
+        assertThat(ScenarioTexts.withPresentTitle(null)).isNull();
     }
 }

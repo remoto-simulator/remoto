@@ -15,8 +15,8 @@ from pyremoto import Scenario, calibrate, common_modulation, rate_targets, relat
 from pyremoto.calibrate import DEFAULT_SPACE
 
 REPO = Path(__file__).resolve().parents[2]
-SOLEUS = REPO / "scenarios" / "remoto-17-default-soleus-contraction.json"
-CONSTANT = REPO / "scenarios" / "projectfr-force-variability.json"
+SOLEUS = REPO / "scenarios" / "legacy-soleus-contraction.json"
+CONSTANT = REPO / "scenarios" / "legacy-force-variability.json"
 
 #: The slow and the beta signal of seed 1 over 32 s, at 0, 10 and 32 s.
 SLOW_1 = [-0.51371981, 0.99625335, -0.91275823]
@@ -175,7 +175,7 @@ def test_the_rate_goes_into_the_constant_signal_of_a_tract_that_has_one():
 
 
 def test_a_rate_that_follows_a_signal_cannot_be_set():
-    series = Scenario.load(REPO / "scenarios" / "aidp-force-task-s1.json")
+    series = Scenario.load(REPO / "scenarios" / "legacy-force-task-demyelinated.json")
     with pytest.raises(ValueError, match="follows a signal over time"):
         set_descending_command(series, rate_hz=80)
     # the rest of the command can still be written

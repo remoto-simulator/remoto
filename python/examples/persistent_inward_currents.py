@@ -2,7 +2,7 @@
 #96): the people's side, with pyremoto.
 
 Running this file measures, in the people, what section 17 of ``MODEL-NOTES.md`` compares with the
-public scenario A13 (``delta-f-ta-triangle``), the numbers of three rows of the validity matrix:
+public scenario A13 (``legacy-delta-f-ta``), the numbers of three rows of the validity matrix:
 "ΔF of the persistent inward currents in a triangular contraction", "ΔF in that contraction with
 the dendritic persistent current on" and "Peak rate and rate at recruitment in that contraction":
 

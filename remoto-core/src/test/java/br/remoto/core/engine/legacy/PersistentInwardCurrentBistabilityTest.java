@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.within;
  *
  * <p><b>The protocol.</b> Two runs that differ only in {@code gammaCa}, the neuromodulation that
  * switches on the dendritic PIC: 0 (passive) and 0.60 (active, high neuromodulation), as in the
- * article. Both start from the public {@code aidp-force-task-s0} and change what the campaign tool
+ * article. Both start from the public {@code legacy-force-task} and change what the campaign tool
  * {@code monta11.py} changes (remoto-aux, {@code campanha/fase3}): the descending tract at a base
  * of 72 Hz per fibre with a triangle up to 122 Hz on top, and Ia to motoneuron at 100 nS, the gain
  * of the force-task protocol (at the public 600 nS the stretch loop dominates and the test would
@@ -232,11 +232,11 @@ class PersistentInwardCurrentBistabilityTest {
         return r;
     }
 
-    /** {@code aidp-force-task-s0} with what {@code monta11.py} changes; the pair differs only in {@code gammaCa}. */
+    /** {@code legacy-force-task} with what {@code monta11.py} changes; the pair differs only in {@code gammaCa}. */
     @SuppressWarnings("unchecked")
     private static Scenario scenario(double gammaCa) throws Exception {
         Scenario s = new JsonCodec().fromBytes(
-                Files.readAllBytes(Path.of("..", "scenarios", "aidp-force-task-s0.json")), Scenario.class);
+                Files.readAllBytes(Path.of("..", "scenarios", "legacy-force-task.json")), Scenario.class);
         Map<String, Object> tables = (Map<String, Object>) s.legacy().get("tables");
 
         int commands = 0;

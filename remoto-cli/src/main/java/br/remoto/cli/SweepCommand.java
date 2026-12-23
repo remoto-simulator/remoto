@@ -696,7 +696,7 @@ final class SweepCommand implements Callable<Integer> {
     /**
      * The warning for a {@code --param} on a column of a nerve that is off in the scenario: the
      * value changes, the nerve sends no pulse whatever it is, and every row of the table comes out
-     * the same (issue #60: the example of the guide swept the intensity of the PTN of remoto-17,
+     * the same (issue #60: the example of the guide swept the intensity of the PTN of A1,
      * where it is off, over 36 runs of 5 s). Only the first nerve that matches the keys is looked
      * at, as {@link ScenarioParameter#read} does.
      */

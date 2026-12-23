@@ -82,7 +82,7 @@ class WriteRateIntegrationTest {
 
     private static String scenario() throws Exception {
         JsonCodec codec = new JsonCodec();
-        Scenario scenario = codec.read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+        Scenario scenario = codec.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
                 Scenario.class).withDuration(5000);
         return new String(codec.toBytes(scenario), StandardCharsets.UTF_8);
     }

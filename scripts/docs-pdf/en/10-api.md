@@ -22,7 +22,7 @@ each server, at `/simulator/swagger-ui.html` (the OpenAPI description, at `/simu
   a limit of queue, of space or of requests per minute was reached.
 - **Codes.** Scenarios, simulations and batches have codes of 26 letters and digits
   (`01M95PQK3GVEKYXW4RFKZWJTTD`). The public scenarios are identified by the name of the file
-  (`projectfr-h-reflex-m-wave`).
+  (`legacy-h-reflex-m-wave`).
 
 ## The area
 
@@ -113,7 +113,7 @@ Submit the scenario of the H reflex, wait and download the EMG, with `curl`:
 B=http://localhost:8081/simulator
 curl -s -c jar -b jar $B/api/me
 T=$(awk '$6=="XSRF-TOKEN"{print $7}' jar)
-curl -s -c jar -b jar -H "X-XSRF-TOKEN: $T" -H "Content-Type: application/json" -d '{"publicScenarioId":"projectfr-h-reflex-m-wave"}' $B/api/runs
+curl -s -c jar -b jar -H "X-XSRF-TOKEN: $T" -H "Content-Type: application/json" -d '{"publicScenarioId":"legacy-h-reflex-m-wave"}' $B/api/runs
 curl -s -b jar $B/api/runs/RUN_ID
 curl -s -b jar -o emg.csv $B/api/runs/RUN_ID/results/emg-SOL.csv
 ```

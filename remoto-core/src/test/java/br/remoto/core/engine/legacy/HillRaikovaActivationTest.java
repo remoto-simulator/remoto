@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.within;
  * times peak times twitch–tetanus ratio, over the sum of peak times ratio of every unit.
  *
  * <p>The twitches of one or two units are compared with the formula written here again, and the
- * network of {@code aidp-force-task-s0}, the force task of the study, shows that the key reaches its
+ * network of {@code legacy-force-task}, the force task of the study, shows that the key reaches its
  * muscle.
  */
 class HillRaikovaActivationTest {
@@ -85,7 +85,7 @@ class HillRaikovaActivationTest {
 
     /**
      * The key reaches the Hill muscle of its nucleus, built as the engine builds it, and no other.
-     * A run is not used: 1500 ms of {@code aidp-force-task-s0} take more than two minutes.
+     * A run is not used: 1500 ms of {@code legacy-force-task} take more than two minutes.
      */
     @Test
     void theKeyReachesTheMuscleOfItsNucleus() throws Exception {
@@ -148,7 +148,7 @@ class HillRaikovaActivationTest {
     }
 
     private static Scenario scenario() throws Exception {
-        return new JsonCodec().fromBytes(Files.readAllBytes(Path.of("..", "scenarios", "aidp-force-task-s0.json")),
+        return new JsonCodec().fromBytes(Files.readAllBytes(Path.of("..", "scenarios", "legacy-force-task.json")),
                 Scenario.class);
     }
 

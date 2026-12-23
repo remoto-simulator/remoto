@@ -8,7 +8,7 @@ notes, so a section cited here and not found here is in the
 
 **What was found**
 
-- In `projectfr-h-reflex-m-wave`, as published, the H reflex reaches its criterion with the M wave,
+- In `legacy-h-reflex-m-wave`, as published, the H reflex reaches its criterion with the M wave,
   after it or never; in people it comes well before. Lower thresholds of the Ia afferents, a sensory
   time constant of 1.0 ms and weaker Ia synapses give the order and the Hmax/Mmax of people (section
   14.2).
@@ -33,7 +33,7 @@ notes, so a section cited here and not found here is in the
 ## 14. The H reflex and the M wave against the width of the pulse
 
 **With the threshold by charge, the chronaxie of the motor axons is that of people and that of the
-sensory axons is shorter. And the H reflex of `projectfr-h-reflex-m-wave` reaches its criterion
+sensory axons is shorter. And the H reflex of `legacy-h-reflex-m-wave` reaches its criterion
 with the M wave, after it or never, where in people it comes well before.** The people are the raw
 traces of Krenn, Gordineer and Stokic (2026) (`datasets/krenn2026.md`; issue #98): the soleus EMG
 of 12 participants lying supine, for single pulses on the tibial nerve in the popliteal fossa every
@@ -73,7 +73,7 @@ article, the curve with τ = 450 µs has a chronaxie of 519 µs, inside the inte
 With τ = 650 µs the chronaxie is 730 µs, below it; about 800 µs would give the 874 µs of the
 article.
 
-**The simulation.** The scenario is `projectfr-h-reflex-m-wave` with this in `settings`:
+**The simulation.** The scenario is `legacy-h-reflex-m-wave` with this in `settings`:
 
 ```json
 "nerveStimulus": {"PTN": {"thresholdModel": "charge", "pulseWidth": 0.05, "tauMotor": 0.45, "tauSensory": 0.65}}
@@ -118,7 +118,7 @@ first. A dash: the H reflex never reaches the criterion at that width.
   median is 10.3 to 12.6 mV, and the article finds no effect of the width on the maximal M wave.
 
 **The node of Ranvier fits worse.** `thresholdModel` = `node` gives each axon a node of Ranvier at
-the stimulus site (section 9, and the scenario `projectfr-node-axons`). With it, the same sweep
+the stimulus site (section 9, and the scenario `legacy-node-axons`). With it, the same sweep
 (119 and 120 intensities per width) gives chronaxies of 386 µs for the M wave, below the interval
 of the article, and 470 µs for the H reflex (τ of the exponential: 325 and 399 µs). The H reflex
 reaches the criterion at every width, but after the M wave: the ratio of the thresholds goes from
@@ -158,7 +158,7 @@ the time constants and the factor above are measures and a test, one run each wi
 
 ### 14.1 The H reflex against the rate of the pulses
 
-**In `projectfr-h-reflex-m-wave` the H reflex does not fall with the rate of the pulses. With the
+**In `legacy-h-reflex-m-wave` the H reflex does not fall with the rate of the pulses. With the
 depression of the Ia synapses on the motoneurons switched on, at the values stored in every row
 (1500 ms and 11%), it falls about twice as much at 1 Hz as in the people of Ceñal Cisneros et al.
 (2026), and less than in those of Floeter and Kohn (1997), with whose trains the thesis that
@@ -193,8 +193,8 @@ recovered towards the full value with the time constant `TAU`. In a train of per
 of the full conductance at pulse k + 1 is `s(k+1) = a s(k) + (1 − a s(k)) (1 − exp(−T / TAU))`, with
 `a = 1 − VARIATION / 100` and `s(1) = 1`. Among the 125 public scenarios of 2026-12-22:
 - 70 of configurations 24 to 28 have "N" in all their Ia→motoneuron rows;
-- 40 have "D" in all 30, with 4500 ms and 1.7%: `projectfr-h-reflex-m-wave-depression-calibrated` and
-  `projectfr-h-reflex-m-wave-root-calibrated`, of configuration 24 (below, issue #151, and section
+- 40 have "D" in all 30, with 4500 ms and 1.7%: `h-reflex-depression` and
+  `posterior-root-reflexes`, of configuration 24 (below, issue #151, and section
   14.4), and the 38 clones with the calibrated profile of the ankle (sections 37 and 23.10);
 - 15, of the older configurations (14, 16 to 19, 32, 34 to 36, 38, 39, 41, 42 and 44), have "D" in 3
   to 29 of those rows, never in that of the Ia afferents of the soleus on its own S units, 800 of its
@@ -269,7 +269,7 @@ people the depression should follow was settled by issue #151, below.
 **With the thresholds of section 14.2, 4500 ms and 1.7% follow Ceñal Cisneros et al. (issue
 #151).** The authors chose the people of Ceñal Cisneros et al. as the target of the fit, with the
 trains of Floeter and Kohn only as a check, and one pair of `TAU` and `VARIATION` in the "D" of the
-engine, with no new model of depression. The base is `projectfr-h-reflex-m-wave-ia-calibrated`
+engine, with no new model of depression. The base is `h-reflex-m-wave`
 (section 14.2), seeds 1 to 3.
 - **The test intensity.** 5.55 mA, with the stored pulse of 1 ms, gives an H reflex of 48 to 52% of
   Hmax in the three seeds (3.57 to 3.91 mV), with no M wave. In this base the reflex rises from
@@ -315,8 +315,8 @@ the seeds, where the article finds no difference among 1, 2 and 5 Hz.
   12.6%. The 1500 ms and 11% of the thesis give 38 and 25% on this base (short cut), against the
   80% and 47% the thesis simulated with its own model.
 
-**The clone.** `projectfr-h-reflex-m-wave-depression-calibrated` (B13) carries the pair, with "D"
-in the 30 `AF Ia-MN *` rows, on the keys of `projectfr-h-reflex-m-wave-ia-calibrated`, written again
+**The clone.** `h-reflex-depression` (B13) carries the pair, with "D"
+in the 30 `AF Ia-MN *` rows, on the keys of `h-reflex-m-wave`, written again
 from the original. It stores the train of 10 pulses of 5.55 mA at 1 Hz, in 9055 ms. As stored (seed
 1), the reflex goes from 3.64 mV at the first pulse to 2.65 mV at the tenth (459 to 398
 motoneurons), a median of 78.6% of the first over pulses 2 to 10. The rows of the matrix name it.
@@ -338,9 +338,9 @@ Lagerquist and Collins (2008, Muscle Nerve 37:483, doi 10.1002/mus.20957) also f
 unchanged from 50 to 1000 µs in 12 people. The M wave at Hmax reproduces at only 13 of the 24
 widths and seeds (below). These are measures; the defaults are unchanged.
 
-**The base** is `projectfr-h-reflex-m-wave` with the keys that issue #139 gives its clone:
+**The base** is `legacy-h-reflex-m-wave` with the keys that issue #139 gives its clone:
 - the motoneurons of the GM, GL and TA switched on (issue #82);
-- the MUAP keys of the `aidp-*` scenarios in the four muscles, and their
+- the MUAP keys of the ReMoto_AIDP scenarios in the four muscles, and their
   `axonVelocityDistribution`;
 - `thresholdModel` "charge" on the PTN;
 - `recurrentDischarge` 0.03 in the soleus.
@@ -467,8 +467,8 @@ people with the processing of section 14. It is above the interval of the articl
 990); section 14 explains the difference. The prediction puts 0.9 ms at 964 µs, inside both, with
 the same 27 of 27 inside the quartiles (`σ` = 0.35, gain 0.55). That set was not run directly.
 
-**The clone.** `projectfr-h-reflex-m-wave-ia-calibrated` carries the set, with `tauSensory` 1.0 ms,
-on the keys of `projectfr-h-reflex-m-wave-calibrated` (issue #139), whose recurrent discharge of the
+**The clone.** `h-reflex-m-wave` carries the set, with `tauSensory` 1.0 ms,
+on the keys of `h-reflex-m-wave-published-ia` (issue #139), whose recurrent discharge of the
 soleus is 0.023 in place of the 0.03 of the base above. Measured again in it with the same
 processing, seeds 1 to 3, it gives the same ratios of the thresholds, chronaxies and maximal M
 wave to the digits given above, Hmax/Mmax within 0.01 of them (0.48 to 0.58) and the criterion at
@@ -524,7 +524,7 @@ of the first pulse. Which of them a scenario should have, if any, is a decision 
 the model (CONSTITUTION §3); without the setting every pulse is the original's, and no reference
 changed.
 
-**What it does to the H reflex.** `projectfr-h-reflex-m-wave-ia-calibrated` (threshold by charge,
+**What it does to the H reflex.** `h-reflex-m-wave` (threshold by charge,
 `tauSensory` 1.0 ms), peak to peak of `emg-SOL` from 20 to 50 ms after each pulse, with no
 depression of the Ia synapses in the scenario. At 5.55 mA, on the steep rise of the reflex, seed 1:
 
@@ -557,10 +557,10 @@ seeds.
 **The public scenarios with a train.** Both use the threshold by current, with which an axon fires
 at the first step above its threshold, so the duration cannot matter:
 
-- `projectfr-antidromic-stimulation`, 60 Hz then 120 Hz for 300 ms: 19 pulses, the first of 21
+- `legacy-antidromic-stimulation`, 60 Hz then 120 Hz for 300 ms: 19 pulses, the first of 21
   steps, 17 of 20, and the last, which starts at the end of the train, of 1. Its 31 outputs are
   identical under the three rules (seed 1);
-- `fatigue-mg-stimulation`, 60 trains of 13 pulses: the 780 pulses last 21 steps. The 43 outputs of
+- `legacy-fatigue-mg`, 60 trains of 13 pulses: the 780 pulses last 21 steps. The 43 outputs of
   its first 2.5 s are identical under the three rules (seed 1).
 
 With the threshold by charge added to them, a test and not a proposal, the outputs of the second
@@ -595,8 +595,8 @@ size of the reflex, and not for its depression.
   file (quartiles 0.51 to 0.86). In two people it is larger (2.4 and 5.8 times), so the two
   recordings differ.
 
-**The model** is `projectfr-h-reflex-m-wave-root-calibrated`, the keys of
-`projectfr-h-reflex-m-wave-depression-calibrated` (section 14.1) with these changes:
+**The model** is `posterior-root-reflexes`, the keys of
+`h-reflex-depression` (section 14.1) with these changes:
 - the PTN and the CPN are stimulated together, 2 cm from the entry of the afferents into the cord,
   with the 0.80 m from the cord to the end plate kept;
 - the Ia afferents of the MG and of the TA are switched on, those of the TA with the thresholds of
@@ -684,7 +684,7 @@ was not tested against these pairs. What the model lacks for it is not settled h
 The motor axons of the ventral roots, which a stronger stimulus over the spine can reach, are out
 of reach here by construction.
 
-**The clone.** `projectfr-h-reflex-m-wave-root-calibrated` stores a pair of pulses of 5.8 mA,
+**The clone.** `posterior-root-reflexes` stores a pair of pulses of 5.8 mA,
 50 ms apart. Run as stored, seeds 1 to 3, the first reflex of the soleus is 4.20, 4.83 and 4.34 mV
 and the second 1.74, 2.10 and 2.21 mV (0.41 to 0.51 of the first), from 494 to 516 motoneurons at
 the first pulse. There is no M wave: the window from 0 to 9 ms after the pulse holds only the noise
@@ -704,7 +704,7 @@ The defaults, the public scenarios and the base clone are unchanged.
 ### 14.5 The depression by a pair of pulses: the mechanisms the model has, and a fast depression
 
 **What is measured (issue #163).** The candidates of section 14.4, one at a time, on the clone of that
-section (`projectfr-h-reflex-m-wave-root-calibrated`): a pair of pulses of 1000 µs and 5.8 mA over the
+section (`posterior-root-reflexes`): a pair of pulses of 1000 µs and 5.8 mA over the
 posterior roots, 25, 50, 100, 200 and 400 ms apart, the windows of section 14.4, seeds 1 to 3, step
 0.05 ms. Each mechanism is switched on with the values that configuration 24 stores for it, since the
 clone keeps its synapses, its dynamics and its miscellaneous values and only leaves its neurons off
@@ -753,7 +753,7 @@ default (`fastDepressionTau` and `fastDepressionVariation`, engine suffix `fdp1`
 `"D"` in `SYNAPTIC_DYNAMICS` has a second factor, multiplied with the first, that each spike lowers by
 `fastDepressionVariation` percent and that recovers towards 1 with `fastDepressionTau` ms. Without the
 settings nothing changes, bit for bit. It was measured on the same pairs and on the trains of section
-14.2 (`projectfr-h-reflex-m-wave-depression-calibrated`, 5.55 mA, 10 pulses at 5 Hz, the median of
+14.2 (`h-reflex-depression`, 5.55 mA, 10 pulses at 5 Hz, the median of
 H<sub>n</sub>/H<sub>1</sub> from the second pulse), seeds 1 to 3:
 
 | τ (ms), fall | 25 ms | 50 ms | 100 ms | 200 ms | 400 ms | TA, 200 and 400 ms | depression at 5 Hz |
@@ -839,7 +839,7 @@ back, its sources, and the F waves it gives in the soleus and in the tibialis an
 **The measure** (`python/examples/f_waves.py`, with `--probabilities 0.005 0.01 0.02 0.05
 --subjects 1 2 3` and then 0.03 for the soleus and 0.002 and 0.03 for the tibialis anterior). A
 series of supramaximal stimuli, one pulse of 1 ms at 60 mA, on the posterior tibial nerve for the
-soleus (`projectfr-h-reflex-m-wave`) and on the common peroneal nerve for the tibialis anterior
+soleus (`legacy-h-reflex-m-wave`) and on the common peroneal nerve for the tibialis anterior
 (the same scenario with the pool of the tibialis anterior on and the stimulus on that nerve
 instead), each stimulus a run of its own, with the seed of the run numbered by the stimulus (1 to
 20), so the stimuli are as far apart as stimuli that leave nothing of the one before; EMG without
@@ -924,8 +924,8 @@ in the soleus and, with 0.005 or more, 28.65 ms in the tibialis anterior, the la
   responses of a unit rare and grouped in time; the second impulse in the recurrent collaterals to
   the Renshaw cells.
 
-- **In the calibrated clone** (`projectfr-h-reflex-m-wave-calibrated`, issue #139). The clone puts
-  together the MUAP keys of the `aidp-*` scenarios, with the pools of the tibialis anterior and the
+- **In the calibrated clone** (`h-reflex-m-wave-published-ia`, issue #139). The clone puts
+  together the MUAP keys of the ReMoto_AIDP scenarios, with the pools of the tibialis anterior and the
   gastrocnemii on, the threshold by charge on the posterior tibial nerve and the recurrent discharge
   of the soleus. Its M wave is 15.85 mV in the soleus and 7.49 mV in the tibialis anterior, peak to
   peak in the first 15 ms, against 8.02 and 3.47 mV above, and its tail lasts into the window of the

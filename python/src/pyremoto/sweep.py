@@ -79,10 +79,10 @@ def sweep_local(scenario: Scenario | str | Path, param: str | None = None,
     ``param`` itself. ``out`` keeps ``sweep.csv`` (and ``sweep-summary.csv``, and with
     ``keep_runs`` each run); without it a temporary folder is used and removed.
 
-    >>> rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json", "seed", [1, 2, 3],
+    >>> rows = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
     ...                    {"rate": "rate_mean(disparos-SOL,300,1000)"}, duration_ms=1000)
     >>> [row["rate"] for row in rows]
-    >>> rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+    >>> rows = sweep_local("scenarios/legacy-soleus-contraction.json",
     ...                    measures={"force": "mean(forca-SOL)"},
     ...                    design=[{"durationMs": 60, "seed": 1}, {"durationMs": 80, "seed": 2}])
     """

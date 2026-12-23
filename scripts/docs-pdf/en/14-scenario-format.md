@@ -29,6 +29,7 @@ scenarios) and needs to know where each thing is.
 | Field | What it is |
 |---|---|
 | `name`, `description` | The name and the description, as they appear in the list |
+| `origin` | Only in the public scenarios: where each one came from and the name it had until release 4.9.0. The simulation does not read it |
 | `schemaVersion` | The version of the format: 1 |
 | `seed` | The seed of the random draws, a whole number |
 | `durationMs` | The simulated duration, in ms |
@@ -74,10 +75,10 @@ with `MEAN` 0 it is the signal alone. The engine reads `MEAN` as a whole number 
 original database stored it (7.06 runs as 7 ms, 142.9 spikes/s), so a plateau of `MEAN` is 1000/n
 spikes/s; any other plateau goes into the signal, with `MEAN` 0. A plateau with an oscillation on
 it is therefore a `MEAN` and a
-`sine` or `AM` signal, as in `remoto-34`, `-36`, `-41` and `-42`; a sum below zero gets the interval
+`sine` or `AM` signal, as in C4, C5, C8 and C1; a sum below zero gets the interval
 of a rate of zero, 2000 ms (engine `rate1`). A tract has one row in `DESCENDING_COMMANDS`, so one
 signal, and the plateau holds from the start of the run: an oscillation on a ramp or on a series
-(the `aidp-*` scenarios) has to be written into the series (`tractSeries`), with points dense enough
+(the ReMoto_AIDP scenarios) has to be written into the series (`tractSeries`), with points dense enough
 for its frequency, since the series is interpolated linearly between them.
 
 In the files, the indirect tracts have their internal names: `RBE_ext` and `RBE_flex` (on the screen,
@@ -141,7 +142,7 @@ In Python, `Scenario` opens the file and `table` gives access to each table:
 ```python
 from pyremoto import Scenario
 
-s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
 print(s.name, s.seed, s.duration_ms, s.step_ms)
 print(s.tables)                                        # the names of the tables
 

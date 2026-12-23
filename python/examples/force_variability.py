@@ -57,7 +57,7 @@ from pyremoto import (Scenario, discharge_statistics, power_law, run_local, set_
                       steady)
 from pyremoto.analysis import lowpass  # noqa: E402
 
-SCENARIO = REPO / "scenarios" / "projectfr-force-variability.json"
+SCENARIO = REPO / "scenarios" / "legacy-force-variability.json"
 MUSCLES = ("SOL", "MG", "LG")
 
 #: The commands of the 2013 study: target level (% MVC), rate of each axon (spikes/s), gamma order.

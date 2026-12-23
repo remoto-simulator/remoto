@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class TemperatureOptionTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
 
     /**
      * At 28 °C of skin every motor axon is 4.4 m/s slower and every afferent 6.8 m/s, the latencies

@@ -2,7 +2,7 @@
 
     REMOTO_JAR=remoto-cli/target/remoto-cli.jar python python/examples/subject_visits.py --out ../visits
 
-The subject comes from ``projectfr-h-reflex-m-wave-calibrated`` with a seed of the subject and a
+The subject comes from ``h-reflex-m-wave-published-ia`` with a seed of the subject and a
 height. The first visit is that of the base scenario. In the second, ``--loss`` of the motoneurons of
 the soleus are gone, from the largest down, and the units that stay adopted ``--reinnervation`` of
 their fibres. **The numbers of the disease are chosen for the example**, not taken from a person or
@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from pyremoto import ExamProtocol, Subject, verify_visit  # noqa: E402
 
-BASE = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave-calibrated.json"
+BASE = Path(__file__).resolve().parents[2] / "scenarios" / "h-reflex-m-wave-published-ia.json"
 
 
 def main(argv: list[str] | None = None) -> None:

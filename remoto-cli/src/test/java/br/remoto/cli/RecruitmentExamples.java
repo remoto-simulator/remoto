@@ -12,7 +12,7 @@ import java.util.Locale;
  * decompositions of high-density EMG with which issue #94 compares the recruitment of the pool.
  * Each scenario is configuration 24 of the original database (the four muscles of the ankle and all
  * the tables) with one pool on and its descending tract driving it: 400 axons in a gamma process of
- * order 4, as in {@code projectfr-force-variability}. The rate of each axon starts at a base, at
+ * order 4, as in {@code legacy-force-variability}. The rate of each axon starts at a base, at
  * which the pool is silent, and follows a trapezoid above it (a ramp up, a plateau and a ramp down
  * of the same width, the "trapezoid" shape of the modulating signal) after a second of rest, with a
  * second of rest at the end. The ankle stays isometric.
@@ -34,7 +34,7 @@ final class RecruitmentExamples {
     /** The rest before the ramp up and after the ramp down (ms). */
     static final double REST_MS = 1000;
 
-    /** The gamma order of the axons of the tract, that of {@code projectfr-force-variability}. */
+    /** The gamma order of the axons of the tract, that of {@code legacy-force-variability}. */
     static final int ORDER = 4;
 
     /** The level of the plateau, in % of the maximal torque of the model. */
@@ -66,7 +66,7 @@ final class RecruitmentExamples {
     }
 
     static List<ScenarioEdit.Example> build(Path scenariosDir) {
-        Scenario base = new JsonCodec().read(scenariosDir.resolve("remoto-24-isb-2013-stretch-reflex.json"),
+        Scenario base = new JsonCodec().read(scenariosDir.resolve("legacy-isometric-contraction-four-muscles.json"),
                 Scenario.class);
         return List.of(tibialisAnterior(base), tricepsSurae(base));
     }
@@ -82,7 +82,7 @@ final class RecruitmentExamples {
         c.active("TA:S=250", "TA:FR=50", "TA:FF=50", "DT:CM_flex=400");
         drive(c, p);
         c.pool("TA");
-        return c.example("recruitment-ta-trapezoid", "Trapezoidal contraction of the tibialis anterior",
+        return c.example("legacy-trapezoid-ta", "Trapezoidal contraction of the tibialis anterior",
                 p.durationMs(), 0.05, description("tibialis anterior", "the 350 motoneurons of the tibialis"
                         + " anterior (250 S, 50 FR and 50 FF),", p, "ramps of 5 % of the maximal torque per second,"
                         + " those of Caillet et al. 2023 and Avrillon et al. 2024", "disparos-TA",
@@ -95,9 +95,9 @@ final class RecruitmentExamples {
         c.active("SOL:S=800", "SOL:FR=50", "SOL:FF=50", "MG:S=300", "MG:FR=150", "MG:FF=150",
                 "LG:S=130", "LG:FR=65", "LG:FF=65", "DT:CM_ext=400");
         drive(c, p);
-        return c.example("recruitment-triceps-trapezoid", "Trapezoidal contraction of the triceps surae",
+        return c.example("legacy-trapezoid-triceps", "Trapezoidal contraction of the triceps surae",
                 p.durationMs(), 0.05, description("triceps surae", "the motoneurons of the soleus, of the medial"
-                        + " gastrocnemius and of the lateral one, as in projectfr-force-variability,", p,
+                        + " gastrocnemius and of the lateral one, as in legacy-force-variability,", p,
                         "ramps of 5 s at every level, those of Hug et al. 2021", "disparos-SOL", "5000"));
     }
 

@@ -7,7 +7,7 @@ the M2 with the group II afferents on (section 25.4, issue #146).
     python ankle_perturbations.py people --out FOLDER --vantveld2021a DIR --vantveld2021b DIR
     python ankle_perturbations.py report --out FOLDER
 
-``run`` simulates what is missing, from the public scenario E8 (``ankle-position-perturbations``)
+``run`` simulates what is missing, from the public scenario E8 (``legacy-ankle-perturbations``)
 and the position read from the published files, and keeps for each run a small ``.npz`` of the
 signals it measures and a ``.json`` record (``--keep-runs`` keeps the folders of the runs too).
 ``people`` measures the same things in the published files, read with
@@ -40,7 +40,7 @@ CC BY 4.0; ``datasets/vantveld2021b.md``): ten adults hold −3 N·m under ramp-
   them, those of configuration 24.
 - ``group2-postural``: the first of them (``Trial4C1R1``, seed 1) with the synapses of the group II
   afferents of the triceps surae on the interneurons and of the interneurons on its motoneurons
-  taken from the public scenario ``projectfr-postural-control`` (``GMAX`` and ``CONNECTIVITY``).
+  taken from the public scenario ``legacy-postural-control`` (``GMAX`` and ``CONNECTIVITY``).
 
 **How it is measured.**
 
@@ -96,8 +96,8 @@ from pyremoto import Scenario, parallel_cascade, run_local, __version__  # noqa:
 from pyremoto.datasets import load_vantveld2021a, load_vantveld2021b  # noqa: E402
 
 REPOSITORY = Path(__file__).resolve().parents[2]
-E8 = REPOSITORY / "scenarios" / "ankle-position-perturbations.json"
-POSTURAL = REPOSITORY / "scenarios" / "projectfr-postural-control.json"
+E8 = REPOSITORY / "scenarios" / "legacy-ankle-perturbations.json"
+POSTURAL = REPOSITORY / "scenarios" / "legacy-postural-control.json"
 FS = 2048.0
 REST_MS = 2000.0
 #: The torque of ReMoto at rest: the passive torque at 0° with no command (section 25).
@@ -170,7 +170,7 @@ def group_ii(s: Scenario, synapses: str = "configuration") -> Scenario:
     """The group II afferents of the four muscles and the interneurons gII on. ``synapses``:
     ``"configuration"`` keeps those of E8 (configuration 24); ``"postural"`` takes, for the triceps
     surae, the ``GMAX`` and ``CONNECTIVITY`` of its afferents on the interneurons and of the
-    interneurons on its motoneurons from ``projectfr-postural-control``."""
+    interneurons on its motoneurons from ``legacy-postural-control``."""
     nt = s.table("NEURON_TYPE")
     assert nt.set({"ACTIVE": 1}, CD_NEURON_TYPE="II") == 4
     assert nt.set({"ACTIVE": 1}, CD_NEURON_TYPE="gII") == 2

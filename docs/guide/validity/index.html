@@ -186,7 +186,7 @@
             <p class="vm-measure">Rate at recruitment, SOL and GM, at the people's thresholds</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces; does not reproduce with the continuous membrane</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A12 as published; A22 (<code>recruitment-triceps-trapezoid-calibrated</code>)</dd></div>
+              <div><dt>Scenario</dt><dd>A12 as published; A22 (<code>trapezoid-triceps</code>)</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>A12: within 1 Hz of the people, 6.8 to 9.1 Hz against 6.0 to 9.3 Hz. A22: 6.3 to 8.2 Hz, inside the range of the people except the SOL at 10% (6.3 Hz, against 5.1 to 6.0 Hz). A22 with the continuous membrane (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>), its command at the same torques, seed 1: 8.2 to 9.9 Hz, above every person except the GM at 50%</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque</dd></div>
@@ -197,7 +197,7 @@
             <p class="vm-measure">Rate–force slope and plateau rate, SOL and GM, at the people's thresholds</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">does not reproduce (A12; A22 in the SOL; A22 with the continuous membrane); reproduces (A22 in the GM, except the plateau at 10%)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A12 as published; A22 (<code>recruitment-triceps-trapezoid-calibrated</code>)</dd></div>
+              <div><dt>Scenario</dt><dd>A12 as published; A22 (<code>trapezoid-triceps</code>)</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>A12: slope about twice that of the people in the SOL and 1.3 to 1.9 times in the GM; plateau 4.6 to 6.0 Hz (SOL) and 2.4 to 3.4 Hz (GM) faster than the people, above every subject. A22: in the GM the slope at the three levels and the plateau at 30 and 50% inside the range of the people, the plateau at 10% 0.5 Hz above every subject; in the SOL the slope inside at 50% and up to 0.10 Hz per % MVC above at 10 and 30%, the plateau 1.7 to 3.6 Hz faster than the people, above every subject. With the continuous membrane (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>), seed 1, in the GM the slope 0.50 to 1.56 Hz per % MVC and the plateau 15.5 to 17.4 Hz, above every subject at every level</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 5, step 0.05 ms; A22 at 10, 30 and 50% of its own maximal torque</dd></div>
@@ -230,7 +230,7 @@
             <p class="vm-measure">ISI CV and discharge rate of the units in a sustained plantarflexion</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability</code> as published (46.8% MVC)</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-force-variability</code> as published (46.8% MVC)</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP), the standing heel raise (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>ISI CV 0.04, against 0.14 to 0.21; about 20 spikes/s, against 8 to 10</dd></div>
               <div><dt>Condition</dt><dd>seed 1, 6 to 16 s; the tasks differ</dd></div>
@@ -243,7 +243,7 @@
             <dl class="vm-fields">
               <div><dt>Scenario</dt><dd>A13 as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>OSF 3maut, the young adults (CC BY 4.0)</dd></div>
-              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>−0.08 [−0.59, 0.43] spikes/s over 382 units (medians of the seeds −0.24 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (<code>gammaCa</code> 0). Two motoneurons of <code>bistability-spasticity</code> in isolation give −0.2 to 12.7 spikes/s as its modulation factor goes from 0 to 1 (a triangular ramp of current, 0 to 30 nA and back in 10 s)</dd></div>
+              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>−0.08 [−0.59, 0.43] spikes/s over 382 units (medians of the seeds −0.24 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (<code>gammaCa</code> 0). Two motoneurons of <code>legacy-bistability</code> in isolation give −0.2 to 12.7 spikes/s as its modulation factor goes from 0 to 1 (a triangular ramp of current, 0 to 30 nA and back in 10 s)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021)</dd></div>
               <div><dt>Record</dt><dd>section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/motoneurons.md#17-δf-in-a-triangular-contraction-of-the-tibialis-anterior" target="_blank" rel="noopener">17</a>; section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/motoneurons.md#10-the-modulation-of-the-persistent-currents" target="_blank" rel="noopener">10</a></dd></div>
             </dl>
@@ -285,7 +285,7 @@
             <p class="vm-measure">ΔF in that contraction in the clone with the whole pool of the TA</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A20 (<code>delta-f-ta-triangle-calibrated</code>) as published</dd></div>
+              <div><dt>Scenario</dt><dd>A20 (<code>delta-f-ta</code>) as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>OSF 3maut, the young adults (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>−0.03 [−0.45, 0.41] spikes/s over 574 units (medians of the seeds −0.10 to 0.04), against 4.23 [3.36, 4.98]: the dendritic persistent current is off (<code>gammaCa</code> 0)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 5, step 0.05 ms; paired units with the criteria of Orssatto et al. (2021)</dd></div>
@@ -307,7 +307,7 @@
             <p class="vm-measure">Maximal torque of dorsiflexion, older against young adults</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A24 (<code>delta-f-ta-triangle-ageing-calibrated</code>) with the tract in a Poisson process at 400 spikes/s, against A20</dd></div>
+              <div><dt>Scenario</dt><dd>A24 (<code>delta-f-ta-ageing</code>) with the tract in a Poisson process at 400 spikes/s, against A20</dd></div>
               <div><dt>Reference (licence)</dt><dd>McNeil et al. (2005), the abstract</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>40% of the young model, 10.60 against 26.49 N·m: the largest 40% of the units hold 72% of the twitches, and the units that stay are 1.32 times stronger; the people keep their strength at about 65, with a MUNE 39% lower</dd></div>
               <div><dt>Condition</dt><dd>seed 1, 5 s, the mean from 2 to 4.9 s, step 0.05 ms</dd></div>
@@ -340,7 +340,7 @@
             <p class="vm-measure">Coherence from 1 to 5 Hz between the cumulative spike trains of two groups of units of one muscle (SOL, GM, GL), at the people's group sizes</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability</code> as published</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-force-variability</code> as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.11 to 0.17 in every run, near the chance level of about 0.10, against medians of 0.23, 0.61 and 0.56</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 4, 6 to 16 s, ten windows of 1 s, 100 draws of the groups</dd></div>
@@ -351,7 +351,7 @@
             <p class="vm-measure">Coherence between two muscles, below that within each</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability</code> as published</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-force-variability</code> as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>about that within each muscle, since one tract drives the three pools (with all their units, 0.85 between the SOL and the GM, against 0.88 within the SOL); the people are below it in 32 of 33 pairs. A tract per muscle, each with a slow input of its own (not the default), puts it below in 24 of 24</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 4, 6 to 16 s</dd></div>
@@ -362,7 +362,7 @@
             <p class="vm-measure">Torque SD in a sustained plantarflexion near 47% MVC</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability</code> as published</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-force-variability</code> as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Watanabe et al. (2013), Table 3 (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.35% MVC (0.27 to 0.47 over the seeds), against 0.46% (SD 0.18, 11 subjects)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 4, 6 to 16 s</dd></div>
@@ -373,7 +373,7 @@
             <p class="vm-measure">Force SD in isometric plantarflexion at 10, 30 and 50% MVC, in the same people as the coherence</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (10 and 30%); does not reproduce (50%; 10 and 30% with the continuous membrane)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability-10-calibrated</code> and <code>projectfr-force-variability-30-calibrated</code>: <code>projectfr-force-variability</code> with the commands of the 2013 study for 10 and 30% (no slow input); 50% with that of 50%, no clone</dd></div>
+              <div><dt>Scenario</dt><dd><code>force-variability-10-mvc</code> and <code>force-variability-30-mvc</code>: <code>legacy-force-variability</code> with the commands of the 2013 study for 10 and 30% (no slow input); 50% with that of 50%, no clone</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP), the raw files (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.16, 0.31 and 0.37% MVC (at 13.6, 35.3 and 59.3% MVC), against medians of 0.15 [0.14, 0.17], 0.37 [0.30, 0.42] and 0.62 [0.48, 0.69]. With the continuous membrane and the commands recalibrated to the same torque (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>), 0.195 and 0.449% (0.166 to 0.213 and 0.370 to 0.627 over the seeds), above the third quartile</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 4, 6 to 16 s; people: 10 s of each plateau, the force not calibrated and taken as the level named</dd></div>
@@ -417,7 +417,7 @@
             <p class="vm-measure">Force SD and coherence of a few units within one muscle together, isometric plantarflexion at 10, 30 and 50% MVC, with a slow input of each muscle's own</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability</code> with the commands of the 2013 study for 10, 30 and 50%, one tract per muscle, each with a slow input of its own of 2 or 5% (not the default)</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-force-variability</code> with the commands of the 2013 study for 10, 30 and 50%, one tract per muscle, each with a slow input of its own of 2 or 5% (not the default)</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP), the raw files (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>at 2%, coherence 0.19 to 0.54, below the people's medians in every muscle and level, with a torque SD of 0.39, 0.62 and 0.86% MVC, 2.6, 1.7 and 1.4 times the people's medians and above their third quartile in every seed; at 5%, coherence above the people's third quartile in the 8 muscles and levels with more than one subject, and torque SD 3.1 to 6.1 times their medians</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 4, 6 to 16 s; people as the rows above</dd></div>
@@ -428,7 +428,7 @@
             <p class="vm-measure">Coherence from 1 to 5 Hz within one muscle (SOL, GM, GL) and between two muscles, isometric plantarflexion at 10, 30 and 50% MVC, on the pool of A22 with the command of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/descending-command.md#38-the-descending-command-on-the-calibrated-pools-the-coherence-of-people" target="_blank" rel="noopener">38</a></p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces (the depth of the slow input chosen to meet it)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A28 (<code>recruitment-triceps-coherence-30-calibrated</code>) at 30%; its command at the rates of A22 for 10 and 50% (not scenarios): one tract per muscle, a slow input from 1 to 5 Hz of 3% of the rate, half of it common</dd></div>
+              <div><dt>Scenario</dt><dd>A28 (<code>coherence-triceps-30-mvc</code>) at 30%; its command at the rates of A22 for 10 and 50% (not scenarios): one tract per muscle, a slow input from 1 to 5 Hz of 3% of the rate, half of it common</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP), the raw files (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>within, medians of the seeds 0.33, 0.51 and 0.20 at 10%, 0.37, 0.55 and 0.36 at 30%, 0.42, 0.43 and 0.27 at 50% (SOL, GM, GL), against medians of 0.38, 0.65 and 0.46, of 0.31, 0.60 and 0.29, and of 0.33, 0.55 and 0.36; between, 0.11 to 0.18, against 0.12 to 0.21. 15 of the 18 muscles, pairs and levels inside the range of the people, 10 inside their quartiles; the three outside are compared with one person (the GL and its two pairs at 10%)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, 6 to 16 s, step 0.05 ms; seed 1 at 0.025 ms within 0.03</dd></div>
@@ -472,7 +472,7 @@
             <p class="vm-measure">ISI CV, coherence from 1 to 5 Hz and torque SD together, with a noise of each motoneuron of its own and a slow input three quarters common, isometric plantarflexion at 30% MVC</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces (by calibration: the noise, the depth and the shared fraction were chosen for these ten measures, so the row is not a validation)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A42 (<code>recruitment-triceps-coherence-noise-30-calibrated</code>) as published</dd></div>
+              <div><dt>Scenario</dt><dd>A42 (<code>coherence-triceps-30-mvc-noise</code>) as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP), the raw files (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>ISI CV 0.110 to 0.127, against medians of 0.11 to 0.17; coherence within 0.24 to 0.47, below the first quartile of the people in the soleus and the GM, and between 0.15 to 0.21, against medians of 0.15 to 0.20; torque SD 0.82 to 0.96% MVC, above the third quartile (0.42) and below the most variable person (1.00): the ten measures inside the range of people in every seed. The units of the soleus fire at 11.6 to 11.7 spikes/s, above every person (10.3)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, 6 to 16 s, step 0.05 ms; seed 1 at 0.025 ms within 0.023 (coherence) and 0.07% MVC (torque SD)</dd></div>
@@ -494,7 +494,7 @@
             <p class="vm-measure">Slope of the torque SD against the mean torque, log-log, 10 to 80% MVC</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability</code> with the commands of the 2013 study</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-force-variability</code> with the commands of the 2013 study</dd></div>
               <div><dt>Reference (licence)</dt><dd>Watanabe et al. (2013) (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.38 (95% CI 0.26 to 0.50), against 0.80 (0.63 to 0.97); 0.62 (0.51 to 0.72) with the rate of each level calibrated on its torque</dd></div>
               <div><dt>Condition</dt><dd>ten seeds per level, 5 s simulated and the last 3 s analysed</dd></div>
@@ -505,7 +505,7 @@
             <p class="vm-measure">Torque SD and CV across the levels, 10 to 80% MVC</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-force-variability</code> with the commands of the 2013 study</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-force-variability</code> with the commands of the 2013 study</dd></div>
               <div><dt>Reference (licence)</dt><dd>Watanabe et al. (2013) (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>the SD rises up to 60% and falls at 70 and 80%, and the CV falls from 1.0 to 0.26%; in the people the SD rises to the end and the CV stays near 1.3%</dd></div>
               <div><dt>Condition</dt><dd>ten seeds per level, 5 s simulated and the last 3 s analysed</dd></div>
@@ -516,7 +516,7 @@
             <p class="vm-measure">CV of the torque at 5% of each one's own MVC in plantarflexion, older against young adults</p>
             <p class="vm-status"><span class="vm-st vm-st-open">open</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A23 (<code>projectfr-force-variability-ageing-calibrated</code>) as published, against A14 with its command at 77.35 spikes/s</dd></div>
+              <div><dt>Scenario</dt><dd>A23 (<code>force-variability-5-mvc-ageing</code>) as published, against A14 with its command at 77.35 spikes/s</dd></div>
               <div><dt>Reference (licence)</dt><dd>Tracy (2007), the abstract</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>1.59 times the young (2.94 and 3.50%, against 1.82 and 2.24%), against 1.44 (1.78 and 1.24%). The depth of the slow input was fitted to that ratio, so only the part of the loss, 1.35 times, is a result</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 and 2, 8 s, 3 to 7.8 s, step 0.05 ms</dd></div>
@@ -549,7 +549,7 @@
             <p class="vm-measure">Mean and median frequency of the EMG of the soleus in the position task, subjects S0, S1 and S2</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces (S2 6% above)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>aidp-position-task-s0</code> to <code>-s2</code> as published</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-position-task</code> to <code>-s2</code> as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Cardoso de Oliveira et al. (2022), Table 4 (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>mean 126.9, 148.0 and 154.2 Hz, against 122.6, 146.6 and 145.3 Hz; median 115.5, 140.9 and 146.5 Hz, against 112.8, 141.4 and 138.1 Hz</dd></div>
               <div><dt>Condition</dt><dd>ten seeds, 4 to 10 s</dd></div>
@@ -560,18 +560,18 @@
             <p class="vm-measure">Supramaximal CMAP of the TA and the SOL, baseline to the negative peak, with the default MUAP</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> with the TA, GM and GL pools switched on</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> with the TA, GM and GL pools switched on</dd></div>
               <div><dt>Reference (licence)</dt><dd>Simon et al. (2015), 22 controls (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>2.28 and 5.13 mV, against 4.8 ± 0.3 and 11.3 ± 0.7 mV (mean ± SE): about 0.46 of both</dd></div>
               <div><dt>Condition</dt><dd>25 mA on the CPN or the PTN, seed 1, <code>emg-bruto</code>, 2 to 20 ms after the pulse</dd></div>
               <div><dt>Record</dt><dd>issue <a href="https://github.com/remoto-simulator/remoto/issues/82" target="_blank" rel="noopener">#82</a></dd></div>
             </dl>
           </li>
-          <li class="vm-row" id="row-supramaximal-cmap-of-the-ta-and-the-sol-with-the-muaps-of-the-aidp-scenarios" data-status="reproduces">
-            <p class="vm-measure">Supramaximal CMAP of the TA and the SOL, with the MUAPs of the <code>aidp-*</code> scenarios</p>
+          <li class="vm-row" id="row-supramaximal-cmap-of-the-ta-and-the-sol-with-the-muaps-of-the-remoto-aidp-scenarios" data-status="reproduces">
+            <p class="vm-measure">Supramaximal CMAP of the TA and the SOL, with the MUAPs of the ReMoto_AIDP scenarios</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave-calibrated</code>: as above, with the MUAP keys of the <code>aidp-*</code> scenarios, their velocities and the threshold by charge on the PTN</dd></div>
+              <div><dt>Scenario</dt><dd><code>h-reflex-m-wave-published-ia</code>: as above, with the MUAP keys of the ReMoto_AIDP scenarios, their velocities and the threshold by charge on the PTN</dd></div>
               <div><dt>Reference (licence)</dt><dd>Simon et al. (2015), 22 controls (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>4.89 and 11.30 to 11.52 mV (11.60 mV with the MUAP keys alone, issue <a href="https://github.com/remoto-simulator/remoto/issues/82" target="_blank" rel="noopener">#82</a>), against 4.8 ± 0.3 and 11.3 ± 0.7 mV</dd></div>
               <div><dt>Condition</dt><dd>20 to 40 mA, seed 1, <code>emg-bruto</code>, 2 to 20 ms after the pulse</dd></div>
@@ -584,16 +584,16 @@
             <dl class="vm-fields">
               <div><dt>Scenario</dt><dd>the two rows above</dd></div>
               <div><dt>Reference (licence)</dt><dd>Simon et al. (2015), 22 controls (published values)</dd></div>
-              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.44 with the default MUAP and 0.43 in <code>projectfr-h-reflex-m-wave-calibrated</code> (0.42 with the MUAP keys alone), against 0.43</dd></div>
+              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.44 with the default MUAP and 0.43 in <code>h-reflex-m-wave-published-ia</code> (0.42 with the MUAP keys alone), against 0.43</dd></div>
               <div><dt>Condition</dt><dd>the two rows above, 25 mA</dd></div>
               <div><dt>Record</dt><dd>issues <a href="https://github.com/remoto-simulator/remoto/issues/82" target="_blank" rel="noopener">#82</a> and <a href="https://github.com/remoto-simulator/remoto/issues/139" target="_blank" rel="noopener">#139</a></dd></div>
             </dl>
           </li>
           <li class="vm-row" id="row-maximal-m-wave-of-the-soleus-peak-to-peak" data-status="does-not-reproduce reproduces">
             <p class="vm-measure">Maximal M wave of the soleus, peak to peak</p>
-            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">does not reproduce (<code>projectfr-h-reflex-m-wave</code>); reproduces (the clone)</span></p>
+            <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">does not reproduce (<code>legacy-h-reflex-m-wave</code>); reproduces (the clone)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;; <code>projectfr-h-reflex-m-wave-calibrated</code> (the MUAP keys of the <code>aidp-*</code> scenarios)</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;; <code>h-reflex-m-wave-published-ia</code> (the MUAP keys of the ReMoto_AIDP scenarios)</dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>7.7 mV at 50 µs and 6.8 to 6.9 mV at 2000 µs, against medians of 10.3 to 12.6 mV and no effect of the width; in the clone 16.1 mV at 50 µs and 15.4 mV at 2000 µs, inside the quartiles of the people (7.6 to 16.9 mV) and above their medians</dd></div>
               <div><dt>Condition</dt><dd>eight widths from 50 to 2000 µs, seed 1, step 0.05 ms</dd></div>
@@ -604,7 +604,7 @@
             <p class="vm-measure">Chronaxie of the M wave</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (&quot;charge&quot;, the clone); does not reproduce (&quot;node&quot;)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>projectfr-h-reflex-m-wave-calibrated</code></dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>h-reflex-m-wave-published-ia</code></dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>509 µs, and 511 µs in the clone, against 545 µs (95% CI 488 to 601); 386 µs with <code>thresholdModel</code> &quot;node&quot;</dd></div>
               <div><dt>Condition</dt><dd>eight widths from 50 to 2000 µs, seed 1, step 0.05 ms</dd></div>
@@ -615,7 +615,7 @@
             <p class="vm-measure">Chronaxie of the H reflex</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>projectfr-h-reflex-m-wave-calibrated</code></dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>h-reflex-m-wave-published-ia</code></dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>664 µs, and 709 µs in the clone, against 874 µs (95% CI 759 to 990)</dd></div>
               <div><dt>Condition</dt><dd>eight widths from 50 to 2000 µs, seed 1, step 0.05 ms</dd></div>
@@ -626,7 +626,7 @@
             <p class="vm-measure">Threshold of the H reflex over that of the M wave, against the width of the pulse</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>projectfr-h-reflex-m-wave-calibrated</code></dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>h-reflex-m-wave-published-ia</code></dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.97 to 1.27, or the reflex never reaches the criterion (0.97 to 1.32 in the clone, never at 50 µs), against medians of 0.39 to 0.80: in people the reflex comes first</dd></div>
               <div><dt>Condition</dt><dd>eight widths from 50 to 2000 µs, seed 1, step 0.05 ms</dd></div>
@@ -637,7 +637,7 @@
             <p class="vm-measure">Hmax/Mmax against the width of the pulse</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>projectfr-h-reflex-m-wave-calibrated</code></dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> with <code>thresholdModel</code> &quot;charge&quot;, default time constants; <code>h-reflex-m-wave-published-ia</code></dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.12 at 50 µs to 0.64 at 2000 µs (0.11 to 0.50 in the clone), against 0.47 to 0.54 at every width</dd></div>
               <div><dt>Condition</dt><dd>eight widths from 50 to 2000 µs, seed 1, step 0.05 ms</dd></div>
@@ -648,7 +648,7 @@
             <p class="vm-measure">Threshold of the H reflex over that of the M wave, against the width of the pulse</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces; with the continuous membrane, not in seed 3</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave-ia-calibrated</code>: the keys of <code>projectfr-h-reflex-m-wave-calibrated</code> with the Ia thresholds of the PTN times 0.35, <code>tauSensory</code> 1.0 ms and the GMAX of the <code>AF Ia-MN *</code> rows of the triceps surae times 0.55</dd></div>
+              <div><dt>Scenario</dt><dd><code>h-reflex-m-wave</code>: the keys of <code>h-reflex-m-wave-published-ia</code> with the Ia thresholds of the PTN times 0.35, <code>tauSensory</code> 1.0 ms and the GMAX of the <code>AF Ia-MN *</code> rows of the triceps surae times 0.55</dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.69 to 0.72 at 50 µs down to 0.37 to 0.38 at 2000 µs, inside the quartiles of the people at every width (medians 0.80 to 0.39). With the continuous membrane (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>), 0.66 to 0.69 down to 0.35 to 0.37, seed 3 below the first quartile at 50, 100, 200 and 2000 µs</dd></div>
               <div><dt>Condition</dt><dd>eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms</dd></div>
@@ -692,7 +692,7 @@
             <p class="vm-measure">Maximal M wave of the soleus, peak to peak</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces, with either membrane</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>the same (the MUAP keys of the <code>aidp-*</code> scenarios)</dd></div>
+              <div><dt>Scenario</dt><dd>the same (the MUAP keys of the ReMoto_AIDP scenarios)</dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>11.8 to 16.0 mV over the seeds, inside the quartiles of the people (7.6 to 16.9 mV); 4 to 6% lower at 2000 µs than at 50 µs, as the medians of the people (10.8 and 10.3 mV), and the article finds no effect of the width. The same with the continuous membrane, which does not change the M wave (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>)</dd></div>
               <div><dt>Condition</dt><dd>eight widths from 50 to 2000 µs, seeds 1 to 3, step 0.05 ms</dd></div>
@@ -703,7 +703,7 @@
             <p class="vm-measure">Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz</p>
             <p class="vm-status"><span class="vm-st vm-st-absent">absent</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">absent (as published); does not reproduce (stored depression)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> as published</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Ceñal Cisneros et al. (2026) (CC BY; published values); Floeter and Kohn (1997), through the thesis that described the model</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>none at any rate, since the Ia→motoneuron synapses have no dynamics (&quot;N&quot;), against 24% at 1 Hz. With the depression stored in the rows (1500 ms, 11%) switched on: 48% at 1 Hz, against 24% and 74%</dd></div>
               <div><dt>Condition</dt><dd>trains of 10 pulses at 12.65 mA, seed 1</dd></div>
@@ -714,7 +714,7 @@
             <p class="vm-measure">Depression of the H reflex with the rate of the pulses, 0.1 to 5 Hz</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (the depression at each rate, within 3.5 points; with the continuous membrane only inside the intervals of the article); does not reproduce (the levelling from 1 Hz)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave-depression-calibrated</code>: the keys of <code>projectfr-h-reflex-m-wave-ia-calibrated</code> with &quot;D&quot; in the 30 Ia→motoneuron rows, 4500 ms and 1.7%</dd></div>
+              <div><dt>Scenario</dt><dd><code>h-reflex-depression</code>: the keys of <code>h-reflex-m-wave</code> with &quot;D&quot; in the 30 Ia→motoneuron rows, 4500 ms and 1.7%</dd></div>
               <div><dt>Reference (licence)</dt><dd>Ceñal Cisneros et al. (2026) (CC BY; published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>20.5% at 1 Hz, 27.8% at 2 Hz and 31.8% at 5 Hz, against 24.0, 28.8 and 29.6% of the Hill curve; within 3.5 points of it from 0.1 to 5 Hz (rms 2.1). The depression still rises from 1 to 5 Hz, where the article finds no difference. With the continuous membrane (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>), at 5.52 mA (46 to 54% of Hmax), 25.5, 30.3 and 35.6%, within 6.2 points of the curve (rms 4.1) and inside the 95% intervals of the article at 1, 2 and 5 Hz</dd></div>
               <div><dt>Condition</dt><dd>trains of 10 pulses at 5.55 mA (48 to 52% of Hmax), seeds 1 to 3; 0.3125 Hz in place of 0.3 Hz, whose period is not a multiple of the step</dd></div>
@@ -736,7 +736,7 @@
             <p class="vm-measure">Onset of the posterior root reflex of the soleus, and its interval to the H reflex</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces, with either membrane (the interval inside the range of the 12, below their first quartile)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave-root-calibrated</code>: the keys of <code>projectfr-h-reflex-m-wave-depression-calibrated</code> with the Ia afferents of the four muscles of the ankle stimulated 2 cm from the cord, <code>tauSensory</code> 0.3 ms and the motor axons out of reach</dd></div>
+              <div><dt>Scenario</dt><dd><code>posterior-root-reflexes</code>: the keys of <code>h-reflex-depression</code> with the Ia afferents of the four muscles of the ankle stimulated 2 cm from the cord, <code>tauSensory</code> 0.3 ms and the motor axons out of reach</dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn, Gordineer and Stokic (2026), the responses to TSS (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>19.0 to 19.15 ms, against 20.3 (quartiles 18.4 to 21.5); 9.6 to 9.75 ms, against 10.9 (9.9 to 12.2, range 8.5 to 13.25). With the continuous membrane (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>), 19.45 to 19.5 ms and 9.65 to 9.75 ms</dd></div>
               <div><dt>Condition</dt><dd>one pulse of 1 ms near the maximum, seeds 1 to 3; the onset where the envelope passes 10% of its peak; the H reflex from the base at 6.3 mA</dd></div>
@@ -791,7 +791,7 @@
             <p class="vm-measure">Depression of the posterior root reflex by a second pulse with a fast component of the depression, and of the H reflex by trains at 5 Hz</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">does not reproduce: no value gives the pairs with the trains within; no clone (the choice of the authors)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave-root-calibrated</code> (pairs) and <code>projectfr-h-reflex-m-wave-depression-calibrated</code> (trains, 5.55 mA) with the option <code>fastDepressionTau</code> and <code>fastDepressionVariation</code> (issue <a href="https://github.com/remoto-simulator/remoto/issues/163" target="_blank" rel="noopener">#163</a>), off by default</dd></div>
+              <div><dt>Scenario</dt><dd><code>posterior-root-reflexes</code> (pairs) and <code>h-reflex-depression</code> (trains, 5.55 mA) with the option <code>fastDepressionTau</code> and <code>fastDepressionVariation</code> (issue <a href="https://github.com/remoto-simulator/remoto/issues/163" target="_blank" rel="noopener">#163</a>), off by default</dd></div>
               <div><dt>Reference (licence)</dt><dd>Krenn et al., OSF ykhmj (CC BY 4.0); the trains of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/nerve-stimulation.md#142-the-thresholds-of-the-ia-afferents-the-sensory-time-constant-and-the-ia-synapse" target="_blank" rel="noopener">14.2</a></dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>soleus at 200 and 400 ms: 0.86 and 0.88 with 3% and τ 300 ms, 0.67 and 0.72 with 10% and τ 1000 ms, against 0.64 and 0.52 (quartiles 0.47–0.84 and 0.35–0.73); the trains at 5 Hz depressed 38.6% and 88.1%, against 29.5% (18.5–40.5); the second reflex grows from 200 to 400 ms with every value, that of the people falls</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, step 0.05 ms; pulses of 1000 µs (pairs, 5.8 mA) and 10 pulses (trains)</dd></div>
@@ -802,7 +802,7 @@
             <p class="vm-measure">F wave: the minimum latency, SOL and TA</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code>, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); <code>recurrentDischarge</code> 0.002 to 0.05</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code>, 60 mA on the PTN (SOL) or the CPN (TA, its pool on); <code>recurrentDischarge</code> 0.002 to 0.05</dd></div>
               <div><dt>Reference (licence)</dt><dd>Fisher (1978), Table 1 (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>28.35 to 28.40 ms (SOL) and 29.35 to 30.70 ms (TA), against 30.2 ± 2.7 and 30.5 ± 2.3 ms, and 30.1 ± 3.0 and 29.8 ± 5.0 ms</dd></div>
               <div><dt>Condition</dt><dd>20 stimuli of 1 ms, one run each (SOL: three seeds of the subject); onset at 10 µV; the distances of the scenario</dd></div>
@@ -835,7 +835,7 @@
             <p class="vm-measure">F wave: persistence, amplitude and latency, SOL, in the calibrated clone</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (persistence with 0.023, the value of the clone; latency); does not reproduce (amplitude; the persistence with the continuous membrane)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave-calibrated</code> (the MUAP keys of the <code>aidp-*</code> scenarios, the threshold by charge), 60 mA on the PTN; <code>recurrentDischarge</code> 0.02 to 0.03</dd></div>
+              <div><dt>Scenario</dt><dd><code>h-reflex-m-wave-published-ia</code> (the MUAP keys of the ReMoto_AIDP scenarios, the threshold by charge), 60 mA on the PTN; <code>recurrentDischarge</code> 0.02 to 0.03</dd></div>
               <div><dt>Reference (licence)</dt><dd>Fisher (1978), Table 1 (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>persistence 0.75, 0.81, 0.84, 0.87, 0.88, 0.94 and 0.94 with 0.02, 0.022, 0.023, 0.024, 0.025, 0.028 and 0.03, against 0.86 and 0.83; amplitude 209 to 250 µV, against 370 ± 169 and 350 ± 120 µV; minimum latency 28.35 to 28.40 ms, against 30.2 ± 2.7 and 30.5 ± 2.3 ms. With the continuous membrane (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>), the larger H reflex leaves 49 or 50 somas to invade, and the persistence with 0.023 is 0.74 (0.68 to 0.77); amplitude 217 to 235 µV; onset 28.40 to 28.50 ms</dd></div>
               <div><dt>Condition</dt><dd>60 stimuli for each of three seeds of the subject; the F wave on the EMG minus that of the same stimulus without the discharge; an F wave from 20 µV, onset at 10 µV; 67 or 68 somas invaded</dd></div>
@@ -857,20 +857,20 @@
             <p class="vm-measure">F wave, without the option</p>
             <p class="vm-status"><span class="vm-st vm-st-absent">absent</span> <span class="vm-st-text">absent (by default)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-antidromic-stimulation</code></dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-antidromic-stimulation</code></dd></div>
               <div><dt>Reference (licence)</dt><dd>—</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>the antidromic invasion of the soma is not sent back down the axon</dd></div>
               <div><dt>Condition</dt><dd><code>recurrentDischarge</code> absent or 0, the default</dd></div>
               <div><dt>Record</dt><dd><code>FWaveAbsenceTest</code>; issue <a href="https://github.com/remoto-simulator/remoto/issues/125" target="_blank" rel="noopener">#125</a></dd></div>
             </dl>
           </li>
-          <li class="vm-row" id="row-median-frequency-of-the-emg-at-5-to-20-mvc-in-the-four-muscles-of-the-ankle-with-the-muap-keys-of-the-aidp-scenarios" data-status="reproduces does-not-reproduce">
-            <p class="vm-measure">Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the <code>aidp-*</code> scenarios</p>
+          <li class="vm-row" id="row-median-frequency-of-the-emg-at-5-to-20-mvc-in-the-four-muscles-of-the-ankle-with-the-muap-keys-of-the-remoto-aidp-scenarios" data-status="reproduces does-not-reproduce">
+            <p class="vm-measure">Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the MUAP keys of the ReMoto_AIDP scenarios</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (SOL, LG, with either membrane); does not reproduce (MG at 10%, TA, the order of the muscles; SOL with the width of the synchrony of people)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>recruitment-triceps-constant-5-calibrated</code>, <code>-10-calibrated</code> and <code>-20-calibrated</code>: A12 with a constant command and the MUAP keys of the <code>aidp-*</code> scenarios; the TA, A11 so: its clone, with <code>DUR_EMG</code> × 1.4, waits for the batch of issue <a href="https://github.com/remoto-simulator/remoto/issues/152" target="_blank" rel="noopener">#152</a></dd></div>
+              <div><dt>Scenario</dt><dd><code>constant-command-triceps-5-mvc</code>, <code>-10-mvc</code> and <code>-20-mvc</code>: A12 with a constant command and the MUAP keys of the ReMoto_AIDP scenarios; the TA, A11 so: its clone, with <code>DUR_EMG</code> × 1.4, waits for the batch of issue <a href="https://github.com/remoto-simulator/remoto/issues/152" target="_blank" rel="noopener">#152</a></dd></div>
               <div><dt>Reference (licence)</dt><dd>de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code)</dd></div>
-              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus, because fewer of its units fire: without the cross terms between the units it is 0.5 and 6.2 Hz above at 5 and 20% (seeds 1 to 3), and the soleus with the 250 S units of the TA is level with it; with the positions of the soleus it stays 11 to 23 Hz above. The soleus owes its agreement to a synchrony of its units that people do not show: with the coherency between the trains of people in its cross terms it would be 142.5 to 146.8 Hz (seeds 1 to 3). With the continuous membrane and the commands recalibrated to the same torque (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>; <code>recruitment-triceps-constant-5-continuous-calibrated</code>, <code>-10-</code> and <code>-20-continuous-calibrated</code>), soleus 126.2 to 131.5 Hz, MG 139.5 to 151.0, LG 139.3 to 148.1: the same verdicts. With the delays of the synapses of the tract spread over 10 ms, which gives the synchrony the width of people's (section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#214-where-the-narrow-peak-comes-from-every-synapse-of-a-fibre-at-the-same-instant" target="_blank" rel="noopener">21.4</a>), the soleus at 5% is 143.9 ± 7.9 Hz (seeds 1 and 2), 22 Hz above the people, and at 20% 149.0 (seed 1)</dd></div>
+              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>soleus 121.8 to 126.9 Hz, against 120.3 to 130.3; MG 134.1 to 151.9, against 122.9 to 135.7; LG 139.5 to 149.5, against 133.5 to 141.1; TA 140.2 to 153.5, against 96.5 to 99.8: the TA, the lowest in people, is level with the gastrocnemii and 17 to 32 Hz above the soleus, because fewer of its units fire: without the cross terms between the units it is 0.5 and 6.2 Hz above at 5 and 20% (seeds 1 to 3), and the soleus with the 250 S units of the TA is level with it; with the positions of the soleus it stays 11 to 23 Hz above. The soleus owes its agreement to a synchrony of its units that people do not show: with the coherency between the trains of people in its cross terms it would be 142.5 to 146.8 Hz (seeds 1 to 3). With the continuous membrane and the commands recalibrated to the same torque (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>; <code>constant-command-triceps-5-mvc-continuous</code>, <code>-10-</code> and <code>-20-continuous-calibrated</code>), soleus 126.2 to 131.5 Hz, MG 139.5 to 151.0, LG 139.3 to 148.1: the same verdicts. With the delays of the synapses of the tract spread over 10 ms, which gives the synchrony the width of people's (section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#214-where-the-narrow-peak-comes-from-every-synapse-of-a-fibre-at-the-same-instant" target="_blank" rel="noopener">21.4</a>), the soleus at 5% is 143.9 ± 7.9 Hz (seeds 1 and 2), 22 Hz above the people, and at 20% 149.0 (seed 1)</dd></div>
               <div><dt>Condition</dt><dd>5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms, 2 to 12 s of <code>emg-bruto</code></dd></div>
               <div><dt>Record</dt><dd>sections <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#21-the-spectrum-of-the-emg-and-the-surface-muaps-of-the-four-muscles-of-the-ankle" target="_blank" rel="noopener">21</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#211-why-the-ta-starts-above-the-soleus-the-number-of-active-units-not-the-positions" target="_blank" rel="noopener">21.1</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#212-short-term-synchrony-between-the-units-of-a-pool-against-people" target="_blank" rel="noopener">21.2</a>, <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#214-where-the-narrow-peak-comes-from-every-synapse-of-a-fibre-at-the-same-instant" target="_blank" rel="noopener">21.4</a> and <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/engine.md#21-the-two-membranes-of-the-motoneuron-step-by-step" target="_blank" rel="noopener">2.1</a></dd></div>
             </dl>
@@ -892,7 +892,7 @@
             <dl class="vm-fields">
               <div><dt>Scenario</dt><dd>as the two rows above, the two stored units of each muscle</dd></div>
               <div><dt>Reference (licence)</dt><dd>de Freitas and Kohn (2024), 294 MUAPs of 20 people, 10 per muscle (CC BY 4.0; data and code)</dd></div>
-              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>with the MUAP keys of the <code>aidp-*</code> scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms</dd></div>
+              <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>with the MUAP keys of the ReMoto_AIDP scenarios, 114.5 to 146.4 Hz and 9.7 to 12.4 ms at 5% of the peak, against 102.7 to 147.6 Hz and 10.4 to 12.9 ms; the TA is not the longest (11.1 ms; the MG, 12.5). With the default MUAP, 165.4 to 229.5 Hz and 6.5 to 8.2 ms</dd></div>
               <div><dt>Condition</dt><dd>the runs at 20% MVC above</dd></div>
               <div><dt>Record</dt><dd>section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#21-the-spectrum-of-the-emg-and-the-surface-muaps-of-the-four-muscles-of-the-ankle" target="_blank" rel="noopener">21</a></dd></div>
             </dl>
@@ -901,7 +901,7 @@
             <p class="vm-measure">Median frequency of the EMG at 5 to 20% MVC in the four muscles of the ankle, with the positions of the units drawn in each seed</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (SOL, MG, LG); does not reproduce (TA, the order of the muscles)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A11 and A12 with a constant command, the MUAP keys and the drawn positions (<code>muDistribution</code> 2) of the <code>aidp-*</code> scenarios (<code>ankle_emg_spectrum.py --muaps aidp-drawn</code>)</dd></div>
+              <div><dt>Scenario</dt><dd>A11 and A12 with a constant command, the MUAP keys and the drawn positions (<code>muDistribution</code> 2) of the ReMoto_AIDP scenarios (<code>ankle_emg_spectrum.py --muaps aidp-drawn</code>)</dd></div>
               <div><dt>Reference (licence)</dt><dd>de Freitas and Kohn (2024), 20 people (CC BY 4.0; data and code)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>at 5, 10 and 20%: soleus 123.6, 121.9 and 120.1 Hz, against 121.4, 120.3 and 130.3; MG 134.0, 134.2 and 130.6, against 122.9, 124.9 and 135.7; LG 147.3, 158.5 and 142.5, against 133.5, 136.1 and 141.1; TA 139.1, 143.8 and 142.6, against 96.5 to 99.8. The MG is lower than with the preset points in all nine runs, by 1.4 to 43.2 Hz</dd></div>
               <div><dt>Condition</dt><dd>the triceps surae seeds 1 to 3, the TA seeds 1 to 5; step 0.05 ms, 2 to 12 s of <code>emg-bruto</code></dd></div>
@@ -912,7 +912,7 @@
             <p class="vm-measure">Ratio of the median frequency of the EMG to that of the surface MUAPs, four muscles of the ankle</p>
             <p class="vm-status"><span class="vm-st vm-st-open">open</span> <span class="vm-st-text">open: it takes the MUAPs a decomposition finds to stand for the EMG without the cross terms, which was not tested</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A11 and A12 with a constant command and the MUAP keys of the <code>aidp-*</code> scenarios; the EMG rebuilt unit by unit without the cross terms between the units</dd></div>
+              <div><dt>Scenario</dt><dd>A11 and A12 with a constant command and the MUAP keys of the ReMoto_AIDP scenarios; the EMG rebuilt unit by unit without the cross terms between the units</dd></div>
               <div><dt>Reference (licence)</dt><dd>de Freitas and Kohn (2024), 20 people, and 294 MUAPs of 20 people, 10 per muscle (CC BY 4.0; data and code)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>the run over the EMG without the cross terms: soleus 0.79 to 0.85, MG 0.91 to 0.96, LG 0.93 to 1.00, TA 0.93 to 0.99; people, the EMG over the MUAPs: 0.82 to 0.88, 0.88 to 0.97, 0.95 to 1.00 and 0.94 to 0.97. The same order, the soleus the lowest</dd></div>
               <div><dt>Condition</dt><dd>5 and 20% MVC, seeds 1 to 3</dd></div>
@@ -923,7 +923,7 @@
             <p class="vm-measure">Share of the surface MUAPs that the first-order Hermite–Rodriguez curve fits better than the second, four muscles of the ankle</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">does not reproduce (the default); the share of people is an option, whose <code>DUR_EMG</code> was not chosen (issue <a href="https://github.com/remoto-simulator/remoto/issues/152" target="_blank" rel="noopener">#152</a>); whether the averages of a decomposition stand for the MUAPs of the whole EMG was not tested</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A11 and A12 with a constant command and the MUAP keys of the <code>aidp-*</code> scenarios: the orders the engine gives the active units; <code>muapFirstOrderFraction</code> gives any share (issue <a href="https://github.com/remoto-simulator/remoto/issues/158" target="_blank" rel="noopener">#158</a>)</dd></div>
+              <div><dt>Scenario</dt><dd>A11 and A12 with a constant command and the MUAP keys of the ReMoto_AIDP scenarios: the orders the engine gives the active units; <code>muapFirstOrderFraction</code> gives any share (issue <a href="https://github.com/remoto-simulator/remoto/issues/158" target="_blank" rel="noopener">#158</a>)</dd></div>
               <div><dt>Reference (licence)</dt><dd>de Freitas and Kohn (2024), 294 MUAPs of 20 people, 10 per muscle (CC BY 4.0; data and code); from grids, Hug et al. (2021, JAP), 860 MUAPs of 17 people (SOL, MG, LG), and Caillet et al. (2023), 720 MUAPs of 6 people (TA) (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>42 to 59% of the active units, from the half the engine gives by default (the parity of the index, or a draw with the MUAP of the Fortran), which has no source, against 85 to 89% (bipolar, 20 mm) and 81 to 100% (grids, 4 to 20 mm apart, along and across the fibres); with the first order in all the units the rebuilt EMG falls 23 to 39 Hz</dd></div>
               <div><dt>Condition</dt><dd>5 and 20% MVC, seeds 1 to 3; people at 10 to 50% MVC</dd></div>
@@ -934,7 +934,7 @@
             <p class="vm-measure">Short-term synchrony between pairs of units of one muscle, and their coherency at the frequencies of the EMG, triceps surae</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">does not reproduce (the soleus; the width of the peak and the coherency from 100 to 200 Hz in the three muscles); reproduces (E in the MG; the width and the coherency with the option of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/emg.md#214-where-the-narrow-peak-comes-from-every-synapse-of-a-fibre-at-the-same-instant" target="_blank" rel="noopener">21.4</a>)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>the runs of the row of the MDF with the MUAP keys of the <code>aidp-*</code> scenarios: A12 with a constant command, the spikes at the muscle</dd></div>
+              <div><dt>Scenario</dt><dd>the runs of the row of the MDF with the MUAP keys of the ReMoto_AIDP scenarios: A12 with a constant command, the spikes at the muscle</dd></div>
               <div><dt>Reference (licence)</dt><dd>Hug et al. (2021, JAP), the raw files (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>E (the spikes above chance within ±4.9 ms over those of the pair): soleus 0.0063 to 0.0128, against 0.0038 to 0.0059; MG 0.0058 to 0.0125, against 0.0082 to 0.0141; LG 0.0060 to 0.0115, against 0.0154 to 0.0157. In ReMoto 77 to 111% of it lies within ±1 ms, against 8 to 53%, and the mean coherency of the pairs from 100 to 200 Hz is 0.012 to 0.016, against −0.003 to 0.009. With the coherency of people in the cross terms the MDF of the soleus would rise 22 to 27 Hz, that of the MG 7 to 9. The peak is narrow because every synapse of a fibre of the tract has the same delay: with the option <code>tractSynapticDelay</code> (off by default) of 5 or 10 ms, E±1 is 0.27 to 0.43 of E and the coherency from 100 to 200 Hz 0.000 to 0.002 at 5% MVC (seeds 1 and 2; at 20%, seed 1, 0.29 to 0.34 and 0.000 to 0.001), with the same units and torque</dd></div>
               <div><dt>Condition</dt><dd>ReMoto at 5, 10 and 20% MVC, units at 10 to 16 Hz, seeds 1 to 5, 2 to 12 s; people at 10, 30 and 50% MVC, units at 7 to 13 Hz, 10 s of each plateau, 8 to 17 people; both on a grid of 2048 Hz</dd></div>
@@ -945,7 +945,7 @@
             <p class="vm-measure">Shape of the Ia response with no fusimotor drive to a ramp, a plateau and the release</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>spindle-passive-stretch</code> as published, and the ramp to 0.05 and 0.15 L0 and from 0.95 L0</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-spindle-ramp-stretch</code> as published, and the ramp to 0.05 and 0.15 L0 and from 0.95 L0</dd></div>
               <div><dt>Reference (licence)</dt><dd>Blum et al. (2017), cat (CC0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>rises on the ramp, settles on the plateau and nearly stops on the release: the mean rate over the release is 0.16 of the end of the plateau, against 0.21 (0.05–0.29), and the end of the ramp 2.10 times the plateau, against 1.33 (1.22–2.32)</dd></div>
               <div><dt>Condition</dt><dd>seed 1, step 0.05 ms; 3.1 mm of the cat taken as 0.10 L0</dd></div>
@@ -967,7 +967,7 @@
             <p class="vm-measure">Dependence of the Ia response on the history of stretch</p>
             <p class="vm-status"><span class="vm-st vm-st-absent">absent</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>spindle-passive-stretch</code> as published (five triangles), and pairs of triangles 0, 1, 4 and 10 s apart</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-spindle-ramp-stretch</code> as published (five triangles), and pairs of triangles 0, 1, 4 and 10 s apart</dd></div>
               <div><dt>Reference (licence)</dt><dd>Blum et al. (2017), cat; Blum et al. (2020), rat (CC0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>the first triangle 1.005 times the other four, against 1.08 (1.05–1.57) in the cat and 1.54 (1.04–2.01) in the rat; the second of a pair 0.99 to 1.00 times the first at every interval, against 0.70, 0.85, 0.95 and 0.98 in the rat</dd></div>
               <div><dt>Condition</dt><dd>the same</dd></div>
@@ -978,7 +978,7 @@
             <p class="vm-measure">Ia rates with no fusimotor drive, in spikes/s</p>
             <p class="vm-status"><span class="vm-st vm-st-open">open</span> <span class="vm-st-text">open: the species and the scale of the length</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>spindle-passive-stretch</code> as published</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-spindle-ramp-stretch</code> as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Blum et al. (2017), cat (CC0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>34 at the end of the ramp and 16 on the plateau, against 179 (77–226) and 77 (62–136)</dd></div>
               <div><dt>Condition</dt><dd>the same</dd></div>
@@ -1110,7 +1110,7 @@
             <p class="vm-measure">Maximal isometric torque of dorsiflexion at 15° of plantar flexion in the clone with the whole pool of the TA</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">against the share of the TA, the comparison the authors chose (an estimate): reproduces with both muscles</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A19 (<code>recruitment-ta-maximal-calibrated</code>) at −15°, with the Hill muscle and with that of the scenario</dd></div>
+              <div><dt>Scenario</dt><dd>A19 (<code>maximal-contraction-ta</code>) at −15°, with the Hill muscle and with that of the scenario</dd></div>
               <div><dt>Reference (licence)</dt><dd>Bradford et al. (2023), 6 people (CC0); the share of the TA in the dorsiflexors from Ward et al. (2009)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>24.10 to 24.54 N·m (Hill) and 24.31 to 24.76 N·m (SOCDS), against an estimated 17.4 to 29.9 N·m for the TA (57% of the 30.5 to 52.5 N·m of all the dorsiflexors). With the continuous membrane not measured again (issue <a href="https://github.com/remoto-simulator/remoto/issues/143" target="_blank" rel="noopener">#143</a>: the rate already fails)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, mean of 1.5 to 2.5 s</dd></div>
@@ -1132,7 +1132,7 @@
             <p class="vm-measure">Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the whole triceps surae</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A21 (<code>recruitment-triceps-maximal-calibrated</code>) at 0°, with the muscle of the scenario and with the Hill muscle</dd></div>
+              <div><dt>Scenario</dt><dd>A21 (<code>maximal-contraction-triceps-high-tension</code>) at 0°, with the muscle of the scenario and with the Hill muscle</dd></div>
               <div><dt>Reference (licence)</dt><dd>Stafilidis and Sickinger (2019), 14 men with the knee extended (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>219.1 to 219.7 N·m (SOCDS) and 173.2 to 173.3 N·m (Hill), against 126.7 ± 29.4 N·m (corrected for the position of the ankle), and above the 115 to 161 N·m the authors cite; the torque of people includes the other plantar flexors, 32% of their peak force in Arnold et al. (2010); at 70 to 90% of the torque, the triceps surae of the people alone gives 89 to 114 N·m</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, mean of 1.5 to 2.5 s</dd></div>
@@ -1143,7 +1143,7 @@
             <p class="vm-measure">Maximal isometric torque of plantar flexion with the ankle at 90° in the clone with the specific tension calibrated to it</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces (by calibration: the specific tension was chosen for this torque, so the row is not a validation)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A41 (<code>recruitment-triceps-maximal-torque-calibrated</code>) at 0°, with the muscle of the scenario and with the Hill muscle</dd></div>
+              <div><dt>Scenario</dt><dd>A41 (<code>maximal-contraction-triceps</code>) at 0°, with the muscle of the scenario and with the Hill muscle</dd></div>
               <div><dt>Reference (licence)</dt><dd>Stafilidis and Sickinger (2019), 14 men with the knee extended (published values), 70 to 90% of their torque for the triceps surae alone</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>112.9 to 113.2 N·m (SOCDS) and 99.1 to 99.2 N·m (Hill), against an estimated 89 to 114 N·m; the specific tension is 38 N/cm², in place of 61</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, mean of 1.5 to 2.5 s, step 0.05 ms</dd></div>
@@ -1176,7 +1176,7 @@
             <p class="vm-measure">Discharge rate of the units of the triceps surae at the maximal contraction of the clone, with the whole nuclei</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">does not reproduce (A21); reproduces (with the <code>gKQ</code> of A22, and A41)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A21 as published; A21 with the <code>gKQ</code> of A22; A41 (<code>recruitment-triceps-maximal-torque-calibrated</code>) as published</dd></div>
+              <div><dt>Scenario</dt><dd>A21 as published; A21 with the <code>gKQ</code> of A22; A41 (<code>maximal-contraction-triceps</code>) as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Kallio et al. (2013), soleus, table 1 (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>all 1760 units fire; median S unit 36 to 37 Hz, FR and FF units 37 to 43 Hz, against 19.9 ± 7.3 Hz (8 units of 5 men). With the <code>gKQ</code> of A22: S 19 Hz, FR and FF 22 to 25 Hz; A41, which has it, the same</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, 1.5 to 2.5 s</dd></div>
@@ -1231,7 +1231,7 @@
             <p class="vm-measure">Fatigue index of single S, FR and FF units, trains of 13 pulses at 40 Hz one a second for 2 min</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>the trains of <code>fatigue-mg-stimulation</code> on the first, the middle and the last unit of each type of its pool (<code>FatigueTest</code>)</dd></div>
+              <div><dt>Scenario</dt><dd>the trains of <code>legacy-fatigue-mg</code> on the first, the middle and the last unit of each type of its pool (<code>FatigueTest</code>)</dd></div>
               <div><dt>Reference (licence)</dt><dd>Burke et al. (1973), Table 1 (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>0.994 to 0.996 (S), 0.882 to 0.923 (FR) and 0.001 to 0.205 (FF), against above 0.75, above 0.75 and below 0.25; the middle units by calibration</dd></div>
               <div><dt>Condition</dt><dd><code>muscleFatigue</code> of the scenario, step 0.05 ms</dd></div>
@@ -1275,7 +1275,7 @@
             <p class="vm-measure">Fatigue of the muscle, without the option</p>
             <p class="vm-status"><span class="vm-st vm-st-absent">absent</span> <span class="vm-st-text">absent (by default)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>every public scenario but <code>fatigue-mg-stimulation</code></dd></div>
+              <div><dt>Scenario</dt><dd>every public scenario but <code>legacy-fatigue-mg</code></dd></div>
               <div><dt>Reference (licence)</dt><dd>—</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>a unit gives the same twitch at every spike</dd></div>
               <div><dt>Condition</dt><dd><code>muscleFatigue</code> absent or 0, the default</dd></div>
@@ -1341,7 +1341,7 @@
             <p class="vm-measure">Coherence between two groups of units of the TA from 1 to 5 and from 15 to 30 Hz, and that of the β of the command with their trains, isometric dorsiflexion at 15 to 30% MVC, on the pool of A19 with the command of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/descending-command.md#38-the-descending-command-on-the-calibrated-pools-the-coherence-of-people" target="_blank" rel="noopener">38</a></p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces (the depths of the slow input and of β chosen to meet it)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>A29 (<code>recruitment-ta-coherence-20-calibrated</code>) at 20%; its command at the rates of 15, 25 and 30% of A19 (not scenarios): a slow input from 1 to 5 Hz of 2% of the rate and a β from 15 to 30 Hz of 5%</dd></div>
+              <div><dt>Scenario</dt><dd>A29 (<code>coherence-ta-20-mvc</code>) at 20%; its command at the rates of 15, 25 and 30% of A19 (not scenarios): a slow input from 1 to 5 Hz of 2% of the rate and a β from 15 to 30 Hz of 5%</dd></div>
               <div><dt>Reference (licence)</dt><dd>Zicher et al. (2025), 7 people (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>from 1 to 5 Hz, medians of the seeds 0.55, 0.56, 0.57 and 0.49 at 15, 20, 25 and 30%, against medians of 0.61 to 0.66: inside the quartiles of the people at 15 to 25%, inside their range at 30%; from 15 to 30 Hz, 0.38, 0.34, 0.33 and 0.26, against 0.28, 0.32, 0.28 and 0.29: inside the quartiles at 20 and 30%, above them and inside the range at 15 and 25%. β with the trains, 0.58 to 0.68, above the EEG of every person (0.37 at most), one-sided as in section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/descending-command.md#263-remoto-a-beta-oscillation-and-a-slow-modulation-added-to-the-command" target="_blank" rel="noopener">26.3</a></dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, 2 to 32 s, step 0.05 ms; seed 1 at 0.025 ms within 0.04</dd></div>
@@ -1385,7 +1385,7 @@
             <p class="vm-measure">Intrinsic stiffness of the ankle against perturbations of its position, at rest and at −5 N·m</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>ankle-position-perturbations</code> as published (−4.30 N·m) and with no command (rest)</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-ankle-perturbations</code> as published (−4.30 N·m) and with no command (rest)</dd></div>
               <div><dt>Reference (licence)</dt><dd>van 't Veld et al. (2021a), 10 people (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>29.8 N·m/rad at −4.30 N·m and 15.6 at rest, against medians of 85.3 (66.2–96.4) at −5 N·m and 51.6 (32.0–80.1) at 0 N·m; below the lowest period of every subject (40.2–80.3 and 21.2–55.7); about 30 to 47 over seeds 1 to 3 and a point every 0.5 to 4 ms, with no trend in the spacing, every run below the median of every subject</dd></div>
               <div><dt>Condition</dt><dd>seed 1 (seeds 1 to 3 in section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/afferents-and-reflexes.md#253-the-spacing-of-the-points-the-ramps-of-twelve-trials-and-the-emg-of-2021a" target="_blank" rel="noopener">25.3</a>), step 0.05 ms, the last 18 s of 20 s of perturbation, the same identification on both, with the mean of the torque taken out</dd></div>
@@ -1407,7 +1407,7 @@
             <p class="vm-measure">Intrinsic stiffness and reflex gain of the ankle against perturbations of its position, with the short-range stiffness of the Hill muscle</p>
             <p class="vm-status"><span class="vm-st vm-st-open">open</span> <span class="vm-st-text">open: K in the range for one τ of three, G below the range for all three</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>the variant of <code>ankle-position-perturbations</code> with a point every 1 ms, with <code>hillShortRangeStiffness</code> [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s)</dd></div>
+              <div><dt>Scenario</dt><dd>the variant of <code>legacy-ankle-perturbations</code> with a point every 1 ms, with <code>hillShortRangeStiffness</code> [280, 0.0057, τ] in the four muscles, τ = 30, 100 and 300 ms, and the command raised to keep the torque (56 to 62 spikes/s)</dd></div>
               <div><dt>Reference (licence)</dt><dd>van 't Veld et al. (2021a), 10 people (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>at −4.29 N·m K 82.4, 109.2 and 121.1 N·m/rad, against 85.3 (66.2–96.4) at −5 N·m: in the range with 30 ms, above it with 100 and 300; G −1.8, 0.5 and 2.7 N·m·s/rad, against 7.46 (4.86–17.06): below every subject; at rest K does not change</dd></div>
               <div><dt>Condition</dt><dd>seed 1, step 0.05 ms, the same identification, with the mean of the torque taken out, linear between two runs on either side of −4.29 N·m; τ has no source</dd></div>
@@ -1418,7 +1418,7 @@
             <p class="vm-measure">Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, with the Ia→motoneuron conductances scaled</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (G at 0.55); does not reproduce (G at 0.5 and 0.25; K)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>the variant of <code>ankle-position-perturbations</code> with a point every 1 ms, with the GMAX of the <code>AF Ia-MN *</code> rows of the four muscles times 0.55, 0.5 and 0.25, and the command raised to keep the torque (66.1 to 70.5 spikes/s)</dd></div>
+              <div><dt>Scenario</dt><dd>the variant of <code>legacy-ankle-perturbations</code> with a point every 1 ms, with the GMAX of the <code>AF Ia-MN *</code> rows of the four muscles times 0.55, 0.5 and 0.25, and the command raised to keep the torque (66.1 to 70.5 spikes/s)</dd></div>
               <div><dt>Reference (licence)</dt><dd>van 't Veld et al. (2021a), 10 people (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>at −4.07 to −4.59 N·m G 6.5, 4.3 (4.6 and 3.9) and −0.6 N·m·s/rad, against 7.46 (4.86–17.06) at −5 N·m: in the range at 0.55, just below it at 0.5, below it at 0.25; K 25.5 to 30.9 N·m/rad, against 85.3 (66.2–96.4)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 and 2 at 0.5, seed 1 otherwise; step 0.05 ms; the same identification, with the mean of the torque taken out; the factor is a measure, not a calibration</dd></div>
@@ -1429,7 +1429,7 @@
             <p class="vm-measure">Reflex gain and intrinsic stiffness of the ankle against perturbations of its position, without the mass of the intrafusal fibres</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span> <span class="vm-st-text">reproduces (G); does not reproduce (K)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>ankle-position-perturbations</code> with <code>spindleMass</code> &quot;none&quot; and the command raised to 64 spikes/s</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-ankle-perturbations</code> with <code>spindleMass</code> &quot;none&quot; and the command raised to 64 spikes/s</dd></div>
               <div><dt>Reference (licence)</dt><dd>van 't Veld et al. (2021a), 10 people (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>at −4.73 to −5.00 N·m G 5.7 to 6.2 N·m·s/rad, against 7.46 (4.86–17.06) at −5 N·m, where the scenario as published gives 20.1 (seed 1); K 27.0 to 29.2 N·m/rad, against 85.3 (66.2–96.4)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, step 0.05 ms, the same identification, with the mean of the torque taken out</dd></div>
@@ -1440,7 +1440,7 @@
             <p class="vm-measure">Latency and size of the M1 and M2 reflexes of the soleus on ramp-and-hold perturbations into dorsiflexion</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>the 49 ramps of each of the twelve trials of subject 1 imposed on <code>ankle-position-perturbations</code>, CM_ext at 61 spikes/s (−2.88 N·m), one run per trial</dd></div>
+              <div><dt>Scenario</dt><dd>the 49 ramps of each of the twelve trials of subject 1 imposed on <code>legacy-ankle-perturbations</code>, CM_ext at 61 spikes/s (−2.88 N·m), one run per trial</dd></div>
               <div><dt>Reference (licence)</dt><dd>van 't Veld et al. (2021b), 10 people (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>M1 from 49.8 ms (48.3–50.8 by trial), peak at 62.5, against 45.7 (36.1–47.9) and 50.0 (41.0–55.2); M1 rises 32.5 (28.0–37.9) and M2 1.1 (0.9–1.5) times the background above it, against 6.5 (3.3–24.7) and 3.0 (1.3–6.2); one trial gave 49.8 ms, 32.8 and 1.0</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 12, step 0.05 ms, the windows by the rule of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/afferents-and-reflexes.md#25-intrinsic-stiffness-and-reflex-gain-against-perturbations-of-the-position-of-the-ankle-and-the-m1-and-m2-reflexes" target="_blank" rel="noopener">25</a></dd></div>
@@ -1462,7 +1462,7 @@
             <p class="vm-measure">Size and dependence of the M2 reflex of the triceps surae on the ramps, with the group II afferents on</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">does not reproduce (the size, its order between the muscles, and the soleus against the three factors); reproduces (the latency, and the gastrocnemii against the three factors)</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd>the runs of the two rows above with the group II afferents of the four muscles and the interneurons gII on (<code>II</code> and <code>gII</code> in <code>NEURON_TYPE</code>), with the synapses of configuration 24 that E8 carries; in one trial, those of the triceps surae from <code>projectfr-postural-control</code></dd></div>
+              <div><dt>Scenario</dt><dd>the runs of the two rows above with the group II afferents of the four muscles and the interneurons gII on (<code>II</code> and <code>gII</code> in <code>NEURON_TYPE</code>), with the synapses of configuration 24 that E8 carries; in one trial, those of the triceps surae from <code>legacy-postural-control</code></dd></div>
               <div><dt>Reference (licence)</dt><dd>van 't Veld et al. (2021b), 10 people (CC BY 4.0)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>a second burst at 85 to 90 ms, 35 to 40 ms after the onset of M1, inside the window of M2; M2 of the soleus, the medial and the lateral gastrocnemius 11.7, 18.6 and 26.9 times the background above it, against 3.0 (1.3–6.2), 1.2 (0.1–3.1) and 1.9 (0.7–3.9), and with the synapses of postural control (one trial) 5.3, 8.9 and 15.6; M2 of the soleus against the acceleration 0.41 ± 0.06, the velocity −0.23 ± 0.06 and the duration 0.66 ± 0.02, against −0.07 (−0.21–0.06), 0.36 (0.12–0.78) and 0.26 (−0.01–0.55); the three effects of each gastrocnemius inside the range of the people</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 12, step 0.05 ms, the windows by the rule of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/afferents-and-reflexes.md#25-intrinsic-stiffness-and-reflex-gain-against-perturbations-of-the-position-of-the-ankle-and-the-m1-and-m2-reflexes" target="_blank" rel="noopener">25</a>, the mean of the coefficients of the twelve trials ± its standard error</dd></div>
@@ -1473,7 +1473,7 @@
             <p class="vm-measure">Latency and size of the M1 reflex of the triceps surae on the pulse-step perturbations at −5 N·m</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>ankle-position-perturbations</code> as published (−4.30 N·m), its 33 perturbations into dorsiflexion</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-ankle-perturbations</code> as published (−4.30 N·m), its 33 perturbations into dorsiflexion</dd></div>
               <div><dt>Reference (licence)</dt><dd>van 't Veld et al. (2021a), 10 people (CC BY 4.0), the EMG brought to the clock of the device</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>onset 52.7 ms against 46.6 (40.5–51.8); M1 of the soleus 29.5 (28.6–44.0) times the background above it, against 9.1 (3.4–26.7); of the medial and the lateral gastrocnemius 14.7 and 16.2, against 2.6 (0.3–5.4) and 3.4 (1.1–16.9)</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 to 3, step 0.05 ms, the onset at half the peak of the soleus</dd></div>
@@ -1484,7 +1484,7 @@
             <p class="vm-measure">Frequency and excursion of the clonus of the ankle after a quick dorsiflexion, with the foot held up</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>ankle-clonus</code> (E9) as published</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-clonus</code> (E9) as published</dd></div>
               <div><dt>Reference (licence)</dt><dd>Wallace, Ross and Thomas (2012), 14 people with a chronic cervical spinal cord injury (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>2.46 Hz and 2.9° from peak to peak, sustained while the torque is held, against 5.4 ± 0.9 Hz (4.5–7.0) and 10 ± 3°; 3.58 Hz with the twitches of the triceps 0.6 times as long; with the twitch of the whole triceps in the range of people, 2.42 to 2.87 Hz over 18 points of gain (0.6 to 2.0 µS), stiffness of the joint (20 to 80 N·m/rad) and viscosity (0.3 to 2.2 N·m·s/rad); 3.0 to 3.4 Hz with the twitches of a chronically paralysed muscle; 4.4 to 4.8 Hz only with the reflex in the gastrocnemii alone and those twitches</dd></div>
               <div><dt>Condition</dt><dd>seeds 1 and 2, step 0.05 and 0.025 ms, 6 and 10 s, the cycles from 3 s; the map of section <a href="https://github.com/remoto-simulator/remoto/blob/v4.9.0/docs/model-notes/afferents-and-reflexes.md#281-the-twitch-of-the-whole-muscle-and-the-gain-the-stiffness-and-the-viscosity-together" target="_blank" rel="noopener">28.1</a>, seed 1, 5 s, its best point also with seed 2 and a step of 0.025 ms</dd></div>
@@ -1517,7 +1517,7 @@
             <p class="vm-measure">Rate of the fasciculation potentials on the surface EMG at rest, SOL</p>
             <p class="vm-status"><span class="vm-st vm-st-reproduces">reproduces</span> <span class="vm-st-text">reproduces, by the choice of the rate: the rate is an input, and the EMG gives back the rate programmed</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>projectfr-h-reflex-m-wave</code> with the nerve off; <code>fasciculationRate</code> 0.001</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-h-reflex-m-wave</code> with the nerve off; <code>fasciculationRate</code> 0.001</dd></div>
               <div><dt>Reference (licence)</dt><dd>Bashford et al. (2020), the gastrocnemius in ALS (published values)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>51.5 potentials a minute, against a baseline of 51.8 (strong muscles 79.7, weak 23.8; BFS 15.5); 54.0 programmed, the 95% of the Poisson counts 44.0 to 64.5</dd></div>
               <div><dt>Condition</dt><dd>runs of 30 s, seeds 1 to 4, subject 1, step 0.05 ms; EMG without noise, a potential from 0.1 µV</dd></div>
@@ -1550,7 +1550,7 @@
             <p class="vm-measure">Area of an epoch of 300 ms of the surface EMG of the TA in its strongest contraction, which the index of the number of motor units (MUNIX) asks to be above 20 mV·ms</p>
             <p class="vm-status"><span class="vm-st vm-st-does-not-reproduce">does not reproduce</span></p>
             <dl class="vm-fields">
-              <div><dt>Scenario</dt><dd><code>recruitment-ta-trapezoid</code> with the tract constant at 250 spikes/s, the maximal contraction of the scenarios, and at 1000</dd></div>
+              <div><dt>Scenario</dt><dd><code>legacy-trapezoid-ta</code> with the tract constant at 250 spikes/s, the maximal contraction of the scenarios, and at 1000</dd></div>
               <div><dt>Reference (licence)</dt><dd>the criterion of Zhou, Li and Rymer (2012) (published value)</dd></div>
               <div class="vm-result"><dt>Result: ReMoto against the reference</dt><dd>10.4 to 11.8 mV·ms at 250 spikes/s, so no epoch passes; 34.3 at 1000, with the whole pool firing</dd></div>
               <div><dt>Condition</dt><dd>subjects 1 to 3 at 250 and 1 at 1000, seed 1, step 0.05 ms, the EMG without noise</dd></div>

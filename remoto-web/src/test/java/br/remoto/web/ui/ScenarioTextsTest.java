@@ -148,10 +148,9 @@ class ScenarioTextsTest {
     }
 
     /**
-     * Every title the page shows starts with a capital letter, in both languages (01/12/2026: the
-     * sixteen of projectFR started with "projectFR -", and "variability_gamma" and
-     * "identSOLRenshaw" with a lower case). The scenario files keep their names: a failure here is
-     * the display, not the data.
+     * Every title the page shows starts with a capital letter, in both languages (01/12/2026: two of the
+     * original database started with a lower case). The scenario files keep their names: a failure here
+     * is the display, not the data.
      */
     @Test
     void everyTitleShownStartsWithACapital() throws IOException {
@@ -254,8 +253,42 @@ class ScenarioTextsTest {
         }
     }
 
+    /**
+     * The former title of each scenario that issue #193 gave another is in its origin, and is the one that
+     * {@link ScenarioTexts#FORMER_TITLES} leads from to the title it has now. A run made before, under the
+     * former id and title, is shown under the new title, and the search finds the scenario by both.
+     */
+    @Test
+    void theFormerTitlesAndIdsLeadToTheScenario(@org.junit.jupiter.api.io.TempDir Path data) {
+        var catalog = new br.remoto.storage.scenario.PublicScenarioCatalog(
+                new br.remoto.storage.DataLayout(data, SCENARIOS), new br.remoto.storage.JsonCodec());
+        Map<String, String> titles = new java.util.TreeMap<>();
+        catalog.origins().forEach((id, origin) -> {
+            if (origin.title() != null) {
+                titles.put(origin.title(), catalog.find(id).orElseThrow().name());
+            }
+        });
+        assertThat(new java.util.TreeMap<>(ScenarioTexts.FORMER_TITLES)).isEqualTo(titles).hasSize(12);
+
+        ScenarioTexts texts = new ScenarioTexts(catalog);
+        java.util.Locale before = org.springframework.context.i18n.LocaleContextHolder.getLocale();
+        try {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(java.util.Locale.forLanguageTag("pt-BR"));
+            assertThat(texts.runName(run("remoto-38-identsol", "IdentSOL"))).isEqualTo("Identificação: sóleo");
+            assertThat(texts.runName(run("remoto-38-identsol", "IdentSOL"), catalog.list())).isEqualTo("Identificação: sóleo");
+            assertThat(texts.search(catalog.find("legacy-identification-soleus").orElseThrow()))
+                    .contains("legacy-identification-soleus", "remoto-38-identsol", "identsol ", "identificação: sóleo");
+        } finally {
+            org.springframework.context.i18n.LocaleContextHolder.setLocale(before);
+        }
+    }
+
     private static br.remoto.storage.run.RunManifest run(String storedName) {
-        return new br.remoto.storage.run.RunManifest("r1", "u", "projectfr-h-reflex-m-wave", storedName, null, 1,
+        return run("legacy-h-reflex-m-wave", storedName);
+    }
+
+    private static br.remoto.storage.run.RunManifest run(String scenarioId, String storedName) {
+        return new br.remoto.storage.run.RunManifest("r1", "u", scenarioId, storedName, null, 1,
                 "legacy", br.remoto.storage.run.RunStatus.DONE, java.time.Instant.now(), null, null, null, false);
     }
 

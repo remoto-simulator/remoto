@@ -1,7 +1,11 @@
 {
   "id" : null,
   "name" : "H-reflex and M-wave curve, doubled Ia gain (spasticity model)",
-  "description" : "projectfr-h-reflex-m-wave-ia-calibrated with the Ia synapses on the motoneurons of the triceps surae at twice their conductance (the 27 rows AF Ia-MN between SOL, MG and LG, 330 to 660 nS), as a teaching model of the hyperreflexia of spasticity (issue #113). That spasticity raises the H reflex through the gain of this synapse alone is a choice of the scenario and a hypothesis, not a fit to patients: in spasticity the excitability of the motoneurons, their persistent inward currents and the presynaptic inhibition of the Ia afferents change too. In the hm protocol of remoto sweep (the posterior tibial nerve from 2 to 30 mA in steps of 0.5 mA, seed 1, step 0.05 ms), the H reflex of the soleus is 1.10 mV at 4 mA, where projectfr-h-reflex-m-wave-ia-calibrated has none; Hmax is 12.40 mV at 6 mA with 835 motoneurons, against 7.62 mV at 11.5 mA with 648; and Hmax/Mmax is 0.77 against 0.48, whose healthy people (Krenn et al., 2026) have medians of 0.47 to 0.54. The M wave is the same, Mmax 16.05 mV at 30 mA. Everything else is projectfr-h-reflex-m-wave-ia-calibrated.",
+  "description" : "h-reflex-m-wave with the Ia synapses on the motoneurons of the triceps surae at twice their conductance (the 27 rows AF Ia-MN between SOL, MG and LG, 330 to 660 nS), as a teaching model of the hyperreflexia of spasticity (issue #113). That spasticity raises the H reflex through the gain of this synapse alone is a choice of the scenario and a hypothesis, not a fit to patients: in spasticity the excitability of the motoneurons, their persistent inward currents and the presynaptic inhibition of the Ia afferents change too. In the hm protocol of remoto sweep (the posterior tibial nerve from 2 to 30 mA in steps of 0.5 mA, seed 1, step 0.05 ms), the H reflex of the soleus is 1.10 mV at 4 mA, where h-reflex-m-wave has none; Hmax is 12.40 mV at 6 mA with 835 motoneurons, against 7.62 mV at 11.5 mA with 648; and Hmax/Mmax is 0.77 against 0.48, whose healthy people (Krenn et al., 2026) have medians of 0.47 to 0.54. The M wave is the same, Mmax 16.05 mV at 30 mA. Everything else is h-reflex-m-wave.",
+  "origin" : {
+    "name" : "h-reflex-spasticity",
+    "source" : "ReMoto 4, #113"
+  },
   "schemaVersion" : 1,
   "seed" : 1,
   "durationMs" : 50.0,

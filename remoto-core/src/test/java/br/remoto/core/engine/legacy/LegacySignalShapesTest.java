@@ -29,7 +29,7 @@ class LegacySignalShapesTest {
             .build();
 
     private Scenario stretch() throws IOException {
-        return mapper.readValue(Files.readAllBytes(SCENARIOS.resolve("estiramento-tornozelo.json")), Scenario.class);
+        return mapper.readValue(Files.readAllBytes(SCENARIOS.resolve("legacy-stretch-reflex.json")), Scenario.class);
     }
 
     /** The stretch scenario with its joint-angle signal changed: shape, tfin and width. */

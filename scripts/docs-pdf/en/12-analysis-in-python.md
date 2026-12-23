@@ -14,7 +14,7 @@ pip install "./python[analysis]" matplotlib pandas
 ```
 
 The numbers shown are those of real simulations: the soleus contraction (scenario A1) with 2 s simulated
-and the seed of the scenario, the H reflex (scenario B1) and the force task of `aidp-force-task-s0`, with
+and the seed of the scenario, the H reflex (scenario B1) and the force task of `legacy-force-task`, with
 the engine version
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`. With another engine version or another
 seed, yours will be different.
@@ -226,11 +226,11 @@ several seconds.
 
 ## The force task: mean and median frequencies of the EMG, and synchrony
 
-Cardoso de Oliveira, Watanabe and Kohn (2022), the study of the `aidp-*` scenarios, measured the soleus
+Cardoso de Oliveira, Watanabe and Kohn (2022), the study of the ReMoto_AIDP scenarios, measured the soleus
 in the force task from 4 to 10 s: the mean (MNF) and the median (MDF) frequencies of the spectrum of the
 EMG, and the population synchrony index (PSI) of Yao, Fuglevand and Enoka (2000). `emg_spectrum` and
 `population_synchrony` compute them with the definitions of those papers. The simulation is the scenario
-`aidp-force-task-s0` with its 12 s and its seed (`remoto run scenarios/aidp-force-task-s0.json -o
+`legacy-force-task` with its 12 s and its seed (`remoto run scenarios/legacy-force-task.json -o
 results/force-task`).
 
 ```python
@@ -294,8 +294,8 @@ frequency: from 0 to 5 Hz the common drive that the force follows, from 15 to 30
 to the cortex. `cumulative_coherence` splits the active units of a muscle at random into two halves,
 or takes as many from each of two muscles with `other=`, and averages over 100 draws; the defaults are
 the processing of Negro, Yavuz and Farina (2016), windows of 1 s without overlap. The simulation is the
-scenario `projectfr-force-variability`, the triceps surae driven by 400 descending axons, with its 16 s
-and its seed (`remoto run scenarios/projectfr-force-variability.json -o results/force-variability`).
+scenario `legacy-force-variability`, the triceps surae driven by 400 descending axons, with its 16 s
+and its seed (`remoto run scenarios/legacy-force-variability.json -o results/force-variability`).
 
 ```python
 from pyremoto import Run, cumulative_coherence
@@ -366,7 +366,7 @@ The sweep writes two files: `sweep.csv`, with one row per simulation, and, with 
 `sweep-summary.csv`, with the mean and the confidence interval of each measure for each value.
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --values 10,12,14,16,20 --seeds 3 -o results/hm
+remoto sweep scenarios/legacy-h-reflex-m-wave.json --protocol hm --values 10,12,14,16,20 --seeds 3 -o results/hm
 ```
 
 ```python
@@ -444,7 +444,7 @@ Running the same scenario with several seeds and summarizing one measure:
 from pyremoto import Scenario, run_local
 from scipy import stats
 
-scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 values = []
 for seed in range(1, 6):
     run = run_local(scenario, duration_ms=2000, seed=seed)

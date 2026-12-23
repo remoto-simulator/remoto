@@ -28,12 +28,12 @@ import static org.assertj.core.api.Assertions.within;
  * <p>A gamma process of order {@code n} has intervals with a coefficient of variation of
  * {@code 1/sqrt(n)}: 0.316 for order 10, 1 for order 1. As in {@link DescendingTractGammaOrderTest},
  * the coefficient is measured fibre by fibre and the median taken over the 400 fibres of
- * {@code aidp-force-task-s0}, built and stepped as the engine does; the windows skip the first
+ * {@code legacy-force-task}, built and stepped as the engine does; the windows skip the first
  * 200 ms after the start and after the change, where an interval drawn before is still running.
  */
 class TractOrderSeriesTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "aidp-force-task-s0.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-force-task.json");
     private static final String TRACT = "DT:CM_ext";
     private static final double TOLERANCE = 0.05;
 

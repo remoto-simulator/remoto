@@ -25,7 +25,7 @@ import java.util.function.Consumer;
 /**
  * The measurement behind the isolated units of section 15.1 of {@code MODEL-NOTES.md} (issue #160):
  * what sets the rate at which a slow motoneuron of the tibialis anterior starts to fire. The
- * motoneurons are five S units of the public scenario A11 ({@code recruitment-ta-trapezoid}), built by
+ * motoneurons are five S units of the public scenario A11 ({@code legacy-trapezoid-ta}), built by
  * the factory of the engine and driven alone by a current in the soma, with no synapse and no noise.
  * The scenario is changed one thing at a time ({@link #VARIANTS}): the slow potassium conductance
  * ({@code gKQ}: the same in every S unit, its closing rate {@code BETA} or its {@code GMAX} scaled),
@@ -188,7 +188,7 @@ class RecruitmentRateSurveyTest {
     /** The S motoneurons {@link #UNITS} of the tibialis anterior of A11, with the change of the variant. */
     static List<Motoneuron> motoneurons(Variant v) throws Exception {
         JsonMapper mapper = JsonMapper.builder().build();
-        JsonNode root = mapper.readTree(Files.readAllBytes(Path.of("..", "scenarios", "recruitment-ta-trapezoid.json")));
+        JsonNode root = mapper.readTree(Files.readAllBytes(Path.of("..", "scenarios", "legacy-trapezoid-ta.json")));
         v.edit().accept(root.get("legacy").get("tables"));
         Scenario scenario = new JsonCodec().fromBytes(mapper.writeValueAsBytes(root), Scenario.class);
         Configuration conf = LegacyConfigurations.load(LegacyJson.toConfig(scenario.legacy()));

@@ -30,15 +30,15 @@ import static org.assertj.core.api.Assertions.within;
  * Rn0 that of the last S unit of the pool. Checked here: the setting is read per pool and stays in
  * the settings only when it is on; out of its range it is refused; built, the S units keep the
  * conductance of the original and every FR and FF unit gets exactly its weight, with the same
- * synapses drawn. Also the clone {@code recruitment-ta-maximal-calibrated}, which uses it: its pool
+ * synapses drawn. Also the clone {@code maximal-contraction-ta}, which uses it: its pool
  * of the TA sums 674 N of {@code gpeak · twTet}, the maximal force of the Hill muscle.
  */
 class TractSizeWeightTest {
 
     /** The trapezoid of the TA: 350 motoneurons that receive the 400 axons of the tract CM_flex. */
-    private static final String TA = "recruitment-ta-trapezoid";
+    private static final String TA = "legacy-trapezoid-ta";
 
-    private static final String CLONE = "recruitment-ta-maximal-calibrated";
+    private static final String CLONE = "maximal-contraction-ta";
 
     @Test
     void theExponentIsReadPerPoolAndStaysInTheSettingsOnlyWhenOn() throws Exception {

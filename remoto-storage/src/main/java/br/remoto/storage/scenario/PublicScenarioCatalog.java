@@ -17,15 +17,39 @@ import java.util.TreeMap;
 
 /**
  * Cenários públicos (o antigo usuário "guest"): arquivos JSON versionados no Git, só leitura.
- * O id é o nome do arquivo, por exemplo {@code scenarios/remoto-17-default-soleus-contraction.json}.
+ * O id é o nome do arquivo, por exemplo {@code scenarios/legacy-soleus-contraction.json}.
  */
 public final class PublicScenarioCatalog {
 
     /** The folder, inside that of the public scenarios, of the lists of changes of the calibrated clones. */
     public static final String CALIBRATED = "calibrated";
 
+    /**
+     * What the id of a legacy scenario starts with (issue #193): one with the parameters of the model as
+     * published. The others have calibrated parameters.
+     */
+    public static final String LEGACY = "legacy-";
+
     /** The ending of a list of changes: {@code calibrated/<id of the clone>.diff.json}. */
     public static final String DIFF = ".diff.json";
+
+    /**
+     * Where a public scenario comes from, the field {@code origin} of its file (issue #193). It is about
+     * the public scenario and not about what it simulates, so it is not part of {@link Scenario}: a copy
+     * and the configuration kept with a run do not carry it.
+     *
+     * @param name   the id it had until release 4.9.0, or null for one that is newer
+     * @param title  the title it had, when that changed too; otherwise null
+     * @param source "ReMoto" for the original database, or the program, with the example, subject or issue
+     * @param number the number of its configuration in the original database, which papers cite, or null
+     * @param from   the public scenario a calibrated one is written from, or null
+     */
+    public record Origin(String name, String title, String source, Integer number, String from) {
+    }
+
+    /** The file of a scenario, read only for its origin. */
+    private record WithOrigin(Origin origin) {
+    }
 
     private final DataLayout layout;
     private final JsonCodec json;
@@ -75,11 +99,28 @@ public final class PublicScenarioCatalog {
         return signature;
     }
 
+    /** Whether a public scenario is a legacy one, by its id: {@link #LEGACY}. */
+    public static boolean isLegacy(String id) {
+        return id.startsWith(LEGACY);
+    }
+
+    /** The origin of each public scenario, by its id; one whose file has none is not in the map. */
+    public Map<String, Origin> origins() {
+        Map<String, Origin> origins = new TreeMap<>();
+        for (Path file : StorageFiles.filesEndingWith(layout.publicScenariosDir(), ".json")) {
+            Origin origin = json.read(file, WithOrigin.class).origin();
+            if (origin != null) {
+                String name = file.getFileName().toString();
+                origins.put(name.substring(0, name.length() - ".json".length()), origin);
+            }
+        }
+        return Collections.unmodifiableMap(origins);
+    }
+
     /**
      * The calibrated clones and the public scenario each is written from (issue #169): the id of each
-     * {@code calibrated/<id>.diff.json} and its field {@code from}. A scenario is calibrated when it
-     * has that file, the list of the changes made to its original, each with its source; the list of
-     * the page puts it at the top of its group, and the others in "Legacy". The id of a clone whose
+     * {@code calibrated/<id>.diff.json} and its field {@code from}. That file is the list of the
+     * changes made to the original, each with its source. The id of a clone whose
      * scenario is not in the folder is kept too: who reads the map asks only for the ones it shows.
      */
     public Map<String, String> calibratedFrom() {

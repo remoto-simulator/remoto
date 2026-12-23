@@ -43,7 +43,7 @@ class ResultViewsTest {
         JsonMapper mapper = JsonMapper.builder().build();
         @SuppressWarnings("unchecked")
         Map<String, Object> m = mapper.readValue(Files.readAllBytes(
-                repo.resolve("scenarios/remoto-17-default-soleus-contraction.json")), LinkedHashMap.class);
+                repo.resolve("scenarios/legacy-soleus-contraction.json")), LinkedHashMap.class);
         @SuppressWarnings("unchecked")
         Map<String, Object> legacy = (Map<String, Object>) m.get("legacy");
         legacy.put("settings", Map.of("cdMuscleModel", "hill", "cdJointModel", "pendulum"));

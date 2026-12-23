@@ -41,7 +41,7 @@ and the variance-based indices of Sobol, from `pyremoto.sensitivity` (numpy only
 `remoto sweep --design` (issue #121). `python/examples/disease_sensitivity.py` regenerates every
 number below.
 
-- **The exams**, two scenarios built from `projectfr-h-reflex-m-wave`. `cmap`: a supramaximal pulse
+- **The exams**, two scenarios built from `legacy-h-reflex-m-wave`. `cmap`: a supramaximal pulse
   (25 mA, 1 ms) at 5 ms on the posterior tibial and on the common peroneal nerve, with the
   motoneurons of the tibialis anterior switched on, 70 ms: the M wave of the soleus and that of the
   tibialis anterior. `h`: the H reflex of the soleus alone, 20 mA on the posterior tibial nerve,
@@ -56,8 +56,8 @@ number below.
 |---|---|---|
 | `loss`: the fraction of the motoneurons lost, from the largest one (`motoneuronLoss`, issue #80) | 0 to 0.9 | 0 to 100% in the model of loss and collateral reinnervation of Sleutjes et al. (2023, J Neural Eng, doi:10.1088/1741-2552/acfe9d), cut at 90% so that units remain |
 | `reinnervation`: the fraction of the fibres of the lost units that the others adopt (issue #91) | 0 to 1 | the same |
-| `velocity_mean` and `velocity_sd`: the truncated Gaussian of the velocities of the motor axons (issue #86), truncated at 5 and 53 m/s | 13 to 48.5 m/s; 3.3 to 7.5 m/s | from the healthy subject to the slowest of the three of the `aidp-*` scenarios (Cardoso de Oliveira, Watanabe and Kohn, 2022) |
-| `block`: the fraction of the axons that remain that is blocked, from the slowest one | 0 to 0.65 | the subject with the block (`aidp-*-s2`) of the same study |
+| `velocity_mean` and `velocity_sd`: the truncated Gaussian of the velocities of the motor axons (issue #86), truncated at 5 and 53 m/s | 13 to 48.5 m/s; 3.3 to 7.5 m/s | from the healthy subject to the slowest of the three of the ReMoto_AIDP scenarios (Cardoso de Oliveira, Watanabe and Kohn, 2022) |
+| `block`: the fraction of the axons that remain that is blocked, from the slowest one | 0 to 0.65 | the subject with the block (S2) of the same study |
 
   The block is counted over the axons that remain, as an exam sees it, and the run gets
   `axonConductionBlock` = `block` × (1 − `loss`). The block of the scenario counts over the whole pool
@@ -140,7 +140,7 @@ spread of the velocities).
 - **The block of ReMoto is along the whole axon**, not at a site, so a distal and a proximal pulse see
   the same block, and the comparison that defines a conduction block in an exam (the amplitude lost
   between the two) cannot be made. Here the block only appears as the loss of the smallest units.
-- The Ia afferents keep their velocities, as in the `aidp-*` scenarios; slower afferents would delay
+- The Ia afferents keep their velocities, as in the ReMoto_AIDP scenarios; slower afferents would delay
   the H reflex too. The reflex is that of the full Ia volley, without M wave or collision, and not
   the largest reflex of a recruitment curve. The F wave did not exist in ReMoto when this was run (it
   is an option since issue #125, section 20).
@@ -338,7 +338,7 @@ doi:10.1136/jnnp.42.1.42, abstract read). Here a rule that gives that, and the s
   the distribution of their forces (Rafuse, Gordon and Orozco, 1992, J Neurophysiol 68:1261,
   doi:10.1152/jn.1992.68.4.1261, abstract read): the uniform rule is that of a loss at once; the
   rule of the neighbors, that of a progressive disease.
-- **The runs.** The soleus of `projectfr-h-reflex-m-wave` (900 motoneurons, at the positions of its
+- **The runs.** The soleus of `legacy-h-reflex-m-wave` (900 motoneurons, at the positions of its
   table `MU_POSITION`, the same with every seed), a run of 1 ms for the table of its motor units,
   with the seeds of the subject 1 to 5, which draw the neighbors. For each seed, the healthy pool
   and the losses 0.1, 0.25, 0.5, 0.75 and 0.9 with the fractions 0.65 (the middle of the
@@ -436,7 +436,7 @@ leaves the distal one whole, and a slowing between them delays the proximal one 
 `Motoneuron.setLatencies` takes as the minimum of 0.01 m/s, tens of seconds to the end plate.
 
 **The simulation confirms the reading of the code: the block of before acts at every point.**
-`AxonSegmentOptionTest` runs `projectfr-h-reflex-m-wave` (its seed, step 0.05 ms, 30 ms) with the
+`AxonSegmentOptionTest` runs `legacy-h-reflex-m-wave` (its seed, step 0.05 ms, 30 ms) with the
 pulse at 40 mA, which recruits every motor axon of the soleus (the M wave is the same from 25 mA up),
 and the stimulus at two points of the posterior tibial nerve, which runs 0.8 m from the end plate to
 the spinal entry: at 0.2 m from the end plate, the point of the scenario, and at 0.08 m. The M wave is
@@ -546,7 +546,7 @@ Each test starts from an axon at rest, so there is no memory of the test before.
 M wave. In ReMoto every axon of a kind has the same channels and its threshold scales the stimulus, so
 the axon at the target sees a conditioning current as the same share of its own threshold, and the
 change of threshold in percent is that of one node (`ThresholdTrackingTest` checks it on 21 axons of 5
-to 15 mA, to 0.1). The engine agrees: in `projectfr-h-reflex-m-wave` with the node in the nerve PTN,
+to 15 mA, to 0.1). The engine agrees: in `legacy-h-reflex-m-wave` with the node in the nerve PTN,
 pulses of 1, 0.4 and 0.2 ms at the intensities that the tracked ratios make equal (those of 11, 12, 13,
 14 and 16 mA at 1 ms; 36 °C, `pulseSteps` "width", seed 1) recruit exactly the same units of the
 soleus: 4, 54, 204, 339 and 617 of 900. The M wave of the longer pulse is up to 9% smaller, since its
@@ -685,7 +685,7 @@ the middle of the axon or in the roots, and several origins in one axon; a rate 
 time, with the contraction or with the course of the disease; and, with the node of Ranvier at the
 point of the stimulus, the refractoriness that the passage of a discharge leaves at the node.
 
-**The tests** (`FasciculationTest`, the soleus at rest in `projectfr-h-reflex-m-wave` with the nerve
+**The tests** (`FasciculationTest`, the soleus at rest in `legacy-h-reflex-m-wave` with the nerve
 off, where its 900 motoneurons never fire and the EMG is exactly 0; seed 1, step 0.05 ms):
 
 - a rate of 0, with either origin, gives the outputs of the scenario without the keys, bit for bit;
@@ -710,7 +710,7 @@ off, where its 900 motoneurons never fire and the EMG is exactly 0; seed 1, step
 - the keys are kept in `settings` and come back; the defaults are not stored; −1, 101 and `"soma"` are
   refused.
 
-**The measures** (`python/examples/fasciculations.py`). The soleus at rest: `projectfr-h-reflex-m-wave`
+**The measures** (`python/examples/fasciculations.py`). The soleus at rest: `legacy-h-reflex-m-wave`
 with the nerve off, its 900 motoneurons, the seed of the subject 1, runs of 30 s with the seeds of the
 run numbered from 1, step 0.05 ms, the EMG without noise (`emg-bruto-SOL`). A potential starts where
 the EMG leaves 0.1 µV after 1 ms or more within it; a potential is alone with no other discharge of the
@@ -767,7 +767,7 @@ fires the same axons.
   axon of the nerve draws its threshold again at each pulse, T · (1 + spread · z), with T its own threshold
   and z a standard normal draw of a generator of its own, derived from the seed of the run, so no other draw
   of the run changes. It goes with the threshold by current and with that by charge.
-- **What it does.** `projectfr-h-reflex-m-wave`, one pulse of 1 ms on the PTN at 12 mA, the subject fixed
+- **What it does.** `legacy-h-reflex-m-wave`, one pulse of 1 ms on the PTN at 12 mA, the subject fixed
   (`subjectSeed` 1), seeds 1 to 6 of the run. Without it, the same 55 motor axons of the soleus fire in every
   run. With 0.0165, 55.7 on average (55.5 from the Gaussian and the thresholds of the axons): 34 fire in all
   six runs and 81 in at least one. At 60 mA, above every threshold, the outputs are identical with and
@@ -821,7 +821,7 @@ person goes in as a run does.
 
 ### 31.3 Against the number of the model
 
-**The runs** (`python/examples/motor_unit_number.py`). The TA of `recruitment-ta-trapezoid` (350 units; the
+**The runs** (`python/examples/motor_unit_number.py`). The TA of `legacy-trapezoid-ta` (350 units; the
 threshold by current), subjects 1 to 3 (`subjectSeed`). A quarter, half or three quarters of the motoneurons
 are lost, the largest first, and the units that stay adopt none or all of the orphan fibers, every one the
 same share (section 19 has the other rule). Step 0.05 ms, engine `remoto-legacy-…-pls1-flt1`.

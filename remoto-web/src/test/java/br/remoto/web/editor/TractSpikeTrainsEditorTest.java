@@ -23,8 +23,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class TractSpikeTrainsEditorTest {
 
-    private static final Path C9 = Path.of("..", "scenarios", "descending-command-common-input.json");
-    private static final Path A5 = Path.of("..", "scenarios", "projectfr-descending-command.json");
+    private static final Path C9 = Path.of("..", "scenarios", "legacy-imported-spike-trains.json");
+    private static final Path A5 = Path.of("..", "scenarios", "legacy-motor-unit-pool.json");
     private static final String TRACT = "Direct corticomotor (CM_ext)";
     private static final int INPUTS = 0;
     private static final int TRAINS = 3;

@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class SpindleMassOptionTest {
 
     /** A public scenario that integrates the spindle: the imposed perturbation of the ankle. */
-    private static final String ANKLE = "ankle-position-perturbations";
+    private static final String ANKLE = "legacy-ankle-perturbations";
 
     @Test
     void theChoiceStaysInTheSettingsAndOnlyWhenItIsNotTheOriginal() throws Exception {

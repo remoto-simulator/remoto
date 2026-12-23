@@ -36,15 +36,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * each afferent; the connections, as the total conductance each neuron receives in each of its four
  * groups of synapses and the number of synapses it makes; and, for each motor unit, its position, the
  * curve, amplitude and duration of its MUAP, its attenuation and its widening. The scenario is the M
- * wave of {@code projectfr-h-reflex-m-wave}, with the random positions of the motor units
+ * wave of {@code legacy-h-reflex-m-wave}, with the random positions of the motor units
  * ({@code muDistribution} 2), the MUAP of the Fortran and the truncated Gaussian of the velocities in
  * the soleus, so that every kind of draw of the subject is taken. The trials are compared in a run,
  * where they show: its spikes.
  */
 class SubjectSeedTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
-    private static final String COMMAND = "projectfr-descending-command";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
+    private static final String COMMAND = "legacy-motor-unit-pool";
 
     /** Every kind of draw of the subject on: random positions, the MUAP of the Fortran, the Gaussian. */
     private static final Map<String, Object> EVERY_DRAW = Map.of(
@@ -123,7 +123,7 @@ class SubjectSeedTest {
 
     /**
      * The trials of one subject differ: the descending command, the afferents and the noise stay with
-     * the seed of the run. The command of {@code projectfr-descending-command} is a gamma process. The
+     * the seed of the run. The command of {@code legacy-motor-unit-pool} is a gamma process. The
      * tables of the neurons and of the motor units, which the run writes from its build, are the same.
      */
     @Test

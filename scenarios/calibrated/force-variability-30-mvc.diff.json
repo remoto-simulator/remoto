@@ -1,0 +1,20 @@
+{
+  "from": "legacy-force-variability",
+  "origin": {"name": "projectfr-force-variability-30-calibrated", "source": "ReMoto 4"},
+  "name": "Force variability with the 30% MVC command of 2013 (calibrated)",
+  "description": "A calibrated clone of legacy-force-variability (issue #139): the same triceps surae with the ankle isometric, with only the descending command changed to that of Watanabe et al. (2013) for 30% of the maximal voluntary contraction. The 400 axons of CM_ext fire at 125 spikes/s in a gamma process of order 4, instead of 140 spikes/s of the same order (issue #95, MODEL-NOTES.md section 11). Over 6 to 16 s, in seeds 1 to 4, the torque is 35.3% of the maximal torque of the model, above the 30% the command is named after, and its standard deviation is 0.31% (0.25 to 0.43 over the seeds) of the maximal torque, against a median of 0.37% (quartiles 0.30 and 0.43) in the 17 people of Hug et al. (2021) at 30%. That row of the validity matrix reproduces. In the same runs the coherence of a few units within a muscle, the CV of their interspike intervals and their rates do not: about 0.1 against 0.3 to 0.65, 0.05 against 0.10 to 0.18, and higher rates than the people. Everything else is legacy-force-variability.",
+  "tables": [
+    {
+      "table": "DESCENDING_COMMANDS",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "AMP": 125.0
+      },
+      "rows": 1,
+      "why": "the rate of the command of Watanabe et al. (2013) for 30% MVC (issue #95, MODEL-NOTES.md section 11)"
+    }
+  ]
+}

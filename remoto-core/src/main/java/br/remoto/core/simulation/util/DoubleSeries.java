@@ -9,7 +9,7 @@ import java.util.AbstractList;
  * um objeto na heap (cabeçalho, referência para o rótulo e dois {@code double}), cerca de 48
  * bytes, contra os 16 bytes de dois {@code double} em vetores paralelos. Numa simulação de 30 s
  * com passo de 0,05 ms são 600 mil amostras por série, e o cenário
- * {@code remoto-25-position-task} chegava a 9,8 GB de memória viva por causa disso.
+ * {@code legacy-position-task-ia} chegava a 9,8 GB de memória viva por causa disso.
  *
  * <p>Continua sendo uma {@code List<Signal>} para que os leitores — {@code LegacyResults} e
  * {@code LegacyOutputs}, que percorrem a lista e testam {@code instanceof Signal} — não mudem.

@@ -22,14 +22,14 @@ import static org.assertj.core.api.Assertions.within;
 /**
  * The fluctuation of the threshold of each axon from one stimulus to the next (scenario settings
  * "nerveStimulus", {@code thresholdFluctuation}, issue #127; "The threshold of the axon from one
- * stimulus to the next" in MODEL-NOTES.md). The runs are those of {@code projectfr-h-reflex-m-wave},
+ * stimulus to the next" in MODEL-NOTES.md). The runs are those of {@code legacy-h-reflex-m-wave},
  * one pulse of 1 ms on the posterior tibial nerve at 5 ms, with the seed of the subject fixed
  * (issue #123), so the threshold of each axon is the same in every run and only the seed of the run,
  * which draws the fluctuation, changes.
  */
 class ThresholdFluctuationTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
 
     /** The probability of a response against the intensity is the cumulative Gaussian of Hales et al. (2004). */
     @Test

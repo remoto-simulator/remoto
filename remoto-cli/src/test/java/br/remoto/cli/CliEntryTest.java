@@ -49,7 +49,7 @@ class CliEntryTest {
      */
     @Test
     void runRefusesAFolderThatIsNotEmpty() throws Exception {
-        Path scenario = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+        Path scenario = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
         Path used = Files.createDirectories(tmp.resolve("used"));
         Files.writeString(used.resolve("manifest.json"), "{}");
         assertThat(RemotoCli.commandLine().execute("run", scenario.toString(), "-o", used.toString(),
@@ -76,6 +76,15 @@ class CliEntryTest {
         }
     }
 
+    /** The former name of a scenario that was renamed (issue #193) is answered with the new one. */
+    @Test
+    void theFormerNameOfAScenarioSaysTheNewOne() {
+        assertThat(RemotoCli.former(Path.of("..", "scenarios", "aidp-force-task-s1.json")))
+                .isEqualTo("o cenário aidp-force-task-s1 (G2) agora se chama legacy-force-task-demyelinated. A última"
+                        + " versão com o nome antigo é a 4.9.0.");
+        assertThat(RemotoCli.former(Path.of("..", "scenarios", "legacy-force-task-demyelinated.json"))).isNull();
+    }
+
     /**
      * A public scenario that left (issue #195): the file is not there, and every command that reads one
      * says what to use instead, and not only that it could not read it. A copy kept from an earlier
@@ -84,7 +93,7 @@ class CliEntryTest {
     @Test
     void theFileOfAScenarioThatLeftSaysWhatToUseInstead() throws Exception {
         String file = Path.of("..", "scenarios", "remoto-16-recruitment-calibrated.json").toString();
-        String notice = "o cenário remoto-16-recruitment-calibrated (A32) foi retirado. Use remoto-16-recruitment no"
+        String notice = "o cenário remoto-16-recruitment-calibrated (A32) foi retirado. Use legacy-recruitment-ramp no"
                 + " lugar. A última versão que o tem é a 4.9.0.";
         for (List<String> command : List.of(List.of("run", file, "-o", tmp.resolve("r").toString()),
                 List.of("sweep", file, "--param", "seed", "--values", "1,2", "-o", tmp.resolve("s").toString()),
@@ -104,7 +113,7 @@ class CliEntryTest {
             assertThat(exit).as(command.getFirst()).isEqualTo(2);
             assertThat(said.toString(StandardCharsets.UTF_8)).as(command.getFirst()).contains(notice);
         }
-        Path kept = Files.copy(Path.of("..", "scenarios", "remoto-16-recruitment.json"),
+        Path kept = Files.copy(Path.of("..", "scenarios", "legacy-recruitment-ramp.json"),
                 tmp.resolve("remoto-16-recruitment-calibrated.json"));
         assertThat(RemotoCli.commandLine().execute("validate", kept.toString())).as("a copy that someone kept").isZero();
     }

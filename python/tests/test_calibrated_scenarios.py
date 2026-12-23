@@ -1,6 +1,6 @@
 """The calibrated scenarios are their original and their diff, and nothing else (issue #139).
 
-Each ``scenarios/<id>-calibrated.json`` is written by ``scripts/calibrated-scenarios.py`` from
+Each scenario with a file of differences is written by ``scripts/calibrated-scenarios.py`` from
 ``scenarios/calibrated/<id>.diff.json``. Here every clone is built again and compared with the file
 in ``scenarios/``, so a clone edited by hand, or an original fixed without running the script, fails.
 """
@@ -20,9 +20,9 @@ _spec.loader.exec_module(calibrated)
 
 DIFFS = calibrated.diffs()
 # originals not written by the printer of the server: their clones are, from the same data
-# (projectfr-ankle-impedance, issue #170: one point of its imposed angle is -0.000254, which the printer
+# (legacy-ankle-impedance, issue #170: one point of its imposed angle is -0.000254, which the printer
 # writes -2.54E-4)
-WRITTEN_ELSEWHERE = {"bistability-spasticity", "projectfr-ankle-impedance"}
+WRITTEN_ELSEWHERE = {"legacy-bistability", "legacy-ankle-impedance"}
 
 
 def _text(path: Path) -> str:
@@ -31,31 +31,31 @@ def _text(path: Path) -> str:
 
 def test_there_are_the_clones_of_the_first_batch():
     assert [p.name[: -len(calibrated.SUFFIX)] for p in DIFFS] == [
-        "aidp-position-task-s0-ageing-calibrated",
-        "ankle-clonus-calibrated",
-        "ankle-position-perturbations-calibrated",
-        "delta-f-ta-triangle-ageing-calibrated",
-        "delta-f-ta-triangle-calibrated",
-        "projectfr-force-variability-10-calibrated",
-        "projectfr-force-variability-30-calibrated",
-        "projectfr-force-variability-ageing-calibrated",
-        "projectfr-h-reflex-m-wave-calibrated",
-        "projectfr-h-reflex-m-wave-depression-calibrated",
-        "projectfr-h-reflex-m-wave-ia-calibrated",
-        "projectfr-h-reflex-m-wave-root-calibrated",
-        "recruitment-ta-coherence-20-calibrated",
-        "recruitment-ta-maximal-calibrated",
-        "recruitment-triceps-coherence-30-calibrated",
-        "recruitment-triceps-coherence-noise-30-calibrated",
-        "recruitment-triceps-constant-10-calibrated",
-        "recruitment-triceps-constant-10-continuous-calibrated",
-        "recruitment-triceps-constant-20-calibrated",
-        "recruitment-triceps-constant-20-continuous-calibrated",
-        "recruitment-triceps-constant-5-calibrated",
-        "recruitment-triceps-constant-5-continuous-calibrated",
-        "recruitment-triceps-maximal-calibrated",
-        "recruitment-triceps-maximal-torque-calibrated",
-        "recruitment-triceps-trapezoid-calibrated",
+        "ankle-perturbations",
+        "clonus",
+        "coherence-ta-20-mvc",
+        "coherence-triceps-30-mvc-noise",
+        "coherence-triceps-30-mvc",
+        "constant-command-triceps-10-mvc-continuous",
+        "constant-command-triceps-10-mvc",
+        "constant-command-triceps-20-mvc-continuous",
+        "constant-command-triceps-20-mvc",
+        "constant-command-triceps-5-mvc-continuous",
+        "constant-command-triceps-5-mvc",
+        "delta-f-ta-ageing",
+        "delta-f-ta",
+        "force-variability-10-mvc",
+        "force-variability-30-mvc",
+        "force-variability-5-mvc-ageing",
+        "h-reflex-depression",
+        "h-reflex-m-wave-published-ia",
+        "h-reflex-m-wave",
+        "maximal-contraction-ta",
+        "maximal-contraction-triceps-high-tension",
+        "maximal-contraction-triceps",
+        "position-task-ageing",
+        "posterior-root-reflexes",
+        "trapezoid-triceps",
     ]
 
 
@@ -67,14 +67,16 @@ def test_the_clone_is_its_original_with_its_diff(diff):
 
 
 def test_every_calibrated_scenario_has_its_diff():
-    clones = sorted(p.name for p in SCENARIOS.glob("*-calibrated.json"))
-    assert clones == sorted(calibrated.build(d)[0].name for d in DIFFS)
+    # the three scenarios of the teaching tasks have the parameters of B11 and B12, and no diff of their own
+    teaching = {"m-wave-supramaximal.json", "m-wave-motoneuron-loss.json", "h-reflex-spasticity.json"}
+    clones = {p.name for p in SCENARIOS.glob("*.json") if not p.name.startswith("legacy-")} - teaching
+    assert clones == {calibrated.build(d)[0].name for d in DIFFS}
 
 
 @pytest.mark.parametrize("diff", DIFFS, ids=lambda p: p.name)
 def test_every_change_says_where_it_comes_from(diff):
     data = json.loads(diff.read_text(encoding="utf-8"))
-    assert not (SCENARIOS / f"{data['from']}.json").name.endswith("-calibrated.json"), "a clone of a clone"
+    assert data["from"].startswith("legacy-"), "a clone of a clone"
     for change in data.get("tables", []):
         assert change.get("why"), f"{diff.name}: a change of {change['table']} without its source"
     assert sorted(data.get("why", {})) == sorted(data.get("settings", {})), f"{diff.name}: a setting without its source"
@@ -85,7 +87,7 @@ def test_every_change_says_where_it_comes_from(diff):
 def test_the_writer_gives_back_the_original_as_the_server_wrote_it(original):
     # the clone is written as the other public scenarios are, by the printer of the server: the
     # same writer gives back each original byte for byte, but for those written by another
-    # printer (bistability-spasticity, issue #17, and projectfr-ankle-impedance), whose data it gives back
+    # printer (legacy-bistability, issue #17, and legacy-ankle-impedance), whose data it gives back
     text = _text(SCENARIOS / f"{original}.json")
     written = calibrated.dumps(json.loads(text))
     if original in WRITTEN_ELSEWHERE:
@@ -104,13 +106,16 @@ def test_numbers_are_written_as_java_writes_them(value, text):
 
 
 def test_a_change_that_matches_other_rows_than_it_says_is_refused(tmp_path):
-    diff = {"from": "projectfr-force-variability", "name": "x", "description": "x",
+    diff = {"from": "legacy-force-variability", "origin": {"source": "ReMoto 4"}, "name": "x", "description": "x",
             "tables": [{"table": "DESCENDING_COMMANDS", "where": {"CD_NUCLEUS": "DT"}, "set": {"AMP": 1.0},
                         "rows": 1, "why": "a test"}]}
     path = tmp_path / "x.diff.json"
     path.write_text(json.dumps(diff), encoding="utf-8")
     with pytest.raises(ValueError, match="matched 6 rows, not 1"):
         calibrated.build(path)
+    del diff["origin"]
+    with pytest.raises(KeyError, match="no origin"):
+        calibrated.build_text(diff, "x")
 
 
 PROFILES = sorted(calibrated.PROFILES.glob(f"*{calibrated.PROFILE_SUFFIX}"))
@@ -152,7 +157,7 @@ def test_every_value_of_the_ankle_profile_is_that_of_a_calibrated_clone():
 
 
 def test_a_diff_with_a_profile_takes_the_profile_and_then_its_own_changes():
-    diff = json.loads((calibrated.DIFFS / "projectfr-h-reflex-m-wave-root-calibrated.diff.json").read_text(encoding="utf-8"))
+    diff = json.loads((calibrated.DIFFS / "posterior-root-reflexes.diff.json").read_text(encoding="utf-8"))
     alone = json.loads(calibrated.build_text(diff, "root"))["legacy"]
     with_profile = json.loads(calibrated.build_text(dict(diff, profile="ankle"), "root"))["legacy"]
     # the time constant of the roots of the diff wins over that of the nerve of the profile

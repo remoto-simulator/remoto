@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class FortranChoicesFieldsTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "modelo-completo.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-full-model.json");
 
     private static final Scenario COMPLETE = new JsonCodec().read(SCENARIO, Scenario.class);
 

@@ -1,6 +1,6 @@
 """The estimates of the number of motor units against the number of the model (issue #127).
 
-The tibialis anterior of ``recruitment-ta-trapezoid`` (350 motoneurons), with the seed of the subject
+The tibialis anterior of ``legacy-trapezoid-ta`` (350 motoneurons), with the seed of the subject
 fixed, so every run is the same person. In each case a share of the motoneurons is lost, the largest
 first (settings ``motoneuronLoss``), and the units that stay take none or all of the orphan fibers
 (``reinnervation``), so the number and the size of the units are known:
@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from pyremoto import (CmapScan, Scenario, cmap_scan, incremental_mune, munix, run_local,  # noqa: E402
                       staircase_mune)
 
-BASE = Path(__file__).resolve().parents[2] / "scenarios" / "recruitment-ta-trapezoid.json"
+BASE = Path(__file__).resolve().parents[2] / "scenarios" / "legacy-trapezoid-ta.json"
 POOL, NERVE, TRACT = "TA", "CPN", "CM_flex"
 EMG = f"emg-bruto-{POOL}"
 STIMULUS_MS, SCAN_MS = 5.0, 30.0

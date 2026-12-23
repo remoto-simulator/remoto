@@ -87,9 +87,9 @@ The equivalent commands, without the scripts:
 
 # CLI
 ./mvnw -pl remoto-cli -am package -DskipTests
-java -jar remoto-cli/target/remoto-cli.jar run scenarios/remoto-17-default-soleus-contraction.json --duration-ms 500 -o results/test
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/legacy-soleus-contraction.json --duration-ms 500 -o results/test
 # batch protocol: the H/M curve, from 9 to 25 mA (see "Batch protocols")
-java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-h-reflex-m-wave.json --protocol hm --range 9:25:0.5 -o results/hm-curve
 ```
 
 On Windows, use `mvnw.cmd` instead of `./mvnw`. In PowerShell, keep the quotes in
@@ -559,14 +559,14 @@ corrections made since, each with a suffix of its own in the engine version:
   spontaneous firing and that of the cell of the other side; and with both noises of the
   motoneurons on, each motoneuron took one generator only, made for another. Each generator now
   reaches the neuron of its own nucleus with its index, as in the Fortran of the model. With one
-  nucleus and one noise nothing changes; the references of `modelo-completo`, `remoto-34`, `-36`
-  and `-39` were regenerated. `NoiseWiringTest` pins it.
+  nucleus and one noise nothing changes; the references of `legacy-full-model`, C4, C5
+  and A9 were regenerated. `NoiseWiringTest` pins it.
 - **A queue per delay in the groups of synapses (suffix `sqo2`, issue #172):** the synapses of one
   compartment of a neuron share one queue of the spikes received, which the original takes out in
   the order they were fired, so where their delays differ a spike through the short delay waited for
   one fired before it through the long one, and started with it. A group with more than one delay
   now keeps one queue per delay; a group with one delay keeps the queue of the original, spike for
-  spike. Only `modelo-completo` and `projectfr-postural-control` have groups with two delays (the
+  spike. Only `legacy-full-model` and `legacy-postural-control` have groups with two delays (the
   group II interneurons on the motoneurons), and their references were regenerated: in the second
   the body falls 17 to 36 ms later, and in the first the changes stay within the spread of the
   seeds. `SynapseQueuePerDelayTest` pins it; measures in `MODEL-NOTES.md`, section 21.5.
@@ -639,36 +639,36 @@ corrections made since, each with a suffix of its own in the engine version:
 | Test | What it guarantees |
 |---|---|
 | Original database × reference | The 30 configurations of the original database (40 ms, seed = ID) match hashes generated when the configuration was still assembled by the original `ConfigurationDAO` reading from HSQLDB (before that, a test compared the two paths field by field) |
-| Export without HSQLDB | The export reads `remoto.script` directly and reproduces the `remoto-*` scenarios of `scenarios/`, apart from the description, written by hand in those that had none, and the gamma tracts of 24 and 42, published as Poisson (the three of the old site had been exported by HSQLDB) |
-| No NaN in the series | In configurations 17 and 18, no series has NaN or infinity: the tendon organ with no Ib fibers and the normalized force of a muscle with no motor units do not come out; the summary of `projectfr-neural-tract`, with repeated spikes at t = 0, has no infinite frequency (`LegacyEngineTest`) |
-| Complete model | `modelo-completo.json` turns on every element of the model, and each one (muscles, spindles, GTOs, afferents, interneurons, tracts, joint) appears in the outputs |
-| Signals over time | With the imposed angle, the ankle follows the initial angle plus the signal, and the length and the spindles follow it; with the modulated fusimotor drive, nothing changes before the signal starts, and the static one increases the firing of the IIs; in the isolated spindle, the dynamic one increases the Ia on stretch and the static one the II (`SignalsOverTimeTest`, `SpindleTest`); `estiramento-tornozelo.json` imposes the trapezoid |
+| Export without HSQLDB | The export reads `remoto.script` directly and reproduces the scenarios of `scenarios/` that came from it, apart from the description, written by hand in those that had none, and the gamma tracts of 24 and 42, published as Poisson (the three of the old site had been exported by HSQLDB) |
+| No NaN in the series | In configurations 17 and 18, no series has NaN or infinity: the tendon organ with no Ib fibers and the normalized force of a muscle with no motor units do not come out; the summary of `legacy-descending-tract`, with repeated spikes at t = 0, has no infinite frequency (`LegacyEngineTest`) |
+| Complete model | `legacy-full-model.json` turns on every element of the model, and each one (muscles, spindles, GTOs, afferents, interneurons, tracts, joint) appears in the outputs |
+| Signals over time | With the imposed angle, the ankle follows the initial angle plus the signal, and the length and the spindles follow it; with the modulated fusimotor drive, nothing changes before the signal starts, and the static one increases the firing of the IIs; in the isolated spindle, the dynamic one increases the Ia on stretch and the static one the II (`SignalsOverTimeTest`, `SpindleTest`); `legacy-stretch-reflex.json` imposes the trapezoid |
 | Stimulus and afferents | By current, the pulse width does not change who fires; by charge, the 1 ms pulse recruits almost the same axons and the 0.2 ms one none; each width needs the intensity of the Lapicque curve (`LeakyChargeTest`); the chosen gamma order changes the regularity of the afferents, and 0 is that of the original (`NerveAndAfferentOptionsTest`, `AfferentFiberTest`) |
 | Node of Ranvier | At rest, the node sits at the resting state of table 1 of Howells et al. (2012); the threshold of the configuration holds for a 1 ms pulse; the intensity-duration constant comes out of the model, around 0.4 ms in the motor and 0.5 ms in the sensory one; there is refractoriness (`AxonNodeTest`); in the motor one, the 1 ms pulse recruits almost the same axons as the current threshold, and the 0.2 ms one none (`NerveAndAfferentOptionsTest`) |
-| projectFR examples | The 16 `projectfr-*.json` are what the generator produces, and each one validates and runs (`ProjectFrExamplesTest`) |
-| ReMoto_AIDP tasks | The 6 `aidp-*.json` are what the generator produces, and each one validates and runs (`AidpExamplesTest`) |
+| projectFR examples | The 16 scenarios of projectFR are what the generator produces, and each one validates and runs (`ProjectFrExamplesTest`) |
+| ReMoto_AIDP tasks | The 6 scenarios of ReMoto_AIDP are what the generator produces, and each one validates and runs (`AidpExamplesTest`) |
 | Conduction block | With 10% of the nucleus blocked, the 90 slowest motoneurons fire at the soma but carry no spike to the terminal, and the fastest ones do; with the whole nucleus blocked, the soleus produces no force; the fraction is kept in `settings` and comes back on reopening, and outside [0, 1] it is refused (`AxonConductionBlockTest`) |
-| Velocities from a truncated Gaussian | With the soleus of S1 of ReMoto_AIDP (mean 18 m/s, deviation 7.4 m/s, from 5 to 40 m/s), the 900 axons of `projectfr-h-reflex-m-wave` stay inside the window, grow with the index, and have the mean and the deviation of the cut Gaussian (18.62 and 6.86 m/s, by integration); they are the same with another seed, and the other columns of the tables of motoneurons and afferents are those of the run without the key; an afferent takes its own ("SOL:Ia"); the key is kept in `settings`, and a window that cannot be drawn is refused (`AxonVelocityDistributionTest`, `TruncatedGaussianTest`) |
-| Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `projectfr-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `projectfr-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
-| Reinnervation | With 10% of the soleus lost, every unit that stays has the same factor, and its maximum force, summed, is that of the units that stay plus the given fraction of that of the lost ones: with 1 that of the whole pool, in the critically damped, Hill, Raikova and Hill–Raikova muscles; with a pulse of 60 mA on the tibial nerve of `projectfr-h-reflex-m-wave`, the 810 units that stay fire at the same instants, and the M wave and the force before the H reflex are those without reinnervation times the factor, which the table of the motor units shows in the twitch and the MUAP; without a loss the outputs are the same, bit for bit; the fraction is kept in `settings`, and outside [0, 1] it is refused (`ReinnervationTest`) |
+| Velocities from a truncated Gaussian | With the soleus of S1 of ReMoto_AIDP (mean 18 m/s, deviation 7.4 m/s, from 5 to 40 m/s), the 900 axons of `legacy-h-reflex-m-wave` stay inside the window, grow with the index, and have the mean and the deviation of the cut Gaussian (18.62 and 6.86 m/s, by integration); they are the same with another seed, and the other columns of the tables of motoneurons and afferents are those of the run without the key; an afferent takes its own ("SOL:Ia"); the key is kept in `settings`, and a window that cannot be drawn is refused (`AxonVelocityDistributionTest`, `TruncatedGaussianTest`) |
+| Loss of motoneurons | With 10% of the soleus lost, units 811 to 900 fire neither at the soma nor at the terminal in the M wave and the H reflex of `legacy-h-reflex-m-wave`, and their force and EMG are zero; the units that stay fire at the same instants in the M wave, and the tables of motoneurons and motor units are the same, row by row; with the whole pool lost, the Renshaw cells of `legacy-antidromic-stimulation` fire as when the nerve is not stimulated, spike for spike; the fraction is kept in `settings`, and outside [0, 1] it is refused (`MotoneuronLossTest`) |
+| Reinnervation | With 10% of the soleus lost, every unit that stays has the same factor, and its maximum force, summed, is that of the units that stay plus the given fraction of that of the lost ones: with 1 that of the whole pool, in the critically damped, Hill, Raikova and Hill–Raikova muscles; with a pulse of 60 mA on the tibial nerve of `legacy-h-reflex-m-wave`, the 810 units that stay fire at the same instants, and the M wave and the force before the H reflex are those without reinnervation times the factor, which the table of the motor units shows in the twitch and the MUAP; without a loss the outputs are the same, bit for bit; the fraction is kept in `settings`, and outside [0, 1] it is refused (`ReinnervationTest`) |
 | Unequal reinnervation | On pools built in the test, with any loss and fraction, the units that stay adopt the fraction of the maximum of the lost ones, to 1e-12, and a lost unit adopts nothing; one lost unit hands its fibers to eight units, the two largest 0.35 each, then 0.1, 0.03 and 0.02, and with three units that stay the first three weights scaled to 1; another generator gives other shares (`NeighborReinnervationTest`); with 10% of the soleus lost, the same sum of maximum force as with the uniform rule in the critically damped, Hill, Raikova, Hill–Raikova and distribution-moments muscles, with factors that differ and 200 to 600 of the 810 units that stay adopting nothing; with a pulse of 60 mA the units fire at the same instants as with the uniform rule and the table of the motor units is the same but for the twitch and the MUAP, each multiplied by its own factor; `"uniform"` gives the outputs without the key, bit for bit; the rule is kept in `settings` and comes back, `"uniform"` is not stored, and another value is refused (`ReinnervationTest`) |
-| F wave | With probability 1 and without the reflex, every one of the 900 motoneurons of the soleus invaded by a pulse of 60 mA sends one discharge back, which reaches the terminal 2 × (latency from the stimulus to the spinal cord) + 1 ms after its spike of the M wave, within three steps, and the somas fire once; with the reflex, only the somas it did not fire before the volley arrived give an F wave, and the reflex discharges collide with the volley; with 0.05, 49 and 42 of 900 units with two seeds of the run, the same units with the same seed and the same M wave; in the train of `projectfr-antidromic-stimulation` (60 and 120 Hz) the discharge collides with the next volley, so each soma gets every other volley and only the last discharge reaches the muscle; 0 gives the outputs without the key, bit for bit; the probability is kept in `settings` and comes back, 0 is not stored, and 1.5 is refused (`FWaveTest`); without the key the invasion stops at the soma (`FWaveAbsenceTest`); the generators of the 900 motoneurons draw as independent draws, 45 ± 6.5 below 0.05 (`RngMembersTest`) |
-| Fasciculations | At rest in `projectfr-h-reflex-m-wave` with the nerve off, where the soleus never fires and the EMG is 0: a rate of 0, with either origin, gives the outputs without the keys, bit for bit; at 2 Hz for 250 ms, 431 discharges of the 900 units, where 450 ± 21 are expected, and an index of dispersion of the counts of the units of 1.05; each discharge of the terminal invades the soma after the whole axon (the end plate to the stimulus and the stimulus to the spinal cord, each rounded to the step), or a step later, and each one of the soma end reaches the terminal after the same time, 181 discharges each; every potential of the EMG at rest starts at a discharge, one potential per discharge but those that overlap (0.03 Hz for 600 ms: 19 discharges, 14 potentials); with a pulse of 60 mA after discharges at 20 Hz, the units whose discharge was still below the stimulus (73), had passed it less than the refractory period before (15) or left the terminal while the spike of the stimulus came down (65) give no spike at the time of the M wave, and the others answer (747); with the recurrent discharge at 1, each fasciculation with no other spike of its unit within the way there and back comes back 31.35 to 37.50 ms later (169); the same seed draws the same with 1 and 3 threads, and another seed draws others; lost motoneurons do not fasciculate, those that stay fasciculate as without the loss, and with all the fibers of the lost half of the pool adopted by the same rule the EMG is that of the pool without reinnervation times 5.357; the keys are kept in `settings` and come back, the defaults are not stored, and −1, 101 and `"soma"` are refused (`FasciculationTest`; seed 1, 3 for the EMG; step 0.05 ms) |
-| Crosstalk of the EMG | In `projectfr-h-reflex-m-wave` with the two gastrocnemii turned on and a pulse of 60 mA: fractions of 0 give the outputs without the key, bit for bit, and no electrode output; with 0.1 and 0.2 from the medial and the lateral gastrocnemius to the soleus and 0.05 from the soleus to the lateral gastrocnemius, the raw EMG at each electrode is, at every sample, the raw EMG of its muscle plus those fractions of the others, to the last bit, and the filtered one that sum with the noise and the filter of the muscle, to 1e-12 mV; every other output is the same; −0.1, 1.5 and NaN are refused (`EmgCrosstalkTest`; seed 1, 30 ms, step 0.05 ms); "SOL>SOL" is refused by the validator (`ScenarioValidatorTest`), and the editor writes, reads back and checks the fractions (`LegacyEditorTest`) |
-| Presynaptic inhibition | In `ia880-h-reflex-conditioning` with the conditioning pulse 10 ms before the test pulse and the Ia afferents of the tibialis anterior inhibiting the Ia terminals on the soleus motoneurons (latency 1 ms, time constant 100 ms): with a gain of 0 the outputs are those without the key, bit for bit; the H reflex falls from 1.69 mV (408 spikes) to 0.37 mV (57) with a gain of 0.5 and to no spike with 1, while the M wave before 30 ms keeps its spikes and its EMG; with four threads the outputs are those of one; the key is kept in `settings`, and a gain outside [0, 1], a latency or a time constant not above 0, a missing field or a source that is not in the scenario are refused (`PresynapticInhibitionTest`) |
-| Latency and duration of a response | On a response of known shape, a first phase from 12 to 16 ms that reaches the threshold at 12.1 ms, the latency from a stimulus at 10 ms is 2.1 ms and the duration 3.9 ms, with or without the stimulus given; a window that begins inside the response, a first phase cut by the window or a series on the baseline give no number, and a measure without a window, or with the stimulus inside it, is refused (`ResponseMeasureTest`); `pyremoto.evoked_response` gives the same numbers on the same response, and on `projectfr-h-reflex-m-wave` those of `remoto sweep` (`test_analysis.py`, `test_engine.py`) |
-| Modulation of the persistent currents | In `bistability-spasticity`, the factor reaches every motoneuron of the soleus, with either membrane, and no other pool; the settings keep it only when it is not 1. On the smallest motoneuron and unit 600, in isolation, under the same triangular ramp of current in the soma (0 to 30 nA and back in 10 s), the paired-unit ΔF is about zero without the persistent currents and grows from 0.5 to 0.75 and to 1, the current that recruits the test unit falls and the hysteresis of the current grows (`PersistentModulationTest`). That 1 changes nothing is `PublicScenariosTest`'s |
-| Loss of afferent fibers | In `projectfr-h-reflex-m-wave` with the pulse at 14 mA and 25% of the Ia afferents of the soleus lost, the lost ones are the 100 of the highest index, whose mean threshold is below that of the others, and no other type loses any; the fibers that stay draw the same thresholds and velocities. A loss of 0 gives the outputs without the key. With 0, 10%, 20% and 40% lost the H reflex falls at each step and is gone at 40%, with no motoneuron of the soleus firing in it, and the EMG before 28 ms, the M wave, is the same sample by sample; with 20% lost the stimulus fires exactly the fibers it fired among the 320 that stay. The settings keep the loss only when it is above 0, and a fraction below 0, above 1 or not a number is refused (`AfferentLossTest`) |
-| Twitch of Raikova as the activation of the Hill muscle | One spike gives at each instant the saturation of the twitch of Raikova, 1 at the contraction time; two spikes add before the saturation, and a spike stops counting at 10 half relaxations; the S unit goes to the first type, the FR to the second, both over the sum of every unit; the key reaches the Hill muscle of its nucleus in the network of `aidp-force-task-s0`, is kept in `settings`, and an unknown activation is refused (`HillRaikovaActivationTest`) |
-| Acceleration of the Hill muscle of ReMoto_AIDP | In the same state of the soleus, the acceleration of the original is cos² α times that of the Fortran, both vanish where the tendon force is the contractile force times cos α, and the default is the original's (`HillAccelerationTest`); the key reaches the Hill muscle of its nucleus and no other in the network of `aidp-force-task-s0`, is kept in `settings`, and an unknown acceleration is refused (`HillFortranAccelerationTest`) |
-| MUAP of the Fortran ReMoto | With one spike, A = 1 mV and λ = 1 ms, the two curves peak at 0.5104 and 0.69 mV, and those of the original at 1 mV; on `projectfr-h-reflex-m-wave` with the soleus in `"fortran"`, every output but the EMG is that of the run without the key, the amplitude of the 900 units is the original's times a factor of mean 1 and deviation 0.05, and it changes with the seed; the key is kept in `settings`, and an unknown model is refused (`FortranMuapTest`) |
-| Order series of the tracts | With the order 10 until 2000 ms and 1 afterwards, the 400 fibres of the command of `aidp-force-task-s0` have intervals with the coefficient of variation of each order, 0.316 at 40 Hz and 1 at 250 Hz (median fibre by fibre, within 5%); before the first point the order of `tractStd` holds; the series is kept in `settings`, and one with an order that is not positive, times that go back or no point is refused (`TractOrderSeriesTest`) |
-| Spike trains given to a tract | The spikes that the generator of the 400 axons of `projectfr-descending-command` fires in 300 ms, given back as trains, give every output of the motoneurons, the muscles and the joint the same, character by character; only the outputs of the tract change, its spikes without the record of the reset and its mean interval gone; with the step of 0.05 ms, a spike at 100.02 ms goes out at 100.0 ms and one at 100.03 ms at 100.05 ms; a number of trains other than the quantity of the tract, times below 0 or that go back are refused, and the settings keep the trains (`TractSpikeTrainsTest`) |
+| F wave | With probability 1 and without the reflex, every one of the 900 motoneurons of the soleus invaded by a pulse of 60 mA sends one discharge back, which reaches the terminal 2 × (latency from the stimulus to the spinal cord) + 1 ms after its spike of the M wave, within three steps, and the somas fire once; with the reflex, only the somas it did not fire before the volley arrived give an F wave, and the reflex discharges collide with the volley; with 0.05, 49 and 42 of 900 units with two seeds of the run, the same units with the same seed and the same M wave; in the train of `legacy-antidromic-stimulation` (60 and 120 Hz) the discharge collides with the next volley, so each soma gets every other volley and only the last discharge reaches the muscle; 0 gives the outputs without the key, bit for bit; the probability is kept in `settings` and comes back, 0 is not stored, and 1.5 is refused (`FWaveTest`); without the key the invasion stops at the soma (`FWaveAbsenceTest`); the generators of the 900 motoneurons draw as independent draws, 45 ± 6.5 below 0.05 (`RngMembersTest`) |
+| Fasciculations | At rest in `legacy-h-reflex-m-wave` with the nerve off, where the soleus never fires and the EMG is 0: a rate of 0, with either origin, gives the outputs without the keys, bit for bit; at 2 Hz for 250 ms, 431 discharges of the 900 units, where 450 ± 21 are expected, and an index of dispersion of the counts of the units of 1.05; each discharge of the terminal invades the soma after the whole axon (the end plate to the stimulus and the stimulus to the spinal cord, each rounded to the step), or a step later, and each one of the soma end reaches the terminal after the same time, 181 discharges each; every potential of the EMG at rest starts at a discharge, one potential per discharge but those that overlap (0.03 Hz for 600 ms: 19 discharges, 14 potentials); with a pulse of 60 mA after discharges at 20 Hz, the units whose discharge was still below the stimulus (73), had passed it less than the refractory period before (15) or left the terminal while the spike of the stimulus came down (65) give no spike at the time of the M wave, and the others answer (747); with the recurrent discharge at 1, each fasciculation with no other spike of its unit within the way there and back comes back 31.35 to 37.50 ms later (169); the same seed draws the same with 1 and 3 threads, and another seed draws others; lost motoneurons do not fasciculate, those that stay fasciculate as without the loss, and with all the fibers of the lost half of the pool adopted by the same rule the EMG is that of the pool without reinnervation times 5.357; the keys are kept in `settings` and come back, the defaults are not stored, and −1, 101 and `"soma"` are refused (`FasciculationTest`; seed 1, 3 for the EMG; step 0.05 ms) |
+| Crosstalk of the EMG | In `legacy-h-reflex-m-wave` with the two gastrocnemii turned on and a pulse of 60 mA: fractions of 0 give the outputs without the key, bit for bit, and no electrode output; with 0.1 and 0.2 from the medial and the lateral gastrocnemius to the soleus and 0.05 from the soleus to the lateral gastrocnemius, the raw EMG at each electrode is, at every sample, the raw EMG of its muscle plus those fractions of the others, to the last bit, and the filtered one that sum with the noise and the filter of the muscle, to 1e-12 mV; every other output is the same; −0.1, 1.5 and NaN are refused (`EmgCrosstalkTest`; seed 1, 30 ms, step 0.05 ms); "SOL>SOL" is refused by the validator (`ScenarioValidatorTest`), and the editor writes, reads back and checks the fractions (`LegacyEditorTest`) |
+| Presynaptic inhibition | In `legacy-h-reflex-conditioned` with the conditioning pulse 10 ms before the test pulse and the Ia afferents of the tibialis anterior inhibiting the Ia terminals on the soleus motoneurons (latency 1 ms, time constant 100 ms): with a gain of 0 the outputs are those without the key, bit for bit; the H reflex falls from 1.69 mV (408 spikes) to 0.37 mV (57) with a gain of 0.5 and to no spike with 1, while the M wave before 30 ms keeps its spikes and its EMG; with four threads the outputs are those of one; the key is kept in `settings`, and a gain outside [0, 1], a latency or a time constant not above 0, a missing field or a source that is not in the scenario are refused (`PresynapticInhibitionTest`) |
+| Latency and duration of a response | On a response of known shape, a first phase from 12 to 16 ms that reaches the threshold at 12.1 ms, the latency from a stimulus at 10 ms is 2.1 ms and the duration 3.9 ms, with or without the stimulus given; a window that begins inside the response, a first phase cut by the window or a series on the baseline give no number, and a measure without a window, or with the stimulus inside it, is refused (`ResponseMeasureTest`); `pyremoto.evoked_response` gives the same numbers on the same response, and on `legacy-h-reflex-m-wave` those of `remoto sweep` (`test_analysis.py`, `test_engine.py`) |
+| Modulation of the persistent currents | In `legacy-bistability`, the factor reaches every motoneuron of the soleus, with either membrane, and no other pool; the settings keep it only when it is not 1. On the smallest motoneuron and unit 600, in isolation, under the same triangular ramp of current in the soma (0 to 30 nA and back in 10 s), the paired-unit ΔF is about zero without the persistent currents and grows from 0.5 to 0.75 and to 1, the current that recruits the test unit falls and the hysteresis of the current grows (`PersistentModulationTest`). That 1 changes nothing is `PublicScenariosTest`'s |
+| Loss of afferent fibers | In `legacy-h-reflex-m-wave` with the pulse at 14 mA and 25% of the Ia afferents of the soleus lost, the lost ones are the 100 of the highest index, whose mean threshold is below that of the others, and no other type loses any; the fibers that stay draw the same thresholds and velocities. A loss of 0 gives the outputs without the key. With 0, 10%, 20% and 40% lost the H reflex falls at each step and is gone at 40%, with no motoneuron of the soleus firing in it, and the EMG before 28 ms, the M wave, is the same sample by sample; with 20% lost the stimulus fires exactly the fibers it fired among the 320 that stay. The settings keep the loss only when it is above 0, and a fraction below 0, above 1 or not a number is refused (`AfferentLossTest`) |
+| Twitch of Raikova as the activation of the Hill muscle | One spike gives at each instant the saturation of the twitch of Raikova, 1 at the contraction time; two spikes add before the saturation, and a spike stops counting at 10 half relaxations; the S unit goes to the first type, the FR to the second, both over the sum of every unit; the key reaches the Hill muscle of its nucleus in the network of `legacy-force-task`, is kept in `settings`, and an unknown activation is refused (`HillRaikovaActivationTest`) |
+| Acceleration of the Hill muscle of ReMoto_AIDP | In the same state of the soleus, the acceleration of the original is cos² α times that of the Fortran, both vanish where the tendon force is the contractile force times cos α, and the default is the original's (`HillAccelerationTest`); the key reaches the Hill muscle of its nucleus and no other in the network of `legacy-force-task`, is kept in `settings`, and an unknown acceleration is refused (`HillFortranAccelerationTest`) |
+| MUAP of the Fortran ReMoto | With one spike, A = 1 mV and λ = 1 ms, the two curves peak at 0.5104 and 0.69 mV, and those of the original at 1 mV; on `legacy-h-reflex-m-wave` with the soleus in `"fortran"`, every output but the EMG is that of the run without the key, the amplitude of the 900 units is the original's times a factor of mean 1 and deviation 0.05, and it changes with the seed; the key is kept in `settings`, and an unknown model is refused (`FortranMuapTest`) |
+| Order series of the tracts | With the order 10 until 2000 ms and 1 afterwards, the 400 fibres of the command of `legacy-force-task` have intervals with the coefficient of variation of each order, 0.316 at 40 Hz and 1 at 250 Hz (median fibre by fibre, within 5%); before the first point the order of `tractStd` holds; the series is kept in `settings`, and one with an order that is not positive, times that go back or no point is refused (`TractOrderSeriesTest`) |
+| Spike trains given to a tract | The spikes that the generator of the 400 axons of `legacy-motor-unit-pool` fires in 300 ms, given back as trains, give every output of the motoneurons, the muscles and the joint the same, character by character; only the outputs of the tract change, its spikes without the record of the reset and its mean interval gone; with the step of 0.05 ms, a spike at 100.02 ms goes out at 100.0 ms and one at 100.03 ms at 100.05 ms; a number of trains other than the quantity of the tract, times below 0 or that go back are refused, and the settings keep the trains (`TractSpikeTrainsTest`) |
 | Rate series | The "series" shape interpolates the points, makes steps and is 0 outside the window; the 100 axons of CM_ext follow 0 Hz, a step to 200 Hz and a ramp back (around 2000 spikes on the plateau and 1000 on the ramp); the series is kept in `settings` (`ModulationTest`, `TractSeriesTest`) |
 | Batch protocols | The parameter changes a table cell, the `settings`, the seed or the duration; the measures; in the H/M curve of configuration 17, with no current no motoneuron fires in the window of the M wave and, with 40 mA, all of them do; in force variability, the longer interval gives less force; in the conditioning of the H reflex, the conditioning pulse of each simulation falls at the interval asked for and the reciprocal inhibition reduces the reflex (`SweepTest`); `remoto sweep` writes one row per simulation (`RemotoCliTest`) |
 | Decay with distance | With decay in the synapses of the CM_ext tract on the soleus, the share of the tract in the conductance of each motoneuron falls and is larger in the middle of the nucleus than at the ends; the value is kept in `settings` and comes back on reopening (`SynapseDistanceDecayTest`) |
 | Reproducibility | Same seed gives identical outputs; a different seed, different outputs |
-| Wiring of the noise | In `remoto-34-identification-sol-mg` (three motor nuclei; one or both noises of the motoneurons on) and `modelo-completo` (four motor nuclei and the Renshaw cells of two; their spontaneous firing alone, or every noise on), each generator reaches the motoneuron or the Renshaw cell it was made for and no other, and each of them receives one generator of each type that is on (`NoiseWiringTest`) |
+| Wiring of the noise | In `legacy-identification-triceps-20-hz` (three motor nuclei; one or both noises of the motoneurons on) and `legacy-full-model` (four motor nuclei and the Renshaw cells of two; their spontaneous firing alone, or every noise on), each generator reaches the motoneuron or the Renshaw cell it was made for and no other, and each of them receives one generator of each type that is on (`NoiseWiringTest`) |
 | Golden master | The outputs of configurations 17, 24 and 42 of the database (the three public scenarios of the old site, as they are there), with 40 ms, match the hashes in `golden-master.properties` (force, spikes and torque in one hash; EMG in another; every output, those of the results screen included, in a third) |
 | Editor × original DAO | Editing every screen at once and saving gives the same tables the original `saveConfiguration` wrote to an HSQLDB, in the three public scenarios of the old site (`LegacyEditorTest`); saving without editing preserves the tables and the simulation (`LegacyStoreTest`) |
 | Synapse × analytical solution | A synapse driven as in the Runge-Kutta follows the closed-form solution of Lytton (1996): it rises during the pulse and decays afterwards (`SynapseGroupTest`, in `remoto-core`) |
@@ -684,10 +684,11 @@ java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto -
 java -jar remoto-cli/target/remoto-cli.jar export-legacy --db legacy-db/remoto --id 34,41 --out my-scenarios
 ```
 
-The folder is `./exported` by default. Not `scenarios/`: the public scenarios that came from the
-same configurations have the same file names and were corrected after the export (names,
-descriptions, the distribution of CM_ext in 24 and 42), and an export would undo that. A file that
-already exists is kept, and nothing is written, unless `--force`.
+The files are named by the number and the title in the database
+(`remoto-17-default-soleus-contraction.json`), the names the public scenarios had until release
+4.9.0. The folder is `./exported` by default. Not `scenarios/`: the public scenarios that came from
+the same configurations were corrected after the export (names, descriptions, the distribution of
+CM_ext in 24 and 42), and the page would list the export beside them. A file that already exists is kept, and nothing is written, unless `--force`.
 
 ### Batch protocols
 
@@ -710,7 +711,7 @@ ready:
   means after it. The measures are those of `--protocol hm`, in windows fixed on the test pulse, so
   the table is the curve of the inhibition (or of the facilitation) of the H reflex against the
   interval, and the first column is the interval itself. Both nerves give a single pulse. In
-  `ia880-h-reflex-conditioning`, the reciprocal Ia inhibition of the soleus takes the H reflex from
+  `legacy-h-reflex-conditioned`, the reciprocal Ia inhibition of the soleus takes the H reflex from
   2.08 mV at CT = 0 to 0.03 mV at CT = 1 and 2 ms, and it is back at 2.09 mV at CT = 20 ms, with
   the M wave untouched at 3.69 mV.
 - `--protocol force`: force variability. It varies the mean interval (ms) of a descending tract
@@ -718,7 +719,7 @@ ready:
   of variation of the muscle force, and how many motoneurons fired, in a window (`--from` and
   `--to`; the default is the second half of the simulation, after the transient). The value is the
   mean interval of the tract wherever the scenario declares it: in a scenario that gives the tract
-  a constant signal (`projectfr-force-variability`, 140 spikes/s with the mean interval at zero),
+  a constant signal (`legacy-force-variability`, 140 spikes/s with the mean interval at zero),
   the interval of the batch replaces the signal, since the engine adds a signal to the mean
   interval; a tract whose rate follows a series of points has no mean interval to vary, and the
   batch is refused.
@@ -726,7 +727,7 @@ ready:
 Any other batch is a `--param` and one or more `--measure`:
 
 ```bash
-java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave.json \
+java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-h-reflex-m-wave.json \
   --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
   --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" -o results/batch
 ```
@@ -749,7 +750,7 @@ argument gives in ms (`latency(emg-bruto-SOL,28,50,5)`; without it, the start of
 the response begins where its distance from the baseline first reaches 5 % of the largest in the
 window (`Measure.ONSET_FRACTION`), interpolated between samples. The study gives no number for
 "leaves the baseline", so the 5 % is a choice, and it moves the result: in
-`projectfr-h-reflex-m-wave` (seed 1, step 0.05 ms, `emg-bruto-SOL`, pulse at 5 ms, windows 5–28 and
+`legacy-h-reflex-m-wave` (seed 1, step 0.05 ms, `emg-bruto-SOL`, pulse at 5 ms, windows 5–28 and
 28–50 ms) the M wave has a latency of 4.47 ms and a first phase of 2.22 ms and the H reflex
 28.91 ms and 2.70 ms, and from 1 % to 10 % the latencies go from 4.13 to 4.64 ms and from 28.46 to
 29.14 ms. A window that begins inside a response, a first phase that does not come back inside it,
@@ -868,7 +869,7 @@ frequencies, with the processing of Cardoso de Oliveira et al. (2022) by default
 `cumulative_coherence` gives the coherence between the cumulative spike trains of two groups of
 units, the measure of their common input, with the processing of Negro et al. (2016).
 `python/examples/force_variability.py` is the study of Watanabe et al. (2013) on
-`projectfr-force-variability` with them: the MVC of the model, eight levels, ten seeds each, a
+`legacy-force-variability` with them: the MVC of the model, eight levels, ten seeds each, a
 record per run and a report with the table and the figures.
 
 `Scenario.scale_nerves` (issue #124) scales the two distances of each nerve in `NERVE`, from the
@@ -884,7 +885,7 @@ for the common fibular, values for the subject modeled whose size the thesis doe
 ReMoto declares that subject 1.70 m tall (`Scenario.SUBJECT_HEIGHT_M`, issue #140), a convention
 and not a value of the thesis: without `reference`, `size` is a height in m against it, from 0.5
 to 2.5, and another measure needs its own reference. It writes only to the scenario it receives. On
-`projectfr-h-reflex-m-wave` with the distances 25% longer, every motor unit of the M wave reaches
+`legacy-h-reflex-m-wave` with the distances 25% longer, every motor unit of the M wave reaches
 the muscle later by its extra distance over its velocity, to the step of the run, and in the H
 reflex by that of its motor axon plus that of the Ia volley (`test_engine.py`).
 
@@ -900,7 +901,14 @@ diagnosis; the criteria of conduction block and of temporal dispersion, as repor
 ### Public scenarios
 
 The public scenarios are the JSON files of `scenarios/`; the id of a scenario is the name of its
-file. What each one simulates, what to look at in its results and what to change in it are in the
+file. The name says the task, then the muscle or the level when there is more than one, then the
+condition when it is not a healthy person. `legacy-` at the start marks the ones with the parameters of
+the model as published; the others have calibrated parameters. Where each came from is the field
+`origin` of its file, which is not part of the simulation: `name`, the id it had until release 4.9.0, if it is that old;
+`title`, the title it had, when that changed too; `source`; `number`, its configuration in the original
+database; and `from`, the scenario a calibrated one is written from. The names until 4.9.0 are in
+`former-scenarios.json` (`remoto-storage`), and the API, the command line and pyremoto answer one with
+the name to use now. What each one simulates, what to look at in its results and what to change in it are in the
 [scenario guide](guide/scenarios/index.html), in English and in Portuguese. The list of the simulator
 shows the same text: `ScenarioTextsTest` fails when a scenario has no entry, or when the two differ.
 What was compared with data from people is in the validity matrix, at the top of
@@ -911,13 +919,13 @@ changed on the way.
 
 | Files | Where they come from | Written by |
 |---|---|---|
-| `remoto-NN-…` | the configurations of the old database, with their numbers there | [`export-legacy`](#exporting-configurations-from-the-old-database), then changed by hand (below) |
-| `projectfr-*` | the examples of [projectFR](https://github.com/rnwatanabe/projectFR) | `ProjectFrExamples` |
-| `aidp-force-task-s0` to `-s2`, `aidp-position-task-s0` to `-s2` | the tasks of [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP) | `AidpExamples` |
-| `demo-2-ramp-mg`, `ia880-h-reflex-conditioning` | a computational teaching assignment | `Ia880Examples` |
-| `recruitment-ta-trapezoid`, `recruitment-triceps-trapezoid` | the contractions of issue #94 | `RecruitmentExamples` |
-| `delta-f-ta-triangle` | the contraction of issue #96 | `DeltaFExamples` |
-| `*-calibrated` | a public scenario and a file of differences | `scripts/calibrated-scenarios.py` |
+| those with a `number` in `origin` | the configurations of the old database | [`export-legacy`](#exporting-configurations-from-the-old-database), then changed by hand (below) |
+| those with the `source` projectFR | the examples of [projectFR](https://github.com/rnwatanabe/projectFR) | `ProjectFrExamples` |
+| `legacy-force-task`, `legacy-position-task`, and each with `-demyelinated` and `-conduction-block` | the tasks of [ReMoto_AIDP](https://github.com/oliveiramarina/ReMoto_AIDP) | `AidpExamples` |
+| `legacy-current-ramp-mg`, `legacy-h-reflex-conditioned` | a computational teaching assignment | `Ia880Examples` |
+| `legacy-trapezoid-ta`, `legacy-trapezoid-triceps` | the contractions of issue #94 | `RecruitmentExamples` |
+| `legacy-delta-f-ta` | the contraction of issue #96 | `DeltaFExamples` |
+| those with a file in `scenarios/calibrated/` | a public scenario and that file, of its differences | `scripts/calibrated-scenarios.py` |
 | the others | built for this version on top of one of the above; the guide says which | no generator: the file is edited directly |
 
 The `…Examples` generators are in the tests of `remoto-cli`. The `…ExamplesTest` of each one checks
@@ -941,7 +949,7 @@ configurations of the database with a gamma tract, the tract only fires at t = 0
 motoneurons receive no command; on the old site, the Std had to be typed into the descending
 commands screen in every session. In the configurations published with gamma tracts (24, 25 to 28,
 32, 34 to 36, 38, 39, 41, 42 and 44), the tracts became Poisson, with the same mean interval. In 32
-(*variability_gamma*), that erases the very difference it studied; for a gamma tract, choose
+(A8), that erases the very difference it studied; for a gamma tract, choose
 *Gamma* and the order in *Std* on the *Descending Commands* screen: the editor now stores the Std
 (see [Scenario editor](#scenario-editor)). Left out were the tests (29, 33, 37 and 40), numbers 20
 and 21 (with no descending command, the pulses on the nerve do not make the motoneurons fire) and
@@ -1223,7 +1231,7 @@ original:
   makes the firing more regular; 0 keeps the original's.
 - **Signals as a series of points** in the imposed angle and in the fusimotor drive: the *series*
   shape, with the points in `points` (pairs of [time in ms, value]) and, in the editor, in the
-  *Series points* field; `projectfr-ankle-impedance` uses a sum of 200 sinusoids sampled every
+  *Series points* field; `legacy-ankle-impedance` uses a sum of 200 sinusoids sampled every
   0.5 ms.
 - **Twitch of Raikova as the activation of the Hill muscle** (the *Activation* field of the
   *Muscles and Tendons* screen; `hillActivation`: "nucleus" → `"raikova"`, issue #88): the activation of `MuscularActivation.f90` and `MuscleHill.f90` of
@@ -1238,7 +1246,7 @@ original:
   order, which is also the default of the peak of Raikova here. The Raikova muscle of the original
   (`cdMuscleModel` `raikova`) has the same twitch, but its window is counted from the last spike
   read and its length stays at 1. The cost grows with the spikes inside the window: in a run of
-  1500 ms of `aidp-force-task-s0` on one machine it took 154 s, against 140 s without it.
+  1500 ms of `legacy-force-task` on one machine it took 154 s, against 140 s without it.
 - **Acceleration of the Hill muscle of ReMoto_AIDP** (the *Acceleration* field of the *Muscles and
   Tendons* screen; `hillAcceleration`: "nucleus" → `"fortran"`, issue #118): the acceleration of `computeAcceleration` in `MuscleHill.f90`,
   `(F_T − F·cos α)/(m·cos α)`, F_T being the force of the tendon, F that of the contractile element
@@ -1309,7 +1317,7 @@ original:
   generator never does. The generator of the tract still runs and takes its draws, so the rest of
   the run is the same realization of the seed as without the trains; its rate, order and series no
   longer reach the synapses, and its mean interval is no longer an output. They still set how many
-  numbers the generator draws: with the trains of `descending-command-common-input`, the order of
+  numbers the generator draws: with the trains of `legacy-imported-spike-trains`, the order of
   CM_ext at 2 instead of 10 leaves the spikes of the tract as they are and changes those of the
   soleus and its force in 300 ms, as another seed would. The output of the tract and its rows
   in the summary table count the spikes given, without the record of the reset at 0 ms (or at the
@@ -1409,7 +1417,7 @@ original:
   are in section 20 of `MODEL-NOTES.md`. Beside the field, the *Reference of the probability*
   (issue #139) writes the probability at which the persistence of the F wave is that of Fisher
   (1978), from 20 µV, or of Liu et al. (2020), from 0.1 mV, as measured in
-  `projectfr-h-reflex-m-wave-calibrated`: 0.023 in the soleus and 0.002 in the tibialis anterior for
+  `h-reflex-m-wave-published-ia`: 0.023 in the soleus and 0.002 in the tibialis anterior for
   Fisher, 0.0085 in the tibialis anterior for Liu et al. The reference is not stored: the screen
   shows the one whose value the probability has.
 - **Fasciculations** (the *Rate of the fasciculations of each motoneuron* and *Origin of the
@@ -1466,8 +1474,8 @@ original:
   only their conductance changes. It does not represent where the synapses are on the dendrite, a
   weight that differs between tracts or among the S units, nor the synapses of the afferents and the
   interneurons, which keep their conductance. No measurement gives the exponent: the clone
-  `recruitment-ta-maximal-calibrated` uses 1.75, the choice of the authors among the exponents
-  measured in section 23.7 of `MODEL-NOTES.md`, and `recruitment-triceps-maximal-calibrated` the
+  `maximal-contraction-ta` uses 1.75, the choice of the authors among the exponents
+  measured in section 23.7 of `MODEL-NOTES.md`, and `maximal-contraction-triceps-high-tension` the
   same in the three nuclei of the triceps surae (section 23.8).
 - **Delays of the synapses of a tract drawn one by one** (the *Spread of the delays* field, in the
   part *Delays of the synapses on the motoneurons* of the *Descending Commands* screen;
@@ -1593,7 +1601,7 @@ original:
   0.00067 S/cm², which grades it along the whole pool, and the engine had it fixed in the code.
   **Without the key it runs along the pool**, from 0.43 mS/cm² at the first motoneuron to 0.67 at
   the last, linear in the position (the S, then the FR, then the FF), and the screen shows the
-  values of each type, those of where it starts and ends in the pool: in `bistability-spasticity`
+  values of each type, those of where it starts and ends in the pool: in `legacy-bistability`
   (800 S, 50 FR, 50 FF), S 0.43 to 0.643, FR 0.644 to 0.657, FF 0.657 to 0.67. Up to 4.4 it ran
   over the whole range in each type, so the largest S had 0.67 and the smallest FR, with the same
   soma, 0.43 (engine `gnp1`, issue #79); 0.43 to 0.67 written for each type gives the results of
@@ -1629,7 +1637,7 @@ original:
   out of the spikes at the stimulus site and at the terminal, so it fires neither from its receptor
   nor from the stimulus. A slower conduction needs no new key: it is the axon conduction velocity of
   the same screen. The key is written only for a type whose loss is above 0, and without it the
-  results are the same, bit for bit. The public scenario `h-reflex-afferent-loss` (B9) uses it.
+  results are the same, bit for bit. The public scenario `legacy-h-reflex-ia-loss` (B9) uses it.
 
 **Still left out:** the choice of joint (the converted scenarios only have ankle data), the muscle
 boxes of the old *Biomechanical Elements* screen (the original Action did not save them; use *Neural Elements*),

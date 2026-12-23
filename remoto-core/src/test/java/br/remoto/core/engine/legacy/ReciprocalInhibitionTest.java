@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>Sexto invariante fisiológico da Fase 3, e o primeiro a medir uma via de <b>duas</b> sinapses:
  * aferente Ia do antagonista, interneurônio inibitório Ia, motoneurônio do agonista.
  *
- * <p><b>O curso temporal medido</b> (cenário `projectfr-reciprocal-inhibition`, pulso teste no
+ * <p><b>O curso temporal medido</b> (cenário `legacy-reciprocal-inhibition`, pulso teste no
  * tibial posterior adiado para 50 ms, condicionante no fibular comum, varrendo o intervalo
  * condicionamento-teste de −5 a +30 ms):
  *
@@ -52,7 +52,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ReciprocalInhibitionTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "projectfr-reciprocal-inhibition.json");
+            Path.of("..", "scenarios", "legacy-reciprocal-inhibition.json");
 
     /** O pulso teste adiado, para o condicionante caber em intervalos de até 30 ms. */
     private static final double TESTE_MS = 50.0;

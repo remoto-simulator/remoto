@@ -1,0 +1,95 @@
+{
+  "from": "legacy-trapezoid-ta",
+  "origin": {"name": "recruitment-ta-maximal-calibrated", "source": "ReMoto 4"},
+  "name": "Maximal contraction of the tibialis anterior with the whole pool (calibrated)",
+  "description": "A calibrated clone of legacy-trapezoid-ta with the whole pool of the tibialis anterior recruited at the rates of people (issues #150 and #159). The 400 axons of the tract fire in a Poisson process at a constant 400 spikes/s for 2.5 s. The synapses of the tract weigh more on the larger motoneurons (the setting tractSizeWeight, 1.75): a synapse on a motoneuron of input resistance Rn weighs (Rn0 / Rn)^1.75, Rn0 that of the S unit of lowest input resistance, with a floor of 1, so the S units keep the conductance of the original and the largest FF unit gets 4.4 times it. The twitch tensions of the pool are those of the original times 0.531, so that its sum of gpeak·twTet is 674 N, the maximal force of the Hill muscle of the TA (Arnold et al., 2010), in place of 1270 N. In seeds 1 to 3 all 350 motoneurons fire, the median S unit at 34 Hz and the median FR and FF units at 32 to 35 Hz, against 28.1 ± 5.8 Hz in people at the maximal contraction (Rubinstein and Kamen, 2005); with the tract of the original the whole pool needs 800 spikes/s, with the S units at 65 Hz. The muscle develops 617 to 629 N, 0.92 to 0.93 of 674 N: at 15° of plantar flexion 24.3 to 24.8 N·m, and 24.1 to 24.5 N·m with the Hill muscle, inside the share of the TA (57%) in the maximal torque of dorsiflexion of the six people of Bradford et al. (2023), 17.4 to 29.9 N·m. In an isokinetic dorsiflexion the torque falls less than in those people at 30 and 90 °/s. The exponent and the scale are choices of the authors; no measurement gives the weight of the tract by size. Everything else is legacy-trapezoid-ta.",
+  "durationMs": 2500.0,
+  "settings": {
+    "tractSizeWeight": {
+      "TA": 1.75
+    }
+  },
+  "why": {
+    "tractSizeWeight": "the exponent the authors chose in issue #159 (MODEL-NOTES.md section 23.7): the synapses of the tract weigh 1 on the S units and (Rn of the last S unit / Rn)^1.75 on the FR and FF units, so the whole pool fires with the S units at the rates of people at the maximal contraction"
+  },
+  "tables": [
+    {
+      "table": "CONFIGURATION",
+      "where": {},
+      "set": {
+        "TFIN": 2500.0
+      },
+      "rows": 1,
+      "why": "2.5 s, the runs of section 23.6, measured from 1.5 to 2.5 s"
+    },
+    {
+      "table": "DESCENDING_COMMANDS",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_flex"
+      },
+      "set": {
+        "CD_SIGNAL": "constant",
+        "MOD_TYPE": "rate",
+        "TINI": 0,
+        "TFIN": 2500.0,
+        "AMP": 400.0,
+        "WIDTH": 0
+      },
+      "rows": 1,
+      "why": "the maximal command of the clone: the lowest rate, on a grid of 25 spikes/s, at which every unit of the pool fires in seeds 1 to 3 (MODEL-NOTES.md section 23.7, issue #159)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_flex"
+      },
+      "set": {
+        "MEAN": 0,
+        "DISTRIBUTION": "P"
+      },
+      "rows": 1,
+      "why": "the axons of the tract in a Poisson process with no base rate, as the maximal contraction of sections 23.3 to 23.6"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.008,
+        "TWITCH_TENSION2": 0.9025
+      },
+      "rows": 1,
+      "why": "the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "TWITCH_TENSION1": 0.9025,
+        "TWITCH_TENSION2": 1.0087
+      },
+      "rows": 1,
+      "why": "the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": "TA",
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "TWITCH_TENSION1": 1.0087,
+        "TWITCH_TENSION2": 1.1414
+      },
+      "rows": 1,
+      "why": "the twitch tensions of configuration 24 times 674/1269.54, rounded to the 4 places the columns of the original database keep (the reader of the scenarios rounds to them), so the sum of gpeak · twTet over the 350 units of the TA, the maximal force of the SOCDS muscle, is 674 N, that of the TA alone in Arnold et al. (2010), the one of the Hill muscle (issue #150, MODEL-NOTES.md section 23.6); the Hill muscle divides by the same sum and does not change"
+    }
+  ]
+}

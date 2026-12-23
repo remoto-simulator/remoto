@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class IdleFieldsTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "modelo-completo.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-full-model.json");
 
     /** Long enough for two stimuli on the nerves and for the reflex loop to answer the first. */
     private static final double DURATION_MS = 100;

@@ -1,0 +1,131 @@
+{
+  "from": "legacy-trapezoid-triceps",
+  "origin": {"name": "recruitment-triceps-constant-10-continuous-calibrated", "source": "ReMoto 4"},
+  "name": "Triceps surae at 10% MVC with a constant command and the continuous membrane (calibrated)",
+  "description": "A calibrated clone of legacy-trapezoid-triceps (issues #139 and #143): constant-command-triceps-10-mvc with the motoneurons of continuous kinetics (persistent sodium and calcium) instead of the pulse channels of the program, and its constant command recalibrated for them. The soleus and the two gastrocnemii with the ankle isometric, the rate of the 400 axons of CM_ext held constant for 12 s at 75.219 spikes/s instead of 86.43: the value that gives this membrane the mean torque of the clone with pulses over 2 to 12 s in seed 1 (-17.85 against -17.84 N·m). The MUAP is that of the ReMoto_AIDP scenarios in the three muscles (issue #82): the amplitude and duration factors of their soleus, a thickness of 18.4 mm and the MUAP curves of the Fortran ReMoto. Over 2 to 12 s the torque is 9.7% of the maximal torque of the model with pulses (mean of seeds 1 to 5), and the median rate of the active units of the soleus is 17.8 to 18.8 spikes/s over the seeds, against 12.5 with pulses (seed 1). The median frequency of the EMG without noise and filter, processed as de Freitas and Kohn (2024) did (issue #97, MODEL-NOTES.md section 21), is 126.2 ± 5.2 Hz in the soleus (seeds 1 to 5), against 120.3 ± 21.2 Hz in their 20 people at 10% MVC, and 139.3 ± 6.5 Hz in the lateral gastrocnemius, against 136.1 ± 25.9 Hz: those rows of the validity matrix reproduce, as with pulses. The medial gastrocnemius gives 150.9 ± 9.8 Hz, against 124.9 ± 20.4 Hz, beyond one standard deviation of the people, as with pulses. At step 0.025 ms, in seeds 1 to 3, the mean median frequency of each muscle moves by 1.9 Hz at most (Welch's t, p 0.75 or more) and the mean torque by 0.6%. Only the median frequency was compared with people in this clone: the rates, the recruitment and the variability of its units were not. Everything else is legacy-trapezoid-triceps (MODEL-NOTES.md section 2.1).",
+  "durationMs": 12000.0,
+  "settings": {
+    "muapModel": {
+      "SOL": "fortran",
+      "MG": "fortran",
+      "LG": "fortran"
+    },
+    "cdMotoneuronModel": "mnModelContinuous"
+  },
+  "why": {
+    "muapModel": "the MUAP curves of the Fortran ReMoto, as in the ReMoto_AIDP scenarios (issue #82)",
+    "cdMotoneuronModel": "the motoneurons of continuous kinetics, as in legacy-force-task-continuous (issues #81 and #137); this clone with them, issue #143 (MODEL-NOTES.md section 2.1)"
+  },
+  "tables": [
+    {
+      "table": "CONFIGURATION",
+      "where": {},
+      "set": {
+        "TFIN": 12000.0
+      },
+      "rows": 1,
+      "why": "12 s, the duration of the runs of section 21"
+    },
+    {
+      "table": "DESCENDING_COMMANDS",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "CD_SIGNAL": "constant",
+        "MOD_TYPE": "rate",
+        "TINI": 0,
+        "TFIN": 12000.0,
+        "AMP": 75.219,
+        "WIDTH": 0
+      },
+      "rows": 1,
+      "why": "the rate that gives the continuous membrane the mean torque of constant-command-triceps-10-mvc (86.43 spikes/s with pulses, the calibration of MODEL-NOTES.md sections 15 and 21) over 2 to 12 s in seed 1: -17.85 against -17.84 N·m, by bisection (issue #143, MODEL-NOTES.md section 2.1)"
+    },
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": "DT",
+        "CD_NEURON_TYPE": "CM_ext"
+      },
+      "set": {
+        "MEAN": 0
+      },
+      "rows": 1,
+      "why": "no base rate under the constant command"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "AMP_EMG1": 0.01,
+        "AMP_EMG2": 0.61,
+        "DUR_EMG1": 1.2,
+        "DUR_EMG2": 1.1
+      },
+      "rows": 3,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "AMP_EMG1": 0.61,
+        "AMP_EMG2": 0.81,
+        "DUR_EMG1": 1.1,
+        "DUR_EMG2": 1.0
+      },
+      "rows": 3,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG"
+        ],
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "AMP_EMG1": 0.81,
+        "AMP_EMG2": 1.0,
+        "DUR_EMG1": 1.0,
+        "DUR_EMG2": 0.9
+      },
+      "rows": 3,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MISCELLANEOUS",
+      "where": {
+        "PROPERTY": [
+          "thicknessSOL",
+          "thicknessMG",
+          "thicknessLG"
+        ]
+      },
+      "set": {
+        "VALUE": 18.4
+      },
+      "rows": 3,
+      "why": "the thickness of the subcutaneous tissue of the ReMoto_AIDP scenarios, 18.4 mm (issue #82)"
+    }
+  ]
+}

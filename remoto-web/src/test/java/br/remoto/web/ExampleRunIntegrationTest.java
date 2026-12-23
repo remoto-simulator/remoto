@@ -38,7 +38,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ActiveProfiles("dev")
 class ExampleRunIntegrationTest {
 
-    private static final String SCENARIO = "projectfr-h-reflex-m-wave";
+    private static final String SCENARIO = "legacy-h-reflex-m-wave";
 
     @TempDir
     static Path data;

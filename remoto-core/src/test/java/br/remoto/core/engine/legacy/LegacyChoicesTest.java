@@ -28,7 +28,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * A wrong name of a model is refused, in the validation and in the engine (issue #183).
  *
  * <p>Before this check, {@code validate} answered "ok" to an unknown name in each of the 19 settings
- * and six columns below. In {@code aidp-force-task-s0} (60 ms, 2026-12-23, commit 93c7a21b), nine of
+ * and six columns below. In {@code legacy-force-task} (60 ms, 2026-12-23, commit 93c7a21b), nine of
  * the settings and the six columns also ran to the end without a message: {@code cdMuscleModel}
  * {@code "Hill"} ran the second-order twitch, {@code cdMotoneuronModel} ran the pulse membrane, and a
  * wrong shape left the signal out. The other ten settings stopped the run, two of them with a
@@ -36,7 +36,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class LegacyChoicesTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "aidp-force-task-s0.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-force-task.json");
 
     static Stream<String> settings() {
         return LegacyChoices.SETTINGS.keySet().stream();

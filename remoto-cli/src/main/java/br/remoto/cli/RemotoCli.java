@@ -100,11 +100,13 @@ public final class RemotoCli implements Runnable {
 
     /**
      * What to say of a file that is not there and has the name of a public scenario that left
-     * (issue #195): what to use instead and the last release that has it. Null for any other file.
+     * (issue #195) or was renamed (issue #193): what to use now and the last release that has it. Null for any other file.
      */
     static String former(Path file) {
-        return FormerScenarios.missing(file).map(f -> "o cenário " + f.id() + " (" + f.code() + ") foi retirado. Use "
-                + f.use() + " no lugar. A última versão que o tem é a " + f.lastRelease() + ".").orElse(null);
+        return FormerScenarios.missing(file).map(f -> "o cenário " + f.id() + " (" + f.code() + ") " + (f.renamed()
+                ? "agora se chama " + f.use() + ". A última versão com o nome antigo é a "
+                : "foi retirado. Use " + f.use() + " no lugar. A última versão que o tem é a ")
+                + f.lastRelease() + ".").orElse(null);
     }
 
     /** Os mesmos motores do site. */

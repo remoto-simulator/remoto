@@ -22,19 +22,19 @@ import static org.assertj.core.api.Assertions.within;
  */
 class MuscleFatigueTest {
 
-    private static final String FATIGUE = "fatigue-mg-stimulation";
+    private static final String FATIGUE = "legacy-fatigue-mg";
 
     @Test
     void withoutTheOptionNothingChanges() throws Exception {
-        Recorder missing = run("projectfr-h-reflex-m-wave", Map.of(), null);
-        Recorder zero = run("projectfr-h-reflex-m-wave",
+        Recorder missing = run("legacy-h-reflex-m-wave", Map.of(), null);
+        Recorder zero = run("legacy-h-reflex-m-wave",
                 Map.of("muscleFatigue", Map.of("SOL:S", 0.0, "SOL:FR", 0.0, "SOL:FF", 0.0)), null);
         assertThat(zero.outputs).as("0 is the original, bit for bit").isEqualTo(missing.outputs);
     }
 
     @Test
     void theOptionStaysInTheSettingsAndComesBack() throws Exception {
-        LegacyConfig base = LegacyJson.toConfig(scenario("projectfr-h-reflex-m-wave").legacy());
+        LegacyConfig base = LegacyJson.toConfig(scenario("legacy-h-reflex-m-wave").legacy());
         LegacyConfig with = with(base, Map.of("muscleFatigue", Map.of("MG:FF", 0.0186)));
         Configuration conf = LegacyConfigurations.load(with);
         assertThat(LegacyConfigurations.store(conf, with).settings().get("muscleFatigue"))

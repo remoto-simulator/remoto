@@ -80,8 +80,8 @@ número de neurônios; a duração de cada cenário está no cartão, e vai de 5
 | Cenário | 1 thread | 4 threads |
 |---|---|---|
 | Contração do sóleo | 29 s | 19 s |
-| ISB_2013 - Reflexo de estiramento | 71 s | 42 s |
-| JN - Watanabe e Kohn (2015) | 30 s | 20 s |
+| Contração isométrica com os quatro músculos do tornozelo | 71 s | 42 s |
+| Comando de 20 Hz modulado a 1 Hz | 30 s | 20 s |
 
 *Tempo de relógio para um segundo simulado, pela linha de comando, contando a partida do Java e a gravação
 dos resultados: mediana de três medidas num notebook com Intel Core i5-10210U (4 núcleos, 8 threads). Num

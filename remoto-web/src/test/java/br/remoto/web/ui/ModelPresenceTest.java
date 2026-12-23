@@ -33,7 +33,7 @@ class ModelPresenceTest {
     /** The conditioned H reflex: the soleus, the Ia afferents, the Ia interneurons and the nerve. */
     @Test
     void theConditionedHReflexLeavesOutWhatItDoesNotUse() throws Exception {
-        assertThat(absent("ia880-h-reflex-conditioning"))
+        assertThat(absent("legacy-h-reflex-conditioned"))
                 .as("only the soleus, Ia, the Ia interneurons and the stimulation of the nerve")
                 .containsExactlyInAnyOrder("MG", "LG", "TA", "RC", "IbIn", "gII", "II", "Ib", "golgi",
                         "DT", "injected");
@@ -42,26 +42,26 @@ class ModelPresenceTest {
     /** The complete model has everything on but an injected current. */
     @Test
     void theCompleteModelHasEverythingButACurrent() throws Exception {
-        assertThat(absent("modelo-completo")).containsExactly("injected");
+        assertThat(absent("legacy-full-model")).containsExactly("injected");
     }
 
     /** A current whose amplitude is in its signal (a ramp, IMAX 0) is a current. */
     @Test
     void aRampOfCurrentCountsAndNoNerveIsStimulated() throws Exception {
-        assertThat(absent("demo-2-ramp-mg")).doesNotContain("injected", "MG", "MN")
+        assertThat(absent("legacy-current-ramp-mg")).doesNotContain("injected", "MG", "MN")
                 .contains("stim", "SOL", "spindle", "DT");
     }
 
     /** One nerve with a peak is enough, even when the other is active with a peak of zero. */
     @Test
     void aNerveWithAPeakIsAStimulation() throws Exception {
-        assertThat(absent("remoto-18-neuroscience-meeting-2012")).doesNotContain("stim");
+        assertThat(absent("legacy-h-reflex")).doesNotContain("stim");
     }
 
     /** A current on the Renshaw cells, with no motoneuron at all. */
     @Test
     void renshawCellsAloneWithTheirCurrent() throws Exception {
-        assertThat(absent("projectfr-renshaw-injected-current")).doesNotContain("RC", "IN", "injected")
+        assertThat(absent("legacy-renshaw-current")).doesNotContain("RC", "IN", "injected")
                 .contains("MN", "SOL", "MG", "LG", "TA", "stim");
     }
 
@@ -76,22 +76,22 @@ class ModelPresenceTest {
      */
     @Test
     void theGroupIIOfThePositionTaskReachNothing() throws Exception {
-        assertThat(unconnected("remoto-26-position-task-iia")).containsExactlyInAnyOrder("II", "DT-indirect", "DT-IN");
+        assertThat(unconnected("legacy-position-task-ia-ii")).containsExactlyInAnyOrder("II", "DT-indirect", "DT-IN");
     }
 
     /** The conditioned H reflex has every fiber it has wired: Ia onto the motoneurons and IaIn. */
     @Test
     void theConditionedHReflexIsWired() throws Exception {
-        assertThat(unconnected("ia880-h-reflex-conditioning")).isEmpty();
-        assertThat(unconnected("modelo-completo")).isEmpty();
+        assertThat(unconnected("legacy-h-reflex-conditioned")).isEmpty();
+        assertThat(unconnected("legacy-full-model")).isEmpty();
     }
 
     /** A tract alone, with no motoneuron and no interneuron, reaches nothing. */
     @Test
     void aTractAloneReachesNothing() throws Exception {
-        assertThat(unconnected("projectfr-neural-tract"))
+        assertThat(unconnected("legacy-descending-tract"))
                 .containsExactlyInAnyOrder("DT-direct", "DT-indirect", "DT-IN");
-        assertThat(unconnected("remoto-17-default-soleus-contraction"))
+        assertThat(unconnected("legacy-soleus-contraction"))
                 .containsExactlyInAnyOrder("DT-indirect", "DT-IN");
     }
 
@@ -103,7 +103,7 @@ class ModelPresenceTest {
      */
     @Test
     void theArrowFollowsTheTractNotItsTarget() throws Exception {
-        LegacyConfig config = LegacyJson.toConfig(scenario("remoto-17-default-soleus-contraction").legacy());
+        LegacyConfig config = LegacyJson.toConfig(scenario("legacy-soleus-contraction").legacy());
         LegacyConfig onlyIndirect = withActive(config, "NEURON_TYPE", "CD_NEURON_TYPE",
                 Map.of("CM_ext", 0, "RBE_ext", 1));
 
@@ -117,7 +117,7 @@ class ModelPresenceTest {
      */
     @Test
     void aTractOntoTheInterneuronsHasItsOwnArrow() throws Exception {
-        LegacyConfig config = LegacyJson.toConfig(scenario("modelo-completo").legacy());
+        LegacyConfig config = LegacyJson.toConfig(scenario("legacy-full-model").legacy());
         assertThat(ModelPresence.unconnected(config)).doesNotContain("DT-IN");
 
         LegacyConfig without = withActive(config, "CONDUCTANCE_TYPE", "CD_CONDUCTANCE_TYPE",
@@ -152,9 +152,9 @@ class ModelPresenceTest {
      */
     @Test
     void whatEachNerveReaches() throws Exception {
-        assertThat(ModelPresence.nerveReach(scenario("ia880-h-reflex-conditioning")))
+        assertThat(ModelPresence.nerveReach(scenario("legacy-h-reflex-conditioned")))
                 .containsEntry("PTN", Set.of("Ia", "MN")).containsEntry("CPN", Set.of("Ia"));
-        assertThat(ModelPresence.nerveReach(scenario("demo-2-ramp-mg")))
+        assertThat(ModelPresence.nerveReach(scenario("legacy-current-ramp-mg")))
                 .containsEntry("PTN", Set.of("MN")).containsEntry("CPN", Set.of());
     }
 

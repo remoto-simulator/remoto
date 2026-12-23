@@ -46,10 +46,11 @@ public class ScenarioSources {
      * As {@link #origin(Caller, String)} for the scenario of a run, with "imported" for a run
      * brought back from a .zip whose scenario is neither one's own nor public: it may be of another
      * area, and was not necessarily deleted (issue #72, S37). And "former" for a run of a public
-     * scenario that is not in this version any more: nobody deleted it (issue #195).
+     * scenario that is not in this version any more: nobody deleted it (issue #195). A run made under
+     * the former name of a scenario is of that scenario, "public" (issue #193).
      */
     public String origin(Caller caller, RunManifest run) {
-        String origin = origin(caller, run.scenarioId());
+        String origin = origin(caller, FormerScenarios.current(run.scenarioId()));
         if (origin == null && FormerScenarios.find(run.scenarioId()).isPresent()) {
             return "former";
         }

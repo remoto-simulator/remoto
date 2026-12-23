@@ -32,7 +32,7 @@ Python 3.10 or newer. Running locally also needs Java 25 and the runner, built o
 ```python
 from pyremoto import Scenario, run_local
 
-scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 scenario.seed = 3
 scenario.table("NEURON_TYPE").set({"QUANTITY": 400}, CD_NUCLEUS="SOL", CD_NEURON_TYPE="S")
 
@@ -52,7 +52,7 @@ On a server, through the API (the address is the simulator's, ending in `/simula
 from pyremoto import Client
 
 client = Client("http://localhost:8081/simulator")
-run = client.run(public_scenario_id="remoto-17-default-soleus-contraction")
+run = client.run(public_scenario_id="legacy-soleus-contraction")
 run = client.run(scenario)                 # a scenario of your own, edited as above
 ```
 
@@ -65,7 +65,7 @@ time.
 (`n`, `mean`, `sd`, `se`, `ci95Low`, `ci95High` per measure):
 
 ```python
-summary = client.run_batch(public_scenario_id="remoto-17-default-soleus-contraction",
+summary = client.run_batch(public_scenario_id="legacy-soleus-contraction",
                            repetitions=10, measures=["mean(forca-SOL,1000,5000)"])
 ```
 
@@ -80,7 +80,7 @@ measures are written as on the command line (`remoto sweep --help`).
 ```python
 from pyremoto import sweep_local
 
-rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json", "seed", [1, 2, 3],
+rows = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
                    {"units": "units(disparos-SOL,300,1000)", "rate": "rate(disparos-SOL,300,1000)"},
                    duration_ms=1000)
 rows[0]                                    # {'seed': 1.0, 'units': 331.0, 'rate': 12.9565}
@@ -98,7 +98,7 @@ design, with its seed and the engine that ran it (`"engineVersion"`).
 
 ```python
 tract = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
-rows = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+rows = sweep_local("scenarios/legacy-soleus-contraction.json",
                    measures={"force": "mean(forca-SOL)", "spikes": "count(disparos-SOL)"},
                    design=[{tract: 4, "durationMs": 60, "seed": 17}, {tract: 5, "durationMs": 80, "seed": 5}])
 rows[1]               # {tract: 5.0, 'durationMs': 80.0, 'seed': 5, 'engineVersion': 'remoto-legacy-2b5-...-rate1',
@@ -126,7 +126,7 @@ from pyremoto.sensitivity import sobol_design, sobol
 
 bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
 design = sobol_design(bounds, 256, seed=1)          # 256 × (2 parameters + seed + 2) runs
-rows = sweep_local("scenarios/projectfr-h-reflex-m-wave.json", design=design.rows,
+rows = sweep_local("scenarios/legacy-h-reflex-m-wave.json", design=design.rows,
                    measures={"M": "p2p(emg-bruto-SOL,5,28)"})
 indices = sobol(design, [row["M"] for row in rows])
 indices["settings.motoneuronLoss.SOL"].total        # and .first, .total_ci, .first_ci
@@ -194,7 +194,7 @@ It returns a `Calibration`, and each candidate it tried is a `Trial`.
 ```python
 from pyremoto import Scenario, calibrate, rate_targets
 
-scenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+scenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 targets = rate_targets("disparos-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
 found = calibrate(scenario, targets, duration_ms=1500, n_trials=25,
                   space={"axons": (100, 1000), "connectivity": (0, 1),
@@ -270,7 +270,7 @@ targets, and none of it validates the command.
 **Where the rate is written.** A scenario declares the rate of a tract as a mean interval or as a
 constant modulating signal, and the engine adds the two. It reads the mean interval as a whole number
 of ms, the fraction cut off: the 7.06 ms of 141.6 spikes/s run as 7, 142.9 spikes/s. So `rate_hz` goes
-into the constant signal when the tract has one (`projectfr-force-variability`), into the mean
+into the constant signal when the tract has one (`legacy-force-variability`), into the mean
 interval when that is a whole number of ms, and otherwise into a constant signal that takes its place,
 over any duration. Before pyremoto 0.9.0 the interval was written with its fraction, and the tract
 ran at another rate. A tract whose rate follows a ramp or a series of points has no single rate, and
@@ -421,7 +421,7 @@ exports of other electromyographs unless they are EDF.
 
 `python/examples/m_wave_exam.py` measures the M wave of the soleus with the same call on people, on
 ReMoto and on an exam: the largest response of each of the 12 participants of Krenn et al. (2026) to
-a pulse of 1000 µs, runs of `projectfr-h-reflex-m-wave-calibrated` with a pulse of 1 ms at 40 mA,
+a pulse of 1000 µs, runs of `h-reflex-m-wave-published-ia` with a pulse of 1 ms at 40 mA,
 and, with `--exam FILE --channel NAME --annotation TEXT` (or `--trigger CHANNEL --threshold X`), the
 stimuli of an exam. No open EDF or OTB+ file with M waves was found; the people are those of the CSV
 of Krenn et al.
@@ -441,7 +441,7 @@ from pyremoto import (DE_FREITAS_NOTCHES_HZ, Scenario, cumulative_coherence, dis
                       emg_periodogram, emg_spectrum, population_synchrony, power_law, run_local,
                       set_descending_command, steady)
 
-scenario = Scenario.load("scenarios/projectfr-force-variability.json")
+scenario = Scenario.load("scenarios/legacy-force-variability.json")
 run = run_local(scenario, "results/contraction", duration_ms=5000)   # or Run(...) of a run you have
 torque = steady(run.series("torque"), 2000, 5000)        # 25 Hz, zero phase, detrended
 torque.mean, torque.sd, torque.cv                        # in the unit of the series; cv = sd / |mean|
@@ -462,7 +462,7 @@ cumulative_coherence(run.spikes("disparos-SOL"), 0, 5000, other=run.spikes("disp
 
 torques = []                                             # one run per level of the descending command
 for rate in (50, 100, 150):
-    level = set_descending_command(Scenario.load("scenarios/projectfr-force-variability.json"), rate_hz=rate)
+    level = set_descending_command(Scenario.load("scenarios/legacy-force-variability.json"), rate_hz=rate)
     torques.append(steady(run_local(level, duration_ms=5000).series("torque"), 2000, 5000))
 law = power_law([abs(t.mean) for t in torques], [t.sd for t in torques])  # the torque is negative here
 law.slope, law.low, law.high                             # the slope in log-log, with its 95 % interval
@@ -484,7 +484,7 @@ law.slope, law.low, law.high                             # the slope in log-log,
 - **`emg_spectrum`** estimates the power spectrum of an EMG in a window by Welch's method and
   returns a `Spectrum`, with `mean_frequency()` (the MNF, Σ f·P ÷ Σ P) and `median_frequency()` (the
   MDF, where the power summed from below reaches half), each with an optional band. The defaults are
-  the processing of Cardoso de Oliveira et al. (2022), the study of the `aidp-*` scenarios: the whole
+  the processing of Cardoso de Oliveira et al. (2022), the study of the ReMoto_AIDP scenarios: the whole
   series through a zero-phase 1st-order Butterworth band-pass of 10 to 500 Hz, a Hamming window and
   segments of 1 s (1 Hz of resolution) shared by half. The series to process like this is
   `emg-bruto-<M>`, the EMG without the noise and the filter of the amplifier.
@@ -527,7 +527,7 @@ surface EMG of the soleus, the two gastrocnemii and the tibialis anterior at 5, 
 the median frequency and the duration of their surface MUAPs, with the processing of the study
 (`emg_periodogram`, `median_frequency((20, 1000), centred=True)`). It runs the public scenarios A11
 and A12 with a constant command at each level, seeds 1 to 5, with the default MUAP, the MUAP keys of
-the `aidp-*` scenarios and these with the MUAP of the tibialis anterior lengthened, and regenerates
+the ReMoto_AIDP scenarios and these with the MUAP of the tibialis anterior lengthened, and regenerates
 the tables of section 21 of `MODEL-NOTES.md`, the values of the people beside those of ReMoto.
 
 ```bash
@@ -617,7 +617,7 @@ person in a steady contraction.
 ### The study of force variability
 
 `python/examples/force_variability.py` puts the pieces together for the isometric plantar flexion
-of Watanabe et al. (2013), on the scenario `projectfr-force-variability`: the maximal contraction
+of Watanabe et al. (2013), on the scenario `legacy-force-variability`: the maximal contraction
 of the model (Poisson axons at 250 spikes/s), the eight levels with the gamma commands of the study
 (and, on request, the same rates as Poisson processes), ten seeds each, 5 s simulated and the last
 3 s analyzed, everything in % of the simulated MVC.
@@ -640,7 +640,7 @@ takes minutes: `--help` has the options to run less.
 ```python
 from pyremoto import Scenario, evoked_response, run_local
 
-run = run_local(Scenario.load("scenarios/projectfr-h-reflex-m-wave.json"), "results/h-reflex")
+run = run_local(Scenario.load("scenarios/legacy-h-reflex-m-wave.json"), "results/h-reflex")
 m = evoked_response(run.series("emg-bruto-SOL"), 5, 28, stimulus_ms=5)    # the M wave of a pulse at 5 ms
 m.latency_ms, m.duration_ms, m.amplitude, m.area                         # ms, ms, mV and mV·ms
 h = evoked_response(run.series("emg-bruto-SOL"), 28, 50, stimulus_ms=5)   # the H reflex
@@ -667,7 +667,7 @@ the points:
 ```python
 from pyremoto import two_point_conduction
 
-s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
 distal = s.copy()
 distal.move_stimulus("PTN", end_plate=0.08)                          # 0.12 m below the popliteal fossa
 d, p = (evoked_response(run_local(x, f"results/{n}").series("emg-bruto-SOL"), 5, 25, stimulus_ms=5)
@@ -684,7 +684,7 @@ A block between the points is `settings["axonSegment"]`, a stretch in m from the
 ```python
 from pyremoto import ExamProtocol, Subject, verify_visit
 
-subject = Subject("scenarios/projectfr-h-reflex-m-wave-calibrated.json", "S01", subject_seed=7, height_m=1.80)
+subject = Subject("scenarios/h-reflex-m-wave-published-ia.json", "S01", subject_seed=7, height_m=1.80)
 exams = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", [14, 16, 18, 20, 24]), ExamProtocol.f_wave("SOL", 10)]
 subject.add_visit("2026-01-15", exams=exams)
 subject.add_visit("2026-07-15", exams=exams, disease={"motoneuronLoss": {"SOL": 0.4},
@@ -737,7 +737,7 @@ the stimulus alternate.
 import numpy as np
 from pyremoto import Scenario, cmap_scan, incremental_mune, munix, staircase_mune
 
-s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")          # one pulse at 5 ms
+s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")          # one pulse at 5 ms
 s.settings["subjectSeed"] = 1                                          # one person in every run
 s.settings["nerveStimulus"] = {"PTN": {"thresholdFluctuation": 0.0165}}
 scan = cmap_scan(s, "PTN", "emg-bruto-SOL", np.linspace(10, 22, 500), window_ms=(5, 25))
@@ -768,7 +768,7 @@ reinnervation, and sets each estimate against the units that stay (section 31 of
 import numpy as np
 from pyremoto import Scenario, parallel_cascade, run_local
 
-run = run_local(Scenario.load("scenarios/ankle-position-perturbations.json"), "results/e8")
+run = run_local(Scenario.load("scenarios/legacy-ankle-perturbations.json"), "results/e8")
 angle, torque = run.series("articulacao-angulo"), run.series("torque")
 t_ms = np.arange(2000.0, 22000.0, 1000 / 2048)                 # 2048 Hz, after the 2 s at rest
 pos = np.radians(np.interp(t_ms, angle.times_ms, angle.values))
@@ -821,7 +821,7 @@ issues #102 and #147): K and G of the public scenario E8 with the measured posit
 and 4 ms per point (E8 has 2), three seeds each, and at 0.5 ms with the position low-passed at
 100 Hz; the M1 and M2 reflexes in the 12 trials of ramps of a subject of 2021b, one run per trial,
 also with the group II afferents and their interneurons on (issue #146), with the synapses of E8 and,
-in one trial, with those of `projectfr-postural-control`; and the reflex EMG of the soleus and the
+in one trial, with those of `legacy-postural-control`; and the reflex EMG of the soleus and the
 gastrocnemii after each perturbation of E8 into dorsiflexion. `people` measures the same in the
 people, from the folders of `datasets/vantveld2021a.md` and `datasets/vantveld2021b.md` (none of
 their files is in the repository), with the position of 2021a also resampled at those spacings;
@@ -852,7 +852,7 @@ for the 27 runs; one of `group2` takes a few per cent longer than one of `ramps`
 ```python
 from pyremoto import Scenario, delta_f, recruitment, run_local, trapezoid_phases
 
-run = run_local(Scenario.load("scenarios/recruitment-ta-trapezoid.json"), "results/trapezoid")
+run = run_local(Scenario.load("scenarios/legacy-trapezoid-ta.json"), "results/trapezoid")
 torque = run.series("torque")
 percent = (torque.times_ms, 100 * torque.values / 18.97)     # in % of the maximal torque of the model
 phases = trapezoid_phases(percent)                           # a Trapezoid: rise, plateau, fall, level
@@ -861,13 +861,13 @@ units.recruitment, units.derecruitment                       # one threshold per
 units.recruitment_rate_hz, units.plateau_rate_hz, units.rate_slope
 units.summary()                                              # quartiles of the thresholds, rate against threshold
 
-run = run_local(Scenario.load("scenarios/delta-f-ta-triangle.json"), "results/triangle")
+run = run_local(Scenario.load("scenarios/legacy-delta-f-ta.json"), "results/triangle")
 found = delta_f(run.spikes("disparos-TA"))                   # a DeltaF
 found.delta_f, found.pairs                                   # per test unit: the mean over its pairs, how many
 found.summary()["delta_f_median"]
 ```
 
-The scenarios are A11 and A13; A12 (`recruitment-triceps-trapezoid`) is the trapezoid of the
+The scenarios are A11 and A13; A12 (`legacy-trapezoid-triceps`) is the trapezoid of the
 triceps surae. 18.97 N·m is the torque of the maximal contraction of the model in the tibialis
 anterior, which their descriptions give.
 
@@ -941,7 +941,7 @@ of each unit (the territory of a unit grows with it), makes the EMG of a grid of
 tibialis anterior, decomposes it with `decompose` and pairs the units found with the true ones:
 
 ```bash
-java -jar remoto-cli/target/remoto-cli.jar run scenarios/recruitment-ta-trapezoid.json -o results/a11
+java -jar remoto-cli/target/remoto-cli.jar run scenarios/legacy-trapezoid-ta.json -o results/a11
 python python/examples/myogen_hdemg.py --run results/a11 --out results/myogen-a11
 ```
 

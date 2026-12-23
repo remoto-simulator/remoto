@@ -204,7 +204,7 @@ function remoto {
           <p class="lead"><code>remoto run</code> roda um cenário uma vez e grava tudo numa pasta. Sem servidor, sem
             fila, sem limite de duração além do espaço em disco (<a href="#batch">seção 7</a>).</p>
         </div>
-        <pre class="term"><span class="p">$</span> remoto run scenarios/remoto-17-default-soleus-contraction.json \
+        <pre class="term"><span class="p">$</span> remoto run scenarios/legacy-soleus-contraction.json \
     --duration-ms 500 --threads 4 -o resultados/soleus
    0%
   10%
@@ -318,7 +318,7 @@ disparos-SOL,disparos,neural,motoneuronios,SOL,,spikeTimes,terminal,,MNs at term
             você descreva.</p>
         </div>
         <h3>Três protocolos prontos</h3>
-        <pre class="term"><span class="p">$</span> remoto sweep scenarios/projectfr-h-reflex-m-wave.json \
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/legacy-h-reflex-m-wave.json \
     --protocol hm --values 12,13,20 -o resultados/curva-hm
 [1/3] NERVE:CD_NERVE=PTN:PEAK = 12.0
 [2/3] NERVE:CD_NERVE=PTN:PEAK = 13.0
@@ -352,7 +352,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
               sua intensidade em mA), anda: o que varia é o intervalo condicionamento-teste, em ms, contado para trás
               a partir do pulso teste, como na literatura (3 é o condicionante 3&nbsp;ms antes do teste; negativo é
               depois). As medidas são as do <code>hm</code>, em janelas presas ao pulso teste. Em
-              <code>ia880-h-reflex-conditioning</code>, a inibição recíproca Ia leva o reflexo H do sóleo de
+              <code>legacy-h-reflex-conditioned</code>, a inibição recíproca Ia leva o reflexo H do sóleo de
               2,08&nbsp;mV no intervalo 0 a 0,03&nbsp;mV em 1 e 2&nbsp;ms, e ele volta a 2,09&nbsp;mV em 20&nbsp;ms,
               com a onda M parada em 3,69&nbsp;mV.</p>
           </li>
@@ -363,14 +363,14 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
               motoneurônios dispararam, numa janela (<code>--from</code> e <code>--to</code>, em ms; o padrão é a
               segunda metade da simulação, depois do transitório).</p>
             <p>O valor é o intervalo médio do trato onde quer que o cenário o declare. Num cenário que dá ao trato
-              um sinal constante (<code>projectfr-force-variability</code>: 140 disparos/s, com o intervalo médio
+              um sinal constante (<code>legacy-force-variability</code>: 140 disparos/s, com o intervalo médio
               em zero), o intervalo do lote substitui o sinal; o motor soma o sinal ao intervalo médio, então
               mexer só no intervalo médio rodaria 10,5 ms como 140 + 95 disparos/s. Um trato cuja taxa segue uma
               série de pontos não tem intervalo médio para variar, e o lote é recusado.</p>
           </li>
         </ol>
         <h3 class="mt-14">Qualquer outro lote: <code>--param</code> e <code>--measure</code></h3>
-        <pre class="term"><span class="p">$</span> remoto sweep scenarios/projectfr-h-reflex-m-wave.json \
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/legacy-h-reflex-m-wave.json \
     --param NERVE:CD_NERVE=PTN:PEAK --range 5:40:1 \
     --measure "M=p2p(emg-SOL,7,25)" --measure "H=p2p(emg-SOL,25,55)" \
     -o resultados/lote</pre>
@@ -381,7 +381,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
               (<code>NERVE:CD_NERVE=PTN:PEAK</code> é a intensidade do nervo PTN); toda linha que casa com as chaves
               muda. Só o valor muda, e nada é ligado: no exemplo, o PTN já está ativo no cenário, com um pulso em
               5 ms, e as linhas de 12, 13 e 20 mA dão o M e o H do exemplo do <code>--protocol hm</code> acima. Com o nervo desligado,
-              como no <code>remoto-17-default-soleus-contraction</code>, todas as linhas da tabela sairiam iguais (o
+              como no <code>legacy-soleus-contraction</code>, todas as linhas da tabela sairiam iguais (o
               <code>--protocol hm</code> e o <code>ct</code> ligam o nervo por conta própria). Os nomes das tabelas e colunas são os do cenário, e o <a href="#python">pyremoto</a> os lista;</li>
             <li>um valor dos <code>settings</code> do cenário, pelo caminho
               (<code>settings.nerveStimulus.PTN.pulseWidth</code>);</li>
@@ -489,7 +489,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             início ao fim, em mV·ms no EMG. O pico a pico, <code>p2p</code>, pega as duas fases e é maior. As duas são
             tamanhos, qualquer que seja o sinal da fase, que os eletrodos decidem: no EMG do ReMoto a primeira fase da
             onda M e do reflexo H desce, a fase negativa da montagem clínica com o eletrodo ativo sobre o ponto motor,
-            e um registro da outra polaridade dá os mesmos números. No <code>projectfr-h-reflex-m-wave</code> (semente
+            e um registro da outra polaridade dá os mesmos números. No <code>legacy-h-reflex-m-wave</code> (semente
             1), <code>amp(emg-bruto-SOL,5,28,5)</code> é 1,03&nbsp;mV e <code>area(emg-bruto-SOL,5,28,5)</code>,
             1,21&nbsp;mV·ms; o reflexo H, <code>amp(emg-bruto-SOL,28,50,5)</code>, é 0,40&nbsp;mV.</p>
           <p>As funções unidade por unidade aceitam um quarto argumento, o maior intervalo que conta, em
@@ -527,7 +527,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             outra semente dá outro número. <code>--seeds N</code> roda cada valor com N sementes e resume cada medida
             entre elas, também nos protocolos prontos.</p>
         </div>
-        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/legacy-soleus-contraction.json \
     --protocol force --values 3,4 --seeds 5 --duration-ms 1000 -o resultados/forca-sementes
 [1/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 17
 [2/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 18
@@ -573,7 +573,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             altera (um trato de Poisson e os aferentes sorteiam a cada passo), e também qualquer coisa que mude os
             disparos dos aferentes, que sorteiam em malha fechada.</p>
           <p><b>Quantas sementes.</b> No cenário de reflexo de estiramento
-            (<code>remoto-24-isb-2013-stretch-reflex</code>, nos seus primeiros 5&nbsp;s, passo de 0,05&nbsp;ms, dez
+            (<code>legacy-isometric-contraction-four-muscles</code>, nos seus primeiros 5&nbsp;s, passo de 0,05&nbsp;ms, dez
             sementes, motor <code>remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1</code>), o desvio-padrão
             da força média do sóleo entre sementes é de 4,8&nbsp;% da média. O erro-padrão da média de 1, 5, 10, 20 e 30
             sementes é então de 4,8, 2,2, 1,5, 1,1 e 0,9&nbsp;%, e distinguir duas condições que diferem em 5&nbsp;%
@@ -595,7 +595,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
 4,60,17
 5,80,5
 4,60,17
-<span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json --design plano.csv \
+<span class="p">$</span> remoto sweep scenarios/legacy-soleus-contraction.json --design plano.csv \
     --measure "f=mean(forca-SOL)" --measure "n=count(disparos-SOL)" -o resultados/plano
 [1/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 4, durationMs = 60, seed = 17
 [2/3] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 5, durationMs = 80, seed = 5
@@ -636,7 +636,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             <code>seed</code> ou <code>durationMs</code>. Do Python, é o <code>design=</code> do
             <a href="#python"><code>sweep_local</code></a>.</p>
           <p><b>Um Java para todas as linhas.</b> Uma simulação curta passa a maior parte do tempo partindo. No
-            <code>projectfr-h-reflex-m-wave</code> (50&nbsp;ms, passo de 0,05&nbsp;ms, sementes de 1 a 20, as duas
+            <code>legacy-h-reflex-m-wave</code> (50&nbsp;ms, passo de 0,05&nbsp;ms, sementes de 1 a 20, as duas
             medidas do exemplo de lote acima), vinte processos do <code>remoto sweep</code>, um por semente, levaram
             23,1, 23,1 e 23,3&nbsp;s, e um plano com as mesmas vinte linhas, 7,8, 7,7 e 7,8&nbsp;s, três vezes menos,
             com as mesmas medidas. Parte por parte, uma simulação rodada sozinha (1,16&nbsp;s) gasta 0,23&nbsp;s
@@ -661,7 +661,7 @@ NERVE:CD_NERVE=PTN:PEAK,M_p2p[mV],H_p2p[mV],M_motoneuronios,H_motoneuronios
             divididos por P (ou pelo número de simulações do lote, se for menor), pelo menos um; com ele, cada uma
             fica com esse tanto. O padrão é 1, uma depois da outra, como antes da opção.</p>
         </div>
-        <pre class="term"><span class="p">$</span> remoto sweep scenarios/remoto-17-default-soleus-contraction.json \
+        <pre class="term"><span class="p">$</span> remoto sweep scenarios/legacy-soleus-contraction.json \
     --protocol force --values 3,4 --seeds 5 --duration-ms 1000 --parallel 4 -o results/force-parallel
 até 4 simulações ao mesmo tempo, com 3 threads cada
 [2/10] NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN = 3.0, seed = 18
@@ -691,10 +691,10 @@ iguais</pre>
             Enquanto mais de uma roda, o vigia de memória só para o lote quando a memória em uso passa do limite,
             porque o crescimento do heap já não é o de uma simulação; ele volta a projetar o crescimento de uma
             simulação quando ela fica sozinha.</p>
-          <p><b>Quanto se ganha.</b> Num lote curto, as 48 intensidades do <code>projectfr-h-reflex-m-wave</code>
+          <p><b>Quanto se ganha.</b> Num lote curto, as 48 intensidades do <code>legacy-h-reflex-m-wave</code>
             (<code>--protocol hm --range 1:48:1</code>, 50&nbsp;ms cada), uma simulação por vez levou de 20,9 a
             21,0&nbsp;s, e <code>--parallel</code> 2, 4 e 6 levaram 14,1, de 11,9 a 12,1 e de 9,8 a 12,1&nbsp;s. Num
-            longo, oito intervalos médios do trato no <code>projectfr-force-variability</code> (<code>--protocol force
+            longo, oito intervalos médios do trato no <code>legacy-force-variability</code> (<code>--protocol force
             --values 6,6.5,7,7.5,8,8.5,9,9.5 --duration-ms 2000</code>), uma por vez levou de 121,7 a 124,3&nbsp;s, e 2,
             4 e 6 ao mesmo tempo levaram de 86,8 a 87,4, de 68,6 a 71,5 e de 82,5 a 86,3&nbsp;s. Quatro ao mesmo tempo
             levaram de 42 a 44&nbsp;% menos que uma por vez nos dois, rodada a rodada. Seis ao mesmo tempo foram um
@@ -731,7 +731,7 @@ iguais</pre>
             cenário, no passo mais grosso, com sementes diferentes (<code>--seeds</code>, padrão 3). Variação abaixo
             desse piso é sorteio, não passo, e sai à parte.</p>
         </div>
-        <pre class="term"><span class="p">$</span> remoto converge scenarios/remoto-17-default-soleus-contraction.json \
+        <pre class="term"><span class="p">$</span> remoto converge scenarios/legacy-soleus-contraction.json \
     --duration-ms 200 --refinements 2 --seeds 2
 ...
 piso de ruído: 2 sementes no passo 0.05
@@ -828,8 +828,8 @@ SENSÍVEL AO PASSO:
               repositório) em cenários. <code>--list</code> só lista; <code>--id 17,24,42</code> escolhe as
               configurações, <code>--owner guest</code> as de um usuário do site antigo, e <code>--out</code> a pasta
               (padrão <code>./exported</code>). Não a <code>scenarios/</code> do repositório: os cenários do site
-              antigo que ela guarda têm os mesmos nomes de arquivo e foram corrigidos depois da exportação. Um arquivo
-              que já existe é mantido, e nada é gravado, salvo com <code>--force</code>.</p>
+              antigo que ela guarda foram corrigidos depois da exportação. Os arquivos levam o número e o título do
+              banco, como os cenários até a versão 4.9.0. Um arquivo que já existe é mantido, e nada é gravado, salvo com <code>--force</code>.</p>
           </li>
         </ol>
       </div>
@@ -929,7 +929,7 @@ java -Xmx2g -jar remoto-cli.jar run cenario.json --seed $SLURM_ARRAY_TASK_ID \
         </div>
         <pre class="term">from pyremoto import Scenario
 
-s = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+s = Scenario.load("scenarios/legacy-soleus-contraction.json")
 s.seed = 3
 s.duration_ms = 2000                       <span class="c"># também s.step_ms e s.name</span>
 s.tables                                   <span class="c"># os nomes das tabelas do cenário</span>
@@ -949,7 +949,7 @@ s.save("meu-cenario.json")</pre>
         </div>
         <pre class="term">from pyremoto import Scenario, run_local
 
-base = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+base = Scenario.load("scenarios/legacy-soleus-contraction.json")
 for seed in (1, 2, 3):
     s = base.copy()
     s.seed = seed
@@ -997,7 +997,7 @@ serie (31): forca-SOL, emg-SOL, emg-bruto-SOL, ...
             <code>reference</code>, <code>size</code> é uma altura em m comparada a ela, e outra medida, o
             comprimento da perna, pede a sua própria <code>reference</code>.</p>
         </div>
-        <pre class="term">s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+        <pre class="term">s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
 s.scale_nerves(size=1.87)                   <span class="c"># 10% mais alto que 1,70 m: {"CPN": {"spinal_entry": 0.726, "end_plate": 0.154}, "PTN": {...}}</span>
 <span class="c"># ou um fator, com a placa motora medida com a fita:</span>
 <span class="c"># s.scale_nerves(1.1, measured={"PTN": {"end_plate": 0.25}})</span>
@@ -1036,7 +1036,7 @@ s.settings["nerveStimulus"] = {"PTN": {"thresholdModel": "node", "temperature": 
         </div>
         <pre class="term">from pyremoto import Scenario, evoked_response, run_local, two_point_conduction
 
-s = Scenario.load("scenarios/projectfr-h-reflex-m-wave.json")
+s = Scenario.load("scenarios/legacy-h-reflex-m-wave.json")
 s.duration_ms = 30
 s.table("NERVE").set({"PEAK": 40.0}, CD_NERVE="PTN")            <span class="c"># todos os axônios motores do sóleo</span>
 s.settings["axonConductionBlock"] = {"SOL": 0.5}                <span class="c"># metade do núcleo, a partir do axônio mais lento</span>
@@ -1072,7 +1072,7 @@ c.amplitude_drop, c.area_drop, c.duration_increase, c.velocity_m_s</pre>
         </div>
         <pre class="term">from pyremoto import ExamProtocol, Subject, verify_visit
 
-sujeito = Subject("scenarios/projectfr-h-reflex-m-wave-calibrated.json", "S01", subject_seed=7, height_m=1.80)
+sujeito = Subject("scenarios/h-reflex-m-wave-published-ia.json", "S01", subject_seed=7, height_m=1.80)
 exames = [ExamProtocol.m_wave("SOL"), ExamProtocol.h_reflex("SOL", [14, 16, 18, 20, 24]), ExamProtocol.f_wave("SOL", 10)]
 sujeito.add_visit("2026-01-15", exams=exames)
 sujeito.add_visit("2026-07-15", exams=exames, disease={"motoneuronLoss": {"SOL": 0.4},  <span class="c"># 40% do núcleo,</span>
@@ -1116,12 +1116,12 @@ Subject.load("S01")                              <span class="c"># o mesmo sujei
         </div>
         <pre class="term">from pyremoto import sweep_local
 
-linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json", "seed", [1, 2, 3],
+linhas = sweep_local("scenarios/legacy-soleus-contraction.json", "seed", [1, 2, 3],
                      {"unidades": "units(disparos-SOL,300,1000)", "taxa": "rate(disparos-SOL,300,1000)"},
                      duration_ms=1000)
 linhas[0]                                  <span class="c"># {'seed': 1.0, 'unidades': 331.0, 'taxa': 12.9565}</span>
 
-linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+linhas = sweep_local("scenarios/legacy-soleus-contraction.json",
                      "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN", [3, 4],
                      {"forca": "mean(forca-SOL,500,1000)"}, duration_ms=1000, seeds=5)
 linhas[0]["seed"], linhas[0]["forca"]      <span class="c"># (17, 338.344): dez linhas, cinco sementes de cada valor</span>
@@ -1129,7 +1129,7 @@ linhas.summary[0]["forca"]                 <span class="c"># {'n': 5, 'mean': 34
                                            <span class="c">#  'ci95_low': 327.8, 'ci95_high': 352.395}</span>
 
 trato = "NEURON_TYPE:CD_NUCLEUS=DT,CD_NEURON_TYPE=CM_ext:MEAN"
-linhas = sweep_local("scenarios/remoto-17-default-soleus-contraction.json",
+linhas = sweep_local("scenarios/legacy-soleus-contraction.json",
                      measures={"forca": "mean(forca-SOL)", "disparos": "count(disparos-SOL)"},
                      design=[{trato: 4, "durationMs": 60, "seed": 17}, {trato: 5, "durationMs": 80, "seed": 5}])
 linhas[1]                                  <span class="c"># {trato: 5.0, 'durationMs': 80.0, 'seed': 5,</span>
@@ -1153,7 +1153,7 @@ from pyremoto.sensitivity import sobol_design, sobol
 
 bounds = {"settings.motoneuronLoss.SOL": (0.0, 0.9), "settings.reinnervation.SOL": (0.0, 1.0)}
 design = sobol_design(bounds, 256, seed=1)       <span class="c"># 256 × (2 parâmetros + semente + 2) corridas</span>
-linhas = sweep_local("scenarios/projectfr-h-reflex-m-wave.json", design=design.rows,
+linhas = sweep_local("scenarios/legacy-h-reflex-m-wave.json", design=design.rows,
                      measures={"M": "p2p(emg-bruto-SOL,5,28)"})
 indices = sobol(design, [row["M"] for row in linhas])
 indices["settings.motoneuronLoss.SOL"].total     <span class="c"># e .first, .total_ci, .first_ci</span>
@@ -1207,7 +1207,7 @@ posterior.draw(10, seed=1)                      <span class="c"># linhas para ro
         </div>
         <pre class="term">from pyremoto import Scenario, calibrate, rate_targets
 
-cenario = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+cenario = Scenario.load("scenarios/legacy-soleus-contraction.json")
 alvos = rate_targets("disparos-SOL", mean_hz=10, sd_hz=2, from_ms=500, to_ms=1500)
 achado = calibrate(cenario, alvos, duration_ms=1500, n_trials=25,
                    space={"axons": (100, 1000), "connectivity": (0, 1),
@@ -1254,7 +1254,7 @@ for t in achado.trials:                    <span class="c"># cada candidato: um 
         <pre class="term">from pyremoto import (Scenario, discharge_statistics, power_law, run_local, set_descending_command,
                       steady)
 
-cenario = Scenario.load("scenarios/projectfr-force-variability.json")
+cenario = Scenario.load("scenarios/legacy-force-variability.json")
 run = run_local(cenario, "resultados/contracao", duration_ms=5000)   <span class="c"># ou Run(...) de uma execução que você tem</span>
 torque = steady(run.series("torque"), 2000, 5000)   <span class="c"># 25 Hz, fase zero, sem a reta de regressão</span>
 torque.mean, torque.sd, torque.cv                   <span class="c"># um Steady</span>
@@ -1265,7 +1265,7 @@ units.rate_hz, units.isi_cv, units.cv2              <span class="c"># um UnitSta
 
 torques = []                                        <span class="c"># uma execução por nível do comando descendente</span>
 for taxa in (50, 100, 150):
-    nivel = set_descending_command(Scenario.load("scenarios/projectfr-force-variability.json"), rate_hz=taxa)
+    nivel = set_descending_command(Scenario.load("scenarios/legacy-force-variability.json"), rate_hz=taxa)
     torques.append(steady(run_local(nivel, duration_ms=5000).series("torque"), 2000, 5000))
 law = power_law([abs(t.mean) for t in torques], [t.sd for t in torques])   <span class="c"># o torque aqui é negativo</span>
 law.slope, law.low, law.high                        <span class="c"># um PowerLaw: inclinação em log-log, com o intervalo</span></pre>
@@ -1347,7 +1347,7 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             <code>MODEL-NOTES.md</code> diz a que distância cada um fica do número verdadeiro, e o script
             <code>python/examples/motor_unit_number.py</code> faz esse teste.</p>
           <p class="mt-11">O script <code>python/examples/force_variability.py</code> usa os três no cenário
-            <code>projectfr-force-variability</code>: a contração máxima do modelo, oito níveis com os comandos
+            <code>legacy-force-variability</code>: a contração máxima do modelo, oito níveis com os comandos
             gama daquele estudo, dez sementes cada, e um relatório com a tabela por nível e a inclinação do
             desvio-padrão do torque contra o torque médio ao lado da publicada. O <code>--help</code> dele lista
             as etapas (<code>run</code>, <code>calibrate</code>, <code>report</code>).</p>
@@ -1450,7 +1450,7 @@ bloco = exame.to_neo()                              <span class="c"># um neo.Blo
             publicaram em mV, depois do mesmo filtro. As exportações de outros eletromiógrafos são lidas quando são
             EDF; o OTB4 não. O <code>python/examples/m_wave_exam.py</code> mede a onda M do sóleo com a mesma
             chamada no arquivo aberto de Krenn et al. (2026), em execuções do
-            <code>projectfr-h-reflex-m-wave-calibrated</code> e, com <code>--exam</code>, num exame: nenhum arquivo
+            <code>h-reflex-m-wave-published-ia</code> e, com <code>--exam</code>, num exame: nenhum arquivo
             aberto em EDF ou OTB+ com ondas M foi encontrado, então as pessoas são as do CSV de Krenn et al.</p>
         </div>
       </div>
@@ -1468,7 +1468,7 @@ bloco = exame.to_neo()                              <span class="c"># um neo.Blo
         <pre class="term">from pyremoto import Client
 
 client = Client("http://localhost:8081/simulator")     <span class="c"># o endereço do simulador, terminando em /simulator</span>
-run = client.run(public_scenario_id="remoto-17-default-soleus-contraction")
+run = client.run(public_scenario_id="legacy-soleus-contraction")
 run = client.run(s)                                    <span class="c"># um cenário seu, editado como acima</span></pre>
         <div class="prose">
           <p class="mt-11"><code>client.run</code> envia, espera e baixa; <code>submit</code>, <code>wait</code> e
@@ -1489,7 +1489,7 @@ run = client.run(s)                                    <span class="c"># um cen�
 {"id":"g-f181c33bb7e048eba9a59b5bf8eee215","diskUsageBytes":0}
 <span class="p">$</span> T=$(awk '$6=="XSRF-TOKEN"{print $7}' jar)
 <span class="p">$</span> curl -s -c jar -b jar -H "X-XSRF-TOKEN: $T" -H "Content-Type: application/json" \
-    -d '{"publicScenarioId":"projectfr-h-reflex-m-wave"}' $B/api/runs
+    -d '{"publicScenarioId":"legacy-h-reflex-m-wave"}' $B/api/runs
 {"runId":"01M95PQK3GVEKYXW4RFKZWJTTD", ... "status":"QUEUED", ...}
 <span class="p">$</span> curl -s -b jar $B/api/runs/01M95PQK3GVEKYXW4RFKZWJTTD               <span class="c"># o estado e o progresso</span>
 <span class="p">$</span> curl -s -b jar -o corrida.zip $B/api/runs/01M95PQK3GVEKYXW4RFKZWJTTD/export.zip
@@ -1564,7 +1564,7 @@ write_nwb(run, "so-o-soleo.nwb", spikes=["disparos-SOL"], series=["forca-SOL", "
             <code>config.json</code>, que incluem o nome, a descrição e o id do cenário. Dois hashes diferentes não
             querem dizer duas simulações diferentes. Um cenário público rodado no site e o arquivo dele rodado na linha
             de comando têm hashes diferentes: o site grava no <code>config.json</code> o id com que guarda o cenário (num público, o nome do
-            arquivo dele, como <code>remoto-17-default-soleus-contraction</code>), e a linha de comando o id que o
+            arquivo dele, como <code>legacy-soleus-contraction</code>), e a linha de comando o id que o
             arquivo tem (<code>null</code> nos arquivos de <code>scenarios/</code>). Para comparar duas simulações de
             hashes diferentes, compare os <code>config.json</code> delas fora desses três campos. Até a versão 4.2.1,
             um <code>config.json</code> gravado no Windows terminava as linhas em CRLF, e o hash dele era diferente do

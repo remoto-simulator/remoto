@@ -249,7 +249,7 @@
   // without one, on the public complete model in the list of the simulator, a click away from
   // "Editar". The search never makes a copy by itself.
   var LAST = 'remoto.busca.cenario';
-  var FALLBACK = 'simulator/' + lang + '/?scenario=modelo-completo';
+  var FALLBACK = 'simulator/' + lang + '/?scenario=legacy-full-model';
 
   function editing() {
     var m = /\/simulator\/editor\/([^/?#]+)/.exec(location.pathname);

@@ -60,4 +60,40 @@ class GuideScenarioLinksTest {
                     .containsExactlyInAnyOrderElementsOf(published);
         }
     }
+
+    /**
+     * The table of names (issue #193): every former name of a public scenario has a row in the guide, in both
+     * languages, with its code, a link to the scenario to use now and where that one came from. The address of
+     * the row is the former name, so a link to the entry as it was still lands on it. A failure names the one
+     * that is missing.
+     */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+            "docs/guide/scenarios/index.html,    withdrawn, original database no.",
+            "docs/guide/pt/scenarios/index.html, retirado,  banco original nº"})
+    void everyFormerNameHasItsRowInTheTableOfTheGuide(String page, String withdrawn, String number) throws IOException {
+        String html = Files.readString(ROOT.resolve(page), StandardCharsets.UTF_8);
+        var origins = new br.remoto.storage.scenario.PublicScenarioCatalog(new br.remoto.storage.DataLayout(
+                Path.of("target"), ROOT.resolve("scenarios")), new br.remoto.storage.JsonCodec()).origins();
+        Matcher rows = Pattern.compile("<tr id=\"([^\"]+)\"><td>([^<]+)</td><td><code>([^<]+)</code></td>"
+                + "<td>([^<]*)<a href=\"#([^\"]+)\"><code>([^<]+)</code></a></td><td>([^<]+)</td></tr>").matcher(html);
+        List<String> named = new ArrayList<>();
+        while (rows.find()) {
+            String id = rows.group(1);
+            var former = br.remoto.storage.scenario.FormerScenarios.find(id).orElseThrow(() ->
+                    new AssertionError(page + ": " + id + " is not a former name"));
+            named.add(id);
+            assertThat(List.of(rows.group(2), rows.group(3), rows.group(5), rows.group(6)))
+                    .as("%s: the row of %s", page, id).containsExactly(former.code(), id, former.use(), former.use());
+            assertThat(rows.group(4).startsWith(withdrawn)).as("%s: %s left, or has a new name", page, id)
+                    .isEqualTo(!former.renamed());
+            var origin = origins.get(former.use());
+            if (former.renamed()) {
+                assertThat(rows.group(7)).as("%s: the origin of %s", page, id)
+                        .startsWith(origin.number() == null ? origin.source() : number + " " + origin.number());
+            }
+        }
+        assertThat(named).as("%s: the names of the table", page).containsExactlyInAnyOrderElementsOf(
+                br.remoto.storage.scenario.FormerScenarios.all().keySet());
+    }
 }

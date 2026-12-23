@@ -150,7 +150,7 @@
             membrana de pulsos e &gamma; em 0, como nos cenários do banco original, nenhum valor muda nada. Em pessoas
             essas correntes são estimadas pelo &Delta;F (Gorassini et al., 2002, doi:10.1152/jn.00024.2001): de duas
             unidades motoras que dividem a entrada, a frequência da primeira quando a segunda é recrutada menos a
-            frequência dela quando a segunda é desrecrutada. Nas unidades 1 e 600 de <code>bistability-spasticity</code>
+            frequência dela quando a segunda é desrecrutada. Nas unidades 1 e 600 de <code>legacy-bistability</code>
             isoladas, sob a mesma rampa de corrente no soma (de 0 a 30&nbsp;nA e de volta em 10&nbsp;s), o &Delta;F é
             &minus;0,2&nbsp;disparos/s com o fator em 0, 0,4 em 0,5, 6,9 em 0,75 e 12,7 em 1, e a corrente que recruta a
             unidade 600 cai de 9,0 para 4,0&nbsp;nA. No próprio cenário, cuja entrada é o comando descendente, o disparo
@@ -691,11 +691,11 @@
             banco original o guardava (7,06 roda como 7&nbsp;ms, 142,9 disparos/s), e o platô do intervalo médio é
             então 1000/<i>n</i> disparos/s; qualquer outro platô vai no sinal, com <code>MEAN</code> 0. Um platô com
             uma oscilação é, portanto, um intervalo médio e um sinal
-            <i>senoide</i> ou <i>AM</i>, como nos cenários <code>remoto-34</code>, <code>-36</code>, <code>-41</code>
-            e <code>-42</code> (platô de 58,8 ou 66,7 disparos/s e senoide de 20&nbsp;Hz). Uma soma abaixo de zero
+            <i>senoide</i> ou <i>AM</i>, como nos cenários C4, C5, C8
+            e C1 (platô de 58,8 ou 66,7 disparos/s e senoide de 20&nbsp;Hz). Uma soma abaixo de zero
             recebe o intervalo de uma taxa nula, 2000&nbsp;ms (motor <code>rate1</code>). Um trato tem <b>um
             sinal</b>, e o platô vale desde o início da simulação: para pôr uma oscilação sobre uma rampa ou uma
-            série, como nos cenários <code>aidp-*</code>, ela tem de ser escrita na própria série
+            série, como nos cenários do ReMoto_AIDP, ela tem de ser escrita na própria série
             (<code>tractSeries</code>), com pontos densos o bastante para a sua frequência, já que a série é
             interpolada linearmente entre eles.</p>
           <p>Um trato também pode receber <b>trens de disparo feitos fora do ReMoto</b>, um por axônio: medidos,
@@ -705,13 +705,13 @@
             <code>tractSpikeTrains</code>). Eles chegam às sinapses no lugar do processo pontual,
             que continua com seus sorteios, e o resto da corrida segue a mesma realização da semente. Com eles, um
             comando pode levar o que axônios independentes não levam, como disparos compartilhados por parte dos
-            axônios (<a href="../scenarios/#descending-command-common-input">cenário C9</a>).</p>
+            axônios (<a href="../scenarios/#legacy-imported-spike-trains">cenário C9</a>).</p>
           <p><b>Como um trato chega aos motoneurônios.</b> Cada via de um trato para um tipo de motoneurônio (S,
             FR ou FF) de um núcleo é uma linha de <i>Estrutura &rarr; Sinapses - conexões</i>, com a sua condutância
             máxima, conectividade, atraso e compartimento. A conectividade é uma probabilidade: para cada par de
             axônio e motoneurônio, um sorteio da semente do sujeito decide se a sinapse existe. Assim, cada
             motoneurônio recebe a sua própria parte dos axônios, e dois motoneurônios têm em comum os axônios que os
-            dois sortearam. No <a href="../scenarios/#projectfr-descending-command">cenário A5</a>, o trato CM_ext
+            dois sortearam. No <a href="../scenarios/#legacy-motor-unit-pool">cenário A5</a>, o trato CM_ext
             chega ao sóleo e aos dois gastrocnêmios com conectividade de 30%: cada motoneurônio recebe cerca de 120
             dos 400 axônios (de cerca de 102 a 138 em 95% deles), e dois quaisquer compartilham cerca de 9% dos
             axônios, que é a entrada comum ao núcleo. Cada disparo de um axônio chega a todos os motoneurônios que
@@ -734,7 +734,7 @@
             S e k o expoente; as unidades S ficam com a condutância da linha. Sem ele, o comando que recruta o núcleo
             inteiro do tibial anterior faz as unidades S dispararem a duas ou três vezes as taxas das pessoas na
             contração máxima. Com 1,75, o expoente do
-            <a href="../scenarios/#recruitment-ta-maximal-calibrated">cenário A19</a>, o núcleo inteiro dispara a 400
+            <a href="../scenarios/#maximal-contraction-ta">cenário A19</a>, o núcleo inteiro dispara a 400
             disparos/s com a unidade S mediana a 34&nbsp;Hz. Nenhuma medida dá o expoente. 0, o padrão, é o
             original.</p>
         </div>
@@ -839,7 +839,7 @@
             fibra perdida nunca dispara, nem pelo receptor nem pelo estímulo, e por isso não chega a nenhum motoneurônio
             nem interneurônio; as fibras que ficam são as mesmas do tipo inteiro. No reflexo H do sóleo, o reflexo cai e
             some à medida que as aferentes Ia se vão, e a onda M não muda
-            (<a href="../scenarios/#h-reflex-afferent-loss">cenário B9</a>). Para deixar as fibras mais lentas sem
+            (<a href="../scenarios/#legacy-h-reflex-ia-loss">cenário B9</a>). Para deixar as fibras mais lentas sem
             perdê-las, baixe a velocidade de condução do axônio delas (tela <i>Fibras sensoriais</i>).</p>
         </div>
       </div>
@@ -997,7 +997,7 @@
             estímulo. Nem esse estudo nem a definição clínica, a primeira deflexão da resposta, dão um número para a
             saída da linha de base; aqui a resposta começa onde se afasta dela pela primeira vez 5&nbsp;% da maior
             excursão na janela, interpolado entre as amostras. O limiar muda o resultado: no
-            <code>projectfr-h-reflex-m-wave</code> (semente 1, passo de 0,05&nbsp;ms, EMG bruto do sóleo, pulso em
+            <code>legacy-h-reflex-m-wave</code> (semente 1, passo de 0,05&nbsp;ms, EMG bruto do sóleo, pulso em
             5&nbsp;ms), a onda M tem latência de 4,47&nbsp;ms e primeira fase de 2,22&nbsp;ms, e o reflexo H,
             28,91&nbsp;ms e 2,70&nbsp;ms; de 1 a 10&nbsp;% da excursão, as latências vão de 4,13 a 4,64&nbsp;ms e de
             28,46 a 29,14&nbsp;ms, e as durações de 2,56 a 2,05&nbsp;ms e de 3,15 a 2,48&nbsp;ms. A duração é a da

@@ -18,6 +18,30 @@ identifiers below are those of `master`.
 To be released as 4.10.0. Software version on `master`: `4.10.0-SNAPSHOT`.
 Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw2-mfo1-fdp1-tsd1-sqo2-nsw1-mas1`.
 
+### Changed
+
+- **87 of the 90 public scenarios have a new name, which says what they do** (issue #193). The name says the task,
+  then the muscle or the level when there is more than one, then the condition when it is not a healthy person; the
+  origin, the number in the original database and `-calibrated` are not in it any more. `legacy-` at the start marks
+  the 62 scenarios with the parameters of the model as published: `remoto-17-default-soleus-contraction` is now
+  `legacy-soleus-contraction`, `aidp-force-task-s1` is `legacy-force-task-demyelinated`, and
+  `projectfr-h-reflex-m-wave-ia-calibrated` is `h-reflex-m-wave`. The other 28 have calibrated parameters. The table
+  of the names is in the scenario guide, in English and in Portuguese. No parameter, result, reference, code or
+  default changes; the entries of the releases below keep the names they were written with.
+  - **Scripts that name a scenario have to change the name.** Asking for an old one says the new one: the API
+    answers 410, with `reason` (`renamed` or `withdrawn`), `use` and `lastRelease`; the command line and pyremoto say
+    it for a file that is not there; and so does the page, for a link to one. No old name was given to another
+    scenario: `ankle-clonus` is `legacy-clonus`, and its calibrated clone is `clonus`.
+  - A run made under an old name is still of its scenario: the list and the results show its code and lead to it.
+    `GET /api/runs/{id}` has the name of now in `scenarioId`, and `run.scenarioId` keeps the one it ran under.
+  - Each scenario file says where it came from in the field `origin`: the source, the number in the original
+    database, the name and the title it had, and the scenario a calibrated one is written from. The card shows it,
+    and the search finds a scenario by the old name. The simulation does not read the field, and a run does not
+    keep it.
+  - Twelve titles that said the origin say the task: A8, A9, B2 to B4, C1, C4 to C8 and D4. A copy made under the old
+    title is still recognized as a copy.
+  - B15, B16 and B17 are not under *Legacy* any more: they have the parameters of B11 and B12, which are calibrated.
+
 ### Removed
 
 - **35 calibrated clones that were never compared with people** (issue #195). The original of each is what to use

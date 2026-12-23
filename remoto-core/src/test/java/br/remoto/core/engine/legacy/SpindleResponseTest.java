@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Resposta do fuso muscular a um estiramento imposto: a pausa da Ia no encurtamento, a saída do
  * fuso dentro da faixa fisiológica e o índice dinâmico.
  *
- * <p>Sétimo invariante fisiológico da Fase 3. O cenário `estiramento-tornozelo` impõe um trapézio
+ * <p>Sétimo invariante fisiológico da Fase 3. O cenário `legacy-stretch-reflex` impõe um trapézio
  * no ângulo: parte de 0°, sobe a 5° de dorsiflexão em 100 ms a partir de 700 ms, fica 100 ms no
  * platô e volta em 100 ms. Dorsiflexão alonga os flexores plantares, então para o sóleo a subida é
  * estiramento e a descida é encurtamento. O fusimotor do cenário é zero.
@@ -55,7 +55,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class SpindleResponseTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "estiramento-tornozelo.json");
+            Path.of("..", "scenarios", "legacy-stretch-reflex.json");
 
     private static final double SUBIDA_DE = 700;
     private static final double SUBIDA_ATE = 800;

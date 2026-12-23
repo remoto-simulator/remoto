@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** The per-unit measures of {@code remoto sweep} and the reference file of a coverage. */
 class SweepReferenceTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
 
     @TempDir
     Path tmp;

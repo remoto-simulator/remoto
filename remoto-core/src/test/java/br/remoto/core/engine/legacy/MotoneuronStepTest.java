@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * What must not depend on the integration step in an isolated motoneuron with the
  * continuous-kinetics membrane (issue #47): the kind of discharge. The motoneurons are those of
- * the soleus of the public scenario {@code bistability-spasticity}, built by the factory of the
+ * the soleus of the public scenario {@code legacy-bistability}, built by the factory of the
  * engine, under a step of current in the range in which they fire repetitively.
  *
  * <p>As {@code StepConvergenceTest}, this pins what is a defect and <b>no value</b>: the numbers

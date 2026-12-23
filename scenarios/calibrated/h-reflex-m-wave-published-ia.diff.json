@@ -1,0 +1,176 @@
+{
+  "from": "legacy-h-reflex-m-wave",
+  "origin": {"name": "projectfr-h-reflex-m-wave-calibrated", "source": "ReMoto 4"},
+  "name": "H-reflex and M-wave curve (calibrated)",
+  "description": "A calibrated clone of legacy-h-reflex-m-wave (issue #139) that puts together what the calibration reproduced in it: the pools of the tibialis anterior and of the two gastrocnemii switched on; the MUAP of the ReMoto_AIDP scenarios in the four muscles (the amplitude and duration factors of their soleus, a thickness of 18.4 mm, the MUAP curves of the Fortran ReMoto and conduction velocities drawn from a truncated Gaussian, issue #82); the threshold by charge on the posterior tibial nerve with the default time constants (issue #98, MODEL-NOTES.md section 14); and the recurrent discharge of the soleus with a probability of 0.023 (issue #125, section 20). With a pulse of 1 ms the supramaximal CMAP, from the baseline to the negative peak, is 11.30 to 11.52 mV in the soleus (20 to 40 mA on the posterior tibial nerve) and 4.89 mV in the tibialis anterior (on the common peroneal nerve), against 11.3 ± 0.7 and 4.8 ± 0.3 mV in the 22 controls of Simon et al. (2015), a ratio of 0.43 against 0.43. Over eight widths from 50 to 2000 µs the chronaxie of the M wave is 511 µs, against 545 µs (95% CI 488 to 601) in Krenn et al. (2026), and the maximal M wave from peak to peak is 15.4 to 16.1 mV, inside the quartiles of their people (7.6 to 16.9 mV) and above their medians (10.3 to 12.6 mV). In 180 supramaximal stimuli at 60 mA the persistence of the F wave of the soleus from 20 µV is 0.84, against 0.86 and 0.83 in Fisher (1978), and its minimum latency 28.40 ms, against 30.2 ± 2.7 and 30.5 ± 2.3 ms: those rows of the validity matrix reproduce. It does not reproduce the amplitude of the F wave of the soleus, 224 µV against 370 ± 169 and 350 ± 120 µV, nor the H reflex of Krenn et al., as legacy-h-reflex-m-wave with the threshold by charge: a chronaxie of 709 µs against 874 µs (759 to 990), a threshold 0.97 to 1.32 times that of the M wave against medians of 0.39 to 0.80, and Hmax/Mmax from 0.11 at 50 µs to 0.50 at 2000 µs against 0.47 to 0.54. The tibialis anterior has no recurrent discharge: in this clone Fisher (1978) asks for a probability of 0.002 and Liu et al. (2020) for 0.0085. Everything else is legacy-h-reflex-m-wave.",
+  "settings": {
+    "muapModel": {
+      "SOL": "fortran",
+      "MG": "fortran",
+      "LG": "fortran",
+      "TA": "fortran"
+    },
+    "axonVelocityDistribution": {
+      "SOL": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "MG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "LG": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "TA": {
+        "mean": 48.5,
+        "sd": 3.3,
+        "min": 44.0,
+        "max": 53.0
+      },
+      "SOL:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "MG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "LG:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      },
+      "TA:Ia": {
+        "mean": 64.5,
+        "sd": 3.3,
+        "min": 62.0,
+        "max": 67.0
+      }
+    },
+    "nerveStimulus": {
+      "PTN": {
+        "thresholdModel": "charge"
+      }
+    },
+    "recurrentDischarge": {
+      "SOL": 0.023
+    }
+  },
+  "why": {
+    "muapModel": "the MUAP curves of the Fortran ReMoto, as in the ReMoto_AIDP scenarios (issue #82)",
+    "axonVelocityDistribution": "the Gaussian velocities of the ReMoto_AIDP scenarios, part of the condition of the CMAP of issue #82",
+    "nerveStimulus": "the threshold by charge on the posterior tibial nerve, with the default time constants (issue #98, MODEL-NOTES.md section 14)",
+    "recurrentDischarge": "the probability of the recurrent discharge of the soleus at which, in this clone, the persistence of the F wave from 20 µV is that of Fisher (1978): 0.84 in 180 stimuli, against 0.86 and 0.83 (issue #139; 0.03 in the scenario of section 20, with the default MUAP)"
+  },
+  "tables": [
+    {
+      "table": "NEURON_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_NEURON_TYPE": [
+          "S",
+          "FR",
+          "FF"
+        ]
+      },
+      "set": {
+        "ACTIVE": 1
+      },
+      "rows": 9,
+      "why": "the motoneurons of the gastrocnemii and of the tibialis anterior on, as in issue #82"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "S"
+      },
+      "set": {
+        "AMP_EMG1": 0.01,
+        "AMP_EMG2": 0.61,
+        "DUR_EMG1": 1.2,
+        "DUR_EMG2": 1.1
+      },
+      "rows": 4,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FR"
+      },
+      "set": {
+        "AMP_EMG1": 0.61,
+        "AMP_EMG2": 0.81,
+        "DUR_EMG1": 1.1,
+        "DUR_EMG2": 1.0
+      },
+      "rows": 4,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MOTORUNIT_TYPE",
+      "where": {
+        "CD_NUCLEUS": [
+          "SOL",
+          "MG",
+          "LG",
+          "TA"
+        ],
+        "CD_MOTORUNIT_TYPE": "FF"
+      },
+      "set": {
+        "AMP_EMG1": 0.81,
+        "AMP_EMG2": 1.0,
+        "DUR_EMG1": 1.0,
+        "DUR_EMG2": 0.9
+      },
+      "rows": 4,
+      "why": "the MUAP of the ReMoto_AIDP scenarios (issue #82): AMP_EMG and DUR_EMG of the soleus of legacy-position-task, from Table 6 of the dissertation of the ReMoto_AIDP"
+    },
+    {
+      "table": "MISCELLANEOUS",
+      "where": {
+        "PROPERTY": [
+          "thicknessSOL",
+          "thicknessMG",
+          "thicknessLG",
+          "thicknessTA"
+        ]
+      },
+      "set": {
+        "VALUE": 18.4
+      },
+      "rows": 4,
+      "why": "the thickness of the subcutaneous tissue of the ReMoto_AIDP scenarios, 18.4 mm (issue #82)"
+    }
+  ]
+}

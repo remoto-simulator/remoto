@@ -32,7 +32,7 @@ import java.util.Map;
  * (#118) that these scenarios leave off: on ten seeds it moved neither the peak of the torque of
  * the force task nor the ratios of the SD of the angle of the position task.
  *
- * <p>Os arquivos ficam em scenarios/aidp-*.json; {@code AidpExamplesTest} confere que eles são o
+ * <p>Os arquivos ficam em scenarios/, legacy-force-task*.json e legacy-position-task*.json; {@code AidpExamplesTest} confere que eles são o
  * que este gerador produz, e os grava com {@code -Dremoto.gerar.cenarios=<pasta>}.
  */
 final class AidpExamples {
@@ -57,17 +57,17 @@ final class AidpExamples {
 
     /** Os três sujeitos, com as faixas de velocidade de condução (m/s) de cada tipo de unidade. */
     private static final List<Subject> SUBJECTS = List.of(
-            new Subject("s0", "S0, healthy", "confForceTask_S0.rmto and confPositionTask_S0.rmto",
+            new Subject("", "S0, healthy", "confForceTask_S0.rmto and confPositionTask_S0.rmto",
                     new double[] {44, 51}, new double[] {51, 52}, new double[] {52, 53}, 48.5, 3.3, 3.3, 0,
                     "The healthy subject (S0): the conduction velocities of the motor axons are drawn from a"
                             + " Gaussian of mean 48.5 m/s and SD 3.3 m/s truncated to 44 to 53 m/s, and given in order"
                             + " of size, the slowest to the smallest unit."),
-            new Subject("s1", "S1, demyelinated", "confForceTask_S1.rmto and confPositionTask_S1.rmto",
+            new Subject("-demyelinated", "S1, demyelinated", "confForceTask_S1.rmto and confPositionTask_S1.rmto",
                     new double[] {5, 51}, new double[] {51, 52}, new double[] {52, 40}, 18, 7.4, 7.4, 0,
                     "Moderate demyelination (S1): the conduction velocities of the motor axons are drawn from a"
                             + " Gaussian of mean 18 m/s and SD 7.4 m/s truncated to 5 to 40 m/s, and given in order of"
                             + " size, the slowest to the smallest unit. The sensory axons stay as in S0."),
-            new Subject("s2", "S2, demyelinated with conduction block",
+            new Subject("-conduction-block", "S2, demyelinated with conduction block",
                     "confForceTask_S2.rmto and confPositionTask_S2.rmto",
                     new double[] {5, 51}, new double[] {51, 52}, new double[] {52, 40}, 13, 7.6, 7.5, 0.65,
                     "Severe demyelination (S2): the conduction velocities of the motor axons are drawn from a"
@@ -161,7 +161,7 @@ final class AidpExamples {
     }
 
     static List<ScenarioEdit.Example> build(Path scenariosDir) {
-        Scenario base = new JsonCodec().read(scenariosDir.resolve("remoto-24-isb-2013-stretch-reflex.json"),
+        Scenario base = new JsonCodec().read(scenariosDir.resolve("legacy-isometric-contraction-four-muscles.json"),
                 Scenario.class);
         List<ScenarioEdit.Example> examples = new ArrayList<>();
         for (Subject s : SUBJECTS) {
@@ -193,7 +193,7 @@ final class AidpExamples {
         c.settings.put("gammaStatic", 25.0);
         block(c, s, "SOL", "MG", "LG");
         program(c, s, s.sdForce(), IA_GAIN_FORCE_NS, 1, "SOL", "MG", "LG");
-        return example(c, "aidp-force-task-" + s.file(), "force", s,
+        return example(c, "legacy-force-task" + s.file(), "force", s,
                 "Force task (" + s.name() + ")",
                 "Force task: the soleus and the two gastrocnemii, with Hill muscles and the ankle isometric at 0°,"
                         + " are driven by 400 descending axons with 40 spikes/s in a gamma process of order 10 in the"
@@ -236,7 +236,7 @@ final class AidpExamples {
             c.synapse("TA", "TA", "AF Ia-MN " + type, "CONNECTIVITY", 0);
             c.synapse("TA", "TA", "AF Ia-MN " + type, "ACTIVE", 0);
         }
-        return example(c, "aidp-position-task-" + s.file(), "position", s,
+        return example(c, "legacy-position-task" + s.file(), "position", s,
                 "Position task (" + s.name() + ")",
                 "Position task: the foot, free to rotate about the ankle from 5° on and loaded with 1.2 N·m (10% of"
                         + " the maximum voluntary torque of 12 N·m of the program), is controlled by the soleus, the"

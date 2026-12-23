@@ -104,7 +104,7 @@ def test_tract_trains_csv_as_the_editor_reads_it(case):
     assert s.table("NEURON_TYPE").rows(CD_NEURON_TYPE="CM_ext")[0]["QUANTITY"] == len(case["trains"])
 
 
-H_REFLEX = Path(__file__).resolve().parents[2] / "scenarios" / "projectfr-h-reflex-m-wave.json"
+H_REFLEX = Path(__file__).resolve().parents[2] / "scenarios" / "legacy-h-reflex-m-wave.json"
 
 
 def _nerves(s):
@@ -212,13 +212,20 @@ def test_the_table_of_former_scenarios_is_the_one_the_server_reads():
     lambda path: sweep_local(path, "seed", [1, 2], measures={"f": "mean(forca-SOL)"}, jar=__file__, java=__file__),
 ], ids=["load", "run_local", "sweep_local"])
 def test_a_scenario_that_left_says_what_to_use_instead(ask):
-    with pytest.raises(FileNotFoundError, match=r"\(A32\) was withdrawn\. Use remoto-16-recruitment instead\. "
+    with pytest.raises(FileNotFoundError, match=r"\(A32\) was withdrawn\. Use legacy-recruitment-ramp instead\. "
                                                 r"The last release that has it is 4\.9\.0\."):
         ask(FORMER)
 
 
+def test_the_former_name_of_a_scenario_says_the_new_one():
+    """Issue #193: the scenario is still here, under a name that says what it does."""
+    with pytest.raises(FileNotFoundError, match=r"the scenario aidp-force-task-s1 \(G2\) is now called "
+                                                r"legacy-force-task-demyelinated\. The last release with the old name is 4\.9\.0\."):
+        Scenario.load(REPO / "scenarios" / "aidp-force-task-s1.json")
+
+
 def test_a_copy_kept_from_an_earlier_release_loads(tmp_path):
-    kept = Scenario.load(REPO / "scenarios" / "remoto-16-recruitment.json").save(tmp_path / FORMER.name)
+    kept = Scenario.load(REPO / "scenarios" / "legacy-recruitment-ramp.json").save(tmp_path / FORMER.name)
     assert Scenario.load(kept).seed == 16
 
 

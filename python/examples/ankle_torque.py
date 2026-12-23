@@ -37,7 +37,7 @@ and writes ``report.md``.
 
 **The runs**, seeds 1 to 5 unless said, step 0.05 ms:
 
-- ``levels``: the public scenario A11 (``recruitment-ta-trapezoid``) as published, with the rate of
+- ``levels``: the public scenario A11 (``legacy-trapezoid-ta``) as published, with the rate of
   its tract held constant for 12 s at the value that gives 10, 25 and 50% of the maximal torque of
   the model (18.97 N·m; the calibration of section 15, linear between its points); the torque and
   ``emg-bruto-TA`` from 2 to 12 s.
@@ -45,11 +45,11 @@ and writes ``report.md``.
   a target that goes from 0 to 10, 25 and 50% and back as a sinusoid of 0.2 Hz, after 2 s at the
   base; 22 s, the last 15 s (three periods) measured; seeds 1 to 3.
 - ``isokinetic``: A11 with the Hill muscle (``cdMuscleModel`` "hill", the muscle of
-  ``estiramento-tornozelo``) and the tract in a Poisson process at 250 spikes/s (the maximal
+  ``legacy-stretch-reflex``) and the tract in a Poisson process at 250 spikes/s (the maximal
   contraction of section 15). The ankle is held at −25° (plantarflexion) for 1 s and then taken at
   30, 90 or 300 °/s to +15° (``cdJointModel`` "imposed"), the range of Bradford et al.; seed 1.
 - ``angles``: the maximal contraction at a fixed angle, from −25 to 15° every 5°, of A11 (the
-  tibialis anterior) and of A12 (``recruitment-triceps-trapezoid``, the soleus and the two
+  tibialis anterior) and of A12 (``legacy-trapezoid-triceps``, the soleus and the two
   gastrocnemii, the knee extended), each with the Hill muscle and with the muscle of the scenario
   (the second-order system, ``SOCDS``); 2.5 s, the mean of the last second; seed 1.
 - ``triceps``: A12 as published with the tract constant at 10 to 70% of its maximal torque (180.7
@@ -109,8 +109,8 @@ from pyremoto.datasets.crouzier import load_crouzier  # noqa: E402
 
 SCENARIOS = Path(__file__).resolve().parents[2] / "scenarios"
 
-TA = ("recruitment-ta-trapezoid", "CM_flex", ("TA",))
-TRICEPS = ("recruitment-triceps-trapezoid", "CM_ext", ("SOL", "MG", "LG"))
+TA = ("legacy-trapezoid-ta", "CM_flex", ("TA",))
+TRICEPS = ("legacy-trapezoid-triceps", "CM_ext", ("SOL", "MG", "LG"))
 
 # The calibration of section 15 (rate of the tract, spikes/s; mean |torque| from 2 to 5 s, % of the
 # maximal torque; seeds 1 to 3): the base at which the pool is silent, then the grid.

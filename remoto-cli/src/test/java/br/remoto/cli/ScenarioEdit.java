@@ -3,11 +3,18 @@ package br.remoto.cli;
 import br.remoto.core.engine.legacy.LegacyConfig;
 import br.remoto.core.engine.legacy.LegacyJson;
 import br.remoto.core.scenario.Scenario;
+import br.remoto.storage.JsonCodec;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Uma configuração do banco original sendo mudada para virar um cenário: as tabelas (cópias) e o
@@ -18,7 +25,22 @@ final class ScenarioEdit {
 
     /** Um cenário e o nome do arquivo. */
     record Example(String file, Scenario scenario) {
+
+        /**
+         * The text of the file: the scenario and, after the description, the origin that the file in
+         * {@code scenarios} has (issue #193), which is not generated and is kept when the file is written again.
+         */
+        String text(Path scenarios) throws IOException {
+            String generated = new String(new JsonCodec().toBytes(scenario), StandardCharsets.UTF_8);
+            Path file = scenarios.resolve(this.file);
+            // Git may have changed the line breaks on Windows
+            Matcher origin = ORIGIN.matcher(Files.exists(file) ? Files.readString(file).replace("\r\n", "\n") : "");
+            int after = generated.indexOf("  \"schemaVersion\"");
+            return origin.find() ? generated.substring(0, after) + origin.group() + generated.substring(after) : generated;
+        }
     }
+
+    private static final Pattern ORIGIN = Pattern.compile("(?m)^  \"origin\" : \\{\n(?:    .*\n)+  },\n");
 
     private final Scenario base;
     private final LegacyConfig config;

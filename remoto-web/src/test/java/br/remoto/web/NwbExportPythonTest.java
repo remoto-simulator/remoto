@@ -59,7 +59,7 @@ class NwbExportPythonTest {
     @Test
     void aFinishedRunDownloadsAsNwb() throws Exception {
         JsonCodec codec = new JsonCodec();
-        Scenario scenario = codec.read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+        Scenario scenario = codec.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
                 Scenario.class).withDuration(20).withSeed(7);
         String json = new String(codec.toBytes(scenario), StandardCharsets.UTF_8);
         MockHttpSession session = new MockHttpSession();

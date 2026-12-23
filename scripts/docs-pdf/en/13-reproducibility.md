@@ -72,7 +72,7 @@ server with the *Import…* of *My simulations*.
 
 1. **The program and the engine version:** "ReMoto, engine `remoto-legacy-…`", with the DOI of the program.
 2. **The scenario:** the public scenario you started from (by its code and its id, as in *B1,
-   projectfr-h-reflex-m-wave*) and **each change** made to it, with the name of the field and the values.
+   legacy-h-reflex-m-wave*) and **each change** made to it, with the name of the field and the values.
    Better still: the `.json` file as supplementary material.
 3. **The simulated duration and the integration step.**
 4. **The seeds:** how many and which.

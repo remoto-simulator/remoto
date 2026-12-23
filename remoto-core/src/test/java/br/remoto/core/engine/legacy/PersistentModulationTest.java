@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * "persistentModulation", issue #108): one factor that scales together the gain of the calcium
  * current of the dendrite and, in the continuous kinetics, the persistent sodium of the soma, as the
  * serotonin and the noradrenaline of the brainstem do. The scenario is the public one with the
- * continuous kinetics, {@code bistability-spasticity}: the soleus with 900 motoneurons and γCa 0.3.
+ * continuous kinetics, {@code legacy-bistability}: the soleus with 900 motoneurons and γCa 0.3.
  *
  * <p>That 1 changes nothing is {@code PublicScenariosTest}'s: that scenario is one of the public
  * ones, and its results are the same bit for bit. What this test pins is the direction of the
@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  */
 class PersistentModulationTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "bistability-spasticity.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-bistability.json");
     private static final double STEP_MS = 0.05;
 
     /** The smallest motoneuron of the soleus, the control unit of the paired-unit analysis. */

@@ -85,7 +85,7 @@ class CancelAfterLastStepTest {
                 props, new MemoryGuard(null, 0));
 
         Scenario scenario = new JsonCodec().read(
-                Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"), Scenario.class);
+                Path.of("..", "scenarios", "legacy-soleus-contraction.json"), Scenario.class);
         UserId owner = UserId.newSession();
         RunManifest manifest = service.submit(owner, null, scenario);
 

@@ -61,7 +61,7 @@ class UnitStatisticsParamsTest {
 
     @Test
     void theFileSaysTheWindowThePauseRuleAndTheReference() {
-        RunManifest manifest = new RunManifest("run-0001", "area-1", "remoto-17-default-soleus-contraction",
+        RunManifest manifest = new RunManifest("run-0001", "area-1", "legacy-soleus-contraction",
                 "Default soleus contraction", "abc123", 4242, "remoto-legacy-2b5-rng1-syn1", RunStatus.DONE,
                 Instant.parse("2026-12-06T10:00:00Z"), Instant.parse("2026-12-06T10:00:01Z"),
                 Instant.parse("2026-12-06T10:00:42Z"), null, false);

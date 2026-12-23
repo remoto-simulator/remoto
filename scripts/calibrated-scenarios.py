@@ -15,6 +15,8 @@ runs again.
 A diff file holds:
 
 - ``from``: the id of the original, a file of scenarios/;
+- ``origin``: the source of the clone, ``ReMoto 4``, and the name it had until release 4.9.0, if it is
+  that old (issue #193); the clone gets it with ``from``;
 - ``name`` and ``description``: those of the clone;
 - ``durationMs`` (optional): the duration of the clone, in ms;
 - ``settings`` (optional): merged into the settings of the original, key by key; an object merges
@@ -165,12 +167,16 @@ def build_text(diff: dict, label: str) -> str:
     original_path = SCENARIOS / f"{diff['from']}.json"
     original_text = original_path.read_text(encoding="utf-8").replace("\r\n", "\n")
     scenario = json.loads(original_text)
-    known = {"from", "name", "description", "durationMs", "settings", "tables", "why", "profile", "compared"}
+    known = {"from", "origin", "name", "description", "durationMs", "settings", "tables", "why", "profile", "compared"}
     extra = set(diff) - known
     if extra:
         raise KeyError(f"{label}: unknown keys {sorted(extra)}")
     scenario["name"] = diff["name"]
     scenario["description"] = diff["description"]
+    # where the clone comes from is its own, and not that of the original (issue #193)
+    if "origin" not in diff:
+        raise KeyError(f"{label}: no origin: where the clone comes from, as in the other diffs")
+    scenario["origin"] = {**diff["origin"], "from": diff["from"]}
     if "durationMs" in diff:
         scenario["durationMs"] = float(diff["durationMs"])
     legacy = scenario["legacy"]

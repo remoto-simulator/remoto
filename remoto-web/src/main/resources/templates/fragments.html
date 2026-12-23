@@ -148,9 +148,9 @@
     <span class="meta"><th:block th:replace="~{fragments :: duracao(${s.durationMs})}"></th:block></span>
   </div>
   <code class="id-cenario" th:text="${s.id}">id</code>
-  <!-- calibrated or legacy (issue #169): a calibrated scenario is written from a public one, with the
-       source of each change, and names it; a legacy one names its calibrated versions. In the themes
-       the legacy ones are in "Legados", so only the teaching group marks them; a clone with the
+  <!-- calibrated or legacy (issue #169): a calibrated scenario written from a public one, with the
+       source of each change, names it; a legacy one, by its id (issue #193), names its calibrated
+       versions. In the themes the legacy ones are in "Legados", so only the teaching group marks them; a clone with the
        calibrated profile not yet compared with people says so (issue #170) -->
   <span th:if="${calibratedFrom[s.id] != null}" th:with="original=${calibratedFrom[s.id]}, novo=${notCompared.contains(s.id)}"
         th:class="${novo} ? 'selo-calibrado selo-atualizado' : 'selo-calibrado'"
@@ -159,7 +159,9 @@
         th:if="${scenarioCodes.get(original) != null}"> &middot; <th:block th:text="#{scenario.calibrated.from}">a partir de</th:block>
       <button type="button" class="link-codigo" th:data-mostrar-cenario="${original}" th:text="${scenarioCodes.get(original)}"
               th:title="#{scenario.show.title}">A7</button></th:block></span>
-  <span th:if="${calibratedFrom[s.id] == null and g.key == 'teaching'}" class="selo-legado"
+  <span th:if="${calibratedFrom[s.id] == null and !#strings.startsWith(s.id, 'legacy-')}" class="selo-calibrado"
+        th:title="#{scenario.calibrated.title.own}" th:text="#{scenario.calibrated}">calibrado</span>
+  <span th:if="${g.key == 'teaching' and #strings.startsWith(s.id, 'legacy-')}" class="selo-legado"
         th:title="#{scenario.legacy.title}" th:text="#{scenario.legacy}">legado</span>
   <span th:if="${calibratedVersions[s.id] != null}" class="versoes-calibradas"><th:block
       th:text="#{scenario.calibrated.versions}">Versões calibradas:</th:block><th:block
@@ -167,9 +169,15 @@
       th:data-mostrar-cenario="${v}" th:text="${scenarioCodes.get(v)}" th:title="#{scenario.show.title}">A14</button><th:block
       th:unless="${it.last}">,</th:block></th:block></span>
   <!-- o número que os artigos citam: a configuração do banco antigo de onde o cenário veio -->
-  <span th:if="${s.id matches '^remoto-\d+-.*' and calibratedFrom[s.id] == null}" class="banco-original"
-        th:with="n=${#strings.substringBefore(#strings.substringAfter(s.id, 'remoto-'), '-')}"
-        th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
+  <th:block th:with="o=${origins[s.id]}" th:if="${origins[s.id] != null}">
+    <span th:if="${o.number != null}" class="banco-original" th:with="n=${#strings.toString(o.number)}"
+          th:text="#{scenario.legacyNumber(${n})}" th:title="#{scenario.legacyNumber.title(${n})}">banco original nº 17</span>
+    <!-- the rest of the origin (issue #193): the program it came from, and the name and the title it had -->
+    <span class="origem-cenario"><th:block th:if="${o.number == null and o.from == null}"
+        th:text="#{scenario.origin(${o.source})}">Origem: projectFR.</th:block> <th:block
+        th:if="${o.name != null and o.name != s.id}" th:text="${o.title == null} ? #{scenario.origin.name(${o.name})}
+              : #{scenario.origin.nameAndTitle(${o.name}, ${o.title})}">Nome antigo: modelo-completo.</th:block></span>
+  </th:block>
   <p class="descricao" th:text="${texts.get(s.id).description}" th:title="#{scenario.description.title}">descrição</p>
   <!-- "Rodar" is the action of the card, "Editar" the second, and the guide a link; what is
        used less (copy, export) is behind "⋯", a menu that opens without JavaScript -->

@@ -33,13 +33,13 @@ import static org.assertj.core.api.Assertions.within;
  * <p>The maximum force of a pool is the sum, over its units, of the force each makes in a fused
  * tetanus: the peak of the twitch times the twitch–tetanus ratio, those of Raikova when the muscle
  * uses that twitch. The critically damped muscle keeps that sum of the whole pool as its maximum.
- * The M wave is that of {@code projectfr-h-reflex-m-wave} with a pulse of 60 mA on the tibial
+ * The M wave is that of {@code legacy-h-reflex-m-wave} with a pulse of 60 mA on the tibial
  * nerve, which excites every motor axon of the soleus that stays.
  */
 class ReinnervationTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
-    private static final String HILL_RAIKOVA = "aidp-force-task-s0";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
+    private static final String HILL_RAIKOVA = "legacy-force-task";
 
     /** 10% of the 900 motoneurons of the soleus: units 811 to 900. */
     private static final double FRACTION = 0.1;

@@ -153,7 +153,7 @@ class MemoryStopSaysWhereTest {
                 new ProgressHub(), props, new MemoryGuard(heap, 0.8));
 
         Scenario scenario = new JsonCodec().read(
-                Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"), Scenario.class);
+                Path.of("..", "scenarios", "legacy-soleus-contraction.json"), Scenario.class);
         UserId owner = UserId.newSession();
         RunManifest submitted = service.submit(owner, null, scenario);
         RunManifest stored = submitted;

@@ -49,7 +49,7 @@ class SettingsKeysTest {
     @Test
     void whatTheEditorSavesWithEveryOptionValidates() throws Exception {
         Scenario scenario = new JsonCodec().fromBytes(
-                Files.readAllBytes(Path.of("..", "scenarios", "modelo-completo.json")), Scenario.class);
+                Files.readAllBytes(Path.of("..", "scenarios", "legacy-full-model.json")), Scenario.class);
         LegacyConfig original = LegacyJson.toConfig(scenario.legacy());
         Configuration conf = LegacyConfigurations.load(original);
 

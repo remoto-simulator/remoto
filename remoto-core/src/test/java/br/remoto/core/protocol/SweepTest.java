@@ -200,7 +200,7 @@ class SweepTest {
      */
     @Test
     void theForceProtocolSetsTheIntervalOfATractDeclaredByAConstantSignal() throws IOException {
-        Scenario base = small(publicScenario("projectfr-force-variability")).withDuration(300);
+        Scenario base = small(publicScenario("legacy-force-variability")).withDuration(300);
         Protocols.Prepared force = Protocols.forceVariability(base, "CM_ext", "SOL", List.of(10.0), 100.0, 300.0);
         assertThat(force.sweep().parameter().spec())
                 .as("the column of the table of measures is still the mean interval of the tract")
@@ -220,7 +220,7 @@ class SweepTest {
     /** A rate that follows a series of points has no mean interval to vary: the batch says so. */
     @Test
     void theForceProtocolRefusesATractWhoseRateFollowsASignal() throws IOException {
-        Scenario series = publicScenario("aidp-force-task-s1");
+        Scenario series = publicScenario("legacy-force-task-demyelinated");
         assertThatThrownBy(() -> Protocols.forceVariability(series, "CM_ext", "SOL", List.of(10.0), null, null))
                 .as("the tract of this scenario goes from 40 to 250 spikes/s along a series: an interval added to"
                         + " it would not be the interval of the tract")

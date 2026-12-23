@@ -26,20 +26,20 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * at the soma + latency from the stimulus to the end plate. Without the option the invasion stops at
  * the soma, as {@link FWaveAbsenceTest} pins.
  *
- * <p>The runs are those of {@code projectfr-h-reflex-m-wave}, one pulse of 1 ms on the posterior
+ * <p>The runs are those of {@code legacy-h-reflex-m-wave}, one pulse of 1 ms on the posterior
  * tibial nerve at 5 ms, at 60 mA: every one of the 900 motor axons of the soleus fires, so every
  * soma is invaded once, and the 50 ms of the run hold the F wave of every unit.
  */
 class FWaveTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
 
     /** The distance from the stimulus to the spinal cord of the posterior tibial nerve, in m. */
     private static final double STIMULUS_SPINAL_M = 0.6;
 
     private static final double STEP_MS = 0.05;
 
-    /** The pulse of {@code projectfr-h-reflex-m-wave}. */
+    /** The pulse of {@code legacy-h-reflex-m-wave}. */
     private static final double STIMULUS_MS = 5;
 
     /**
@@ -154,7 +154,7 @@ class FWaveTest {
     /**
      * In a train faster than the way back, the recurrent discharge meets the next antidromic volley
      * in the axon and both are lost: the soma gets every other volley, and only the last discharge of
-     * the train reaches the muscle. {@code projectfr-antidromic-stimulation}, 60 Hz and then 120 Hz,
+     * the train reaches the muscle. {@code legacy-antidromic-stimulation}, 60 Hz and then 120 Hz,
      * probability 1.
      */
     @Test
@@ -186,9 +186,9 @@ class FWaveTest {
         return all;
     }
 
-    /** The train of {@code projectfr-antidromic-stimulation} with this probability for the soleus. */
+    /** The train of {@code legacy-antidromic-stimulation} with this probability for the soleus. */
     private static Recorder train(double probability) throws Exception {
-        Scenario base = scenario("projectfr-antidromic-stimulation");
+        Scenario base = scenario("legacy-antidromic-stimulation");
         LegacyConfig config = with(LegacyJson.toConfig(base.legacy()),
                 probability == 0 ? Map.of() : Map.of("recurrentDischarge", Map.of("SOL", probability)));
         Scenario s = new Scenario(null, base.name(), "", base.schemaVersion(), base.seed(), base.durationMs(),

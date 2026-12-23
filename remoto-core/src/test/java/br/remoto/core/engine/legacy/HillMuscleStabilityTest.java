@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * aceleração com rajadas de Ia de 450 Hz. Com o mesmo comando e passo de 0,025 ms, a aceleração
  * era de 0,002 m/s²: a oscilação era numérica.
  *
- * <p>Este teste leva o {@code aidp-force-task-s0} ao comando da CVM e cobra, na janela em que a
+ * <p>Este teste leva o {@code legacy-force-task} ao comando da CVM e cobra, na janela em que a
  * ativação já passou do limiar, que o músculo não oscile. Antes da correção, a aceleração ali
  * chegava a 1040 m/s², e a força alternava 53% de uma amostra para a seguinte.
  */
@@ -100,11 +100,11 @@ class HillMuscleStabilityTest {
         return s / x.length;
     }
 
-    /** {@code aidp-force-task-s0} com o comando da CVM (250 Hz) desde {@value #JUMP_MS} ms. */
+    /** {@code legacy-force-task} com o comando da CVM (250 Hz) desde {@value #JUMP_MS} ms. */
     @SuppressWarnings("unchecked")
     private static Scenario scenario() throws Exception {
         Scenario s = new JsonCodec().fromBytes(
-                Files.readAllBytes(Path.of("..", "scenarios", "aidp-force-task-s0.json")), Scenario.class);
+                Files.readAllBytes(Path.of("..", "scenarios", "legacy-force-task.json")), Scenario.class);
         Map<String, Object> settings = (Map<String, Object>) s.legacy().get("settings");
         settings.put("tractSeries", Map.of("DT:CM_ext", List.of(
                 List.of(0.0, 40.0), List.of(JUMP_MS, 40.0), List.of(JUMP_MS, 250.0), List.of(DURATION_MS, 250.0))));

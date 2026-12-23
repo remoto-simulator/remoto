@@ -39,7 +39,7 @@ class StepConvergenceTest {
 
     /** O cenário público, que é o que as pessoas rodam — não a configuração do banco legado. */
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+            Path.of("..", "scenarios", "legacy-soleus-contraction.json");
 
     private final JsonMapper mapper = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)

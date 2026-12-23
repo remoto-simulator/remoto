@@ -12,7 +12,7 @@ import java.nio.file.Path;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * What the documentation says about the scenario {@code bistability-spasticity}, checked on the
+ * What the documentation says about the scenario {@code legacy-bistability}, checked on the
  * whole 8 s of it (issue #46).
  *
  * <p>The scenario is a cyclic command to the soleus pool with the continuous-kinetics membrane:
@@ -38,7 +38,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @EnabledIfSystemProperty(named = "remoto.full", matches = "true")
 class BistabilityFullDurationTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "bistability-spasticity.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-bistability.json");
 
     /** The spikes of the soleus motoneurons at the soma. */
     private static final String SPIKES = "disparos-soma-SOL";

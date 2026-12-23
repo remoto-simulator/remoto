@@ -128,28 +128,28 @@
             <tbody>
               <tr>
                 <th scope="row"><a href="#task-1">1. Rampa de corrente</a></th>
-                <td><a href="../../../simulator/pt/?scenario=demo-2-ramp-mg">Ativação em rampa do gastrocnêmio
+                <td><a href="../../../simulator/pt/?scenario=legacy-current-ramp-mg">Ativação em rampa do gastrocnêmio
                     medial</a></td>
                 <td>Princípio do tamanho, recrutamento e modulação por frequência sem sinapses</td>
                 <td class="num">6 s</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-2">2. Comando descendente</a></th>
-                <td><a href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">Contração do
+                <td><a href="../../../simulator/pt/?scenario=legacy-soleus-contraction">Contração do
                     sóleo</a></td>
                 <td>Entradas sinápticas de Poisson, geração de força, EMG e variabilidade</td>
                 <td class="num">5 s</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-3">3. Curva H e M</a></th>
-                <td><a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo H
+                <td><a href="../../../simulator/pt/?scenario=h-reflex-m-wave">Curva do reflexo H
                     e da onda M, aferentes Ia (calibrada)</a></td>
                 <td>Recrutamento aferente vs. motor, onda M direta, reflexo H e colisão antidrômica</td>
                 <td class="num">50 ms</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-4">4. Inibição recíproca</a></th>
-                <td><a href="../../../simulator/pt/?scenario=ia880-h-reflex-conditioning">Reflexo H condicionado (inibição
+                <td><a href="../../../simulator/pt/?scenario=legacy-h-reflex-conditioned">Reflexo H condicionado (inibição
                     recíproca)</a></td>
                 <td>Condicionamento medular, interneurônios Ia recíprocos e janela C&ndash;T</td>
                 <td class="num">100 ms</td>
@@ -165,10 +165,10 @@
               </tr>
               <tr>
                 <th scope="row"><a href="#task-6">6. Espasticidade</a></th>
-                <td><a href="../../../simulator/pt/?scenario=ankle-clonus-healthy">Teste do clônus do tornozelo, ganho
+                <td><a href="../../../simulator/pt/?scenario=legacy-clonus-healthy-gain">Teste do clônus do tornozelo, ganho
                     saudável</a>;
-                  <a href="../../../simulator/pt/?scenario=ankle-clonus">Clônus do tornozelo</a>;
-                  <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo H
+                  <a href="../../../simulator/pt/?scenario=legacy-clonus">Clônus do tornozelo</a>;
+                  <a href="../../../simulator/pt/?scenario=h-reflex-m-wave">Curva do reflexo H
                     e da onda M, aferentes Ia (calibrada)</a>;
                   <a href="../../../simulator/pt/?scenario=h-reflex-spasticity">Curva do reflexo H e da onda M, ganho Ia
                     dobrado (modelo de espasticidade)</a></td>
@@ -178,10 +178,10 @@
               </tr>
               <tr>
                 <th scope="row"><a href="#task-7">7. Desmielinização</a></th>
-                <td><a href="../../../simulator/pt/?scenario=aidp-force-task-s0">Tarefa de força (S0, saudável)</a>;
-                  <a href="../../../simulator/pt/?scenario=aidp-force-task-s1">Tarefa de força (S1,
+                <td><a href="../../../simulator/pt/?scenario=legacy-force-task">Tarefa de força (S0, saudável)</a>;
+                  <a href="../../../simulator/pt/?scenario=legacy-force-task-demyelinated">Tarefa de força (S1,
                     desmielinizado)</a>;
-                  <a href="../../../simulator/pt/?scenario=aidp-force-task-s2">Tarefa de força (S2, desmielinizado com
+                  <a href="../../../simulator/pt/?scenario=legacy-force-task-conduction-block">Tarefa de força (S2, desmielinizado com
                     bloqueio de condução)</a></td>
                 <td>Condução lenta, dispersão temporal e bloqueio de condução: o que a força e a onda M veem, cada
                   uma</td>
@@ -199,7 +199,7 @@
         <h2>Tarefa 1: recrutamento e taxa de disparo sem sinapses</h2>
         <div class="prose">
           <p class="lead"><b>Cenário:</b> <i>Ativação em rampa do gastrocnêmio medial</i>
-            (<code>demo-2-ramp-mg</code>, 6 s simulados). Todos os 600 motoneurônios do gastrocnêmio medial (300 S,
+            (<code>legacy-current-ramp-mg</code>, 6 s simulados). Todos os 600 motoneurônios do gastrocnêmio medial (300 S,
             150 FR e 150 FF) recebem no soma a mesma corrente em rampa de 0 a 20 nA nos primeiros 4 s, mantida em
             patamar até 6 s &mdash; sem comando descendente, aferentes nem estímulo de nervo.</p>
           <p><b>O que observar nos resultados:</b></p>
@@ -230,9 +230,9 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=demo-2-ramp-mg">Abrir no simulador</a></li>
-          <li><a class="btn" href="../scenarios/#demo-2-ramp-mg">Verbete nos Cenários</a></li>
-          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg.json"
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=legacy-current-ramp-mg">Abrir no simulador</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-current-ramp-mg">Verbete nos Cenários</a></li>
+          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-current-ramp-mg.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -243,7 +243,7 @@
       <div class="sec-body">
         <h2>Tarefa 2: comando descendente e variabilidade da força</h2>
         <div class="prose">
-          <p class="lead"><b>Cenário:</b> <i>Contração do sóleo</i> (<code>remoto-17-default-soleus-contraction</code>,
+          <p class="lead"><b>Cenário:</b> <i>Contração do sóleo</i> (<code>legacy-soleus-contraction</code>,
             5 s simulados). Os 900 motoneurônios do sóleo recebem 100 axônios descendentes disparando segundo processos
             de Poisson com intervalo médio entre disparos (ISI) de 3 ms e conectividade de 30%, sem realimentação
             sensorial.</p>
@@ -279,11 +279,11 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">Abrir
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=legacy-soleus-contraction">Abrir
               no simulador</a></li>
-          <li><a class="btn" href="../scenarios/#remoto-17-default-soleus-contraction">Verbete nos Cenários</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-soleus-contraction">Verbete nos Cenários</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-soleus-contraction.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -295,7 +295,7 @@
         <h2>Tarefa 3: arco reflexo e curva de recrutamento M/H</h2>
         <div class="prose">
           <p class="lead"><b>Cenário:</b> <i>Curva do reflexo H e da onda M, aferentes Ia (calibrada)</i>
-            (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>, 50 ms simulados &mdash; roda em alguns segundos). Um
+            (<code>h-reflex-m-wave</code>, 50 ms simulados &mdash; roda em alguns segundos). Um
             pulso de 1 ms e 12 mA no nervo tibial posterior (PTN) em 5 ms excita simultaneamente axônios motores do sóleo (onda M) e
             aferentes Ia (reflexo H).</p>
           <p><b>O que observar nos resultados:</b></p>
@@ -322,16 +322,16 @@
               motores disparam na onda M, sete motoneurônios ainda disparam pelo reflexo, e sobra cerca de 0,8 mV na
               janela dele.</li>
             <li><b>Lote pela linha de comando (opcional):</b> reproduza a curva inteira com 43 pontos num único comando:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5 -o resultados/curva-hm</code>.
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:25:0.5 -o resultados/curva-hm</code>.
             </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Abrir no
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=h-reflex-m-wave">Abrir no
               simulador</a></li>
-          <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave-ia-calibrated">Verbete nos Cenários</a></li>
+          <li><a class="btn" href="../scenarios/#h-reflex-m-wave">Verbete nos Cenários</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -343,7 +343,7 @@
         <h2>Tarefa 4: condicionamento medular por inibição recíproca</h2>
         <div class="prose">
           <p class="lead"><b>Cenário:</b> <i>Reflexo H condicionado (inibição recíproca)</i>
-            (<code>ia880-h-reflex-conditioning</code>, 100 ms simulados). O pulso teste de 13 mA no PTN em 20 ms fica no
+            (<code>legacy-h-reflex-conditioned</code>, 100 ms simulados). O pulso teste de 13 mA no PTN em 20 ms fica no
             ramo ascendente do reflexo H (~2,5 mV isolado). O pulso condicionante de 15 mA no nervo fibular comum (CPN)
             recruta aferentes Ia do tibial anterior, excitando 350 interneurônios Ia recíprocos que inibem os
             motoneurônios do sóleo.</p>
@@ -367,16 +367,16 @@
               teste basal e, como experimento de controle, desligue os interneurônios IaIn em <i>Estrutura &rarr;
                 Elementos neurais</i> para verificar o desaparecimento da inibição.</li>
             <li><b>Lote pela linha de comando (opcional):</b> gere a curva completa de intervalo C&ndash;T de 0 a 20 ms:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1 -o resultados/curva-ct</code>.
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-h-reflex-conditioned.json --protocol ct --range 0:20:1 -o resultados/curva-ct</code>.
             </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=ia880-h-reflex-conditioning">Abrir no
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=legacy-h-reflex-conditioned">Abrir no
               simulador</a></li>
-          <li><a class="btn" href="../scenarios/#ia880-h-reflex-conditioning">Verbete nos Cenários</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-h-reflex-conditioned">Verbete nos Cenários</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ia880-h-reflex-conditioning.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-h-reflex-conditioned.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -483,11 +483,11 @@
         <div class="prose">
           <p class="lead"><b>Cenários:</b> dois pares, cada um com o ganho das sinapses Ia nos motoneurônios do
             tríceps sural como única diferença, dobrado no segundo cenário do par. O teste do clônus: <i>Teste do
-            clônus do tornozelo, ganho saudável</i> (<code>ankle-clonus-healthy</code>) e <i>Clônus do
-            tornozelo</i> (<code>ankle-clonus</code>), 6 s cada: o pé da tarefa de posição fica livre a partir de
+            clônus do tornozelo, ganho saudável</i> (<code>legacy-clonus-healthy-gain</code>) e <i>Clônus do
+            tornozelo</i> (<code>legacy-clonus</code>), 6 s cada: o pé da tarefa de posição fica livre a partir de
             1 s, e aos 2 s um empurrão de 6 N&middot;m em dorsiflexão por 40 ms estira o tríceps sural depressa;
             depois ficam 2 N&middot;m, como a mão do examinador segura o pé para cima. O reflexo H: <i>Curva do
-            reflexo H e da onda M, aferentes Ia (calibrada)</i> (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>)
+            reflexo H e da onda M, aferentes Ia (calibrada)</i> (<code>h-reflex-m-wave</code>)
             e <i>Curva do reflexo H e da onda M, ganho Ia dobrado (modelo de espasticidade)</i>
             (<code>h-reflex-spasticity</code>), 50 ms cada.</p>
           <p>Aqui a espasticidade é só o ganho Ia dobrado. Isso é uma escolha deste roteiro e uma hipótese, e não
@@ -547,11 +547,11 @@
           <ul>
             <li><b>As duas curvas de recrutamento na linha de comando:</b>
               <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-spasticity.json --protocol hm --range 2:30:0.5 -o results/hm-spasticity</code>,
-              e o mesmo com <code>projectfr-h-reflex-m-wave-ia-calibrated.json</code>.</li>
+              e o mesmo com <code>h-reflex-m-wave.json</code>.</li>
             <li><b>Uma articulação mais rígida:</b> a articulação dos cenários do clônus, de 20 N&middot;m/rad, é
               bem menos rígida que a do programa, de 320 N&middot;m/rad, para que com os músculos o tornozelo fique
               da ordem do das pessoas em repouso (seção 28 das notas do modelo). A rigidez dela não está numa tela do editor; na linha de comando,
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ankle-clonus.json --param settings.positionJoint.stiffness --values 20,80,320 --measure "p2p(articulacao-angulo,3000,6000)" --measure "count(disparos-SOL,3000,6000)" -o results/clonus-stiffness</code>.
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-clonus.json --param settings.positionJoint.stiffness --values 20,80,320 --measure "p2p(articulacao-angulo,3000,6000)" --measure "count(disparos-SOL,3000,6000)" -o results/clonus-stiffness</code>.
               Na semente 1,
               com 20 N&middot;m/rad o ângulo varia 3,99&deg; de 3 a 6 s (o <code>p2p</code> toma o maior e o menor
               ângulo da janela inteira, mais que os 2,9&deg; de um ciclo) e o sóleo dispara 2051 vezes nessa
@@ -561,11 +561,11 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=ankle-clonus-healthy">Abrir o teste do
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=legacy-clonus-healthy-gain">Abrir o teste do
               clônus, ganho saudável</a></li>
           <li><a class="btn primary" href="../../../simulator/pt/?scenario=h-reflex-spasticity">Abrir o reflexo H,
               ganho dobrado</a></li>
-          <li><a class="btn" href="../scenarios/#ankle-clonus-healthy">Verbetes em Cenários</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-clonus-healthy-gain">Verbetes em Cenários</a></li>
         </ul>
       </div>
     </section>
@@ -577,7 +577,7 @@
         <div class="prose">
           <p class="lead"><b>Cenários:</b> <i>Tarefa de força (S0, saudável)</i>, <i>Tarefa de força (S1,
             desmielinizado)</i> e <i>Tarefa de força (S2, desmielinizado com bloqueio de condução)</i>
-            (<code>aidp-force-task-s0</code>, <code>-s1</code> e <code>-s2</code>, 12 s cada), do estudo da
+            (<code>legacy-force-task</code>, <code>-s1</code> e <code>-s2</code>, 12 s cada), do estudo da
             neuropatia desmielinizante de Cardoso de Oliveira et al. (2022). O sóleo e os dois gastrocnêmios, com o
             tornozelo isométrico, recebem 400 axônios descendentes a 40 disparos/s por 2 s e a 250 disparos/s
             depois: o mesmo comando para os três sujeitos. Em S0 as velocidades dos axônios motores são sorteadas
@@ -638,9 +638,9 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=aidp-force-task-s0">Abrir S0</a></li>
-          <li><a class="btn primary" href="../../../simulator/pt/?scenario=aidp-force-task-s2">Abrir S2</a></li>
-          <li><a class="btn" href="../scenarios/#aidp-force-task-s0">Verbetes em Cenários</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=legacy-force-task">Abrir S0</a></li>
+          <li><a class="btn primary" href="../../../simulator/pt/?scenario=legacy-force-task-conduction-block">Abrir S2</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-force-task">Verbetes em Cenários</a></li>
         </ul>
       </div>
     </section>

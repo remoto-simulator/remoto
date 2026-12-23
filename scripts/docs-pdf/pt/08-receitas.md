@@ -41,7 +41,7 @@ qualquer perfil: `0 0; 2000 100; 4000 100; 6000 0`.
 
 ## Curva força × comando e variabilidade da força
 
-**Parta de** A7 · Variabilidade da força (comando gama de ordem 4) ou A8 · Variability_gamma.
+**Parta de** A7 · Variabilidade da força (comando gama de ordem 4) ou A8 · Contração isométrica com um comando mais forte.
 
 **Mude,** em *Comandos descendentes*: a **Média do ISI** (o nível de força), a **Distribuição** (Poisson ou
 Gama) e, na gama, a ordem, no campo **Desvio padrão**. Com a mesma taxa média, um comando mais regular
@@ -54,7 +54,7 @@ acomodou: *Análise*, com o eixo X (em *Ajustes avançados*) de metade até o fi
 **A curva inteira,** na linha de comando, com um valor de intervalo médio para cada nível de força:
 
 ```
-remoto sweep scenarios/projectfr-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4 --seeds 5
+remoto sweep scenarios/legacy-force-variability.json --protocol force --tract CM_ext --values 10.5,9.1,8,7.1,6.5,5.9,5.4,5,4 --seeds 5
 ```
 
 ## Corrente injetada: curva f-I e recrutamento sem sinapses
@@ -109,7 +109,7 @@ entre 7 e 25 ms e o reflexo H entre 25 e 50 ms. Num lote: `p2p(emg-SOL,7,25)` e 
 **A curva inteira,** de 4 a 25 mA de 0,5 em 0,5:
 
 ```
-remoto sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5
+remoto sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:25:0.5
 ```
 
 O arquivo `sweep.csv` sai com uma linha por intensidade e as colunas da onda M e do reflexo H; a razão
@@ -134,7 +134,7 @@ Todos os IaIn*) e o potencial do soma de um motoneurônio guardado, onde o poten
 **A curva de condicionamento,** com o intervalo de 0 a 20 ms:
 
 ```
-remoto sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1
+remoto sweep scenarios/legacy-h-reflex-conditioned.json --protocol ct --range 0:20:1
 ```
 
 **Para montar outra via condicionante,** veja em *Sinapses - conexões* quais sinapses chegam aos
@@ -172,7 +172,7 @@ com as fibras Ia ativas (*Elementos neurais*).
 
 ## Inibição recorrente: células de Renshaw
 
-**Parta de** D4 · IdentSOLRenshaw (o sóleo com a alça), D1 (os parâmetros do projectFR, com decaimento com a
+**Parta de** D4 · Identificação: sóleo com células de Renshaw (o sóleo com a alça), D1 (os parâmetros do projectFR, com decaimento com a
 distância) ou D2 (a alça movida por estímulo antidrômico).
 
 **Mude,** para comparar com e sem a alça: desmarque **RC** em *Estrutura → Elementos neurais*
@@ -226,7 +226,7 @@ entre o comando e a realimentação.
 **Em lote,** variando o gama dinâmico e medindo o quanto o corpo caiu:
 
 ```
-remoto sweep scenarios/projectfr-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000
+remoto sweep scenarios/legacy-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000
 ```
 
 ## Impedância do tornozelo e mecânica do músculo
@@ -242,7 +242,7 @@ músculo*, *Comprimento* e *Velocidade* juntos, ou *Comprimento do músculo × f
 
 ## Comandos oscilatórios e resposta em frequência
 
-**Parta de** C1 · JN - Watanabe e Kohn (2015) (um comando com uma senoide de 20 Hz modulada em amplitude a
+**Parta de** C1 · Comando de 20 Hz modulado a 1 Hz (um comando com uma senoide de 20 Hz modulada em amplitude a
 1 Hz), C4 (senoide de 20 Hz) ou C8.
 
 **Mude,** em *Comandos descendentes*, linha do CM_ext: *Modulação* senoide ou AM, **Frequência**, **Pico**
@@ -326,7 +326,7 @@ Não há cenário em branco: todo cenário começa como cópia de outro. Escolha
 
 - **H1 · Modelo completo** tem tudo ligado. Desligue o que não precisa em *Elementos neurais* e em
   *Comandos descendentes*.
-- **B4 · ISB_2013** tem os quatro músculos, as aferentes Ia e o comando, com o tornozelo isométrico, e
+- **B4 · Contração isométrica com os quatro músculos do tornozelo** tem os quatro músculos, as aferentes Ia e o comando, com o tornozelo isométrico, e
   nenhuma tabela faltando.
 - **A1** tem só o sóleo com um comando: o mais simples para acrescentar uma via.
 

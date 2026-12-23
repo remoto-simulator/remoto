@@ -1,7 +1,11 @@
 {
   "id" : null,
   "name" : "Supramaximal M wave, healthy",
-  "description" : "The supramaximal M wave of the soleus, for the teaching task on the loss of motoneurons (issue #113): projectfr-h-reflex-m-wave-calibrated with one pulse of 25 mA on the posterior tibial nerve at 5 ms in place of 12 mA, and 200 ms in place of 50, so the twitch is seen whole. At seed 1, step 0.05 ms, all 900 motor axons of the soleus fire. Measured on emg-bruto-SOL from 5 to 30 ms with the measures of remoto sweep (latency, duration and amp, from the pulse at 5 ms), the M wave leaves the baseline 5.21 ms after the pulse, its negative phase lasts 3.82 ms and its CMAP, from the baseline to the negative peak, is 11.43 mV, against 11.3 ± 0.7 mV in the 22 controls of Simon et al. (2015), as in projectfr-h-reflex-m-wave-calibrated. The force of the soleus peaks at 1027 N, 135 ms after the pulse. The CMAP changes with the seed: 10.73 mV at seed 2 and 8.73 mV at seed 3, with the force at 1026 and 1037 N, so the comparison with the controls holds at seed 1, not at every seed. Its pair is m-wave-motoneuron-loss. Everything else is projectfr-h-reflex-m-wave-calibrated.",
+  "description" : "The supramaximal M wave of the soleus, for the teaching task on the loss of motoneurons (issue #113): h-reflex-m-wave-published-ia with one pulse of 25 mA on the posterior tibial nerve at 5 ms in place of 12 mA, and 200 ms in place of 50, so the twitch is seen whole. At seed 1, step 0.05 ms, all 900 motor axons of the soleus fire. Measured on emg-bruto-SOL from 5 to 30 ms with the measures of remoto sweep (latency, duration and amp, from the pulse at 5 ms), the M wave leaves the baseline 5.21 ms after the pulse, its negative phase lasts 3.82 ms and its CMAP, from the baseline to the negative peak, is 11.43 mV, against 11.3 ± 0.7 mV in the 22 controls of Simon et al. (2015), as in h-reflex-m-wave-published-ia. The force of the soleus peaks at 1027 N, 135 ms after the pulse. The CMAP changes with the seed: 10.73 mV at seed 2 and 8.73 mV at seed 3, with the force at 1026 and 1037 N, so the comparison with the controls holds at seed 1, not at every seed. Its pair is m-wave-motoneuron-loss. Everything else is h-reflex-m-wave-published-ia.",
+  "origin" : {
+    "name" : "m-wave-supramaximal",
+    "source" : "ReMoto 4, #113"
+  },
   "schemaVersion" : 1,
   "seed" : 1,
   "durationMs" : 200.0,

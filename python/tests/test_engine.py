@@ -16,8 +16,8 @@ from pyremoto import (ExamProtocol, Run, Scenario, Subject, calibrate, cumulativ
 from pyremoto.execute import _find_jar, _find_java
 
 REPO = Path(__file__).resolve().parents[2]
-SOLEUS = REPO / "scenarios" / "remoto-17-default-soleus-contraction.json"
-H_REFLEX = REPO / "scenarios" / "projectfr-h-reflex-m-wave.json"
+SOLEUS = REPO / "scenarios" / "legacy-soleus-contraction.json"
+H_REFLEX = REPO / "scenarios" / "legacy-h-reflex-m-wave.json"
 
 
 def _engine():

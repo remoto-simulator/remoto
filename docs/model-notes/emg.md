@@ -9,7 +9,7 @@ notes, so a section cited here and not found here is in the
 **What was found**
 
 - With the default MUAP, the median frequency of the EMG is 42 to 120 Hz above that of people. With the
-  MUAP keys of the `aidp-*` scenarios, the soleus and the lateral gastrocnemius come into their spread
+  MUAP keys of the ReMoto_AIDP scenarios, the soleus and the lateral gastrocnemius come into their spread
   (section 21).
 - The order of the muscles does not reproduce with one MUAP for the four: the tibialis anterior, the
   lowest in people, is among the highest. A longer MUAP in it alone gives their order (sections 21 and
@@ -70,8 +70,8 @@ minute).
   fraction of the peak. At 5% the data give 10.5, 10.4, 11.3 and 12.9 ms; at 1%, 12.5, 12.2, 13.1
   and 15.0 ms, the threshold closest to the hand (1.85 ms RMS). By hand and at 5% alike, the MUAP
   of the TA lasts 1.2 times the mean of the triceps surae.
-- **ReMoto**, the public scenarios A11 and A12 (`recruitment-ta-trapezoid` and
-  `recruitment-triceps-trapezoid`) with the rate of the tract held constant for 12 s at the value
+- **ReMoto**, the public scenarios A11 and A12 (`legacy-trapezoid-ta` and
+  `legacy-trapezoid-triceps`) with the rate of the tract held constant for 12 s at the value
   that gives 5, 10 and 20% of the maximal torque of the model (the calibration of section 15:
   107.568, 121.894 and 141.579 spikes/s in the TA, 74.863, 86.43 and 103.807 in the triceps surae).
   The torque from 2 to 12 s reached 4.6, 9.7 and 19.7% of the maximal torque in the TA and 4.3,
@@ -89,8 +89,8 @@ minute).
   band-pass and the notches, its duration without them (the band-pass alone lengthens the tails of
   some, as the filter rings). Seven to ten MUAPs per muscle and MUAP.
 - **Four MUAPs.** The default (configuration 24: `DUR_EMG` from 0.8 to 0.5 ms, the same in the
-  four muscles); the MUAP keys of the `aidp-*` scenarios in the four muscles (issue #82: the
-  `AMP_EMG` and `DUR_EMG` of the soleus of `aidp-position-task-s0`, a thickness of 18.4 mm and
+  four muscles); the MUAP keys of the ReMoto_AIDP scenarios in the four muscles (issue #82: the
+  `AMP_EMG` and `DUR_EMG` of the soleus of `legacy-position-task`, a thickness of 18.4 mm and
   `muapModel` "fortran"); and these with the `DUR_EMG` of the TA alone multiplied by 1.2 and by 1.4.
   The force does not depend on the MUAP: the torque of each seed is the same, to the last digit,
   with the four.
@@ -104,7 +104,7 @@ minute).
 
 The MDF of the EMG (Hz), mean ± standard deviation; people, 20; ReMoto, 5 seeds:
 
-| muscle | level | people | default MUAP | `aidp-*` MUAP | `aidp-*`, TA × 1.2 | `aidp-*`, TA × 1.4 |
+| muscle | level | people | default MUAP | ReMoto_AIDP MUAP | ReMoto_AIDP, TA × 1.2 | ReMoto_AIDP, TA × 1.4 |
 |---|---|---|---|---|---|---|
 | SO | 5% | 121.4 ± 18.6 | 181.4 ± 8.1 | 126.9 ± 10.4 | | |
 | SO | 10% | 120.3 ± 21.2 | 170.2 ± 3.0 | 122.7 ± 2.3 | | |
@@ -121,7 +121,7 @@ The MDF of the EMG (Hz), mean ± standard deviation; people, 20; ReMoto, 5 seeds
 
 The MUAPs: the MDF (Hz) and the duration at 5% of the peak (ms), mean ± standard deviation:
 
-| muscle | people: MDF | people: duration (by hand) | default MUAP | `aidp-*` MUAP | `aidp-*`, TA × 1.2 | `aidp-*`, TA × 1.4 |
+| muscle | people: MDF | people: duration (by hand) | default MUAP | ReMoto_AIDP MUAP | ReMoto_AIDP, TA × 1.2 | ReMoto_AIDP, TA × 1.4 |
 |---|---|---|---|---|---|---|
 | SO | 147.6 ± 45.6 | 10.5 ± 3.0 (14.4) | 190.0 ± 32.5; 6.5 ± 0.3 | 124.5 ± 19.1; 10.1 ± 0.4 | | |
 | MG | 139.5 ± 43.0 | 10.4 ± 3.5 (14.0) | 165.4 ± 58.4; 8.2 ± 1.4 | 114.5 ± 29.4; 12.4 ± 2.3 | | |
@@ -131,12 +131,12 @@ The MUAPs: the MDF (Hz) and the duration at 5% of the peak (ms), mean ± standar
 **With the default MUAP, the MDF of ReMoto is 42 to 120 Hz above that of the people**, in every
 muscle and level, and its MUAPs last 6.5 to 8.2 ms at 5% of the peak, against 10.4 to 12.9 ms.
 
-**With the MUAP keys of the `aidp-*` scenarios, the soleus and the lateral gastrocnemius come into
+**With the MUAP keys of the ReMoto_AIDP scenarios, the soleus and the lateral gastrocnemius come into
 the spread of the people.** The soleus is 8.5 Hz below to 5.6 Hz above the mean of the people (whose
 standard deviation is 19 to 23 Hz) and its MUAPs last 10.1 ms, against 10.5; the lateral
 gastrocnemius is 1.1 Hz below to 16.1 Hz above. The medial gastrocnemius is 11.2 to 25.3 Hz above,
 at 10% beyond one standard deviation of the people. This is the MUAP with which the soleus of the
-`aidp-*` scenarios reproduces the MDF of Cardoso de Oliveira et al. (2022, the validity matrix).
+ReMoto_AIDP scenarios reproduces the MDF of Cardoso de Oliveira et al. (2022, the validity matrix).
 
 **The order of the muscles does not reproduce: with the same MUAP in the four, the TA is not the
 lowest but among the highest**, 140.2 to 153.5 Hz, level with the gastrocnemii and 17 to 32 Hz above
@@ -158,7 +158,7 @@ pools recruit to about the same depth of their S units at each level (the last u
 at 0.37 to 0.45 of them at 5%, 0.62 to 0.69 at 20%, in seed 1), at the same mean rates (7.9 to 8.1 Hz at 5%, 13.0 to 13.8 Hz at 20%); the
 number of active units is what differs most: 456 in the soleus at 20%, 170 in the MG, 118 in the
 TA, 74 in the LG. The soleus, with 2.7 to 6.2 times more active units than the other three, has the
-lowest MDF with both MUAPs (7 to 32 Hz below the other three with that of the `aidp-*` scenarios,
+lowest MDF with both MUAPs (7 to 32 Hz below the other three with that of the ReMoto_AIDP scenarios,
 25 to 48 Hz with the default). The positions, fixed by the configuration and different in each
 muscle, may also differ in how close the active units lie to the electrode. Section 21.1 tests both:
 it is the number of active units, through their shared firing, not the positions.
@@ -169,7 +169,7 @@ fibres together, and a longer MUAP of the TA in people may come from either.
 **The MUAPs compare two different samples.** Those of the study are the units a decomposition
 found, which favours the large units near the electrode; those of ReMoto are the two stored units
 of each muscle, at their positions. In people the MDF of the MUAPs is above that of the EMG (147.6
-against 120.3 to 130.3 Hz in the soleus); in ReMoto, with the MUAP of the `aidp-*` scenarios, it is
+against 120.3 to 130.3 Hz in the soleus); in ReMoto, with the MUAP of the ReMoto_AIDP scenarios, it is
 close to it in the soleus (124.5) and below it in the TA (122.6 against 140.2 to 153.5).
 
 **The processing moves the MDF of ReMoto less than the gaps above.** Without the notches it is 0.4
@@ -182,7 +182,7 @@ was changed.
 **The question (issue #149).** With the same MUAP in the four muscles the EMG of the TA is 17 to 32
 Hz above that of the soleus (above), and two causes were left untested: the number of active units
 and the positions of the units in the section of the muscle. Both were tested with the MUAP keys of
-the `aidp-*` scenarios and the scenarios, levels, window and processing above, engine
+the ReMoto_AIDP scenarios and the scenarios, levels, window and processing above, engine
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1`, on an
 Intel Core i5-10210U with 8 threads, Windows 11 and Java 25.0.2. This engine gives the MDF of the
 runs of section 21 to within 3·10⁻¹² Hz (21 runs compared seed by seed: the TA at the three levels,
@@ -253,7 +253,7 @@ The test by simulation, the pools exchanged:
   recruited at that level lie (FR and FF at the point of the unit of the same number). 138.0 ± 14.2,
   140.5 ± 9.4 and 145.0 ± 10.5 Hz at 5, 10 and 20% (seeds 1 to 5), against 144.1, 140.2 and 153.5
   with its own; seed by seed −41.3 to +25.7 Hz. Still 11 to 23 Hz above the soleus.
-- *Positions drawn in each seed* (`muDistribution` 2, as the `aidp-*` scenarios do: a circle the
+- *Positions drawn in each seed* (`muDistribution` 2, as the ReMoto_AIDP scenarios do: a circle the
   thickness of the muscle, drawn again in each seed, so that a seed is also another geometry): the
   TA 139.1 ± 6.1, 143.8 ± 7.6 and 142.6 ± 10.7 Hz at 5, 10 and 20% (seeds 1 to 5), the soleus 123.6
   ± 10.8, 121.9 ± 4.2 and 120.1 ± 1.4 Hz (seeds 1 to 3). The TA stays 15.5 to 22.5 Hz above.
@@ -267,13 +267,13 @@ The test by simulation, the pools exchanged:
   134.2 ± 11.3 and 130.6 ± 11.9 Hz at 5, 10 and 20% (seeds 1 to 3), against 137.9 ± 5.5, 149.3 ± 6.1
   and 153.9 ± 10.2 with the preset points in the same seeds: lower in all nine runs, by 1.4 to 43.2
   Hz, and inside the spread of the people at every level (122.9 ± 20.9, 124.9 ± 20.4 and 135.7 ±
-  28.0). So the 11 to 25 Hz by which the MG exceeds the people with the MUAP of the `aidp-*`
+  28.0). So the 11 to 25 Hz by which the MG exceeds the people with the MUAP of the ReMoto_AIDP
   scenarios come from its preset points, not from its MUAP. In people the MUAPs of the MG and the
   soleus last the same (10.4 and 10.5 ms at 5% of the peak) and have nearly the same MDF (139.5 and
   147.6 Hz): they give no factor for the MG.
 
 **What it means for the soleus.** The soleus comes into the spread of the people with the MUAP of
-the `aidp-*` scenarios with 21.6 to 31.8 Hz that the shared firing takes off. At 20 to 200 Hz that
+the ReMoto_AIDP scenarios with 21.6 to 31.8 Hz that the shared firing takes off. At 20 to 200 Hz that
 synchrony has been compared with people only between groups of 2 to 16 units, the number a
 decomposition gives, where both stay near chance (section 11, from 100 to 250 Hz) and it cannot
 show; the hundreds of units whose sum makes the EMG were not compared. In people too the MDF of the
@@ -314,9 +314,9 @@ of the first order lasts 0.93 to 0.94 times the curve of the second at 5% of the
 
 | MUAP of the TA | 5% | 20% |
 |---|---|---|
-| `aidp-*`, the orders drawn (the runs) | 142.1 ± 7.1 | 151.7 ± 11.7 |
-| `aidp-*`, all of the first order | 117.9 ± 1.4 | 125.5 ± 7.5 |
-| `aidp-*`, all of the second order | 163.2 ± 2.9 | 180.4 ± 13.4 |
+| ReMoto_AIDP, the orders drawn (the runs) | 142.1 ± 7.1 | 151.7 ± 11.7 |
+| ReMoto_AIDP, all of the first order | 117.9 ± 1.4 | 125.5 ± 7.5 |
+| ReMoto_AIDP, all of the second order | 163.2 ± 2.9 | 180.4 ± 13.4 |
 | × 1.2, the orders drawn | 120.8 ± 6.2 | 129.3 ± 10.0 |
 | × 1.2, all of the first order | 99.5 ± 1.7 | 107.0 ± 6.2 |
 | × 1.4, the orders drawn | 105.0 ± 6.2 | 112.3 ± 6.5 |
@@ -376,7 +376,7 @@ own (issue #158, section 21.3).
 
 **What the authors decided** (issue #149; section 3 of the CONSTITUTION, with the scientific review
 of section 7 of CONTRIBUTING):
-- **The `DUR_EMG` of the TA is 1.4 times that of the `aidp-*` scenarios.** The source is the ratio
+- **The `DUR_EMG` of the TA is 1.4 times that of the ReMoto_AIDP scenarios.** The source is the ratio
   of τ between the MUAPs of the TA and of the triceps surae in people, 1.42 (above): τ is what
   `DUR_EMG` multiplies.
 - **The row of the TA stays a fit, not a validation**: the factor comes from the MUAPs of the same
@@ -404,7 +404,7 @@ whether the units of people share their firing as much.
   grids over the soleus and the two gastrocnemii, sampled at 2048 Hz (one sample is 0.49 ms). Each
   contraction gives the 10 s in the middle of its plateau.
 - *ReMoto*: the stored runs of section 21 (A12 with a constant command and the MUAP keys of the
-  `aidp-*` scenarios, 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms), the spikes at the muscle
+  ReMoto_AIDP scenarios, 5, 10 and 20% MVC, seeds 1 to 5, step 0.05 ms), the spikes at the muscle
   (`disparos-<muscle>`) from 2 to 12 s, their times rounded to the same grid of 2048 Hz.
 - *Both*: the units that fire in every second of the window, and every pair of them (at most 3,000
   drawn in ReMoto). For each pair, the cross-correlation histogram of the discharges over ±100 ms
@@ -501,7 +501,7 @@ of jitter, at most 1).
   and 17 to 27 Hz above the means of people; in the most favourable case it rises 16 to 17 Hz, to
   136.3 to 140.4. The MG rises 7 to 9 Hz, and the LG 2 Hz at most.
 - **So the agreement of the soleus in row 84 of the matrix rests on a synchrony that the trains of
-  people do not show.** Without it, the soleus with the MUAP keys of the `aidp-*` scenarios is 17 to
+  people do not show.** Without it, the soleus with the MUAP keys of the ReMoto_AIDP scenarios is 17 to
   27 Hz above the people, as the MG already is.
 - **Together with the shape of the MUAP of people** (section 21.3): with the first-order curve in
   every unit (in people, 81 to 100% of the MUAPs) and the coherency of people, the soleus is
@@ -512,7 +512,7 @@ of jitter, at most 1).
   test.
 - **The factor of the TA** (1.4, issue #149) comes from the τ of the MUAPs, so the synchrony does not
   enter it. What it leaves, the EMG of the TA above the people, was not measured again here: with
-  the MUAP keys of the `aidp-*` scenarios the cross terms take 3.4 and 5.2 Hz from the TA at 5 and
+  the MUAP keys of the ReMoto_AIDP scenarios the cross terms take 3.4 and 5.2 Hz from the TA at 5 and
   20% (section 21.1), so the coherency of people would raise it by about that much, while the
   soleus rises by 22 to 27 Hz.
 
@@ -622,7 +622,7 @@ to that of people at 5% MVC, with the same units, rates and torque, and raises t
 soleus by 6 to 29 Hz; a slower conductance widens it as well, but the same command then recruits
 fewer units.** (Issue #166.)
 
-**What A12 gives the motoneurons.** In the runs of section 21 (A12, `recruitment-triceps-trapezoid`
+**What A12 gives the motoneurons.** In the runs of section 21 (A12, `legacy-trapezoid-triceps`
 with a constant command, configuration 24) the only input of the motoneurons is the tract CM_ext:
 400 fibres, each a gamma process of order 4 (74.9 spikes/s at 5% MVC, 103.8 at 20%), each with a
 synapse on 30% of the motoneurons of each nucleus, on the dendrite, with a delay of 0.3 ms, a GMAX of 600
@@ -730,8 +730,8 @@ original takes them out in the order they were fired, not in that of their arriv
 while all the synapses of the group have the same delay. Where they do not, a spike through the
 short delay waits for one fired before it through a longer delay, and starts when that one does.
 Two public scenarios (2026-12-22) have groups with different delays, all on the dendrite of the
-motoneurons: `modelo-completo` (synapses at 0.3 ms with those of the group II interneurons at 5 ms,
-4.3 in the TA) and `projectfr-postural-control` (0.3 and 5 ms). A group whose delays the option
+motoneurons: `legacy-full-model` (synapses at 0.3 ms with those of the group II interneurons at 5 ms,
+4.3 in the TA) and `legacy-postural-control` (0.3 and 5 ms). A group whose delays the option
 draws takes the spikes in the order of their arrival. The others were fixed later, by the authors'
 choice, in engine `sqo2` (section 21.5, issue #172).
 
@@ -749,7 +749,7 @@ the delays of a group differ, a spike through the short delay waits for one fire
 the long one, and starts with it. Two public scenarios (2026-12-22) have such groups, the twelve groups
 of excitatory synapses on the dendrite of the S, FR and FF motoneurons of the four muscles, where the
 group II interneurons (`IN gII-MN`, 5 ms; 4.3 ms in the TA) meet the Ia afferents, the noise and the
-tracts (0.3 ms): `modelo-completo` and `projectfr-postural-control`. In the second the group II
+tracts (0.3 ms): `legacy-full-model` and `legacy-postural-control`. In the second the group II
 interneurons of the flexors are off, so only the triceps surae has them.
 
 **The Fortran.** projectFR has the same queue: in `Synapse.f90`, `receiveSpike` appends the synapse
@@ -770,24 +770,24 @@ through its own delay. A group with one delay keeps the one queue of the origina
   delivered in the order of the neurons, so a later spike can stand first in the queue. Ordered by
   arrival, the sums of a group change order even with one delay.
 - **Made the default in a copy of the repository**, the single queue changed the 40 ms references
-  of five public scenarios: the two above, and `ia880-h-reflex-conditioning`,
-  `projectfr-mn-pool-renshaw` and `remoto-44-identsolrenshaw`, which have one delay per group. The
+  of five public scenarios: the two above, and `legacy-h-reflex-conditioned`,
+  `legacy-recurrent-inhibition` and `legacy-identification-soleus-renshaw`, which have one delay per group. The
   queue per delay changed only the two (PublicScenariosTest), and so does `sqo2`; their references
   at 40 ms and at full duration were remade. At their full durations the other 82 stay the same by
   construction, since a group with one delay runs the code of the original.
 
 **The effect.** Each scenario with the queue of the original and with the queue per delay (the option
 `"fired"` and `"arrival"`), seeds 1 to 3, step 0.05 ms, Intel i5-10210U, Java 25.0.2:
-- `projectfr-postural-control` at 3 of its 12 s (the body passes −5° at about 1.7 s), on engine
+- `legacy-postural-control` at 3 of its 12 s (the body passes −5° at about 1.7 s), on engine
   `…-tsw1-mfo1-fdp1-tsd1-sqo1`. The `tsw2` of issue #171 and the `nsw1` of issue #168 do not touch
   it (its references did not change with them), and its reference at 40 ms with `"arrival"` is the
   one of `sqo2`.
-- `modelo-completo` at its 2 s, twice: on that engine, and again on `…-tsd1-sqo1-nsw1`, since
+- `legacy-full-model` at its 2 s, twice: on that engine, and again on `…-tsd1-sqo1-nsw1`, since
   `nsw1` gave each Renshaw cell its own spontaneous firing and changed the scenario (section 11.1).
 
 Changes from the queue of the original to the queue per delay, over the three seeds:
 
-| | `modelo-completo`, before `nsw1` | `modelo-completo`, on `nsw1` | `projectfr-postural-control` |
+| | `legacy-full-model`, before `nsw1` | `legacy-full-model`, on `nsw1` | `legacy-postural-control` |
 |---|---|---|---|
 | first spike of a motoneuron that differs | at 57 to 58 ms | at 57.3 to 58.2 ms | at 57 ms |
 | spikes of the motoneurons, SOL | −8 to −16% (1918–2103 → 1759–1783) | −5.1 to +6.0% (2285–2442 → 2169–2554) | −1 to −2% (5875–5958 → 5816–5847) |
@@ -800,27 +800,27 @@ Changes from the queue of the original to the queue per delay, over the three se
 | M waves of the SOL, MG and LG at 1 s | the same | the same | (no stimulus) |
 | motoneurons of the SOL 20 to 60 ms after the pulse | 11, 11, 0 → 0, 6, 13 | 42, 191, 45 → 129, 215, 0 | (no stimulus) |
 
-- **In `projectfr-postural-control` every seed goes the same way**, beyond the spread of the seeds
+- **In `legacy-postural-control` every seed goes the same way**, beyond the spread of the seeds
   (the fall at 1694 to 1701 ms with the queue of the original). Where the group II interneurons
   fire, the fix takes away a synchrony that the defect made: spikes through 0.3 ms that wait for a
   spike of an interneuron start together with it, and their conductances add up at one instant.
-- **In `modelo-completo` the direction went away with `nsw1`.** Before it, 1945 of the 2007 spikes of
+- **In `legacy-full-model` the direction went away with `nsw1`.** Before it, 1945 of the 2007 spikes of
   the soleus (seed 1) came in the first 200 ms, with the burst of the group II interneurons of the
   extensors (1404 of their 1435 spikes), and the fix took 8 to 16% of the spikes of the soleus. On
   `nsw1`, with the Renshaw cells at half their former rate, the spikes of the soleus in the first
   200 ms change −6.7 to +5.5%, the group II interneurons of the extensors fire as many
   (1388–1409 → 1390–1426), and every change stays within the spread of the seeds (the soleus 2285 to
   2442 spikes, the fall at 1716 to 1798 ms). Why the direction went away is not tested.
-- **The TA of `modelo-completo`** did not move before `nsw1`, although its group II interneurons fire
+- **The TA of `legacy-full-model`** did not move before `nsw1`, although its group II interneurons fire
   (830 spikes in seed 1); on `nsw1` its spikes change −12 to +9%. In
-  `projectfr-postural-control`, the TA, with its interneurons off, changes only through the
+  `legacy-postural-control`, the TA, with its interneurons off, changes only through the
   movement of the body.
 - **The reflex at 1 s.** The M waves are the same. The units of the soleus that fire 20 to 60 ms
   after the pulse change in both directions between seeds, before `nsw1` and on it: the reflex of
   this scenario varies with the seed, with or without the fix.
 - **No validated row moves.** Neither scenario reproduces a measurement of people:
-  `modelo-completo` shows every element of the model, with rates chosen for that, and
-  `projectfr-postural-control` is one trial of the example of projectFR. No row of the matrix of
+  `legacy-full-model` shows every element of the model, with rates chosen for that, and
+  `legacy-postural-control` is one trial of the example of projectFR. No row of the matrix of
   validity uses them.
 
 **The authors' choice** (section 3 of the CONSTITUTION; 21/12/2026). The queue per delay became the
@@ -915,7 +915,7 @@ leaves out the muscles that ReMoto does not have (the peronei, the tibialis post
 the toes), a fraction that changes with the angle of the ankle or with the contraction, and the
 electrodes themselves: one fraction per pair stands for one way of recording.
 
-**The tests** (`EmgCrosstalkTest`; `projectfr-h-reflex-m-wave` with the two gastrocnemii turned on
+**The tests** (`EmgCrosstalkTest`; `legacy-h-reflex-m-wave` with the two gastrocnemii turned on
 besides the soleus and a pulse of 60 mA on the posterior tibial nerve, 30 ms, seed 1, step 0.05 ms):
 
 - fractions of 0 give the outputs of the scenario without the key, bit for bit, and no electrode
@@ -1182,7 +1182,7 @@ surface EMG of the engine (section 21) is not used. The choices, all in the docs
   2048 Hz; the noise is white and Gaussian, independent between electrodes, 20 dB below the mean power
   of the EMG.
 
-**The accuracy.** A19 (`recruitment-ta-maximal-calibrated`) with its tract at the constant rate of
+**The accuracy.** A19 (`maximal-contraction-ta`) with its tract at the constant rate of
 each level of section 15.2 (10% 153.0, 30% 231.6 and 50% 278.6 spikes/s), seed 1, 12 s; the EMG from 2
 to 12 s, decomposed with the settings of section 33, with white noise 20 and 30 dB below the EMG.
 `python/examples/grid_emg_decomposition.py` gives these numbers:

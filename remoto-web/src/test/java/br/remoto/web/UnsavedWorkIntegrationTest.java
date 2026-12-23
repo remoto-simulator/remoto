@@ -185,7 +185,7 @@ class UnsavedWorkIntegrationTest {
 
     private String criaCenario(MockHttpSession sessao) throws Exception {
         Scenario base = new JsonCodec()
-                .read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"), Scenario.class);
+                .read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"), Scenario.class);
         String corpo = new String(new JsonCodec().toBytes(base), StandardCharsets.UTF_8);
         String resposta = mvc.perform(post("/api/scenarios").session(sessao).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(corpo))

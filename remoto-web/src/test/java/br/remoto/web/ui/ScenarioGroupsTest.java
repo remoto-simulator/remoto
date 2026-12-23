@@ -58,9 +58,9 @@ class ScenarioGroupsTest {
      */
     @Test
     void osGruposReunemTodosOsCenarios() {
-        List<Scenario> cenarios = List.of(cenario("projectfr-h-reflex-m-wave-ia-calibrated"),
-                cenario("remoto-17-default-soleus-contraction"), cenario("aidp-force-task-s0"),
-                cenario("modelo-completo"));
+        List<Scenario> cenarios = List.of(cenario("h-reflex-m-wave"),
+                cenario("legacy-soleus-contraction"), cenario("legacy-force-task"),
+                cenario("legacy-full-model"));
 
         List<ScenarioGroups.Group> grupos = ScenarioGroups.of(cenarios);
 
@@ -82,9 +82,9 @@ class ScenarioGroupsTest {
                 .as("cada cenário em exatamente um tema").isEqualTo(cenarios.size());
         assertThat(grupos.get(grupos.size() - 1).scenarios()).extracting(Scenario::id)
                 .as("os de ensino na ordem das tarefas, e não na do catálogo")
-                .containsExactly("remoto-17-default-soleus-contraction",
-                        "projectfr-h-reflex-m-wave-ia-calibrated",
-                        "aidp-force-task-s0");
+                .containsExactly("legacy-soleus-contraction",
+                        "h-reflex-m-wave",
+                        "legacy-force-task");
     }
 
     /**
@@ -94,11 +94,11 @@ class ScenarioGroupsTest {
      */
     @Test
     void osCenariosDeEnsinoSaoOsDasTarefas() throws IOException {
-        List<String> tarefas = List.of("demo-2-ramp-mg", "remoto-17-default-soleus-contraction",
-                "projectfr-h-reflex-m-wave-ia-calibrated", "ia880-h-reflex-conditioning",
+        List<String> tarefas = List.of("legacy-current-ramp-mg", "legacy-soleus-contraction",
+                "h-reflex-m-wave", "legacy-h-reflex-conditioned",
                 "m-wave-supramaximal", "m-wave-motoneuron-loss",
-                "ankle-clonus-healthy", "ankle-clonus",
-                "h-reflex-spasticity", "aidp-force-task-s0", "aidp-force-task-s1", "aidp-force-task-s2");
+                "legacy-clonus-healthy-gain", "legacy-clonus",
+                "h-reflex-spasticity", "legacy-force-task", "legacy-force-task-demyelinated", "legacy-force-task-conduction-block");
         List<Scenario> todos = publicIds().stream().sorted().map(ScenarioGroupsTest::cenario).toList();
 
         List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos);
@@ -111,7 +111,7 @@ class ScenarioGroupsTest {
             assertThat(ScenarioGroups.groupOf(id, "teaching")).as("o Editar no grupo de ensino").isEqualTo("teaching");
             assertThat(ScenarioGroups.groupOf(id, null)).as("o Editar sem grupo").isEqualTo(ScenarioGroups.themeOf(id));
         }
-        assertThat(ScenarioGroups.groupOf("modelo-completo", "teaching"))
+        assertThat(ScenarioGroups.groupOf("legacy-full-model", "teaching"))
                 .as("um grupo pedido em que o cenário não está não vale").isEqualTo("complete");
     }
 
@@ -135,14 +135,14 @@ class ScenarioGroupsTest {
                         .add(Integer.parseInt(c.substring(1))));
         byLetter.forEach((letter, numbers) -> assertThat(numbers.stream().sorted().toList()).as("numbers of %s", letter)
                 .isEqualTo(java.util.stream.IntStream.rangeClosed(1, numbers.size()).boxed().toList()));
-        assertThat(ScenarioGroups.codeOf("recruitment-triceps-maximal-torque-calibrated"))
+        assertThat(ScenarioGroups.codeOf("maximal-contraction-triceps"))
                 .as("A30 to A40 left, and A41 is still A41").isEqualTo("A41");
-        assertThat(ScenarioGroups.codeOf("ankle-position-perturbations-calibrated")).isEqualTo("E18");
-        assertThat(ScenarioGroups.codeOf("ankle-clonus-calibrated")).isEqualTo("E19");
-        assertThat(ScenarioGroups.codeOf("remoto-17-default-soleus-contraction")).isEqualTo("A1");
-        assertThat(ScenarioGroups.codeOf("projectfr-h-reflex-m-wave")).isEqualTo("B1");
-        assertThat(ScenarioGroups.codeOf("remoto-42-jn-watanabe-and-kohn-2015")).isEqualTo("C1");
-        assertThat(ScenarioGroups.codeOf("modelo-completo")).isEqualTo("H1");
+        assertThat(ScenarioGroups.codeOf("ankle-perturbations")).isEqualTo("E18");
+        assertThat(ScenarioGroups.codeOf("clonus")).isEqualTo("E19");
+        assertThat(ScenarioGroups.codeOf("legacy-soleus-contraction")).isEqualTo("A1");
+        assertThat(ScenarioGroups.codeOf("legacy-h-reflex-m-wave")).isEqualTo("B1");
+        assertThat(ScenarioGroups.codeOf("legacy-command-20-hz-modulated")).isEqualTo("C1");
+        assertThat(ScenarioGroups.codeOf("legacy-full-model")).isEqualTo("H1");
     }
 
     /** The calibrated clones of the folder, by the id of each, with the scenario each is written from. */
@@ -176,37 +176,39 @@ class ScenarioGroupsTest {
     }
 
     /**
-     * A scenario is calibrated when it has its list of changes in scenarios/calibrated/, and only
-     * then (issue #169): every scenario whose id ends in -calibrated has one, every list names a
-     * public scenario as its clone and another as its original, and the original is not itself a
-     * clone. A failure names the scenario out of place.
+     * A scenario that is not legacy has its list of changes in scenarios/calibrated/ (issue #169), but
+     * for the three of the teaching tasks, which carry the parameters of B11 and B12 (issue #193). Every
+     * list names a public scenario as its clone and a legacy one as its original. A failure names the
+     * scenario out of place.
      */
     @Test
-    void theCalibratedScenariosAreThoseWithAListOfChanges() throws IOException {
+    void theScenariosThatAreNotLegacyHaveAListOfChanges() throws IOException {
         Set<String> ids = publicIds();
         java.util.Map<String, String> from = calibratedFrom();
 
-        assertThat(ids.stream().filter(id -> id.endsWith("-calibrated")).sorted().toList())
-                .as("the public scenarios named -calibrated, each with its list of changes")
-                .isEqualTo(from.keySet().stream().sorted().toList());
+        Set<String> notLegacy = new java.util.TreeSet<>(from.keySet());
+        notLegacy.addAll(List.of(idOf("B15"), idOf("B16"), idOf("B17")));
+        assertThat(ids.stream().filter(id -> !id.startsWith("legacy-")).sorted().toList())
+                .as("the public scenarios that are not legacy, each with its list of changes")
+                .isEqualTo(List.copyOf(notLegacy));
         assertThat(from).allSatisfy((clone, original) -> {
             assertThat(ids).as("the clone %s", clone).contains(clone);
             assertThat(ids).as("the original of %s", clone).contains(original);
-            assertThat(from).as("the original of %s is not a clone", clone).doesNotContainKey(original);
+            assertThat(original).as("the original of %s", clone).startsWith("legacy-");
         });
     }
 
     /**
      * Inside each theme, the calibrated scenarios are in view and the others in "Legacy", each part
      * in the order of the codes (issue #169); the teaching group keeps the order of the tasks, with
-     * no subdivision. The counts are those after issue #195, on 23/12/2026: a new clone changes them.
+     * no subdivision. The counts are those after issue #193, on 23/12/2026, which took
+     * B15, B16 and B17, with calibrated parameters, out of "Legacy": a new scenario changes them.
      */
     @Test
     void inEachThemeTheCalibratedOnesComeFirstAndTheOthersAreLegacy() throws IOException {
-        java.util.Map<String, String> from = calibratedFrom();
         List<Scenario> todos = publicIds().stream().sorted().map(ScenarioGroupsTest::cenario).toList();
 
-        List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, from, Scenario::id);
+        List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, Scenario::id);
 
         java.util.Map<String, String> partes = new java.util.LinkedHashMap<>();
         for (ScenarioGroups.Group g : grupos) {
@@ -215,16 +217,16 @@ class ScenarioGroupsTest {
                 continue;
             }
             assertThat(g.scenarios()).as("in view in %s", g.key())
-                    .allSatisfy(s -> assertThat(from).containsKey(s.id()));
+                    .allSatisfy(s -> assertThat(s.id()).doesNotStartWith("legacy-"));
             assertThat(g.legacy()).as("legacy in %s", g.key())
-                    .allSatisfy(s -> assertThat(from).doesNotContainKey(s.id()));
+                    .allSatisfy(s -> assertThat(s.id()).startsWith("legacy-"));
             List<Integer> cima = g.scenarios().stream().map(s -> number(s.id())).toList();
             List<Integer> legados = g.legacy().stream().map(s -> number(s.id())).toList();
             assertThat(cima).as("the calibrated ones of %s in the order of the codes", g.key()).isSorted();
             assertThat(legados).as("the legacy ones of %s in the order of the codes", g.key()).isSorted();
         }
         assertThat(partes).as("calibrated/legacy in each group").containsExactly(
-                java.util.Map.entry("contraction", "18/13"), java.util.Map.entry("reflexes", "4/13"),
+                java.util.Map.entry("contraction", "18/13"), java.util.Map.entry("reflexes", "7/10"),
                 java.util.Map.entry("command", "0/9"), java.util.Map.entry("recurrent", "0/4"),
                 java.util.Map.entry("proprioception", "2/10"), java.util.Map.entry("posture", "0/3"),
                 java.util.Map.entry("demyelination", "1/12"), java.util.Map.entry("complete", "0/1"),
@@ -249,6 +251,7 @@ class ScenarioGroupsTest {
                 .isEqualTo("A14, A15, A23");
         assertThat(PageController.legacy(idOf("C1"), calibratedFrom())).as("legacy, with no clone").isEmpty();
         assertThat(PageController.legacy(idOf("A14"), calibratedFrom())).as("calibrated").isNull();
+        assertThat(PageController.legacy(idOf("B16"), calibratedFrom())).as("calibrated, with no list of changes").isNull();
     }
 
     private static int number(String id) {
@@ -271,7 +274,7 @@ class ScenarioGroupsTest {
                     s -> ScenarioTexts.capitalized(textos.getProperty(s.id() + ".name", s.id()));
             List<Scenario> todos = publicIds().stream().map(ScenarioGroupsTest::cenario).toList();
 
-            List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, calibratedFrom(), titulo);
+            List<ScenarioGroups.Group> grupos = ScenarioGroups.of(todos, titulo);
 
             assertThat(grupos).isNotEmpty().filteredOn(g -> !g.key().equals(ScenarioGroups.TEACHING))
                     .allSatisfy(g -> {

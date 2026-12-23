@@ -70,13 +70,13 @@ class TractToRenshawTest {
 
     private static LegacyConfig completeModel() throws Exception {
         Scenario base = new JsonCodec().fromBytes(
-                Files.readAllBytes(scenariosDir().resolve("modelo-completo.json")), Scenario.class);
+                Files.readAllBytes(scenariosDir().resolve("legacy-full-model.json")), Scenario.class);
         return LegacyJson.toConfig(base.legacy());
     }
 
     private static Map<String, String> run(LegacyConfig config) throws Exception {
         Scenario base = new JsonCodec().fromBytes(
-                Files.readAllBytes(scenariosDir().resolve("modelo-completo.json")), Scenario.class);
+                Files.readAllBytes(scenariosDir().resolve("legacy-full-model.json")), Scenario.class);
         Scenario scenario = new Scenario(null, base.name(), "", base.schemaVersion(), base.seed(), SHORT_RUN_MS,
                 base.stepMs(), Scenario.ENGINE_LEGACY, LegacyJson.toMap(config));
         Recorder r = new Recorder();

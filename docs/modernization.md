@@ -118,7 +118,7 @@ is still pending is written down with what holds until it comes.
    [Results screen](current-version.md#results-screen).
 6. **A single engine and more experiment scenarios.** Done: the provisional engine left, and
    `scenarios/` gained four experiments from the old database (14, 16, 18 and 19) and
-   `modelo-completo`; 24 and 42 now have their tracts in Poisson. See
+   `legacy-full-model`; 24 and 42 now have their tracts in Poisson. See
    [Public scenarios](current-version.md#public-scenarios).
 7. **No login, with export and import of scenarios.** Done: see
    [No login and no database](current-version.md#no-login-and-no-database). Gone are the OIDC login (ORCID, GitHub),
@@ -158,11 +158,11 @@ is still pending is written down with what holds until it comes.
     distribution along the nucleus is the original's ramp, with an optional coefficient of
     variation; the draw from there became an option, `axonVelocityDistribution`, issue #86) and the
     conduction block of a fraction of the motor nucleus. The force and position
-    tasks from there, with the three subjects, are the `aidp-*` scenarios. What was missing here:
+    tasks from there, with the three subjects, are the ReMoto_AIDP scenarios. What was missing here:
     - [x] **Imposed ankle angle**: the angle follows a given trajectory (a perturbation), and the
       length of the muscles and the spindles follow it (the *ImpedanceAnkle* example from there).
       Done: the *Imposed angle* joint model and the signal of the *Joint* screen; an example in the
-      `estiramento-tornozelo` scenario.
+      `legacy-stretch-reflex` scenario.
     - [x] **Fusimotor drive varying over time**: the dynamic and static γ firing as signals, and
       not constants (the *PosturalControl* example from there varies them as a ramp). Done: the
       signals of the *Proprioceptors* screen (the old *Muscle Spindle*).
@@ -192,7 +192,7 @@ is still pending is written down with what holds until it comes.
     - [x] **Conduction block** of a fraction of the motor axons of the nucleus, counting from the
       slowest (ReMoto_AIDP sets the velocity of the blocked ones to zero, and subject S2 of the
       tasks blocks 65%). Done: the *Conduction block* part of the motoneuron screen
-      (`axonConductionBlock`), with the `aidp-force-task-s2` and `aidp-position-task-s2` scenarios.
+      (`axonConductionBlock`), with the `legacy-force-task-conduction-block` and `legacy-position-task-conduction-block` scenarios.
 
     Those that change the model live in the `settings` (see *Fields the original DAO did not store*,
     in the Editor), and without them the simulations are the same as before. Two things those

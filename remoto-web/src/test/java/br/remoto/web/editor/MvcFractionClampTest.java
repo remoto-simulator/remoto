@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MvcFractionClampTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "remoto-25-position-task.json");
+            Path.of("..", "scenarios", "legacy-position-task-ia.json");
 
     private static Configuration configuracao() {
         Scenario s = new JsonCodec().read(CENARIO, Scenario.class);

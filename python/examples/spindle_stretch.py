@@ -9,7 +9,7 @@ them; nothing is extracted), checks them against the records, measures the affer
 ``people.json``: each measure with its condition, the number of trials and of afferents, the value
 of each afferent, and the numbers of the four rows of the validity matrix that come from them. One
 dataset alone can be given; the other stays as it was in ``people.json``. The side of ReMoto, the
-public scenario ``spindle-passive-stretch`` and its variants, is not in this file.
+public scenario ``legacy-spindle-ramp-stretch`` and its variants, is not in this file.
 
 **The people.**
 

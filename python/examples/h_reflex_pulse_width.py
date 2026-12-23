@@ -2,7 +2,7 @@
 people's side, with pyremoto.
 
 Running this file measures, in the people, what sections 14 and 14.2 of ``MODEL-NOTES.md`` compare
-with ``projectfr-h-reflex-m-wave`` and its variants, the numbers of the rows of the validity matrix
+with ``legacy-h-reflex-m-wave`` and its variants, the numbers of the rows of the validity matrix
 with Krenn, Gordineer and Stokic (2026): the maximal M wave, the chronaxies of the M wave and of the
 H reflex, the threshold of the H reflex over that of the M wave against the width, Hmax/Mmax against
 the width and the M wave at Hmax:

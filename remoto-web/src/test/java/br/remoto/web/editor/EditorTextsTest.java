@@ -53,7 +53,7 @@ class EditorTextsTest {
         db = LegacyDatabase.open(Path.of(System.getProperty("remoto.legacy.db")));
         config = db.export(24);
         Scenario c9 = new JsonCodec().fromBytes(
-                Files.readAllBytes(Path.of("..", "scenarios", "descending-command-common-input.json")), Scenario.class);
+                Files.readAllBytes(Path.of("..", "scenarios", "legacy-imported-spike-trains.json")), Scenario.class);
         withTrains = LegacyJson.toConfig(c9.legacy());
     }
 

@@ -144,18 +144,18 @@ class GuideConsistencyTest {
     @Test
     void teachingGuideCoversEveryTeachingScenarioWithSimulatorLink() throws IOException {
         List<String> teachingIds = List.of(
-                "demo-2-ramp-mg",
-                "remoto-17-default-soleus-contraction",
-                "projectfr-h-reflex-m-wave-ia-calibrated",
-                "ia880-h-reflex-conditioning",
+                "legacy-current-ramp-mg",
+                "legacy-soleus-contraction",
+                "h-reflex-m-wave",
+                "legacy-h-reflex-conditioned",
                 "m-wave-supramaximal",
                 "m-wave-motoneuron-loss",
-                "ankle-clonus-healthy",
-                "ankle-clonus",
+                "legacy-clonus-healthy-gain",
+                "legacy-clonus",
                 "h-reflex-spasticity",
-                "aidp-force-task-s0",
-                "aidp-force-task-s1",
-                "aidp-force-task-s2");
+                "legacy-force-task",
+                "legacy-force-task-demyelinated",
+                "legacy-force-task-conduction-block");
         for (String[] lang : new String[][] {{"en", "guide/teaching/index.html"}, {"pt", "guide/pt/teaching/index.html"}}) {
             String html = Files.readString(DOCS.resolve(lang[1]), StandardCharsets.UTF_8);
             int previousIndex = -1;
@@ -163,7 +163,7 @@ class GuideConsistencyTest {
                 assertThat(ScenarioGroups.groupOf(id, ScenarioGroups.TEACHING))
                         .as("%s belongs to ScenarioGroups.TEACHING", id)
                         .isEqualTo(ScenarioGroups.TEACHING);
-                // with the closing quote, so ankle-clonus is not found in the link of ankle-clonus-healthy
+                // with the closing quote, so legacy-clonus is not found in the link of legacy-clonus-healthy-gain
                 String marker = "simulator/" + lang[0] + "/?scenario=" + id + "\"";
                 int at = html.indexOf(marker);
                 assertThat(at).as("%s links to %s", lang[1], marker).isGreaterThan(previousIndex);

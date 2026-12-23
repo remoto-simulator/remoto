@@ -10,7 +10,7 @@ measures the series as the engine wrote them, without filter or detrending, so a
 module and a ``sd(...)`` of the sweep are different measures of the same series.
 
 The spectrum of the EMG is the processing of Cardoso de Oliveira, Watanabe and Kohn (2022), the
-study of the ``aidp-*`` scenarios: a band-pass filter, Welch's method with a Hamming window and a
+study of the ReMoto_AIDP scenarios: a band-pass filter, Welch's method with a Hamming window and a
 resolution of 1 Hz, and the mean (MNF) and median (MDF) frequencies of the estimate.
 
 The latency and the duration of an evoked response (an M wave, an H reflex) are those of
@@ -1317,7 +1317,7 @@ def parallel_cascade(position: Sequence[float], velocity: Sequence[float], torqu
     0.033 Hz starts from zero, so a torque with a mean enters it as a step, whose transient lasts far
     longer than ``discard_s``: in a window of 20 s it adds to K and to G an amount proportional to the
     mean (0.76 N·m·s/rad to G for each N·m of plantar flexion with the perturbation of
-    ``ankle-position-perturbations``). The device filters without a break and has no such start.
+    ``legacy-ankle-perturbations``). The device filters without a break and has no such start.
     False keeps the numbers of ReMoto before the option (``docs/model-notes/afferents-and-reflexes.md``,
     section 25.6); for a window cut out of a longer contraction, use True.
     """

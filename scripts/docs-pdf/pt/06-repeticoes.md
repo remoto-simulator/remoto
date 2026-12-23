@@ -107,7 +107,7 @@ unidades, de 1 a 11 s. Ela precisa da janela, de 2 s ou mais, e da faixa em Hz; 
 grupo é opcional (sem ele, metade das que disparam). `disparos-SOL+disparos-MG` dá um grupo de cada núcleo.
 Ela cresce com o número de unidades por grupo: compare com um registro no mesmo número.
 
-`latency` e `duration` são as medidas do CMAP no estudo dos cenários `aidp-*` (Cardoso de Oliveira et al.,
+`latency` e `duration` são as medidas do CMAP no estudo dos cenários do ReMoto_AIDP (Cardoso de Oliveira et al.,
 2022): a resposta começa quando sai da linha de base, a média da série antes do estímulo, por 5 % da maior
 excursão dela na janela, e a primeira fase termina no primeiro cruzamento da linha de base depois disso.
 Elas precisam da janela da resposta e aceitam um quarto argumento, o instante do estímulo em ms (sem ele, o

@@ -92,6 +92,7 @@
       <a href="#demyelination">G Desmielinização</a>
       <a href="#complete">H O modelo completo</a>
       <a href="#teaching">I Ensino</a>
+      <a href="#names">Nomes</a>
     </span>
   </nav>
   <main>
@@ -114,10 +115,10 @@
         </div>
         <dl class="sheet">
           <div>
-            <dt>remoto-NN</dt>
+            <dt>Banco original</dt>
             <dd><b>3 + 16 cenários:</b> os três primeiros eram os cenários públicos do site antigo e os dezesseis
               seguintes foram recuperados do banco de dados dele, exportados com os números originais citados nos
-              artigos.</dd>
+              artigos. O número está no cartão do cenário e na <a href="#names">tabela de nomes</a>.</dd>
           </div>
           <div>
             <dt>projectFR</dt>
@@ -160,7 +161,7 @@
           </div>
           <div>
             <dt>Calibrados</dt>
-            <dd><b>Cenários</b> cujo id termina em <code>-calibrated</code>: clones de cenários públicos com o que a
+            <dd><b>Cenários</b> escritos a partir de um legado: clones de cenários públicos com o que a
               calibração desta versão já reproduz, com o original deixado como está. Cada um é escrito por
               <code>scripts/calibrated-scenarios.py</code> a partir do original e de um arquivo de diferenças em
               <code>scenarios/calibrated/</code>, que dá a fonte de cada mudança, e um teste confere que os dois
@@ -180,13 +181,13 @@
         </dl>
         <div class="prose">
           <p class="mt-14"><b>Calibrados e legados.</b> Em cada tema abaixo, como na lista do simulador, os cenários
-            calibrados vêm primeiro. Os demais ficam em <i>Legados</i>: mantêm os parâmetros do modelo como foram
-            publicados, e a recalibração contra dados de pessoas achou que esses valores não reproduzem as pessoas em
+            calibrados vêm primeiro. Os que têm o id começado por <code>legacy-</code> ficam em <i>Legados</i>:
+            mantêm os parâmetros do modelo como foram publicados, e a recalibração contra dados de pessoas achou que esses valores não reproduzem as pessoas em
             várias linhas da <a href="../validity/">matriz de validade</a>. Eles continuam aqui, sem mudança, para validar as pesquisas publicadas
             que os usaram. <b>Uma pesquisa nova parte dos cenários calibrados</b>, cujos parâmetros estão todos o mais
-            corretos que se sabe fazer hoje. Um cenário é calibrado quando tem o seu arquivo de diferenças em
-            <code>scenarios/calibrated/</code>, com a fonte de cada mudança; um cenário novo escrito assim também é
-            calibrado, e um escrito com os valores do modelo é legado, por mais novo que seja. Os códigos não mudam: o
+            corretos que se sabe fazer hoje. Um cenário calibrado tem o seu arquivo de diferenças em
+            <code>scenarios/calibrated/</code>, com a fonte de cada mudança, menos o B15, o B16 e o B17, que têm os
+            parâmetros do B11 e do B12; um escrito com os valores do modelo é legado, por mais novo que seja. Os códigos não mudam: o
             A14 é o A14 onde quer que apareça. Os temas C, D, F e H ainda não têm cenário calibrado.
             Nem todo cenário legado vai ganhar um clone: os próximos serão os dos cenários recomendados, ou com linha
             na matriz de validade (<a href="https://github.com/remoto-simulator/remoto/issues/194" target="_blank" rel="noopener">issue #194</a>).
@@ -207,9 +208,9 @@
             tornozelo parado: força, EMG, disparos e a ordem em que as unidades entram.</p>
         </div>
         <ol class="cat">
-          <li id="projectfr-force-variability-10-calibrated">
+          <li id="force-variability-10-mvc">
             <b>A14 &middot; Variabilidade da força com o comando de 10% da CVM de 2013 (calibrada)</b>
-            <i>16 s &middot; projectfr-force-variability-10-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-10-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-10-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>16 s &middot; force-variability-10-mvc &middot; <a href="../../../simulator/pt/?scenario=force-variability-10-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-10-mvc.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém uma força estável com o comando descendente publicado para 10% da contração
               voluntária máxima. <b>Olhe</b> quanto a força oscila, em Análise, de 6 s em diante: o desvio-padrão
               fica próximo do das pessoas.</p>
@@ -222,12 +223,12 @@
               dos intervalos entre disparos e as taxas delas não reproduzem: cerca de 0,1 contra 0,3 a 0,65, 0,05
               contra 0,10 a 0,18, e taxas acima das das pessoas.</p>
             <p><b>Compare</b> com o A15, o comando de 30%, e com o A7. O clone é escrito a partir do A7 e do arquivo
-              <code>scenarios/calibrated/projectfr-force-variability-10-calibrated.diff.json</code>, que dá a fonte
+              <code>scenarios/calibrated/force-variability-10-mvc.diff.json</code>, que dá a fonte
               de cada mudança (issue #139).</p>
           </li>
-          <li id="projectfr-force-variability-30-calibrated">
+          <li id="force-variability-30-mvc">
             <b>A15 &middot; Variabilidade da força com o comando de 30% da CVM de 2013 (calibrada)</b>
-            <i>16 s &middot; projectfr-force-variability-30-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-30-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-30-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>16 s &middot; force-variability-30-mvc &middot; <a href="../../../simulator/pt/?scenario=force-variability-30-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-30-mvc.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém uma força estável maior, com o comando descendente publicado para 30% da
               contração voluntária máxima. <b>Olhe</b> quanto a força oscila, em Análise, de 6 s em diante: mais que
               no A14, e próximo do medido nas pessoas.</p>
@@ -239,12 +240,12 @@
               pessoas de Hug et al. (2021) a 30%. Nas mesmas corridas a coerência de poucas unidades dentro de um
               músculo, o CV dos intervalos entre disparos e as taxas delas não reproduzem, como no A14.</p>
             <p><b>Compare</b> com o A14 e com o A7. O clone é escrito a partir do A7 e do arquivo
-              <code>scenarios/calibrated/projectfr-force-variability-30-calibrated.diff.json</code> (issue
+              <code>scenarios/calibrated/force-variability-30-mvc.diff.json</code> (issue
               #139).</p>
           </li>
-          <li id="recruitment-triceps-constant-5-calibrated">
+          <li id="constant-command-triceps-5-mvc">
             <b>A16 &middot; Tríceps sural a 5% da CVM com comando constante (calibrado)</b>
-            <i>12 s &middot; recruitment-triceps-constant-5-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-5-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-5-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; constant-command-triceps-5-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém cerca de 5% do seu torque máximo por 12 s, com um comando constante.
               <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana dele está na faixa das
               pessoas nos três.</p>
@@ -260,12 +261,12 @@
               comparada com pessoas neste clone: as taxas, o recrutamento e a variabilidade das unidades não
               foram.</p>
             <p><b>Compare</b> com o A17 e o A18, o mesmo a 10% e a 20%. O clone é escrito a partir do A12 e do
-              arquivo <code>scenarios/calibrated/recruitment-triceps-constant-5-calibrated.diff.json</code>, que dá
+              arquivo <code>scenarios/calibrated/constant-command-triceps-5-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
           </li>
-          <li id="recruitment-triceps-constant-10-calibrated">
+          <li id="constant-command-triceps-10-mvc">
             <b>A17 &middot; Tríceps sural a 10% da CVM com comando constante (calibrado)</b>
-            <i>12 s &middot; recruitment-triceps-constant-10-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-10-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-10-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; constant-command-triceps-10-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-10-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém cerca de 10% do seu torque máximo por 12 s, com um comando constante.
               <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana dele está na faixa das
               pessoas, menos no gastrocnêmio medial, onde é maior.</p>
@@ -281,12 +282,12 @@
               comparada com pessoas neste clone: as taxas, o recrutamento e a variabilidade das unidades não
               foram.</p>
             <p><b>Compare</b> com o A16 e o A18, o mesmo a 5% e a 20%. O clone é escrito a partir do A12 e do
-              arquivo <code>scenarios/calibrated/recruitment-triceps-constant-10-calibrated.diff.json</code>, que dá
+              arquivo <code>scenarios/calibrated/constant-command-triceps-10-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
           </li>
-          <li id="recruitment-triceps-constant-20-calibrated">
+          <li id="constant-command-triceps-20-mvc">
             <b>A18 &middot; Tríceps sural a 20% da CVM com comando constante (calibrado)</b>
-            <i>12 s &middot; recruitment-triceps-constant-20-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-20-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-20-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; constant-command-triceps-20-mvc &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém cerca de 20% do seu torque máximo por 12 s, com um comando constante.
               <b>Olhe</b> o EMG dos três músculos ao lado do torque: a frequência mediana dele está na faixa das
               pessoas nos três.</p>
@@ -302,12 +303,12 @@
               comparada com pessoas neste clone: as taxas, o recrutamento e a variabilidade das unidades não
               foram.</p>
             <p><b>Compare</b> com o A16 e o A17, o mesmo a 5% e a 10%. O clone é escrito a partir do A12 e do
-              arquivo <code>scenarios/calibrated/recruitment-triceps-constant-20-calibrated.diff.json</code>, que dá
+              arquivo <code>scenarios/calibrated/constant-command-triceps-20-mvc.diff.json</code>, que dá
               a fonte de cada mudança (issue #139).</p>
           </li>
-          <li id="recruitment-ta-maximal-calibrated">
+          <li id="maximal-contraction-ta">
             <b>A19 &middot; Contração máxima do tibial anterior com o núcleo inteiro (calibrado)</b>
-            <i>2,5 s &middot; recruitment-ta-maximal-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-maximal-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-maximal-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>2,5 s &middot; maximal-contraction-ta &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-ta.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração máxima do tibial anterior, com todos os motoneurônios disparando e o torque na faixa das
               pessoas. <b>Olhe</b> as taxas de disparo das unidades, por tipo, ao lado da força do músculo.</p>
             <p>O tibial anterior do A11 com o núcleo inteiro recrutado nas taxas das pessoas (issue #159). Os 400
@@ -334,12 +335,12 @@
               tamanho</i>) para 0 para ver o núcleo do A11 sob o mesmo comando, com cerca de 36 das 50 FR e nenhuma
               FF disparando, ou a taxa do trato (Estrutura &rarr; Comandos descendentes) para ver onde as últimas
               unidades começam. O clone é escrito a partir do A11 e do arquivo
-              <code>scenarios/calibrated/recruitment-ta-maximal-calibrated.diff.json</code>, que dá a fonte de cada
+              <code>scenarios/calibrated/maximal-contraction-ta.diff.json</code>, que dá a fonte de cada
               mudança (issues #150 e #159).</p>
           </li>
-          <li id="delta-f-ta-triangle-calibrated">
+          <li id="delta-f-ta">
             <b>A20 &middot; Contração em triângulo do tibial anterior com o núcleo inteiro (calibrado)</b>
-            <i>22 s &middot; delta-f-ta-triangle-calibrated &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>22 s &middot; delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O torque do tibial anterior sobe até 20% do máximo e volta, em triângulo: a contração usada para
               estimar correntes persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do torque:
               mais unidades disparam que no A13, e mais rápido.</p>
@@ -358,12 +359,12 @@
               persistente dendrítica está desligada.</p>
             <p><b>Mude</b> a semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é
               escrito a partir do A13 e do arquivo
-              <code>scenarios/calibrated/delta-f-ta-triangle-calibrated.diff.json</code>, que dá a fonte de cada
+              <code>scenarios/calibrated/delta-f-ta.diff.json</code>, que dá a fonte de cada
               mudança.</p>
           </li>
-          <li id="recruitment-triceps-maximal-calibrated">
+          <li id="maximal-contraction-triceps-high-tension">
             <b>A21 &middot; Contração máxima do tríceps sural com os núcleos inteiros (calibrado)</b>
-            <i>2,5 s &middot; recruitment-triceps-maximal-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-maximal-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-maximal-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>2,5 s &middot; maximal-contraction-triceps-high-tension &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-triceps-high-tension">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps-high-tension.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração máxima do tríceps sural, com todos os motoneurônios dos três músculos disparando.
               <b>Olhe</b> as taxas de disparo das unidades, por tipo, ao lado da força de cada músculo: as das
               unidades S e o torque passam dos das pessoas, e são menores no A41.</p>
@@ -389,12 +390,12 @@
             <p><b>Mude</b> o expoente (Parâmetros &rarr; Motoneurônios, <i>Expoente do peso dos tratos pelo
               tamanho</i>) para 0 para ver os núcleos do A12 sob o mesmo comando, ou a taxa do trato (Estrutura
               &rarr; Comandos descendentes) para ver onde as últimas unidades começam. O clone é escrito a partir do
-              A12 e do arquivo <code>scenarios/calibrated/recruitment-triceps-maximal-calibrated.diff.json</code>,
+              A12 e do arquivo <code>scenarios/calibrated/maximal-contraction-triceps-high-tension.diff.json</code>,
               que dá a fonte de cada mudança.</p>
           </li>
-          <li id="recruitment-triceps-trapezoid-calibrated">
+          <li id="trapezoid-triceps">
             <b>A22 &middot; Contração em trapézio do tríceps sural com pós-hiperpolarização mais forte (calibrado)</b>
-            <i>17 s &middot; recruitment-triceps-trapezoid-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-trapezoid-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-trapezoid-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>17 s &middot; trapezoid-triceps &middot; <a href="../../../simulator/pt/?scenario=trapezoid-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O torque do tríceps sural sobe até cerca de 30% do máximo, fica lá e volta, com unidades que disparam
               mais devagar que no A12, mais perto das pessoas. <b>Olhe</b> os disparos do sóleo e do gastrocnêmio
               medial ao lado do torque.</p>
@@ -417,12 +418,12 @@
               motoneurônios do tríceps sural o dá.</p>
             <p><b>Mude</b> a amplitude do trapézio do trato (Estrutura &rarr; Comandos descendentes) para 59,3 ou
               137,3 disparos/s para os níveis de 10 e 50%. O clone é escrito a partir do A12 e do arquivo
-              <code>scenarios/calibrated/recruitment-triceps-trapezoid-calibrated.diff.json</code>, que dá a fonte
+              <code>scenarios/calibrated/trapezoid-triceps.diff.json</code>, que dá a fonte
               de cada mudança.</p>
           </li>
-          <li id="projectfr-force-variability-ageing-calibrated">
+          <li id="force-variability-5-mvc-ageing">
             <b>A23 &middot; Variabilidade da força a 5% da CVM do tornozelo que envelhece (calibrada)</b>
-            <i>8 s &middot; projectfr-force-variability-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>8 s &middot; force-variability-5-mvc-ageing &middot; <a href="../../../simulator/pt/?scenario=force-variability-5-mvc-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/force-variability-5-mvc-ageing.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural de um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, mantém 5%
               do seu torque máximo. <b>Olhe</b> quanto a força oscila, em Análise, de 3 s em diante: em relação à
               média, cerca de 1,6 vez o modelo jovem.</p>
@@ -444,17 +445,17 @@
               não a 10%.</p>
             <p><b>Mude</b> a semente: o CV anda cerca de 0,4 ponto de uma semente para a outra. O clone é escrito a
               partir do A7 e do arquivo
-              <code>scenarios/calibrated/projectfr-force-variability-ageing-calibrated.diff.json</code>, que dá a
+              <code>scenarios/calibrated/force-variability-5-mvc-ageing.diff.json</code>, que dá a
               fonte de cada mudança.</p>
           </li>
-          <li id="delta-f-ta-triangle-ageing-calibrated">
+          <li id="delta-f-ta-ageing">
             <b>A24 &middot; Contração em triângulo do tibial anterior do tornozelo que envelhece (calibrado)</b>
-            <i>22 s &middot; delta-f-ta-triangle-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>22 s &middot; delta-f-ta-ageing &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-ageing.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tibial anterior de um tornozelo de cerca de 70 anos segue um triângulo de torque, até 20% do seu
               próprio máximo e de volta. <b>Olhe</b> os disparos ao lado do torque: menos unidades disparam que no
               A20, e mais devagar.</p>
             <p>O triângulo do A20 num tornozelo que envelhece, por volta dos 70 anos (issue #114, seção 35 do
-              MODEL-NOTES.md), com as mudanças do <a href="#projectfr-force-variability-ageing-calibrated">A23</a>:
+              MODEL-NOTES.md), com as mudanças do <a href="#force-variability-5-mvc-ageing">A23</a>:
               40% dos motoneurônios do tibial anterior perdidos dos maiores para baixo, as unidades que ficam 1,32
               vez mais fortes e maiores, as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta
               de profundidade 0,0055 no comando. O torque máximo cai de 26,49 para 10,60 N&middot;m: as 40% maiores
@@ -470,12 +471,12 @@
               liga.</p>
             <p><b>Mude</b> a semente e meça cada unidade com a função delta_f do pyremoto, como no A13. O clone é
               escrito a partir do A13 e do arquivo
-              <code>scenarios/calibrated/delta-f-ta-triangle-ageing-calibrated.diff.json</code>, que dá a fonte de
+              <code>scenarios/calibrated/delta-f-ta-ageing.diff.json</code>, que dá a fonte de
               cada mudança.</p>
           </li>
-          <li id="recruitment-triceps-constant-5-continuous-calibrated">
+          <li id="constant-command-triceps-5-mvc-continuous">
             <b>A25 &middot; Tríceps sural a 5% da CVM com comando constante e a membrana contínua (calibrado)</b>
-            <i>12 s &middot; recruitment-triceps-constant-5-continuous-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-5-continuous-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-5-continuous-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; constant-command-triceps-5-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-5-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-5-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém cerca de 5% do seu torque máximo com um comando constante, com o modelo de
               membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A16: o mesmo
               torque vem de unidades que disparam mais rápido.</p>
@@ -494,12 +495,12 @@
               variabilidade das unidades não foram.</p>
             <p><b>Compare</b> com o A26 e o A27, o mesmo a 10% e a 20%. O clone é escrito a partir do A12 e do
               arquivo
-              <code>scenarios/calibrated/recruitment-triceps-constant-5-continuous-calibrated.diff.json</code>, que
+              <code>scenarios/calibrated/constant-command-triceps-5-mvc-continuous.diff.json</code>, que
               dá a fonte de cada mudança.</p>
           </li>
-          <li id="recruitment-triceps-constant-10-continuous-calibrated">
+          <li id="constant-command-triceps-10-mvc-continuous">
             <b>A26 &middot; Tríceps sural a 10% da CVM com comando constante e a membrana contínua (calibrado)</b>
-            <i>12 s &middot; recruitment-triceps-constant-10-continuous-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-10-continuous-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-10-continuous-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; constant-command-triceps-10-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-10-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-10-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém cerca de 10% do seu torque máximo com um comando constante, com o modelo de
               membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A17: o mesmo
               torque vem de unidades que disparam mais rápido.</p>
@@ -518,12 +519,12 @@
               variabilidade das unidades não foram.</p>
             <p><b>Compare</b> com o A25 e o A27, o mesmo a 5% e a 20%. O clone é escrito a partir do A12 e do
               arquivo
-              <code>scenarios/calibrated/recruitment-triceps-constant-10-continuous-calibrated.diff.json</code>, que
+              <code>scenarios/calibrated/constant-command-triceps-10-mvc-continuous.diff.json</code>, que
               dá a fonte de cada mudança.</p>
           </li>
-          <li id="recruitment-triceps-constant-20-continuous-calibrated">
+          <li id="constant-command-triceps-20-mvc-continuous">
             <b>A27 &middot; Tríceps sural a 20% da CVM com comando constante e a membrana contínua (calibrado)</b>
-            <i>12 s &middot; recruitment-triceps-constant-20-continuous-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-constant-20-continuous-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-constant-20-continuous-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; constant-command-triceps-20-mvc-continuous &middot; <a href="../../../simulator/pt/?scenario=constant-command-triceps-20-mvc-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/constant-command-triceps-20-mvc-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém cerca de 20% do seu torque máximo com um comando constante, com o modelo de
               membrana contínua nos motoneurônios. <b>Olhe</b> os disparos do sóleo ao lado dos do A18: o mesmo
               torque vem de unidades que disparam mais rápido.</p>
@@ -542,12 +543,12 @@
               variabilidade das unidades não foram.</p>
             <p><b>Compare</b> com o A25 e o A26, o mesmo a 5% e a 10%. O clone é escrito a partir do A12 e do
               arquivo
-              <code>scenarios/calibrated/recruitment-triceps-constant-20-continuous-calibrated.diff.json</code>, que
+              <code>scenarios/calibrated/constant-command-triceps-20-mvc-continuous.diff.json</code>, que
               dá a fonte de cada mudança.</p>
           </li>
-          <li id="recruitment-triceps-coherence-30-calibrated">
+          <li id="coherence-triceps-30-mvc">
             <b>A28 &middot; Tríceps sural a 30% da CVM com uma entrada lenta comum às suas unidades, um trato por músculo (calibrado)</b>
-            <i>16 s &middot; recruitment-triceps-coherence-30-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-coherence-30-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-coherence-30-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>16 s &middot; coherence-triceps-30-mvc &middot; <a href="../../../simulator/pt/?scenario=coherence-triceps-30-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém 30% do seu torque máximo com um comando de flutuações lentas comuns às
               unidades, que lhes dá uma coerência próxima da das pessoas. <b>Olhe</b> os disparos ao lado do torque,
               contra os do A22: as unidades aceleram e desaceleram juntas.</p>
@@ -556,12 +557,12 @@
             <p><b>Mude</b> a semente: a série dos tratos é a da semente 1, então outra semente muda os disparos dos
               tratos, mas não a entrada lenta. A seção 38 do MODEL-NOTES.md tem o mesmo comando a 10 e a 50%. O
               clone é escrito a partir do A12 e do arquivo
-              <code>scenarios/calibrated/recruitment-triceps-coherence-30-calibrated.diff.json</code>, que dá a
+              <code>scenarios/calibrated/coherence-triceps-30-mvc.diff.json</code>, que dá a
               fonte de cada mudança.</p>
           </li>
-          <li id="recruitment-ta-coherence-20-calibrated">
+          <li id="coherence-ta-20-mvc">
             <b>A29 &middot; Tibial anterior a 20% da CVM com uma entrada lenta e uma oscilação beta comuns às suas unidades (calibrado)</b>
-            <i>32 s &middot; recruitment-ta-coherence-20-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-coherence-20-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-coherence-20-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>32 s &middot; coherence-ta-20-mvc &middot; <a href="../../../simulator/pt/?scenario=coherence-ta-20-mvc">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-ta-20-mvc.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tibial anterior mantém 20% do seu torque máximo com um comando de flutuações lentas e beta (15 a 30
               Hz) comuns às unidades. <b>Olhe</b> os disparos ao lado da força: as unidades aceleram e desaceleram
               juntas, e a força com elas.</p>
@@ -570,12 +571,12 @@
             <p><b>Mude</b> a semente: a série do trato é a da semente 1, então outra semente muda os disparos do
               trato, mas não a entrada lenta nem o &beta;. A seção 38 do MODEL-NOTES.md tem o mesmo comando a 15, 25
               e 30%. O clone é escrito a partir do A11 e do arquivo
-              <code>scenarios/calibrated/recruitment-ta-coherence-20-calibrated.diff.json</code>, que dá a fonte de
+              <code>scenarios/calibrated/coherence-ta-20-mvc.diff.json</code>, que dá a fonte de
               cada mudança.</p>
           </li>
-          <li id="recruitment-triceps-maximal-torque-calibrated">
+          <li id="maximal-contraction-triceps">
             <b>A41 &middot; Contração máxima do tríceps sural no torque das pessoas (calibrado)</b>
-            <i>2,5 s &middot; recruitment-triceps-maximal-torque-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-maximal-torque-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-maximal-torque-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>2,5 s &middot; maximal-contraction-triceps &middot; <a href="../../../simulator/pt/?scenario=maximal-contraction-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/maximal-contraction-triceps.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração máxima do tríceps sural, com as forças dos músculos calibradas para o torque das pessoas.
               <b>Olhe</b> o torque ao lado do torque do A21: é cerca de metade, na faixa estimada para o tríceps
               sural sozinho nas pessoas.</p>
@@ -595,16 +596,16 @@
             <p><b>Mude</b> o modelo de músculo para Hill e o ângulo do tornozelo para ver o pico do torque em 10° de
               dorsiflexão; com o músculo do cenário, ele segue só os braços de momento. O clone é escrito a partir
               do A12 e do arquivo
-              <code>scenarios/calibrated/recruitment-triceps-maximal-torque-calibrated.diff.json</code>, que dá a
+              <code>scenarios/calibrated/maximal-contraction-triceps.diff.json</code>, que dá a
               fonte de cada mudança.</p>
           </li>
-          <li id="recruitment-triceps-coherence-noise-30-calibrated">
+          <li id="coherence-triceps-30-mvc-noise">
             <b>A42 &middot; Tríceps sural a 30% da CVM com um ruído próprio de cada motoneurônio e uma entrada lenta três quartos comum (calibrado)</b>
-            <i>16 s &middot; recruitment-triceps-coherence-noise-30-calibrated &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-coherence-noise-30-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-coherence-noise-30-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>16 s &middot; coherence-triceps-30-mvc-noise &middot; <a href="../../../simulator/pt/?scenario=coherence-triceps-30-mvc-noise">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/coherence-triceps-30-mvc-noise.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém 30% do seu torque máximo sob flutuações lentas em sua maior parte comuns aos três músculos, com um ruído próprio de cada motoneurônio. <b>Olhe</b> os disparos ao lado dos do A28: as unidades são tão irregulares quanto nas pessoas e ainda se movem juntas.</p>
             <p>O tríceps sural do A28 com um ruído próprio de cada motoneurônio e uma entrada lenta mais funda e mais comum (issues #178 e #179, seções 40 e 41 do MODEL-NOTES.md), mantido a 30% da CVM. Cada músculo recebe um trato só seu de 400 axônios, como no A28. A taxa de cada um, num processo gama de ordem 4, é 114,0 disparos/s vezes 1 + 0,07&middot;s(t): s é um ruído gaussiano de 1 a 5 Hz de desvio-padrão 1, três quartos da sua variância comuns aos três tratos e um quarto de cada trato. Cada motoneurônio recebe também um trem de Poisson só seu, a 125 entradas/s, por uma sinapse excitatória de GMAX 9000, e a taxa dos tratos desce dos 144,0 disparos/s do A28 para trazer o torque de volta a 30% de 198,3 N&middot;m. O ruído, a profundidade de 7% e os três quartos comuns foram escolhidos por uma regra escrita antes das últimas corridas: todas as medidas de irregularidade, coerência e força dentro do intervalo das pessoas de Hug et al. (2021), o maior número delas dentro dos quartis. É uma calibração, não uma validação.</p>
             <p>De 6 a 16 s, sementes 1 a 3, o torque é 30,5 a 31,2% de 198,3 N&middot;m. As unidades disparam com um CV dos intervalos de 0,110 a 0,127, tão irregulares quanto as pessoas (medianas de 0,113 a 0,165), onde o A28 dá 0,035 a 0,040. A coerência de 1 a 5 Hz entre os trens de disparo somados de dois grupos de unidades de um músculo, nos tamanhos de grupo das pessoas, é 0,24 a 0,26 no sóleo, 0,41 a 0,47 no gastrocnêmio medial e 0,21 a 0,23 no lateral (medianas das pessoas 0,31, 0,60 e 0,29), e 0,15 a 0,21 entre dois músculos (medianas de 0,15 a 0,20): todas dentro do intervalo das pessoas, no sóleo e no gastrocnêmio medial abaixo do primeiro quartil. O que fica na borda: o desvio-padrão do torque, 0,82 a 0,96% do torque máximo, fica acima do terceiro quartil das pessoas (0,42) e perto da pessoa mais variável (1,00); a coerência entre os dois gastrocnêmios é 0,146 numa semente, perto da pessoa mais baixa (0,138). As unidades do sóleo disparam a 11,6 a 11,7 disparos/s, acima de todas as pessoas (10,3 no máximo).</p>
-            <p><b>Mude</b> a semente: a série dos tratos é a da semente 1, então outra semente muda os disparos dos tratos e do ruído, mas não a entrada lenta. A seção 41 do MODEL-NOTES.md tem o mesmo comando a 10 e a 50%, onde ele não reproduz as pessoas. O clone é escrito a partir do A12 e do arquivo <code>scenarios/calibrated/recruitment-triceps-coherence-noise-30-calibrated.diff.json</code>, que dá a fonte de cada mudança.</p>
+            <p><b>Mude</b> a semente: a série dos tratos é a da semente 1, então outra semente muda os disparos dos tratos e do ruído, mas não a entrada lenta. A seção 41 do MODEL-NOTES.md tem o mesmo comando a 10 e a 50%, onde ele não reproduz as pessoas. O clone é escrito a partir do A12 e do arquivo <code>scenarios/calibrated/coherence-triceps-30-mvc-noise.diff.json</code>, que dá a fonte de cada mudança.</p>
           </li>
         </ol>
         <h3 id="contraction-legacy">Legados</h3>
@@ -612,9 +613,9 @@
           <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
         </div>
         <ol class="cat">
-          <li id="remoto-17-default-soleus-contraction">
+          <li id="legacy-soleus-contraction">
             <b>A1 &middot; Contração do sóleo</b>
-            <i>5 s &middot; remoto-17-default-soleus-contraction &middot; <a href="../../../simulator/pt/?scenario=remoto-17-default-soleus-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>5 s &middot; legacy-soleus-contraction &middot; <a href="../../../simulator/pt/?scenario=legacy-soleus-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-soleus-contraction.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração mais simples, e o melhor lugar para começar: o sóleo sozinho, com um comando descendente
               aleatório. <b>Olhe</b> a força, o EMG e os disparos, e o histograma de intervalos ou a taxa de
               disparos de um motoneurônio.</p>
@@ -626,18 +627,18 @@
             <p><b>Mude</b> o intervalo médio (Estrutura &rarr; Comandos descendentes) e a conectividade (Estrutura
               &rarr; Sinapses - conexões) para ver como a estatística do comando chega à força.</p>
           </li>
-          <li id="remoto-14-isometric-contraction">
+          <li id="legacy-isometric-contraction">
             <b>A2 &middot; Contração isométrica</b>
-            <i>5 s &middot; remoto-14-isometric-contraction &middot; <a href="../../../simulator/pt/?scenario=remoto-14-isometric-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-14-isometric-contraction.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>5 s &middot; legacy-isometric-contraction &middot; <a href="../../../simulator/pt/?scenario=legacy-isometric-contraction">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-isometric-contraction.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural inteiro, o sóleo e os dois gastrocnêmios, contrai com um só comando, que os três
               músculos dividem. <b>Olhe</b> a força, o EMG e o torque de cada músculo lado a lado: eles diferem em
               tamanho e nas propriedades das unidades.</p>
             <p>Cada músculo tem o seu grupo de motoneurônios S, FR e FF, e os três são movidos por 400 axônios
               descendentes com intervalo médio de 11 ms. Sem aferentes e sem interneurônios.</p>
           </li>
-          <li id="remoto-16-recruitment">
+          <li id="legacy-recruitment-ramp">
             <b>A3 &middot; Recrutamento</b>
-            <i>20 s &middot; remoto-16-recruitment &middot; <a href="../../../simulator/pt/?scenario=remoto-16-recruitment">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-16-recruitment.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>20 s &middot; legacy-recruitment-ramp &middot; <a href="../../../simulator/pt/?scenario=legacy-recruitment-ramp">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-recruitment-ramp.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um comando que cresce recruta os motoneurônios do tríceps sural um depois do outro: o princípio do
               tamanho numa figura só. <b>Olhe</b> os disparos do sóleo ao lado da força: unidades novas entram, e as
               que já disparavam vão mais rápido.</p>
@@ -646,9 +647,9 @@
             <p>No raster do SOL as unidades novas aparecem de baixo para cima, na ordem dos limiares, e a força sobe
               pelos dois caminhos ao mesmo tempo.</p>
           </li>
-          <li id="demo-2-ramp-mg">
+          <li id="legacy-current-ramp-mg">
             <b>A4 &middot; Ativação em rampa do gastrocnêmio medial</b>
-            <i>6 s &middot; demo-2-ramp-mg &middot; <a href="../../../simulator/pt/?scenario=demo-2-ramp-mg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>6 s &middot; legacy-current-ramp-mg &middot; <a href="../../../simulator/pt/?scenario=legacy-current-ramp-mg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-current-ramp-mg.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Uma corrente crescente injetada nos motoneurônios do gastrocnêmio medial os recruta sem sinapse
               nenhuma. <b>Olhe</b> a taxa de disparos do motoneurônio S 1 ao lado da corrente injetada nele: ela
               sobe com a corrente, e fica constante quando a corrente fica.</p>
@@ -660,9 +661,9 @@
               injetada (campo <i>Pico</i>, uma linha por tipo). É a primeira tarefa de um trabalho computacional de
               ensino.</p>
           </li>
-          <li id="projectfr-descending-command">
+          <li id="legacy-motor-unit-pool">
             <b>A5 &middot; Conjunto de unidades motoras com comando descendente</b>
-            <i>1 s &middot; projectfr-descending-command &middot; <a href="../../../simulator/pt/?scenario=projectfr-descending-command">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-descending-command.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>1 s &middot; legacy-motor-unit-pool &middot; <a href="../../../simulator/pt/?scenario=legacy-motor-unit-pool">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-motor-unit-pool.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Uma contração fraca do sóleo, com um comando descendente mais regular que um aleatório. <b>Olhe</b> o
               EMG do grupo inteiro e a força, em um segundo de contração.</p>
             <p>Os 900 motoneurônios do sóleo movidos por 400 axônios descendentes a 60 disparos/s num processo gama de
@@ -670,31 +671,31 @@
             <p>O exemplo original também desenha o EMG de cada uma das 20 primeiras unidades, que aqui está nos
               resultados como o EMG bruto de uma unidade motora escolhida.</p>
           </li>
-          <li id="projectfr-motor-unit-pool-emg">
+          <li id="legacy-motor-unit-pool-emg">
             <b>A6 &middot; EMG de um conjunto de unidades motoras</b>
-            <i>5 s &middot; projectfr-motor-unit-pool-emg &middot; <a href="../../../simulator/pt/?scenario=projectfr-motor-unit-pool-emg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-motor-unit-pool-emg.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>5 s &middot; legacy-motor-unit-pool-emg &middot; <a href="../../../simulator/pt/?scenario=legacy-motor-unit-pool-emg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-motor-unit-pool-emg.json" target="_blank" rel="noopener">JSON</a></i>
             <p>As unidades motoras lentas (S) do sóleo disparam com uma corrente constante, sem sinapses, e o EMG de
               superfície é a soma simples dos seus potenciais. <b>Olhe</b> o EMG e a tabela de propriedades das
               unidades, que diferem só em tamanho, profundidade e taxa.</p>
             <p>800 unidades motoras S do sóleo sem nenhuma entrada sináptica: cada motoneurônio recebe uma corrente
               constante de 20 nA no dendrito, e os disparos dão a força e o EMG.</p>
           </li>
-          <li id="projectfr-force-variability">
+          <li id="legacy-force-variability">
             <b>A7 &middot; Variabilidade da força</b>
-            <i>16 s &middot; projectfr-force-variability &middot; <a href="../../../simulator/pt/?scenario=projectfr-force-variability">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-force-variability.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>16 s &middot; legacy-force-variability &middot; <a href="../../../simulator/pt/?scenario=legacy-force-variability">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-force-variability.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural mantém uma força estável, para estudar quanto ela oscila. <b>Olhe</b> a média, o
               desvio-padrão e o coeficiente de variação da força, em Análise, na segunda metade da simulação.</p>
             <p>A variabilidade da força isométrica do tríceps sural: 400 axônios descendentes num processo gama de ordem
               4 a 140 disparos/s, com o tornozelo isométrico. É uma das combinações de um exemplo que rodava nove taxas
               em lote.</p>
             <p><b>Para o lote inteiro</b>, na linha de comando: <code>remoto sweep
-              scenarios/projectfr-force-variability.json --protocol force --tract CM_ext --values
+              scenarios/legacy-force-variability.json --protocol force --tract CM_ext --values
               10.5,9.1,8,7.1,6.5,5.9,5.4,5,4</code> (o intervalo médio do trato em ms, um para cada uma das nove
               taxas, de 95 a 250 disparos/s; a ordem gama fica em 4).</p>
           </li>
-          <li id="remoto-32-variability-gamma">
-            <b>A8 &middot; Variability_gamma</b>
-            <i>5 s &middot; remoto-32-variability-gamma &middot; <a href="../../../simulator/pt/?scenario=remoto-32-variability-gamma">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-32-variability-gamma.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-isometric-contraction-3-ms">
+            <b>A8 &middot; Contração isométrica com um comando mais forte</b>
+            <i>5 s &middot; legacy-isometric-contraction-3-ms &middot; <a href="../../../simulator/pt/?scenario=legacy-isometric-contraction-3-ms">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-isometric-contraction-3-ms.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Uma contração forte do tríceps sural com um comando aleatório, gravada para um estudo das oscilações
               da força. <b>Olhe</b> se a força é firme, depois deixe o comando mais regular e compare.</p>
             <p>Uma contração isométrica do tríceps sural com comando forte (intervalo médio de 3 ms), gravada num estudo
@@ -704,9 +705,9 @@
               ter a comparação do estudo original: com a mesma taxa média, um comando mais regular dá uma força mais
               firme.</p>
           </li>
-          <li id="remoto-39-isometrictaskam">
-            <b>A9 &middot; IsometricTaskAM</b>
-            <i>8 s &middot; remoto-39-isometrictaskam &middot; <a href="../../../simulator/pt/?scenario=remoto-39-isometrictaskam">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-39-isometrictaskam.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-isometric-contraction-noise">
+            <b>A9 &middot; Contração isométrica com ruído sináptico</b>
+            <i>8 s &middot; legacy-isometric-contraction-noise &middot; <a href="../../../simulator/pt/?scenario=legacy-isometric-contraction-noise">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-isometric-contraction-noise.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural contrai com um comando constante, com aferentes Ia que estão no cenário e nunca
               disparam. <b>Olhe</b> o torque e os disparos das aferentes Ia, que ficam vazios porque o fuso não é
               simulado com o tornozelo parado.</p>
@@ -717,9 +718,9 @@
               as aferentes Ia estão lá sem nunca disparar. Para acordá-las, escolha o músculo de Hill (Parâmetros &rarr;
               Músculos e EMG) e uma articulação que se mova (Parâmetros &rarr; Articulação).</p>
           </li>
-          <li id="bistability-spasticity">
+          <li id="legacy-bistability">
             <b>A10 &middot; Biestabilidade e disparo autossustentado</b>
-            <i>8 s &middot; bistability-spasticity &middot; <a href="../../../simulator/pt/?scenario=bistability-spasticity">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/bistability-spasticity.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>8 s &middot; legacy-bistability &middot; <a href="../../../simulator/pt/?scenario=legacy-bistability">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-bistability.json" target="_blank" rel="noopener">JSON</a></i>
             <p>As correntes persistentes de entrada mantêm os motoneurônios do sóleo disparando depois que o comando
               voluntário termina: o disparo autossustentado. <b>Olhe</b> os disparos entre os dois ciclos do comando
               e de 4 s em diante: o comando é zero, e os disparos continuam.</p>
@@ -741,9 +742,9 @@
               sobrevive ao comando; os números aqui são os do ReMoto, e só o comportamento é comparado. O curso no
               tempo e a origem das correntes estão em <a href="../models/#membrane">Os modelos</a>.</p>
           </li>
-          <li id="recruitment-ta-trapezoid">
+          <li id="legacy-trapezoid-ta">
             <b>A11 &middot; Contração em trapézio do tibial anterior</b>
-            <i>20 s &middot; recruitment-ta-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-ta-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-ta-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>20 s &middot; legacy-trapezoid-ta &middot; <a href="../../../simulator/pt/?scenario=legacy-trapezoid-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-trapezoid-ta.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O torque do tibial anterior sobe, fica num platô e volta, a contração que mede os limiares de
               recrutamento das unidades motoras nas pessoas. <b>Olhe</b> os disparos ao lado do torque: as unidades
               recrutadas mais tarde disparam mais devagar no platô.</p>
@@ -762,9 +763,9 @@
               com a função recruitment do pyremoto (<a href="../scripting/">Fora do navegador</a>). A comparação com
               os registros está na issue #94.</p>
           </li>
-          <li id="recruitment-triceps-trapezoid">
+          <li id="legacy-trapezoid-triceps">
             <b>A12 &middot; Contração em trapézio do tríceps sural</b>
-            <i>17 s &middot; recruitment-triceps-trapezoid &middot; <a href="../../../simulator/pt/?scenario=recruitment-triceps-trapezoid">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/recruitment-triceps-trapezoid.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>17 s &middot; legacy-trapezoid-triceps &middot; <a href="../../../simulator/pt/?scenario=legacy-trapezoid-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-trapezoid-triceps.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O torque do tríceps sural sobe até cerca de 30% do máximo, fica num platô e volta, a contração que
               mede os limiares de recrutamento das unidades motoras nas pessoas. <b>Olhe</b> os disparos dos três
               músculos ao lado do torque.</p>
@@ -777,9 +778,9 @@
               taxa mediana no platô é de 17,6, 17,5 e 17,4 disparos/s.</p>
             <p><b>Mude</b> o nível como no A11.</p>
           </li>
-          <li id="delta-f-ta-triangle">
+          <li id="legacy-delta-f-ta">
             <b>A13 &middot; Contração em triângulo do tibial anterior</b>
-            <i>22 s &middot; delta-f-ta-triangle &middot; <a href="../../../simulator/pt/?scenario=delta-f-ta-triangle">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/delta-f-ta-triangle.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>22 s &middot; legacy-delta-f-ta &middot; <a href="../../../simulator/pt/?scenario=legacy-delta-f-ta">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-delta-f-ta.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O torque do tibial anterior sobe e volta em triângulo, a contração usada para estimar correntes
               persistentes de entrada nas pessoas (ΔF). <b>Olhe</b> os disparos ao lado do torque: aqui o ΔF fica
               perto de zero, porque essas correntes estão desligadas no cenário.</p>
@@ -809,9 +810,9 @@
             inibição recíproca e o reflexo de estiramento.</p>
         </div>
         <ol class="cat">
-          <li id="projectfr-h-reflex-m-wave-calibrated">
+          <li id="h-reflex-m-wave-published-ia">
             <b>B11 &middot; Curva do reflexo H e da onda M (calibrada)</b>
-            <i>50 ms &middot; projectfr-h-reflex-m-wave-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>50 ms &middot; h-reflex-m-wave-published-ia &middot; <a href="../../../simulator/pt/?scenario=h-reflex-m-wave-published-ia">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave-published-ia.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um pulso no nervo provoca a onda M e o reflexo H do sóleo, com a onda M calibrada contra medidas em
               pessoas. <b>Olhe</b> as duas respostas no EMG: elas têm cerca do dobro das do B1.</p>
             <p>O B1 com o que a calibração reproduziu nele, junto: os núcleos do tibial anterior e dos dois
@@ -838,12 +839,12 @@
               oferece as duas (Parâmetros &rarr; Motoneurônios, <i>Referência da probabilidade</i>).</p>
             <p>Nos 12 mA gravados, a onda M e o reflexo H do sóleo têm 3,31 e 1,37 mV de pico a pico. <b>Compare</b>
               com o B1. O clone é escrito a partir do B1 e do arquivo
-              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-calibrated.diff.json</code>, que dá a fonte de
+              <code>scenarios/calibrated/h-reflex-m-wave-published-ia.diff.json</code>, que dá a fonte de
               cada mudança (issue #139).</p>
           </li>
-          <li id="projectfr-h-reflex-m-wave-ia-calibrated">
+          <li id="h-reflex-m-wave">
             <b>B12 &middot; Curva do reflexo H e da onda M, aferentes Ia (calibrada)</b>
-            <i>50 ms &middot; projectfr-h-reflex-m-wave-ia-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>50 ms &middot; h-reflex-m-wave &middot; <a href="../../../simulator/pt/?scenario=h-reflex-m-wave">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um pulso no nervo provoca o reflexo H do sóleo em intensidades abaixo das da onda M, como nas
               pessoas. <b>Olhe</b> o reflexo H no EMG: ele tem cerca de seis vezes o do B11, com a mesma onda M.</p>
             <p>O B11 com o conjunto da seção 14.2 do MODEL-NOTES.md para o reflexo H (issue #148): os limiares das
@@ -865,12 +866,12 @@
               mesma onda M de 3,31 mV. <b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) para 8
               mA: o reflexo vem sozinho, 8,15 mV sem onda M. É o exemplo da tela inicial e o cenário da tarefa 3 do
               <a href="../teaching/#task-3">roteiro didático</a>. O clone é escrito a partir do B1 e do arquivo
-              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-ia-calibrated.diff.json</code>, que dá a fonte de
+              <code>scenarios/calibrated/h-reflex-m-wave.diff.json</code>, que dá a fonte de
               cada mudança (issues #139 e #148).</p>
           </li>
-          <li id="projectfr-h-reflex-m-wave-depression-calibrated">
+          <li id="h-reflex-depression">
             <b>B13 &middot; Depressão do reflexo H a 1 Hz (calibrada)</b>
-            <i>9,1 s &middot; projectfr-h-reflex-m-wave-depression-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-depression-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-depression-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>9,1 s &middot; h-reflex-depression &middot; <a href="../../../simulator/pt/?scenario=h-reflex-depression">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-depression.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Dez pulsos no nervo, um por segundo, provocam um reflexo H que enfraquece ao longo do trem, como nas
               pessoas. <b>Olhe</b> o EMG do sóleo: o reflexo cai de 3,64 mV no primeiro pulso para 2,65 mV no
               décimo.</p>
@@ -890,12 +891,12 @@
               <b>Mude</b> a frequência (Estimulação &rarr; Estimulação do nervo), com o fim do trem e a duração da
               simulação, para ver a depressão em outra frequência. Um período que não é múltiplo do passo, como o de
               0,3 Hz, encurta em um passo todos os pulsos depois do primeiro. O clone é escrito a partir do B1 e do
-              arquivo <code>scenarios/calibrated/projectfr-h-reflex-m-wave-depression-calibrated.diff.json</code>,
+              arquivo <code>scenarios/calibrated/h-reflex-depression.diff.json</code>,
               que dá a fonte de cada mudança (issues #139, #148 e #151).</p>
           </li>
-          <li id="projectfr-h-reflex-m-wave-root-calibrated">
+          <li id="posterior-root-reflexes">
             <b>B14 &middot; Reflexos das raízes posteriores (calibrado)</b>
-            <i>105 ms &middot; projectfr-h-reflex-m-wave-root-calibrated &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave-root-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-root-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>105 ms &middot; posterior-root-reflexes &middot; <a href="../../../simulator/pt/?scenario=posterior-root-reflexes">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/posterior-root-reflexes.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Dois pulsos nas raízes posteriores da medula, a 50 ms um do outro, provocam reflexos nos músculos da
               perna. <b>Olhe</b> o EMG do sóleo: o segundo reflexo é menor que o primeiro, mas nas pessoas ele quase
               desaparece.</p>
@@ -921,160 +922,8 @@
               Estimulação do nervo), com o fim do par e a duração da simulação, para ver o segundo reflexo em outro
               intervalo; um período que não é múltiplo do passo encurta o segundo pulso em um passo. O clone é
               escrito a partir do B1 e do arquivo
-              <code>scenarios/calibrated/projectfr-h-reflex-m-wave-root-calibrated.diff.json</code>, que dá a fonte
+              <code>scenarios/calibrated/posterior-root-reflexes.diff.json</code>, que dá a fonte
               de cada mudança (issues #139, #148, #151 e #110).</p>
-          </li>
-        </ol>
-        <h3 id="reflexes-legacy">Legados</h3>
-        <div class="prose">
-          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
-        </div>
-        <ol class="cat">
-          <li id="projectfr-h-reflex-m-wave">
-            <b>B1 &middot; Curva do reflexo H e da onda M</b>
-            <i>50 ms &middot; projectfr-h-reflex-m-wave &middot; <a href="../../../simulator/pt/?scenario=projectfr-h-reflex-m-wave">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Um pulso no nervo provoca duas respostas no sóleo: a onda M, direta e precoce, e o reflexo H, cerca
-              de 30 ms depois. <b>Olhe</b> as duas num só traço do EMG, e mude a intensidade do pulso para levantar
-              a curva de cada uma.</p>
-            <p>O experimento clássico de recrutamento, e o cenário mais rápido de todos: um pulso de 1 ms e 12 mA no
-              nervo tibial posterior, em 5 ms, excita os axônios motores do sóleo (a onda M, poucos ms depois) e as
-              aferentes Ia dele, que excitam os motoneurônios de volta (o reflexo H, cerca de 30 ms depois). Em 12 mA o
-              pulso passa o limiar de cerca de um terço das aferentes Ia e de 54 dos 900 axônios motores, a maioria de
-              unidades rápidas, cujos potenciais são os maiores: a onda M, cerca de 1,6 mV pico a pico, é maior que o
-              reflexo H, cerca de 0,6 mV.</p>
-            <p><b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) e a curva inteira aparece, uma
-              simulação por vez; na linha de comando o lote é um comando: <code>remoto sweep
-              scenarios/projectfr-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. Na maioria das
-              pessoas, com um pulso de 1 ms, a ordem é a contrária: o reflexo H aparece a uma corrente menor que a da
-              onda M, como no B12, o cenário da tarefa 3 do <a href="../teaching/#task-3">roteiro didático</a>.</p>
-          </li>
-          <li id="remoto-18-neuroscience-meeting-2012">
-            <b>B2 &middot; Neuroscience Meeting 2012</b>
-            <i>200 ms &middot; remoto-18-neuroscience-meeting-2012 &middot; <a href="../../../simulator/pt/?scenario=remoto-18-neuroscience-meeting-2012">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-18-neuroscience-meeting-2012.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Um pulso muito forte no nervo dispara todos os axônios motores do sóleo: a onda M é máxima e o
-              reflexo H desaparece. <b>Olhe</b> o EMG: o reflexo é anulado pela colisão com os disparos que voltam
-              pelos axônios motores (antidrômicos).</p>
-            <p>O reflexo H numa intensidade supramáxima: um pulso de 50 mA no nervo tibial posterior em 100 ms, com a
-              via recíproca inteira declarada (400 aferentes Ia do sóleo, 280 do tibial anterior e 350 interneurônios)
-              e um pulso no fibular comum em 97 ms cuja intensidade, como foi gravada, é zero.</p>
-            <p><b>Mude</b> a intensidade do pulso do CPN para trazer a inibição recíproca, que é o que a
-              configuração foi gravada para mostrar.</p>
-          </li>
-          <li id="remoto-19-biceps-brachii-stim-ia">
-            <b>B3 &middot; Bíceps braquial - Estímulo Ia</b>
-            <i>30 s &middot; remoto-19-biceps-brachii-stim-ia &middot; <a href="../../../simulator/pt/?scenario=remoto-19-biceps-brachii-stim-ia">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-19-biceps-brachii-stim-ia.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O nervo é estimulado cinco vezes por segundo enquanto o músculo contrai, para acompanhar o reflexo
-              durante a contração. <b>Olhe</b> o EMG, pulso a pulso, e a força: a resposta muda conforme a contração
-              avança.</p>
-            <p>Estimulação repetitiva durante uma contração: pulsos de 10 mA a 5 Hz de 1 s até o fim, num núcleo
-              sustentado por 400 axônios descendentes. O nome vem do músculo que foi estudado; a simulação usa o núcleo
-              SOL do modelo, com 800 motoneurônios e 320 aferentes Ia.</p>
-          </li>
-          <li id="remoto-24-isb-2013-stretch-reflex">
-            <b>B4 &middot; ISB_2013 - Reflexo de estiramento</b>
-            <i>30 s &middot; remoto-24-isb-2013-stretch-reflex &middot; <a href="../../../simulator/pt/?scenario=remoto-24-isb-2013-stretch-reflex">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-24-isb-2013-stretch-reflex.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O tríceps sural contrai por 30 s com um comando descendente de taxa constante, no modelo completo do
-              tornozelo que serve de base à maioria dos cenários convertidos. <b>Olhe</b> a força e os disparos dos
-              três músculos; o estiramento do nome está no B5.</p>
-            <p>A configuração completa que a maioria dos cenários convertidos usa como base: os quatro músculos do
-              tornozelo com os seus grupos de motoneurônios, as aferentes Ia do sóleo e dos gastrocnêmios excitando os
-              três, e 400 axônios descendentes sobre o tríceps sural. O tornozelo é isométrico.</p>
-            <p>É, com o B3, o mais longo do grupo (30 s), e o que copiar quando se quer o tornozelo inteiro e nenhuma
-              tabela faltando. Para o estiramento em si, veja o próximo.</p>
-          </li>
-          <li id="estiramento-tornozelo">
-            <b>B5 &middot; Reflexo de estiramento do tornozelo</b>
-            <i>1,5 s &middot; estiramento-tornozelo &middot; <a href="../../../simulator/pt/?scenario=estiramento-tornozelo">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/estiramento-tornozelo.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Um estiramento rápido do tornozelo provoca um reflexo no tríceps sural, cuja força sobe. <b>Olhe</b>
-              o comprimento do músculo, a taxa das aferentes Ia e a força, nessa ordem: a alça reflexa em três
-              gráficos.</p>
-            <p>Uma perturbação imposta à articulação: em 700 ms o tornozelo é levado 5&deg; em dorsiflexão em 100 ms,
-              fica lá por 100 ms e volta. Os fusos do tríceps sural respondem ao estiramento, as aferentes Ia excitam os
-              motoneurônios do sóleo e dos gastrocnêmios, e a força deles sobe.</p>
-            <p><b>Mude</b> o trapézio (Parâmetros &rarr; Articulação) ou o comando fusimotor (Parâmetros &rarr;
-              Proprioceptores), que também pode variar no tempo.</p>
-          </li>
-          <li id="projectfr-reciprocal-inhibition">
-            <b>B6 &middot; Inibição recíproca</b>
-            <i>1,1 s &middot; projectfr-reciprocal-inhibition &middot; <a href="../../../simulator/pt/?scenario=projectfr-reciprocal-inhibition">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-reciprocal-inhibition.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Dois pulsos iguais no nervo tibial, o segundo precedido por um no fibular que inibe o sóleo: a
-              inibição recíproca. <b>Olhe</b> o EMG do sóleo: o primeiro pulso dá onda M e reflexo H, e o segundo só
-              a onda M.</p>
-            <p>As duas respostas uma depois da outra, bem separadas no tempo: pulsos de 13 mA a 1 Hz no nervo tibial
-              posterior (em 2 ms e de novo em 1002 ms) e um de 19 mA no fibular comum em 1001 ms, que condiciona o
-              segundo pulso no tibial (intervalo de 1 ms), com as conectividades e condutâncias do exemplo do projectFR
-              (100% das aferentes do TA para os interneurônios, 20% deles para os motoneurônios).</p>
-            <p><b>Olhe</b> o EMG do sóleo, os disparos dos interneurônios e o potencial de membrana de um motoneurônio:
-              o primeiro pulso no tibial dá onda M e um reflexo H de cerca de 2,5 mV; o segundo, a mesma onda M e
-              nenhum reflexo H, abolido pela inibição Ia recíproca.</p>
-          </li>
-          <li id="ia880-h-reflex-conditioning">
-            <b>B7 &middot; Reflexo H condicionado (inibição recíproca)</b>
-            <i>100 ms &middot; ia880-h-reflex-conditioning &middot; <a href="../../../simulator/pt/?scenario=ia880-h-reflex-conditioning">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ia880-h-reflex-conditioning.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Um pulso no nervo fibular inibe os motoneurônios do sóleo e diminui o reflexo H dele: a inibição
-              recíproca. <b>Olhe</b> o reflexo H no EMG do sóleo e os disparos dos interneurônios, e mude o
-              intervalo entre os dois pulsos.</p>
-            <p>O mesmo reflexo H, agora com a via da inibição recíproca montada: além do pulso teste no nervo tibial
-              posterior, um pulso condicionante no fibular comum recruta as aferentes Ia do tibial anterior, que
-              excitam 350 interneurônios Ia recíprocos, que por sua vez inibem os motoneurônios do sóleo.</p>
-            <p><b>Mude</b> o instante do pulso condicionante (Estimulação &rarr; Estimulação do nervo, campo
-              <i>Início</i> do CPN) e a inibição aparece e desaparece: o intervalo condicionamento-teste é o que a
-              quarta tarefa de um trabalho computacional de ensino pede. Na linha de comando: <code>remoto sweep
-              scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1</code>.</p>
-          </li>
-          <li id="projectfr-node-axons">
-            <b>B8 &middot; Unidades motoras com axônios com nódulos de Ranvier</b>
-            <i>100 ms &middot; projectfr-node-axons &middot; <a href="../../../simulator/pt/?scenario=projectfr-node-axons">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-node-axons.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>Um pulso no nervo excita três axônios motores que têm, nesse ponto, os canais iônicos de um axônio
-              humano em vez de um limiar de corrente simples. <b>Olhe</b> quando o pulso chega ao terminal de cada
-              axônio: de 4,3 a 5,5 ms.</p>
-            <p>Três motoneurônios S do sóleo, movidos por um comando descendente (400 axônios a 185 disparos/s), e um
-              pulso de 20 mA no nervo tibial posterior em t = 0 (a 10 Hz, só um pulso cabe nos 100 ms), com o único
-              recurso que nenhum outro cenário usa: no ponto do estímulo cada axônio tem um nó de Ranvier com os canais do
-              modelo de axônio humano de Howells et al. (2012), em vez de um limiar de corrente simples. O passo é de
-              0,005 ms, vinte vezes mais fino que o de sempre.</p>
-            <p><b>Mude</b> a frequência (Estimulação do nervo) para 200 Hz, um pulso a cada 5 ms: a latência muda de
-              pulso em pulso, e dois dos três axônios deixam de responder por um tempo depois de alguns pulsos. Com
-              o limiar de corrente simples, os três seguem todos os pulsos, cada um com a mesma latência; a
-              diferença é do modelo do nó, que tem refratariedade, supernormalidade e acomodação. <b>Mude</b> a
-              largura do pulso para levantar a curva intensidade&ndash;duração.</p>
-          </li>
-          <li id="h-reflex-afferent-loss">
-            <b>B9 &middot; Reflexo H com perda de aferentes Ia</b>
-            <i>50 ms &middot; h-reflex-afferent-loss &middot; <a href="../../../simulator/pt/?scenario=h-reflex-afferent-loss">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-afferent-loss.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>O reflexo H do sóleo encolhe quando um quinto das aferentes Ia, as mais rápidas, se perde.
-              <b>Olhe</b> o EMG: o reflexo é um terço do reflexo saudável, e a onda M, que não passa pelas
-              aferentes, fica igual.</p>
-            <p>O experimento do reflexo H do <a href="#projectfr-h-reflex-m-wave">B1</a> com um quinto das aferentes Ia
-              do sóleo perdidas: das 400, as 80 maiores, que são as mais rápidas e as de limiar mais baixo, as primeiras
-              que um pulso no nervo dispara. O pulso, de 1 ms no nervo tibial posterior em 5 ms, é de 14 mA em vez de 12,
-              onde o reflexo H é maior. Com todas as aferentes ele dispara 224 aferentes Ia do sóleo e o reflexo H tem
-              3,31 mV pico a pico (EMG do SOL de 28 a 50 ms); com 80 perdidas, dispara 144 e o reflexo H tem 1,11 mV. A
-              onda M, que não passa pelas aferentes, tem 5,47 mV nos dois casos (de 5 a 28 ms).</p>
-            <p><b>Olhe</b> o EMG do SOL, e depois ponha a fração perdida em 0 (Parâmetros &rarr; Fibras sensoriais,
-              <i>Fração perdida das fibras</i>) para ver o reflexo inteiro: a onda M fica igual, amostra por amostra.
-              <b>Mude</b> a fração de 0 a 0,4 e o reflexo H cai e some; na linha de comando o lote é um comando:
-              <code>remoto sweep scenarios/h-reflex-afferent-loss.json --param settings.afferentLoss.SOL:Ia --values 0,0.1,0.2,0.3,0.4</code>,
-              que dá 3,31, 2,72, 1,11, 0,08 e 0 mV, com 552, 484, 300, 50 e 0 motoneurônios disparando no reflexo, e o
-              começo dele mais tarde à medida que as fibras se vão, de 27,7 a 29,8 ms depois do pulso em 0,3. As aferentes
-              Ia do gastrocnêmio lateral ficam; na mesma tela elas também podem ser perdidas.</p>
-          </li>
-          <li id="fatigue-mg-stimulation">
-            <b>B10 &middot; Fadiga do gastrocnêmio medial na estimulação</b>
-            <i>60 s &middot; fatigue-mg-stimulation &middot; <a href="../../../simulator/pt/?scenario=fatigue-mg-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/fatigue-mg-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
-            <p>A estimulação repetida do nervo fadiga as unidades motoras do gastrocnêmio medial, as FF mais que
-              todas. <b>Olhe</b> a força do músculo, que cai um quinto em um minuto, e a de cada tipo de
-              unidade.</p>
-            <p>O teste de fadiga de Burke et al. (1973) nas unidades motoras do gastrocnêmio medial, com a fadiga das
-              unidades ligada, que o original não tinha: trens de 13 pulsos a 40 Hz no nervo tibial posterior, de
-              330 ms cada, um por segundo, a 60 mA, que disparam todos os axônios motores do núcleo. O núcleo tem 20
-              unidades, 10 S, 5 FR e 5 FF, e nada mais está ativo. A fadigabilidade de cada tipo foi calibrada para que
-              a sua unidade do meio termine os 2 min do teste com o índice de fadiga de Burke, a força de pico do 120º
-              trem sobre a do primeiro: 0,995 (S), 0,90 (FR) e 0,10 (FF).</p>
-            <p>As unidades FF ficam com 54 a 64% da sua força e relaxam mais devagar, as FR com 94 a 96%, as S com
-              quase toda. Ponha a fadigabilidade em 0 (Parâmetros &rarr; Músculos e EMG, <i>Fadiga</i>) e os trens
-              se repetem iguais. Os 2 min do índice passam dos 2 milhões de passos que uma simulação pode ter; os
-              testes do modelo os rodam.</p>
           </li>
           <li id="m-wave-supramaximal">
             <b>B15 &middot; Onda M supramáxima, saudável</b>
@@ -1128,6 +977,158 @@
               de 16,05 mV.</p>
           </li>
         </ol>
+        <h3 id="reflexes-legacy">Legados</h3>
+        <div class="prose">
+          <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
+        </div>
+        <ol class="cat">
+          <li id="legacy-h-reflex-m-wave">
+            <b>B1 &middot; Curva do reflexo H e da onda M</b>
+            <i>50 ms &middot; legacy-h-reflex-m-wave &middot; <a href="../../../simulator/pt/?scenario=legacy-h-reflex-m-wave">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-h-reflex-m-wave.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Um pulso no nervo provoca duas respostas no sóleo: a onda M, direta e precoce, e o reflexo H, cerca
+              de 30 ms depois. <b>Olhe</b> as duas num só traço do EMG, e mude a intensidade do pulso para levantar
+              a curva de cada uma.</p>
+            <p>O experimento clássico de recrutamento, e o cenário mais rápido de todos: um pulso de 1 ms e 12 mA no
+              nervo tibial posterior, em 5 ms, excita os axônios motores do sóleo (a onda M, poucos ms depois) e as
+              aferentes Ia dele, que excitam os motoneurônios de volta (o reflexo H, cerca de 30 ms depois). Em 12 mA o
+              pulso passa o limiar de cerca de um terço das aferentes Ia e de 54 dos 900 axônios motores, a maioria de
+              unidades rápidas, cujos potenciais são os maiores: a onda M, cerca de 1,6 mV pico a pico, é maior que o
+              reflexo H, cerca de 0,6 mV.</p>
+            <p><b>Mude</b> a intensidade (Estimulação &rarr; Estimulação do nervo) e a curva inteira aparece, uma
+              simulação por vez; na linha de comando o lote é um comando: <code>remoto sweep
+              scenarios/legacy-h-reflex-m-wave.json --protocol hm --range 9:25:0.5</code>. Na maioria das
+              pessoas, com um pulso de 1 ms, a ordem é a contrária: o reflexo H aparece a uma corrente menor que a da
+              onda M, como no B12, o cenário da tarefa 3 do <a href="../teaching/#task-3">roteiro didático</a>.</p>
+          </li>
+          <li id="legacy-h-reflex">
+            <b>B2 &middot; Reflexo H do sóleo</b>
+            <i>200 ms &middot; legacy-h-reflex &middot; <a href="../../../simulator/pt/?scenario=legacy-h-reflex">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-h-reflex.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Um pulso muito forte no nervo dispara todos os axônios motores do sóleo: a onda M é máxima e o
+              reflexo H desaparece. <b>Olhe</b> o EMG: o reflexo é anulado pela colisão com os disparos que voltam
+              pelos axônios motores (antidrômicos).</p>
+            <p>O reflexo H numa intensidade supramáxima: um pulso de 50 mA no nervo tibial posterior em 100 ms, com a
+              via recíproca inteira declarada (400 aferentes Ia do sóleo, 280 do tibial anterior e 350 interneurônios)
+              e um pulso no fibular comum em 97 ms cuja intensidade, como foi gravada, é zero.</p>
+            <p><b>Mude</b> a intensidade do pulso do CPN para trazer a inibição recíproca, que é o que a
+              configuração foi gravada para mostrar.</p>
+          </li>
+          <li id="legacy-ia-stimulation">
+            <b>B3 &middot; Estímulo Ia durante uma contração</b>
+            <i>30 s &middot; legacy-ia-stimulation &middot; <a href="../../../simulator/pt/?scenario=legacy-ia-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-ia-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O nervo é estimulado cinco vezes por segundo enquanto o músculo contrai, para acompanhar o reflexo
+              durante a contração. <b>Olhe</b> o EMG, pulso a pulso, e a força: a resposta muda conforme a contração
+              avança.</p>
+            <p>Estimulação repetitiva durante uma contração: pulsos de 10 mA a 5 Hz de 1 s até o fim, num núcleo
+              sustentado por 400 axônios descendentes. O nome vem do músculo que foi estudado; a simulação usa o núcleo
+              SOL do modelo, com 800 motoneurônios e 320 aferentes Ia.</p>
+          </li>
+          <li id="legacy-isometric-contraction-four-muscles">
+            <b>B4 &middot; Contração isométrica com os quatro músculos do tornozelo</b>
+            <i>30 s &middot; legacy-isometric-contraction-four-muscles &middot; <a href="../../../simulator/pt/?scenario=legacy-isometric-contraction-four-muscles">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-isometric-contraction-four-muscles.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O tríceps sural contrai por 30 s com um comando descendente de taxa constante, no modelo completo do
+              tornozelo que serve de base à maioria dos cenários convertidos. <b>Olhe</b> a força e os disparos dos
+              três músculos; o estiramento do nome está no B5.</p>
+            <p>A configuração completa que a maioria dos cenários convertidos usa como base: os quatro músculos do
+              tornozelo com os seus grupos de motoneurônios, as aferentes Ia do sóleo e dos gastrocnêmios excitando os
+              três, e 400 axônios descendentes sobre o tríceps sural. O tornozelo é isométrico.</p>
+            <p>É, com o B3, o mais longo do grupo (30 s), e o que copiar quando se quer o tornozelo inteiro e nenhuma
+              tabela faltando. Para o estiramento em si, veja o próximo.</p>
+          </li>
+          <li id="legacy-stretch-reflex">
+            <b>B5 &middot; Reflexo de estiramento do tornozelo</b>
+            <i>1,5 s &middot; legacy-stretch-reflex &middot; <a href="../../../simulator/pt/?scenario=legacy-stretch-reflex">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-stretch-reflex.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Um estiramento rápido do tornozelo provoca um reflexo no tríceps sural, cuja força sobe. <b>Olhe</b>
+              o comprimento do músculo, a taxa das aferentes Ia e a força, nessa ordem: a alça reflexa em três
+              gráficos.</p>
+            <p>Uma perturbação imposta à articulação: em 700 ms o tornozelo é levado 5&deg; em dorsiflexão em 100 ms,
+              fica lá por 100 ms e volta. Os fusos do tríceps sural respondem ao estiramento, as aferentes Ia excitam os
+              motoneurônios do sóleo e dos gastrocnêmios, e a força deles sobe.</p>
+            <p><b>Mude</b> o trapézio (Parâmetros &rarr; Articulação) ou o comando fusimotor (Parâmetros &rarr;
+              Proprioceptores), que também pode variar no tempo.</p>
+          </li>
+          <li id="legacy-reciprocal-inhibition">
+            <b>B6 &middot; Inibição recíproca</b>
+            <i>1,1 s &middot; legacy-reciprocal-inhibition &middot; <a href="../../../simulator/pt/?scenario=legacy-reciprocal-inhibition">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-reciprocal-inhibition.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Dois pulsos iguais no nervo tibial, o segundo precedido por um no fibular que inibe o sóleo: a
+              inibição recíproca. <b>Olhe</b> o EMG do sóleo: o primeiro pulso dá onda M e reflexo H, e o segundo só
+              a onda M.</p>
+            <p>As duas respostas uma depois da outra, bem separadas no tempo: pulsos de 13 mA a 1 Hz no nervo tibial
+              posterior (em 2 ms e de novo em 1002 ms) e um de 19 mA no fibular comum em 1001 ms, que condiciona o
+              segundo pulso no tibial (intervalo de 1 ms), com as conectividades e condutâncias do exemplo do projectFR
+              (100% das aferentes do TA para os interneurônios, 20% deles para os motoneurônios).</p>
+            <p><b>Olhe</b> o EMG do sóleo, os disparos dos interneurônios e o potencial de membrana de um motoneurônio:
+              o primeiro pulso no tibial dá onda M e um reflexo H de cerca de 2,5 mV; o segundo, a mesma onda M e
+              nenhum reflexo H, abolido pela inibição Ia recíproca.</p>
+          </li>
+          <li id="legacy-h-reflex-conditioned">
+            <b>B7 &middot; Reflexo H condicionado (inibição recíproca)</b>
+            <i>100 ms &middot; legacy-h-reflex-conditioned &middot; <a href="../../../simulator/pt/?scenario=legacy-h-reflex-conditioned">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-h-reflex-conditioned.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Um pulso no nervo fibular inibe os motoneurônios do sóleo e diminui o reflexo H dele: a inibição
+              recíproca. <b>Olhe</b> o reflexo H no EMG do sóleo e os disparos dos interneurônios, e mude o
+              intervalo entre os dois pulsos.</p>
+            <p>O mesmo reflexo H, agora com a via da inibição recíproca montada: além do pulso teste no nervo tibial
+              posterior, um pulso condicionante no fibular comum recruta as aferentes Ia do tibial anterior, que
+              excitam 350 interneurônios Ia recíprocos, que por sua vez inibem os motoneurônios do sóleo.</p>
+            <p><b>Mude</b> o instante do pulso condicionante (Estimulação &rarr; Estimulação do nervo, campo
+              <i>Início</i> do CPN) e a inibição aparece e desaparece: o intervalo condicionamento-teste é o que a
+              quarta tarefa de um trabalho computacional de ensino pede. Na linha de comando: <code>remoto sweep
+              scenarios/legacy-h-reflex-conditioned.json --protocol ct --range 0:20:1</code>.</p>
+          </li>
+          <li id="legacy-node-axons">
+            <b>B8 &middot; Unidades motoras com axônios com nódulos de Ranvier</b>
+            <i>100 ms &middot; legacy-node-axons &middot; <a href="../../../simulator/pt/?scenario=legacy-node-axons">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-node-axons.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>Um pulso no nervo excita três axônios motores que têm, nesse ponto, os canais iônicos de um axônio
+              humano em vez de um limiar de corrente simples. <b>Olhe</b> quando o pulso chega ao terminal de cada
+              axônio: de 4,3 a 5,5 ms.</p>
+            <p>Três motoneurônios S do sóleo, movidos por um comando descendente (400 axônios a 185 disparos/s), e um
+              pulso de 20 mA no nervo tibial posterior em t = 0 (a 10 Hz, só um pulso cabe nos 100 ms), com o único
+              recurso que nenhum outro cenário usa: no ponto do estímulo cada axônio tem um nó de Ranvier com os canais do
+              modelo de axônio humano de Howells et al. (2012), em vez de um limiar de corrente simples. O passo é de
+              0,005 ms, vinte vezes mais fino que o de sempre.</p>
+            <p><b>Mude</b> a frequência (Estimulação do nervo) para 200 Hz, um pulso a cada 5 ms: a latência muda de
+              pulso em pulso, e dois dos três axônios deixam de responder por um tempo depois de alguns pulsos. Com
+              o limiar de corrente simples, os três seguem todos os pulsos, cada um com a mesma latência; a
+              diferença é do modelo do nó, que tem refratariedade, supernormalidade e acomodação. <b>Mude</b> a
+              largura do pulso para levantar a curva intensidade&ndash;duração.</p>
+          </li>
+          <li id="legacy-h-reflex-ia-loss">
+            <b>B9 &middot; Reflexo H com perda de aferentes Ia</b>
+            <i>50 ms &middot; legacy-h-reflex-ia-loss &middot; <a href="../../../simulator/pt/?scenario=legacy-h-reflex-ia-loss">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-h-reflex-ia-loss.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>O reflexo H do sóleo encolhe quando um quinto das aferentes Ia, as mais rápidas, se perde.
+              <b>Olhe</b> o EMG: o reflexo é um terço do reflexo saudável, e a onda M, que não passa pelas
+              aferentes, fica igual.</p>
+            <p>O experimento do reflexo H do <a href="#legacy-h-reflex-m-wave">B1</a> com um quinto das aferentes Ia
+              do sóleo perdidas: das 400, as 80 maiores, que são as mais rápidas e as de limiar mais baixo, as primeiras
+              que um pulso no nervo dispara. O pulso, de 1 ms no nervo tibial posterior em 5 ms, é de 14 mA em vez de 12,
+              onde o reflexo H é maior. Com todas as aferentes ele dispara 224 aferentes Ia do sóleo e o reflexo H tem
+              3,31 mV pico a pico (EMG do SOL de 28 a 50 ms); com 80 perdidas, dispara 144 e o reflexo H tem 1,11 mV. A
+              onda M, que não passa pelas aferentes, tem 5,47 mV nos dois casos (de 5 a 28 ms).</p>
+            <p><b>Olhe</b> o EMG do SOL, e depois ponha a fração perdida em 0 (Parâmetros &rarr; Fibras sensoriais,
+              <i>Fração perdida das fibras</i>) para ver o reflexo inteiro: a onda M fica igual, amostra por amostra.
+              <b>Mude</b> a fração de 0 a 0,4 e o reflexo H cai e some; na linha de comando o lote é um comando:
+              <code>remoto sweep scenarios/legacy-h-reflex-ia-loss.json --param settings.afferentLoss.SOL:Ia --values 0,0.1,0.2,0.3,0.4</code>,
+              que dá 3,31, 2,72, 1,11, 0,08 e 0 mV, com 552, 484, 300, 50 e 0 motoneurônios disparando no reflexo, e o
+              começo dele mais tarde à medida que as fibras se vão, de 27,7 a 29,8 ms depois do pulso em 0,3. As aferentes
+              Ia do gastrocnêmio lateral ficam; na mesma tela elas também podem ser perdidas.</p>
+          </li>
+          <li id="legacy-fatigue-mg">
+            <b>B10 &middot; Fadiga do gastrocnêmio medial na estimulação</b>
+            <i>60 s &middot; legacy-fatigue-mg &middot; <a href="../../../simulator/pt/?scenario=legacy-fatigue-mg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-fatigue-mg.json" target="_blank" rel="noopener">JSON</a></i>
+            <p>A estimulação repetida do nervo fadiga as unidades motoras do gastrocnêmio medial, as FF mais que
+              todas. <b>Olhe</b> a força do músculo, que cai um quinto em um minuto, e a de cada tipo de
+              unidade.</p>
+            <p>O teste de fadiga de Burke et al. (1973) nas unidades motoras do gastrocnêmio medial, com a fadiga das
+              unidades ligada, que o original não tinha: trens de 13 pulsos a 40 Hz no nervo tibial posterior, de
+              330 ms cada, um por segundo, a 60 mA, que disparam todos os axônios motores do núcleo. O núcleo tem 20
+              unidades, 10 S, 5 FR e 5 FF, e nada mais está ativo. A fadigabilidade de cada tipo foi calibrada para que
+              a sua unidade do meio termine os 2 min do teste com o índice de fadiga de Burke, a força de pico do 120º
+              trem sobre a do primeiro: 0,995 (S), 0,90 (FR) e 0,10 (FF).</p>
+            <p>As unidades FF ficam com 54 a 64% da sua força e relaxam mais devagar, as FR com 94 a 96%, as S com
+              quase toda. Ponha a fadigabilidade em 0 (Parâmetros &rarr; Músculos e EMG, <i>Fadiga</i>) e os trens
+              se repetem iguais. Os 2 min do índice passam dos 2 milhões de passos que uma simulação pode ter; os
+              testes do modelo os rodam.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
@@ -1144,9 +1145,9 @@
           <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
         </div>
         <ol class="cat">
-          <li id="remoto-42-jn-watanabe-and-kohn-2015">
-            <b>C1 &middot; JN - Watanabe e Kohn (2015)</b>
-            <i>15 s &middot; remoto-42-jn-watanabe-and-kohn-2015 &middot; <a href="../../../simulator/pt/?scenario=remoto-42-jn-watanabe-and-kohn-2015">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-42-jn-watanabe-and-kohn-2015.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-command-20-hz-modulated">
+            <b>C1 &middot; Comando de 20 Hz modulado a 1 Hz</b>
+            <i>15 s &middot; legacy-command-20-hz-modulated &middot; <a href="../../../simulator/pt/?scenario=legacy-command-20-hz-modulated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-command-20-hz-modulated.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo recebe um comando que oscila a 20 Hz, com uma amplitude que varia a 1 Hz, de um artigo sobre
               como a medula decodifica oscilações rápidas. <b>Olhe</b> o espectro (FFT) da força: os dois ritmos não
               chegam a ela na mesma proporção.</p>
@@ -1154,26 +1155,26 @@
               15 ms e um ruído sináptico excitatório, e de 3 s em diante a taxa dos axônios ganha uma senoide de 20
               Hz modulada em amplitude a 1 Hz. A FFT está em Análise.</p>
           </li>
-          <li id="projectfr-neural-tract">
+          <li id="legacy-descending-tract">
             <b>C2 &middot; Trato neural</b>
-            <i>10 s &middot; projectfr-neural-tract &middot; <a href="../../../simulator/pt/?scenario=projectfr-neural-tract">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-neural-tract.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>10 s &middot; legacy-descending-tract &middot; <a href="../../../simulator/pt/?scenario=legacy-descending-tract">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-descending-tract.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um trato descendente sozinho, sem motoneurônios para recebê-lo: o cenário para conferir o gerador do
               comando. <b>Olhe</b> os disparos dos axônios e o histograma dos intervalos entre eles.</p>
             <p>O trato tem 400 axônios, que disparam num processo gama de ordem 1 (ou seja, intervalos exponenciais)
               a 83,3 disparos/s.</p>
           </li>
-          <li id="projectfr-neural-tract-unit">
+          <li id="legacy-descending-axon">
             <b>C3 &middot; Uma unidade de trato neural</b>
-            <i>10 s &middot; projectfr-neural-tract-unit &middot; <a href="../../../simulator/pt/?scenario=projectfr-neural-tract-unit">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-neural-tract-unit.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>10 s &middot; legacy-descending-axon &middot; <a href="../../../simulator/pt/?scenario=legacy-descending-axon">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-descending-axon.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um único axônio descendente dispara sozinho, para ver quão regulares são os intervalos dele.
               <b>Olhe</b> o histograma de intervalos do trato: o coeficiente de variação é 1, como num processo
               aleatório, e aumentar a ordem do processo baixa esse valor.</p>
             <p>O intervalo médio é de 4 ms, num processo gama de ordem 1. O histograma também dá a média e o
               desvio-padrão dos intervalos; a ordem é o campo Desvio padrão.</p>
           </li>
-          <li id="remoto-34-identification-sol-mg">
-            <b>C4 &middot; Identification_SOL_MG</b>
-            <i>15 s &middot; remoto-34-identification-sol-mg &middot; <a href="../../../simulator/pt/?scenario=remoto-34-identification-sol-mg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-34-identification-sol-mg.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-identification-triceps-20-hz">
+            <b>C4 &middot; Identificação: tríceps sural, comando de 20 Hz</b>
+            <i>15 s &middot; legacy-identification-triceps-20-hz &middot; <a href="../../../simulator/pt/?scenario=legacy-identification-triceps-20-hz">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-identification-triceps-20-hz.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O comando do tríceps sural oscila a 20 Hz de 2 s em diante, para medir quanto de um ritmo chega aos
               músculos. <b>Olhe</b> os espectros (FFT) da força e do EMG: quanto da oscilação sobrevive em cada
               um.</p>
@@ -1181,46 +1182,46 @@
               dos axônios ganha uma senoide de 20 Hz com amplitude de 20 disparos/s. Essa transferência é o que a
               configuração foi gravada para medir.</p>
           </li>
-          <li id="remoto-36-identification-sol-mg">
-            <b>C5 &middot; Identification SOL_MG</b>
-            <i>1,5 s &middot; remoto-36-identification-sol-mg &middot; <a href="../../../simulator/pt/?scenario=remoto-36-identification-sol-mg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-36-identification-sol-mg.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-identification-triceps">
+            <b>C5 &middot; Identificação: tríceps sural, comando constante</b>
+            <i>1,5 s &middot; legacy-identification-triceps &middot; <a href="../../../simulator/pt/?scenario=legacy-identification-triceps">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-identification-triceps.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração do C4 sem a oscilação do comando: a condição de controle, que roda numa fração do tempo.
               <b>Olhe</b> os espectros (FFT) da força e do EMG, para comparar com os do C4.</p>
             <p>A mesma configuração do C4 com 1,5 s em vez de 15 s. A senoide do comando só começa em 2 s, então
               aqui o comando é constante.</p>
           </li>
-          <li id="remoto-35-identification-lg">
-            <b>C6 &middot; Identification_LG</b>
-            <i>1,5 s &middot; remoto-35-identification-lg &middot; <a href="../../../simulator/pt/?scenario=remoto-35-identification-lg">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-35-identification-lg.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-identification-gastrocnemii">
+            <b>C6 &middot; Identificação: gastrocnêmios</b>
+            <i>1,5 s &middot; legacy-identification-gastrocnemii &middot; <a href="../../../simulator/pt/?scenario=legacy-identification-gastrocnemii">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-identification-gastrocnemii.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Os dois gastrocnêmios contraem sem o sóleo: um ponto de partida pequeno e rápido para estudá-los
               sozinhos. <b>Olhe</b> a força e os disparos dos dois músculos lado a lado.</p>
             <p>O comando tem 400 axônios descendentes a um intervalo médio de 3 ms.</p>
           </li>
-          <li id="remoto-38-identsol">
-            <b>C7 &middot; IdentSOL</b>
-            <i>1,5 s &middot; remoto-38-identsol &middot; <a href="../../../simulator/pt/?scenario=remoto-38-identsol">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-38-identsol.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-identification-soleus">
+            <b>C7 &middot; Identificação: sóleo</b>
+            <i>1,5 s &middot; legacy-identification-soleus &middot; <a href="../../../simulator/pt/?scenario=legacy-identification-soleus">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-identification-soleus.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo contrai, com uma única unidade motora de um segundo músculo ao lado, o bastante para
               acompanhá-la sem simular o grupo inteiro. <b>Olhe</b> a tabela de propriedades dos motoneurônios, o
               jeito mais rápido de ver os parâmetros que uma célula recebe.</p>
             <p>O sóleo tem 400 axônios descendentes a um intervalo médio de 12 ms; o motoneurônio sozinho é um S, do
               gastrocnêmio lateral.</p>
           </li>
-          <li id="remoto-41-ammodrenshaw">
-            <b>C8 &middot; AMmodRenshaw</b>
-            <i>15 s &middot; remoto-41-ammodrenshaw &middot; <a href="../../../simulator/pt/?scenario=remoto-41-ammodrenshaw">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-41-ammodrenshaw.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-command-20-hz">
+            <b>C8 &middot; Comando de 20 Hz</b>
+            <i>15 s &middot; legacy-command-20-hz &middot; <a href="../../../simulator/pt/?scenario=legacy-command-20-hz">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-command-20-hz.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo sozinho recebe um comando que oscila a 20 Hz de 3 s em diante, para comparar com e sem
               inibição recorrente. <b>Olhe</b> o espectro (FFT) da força, depois ligue as células de Renshaw e
               compare.</p>
             <p>Apesar do nome, as células de Renshaw estão desligadas na configuração como ela foi gravada. Elas são
               ligadas em Estrutura → Elementos neurais, e a comparação é o que o nome sugere que o autor queria.</p>
           </li>
-          <li id="descending-command-common-input">
+          <li id="legacy-imported-spike-trains">
             <b>C9 &middot; Comando descendente com entrada comum (trens importados)</b>
-            <i>1 s &middot; descending-command-common-input &middot; <a href="../../../simulator/pt/?scenario=descending-command-common-input">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/descending-command-common-input.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>1 s &middot; legacy-imported-spike-trains &middot; <a href="../../../simulator/pt/?scenario=legacy-imported-spike-trains">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-imported-spike-trains.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo recebe trens de disparo feitos fora do ReMoto, em que grupos de axônios descendentes disparam
               no mesmo instante. <b>Olhe</b> os disparos do trato (CM_ext) ao lado dos do A5: as colunas de disparos
               simultâneos são a entrada que os axônios dividem.</p>
-            <p>O sóleo do <a href="#projectfr-descending-command">A5</a> movido pelos mesmos 400 axônios
+            <p>O sóleo do <a href="#legacy-motor-unit-pool">A5</a> movido pelos mesmos 400 axônios
               descendentes, na mesma taxa média, cerca de 60 disparos/s, mas com trens de disparo feitos fora do
               ReMoto e dados ao trato (<code>tractSpikeTrains</code>): cada axônio dispara um processo gama de ordem
               10 a 59 disparos/s, só dele, e recebe 5% dos disparos de uma fonte de Poisson comum a 20 disparos/s, de
@@ -1251,9 +1252,9 @@
           <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
         </div>
         <ol class="cat">
-          <li id="projectfr-mn-pool-renshaw">
+          <li id="legacy-recurrent-inhibition">
             <b>D1 &middot; Conjunto de MNs com células de Renshaw</b>
-            <i>5 s &middot; projectfr-mn-pool-renshaw &middot; <a href="../../../simulator/pt/?scenario=projectfr-mn-pool-renshaw">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-mn-pool-renshaw.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>5 s &middot; legacy-recurrent-inhibition &middot; <a href="../../../simulator/pt/?scenario=legacy-recurrent-inhibition">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-recurrent-inhibition.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Os motoneurônios excitam células de Renshaw, que os inibem de volta: a alça da inibição recorrente.
               <b>Olhe</b> a taxa de disparos das células de Renshaw contra a dos motoneurônios.</p>
             <p>Os parâmetros são os do exemplo do projectFR: 800 motoneurônios S, 350 células de Renshaw, 6% de
@@ -1262,9 +1263,9 @@
             <p><b>Mude</b> os fatores de decaimento (Estrutura &rarr; Sinapses - conexões) para ver quanto a
               distância entre as células pesa.</p>
           </li>
-          <li id="projectfr-antidromic-stimulation">
+          <li id="legacy-antidromic-stimulation">
             <b>D2 &middot; Estimulação antidrômica de MN e CR</b>
-            <i>600 ms &middot; projectfr-antidromic-stimulation &middot; <a href="../../../simulator/pt/?scenario=projectfr-antidromic-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>600 ms &middot; legacy-antidromic-stimulation &middot; <a href="../../../simulator/pt/?scenario=legacy-antidromic-stimulation">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-antidromic-stimulation.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Pulsos no nervo mandam disparos para trás pelos axônios motores, que ativam as células de Renshaw, e
               elas inibem os motoneurônios. <b>Olhe</b> os disparos no soma e no terminal dos motoneurônios: os que
               vêm do soma e os que vêm do estímulo colidem.</p>
@@ -1273,18 +1274,18 @@
               ligados a 2 células de Renshaw com 100% de conectividade nos dois sentidos. Os disparos antidrômicos
               sobem pelos axônios, ativam as células de Renshaw, e elas inibem os motoneurônios.</p>
           </li>
-          <li id="projectfr-renshaw-injected-current">
+          <li id="legacy-renshaw-current">
             <b>D3 &middot; Células de Renshaw com corrente injetada</b>
-            <i>100 ms &middot; projectfr-renshaw-injected-current &middot; <a href="../../../simulator/pt/?scenario=projectfr-renshaw-injected-current">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-renshaw-injected-current.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>100 ms &middot; legacy-renshaw-current &middot; <a href="../../../simulator/pt/?scenario=legacy-renshaw-current">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-renshaw-current.json" target="_blank" rel="noopener">JSON</a></i>
             <p>As células de Renshaw sozinhas, com uma corrente constante e sem motoneurônios, mostram como o modelo
               do interneurônio responde a uma entrada constante. <b>Olhe</b> o histograma dos intervalos entre os
               disparos delas.</p>
             <p>São 350 células de Renshaw, com uma corrente constante de 5 nA no soma de cada uma, além do disparo
               espontâneo de 7 Hz.</p>
           </li>
-          <li id="remoto-44-identsolrenshaw">
-            <b>D4 &middot; IdentSOLRenshaw</b>
-            <i>1,5 s &middot; remoto-44-identsolrenshaw &middot; <a href="../../../simulator/pt/?scenario=remoto-44-identsolrenshaw">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-44-identsolrenshaw.json" target="_blank" rel="noopener">JSON</a></i>
+          <li id="legacy-identification-soleus-renshaw">
+            <b>D4 &middot; Identificação: sóleo com células de Renshaw</b>
+            <i>1,5 s &middot; legacy-identification-soleus-renshaw &middot; <a href="../../../simulator/pt/?scenario=legacy-identification-soleus-renshaw">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-identification-soleus-renshaw.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo contrai com um comando descendente, com as células de Renshaw que inibem de volta os
               motoneurônios. <b>Olhe</b> os disparos das células de Renshaw ao lado dos dos motoneurônios, e a
               força.</p>
@@ -1307,9 +1308,9 @@
             que a mecânica fecha a alça.</p>
         </div>
         <ol class="cat">
-          <li id="ankle-position-perturbations-calibrated">
+          <li id="ankle-perturbations">
             <b>E18 &middot; Perturbações de posição do tornozelo (calibrado)</b>
-            <i>22 s &middot; ankle-position-perturbations-calibrated &middot; <a href="../../../simulator/pt/?scenario=ankle-position-perturbations-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-position-perturbations-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>22 s &middot; ankle-perturbations &middot; <a href="../../../simulator/pt/?scenario=ankle-perturbations">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-perturbations.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Movimentos rápidos do tornozelo medem a rigidez e o reflexo dele durante uma contração leve, com os
               parâmetros calibrados do tornozelo. <b>Olhe</b> o torque ao lado do torque do E8: a rigidez é
               parecida, e o reflexo, cerca de um terço.</p>
@@ -1318,12 +1319,12 @@
               em qualquer tarefa. O comando é reajustado para o mesmo torque: com o perfil o trato a 53 disparos/s dá um torque médio de -3,29 N·m de 2 a 22 s, contra -7,03 no E8, e 69,0283 disparos/s dão -7,04 (semente 1). A mesma identificação do E8 dá uma rigidez intrínseca de 39,9 N·m/rad contra 37,1, e um ganho reflexo de 7,85 N·m·s/rad contra 25,5. <b>Ainda não comparado com pessoas:</b>
               nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
             <p>O clone é escrito a partir do E8 e do arquivo
-              <code>scenarios/calibrated/ankle-position-perturbations-calibrated.diff.json</code>, que dá a fonte de
+              <code>scenarios/calibrated/ankle-perturbations.diff.json</code>, que dá a fonte de
               cada mudança.</p>
           </li>
-          <li id="ankle-clonus-calibrated">
+          <li id="clonus">
             <b>E19 &middot; Clônus do tornozelo (calibrado)</b>
-            <i>6 s &middot; ankle-clonus-calibrated &middot; <a href="../../../simulator/pt/?scenario=ankle-clonus-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>6 s &middot; clonus &middot; <a href="../../../simulator/pt/?scenario=clonus">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/clonus.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O teste clínico do clônus, um empurrão rápido no pé, com os parâmetros calibrados do tornozelo: as
               batidas ritmadas do E9 não aparecem. <b>Olhe</b> o ângulo do tornozelo ao lado dos disparos do sóleo:
               duas salvas, e o pé para.</p>
@@ -1332,7 +1333,7 @@
               em qualquer tarefa. O empurrão fica como no E9, e a condutância Ia→motoneurônio do tríceps sural continua o dobro da do E10, agora sobre o perfil: 660 nS nas 27 linhas, contra as 330 do perfil. Com o perfil o clônus some: o empurrão dá duas salvas do sóleo, de 455 disparos em 2,04 s e 84 em 2,49 s, e o pé para em 10,4°, seguro pelos 2 N·m, contra dez salvas a cada 0,41 s no E9 (semente 1). O que o tira é a depressão das sinapses Ia do perfil: uma cópia com as sinapses do E9 bate dez vezes, e uma com a condutância lenta de potássio ou as tensões do abalo do E9 não. Com a depressão, um ganho maior só dá um clônus que não se apaga a partir de 935 nS, quando o sóleo já dispara em repouso, antes do empurrão. <b>Ainda não comparado com pessoas:</b>
               nenhuma linha da matriz de validade mede este clone, e a aba de cenários o marca assim.</p>
             <p>O clone é escrito a partir do E9 e do arquivo
-              <code>scenarios/calibrated/ankle-clonus-calibrated.diff.json</code>, que dá a fonte de cada
+              <code>scenarios/calibrated/clonus.diff.json</code>, que dá a fonte de cada
               mudança.</p>
           </li>
         </ol>
@@ -1341,9 +1342,9 @@
           <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
         </div>
         <ol class="cat">
-          <li id="projectfr-muscle-spindle">
+          <li id="legacy-spindle-sinusoidal-stretch">
             <b>E1 &middot; Fuso muscular</b>
-            <i>20 s &middot; projectfr-muscle-spindle &middot; <a href="../../../simulator/pt/?scenario=projectfr-muscle-spindle">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-muscle-spindle.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>20 s &middot; legacy-spindle-sinusoidal-stretch &middot; <a href="../../../simulator/pt/?scenario=legacy-spindle-sinusoidal-stretch">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-spindle-sinusoidal-stretch.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O fuso muscular sozinho: o tornozelo estira devagar o tibial anterior, que não contrai, e o receptor
               responde. <b>Olhe</b> a taxa das aferentes Ia ao lado do comprimento e da velocidade do músculo: a
               resposta anda à frente do estiramento.</p>
@@ -1352,9 +1353,9 @@
               receptor sozinho.</p>
             <p>Esse avanço de fase sobre o comprimento do fascículo é a sensibilidade dinâmica do fuso.</p>
           </li>
-          <li id="projectfr-isometric-closed-loop">
+          <li id="legacy-ia-feedback">
             <b>E2 &middot; Malha fechada com realimentação Ia</b>
-            <i>5 s &middot; projectfr-isometric-closed-loop &middot; <a href="../../../simulator/pt/?scenario=projectfr-isometric-closed-loop">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-isometric-closed-loop.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>5 s &middot; legacy-ia-feedback &middot; <a href="../../../simulator/pt/?scenario=legacy-ia-feedback">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-ia-feedback.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo contrai enquanto o tornozelo vai e volta, e parte da excitação dele vem desse movimento,
               pelas aferentes Ia. <b>Olhe</b> a força contra o ângulo do tornozelo.</p>
             <p>O sóleo com a alça fechada: 400 axônios descendentes e as aferentes Ia movidas pelo fuso excitam os
@@ -1362,17 +1363,17 @@
               comandos fusimotores em 32 disparos/s.</p>
             <p><b>Compare</b> com as aferentes Ia desligadas.</p>
           </li>
-          <li id="remoto-25-position-task">
+          <li id="legacy-position-task-ia">
             <b>E3 &middot; Tarefa de posição</b>
-            <i>30 s &middot; remoto-25-position-task &middot; <a href="../../../simulator/pt/?scenario=remoto-25-position-task">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-25-position-task.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>30 s &middot; legacy-position-task-ia &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-ia">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-ia.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural segura o pé parado contra uma carga por 30 s. <b>Olhe</b> o ângulo do tornozelo: o
               que custa manter uma posição aparece nas oscilações do ângulo e da força.</p>
             <p>A carga é de 15% do torque voluntário máximo. O comando tem 400 axônios descendentes com intervalo
               médio de 10 ms, e as aferentes Ia dos três músculos excitam os motoneurônios.</p>
           </li>
-          <li id="remoto-26-position-task-iia">
+          <li id="legacy-position-task-ia-ii">
             <b>E4 &middot; Tarefa de posição - IIa</b>
-            <i>30 s &middot; remoto-26-position-task-iia &middot; <a href="../../../simulator/pt/?scenario=remoto-26-position-task-iia">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-26-position-task-iia.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>30 s &middot; legacy-position-task-ia-ii &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-ia-ii">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-ia-ii.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O pé parado contra uma carga, com aferentes do grupo II que disparam sem chegar aos motoneurônios.
               <b>Olhe</b> a taxa dessas aferentes: ela não acompanha o movimento do pé, porque o músculo padrão não
               o passa ao fuso.</p>
@@ -1382,9 +1383,9 @@
               músculo de Hill passa o movimento ao fuso. Para fechar essa via, ligue os interneurônios do grupo II
               em Estrutura &rarr; Elementos neurais.</p>
           </li>
-          <li id="remoto-27-position-task-iia-no-ia">
+          <li id="legacy-position-task-ii">
             <b>E5 &middot; Tarefa de posição - IIa sem Ia</b>
-            <i>30 s &middot; remoto-27-position-task-iia-no-ia &middot; <a href="../../../simulator/pt/?scenario=remoto-27-position-task-iia-no-ia">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-27-position-task-iia-no-ia.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>30 s &middot; legacy-position-task-ii &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-ii">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-ii.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O pé parado contra uma carga sem nenhuma realimentação das aferentes aos motoneurônios. <b>Olhe</b> o
               ângulo ao lado do ângulo do E3: o que muda é a excitação constante que as aferentes Ia davam, e não um
               reflexo.</p>
@@ -1393,18 +1394,18 @@
             <p>Com o músculo padrão o fuso não vê o movimento do tornozelo, e por isso as aferentes Ia do E3 e do E4
               não formam uma alça reflexa.</p>
           </li>
-          <li id="remoto-28-position-task-ib">
+          <li id="legacy-position-task-ia-ib">
             <b>E6 &middot; Tarefa de posição - Ib</b>
-            <i>30 s &middot; remoto-28-position-task-ib &middot; <a href="../../../simulator/pt/?scenario=remoto-28-position-task-ib">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-28-position-task-ib.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>30 s &middot; legacy-position-task-ia-ib &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-ia-ib">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-ia-ib.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O pé sustentado contra uma carga enquanto os órgãos de Golgi, que sentem a força, inibem os
               motoneurônios. <b>Olhe</b> a taxa das aferentes Ib contra a força do tendão, e os disparos dos
               interneurônios que elas movem.</p>
             <p>A tarefa do E3 com as aferentes Ib do órgão de Golgi (300, 120 e 120), que inibem os motoneurônios do
               tríceps sural por meio de 350 interneurônios Ib: a via que informa força, e não comprimento.</p>
           </li>
-          <li id="spindle-passive-stretch">
+          <li id="legacy-spindle-ramp-stretch">
             <b>E7 &middot; Fuso muscular no estiramento passivo</b>
-            <i>6,5 s &middot; spindle-passive-stretch &middot; <a href="../../../simulator/pt/?scenario=spindle-passive-stretch">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/spindle-passive-stretch.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>6,5 s &middot; legacy-spindle-ramp-stretch &middot; <a href="../../../simulator/pt/?scenario=legacy-spindle-ramp-stretch">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-spindle-ramp-stretch.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O fuso muscular do sóleo segue os estiramentos registrados num gato: uma rampa e cinco triângulos.
               <b>Olhe</b> a taxa das aferentes Ia ao lado do comprimento: aqui os cinco triângulos dão a mesma
               resposta, e no gato o primeiro dá uma maior.</p>
@@ -1417,9 +1418,9 @@
               rampa, o platô, a pausa na volta, e os cinco triângulos, que aqui dão a mesma resposta e no gato dão
               uma primeira maior, porque o fuso do modelo não depende da história do estiramento.</p>
           </li>
-          <li id="ankle-position-perturbations">
+          <li id="legacy-ankle-perturbations">
             <b>E8 &middot; Perturbações de posição do tornozelo</b>
-            <i>22 s &middot; ankle-position-perturbations &middot; <a href="../../../simulator/pt/?scenario=ankle-position-perturbations">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-position-perturbations.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>22 s &middot; legacy-ankle-perturbations &middot; <a href="../../../simulator/pt/?scenario=legacy-ankle-perturbations">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-ankle-perturbations.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Movimentos rápidos do tornozelo, registrados numa pessoa, medem a rigidez e o reflexo dele enquanto
               os músculos mantêm uma contração leve. <b>Olhe</b> o torque ao lado do ângulo: cada movimento traz uma
               resposta imediata dos músculos e depois um reflexo.</p>
@@ -1433,9 +1434,9 @@
               identificação do artigo separa as duas: aqui a rigidez é 0,41 vez a mediana das pessoas a 5 N&middot;m
               de flexão plantar, e o ganho reflexo 2,3 vezes.</p>
           </li>
-          <li id="ankle-clonus">
+          <li id="legacy-clonus">
             <b>E9 &middot; Clônus do tornozelo</b>
-            <i>6 s &middot; ankle-clonus &middot; <a href="../../../simulator/pt/?scenario=ankle-clonus">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>6 s &middot; legacy-clonus &middot; <a href="../../../simulator/pt/?scenario=legacy-clonus">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-clonus.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O teste clínico do clônus: depois de um empurrão rápido no pé, o tornozelo bate em ritmo e não volta
               ao repouso. <b>Olhe</b> o ângulo do tornozelo ao lado dos disparos do sóleo: cada estiramento dispara
               uma salva, que traz o estiramento seguinte.</p>
@@ -1449,9 +1450,9 @@
               mantido traz o pé de volta para cima, e o estiramento dispara a salva seguinte, cerca de 2,5 vezes por segundo,
               com cerca de 3&deg; de pico a pico. Nas pessoas o clônus do tornozelo bate a 4,5 a 7 Hz.</p>
           </li>
-          <li id="ankle-clonus-healthy">
+          <li id="legacy-clonus-healthy-gain">
             <b>E10 &middot; Teste do clônus do tornozelo, ganho saudável</b>
-            <i>6 s &middot; ankle-clonus-healthy &middot; <a href="../../../simulator/pt/?scenario=ankle-clonus-healthy">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ankle-clonus-healthy.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>6 s &middot; legacy-clonus-healthy-gain &middot; <a href="../../../simulator/pt/?scenario=legacy-clonus-healthy-gain">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-clonus-healthy-gain.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O teste clínico do clônus com um ganho reflexo saudável, metade do ganho do E9: depois do empurrão, o
               pé para. <b>Olhe</b> o ângulo do tornozelo ao lado dos disparos do sóleo: uma salva logo após o
               empurrão, e nenhuma depois.</p>
@@ -1479,9 +1480,9 @@
           <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
         </div>
         <ol class="cat">
-          <li id="projectfr-postural-control">
+          <li id="legacy-postural-control">
             <b>F1 &middot; Controle postural</b>
-            <i>12 s &middot; projectfr-postural-control &middot; <a href="../../../simulator/pt/?scenario=projectfr-postural-control">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-postural-control.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-postural-control &middot; <a href="../../../simulator/pt/?scenario=legacy-postural-control">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-postural-control.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um corpo em pé, modelado como um pêndulo invertido sobre o tornozelo, é sustentado pelos músculos e
               reflexos da perna até cair para trás. <b>Olhe</b> o ângulo do tornozelo: o corpo fica parado por cerca
               de um segundo e depois cai.</p>
@@ -1491,14 +1492,14 @@
               parado por cerca de um segundo e cai para trás.</p>
             <p>O exemplo original repetia até 100 tentativas e registrava o tempo até a queda; aqui é uma. Para várias,
               varie o comando fusimotor na linha de comando:
-              <code>remoto sweep scenarios/projectfr-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000</code>.
+              <code>remoto sweep scenarios/legacy-postural-control.json --param settings.gammaDynamic --values 30,37.1,45 --measure "min(articulacao-angulo)" --duration-ms 3000</code>.
               A medida é o ângulo mais negativo, o quanto o corpo caiu para trás nesses 3 s (cerca de &minus;49&deg;,
               &minus;56&deg; e &minus;63&deg; para os três valores); a varredura não tem medida do tempo até a
               queda.</p>
           </li>
-          <li id="projectfr-ankle-impedance">
+          <li id="legacy-ankle-impedance">
             <b>F2 &middot; Impedância do tornozelo</b>
-            <i>2 s &middot; projectfr-ankle-impedance &middot; <a href="../../../simulator/pt/?scenario=projectfr-ankle-impedance">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-ankle-impedance.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>2 s &middot; legacy-ankle-impedance &middot; <a href="../../../simulator/pt/?scenario=legacy-ankle-impedance">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-ankle-impedance.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tornozelo é movido em muitas frequências ao mesmo tempo, com os músculos passivos, para medir a
               impedância da articulação. <b>Olhe</b> o torque contra o ângulo: essa relação é a impedância.</p>
             <p>O ângulo do tornozelo é imposto como a soma de 200 senoides de 0,25 a 50 Hz, e os quatro músculos
@@ -1506,9 +1507,9 @@
             <p><b>Mude</b> para o caso interessante: ligue o trato CM_ext em Comandos descendentes e a impedância passa a
               ser medida durante uma contração, que é do que ela depende.</p>
           </li>
-          <li id="projectfr-hill-muscle">
+          <li id="legacy-hill-muscle">
             <b>F3 &middot; Músculo de Hill com ângulo imposto</b>
-            <i>1 s &middot; projectfr-hill-muscle &middot; <a href="../../../simulator/pt/?scenario=projectfr-hill-muscle">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-hill-muscle.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>1 s &middot; legacy-hill-muscle &middot; <a href="../../../simulator/pt/?scenario=legacy-hill-muscle">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-hill-muscle.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O sóleo contrai enquanto o tornozelo vai e volta, sem reflexos, para mostrar o comportamento do
               modelo de músculo de Hill. <b>Olhe</b> a força, o comprimento e a velocidade do músculo juntos: a
               força depende dos outros dois.</p>
@@ -1531,15 +1532,15 @@
             que envelhece.</p>
         </div>
         <ol class="cat">
-          <li id="aidp-position-task-s0-ageing-calibrated">
+          <li id="position-task-ageing">
             <b>G13 &middot; Tarefa de posição do tornozelo que envelhece (calibrada)</b>
-            <i>10,5 s &middot; aidp-position-task-s0-ageing-calibrated &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0-ageing-calibrated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0-ageing-calibrated.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>10,5 s &middot; position-task-ageing &middot; <a href="../../../simulator/pt/?scenario=position-task-ageing">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/position-task-ageing.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um tornozelo de cerca de 70 anos, com menos unidades motoras e maiores, segura o pé parado contra uma
               carga. <b>Olhe</b> o ângulo do tornozelo ao lado do ângulo do G4, o jovem: ele oscila cerca de 1,65
               vez mais.</p>
-            <p>A tarefa de posição do <a href="#aidp-position-task-s0">G4</a> num tornozelo que envelhece, por
+            <p>A tarefa de posição do <a href="#legacy-position-task">G4</a> num tornozelo que envelhece, por
               volta dos 70 anos (issue #114, seção 35 do MODEL-NOTES.md), com as mudanças do
-              <a href="#projectfr-force-variability-ageing-calibrated">A23</a> no tríceps sural: 40% dos
+              <a href="#force-variability-5-mvc-ageing">A23</a> no tríceps sural: 40% dos
               motoneurônios perdidos dos maiores para baixo, as unidades que ficam 1,32 vez mais fortes e maiores,
               as correntes persistentes multiplicadas por 0,54 e uma entrada comum lenta de profundidade 0,0055 no
               comando; o tibial anterior, que não dispara nesta tarefa, fica como está. Com o patamar do G4, 72,46
@@ -1553,7 +1554,7 @@
               #117): isto é uma previsão do modelo.</p>
             <p><b>Mude</b> a semente: o ângulo médio de uma semente anda cerca de 0,03°. O clone é escrito a partir
               do G4 e do arquivo
-              <code>scenarios/calibrated/aidp-position-task-s0-ageing-calibrated.diff.json</code>, que dá a fonte de
+              <code>scenarios/calibrated/position-task-ageing.diff.json</code>, que dá a fonte de
               cada mudança.</p>
           </li>
         </ol>
@@ -1562,9 +1563,9 @@
           <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Para uma pesquisa nova, use os calibrados acima.</p>
         </div>
         <ol class="cat">
-          <li id="aidp-force-task-s0">
+          <li id="legacy-force-task">
             <b>G1 &middot; Tarefa de força (S0, saudável)</b>
-            <i>12 s &middot; aidp-force-task-s0 &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s0">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s0.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-force-task &middot; <a href="../../../simulator/pt/?scenario=legacy-force-task">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-force-task.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural de um sujeito saudável contrai no máximo com o tornozelo parado: a referência para os
               sujeitos desmielinizados. <b>Olhe</b> a força do tríceps sural e o torque do tornozelo, para comparar
               com o G2 e o G3.</p>
@@ -1574,18 +1575,18 @@
               e o MUAP do Fortran. As velocidades dos axônios motores são sorteadas de uma gaussiana de média 48,5 m/s e
               desvio 3,3 m/s, entre 44 e 53 m/s, a mais lenta para a menor unidade.</p>
           </li>
-          <li id="aidp-force-task-s1">
+          <li id="legacy-force-task-demyelinated">
             <b>G2 &middot; Tarefa de força (S1, desmielinizado)</b>
-            <i>12 s &middot; aidp-force-task-s1 &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s1">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s1.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-force-task-demyelinated &middot; <a href="../../../simulator/pt/?scenario=legacy-force-task-demyelinated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-force-task-demyelinated.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração máxima do G1 com desmielinização moderada, em que os axônios motores conduzem mais
               devagar. <b>Olhe</b> a força ao lado da força do G1: o comando é o mesmo, e só muda o instante em que
               cada disparo chega ao músculo.</p>
             <p>As velocidades dos axônios motores passam a ser sorteadas de uma gaussiana de média 18 m/s e desvio
               7,4 m/s, entre 5 e 40 m/s. Os axônios sensoriais ficam como em S0.</p>
           </li>
-          <li id="aidp-force-task-s2">
+          <li id="legacy-force-task-conduction-block">
             <b>G3 &middot; Tarefa de força (S2, desmielinizado com bloqueio de condução)</b>
-            <i>12 s &middot; aidp-force-task-s2 &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s2">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s2.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-force-task-conduction-block &middot; <a href="../../../simulator/pt/?scenario=legacy-force-task-conduction-block">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-force-task-conduction-block.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração máxima do G1 com desmielinização grave, em que 65% dos axônios motores não conduzem até o
               músculo. <b>Olhe</b> a força contra os disparos dos motoneurônios: eles continuam disparando, e a
               maior parte dos disparos nunca chega ao músculo.</p>
@@ -1594,9 +1595,9 @@
               chega ao músculo.</p>
             <p>Essa dissociação entre o que a medula faz e o que o músculo recebe é a assinatura do bloqueio.</p>
           </li>
-          <li id="aidp-position-task-s0">
+          <li id="legacy-position-task">
             <b>G4 &middot; Tarefa de posição (S0, saudável)</b>
-            <i>12 s &middot; aidp-position-task-s0 &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-position-task &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Os quatro músculos de um tornozelo saudável seguram o pé parado contra uma carga leve. <b>Olhe</b> o
               ângulo do tornozelo e quanto ele oscila, para comparar com os sujeitos desmielinizados do G5 e do
               G6.</p>
@@ -1606,17 +1607,17 @@
               72,5 disparos/s (intervalo de 13,8 ms) num processo gama de ordem 7.</p>
             <p>Ao contrário da tarefa de força, aqui a alça de realimentação se fecha pela mecânica.</p>
           </li>
-          <li id="aidp-position-task-s1">
+          <li id="legacy-position-task-demyelinated">
             <b>G5 &middot; Tarefa de posição (S1, desmielinizado)</b>
-            <i>12 s &middot; aidp-position-task-s1 &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s1">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s1.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-position-task-demyelinated &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-demyelinated">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-demyelinated.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O pé parado contra uma carga leve, com desmielinização moderada, em que os axônios motores conduzem
               mais devagar. <b>Olhe</b> quanto o ângulo do tornozelo oscila, ao lado do caso saudável, no G4.</p>
             <p>A tarefa de posição do G4 com as velocidades de condução de S1, as do G2. Numa tarefa sustentada por
               realimentação, um atraso custa mais do que numa contração isométrica.</p>
           </li>
-          <li id="aidp-position-task-s2">
+          <li id="legacy-position-task-conduction-block">
             <b>G6 &middot; Tarefa de posição (S2, desmielinizado com bloqueio de condução)</b>
-            <i>12 s &middot; aidp-position-task-s2 &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s2">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s2.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-position-task-conduction-block &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-conduction-block">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-conduction-block.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O pé parado contra uma carga leve, com desmielinização grave, em que 65% dos axônios motores não
               conduzem até o músculo. <b>Olhe</b> quanto o ângulo do tornozelo oscila, ao lado do G4: no estudo
               publicado, quase dobra.</p>
@@ -1624,13 +1625,13 @@
               comando é o do artigo de 2022, 7,6 ms: com os 13,8 ms do programa, todas as unidades que o comando
               recruta estão bloqueadas e nenhum disparo chega a músculo nenhum (issue #85).</p>
           </li>
-          <li id="aidp-position-task-s0-continuous">
+          <li id="legacy-position-task-continuous">
             <b>G7 &middot; Tarefa de posição (S0) com a membrana contínua</b>
-            <i>12 s &middot; aidp-position-task-s0-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s0-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s0-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-position-task-continuous &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Um tornozelo saudável segura o pé parado contra uma carga leve, com o modelo de membrana contínua nos
               motoneurônios. <b>Olhe</b> quanto o ângulo do tornozelo oscila, ao lado do G4: cerca do dobro, com a
               mesma média.</p>
-            <p>A tarefa de posição do <a href="#aidp-position-task-s0">G4</a> com os motoneurônios de cinética contínua
+            <p>A tarefa de posição do <a href="#legacy-position-task">G4</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa (Parâmetros &rarr; Motoneurônios, <i>Modelo de membrana</i>).
               Com o comando do G4 essa membrana dá mais força e o pé vai a &minus;0,93&deg; em vez de &minus;0,11&deg;;
               por isso, aqui o comando depois do repouso é de 61,4 disparos/s em vez de 72,5, o valor que dá a ela o
@@ -1640,18 +1641,18 @@
               vezes na semente gravada, 1,8 vez em cinco sementes antes de as unidades serem posicionadas ao acaso), e
               os motoneurônios do sóleo disparam mais devagar e de forma muito mais irregular (CV mediano do intervalo
               entre disparos de 0,57 contra 0,18). O artigo relata que em S2 a variabilidade quase dobra
-              (<a href="#aidp-position-task-s2">G6</a>); só trocar a membrana faz quase o mesmo, por isso dois
+              (<a href="#legacy-position-task-conduction-block">G6</a>); só trocar a membrana faz quase o mesmo, por isso dois
               sujeitos se comparam com a mesma membrana.</p>
           </li>
-          <li id="aidp-position-task-s1-continuous">
+          <li id="legacy-position-task-demyelinated-continuous">
             <b>G8 &middot; Tarefa de posição (S1) com a membrana contínua</b>
-            <i>12 s &middot; aidp-position-task-s1-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s1-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s1-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-position-task-demyelinated-continuous &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-demyelinated-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-demyelinated-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O pé parado contra uma carga leve, com desmielinização moderada e o modelo de membrana contínua nos
               motoneurônios. <b>Olhe</b> quanto o ângulo do tornozelo oscila, ao lado do caso saudável, no G7: cerca
               de uma vez e meia.</p>
-            <p>A tarefa de posição do <a href="#aidp-position-task-s1">G5</a> com os motoneurônios de cinética
+            <p>A tarefa de posição do <a href="#legacy-position-task-demyelinated">G5</a> com os motoneurônios de cinética
               contínua no lugar dos canais de pulso do programa, e o comando do
-              <a href="#aidp-position-task-s0-continuous">G7</a>, 61,4 disparos/s depois do repouso em vez de
+              <a href="#legacy-position-task-continuous">G7</a>, 61,4 disparos/s depois do repouso em vez de
               72,5: no programa, S1 tem o comando de S0 (issue #119). Como está gravado, de 4 a 10 s, o ângulo
               médio é &minus;0,19&deg; e o desvio padrão dele 0,18&deg;, contra &minus;0,17&deg; e 0,09&deg; no
               G5.</p>
@@ -1661,16 +1662,16 @@
               motoneurônios do sóleo disparam mais devagar e de forma muito mais irregular que no G5 (CV mediano
               do intervalo entre disparos de 0,65 contra 0,21).</p>
           </li>
-          <li id="aidp-position-task-s2-continuous">
+          <li id="legacy-position-task-conduction-block-continuous">
             <b>G9 &middot; Tarefa de posição (S2) com a membrana contínua</b>
-            <i>12 s &middot; aidp-position-task-s2-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-position-task-s2-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-position-task-s2-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-position-task-conduction-block-continuous &middot; <a href="../../../simulator/pt/?scenario=legacy-position-task-conduction-block-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-position-task-conduction-block-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O pé parado contra uma carga leve, com desmielinização grave, 65% dos axônios motores bloqueados e o
               modelo de membrana contínua nos motoneurônios. <b>Olhe</b> quanto o ângulo do tornozelo oscila, ao
               lado do caso saudável, no G7: cerca do dobro.</p>
-            <p>A tarefa de posição do <a href="#aidp-position-task-s2">G6</a> com os motoneurônios de cinética
+            <p>A tarefa de posição do <a href="#legacy-position-task-conduction-block">G6</a> com os motoneurônios de cinética
               contínua no lugar dos canais de pulso do programa. O comando depois do repouso é de 96,7
               disparos/s em vez de 131,6, o valor que dá a essa membrana o ângulo médio do G6, achado por uma
-              busca (issue #119); escalar o comando do <a href="#aidp-position-task-s0-continuous">G7</a> como o
+              busca (issue #119); escalar o comando do <a href="#legacy-position-task-continuous">G7</a> como o
               artigo escala o de S0, para 111,5 disparos/s, leva o pé a &minus;1,2&deg;. Como está gravado, de 4
               a 10 s, o ângulo médio é &minus;0,17&deg; e o desvio padrão dele 0,26&deg;, contra
               &minus;0,16&deg; e 0,13&deg; no G6.</p>
@@ -1678,13 +1679,13 @@
               sementes, S2 a dobra com as duas membranas (1,98 e 2,05 vezes). Como no G6, cerca de 580
               motoneurônios do sóleo disparam no soma e nunca chegam ao músculo: são os do bloqueio de condução.</p>
           </li>
-          <li id="aidp-force-task-s0-continuous">
+          <li id="legacy-force-task-continuous">
             <b>G10 &middot; Tarefa de força (S0) com a membrana contínua</b>
-            <i>12 s &middot; aidp-force-task-s0-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s0-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s0-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-force-task-continuous &middot; <a href="../../../simulator/pt/?scenario=legacy-force-task-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-force-task-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>O tríceps sural de um sujeito saudável contrai no máximo, com o modelo de membrana contínua nos
               motoneurônios. <b>Olhe</b> as taxas de disparo do sóleo ao lado das do G1: o mesmo torque vem de
               unidades que disparam mais rápido.</p>
-            <p>A tarefa de força do <a href="#aidp-force-task-s0">G1</a> com os motoneurônios de cinética contínua
+            <p>A tarefa de força do <a href="#legacy-force-task">G1</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa (Parâmetros &rarr; Motoneurônios, <i>Modelo de membrana</i>).
               Com o comando do G1 essa membrana dá cerca de 13% mais torque; por isso, aqui o comando depois do
               repouso é de 180,5 disparos/s em vez de 250, o valor que dá a ela o torque médio do G1 (issues #81 e
@@ -1693,17 +1694,17 @@
             <p><b>Compare</b> os motoneurônios com os do G1: o mesmo torque vem do sóleo disparando a 50 disparos/s em
               vez de 31, e a variabilidade do torque fica a mesma (em cinco sementes, desvio padrão de 0,180
               contra 0,185 N&middot;m). Na tarefa de posição, só trocar a membrana quase dobra a variabilidade
-              (<a href="#aidp-position-task-s0-continuous">G7</a>); na contração voluntária máxima, não.</p>
+              (<a href="#legacy-position-task-continuous">G7</a>); na contração voluntária máxima, não.</p>
           </li>
-          <li id="aidp-force-task-s1-continuous">
+          <li id="legacy-force-task-demyelinated-continuous">
             <b>G11 &middot; Tarefa de força (S1) com a membrana contínua</b>
-            <i>12 s &middot; aidp-force-task-s1-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s1-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s1-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-force-task-demyelinated-continuous &middot; <a href="../../../simulator/pt/?scenario=legacy-force-task-demyelinated-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-force-task-demyelinated-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração máxima com desmielinização moderada e o modelo de membrana contínua nos motoneurônios.
               <b>Olhe</b> o torque ao lado do torque do caso saudável, no G10: axônios mais lentos, sozinhos, não o
               diminuem.</p>
-            <p>A tarefa de força do <a href="#aidp-force-task-s1">G2</a> com os motoneurônios de cinética contínua
+            <p>A tarefa de força do <a href="#legacy-force-task-demyelinated">G2</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa, e o comando do
-              <a href="#aidp-force-task-s0-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250:
+              <a href="#legacy-force-task-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250:
               as três tarefas de força do programa têm o mesmo comando (issue #137). Como está gravado, de 4 a
               10 s, o torque médio é &minus;83,3 N&middot;m e o desvio padrão dele 0,16 N&middot;m, contra
               &minus;83,1 N&middot;m e 0,18 N&middot;m no G2.</p>
@@ -1711,15 +1712,15 @@
               torque de S0 com as duas membranas (1,000 vez), e o desvio padrão dentro da dispersão das sementes
               (1,08 vez com essa membrana e 1,10 com a de pulsos).</p>
           </li>
-          <li id="aidp-force-task-s2-continuous">
+          <li id="legacy-force-task-conduction-block-continuous">
             <b>G12 &middot; Tarefa de força (S2) com a membrana contínua</b>
-            <i>12 s &middot; aidp-force-task-s2-continuous &middot; <a href="../../../simulator/pt/?scenario=aidp-force-task-s2-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/aidp-force-task-s2-continuous.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>12 s &middot; legacy-force-task-conduction-block-continuous &middot; <a href="../../../simulator/pt/?scenario=legacy-force-task-conduction-block-continuous">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-force-task-conduction-block-continuous.json" target="_blank" rel="noopener">JSON</a></i>
             <p>A contração máxima com desmielinização grave, 65% dos axônios motores bloqueados e o modelo de
               membrana contínua nos motoneurônios. <b>Olhe</b> o torque ao lado do torque do caso saudável, no G10:
               sobra cerca de metade.</p>
-            <p>A tarefa de força do <a href="#aidp-force-task-s2">G3</a> com os motoneurônios de cinética contínua
+            <p>A tarefa de força do <a href="#legacy-force-task-conduction-block">G3</a> com os motoneurônios de cinética contínua
               no lugar dos canais de pulso do programa, e o comando do
-              <a href="#aidp-force-task-s0-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250
+              <a href="#legacy-force-task-continuous">G10</a>, 180,5 disparos/s depois do repouso em vez de 250
               (issue #137). Como está gravado, de 4 a 10 s, o torque médio é &minus;40,4 N&middot;m e o desvio
               padrão dele 0,17 N&middot;m, contra &minus;40,3 N&middot;m e 0,17 N&middot;m no G3.</p>
             <p><b>Compare</b> o torque com o do G10, como o G3 se compara com o G1: em cinco sementes, S2 fica com
@@ -1741,9 +1742,9 @@
           <p>Com os parâmetros do modelo como foram publicados, antes da recalibração contra dados de pessoas: servem para validar as pesquisas publicadas que os usaram. Este grupo ainda não tem cenário calibrado.</p>
         </div>
         <ol class="cat">
-          <li id="modelo-completo">
+          <li id="legacy-full-model">
             <b>H1 &middot; Modelo completo</b>
-            <i>2 s &middot; modelo-completo &middot; <a href="../../../simulator/pt/?scenario=modelo-completo">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/modelo-completo.json" target="_blank" rel="noopener">JSON</a></i>
+            <i>2 s &middot; legacy-full-model &middot; <a href="../../../simulator/pt/?scenario=legacy-full-model">abrir no simulador</a> &middot; <a href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-full-model.json" target="_blank" rel="noopener">JSON</a></i>
             <p>Todos os elementos do modelo funcionam ao mesmo tempo, dos tratos descendentes aos quatro músculos do
               tornozelo: um passeio pelo simulador, não um experimento. <b>Olhe</b> a tela de resultados inteira, em
               que nenhum gráfico fica vazio.</p>
@@ -1782,28 +1783,185 @@
         </div>
         <div class="note">
           <ul>
-            <li><b>1. Rampa de corrente sem sinapses:</b> A4 &middot; <a href="#demo-2-ramp-mg">Ativação em rampa do gastrocnêmio medial</a> (6 s) &mdash; recrutamento puro e taxa de disparo por corrente injetada no soma.</li>
+            <li><b>1. Rampa de corrente sem sinapses:</b> A4 &middot; <a href="#legacy-current-ramp-mg">Ativação em rampa do gastrocnêmio medial</a> (6 s) &mdash; recrutamento puro e taxa de disparo por corrente injetada no soma.</li>
             <li><b>2. Comando descendente e variabilidade da força:</b> A1 &middot; <a
-                href="#remoto-17-default-soleus-contraction">Contração do sóleo</a> (5 s) &mdash; os 900 motoneurônios do
+                href="#legacy-soleus-contraction">Contração do sóleo</a> (5 s) &mdash; os 900 motoneurônios do
               sóleo movidos por 100 axônios de Poisson.</li>
-            <li><b>3. Arco reflexo em 50 ms:</b> B12 &middot; <a href="#projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo
+            <li><b>3. Arco reflexo em 50 ms:</b> B12 &middot; <a href="#h-reflex-m-wave">Curva do reflexo
                 H e da onda M, aferentes Ia (calibrada)</a> (50 ms) &mdash; onda M direta seguida pelo reflexo H mediado
               pelas fibras Ia, que aparece a uma corrente menor.</li>
-            <li><b>4. Condicionamento medular:</b> B7 &middot; <a href="#ia880-h-reflex-conditioning">Reflexo H condicionado
+            <li><b>4. Condicionamento medular:</b> B7 &middot; <a href="#legacy-h-reflex-conditioned">Reflexo H condicionado
                 (inibição recíproca)</a> (100 ms) &mdash; pulso condicionante no CPN inibindo o reflexo H do PTN.</li>
             <li><b>5. Perda de motoneurônios:</b> B15 &middot; <a href="#m-wave-supramaximal">Onda M supramáxima,
                 saudável</a> e B16 &middot; <a href="#m-wave-motoneuron-loss">Onda M supramáxima após perda de
                 motoneurônios</a> (200 ms) &mdash; o CMAP e o abalo depois da perda das maiores unidades, com
               reinervação colateral.</li>
-            <li><b>6. Espasticidade:</b> E10 &middot; <a href="#ankle-clonus-healthy">Teste do clônus do tornozelo,
-                ganho saudável</a> e E9 &middot; <a href="#ankle-clonus">Clônus do tornozelo</a> (6 s); B12 &middot;
-              <a href="#projectfr-h-reflex-m-wave-ia-calibrated">Curva do reflexo H e da onda M, aferentes Ia
+            <li><b>6. Espasticidade:</b> E10 &middot; <a href="#legacy-clonus-healthy-gain">Teste do clônus do tornozelo,
+                ganho saudável</a> e E9 &middot; <a href="#legacy-clonus">Clônus do tornozelo</a> (6 s); B12 &middot;
+              <a href="#h-reflex-m-wave">Curva do reflexo H e da onda M, aferentes Ia
                 (calibrada)</a> e B17 &middot; <a href="#h-reflex-spasticity">Curva do reflexo H e da onda M, ganho Ia
                 dobrado (modelo de espasticidade)</a> (50 ms) &mdash; o reflexo de estiramento e o reflexo H com o
               ganho Ia dobrado.</li>
-            <li><b>7. Desmielinização:</b> G1 a G3 &middot; <a href="#aidp-force-task-s0">Tarefa de força</a> dos
+            <li><b>7. Desmielinização:</b> G1 a G3 &middot; <a href="#legacy-force-task">Tarefa de força</a> dos
               sujeitos S0, S1 e S2 (12 s) &mdash; condução lenta e bloqueio de condução sob o mesmo comando.</li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="names">
+      <div class="sec-no"><b>&middot;</b>Nomes</div>
+      <div class="sec-body">
+        <h2>Os nomes até a versão 4.9.0</h2>
+        <div class="prose">
+          <p class="lead">Os nomes dos cenários diziam de onde cada um veio e, a partir da versão seguinte à 4.9.0,
+            dizem o que ele faz: a tarefa, depois o músculo ou o nível, quando há mais de um, e depois a condição,
+            quando não é uma pessoa saudável. <code>legacy-</code> no começo marca os cenários com os parâmetros do
+            modelo como foram publicados. Os códigos, os parâmetros e os resultados são os mesmos (<a
+            href="https://github.com/remoto-simulator/remoto/issues/193" target="_blank" rel="noopener">issue
+            #193</a>).</p>
+          <p>Os artigos, os dados e os arquivos feitos com a versão 4.9.0 ou uma anterior têm os nomes antigos. Quem
+            pede um deles, no simulador, na linha de comando ou no pyremoto, recebe como resposta o nome a usar
+            agora. Os cenários marcados como <i>retirados</i> saíram (<a
+            href="https://github.com/remoto-simulator/remoto/issues/195" target="_blank" rel="noopener">issue
+            #195</a>), e a tabela dá o que se usa no lugar. O B15, o B16 e o B17 mantêm os nomes que tinham.</p>
+        </div>
+        <div class="tbl-wrap mt-16">
+          <table>
+            <caption>Cada nome antigo, o nome a usar agora e de onde veio o cenário.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Nome até a 4.9.0</th>
+                <th scope="col">Nome agora</th>
+                <th scope="col">Origem</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="remoto-17-default-soleus-contraction"><td>A1</td><td><code>remoto-17-default-soleus-contraction</code></td><td><a href="#legacy-soleus-contraction"><code>legacy-soleus-contraction</code></a></td><td>banco original nº 17</td></tr>
+              <tr id="remoto-14-isometric-contraction"><td>A2</td><td><code>remoto-14-isometric-contraction</code></td><td><a href="#legacy-isometric-contraction"><code>legacy-isometric-contraction</code></a></td><td>banco original nº 14</td></tr>
+              <tr id="remoto-16-recruitment"><td>A3</td><td><code>remoto-16-recruitment</code></td><td><a href="#legacy-recruitment-ramp"><code>legacy-recruitment-ramp</code></a></td><td>banco original nº 16</td></tr>
+              <tr id="demo-2-ramp-mg"><td>A4</td><td><code>demo-2-ramp-mg</code></td><td><a href="#legacy-current-ramp-mg"><code>legacy-current-ramp-mg</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-descending-command"><td>A5</td><td><code>projectfr-descending-command</code></td><td><a href="#legacy-motor-unit-pool"><code>legacy-motor-unit-pool</code></a></td><td>projectFR, MotorUnitWithDescendingCommand</td></tr>
+              <tr id="projectfr-motor-unit-pool-emg"><td>A6</td><td><code>projectfr-motor-unit-pool-emg</code></td><td><a href="#legacy-motor-unit-pool-emg"><code>legacy-motor-unit-pool-emg</code></a></td><td>projectFR, MotorUnitPoolEMG</td></tr>
+              <tr id="projectfr-force-variability"><td>A7</td><td><code>projectfr-force-variability</code></td><td><a href="#legacy-force-variability"><code>legacy-force-variability</code></a></td><td>projectFR, ForceVariability</td></tr>
+              <tr id="remoto-32-variability-gamma"><td>A8</td><td><code>remoto-32-variability-gamma</code></td><td><a href="#legacy-isometric-contraction-3-ms"><code>legacy-isometric-contraction-3-ms</code></a></td><td>banco original nº 32; título até a 4.9.0: variability_gamma</td></tr>
+              <tr id="remoto-39-isometrictaskam"><td>A9</td><td><code>remoto-39-isometrictaskam</code></td><td><a href="#legacy-isometric-contraction-noise"><code>legacy-isometric-contraction-noise</code></a></td><td>banco original nº 39; título até a 4.9.0: IsometricTaskAM</td></tr>
+              <tr id="bistability-spasticity"><td>A10</td><td><code>bistability-spasticity</code></td><td><a href="#legacy-bistability"><code>legacy-bistability</code></a></td><td>ReMoto 4, #17</td></tr>
+              <tr id="recruitment-ta-trapezoid"><td>A11</td><td><code>recruitment-ta-trapezoid</code></td><td><a href="#legacy-trapezoid-ta"><code>legacy-trapezoid-ta</code></a></td><td>ReMoto 4, #94</td></tr>
+              <tr id="recruitment-triceps-trapezoid"><td>A12</td><td><code>recruitment-triceps-trapezoid</code></td><td><a href="#legacy-trapezoid-triceps"><code>legacy-trapezoid-triceps</code></a></td><td>ReMoto 4, #94</td></tr>
+              <tr id="delta-f-ta-triangle"><td>A13</td><td><code>delta-f-ta-triangle</code></td><td><a href="#legacy-delta-f-ta"><code>legacy-delta-f-ta</code></a></td><td>ReMoto 4, #96</td></tr>
+              <tr id="projectfr-force-variability-10-calibrated"><td>A14</td><td><code>projectfr-force-variability-10-calibrated</code></td><td><a href="#force-variability-10-mvc"><code>force-variability-10-mvc</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
+              <tr id="projectfr-force-variability-30-calibrated"><td>A15</td><td><code>projectfr-force-variability-30-calibrated</code></td><td><a href="#force-variability-30-mvc"><code>force-variability-30-mvc</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
+              <tr id="recruitment-triceps-constant-5-calibrated"><td>A16</td><td><code>recruitment-triceps-constant-5-calibrated</code></td><td><a href="#constant-command-triceps-5-mvc"><code>constant-command-triceps-5-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-constant-10-calibrated"><td>A17</td><td><code>recruitment-triceps-constant-10-calibrated</code></td><td><a href="#constant-command-triceps-10-mvc"><code>constant-command-triceps-10-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-constant-20-calibrated"><td>A18</td><td><code>recruitment-triceps-constant-20-calibrated</code></td><td><a href="#constant-command-triceps-20-mvc"><code>constant-command-triceps-20-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-ta-maximal-calibrated"><td>A19</td><td><code>recruitment-ta-maximal-calibrated</code></td><td><a href="#maximal-contraction-ta"><code>maximal-contraction-ta</code></a></td><td>ReMoto 4, escrito a partir do A11</td></tr>
+              <tr id="delta-f-ta-triangle-calibrated"><td>A20</td><td><code>delta-f-ta-triangle-calibrated</code></td><td><a href="#delta-f-ta"><code>delta-f-ta</code></a></td><td>ReMoto 4, escrito a partir do A13</td></tr>
+              <tr id="recruitment-triceps-maximal-calibrated"><td>A21</td><td><code>recruitment-triceps-maximal-calibrated</code></td><td><a href="#maximal-contraction-triceps-high-tension"><code>maximal-contraction-triceps-high-tension</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-trapezoid-calibrated"><td>A22</td><td><code>recruitment-triceps-trapezoid-calibrated</code></td><td><a href="#trapezoid-triceps"><code>trapezoid-triceps</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="projectfr-force-variability-ageing-calibrated"><td>A23</td><td><code>projectfr-force-variability-ageing-calibrated</code></td><td><a href="#force-variability-5-mvc-ageing"><code>force-variability-5-mvc-ageing</code></a></td><td>ReMoto 4, escrito a partir do A7</td></tr>
+              <tr id="delta-f-ta-triangle-ageing-calibrated"><td>A24</td><td><code>delta-f-ta-triangle-ageing-calibrated</code></td><td><a href="#delta-f-ta-ageing"><code>delta-f-ta-ageing</code></a></td><td>ReMoto 4, escrito a partir do A13</td></tr>
+              <tr id="recruitment-triceps-constant-5-continuous-calibrated"><td>A25</td><td><code>recruitment-triceps-constant-5-continuous-calibrated</code></td><td><a href="#constant-command-triceps-5-mvc-continuous"><code>constant-command-triceps-5-mvc-continuous</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-constant-10-continuous-calibrated"><td>A26</td><td><code>recruitment-triceps-constant-10-continuous-calibrated</code></td><td><a href="#constant-command-triceps-10-mvc-continuous"><code>constant-command-triceps-10-mvc-continuous</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-constant-20-continuous-calibrated"><td>A27</td><td><code>recruitment-triceps-constant-20-continuous-calibrated</code></td><td><a href="#constant-command-triceps-20-mvc-continuous"><code>constant-command-triceps-20-mvc-continuous</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-coherence-30-calibrated"><td>A28</td><td><code>recruitment-triceps-coherence-30-calibrated</code></td><td><a href="#coherence-triceps-30-mvc"><code>coherence-triceps-30-mvc</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-ta-coherence-20-calibrated"><td>A29</td><td><code>recruitment-ta-coherence-20-calibrated</code></td><td><a href="#coherence-ta-20-mvc"><code>coherence-ta-20-mvc</code></a></td><td>ReMoto 4, escrito a partir do A11</td></tr>
+              <tr id="remoto-17-default-soleus-contraction-calibrated"><td>A30</td><td><code>remoto-17-default-soleus-contraction-calibrated</code></td><td>retirado; use <a href="#legacy-soleus-contraction"><code>legacy-soleus-contraction</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-14-isometric-contraction-calibrated"><td>A31</td><td><code>remoto-14-isometric-contraction-calibrated</code></td><td>retirado; use <a href="#legacy-isometric-contraction"><code>legacy-isometric-contraction</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-16-recruitment-calibrated"><td>A32</td><td><code>remoto-16-recruitment-calibrated</code></td><td>retirado; use <a href="#legacy-recruitment-ramp"><code>legacy-recruitment-ramp</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="demo-2-ramp-mg-calibrated"><td>A33</td><td><code>demo-2-ramp-mg-calibrated</code></td><td>retirado; use <a href="#legacy-current-ramp-mg"><code>legacy-current-ramp-mg</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-descending-command-calibrated"><td>A34</td><td><code>projectfr-descending-command-calibrated</code></td><td>retirado; use <a href="#legacy-motor-unit-pool"><code>legacy-motor-unit-pool</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-motor-unit-pool-emg-calibrated"><td>A35</td><td><code>projectfr-motor-unit-pool-emg-calibrated</code></td><td>retirado; use <a href="#legacy-motor-unit-pool-emg"><code>legacy-motor-unit-pool-emg</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-force-variability-calibrated"><td>A36</td><td><code>projectfr-force-variability-calibrated</code></td><td>retirado; use <a href="#legacy-force-variability"><code>legacy-force-variability</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-32-variability-gamma-calibrated"><td>A37</td><td><code>remoto-32-variability-gamma-calibrated</code></td><td>retirado; use <a href="#legacy-isometric-contraction-3-ms"><code>legacy-isometric-contraction-3-ms</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-39-isometrictaskam-calibrated"><td>A38</td><td><code>remoto-39-isometrictaskam-calibrated</code></td><td>retirado; use <a href="#legacy-isometric-contraction-noise"><code>legacy-isometric-contraction-noise</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="bistability-spasticity-calibrated"><td>A39</td><td><code>bistability-spasticity-calibrated</code></td><td>retirado; use <a href="#legacy-bistability"><code>legacy-bistability</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="recruitment-ta-trapezoid-calibrated"><td>A40</td><td><code>recruitment-ta-trapezoid-calibrated</code></td><td>retirado; use <a href="#legacy-trapezoid-ta"><code>legacy-trapezoid-ta</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="recruitment-triceps-maximal-torque-calibrated"><td>A41</td><td><code>recruitment-triceps-maximal-torque-calibrated</code></td><td><a href="#maximal-contraction-triceps"><code>maximal-contraction-triceps</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="recruitment-triceps-coherence-noise-30-calibrated"><td>A42</td><td><code>recruitment-triceps-coherence-noise-30-calibrated</code></td><td><a href="#coherence-triceps-30-mvc-noise"><code>coherence-triceps-30-mvc-noise</code></a></td><td>ReMoto 4, escrito a partir do A12</td></tr>
+              <tr id="projectfr-h-reflex-m-wave"><td>B1</td><td><code>projectfr-h-reflex-m-wave</code></td><td><a href="#legacy-h-reflex-m-wave"><code>legacy-h-reflex-m-wave</code></a></td><td>projectFR, H-ReflexM-WaveCurve</td></tr>
+              <tr id="remoto-18-neuroscience-meeting-2012"><td>B2</td><td><code>remoto-18-neuroscience-meeting-2012</code></td><td><a href="#legacy-h-reflex"><code>legacy-h-reflex</code></a></td><td>banco original nº 18; título até a 4.9.0: Neuroscience Meeting 2012</td></tr>
+              <tr id="remoto-19-biceps-brachii-stim-ia"><td>B3</td><td><code>remoto-19-biceps-brachii-stim-ia</code></td><td><a href="#legacy-ia-stimulation"><code>legacy-ia-stimulation</code></a></td><td>banco original nº 19; título até a 4.9.0: Biceps Brachii - Stim Ia</td></tr>
+              <tr id="remoto-24-isb-2013-stretch-reflex"><td>B4</td><td><code>remoto-24-isb-2013-stretch-reflex</code></td><td><a href="#legacy-isometric-contraction-four-muscles"><code>legacy-isometric-contraction-four-muscles</code></a></td><td>banco original nº 24; título até a 4.9.0: ISB_2013 - Stretch Reflex</td></tr>
+              <tr id="estiramento-tornozelo"><td>B5</td><td><code>estiramento-tornozelo</code></td><td><a href="#legacy-stretch-reflex"><code>legacy-stretch-reflex</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-reciprocal-inhibition"><td>B6</td><td><code>projectfr-reciprocal-inhibition</code></td><td><a href="#legacy-reciprocal-inhibition"><code>legacy-reciprocal-inhibition</code></a></td><td>projectFR, reciprocalInhibition</td></tr>
+              <tr id="ia880-h-reflex-conditioning"><td>B7</td><td><code>ia880-h-reflex-conditioning</code></td><td><a href="#legacy-h-reflex-conditioned"><code>legacy-h-reflex-conditioned</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-node-axons"><td>B8</td><td><code>projectfr-node-axons</code></td><td><a href="#legacy-node-axons"><code>legacy-node-axons</code></a></td><td>projectFR, MotorUnitWithNodeAxonsAndDescendingCommand</td></tr>
+              <tr id="h-reflex-afferent-loss"><td>B9</td><td><code>h-reflex-afferent-loss</code></td><td><a href="#legacy-h-reflex-ia-loss"><code>legacy-h-reflex-ia-loss</code></a></td><td>ReMoto 4, #107</td></tr>
+              <tr id="fatigue-mg-stimulation"><td>B10</td><td><code>fatigue-mg-stimulation</code></td><td><a href="#legacy-fatigue-mg"><code>legacy-fatigue-mg</code></a></td><td>ReMoto 4, #105</td></tr>
+              <tr id="projectfr-h-reflex-m-wave-calibrated"><td>B11</td><td><code>projectfr-h-reflex-m-wave-calibrated</code></td><td><a href="#h-reflex-m-wave-published-ia"><code>h-reflex-m-wave-published-ia</code></a></td><td>ReMoto 4, escrito a partir do B1</td></tr>
+              <tr id="projectfr-h-reflex-m-wave-ia-calibrated"><td>B12</td><td><code>projectfr-h-reflex-m-wave-ia-calibrated</code></td><td><a href="#h-reflex-m-wave"><code>h-reflex-m-wave</code></a></td><td>ReMoto 4, escrito a partir do B1</td></tr>
+              <tr id="projectfr-h-reflex-m-wave-depression-calibrated"><td>B13</td><td><code>projectfr-h-reflex-m-wave-depression-calibrated</code></td><td><a href="#h-reflex-depression"><code>h-reflex-depression</code></a></td><td>ReMoto 4, escrito a partir do B1</td></tr>
+              <tr id="projectfr-h-reflex-m-wave-root-calibrated"><td>B14</td><td><code>projectfr-h-reflex-m-wave-root-calibrated</code></td><td><a href="#posterior-root-reflexes"><code>posterior-root-reflexes</code></a></td><td>ReMoto 4, escrito a partir do B1</td></tr>
+              <tr id="remoto-18-neuroscience-meeting-2012-calibrated"><td>B18</td><td><code>remoto-18-neuroscience-meeting-2012-calibrated</code></td><td>retirado; use <a href="#legacy-h-reflex"><code>legacy-h-reflex</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-24-isb-2013-stretch-reflex-calibrated"><td>B19</td><td><code>remoto-24-isb-2013-stretch-reflex-calibrated</code></td><td>retirado; use <a href="#legacy-isometric-contraction-four-muscles"><code>legacy-isometric-contraction-four-muscles</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="estiramento-tornozelo-calibrated"><td>B20</td><td><code>estiramento-tornozelo-calibrated</code></td><td>retirado; use <a href="#legacy-stretch-reflex"><code>legacy-stretch-reflex</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-reciprocal-inhibition-calibrated"><td>B21</td><td><code>projectfr-reciprocal-inhibition-calibrated</code></td><td>retirado; use <a href="#legacy-reciprocal-inhibition"><code>legacy-reciprocal-inhibition</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="ia880-h-reflex-conditioning-calibrated"><td>B22</td><td><code>ia880-h-reflex-conditioning-calibrated</code></td><td>retirado; use <a href="#legacy-h-reflex-conditioned"><code>legacy-h-reflex-conditioned</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="h-reflex-afferent-loss-calibrated"><td>B23</td><td><code>h-reflex-afferent-loss-calibrated</code></td><td>retirado; use <a href="#legacy-h-reflex-ia-loss"><code>legacy-h-reflex-ia-loss</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="m-wave-supramaximal-calibrated"><td>B24</td><td><code>m-wave-supramaximal-calibrated</code></td><td>retirado; use <a href="#m-wave-supramaximal"><code>m-wave-supramaximal</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="m-wave-motoneuron-loss-calibrated"><td>B25</td><td><code>m-wave-motoneuron-loss-calibrated</code></td><td>retirado; use <a href="#m-wave-motoneuron-loss"><code>m-wave-motoneuron-loss</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="h-reflex-spasticity-calibrated"><td>B26</td><td><code>h-reflex-spasticity-calibrated</code></td><td>retirado; use <a href="#h-reflex-spasticity"><code>h-reflex-spasticity</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-42-jn-watanabe-and-kohn-2015"><td>C1</td><td><code>remoto-42-jn-watanabe-and-kohn-2015</code></td><td><a href="#legacy-command-20-hz-modulated"><code>legacy-command-20-hz-modulated</code></a></td><td>banco original nº 42; título até a 4.9.0: JN - Watanabe and Kohn (2015)</td></tr>
+              <tr id="projectfr-neural-tract"><td>C2</td><td><code>projectfr-neural-tract</code></td><td><a href="#legacy-descending-tract"><code>legacy-descending-tract</code></a></td><td>projectFR, NeuralTractExample</td></tr>
+              <tr id="projectfr-neural-tract-unit"><td>C3</td><td><code>projectfr-neural-tract-unit</code></td><td><a href="#legacy-descending-axon"><code>legacy-descending-axon</code></a></td><td>projectFR, NeuralTractUnitExample</td></tr>
+              <tr id="remoto-34-identification-sol-mg"><td>C4</td><td><code>remoto-34-identification-sol-mg</code></td><td><a href="#legacy-identification-triceps-20-hz"><code>legacy-identification-triceps-20-hz</code></a></td><td>banco original nº 34; título até a 4.9.0: Identification_SOL_MG</td></tr>
+              <tr id="remoto-36-identification-sol-mg"><td>C5</td><td><code>remoto-36-identification-sol-mg</code></td><td><a href="#legacy-identification-triceps"><code>legacy-identification-triceps</code></a></td><td>banco original nº 36; título até a 4.9.0: Identification SOL_MG</td></tr>
+              <tr id="remoto-35-identification-lg"><td>C6</td><td><code>remoto-35-identification-lg</code></td><td><a href="#legacy-identification-gastrocnemii"><code>legacy-identification-gastrocnemii</code></a></td><td>banco original nº 35; título até a 4.9.0: Identification_LG</td></tr>
+              <tr id="remoto-38-identsol"><td>C7</td><td><code>remoto-38-identsol</code></td><td><a href="#legacy-identification-soleus"><code>legacy-identification-soleus</code></a></td><td>banco original nº 38; título até a 4.9.0: IdentSOL</td></tr>
+              <tr id="remoto-41-ammodrenshaw"><td>C8</td><td><code>remoto-41-ammodrenshaw</code></td><td><a href="#legacy-command-20-hz"><code>legacy-command-20-hz</code></a></td><td>banco original nº 41; título até a 4.9.0: AMmodRenshaw</td></tr>
+              <tr id="descending-command-common-input"><td>C9</td><td><code>descending-command-common-input</code></td><td><a href="#legacy-imported-spike-trains"><code>legacy-imported-spike-trains</code></a></td><td>ReMoto 4, #106</td></tr>
+              <tr id="projectfr-mn-pool-renshaw"><td>D1</td><td><code>projectfr-mn-pool-renshaw</code></td><td><a href="#legacy-recurrent-inhibition"><code>legacy-recurrent-inhibition</code></a></td><td>projectFR, MNPoolWithRenshawCells</td></tr>
+              <tr id="projectfr-antidromic-stimulation"><td>D2</td><td><code>projectfr-antidromic-stimulation</code></td><td><a href="#legacy-antidromic-stimulation"><code>legacy-antidromic-stimulation</code></a></td><td>projectFR, AntidromicSimulationofMNandRC</td></tr>
+              <tr id="projectfr-renshaw-injected-current"><td>D3</td><td><code>projectfr-renshaw-injected-current</code></td><td><a href="#legacy-renshaw-current"><code>legacy-renshaw-current</code></a></td><td>projectFR, InjectedCurrentRenshawCellPool</td></tr>
+              <tr id="remoto-44-identsolrenshaw"><td>D4</td><td><code>remoto-44-identsolrenshaw</code></td><td><a href="#legacy-identification-soleus-renshaw"><code>legacy-identification-soleus-renshaw</code></a></td><td>banco original nº 44; título até a 4.9.0: identSOLRenshaw</td></tr>
+              <tr id="projectfr-mn-pool-renshaw-calibrated"><td>D5</td><td><code>projectfr-mn-pool-renshaw-calibrated</code></td><td>retirado; use <a href="#legacy-recurrent-inhibition"><code>legacy-recurrent-inhibition</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-antidromic-stimulation-calibrated"><td>D6</td><td><code>projectfr-antidromic-stimulation-calibrated</code></td><td>retirado; use <a href="#legacy-antidromic-stimulation"><code>legacy-antidromic-stimulation</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-renshaw-injected-current-calibrated"><td>D7</td><td><code>projectfr-renshaw-injected-current-calibrated</code></td><td>retirado; use <a href="#legacy-renshaw-current"><code>legacy-renshaw-current</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-44-identsolrenshaw-calibrated"><td>D8</td><td><code>remoto-44-identsolrenshaw-calibrated</code></td><td>retirado; use <a href="#legacy-identification-soleus-renshaw"><code>legacy-identification-soleus-renshaw</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-muscle-spindle"><td>E1</td><td><code>projectfr-muscle-spindle</code></td><td><a href="#legacy-spindle-sinusoidal-stretch"><code>legacy-spindle-sinusoidal-stretch</code></a></td><td>projectFR, MuscleSpindleExample</td></tr>
+              <tr id="projectfr-isometric-closed-loop"><td>E2</td><td><code>projectfr-isometric-closed-loop</code></td><td><a href="#legacy-ia-feedback"><code>legacy-ia-feedback</code></a></td><td>projectFR, IsometricClosedLoop</td></tr>
+              <tr id="remoto-25-position-task"><td>E3</td><td><code>remoto-25-position-task</code></td><td><a href="#legacy-position-task-ia"><code>legacy-position-task-ia</code></a></td><td>banco original nº 25</td></tr>
+              <tr id="remoto-26-position-task-iia"><td>E4</td><td><code>remoto-26-position-task-iia</code></td><td><a href="#legacy-position-task-ia-ii"><code>legacy-position-task-ia-ii</code></a></td><td>banco original nº 26</td></tr>
+              <tr id="remoto-27-position-task-iia-no-ia"><td>E5</td><td><code>remoto-27-position-task-iia-no-ia</code></td><td><a href="#legacy-position-task-ii"><code>legacy-position-task-ii</code></a></td><td>banco original nº 27</td></tr>
+              <tr id="remoto-28-position-task-ib"><td>E6</td><td><code>remoto-28-position-task-ib</code></td><td><a href="#legacy-position-task-ia-ib"><code>legacy-position-task-ia-ib</code></a></td><td>banco original nº 28</td></tr>
+              <tr id="spindle-passive-stretch"><td>E7</td><td><code>spindle-passive-stretch</code></td><td><a href="#legacy-spindle-ramp-stretch"><code>legacy-spindle-ramp-stretch</code></a></td><td>ReMoto 4, #99</td></tr>
+              <tr id="ankle-position-perturbations"><td>E8</td><td><code>ankle-position-perturbations</code></td><td><a href="#legacy-ankle-perturbations"><code>legacy-ankle-perturbations</code></a></td><td>ReMoto 4, #102</td></tr>
+              <tr id="ankle-clonus"><td>E9</td><td><code>ankle-clonus</code></td><td><a href="#legacy-clonus"><code>legacy-clonus</code></a></td><td>ReMoto 4, #109</td></tr>
+              <tr id="ankle-clonus-healthy"><td>E10</td><td><code>ankle-clonus-healthy</code></td><td><a href="#legacy-clonus-healthy-gain"><code>legacy-clonus-healthy-gain</code></a></td><td>ReMoto 4, #113</td></tr>
+              <tr id="projectfr-muscle-spindle-calibrated"><td>E11</td><td><code>projectfr-muscle-spindle-calibrated</code></td><td>retirado; use <a href="#legacy-spindle-sinusoidal-stretch"><code>legacy-spindle-sinusoidal-stretch</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-isometric-closed-loop-calibrated"><td>E12</td><td><code>projectfr-isometric-closed-loop-calibrated</code></td><td>retirado; use <a href="#legacy-ia-feedback"><code>legacy-ia-feedback</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-25-position-task-calibrated"><td>E13</td><td><code>remoto-25-position-task-calibrated</code></td><td>retirado; use <a href="#legacy-position-task-ia"><code>legacy-position-task-ia</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-26-position-task-iia-calibrated"><td>E14</td><td><code>remoto-26-position-task-iia-calibrated</code></td><td>retirado; use <a href="#legacy-position-task-ia-ii"><code>legacy-position-task-ia-ii</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-27-position-task-iia-no-ia-calibrated"><td>E15</td><td><code>remoto-27-position-task-iia-no-ia-calibrated</code></td><td>retirado; use <a href="#legacy-position-task-ii"><code>legacy-position-task-ii</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="remoto-28-position-task-ib-calibrated"><td>E16</td><td><code>remoto-28-position-task-ib-calibrated</code></td><td>retirado; use <a href="#legacy-position-task-ia-ib"><code>legacy-position-task-ia-ib</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="spindle-passive-stretch-calibrated"><td>E17</td><td><code>spindle-passive-stretch-calibrated</code></td><td>retirado; use <a href="#legacy-spindle-ramp-stretch"><code>legacy-spindle-ramp-stretch</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="ankle-position-perturbations-calibrated"><td>E18</td><td><code>ankle-position-perturbations-calibrated</code></td><td><a href="#ankle-perturbations"><code>ankle-perturbations</code></a></td><td>ReMoto 4, escrito a partir do E8</td></tr>
+              <tr id="ankle-clonus-calibrated"><td>E19</td><td><code>ankle-clonus-calibrated</code></td><td><a href="#clonus"><code>clonus</code></a></td><td>ReMoto 4, escrito a partir do E9</td></tr>
+              <tr id="ankle-clonus-healthy-calibrated"><td>E20</td><td><code>ankle-clonus-healthy-calibrated</code></td><td>retirado; use <a href="#legacy-clonus-healthy-gain"><code>legacy-clonus-healthy-gain</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-postural-control"><td>F1</td><td><code>projectfr-postural-control</code></td><td><a href="#legacy-postural-control"><code>legacy-postural-control</code></a></td><td>projectFR, PosturalControl</td></tr>
+              <tr id="projectfr-ankle-impedance"><td>F2</td><td><code>projectfr-ankle-impedance</code></td><td><a href="#legacy-ankle-impedance"><code>legacy-ankle-impedance</code></a></td><td>projectFR, ImpedanceAnkle</td></tr>
+              <tr id="projectfr-hill-muscle"><td>F3</td><td><code>projectfr-hill-muscle</code></td><td><a href="#legacy-hill-muscle"><code>legacy-hill-muscle</code></a></td><td>projectFR, MuscleHillExample</td></tr>
+              <tr id="projectfr-postural-control-calibrated"><td>F4</td><td><code>projectfr-postural-control-calibrated</code></td><td>retirado; use <a href="#legacy-postural-control"><code>legacy-postural-control</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-ankle-impedance-calibrated"><td>F5</td><td><code>projectfr-ankle-impedance-calibrated</code></td><td>retirado; use <a href="#legacy-ankle-impedance"><code>legacy-ankle-impedance</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="projectfr-hill-muscle-calibrated"><td>F6</td><td><code>projectfr-hill-muscle-calibrated</code></td><td>retirado; use <a href="#legacy-hill-muscle"><code>legacy-hill-muscle</code></a></td><td>ReMoto 4</td></tr>
+              <tr id="aidp-force-task-s0"><td>G1</td><td><code>aidp-force-task-s0</code></td><td><a href="#legacy-force-task"><code>legacy-force-task</code></a></td><td>ReMoto_AIDP, S0</td></tr>
+              <tr id="aidp-force-task-s1"><td>G2</td><td><code>aidp-force-task-s1</code></td><td><a href="#legacy-force-task-demyelinated"><code>legacy-force-task-demyelinated</code></a></td><td>ReMoto_AIDP, S1</td></tr>
+              <tr id="aidp-force-task-s2"><td>G3</td><td><code>aidp-force-task-s2</code></td><td><a href="#legacy-force-task-conduction-block"><code>legacy-force-task-conduction-block</code></a></td><td>ReMoto_AIDP, S2</td></tr>
+              <tr id="aidp-position-task-s0"><td>G4</td><td><code>aidp-position-task-s0</code></td><td><a href="#legacy-position-task"><code>legacy-position-task</code></a></td><td>ReMoto_AIDP, S0</td></tr>
+              <tr id="aidp-position-task-s1"><td>G5</td><td><code>aidp-position-task-s1</code></td><td><a href="#legacy-position-task-demyelinated"><code>legacy-position-task-demyelinated</code></a></td><td>ReMoto_AIDP, S1</td></tr>
+              <tr id="aidp-position-task-s2"><td>G6</td><td><code>aidp-position-task-s2</code></td><td><a href="#legacy-position-task-conduction-block"><code>legacy-position-task-conduction-block</code></a></td><td>ReMoto_AIDP, S2</td></tr>
+              <tr id="aidp-position-task-s0-continuous"><td>G7</td><td><code>aidp-position-task-s0-continuous</code></td><td><a href="#legacy-position-task-continuous"><code>legacy-position-task-continuous</code></a></td><td>ReMoto_AIDP, #81</td></tr>
+              <tr id="aidp-position-task-s1-continuous"><td>G8</td><td><code>aidp-position-task-s1-continuous</code></td><td><a href="#legacy-position-task-demyelinated-continuous"><code>legacy-position-task-demyelinated-continuous</code></a></td><td>ReMoto_AIDP, #119</td></tr>
+              <tr id="aidp-position-task-s2-continuous"><td>G9</td><td><code>aidp-position-task-s2-continuous</code></td><td><a href="#legacy-position-task-conduction-block-continuous"><code>legacy-position-task-conduction-block-continuous</code></a></td><td>ReMoto_AIDP, #119</td></tr>
+              <tr id="aidp-force-task-s0-continuous"><td>G10</td><td><code>aidp-force-task-s0-continuous</code></td><td><a href="#legacy-force-task-continuous"><code>legacy-force-task-continuous</code></a></td><td>ReMoto_AIDP, #137</td></tr>
+              <tr id="aidp-force-task-s1-continuous"><td>G11</td><td><code>aidp-force-task-s1-continuous</code></td><td><a href="#legacy-force-task-demyelinated-continuous"><code>legacy-force-task-demyelinated-continuous</code></a></td><td>ReMoto_AIDP, #137</td></tr>
+              <tr id="aidp-force-task-s2-continuous"><td>G12</td><td><code>aidp-force-task-s2-continuous</code></td><td><a href="#legacy-force-task-conduction-block-continuous"><code>legacy-force-task-conduction-block-continuous</code></a></td><td>ReMoto_AIDP, #137</td></tr>
+              <tr id="aidp-position-task-s0-ageing-calibrated"><td>G13</td><td><code>aidp-position-task-s0-ageing-calibrated</code></td><td><a href="#position-task-ageing"><code>position-task-ageing</code></a></td><td>ReMoto 4, escrito a partir do G4</td></tr>
+              <tr id="modelo-completo"><td>H1</td><td><code>modelo-completo</code></td><td><a href="#legacy-full-model"><code>legacy-full-model</code></a></td><td>ReMoto 4</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>

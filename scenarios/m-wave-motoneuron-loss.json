@@ -2,6 +2,10 @@
   "id" : null,
   "name" : "Supramaximal M wave after motoneuron loss",
   "description" : "m-wave-supramaximal after the loss of half the motoneurons of the soleus, counted from the largest down (the key motoneuronLoss, issue #80), with 0.65 of the muscle fibres they leave adopted by the units that stay (the key reinnervation, issue #91), for the teaching task on the loss of motoneurons (issue #113). 0.65 is the middle of the plausible efficacy of the reinnervation in the model of Sleutjes et al. (2023) (MODEL-NOTES.md section 19); the loss of one half was chosen for the task, not fitted to patients. At seed 1, step 0.05 ms, measured as in m-wave-supramaximal, 450 motor axons fire; the CMAP is 9.86 mV, against 11.43 mV, and the force of the soleus peaks at 979 N, 160 ms after the pulse, against 1027 N at 135 ms; the latency is 5.56 ms, against 5.21. Without the reinnervation the CMAP is 2.57 mV and the force 256 N, with the same latency: the reinnervation moves no latency (MODEL-NOTES.md section 16). With a loss of 0.8 they are 0.47 mV and 44 N without the reinnervation and 10.35 mV and 966 N with 0.65. Everything else is m-wave-supramaximal.",
+  "origin" : {
+    "name" : "m-wave-motoneuron-loss",
+    "source" : "ReMoto 4, #113"
+  },
   "schemaVersion" : 1,
   "seed" : 1,
   "durationMs" : 200.0,

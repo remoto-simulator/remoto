@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class SweepSeedsTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-soleus-contraction.json");
     private static final double NAN = Double.NaN;
 
     @TempDir

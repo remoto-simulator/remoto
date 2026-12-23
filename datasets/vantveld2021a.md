@@ -35,7 +35,7 @@ each file that was read.
   The torque is taken from that at rest at the start of the trial (`initialTorque`).
 - Used for: issue #102, the intrinsic stiffness and the reflex gain at 0 and −5 N·m against those of
   ReMoto, the same algorithm on both (`MODEL-NOTES.md`, section 25); the measured position of one
-  hold period is the perturbation of the public scenario `ankle-position-perturbations`. Issue #145,
+  hold period is the perturbation of the public scenario `legacy-ankle-perturbations`. Issue #145,
   the reflex gain of ReMoto with the Ia→motoneuron synapses scaled, against the same people
   (`MODEL-NOTES.md`, section 25.2). Issue #147, the dependence of the intrinsic stiffness of ReMoto
   on the spacing of the points of that position, with the position of the people resampled at the

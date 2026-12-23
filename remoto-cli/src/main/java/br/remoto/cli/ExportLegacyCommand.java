@@ -20,7 +20,7 @@ import java.util.concurrent.Callable;
  * do banco HSQLDB do ReMoto original em cenários JSON da nova plataforma.
  *
  * <p>The files are named as the public scenarios of the repository that came from the same
- * configurations (remoto-17-default-soleus-contraction...), and those were corrected after the
+ * configurations (legacy-soleus-contraction...), and those were corrected after the
  * export: names, descriptions, and the distribution of CM_ext in 24 and 42 (MODEL-NOTES.md). So the
  * folder is ./exported by default, not ./scenarios, and a file that exists is kept unless
  * {@code --force} (issue #61: exporting into scenarios/ overwrote three of them without a word).
@@ -89,7 +89,7 @@ final class ExportLegacyCommand implements Callable<Integer> {
         }
     }
 
-    /** "JN - Watanabe and Kohn (2015)" → "remoto-42-jn-watanabe-and-kohn-2015". */
+    /** "JN - Watanabe and Kohn (2015)" → "legacy-command-20-hz-modulated". */
     static String slug(int id, String name) {
         String ascii = Normalizer.normalize(name == null ? "" : name, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")

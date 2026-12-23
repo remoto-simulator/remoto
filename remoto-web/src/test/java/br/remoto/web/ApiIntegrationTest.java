@@ -57,7 +57,7 @@ class ApiIntegrationTest {
 
     private static final JsonCodec CODEC = new JsonCodec();
     /** Um cenário público, encurtado para 20 ms. */
-    private static final Scenario BASE = CODEC.read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+    private static final Scenario BASE = CODEC.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
             Scenario.class).withDuration(20).withSeed(7);
     private static final String SCENARIO = json("rápido", BASE.durationMs(), BASE.engine());
 
@@ -82,7 +82,7 @@ class ApiIntegrationTest {
     void qualquerSessaoVeOsCenariosPublicos() throws Exception {
         mvc.perform(get("/api/scenarios/public"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].id", hasItem("remoto-17-default-soleus-contraction")));
+                .andExpect(jsonPath("$[*].id", hasItem("legacy-soleus-contraction")));
     }
 
     @Test

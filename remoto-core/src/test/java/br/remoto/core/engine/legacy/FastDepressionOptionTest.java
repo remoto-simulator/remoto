@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class FastDepressionOptionTest {
 
     /** The pair of pulses of 5.8 mA over the posterior roots, 50 ms apart, with "D" on the Ia synapses. */
-    private static final Path PAIR = Path.of("..", "scenarios", "projectfr-h-reflex-m-wave-root-calibrated.json");
+    private static final Path PAIR = Path.of("..", "scenarios", "posterior-root-reflexes.json");
     private static final double SECOND_PULSE_MS = 55;
     /** Long enough for the second reflex, whose motoneurons fire by 80 ms. */
     private static final double DURATION_MS = 100;

@@ -34,7 +34,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /**
  * A public scenario that left (issue #195) is not "not found": whoever asks for it by its id, in a
  * script, a saved link or a page open since before, is told what to use instead and the last release
- * that has it. A copy that someone has is theirs, and runs.
+ * that has it. So is who asks for the former name of one that was renamed (issue #193). A copy that
+ * someone has is theirs, and runs.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -42,7 +43,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class FormerScenarioIntegrationTest {
 
     private static final String FORMER = "remoto-17-default-soleus-contraction-calibrated";
-    private static final String USE = "remoto-17-default-soleus-contraction";
+    private static final String RENAMED = "remoto-17-default-soleus-contraction";
+    private static final String USE = "legacy-soleus-contraction";
 
     @TempDir
     static Path data;
@@ -77,6 +79,41 @@ class FormerScenarioIntegrationTest {
                         + " no lugar. A última versão que o tem é a 4.9.0."));
     }
 
+    /** The former name of a scenario that is still here, under another name (issue #193). */
+    @Test
+    void theApiSaysTheNewNameOfAScenarioThatWasRenamed() throws Exception {
+        mvc.perform(get("/api/scenarios/public/" + RENAMED).header(HttpHeaders.ACCEPT_LANGUAGE, "en-GB"))
+                .andExpect(status().isGone()).andExpect(jsonPath("$.reason").value("renamed"))
+                .andExpect(jsonPath("$.use").value(USE)).andExpect(jsonPath("$.lastRelease").value("4.9.0"))
+                .andExpect(jsonPath("$.detail").value("The scenario " + RENAMED + " (A1) is now called " + USE
+                        + ". The last release with the old name is 4.9.0."));
+        mvc.perform(get("/api/scenarios/public/" + RENAMED).header(HttpHeaders.ACCEPT_LANGUAGE, "pt-BR"))
+                .andExpect(jsonPath("$.detail").value("O cenário " + RENAMED + " (A1) agora se chama " + USE
+                        + ". A última versão com o nome antigo é a 4.9.0."));
+    }
+
+    /**
+     * A run made under the former name is of the same scenario: its results and its row in the list lead
+     * to it, and "Edit" makes a copy of what ran.
+     */
+    @Test
+    void aRunMadeUnderTheFormerNameIsOfTheScenarioAsItIsNow() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String id = runUnder(RENAMED, session);
+
+        mvc.perform(get("/api/runs/" + id).session(session)).andExpect(jsonPath("$.scenarioOrigin").value("public"))
+                .andExpect(jsonPath("$.scenarioId").value(USE))
+                .andExpect(jsonPath("$.run.scenarioId").value(RENAMED));
+        mvc.perform(get("/ui/runs").session(session)).andExpect(content().string(containsString("data-scenario=\"" + USE + "\"")))
+                .andExpect(content().string(containsString("data-codigo=\"A1\"")));
+        String editor = mvc.perform(post("/ui/scenarios/edit-copy").param("publicScenarioId", USE).param("runId", id)
+                        .session(session).header("HX-Request", "true").with(csrf()))
+                .andExpect(status().isOk()).andReturn().getResponse().getHeader("HX-Redirect");
+        String copy = editor.substring(editor.lastIndexOf('/') + 1, editor.indexOf('?'));
+        mvc.perform(get("/api/scenarios/" + copy).session(session)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.durationMs").value(5.0));
+    }
+
     @Test
     void anIdNeverKnownIsStillNotFound() throws Exception {
         mvc.perform(get("/api/scenarios/public/no-such-scenario")).andExpect(status().isNotFound())
@@ -99,7 +136,7 @@ class FormerScenarioIntegrationTest {
     void aCopyThatSomeoneHasKeepsRunning() throws Exception {
         MockHttpSession session = new MockHttpSession();
         JsonCodec json = new JsonCodec();
-        Scenario copy = json.read(Path.of("..", "scenarios", "ankle-clonus-calibrated.json"), Scenario.class).withDuration(5);
+        Scenario copy = json.read(Path.of("..", "scenarios", "clonus.json"), Scenario.class).withDuration(5);
         String imported = mvc.perform(multipart("/api/scenarios/import")
                         .file(new MockMultipartFile("files", FORMER + ".json", "application/json", json.toBytes(copy)))
                         .session(session).with(csrf()))
@@ -115,14 +152,19 @@ class FormerScenarioIntegrationTest {
     @Test
     void aRunOfItSaysItIsOfAnEarlierRelease() throws Exception {
         MockHttpSession session = new MockHttpSession();
+
+        mvc.perform(get("/api/runs/" + runUnder(FORMER, session)).session(session))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.scenarioOrigin").value("former"));
+    }
+
+    /** Runs 5 ms of the scenario under an id that it had, as an earlier release did; the id of the run. */
+    private String runUnder(String id, MockHttpSession session) throws Exception {
         Scenario before = new JsonCodec().read(Path.of("..", "scenarios", USE + ".json"), Scenario.class)
-                .withDuration(5).withId(FORMER);
+                .withDuration(5).withId(id);
         String run = mvc.perform(post("/api/runs").session(session).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"scenario\":" + new String(new JsonCodec().toBytes(before),
                                 java.nio.charset.StandardCharsets.UTF_8) + "}"))
                 .andExpect(status().is2xxSuccessful()).andReturn().getResponse().getContentAsString();
-
-        mvc.perform(get("/api/runs/" + JsonPath.<String>read(run, "$.runId")).session(session))
-                .andExpect(status().isOk()).andExpect(jsonPath("$.scenarioOrigin").value("former"));
+        return JsonPath.read(run, "$.runId");
     }
 }

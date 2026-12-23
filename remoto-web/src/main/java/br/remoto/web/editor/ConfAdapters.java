@@ -315,7 +315,7 @@ public final class ConfAdapters {
      * The recurrent discharge of a pool, and the reference of the F wave its value reproduces (issue
      * #139): Fisher (1978), the persistence from 20 µV in the soleus and in the tibialis anterior,
      * Liu et al. (2020), the persistence from 0.1 mV in the tibialis anterior, or another value. The
-     * values were measured in {@code projectfr-h-reflex-m-wave-calibrated} (MODEL-NOTES.md, section
+     * values were measured in {@code h-reflex-m-wave-published-ia} (MODEL-NOTES.md, section
      * 20), and hold for a pool with its MUAP and with the somas the reflex leaves there.
      *
      * <p>The reference is not stored: it is the one whose value the probability has. Choosing one

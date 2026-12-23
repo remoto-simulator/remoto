@@ -40,10 +40,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class NoiseWiringTest {
 
     /** The triceps surae with the excitatory noise: SOL 900, MG 600 and LG 260 motoneurons. */
-    private static final String THREE_NUCLEI = "remoto-34-identification-sol-mg";
+    private static final String THREE_NUCLEI = "legacy-identification-triceps-20-hz";
 
     /** Four motor nuclei and the Renshaw cells of two, with their spontaneous firing. */
-    private static final String FULL_MODEL = "modelo-completo";
+    private static final String FULL_MODEL = "legacy-full-model";
 
     @Test
     void eachMotoneuronOfEachNucleusHasTheExcitatoryNoiseMadeForIt() throws Exception {

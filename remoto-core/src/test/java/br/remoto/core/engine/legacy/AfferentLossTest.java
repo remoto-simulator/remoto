@@ -24,14 +24,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The loss of afferent fibers (scenario settings "afferentLoss", issue #107), counted from the
- * largest fiber of a type down. The scenario is {@code projectfr-h-reflex-m-wave}: a 1 ms pulse on
+ * largest fiber of a type down. The scenario is {@code legacy-h-reflex-m-wave}: a 1 ms pulse on
  * the tibial nerve at 5 ms gives the M wave of the soleus and, through the Ia afferents of the
  * soleus (400) and of the lateral gastrocnemius (160), the H reflex. The pulse is raised from 12 to
- * 14 mA, where the H reflex is larger, as in the public scenario {@code h-reflex-afferent-loss}.
+ * 14 mA, where the H reflex is larger, as in the public scenario {@code legacy-h-reflex-ia-loss}.
  */
 class AfferentLossTest {
 
-    private static final Path SCENARIO = Path.of("..", "scenarios", "projectfr-h-reflex-m-wave.json");
+    private static final Path SCENARIO = Path.of("..", "scenarios", "legacy-h-reflex-m-wave.json");
     private static final double PEAK_MA = 14;
 
     /** The M wave comes before this instant (ms); the H reflex, after it. */

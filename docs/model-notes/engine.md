@@ -115,7 +115,7 @@ comparison needs, is in section 2.2.
 
 The numbers above come from scenarios with the pulse membrane. The continuous-kinetics membrane
 (new in ReMoto 4, chosen by scenario) was measured in the same terms for issue #47, first on
-isolated motoneurons: three of the 900 of the soleus of `bistability-spasticity` (the first slow
+isolated motoneurons: three of the 900 of the soleus of `legacy-bistability` (the first slow
 one, a fast fatigue-resistant one and the last fast one; units 1, 825 and 900), built by the
 factory of the engine with each membrane and `gammaCa` 0.3 and 0.05, and characterised by
 `MotoneuronCharacterization` at 0.1, 0.05, 0.025, 0.0125 and 0.00625 ms. The currents of the f–I
@@ -170,7 +170,7 @@ potential (55 to 85 mV), and the 40 mV is the half-voltage of the sodium gates. 
 pins the defect and no value: at every step, in the range of repetitive firing, no interval equal
 to the refractory period and a rate that rises with the current.
 
-**The same question on the network.** The scenario `bistability-spasticity` (900 soleus
+**The same question on the network.** The scenario `legacy-bistability` (900 soleus
 motoneurons with the continuous membrane, 8 s, seed 17, engine `ap1`) was run with
 `remoto converge` at 0.05, 0.025 and 0.0125 ms, with `gammaCa` 0.3 (as stored) and 0.05, over the
 whole run and over the last 2 s, when there is no command. The noise floor is the spread of three
@@ -223,12 +223,12 @@ The weekly workflow (`full-duration.yml`, issue #46) checks the two categorical 
 the scenario at the default step.
 
 **The two membranes in the ankle tasks: the continuous one needs a lower command** (issue #81). The
-six `aidp-*` scenarios have the pulse membrane and the descending command of ReMoto_AIDP. With
+six ReMoto_AIDP scenarios have the pulse membrane and the descending command of ReMoto_AIDP. With
 `legacy.settings.cdMotoneuronModel` set to `mnModelContinuous` and nothing else changed, the same
 command gives more force. At seed 1, 12 s, the mean over 4 to 10 s:
 
-- in `aidp-force-task-s0`, a torque of −93.65 N·m against −83.11 with pulses;
-- in `aidp-position-task-s0`, a mean angle of −0.929° against −0.115°.
+- in `legacy-force-task`, a torque of −93.65 N·m against −83.11 with pulses;
+- in `legacy-position-task`, a mean angle of −0.929° against −0.115°.
 
 The plateau of the command after the first 2 s (`legacy.settings.tractSeries`, `DT:CM_ext`) that
 gives the continuous membrane the mean of the pulse one was found by a search on one seed:
@@ -267,7 +267,7 @@ is now another realization and the numbers here do not repeat bit for bit.
   the standard deviations is 1.73 (1.63 to 1.83) against 1.86 (1.53 to 2.13) at 0.05 ms, the CV of
   the soleus 2.82 times against 2.76, and the mean angles stay equal. The steps are compared by
   their means, not paired: a change of step changes the draws of a seed (section 2.2).
-- **The two membranes cost the same.** `aidp-position-task-s0` at seed 1, one run at a time with
+- **The two membranes cost the same.** `legacy-position-task` at seed 1, one run at a time with
   8 threads on an otherwise idle machine (Intel Core i5-10210U, Java 25.0.2, `-Xmx8g`), twice each:
   471 and 499 s with pulses, 488 and 475 s with the continuous membrane, about 40 times real time.
   The repeated runs gave byte-identical results; their manifests differ only in the id and the
@@ -275,19 +275,19 @@ is now another realization and the numbers here do not repeat bit for bit.
 
 A comparison between two conditions of these tasks, two subjects or two commands, has to use the
 same membrane in both. Changing the membrane alone, at the same mean angle, multiplies the standard
-deviation of the angle by about 1.8. The six `aidp-*` scenarios of the program keep the pulse
-membrane and its command; `aidp-position-task-s0-continuous` is the position task of S0 with the
+deviation of the angle by about 1.8. The six ReMoto_AIDP scenarios of the program keep the pulse
+membrane and its command; `legacy-position-task-continuous` is the position task of S0 with the
 continuous membrane and the plateau of 61.4 spikes/s (61.391 in the file), at seed 1, with the
 motor units at random like the six. With them, at seed 1, the mean angle is −0.126° against
-−0.120° in `aidp-position-task-s0`, and its standard deviation 0.131° against 0.058°, 2.2 times:
+−0.120° in `legacy-position-task`, and its standard deviation 0.131° against 0.058°, 2.2 times:
 the mean stays calibrated and the variability stays larger. Without the random positions the
 scenario repeats, byte for byte, the run of this section at seed 1.
 
 **S1 and S2 with the continuous membrane** (issue #119). The position tasks of S1 and S2
-(`aidp-position-task-s1` and `-s2`) were run with `cdMotoneuronModel` set to `mnModelContinuous`,
+(`legacy-position-task-demyelinated` and `-s2`) were run with `cdMotoneuronModel` set to `mnModelContinuous`,
 the units at random as in the six, and only the plateau of the command changed:
 
-- **S1** takes the command of `aidp-position-task-s0-continuous`, 61.391 spikes/s, as its pulse
+- **S1** takes the command of `legacy-position-task-continuous`, 61.391 spikes/s, as its pulse
   version takes that of S0, 72.46.
 - **S2** had two candidates:
   - **the ratio** of the commands of the article carried to the continuous membrane:
@@ -380,12 +380,12 @@ seed, with the 95% interval of Student's t (4 degrees of freedom), and the ratio
   to the end at both steps, and the mean angle stays with that of the pulse membrane. There is no
   depolarisation block. The effect of each condition on the variability of the angle is that of
   the pulse membrane.
-- **S1 is the public scenario `aidp-position-task-s1-continuous` (G8).** It is the run of seed 1
+- **S1 is the public scenario `legacy-position-task-demyelinated-continuous` (G8).** It is the run of seed 1
   above, with only its name and description changed: the mean angle is −0.188° against −0.165° in
-  `aidp-position-task-s1`, and its standard deviation 0.184° against 0.092°.
-- **S2 is the public scenario `aidp-position-task-s2-continuous` (G9), with the plateau of the
+  `legacy-position-task-demyelinated`, and its standard deviation 0.184° against 0.092°.
+- **S2 is the public scenario `legacy-position-task-conduction-block-continuous` (G9), with the plateau of the
   search.** It is the run of seed 1 above at 96.66 spikes/s, with only its name and description
-  changed: the mean angle is −0.166° against −0.162° in `aidp-position-task-s2`, and its standard
+  changed: the mean angle is −0.166° against −0.162° in `legacy-position-task-conduction-block`, and its standard
   deviation 0.262° against 0.131°. With the ratio, 111.47 spikes/s, S2 does not reach the target of
   the angle. Which of the two rules S2 should follow is still open in issue #119; if it is the
   ratio, G9 changes with it.
@@ -402,7 +402,7 @@ torque over 4 to 10 s is:
 | mean torque | −82.66 N·m | −83.27 N·m | −83.89 N·m | −83.04 N·m |
 
 At 180.5 the continuous membrane is 0.29% from the pulse one, inside the 0.4% accepted above, so
-the plateau stays. The copies of `aidp-force-task-s0`, `-s1` and `-s2` change
+the plateau stays. The copies of `legacy-force-task`, `-s1` and `-s2` change
 `cdMotoneuronModel` and that plateau, and nothing else: the conduction velocities, the block of S2
 and the random positions of the units are those of the scenarios.
 
@@ -459,7 +459,7 @@ have no rate (–). The ratio of each subject to S0 within each membrane, paired
   - The mean force of the medial gastrocnemius falls from 200 N to 5 N, that of the lateral from
     85 N to 1.3 N, and that of the soleus from 2139 N to 1170 N. The torque of S2 is almost all of
     the soleus.
-  - This holds for `aidp-force-task-s2` as published. The 5 N of the medial gastrocnemius are
+  - This holds for `legacy-force-task-conduction-block` as published. The 5 N of the medial gastrocnemius are
     constant over the window, with no unit reaching the muscle; that they are its passive force is
     a hypothesis.
 - **The units of the soleus that pass the block fire as in S0.** In S2 the median rate at the
@@ -487,7 +487,7 @@ have no rate (–). The ratio of each subject to S0 within each membrane, paired
     1.2% slower at 0.025 ms (31.41 to 31.03 spikes/s in S0, p = 0.01), and the CV of its interval
     falls by 4 to 5% (0.055 to 0.053 in S0), in the three subjects. That is the event pinned to
     the grid at the start of this section, which moves the rates of this membrane with the step.
-    It concerns `aidp-force-task-s0` to `-s2` as published, not the copies.
+    It concerns `legacy-force-task` to `-s2` as published, not the copies.
   - Paired by seed, the effects do not move. S2/S0 of the mean torque is 0.484 with either membrane
     at either step. The membrane multiplies the rate of the soleus of S0 by 1.61 (1.60 to 1.63),
     against 1.60 (1.58 to 1.61) at 0.05 ms with the same seeds, and the torque by 1.005 against
@@ -502,10 +502,10 @@ have no rate (–). The ratio of each subject to S0 within each membrane, paired
 - **S0, S1 and S2 at 180.5 spikes/s meet what issue #137 asked of them.** They run to the end at
   both steps, and the mean torque stays with that of the pulse membrane. There is no
   depolarisation block. The effect of each subject on the torque is that of the pulse membrane.
-- **They are the public scenarios `aidp-force-task-s0-continuous`, `-s1-continuous` and
+- **They are the public scenarios `legacy-force-task-continuous`, `-s1-continuous` and
   `-s2-continuous` (G10 to G12).** Each is the run of seed 1 above, with only its name and
   description changed. Over 4 to 10 s the mean torque is −83.27, −83.30 and −40.40 N·m, against
-  −83.04, −83.07 and −40.35 N·m in `aidp-force-task-s0`, `-s1` and `-s2`. Its standard deviation
+  −83.04, −83.07 and −40.35 N·m in `legacy-force-task`, `-s1` and `-s2`. Its standard deviation
   is 0.17, 0.16 and 0.17 N·m, against 0.15, 0.18 and 0.17 N·m.
 
 **The calibrated clones of the first batch with the continuous membrane** (issue #143). Issue #139
@@ -514,7 +514,7 @@ Here each clone that depends on the membrane is run with `cdMotoneuronModel` =
 `"mnModelContinuous"`, its command recalibrated to the target of the first batch (the mean torque
 of the level), and the rows of the validity matrix that the clone reproduces are measured again,
 with the same seeds and conditions and at 0.025 against 0.05 ms. A clone that keeps every row
-would become a public scenario, as `aidp-force-task-s0-continuous` did (issue #137). The ageing
+would become a public scenario, as `legacy-force-task-continuous` did (issue #137). The ageing
 clones of issue #114 came after this batch and are not part of it.
 
 Engine `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-trc1-gnp1-rate1-fw1-fat1-srs1-jnt1-pls1-fsc1-flt1-spm1-xtk1-tsw1`
@@ -555,7 +555,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
 
 **The rows, measured again.**
 
-- **B12 (`projectfr-h-reflex-m-wave-ia-calibrated`): the H reflex grows above the people.** Eight
+- **B12 (`h-reflex-m-wave`): the H reflex grows above the people.** Eight
   widths from 50 to 2000 µs, seeds 1 to 3, the processing of section 14.2:
   - Hmax/Mmax rises from 0.48 to 0.58 to 0.70 to 0.79, above the third quartile of the people in
     20 of the 24 widths and seeds (third quartiles 0.65 to 0.75). At 1000 µs the H reflex of seed 1
@@ -571,7 +571,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
     widths and seeds, against 13 with pulses.
   - That the larger reflex comes from the soma firing more readily to the same Ia volley is a
     hypothesis, not tested.
-- **B11 (`projectfr-h-reflex-m-wave-calibrated`): the F wave of the soleus falls below Fisher; that
+- **B11 (`h-reflex-m-wave-published-ia`): the F wave of the soleus falls below Fisher; that
   of the TA stays.** 60 stimuli of 1 ms at 60 mA, the F wave on the EMG minus that of the same
   stimulus without the discharge:
 
@@ -589,7 +589,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   F wave is that of the pulse membrane (0.33 and 0.43, section 20). At 0.025 ms
   (subject 1) the soleus gives the same: 49 somas invaded, a persistence of 0.77 from 20 µV and 0.57
   from 0.1 mV, the first unit at 27.55 ms, against 49, 0.77, 0.57 and 27.50 ms at 0.05 ms.
-- **B14 (`projectfr-h-reflex-m-wave-root-calibrated`): the latencies and the strength-duration curve
+- **B14 (`posterior-root-reflexes`): the latencies and the strength-duration curve
   stay; the maximum and the recruitment move.** Seeds 1 to 3:
 
   | | people | pulse | continuous |
@@ -607,7 +607,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   second pulse, which does not reproduce with pulses, was not measured. At 0.025 ms (seed 1) the
   maximum over Mmax is 0.729 (0.726 at 0.05 ms), the chronaxie 346 µs (346), the threshold ratio 6.28
   (6.30) and I90/I10 1.19 to 1.20 at every width, as at 0.05 ms.
-- **B13 (`projectfr-h-reflex-m-wave-depression-calibrated`): the depression moves away from the
+- **B13 (`h-reflex-depression`): the depression moves away from the
   Hill curve.** With the continuous membrane the keys of B12 give a larger reflex, so the intensity
   was found again on the same grid of section 14.1 (5.40 to 5.70 mA by 0.02, seeds 1 to 3): 5.52 mA
   gives 0.47, 0.46 and 0.54 of Hmax (5.55 mA and 48 to 52% with pulses). Trains of 10 pulses, the
@@ -630,7 +630,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   40.5% and 12.1 to 47.4%), and the levelling from 1 Hz is still not reproduced (25.5 to 35.6%). The
   pair 4500 ms and 1.7% was fitted on the pulse membrane; fitting it again on this one would be
   another choice of the model. The step was not run.
-- **A14 and A15 (`projectfr-force-variability-10-` and `-30-calibrated`): the force varies more than
+- **A14 and A15 (`force-variability-10-mvc` and `-30-mvc`): the force varies more than
   in people.** Seeds 1 to 4, 6 to 16 s, the standard deviation of the torque by the processing of
   section 11, in % of 180.40 N·m; the row compares the mean of the seeds with the quartiles of the
   17 people of Hug et al. (2021):
@@ -648,7 +648,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   13 and 35% of the MVC, it raises it in every seed, 1.15 to 1.36 times (A14) and 1.31 to 1.58 times
   (A15). Seed by seed the step moves the standard deviation by up to
   0.032 points (A14, seed 3) and 0.051 (A15, seed 2), within the spread between seeds.
-- **A16 to A18 (`recruitment-triceps-constant-5-`, `-10-` and `-20-calibrated`): the median
+- **A16 to A18 (`constant-command-triceps-5-mvc`, `-10-mvc` and `-20-mvc`): the median
   frequency of the EMG keeps the agreement it had.** Seeds 1 to 5, 2 to 12 s, the processing of
   section 21; the row compares the mean of the seeds with one standard deviation of the 20 people of
   de Freitas and Kohn (2024). The median frequency (Hz), mean ± standard deviation:
@@ -675,7 +675,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   0.0 to 3.9 Hz (p 0.59 to 0.99), and seed by seed by up to 7.9 Hz (the LG at 5%, seed 3), within
   the spread between seeds; the mean torque grows in magnitude by 0.6 to 1.0%, and the median rate
   of the soleus moves by 0.07 spikes/s at most.
-- **A19 (`recruitment-ta-maximal-calibrated`): the TA units fire too fast.** Seeds 1 to 3, 1.5 to
+- **A19 (`maximal-contraction-ta`): the TA units fire too fast.** Seeds 1 to 3, 1.5 to
   2.5 s; with the command of 241.052 spikes/s the torque is 26.34 to 26.80 N·m (pulse 26.31 to
   26.80), and all 350 units fire. The median S unit fires at 45.6 to 47.0 Hz (pulse 34.7 to 35.0,
   the same measure), the FR at 29.9 to 31.5 and the FF at 33.4 to 36.0 Hz (pulse 28.3 to 28.9 and
@@ -684,7 +684,7 @@ The same torque comes from fewer spikes of the command, as in issue #137.
   above. With the command of 400 spikes/s of the
   clone the continuous membrane gives 28.7 N·m and S units at 81.5 Hz (seed 1). The torque at −15°
   was not measured again, since the rate already fails.
-- **A22 (`recruitment-triceps-trapezoid-calibrated`): the rates at recruitment and on the plateau
+- **A22 (`trapezoid-triceps`): the rates at recruitment and on the plateau
   rise above the people.** Seed 1, the measures of section 15.3, against the people of Hug et al.
   (2021) as the median of their individual medians [the lowest to the highest]; in parentheses, the
   median of the five seeds with pulses:
@@ -708,8 +708,8 @@ The same torque comes from fewer spikes of the command, as in issue #137.
 
 **What this leaves.**
 - **A16 to A18 keep their row, and are the public scenarios
-  `recruitment-triceps-constant-5-continuous-calibrated`, `-10-continuous-calibrated` and
-  `-20-continuous-calibrated` (A25 to A27).** Each is its clone with `cdMotoneuronModel`
+  `constant-command-triceps-5-mvc-continuous`, `-10-mvc-continuous` and
+  `-20-mvc-continuous` (A25 to A27).** Each is its clone with `cdMotoneuronModel`
   "mnModelContinuous" and the command of the table above, and nothing else; the runs above at
   seeds 1 to 5 are theirs.
 - **The other clones that depend on the membrane lose rows with it, and get no continuous copy:**
@@ -730,14 +730,14 @@ The same torque comes from fewer spikes of the command, as in issue #137.
 ### 2.2 One run is a sample: the spread between seeds
 
 **In a scenario with a random input, the seed moves a result far more than the step does.** The
-stretch-reflex scenario, `remoto-24-isb-2013-stretch-reflex` (the four ankle muscles, 400
+stretch-reflex scenario, `legacy-isometric-contraction-four-muscles` (the four ankle muscles, 400
 descending axons firing as Poisson processes onto the triceps surae, and the Ia afferents of the
 soleus and the gastrocnemii), was run with ten seeds, 24 to 33 (the seed of the file plus 0 to 9),
 for 5 s at the default step of 0.05 ms, with engine
 `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1` (software 4.3.0-SNAPSHOT, issue #50):
 
 ```
-remoto sweep scenarios/remoto-24-isb-2013-stretch-reflex.json --param durationMs --values 5000 \
+remoto sweep scenarios/legacy-isometric-contraction-four-muscles.json --param durationMs --values 5000 \
     --seeds 10 --measure "sol_force=mean(forca-SOL)" --threads 4
 ```
 
@@ -934,7 +934,7 @@ nerve, from 10 to 20 mA, and the peak-to-peak amplitude of each response.
 
 **What was compared.** The commit of the correction (`889a890a`) and its parent (`6f64652c`):
 between the two, the main code differs only in `SynapseGroup`. Both ran the same scenario
-(`remoto-18-neuroscience-meeting-2012`: 900 motoneurons of the soleus and 400 Ia afferents that
+(`legacy-h-reflex`: 900 motoneurons of the soleus and 400 Ia afferents that
 contact all of them) with the same ten seeds (1 to 10), through
 `remoto sweep --protocol hm --range 10:20:0.5` and its default windows (M wave from 2 to 20 ms
 after the stimulus, H reflex from 20 to 50 ms). A seed repeats its numbers exactly, and it draws

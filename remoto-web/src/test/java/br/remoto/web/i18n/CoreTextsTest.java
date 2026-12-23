@@ -109,7 +109,7 @@ class CoreTextsTest {
 
     /** A public scenario whose settings give the Std of a tract it does not have. */
     private static Scenario unknownTract() {
-        Scenario s = new JsonCodec().read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+        Scenario s = new JsonCodec().read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
                 Scenario.class);
         Map<String, Object> legacy = new LinkedHashMap<>(s.legacy());
         legacy.put("settings", Map.of("tractStd", Map.of("DT:CM_ex", 2)));

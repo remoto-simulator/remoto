@@ -20,7 +20,7 @@ const baseUrl = (args.find(a => !a.startsWith('--')) || 'http://localhost:8081')
 const browserFlag = args.find(a => a.startsWith('--browser='))?.slice('--browser='.length);
 const outDir = resolve(dirname(fileURLToPath(import.meta.url)), 'docs-pdf', 'img');
 
-const SCENARIO = 'projectfr-h-reflex-m-wave';
+const SCENARIO = 'legacy-h-reflex-m-wave';
 const REPETITIONS = 5;
 const VIEW_W = 1100;
 const VIEW_H = 900;

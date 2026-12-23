@@ -126,28 +126,28 @@
             <tbody>
               <tr>
                 <th scope="row"><a href="#task-1">1. Current ramp</a></th>
-                <td><a href="../../simulator/en/?scenario=demo-2-ramp-mg">Ramp activation of Medial Gastrocnemius</a>
+                <td><a href="../../simulator/en/?scenario=legacy-current-ramp-mg">Ramp activation of Medial Gastrocnemius</a>
                 </td>
                 <td>Size principle, recruitment order and rate coding without synapses</td>
                 <td class="num">6 s</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-2">2. Descending command</a></th>
-                <td><a href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction">Soleus contraction</a>
+                <td><a href="../../simulator/en/?scenario=legacy-soleus-contraction">Soleus contraction</a>
                 </td>
                 <td>Poisson synaptic drive, force production, EMG and force variability</td>
                 <td class="num">5 s</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-3">3. H and M curve</a></th>
-                <td><a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">H-reflex and M-wave
+                <td><a href="../../simulator/en/?scenario=h-reflex-m-wave">H-reflex and M-wave
                     curve, Ia afferents (calibrated)</a></td>
                 <td>Afferent vs. motor axon thresholds, direct M wave, H reflex and antidromic collision</td>
                 <td class="num">50 ms</td>
               </tr>
               <tr>
                 <th scope="row"><a href="#task-4">4. Reciprocal inhibition</a></th>
-                <td><a href="../../simulator/en/?scenario=ia880-h-reflex-conditioning">Conditioned H reflex (reciprocal
+                <td><a href="../../simulator/en/?scenario=legacy-h-reflex-conditioned">Conditioned H reflex (reciprocal
                     inhibition)</a></td>
                 <td>Spinal conditioning, reciprocal Ia interneurons and the C&ndash;T timing window</td>
                 <td class="num">100 ms</td>
@@ -163,9 +163,9 @@
               </tr>
               <tr>
                 <th scope="row"><a href="#task-6">6. Spasticity</a></th>
-                <td><a href="../../simulator/en/?scenario=ankle-clonus-healthy">Ankle clonus test, healthy gain</a>;
-                  <a href="../../simulator/en/?scenario=ankle-clonus">Ankle clonus</a>;
-                  <a href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">H-reflex and M-wave
+                <td><a href="../../simulator/en/?scenario=legacy-clonus-healthy-gain">Ankle clonus test, healthy gain</a>;
+                  <a href="../../simulator/en/?scenario=legacy-clonus">Ankle clonus</a>;
+                  <a href="../../simulator/en/?scenario=h-reflex-m-wave">H-reflex and M-wave
                     curve, Ia afferents (calibrated)</a>;
                   <a href="../../simulator/en/?scenario=h-reflex-spasticity">H-reflex and M-wave curve, doubled Ia gain
                     (spasticity model)</a></td>
@@ -174,9 +174,9 @@
               </tr>
               <tr>
                 <th scope="row"><a href="#task-7">7. Demyelination</a></th>
-                <td><a href="../../simulator/en/?scenario=aidp-force-task-s0">Force task (S0, healthy)</a>;
-                  <a href="../../simulator/en/?scenario=aidp-force-task-s1">Force task (S1, demyelinated)</a>;
-                  <a href="../../simulator/en/?scenario=aidp-force-task-s2">Force task (S2, demyelinated with
+                <td><a href="../../simulator/en/?scenario=legacy-force-task">Force task (S0, healthy)</a>;
+                  <a href="../../simulator/en/?scenario=legacy-force-task-demyelinated">Force task (S1, demyelinated)</a>;
+                  <a href="../../simulator/en/?scenario=legacy-force-task-conduction-block">Force task (S2, demyelinated with
                     conduction block)</a></td>
                 <td>Slow conduction, temporal dispersion and conduction block: what the force and the M wave each
                   see</td>
@@ -194,7 +194,7 @@
         <h2>Task 1: recruitment and firing rate without synapses</h2>
         <div class="prose">
           <p class="lead"><b>Scenario:</b> <i>Ramp activation of Medial Gastrocnemius</i>
-            (<code>demo-2-ramp-mg</code>, 6 s simulated). All 600 motoneurons of the medial gastrocnemius (300 S, 150
+            (<code>legacy-current-ramp-mg</code>, 6 s simulated). All 600 motoneurons of the medial gastrocnemius (300 S, 150
             FR,
             150 FF) receive the same somatic current ramp rising from 0 to 20 nA over the first 4 s and holding steady
             until 6 s &mdash; with no descending drive, afferents or nerve stimulation.</p>
@@ -228,9 +228,9 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=demo-2-ramp-mg">Open in the simulator</a></li>
-          <li><a class="btn" href="../scenarios/#demo-2-ramp-mg">Entry in Scenarios</a></li>
-          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/demo-2-ramp-mg.json"
+          <li><a class="btn primary" href="../../simulator/en/?scenario=legacy-current-ramp-mg">Open in the simulator</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-current-ramp-mg">Entry in Scenarios</a></li>
+          <li><a class="btn" href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-current-ramp-mg.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -242,7 +242,7 @@
         <h2>Task 2: descending drive and force variability</h2>
         <div class="prose">
           <p class="lead"><b>Scenario:</b> <i>Soleus contraction</i>
-            (<code>remoto-17-default-soleus-contraction</code>, 5 s simulated). The 900 soleus motoneurons are driven by
+            (<code>legacy-soleus-contraction</code>, 5 s simulated). The 900 soleus motoneurons are driven by
             100 descending axons firing as Poisson point processes with a 3 ms mean interspike interval (ISI) and 30%
             connectivity, with no sensory feedback.</p>
           <p><b>What to inspect in the results:</b></p>
@@ -275,11 +275,11 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=remoto-17-default-soleus-contraction">Open in
+          <li><a class="btn primary" href="../../simulator/en/?scenario=legacy-soleus-contraction">Open in
               the simulator</a></li>
-          <li><a class="btn" href="../scenarios/#remoto-17-default-soleus-contraction">Entry in Scenarios</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-soleus-contraction">Entry in Scenarios</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/remoto-17-default-soleus-contraction.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-soleus-contraction.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -291,7 +291,7 @@
         <h2>Task 3: reflex arc and M/H recruitment curve</h2>
         <div class="prose">
           <p class="lead"><b>Scenario:</b> <i>H-reflex and M-wave curve, Ia afferents (calibrated)</i>
-            (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>, 50 ms simulated &mdash; runs in a few seconds). A
+            (<code>h-reflex-m-wave</code>, 50 ms simulated &mdash; runs in a few seconds). A
             1 ms, 12 mA pulse on the posterior tibial nerve (PTN) at 5 ms excites soleus motor axons (direct M wave)
             and Ia afferents (H reflex).</p>
           <p><b>What to inspect in the results:</b></p>
@@ -316,16 +316,16 @@
               in the M wave, seven motoneurons still discharge by the reflex, and about 0.8 mV is left in its
               window.</li>
             <li><b>Command-line sweep (optional):</b> generate all 43 intensities at once:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json --protocol hm --range 4:25:0.5 -o results/hm-curve</code>.
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-m-wave.json --protocol hm --range 4:25:0.5 -o results/hm-curve</code>.
             </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=projectfr-h-reflex-m-wave-ia-calibrated">Open in the
+          <li><a class="btn primary" href="../../simulator/en/?scenario=h-reflex-m-wave">Open in the
               simulator</a></li>
-          <li><a class="btn" href="../scenarios/#projectfr-h-reflex-m-wave-ia-calibrated">Entry in Scenarios</a></li>
+          <li><a class="btn" href="../scenarios/#h-reflex-m-wave">Entry in Scenarios</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/projectfr-h-reflex-m-wave-ia-calibrated.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/h-reflex-m-wave.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -337,7 +337,7 @@
         <h2>Task 4: spinal conditioning by reciprocal inhibition</h2>
         <div class="prose">
           <p class="lead"><b>Scenario:</b> <i>Conditioned H reflex (reciprocal inhibition)</i>
-            (<code>ia880-h-reflex-conditioning</code>, 100 ms simulated). The 13 mA test pulse on the PTN at 20 ms sits
+            (<code>legacy-h-reflex-conditioned</code>, 100 ms simulated). The 13 mA test pulse on the PTN at 20 ms sits
             on
             the ascending limb of the H reflex (~2.5 mV alone). The 15 mA conditioning pulse on the common peroneal
             nerve
@@ -367,16 +367,16 @@
               as
               a circuit control to verify inhibition disappears.</li>
             <li><b>Command-line sweep (optional):</b> run the full 0&ndash;20 ms C&ndash;T curve in one batch:
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ia880-h-reflex-conditioning.json --protocol ct --range 0:20:1 -o results/ct-curve</code>.
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-h-reflex-conditioned.json --protocol ct --range 0:20:1 -o results/ct-curve</code>.
             </li>
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=ia880-h-reflex-conditioning">Open in the
+          <li><a class="btn primary" href="../../simulator/en/?scenario=legacy-h-reflex-conditioned">Open in the
               simulator</a></li>
-          <li><a class="btn" href="../scenarios/#ia880-h-reflex-conditioning">Entry in Scenarios</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-h-reflex-conditioned">Entry in Scenarios</a></li>
           <li><a class="btn"
-              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/ia880-h-reflex-conditioning.json"
+              href="https://github.com/remoto-simulator/remoto/blob/master/scenarios/legacy-h-reflex-conditioned.json"
               target="_blank" rel="noopener">JSON</a></li>
         </ul>
       </div>
@@ -484,11 +484,11 @@
         <div class="prose">
           <p class="lead"><b>Scenarios:</b> two pairs, each with the gain of the Ia synapses on the motoneurons of
             the triceps surae as the only difference, doubled in the second scenario of the pair. The clonus test:
-            <i>Ankle clonus test, healthy gain</i> (<code>ankle-clonus-healthy</code>) and <i>Ankle clonus</i>
-            (<code>ankle-clonus</code>), 6 s each: the foot of the position task rests free from 1 s, and at 2 s a
+            <i>Ankle clonus test, healthy gain</i> (<code>legacy-clonus-healthy-gain</code>) and <i>Ankle clonus</i>
+            (<code>legacy-clonus</code>), 6 s each: the foot of the position task rests free from 1 s, and at 2 s a
             push of 6 N&middot;m into dorsiflexion for 40 ms stretches the triceps surae quickly, then 2 N&middot;m
             stay on, as the hand of the examiner keeps the foot up. The H reflex: <i>H-reflex and M-wave curve, Ia
-            afferents (calibrated)</i> (<code>projectfr-h-reflex-m-wave-ia-calibrated</code>) and <i>H-reflex and
+            afferents (calibrated)</i> (<code>h-reflex-m-wave</code>) and <i>H-reflex and
             M-wave curve, doubled Ia gain (spasticity model)</i> (<code>h-reflex-spasticity</code>), 50 ms each.</p>
           <p>Here spasticity is the doubled Ia gain alone. That is a choice of this guide and a hypothesis, not a fit
             to patients: in spasticity the excitability of the motoneurons, their persistent inward currents (the
@@ -547,11 +547,11 @@
           <ul>
             <li><b>Both recruitment curves on the command line:</b>
               <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/h-reflex-spasticity.json --protocol hm --range 2:30:0.5 -o results/hm-spasticity</code>,
-              and the same with <code>projectfr-h-reflex-m-wave-ia-calibrated.json</code>.</li>
+              and the same with <code>h-reflex-m-wave.json</code>.</li>
             <li><b>A stiffer joint:</b> the joint of the clonus scenarios, 20 N&middot;m/rad, is much less stiff
               than that of the program, 320 N&middot;m/rad, so that with the muscles the ankle is of the order of
               that of people at rest (section 28 of the model notes). Its stiffness is not on a screen of the editor; on the command line,
-              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/ankle-clonus.json --param settings.positionJoint.stiffness --values 20,80,320 --measure "p2p(articulacao-angulo,3000,6000)" --measure "count(disparos-SOL,3000,6000)" -o results/clonus-stiffness</code>.
+              <code>java -jar remoto-cli/target/remoto-cli.jar sweep scenarios/legacy-clonus.json --param settings.positionJoint.stiffness --values 20,80,320 --measure "p2p(articulacao-angulo,3000,6000)" --measure "count(disparos-SOL,3000,6000)" -o results/clonus-stiffness</code>.
               At seed 1,
               with 20 N&middot;m/rad the angle spans 3.99&deg; from 3 to 6 s (<code>p2p</code> takes the highest and
               the lowest angle of the whole window, more than the 2.9&deg; of one cycle) and the soleus fires 2051
@@ -561,11 +561,11 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=ankle-clonus-healthy">Open the clonus test,
+          <li><a class="btn primary" href="../../simulator/en/?scenario=legacy-clonus-healthy-gain">Open the clonus test,
               healthy gain</a></li>
           <li><a class="btn primary" href="../../simulator/en/?scenario=h-reflex-spasticity">Open the H reflex,
               doubled gain</a></li>
-          <li><a class="btn" href="../scenarios/#ankle-clonus-healthy">Entries in Scenarios</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-clonus-healthy-gain">Entries in Scenarios</a></li>
         </ul>
       </div>
     </section>
@@ -576,7 +576,7 @@
         <h2>Task 7: slow conduction and conduction block in a demyelinating neuropathy</h2>
         <div class="prose">
           <p class="lead"><b>Scenarios:</b> <i>Force task (S0, healthy)</i>, <i>Force task (S1, demyelinated)</i>
-            and <i>Force task (S2, demyelinated with conduction block)</i> (<code>aidp-force-task-s0</code>,
+            and <i>Force task (S2, demyelinated with conduction block)</i> (<code>legacy-force-task</code>,
             <code>-s1</code> and <code>-s2</code>, 12 s each), from the study of demyelinating neuropathy of Cardoso
             de Oliveira et al. (2022). The soleus and the two gastrocnemii, with the ankle isometric, are driven by
             400 descending axons at 40 spikes/s for 2 s and 250 spikes/s afterwards: the same command for the three
@@ -640,9 +640,9 @@
           </ul>
         </div>
         <ul class="links mt-14">
-          <li><a class="btn primary" href="../../simulator/en/?scenario=aidp-force-task-s0">Open S0</a></li>
-          <li><a class="btn primary" href="../../simulator/en/?scenario=aidp-force-task-s2">Open S2</a></li>
-          <li><a class="btn" href="../scenarios/#aidp-force-task-s0">Entries in Scenarios</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=legacy-force-task">Open S0</a></li>
+          <li><a class="btn primary" href="../../simulator/en/?scenario=legacy-force-task-conduction-block">Open S2</a></li>
+          <li><a class="btn" href="../scenarios/#legacy-force-task">Entries in Scenarios</a></li>
         </ul>
       </div>
     </section>

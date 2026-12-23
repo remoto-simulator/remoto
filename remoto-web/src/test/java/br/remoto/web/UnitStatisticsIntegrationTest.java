@@ -57,7 +57,7 @@ class UnitStatisticsIntegrationTest {
     @Test
     void aViewWithAReferenceIsAskedByPostAndIsARead() throws Exception {
         JsonCodec codec = new JsonCodec();
-        Scenario base = codec.read(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json"),
+        Scenario base = codec.read(Path.of("..", "scenarios", "legacy-soleus-contraction.json"),
                 Scenario.class);
         String scenario = new String(codec.toBytes(new Scenario(null, "units", "", Scenario.CURRENT_SCHEMA_VERSION,
                 base.seed(), 700, base.stepMs(), base.engine(), base.legacy())), StandardCharsets.UTF_8);

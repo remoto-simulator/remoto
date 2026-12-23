@@ -51,7 +51,7 @@ class SettingsPathParameterTest {
     @Test
     void anEntryThatMatchesNothingInTheScenarioIsRefusedWhenApplied() throws Exception {
         Scenario scenario = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build()
-                .readValue(Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json").toFile(),
+                .readValue(Path.of("..", "scenarios", "legacy-soleus-contraction.json").toFile(),
                         Scenario.class);
 
         assertThatThrownBy(() -> ScenarioParameter.parse("settings.tractStd.DT:CM_ex").apply(scenario, 2))

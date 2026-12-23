@@ -223,7 +223,7 @@ class ContentSecurityPolicyIntegrationTest {
     }
 
     private String createScenario(MockHttpSession session) throws Exception {
-        Scenario base = new JsonCodec().read(Path.of("..", "scenarios", "modelo-completo.json"), Scenario.class);
+        Scenario base = new JsonCodec().read(Path.of("..", "scenarios", "legacy-full-model.json"), Scenario.class);
         String body = new String(new JsonCodec().toBytes(base), StandardCharsets.UTF_8);
         String created = mvc.perform(post("/api/scenarios").session(session).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(body))

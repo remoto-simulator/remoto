@@ -125,15 +125,15 @@ on a desktop of 12 threads; `people`, about 1.5 min, with the readers of `pyremo
   RMS of the surface EMG of the GM, GL and SOL in % of that of the maximal contraction, every 10%
   of a ramp from 10 to 70% MVC and on a plateau at 20%: summary values per person, processed by the
   study.
-- **ReMoto.** The public scenarios A11 (`recruitment-ta-trapezoid`) and A12
-  (`recruitment-triceps-trapezoid`):
+- **ReMoto.** The public scenarios A11 (`legacy-trapezoid-ta`) and A12
+  (`legacy-trapezoid-triceps`):
   - *plateaus*: A11 as published, the rate of its tract held constant for 12 s at the value that
     gives 10, 25 and 50% of the maximal torque of the model (18.97 N·m; the calibration of section
     15, linear between its points: 121.894, 150.673 and 193.493 spikes/s); seeds 1 to 5;
   - *sinusoid*: A11 with the rate of the tract following, point by point through the same
     calibration, a target from 0 to 10, 25 and 50% at 0.2 Hz, after 2 s at the base; 22 s; seeds 1
     to 3;
-  - *isokinetic*: A11 with the Hill muscle of `estiramento-tornozelo` (`cdMuscleModel` "hill") and
+  - *isokinetic*: A11 with the Hill muscle of `legacy-stretch-reflex` (`cdMuscleModel` "hill") and
     the tract in a Poisson process at 250 spikes/s, the maximal contraction of section 15; the ankle
     held at −25° (plantar flexion) for 1 s and then taken at 30, 90 or 300 °/s to +15°
     (`cdJointModel` "imposed"); seed 1;
@@ -540,7 +540,7 @@ spikes/s).
 - In the Hill muscle the activation is the output of the units over Σ `gpeak · twTet`
   (`HillMuscle`), so a scale common to every unit does not change it.
 
-**The clone** `recruitment-ta-maximal-calibrated` (A19) is A11 with:
+**The clone** `maximal-contraction-ta` (A19) is A11 with:
 - the tract in a Poisson process at a constant 400 spikes/s for 2.5 s;
 - `tractSizeWeight` 1.75 in the TA;
 - the twitch tensions times 0.5309.
@@ -648,7 +648,7 @@ times its force over its sum (0.7923, 0.4519 and 0.4838), with the 4 places of t
 original database; the sums come within 0.01 N of 3586, 1306 and 606 N. The Hill muscle divides by
 the same sum and does not change.
 
-**The clone** `recruitment-triceps-maximal-calibrated` (A21) is A12 with:
+**The clone** `maximal-contraction-triceps-high-tension` (A21) is A12 with:
 - the tract in a Poisson process at a constant 300 spikes/s for 2.5 s;
 - `tractSizeWeight` 1.75 in the soleus and in both gastrocnemii;
 - the twitch tensions scaled to the forces of Arnold et al.
@@ -705,7 +705,7 @@ Section 15.3 calibrates the levels of A12 again with the keys of this clone, for
 **Not in the clone:**
 - the afterhyperpolarization of the three nuclei, which A22 changes (section 15.3);
 - force–velocity and force–length (sections 23.3 and 23.4), not measured with the keys of the clone;
-- the factor of the MUAP of section 21 and the positions of the `aidp-*` scenarios, since the clone
+- the factor of the MUAP of section 21 and the positions of the ReMoto_AIDP scenarios, since the clone
   stores the maximal contraction, not the levels of those sections.
 
 No default of the model was changed. The public scenarios keep their references; the clone is new.
@@ -837,7 +837,7 @@ was **calibrated to the torque**: 38 N/cm² is a whole number that leaves the tw
 114 N·m. Those tensions of people come mostly from the torque of the maximal contraction too, so taking
 one from there would not have made the comparison independent.
 
-**The clone** `recruitment-triceps-maximal-torque-calibrated` (A41) is A12 with the command of A21, the
+**The clone** `maximal-contraction-triceps` (A41) is A12 with the command of A21, the
 profile of the ankle (section 37, which brings the weight of the tract by size and the `gKQ` × 6), and:
 - the maximal forces of the Hill muscle at 2233.9, 813.6 and 377.5 N (3586, 1306 and 606 times 38/61);
 - the twitch tensions, with 4 places, scaled so that each muscle sums that force times the cosine of
@@ -1009,7 +1009,7 @@ angle.
   since the muscle also stretches more per degree.
 - **The soleus alone at 0°** gives 80 N·m (Hill) and 89 N·m (SOCDS), against 107 ± 7 in Maganaris et al.
 
-**Against the perturbations of the ankle.** E18 (`ankle-position-perturbations-calibrated`) over its whole
+**Against the perturbations of the ankle.** E18 (`ankle-perturbations`) over its whole
 22 s, seeds 1 and 2, with the command changed so that the torque stays near that of the clone: 69.0283,
 62 and 70.3 spikes/s. The identification is that of section 25, whose first line gives again the 39.9 and
 7.85 of section 37.6.
@@ -1102,7 +1102,7 @@ The protocol was run on one unit of each type of the medial gastrocnemius of the
 the middle unit of the type with the contraction time, the saturation and the twitch–tetanus ratio
 as `JointFactory` merges them at the borders of the types, and φ found by bisection so that its index
 is the target: **S 0.000065, FR 0.00169 and FF 0.0186 per second of full activation**, the values of
-the scenario `fatigue-mg-stimulation`. They are of the order of the rates of Potvin and Fuglevand
+the scenario `legacy-fatigue-mg`. They are of the order of the rates of Potvin and Fuglevand
 for a continuous contraction, 0.000125 to 0.0225 per second, though theirs are per second of
 normalized force and include the factor of 3 of Looft for a continuous contraction.
 
@@ -1134,7 +1134,7 @@ normalized force and include the factor of 3 of Looft for a continuous contracti
 
 ### 24.3 The scenario
 
-`fatigue-mg-stimulation` (B10) is that test on a pool of 20 units of the medial gastrocnemius, 10 S,
+`legacy-fatigue-mg` (B10) is that test on a pool of 20 units of the medial gastrocnemius, 10 S,
 5 FR and 5 FF, with nothing else active: the posterior tibial nerve at 60 mA, which fires every motor
 axon of the pool, 13 pulses a train (the nerve at 40 Hz and a square signal of −40 Hz from 310 to
 1000 ms of each second, which gives exactly 13 pulses, 25 ms apart, from 5 ms). In its 60 s the

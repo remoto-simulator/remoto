@@ -39,7 +39,7 @@ class SimulatedDurationsTest {
         FileRunRepository runs = new FileRunRepository(layout, new JsonCodec(), new UserLocks());
         SimulatedDurations durations = new SimulatedDurations(runs);
         UserId owner = UserId.newSession();
-        Scenario scenario = scenario("projectfr-h-reflex-m-wave.json");
+        Scenario scenario = scenario("legacy-h-reflex-m-wave.json");
         RunManifest first = runs.create(owner, scenario, "test");
 
         assertThat(durations.of(owner, first)).as("the duration of its configuration, in ms")
@@ -64,11 +64,11 @@ class SimulatedDurationsTest {
         SimulatedDurations durations = new SimulatedDurations(runs);
         UserId owner = UserId.newSession();
 
-        RunManifest missing = runs.create(owner, scenario("projectfr-node-axons.json"), "test");
+        RunManifest missing = runs.create(owner, scenario("legacy-node-axons.json"), "test");
         Files.delete(layout.runDir(owner, missing.runId()).resolve("config.json"));
         assertThat(durations.of(owner, missing)).as("no config.json").isNull();
 
-        RunManifest broken = runs.create(owner, scenario("projectfr-renshaw-injected-current.json"), "test");
+        RunManifest broken = runs.create(owner, scenario("legacy-renshaw-current.json"), "test");
         Files.writeString(layout.runDir(owner, broken.runId()).resolve("config.json"), "{ not json");
         assertThat(durations.of(owner, broken)).as("an unreadable config.json").isNull();
     }

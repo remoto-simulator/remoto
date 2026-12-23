@@ -47,7 +47,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ReverseRecruitmentTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "remoto-17-default-soleus-contraction.json");
+            Path.of("..", "scenarios", "legacy-soleus-contraction.json");
 
     /** Entre o limiar mínimo (10,6 mA) e o máximo (19,9 mA) do pool, para recrutar parte dele. */
     private static final double ESTIMULO_MA = 14.0;

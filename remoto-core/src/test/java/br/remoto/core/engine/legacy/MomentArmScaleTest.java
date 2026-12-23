@@ -105,7 +105,7 @@ class MomentArmScaleTest {
     }
 
     private static Scenario scenario() throws Exception {
-        return new JsonCodec().fromBytes(Files.readAllBytes(Path.of("..", "scenarios", "projectfr-h-reflex-m-wave.json")),
+        return new JsonCodec().fromBytes(Files.readAllBytes(Path.of("..", "scenarios", "legacy-h-reflex-m-wave.json")),
                 Scenario.class);
     }
 

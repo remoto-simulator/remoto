@@ -27,7 +27,7 @@ class NetworkCardsTest {
 
     @Test
     void everyFieldOfTheListIsInOneCard() {
-        for (String id : List.of("modelo-completo", "demo-2-ramp-mg", "ia880-h-reflex-conditioning")) {
+        for (String id : List.of("legacy-full-model", "legacy-current-ramp-mg", "legacy-h-reflex-conditioned")) {
             LegacyEditor e = editor(id);
             ScreenView.Section list = e.view("network", Map.of()).sections().get(0);
             NetworkCards cards = NetworkCards.of(list, e.networkKeys());
@@ -44,7 +44,7 @@ class NetworkCardsTest {
     /** The grids: the four pools by S, FR and FF, and by Ia, Ib and II; the interneurons by side. */
     @Test
     void theCompleteModelHasFourPoolsAndTwoSides() {
-        LegacyEditor e = editor("modelo-completo");
+        LegacyEditor e = editor("legacy-full-model");
         NetworkCards cards = NetworkCards.of(e.view("network", Map.of()).sections().get(0), e.networkKeys());
         assertThat(cards.motoneurons().lines()).extracting(NetworkCards.Line::nucleus)
                 .containsExactly("SOL", "MG", "LG", "TA");

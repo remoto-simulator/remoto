@@ -172,7 +172,7 @@ class TractSpikeGeneratorTest {
      * {@code Distribution.gammaPoint} identical to {@code Draws.gamma}. That is: <b>in the original
      * ReMoto, choosing a gamma descending command gave no descending command.</b>
      *
-     * <p>Measured in a scenario: {@code projectfr-descending-command} with the order removed gave
+     * <p>Measured in a scenario: {@code legacy-motor-unit-pool} with the order removed gave
      * <b>400 spikes</b> in the tract — exactly one per fibre, that of the reset — and <b>0 spikes</b>
      * in the soleus, against 358 with order 10. The simulation completed the 2000 ms and reported
      * success.

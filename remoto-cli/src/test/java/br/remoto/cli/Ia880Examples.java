@@ -35,7 +35,7 @@ final class Ia880Examples {
     }
 
     static List<ScenarioEdit.Example> build(Path scenariosDir) {
-        Scenario base = new JsonCodec().read(scenariosDir.resolve("remoto-24-isb-2013-stretch-reflex.json"),
+        Scenario base = new JsonCodec().read(scenariosDir.resolve("legacy-isometric-contraction-four-muscles.json"),
                 Scenario.class);
         List<ScenarioEdit.Example> examples = new ArrayList<>();
         examples.add(rampMedialGastrocnemius(base));
@@ -55,7 +55,7 @@ final class Ia880Examples {
         }
         c.storeSignals();
         c.pool("MG");
-        return c.example("demo-2-ramp-mg", "Ramp activation of Medial Gastrocnemius", 6000, 0.05,
+        return c.example("legacy-current-ramp-mg", "Ramp activation of Medial Gastrocnemius", 6000, 0.05,
                 "Ramp activation of the medial gastrocnemius: the same current is injected into the soma of every"
                         + " motoneuron of the MG (300 S, 150 FR and 150 FF), rising from 0 to a peak of 20 nA in the"
                         + " first 4 s and staying there until the end, with no descending command, no afferent"
@@ -83,7 +83,7 @@ final class Ia880Examples {
         c.nerve("PTN", 20, 25, 13, 0);
         c.nerve("CPN", 20, 25, 15, 0);
         c.pool("SOL");
-        return c.example("ia880-h-reflex-conditioning", "Conditioned H reflex (reciprocal inhibition)",
+        return c.example("legacy-h-reflex-conditioned", "Conditioned H reflex (reciprocal inhibition)",
                 100, 0.05,
                 "The H reflex of the soleus conditioned through the reciprocal Ia pathway. The test pulse, 13 mA on"
                         + " the posterior tibial nerve at 20 ms, sits on the ascending limb of the recruitment curve"
@@ -101,7 +101,7 @@ final class Ia880Examples {
                         + " potential arrives too late to meet the excitatory one. Moving the conditioning pulse earlier (Stimulation > Nerve Stimulation,"
                         + " field Start of the CPN) brings the inhibition in, and the interval of the largest"
                         + " inhibition is what the fourth task asks for. On the command line the whole curve is one"
-                        + " command: remoto sweep scenarios/ia880-h-reflex-conditioning.json"
+                        + " command: remoto sweep scenarios/legacy-h-reflex-conditioned.json"
                         + " --protocol ct --range 0:20:1. " + String.format(SOURCE, "4"));
     }
 }

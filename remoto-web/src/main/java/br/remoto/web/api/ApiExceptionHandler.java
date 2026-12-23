@@ -35,10 +35,11 @@ class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-    /** A public scenario that left: gone, and not unknown, with what to use instead (issue #195). */
+    /** A public scenario that left (issue #195) or was renamed (issue #193): gone, and not unknown, with what to use now. */
     @ExceptionHandler(FormerScenarioException.class)
     ProblemDetail former(FormerScenarioException e) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.GONE, e.getMessage());
+        problem.setProperty("reason", e.former().reason());
         problem.setProperty("use", e.former().use());
         problem.setProperty("lastRelease", e.former().lastRelease());
         return problem;

@@ -22,7 +22,7 @@ class ProvenanceCsvTest {
     private static final String SHA = "abc123def456abc123def456abc123def456abc123def456abc123def456abcd";
 
     private static RunManifest manifesto() {
-        return new RunManifest("run-0001", "area-1", "remoto-17-default-soleus-contraction",
+        return new RunManifest("run-0001", "area-1", "legacy-soleus-contraction",
                 "Default soleus contraction", SHA, 4242, "remoto-legacy-2b5-rng1-syn1",
                 RunStatus.DONE, Instant.parse("2026-11-28T10:00:00Z"),
                 Instant.parse("2026-11-28T10:00:01Z"), Instant.parse("2026-11-28T10:00:42Z"), null, false);
@@ -74,7 +74,7 @@ class ProvenanceCsvTest {
         assertThat(bloco)
                 .as("sem estes quatro não há como repetir a simulação que gerou o arquivo")
                 .contains("run-0001")
-                .contains("remoto-17-default-soleus-contraction")
+                .contains("legacy-soleus-contraction")
                 .contains(SHA)
                 .contains(SEMENTE)
                 .contains("remoto-legacy-2b5-rng1-syn1");

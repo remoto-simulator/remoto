@@ -21,7 +21,7 @@ fibre by the default route. Its package imports NEURON when it loads, although t
 not use NEURON; where NEURON is not installed (on Windows it has an installer of its own) this file puts
 a stand-in module on the path that fails if anything calls it.
 
-**The bridge.** A run of A11 (``scenarios/recruitment-ta-trapezoid.json``, the tibialis anterior in a
+**The bridge.** A run of A11 (``scenarios/legacy-trapezoid-ta.json``, the tibialis anterior in a
 trapezoid of 30% MVC) gives:
 
 - the discharges of each motoneuron at its terminal (``disparos-TA``), the spike trains of the Block;
@@ -60,7 +60,7 @@ decomposition finds.
     python python/examples/myogen_hdemg.py --run results/a11 --out results/myogen-a11
 
 ``results/a11`` is a run of A11 (``java -jar remoto-cli/target/remoto-cli.jar run
-scenarios/recruitment-ta-trapezoid.json -o results/a11``).
+scenarios/legacy-trapezoid-ta.json -o results/a11``).
 It writes ``units.csv``, one line per unit that discharges in the window (its type, twitch, fibres,
 the distance of the centre of its territory from the middle of the grid, the peak-to-peak of its MUAP,
 its recruitment threshold over the level, its discharges, and the RoA and lag of its pair),

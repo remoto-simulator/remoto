@@ -55,7 +55,7 @@ class DynamicTypeLookupTest {
      */
     @Test
     void aSynapseWithoutARowGetsNoDynamicsAndTheTableIsUntouched() throws IOException {
-        Configuration conf = load(SCENARIOS.resolve("remoto-17-default-soleus-contraction.json"));
+        Configuration conf = load(SCENARIOS.resolve("legacy-soleus-contraction.json"));
         List<String> before = rows(conf);
         assertThat(before).as("the soleus scenario has rows of synaptic dynamics").isNotEmpty();
 

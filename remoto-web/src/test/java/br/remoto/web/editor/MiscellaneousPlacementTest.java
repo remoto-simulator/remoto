@@ -34,7 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class MiscellaneousPlacementTest {
 
     private static final Path CENARIO =
-            Path.of("..", "scenarios", "remoto-24-isb-2013-stretch-reflex.json");
+            Path.of("..", "scenarios", "legacy-isometric-contraction-four-muscles.json");
 
     /** Where each constant is now: the screen and, in it, the part of the constants, which holds for all. */
     private static final Map<String, List<String>> TELAS = new LinkedHashMap<>();

@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.within;
  *
  * <p>The original built the modulating signal from the stimulus fields, ten lines below where it
  * read the modulating ones. {@code NerveStimulation.step} uses {@code period = 1000 / (freq +
- * signal.value(t))}, so {@code projectfr-antidromic-stimulation}, which declares 60 Hz and 20 mA
+ * signal.value(t))}, so {@code legacy-antidromic-stimulation}, which declares 60 Hz and 20 mA
  * with a constant modulation of +60 Hz from 200 to 300 ms, stimulated at 80 Hz from 100 to 300 ms:
  * 60 Hz plus the 20 mA of the stimulus. Found by the test campaign on 2026-11-30 (17 pulses 12.50 ms
  * apart). Engine suffix {@code nrv1}.
@@ -38,7 +38,7 @@ class NerveModulationTest {
 
     private NerveVO antidromicNerve() throws IOException {
         Scenario s = mapper.readValue(
-                Files.readAllBytes(Path.of("..", "scenarios", "projectfr-antidromic-stimulation.json")), Scenario.class);
+                Files.readAllBytes(Path.of("..", "scenarios", "legacy-antidromic-stimulation.json")), Scenario.class);
         Configuration conf = LegacyConfigurations.load(LegacyJson.toConfig(s.legacy()));
         for (Object o : conf.getAllNerves()) {
             NerveVO n = (NerveVO) o;

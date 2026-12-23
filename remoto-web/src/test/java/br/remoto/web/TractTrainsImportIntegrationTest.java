@@ -165,7 +165,7 @@ class TractTrainsImportIntegrationTest {
     }
 
     private String copyAs(String username) throws Exception {
-        MvcResult r = mvc.perform(post("/api/scenarios/public/remoto-17-default-soleus-contraction/copy")
+        MvcResult r = mvc.perform(post("/api/scenarios/public/legacy-soleus-contraction/copy")
                         .session(session(username)).with(csrf()))
                 .andExpect(status().isCreated()).andReturn();
         return JsonPath.read(r.getResponse().getContentAsString(), "$.id");

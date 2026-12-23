@@ -27,36 +27,36 @@ class LegacyCommandWindowsTest {
     @Test
     void aScenarioDrivenOnlyByTractsHasNoWindow() throws IOException {
         // the descending commands of scenario 17 are all "none": the tracts fire for the whole run
-        assertThat(LegacyCommandWindows.lastEnd(scenario("remoto-17-default-soleus-contraction.json"))).isEmpty();
+        assertThat(LegacyCommandWindows.lastEnd(scenario("legacy-soleus-contraction.json"))).isEmpty();
     }
 
     @Test
     void aDescendingCommandEndsAtItsTfin() throws IOException {
-        assertThat(LegacyCommandWindows.lastEnd(scenario("remoto-42-jn-watanabe-and-kohn-2015.json")))
+        assertThat(LegacyCommandWindows.lastEnd(scenario("legacy-command-20-hz-modulated.json")))
                 .isEqualTo(OptionalDouble.of(15000));
     }
 
     @Test
     void anActiveInjectedCurrentEndsAtItsTfin() throws IOException {
-        assertThat(LegacyCommandWindows.lastEnd(scenario("demo-2-ramp-mg.json"))).isEqualTo(OptionalDouble.of(6000));
+        assertThat(LegacyCommandWindows.lastEnd(scenario("legacy-current-ramp-mg.json"))).isEqualTo(OptionalDouble.of(6000));
     }
 
     @Test
     void anActiveNerveEndsAtItsStop() throws IOException {
         // the conditioning stimulus of the H reflex: 25 ms of stimulation in a 100 ms run
-        assertThat(LegacyCommandWindows.lastEnd(scenario("ia880-h-reflex-conditioning.json")))
+        assertThat(LegacyCommandWindows.lastEnd(scenario("legacy-h-reflex-conditioned.json")))
                 .isEqualTo(OptionalDouble.of(25));
     }
 
     @Test
     void aJointAngleSignalInTheSettingsEndsAtItsTfin() throws IOException {
-        assertThat(LegacyCommandWindows.lastEnd(scenario("estiramento-tornozelo.json")))
+        assertThat(LegacyCommandWindows.lastEnd(scenario("legacy-stretch-reflex.json")))
                 .isEqualTo(OptionalDouble.of(1000));
     }
 
     @Test
     void aScenarioWithoutTheLegacyConfigurationHasNoWindow() throws IOException {
-        Scenario s = scenario("remoto-42-jn-watanabe-and-kohn-2015.json");
+        Scenario s = scenario("legacy-command-20-hz-modulated.json");
         Scenario bare = new Scenario(s.id(), s.name(), s.description(), s.schemaVersion(), s.seed(), s.durationMs(),
                 s.stepMs(), s.engine(), null);
         assertThat(LegacyCommandWindows.lastEnd(bare)).isEmpty();
@@ -69,15 +69,15 @@ class LegacyCommandWindowsTest {
      */
     @Test
     void theFirstStartIsTheEarliestOfTheTimedInputs() throws IOException {
-        assertThat(LegacyCommandWindows.firstStart(scenario("remoto-42-jn-watanabe-and-kohn-2015.json")))
+        assertThat(LegacyCommandWindows.firstStart(scenario("legacy-command-20-hz-modulated.json")))
                 .as("the AM descending command CM_ext: TINI 3000").isEqualTo(OptionalDouble.of(3000));
-        assertThat(LegacyCommandWindows.firstStart(scenario("ia880-h-reflex-conditioning.json")))
+        assertThat(LegacyCommandWindows.firstStart(scenario("legacy-h-reflex-conditioned.json")))
                 .as("both nerves: START 20").isEqualTo(OptionalDouble.of(20));
-        assertThat(LegacyCommandWindows.firstStart(scenario("estiramento-tornozelo.json")))
+        assertThat(LegacyCommandWindows.firstStart(scenario("legacy-stretch-reflex.json")))
                 .as("the joint-angle signal of the settings: tini 700").isEqualTo(OptionalDouble.of(700));
-        assertThat(LegacyCommandWindows.firstStart(scenario("demo-2-ramp-mg.json")))
+        assertThat(LegacyCommandWindows.firstStart(scenario("legacy-current-ramp-mg.json")))
                 .as("the injected ramp: TINI 0").isEqualTo(OptionalDouble.of(0));
-        assertThat(LegacyCommandWindows.firstStart(scenario("remoto-17-default-soleus-contraction.json")))
+        assertThat(LegacyCommandWindows.firstStart(scenario("legacy-soleus-contraction.json")))
                 .as("no timed input, no start").isEmpty();
     }
 }

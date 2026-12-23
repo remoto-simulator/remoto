@@ -42,7 +42,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 @ActiveProfiles("dev")
 class BatchIntegrationTest {
 
-    private static final String SCENARIO = "projectfr-h-reflex-m-wave";
+    private static final String SCENARIO = "legacy-h-reflex-m-wave";
     private static final int REPETITIONS = 3;
     private static final List<String> MEASURES = List.of("M=p2p(emg-SOL,7,25)", "count(disparos-SOL)",
             "rate(disparos-SOL-Ia)", "max(forca-SOL)");

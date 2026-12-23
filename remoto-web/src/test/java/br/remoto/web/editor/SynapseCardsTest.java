@@ -39,7 +39,7 @@ class SynapseCardsTest {
 
     @Test
     void everyFieldOfTheListIsInOneCard() {
-        for (String id : List.of("modelo-completo", "demo-2-ramp-mg", "ia880-h-reflex-conditioning")) {
+        for (String id : List.of("legacy-full-model", "legacy-current-ramp-mg", "legacy-h-reflex-conditioned")) {
             LegacyEditor e = editor(id);
             for (String pool : List.of(ReMoto.SOL, ReMoto.TA, ReMoto.IN_ext, ReMoto.IN_flex)) {
                 for (String filter : List.of(ReMoto.ALL, ReMoto.ACTIVE)) {
@@ -65,7 +65,7 @@ class SynapseCardsTest {
     /** In the soleus of the complete model: the tracts first, and the dendrite before the soma. */
     @Test
     void theTractsComeFirstAndTheDendriteBeforeTheSoma() {
-        LegacyEditor e = editor("modelo-completo");
+        LegacyEditor e = editor("legacy-full-model");
         ScreenView view = e.view("synapse", Map.of("pool", ReMoto.SOL, "typePre", ReMoto.ALL, "typePos", ReMoto.ALL));
         SynapseCards cards = cards(e, view);
         assertThat(cards.cards()).extracting(SynapseCards.Card::titleKey).containsExactly(
@@ -90,7 +90,7 @@ class SynapseCardsTest {
     /** An interneuron has a single compartment: no column to choose it, and no part titles. */
     @Test
     void onAnInterneuronTheCardsHaveNoCompartments() {
-        LegacyEditor e = editor("modelo-completo");
+        LegacyEditor e = editor("legacy-full-model");
         ScreenView view = e.view("synapse", Map.of("pool", ReMoto.IN_ext, "typePre", ReMoto.ALL, "typePos", ReMoto.ALL));
         SynapseCards cards = cards(e, view);
         assertThat(cards).isNotNull();

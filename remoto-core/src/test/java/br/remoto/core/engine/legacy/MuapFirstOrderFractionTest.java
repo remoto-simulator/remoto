@@ -26,7 +26,7 @@ import static org.assertj.core.api.Assertions.within;
  */
 class MuapFirstOrderFractionTest {
 
-    private static final String M_WAVE = "projectfr-h-reflex-m-wave";
+    private static final String M_WAVE = "legacy-h-reflex-m-wave";
 
     /** Without the key the curves alternate by the parity of the index; 0.5 is the same and is not stored. */
     @Test

@@ -22,7 +22,7 @@ servidor, em `/simulator/swagger-ui.html` (a descrição OpenAPI, em `/simulator
   espaço ou de pedidos por minuto foi atingido.
 - **Códigos.** Cenários, simulações e lotes têm códigos de 26 letras e números
   (`01M95PQK3GVEKYXW4RFKZWJTTD`). Os cenários públicos são identificados pelo nome do arquivo
-  (`projectfr-h-reflex-m-wave`).
+  (`legacy-h-reflex-m-wave`).
 
 ## A área
 
@@ -113,7 +113,7 @@ Enviar o cenário do reflexo H, esperar e baixar o EMG, com `curl`:
 B=http://localhost:8081/simulator
 curl -s -c jar -b jar $B/api/me
 T=$(awk '$6=="XSRF-TOKEN"{print $7}' jar)
-curl -s -c jar -b jar -H "X-XSRF-TOKEN: $T" -H "Content-Type: application/json" -d '{"publicScenarioId":"projectfr-h-reflex-m-wave"}' $B/api/runs
+curl -s -c jar -b jar -H "X-XSRF-TOKEN: $T" -H "Content-Type: application/json" -d '{"publicScenarioId":"legacy-h-reflex-m-wave"}' $B/api/runs
 curl -s -b jar $B/api/runs/CODIGO
 curl -s -b jar -o emg.csv $B/api/runs/CODIGO/results/emg-SOL.csv
 ```

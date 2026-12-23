@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class HillShortRangeStiffnessOptionTest {
 
     /** A scenario with Hill muscles and a descending command: the soleus is active. */
-    private static final String HILL = "ankle-position-perturbations";
+    private static final String HILL = "legacy-ankle-perturbations";
     private static final List<Double> DE_GROOTE = List.of(280.0, 0.0057, 100.0);
 
     /** Gamma 0 is the original, bit for bit: 300 ms of the scenario with it and without the key. */

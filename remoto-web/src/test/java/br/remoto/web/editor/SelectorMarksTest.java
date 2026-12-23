@@ -30,7 +30,7 @@ class SelectorMarksTest {
     /** The ramp of the MG: the injected current opens on the MG, the only pool marked. */
     @Test
     void theInjectedCurrentOpensOnThePoolWithTheCurrent() {
-        LegacyEditor e = editor("demo-2-ramp-mg");
+        LegacyEditor e = editor("legacy-current-ramp-mg");
         Map<String, String> opening = e.opening("injectedCurrent");
         assertThat(opening).containsEntry("pool", "MG");
         ScreenView.Selector pool = pool(e.view("injectedCurrent", opening));
@@ -45,7 +45,7 @@ class SelectorMarksTest {
     /** The screens of parameters mark the pools that exist, and open on the first of them. */
     @Test
     void theParametersOpenOnAPoolThatExists() {
-        LegacyEditor e = editor("demo-2-ramp-mg");
+        LegacyEditor e = editor("legacy-current-ramp-mg");
         assertThat(e.opening("motoneuron")).containsEntry("pool", "MG");
         assertThat(pool(e.view("motoneuron", Map.of())).marked()).containsExactly("MG");
     }
@@ -53,7 +53,7 @@ class SelectorMarksTest {
     /** With the default marked, or nothing marked, the page opens as it always did. */
     @Test
     void whenTheDefaultIsOnOrNothingIsNothingMoves() {
-        LegacyEditor e = editor("ia880-h-reflex-conditioning");
+        LegacyEditor e = editor("legacy-h-reflex-conditioned");
         assertThat(e.opening("motoneuron")).as("the soleus exists").isEmpty();
         assertThat(e.opening("injectedCurrent")).as("no current at all").isEmpty();
         assertThat(pool(e.view("injectedCurrent", Map.of())).marked()).isEmpty();

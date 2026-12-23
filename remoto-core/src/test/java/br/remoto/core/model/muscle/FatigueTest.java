@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.within;
  * <p>The units are the middle unit of each type of the medial gastrocnemius of the public scenarios,
  * whose pool runs from S to FF with the values of each type merged with those of the next at the
  * border (JointFactory): the contraction time, the saturation and the twitch–tetanus ratio of the
- * scenario {@code fatigue-mg-stimulation}, and its fatigabilities. They were calibrated so that the
+ * scenario {@code legacy-fatigue-mg}, and its fatigabilities. They were calibrated so that the
  * middle unit of each type has an index of 0.995 (S), 0.90 (FR) and 0.10 (FF), the ends of Potvin and
  * Fuglevand (2017) and the class of Burke in which they fall; the test pins that the calibration
  * holds, and what does not follow from it: the first and the last unit of each type stay in the
@@ -30,7 +30,7 @@ class FatigueTest {
 
     private static final double STEP = 0.05;
 
-    /** The fatigabilities of {@code fatigue-mg-stimulation} (1/s). */
+    /** The fatigabilities of {@code legacy-fatigue-mg} (1/s). */
     static final double S = 6.5e-5;
     static final double FR = 0.00169;
     static final double FF = 0.0186;

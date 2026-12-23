@@ -66,23 +66,25 @@ class Table:
 
 def scenario_file(path: str | Path) -> Path:
     """The path of a scenario file. One that is not there and has the name of a public scenario that left
-    says what to use instead and the last release that has it (issue #195), as the server and the
-    command line do. ``former_scenarios.json`` is a copy of the table they read."""
+    (issue #195) or was renamed (issue #193) says what to use now and the last release that has it, as the
+    server and the command line do. ``former_scenarios.json`` is a copy of the table they read."""
     path = Path(path)
     if not path.exists():
         table = json.loads(Path(__file__).with_name("former_scenarios.json").read_text(encoding="utf-8"))
         name = path.name.removesuffix(".json")
         for former in table["scenarios"]:
             if former["id"] == name:
-                raise FileNotFoundError(f"{path}: the scenario {name} ({former['code']}) was withdrawn. Use {former['use']} "
-                                        f"instead. The last release that has it is {former['lastRelease']}.")
+                said = (f"is now called {former['use']}. The last release with the old name is"
+                        if former["reason"] == "renamed" else
+                        f"was withdrawn. Use {former['use']} instead. The last release that has it is")
+                raise FileNotFoundError(f"{path}: the scenario {name} ({former['code']}) {said} {former['lastRelease']}.")
     return path
 
 
 class Scenario:
     """A scenario file, loaded to be read, changed and run.
 
-    >>> s = Scenario.load("scenarios/remoto-17-default-soleus-contraction.json")
+    >>> s = Scenario.load("scenarios/legacy-soleus-contraction.json")
     >>> s.duration_ms = 500
     >>> s.seed = 3
     >>> s.table("NEURON_TYPE").rows(CD_NUCLEUS="SOL")
