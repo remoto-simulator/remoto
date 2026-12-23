@@ -224,6 +224,22 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   section opened by its link, or by a result of the search, stopped with its first lines behind the
   bar. The pages now leave room for the whole bar at that width.
 
+### Known limits
+
+What this release does not do well, for whoever compares its results with people. The corrections are
+planned in the epic (issue #187).
+
+- **Persistent inward current:** with it on, the pool still shows no ΔF, because the calcium threshold of
+  the tables is far below the firing threshold (issue #186). The public scenarios with the pulse
+  membrane have it off.
+- **Golgi tendon organ:** its filter takes the step in ms where the source writes it in seconds, as in the
+  original program. The steady rate is right, but the adaptation after a change of force takes
+  milliseconds in place of seconds. It counts in the scenarios with Ib synapses.
+- **Muscle spindle:** the chain fiber has no gain, as in the original program, so it adds nothing to the Ia
+  and II afferents (section 6.1 of the model notes).
+- **Clones marked *updated, not compared*:** 37 calibrated clones use the profile of the ankle and were
+  never compared with people. The next release should withdraw most of them (issue #195).
+
 ## 4.8.0 (2026-12-22, 9:55 AM UTC-03:00)
 
 Archived on Zenodo: [10.5281/zenodo.25527217](https://doi.org/10.5281/zenodo.25527217).
