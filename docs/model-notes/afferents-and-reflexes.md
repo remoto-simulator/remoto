@@ -12,8 +12,8 @@ notes, so a section cited here and not found here is in the
   of the cat and the rat, the shape of the ramp, the plateau and the release reproduces; the effect of
   the history of the stretch is absent (section 22).
 - Under perturbations of the position of the ankle, the intrinsic stiffness is less than half that of
-  people and the reflex gain 2.3 times theirs (section 25). With the short-range stiffness of the
-  cross-bridges, an option, the stiffness reaches that of people and the gain falls below it (section
+  people and the reflex gain 2.7 times theirs (sections 25 and 25.6). With the short-range stiffness of
+  the cross-bridges, an option, the stiffness reaches that of people and the gain falls below it (section
   25.1).
 - The M1 is later, larger and more dependent on the velocity than in people. Without the mass of the
   intrafusal fibres, an option, its size in the soleus is inside their range; its latency is not
@@ -26,6 +26,8 @@ notes, so a section cited here and not found here is in the
 
 - `hillShortRangeStiffness` and `spindleMass` are off by default. A study of perturbations has to say
   which it used, since each one moves the stiffness, the gain and the M1 together.
+- To identify the stiffness and the reflex gain in a window cut out of a contraction, use
+  `parallel_cascade` with `center=True`: without it the mean of the torque adds to both (section 25.6).
 - Do not use the spindle for an effect of the previous stretch: the model has none.
 - The group II fibres are as irregular as the Ia ones, whatever their declared order says (section 5).
 - An Ia rate of hundreds of spikes/s in results of engines before `hill1` came from the muscle, and not
@@ -331,6 +333,9 @@ fibres of the model through a term in `|v|^0.3` (section 6). **What does not.**
 
 ## 25. Intrinsic stiffness and reflex gain against perturbations of the position of the ankle, and the M1 and M2 reflexes
 
+**The K and the G of this section carry an error of the identification, larger with a larger mean torque:
+section 25.6 measures both sides again and says what changes.**
+
 **What is compared (issue #102).** Two studies of the group of van 't Veld, on the same device: the
 subject seated, the knee at 150°, the right foot on a plate that a motor turns about the ankle. In
 van 't Veld et al. (2021a; 4TU.ResearchData, collection 5281478, CC BY 4.0,
@@ -502,6 +507,9 @@ time. The tibialis anterior. The EMG of 2021a, left out here, is compared in sec
 
 ### 25.1 The short-range stiffness of the cross-bridges
 
+**The K and the G of this section carry an error of the identification, larger with a larger mean torque:
+section 25.6 measures both sides again and says what changes.**
+
 **The hypothesis, tested (issue #144).** That the intrinsic stiffness of ReMoto is below that of the
 people because its Hill muscle has no short-range stiffness of the cross-bridges was, above, a
 hypothesis. Two measures on the Hill muscle as it is confirm it. They were made with engine `srs1`
@@ -655,6 +663,9 @@ decision of the authors.
 No default of the model was changed.
 
 ### 25.2 The reflex gain and the M1, stage by stage
+
+**The K and the G of this section carry an error of the identification, larger with a larger mean torque:
+section 25.6 measures both sides again and says what changes.**
 
 **The hypothesis of the gain, tested (issue #145).** The section above leaves a hypothesis open: G is
 large because the activation of E8 is itself reflex, rather than because of the strength of the
@@ -1138,6 +1149,9 @@ decision of the authors.
 
 ### 25.5 Where the excess of the velocity arises, and the mass of the spindle
 
+**The K and the G of this section carry an error of the identification, larger with a larger mean torque:
+section 25.6 measures both sides again and says what changes.**
+
 **What is asked (issue #154).** Over its first 10 ms, the M1 of ReMoto grows with the acceleration
 of the ramp as in the people, and with its velocity much more than in them (sections 25.2 and 25.3).
 Three hypotheses were left open:
@@ -1304,6 +1318,75 @@ twelve trials; and the EMG of 2021a.
 
 No default of the model was changed, and the public scenarios keep their references. Whether E8, or a
 clone of it, should carry the spindle without the mass is the decision of the authors.
+
+### 25.6 The mean of the torque in the identification: K and G of both sides measured again
+
+**The defect.** `parallel_cascade` passes the torque through a high-pass of 0.033 Hz that starts from zero. A
+torque with a mean enters it as a step, and the transient outlasts the 2 s left to the filters. The device
+filters without a break and has no such start; a window of 20 s cut out of a contraction has. Every K and G of
+sections 25 to 25.5 and 37.6, of the people and of ReMoto, was measured so.
+
+**What it adds.** The identification is linear in the torque, so the error is the mean of the torque in the
+window times a constant of the perturbation: with that of E8, 1.03 N·m/rad to K and 0.76 N·m·s/rad to G for each
+N·m of plantar flexion. The torque of ReMoto that enters it includes the passive one, −2.79 N·m at rest: for −4.30 N·m from
+rest it is −7.09, against −4.91 in the people, so the error is larger in ReMoto. With the perturbation times 0.5 and
+0.25 the constants grow to 3.6 and 9.4 in K and 1.3 and 2.5 in G.
+
+**The correction** takes the mean of the torque over the window out first (`center=True` in
+`parallel_cascade`; False, the default, keeps the numbers of before).
+
+- **On a known joint** (40 N·m/rad, a reflex gain of 10, the perturbation of E8, 20 s), G is 9.4 with a mean
+  torque of 0, 13.2 at −5 and 14.8 at −7 N·m; with the correction, 9.1 in the three.
+- **In the 100 periods of the people at −5 N·m**, against the same 18 s with the filters started 40 s before the window,
+  where the transient is gone, G is off by a median of +2.94 without the correction and −0.41 with it, and K
+  by +6.7 and +0.1. The medians of the subjects come to those of the device, 7.98 (5.28–18.40) and 87.2
+  (61.8–94.1).
+
+| people, median of the subjects (range); the lowest period of each | before | corrected |
+|---|---|---|
+| K at −5 N·m, N·m/rad | 90.9 (75.9–105.2); 45.7–90.3 | 85.3 (66.2–96.4); 40.2–80.3 |
+| G at −5 N·m, N·m·s/rad | 10.94 (8.15–19.60); 2.36–15.21 | 7.46 (4.86–17.06); −0.9–12.9 |
+| K at 0 N·m | 51.6 (31.9–79.9); 20.1–55.6 | 51.6 (32.0–80.1); 21.2–55.7 |
+| G at 0 N·m | 6.11 (3.81–16.67); 0.47–11.00 | 6.09 (3.58–17.47); 0.6–10.9 |
+
+ReMoto needs no new run: the torque of each is in the tables above. The runs of E18 were measured directly too, and agree
+with the arithmetic within 0.02.
+
+| ReMoto | torque from rest, N·m | K before → corrected | G before → corrected | G against the people at −5 N·m (4.86–17.06) |
+|---|---|---|---|---|
+| E8 as published | −4.30 | 37.1 → 29.8 | 25.5 → 20.1 | above every subject, 2.7 times the median |
+| rest, no command | +0.37 | 18.1 → 15.6 | 1.87 → 0.03 | — |
+| fusimotor drive, no command | −5.05 | 36.1 → 28.0 | 39.4 → 33.5 | above |
+| short-range stiffness, τ = 30, 100, 300 ms (25.1) | −4.29 | 89.7, 116.5, 128.4 → 82.4, 109.2, 121.1 | 3.60, 5.88, 8.05 → −1.8, 0.5, 2.7 | below |
+| Ia synapses × 0.55 (25.2) | −4.59 | 33.1 → 25.5 | 12.1 → 6.5 | inside |
+| Ia synapses × 0.5, two seeds | −4.42, −4.07 | 37.5, 38.0 → 30.1, 30.9 | 10.1, 9.1 → 4.6, 3.9 | below, just |
+| Ia synapses × 0.25 | −4.42 | 35.1 → 27.7 | 4.85 → −0.6 | below |
+| Ia synapses off, 72 spikes/s | −4.30 | 29.5 → 22.2 | 3.46 → −1.9 | — |
+| perturbation × 0.5, two seeds | −4.08, −3.96 | 60.6, 50.9 → 35.8, 26.5 | 14.7, 17.3 → 5.5, 8.2 | — |
+| perturbation × 0.25, two seeds | −4.01, −3.65 | 95.1, 98.0 → 31.0, 37.3 | 22.8, 20.3 → 5.8, 4.2 | — |
+| without the mass of the spindle, three seeds (25.5) | −5.00, −4.73, −4.99 | 37.2, 35.1, 35.0 → 29.2, 27.4, 27.0 | 11.7, 11.4, 12.1 → 5.8, 5.7, 6.2 | inside, below the median |
+| E18, two seeds (37.6) | −4.25, −3.98 | 39.9, 32.9 → 32.7, 26.0 | 7.8, 8.4 → 2.5, 3.3 | below every subject |
+
+**What stays.**
+- The stiffness of ReMoto is below that of every subject, now below the lowest period of each at both
+  torques: 29.8 against 40.2–80.3, and 15.6 against 21.2–55.7.
+- The reflex gain of E8 is above that of every subject, and the short-range stiffness takes it below them, with K in
+  the range for τ = 30 ms and above it for 100 and 300.
+- Without the mass of the spindle G is inside the range, and with the synapses at 0.55.
+
+**What changes.**
+- **E18 is below every subject in G**, and not at the lower edge. The profile of the ankle takes the reflex
+  gain of E8 from above the people to below them.
+- **With the synapses at half strength G is just below the range**, and not inside it.
+- **The floor of the method goes away.** The 1.87 of G with the motoneurons silent was the transient: it is 0.03.
+  With a contraction and the synapses off it is −1.9, so a G of about ±2 is not a reflex.
+- **K does not rise as the perturbation shrinks** (section 25.2 had left that open): 26 to 37 in the three
+  sizes. And G does not come back at a quarter of the perturbation: it falls from 20 to between 4 and 8 in both.
+- **G falls with the torque in E8**, and does not stay: 14.4 at −10.05 N·m, against 20.2 at −4.29 (one seed). In the
+  people it goes from 6.09 at 0 N·m to 7.46 at −5.
+
+What section 25.3 finds about the spacing and the seeds compares runs at nearly the same torque, whose error is nearly the
+same; its K, 36.8 to 54.7, corrected is about 30 to 47, still below every subject.
 
 ## 28. Ankle clonus: the oscillation of the stretch reflex
 

@@ -1287,7 +1287,8 @@ CASCADE_RATE_HZ = 2048.0
 
 
 def parallel_cascade(position: Sequence[float], velocity: Sequence[float], torque: Sequence[float], *,
-                     step_s: float, discard_s: float = 2.0, sign: float = 1.0) -> JointImpedance:
+                     step_s: float, discard_s: float = 2.0, sign: float = 1.0,
+                     center: bool = False) -> JointImpedance:
     """The intrinsic stiffness, damping and inertia of a joint and its reflex gain, from a
     perturbation of its position: the parallel cascade of Ludvig and Kearney (2007) as van 't Veld et
     al. (2021a) run it online, in its batch form.
@@ -1311,6 +1312,14 @@ def parallel_cascade(position: Sequence[float], velocity: Sequence[float], torqu
     averaged over the whole window after ``discard_s`` seconds, left to the filters. ``sign`` −1
     gives K and G positive for signals in the convention of the device of 2021a, as the code of the
     group does after the trial.
+
+    ``center`` takes the mean of the torque over the window out before the filters. The high-pass of
+    0.033 Hz starts from zero, so a torque with a mean enters it as a step, whose transient lasts far
+    longer than ``discard_s``: in a window of 20 s it adds to K and to G an amount proportional to the
+    mean (0.76 N·m·s/rad to G for each N·m of plantar flexion with the perturbation of
+    ``ankle-position-perturbations``). The device filters without a break and has no such start.
+    False keeps the numbers of ReMoto before the option (``docs/model-notes/afferents-and-reflexes.md``,
+    section 25.6); for a window cut out of a longer contraction, use True.
     """
     signal = _scipy_signal()
     fs = CASCADE_RATE_HZ
@@ -1321,6 +1330,8 @@ def parallel_cascade(position: Sequence[float], velocity: Sequence[float], torqu
     t = np.asarray(torque, dtype=float)
     if not p.shape == v.shape == t.shape or p.ndim != 1:
         raise ValueError(f"position, velocity and torque differ: {p.shape}, {v.shape}, {t.shape}")
+    if center:
+        t = t - t.mean()
     n0 = int(round(discard_s * fs))
     first = int(np.floor(0.04 / (dt * down))) + 1
     last = int(round((step_s - 0.06) / (dt * down)))

@@ -762,3 +762,16 @@ def test_parallel_cascade_finds_the_delay_of_the_reflex_and_its_sign():
         parallel_cascade(p[:4096], v[:4096], torque[:4096], step_s=0.46)
     with pytest.raises(ValueError):
         parallel_cascade(p, v[:-1], torque, step_s=0.46)
+
+
+def test_parallel_cascade_centered_does_not_depend_on_the_mean_of_the_torque():
+    from pyremoto import parallel_cascade
+
+    p, v, a = _pulse_step()
+    p, v, a = p[:20 * 2048], v[:20 * 2048], a[:20 * 2048]
+    torque = 60.0 * p + 1.0 * v + 0.015 * a
+    at_zero = parallel_cascade(p, v, torque - torque.mean(), step_s=0.46)
+    centered = parallel_cascade(p, v, torque + 7.0, step_s=0.46, center=True)
+    assert (centered.K, centered.G) == pytest.approx((at_zero.K, at_zero.G))
+    # without it the transient of the mean in the high-pass goes into the reflex gain
+    assert abs(parallel_cascade(p, v, torque + 7.0, step_s=0.46).G - at_zero.G) > 1.0

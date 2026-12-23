@@ -784,7 +784,9 @@ intrinsic path is the regression of the torque on the position, the velocity and
 and the reflex gain `G` the sum of the impulse response from the half-wave rectified velocity to the
 torque left, at lags from 44 ms to the length of a step of the perturbation less 60 ms. The signals
 go in at 2048 Hz, the rate of the device, with its filters; the means are taken over the window
-after `discard_s` (2 s) instead of through the filters of 0.033 Hz of the online form. `sign=-1`
+after `discard_s` (2 s) instead of through the filters of 0.033 Hz of the online form. In a window cut
+out of a contraction, as here, pass `center=True`: it takes the mean of the torque out first, which
+otherwise adds to `K` and `G` through the start of the high-pass (29.8 and 20.1 in the run above). `sign=-1`
 gives `K` and `G` positive for the convention of the device and of ReMoto, the torque into plantar
 flexion negative. In ReMoto the angle comes with no velocity, so the velocity is its derivative; in
 the people of van 't Veld et al. the derivative in place of the measured velocity lowers K by 0.3 to

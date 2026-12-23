@@ -1305,7 +1305,9 @@ law.slope, law.low, law.high                        <span class="c"># a PowerLaw
             <code>JointImpedance</code> with <code>K</code>, <code>B</code>, <code>I</code>, <code>G</code> and the
             impulse response of the reflex, from the position, the velocity and the torque at 2048&nbsp;Hz, so that
             a run and the signals of the device are the same measure:
-            <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0).K</code>.</p>
+            <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0, center=True).K</code>,
+            where <code>center</code> takes the mean of the torque out first, which a window cut out of a contraction
+            needs.</p>
           <p class="mt-11"><code>threshold_tracking</code> runs the four protocols of the excitability of nerves on the
             node of Ranvier, with <a href="#threshold-tracking"><code>remoto threshold-tracking</code></a>: a
             <code>ThresholdTracking</code> with the curves as arrays (<code>strength_duration</code>,

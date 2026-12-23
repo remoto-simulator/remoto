@@ -1014,25 +1014,21 @@ angle.
 62 and 70.3 spikes/s. The identification is that of section 25, whose first line gives again the 39.9 and
 7.85 of section 37.6.
 
-| variant | mean torque (N·m) | K (N·m/rad) | G (N·m·s/rad) | K and G with the means taken out |
+| variant | mean torque (N·m) | K (N·m/rad) | G (N·m·s/rad) | K and G as in section 37.6 |
 |---|---|---|---|---|
-| as published | −7.04; −6.77 | 39.9; 32.9 | 7.8; 8.4 | 34.4; 27.9 and 2.2; 2.9 |
-| the arm × 1.25 | −7.06; −6.77 | 38.6; 38.5 | 15.2; 14.5 | 32.8; 34.1 and 9.6; 8.9 |
-| the arm × 1.25 and the forces of A41 | −6.46; −6.24 | 29.4; 31.1 | 11.2; 10.6 | 24.2; 26.1 and 6.0; 5.6 |
-| people at −5 N·m (van 't Veld et al., 2021a) | −4.91 | 90.9 (75.9–105.2) | 10.94 (8.15–19.60) | — |
+| as published | −7.04; −6.77 | 32.7; 26.0 | 2.5; 3.3 | 39.9; 32.9 and 7.8; 8.4 |
+| the arm × 1.25 | −7.06; −6.77 | 31.4; 31.6 | 9.9; 9.3 | 38.6; 38.5 and 15.2; 14.5 |
+| the arm × 1.25 and the forces of A41 | −6.46; −6.24 | 22.8; 24.7 | 6.3; 5.8 | 29.4; 31.1 and 11.2; 10.6 |
+| people at −5 N·m (van 't Veld et al., 2021a) | −4.91 | 85.3 (66.2–96.4) | 7.46 (4.86–17.06) | 90.9 (75.9–105.2) and 10.94 (8.15–19.60) |
+
+The K and the G of the middle columns are without the error that the mean of the torque adds (section 25.6).
 
 - **The longer arm does not bring the stiffness to people.** At the same torque K is as without it, within
   the difference between the two seeds, and less than half of theirs. The same torque asks the muscle for
   less force, and with less force it is less stiff.
-- **It nearly doubles the reflex gain**, which stays inside the range of the people, where that of the clone is at the
-  lower edge. The muscle stretches 1.25 times as much per degree.
-- **These two numbers depend on where the window starts.** The torque enters the high-pass filter of 0.033 Hz
-  with its mean, whose transient outlasts the 2 s left to the filters: starting at 4 s in place of 2, the first
-  line gives a K of 17.8 and a G of 10.9. With the means of the position and of the torque over the window taken
-  out before the identification, K moves over six windows by 2 (seed 1) and 5 (seed 2) in the published variant, and
-  G by 0.5 and 1.3. The comparison between the variants points the same way in both, with G then 3 to 4 times
-  as large with the arm. That with the people uses the method as published; theirs come
-  from windows of 60 s, and the effect of the transient on them was not measured.
+- **It takes the reflex gain into the range of the people.** As published E18 is below every subject; with the
+  arm it is 3 to 4 times as large, above their median and inside their range, and with the forces of A41 too, inside and
+  below the median. The muscle stretches 1.25 times as much per degree.
 
 **Where it would be consistent to turn it on:**
 
@@ -1040,7 +1036,7 @@ angle.
 |---|---|---|
 | A41 | no | with 38 N/cm² the torque at 0° leaves the range the tension was chosen for |
 | calibrated clones with the ankle fixed and the SOCDS muscle | no | the arm only multiplies the torque: spikes, forces, EMG and fractions of the maximum stay, and the absolute torque, already high with 61 N/cm², goes 25% further from people (A21) |
-| E18 | no | at the same torque it does not raise the stiffness, the measure that is low, and it nearly doubles the reflex gain |
+| E18 | no, provisional | in its favour, the reflex gain enters the range of people; against, the stiffness does not move, the gain can enter it by other paths (the strength of the Ia synapses, the mass of the spindle), and with 61 N/cm² the maximal torque of the clone, already high, would rise by 25%. The arm alone would be a fit to one measure |
 | position task and clonus (E13 to E16, E19, E20, the ageing position task) | no | the muscles act on the joint by force times the square of the arm, 1.56 times with the 61 N/cm²; their commands and gains were found with the present arm (not run) |
 | imposed ankle with the Hill muscle (E11, E12, E17) | no | E17 sets the stretch of the muscle by the angle, so the option would change the stretch it is compared at; E11 is of the tibialis anterior; E12 holds a torque with a command found for the present arm (not run) |
 | the other public scenarios | no | they carry the arms of the works they come from |

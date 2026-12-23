@@ -1294,7 +1294,9 @@ law.slope, law.low, law.high                        <span class="c"># um PowerLa
             van 't Veld et al. (2021) a rodam no aparelho deles, na forma em lote: um <code>JointImpedance</code> com
             <code>K</code>, <code>B</code>, <code>I</code>, <code>G</code> e a resposta ao impulso do reflexo, a partir
             da posição, da velocidade e do torque a 2048&nbsp;Hz, para que uma corrida e os sinais do aparelho sejam a
-            mesma medida: <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0).K</code>.</p>
+            mesma medida: <code>parallel_cascade(pos, np.gradient(pos, 1 / 2048), torque, step_s=0.46, sign=-1.0, center=True).K</code>,
+            em que o <code>center</code> tira antes a média do torque, o que uma janela recortada de uma contração
+            pede.</p>
           <p class="mt-11">O <code>threshold_tracking</code> roda os quatro protocolos da excitabilidade de nervos no nó de
             Ranvier, com o <a href="#threshold-tracking"><code>remoto threshold-tracking</code></a>: um
             <code>ThresholdTracking</code> com as curvas em vetores (<code>strength_duration</code>,

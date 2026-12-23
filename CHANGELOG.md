@@ -20,12 +20,17 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Added
 
+- **pyremoto: `parallel_cascade(..., center=True)`** takes the mean of the torque out before the high-pass of
+  0.033 Hz, whose start added to the stiffness and to the reflex gain an amount proportional to that mean. The
+  default keeps the numbers of before. Section 25.6 of the model notes measures the people of van 't Veld et
+  al. (2021a) and ReMoto again: the stiffness stays below people and the gain of E8 above, E18 passes to below them,
+  and four rows of the validity matrix change their numbers.
 - **The scale of the moment arm at the ankle, as an option** (issue #176, engine suffix `mas1`). The new
   setting `momentArmScale`, per muscle, and the field *Scale of the moment arm* of the *Muscles and Tendons*
   screen: the arm of the muscle times a factor, and the change of its length from 0° times the same factor.
   With 1.25 the triceps surae has the mean arm of Klein et al. (1996). No scenario uses it: in A41 the
   torque at 0° goes from 99 to 124 N·m (Hill) and from 113 to 141 (SOCDS), above the target of the clone, and
-  in E18, at the same torque, the reflex gain nearly doubles and the stiffness does not rise (section 23.12 of the model notes). No reference changed.
+  in E18, at the same torque, the reflex gain rises into the range of people and the stiffness does not (section 23.12 of the model notes). No reference changed.
 - **Public scenario A42, `recruitment-triceps-coherence-noise-30-calibrated`** (issue #179): the
   triceps surae of A28 at 30% MVC with a noise of each motoneuron of its own (125 inputs/s, `GMAX`
   9000) and a slow input of 7% of the rate, three quarters of it common to the three muscles. In

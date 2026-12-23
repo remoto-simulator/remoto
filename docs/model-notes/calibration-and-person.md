@@ -748,7 +748,8 @@ E16) it becomes a constant rate in the same process, as A30 to A33 did.
   perturbation, at 2048 Hz, seed 1) gives an intrinsic stiffness K of 39.9 N·m/rad and a reflex gain
   G of 7.85 N·m·s/rad, against 37.1 and 25.5 in E8; the people of van 't Veld et al. (2021a) have
   90.9 (75.9–105.2) and 10.94 (8.15–19.60) at −5 N·m. With the profile G falls to 0.31 of that of E8,
-  below the median of the people and just below their range, and K stays below it. This is one run
+  below the median of the people and just below their range, and K stays below it. Without the error that
+  the mean of the torque adds (section 25.6) K is 32.7 and G 2.5, below every subject (4.86–17.06). This is one run
   of one seed, and no row of the matrix measures the clone yet (step 5 of the issue).
 - **E19: the depression of the Ia synapses takes the clonus.** Copies of E9 with the 660 nS and one
   value of the profile put back to that of E9 (seed 1):
