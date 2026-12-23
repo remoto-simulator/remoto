@@ -55,7 +55,7 @@ public record RemotoProperties(
             @DefaultValue("0") int slots,
             @DefaultValue("2") int maxActivePerUser,
             @DefaultValue("20") int maxQueuedPerUser,
-            @DefaultValue("20") int maxPerOrigin,
+            @DefaultValue("60") int maxPerOrigin,
             @DefaultValue("200") int maxQueuedTotal,
             @DefaultValue("0") int threadsPerRun,
             @DefaultValue("0.8") double memoryFraction,

@@ -90,6 +90,7 @@
       <a href="#task-5">5. Perda de motoneurônios</a>
       <a href="#task-6">6. Espasticidade</a>
       <a href="#task-7">7. Desmielinização</a>
+      <a href="#teacher">Para o professor</a>
       <a href="#class-notes">Dicas</a>
     </span>
   </nav>
@@ -645,21 +646,111 @@
       </div>
     </section>
 
+    <section class="sec" id="teacher">
+      <div class="sec-no"><b>&middot;</b>Para o professor</div>
+      <div class="sec-body">
+        <h2>Como usar com uma turma</h2>
+        <div class="prose">
+          <p class="lead">Uma turma divide os processadores de um só servidor. O que decide se uma tarefa cabe na aula é a
+            espera do último aluno, não o tempo de uma simulação.</p>
+        </div>
+        <div class="tbl-wrap mw-58 mt-14">
+          <table>
+            <caption><b>Tabela 2</b>Tempo de uma simulação de cada tarefa, e de uma simulação para cada um de 30 alunos, em
+              2 processadores de um notebook (Intel Core i5-10210U).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tarefa</th>
+                <th scope="col" class="num">Simulado</th>
+                <th scope="col" class="num">Um aluno sozinho</th>
+                <th scope="col" class="num">Turma de 30</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Rampa de corrente</td>
+                <td class="num">6 s</td>
+                <td class="num">1 min 46 s</td>
+                <td class="num">36 min</td>
+              </tr>
+              <tr>
+                <td>2. Comando descendente</td>
+                <td class="num">5 s</td>
+                <td class="num">2 min 1 s</td>
+                <td class="num">1 h</td>
+              </tr>
+              <tr>
+                <td>3. Curva H e M</td>
+                <td class="num">50 ms</td>
+                <td class="num">13 s</td>
+                <td class="num">3 min</td>
+              </tr>
+              <tr>
+                <td>4. Inibição recíproca</td>
+                <td class="num">100 ms</td>
+                <td class="num">11 s</td>
+                <td class="num">2 min</td>
+              </tr>
+              <tr>
+                <td>5. Perda de motoneurônios</td>
+                <td class="num">200 ms</td>
+                <td class="num">22 s</td>
+                <td class="num">9 min</td>
+              </tr>
+              <tr>
+                <td>6. Espasticidade, teste do clônus</td>
+                <td class="num">6 s</td>
+                <td class="num">6 min 8 s</td>
+                <td class="num">mais de 1 h 30 min</td>
+              </tr>
+              <tr>
+                <td>7. Desmielinização, força</td>
+                <td class="num">12 s</td>
+                <td class="num">mais de 40 min</td>
+                <td class="num">mais de 10 h</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose mt-14">
+          <p>Cada tempo é de uma simulação de um cenário, e as tarefas 5 a 7 comparam dois ou mais. O tempo de um aluno é o da
+            linha de comando, com a abertura do programa. O da turma nas tarefas 3 a 5 vem de um ensaio com 30
+            navegadores que clicam em <b>Rodar</b> em até 10 segundos: é a espera do último. Nas tarefas 1 e 2 é quinze
+            vezes o tempo de duas simulações lado a lado, e nas tarefas 6 e 7 é o mínimo possível, pelo tempo de uma
+            simulação. Outro computador dá outros tempos, e
+            com mais processadores mais alunos são atendidos ao mesmo tempo.</p>
+          <ul>
+            <li><b>O que cabe na aula:</b> as tarefas 3, 4 e 5 e os reflexos H da tarefa 6 (50 ms, como na tarefa 3), com
+              todos rodando. Em duplas há metade das simulações na fila, e a espera cai para perto da metade.</li>
+            <li><b>Rode as longas antes da aula:</b> as tarefas 1 e 2, o teste do clônus da tarefa 6 e a força da tarefa 7.
+              Depois distribua o resultado: <b>Exportar (ZIP)</b>, na página do resultado, salva a simulação inteira num
+              arquivo (36 MB na tarefa 2), e cada aluno o abre com <b>Importar…</b>, em <i>Minhas
+                simulações</i>, com os mesmos gráficos e sem espera. Trinta cópias desse arquivo ocupam cerca de 1 GB do
+              servidor: faça isso num servidor seu, ou com uma cópia para cada grupo.</li>
+            <li><b>Ou encurte a simulação:</b> numa cópia editável, diminua a <i>Duração</i> em <i>Simulação &rarr; Duração e
+                passo</i>. A tarefa 2 funciona com 2 s: a partir de 1 s, a força média fica a menos de 1% da dos 5 s,
+              mas o CV, lido numa janela menor, sai em 1,5% e não 1,9%. Na tarefa 1 a corrente sobe durante
+              4 s, então uma simulação mais curta pede também uma rampa mais curta. As respostas das tarefas 5 a 7 são as da duração inteira.</li>
+            <li><b>Use um computador da sala como servidor:</b> inicie o ReMoto nele (<a href="../#local">na sua
+                máquina</a>), e os alunos abrem <code>http://&lt;nome do computador&gt;:8081/simulator/</code>. O firewall
+              precisa liberar a porta 8081. Assim a turma não divide a fila do servidor público com ninguém.</li>
+            <li><b>Os limites:</b> uma turma costuma chegar ao servidor por um endereço só, e por padrão um servidor aceita 60
+              simulações rodando ou na fila a partir do mesmo endereço, duas para cada um de 30 alunos. Para uma turma maior,
+              ajuste <code>REMOTO_SIMULATION_MAX_PER_ORIGIN</code> no seu servidor.</li>
+            <li><b>Ensaie:</b> <code>python scripts/class-rehearsal.py --students 30
+                http://localhost:8081/simulator</code>, na pasta do repositório, faz o papel da turma no seu servidor e diz
+              quanto espera o último aluno. Não o use num servidor que não seja seu.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section class="sec" id="class-notes">
       <div class="sec-no"><b>&middot;</b>Dicas</div>
       <div class="sec-body">
         <h2>Orientações práticas</h2>
         <div class="prose">
           <ul>
-            <li><b>Gestão de tempo:</b> as tarefas 3 (50 ms) e 4 (100 ms) executam em cerca de 1 s e são ideais
-              para múltiplas rodadas ao vivo; as tarefas 1 (6 s) e 2 (5 s) levam de dezenas de segundos a
-              poucos minutos na fila compartilhada. A tarefa 5 (200 ms) e os reflexos H da tarefa 6 (50 ms) levam
-              segundos; os
-              testes do clônus da tarefa 6 (6 s) levam de um a dois minutos num computador de quatro núcleos, e as
-              tarefas de força da tarefa 7 (12 s) vários minutos cada; convém rodá-las antes da aula ou num
-              servidor local.</li>
-            <li><b>Concorrência:</b> quando houver laboratório local ou máquina disponível, subir o servidor
-              localmente (<a href="../#local">como rodar na sua máquina</a>) elimina a espera em rodízio.</li>
             <li><b>Entregas:</b> em cada resultado, pode-se usar <b>Baixar PNG</b> (já leva a
               proveniência com cenário, semente e versão do motor gravada na imagem), <b>Baixar CSV</b> para análise em
               Python/planilha ou <b>Exportar (ZIP)</b> para se obter a simulação completa, que poderá ser reaberta

@@ -255,10 +255,12 @@ data/
 - Quotas per area: `max-active-per-user` (2 by default) and `max-queued-per-user` (20 by default →
   `429`).
 - With no login, opening another area is easy (another browser, a private window), so there is also
-  `max-per-origin` (20 by default), which adds up the simulations running or queued across every
+  `max-per-origin` (60 by default), which adds up the simulations running or queued across every
   area of the same address, and `max-queued-total` (200 by default), the ceiling of the server's
   queue; both answer `429` and accept 0 to turn them off. A room with everyone behind the same
-  address (NAT) shares the per-origin limit: raise it if that is the case.
+  address (NAT) shares the per-origin limit: the default is two simulations for each of 30 students,
+  so raise it for a larger class. `scripts/class-rehearsal.py` rehearses a class on a copy of the
+  server.
 - The queue limits bound the CPU; what bounds the disk is `remoto.storage`:
   `max-area-bytes`, what one area may hold, and `max-total-bytes`, what every area together may
   hold. Both are 0 (no limit) by default, which is the right thing on a personal computer, and

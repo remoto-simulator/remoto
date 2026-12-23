@@ -39,6 +39,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   - Section 17.1 of the notes said that the original tables do not give the distance between the thresholds of the
     calcium and of the spike. The article does, and two public scenarios follow it: corrected.
 
+- **For teachers: how to run the tasks with a class** (issue #204). The teaching guide, in both languages, gives the time
+  of one run of each task and of one run for each of 30 students, on 2 processors of a notebook, and says what fits in
+  a lesson, how to hand out a ready result, how to shorten a run and how to use a computer of the room as the server.
+  The guide said that tasks 3 and 4 take about 1 s; on that notebook one run takes 11 to 13 s.
+  - `scripts/class-rehearsal.py` plays a class on your own server: N browsers behind one address press *Run* almost
+    together, and the report says how many were refused and how long the last one waited.
 - **`pip install pyremoto` is enough to run a simulation** (issue #182). The package carries the command line of
   ReMoto, the 90 public scenarios and the licences of the libraries, and brings Java 25 through `jdk4py`: neither a
   copy of the repository nor a JDK is needed. It works on Linux and macOS (x86-64 and arm64) and on Windows (x86-64);
@@ -93,6 +99,10 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Changed
 
+- **A server accepts 60 simulations from one address, and not 20** (issue #204; `remoto.simulation.max-per-origin`).
+  A class in a computer room reaches the server from one address: with 20, in a rehearsal with 30 browsers that
+  pressed *Run* on task 3 within 10 seconds, 22 were refused at least once; with 60, none. It is the default, for who
+  did not set the value; the queue of the whole server is still 200.
 - **pyremoto no longer goes on with another runner or Java when the one asked for is not there** (issue #182). A
   `jar=` or `REMOTO_JAR` that does not exist, and a `java=` or `REMOTO_JAVA` that does not run or is older than 25, are
   errors that say so. A Java older than 25 in `JAVA_HOME` or on the `PATH` is passed over.

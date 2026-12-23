@@ -90,6 +90,7 @@
       <a href="#task-5">5. Motoneuron loss</a>
       <a href="#task-6">6. Spasticity</a>
       <a href="#task-7">7. Demyelination</a>
+      <a href="#teacher">For the teacher</a>
       <a href="#class-notes">Tips</a>
     </span>
   </nav>
@@ -647,20 +648,112 @@
       </div>
     </section>
 
+    <section class="sec" id="teacher">
+      <div class="sec-no"><b>&middot;</b>For the teacher</div>
+      <div class="sec-body">
+        <h2>Running it with a class</h2>
+        <div class="prose">
+          <p class="lead">A class shares the processors of one server. What decides whether a task fits in the lesson is
+            the wait of the last student, not the time of one run.</p>
+        </div>
+        <div class="tbl-wrap mw-58 mt-14">
+          <table>
+            <caption><b>Table 2</b>Time of one run of each task, and of one run for each of 30 students, on 2 processors
+              of a notebook (Intel Core i5-10210U).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col" class="num">Simulated</th>
+                <th scope="col" class="num">One student alone</th>
+                <th scope="col" class="num">Class of 30</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Current ramp</td>
+                <td class="num">6 s</td>
+                <td class="num">1 min 46 s</td>
+                <td class="num">36 min</td>
+              </tr>
+              <tr>
+                <td>2. Descending command</td>
+                <td class="num">5 s</td>
+                <td class="num">2 min 1 s</td>
+                <td class="num">1 h</td>
+              </tr>
+              <tr>
+                <td>3. H and M curve</td>
+                <td class="num">50 ms</td>
+                <td class="num">13 s</td>
+                <td class="num">3 min</td>
+              </tr>
+              <tr>
+                <td>4. Reciprocal inhibition</td>
+                <td class="num">100 ms</td>
+                <td class="num">11 s</td>
+                <td class="num">2 min</td>
+              </tr>
+              <tr>
+                <td>5. Motoneuron loss</td>
+                <td class="num">200 ms</td>
+                <td class="num">22 s</td>
+                <td class="num">9 min</td>
+              </tr>
+              <tr>
+                <td>6. Spasticity, test of clonus</td>
+                <td class="num">6 s</td>
+                <td class="num">6 min 8 s</td>
+                <td class="num">over 1 h 30 min</td>
+              </tr>
+              <tr>
+                <td>7. Demyelination, force</td>
+                <td class="num">12 s</td>
+                <td class="num">over 40 min</td>
+                <td class="num">over 10 h</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="prose mt-14">
+          <p>Each time is of one run of one scenario, and tasks 5 to 7 compare two or more. The time of one student is that of
+            the command line, with the start of the program. The class of tasks 3 to 5 is a rehearsal with 30
+            browsers that press <b>Run</b> within 10 seconds: it is the wait of the last one. That of tasks 1 and 2 is
+            fifteen times the time of two runs side by side, and that of tasks 6 and 7 is the least it can be, from the
+            time of one run. Another computer gives other times, and
+            with more processors more students are served at once.</p>
+          <ul>
+            <li><b>What fits in the lesson:</b> tasks 3, 4 and 5 and the H reflexes of task 6 (50 ms, as in task 3), with
+              everyone running. In pairs, half as many runs are waiting, and the wait is about half.</li>
+            <li><b>Run the long ones before the class:</b> tasks 1 and 2, the test of clonus of task 6 and the force of task
+              7. Then give out the result: <b>Export (ZIP)</b>, on the result page, saves the whole simulation in one
+              file (36 MB in task 2), and each student opens it with <b>Import…</b>, under <i>My simulations</i>, with
+              the same plots and no wait. Thirty copies of that file take about 1 GB of the server, so do this on a
+              server of your own, or with one copy for each group.</li>
+            <li><b>Or shorten the run:</b> on an editable copy, lower the <i>Duration</i> in <i>Simulation &rarr; Duration and
+                Time Step</i>. Task 2 works with 2 s: from 1 s on, the mean force is within 1% of that of
+              the 5 s, but the CV, read in a shorter window, comes out at 1.5% and not 1.9%. In task 1 the current rises
+              for 4 s, so a shorter run needs a shorter ramp too. The answers of tasks 5 to 7 are those of the full duration.</li>
+            <li><b>Use a computer of the room as the server:</b> start ReMoto on it (<a href="../#local">on your own
+                machine</a>) and the students open <code>http://&lt;name of the computer&gt;:8081/simulator/</code>. The
+              firewall has to let port 8081 in. The class then does not share the queue of the public server with
+              anyone.</li>
+            <li><b>The limits:</b> a class usually reaches the server from one address, and by default a server accepts 60
+              simulations running or waiting from the same address, two for each of 30 students. For a larger class, set
+              <code>REMOTO_SIMULATION_MAX_PER_ORIGIN</code> on your server.</li>
+            <li><b>Rehearse it:</b> <code>python scripts/class-rehearsal.py --students 30
+                http://localhost:8081/simulator</code>, from the folder of the repository, plays the class on your server
+              and says how long the last student waits. Do not run it against a server that is not yours.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <section class="sec" id="class-notes">
       <div class="sec-no"><b>&middot;</b>Results</div>
       <div class="sec-body">
         <h2>Practical notes</h2>
         <div class="prose">
           <ul>
-            <li><b>Timing during live sessions:</b> tasks 3 (50 ms) and 4 (100 ms) finish in about 1 s and work well for
-              multiple live iterations; tasks 1 (6 s) and 2 (5 s) take tens of seconds to a few minutes on the
-              shared public queue. Task 5 (200 ms) and the H reflexes of task 6 (50 ms) take seconds; the
-              tests of clonus of task 6 (6 s) take one to two minutes on a computer with four cores, and the force
-              tasks of task 7 (12 s) several minutes each, so it is better to run those before the class or on a
-              local server.</li>
-            <li><b>Concurrency:</b> if a lab machine is available, starting the server locally (<a href="../#local">on
-                your machine</a>) removes round-robin queuing among users.</li>
             <li><b>Outcomes:</b> from any result, users can use <b>Download PNG</b> (which embeds the
               provenance footer with scenario, seed and engine version), <b>Download CSV</b> for analysis in Python or
               spreadsheets, or <b>Export (ZIP)</b> to submit the full simulation so it can be reopened via
