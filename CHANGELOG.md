@@ -71,6 +71,9 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   decisions are marked as provisional. The sources of the list and its reserves are not compared with ReMoto until
   the gate. A test of pyremoto fails when a source of the validity matrix, of `datasets/`, of the profile or of a
   calibrated scenario is not in the inventory. No parameter, result, reference or default changes.
+  - Section 42.5 has the first dated notes, after a second reading of the sources: the course of the stretch in
+    measure 12, the temperature in measure 8, the first reflex in measure 10, and the values of five reserves. The
+    values of the twelve measures do not change. Nothing of ReMoto was compared with them.
   - The records of `popesco2026a`, `popesco2026b`, `grison2025`, `caillet2022` and `takahashi2024` in `datasets/`
     said what the data were downloaded for as if they had been used. They say now that no comparison was made.
   - Two public datasets and seventeen articles on the ankle were added to the inventory (issue #205), read for the

@@ -1056,6 +1056,9 @@ profile or in a calibrated scenario has no row.
 
 ### 42.2 The list of measures
 
+**Read it with the dated notes of section 42.5,** which correct some conditions and reserves; where the two
+differ, the notes hold.
+
 Twelve measures, of twelve phenomena, from nine studies that were never used: six of the motor pool, two of
 the nerve, three of the H reflex and one of the stretch reflex. A measure entered only if its source gives
 the condition, the calculation and the spread between the participants, so that both can be repeated. The
@@ -1263,5 +1266,70 @@ authors can change them until the tag, by a dated note.
 
 ### 42.5 The dated notes
 
-None yet. A change to the list or to the rules before the tag is written here, with its date and its
-reason.
+A change to the list or to the rules before the tag is written here, with its date and its reason.
+
+**2026-12-23, after a second reading of the sources** (announced in issue #190). The printed values of the
+twelve measures hold. Nothing of ReMoto was compared with any of them, and no note comes from a result of the
+model. The notes marked *provisional* are choices that the authors can change until the tag.
+
+*The conditions.*
+
+- **Measure 12, the stretch.** The article gives what section 42.2 says that it does not: the turn, 9.7° at
+  232°/s (its S2 Table), the course of the footplate in one person (Fig. 2B), the ankle at 79° before it (S1
+  Table) and the torque (S1 Fig, whose printed unit is unclear). The plate starts slowly: it reaches 1, 2 and 4°
+  about 7.5, 7.5 and 5 ms after a constant 200°/s would, against an interval of the hit of 2.8 ms. *Provisional:* the
+  angle imposed is the course of Fig. 2B, scaled to a peak of 9.7°, from 79°, with straight lines between these
+  points and held after the last one:
+
+  | Time (ms) | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Angle (°) | 0 | 0.1 | 0.7 | 1.4 | 2.5 | 3.8 | 5.0 | 6.2 | 7.2 | 8.0 | 8.7 | 9.2 | 9.5 | 9.7 |
+
+  It was read on the figure by its pixels, two times, with the same delay. The torque stays at 10% of the
+  maximum, but the reason given for it does not hold: the six people who lay supine were asked to keep the
+  soleus EMG that they had when standing. The recorded files are on Dryad
+  ([doi:10.5061/dryad.r720b](https://doi.org/10.5061/dryad.r720b)) and were not opened. If they are, before the
+  tag, their course and torque, and the quartiles of the 12 people, take the place of these.
+- **Measure 8, the temperature.** The 33 °C is the reading of a probe that, by the authors, warms the muscle by
+  about 2 °C and does not give its real temperature. Between the three conditions of the article the time to the
+  peak changes by 3.2 to 3.6 ms per °C, so 2 °C are about 7 ms, against 8.4 ms on each side of the interval.
+  *Provisional:* the interval stays, with no correction. The twitches of the tables have no stated temperature
+  and stand for a calf at rest that was neither warmed nor cooled, which is the neutral condition of the source.
+- **Measure 10, the first reflex.** The 25% of Mmax was the target; the mean obtained was 20.8%, and two of the
+  ten people, whose largest H reflex was 10.0 and 13.4% of Mmax, were tested at it. *Provisional:* a seed whose
+  largest H reflex is below 25% of Mmax is tested at the current of that largest reflex.
+
+*The text.*
+
+- **Measures 3 and the brace height of the TA:** the values are those of the first contraction of the control
+  condition.
+- **Measure 4:** the article prints a mean of 10.2%, near the third quartile of section 42.2, which is of
+  medians over the units. The calculation is repeated once from the table of the source before the tag.
+- **Measures 7 and 9:** the SD seems to be over the 80 legs and not the 40 people. The regression of Fig. 1 uses
+  both legs, and the printed *t* values fit only with the legs pooled. It is an inference, and the intervals stay.
+  The two measures come from the same people and runs, so they are not independent.
+- **Measure 11:** the sentence on the stature is withdrawn. In the article the mean goes only from 27.8 ms below
+  160 cm to 28.4 ms at 170 to 179 cm, and the people of measure 7, as tall (167 cm), have a mean of 30.6 ms. The
+  interval is that of one laboratory, and the result is published beside the 30.6 ms.
+
+*The reserves.* These values take the place of those in the table of section 42.2.
+
+| Reserve | Value | What changes |
+|---|---|---|
+| time to the peak of the twitch, TA (Inglis et al., 2017) | 74.9 ms, interval 68.6 to 81.2 | *provisional:* the mean of the three days, ± 0.67 times the pooled SD of one day (9.4 ms). The 68.7 ms were the first day. Counted from the start of the M wave, the ankle at 20° of plantar flexion |
+| variation of the intervals, SOL (Contreras-Hernandez et al., 2024) | about 10.9, 14.7, 16.6% (23 people) | read on Fig. 4B. The 13.4 ± 3.6% is of the smaller sample of its Table 3 |
+| number of motor units, TA (Almokdad et al., 2023) | about 123, 150.5, 171 units (20 people) | *provisional:* the group of 18 to 39 years, the mean of the two visits, read on a figure. The former values were the first visit of 37 people of up to 75 years |
+| Hmax/Mmax, TA (Unger et al., 2019) | about 6.3, 9.5, 13.1% (18 people) | read on Fig. 1; seated. The 11.2 ± 8.0% was calculated from two subgroups, and one person makes most of its SD |
+| size of M1, SOL (Thompson et al., 2019) | 2.3 ± 0.9% of Mmax, interval 1.7 to 2.9 | peak to peak, which needs no window. The 1.7 ± 0.6% is the mean rectified size |
+| common input, MG (Hamard et al., 2023) | the same | the recordings have 23 ± 9 s on average: the article gives the length, but not for each person |
+| V wave, SOL (Brietzke et al., 2026) | the same | over the M wave of the same contraction, not the one at rest; hip, knee and ankle at 90° |
+| intrinsic stiffness (Reynolds et al., 2024) | the same | of the turns of 0.2° |
+
+**The order of the reserves of the stretch reflex** (*provisional*). The size of M1 comes before the stiffness,
+which was measured so as to leave the reflex out. Measure 12 tests the path of the reflex and not its gain, so
+a pass of the group still says nothing about the size. If the size enters the list as a second measure, the
+group passes only with both.
+
+**Same people as a reserve.** The article of Contreras-Hernandez et al. in *J Physiol* (2026,
+[doi:10.1113/JP287588](https://doi.org/10.1113/JP287588)) has the 25 people of the one of 2024: it cannot be used
+for calibration.
