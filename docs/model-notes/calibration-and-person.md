@@ -907,7 +907,7 @@ computed for it, and none is given here.
 One row per source, a public dataset or an article, with its class:
 
 - **tuned:** a value of a scenario, of the profile or of the original program was chosen with it, or it
-  guides a calibration that is planned (issues #186, #188, #200, #201 and #202);
+  guides a calibration that is planned (issues #186, #188, #196, #197, #200, #201 and #202);
 - **compared:** the validity matrix, these notes or an issue compares the model with a number of it;
 - **never used:** neither of the two. The fourth column says when it was only downloaded and described.
 
@@ -960,7 +960,7 @@ scenarios.
 | van 't Veld et al. (2021b), `vantveld2021b` | 10 people, which may be those of the row above; SOL, MG, LG | M1 and M2 on ramp-and-hold stretches | matrix; section 25; it guides #188 | tuned |
 | Wallace, Ross and Thomas (2012) | 14 people with a spinal cord injury; SOL | frequency of the clonus | matrix; sections 28 and 28.1 | compared |
 | Hidler and Rymer (1999) and (2000); Beres-Jones et al. (2003) | people with a spinal cord injury; SOL | clonus against the load, its mechanism | section 28 | compared |
-| Vandervoort and McComas (1983); Sale et al. (1982) | people; SOL, gastrocnemius | evoked twitch: contraction and relaxation times | sections 28 and 28.1, for the twitches of the clonus | compared |
+| Vandervoort and McComas (1983); Sale et al. (1982) | people; SOL, gastrocnemius | evoked twitch: contraction and relaxation times | sections 28 and 28.1, for the twitches of the clonus. People of the first are in the thesis of Vandervoort (1984), below, which guides #200 | tuned |
 | Shields (2002) | people with a spinal cord injury; SOL | evoked twitch | section 28.1 | compared |
 | Takahashi et al. (2024), `takahashi2024` | 22 people; quiet standing | co-activation, sway | only downloaded and described; section 25 says that it was not compared | never used |
 | Bradford et al. (2023), `bradford2023` | 6 people; TA | maximal and isokinetic torque, torque CV, EMG by fine wires | matrix; sections 23 to 23.7; A19 | compared |
@@ -1026,7 +1026,7 @@ scenarios.
 | Jenz et al. (2023) | 10 women and 10 men; TA, SOL, MG | rates at recruitment, peak and derecruitment, ΔF, to 30% MVC | read for the calibration of #202 (#205); no value used yet. One author of `popesco2026a`; nothing says that people are shared | tuned |
 | Jenz et al. (2026), preprint | 40 women; TA | ΔF and peak rate at 30, 50 and 70% MVC | read for the calibration of #202 (#205); no value used yet. One author of `popesco2026a`; nothing says that people are shared | tuned |
 | Lapole et al. (2024) | 20 men, those of an article of the same group of 2023; TA | ΔF, peak rate and thresholds at 20 and 50% MVC | read for the calibration of #202 (#205), in the preprint; no value used yet. One author of `popesco2026a` and one of `mesquita2022`; nothing says that people are shared | tuned |
-| Dalton et al. (2009) | 6 young men; SOL | rates at 25 to 100% MVC | not reached: only the abstract was read (#205). Kept for #202, so not for the gate | never used |
+| Dalton et al. (2009) | 6 young and 6 old men; SOL | rates at 25 to 100% MVC, per person; twitch of the triceps surae | read for the calibration of #202 and #200 (#205), in the copy of the laboratory; no value used yet. The laboratory of Dalton et al. (2008), above | tuned |
 | Graham (2014), thesis | 9 men; MG, LG | rate and torque at the maximal contraction, per person | read for the calibration of #200 and #202 (#205); no value used yet. The university of Hali, Zero and Rice (2020) | tuned |
 | Oya et al. (2009) | 4 men; SOL | recruitment range, rates at recruitment and derecruitment | read for the calibration of #202 and #200 (#205); no value used yet | tuned |
 | Jesunathadas et al. (2012) | 10 people, 44 units; TA | threshold, rate and variation of the intervals, unit by unit | read for the calibration of #202 (#205); no value used yet | tuned |
@@ -1038,6 +1038,41 @@ scenarios.
 | Lin et al. (2002) | 11 people; SOL | strength–duration of the Ia and motor axons | read for the calibration of #202 (#205); no value used yet | tuned |
 | Lanfranchi et al. (2026) | 13 men, those of Neyroud et al. (2013); SOL, MG, LG | maximal M wave | read for the calibration of #202 (#205); no value used yet. The laboratory of `popesco2026a`, with data of 2013 | tuned |
 | Fidancı et al. (2023) | 30 people; TA | maximal M wave | read for the calibration of #202 (#205); no value used yet | tuned |
+| Hultborn et al. (1987) | 7 people; SOL, vastus lateralis | velocity of the Ia afferents; time course of the Ib inhibition, one person | read for the calibration of #202 and #201 (#205); no value used yet | tuned |
+| Lacourpaille et al. (2017), `lacourpaille2017` | 12 men and 12 women; plantar flexors | maximal torque at three angles, per person | read for the calibration of #200 (#205); no value used yet. One author of `hug2021jap` and of Goreau et al. (2024), a source of section 42.2, whose people were measured years later; nothing says that people are shared | tuned |
+| Jakubowski et al. (2024), `jakubowski2024` | 17 young and 17 older people; plantar flexors | maximal torque; stiffness of the ankle, reflex included, to 30% MVC, per person | read for the calibration of #188 and #200 (#205); no value used yet | tuned |
+| Kishimoto et al. (2021), `kishimoto2021` | 25 people; plantar flexors | activation, twitch and torque at ten levels, per person | read for the calibration of #200 (#205); no value used yet. Of the article, only the abstract was read | tuned |
+| Hussain and Frey-Law (2016), `hussain2016` | 26 men and 27 women; plantar and dorsiflexors | maximal torque against angle and velocity | read for the calibration of #200 (#205); no value used yet | tuned |
+| Yacyshyn et al. (2017) | 11 men; plantar flexors | maximal torque, activation and relaxation at three angles | read for the calibration of #200 (#205); no value used yet. One author of Dalton et al. (2008); nothing says that people are shared | tuned |
+| Andreassen and Arendt-Nielsen (1987) | 3 people, 33 units; TA | twitch of single units; share of the TA in the torque, one person | read for the calibration of #200 (#205); no value used yet | tuned |
+| Garnett et al. (1979) | 13 men, 57 units; MG | twitch and fatigue of single units, by type | read for the calibration of #200 (#205); no value used yet | tuned |
+| Cudicio et al. (2022) | 14 people, 13 of them men; TA | maximal torque, torque CV and rates at three angles | read for the calibration of #200 and #202 (#205); no value used yet | tuned |
+| Kouzaki and Shinohara (2010) | 20 young and 20 older men; plantar flexors | maximal force, force CV from 2.5 to 20% MVC | read for the calibration of #202 (#205); no value used yet | tuned |
+| Crone et al. (1987) | 60 people; SOL | reciprocal inhibition at rest and in a contraction | read for the calibration of #201 (#205); no value used yet. Some of its people are those of Crone, Hultborn and Jespersen (1985) | tuned |
+| Hirabayashi et al. (2018) | 20 men; SOL | reciprocal inhibition by interval, at rest and in co-contraction | read for the calibration of #201 (#205); no value used yet | tuned |
+| Yamaguchi et al. (2018) | 10 people, 8 of them women; SOL | reciprocal inhibition at three intervals | read for the calibration of #201 (#205); no value used yet | tuned |
+| Bussel and Pierrot-Deseilligny (1977) | 7 people; SOL | recurrent inhibition, conditioned against conditioning reflex | read for the calibration of #201 (#205); no value used yet. Some of its results were first in Pierrot-Deseilligny and Bussel (1975) | tuned |
+| Yanagawa et al. (1991) | 17 people; SOL | Ib inhibition at rest and at the start of a contraction | read for the calibration of #201 (#205); no value used yet | tuned |
+| Delwaide and Oliver (1988) | 6 people after a stroke, the side called normal; SOL | Ib inhibition by interval | read for the calibration of #201 (#205); no value used yet | tuned |
+| Pascual-Valdunciel et al. (2025), `pascualvaldunciel2025` | 8 people by the article, 123 units; TA | duration of the inhibition of the TA from the tibial nerve | read for the calibration of #201 (#205); no value used yet. Two of its three tables are not described in the article, and are not to be used | tuned |
+| Zhang et al. (2013) | 36 healthy people and 27 with spasticity; ankle | stiffness, viscosity and reflex gains, −20 to 20 N·m | read for the calibration of #188 (#205); no value used yet | tuned |
+| Mirbagheri et al. (2008) | 11 healthy people and 20 after a stroke; ankle | intrinsic stiffness and reflex gain by angle, at rest | read for the calibration of #188 (#205); no value used yet. One author of Zhang et al. (2013); nothing says that people are shared | tuned |
+| Tan et al. (2024) | 14 people; SOL | stretch reflex at three levels of background | read for the calibration of #188 (#205); no value used yet | tuned |
+| Chen et al. (2020) | 20 healthy people and 24 with a spinal cord injury; plantar flexors | torque of the stretch reflex, passive stiffness | read for the calibration of #188 (#205); no value used yet | tuned |
+| Kim et al. (2015) | 8 men with a spinal cord injury and 7 healthy men; plantar flexors | twitch | read for the calibration of #188 (#205); no value used yet | tuned |
+| Curuk et al. (2026) | 33 people with a spinal cord injury, 19 of them with clonus; SOL, TA | frequency and bursts of the clonus, Hmax/Mmax | read for the calibration of #188 (#205); no value used yet. Three authors of Chen et al. (2020), so patients may be shared; one author of `popesco2026a`, and nothing says that people are shared | tuned |
+| Pinniger et al. (2006) | rat; short flexor of the toes, 20 °C | decay of the tension after a stretch | read for the calibration of #188 (#205); no value used yet | tuned |
+| De Groote et al. (2018) | a simulation of the knee | short-range stiffness; its 50 ms are an assumption | read for the calibration of #188 (#205); no value used yet | tuned |
+| Williams and Constandinou (2014) | a simulation, with constants of the cat | transfer function of the Golgi tendon organ | read for the calibration of #196 (#205); no value used yet | tuned |
+| Macefield et al. (2003) | 10 people, 37 afferents; dorsiflexors, extensors of the toes, long peroneus | rate of the spindle afferents at rest | read for the calibration of #197 (#205); no value used yet | tuned |
+| van Schaik (1992), thesis | 15 women and 15 men of 20 to 40 years; dorsiflexors | maximal torque, twitch and tetanus at ten angles, per person | read for the calibration of #200 (#205); no value used yet. The laboratory of Vandervoort and McComas (1983) and of Sale et al. (1982) | tuned |
+| Behm (1990), thesis | 8 women and 8 men; dorsiflexors | torque against frequency and velocity, twitch, per person | read for the calibration of #200 (#205); no value used yet. The laboratory of Vandervoort and McComas (1983) and of Sale et al. (1982) | tuned |
+| Vandervoort (1984), thesis | 111 people of 20 to 100 years; both directions, and SOL, MG and LG apart in 27 | maximal torque and twitch, by sex and age | read for the calibration of #200 (#205); no value used yet. It has people of Vandervoort and McComas (1983) | tuned |
+| Alway (1985), thesis | 25 men; triceps surae, and SOL, MG and LG apart | twitch, maximal torque | read for the calibration of #200 (#205); no value used yet. The laboratory of Vandervoort and McComas (1983) and of Sale et al. (1982) | tuned |
+| Fowles (1997), thesis | 6 men and 4 women; plantar flexors | maximal torque, activation and twitch at three angles, per person | read for the calibration of #200 (#205); no value used yet. The laboratory of Vandervoort and McComas (1983) and of Sale et al. (1982) | tuned |
+| Pelletier (2009), thesis | 7 men with a spinal cord injury and 7 without; both directions | twitch at nine angles, per person | read for the calibration of #200 and #188 (#205); no value used yet | tuned |
+| Rodrigues (2007), thesis | 9 people with a spinal cord injury and 9 without; triceps surae, TA | twitch; torque of the TA against frequency, per person | read for the calibration of #200 and #188 (#205); no value used yet. The laboratory of Pelletier (2009), and one person may be in both | tuned |
+| White (1987), thesis | small groups of 5 to 13 men; triceps surae | force at 10, 20 and 50 Hz over the maximum, twitch against the temperature | read for the calibration of #200 (#205); no value used yet | tuned |
 
 **Used only for their method, or only named**, so never used by the definition above: the paired units of
 the ΔF (Gorassini et al., 2002); the measures of spike trains (Rosenberg et al., 1989; Holt et al., 1996;

@@ -77,10 +77,12 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
     44.6 ms; the values of the other eleven do not change. Nothing of ReMoto was compared with them.
   - The records of `popesco2026a`, `popesco2026b`, `grison2025`, `caillet2022` and `takahashi2024` in `datasets/`
     said what the data were downloaded for as if they had been used. They say now that no comparison was made.
-  - Two public datasets and seventeen articles on the ankle were added to the inventory (issue #205), read for the
-    calibration of version 2 of the profile: rates, ΔF and thresholds of the motor units, velocities of the axons,
-    maximal M waves and one measure of the reciprocal inhibition. The datasets are `luu2021` and `mesquita2022` in
-    `datasets/`. One article could be read only in its abstract. No value of them is used yet.
+  - Seven public datasets, 38 articles and nine theses on the ankle were added to the inventory (issue #205), for
+    the calibration of version 2 of the profile: torque and twitch of the muscles and of single units, rates, ΔF and
+    thresholds, velocities of the axons, maximal M waves, the inhibitions of the spinal cord and the stiffness of the
+    ankle. The datasets are `luu2021`, `mesquita2022`, `lacourpaille2017`, `jakubowski2024`, `kishimoto2021`,
+    `hussain2016` and `pascualvaldunciel2025` in `datasets/`. The article of `kishimoto2021` could be read only in
+    its abstract. No value of them is used yet.
 
 - **The model of the ankle has a name, a version and a page: "ReMoto ankle model, version 1, under test"** (issue
   #189, first stage). The page (`/guide/ankle-model/`, in English and Portuguese) has every value of the profile of

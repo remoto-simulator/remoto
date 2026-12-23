@@ -3281,6 +3281,54 @@
    ]
   ]
  },
+ "hussain2016": {
+  "title": "Hussain and Frey-Law 2016 (torque of the ankle against the angle and the velocity)",
+  "licence": "CC BY 4.0",
+  "files": [
+   [
+    "13047_2016_174_MOESM1_ESM.doc",
+    45056,
+    "0051ee0ea765c38323086b4bbce2dfa4",
+    "87ecb7e250a33d8b081078e4f2b54607296621fb9020574b851ea17f064e338c"
+   ],
+   [
+    "13047_2016_174_MOESM2_ESM.doc",
+    44544,
+    "de0a0d025d7649e8b9f97071f3040e67",
+    "e4ac371cfcfa32a439b851c14b84eae7680bd70e73ef5ad086a535292e2e8c49"
+   ]
+  ]
+ },
+ "jakubowski2024": {
+  "title": "Jakubowski et al. 2024 (torque and stiffness of the ankle, young and older adults)",
+  "licence": "CC0",
+  "files": [
+   [
+    "Data.xlsx",
+    143130,
+    "c8182cf80d0069a9038e72d34d2e9e11",
+    "5b1aa9c709a140d1834245bc4f7ca82d56e890beb85be8b3795447a84974e074"
+   ],
+   [
+    "README.md",
+    702,
+    "47cb8a5f1ae2bc98fa5c7e963e2aacc1",
+    "275b8d8d112ee5701a00aef15c51e28710d0f14f04d8226cc9964c72176c2180"
+   ]
+  ]
+ },
+ "kishimoto2021": {
+  "title": "Kishimoto et al. 2021 (activation, twitch and torque of the plantar flexors)",
+  "licence": "MIT",
+  "files": [
+   [
+    "subjects_data.json",
+    97531,
+    "052542d869bc7896aa6da50bc48b5992",
+    "1aa9a8879706788f5731bbcc475522c5cf1b27f5184160c365093591204c5288"
+   ]
+  ]
+ },
  "krenn2026": {
   "title": "Krenn, Gordineer and Stokic 2026",
   "licence": "CC BY 4.0",
@@ -3290,6 +3338,30 @@
     186427834,
     "2245da2874769bbf007740f87051efe0",
     "16cfabd34ae0444cf7caaeace8351caae47f88cd2365186f86af993c109bd7dc"
+   ]
+  ]
+ },
+ "lacourpaille2017": {
+  "title": "Lacourpaille, Nordez and Hug 2017 (torque of plantar flexion against the ankle angle)",
+  "licence": "CC0",
+  "files": [
+   [
+    "Dryad_Torque.xlsx",
+    39563,
+    "01f1a31cbe548b03c2cee600f5e4a181",
+    "1d4c2a740ca9908dc6a7158cbdf3634645fe07f1b64d18367101d094cf060ae1"
+   ],
+   [
+    "Dryad_Demographics.xlsx",
+    41262,
+    "1ae421b16588a024d31c02cf3891c24a",
+    "c050ffe17eb2d3d4125d1a3ac72e6737d6f4ed0193eb2d305e9836336937675e"
+   ],
+   [
+    "README_for_Dryad_Torque.rtf",
+    15227,
+    "75e492d81e64e692e4c1f323731e824e",
+    "5385a4c46da0ae69c595ead9433d002402348aebc1ae088804c288469edb476d"
    ]
   ]
  },
@@ -3962,6 +4034,30 @@
     35594999,
     "ef3fcfdd09b80d0de680dcb4293f2a86",
     "be4b39c845aa1a6841e01b362717a0dbf2b9fd9a4e195c1f1d4a4392f97f299b"
+   ]
+  ]
+ },
+ "pascualvaldunciel2025": {
+  "title": "Pascual-Valdunciel et al. 2025 (inhibition of single motor units of the TA and of the SOL)",
+  "licence": "CC BY 4.0",
+  "files": [
+   [
+    "SOL_RECURRENT_final_dataset.csv",
+    23238,
+    "6d19fc5ca0467fa1fee2e9970bf6a8bf",
+    "701bc77c7a11e949e52285d3818a7c668e99d03d459a1b894df65b8a7f222675"
+   ],
+   [
+    "TA_RECURRENT_final_dataset.csv",
+    47016,
+    "c3a381852d3c0c3eb05510c614a551a3",
+    "45306deb7e7cc6a08d911a5e0877c9163c4fdc69afed8fb23e5e7c3ebe445f98"
+   ],
+   [
+    "TA_RECIPROCAL_final_dataset.csv",
+    48276,
+    "e6c8310477d2dc538fc9ff3f37aa0f50",
+    "3581e2e121e9bf61e6c18834e8a3716da70f319fda9e49269e085f8f60fbf66e"
    ]
   ]
  },

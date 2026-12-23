@@ -62,6 +62,12 @@ def test_parse_record_reads_the_licence_of_a_bullet_on_two_lines():
     assert parse_record("x", text).licence == "CC0"
 
 
+def test_parse_record_reads_the_mit_licence():
+    text = ("# X\n\n- Licence checked: MIT, for the repository.\n\n"
+            "## Files\n\n| File | Bytes | sha256 |\n|---|---:|---|\n| `x` | 1 | `" + "3" * 64 + "` |\n")
+    assert parse_record("x", text).licence == "MIT"
+
+
 # ------------------------------------------------------------------------ the check
 
 

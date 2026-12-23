@@ -85,7 +85,7 @@ def _licence(text: str) -> str | None:
     if "no licence" in line:
         return None
     verdict = line.split("→", 1)[1].split(". ", 1)[0] if "→" in line else line
-    for name in ("CC BY 4.0", "CC0"):
+    for name in ("CC BY 4.0", "CC0", "MIT"):
         if name in verdict:
             return name
     raise ValueError(f"licence not recognised: {line!r}")
