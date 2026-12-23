@@ -1269,8 +1269,9 @@ authors can change them until the tag, by a dated note.
 A change to the list or to the rules before the tag is written here, with its date and its reason.
 
 **2026-12-23, after a second reading of the sources** (announced in issue #190). The printed values of the
-twelve measures hold. Nothing of ReMoto was compared with any of them, and no note comes from a result of the
-model. The notes marked *provisional* are choices that the authors can change until the tag.
+twelve measures hold, but for the interval of measure 12, which now comes from its recorded files. Nothing of
+ReMoto was compared with any of them, and no note comes from a result of the model. The notes marked
+*provisional* are choices that the authors can change until the tag.
 
 *The conditions.*
 
@@ -1288,8 +1289,29 @@ model. The notes marked *provisional* are choices that the authors can change un
   It was read on the figure by its pixels, two times, with the same delay. The torque stays at 10% of the
   maximum, but the reason given for it does not hold: the six people who lay supine were asked to keep the
   soleus EMG that they had when standing. The recorded files are on Dryad
-  ([doi:10.5061/dryad.r720b](https://doi.org/10.5061/dryad.r720b)) and were not opened. If they are, before the
-  tag, their course and torque, and the quartiles of the 12 people, take the place of these.
+  ([doi:10.5061/dryad.r720b](https://doi.org/10.5061/dryad.r720b)) and were opened after this
+  note was written: see the next one.
+- **Measure 12, from the recorded files.** The files of the standing experiment were read later on the same day, in
+  the copy on Zenodo ([record 4953199](https://zenodo.org/records/4953199), CC0): 20 turns toes up with no cue in
+  each of the 12 people, sampled at 2 kHz. Three things follow, and they take the place of what the note above
+  says. *Provisional:*
+  - *The course* is the mean of the 12 people, scaled to a peak of 9.7°, because the files have no unit. It agrees
+    with the figure within 0.1°:
+
+    | Time (ms) | 0 | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
+    |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+    | Angle (°) | 0 | 0.1 | 0.6 | 1.3 | 2.4 | 3.7 | 5.0 | 6.3 | 7.2 | 8.0 | 8.7 | 9.3 | 9.6 | 9.7 |
+
+  - *The interval of the hit* is 40.4 to 43.3 ms, with a median of 41.5 ms, in the place of 41.8 to 44.6 ms and
+    43.2 ms. They are the quartiles of the 12 people, which section 42.3 prefers to a mean and its standard error.
+    The latency is the first time, from 40 to 60 ms after the start of the turn, that the mean of the 20 rectified
+    traces passes that of the 100 ms before the turn by 3 SD of that mean trace. The leg is the left one, whose
+    ratio between the turns down and up (1.15) is that of the S2 Table (1.14). The mean of this calculation is
+    42.1 ± 0.6 ms (standard error) against the 43.2 ± 0.6 ms printed, and the right leg gives 42.2 ± 0.7 ms: the
+    article does not say enough to find where the 1.1 ms come from. ReMoto is measured by this same calculation.
+    In three people the latency is the lower limit of the window, so the first quartile depends on it.
+  - *The torque* stays at 10% of the maximum. The files give it before the turn, with no unit and with no maximal
+    contraction, so it cannot be a fraction of the maximum.
 - **Measure 8, the temperature.** The 33 °C is the reading of a probe that, by the authors, warms the muscle by
   about 2 °C and does not give its real temperature. Between the three conditions of the article the time to the
   peak changes by 3.2 to 3.6 ms per °C, so 2 °C are about 7 ms, against 8.4 ms on each side of the interval.
