@@ -196,6 +196,13 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
 
 ### Fixed
 
+- **Four links of the site led to the server of the original ReMoto, which no longer answers** (issue
+  #184). The Muscle Spindle Simulator keeps the credit to its authors and now links to the page of the
+  spindle models; the quick guide links to the manual of this version in place of the PDF of the old one,
+  which it said was online. The new links use the permanent address of the project,
+  <https://remoto-simulator.github.io/remoto/>, and the README says when to use it. A test refuses a page
+  that links to the old server. A link to a section now keeps it when the site changes the page to the
+  language of the browser; it opened the top of the page.
 - **A wrong name of a model is refused, instead of running another model.** `cdMuscleModel` `"Hill"`,
   for `"hill"`, passed the validation and ran the second-order twitch; an unknown membrane of the
   motoneuron ran the pulse model, and an unknown shape of a signal left the signal out. The

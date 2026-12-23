@@ -172,6 +172,26 @@ class GuideConsistencyTest {
         }
     }
 
+    /**
+     * The server of the original ReMoto no longer answers, and four links of the site led to it (issue
+     * #184). A failure names the page: link to a page of this site, or drop the link. The permanent address
+     * of the project is in the README.
+     */
+    @Test
+    void noPageLinksToTheServerOfTheOriginalRemoto() throws IOException {
+        List<Path> pages = new ArrayList<>();
+        for (Path folder : List.of(DOCS, Path.of("..", "scripts", "docs-pdf"))) {
+            try (Stream<Path> files = Files.walk(folder)) {
+                files.filter(f -> f.toString().matches(".*\\.(html|md|js|json)")).sorted().forEach(pages::add);
+            }
+        }
+        assertThat(pages).as("the pages of the site and the chapters of the manual").hasSizeGreaterThan(40);
+        for (Path page : pages) {
+            assertThat(Files.readString(page, StandardCharsets.UTF_8).contains("remoto.leb.usp.br"))
+                    .as("%s links to remoto.leb.usp.br, which no longer answers", page).isFalse();
+        }
+    }
+
     private static String plainText(Path file) throws IOException {
         String html = Files.readString(file, StandardCharsets.UTF_8);
         String noTags = html.replaceAll("<[^>]+>", " ");
