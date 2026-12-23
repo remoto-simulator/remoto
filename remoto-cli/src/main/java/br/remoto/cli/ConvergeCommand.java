@@ -5,6 +5,7 @@ import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationCancelledException;
 import br.remoto.core.engine.SimulationEngine;
 import br.remoto.core.engine.legacy.LegacyCommandWindows;
+import br.remoto.core.model.ModelStoppedException;
 import br.remoto.core.scenario.Scenario;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
@@ -115,6 +116,9 @@ final class ConvergeCommand implements Callable<Integer> {
         } catch (OutOfMemoryError e) {
             System.err.println(MemoryLimit.outOfMemoryMessage());
             return MemoryLimit.EXIT_CODE;
+        } catch (ModelStoppedException e) {
+            System.err.println("the comparison stopped: " + e.getMessage());
+            return RemotoCli.MODEL_STOPPED;
         }
     }
 
@@ -374,6 +378,14 @@ final class ConvergeCommand implements Callable<Integer> {
     }
 
     private Measures measure(SimulationEngine engine, Scenario scenario) {
+        try {
+            return measured(engine, scenario);
+        } catch (ModelStoppedException e) {
+            throw e.of("step " + trim(scenario.stepMs()) + " ms, seed " + scenario.seed());
+        }
+    }
+
+    private Measures measured(SimulationEngine engine, Scenario scenario) {
         memory.next();
         Map<String, Double> force = new TreeMap<>();
         Map<String, Integer> spikes = new TreeMap<>();

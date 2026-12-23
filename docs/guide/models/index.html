@@ -962,6 +962,18 @@
               counted, so the
               reference length here is a choice of ReMoto, with a time constant of its own; what it changes in the
               stiffness of the ankle is in the model notes (section 25.1).</p>
+            <p id="fiber-length-range"><b>Up to which length it holds.</b> The force-length relation was measured from
+              0.68 to 1.32 of the optimal length, in a muscle of the cat with no pennation (<a
+                href="#ref-brown-1999">Brown, Cheng and Loeb, 1999</a>); outside that range the curve is
+              extrapolated. The source also has a force that resists the compression of the fibers under about 0.70
+              (<a href="#ref-cheng-2000">Cheng, Brown and Loeb, 2000</a>), and ReMoto does not: take a force at less
+              than that with care. The normalized length of the fibers is among the results of the simulation. As
+              the fibers shorten the pennation grows, and at 0.47 of the optimal length in the soleus, 0.21 in the
+              LG and 0.17 in the MG and the TA it reaches 90&deg;, where the model has no value. The simulation
+              then stops with an error that says the muscle, the instant and the length, and gives no results. It
+              happens, for example, when the body falls in the postural control with a strong command: use a shorter
+              duration or a weaker command. Up to version 4.10.0 the simulation went on with no finite value to the
+              end (model notes, section 7).</p>
             <p id="moment-arm-scale">The torque of a muscle, in every muscle model, is its force times its
               <b>moment arm</b>, which depends on the angle of the ankle as in the leg model of Arnold et al. (2010).
               The key <code>momentArmScale</code> (new in ReMoto 4.9) multiplies the arm of a muscle by a factor and,
@@ -1177,11 +1189,17 @@
           <li id="ref-bashford-2020"><a class="t" href="https://doi.org/10.1093/braincomms/fcaa018" target="_blank" rel="noopener">The rise and fall of fasciculations in amyotrophic lateral sclerosis</a>
             <span>Bashford, J. A.; Wickham, A.; Iniesta, R.; Drakakis, E. M.; Boutelle, M. G.; Mills, K. R.; Shaw, C. E. <em>Brain Communications</em>, 2(1), fcaa018, 2020.</span>
           </li>
+          <li id="ref-brown-1999"><a class="t" href="https://doi.org/10.1023/A:1005585030764" target="_blank" rel="noopener">Measured and modeled properties of mammalian skeletal muscle. II. The effects of stimulus frequency on force-length and force-velocity relationships</a>
+            <span>Brown, I. E.; Cheng, E. J.; Loeb, G. E. <em>Journal of Muscle Research and Cell Motility</em>, 20(7), 627&ndash;643, 1999.</span>
+          </li>
           <li id="ref-burke-1973"><a class="t" href="https://doi.org/10.1113/jphysiol.1973.sp010369" target="_blank" rel="noopener">Physiological types and histochemical profiles in motor units of the cat gastrocnemius</a>
             <span>Burke, R. E., Levine, D. N., Tsairis, P. &amp; Zajac, F. E. <em>The Journal of Physiology</em>, 234, 723&ndash;748, 1973.</span>
           </li>
           <li id="ref-burke-2016"><a class="t" href="https://doi.org/10.1016/j.cnp.2016.02.003" target="_blank" rel="noopener">Clinical uses of H reflexes of upper and lower limb muscles</a>
             <span>Burke, D. <em>Clinical Neurophysiology Practice</em>, 1, 9&ndash;17, 2016.</span>
+          </li>
+          <li id="ref-cheng-2000"><a class="t" href="https://doi.org/10.1016/S0165-0270(00)00258-2" target="_blank" rel="noopener">Virtual muscle: a computational approach to understanding the effects of muscle properties on motor control</a>
+            <span>Cheng, E. J.; Brown, I. E.; Loeb, G. E. <em>Journal of Neuroscience Methods</em>, 101(2), 117&ndash;130, 2000.</span>
           </li>
           <li id="ref-decarvalho-2013"><a class="t" href="https://doi.org/10.1001/jamaneurol.2013.4437" target="_blank" rel="noopener">Origin of fasciculations in amyotrophic lateral sclerosis and benign fasciculation syndrome</a>
             <span>de Carvalho, M.; Swash, M. <em>JAMA Neurology</em>, 70(12), 1562&ndash;1565, 2013.</span>

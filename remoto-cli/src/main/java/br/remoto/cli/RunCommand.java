@@ -4,6 +4,7 @@ import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.RunContext;
 import br.remoto.core.engine.SimulationCancelledException;
 import br.remoto.core.engine.SimulationEngine;
+import br.remoto.core.model.ModelStoppedException;
 import br.remoto.core.scenario.Scenario;
 import br.remoto.core.scenario.ScenarioValidator;
 import br.remoto.storage.Hashing;
@@ -167,6 +168,16 @@ final class RunCommand implements Callable<Integer> {
                     manifest.finished(RunStatus.FAILED, Instant.now(), "memory: ran out of memory"));
             System.err.println(MemoryLimit.outOfMemoryMessage());
             return MemoryLimit.EXIT_CODE;
+        } catch (ModelStoppedException e) {
+            json.writeAtomically(dir.resolve("manifest.json"),
+                    manifest.finished(RunStatus.FAILED, Instant.now(), e.getMessage()));
+            System.err.println("the simulation stopped: " + e.getMessage());
+            return RemotoCli.MODEL_STOPPED;
+        } catch (RuntimeException e) {
+            // the entry point says what it was; without this the manifest stayed RUNNING
+            json.writeAtomically(dir.resolve("manifest.json"),
+                    manifest.finished(RunStatus.FAILED, Instant.now(), "unexpected error: " + e));
+            throw e;
         } finally {
             cancel.close();
         }

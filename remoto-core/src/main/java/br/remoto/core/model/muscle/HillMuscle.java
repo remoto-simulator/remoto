@@ -1,5 +1,6 @@
 package br.remoto.core.model.muscle;
 
+import br.remoto.core.model.ModelStoppedException;
 import br.remoto.core.model.random.Rng;
 
 import java.util.Objects;
@@ -236,7 +237,13 @@ public final class HillMuscle {
         length = lengthNorm * optimalLength;
     }
 
-    /** Advances the muscle one step at {@code t} (ms). */
+    /**
+     * Advances the muscle one step at {@code t} (ms).
+     *
+     * @throws ModelStoppedException if the fibers are shorter than the sine of the pennation at the
+     *                               optimal length, over that length: the angle has no value there, and
+     *                               the original went on with NaN (issue #198)
+     */
     public void step(double t) {
         calculateActivation(t);
 
@@ -244,7 +251,12 @@ public final class HillMuscle {
             srsReferenceLength = length;
         }
 
-        pennationAngle = StrictMath.asin(StrictMath.sin(pennationAngleAtOptimalLength) / lengthNorm);
+        double sine = StrictMath.sin(pennationAngleAtOptimalLength);
+        // Written so that a length that is NaN stops here too
+        if (!(lengthNorm > 0 && sine / lengthNorm <= 1)) {
+            throw ModelStoppedException.pennation(cdMuscle, t, lengthNorm, sine);
+        }
+        pennationAngle = StrictMath.asin(sine / lengthNorm);
 
         calculateVelocityAndLength(t / 1000);
 
@@ -370,9 +382,7 @@ public final class HillMuscle {
                     outputII += raikovaUnitActivation(picked[n], t);
                 }
             }
-            activationNormSType = outputI / maximumForce;
-            activationNormFType = outputII / maximumForce;
-            activationNorm = activationNormSType + activationNormFType;
+            normalizeActivation(outputI, outputII, maximumForce);
             return;
         }
 
@@ -386,8 +396,18 @@ public final class HillMuscle {
             }
         }
 
-        activationNormSType = outputI / maximumForce;
-        activationNormFType = outputII / maximumForce;
+        normalizeActivation(outputI, outputII, maximumForce);
+    }
+
+    /**
+     * The activation of each type over the maximal force of the units. A muscle with no motor unit, as
+     * that of a nucleus with afferents alone, has none and is passive; the original divided zero by
+     * zero, and its length, its force and the torque of the ankle were NaN from the first step (issue
+     * #198).
+     */
+    private void normalizeActivation(double slow, double fast, double maximumForce) {
+        activationNormSType = maximumForce == 0 ? 0 : slow / maximumForce;
+        activationNormFType = maximumForce == 0 ? 0 : fast / maximumForce;
         activationNorm = activationNormSType + activationNormFType;
     }
 

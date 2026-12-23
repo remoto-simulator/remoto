@@ -5,13 +5,15 @@ Skipped when ``remoto-cli.jar`` or Java 25 is not at hand (``REMOTO_JAR``, ``REM
 ``JAVA_HOME``); the CI builds the jar and runs it.
 """
 
+import json
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from pyremoto import (ExamProtocol, Run, Scenario, Subject, calibrate, cumulative_coherence, discharge_statistics,
-                      evoked_response, run_local, set_descending_command, sweep_local, threshold_tracking, to_neo,
+from pyremoto import (ExamProtocol, Run, RunFailed, Scenario, Subject, calibrate, cumulative_coherence,
+                      discharge_statistics, evoked_response, run_local, set_descending_command, sweep_local,
+                      threshold_tracking, to_neo,
                       two_point_conduction, verify_visit, write_nwb)
 from pyremoto.execute import _find_jar, _find_java
 
@@ -55,6 +57,34 @@ def test_same_seed_same_spikes_whatever_the_threads(engine, soleus_run, tmp_path
     a, b = soleus_run.spikes("disparos-SOL"), again.spikes("disparos-SOL")
     assert all(np.array_equal(x, y) for x, y in zip(a.trains, b.trains))
     np.testing.assert_array_equal(soleus_run.series("forca-SOL").values, again.series("forca-SOL").values)
+
+
+def test_a_run_the_model_has_no_value_for_says_why(engine, tmp_path):
+    # issue #198: the soleus with 80 degrees of pennation has no angle at the length it starts from
+    jar, java = engine
+    scenario = Scenario.load(REPO / "scenarios" / "legacy-hill-muscle.json")
+    table = scenario.data["legacy"]["tables"]["HILL_TYPE_MUSCULOTENDON_PARAMETERS"]
+    muscle, angle = table["columns"].index("CD_MUSCLE"), table["columns"].index("PENNATION_ANGLE")
+    for row in table["rows"]:
+        if row[muscle] == "SOL":
+            row[angle] = 80
+    with pytest.raises(RunFailed, match="exited with 4") as failure:
+        run_local(scenario, tmp_path / "stopped", duration_ms=20, jar=jar, java=java)
+    assert "the Hill muscle SOL has no pennation angle at 0 ms" in str(failure.value)
+    manifest = json.loads((tmp_path / "stopped" / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["status"] == "FAILED"
+
+
+def test_a_sweep_keeps_the_runs_the_model_did_not_stop(engine):
+    # issue #198: 80 degrees of pennation stop the soleus, 28.3 do not
+    jar, java = engine
+    angle = "HILL_TYPE_MUSCULOTENDON_PARAMETERS:CD_MUSCLE=SOL:PENNATION_ANGLE"
+    with pytest.warns(RuntimeWarning, match="^1 of 2 simulations stopped") as said:
+        rows = sweep_local(REPO / "scenarios" / "legacy-hill-muscle.json", angle, [80, 28.3],
+                           {"force": "mean(force-SOL)"}, duration_ms=20, jar=jar, java=java)
+    assert "the Hill muscle SOL has no pennation angle at 0 ms" in str(said[0].message)
+    assert np.isnan(rows[0]["force"])
+    assert rows[1]["force"] > 0
 
 
 def test_exports_of_a_real_run(soleus_run, tmp_path):

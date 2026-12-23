@@ -37,6 +37,12 @@ import java.util.Locale;
                 ThresholdTrackingCommand.class})
 public final class RemotoCli implements Runnable {
 
+    /**
+     * The exit code of a simulation that reached a state where the model has no value (issue #198):
+     * neither the input nor the program is wrong, and a script can go on with the next scenario.
+     */
+    static final int MODEL_STOPPED = 4;
+
     public static void main(String[] args) {
         Charset outCharset = charset(System.getProperty("stdout.encoding"), System.getProperty("native.encoding"));
         Charset errCharset = charset(System.getProperty("stderr.encoding"), System.getProperty("native.encoding"));

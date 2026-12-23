@@ -847,6 +847,17 @@
         } else {
           box.textContent = n ? T('failed.memory', n[1], n[2]) : T('failed.memoryShort');
         }
+      } else if (error.startsWith('model:')) {
+        // the model has no value from that instant on (ModelStoppedException): no fault of the server
+        const angle = /^model: the Hill muscle (\S+) has no pennation angle at (\S+) ms: its fibers are at (\S+) of the optimal length, and under (\S+) there is none/.exec(error);
+        const finite = /^model: no finite value at (\S+) ms: (.+)$/.exec(error);
+        const number = (text) => Number(text).toLocaleString(window.ReMotoLang || undefined,
+          { maximumFractionDigits: 6, useGrouping: false });
+        if (angle) {
+          box.textContent = T('failed.pennation', angle[1], number(angle[2]), number(angle[3]), number(angle[4]));
+        } else {
+          box.textContent = finite ? T('failed.notFinite', number(finite[1]), finite[2]) : T('failed.reason', error);
+        }
       } else if (error === 'interrupted: the server was restarted'
           || error === 'interrompida: o servidor foi reiniciado') {   // the text before 04/12/2026
         box.textContent = T('failed.restarted');

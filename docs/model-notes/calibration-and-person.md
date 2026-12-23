@@ -877,7 +877,8 @@ in the same gamma process, as in D5 and D8.
   has fallen past -90°, the fibres of the soleus, more active, shorten to half their optimal length,
   and their pennation reaches 90°, where the Hill model has no number. In F1 and in the copy with the
   profile alone they stop at 0.56 and 0.57 of the optimal length, with a pennation of 57° at most, and
-  the 12 s end in numbers. The body has fallen long before, so the clone lasts 3 s, the duration of
+  the 12 s end in numbers. (Since issue #198 a run that gets there stops with an error, section 7.)
+  The body has fallen long before, so the clone lasts 3 s, the duration of
   the sweep in the text of F1; in them the pennation of the soleus reaches 70° and the body -56°,
   against 39° and -52° in F1. The run of 3 s is not the start of that of 12 s (the angle differs by
   up to 0.4°), and in it the body passes -5° at 1731 ms. The description in the file of F1 says that

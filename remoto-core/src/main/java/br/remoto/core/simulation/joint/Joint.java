@@ -2,6 +2,7 @@ package br.remoto.core.simulation.joint;
 
 import java.util.ArrayList;
 
+import br.remoto.core.model.ModelStoppedException;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.ReMoto;
 import br.remoto.core.simulation.neuron.Miscellaneous;
@@ -33,12 +34,25 @@ public class Joint
 	}
 
 	public void atualize(double t){
-		if(ReMoto.isometricAnkle(JointModel))
+		if(ReMoto.isometricAnkle(JointModel)){
 			ankleModel.atualize(t);
-		else if(JointModel.equals("pendulum"))
+			requireFinite(ankleModel, t);
+		}
+		else if(JointModel.equals("pendulum")){
 			ankleModel2.atualize(t);
-		else if(JointModel.equals("position"))
+			requireFinite(ankleModel2, t);
+		}
+		else if(JointModel.equals("position")){
 			ankleModel3.atualize(t);
+			requireFinite(ankleModel3, t);
+		}
+	}
+
+	/** Stops the simulation when the state of the ankle has no finite value (issue #198). */
+	private static void requireFinite(AnkleSuperClass ankle, double t){
+		ModelStoppedException.requireFinite(ankle.getAngle(), "angle", "ankle", t);
+		ModelStoppedException.requireFinite(ankle.getVelocity(), "angular velocity", "ankle", t);
+		ModelStoppedException.requireFinite(ankle.getTorque(), "torque of the muscles", "ankle", t);
 	}
 
 	public AnkleIsometricModel getAnkleModel() {

@@ -10,6 +10,9 @@ notes, so a section cited here and not found here is in the
 
 - Nineteen of the twenty constants of the force–length and force–velocity relations are those of the
   published human table; the twentieth is not in it (section 7).
+- The force–length relation was measured from 0.68 to 1.32 of the optimal length, and the source has a
+  force that resists the compression of the fibers under 0.70, which ReMoto does not have. The Hill
+  muscle stops the run where its pennation reaches 90 degrees, 0.47 in the soleus (section 7).
 - With the command of A11 and A12 the maximal contraction recruits the slow units and none of the FF
   ones, and the Hill muscle of the tibialis anterior develops 0.35 of its force. So the "% MVC" of
   those scenarios is a fraction of a lower maximum (section 23.6).
@@ -81,6 +84,40 @@ where both are 1, and differ by 3% at 0.1 (1.094 and 1.127 for the slow fibres).
 at about 0.1 L0/s therefore jumps between branches, and the muscle alternates by up to ~48 m/s² of
 acceleration even with the stable integration. The Fortran ReMoto_AIDP switches at the same point;
 whether 0.1 is deliberate is an open question.
+
+**The Hill muscle stops where its pennation has no angle (issue #198).** The width of the muscle is
+constant, so the angle is arcsin(sin α₀ / l), with α₀ the pennation at the optimal length and l the
+length of the fibers over it. At l = sin α₀ the angle is 90 degrees, and under it there is none: 0.474
+in the soleus (28.3°), 0.208 in the LG, 0.172 in the MG and 0.167 in the TA. Up to 4.10.0 the angle
+was NaN from that step on, and with it the length, the force, the torque and every sample to the end
+of the run. The run now stops at that step with an error that says the muscle, the instant and the
+length, and gives no results. It does the same when the length, the velocity, the acceleration or the
+force of a muscle, or the angle, the angular velocity or the torque of the ankle, is NaN or infinite. No
+run that ended with numbers changes, and the engine version is the same.
+
+- **A nucleus with afferents and no motoneuron** had such a muscle from the first step: its activation
+  divided zero by zero, and the torque of the ankle was NaN in the whole run. That muscle is now
+  passive, and the torque has a value.
+- **The lengths that have a source.** The force–length relation comes from tetanic contractions of the
+  caudofemoralis of the cat from 0.68 to 1.32 of the optimal length (read from Fig. 2 of Brown, Cheng and Loeb,
+  1999), a muscle with no pennation, and *Virtual Muscle* ignores the pennation (Cheng, Brown and
+  Loeb, 2000, section 4.1). Outside that range the curve is extrapolated. The curve in people is that of
+  the cat scaled by the optimal length of the sarcomere, 2.7 against 2.4 µm (Appendix B of 2000).
+- **What the source has and ReMoto does not** is a force that resists the compression of the thick
+  filaments at short lengths, `FPE2 = −0.020·(e^(−21·(l − 0.70)) − 1)` of the maximal force under 0.70 in
+  the human table of 2000. The paper of 1999 needed it under 0.75, and multiplies it by the activation,
+  as the active force. With it, the two cancel at 0.54 of the optimal length, in the slow and in the
+  fast fibers, so the fibers of the soleus would not reach 0.474. Without it nothing holds them: when
+  the body falls in `legacy-postural-control` they shorten to 0.56 or 0.57, and to the limit with a
+  stronger command (section 37.8): with twice its rate, in 12 s and with seed 1, the run stops at
+  2658 ms. Adding that force would change the results of the Hill muscle, and it is not part of issue
+  #198.
+- **OpenSim holds the fiber instead of stopping.** In its Millard and Thelen muscles the pennation
+  goes up to arccos(0.1), 84.3°, and the fiber is held at the length of that angle, or, in the Millard
+  muscle, at 0.444 of the optimal length if that is longer (sources of `opensim-core`, December 2026).
+  For the soleus of ReMoto that would be 0.476. ReMoto stops because a held fiber would go on giving a
+  force and a torque with no source, and nothing in the results would say so. A limit can come as an
+  option if a public scenario needs it.
 
 **The saturation constant `b` of each unit is calibrated against the twitch-tetanus ratio:**
 `tanh(b/2) = 1/twTet`. The criterion comes from the published parameterisation — `b` is chosen so

@@ -5,6 +5,7 @@ import br.remoto.core.engine.ResultSink;
 import br.remoto.core.engine.SimulationEngine;
 import br.remoto.core.engine.legacy.LegacyConfigurations;
 import br.remoto.core.engine.legacy.LegacyJson;
+import br.remoto.core.model.ModelStoppedException;
 import br.remoto.core.protocol.Measure;
 import br.remoto.core.protocol.Protocols;
 import br.remoto.core.protocol.ScenarioParameter;
@@ -29,6 +30,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -36,7 +38,9 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.SortedMap;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -301,6 +305,7 @@ final class SweepCommand implements Callable<Integer> {
         AtomicBoolean stop = new AtomicBoolean();
         List<Sweep.Row> rows;
         List<Long> rowSeeds = runSeeded.stream().map(Scenario::seed).toList();
+        SortedMap<Integer, String> stopped = new ConcurrentSkipListMap<>();
         try {
             rows = ParallelRuns.run(total, atOnce, index -> {
                 double value = runValues.get(index);
@@ -316,6 +321,10 @@ final class SweepCommand implements Callable<Integer> {
                     ResultSink extra = keepRuns ? keep(json, index, run) : null;
                     return new Sweep.Row(value, Sweep.measure(run, engine, sweep.measures(), extra, index,
                             listener(watch, cancellation, memory, stop)));
+                } catch (ModelStoppedException e) {
+                    stopped.put(index, sweep.parameter().spec() + " = " + value + ", seed = "
+                            + runSeeded.get(index).seed() + ": " + e.getMessage());
+                    return new Sweep.Row(value, empty(sweep.measures()));
                 } finally {
                     memory.finish(watch);
                 }
@@ -350,7 +359,28 @@ final class SweepCommand implements Callable<Integer> {
             StorageFiles.writeAtomically(file, summary.toString().getBytes(StandardCharsets.UTF_8));
             System.err.println(file.toAbsolutePath());
         }
-        return 0;
+        return reportStopped(stopped, total);
+    }
+
+    /**
+     * The measures of a simulation that the model stopped (issue #198): empty cells, as any measure
+     * with no value. The others of the batch go on, because one point outside the range of the model
+     * would take with it the hours of the rest.
+     */
+    private static double[] empty(List<Measure> measures) {
+        double[] none = new double[measures.size()];
+        Arrays.fill(none, Double.NaN);
+        return none;
+    }
+
+    /** Says at the end which simulations the model stopped, and why, and gives the exit code. */
+    private static int reportStopped(SortedMap<Integer, String> stopped, int total) {
+        if (stopped.isEmpty()) {
+            return 0;
+        }
+        System.err.printf("%d of %d simulations stopped, and their measures are empty:%n", stopped.size(), total);
+        stopped.values().forEach(why -> System.err.println("  " + why));
+        return RemotoCli.MODEL_STOPPED;
     }
 
     /**
@@ -436,6 +466,7 @@ final class SweepCommand implements Callable<Integer> {
         for (DesignFile.Row row : plan.rows()) {
             rowSeeds.add(plan.scenario(base, row).seed());
         }
+        SortedMap<Integer, String> stopped = new ConcurrentSkipListMap<>();
         try {
             results = ParallelRuns.run(total, atOnce, index -> {
                 DesignFile.Row row = plan.rows().get(index);
@@ -471,6 +502,13 @@ final class SweepCommand implements Callable<Integer> {
                         kept.finish(json, RunStatus.FAILED, "memory: ran out of memory");
                     }
                     throw e;
+                } catch (ModelStoppedException e) {
+                    if (kept != null) {
+                        kept.finish(json, RunStatus.FAILED, e.getMessage());
+                    }
+                    stopped.put(index, "line " + row.line() + " of the design, seed = " + scenario.seed() + ": "
+                            + e.getMessage());
+                    return empty(list);
                 } catch (IOException e) {
                     throw new UncheckedIOException(e);
                 } finally {
@@ -513,7 +551,7 @@ final class SweepCommand implements Callable<Integer> {
         StorageFiles.writeAtomically(out.resolve("sweep.csv"), csv.toString().getBytes(StandardCharsets.UTF_8));
         System.out.print(csv);
         System.err.println(out.resolve("sweep.csv").toAbsolutePath());
-        return 0;
+        return reportStopped(stopped, total);
     }
 
     /**

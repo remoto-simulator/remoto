@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Hashtable;
 
+import br.remoto.core.model.ModelStoppedException;
 import br.remoto.core.model.joint.MusculotendonGeometry;
 import br.remoto.core.simulation.setup.Configuration;
 import br.remoto.core.simulation.setup.MotorUnitVO;
@@ -161,6 +162,26 @@ public class MusculotendonSuperClass
 
 			sampler1.sample(lengthStore, t, length);
 			sampler2.sample(momentArmStore, t, momentArm);
+		}
+
+		requireFinite(t);
+	}
+
+	/**
+	 * Stops the simulation when the state of the muscle or the force that reaches the joint has no
+	 * finite value (issue #198): a NaN goes from the muscle to the joint, and from there to every
+	 * other muscle, spindle and tendon organ.
+	 */
+	private void requireFinite(double t){
+		if(extrafusalMuscle.getMuscleModel().equals("hill")){
+			ModelStoppedException.requireFinite(extrafusalMuscle.getLengthNorm(), "length of the fibers", cdMuscle, t);
+			ModelStoppedException.requireFinite(extrafusalMuscle.getStretchVelocity(), "velocity of the fibers", cdMuscle, t);
+			ModelStoppedException.requireFinite(extrafusalMuscle.getStretchAcceleration(), "acceleration of the fibers", cdMuscle, t);
+			ModelStoppedException.requireFinite(extrafusalMuscle.getForce(), "force of the muscle", cdMuscle, t);
+			ModelStoppedException.requireFinite(force, "force of the tendon", cdMuscle, t);
+		}
+		else{
+			ModelStoppedException.requireFinite(force, "force of the muscle", cdMuscle, t);
 		}
 	}
 

@@ -59,6 +59,21 @@ Engine version: `remoto-legacy-2b5-rng1-syn2-int1-strict1-nrv1-hill1-gam1-ap1-tr
   of a table is now refused, as the original database did, and so is an integer with more than 32 bits. The validation
   says it before the run, with the table and the column, and also any other table that cannot be read. An empty cell
   anywhere else is still read as 0 or as no name. No public scenario changes, bit for bit.
+- **A simulation that leaves the range of the Hill muscle stops and says why** (issue #198; `MODEL-NOTES.md`, section
+  7). As the fibers shorten their pennation grows, and at 0.47 of the optimal length in the soleus it reaches 90
+  degrees, where the model has no value. The simulation went on to the end and gave NaN as if it were a result, for
+  example when the body falls in a postural control with a strong command. It now stops at that step, with the
+  muscle, the instant and the length, and gives no results.
+  - The same holds for any other state of a muscle or of the ankle that is not finite.
+  - The site says the reason in both languages; the API and the manifest have it in `error`; `remoto run`, `sweep` and
+    `converge` print it and exit with 4, a new code; `run_local` raises `RunFailed` with it.
+  - A sweep goes on with its other simulations. The measures of the one that stopped are empty, and the end of the
+    output (in pyremoto, a `RuntimeWarning`) says which ones and why.
+  - A Hill muscle of a nucleus with afferents and no motoneuron is passive. It gave NaN, in the torque of the ankle too.
+  - `remoto run` leaves the manifest as `FAILED` after any error of the engine; it stayed `RUNNING`.
+  - The guide says from which to which length the force has a source: 0.68 to 1.32 of the optimal length.
+  - No simulation that ended with finite numbers changes: the 90 public scenarios are the same, bit for bit, and the
+    engine version too.
 
 ### Changed
 

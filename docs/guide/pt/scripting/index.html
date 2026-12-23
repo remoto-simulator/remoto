@@ -923,7 +923,7 @@ java -Xmx2g -jar remoto-cli.jar run cenario.json --seed $SLURM_ARRAY_TASK_ID \
               <tr>
                 <td class="num">1</td>
                 <td>Um erro inesperado, que não é da entrada: uma linha na saída de erro, começando por
-                  <i>erro inesperado</i>, sem a pilha de chamadas do Java.</td>
+                  <i>unexpected error</i> (erro inesperado), sem a pilha de chamadas do Java.</td>
               </tr>
               <tr>
                 <td class="num">2</td>
@@ -934,6 +934,15 @@ java -Xmx2g -jar remoto-cli.jar run cenario.json --seed $SLURM_ARRAY_TASK_ID \
                 <td class="num">3</td>
                 <td>Memória insuficiente (<code>run</code>, <code>sweep</code>, <code>converge</code>); no
                   <code>converge</code>, também o resultado que varia com o passo. A mensagem diz qual dos dois.</td>
+              </tr>
+              <tr>
+                <td class="num">4</td>
+                <td>O modelo não tem valor a partir de um instante (<code>run</code>, <code>sweep</code>,
+                  <code>converge</code>), como um músculo de Hill com <a
+                    href="../models/#fiber-length-range">fibras curtas demais</a>. A mensagem diz onde e quando, não há
+                  resultado, e o manifesto do <code>run</code> fica <code>FAILED</code> com o motivo. O
+                  <code>sweep</code> segue com as outras simulações e grava a tabela: as medidas da que parou ficam
+                  vazias, e o fim da saída diz quais foram e por quê.</td>
               </tr>
               <tr>
                 <td class="num">130</td>
@@ -1408,7 +1417,8 @@ Subject.load("S01")                              <span class="c"># o mesmo sujei
             escritos como em <a href="#sweep">Varrer</a>, quem calcula é o próprio comando, e cada valor do parâmetro
             volta como uma linha, um dict com o parâmetro e cada medida sob o nome que você deu. Uma medida que não
             existe numa simulação (nenhuma unidade disparou com regularidade, uma janela vazia) vem como
-            <code>nan</code>, nunca como zero. <code>references=</code> dá a referência de uma medida
+            <code>nan</code>, nunca como zero. O mesmo vale para as de uma simulação que o modelo parou, e um
+            <code>RuntimeWarning</code> diz quais foram e por quê. <code>references=</code> dá a referência de uma medida
             <code>_coverage</code>, e <code>out=</code> guarda o <code>sweep.csv</code>. <code>seeds=</code> repete cada
             valor com tantas sementes, como o <a href="#sweep"><code>--seeds</code></a>: as linhas passam a ser uma por
             simulação, com as sementes de cada valor juntas, cada uma com a sua <code>"seed"</code>, e

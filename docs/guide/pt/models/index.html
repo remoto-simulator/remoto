@@ -961,6 +961,17 @@
               perturbação, comparada a 50 e 100&nbsp;ms, e não diz a partir de que comprimento o estiramento é contado; o comprimento de
               referência aqui é por isso uma escolha do ReMoto, com uma constante de tempo própria. O que ela muda na
               rigidez do tornozelo está nas notas do modelo (seção 25.1).</p>
+            <p id="fiber-length-range"><b>Até que comprimento ele vale.</b> A relação força-comprimento foi medida de
+              0,68 a 1,32 do comprimento ótimo, num músculo do gato sem penação (<a
+                href="#ref-brown-1999">Brown, Cheng e Loeb, 1999</a>); fora dessa faixa a curva é extrapolada. A fonte
+              tem também uma força que resiste à compressão das fibras abaixo de cerca de 0,70 (<a
+                href="#ref-cheng-2000">Cheng, Brown e Loeb, 2000</a>), e o ReMoto não tem: use com cuidado uma força
+              abaixo desse comprimento. O comprimento normalizado das fibras está entre os resultados da simulação.
+              Quando as fibras encurtam a penação cresce, e em 0,47 do comprimento ótimo no sóleo, 0,21 no LG e 0,17 no
+              MG e no TA ela chega a 90&deg;, onde o modelo não tem valor. A simulação então para com um erro que diz o
+              músculo, o instante e o comprimento, e não dá resultados. Isso acontece, por exemplo, quando o corpo cai
+              no controle postural com um comando forte: use uma duração menor ou um comando mais fraco. Até a versão
+              4.10.0 a simulação seguia sem valor finito até o fim (notas do modelo, seção 7).</p>
             <p id="moment-arm-scale">O torque de um músculo, em qualquer modelo de músculo, é a força dele vezes o seu
               <b>braço de momento</b>, que depende do ângulo do tornozelo como no modelo de perna de Arnold et al.
               (2010). A chave <code>momentArmScale</code> (nova no ReMoto 4.9) multiplica o braço de um músculo por um
@@ -1175,11 +1186,17 @@
           <li id="ref-bashford-2020"><a class="t" href="https://doi.org/10.1093/braincomms/fcaa018" target="_blank" rel="noopener">The rise and fall of fasciculations in amyotrophic lateral sclerosis</a>
             <span>Bashford, J. A.; Wickham, A.; Iniesta, R.; Drakakis, E. M.; Boutelle, M. G.; Mills, K. R.; Shaw, C. E. <em>Brain Communications</em>, 2(1), fcaa018, 2020.</span>
           </li>
+          <li id="ref-brown-1999"><a class="t" href="https://doi.org/10.1023/A:1005585030764" target="_blank" rel="noopener">Measured and modeled properties of mammalian skeletal muscle. II. The effects of stimulus frequency on force-length and force-velocity relationships</a>
+            <span>Brown, I. E.; Cheng, E. J.; Loeb, G. E. <em>Journal of Muscle Research and Cell Motility</em>, 20(7), 627&ndash;643, 1999.</span>
+          </li>
           <li id="ref-burke-1973"><a class="t" href="https://doi.org/10.1113/jphysiol.1973.sp010369" target="_blank" rel="noopener">Physiological types and histochemical profiles in motor units of the cat gastrocnemius</a>
             <span>Burke, R. E., Levine, D. N., Tsairis, P. &amp; Zajac, F. E. <em>The Journal of Physiology</em>, 234, 723&ndash;748, 1973.</span>
           </li>
           <li id="ref-burke-2016"><a class="t" href="https://doi.org/10.1016/j.cnp.2016.02.003" target="_blank" rel="noopener">Clinical uses of H reflexes of upper and lower limb muscles</a>
             <span>Burke, D. <em>Clinical Neurophysiology Practice</em>, 1, 9&ndash;17, 2016.</span>
+          </li>
+          <li id="ref-cheng-2000"><a class="t" href="https://doi.org/10.1016/S0165-0270(00)00258-2" target="_blank" rel="noopener">Virtual muscle: a computational approach to understanding the effects of muscle properties on motor control</a>
+            <span>Cheng, E. J.; Brown, I. E.; Loeb, G. E. <em>Journal of Neuroscience Methods</em>, 101(2), 117&ndash;130, 2000.</span>
           </li>
           <li id="ref-decarvalho-2013"><a class="t" href="https://doi.org/10.1001/jamaneurol.2013.4437" target="_blank" rel="noopener">Origin of fasciculations in amyotrophic lateral sclerosis and benign fasciculation syndrome</a>
             <span>de Carvalho, M.; Swash, M. <em>JAMA Neurology</em>, 70(12), 1562&ndash;1565, 2013.</span>

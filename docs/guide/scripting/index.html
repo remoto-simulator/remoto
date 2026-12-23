@@ -924,7 +924,7 @@ java -Xmx2g -jar remoto-cli.jar run scenario.json --seed $SLURM_ARRAY_TASK_ID \
               <tr>
                 <td class="num">1</td>
                 <td>An unexpected error, not one of the input: one line on standard error, beginning with
-                  <i>erro inesperado</i>, without the Java stack trace.</td>
+                  <i>unexpected error</i>, without the Java stack trace.</td>
               </tr>
               <tr>
                 <td class="num">2</td>
@@ -935,6 +935,15 @@ java -Xmx2g -jar remoto-cli.jar run scenario.json --seed $SLURM_ARRAY_TASK_ID \
                 <td class="num">3</td>
                 <td>Not enough memory (<code>run</code>, <code>sweep</code>, <code>converge</code>); for
                   <code>converge</code>, also a result that changes with the step. The message says which.</td>
+              </tr>
+              <tr>
+                <td class="num">4</td>
+                <td>The model has no value from an instant on (<code>run</code>, <code>sweep</code>,
+                  <code>converge</code>), such as a Hill muscle with <a
+                    href="../models/#fiber-length-range">fibers too short</a>. The message says where and when, there
+                  is no result, and the manifest of <code>run</code> is left <code>FAILED</code> with the reason. A
+                  <code>sweep</code> goes on with the other simulations and writes its table: the measures of the
+                  one that stopped are empty, and the end of the output says which ones and why.</td>
               </tr>
               <tr>
                 <td class="num">130</td>
@@ -1411,6 +1420,8 @@ Subject.load("S01")                              <span class="c"># the same subj
             are written as in <a href="#sweep">Sweep</a>, the command itself computes them, and each value of the parameter
             comes back as a row, a dict with the parameter and each measure under the name you gave it. A measure that
             does not exist in a simulation (no unit fired steadily, an empty window) is <code>nan</code>, never zero.
+            So are those of a simulation that the model stopped, and a <code>RuntimeWarning</code> says which ones and
+            why.
             <code>references=</code> gives the reference of a <code>_coverage</code> measure, and <code>out=</code>
             keeps <code>sweep.csv</code>. <code>seeds=</code> repeats each value with that many seeds, as
             <a href="#sweep"><code>--seeds</code></a> does: the rows are then one per run, the seeds of each value
